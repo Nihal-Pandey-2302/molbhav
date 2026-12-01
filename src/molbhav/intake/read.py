@@ -101,8 +101,24 @@ def _cache_dir() -> Path | None:
     return None if d == "off" else Path(d)
 
 
-def cache_key(path: Path, kind: str) -> str:
-    return hashlib.sha256(path.read_bytes() + f"|{kind}|{READ_VERSION}".encode()).hexdigest()
+WHISPER_LANGS = {
+    "mr": "mr"
+}  # supplier languages whisper is told about (it auto-detects Marathi as Hindi)
+
+
+def read_variant(kind: str, lang_hint: str | None) -> str:
+    """The reading options that change the result; part of the cache key, so a read with the
+    Marathi hint never overwrites the plain read of the same file."""
+    return (
+        f"language={WHISPER_LANGS[lang_hint]}"
+        if kind == "voice" and lang_hint in WHISPER_LANGS
+        else ""
+    )
+
+
+def cache_key(path: Path, kind: str, variant: str = "") -> str:
+    tag = f"|{kind}|{READ_VERSION}" + (f"|{variant}" if variant else "")
+    return hashlib.sha256(path.read_bytes() + tag.encode()).hexdigest()
 
 
 def _cache_get(key: str) -> dict | None:
@@ -135,7 +151,8 @@ def read_ex(
     s = client or Sie()
     fmt = path.suffix.lstrip(".").lower()
     lang = None
-    key = cache_key(path, msg.kind)
+    variant = read_variant(msg.kind, lang_hint)
+    key = cache_key(path, msg.kind, variant)
     hit = _cache_get(key)
     if hit:  # the same file was read before: no model call
         log_cache_hit("extract", _MODEL_OF.get(hit["read_by"], hit["read_by"]), msg.kind, key)
@@ -154,7 +171,10 @@ def read_ex(
         res = s.extract_item(
             WHISPER,
             {"audio": {"data": path.read_bytes(), "format": fmt}},
-            options={"timestamp_granularities": ["segment"]},
+            options={
+                "timestamp_granularities": ["segment"],
+                **({"language": WHISPER_LANGS[lang_hint]} if variant else {}),
+            },
             tag="audio",
         )
         data = res.get("data") or {}

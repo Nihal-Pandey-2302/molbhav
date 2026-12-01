@@ -138,3 +138,18 @@ def test_cache_hit_is_recorded_with_original_model(tmp_path, monkeypatch):
     recs = [json.loads(ln) for ln in (tmp_path / "u.jsonl").read_text().splitlines()]
     assert len(recs) == 1 and recs[0]["cached"] is True
     assert recs[0]["model"] == "openai/whisper-large-v3-turbo" and recs[0]["input"] == "voice"
+
+
+def test_marathi_hint_uses_whisper_language_and_separate_cache_key(tmp_path, monkeypatch):
+    monkeypatch.setenv("MOLBHAV_READ_CACHE", str(tmp_path / "c"))
+    p = tmp_path / "a.wav"
+    p.write_bytes(b"audio")
+    c = Fake([{"data": {"text": "रेट 58"}}, {"data": {"text": "रेट ५८"}}])
+    read_ex(msg("voice", str(p)), c)  # plain
+    m, _ = read_ex(msg("voice", str(p)), c, lang_hint="mr")  # not served by the plain cache entry
+    assert (
+        len(c.calls) == 2 and c.calls[1][1]["language"] == "mr" and "language" not in c.calls[0][1]
+    )
+    assert m.text == "रेट ५८"
+    read_ex(msg("voice", str(p)), c, lang_hint="mr")  # now cached
+    assert len(c.calls) == 2
