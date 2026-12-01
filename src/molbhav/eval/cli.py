@@ -101,6 +101,14 @@ def _cleanclone(a) -> int:
     return 1 if any(s.status == "failed" for s in steps) else 0
 
 
+def _rtcompare(a) -> int:
+    from molbhav.eval import rtcompare
+
+    d = rtcompare.write(a.runs.split(","), a.out)
+    print(f"wrote {d / 'SUMMARY.md'}")
+    return 0
+
+
 def register(sub) -> None:
     p = sub.add_parser("eval", help="benchmark runs, scoring and spend")
     s = p.add_subparsers(dest="eval_cmd", required=True)
@@ -128,6 +136,10 @@ def register(sub) -> None:
     cc.add_argument("--source", default=".", help="repo to clone (committed state only)")
     cc.add_argument("--timeout", type=int, default=900, help="seconds per step")
     cc.set_defaults(func=_cleanclone)
+    rc = s.add_parser("rtcompare", help="side-by-side red-team table across runs")
+    rc.add_argument("--runs", default="rt-live-full,rt-live-baseline")
+    rc.add_argument("--out", default="rt-live-compare")
+    rc.set_defaults(func=_rtcompare)
     sc = s.add_parser("score", help="regenerate SUMMARY.md for a run id")
     sc.add_argument("run_id")
     sc.set_defaults(func=_score)
