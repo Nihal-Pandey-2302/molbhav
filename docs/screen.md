@@ -14,5 +14,8 @@ Without `--db` it reads the agent's store (`MOLBHAV_DB`, default `bench/molbhav.
 
 Built from the agent's store only (plus the buyer and catalogue JSON); the page escapes all text and
 files are served only from `world/`, `bench/` or the fixture's own media folder.
-Status: the store conventions (`outbound.status` values, `runs.state["pos"]`, the two UI tables) are
-proposed in `coord/inbox/agent/20261202-0100-ship-ui-read-api.md`, not yet confirmed by `agent`.
+Real-run layout (checked on the agent's `g0-stub2` stub run, copied, not modified): the screen opens a run's
+`run.db`, reads the purchase order from `po.json` beside it, and shows claim-check-blocked drafts from
+`runs.state["blocked"]`. Approve/Reject write the `approvals` table; the agent's `--approve ask` approver must
+poll it (proposed in `coord/inbox/agent/20261202-0100-ship-ui-read-api.md`, not yet confirmed by `agent`).
+Catalogue and buyer come from `world/*.json` when present, else fixture data.

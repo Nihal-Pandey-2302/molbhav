@@ -74,3 +74,21 @@ def test_media_confined_to_world_and_bench(tmp_path):
 def test_page_has_no_innerhtml():
     html = (Path(data.__file__).parent / "static" / "index.html").read_text()
     assert "innerHTML" not in html
+
+
+def test_real_runner_layout_po_json_and_blocked_state(tmp_path):
+    import sqlite3
+
+    db, run, srv, base = _setup(tmp_path)
+    c = sqlite3.connect(db)
+    st = json.loads(c.execute("select state from runs").fetchone()[0])
+    st.pop("pos")
+    st["blocked"] = [{"thread": "t1", "text": "Doosre ne 40000", "failures": ["40000 has no record"]}]
+    c.execute("update runs set state=?", (json.dumps(st),))
+    c.commit()
+    (tmp_path / "po.json").write_text(json.dumps({"po_id": "p9", "supplier_id": "s1", "total": 5.0,
+                                                  "advance_pct": 0, "status": "awaiting_approval"}))
+    v = json.loads(urllib.request.urlopen(f"{base}/api/view?run={run}").read())
+    assert "p9" in [i["ref"] for i in v["inbox"]]
+    assert any("40000 has no record" in str(b["claims"]) for b in v["blocked"])
+    srv.shutdown()

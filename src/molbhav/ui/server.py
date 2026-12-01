@@ -38,7 +38,8 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 elif u.path == "/api/runs":
                     self._json({"runs": data.runs(c), "default": default_run})
                 elif u.path == "/api/view":
-                    self._json(data.view(c, q.get("run", [default_run or ""])[0], buyer, catalogue))
+                    self._json(data.view(c, q.get("run", [default_run or ""])[0], buyer, catalogue,
+                                         Path(db).resolve().parent))
                 elif u.path == "/media":
                     p = data.media_path(q.get("path", [""])[0], repo_root, extra_roots)
                     if p is None:

@@ -51,7 +51,8 @@ def runs(c: sqlite3.Connection) -> list[dict]:
                                        "order by updated desc")]
 
 
-def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict]) -> dict:
+def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
+         run_dir: Path | None = None) -> dict:
     run = c.execute("select * from runs where run_id=?", (run_id,)).fetchone()
     if run is None:
         return {"error": f"no run {run_id}"}
@@ -102,11 +103,18 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict])
             inbox.append({"kind": "message", "ref": oid, "thread_id": o["thread_id"], "text": o["text"],
                           "claims": o.get("claims", []), "status": o["status"],
                           "decision": approvals.get(oid, {}).get("decision")})
-    for po in state.get("pos") or []:
+    pos = list(state.get("pos") or [])
+    po_file = run_dir / "po.json" if run_dir else None
+    if not pos and po_file and po_file.exists():  # the agent's runner writes the PO beside run.db
+        pos = [json.loads(po_file.read_text())]
+    for po in pos:
         inbox.append({"kind": "po", "ref": po["po_id"], "po": po, "status": po.get("status"),
                       "decision": approvals.get(po["po_id"], {}).get("decision")})
     audit = [_body(r) for r in _rows(c, "audit", run_id)]
     blocked = [o for o in outbound.values() if o["status"] == "blocked"]
+    for b_ in state.get("blocked") or []:  # drafts the claim check refused, kept in the run state
+        blocked.append({"text": b_.get("text", ""), "thread_id": b_.get("thread"),
+                        "claims": [{"text": f, "supported": False} for f in b_.get("failures", [])]})
     return {"run": {k: run[k] for k in ("run_id", "scenario_id", "config")},
             "threads": list(threads.values()), "table": table, "inbox": inbox,
             "audit": audit, "blocked": blocked, "decisions": decisions}
