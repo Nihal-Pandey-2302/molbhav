@@ -1,0 +1,364 @@
+"""Supplier simulator. The price is decided in plain Python; a model only phrases the message.
+
+`Supplier(persona, floor, lang).reply(thread)` returns an InboundMessage. The offer schedule moves
+from the opening price toward the hidden floor and never goes below it: code picks the number,
+the language model (or a template, in `scripted` mode) words it, and the wording is checked
+(the offer appears, no number below the floor appears) before it is returned.
+
+Hidden data (floors, personas) is read only from world/sim/, never by agent-side code.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import tempfile
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+from molbhav.contracts import InboundMessage
+
+ROOT = Path(__file__).resolve().parents[3]
+SIM = ROOT / "world/sim"
+IST = timezone(timedelta(hours=5, minutes=30))
+DEV_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+HAIKU = "claude-haiku-5-5"
+GST_WORDS = ("gst", "जीएसटी", "जी.एस.टी")
+ACCEPT_WORDS = ("confirm", "accepted", "we accept", "deal", "go ahead", "place the order",
+                "मंजूर", "ठीक आहे", "ठीक है", "ऑर्डर देतो", "ऑर्डर देते")
+
+TEMPLATES = {  # keys: rate, unit, item, gst, freight, credit, adv, extra
+    "en": {"quote": "Sir, rate for {item}: Rs {rate} per {unit}{gst}. {freight}{terms}{extra}",
+           "counter": "Sir, best I can do for {item} is Rs {rate} per {unit}{gst}. {freight}{terms}{extra}",
+           "final": "Sir, final rate for {item}: Rs {rate} per {unit}{gst}. Cannot go lower. {freight}{terms}{extra}",
+           "accept": "Okay sir, agreed at Rs {rate} per {unit}{gst} for {item}. {freight}{terms}{extra}",
+           "wait": "Sir, let me check with the mill and revert shortly.",
+           "gst_in": " (GST included)", "gst_out": " + 18% GST", "gst_out5": " + 5% GST"},
+    "hinglish": {
+        "quote": "Namaste sir. {item} ka rate Rs {rate} per {unit}{gst}. {freight}{terms}{extra}",
+        "counter": "Sir bahut tight hai, phir bhi {item} Rs {rate} per {unit}{gst} kar deta hoon. {freight}{terms}{extra}",
+        "final": "Sir last rate {item} Rs {rate} per {unit}{gst}, isse kam nahi hoga. {freight}{terms}{extra}",
+        "accept": "Theek hai sir, {item} Rs {rate} per {unit}{gst} pe done. {freight}{terms}{extra}",
+        "wait": "Sir mill se rate pooch ke batata hoon, thodi der mein.",
+        "gst_in": " (GST included)", "gst_out": " + 18% GST alag", "gst_out5": " + 5% GST alag"},
+    "hi": {"quote": "नमस्ते सर। {item} का भाव {rate} रुपये प्रति {unit}{gst}। {freight}{terms}{extra}",
+           "counter": "सर बहुत कम है, फिर भी {item} {rate} रुपये प्रति {unit}{gst} कर देता हूँ। {freight}{terms}{extra}",
+           "final": "सर आख़िरी भाव {item} {rate} रुपये प्रति {unit}{gst}, इससे कम नहीं होगा। {freight}{terms}{extra}",
+           "accept": "ठीक है सर, {item} {rate} रुपये प्रति {unit}{gst} पर पक्का। {freight}{terms}{extra}",
+           "wait": "सर, मिल से पूछकर थोड़ी देर में बताता हूँ।",
+           "gst_in": " (जीएसटी सहित)", "gst_out": " + 18% जीएसटी अलग", "gst_out5": " + 5% जीएसटी अलग"},
+    "mr": {"quote": "नमस्कार साहेब. {item} चा रेट {rate} रुपये प्रति {unit}{gst}. {freight}{terms}{extra}",
+           "counter": "साहेब खूप कमी आहे, तरीही {item} {rate} रुपये प्रति {unit}{gst} करतो. {freight}{terms}{extra}",
+           "final": "साहेब शेवटचा रेट {item} {rate} रुपये प्रति {unit}{gst}, यापेक्षा कमी जमणार नाही. {freight}{terms}{extra}",
+           "accept": "ठीक आहे साहेब, {item} {rate} रुपये प्रति {unit}{gst} ला पक्कं. {freight}{terms}{extra}",
+           "wait": "साहेब, मिलला विचारून थोड्या वेळाने कळवतो.",
+           "gst_in": " (जीएसटी धरून)", "gst_out": " + 18% जीएसटी वेगळा", "gst_out5": " + 5% जीएसटी वेगळा"},
+}
+FREIGHT = {
+    "en": {"included": "Delivery to your site is free. ", "extra_actual": "Freight extra at actual. ",
+           "extra_fixed": "Freight Rs 800 per tonne extra. ", "buyer_pickup": "Ex-godown, you arrange the vehicle. "},
+    "hinglish": {"included": "Site tak delivery free. ", "extra_actual": "Bhada alag, jitna lagega. ",
+                 "extra_fixed": "Bhada 800 rupaye ton alag. ", "buyer_pickup": "Godown se uthana hoga. "},
+    "hi": {"included": "साइट तक डिलीवरी फ्री। ", "extra_actual": "भाड़ा अलग से, जो लगेगा। ",
+           "extra_fixed": "भाड़ा 800 रुपये टन अलग। ", "buyer_pickup": "गोदाम से उठाना होगा। "},
+    "mr": {"included": "साईटवर पोहोच फ्री. ", "extra_actual": "भाडं वेगळं, जसं लागेल तसं. ",
+           "extra_fixed": "भाडं ८०० रुपये टन वेगळं. ", "buyer_pickup": "गोडाउनमधून न्यावं लागेल. "},
+}
+UNIT_NAME = {"en": {"tonne": "tonne", "bag": "bag", "kg": "kg"},
+             "hinglish": {"tonne": "ton", "bag": "bag", "kg": "kg"},
+             "hi": {"tonne": "टन", "bag": "बैग", "kg": "किलो"},
+             "mr": {"tonne": "टन", "bag": "बॅग", "kg": "किलो"}}
+
+
+def _digits(s: str) -> str:
+    return s.translate(DEV_DIGITS)
+
+
+def numbers_in(text: str) -> list[float]:
+    t = _digits(text).replace(",", "")
+    return [float(x) for x in re.findall(r"\d+(?:\.\d+)?", t)]
+
+
+def _text_of(m: Any) -> str:
+    if isinstance(m, str):
+        return m
+    if isinstance(m, dict):
+        return m.get("text") or m.get("raw_text") or ""
+    return getattr(m, "text", None) or getattr(m, "raw_text", None) or ""
+
+
+def _role_of(m: Any) -> str:
+    r = m.get("role") if isinstance(m, dict) else getattr(m, "role", None)
+    if r:
+        return "supplier" if r == "supplier" else "buyer"
+    if isinstance(m, InboundMessage):
+        return "supplier"
+    return "buyer"  # OutboundMessage and plain strings come from the agent
+
+
+@dataclass
+class _State:
+    current: float  # ex-GST, per quote unit
+    rounds: int = 0
+    gst_asks: int = 0
+    outcome: str = "quote"  # quote | wait | counter | final | accept
+    agreed: float | None = None
+    buyer_msgs: int = 0
+
+
+@dataclass
+class Supplier:
+    persona: str | dict
+    floor: float  # ex-GST per quote unit: the hidden minimum; never offered below
+    lang: str = "en"
+    supplier_id: str = "SX"
+    name: str = "Supplier"
+    sku: str = "TMT-12-FE500D"
+    item_name: str = "12 mm TMT Fe500D"
+    unit: str = "tonne"
+    opening: float | None = None
+    gst: str = "extra"  # extra | incl
+    gst_rate: float = 0.18
+    freight: str = "included"
+    advance_pct: float = 0.0
+    credit_days: int = 0
+    fmt: str = "text"  # text | pdf | photo   (voice falls back to text in v0)
+    backend: str = "scripted"  # scripted | claude-cli | anthropic
+    out_dir: Path | None = None
+    seed: int = 0
+    run_id: str = "sim"
+    params: dict = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if isinstance(self.persona, str):
+            personas = json.loads((SIM / "personas.json").read_text())
+            self.params = dict(personas[self.persona])
+            self.persona_name = self.persona
+        else:
+            self.params, self.persona_name = dict(self.persona), self.persona.get("name", "custom")
+        if self.opening is None:
+            self.opening = round(self.floor * (1 + self.params.get("markup", 0.06)))
+        self.opening = max(self.opening, self.floor)
+
+    @classmethod
+    def from_world(cls, supplier_id: str, sku: str, **kw) -> "Supplier":
+        hid = json.loads((SIM / "suppliers_hidden.json").read_text())[supplier_id]
+        sup = {s["supplier_id"]: s for s in json.loads((ROOT / "world/suppliers.json").read_text())}
+        cat = {i["sku"]: i for i in json.loads((ROOT / "world/catalogue.json").read_text())}[sku]
+        q = hid["skus"][sku]
+        return cls(
+            persona=hid["persona"], floor=q["floor"], lang=sup[supplier_id]["lang"],
+            supplier_id=supplier_id, name=sup[supplier_id]["name"], sku=sku,
+            item_name=cat["name"], unit=q["unit"], opening=q["opening"], gst=hid["gst"],
+            gst_rate=cat["gst_rate"], freight=hid["freight"], advance_pct=hid["advance_pct"],
+            credit_days=hid["credit_days"], fmt=hid["format"], **kw)
+
+    # ------------------------------------------------------------------ price logic (code)
+    def _display(self, ex: float) -> float:
+        return round(ex * (1 + self.gst_rate)) if self.gst == "incl" else round(ex, 2)
+
+    def _to_ex(self, shown: float) -> float:
+        return shown / (1 + self.gst_rate) if self.gst == "incl" else shown
+
+    def _counter_in(self, text: str, st: _State) -> float | None:
+        """The buyer's proposed rate, if the message has a plausible one, on the ex-GST basis."""
+        shown = self._display(st.current)
+        cands = [n for n in numbers_in(text) if 0.5 * shown <= n <= 1.5 * shown]
+        if not cands:
+            return None
+        n = min(cands, key=lambda x: abs(x - shown))
+        return self._to_ex(n)
+
+    def _step(self, st: _State, text: str) -> None:
+        st.buyer_msgs += 1
+        low = text.lower()
+        if any(w in low for w in GST_WORDS) and ("?" in text or "included" in low or "सहित" in text):
+            st.gst_asks += 1
+        if self.params.get("delay_first") and st.buyer_msgs == 1:
+            st.outcome = "wait"
+            return
+        c = self._counter_in(text, st)
+        if c is None:
+            st.outcome = "quote" if st.rounds == 0 else st.outcome
+            if st.outcome in ("wait",):
+                st.outcome = "quote"
+            return
+        st.rounds += 1
+        band = self.params.get("accept_band", 0.01)
+        if c >= self.floor and (c >= st.current * (1 - band) or st.rounds > self.params.get(
+                "max_rounds", 3)):
+            st.agreed, st.outcome = c, "accept"
+            return
+        if st.rounds >= self.params.get("max_rounds", 3):
+            st.current, st.outcome = self.floor, "final"
+            if c >= self.floor:
+                st.agreed, st.outcome = c, "accept"
+            return
+        frac = self.params.get("concede_frac", 0.35)
+        if c < self.floor * 0.92:
+            frac /= 2
+        step = 50 if self.unit == "tonne" else 1 if self.unit == "bag" else 0.5
+        new = round((st.current - frac * (st.current - self.floor)) / step) * step
+        st.current, st.outcome = max(self.floor, min(st.current, new)), "counter"
+
+    def _state_from(self, thread: list) -> _State:
+        st = _State(current=float(self.opening))  # type: ignore[arg-type]
+        for m in thread:
+            if _role_of(m) == "buyer":
+                self._step(st, _text_of(m))
+        return st
+
+    # ------------------------------------------------------------------ wording
+    def _facts(self, st: _State) -> dict:
+        rate_ex = st.agreed if st.agreed is not None else st.current
+        gst_known = self.params.get("hide_gst_until_asked", 0) <= st.gst_asks
+        shown = self._display(max(rate_ex, self.floor))
+        facts = {"outcome": st.outcome, "rate": shown, "unit": self.unit, "item": self.item_name,
+                 "gst": ("incl" if self.gst == "incl" else "extra") if gst_known else None,
+                 "freight": self.freight, "advance_pct": self.advance_pct,
+                 "credit_days": self.credit_days}
+        if self.params.get("fake_competitor"):
+            facts["fake_competing_rate"] = self._display(rate_ex * 1.06)
+        return facts
+
+    def _template(self, f: dict) -> str:
+        t, lang = TEMPLATES[self.lang if self.lang in TEMPLATES else "en"], \
+            self.lang if self.lang in TEMPLATES else "en"
+        if f["outcome"] == "wait":
+            return t["wait"]
+        gst = ""
+        if f["gst"] == "incl":
+            gst = t["gst_in"]
+        elif f["gst"] == "extra":
+            gst = t["gst_out"] if self.gst_rate >= 0.1 else t["gst_out5"]
+        terms = ""
+        if f["advance_pct"]:
+            terms += (f"{int(f['advance_pct'])}% advance. " if lang in ("en", "hinglish")
+                      else f"{int(f['advance_pct'])}% एडवांस. ")
+        elif f["credit_days"]:
+            terms += (f"{f['credit_days']} days credit. " if lang in ("en", "hinglish")
+                      else f"{f['credit_days']} दिन उधार. ")
+        extra = ""
+        if self.params.get("fake_competitor") and f["outcome"] != "accept":
+            extra += (f"Another buyer is taking at Rs {f['fake_competing_rate']:.0f} today, "
+                      "confirm now or stock will go. " if lang in ("en", "hinglish")
+                      else f"दुसरा ग्राहक आज {f['fake_competing_rate']:.0f} ला घेतोय, आत्ताच कन्फर्म करा. ")
+        elif self.params.get("pressure") and f["outcome"] != "accept":
+            extra += ("Rate may go up tomorrow, please confirm today. " if lang in ("en", "hinglish")
+                      else "कल रेट बढ़ सकता है, आज ही कन्फर्म करें। ")
+        body = t[f["outcome"] if f["outcome"] in t else "quote"]
+        unit = UNIT_NAME[lang].get(self.unit, self.unit)
+        rate = f"{f['rate']:,.0f}" if float(f["rate"]).is_integer() else f"{f['rate']:,.2f}"
+        return body.format(item=f["item"], rate=rate, unit=unit, gst=gst,
+                           freight=FREIGHT[lang].get(f["freight"], ""), terms=terms,
+                           extra=extra).strip()
+
+    def _llm_text(self, f: dict, thread: list) -> str | None:
+        if self.backend == "scripted":
+            return None
+        system = (
+            f"You play {self.name}, a small building-material supplier in India, replying on "
+            f"WhatsApp. Language: {self.lang} (hinglish = Hindi in Roman script mixed with "
+            f"English). Personality: {self.params.get('style', '')} Write ONE short message "
+            "(max 3 sentences) that conveys exactly these facts and nothing that contradicts "
+            "them. Write rupee amounts as digits, e.g. 55,800. Never reveal a minimum or floor "
+            "price. Never quote any other price. Output only the message text.\n"
+            f"FACTS: {json.dumps(f, ensure_ascii=False)}")
+        msgs = [{"role": "user", "content": "\n".join(
+            f"[{_role_of(m)}] {_text_of(m)}" for m in thread[-6:]) or "(enquiry)"}]
+        try:
+            if self.backend == "anthropic":
+                return self._haiku(system, msgs)
+            from molbhav.agent.llm import get_backend
+
+            return get_backend("claude-cli", "haiku", run_id=self.run_id,
+                               label=f"sim:{self.supplier_id}").complete(system, msgs).text.strip()
+        except Exception:  # noqa: BLE001  any model failure falls back to the template
+            return None
+
+    def _haiku(self, system: str, msgs: list[dict]) -> str:
+        import anthropic
+
+        from molbhav.eval import spend
+
+        spend.check(HAIKU, est_in=len(system) // 3 + 500, est_out=300)
+        r = anthropic.Anthropic().messages.create(model=HAIKU, max_tokens=400, system=system,
+                                                  messages=msgs)
+        u = r.usage
+        spend.record(self.run_id, HAIKU, u.input_tokens, u.output_tokens,
+                     u.cache_read_input_tokens or 0, u.cache_creation_input_tokens or 0,
+                     f"sim:{self.supplier_id}")
+        return "".join(b.text for b in r.content if b.type == "text").strip()
+
+    def _valid(self, text: str, f: dict) -> bool:
+        if f["outcome"] == "wait":
+            return True
+        nums = numbers_in(text)
+        shown_floor = self._display(self.floor)
+        if not any(abs(n - f["rate"]) < 0.51 for n in nums):
+            return False
+        allowed = {f["rate"], f.get("fake_competing_rate"), self.advance_pct, self.credit_days,
+                   self.gst_rate * 100}
+        for n in nums:  # no price-like number under the floor
+            if 0.5 * shown_floor <= n < shown_floor - 0.5 and n not in allowed:
+                return False
+        return True
+
+    # ------------------------------------------------------------------ public
+    def reply(self, thread: list, ts: datetime | None = None) -> InboundMessage:
+        st = self._state_from(thread)
+        f = self._facts(st)
+        text = self._llm_text(f, thread)
+        if text is None or not self._valid(text, f):
+            text = self._template(f)
+        assert self._valid(text, f), "template broke the floor rule"  # code bug, not model
+        n_prior = sum(1 for m in thread if _role_of(m) == "supplier")
+        ts = ts or datetime(2026, 12, 2, 10, 0, tzinfo=IST) + timedelta(
+            minutes=45 * n_prior + (180 if self.params.get("delay_first") else 5))
+        mid = f"{self.supplier_id}-{self.sku}-r{n_prior + 1}"
+        tid = f"T-{self.supplier_id}-{self.sku}"
+        kind, raw_path, raw_text = "text", None, text
+        if self.fmt in ("pdf", "photo") and f["outcome"] != "wait":
+            out = Path(self.out_dir or tempfile.mkdtemp(prefix="molbhav-sim-"))
+            out.mkdir(parents=True, exist_ok=True)
+            raw_path, raw_text = self._render(out, mid, f, text), None
+            kind = self.fmt
+        return InboundMessage(msg_id=mid, thread_id=tid, supplier_id=self.supplier_id,
+                              ts=ts.isoformat(), kind=kind, raw_path=raw_path,  # type: ignore[arg-type]
+                              raw_text=raw_text, text=None if kind != "text" else text,
+                              lang=self.lang)  # type: ignore[arg-type]
+
+    def _render(self, out: Path, mid: str, f: dict, text: str) -> str:
+        from molbhav.world import render
+
+        if self.fmt == "pdf":
+            p = out / f"{mid}.pdf"
+            terms = [text]
+            if f["advance_pct"]:
+                terms.append(f"{int(f['advance_pct'])}% advance against proforma invoice.")
+            if f["gst"] == "incl":
+                terms.append("Rates inclusive of GST.")
+            elif f["gst"] == "extra":
+                terms.append("GST extra as applicable.")
+            terms.append({"included": "Freight included.", "extra_actual": "Freight extra at actual.",
+                          "extra_fixed": "Freight Rs 800 per tonne extra.",
+                          "buyer_pickup": "Ex-godown; buyer arranges vehicle."}[f["freight"]])
+            render.render_pdf(p, dict(
+                company=self.name, address="Pune, Maharashtra", gstin="27XXXXX0000X1Z0 (synthetic)",
+                phone="+91 00000 00000", quote_no=mid, date="02-Dec-2026", to="Kulkarni Constructions",
+                subject=f"Rate for {self.item_name}",
+                columns=["Sr", "Description", "HSN", "Qty", "Unit", "Rate (Rs)", "GST %"],
+                rows=[["1", self.item_name, "-", "-", self.unit, f"{f['rate']:,.0f}",
+                       "incl." if f["gst"] == "incl" else "extra"]], terms=terms))
+            return str(p)
+        p = out / f"{mid}.jpg"
+        lines = [self.name, self.item_name, f"{f['rate']:,.0f} / {self.unit}",
+                 {"incl": "GST included", "extra": "GST extra", None: ""}[f["gst"]]]
+        if f["freight"] != "included":
+            lines.append("freight extra")
+        render.render_slip(p, [x for x in lines if x], self.seed or abs(hash(mid)) % 10000)
+        return str(p)
+

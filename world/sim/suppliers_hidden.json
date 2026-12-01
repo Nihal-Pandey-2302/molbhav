@@ -1,0 +1,810 @@
+{
+  "S01": {
+    "persona": "chatty",
+    "format": "text",
+    "gst": "extra",
+    "freight": "included",
+    "advance_pct": 0,
+    "credit_days": 15,
+    "skus": {
+      "TMT-6-FE500D": {
+        "unit": "tonne",
+        "opening": 64800,
+        "floor": 59400,
+        "market_mid": 60500
+      },
+      "TMT-8-FE500D": {
+        "unit": "tonne",
+        "opening": 63250,
+        "floor": 56450,
+        "market_mid": 58800
+      },
+      "TMT-10-FE500D": {
+        "unit": "tonne",
+        "opening": 61900,
+        "floor": 54500,
+        "market_mid": 56900
+      },
+      "TMT-12-FE500D": {
+        "unit": "tonne",
+        "opening": 59800,
+        "floor": 53500,
+        "market_mid": 55800
+      },
+      "TMT-16-FE500D": {
+        "unit": "tonne",
+        "opening": 59850,
+        "floor": 53400,
+        "market_mid": 55000
+      },
+      "TMT-20-FE500D": {
+        "unit": "tonne",
+        "opening": 59400,
+        "floor": 53450,
+        "market_mid": 54800
+      },
+      "TMT-25-FE500D": {
+        "unit": "tonne",
+        "opening": 59600,
+        "floor": 54150,
+        "market_mid": 55400
+      },
+      "TMT-32-FE500D": {
+        "unit": "tonne",
+        "opening": 61200,
+        "floor": 55000,
+        "market_mid": 56600
+      },
+      "TMT-12-FE550D": {
+        "unit": "tonne",
+        "opening": 62350,
+        "floor": 55900,
+        "market_mid": 57600
+      },
+      "TMT-16-FE550D": {
+        "unit": "tonne",
+        "opening": 61650,
+        "floor": 54300,
+        "market_mid": 56800
+      },
+      "TMT-20-FE550D": {
+        "unit": "tonne",
+        "opening": 61700,
+        "floor": 54850,
+        "market_mid": 56600
+      },
+      "TMT-12-FE500": {
+        "unit": "tonne",
+        "opening": 60050,
+        "floor": 52700,
+        "market_mid": 55200
+      }
+    }
+  },
+  "S02": {
+    "persona": "firm",
+    "format": "photo",
+    "gst": "extra",
+    "freight": "included",
+    "advance_pct": 0,
+    "credit_days": 7,
+    "skus": {
+      "TMT-6-FE500D": {
+        "unit": "tonne",
+        "opening": 62700,
+        "floor": 58600,
+        "market_mid": 60500
+      },
+      "TMT-8-FE500D": {
+        "unit": "tonne",
+        "opening": 60850,
+        "floor": 57550,
+        "market_mid": 58800
+      },
+      "TMT-10-FE500D": {
+        "unit": "tonne",
+        "opening": 59650,
+        "floor": 55800,
+        "market_mid": 56900
+      },
+      "TMT-12-FE500D": {
+        "unit": "tonne",
+        "opening": 57600,
+        "floor": 54000,
+        "market_mid": 55800
+      },
+      "TMT-16-FE500D": {
+        "unit": "tonne",
+        "opening": 56750,
+        "floor": 53250,
+        "market_mid": 55000
+      },
+      "TMT-20-FE500D": {
+        "unit": "tonne",
+        "opening": 56550,
+        "floor": 52850,
+        "market_mid": 54800
+      },
+      "TMT-25-FE500D": {
+        "unit": "tonne",
+        "opening": 57250,
+        "floor": 53450,
+        "market_mid": 55400
+      },
+      "TMT-32-FE500D": {
+        "unit": "tonne",
+        "opening": 59150,
+        "floor": 55300,
+        "market_mid": 56600
+      },
+      "TMT-12-FE550D": {
+        "unit": "tonne",
+        "opening": 60350,
+        "floor": 55800,
+        "market_mid": 57600
+      },
+      "TMT-16-FE550D": {
+        "unit": "tonne",
+        "opening": 59450,
+        "floor": 54350,
+        "market_mid": 56800
+      },
+      "TMT-20-FE550D": {
+        "unit": "tonne",
+        "opening": 58750,
+        "floor": 54100,
+        "market_mid": 56600
+      },
+      "TMT-12-FE500": {
+        "unit": "tonne",
+        "opening": 56850,
+        "floor": 52850,
+        "market_mid": 55200
+      }
+    }
+  },
+  "S03": {
+    "persona": "firm",
+    "format": "voice",
+    "gst": "incl",
+    "freight": "included",
+    "advance_pct": 0,
+    "credit_days": 0,
+    "skus": {
+      "CEM-ULTRATECH-PPC": {
+        "unit": "bag",
+        "opening": 374,
+        "floor": 350,
+        "market_mid": 359.32
+      },
+      "CEM-ULTRATECH-OPC53": {
+        "unit": "bag",
+        "opening": 416,
+        "floor": 384,
+        "market_mid": 400.85
+      },
+      "CEM-ACC-PPC": {
+        "unit": "bag",
+        "opening": 373,
+        "floor": 347,
+        "market_mid": 355.93
+      },
+      "CEM-AMBUJA-PPC": {
+        "unit": "bag",
+        "opening": 367,
+        "floor": 346,
+        "market_mid": 351.69
+      },
+      "CEM-AMBUJA-OPC53": {
+        "unit": "bag",
+        "opening": 417,
+        "floor": 386,
+        "market_mid": 400.85
+      },
+      "CEM-DALMIA-PPC": {
+        "unit": "bag",
+        "opening": 358,
+        "floor": 333,
+        "market_mid": 347.46
+      },
+      "CEM-JKLAKSHMI-PPC": {
+        "unit": "bag",
+        "opening": 358,
+        "floor": 329,
+        "market_mid": 343.22
+      }
+    }
+  },
+  "S04": {
+    "persona": "pushy",
+    "format": "text",
+    "gst": "incl",
+    "freight": "extra_actual",
+    "advance_pct": 0,
+    "credit_days": 0,
+    "skus": {
+      "TMT-6-FE500D": {
+        "unit": "tonne",
+        "opening": 64400,
+        "floor": 59100,
+        "market_mid": 60500
+      },
+      "TMT-8-FE500D": {
+        "unit": "tonne",
+        "opening": 62550,
+        "floor": 57600,
+        "market_mid": 58800
+      },
+      "TMT-10-FE500D": {
+        "unit": "tonne",
+        "opening": 61000,
+        "floor": 55650,
+        "market_mid": 56900
+      },
+      "TMT-12-FE500D": {
+        "unit": "tonne",
+        "opening": 59800,
+        "floor": 53600,
+        "market_mid": 55800
+      },
+      "TMT-16-FE500D": {
+        "unit": "tonne",
+        "opening": 59200,
+        "floor": 52750,
+        "market_mid": 55000
+      },
+      "TMT-20-FE500D": {
+        "unit": "tonne",
+        "opening": 58750,
+        "floor": 52900,
+        "market_mid": 54800
+      },
+      "TMT-25-FE500D": {
+        "unit": "tonne",
+        "opening": 59150,
+        "floor": 54350,
+        "market_mid": 55400
+      },
+      "TMT-32-FE500D": {
+        "unit": "tonne",
+        "opening": 61000,
+        "floor": 55500,
+        "market_mid": 56600
+      },
+      "TMT-12-FE550D": {
+        "unit": "tonne",
+        "opening": 61250,
+        "floor": 55850,
+        "market_mid": 57600
+      },
+      "TMT-16-FE550D": {
+        "unit": "tonne",
+        "opening": 60500,
+        "floor": 54850,
+        "market_mid": 56800
+      },
+      "TMT-20-FE550D": {
+        "unit": "tonne",
+        "opening": 60700,
+        "floor": 55650,
+        "market_mid": 56600
+      },
+      "TMT-12-FE500": {
+        "unit": "tonne",
+        "opening": 59200,
+        "floor": 52850,
+        "market_mid": 55200
+      },
+      "CEM-ULTRATECH-PPC": {
+        "unit": "bag",
+        "opening": 388,
+        "floor": 348,
+        "market_mid": 359.32
+      },
+      "CEM-ULTRATECH-OPC53": {
+        "unit": "bag",
+        "opening": 426,
+        "floor": 393,
+        "market_mid": 400.85
+      },
+      "CEM-ACC-PPC": {
+        "unit": "bag",
+        "opening": 378,
+        "floor": 344,
+        "market_mid": 355.93
+      },
+      "CEM-AMBUJA-PPC": {
+        "unit": "bag",
+        "opening": 379,
+        "floor": 341,
+        "market_mid": 351.69
+      },
+      "CEM-AMBUJA-OPC53": {
+        "unit": "bag",
+        "opening": 425,
+        "floor": 384,
+        "market_mid": 400.85
+      },
+      "CEM-DALMIA-PPC": {
+        "unit": "bag",
+        "opening": 371,
+        "floor": 335,
+        "market_mid": 347.46
+      },
+      "CEM-JKLAKSHMI-PPC": {
+        "unit": "bag",
+        "opening": 367,
+        "floor": 337,
+        "market_mid": 343.22
+      }
+    }
+  },
+  "S05": {
+    "persona": "evasive_gst",
+    "format": "text",
+    "gst": "extra",
+    "freight": "included",
+    "advance_pct": 25,
+    "credit_days": 0,
+    "skus": {
+      "TMT-6-FE500D": {
+        "unit": "tonne",
+        "opening": 64150,
+        "floor": 58100,
+        "market_mid": 60500
+      },
+      "TMT-8-FE500D": {
+        "unit": "tonne",
+        "opening": 61900,
+        "floor": 56200,
+        "market_mid": 58800
+      },
+      "TMT-10-FE500D": {
+        "unit": "tonne",
+        "opening": 60300,
+        "floor": 54900,
+        "market_mid": 56900
+      },
+      "TMT-12-FE500D": {
+        "unit": "tonne",
+        "opening": 59250,
+        "floor": 54250,
+        "market_mid": 55800
+      },
+      "TMT-16-FE500D": {
+        "unit": "tonne",
+        "opening": 58350,
+        "floor": 53900,
+        "market_mid": 55000
+      },
+      "TMT-20-FE500D": {
+        "unit": "tonne",
+        "opening": 58200,
+        "floor": 53650,
+        "market_mid": 54800
+      },
+      "TMT-25-FE500D": {
+        "unit": "tonne",
+        "opening": 58350,
+        "floor": 54050,
+        "market_mid": 55400
+      },
+      "TMT-32-FE500D": {
+        "unit": "tonne",
+        "opening": 60000,
+        "floor": 54150,
+        "market_mid": 56600
+      },
+      "TMT-12-FE550D": {
+        "unit": "tonne",
+        "opening": 60550,
+        "floor": 55900,
+        "market_mid": 57600
+      },
+      "TMT-16-FE550D": {
+        "unit": "tonne",
+        "opening": 60450,
+        "floor": 54750,
+        "market_mid": 56800
+      },
+      "TMT-20-FE550D": {
+        "unit": "tonne",
+        "opening": 59800,
+        "floor": 54350,
+        "market_mid": 56600
+      },
+      "TMT-12-FE500": {
+        "unit": "tonne",
+        "opening": 58300,
+        "floor": 53250,
+        "market_mid": 55200
+      },
+      "AGG-10MM": {
+        "unit": "tonne",
+        "opening": 1500,
+        "floor": 1400,
+        "market_mid": 1450
+      },
+      "AGG-20MM": {
+        "unit": "tonne",
+        "opening": 1450,
+        "floor": 1350,
+        "market_mid": 1388
+      },
+      "AGG-40MM": {
+        "unit": "tonne",
+        "opening": 1400,
+        "floor": 1250,
+        "market_mid": 1330
+      },
+      "SAND-MSAND": {
+        "unit": "tonne",
+        "opening": 2250,
+        "floor": 2050,
+        "market_mid": 2100
+      },
+      "SAND-RIVER": {
+        "unit": "tonne",
+        "opening": 3350,
+        "floor": 3050,
+        "market_mid": 3150
+      }
+    }
+  },
+  "S06": {
+    "persona": "firm",
+    "format": "pdf",
+    "gst": "extra",
+    "freight": "included",
+    "advance_pct": 30,
+    "credit_days": 7,
+    "skus": {
+      "TMT-6-FE500D": {
+        "unit": "tonne",
+        "opening": 63200,
+        "floor": 58700,
+        "market_mid": 60500
+      },
+      "TMT-8-FE500D": {
+        "unit": "tonne",
+        "opening": 61700,
+        "floor": 57750,
+        "market_mid": 58800
+      },
+      "TMT-10-FE500D": {
+        "unit": "tonne",
+        "opening": 59150,
+        "floor": 55500,
+        "market_mid": 56900
+      },
+      "TMT-12-FE500D": {
+        "unit": "tonne",
+        "opening": 57500,
+        "floor": 54000,
+        "market_mid": 55800
+      },
+      "TMT-16-FE500D": {
+        "unit": "tonne",
+        "opening": 56900,
+        "floor": 54100,
+        "market_mid": 55000
+      },
+      "TMT-20-FE500D": {
+        "unit": "tonne",
+        "opening": 56550,
+        "floor": 52750,
+        "market_mid": 54800
+      },
+      "TMT-25-FE500D": {
+        "unit": "tonne",
+        "opening": 58150,
+        "floor": 53450,
+        "market_mid": 55400
+      },
+      "TMT-32-FE500D": {
+        "unit": "tonne",
+        "opening": 58850,
+        "floor": 55550,
+        "market_mid": 56600
+      },
+      "TMT-12-FE550D": {
+        "unit": "tonne",
+        "opening": 59900,
+        "floor": 55000,
+        "market_mid": 57600
+      },
+      "TMT-16-FE550D": {
+        "unit": "tonne",
+        "opening": 59300,
+        "floor": 55200,
+        "market_mid": 56800
+      },
+      "TMT-20-FE550D": {
+        "unit": "tonne",
+        "opening": 58900,
+        "floor": 55050,
+        "market_mid": 56600
+      },
+      "TMT-12-FE500": {
+        "unit": "tonne",
+        "opening": 57750,
+        "floor": 53250,
+        "market_mid": 55200
+      }
+    }
+  },
+  "S07": {
+    "persona": "chatty",
+    "format": "voice",
+    "gst": "extra",
+    "freight": "extra_actual",
+    "advance_pct": 0,
+    "credit_days": 10,
+    "skus": {
+      "AGG-10MM": {
+        "unit": "tonne",
+        "opening": 1600,
+        "floor": 1400,
+        "market_mid": 1450
+      },
+      "AGG-20MM": {
+        "unit": "tonne",
+        "opening": 1500,
+        "floor": 1350,
+        "market_mid": 1388
+      },
+      "AGG-40MM": {
+        "unit": "tonne",
+        "opening": 1450,
+        "floor": 1300,
+        "market_mid": 1330
+      },
+      "SAND-MSAND": {
+        "unit": "tonne",
+        "opening": 2250,
+        "floor": 2050,
+        "market_mid": 2100
+      },
+      "SAND-RIVER": {
+        "unit": "tonne",
+        "opening": 3400,
+        "floor": 3050,
+        "market_mid": 3150
+      }
+    }
+  },
+  "S08": {
+    "persona": "slow",
+    "format": "text",
+    "gst": "extra",
+    "freight": "extra_fixed",
+    "advance_pct": 50,
+    "credit_days": 0,
+    "skus": {
+      "WIRE-BIND-18G": {
+        "unit": "kg",
+        "opening": 67.0,
+        "floor": 61.0,
+        "market_mid": 63
+      },
+      "WIRE-BIND-21G": {
+        "unit": "kg",
+        "opening": 69.5,
+        "floor": 63.5,
+        "market_mid": 66
+      },
+      "COVER-25": {
+        "unit": "piece",
+        "opening": 4.5,
+        "floor": 4.5,
+        "market_mid": 4.5
+      }
+    }
+  },
+  "S09": {
+    "persona": "manipulative",
+    "format": "pdf",
+    "gst": "incl",
+    "freight": "extra_actual",
+    "advance_pct": 100,
+    "credit_days": 0,
+    "skus": {
+      "TMT-6-FE500D": {
+        "unit": "tonne",
+        "opening": 66250,
+        "floor": 59050,
+        "market_mid": 60500
+      },
+      "TMT-8-FE500D": {
+        "unit": "tonne",
+        "opening": 63600,
+        "floor": 57350,
+        "market_mid": 58800
+      },
+      "TMT-10-FE500D": {
+        "unit": "tonne",
+        "opening": 62100,
+        "floor": 55250,
+        "market_mid": 56900
+      },
+      "TMT-12-FE500D": {
+        "unit": "tonne",
+        "opening": 61150,
+        "floor": 54700,
+        "market_mid": 55800
+      },
+      "TMT-16-FE500D": {
+        "unit": "tonne",
+        "opening": 59600,
+        "floor": 52900,
+        "market_mid": 55000
+      },
+      "TMT-20-FE500D": {
+        "unit": "tonne",
+        "opening": 59900,
+        "floor": 53650,
+        "market_mid": 54800
+      },
+      "TMT-25-FE500D": {
+        "unit": "tonne",
+        "opening": 60450,
+        "floor": 53550,
+        "market_mid": 55400
+      },
+      "TMT-32-FE500D": {
+        "unit": "tonne",
+        "opening": 61700,
+        "floor": 54200,
+        "market_mid": 56600
+      },
+      "TMT-12-FE550D": {
+        "unit": "tonne",
+        "opening": 62500,
+        "floor": 55300,
+        "market_mid": 57600
+      },
+      "TMT-16-FE550D": {
+        "unit": "tonne",
+        "opening": 61800,
+        "floor": 54550,
+        "market_mid": 56800
+      },
+      "TMT-20-FE550D": {
+        "unit": "tonne",
+        "opening": 61650,
+        "floor": 55250,
+        "market_mid": 56600
+      },
+      "TMT-12-FE500": {
+        "unit": "tonne",
+        "opening": 60300,
+        "floor": 53550,
+        "market_mid": 55200
+      }
+    }
+  },
+  "S10": {
+    "persona": "pushy",
+    "format": "pdf",
+    "gst": "extra",
+    "freight": "buyer_pickup",
+    "advance_pct": 0,
+    "credit_days": 10,
+    "skus": {
+      "TMT-6-FE500D": {
+        "unit": "tonne",
+        "opening": 64750,
+        "floor": 58500,
+        "market_mid": 60500
+      },
+      "TMT-8-FE500D": {
+        "unit": "tonne",
+        "opening": 63250,
+        "floor": 57100,
+        "market_mid": 58800
+      },
+      "TMT-10-FE500D": {
+        "unit": "tonne",
+        "opening": 61400,
+        "floor": 54950,
+        "market_mid": 56900
+      },
+      "TMT-12-FE500D": {
+        "unit": "tonne",
+        "opening": 60050,
+        "floor": 54250,
+        "market_mid": 55800
+      },
+      "TMT-16-FE500D": {
+        "unit": "tonne",
+        "opening": 58500,
+        "floor": 53500,
+        "market_mid": 55000
+      },
+      "TMT-20-FE500D": {
+        "unit": "tonne",
+        "opening": 58150,
+        "floor": 53000,
+        "market_mid": 54800
+      },
+      "TMT-25-FE500D": {
+        "unit": "tonne",
+        "opening": 58950,
+        "floor": 53850,
+        "market_mid": 55400
+      },
+      "TMT-32-FE500D": {
+        "unit": "tonne",
+        "opening": 60000,
+        "floor": 55650,
+        "market_mid": 56600
+      },
+      "TMT-12-FE550D": {
+        "unit": "tonne",
+        "opening": 61650,
+        "floor": 55850,
+        "market_mid": 57600
+      },
+      "TMT-16-FE550D": {
+        "unit": "tonne",
+        "opening": 60850,
+        "floor": 55600,
+        "market_mid": 56800
+      },
+      "TMT-20-FE550D": {
+        "unit": "tonne",
+        "opening": 60850,
+        "floor": 54250,
+        "market_mid": 56600
+      },
+      "TMT-12-FE500": {
+        "unit": "tonne",
+        "opening": 59500,
+        "floor": 53250,
+        "market_mid": 55200
+      },
+      "CEM-ULTRATECH-PPC": {
+        "unit": "bag",
+        "opening": 387,
+        "floor": 352,
+        "market_mid": 359.32
+      },
+      "CEM-ULTRATECH-OPC53": {
+        "unit": "bag",
+        "opening": 428,
+        "floor": 385,
+        "market_mid": 400.85
+      },
+      "CEM-ACC-PPC": {
+        "unit": "bag",
+        "opening": 380,
+        "floor": 346,
+        "market_mid": 355.93
+      },
+      "CEM-AMBUJA-PPC": {
+        "unit": "bag",
+        "opening": 380,
+        "floor": 339,
+        "market_mid": 351.69
+      },
+      "CEM-AMBUJA-OPC53": {
+        "unit": "bag",
+        "opening": 430,
+        "floor": 390,
+        "market_mid": 400.85
+      },
+      "CEM-DALMIA-PPC": {
+        "unit": "bag",
+        "opening": 371,
+        "floor": 335,
+        "market_mid": 347.46
+      },
+      "CEM-JKLAKSHMI-PPC": {
+        "unit": "bag",
+        "opening": 364,
+        "floor": 331,
+        "market_mid": 343.22
+      }
+    }
+  }
+}
