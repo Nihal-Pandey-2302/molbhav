@@ -103,3 +103,10 @@ def test_rate_for_landed_inverts(target):
     rate = rate_for_landed(line, BUYER, TMT, target)
     line.rate = rate
     assert abs(landed_cost(line, BUYER, TMT).total - target) < 1.5
+
+
+def test_rate_for_landed_never_exceeds_the_target():
+    line = ql(freight="extra_fixed", freight_amount=6000, credit_days=15)
+    for target in (64200.0, 66543.21, 70000.0):
+        line.rate = rate_for_landed(line, BUYER, TMT, target)
+        assert landed_cost(line, BUYER, TMT).total <= target

@@ -2,8 +2,8 @@
 
 - Enquire with every supplier; read each reply; if any needed field is unknown, ASK (never guess).
 - A complete quote at or under the owner's target: ACCEPT, pending the owner's approval.
-- Otherwise COUNTER with an offer that climbs from the target towards the walk-away price in three
-  equal steps, stated in the supplier's own rate unit; mention a competing quote only if a real,
+- Otherwise COUNTER with an offer that starts 4% under the target, then the target, then halfway to
+  the walk-away price (at most three counters), stated in the supplier's own rate unit; mention a competing quote only if a real,
   complete one is cheaper (its landed price, never lower than the real figure).
 - A quote that breaks an owner rule (advance, history on a large order, need-by) is HELD, naming
   the rules; a quote still above walk-away after the last counter is DECLINED; a quote within
@@ -306,10 +306,21 @@ def _ask(state, th, svc, questions, rules, ql, fields=()):
     return state, _record(state, th, d), out
 
 
+LADDER = (-0.04, 0.0, 0.5)  # offer 1: 4% under target; 2: target; 3: halfway to walk-away
+
+
+def _ladder(limits: Limits, k: int) -> float:
+    """Landed price we offer at counter number k (0-based). Never above the walk-away price."""
+    f = LADDER[min(k, len(LADDER) - 1)]
+    gap = limits.walk_away - limits.target
+    v = limits.target * (1 + f) if f < 0 else limits.target + gap * f
+    return round(min(v, limits.walk_away), 2)
+
+
 def _counter(state, th, svc, item, limits, ids, ql):
     w = svc.world
     k = th.counters
-    offer_landed = round(limits.target + (limits.walk_away - limits.target) * k / MAX_COUNTERS, 2)
+    offer_landed = _ladder(limits, k)
     total = th.landed.total
     if offer_landed >= total:
         return _accept(state, th, svc, f"our next offer {offer_landed:,.2f} is not below their "

@@ -82,16 +82,18 @@ def run(args) -> int:
     step_fn, read_only = None, False
     backend = None
     if (args.config in ("baseline", "no_sie") or args.drafter == "llm"
-            or (use_real and args.extract == "grounded")):
+            or (args.extract == "grounded" and (use_real or not args.fixture))):
         from molbhav.agent.llm import get_backend
 
         backend = get_backend(args.llm, args.model, run_id=run_id, label=f"agent:{sid}")
     usage: dict = {}
-    if args.config == "full" and use_real and args.extract == "grounded":
+    real_scenario = not args.fixture and args.scenario_id != "stub"
+    if args.config == "full" and args.extract == "grounded" and (use_real or real_scenario):
         from molbhav.negotiate.frontier_intake import FrontierIntake
-        from molbhav.negotiate.grounded_intake import GroundedIntake
+        from molbhav.negotiate.grounded_intake import GroundedIntake, PassthroughSie
 
-        intake = GroundedIntake(intake, FrontierIntake(backend, world.catalogue))
+        intake = GroundedIntake(intake if use_real else PassthroughSie(),
+                                FrontierIntake(backend, world.catalogue))
     if args.config == "baseline":
         import functools
 

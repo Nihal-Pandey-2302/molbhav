@@ -140,6 +140,8 @@ class GroundedIntake:
         except Exception as exc:  # noqa: BLE001
             rep["errors"].append(f"sie: {type(exc).__name__}: {exc}"[:200])
             sie_lines = []
+        if m.intent is None and self.frontier.intents.get(m.msg_id):
+            m.intent = self.frontier.intents[m.msg_id]  # debug runs without sie's intent model
         for ln in lines:
             ln.sku = None  # matching stays with sie
             rep["dropped"] += [f"{ln.quote_line_id}:{f}" for f in ground(ln, text)]
@@ -160,3 +162,13 @@ class GroundedIntake:
                     rep["disagreements"].append(f"{f.name}: frontier {a!r} vs sie {b!r}")
         self.report[m.msg_id] = rep
         return lines
+
+
+class PassthroughSie:
+    """Debug stand-in for sie's reading when SIE is down: text passes through, nothing else."""
+
+    def read(self, m: InboundMessage) -> InboundMessage:
+        return m
+
+    def extract(self, m: InboundMessage) -> list[QuoteLine]:
+        return []

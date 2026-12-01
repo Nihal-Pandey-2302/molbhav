@@ -101,3 +101,12 @@ def test_quantity_defaults_to_the_enquiry_when_the_quote_omits_it():
                                       freight_amount=6000.0))
     assert "qty_from_enquiry" in d.rules and d.action == "counter"
     assert st.threads["r-s1"].landed.freight == 3000.0  # 6,000 over the 2 tonnes we asked for
+
+
+def test_counter_ladder_starts_under_target_and_stays_within_walk_away():
+    from molbhav.contracts import Limits
+    from molbhav.negotiate.engine import _ladder
+
+    lim = Limits("X", 100000.0, 110000.0)
+    assert [_ladder(lim, k) for k in (0, 1, 2, 3)] == [96000.0, 100000.0, 105000.0, 105000.0]
+    assert all(_ladder(lim, k) <= lim.walk_away for k in range(6))

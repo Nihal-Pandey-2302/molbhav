@@ -163,4 +163,7 @@ def rate_for_landed(line: QuoteLine, buyer: Buyer, item: Item, target_total: flo
             lo = mid
         else:
             hi = mid
-    return round(hi, 2)
+    # the largest paise-rounded rate that does not exceed the target: never a paisa over it
+    import math
+
+    return math.floor(lo * 100) / 100

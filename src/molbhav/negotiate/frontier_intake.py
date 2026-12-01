@@ -25,6 +25,7 @@ the catalogue given; null when unsure."""
 class FrontierIntake:
     def __init__(self, backend, catalogue: dict[str, Item], read_fn=None):
         self.backend, self.catalogue, self._read, self._cache = backend, catalogue, read_fn, {}
+        self.intents: dict = {}
         self.tokens_in = self.tokens_out = 0
 
     def read(self, m: InboundMessage) -> InboundMessage:
@@ -61,6 +62,7 @@ class FrontierIntake:
         except json.JSONDecodeError:
             d = {}
         self._cache[m.msg_id] = d.get("lines", [])
+        self.intents[m.msg_id] = d.get("intent")
         return self.extract(m)
 
     def extract(self, m: InboundMessage) -> list[QuoteLine]:
