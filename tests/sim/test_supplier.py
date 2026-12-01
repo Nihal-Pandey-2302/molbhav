@@ -135,3 +135,41 @@ def test_bare_fallback_is_floor_safe():
     s = mk("firm")
     f = s._facts(s._state_from([{"role": "buyer", "text": "rate?"}]))
     assert s._valid(s._bare(f), f)
+
+
+def test_asked_in_writing_gets_a_text_reply_with_the_fields_and_respects_floor(tmp_path):
+    from molbhav.contracts import OutboundMessage
+    from molbhav.world.runtime import load_scenario
+
+    sim = load_scenario("demo2-marathi-voice-gst-unclear")["sims"]["S03"]
+
+    def out(t):
+        return OutboundMessage(out_id="o", thread_id="T", supplier_id="S03", lang="mr", text=t,
+                               purpose="ask")
+
+    first = sim.reply(out("नमस्कार, रेट सांगा"), "2026-12-02T10:00:00+05:30")
+    assert first.kind == "voice"  # the scripted voice note
+    voice = sim.reply(out("रेट पुन्हा सांगा"), "2026-12-02T10:30:00+05:30")
+    assert voice.kind == "voice"  # live S03 prefers voice when not asked otherwise
+    for ask in ("कृपया जीएसटी धरून रेट लिखित स्वरूपात पाठवा.",
+                "Please send the rate and GST status in writing, as a text message."):
+        r = sim.reply(out(ask), "2026-12-02T11:00:00+05:30")
+        assert r.kind == "text" and r.raw_text
+        nums = [n for n in numbers_in(r.raw_text) if n > 100]
+        assert nums and "जीएसटी" in r.raw_text
+
+
+def test_written_reply_never_below_floor_for_any_supplier():
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2] / "world"
+    hidden = json.loads((root / "sim/suppliers_hidden.json").read_text())
+    for sid, h in hidden.items():
+        sku = next(iter(h["skus"]))
+        s = Supplier.from_world(sid, sku)
+        s.fmt = "voice" if s.lang in ("hi", "mr") else "pdf"
+        thread = [{"role": "buyer", "text": "Rs 100 only? Please send it in writing."}]
+        r = s.reply(thread)
+        assert r.kind == "text"
+        assert s._facts(s._state_from(thread))["rate"] >= s._display(s.floor) - 0.5

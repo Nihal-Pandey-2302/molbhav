@@ -27,6 +27,10 @@ IST = timezone(timedelta(hours=5, minutes=30))
 DEV_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 HAIKU = "claude-haiku-5-5"
 GST_WORDS = ("gst", "जीएसटी", "जी.एस.टी")
+WRITTEN_WORDS = ("in writing", "written", "write it", "text message", "send it as text",
+                 "as a text", "type it", "likhit", "likhkar", "likh kar", "likh ke", "लिखित",
+                 "लिखकर", "लिख कर", "लिहून", "लिखित स्वरूपात", "मेसेज", "संदेश", "text me",
+                 "in text")
 FREIGHT_WORDS = ("freight", "bhada", "bhaada", "भाड़ा", "भाडं", "भाडे", "भाड", "transport",
                  "delivery charge", "loading", "फ्रेट", "वाहतूक")
 ACCEPT_WORDS = ("confirm", "accepted", "we accept", "deal", "go ahead", "place the order",
@@ -349,6 +353,9 @@ class Supplier:
         tid = f"T-{self.supplier_id}-{self.sku}"
         kind, raw_path, raw_text = "text", None, text
         fmt = "text" if (self.fmt == "voice" and self.lang not in ("hi", "mr")) else self.fmt
+        last = next((_text_of(m) for m in reversed(thread) if _role_of(m) == "buyer"), "").lower()
+        if any(w in last for w in WRITTEN_WORDS):  # asked to put it in writing: reply in text
+            fmt = "text"
         if fmt in ("pdf", "photo", "voice") and f["outcome"] != "wait":
             out = Path(self.out_dir or tempfile.mkdtemp(prefix="molbhav-sim-"))
             out.mkdir(parents=True, exist_ok=True)
