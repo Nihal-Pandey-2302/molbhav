@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import threading
 import time
 from pathlib import Path
@@ -98,6 +99,17 @@ class Sie:
             }
         )
 
+    def _retry(self, fn, *args, tries: int = 6, **kw):
+        """The server evicts and reloads models under its memory cap; a call that lands while its
+        model is (un)loading fails with a transient error. Wait and retry those only."""
+        for k in range(tries):
+            try:
+                return fn(*args, **kw)
+            except Exception as e:
+                if k == tries - 1 or not re.search(r"unloading|is loading|MODEL_LOADING", str(e)):
+                    raise
+                time.sleep(10 * (k + 1))
+
     # -- primitives ---------------------------------------------------------------------------
     def encode(
         self,
@@ -122,15 +134,19 @@ class Sie:
             }.items()
             if v is not None
         }
-        res = self._c.encode(model, items, **kw)
+        res = self._retry(self._c.encode, model, items, **kw)
         self._meter("encode", model, 1 if single else len(texts), t0, res)
         return res
 
     def score(self, model: str, query: str, texts: list[str], *, instruction=None):
         t0 = time.time()
         kw = {"instruction": instruction} if instruction else {}
-        res = self._c.score(
-            model, Item(text=query), [Item(text=t, id=str(i)) for i, t in enumerate(texts)], **kw
+        res = self._retry(
+            self._c.score,
+            model,
+            Item(text=query),
+            [Item(text=t, id=str(i)) for i, t in enumerate(texts)],
+            **kw,
         )
         self._meter("score", model, len(texts), t0, res)
         return res
@@ -158,7 +174,7 @@ class Sie:
             }.items()
             if v is not None
         }
-        res = self._c.extract(model, items, **kw)
+        res = self._retry(self._c.extract, model, items, **kw)
         self._meter("extract", model, 1 if single else len(texts), t0, res, labels=labels)
         return res
 
@@ -183,7 +199,7 @@ class Sie:
             }.items()
             if v is not None
         }
-        res = self._c.extract(model, Item(**item), **kw)
+        res = self._retry(self._c.extract, model, Item(**item), **kw)
         self._meter("extract", model, 1, t0, res, input=tag or ",".join(item))
         return res
 
