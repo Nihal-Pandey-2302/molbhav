@@ -68,3 +68,16 @@ digit on purpose).
   `uv run --group tts molbhav world voices --engine parler` (prints what is missing; not yet run).
   Each voice label records engine and licence in `labels.json` under `tts`.
 - Simulator voice replies speak numbers as words (`src/molbhav/world/numwords.py`).
+
+## Additions for the 69-message set (2026-12-02)
+
+- English voice inputs: Piper `en_US-libritts_r-medium` (LibriTTS-R, **CC BY 4.0**, https://www.openslr.org/141/),
+  US accent, random speaker per file (no Indian-accent English voice with a usable licence was
+  found). Attribute as "English TTS: LibriTTS-R via Piper, CC BY 4.0".
+- "Hinglish" voice inputs are the Hindi voice (CC BY-NC-SA, **dev only**) reading Hinglish written
+  in Devanagari; each such label carries a `*_voice_dev_only_licence` tag and `tts.licence`.
+- Hindi and Marathi PDFs are image-only (scanned style) PDFs drawn with Noto Sans Devanagari
+  (OFL) and DejaVu Sans (Bitstream Vera licence), so conjuncts shape correctly; their text must
+  come from Docling/OCR. English and Hinglish PDFs have a text layer (reportlab).
+- Numbers written in words: English/Hindi/Marathi spelled out; for Hinglish text the
+  "55 hazaar 800" style (tag `number_hazaar_style`), and all voice inputs.

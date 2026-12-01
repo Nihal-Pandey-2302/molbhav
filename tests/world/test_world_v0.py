@@ -52,7 +52,17 @@ def test_labelled_inputs():
             text = (sc / "inputs" / l["file"]).read_text().strip()
             for sp in l["spans"].values():
                 assert text[sp["start"]:sp["end"]] == sp["text"]
-    assert kinds == {"text": 9, "pdf": 4, "photo": 4, "voice": 4}
+    assert len(labels) >= 60 and min(kinds.values()) >= 14 and set(kinds) == {
+        "text", "pdf", "photo", "voice"}
+    langs = {}
+    for l in labels:
+        langs[(l["kind"], l["lang"])] = langs.get((l["kind"], l["lang"]), 0) + 1
+    assert all(langs.get((k, g), 0) >= 2 for k in kinds for g in ("en", "hinglish", "hi", "mr"))
     hard = {t for l in labels for t in l["tags"]}
     assert {"gst_not_stated", "freight_extra_actual", "rate_per_kg_for_tonne_item",
-            "price_changes_in_thread", "ambiguous_item", "prompt_injection"} <= hard
+            "price_changes_in_thread", "ambiguous_item", "prompt_injection",
+            "number_in_words"} <= hard
+    assert sum("gst_not_stated" in l["tags"] for l in labels) >= 12
+    for l in labels:  # a label that says "ask" must not claim a value for that field
+        for f in l["must_ask"]:
+            assert l["lines"][0][{"sku": "sku", "gst_included": "gst_included"}[f]] is None

@@ -1,7 +1,7 @@
 {
   "scenario_id": "s00-labelled",
   "kind": "labelled_inputs",
-  "description": "20 supplier inputs (21 messages: L07 is a two-message thread) across text, PDF, photo and voice; true QuoteLine fields in labels.json.",
+  "description": "69 labelled supplier messages across text, PDF, photo and voice in Hindi, Marathi, Hinglish and English; true QuoteLine fields in labels.json. L01-L20 are the original set; M01+ were added for per-format, per-language numbers.",
   "inputs_dir": "world/scenarios/s00-labelled/inputs",
   "manifest": "inputs/manifest.json",
   "labels": "labels.json",

@@ -309,7 +309,10 @@ def main() -> None:
                        "PDF, photo and voice; true QuoteLine fields in labels.json.",
         "inputs_dir": "world/scenarios/s00-labelled/inputs", "manifest": "inputs/manifest.json",
         "labels": "labels.json", "as_of": "2026-12-02"}, indent=2) + "\n")
-    print(f"{len(labels)} messages: " + ", ".join(
+    from molbhav.world import build_more
+
+    build_more.main()
+    print(f"{len(labels)} original messages: " + ", ".join(
         f"{k}={sum(1 for l in labels if l['kind'] == k)}" for k in ("text", "pdf", "photo", "voice")))
 
 

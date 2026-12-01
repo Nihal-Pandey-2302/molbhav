@@ -65,6 +65,104 @@ def render_pdf(path: Path, spec: dict) -> None:
     doc.build(el)
 
 
+# ---------------------------------------------------------------- image-only PDF (scanned style)
+LATIN = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+LATIN_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+DEVA_B = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf"
+
+
+def _runs(text: str) -> list[tuple[bool, str]]:
+    out: list[tuple[bool, str]] = []
+    for ch in text:
+        deva = "\u0900" <= ch <= "\u097f"
+        if ch in " ,.:-()/%+&|" and out:
+            deva = out[-1][0]  # punctuation and spaces stick to the neighbouring run
+        if out and out[-1][0] == deva:
+            out[-1] = (deva, out[-1][1] + ch)
+        else:
+            out.append((deva, ch))
+    return out
+
+
+def _mixed_len(text: str, size: int, bold: bool = False) -> float:
+    n = 0.0
+    for deva, run in _runs(text):
+        f = ImageFont.truetype((DEVA_B if bold else DEVA) if deva else (LATIN_B if bold else LATIN), size)
+        n += f.getlength(run)
+    return n
+
+
+def _draw_mixed(d: ImageDraw.ImageDraw, x: float, y: float, text: str, size: int,
+                bold: bool = False, fill=(20, 20, 20)) -> None:
+    for deva, run in _runs(text):
+        f = ImageFont.truetype((DEVA_B if bold else DEVA) if deva else (LATIN_B if bold else LATIN), size)
+        d.text((x, y), run, font=f, fill=fill)
+        x += f.getlength(run)
+
+
+def render_pdf_image(path: Path, spec: dict, seed: int = 0) -> None:
+    """A quotation as a scanned page (image inside a PDF): used where Devanagari must shape right."""
+    rnd = random.Random(seed)
+    W, H = 1240, 1754
+    img = Image.new("RGB", (W, H), (252, 252, 250))
+    d = ImageDraw.Draw(img)
+    y = 80
+    _draw_mixed(d, 80, y, spec["company"], 54, True, (31, 58, 95)); y += 80
+    _draw_mixed(d, 80, y, f"{spec['address']}   GSTIN: {spec['gstin']}   Ph: {spec['phone']}", 24); y += 40
+    d.line([(80, y), (W - 80, y)], fill=(31, 58, 95), width=3); y += 30
+    _draw_mixed(d, 80, y, f"{spec['title']}   No: {spec['quote_no']}   {spec['date']}", 30, True); y += 50
+    _draw_mixed(d, 80, y, spec["to"], 28); y += 60
+    xs = [80, 160, 640, 760, 860, 960, 1100]
+    cols = spec["columns"]
+    d.rectangle([80, y, W - 80, y + 54], fill=(223, 230, 238))
+    for x, c in zip(xs, cols):
+        _draw_mixed(d, x + 6, y + 10, c, 24, True)
+    y += 54
+    for row in spec["rows"]:
+        for x, c in zip(xs, row):
+            _draw_mixed(d, x + 6, y + 12, c, 25)
+        d.line([(80, y + 58), (W - 80, y + 58)], fill=(150, 150, 150), width=1)
+        y += 58
+    y += 40
+    _draw_mixed(d, 80, y, spec["terms_title"], 28, True); y += 46
+    for i, t in enumerate(spec["terms"], 1):
+        for k, ln in enumerate(_wrap_plain(f"{i}. {t}", 26, W - 200)):
+            _draw_mixed(d, 100, y, ln, 26); y += 38
+    y += 60
+    _draw_mixed(d, W - 560, y, spec["signoff"], 26)
+    arr = np.asarray(img.rotate(rnd.uniform(-0.6, 0.6), fillcolor=(252, 252, 250))).astype(np.int16)
+    arr = np.clip(arr + np.random.default_rng(seed).normal(0, 3, arr.shape), 0, 255).astype(np.uint8)
+    Image.fromarray(arr).save(path, "PDF", resolution=150.0)
+
+
+def _wrap_plain(text: str, size: int, width: float) -> list[str]:
+    out, cur = [], ""
+    for w in text.split():
+        t = f"{cur} {w}".strip()
+        if _mixed_len(t, size) > width and cur:
+            out.append(cur)
+            cur = w
+        else:
+            cur = t
+    return out + ([cur] if cur else [])
+
+
+def _wrap(lines: list[str], font_name: str, size: int, width: float) -> list[str]:
+    f = ImageFont.truetype(str(FONTS / font_name), size)
+    out = []
+    for text in lines:
+        cur = ""
+        for w in text.split():
+            t = f"{cur} {w}".strip()
+            if f.getlength(t) > width and cur:
+                out.append(cur)
+                cur = w
+            else:
+                cur = t
+        out.append(cur)
+    return out
+
+
 # ---------------------------------------------------------------- handwritten slip photo
 def render_slip(path: Path, lines: list[str], seed: int, ink: str = "blue",
                 header: str | None = None) -> None:
@@ -82,7 +180,7 @@ def render_slip(path: Path, lines: list[str], seed: int, ink: str = "blue",
     col = {"blue": (28, 48, 130), "black": (30, 30, 34), "dark": (50, 40, 90)}[ink]
     font_name = rnd.choice(["Kalam-Regular.ttf", "Kalam-Light.ttf"])
     y = 70
-    all_lines = ([header] if header else []) + lines
+    all_lines = ([header] if header else []) + _wrap(lines, font_name, 40, W - 200)
     for i, text in enumerate(all_lines):
         size = rnd.randint(36, 44) if i else 30
         f = ImageFont.truetype(str(FONTS / font_name), size)
@@ -117,9 +215,10 @@ def synth_piper(text: str, lang: str, rnd: random.Random) -> tuple[np.ndarray, i
     from piper import PiperVoice
     from piper.config import SynthesisConfig
 
-    model = {"hi": "hi_IN-pratham-medium", "mr": "mr_IN-google-medium"}[lang]
+    model = {"hi": "hi_IN-pratham-medium", "mr": "mr_IN-google-medium",
+             "en": "en_US-libritts_r-medium"}[lang]
     voice = PiperVoice.load(PIPER / f"{model}.onnx")
-    speaker = rnd.randrange(9) if lang == "mr" else None
+    speaker = {"mr": rnd.randrange(9), "en": rnd.randrange(904)}.get(lang)
     cfg = SynthesisConfig(speaker_id=speaker) if speaker is not None else None
     tmp = Path(tempfile.mkstemp(suffix=".wav")[1])
     with wave.open(str(tmp), "wb") as w:
@@ -129,8 +228,8 @@ def synth_piper(text: str, lang: str, rnd: random.Random) -> tuple[np.ndarray, i
         pcm = np.frombuffer(r.readframes(r.getnframes()), dtype=np.int16).astype(np.float32)
     tmp.unlink()
     return pcm / 32768.0, sr, {"engine": "piper", "model": model, "speaker_id": speaker,
-                               "licence": "CC BY-NC-SA 4.0 (dev only)" if lang == "hi"
-                               else "CC BY-SA 4.0 (OpenSLR 64)"}
+                               "licence": {"hi": "CC BY-NC-SA 4.0 (dev only)", "mr": "CC BY-SA 4.0 (OpenSLR 64)",
+                                           "en": "CC BY 4.0 (LibriTTS-R, US accent)"}[lang]}
 
 
 def synth_parler(text: str, lang: str, rnd: random.Random) -> tuple[np.ndarray, int, dict]:

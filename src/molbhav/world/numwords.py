@@ -60,3 +60,18 @@ def spoken(text: str, lang: str) -> str:
 
     text = text.replace("+", " ").replace("%", " प्रतिशत").replace("Rs", "रुपये")
     return re.sub(r"\s+", " ", _NUM.sub(sub, text)).strip()
+
+
+_EN1 = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+        "fifteen sixteen seventeen eighteen nineteen").split()
+_EN10 = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+
+
+def words_en(n: int) -> str:
+    if n < 20:
+        return _EN1[n]
+    if n < 100:
+        return _EN10[n // 10] + (f" {_EN1[n % 10]}" if n % 10 else "")
+    if n < 1000:
+        return f"{_EN1[n // 100]} hundred" + (f" {words_en(n % 100)}" if n % 100 else "")
+    return f"{words_en(n // 1000)} thousand" + (f" {words_en(n % 1000)}" if n % 1000 else "")
