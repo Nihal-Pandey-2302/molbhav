@@ -1,0 +1,128 @@
+[
+  {
+    "msg_id": "L15",
+    "kind": "photo",
+    "supplier_id": "S01",
+    "lang": "en",
+    "file": "L15.jpg",
+    "synthetic": true,
+    "tags": [
+      "photo",
+      "latin_handwriting",
+      "freight_extra_actual",
+      "looks_cheapest"
+    ],
+    "lines": [
+      {
+        "raw_item": "TMT 12mm Fe500D",
+        "sku": "TMT-12-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 55400,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "L15-1",
+        "supplier_id": "S01"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "55,400 / ton",
+      "gst_included": "GST 18% extra",
+      "freight": "freight extra"
+    },
+    "slip_text": [
+      "Shree Ganesh Steel",
+      "TMT 12mm Fe500D",
+      "55,400 / ton",
+      "GST 18% extra",
+      "freight extra",
+      "(Hadapsar site)"
+    ],
+    "rendered_with": "PIL, Kalam handwriting font, rotation/shadow/blur/JPEG"
+  },
+  {
+    "msg_id": "D3-S02",
+    "kind": "text",
+    "supplier_id": "S02",
+    "lang": "hinglish",
+    "file": "D3-S02.txt",
+    "synthetic": true,
+    "tags": [
+      "delivered_price"
+    ],
+    "lines": [
+      {
+        "raw_item": "12 sutta saria Fe500D",
+        "sku": "TMT-12-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 55900,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 7,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "D3-S02-1",
+        "supplier_id": "S02"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "55,900 per ton",
+      "gst_included": "GST alag",
+      "freight": "Delivery free",
+      "credit_days": "7 din credit"
+    },
+    "spans": {
+      "rate": {
+        "msg_id": "D3-S02",
+        "start": 22,
+        "end": 36,
+        "text": "55,900 per ton"
+      },
+      "gst_included": {
+        "msg_id": "D3-S02",
+        "start": 38,
+        "end": 46,
+        "text": "GST alag"
+      },
+      "freight": {
+        "msg_id": "D3-S02",
+        "start": 48,
+        "end": 61,
+        "text": "Delivery free"
+      },
+      "credit_days": {
+        "msg_id": "D3-S02",
+        "start": 76,
+        "end": 88,
+        "text": "7 din credit"
+      }
+    },
+    "transcript": "12 sutta saria Fe500D 55,900 per ton, GST alag. Delivery free Hadapsar tak, 7 din credit."
+  }
+]

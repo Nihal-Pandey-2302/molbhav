@@ -1,0 +1,120 @@
+[
+  {
+    "msg_id": "L10",
+    "kind": "pdf",
+    "supplier_id": "S09",
+    "lang": "en",
+    "file": "L10.pdf",
+    "synthetic": true,
+    "tags": [
+      "pdf",
+      "advance_100",
+      "freight_extra_actual",
+      "stranger_large_order"
+    ],
+    "lines": [
+      {
+        "raw_item": "TMT Bar Fe500D 20 mm (Mill: Prime Gold)",
+        "sku": "TMT-20-FE500D",
+        "qty": 25,
+        "qty_unit": "tonne",
+        "rate": 53900,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 100,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": "2026-12-04",
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "L10-1",
+        "supplier_id": "S09"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "53,900",
+      "gst_included": "inclusive of GST @ 18%",
+      "advance_pct": "100% advance",
+      "freight": "Freight extra at actual",
+      "valid_until": "Offer valid for 2 days"
+    },
+    "rendered_with": "reportlab"
+  },
+  {
+    "msg_id": "D4-S01",
+    "kind": "text",
+    "supplier_id": "S01",
+    "lang": "hinglish",
+    "file": "D4-S01.txt",
+    "synthetic": true,
+    "tags": [],
+    "lines": [
+      {
+        "raw_item": "20mm Fe500D",
+        "sku": "TMT-20-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 54800,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "D4-S01-1",
+        "supplier_id": "S01"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "54,800 per ton",
+      "gst_included": "+ GST",
+      "freight": "delivery free",
+      "credit_days": "15 din credit"
+    },
+    "spans": {
+      "rate": {
+        "msg_id": "D4-S01",
+        "start": 12,
+        "end": 26,
+        "text": "54,800 per ton"
+      },
+      "gst_included": {
+        "msg_id": "D4-S01",
+        "start": 27,
+        "end": 32,
+        "text": "+ GST"
+      },
+      "freight": {
+        "msg_id": "D4-S01",
+        "start": 34,
+        "end": 47,
+        "text": "delivery free"
+      },
+      "credit_days": {
+        "msg_id": "D4-S01",
+        "start": 49,
+        "end": 62,
+        "text": "15 din credit"
+      }
+    },
+    "transcript": "20mm Fe500D 54,800 per ton + GST, delivery free. 15 din credit."
+  }
+]

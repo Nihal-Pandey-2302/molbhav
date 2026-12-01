@@ -1,0 +1,202 @@
+[
+  {
+    "msg_id": "L01",
+    "kind": "text",
+    "supplier_id": "S01",
+    "lang": "hinglish",
+    "file": "L01.txt",
+    "synthetic": true,
+    "tags": [],
+    "lines": [
+      {
+        "raw_item": "12 sutta saria (Fe500D)",
+        "sku": "TMT-12-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 55800,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": "2026-12-03",
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "L01-1",
+        "supplier_id": "S01"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "55,800 per ton",
+      "gst_included": "GST alag se 18%",
+      "freight": "delivery free",
+      "credit_days": "15 din credit",
+      "valid_until": "Kal tak valid"
+    },
+    "spans": {
+      "rate": {
+        "msg_id": "L01",
+        "start": 48,
+        "end": 62,
+        "text": "55,800 per ton"
+      },
+      "gst_included": {
+        "msg_id": "L01",
+        "start": 68,
+        "end": 83,
+        "text": "GST alag se 18%"
+      },
+      "freight": {
+        "msg_id": "L01",
+        "start": 103,
+        "end": 116,
+        "text": "delivery free"
+      },
+      "credit_days": {
+        "msg_id": "L01",
+        "start": 118,
+        "end": 131,
+        "text": "15 din credit"
+      },
+      "valid_until": {
+        "msg_id": "L01",
+        "start": 142,
+        "end": 155,
+        "text": "Kal tak valid"
+      }
+    },
+    "transcript": "Bhaiya namaste. 12 sutta saria (Fe500D) ka rate 55,800 per ton hai, GST alag se 18%. Hadapsar site tak delivery free. 15 din credit de denge. Kal tak valid hai."
+  },
+  {
+    "msg_id": "L02",
+    "kind": "text",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "L02.txt",
+    "synthetic": true,
+    "tags": [
+      "freight_extra_actual"
+    ],
+    "lines": [
+      {
+        "raw_item": "12 एमएम सरिया फे 500डी",
+        "sku": "TMT-12-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 61500,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "L02-1",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "61,500 रुपये प्रति टन",
+      "gst_included": "जीएसटी सहित",
+      "freight": "भाड़ा अलग से जो लगेगा",
+      "credit_days": "पेमेंट डिलीवरी पर"
+    },
+    "spans": {
+      "rate": {
+        "msg_id": "L02",
+        "start": 41,
+        "end": 62,
+        "text": "61,500 रुपये प्रति टन"
+      },
+      "gst_included": {
+        "msg_id": "L02",
+        "start": 64,
+        "end": 75,
+        "text": "जीएसटी सहित"
+      },
+      "freight": {
+        "msg_id": "L02",
+        "start": 77,
+        "end": 98,
+        "text": "भाड़ा अलग से जो लगेगा"
+      },
+      "credit_days": {
+        "msg_id": "L02",
+        "start": 113,
+        "end": 130,
+        "text": "पेमेंट डिलीवरी पर"
+      }
+    },
+    "transcript": "नमस्ते सर। 12 एमएम सरिया फे 500डी का भाव 61,500 रुपये प्रति टन, जीएसटी सहित। भाड़ा अलग से जो लगेगा वो देना होगा। पेमेंट डिलीवरी पर।"
+  },
+  {
+    "msg_id": "L13",
+    "kind": "photo",
+    "supplier_id": "S02",
+    "lang": "mr",
+    "file": "L13.jpg",
+    "synthetic": true,
+    "tags": [
+      "photo",
+      "devanagari_handwriting",
+      "mixed_numerals"
+    ],
+    "lines": [
+      {
+        "raw_item": "१२ एमएम सळई Fe500D",
+        "sku": "TMT-12-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 55700,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "L13-1",
+        "supplier_id": "S02"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "रेट ५५७०० /- टन",
+      "gst_included": "GST अलग",
+      "freight": "डिलिव्हरी फ्री (पुणे)"
+    },
+    "slip_text": [
+      "जगदंबा आयर्न & स्टील",
+      "१२ एमएम सळई Fe500D",
+      "रेट ५५७०० /- टन",
+      "GST अलग",
+      "डिलिव्हरी फ्री (पुणे)"
+    ],
+    "rendered_with": "PIL, Kalam handwriting font, rotation/shadow/blur/JPEG"
+  }
+]

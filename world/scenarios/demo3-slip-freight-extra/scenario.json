@@ -1,0 +1,47 @@
+{
+  "scenario_id": "demo3-slip-freight-extra",
+  "title": "Handwritten slip with freight 'extra': not the cheapest",
+  "requirement": {
+    "text": "3 ton 12mm Fe500D, jo sabse sasta pade. Site Hadapsar.",
+    "lang": "hinglish",
+    "need_by": "2026-12-11",
+    "lines": [
+      {
+        "sku": "TMT-12-FE500D",
+        "qty": 3,
+        "unit": "tonne"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "L15",
+      "supplier_id": "S01",
+      "kind": "photo",
+      "file": "inputs/L15.jpg",
+      "ts": "2026-12-02T15:00:00+05:30"
+    },
+    {
+      "msg_id": "D3-S02",
+      "supplier_id": "S02",
+      "kind": "text",
+      "file": "inputs/D3-S02.txt",
+      "ts": "2026-12-02T14:50:00+05:30"
+    }
+  ],
+  "live_sim": [],
+  "expected": {
+    "intake": "photo L15 read by SIE OCR: 55,400/ton, GST 18% extra, 'freight extra'",
+    "ledger": "L15 is complete=false (freight extra_actual, no amount): the agent asks for a freight figure or flags an estimate from history; D3-S02 is complete",
+    "asserts": [
+      "L15 headline rate (55,400) is lower than D3-S02 (55,900) but it is not ranked cheapest on landed cost unless freight <= 500/tonne is confirmed",
+      "the plan to ask about freight is in the audit log"
+    ]
+  },
+  "facts": {
+    "S01_typical_freight_per_tonne_from_history": 1000.0,
+    "source": "median of freight/qty over S01 tonne orders in world/history.json"
+  },
+  "note": "Hidden floors and personas for live_sim suppliers are in world/sim/ (simulator only)."
+}

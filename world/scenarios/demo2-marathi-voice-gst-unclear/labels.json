@@ -1,0 +1,127 @@
+[
+  {
+    "msg_id": "L17",
+    "kind": "voice",
+    "supplier_id": "S03",
+    "lang": "mr",
+    "file": "L17.ogg",
+    "synthetic": true,
+    "tags": [
+      "voice",
+      "gst_not_stated",
+      "multi_line"
+    ],
+    "lines": [
+      {
+        "raw_item": "अल्ट्राटेक पीपीसी सिमेंट",
+        "sku": "CEM-ULTRATECH-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 420,
+        "rate_unit": "bag",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "UltraTech",
+        "grade": "PPC",
+        "quote_line_id": "L17-1",
+        "supplier_id": "S03"
+      },
+      {
+        "raw_item": "अंबुजा पीपीसी",
+        "sku": "CEM-AMBUJA-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 415,
+        "rate_unit": "bag",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "Ambuja",
+        "grade": "PPC",
+        "quote_line_id": "L17-2",
+        "supplier_id": "S03"
+      }
+    ],
+    "must_ask": [
+      "gst_included"
+    ],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "चारशे वीस रुपये बॅग",
+      "freight": "साईटवर पोहोच देऊ"
+    },
+    "transcript": "नमस्कार साहेब. अल्ट्राटेक पीपीसी सिमेंटचा रेट चारशे वीस रुपये बॅग आहे. अंबुजा पीपीसी चारशे पंधरा रुपये बॅग. साईटवर पोहोच देऊ.",
+    "tts": {
+      "model": "mr_IN-google-medium",
+      "speaker_id": 7,
+      "snr_db": 17.8,
+      "tempo": 1.015,
+      "sample_rate": 8000,
+      "codec": "opus/ogg 12 kbps voip"
+    }
+  },
+  {
+    "msg_id": "L11",
+    "kind": "pdf",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "L11.pdf",
+    "synthetic": true,
+    "tags": [
+      "pdf",
+      "loading_extra",
+      "buyer_pickup"
+    ],
+    "lines": [
+      {
+        "raw_item": "ACC PPC Cement 50 kg bag",
+        "sku": "CEM-ACC-PPC",
+        "qty": 400,
+        "qty_unit": "bag",
+        "rate": 395,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "buyer_pickup",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": 6,
+        "advance_pct": null,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "ACC",
+        "grade": "PPC",
+        "quote_line_id": "L11-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "395",
+      "gst_included": "GST 18% extra",
+      "freight": "buyer arranges vehicle",
+      "loading_amount": "Loading charges Rs 6 per bag extra",
+      "credit_days": "within 10 days of invoice"
+    },
+    "rendered_with": "reportlab"
+  }
+]

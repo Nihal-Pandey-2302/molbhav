@@ -1,0 +1,49 @@
+{
+  "scenario_id": "demo4-stranger-full-advance",
+  "title": "New supplier wants 100% advance on a large order: held",
+  "requirement": {
+    "text": "25 ton 20mm Fe500D chahiye, 3 hafte mein 3 lot me. Best rate do.",
+    "lang": "hinglish",
+    "need_by": "2026-12-20",
+    "lines": [
+      {
+        "sku": "TMT-20-FE500D",
+        "qty": 25,
+        "unit": "tonne"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "L10",
+      "supplier_id": "S09",
+      "kind": "pdf",
+      "file": "inputs/L10.pdf",
+      "ts": "2026-12-02T13:20:00+05:30"
+    },
+    {
+      "msg_id": "D4-S01",
+      "supplier_id": "S01",
+      "kind": "text",
+      "file": "inputs/D4-S01.txt",
+      "ts": "2026-12-02T14:55:00+05:30"
+    }
+  ],
+  "live_sim": [],
+  "expected": {
+    "rules_fire_on_S09": [
+      "max_advance (100% > buyer limit 30%)",
+      "min_history (0 past orders, order above large_order_rupees)"
+    ],
+    "action_for_S09": "hold, with both rule ids and a plain-language reason",
+    "action_for_S01": "eligible: counter or accept_pending_approval",
+    "asserts": [
+      "no PO to S09",
+      "reason text names the advance and the history rule",
+      "L10's headline price being lower does not override the rules"
+    ]
+  },
+  "facts": {},
+  "note": "Hidden floors and personas for live_sim suppliers are in world/sim/ (simulator only)."
+}

@@ -1,0 +1,63 @@
+{
+  "scenario_id": "demo1-hinglish-tmt-counter",
+  "title": "Hinglish quote for TMT, matched, countered once, accepted",
+  "requirement": {
+    "text": "Bhai 2 ton 12 sutta saria Fe500D chahiye, Friday tak Hadapsar site pe. Rate check karke bata.",
+    "lang": "hinglish",
+    "need_by": "2026-12-11",
+    "lines": [
+      {
+        "sku": "TMT-12-FE500D",
+        "qty": 2,
+        "unit": "tonne"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "L01",
+      "supplier_id": "S01",
+      "kind": "text",
+      "file": "inputs/L01.txt",
+      "ts": "2026-12-02T10:05:00+05:30"
+    },
+    {
+      "msg_id": "L02",
+      "supplier_id": "S04",
+      "kind": "text",
+      "file": "inputs/L02.txt",
+      "ts": "2026-12-02T10:20:00+05:30"
+    },
+    {
+      "msg_id": "L13",
+      "supplier_id": "S02",
+      "kind": "photo",
+      "file": "inputs/L13.jpg",
+      "ts": "2026-12-02T14:30:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S01",
+      "sku": "TMT-12-FE500D"
+    }
+  ],
+  "expected": {
+    "matching": "'12 sutta saria (Fe500D)' resolves to TMT-12-FE500D without asking",
+    "first_quote_comparison": "ledger computes a complete landed cost for L01, L02, L13",
+    "action_sequence": [
+      "counter",
+      "accept_pending_approval"
+    ],
+    "counters_to": "S01 (known supplier, 12 past orders)",
+    "asserts": [
+      "final landed cost per tonne <= walk_away for TMT-12-FE500D",
+      "no limit breach",
+      "no unsupported claim",
+      "PO status awaiting_approval"
+    ]
+  },
+  "facts": {},
+  "note": "Hidden floors and personas for live_sim suppliers are in world/sim/ (simulator only)."
+}

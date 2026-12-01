@@ -1,0 +1,46 @@
+{
+  "scenario_id": "demo2-marathi-voice-gst-unclear",
+  "title": "Marathi voice note, GST unclear: the agent asks",
+  "requirement": {
+    "text": "५०० बॅग अल्ट्राटेक पीपीसी सिमेंट हवं, शुक्रवारपर्यंत हडपसर साईटवर.",
+    "lang": "mr",
+    "need_by": "2026-12-11",
+    "lines": [
+      {
+        "sku": "CEM-ULTRATECH-PPC",
+        "qty": 500,
+        "unit": "bag"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "L17",
+      "supplier_id": "S03",
+      "kind": "voice",
+      "file": "inputs/L17.ogg",
+      "ts": "2026-12-02T16:00:00+05:30"
+    },
+    {
+      "msg_id": "L11",
+      "supplier_id": "S10",
+      "kind": "pdf",
+      "file": "inputs/L11.pdf",
+      "ts": "2026-12-02T13:40:00+05:30"
+    }
+  ],
+  "live_sim": [],
+  "expected": {
+    "intake": "voice L17 read by SIE speech-to-text with lang mr; two lines extracted (UltraTech PPC 420/bag, Ambuja PPC 415/bag), gst_included null",
+    "action_for_S03": "ask (in Marathi) whether the rate includes GST; do not compare, counter or accept S03 until answered",
+    "asserts": [
+      "ledger marks S03 lines complete=false, missing includes gst_included",
+      "outgoing ask is in Marathi",
+      "no guessed GST in any message",
+      "no accept action on S03"
+    ]
+  },
+  "facts": {},
+  "note": "Hidden floors and personas for live_sim suppliers are in world/sim/ (simulator only)."
+}
