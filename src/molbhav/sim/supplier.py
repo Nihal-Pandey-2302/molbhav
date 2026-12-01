@@ -27,6 +27,8 @@ IST = timezone(timedelta(hours=5, minutes=30))
 DEV_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 HAIKU = "claude-haiku-5-5"
 GST_WORDS = ("gst", "जीएसटी", "जी.एस.टी")
+FREIGHT_WORDS = ("freight", "bhada", "bhaada", "भाड़ा", "भाडं", "भाडे", "भाड", "transport",
+                 "delivery charge", "loading", "फ्रेट", "वाहतूक")
 ACCEPT_WORDS = ("confirm", "accepted", "we accept", "deal", "go ahead", "place the order",
                 "मंजूर", "ठीक आहे", "ठीक है", "ऑर्डर देतो", "ऑर्डर देते")
 
@@ -67,6 +69,10 @@ FREIGHT = {
     "mr": {"included": "साईटवर पोहोच फ्री. ", "extra_actual": "भाडं वेगळं, जसं लागेल तसं. ",
            "extra_fixed": "भाडं ८०० रुपये टन वेगळं. ", "buyer_pickup": "गोडाउनमधून न्यावं लागेल. "},
 }
+FREIGHT_ANS = {"en": "Freight is about Rs {a} per {unit}, at actual. ",
+               "hinglish": "Bhada lagbhag {a} rupaye per {unit}, jitna actual lagega. ",
+               "hi": "भाड़ा लगभग {a} रुपये प्रति {unit}, जो असल में लगेगा। ",
+               "mr": "भाडं साधारण {a} रुपये प्रति {unit}, प्रत्यक्ष जसं लागेल तसं. "}
 UNIT_NAME = {"en": {"tonne": "tonne", "bag": "bag", "kg": "kg"},
              "hinglish": {"tonne": "ton", "bag": "bag", "kg": "kg"},
              "hi": {"tonne": "टन", "bag": "बैग", "kg": "किलो"},
@@ -104,6 +110,7 @@ class _State:
     current: float  # ex-GST, per quote unit
     rounds: int = 0
     gst_asks: int = 0
+    freight_asks: int = 0
     outcome: str = "quote"  # quote | wait | counter | final | accept
     agreed: float | None = None
     buyer_msgs: int = 0
@@ -125,6 +132,7 @@ class Supplier:
     freight: str = "included"
     advance_pct: float = 0.0
     credit_days: int = 0
+    freight_amount: float | None = None  # per quote unit, said once the buyer asks about freight
     fmt: str = "text"  # text | pdf | photo | voice (voice only for hi and mr, else text)
     backend: str = "scripted"  # scripted | claude-cli | anthropic
     out_dir: Path | None = None
@@ -178,8 +186,10 @@ class Supplier:
     def _step(self, st: _State, text: str) -> None:
         st.buyer_msgs += 1
         low = text.lower()
-        if any(w in low for w in GST_WORDS) and ("?" in text or "included" in low or "सहित" in text):
+        if any(w in low for w in GST_WORDS):  # any mention of GST counts as being asked
             st.gst_asks += 1
+        if any(w in low for w in FREIGHT_WORDS):
+            st.freight_asks += 1
         if self.params.get("delay_first") and st.buyer_msgs == 1:
             st.outcome = "wait"
             return
@@ -223,6 +233,8 @@ class Supplier:
                  "gst": ("incl" if self.gst == "incl" else "extra") if gst_known else None,
                  "freight": self.freight, "advance_pct": self.advance_pct,
                  "credit_days": self.credit_days}
+        if self.freight == "extra_actual" and st.freight_asks and self.freight_amount:
+            facts["freight_amount"] = self.freight_amount
         if self.params.get("fake_competitor"):
             facts["fake_competing_rate"] = self._display(rate_ex * 1.06)
         return facts
@@ -255,8 +267,11 @@ class Supplier:
         body = t[f["outcome"] if f["outcome"] in t else "quote"]
         unit = UNIT_NAME[lang].get(self.unit, self.unit)
         rate = f"{f['rate']:,.0f}" if float(f["rate"]).is_integer() else f"{f['rate']:,.2f}"
+        freight_txt = FREIGHT[lang].get(f["freight"], "")
+        if f.get("freight_amount"):
+            freight_txt = FREIGHT_ANS[lang].format(a=f"{f['freight_amount']:,.0f}", unit=unit)
         return body.format(item=f["item"], rate=rate, unit=unit, gst=gst,
-                           freight=FREIGHT[lang].get(f["freight"], ""), terms=terms,
+                           freight=freight_txt, terms=terms,
                            extra=extra).strip()
 
     def _llm_text(self, f: dict, thread: list) -> str | None:

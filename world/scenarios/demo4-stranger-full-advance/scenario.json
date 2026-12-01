@@ -30,8 +30,18 @@
       "ts": "2026-12-02T14:55:00+05:30"
     }
   ],
-  "live_sim": [],
+  "live_sim": [
+    {
+      "supplier_id": "S09",
+      "sku": "TMT-20-FE500D"
+    },
+    {
+      "supplier_id": "S01",
+      "sku": "TMT-20-FE500D"
+    }
+  ],
   "expected": {
+    "outcome": "S09 held with both rule ids and a plain-language reason; a deal with S01 awaits owner approval",
     "rules_fire_on_S09": [
       "max_advance (100% > buyer limit 30%)",
       "min_history (0 past orders, order above large_order_rupees)"

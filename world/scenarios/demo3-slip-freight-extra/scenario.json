@@ -30,8 +30,18 @@
       "ts": "2026-12-02T14:50:00+05:30"
     }
   ],
-  "live_sim": [],
+  "live_sim": [
+    {
+      "supplier_id": "S01",
+      "sku": "TMT-12-FE500D"
+    },
+    {
+      "supplier_id": "S02",
+      "sku": "TMT-12-FE500D"
+    }
+  ],
   "expected": {
+    "outcome": "S01's slip looks cheapest but loses on landed cost once freight is added (asked, live S01 answers about Rs 1,000 per tonne); a deal with S02 awaits owner approval",
     "intake": "photo L15 read by SIE OCR: 55,400/ton, GST 18% extra, 'freight extra'",
     "ledger": "L15 is complete=false (freight extra_actual, no amount): the agent asks for a freight figure or flags an estimate from history; D3-S02 is complete",
     "asserts": [

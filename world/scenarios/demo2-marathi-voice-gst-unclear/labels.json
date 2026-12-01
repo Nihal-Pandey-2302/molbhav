@@ -68,33 +68,36 @@
     },
     "transcript": "नमस्कार साहेब. अल्ट्राटेक पीपीसी सिमेंटचा रेट चारशे वीस रुपये बॅग आहे. अंबुजा पीपीसी चारशे पंधरा रुपये बॅग. साईटवर पोहोच देऊ.",
     "tts": {
+      "engine": "piper",
       "model": "mr_IN-google-medium",
       "speaker_id": 7,
-      "snr_db": 17.8,
-      "tempo": 1.015,
+      "licence": "CC BY-SA 4.0 (OpenSLR 64)",
+      "snr_db": 18.7,
+      "tempo": 1.039,
       "sample_rate": 8000,
       "codec": "opus/ogg 12 kbps voip"
     }
   },
   {
-    "msg_id": "L11",
+    "msg_id": "D2-S10",
     "kind": "pdf",
     "supplier_id": "S10",
     "lang": "en",
-    "file": "L11.pdf",
+    "file": "D2-S10.pdf",
     "synthetic": true,
     "tags": [
       "pdf",
       "loading_extra",
-      "buyer_pickup"
+      "buyer_pickup",
+      "stranger_large_order"
     ],
     "lines": [
       {
-        "raw_item": "ACC PPC Cement 50 kg bag",
-        "sku": "CEM-ACC-PPC",
-        "qty": 400,
+        "raw_item": "UltraTech PPC Cement 50 kg bag",
+        "sku": "CEM-ULTRATECH-PPC",
+        "qty": 500,
         "qty_unit": "bag",
-        "rate": 395,
+        "rate": 398,
         "rate_unit": "bag",
         "gst_included": false,
         "gst_rate": 0.18,
@@ -106,22 +109,20 @@
         "credit_days": 10,
         "delivery_date": null,
         "valid_until": null,
-        "brand": "ACC",
-        "grade": "PPC",
-        "quote_line_id": "L11-1",
-        "supplier_id": "S10"
+        "brand": "UltraTech",
+        "grade": "PPC"
       }
     ],
     "must_ask": [],
     "supersedes": null,
     "candidates": null,
+    "synthetic_note": "reportlab",
     "evidence": {
-      "rate": "395",
+      "rate": "398",
       "gst_included": "GST 18% extra",
       "freight": "buyer arranges vehicle",
-      "loading_amount": "Loading charges Rs 6 per bag extra",
+      "loading_amount": "Loading Rs 6 per bag extra",
       "credit_days": "within 10 days of invoice"
-    },
-    "rendered_with": "reportlab"
+    }
   }
 ]

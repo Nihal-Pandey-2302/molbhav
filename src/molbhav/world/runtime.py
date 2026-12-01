@@ -90,9 +90,22 @@ def load_scenario(scenario_id: str, backend: str = "scripted", run_id: str = "de
                                                else 1)
                 if ln.get("rate_unit") not in (sup.unit, "kg"):
                     continue
-                gr = 1 + (ln.get("gst_rate") or 0) if ln.get("gst_included") else 1
+                # the scripted quote is what the supplier really said: the simulator keeps to it
+                if ln.get("gst_included") is not None:
+                    sup.gst = "incl" if ln["gst_included"] else "extra"
+                    sup.params.pop("hide_gst_until_asked", None)
+                gr = 1 + (ln.get("gst_rate") or sup.gst_rate) if sup.gst == "incl" else 1
+                if ln.get("freight") in ("included", "extra_actual", "extra_fixed", "buyer_pickup"):
+                    sup.freight = ln["freight"]
+                if ln.get("advance_pct") is not None:
+                    sup.advance_pct = ln["advance_pct"]
+                if ln.get("credit_days") is not None:
+                    sup.credit_days = ln["credit_days"]
                 step = 50 if sup.unit == "tonne" else 1
-                sup.opening = max(sup.floor, round(per_quote_unit / gr / step) * step)
+                sup.opening = round(per_quote_unit / gr / step) * step
+                sup.floor = min(sup.floor, round(sup.opening * 0.97 / step) * step)
+        if sup.freight == "extra_actual" and sup.unit == "tonne":
+            sup.freight_amount = 1000.0  # median S01 freight per tonne in history (facts in demo3)
         live[ls["supplier_id"]] = sup
     ids = sorted(set(scripted) | set(live))
     return {

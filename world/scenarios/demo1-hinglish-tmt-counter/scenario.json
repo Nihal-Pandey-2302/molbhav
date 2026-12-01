@@ -41,9 +41,18 @@
     {
       "supplier_id": "S01",
       "sku": "TMT-12-FE500D"
+    },
+    {
+      "supplier_id": "S04",
+      "sku": "TMT-12-FE500D"
+    },
+    {
+      "supplier_id": "S02",
+      "sku": "TMT-12-FE500D"
     }
   ],
   "expected": {
+    "outcome": "a deal with one of S01, S02, S04 awaiting owner approval (draft PO shown)",
     "matching": "'12 sutta saria (Fe500D)' resolves to TMT-12-FE500D without asking",
     "first_quote_comparison": "ledger computes a complete landed cost for L01, L02, L13",
     "action_sequence": [
