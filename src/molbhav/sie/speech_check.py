@@ -41,23 +41,38 @@ def numbers(t: str) -> list[float]:
     return sorted(n.value for n in parse_numbers(t))
 
 
+def prepare(n: int) -> None:
+    """Extract the n clips per language the check will use (numbers first) and write
+    bench/cache/fleurs/clips/<lang>/manifest.json, so the big tar.gz files can be deleted."""
+    for lang in ("hi_in", "mr_in"):
+        rows = list(csv.reader((CACHE / f"{lang}.tsv").open(encoding="utf-8"), delimiter="\t"))
+        by_file = {r[1]: r[2] for r in rows if len(r) > 3}
+        withnum = [f for f, t in by_file.items() if parse_numbers(t)]
+        pick = (withnum + [f for f in by_file if f not in set(withnum)])[:n]
+        dest = CACHE / "clips" / lang
+        dest.mkdir(parents=True, exist_ok=True)
+        with tarfile.open(CACHE / f"{lang}.tar.gz") as tf:
+            members = {Path(m.name).name: m for m in tf.getmembers() if m.isfile()}
+            kept = {}
+            for f in pick:
+                if f in members:
+                    (dest / f).write_bytes(tf.extractfile(members[f]).read())
+                    kept[f] = by_file[f]
+        (dest / "manifest.json").write_text(json.dumps(kept, ensure_ascii=False, indent=1))
+        print(lang, len(kept), "clips ->", dest)
+
+
 def run(n: int) -> None:
     s = Sie(timeout_s=1800)
     OUT.mkdir(parents=True, exist_ok=True)
     result: dict = {}
     for lang in ("hi_in", "mr_in"):
-        rows = list(csv.reader((CACHE / f"{lang}.tsv").open(encoding="utf-8"), delimiter="\t"))
-        by_file = {r[1]: r[2] for r in rows if len(r) > 3}  # raw transcription
-        withnum = [f for f, t in by_file.items() if parse_numbers(t)]
-        rest = [f for f in by_file if f not in set(withnum)]
-        pick = (withnum + rest)[:n]
-        tf = tarfile.open(CACHE / f"{lang}.tar.gz")  # noqa: SIM115
-        members = {Path(m.name).name: m for m in tf.getmembers() if m.isfile()}
+        dest = CACHE / "clips" / lang
+        by_file = json.loads((dest / "manifest.json").read_text())
+        pick = list(by_file)[:n]
         per = []
         for f in pick:
-            if f not in members:
-                continue
-            audio = tf.extractfile(members[f]).read()
+            audio = (dest / f).read_bytes()
             t = time.time()
             r = s.extract_item(
                 "openai/whisper-large-v3-turbo",
@@ -100,4 +115,7 @@ def run(n: int) -> None:
 
 
 if __name__ == "__main__":
-    run(int(sys.argv[1]) if len(sys.argv) > 1 else 50)
+    if sys.argv[1:2] == ["prepare"]:
+        prepare(int(sys.argv[2]) if len(sys.argv) > 2 else 15)
+    else:
+        run(int(sys.argv[1]) if len(sys.argv) > 1 else 15)

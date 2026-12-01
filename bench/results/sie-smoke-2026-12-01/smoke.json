@@ -1,0 +1,222 @@
+{
+ "whisper:hi": {
+  "cold": {
+   "ok": true,
+   "s": 301.21,
+   "out": "{'text': ' सरिया 12 mm का रेट 58 रुपए किलो है, GST अलग, दिलिवरी फ्री, पेमेंट 15 दिन में.', 'language': None, 'duration_ms': 9144, 'segments': [{'id': 0, 'start': 0.0, 'end': 8.24, 'text': ' सरिया 12 mm का रेट 58 रुपए किलो है, GST अलग, दिलिवरी फ्री, पेमेंट 15 दिन में.'}]}"
+  },
+  "warm": {
+   "ok": true,
+   "s": 50.46,
+   "out": "{'text': ' सरिया 12 mm का रेट 58 रुपए किलो है, GST अलग, दिलिवरी फ्री, पेमेंट 15 दिन में.', 'language': None, 'duration_ms': 9144, 'segments': [{'id': 0, 'start': 0.0, 'end': 8.24, 'text': ' सरिया 12 mm का रेट 58 रुपए किलो है, GST अलग, दिलिवरी फ्री, पेमेंट 15 दिन में.'}]}"
+  }
+ },
+ "whisper:mr": {
+  "cold": {
+   "ok": true,
+   "s": 56.45,
+   "out": "{'text': ' 12 mm सली चा भाव 58 रुपे किलो आहे, GST वेगरा, वाहतुक मुफत, पेमेंट पंधा दिवसात.', 'language': None, 'duration_ms': 9360, 'segments': [{'id': 0, 'start': 0.0, 'end': 8.5, 'text': ' 12 mm सली चा भाव 58 रुपे किलो आहे, GST वेगरा, वाहतुक मुफत, पेमेंट पंधा दिवसात.'}]}"
+  },
+  "warm": {
+   "ok": true,
+   "s": 50.86,
+   "out": "{'text': ' 12 mm सली चा भाव 58 रुपे किलो आहे, GST वेगरा, वाहतुक मुफत, पेमेंट पंधा दिवसात.', 'language': None, 'duration_ms': 9360, 'segments': [{'id': 0, 'start': 0.0, 'end': 8.5, 'text': ' 12 mm सली चा भाव 58 रुपे किलो आहे, GST वेगरा, वाहतुक मुफत, पेमेंट पंधा दिवसात.'}]}"
+  }
+ },
+ "paddleocr:hi": {
+  "cold": {
+   "ok": true,
+   "s": 306.27,
+   "out": "[{'text': 'सरिया १२ मिमी ही होता है अगत, डेविड डेनमैन को भी मार्च ३ अगस्त १२६८ ग्रेगोरी कैलंडर का एक अधिवर्ष है १२३० ग्रेगोरी कैलंडर का एक साधारण वर्ष है', 'label': 'markdown', 'score': 1.0, 'start': None, 'end': None, 'bbox': None}]"
+  },
+  "warm": {
+   "ok": true,
+   "s": 32.1,
+   "out": "[{'text': 'सरिया १२ मिमी ही होता है अगत, डेविड डेनमैन को भी मार्च ३ अगस्त १२६८ ग्रेगोरी कैलंडर का एक अधिवर्ष है १२३० ग्रेगोरी कैलंडर का एक साधारण वर्ष है', 'label': 'markdown', 'score': 1.0, 'start': None, 'end': None, 'bbox': None}]"
+  }
+ },
+ "paddleocr:mr": {
+  "cold": {
+   "ok": true,
+   "s": 27.73,
+   "out": "[{'text': 'सऊदी 12 मिमी ही कम होते हैं १८५८ ग्रेगोरी कैलंडर का एक साधारण वर्ष है [][] वेगाने, दाहिने सबसे छोटा बिंदु है', 'label': 'markdown', 'score': 1.0, 'start': None, 'end': None, 'bbox': None}]"
+  },
+  "warm": {
+   "ok": true,
+   "s": 43.19,
+   "out": "[{'text': 'सऊदी 12 मिमी ही कम होते हैं १८५८ ग्रेगोरी कैलंडर का एक साधारण वर्ष है [][] वेगाने, दाहिने सबसे छोटा बिंदु है', 'label': 'markdown', 'score': 1.0, 'start': None, 'end': None, 'bbox': None}]"
+  }
+ },
+ "docling_ocr:hi": {
+  "cold": {
+   "ok": true,
+   "s": 4.74,
+   "out": "qRqT 12 fA4t Rc 58/-fhsT f3q T 000 qqc 15 f"
+  },
+  "warm": {
+   "ok": true,
+   "s": 4.63,
+   "out": "qRqT 12 fA4t Rc 58/-fhsT f3q T 000 qqc 15 f"
+  }
+ },
+ "docling_ocr:mr": {
+  "cold": {
+   "ok": true,
+   "s": 4.2,
+   "out": "H$12 fq4 HIq 4C/-fchdt aooT, dlSqh q]hd 000 a qAc 34 fqH"
+  },
+  "warm": {
+   "ok": true,
+   "s": 3.84,
+   "out": "H$12 fq4 HIq 4C/-fchdt aooT, dlSqh q]hd 000 a qAc 34 fqH"
+  }
+ },
+ "docling:born_digital_en": {
+  "cold": {
+   "ok": true,
+   "s": 2.3,
+   "out": "Shree Steel Traders - Quotation Q-1042 Item: TMT bar 12 mm Fe500D Qty: 2 tonne Rate: Rs 58,500 per tonne + GST 18% Freight: extra, Rs 1,200 Payment: 15 days credit"
+  },
+  "warm": {
+   "ok": true,
+   "s": 2.58,
+   "out": "Shree Steel Traders - Quotation Q-1042 Item: TMT bar 12 mm Fe500D Qty: 2 tonne Rate: Rs 58,500 per tonne + GST 18% Freight: extra, Rs 1,200 Payment: 15 days credit"
+  }
+ },
+ "gliner2:hi": {
+  "cold": {
+   "ok": true,
+   "s": 276.27,
+   "out": "[]"
+  },
+  "warm": {
+   "ok": true,
+   "s": 1.06,
+   "out": "[]"
+  }
+ },
+ "gliner2_schema:hi": {
+  "cold": {
+   "ok": false,
+   "s": 1.0,
+   "error": "RequestError: GLiNER2 output_schema root type must be object"
+  },
+  "warm": null
+ },
+ "gliner2:mr": {
+  "cold": {
+   "ok": true,
+   "s": 2.25,
+   "out": "[]"
+  },
+  "warm": {
+   "ok": true,
+   "s": 2.75,
+   "out": "[]"
+  }
+ },
+ "gliner2_schema:mr": {
+  "cold": {
+   "ok": false,
+   "s": 0.01,
+   "error": "RequestError: GLiNER2 output_schema root type must be object"
+  },
+  "warm": null
+ },
+ "bge-m3:hi": {
+  "cold": {
+   "ok": true,
+   "s": 8.67,
+   "out": "(1024,)"
+  },
+  "warm": {
+   "ok": true,
+   "s": 8.59,
+   "out": "(1024,)"
+  }
+ },
+ "bge-m3:mr": {
+  "cold": {
+   "ok": true,
+   "s": 7.82,
+   "out": "(1024,)"
+  },
+  "warm": {
+   "ok": true,
+   "s": 7.38,
+   "out": "(1024,)"
+  }
+ },
+ "rerank:bge-reranker-v2-m3": {
+  "cold": {
+   "ok": true,
+   "s": 545.83,
+   "out": "[{'item_id': '1', 'score': 0.006471535656601191, 'rank': 0}, {'item_id': '0', 'score': 0.0009772246703505516, 'rank': 1}, {'item_id': '2', 'score': 0.00010084191308123991, 'rank': 2}, {'item_id': '3', 'score': 3.3189182431669906e-05, 'rank': 3}, {'item_id': '4', 'score': 1.706255534372758e-05, 'rank"
+  },
+  "warm": {
+   "ok": true,
+   "s": 4.81,
+   "out": "[{'item_id': '1', 'score': 0.006471535656601191, 'rank': 0}, {'item_id': '0', 'score': 0.0009772246703505516, 'rank': 1}, {'item_id': '2', 'score': 0.00010084191308123991, 'rank': 2}, {'item_id': '3', 'score': 3.3189182431669906e-05, 'rank': 3}, {'item_id': '4', 'score': 1.706255534372758e-05, 'rank"
+  }
+ },
+ "rerank:Qwen3-Reranker-0.6B": {
+  "cold": {
+   "ok": true,
+   "s": 345.27,
+   "out": "[{'item_id': '1', 'score': -5.457962989807129, 'rank': 0}, {'item_id': '4', 'score': -6.448009490966797, 'rank': 1}, {'item_id': '0', 'score': -6.816990852355957, 'rank': 2}, {'item_id': '3', 'score': -8.042594909667969, 'rank': 3}, {'item_id': '2', 'score': -8.047622680664062, 'rank': 4}]"
+  },
+  "warm": {
+   "ok": true,
+   "s": 14.64,
+   "out": "[{'item_id': '1', 'score': -5.457962989807129, 'rank': 0}, {'item_id': '4', 'score': -6.448009490966797, 'rank': 1}, {'item_id': '0', 'score': -6.816990852355957, 'rank': 2}, {'item_id': '3', 'score': -8.042594909667969, 'rank': 3}, {'item_id': '2', 'score': -8.047622680664062, 'rank': 4}]"
+  }
+ },
+ "gliclass:gliclass-multilang-edge:hi": {
+  "cold": {
+   "ok": true,
+   "s": 381.61,
+   "out": "[{'label': 'quote', 'score': 0.3754606544971466}, {'label': 'counter', 'score': 0.28659558296203613}, {'label': 'accept', 'score': 0.1901649385690689}, {'label': 'question', 'score': 0.07828595489263535}, {'label': 'refuse', 'score': 0.06949290633201599}]"
+  },
+  "warm": {
+   "ok": true,
+   "s": 0.18,
+   "out": "[{'label': 'quote', 'score': 0.3754606544971466}, {'label': 'counter', 'score': 0.28659558296203613}, {'label': 'accept', 'score': 0.1901649385690689}, {'label': 'question', 'score': 0.07828595489263535}, {'label': 'refuse', 'score': 0.06949290633201599}]"
+  }
+ },
+ "gliclass:gliclass-multilang-edge:mr": {
+  "cold": {
+   "ok": true,
+   "s": 0.23,
+   "out": "[{'label': 'counter', 'score': 0.36171719431877136}, {'label': 'quote', 'score': 0.28393611311912537}, {'label': 'accept', 'score': 0.25666919350624084}, {'label': 'refuse', 'score': 0.050584517419338226}, {'label': 'question', 'score': 0.04709293693304062}]"
+  },
+  "warm": {
+   "ok": true,
+   "s": 0.22,
+   "out": "[{'label': 'counter', 'score': 0.36171719431877136}, {'label': 'quote', 'score': 0.28393611311912537}, {'label': 'accept', 'score': 0.25666919350624084}, {'label': 'refuse', 'score': 0.050584517419338226}, {'label': 'question', 'score': 0.04709293693304062}]"
+  }
+ },
+ "gliclass:gliclass-instruct-large-v1.0:hi": {
+  "cold": {
+   "ok": true,
+   "s": 140.94,
+   "out": "[{'label': 'quote', 'score': 0.6554972529411316}, {'label': 'question', 'score': 0.2173376977443695}, {'label': 'accept', 'score': 0.05286404862999916}, {'label': 'counter', 'score': 0.04411310330033302}, {'label': 'refuse', 'score': 0.03018786571919918}]"
+  },
+  "warm": {
+   "ok": true,
+   "s": 9.49,
+   "out": "[{'label': 'quote', 'score': 0.6554972529411316}, {'label': 'question', 'score': 0.2173376977443695}, {'label': 'accept', 'score': 0.05286404862999916}, {'label': 'counter', 'score': 0.04411310330033302}, {'label': 'refuse', 'score': 0.03018786571919918}]"
+  }
+ },
+ "gliclass:gliclass-instruct-large-v1.0:mr": {
+  "cold": {
+   "ok": true,
+   "s": 3.7,
+   "out": "[{'label': 'quote', 'score': 0.5510063767433167}, {'label': 'question', 'score': 0.23705455660820007}, {'label': 'accept', 'score': 0.09032391011714935}, {'label': 'counter', 'score': 0.06158457323908806}, {'label': 'refuse', 'score': 0.06003066897392273}]"
+  },
+  "warm": {
+   "ok": true,
+   "s": 3.86,
+   "out": "[{'label': 'quote', 'score': 0.5510063767433167}, {'label': 'question', 'score': 0.23705455660820007}, {'label': 'accept', 'score': 0.09032391011714935}, {'label': 'counter', 'score': 0.06158457323908806}, {'label': 'refuse', 'score': 0.06003066897392273}]"
+  }
+ }
+}
