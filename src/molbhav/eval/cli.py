@@ -82,6 +82,21 @@ def _freeze(a) -> int:
     return 0
 
 
+def _cleanclone(a) -> int:
+    import time
+
+    from molbhav.eval import cleanclone
+
+    src = Path(a.source).resolve()
+    _, steps = cleanclone.run(src, a.timeout)
+    out = Path(__file__).resolve().parents[3] / "bench" / "results" / "cleanclone"
+    out = out / time.strftime("%Y%m%d-%H%M%S")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "REPORT.md").write_text(cleanclone.render(src, steps))
+    print(f"report: {out / 'REPORT.md'}")
+    return 1 if any(s.status == "failed" for s in steps) else 0
+
+
 def register(sub) -> None:
     p = sub.add_parser("eval", help="benchmark runs, scoring and spend")
     s = p.add_subparsers(dest="eval_cmd", required=True)
@@ -103,6 +118,10 @@ def register(sub) -> None:
     fz.add_argument("--n", type=int, default=20)
     fz.add_argument("--generator", default="molbhav world generate")
     fz.set_defaults(func=_freeze)
+    cc = s.add_parser("cleanclone", help="E7: clone, follow README.md, run demo scenarios")
+    cc.add_argument("--source", default=".", help="repo to clone (committed state only)")
+    cc.add_argument("--timeout", type=int, default=900, help="seconds per step")
+    cc.set_defaults(func=_cleanclone)
     sc = s.add_parser("score", help="regenerate SUMMARY.md for a run id")
     sc.add_argument("run_id")
     sc.set_defaults(func=_score)
