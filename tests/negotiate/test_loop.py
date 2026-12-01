@@ -60,7 +60,7 @@ def test_resume_from_store(tmp_path):
 
 def test_savings_figures_are_on_the_same_basis(tmp_path):
     """landed_total and best_first_quote_total are both for the whole requirement quantity."""
-    r, out, world = _run(tmp_path)
+    r, out, _world = _run(tmp_path)
     tr = [json.loads(x) for x in (out / "transcript.jsonl").read_text().splitlines()]
     first = {}
     for t in tr:
