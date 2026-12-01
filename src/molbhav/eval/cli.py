@@ -33,7 +33,7 @@ def _extract(a) -> int:
             print(exc)
             return 3
         reader = ex.frontier_reader_factory(run_id, a.model)
-    out = ex.run(items, reader, ex.RESULTS / (a.run_id or a.config), a.force)
+    out = ex.run(items, reader, ex.RESULTS / (a.run_id or a.config), a.force, a.retry_errors)
     print((out / "SUMMARY.md").read_text())
     return 0
 
@@ -135,4 +135,7 @@ def register(sub) -> None:
     ex.add_argument("--model", default="claude-sonnet-5-5")
     ex.add_argument("--est-per-input", type=float, default=0.02, help="USD, for the cap check")
     ex.add_argument("--force", action="store_true")
+    ex.add_argument(
+        "--retry-errors", action="store_true", help="re-read inputs whose last read errored"
+    )
     ex.set_defaults(func=_extract)

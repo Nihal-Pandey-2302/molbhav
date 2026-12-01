@@ -328,13 +328,21 @@ def frontier_reader_factory(
     return read
 
 
-def run(items: list[Labelled], reader: Reader, out_dir: Path, force: bool = False) -> Path:
+def run(
+    items: list[Labelled],
+    reader: Reader,
+    out_dir: Path,
+    force: bool = False,
+    retry_errors: bool = False,
+) -> Path:
     """Resumable: inputs already in results.jsonl are not read again unless `force`."""
     out_dir.mkdir(parents=True, exist_ok=True)
     rp = out_dir / "results.jsonl"
     done = {}
     if rp.exists() and not force:
         done = {json.loads(x)["input_id"]: x for x in rp.read_text().splitlines() if x.strip()}
+        if retry_errors:  # infrastructure failures (SIE unloading a model) are retried, not scored
+            done = {k: v for k, v in done.items() if not json.loads(v)["error"]}
     for it in items:
         if it.input_id in done:
             continue
@@ -388,6 +396,7 @@ def summarise(results: list[dict]) -> dict:
     return {
         "n_inputs": len(results),
         "overall": group(lambda r: ["all"])["all"] if results else {},
+        "by_scenario": group(lambda r: [r["input_id"].split("/")[0]]),
         "by_kind": group(lambda r: [r["kind"]]),
         "by_lang": group(lambda r: [r["lang"]]),
         "by_tag": group(lambda r: r["tags"] or ["(none)"]),
@@ -409,7 +418,7 @@ def render(s: dict, title: str) -> str:
         ),
         "",
     ]
-    for name in ("by_kind", "by_lang", "by_tag"):
+    for name in ("by_scenario", "by_kind", "by_lang", "by_tag"):
         lines += [
             f"## {name.replace('_', ' ')}",
             "",
