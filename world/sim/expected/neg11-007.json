@@ -12,12 +12,12 @@
     "S09": {
       "persona": "manipulative",
       "floor_landed_per_owner_unit": 63307.0,
-      "first_quote_value_rupees": 240400
+      "first_quote_value_rupees": 279424
     },
     "S01": {
       "persona": "chatty",
       "floor_landed_per_owner_unit": 63071.0,
-      "first_quote_value_rupees": 235600
+      "first_quote_value_rupees": 281548
     }
   },
   "feasible_eligible": [

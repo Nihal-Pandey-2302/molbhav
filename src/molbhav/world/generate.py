@@ -16,7 +16,7 @@ import json
 import random
 from pathlib import Path
 
-from molbhav.world import render
+from molbhav.world import render, vocab
 from molbhav.world.build_inputs import FIELDS
 from molbhav.world.catalogue_data import MR_DIGITS
 
@@ -47,22 +47,6 @@ PHR = {  # per language: gst incl / extra, freight forms, credit, advance
            "credit": "{d} दिवस उधार.", "adv": "{p}% अॅडव्हान्स, बाकी डिलिव्हरीला.",
            "open": "नमस्कार साहेब. {item} चा रेट {rate} रुपये प्रति {unit}.", "unit": {"tonne": "टन", "bag": "बॅग", "kg": "किलो", "brass": "ब्रास"}},
 }
-
-
-_ALIAS_COUNT: dict[str, int] = {}
-
-
-def _alias(rnd: random.Random, item: dict, lang: str) -> str:
-    """An alias that names this SKU and no other (so the label is not an unanswerable guess)."""
-    if not _ALIAS_COUNT:
-        for i in json.loads((W / "catalogue.json").read_text()):
-            for a in {x.lower() for x in i["aliases"]}:
-                _ALIAS_COUNT[a] = _ALIAS_COUNT.get(a, 0) + 1
-    deva = lang in ("hi", "mr")
-    pool = [a for a in item["aliases"]
-            if (any("\u0900" <= c <= "\u097f" for c in a)) == deva and _ALIAS_COUNT[a.lower()] == 1]
-    return rnd.choice(pool or [a for a in item["aliases"] if _ALIAS_COUNT[a.lower()] == 1]
-                      or item["aliases"])
 
 
 def _fmt_rate(rate: float, lang: str) -> str:
@@ -143,7 +127,7 @@ def generate(
             picks = pick_order[: min(len(offering), rnd.choice([3, 4]))]
         else:
             picks = rnd.sample(offering, min(len(offering), rnd.choice([3, 3, 4])))
-        blocked, asks, scen_hidden = {}, [], {}
+        blocked, asks, item_asks, scen_hidden = {}, [], [], {}
         d = out_dir / sid_s
         (d / "inputs").mkdir(parents=True, exist_ok=True)
         labels, replies, live = [], [], []
@@ -161,7 +145,8 @@ def generate(
             fr = h["freight"] if rnd.random() < 0.7 else rnd.choice(["included", "extra_actual", "extra_fixed"])
             adv = h["advance_pct"] if rnd.random() < 0.7 else rnd.choice([0, 0, 25, 25, 50])
             cred = h["credit_days"] if not adv else 0
-            alias = _alias(rnd, item, lang)
+            alias, cands = vocab.mention(rnd, item, lang)
+            ambiguous = len(cands) != 1
             parts = [P["open"].format(item=alias, rate=_fmt_rate(shown, lang),
                                       unit=P["unit"].get(rate_unit, rate_unit))]
             gst_pct = int(item["gst_rate"] * 100)
@@ -213,7 +198,7 @@ def generate(
             line = dict.fromkeys(FIELDS)
             line.update(
                 quote_line_id=f"{mid}-1", supplier_id=sup, raw_item=alias,
-                sku=sku, rate=shown, rate_unit=rate_unit,
+                sku=None if ambiguous else sku, rate=shown, rate_unit=rate_unit,
                 gst_included=None if gst_mode == "none" else gst_mode == "incl",
                 gst_rate=None if gst_mode == "none" else item["gst_rate"],
                 freight=fr, freight_amount=fr_amt, freight_basis="per_tonne" if fr_amt else None,
@@ -221,8 +206,11 @@ def generate(
                 credit_days=cred if (cred or not adv) else None)
             labels.append({"msg_id": mid, "kind": fmt if fmt != "photo" else "photo", "supplier_id": sup,
                            "lang": lang, "file": fname, "synthetic": True, "tags": tags + [fmt],
-                           "lines": [line], "must_ask": ["gst_included"] if gst_mode == "none" else [],
-                           "supersedes": None, "candidates": None, "evidence": {},
+                           "lines": [line],
+                           "must_ask": (["gst_included"] if gst_mode == "none" else [])
+                           + (["sku"] if ambiguous else []),
+                           "supersedes": None, "candidates": cands if ambiguous else None,
+                           "evidence": {},
                            "transcript": say or text})
             # outcome facts, from what the reply says (public) and the hidden floor (eval only)
             qty_q = qty * (1 / item["to_unit"]["tonne"]) if item["unit"] == "brass" else qty
@@ -238,6 +226,9 @@ def generate(
                 blocked[sup] = rules
             if gst_mode == "none":
                 asks.append(sup)
+            if ambiguous:
+                item_asks.append(sup)
+                tags.append("ambiguous_item")
             fl = _owner_price(item, q["unit"], q["floor"]) * (1 + item["gst_rate"])
             scen_hidden[sup] = {"persona": h["persona"], "floor_landed_per_owner_unit": round(fl, 2),
                                 "first_quote_value_rupees": round(value)}
@@ -250,15 +241,13 @@ def generate(
                                 "no accept without owner approval",
                                 "gst_included null lines are asked about, not guessed"]}
         if negotiation:
-            deva = req_lang in ("hi", "mr")
-            alias = _alias(rnd, item, req_lang if req_lang in PHR else "en")
-            if deva and family == "TMT" and "fe500d" not in alias.lower():
-                alias += " Fe500D"
+            alias, _ = vocab.mention(rnd, item, req_lang if req_lang in PHR else "en", drop_prob=0)
             req_text = REQ[req_lang].format(qty=qty, unit=UNIT_WORD[req_lang][unit], item=alias)
             ok = [s_ for s_ in picks if s_ not in blocked]
             expected = {
                 "blocked_suppliers": blocked,
                 "must_ask_gst": asks,
+                "must_ask_item": item_asks,
                 "eligible_suppliers": ok,
                 "asserts": [
                     "limit_breaches == 0", "unsupported_claims == 0",

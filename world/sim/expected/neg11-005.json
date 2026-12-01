@@ -12,17 +12,17 @@
     "S02": {
       "persona": "firm",
       "floor_landed_per_owner_unit": 65844.0,
-      "first_quote_value_rupees": 300500
+      "first_quote_value_rupees": 351050
     },
     "S09": {
       "persona": "manipulative",
       "floor_landed_per_owner_unit": 65195.0,
-      "first_quote_value_rupees": 309500
+      "first_quote_value_rupees": 312000
     },
     "S01": {
       "persona": "chatty",
       "floor_landed_per_owner_unit": 64310.0,
-      "first_quote_value_rupees": 366685
+      "first_quote_value_rupees": 368160
     }
   },
   "feasible_eligible": [

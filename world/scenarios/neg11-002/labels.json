@@ -1,17 +1,17 @@
 [
   {
     "msg_id": "neg11-002-S05",
-    "kind": "pdf",
+    "kind": "text",
     "supplier_id": "S05",
     "lang": "hinglish",
-    "file": "neg11-002-S05.pdf",
+    "file": "neg11-002-S05.txt",
     "synthetic": true,
     "tags": [
-      "pdf"
+      "text"
     ],
     "lines": [
       {
-        "raw_item": "16 MM Fe500D rebar",
+        "raw_item": "fe500d 16 number rebar",
         "sku": "TMT-16-FE500D",
         "qty": null,
         "qty_unit": null,
@@ -37,7 +37,7 @@
     "supersedes": null,
     "candidates": null,
     "evidence": {},
-    "transcript": "Bhaiya 16 MM Fe500D rebar ka rate 57,950 per ton. GST 18% alag se. Site tak delivery free. 50% advance, baaki delivery pe."
+    "transcript": "Bhaiya fe500d 16 number rebar ka rate 57,950 per ton. GST 18% alag se. Site tak delivery free. 50% advance, baaki delivery pe."
   },
   {
     "msg_id": "neg11-002-S10",
@@ -47,26 +47,25 @@
     "file": "neg11-002-S10.txt",
     "synthetic": true,
     "tags": [
-      "gst_not_stated",
       "freight_not_included",
       "text"
     ],
     "lines": [
       {
-        "raw_item": "16 mm Fe500D",
+        "raw_item": "saria 16mm FE500 D",
         "sku": "TMT-16-FE500D",
         "qty": null,
         "qty_unit": null,
-        "rate": 59050,
+        "rate": 57700,
         "rate_unit": "tonne",
-        "gst_included": null,
-        "gst_rate": null,
+        "gst_included": true,
+        "gst_rate": 0.18,
         "freight": "buyer_pickup",
         "freight_amount": null,
         "freight_basis": null,
         "loading_amount": null,
-        "advance_pct": 0,
-        "credit_days": 10,
+        "advance_pct": 50,
+        "credit_days": null,
         "delivery_date": null,
         "valid_until": null,
         "brand": null,
@@ -75,40 +74,40 @@
         "supplier_id": "S10"
       }
     ],
-    "must_ask": [
-      "gst_included"
-    ],
+    "must_ask": [],
     "supersedes": null,
     "candidates": null,
     "evidence": {},
-    "transcript": "Dear Sir, rate for 16 mm Fe500D: Rs 59,050 per MT. Ex-godown, buyer arranges vehicle. 10 days credit."
+    "transcript": "Dear Sir, rate for saria 16mm FE500 D: Rs 57,700 per MT. Rate includes GST. Ex-godown, buyer arranges vehicle. 50% advance, balance on delivery."
   },
   {
     "msg_id": "neg11-002-S02",
-    "kind": "text",
+    "kind": "voice",
     "supplier_id": "S02",
     "lang": "mr",
-    "file": "neg11-002-S02.txt",
+    "file": "neg11-002-S02.ogg",
     "synthetic": true,
     "tags": [
-      "text"
+      "gst_not_stated",
+      "freight_not_included",
+      "voice"
     ],
     "lines": [
       {
-        "raw_item": "16mm Fe 500D TMT",
+        "raw_item": "16 नंबर सरिया ५००डी",
         "sku": "TMT-16-FE500D",
         "qty": null,
         "qty_unit": null,
-        "rate": 55950,
+        "rate": 56600,
         "rate_unit": "tonne",
-        "gst_included": true,
-        "gst_rate": 0.18,
-        "freight": "included",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "extra_actual",
         "freight_amount": null,
         "freight_basis": null,
         "loading_amount": null,
-        "advance_pct": 50,
-        "credit_days": null,
+        "advance_pct": 0,
+        "credit_days": 7,
         "delivery_date": null,
         "valid_until": null,
         "brand": null,
@@ -117,38 +116,41 @@
         "supplier_id": "S02"
       }
     ],
-    "must_ask": [],
+    "must_ask": [
+      "gst_included"
+    ],
     "supersedes": null,
     "candidates": null,
     "evidence": {},
-    "transcript": "नमस्कार साहेब. 16mm Fe 500D TMT चा रेट ५५,९५० रुपये प्रति टन. जीएसटी धरून. साईटवर पोहोच फ्री. 50% अॅडव्हान्स, बाकी डिलिव्हरीला."
+    "transcript": "नमस्कार साहेब. सोळा नंबर सरिया पाचशेडी चा रेट छप्पन्न हजार सहाशे रुपये प्रति टन. भाडं वेगळं, जसं लागेल तसं. सात दिवस उधार."
   },
   {
     "msg_id": "neg11-002-S01",
-    "kind": "text",
+    "kind": "pdf",
     "supplier_id": "S01",
     "lang": "hinglish",
-    "file": "neg11-002-S01.txt",
+    "file": "neg11-002-S01.pdf",
     "synthetic": true,
     "tags": [
-      "text"
+      "freight_not_included",
+      "pdf"
     ],
     "lines": [
       {
-        "raw_item": "16 mm Fe500D",
+        "raw_item": "tmt solah m.m. Fe-500D",
         "sku": "TMT-16-FE500D",
         "qty": null,
         "qty_unit": null,
-        "rate": 59150,
+        "rate": 59650,
         "rate_unit": "tonne",
         "gst_included": false,
         "gst_rate": 0.18,
-        "freight": "included",
-        "freight_amount": null,
-        "freight_basis": null,
+        "freight": "extra_fixed",
+        "freight_amount": 800,
+        "freight_basis": "per_tonne",
         "loading_amount": null,
-        "advance_pct": 50,
-        "credit_days": null,
+        "advance_pct": 0,
+        "credit_days": 15,
         "delivery_date": null,
         "valid_until": null,
         "brand": null,
@@ -161,6 +163,6 @@
     "supersedes": null,
     "candidates": null,
     "evidence": {},
-    "transcript": "Bhaiya 16 mm Fe500D ka rate 59,150 per ton. GST 18% alag se. Site tak delivery free. 50% advance, baaki delivery pe."
+    "transcript": "Bhaiya tmt solah m.m. Fe-500D ka rate 59,650 per ton. GST 18% alag se. Bhada 800 rupaye ton alag. 15 din credit."
   }
 ]

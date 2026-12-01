@@ -13,7 +13,7 @@
     ],
     "lines": [
       {
-        "raw_item": "एम सॅंड",
+        "raw_item": "क्रश सँड",
         "sku": "SAND-MSAND",
         "qty": null,
         "qty_unit": null,
@@ -41,7 +41,7 @@
     "supersedes": null,
     "candidates": null,
     "evidence": {},
-    "transcript": "नमस्कार साहेब. एम सॅंड चा रेट २,२०० रुपये प्रति टन. भाडं वेगळं, जसं लागेल तसं. 10 दिवस उधार."
+    "transcript": "नमस्कार साहेब. क्रश सँड चा रेट २,२०० रुपये प्रति टन. भाडं वेगळं, जसं लागेल तसं. 10 दिवस उधार."
   },
   {
     "msg_id": "neg11-006-S05",
@@ -56,7 +56,7 @@
     ],
     "lines": [
       {
-        "raw_item": "crush sand",
+        "raw_item": "msand",
         "sku": "SAND-MSAND",
         "qty": null,
         "qty_unit": null,
@@ -82,6 +82,6 @@
     "supersedes": null,
     "candidates": null,
     "evidence": {},
-    "transcript": "Bhaiya crush sand ka rate 2,250 per ton. GST 5% alag se. Bhada alag, jitna lagega. 25% advance, baaki delivery pe."
+    "transcript": "Bhaiya msand ka rate 2,250 per ton. GST 5% alag se. Bhada alag, jitna lagega. 25% advance, baaki delivery pe."
   }
 ]

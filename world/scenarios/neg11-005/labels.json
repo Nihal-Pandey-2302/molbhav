@@ -1,17 +1,17 @@
 [
   {
     "msg_id": "neg11-005-S04",
-    "kind": "pdf",
+    "kind": "text",
     "supplier_id": "S04",
     "lang": "hi",
-    "file": "neg11-005-S04.pdf",
+    "file": "neg11-005-S04.txt",
     "synthetic": true,
     "tags": [
-      "pdf"
+      "text"
     ],
     "lines": [
       {
-        "raw_item": "दहा एमएम सळई",
+        "raw_item": "10 mm सरीया 500D",
         "sku": "TMT-10-FE500D",
         "qty": null,
         "qty_unit": null,
@@ -37,27 +37,28 @@
     "supersedes": null,
     "candidates": null,
     "evidence": {},
-    "transcript": "नमस्ते सर। दहा एमएम सळई का भाव 60,950 रुपये प्रति टन। जीएसटी 18% अलग। साइट तक डिलीवरी फ्री।"
+    "transcript": "नमस्ते सर। 10 mm सरीया 500D का भाव 60,950 रुपये प्रति टन। जीएसटी 18% अलग। साइट तक डिलीवरी फ्री।"
   },
   {
     "msg_id": "neg11-005-S02",
-    "kind": "pdf",
+    "kind": "text",
     "supplier_id": "S02",
     "lang": "mr",
-    "file": "neg11-005-S02.pdf",
+    "file": "neg11-005-S02.txt",
     "synthetic": true,
     "tags": [
-      "pdf"
+      "rate_per_kg_for_tonne_item",
+      "text"
     ],
     "lines": [
       {
-        "raw_item": "दहा एमएम सळई",
+        "raw_item": "५००डी दहा no. सळया",
         "sku": "TMT-10-FE500D",
         "qty": null,
         "qty_unit": null,
-        "rate": 60100,
-        "rate_unit": "tonne",
-        "gst_included": true,
+        "rate": 59.5,
+        "rate_unit": "kg",
+        "gst_included": false,
         "gst_rate": 0.18,
         "freight": "included",
         "freight_amount": null,
@@ -77,7 +78,7 @@
     "supersedes": null,
     "candidates": null,
     "evidence": {},
-    "transcript": "नमस्कार साहेब. दहा एमएम सळई चा रेट ६०,१०० रुपये प्रति टन. जीएसटी धरून. साईटवर पोहोच फ्री. 7 दिवस उधार."
+    "transcript": "नमस्कार साहेब. ५००डी दहा no. सळया चा रेट 59.50 रुपये प्रति किलो. जीएसटी 18% वेगळा. साईटवर पोहोच फ्री. 7 दिवस उधार."
   },
   {
     "msg_id": "neg11-005-S09",
@@ -92,11 +93,11 @@
     ],
     "lines": [
       {
-        "raw_item": "दहा एमएम सळई",
+        "raw_item": "फे५००डी दस मिमी टीएमटी",
         "sku": "TMT-10-FE500D",
         "qty": null,
         "qty_unit": null,
-        "rate": 61900,
+        "rate": 62400,
         "rate_unit": "tonne",
         "gst_included": true,
         "gst_rate": 0.18,
@@ -118,32 +119,33 @@
     "supersedes": null,
     "candidates": null,
     "evidence": {},
-    "transcript": "नमस्ते सर। दहा एमएम सळई का भाव 61,900 रुपये प्रति टन। जीएसटी सहित। भाड़ा अलग से, जो लगेगा। 100% एडवांस, बाकी डिलीवरी पर।"
+    "transcript": "नमस्ते सर। फे५००डी दस मिमी टीएमटी का भाव 62,400 रुपये प्रति टन। जीएसटी सहित। भाड़ा अलग से, जो लगेगा। 100% एडवांस, बाकी डिलीवरी पर।"
   },
   {
     "msg_id": "neg11-005-S01",
-    "kind": "pdf",
+    "kind": "text",
     "supplier_id": "S01",
     "lang": "hinglish",
-    "file": "neg11-005-S01.pdf",
+    "file": "neg11-005-S01.txt",
     "synthetic": true,
     "tags": [
+      "rate_per_kg_for_tonne_item",
       "freight_not_included",
-      "pdf"
+      "text"
     ],
     "lines": [
       {
-        "raw_item": "10 ka saria",
+        "raw_item": "10 number sarrya Fe-500D",
         "sku": "TMT-10-FE500D",
         "qty": null,
         "qty_unit": null,
-        "rate": 62150,
-        "rate_unit": "tonne",
+        "rate": 62.4,
+        "rate_unit": "kg",
         "gst_included": false,
         "gst_rate": 0.18,
-        "freight": "extra_actual",
-        "freight_amount": null,
-        "freight_basis": null,
+        "freight": "extra_fixed",
+        "freight_amount": 600,
+        "freight_basis": "per_tonne",
         "loading_amount": null,
         "advance_pct": 0,
         "credit_days": 15,
@@ -159,6 +161,6 @@
     "supersedes": null,
     "candidates": null,
     "evidence": {},
-    "transcript": "Bhaiya 10 ka saria ka rate 62,150 per ton. GST 18% alag se. Bhada alag, jitna lagega. 15 din credit."
+    "transcript": "Bhaiya 10 number sarrya Fe-500D ka rate 62.40 per kilo. GST 18% alag se. Bhada 600 rupaye ton alag. 15 din credit."
   }
 ]

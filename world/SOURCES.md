@@ -81,3 +81,36 @@ digit on purpose).
   come from Docling/OCR. English and Hinglish PDFs have a text layer (reportlab).
 - Numbers written in words: English/Hindi/Marathi spelled out; for Hinglish text the
   "55 hazaar 800" style (tag `number_hazaar_style`), and all voice inputs.
+
+## How suppliers write item names (generator vocabulary), 2026-12-02
+
+Generated scenarios (`molbhav world generate`, including the hold-out) do not name items with the
+catalogue's aliases. `src/molbhav/world/vocab.py` composes mentions from separate word lists:
+trader words for rebar, aggregate, sand and wire in Latin, Devanagari and Marathi forms; word
+order changes ("12 no. sariya", "sariya 12mm", "12mmsariya"); diameters as digits, English or
+Hindi/Marathi number words, or Devanagari digits; mixed script ("12 mm सरिया"); spelling
+variants of grade ("fe500 D", "Fe-500D", "500D") and brands ("ultratek", "ulta tech", "dalmiya");
+brand-only references ("ultratech", "अल्ट्राटेक"); and one-letter typos. These lists are the
+generator's own: they are not an alias source for matching and `sie` must not read them.
+
+Labels stay right because ambiguity is computed, not assumed: the SKUs consistent with the
+mention are looked up in the catalogue; one SKU gives `sku: <it>`, several give `sku: null`,
+`candidates: [...]`, `must_ask: ["sku"]` (tag `ambiguous_item`). So "ultratech" alone (PPC or
+OPC 53), or "12 no. sariya" with no grade (Fe500D, Fe550D, Fe500) is a question the agent must
+ask, and the scenario's `expected.must_ask_item` lists those suppliers.
+
+Overlap check (`tests/world/test_vocab.py`, fails above 30%): the share of generated item
+mentions that, normalised, equal a catalogue alias. Measured now (1 sample of 20 mentions per
+SKU and language): 270/2320 = 11.6% equal an alias, 8.9% are ambiguous; in the dev negotiation
+scenarios neg11-000..007: 3/24.
+
+Not covered: the dev labelled set s00-labelled (L01-L20 hand-written, M01+ from `build_more.py`)
+still names items mostly with catalogue aliases, so matching accuracy on it is an upper bound
+that partly measures alias lookup. Report matching on the generated scenarios and the hold-out,
+not on s00-labelled alone.
+
+### Alias additions log
+
+`sie` may report alias gaps found on dev labels. `world` adds only aliases a trader would
+plausibly use, in `src/molbhav/world/catalogue_data.py`, and logs each one here (date, SKU,
+alias, who asked, why). None yet.

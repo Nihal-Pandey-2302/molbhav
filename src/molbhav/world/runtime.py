@@ -81,9 +81,10 @@ def load_scenario(scenario_id: str, backend: str = "scripted", run_id: str = "de
             ls["supplier_id"], ls["sku"], backend=backend, run_id=run_id,
             out_dir=Path(ROOT / "bench/sim_out" / scenario_id))
         for r in spec.get("scripted_replies", []):  # carry on from the supplier's own first quote
-            for ln in labels.get(r["msg_id"], {}).get("lines", []):
-                if r["supplier_id"] != ls["supplier_id"] or ln.get("sku") != ls["sku"] \
-                        or not ln.get("rate"):
+            lab = labels.get(r["msg_id"], {})
+            for ln in lab.get("lines", []):
+                same = ln.get("sku") == ls["sku"] or ls["sku"] in (lab.get("candidates") or [])
+                if r["supplier_id"] != ls["supplier_id"] or not same or not ln.get("rate"):
                     continue
                 per_quote_unit = ln["rate"] * (1000 if ln.get("rate_unit") == "kg" and sup.unit == "tonne"
                                                else 1)

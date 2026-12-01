@@ -2,7 +2,7 @@
   "scenario_id": "neg11-005",
   "title": "generated: 5 tonne TMT bar 10 mm Fe500D",
   "requirement": {
-    "text": "5 टन 10 एमएम सरिया Fe500D हवं आहे, शुक्रवारपर्यंत हडपसर साईटवर. सर्वात चांगला रेट मिळवा.",
+    "text": "5 टन Fe500D दहा मिमी रॉड हवं आहे, शुक्रवारपर्यंत हडपसर साईटवर. सर्वात चांगला रेट मिळवा.",
     "lang": "mr",
     "need_by": "2026-12-11",
     "lines": [
@@ -18,30 +18,30 @@
     {
       "msg_id": "neg11-005-S04",
       "supplier_id": "S04",
-      "kind": "pdf",
-      "file": "inputs/neg11-005-S04.pdf",
-      "ts": "2026-12-02T10:55:00+05:30"
+      "kind": "text",
+      "file": "inputs/neg11-005-S04.txt",
+      "ts": "2026-12-02T10:20:00+05:30"
     },
     {
       "msg_id": "neg11-005-S02",
       "supplier_id": "S02",
-      "kind": "pdf",
-      "file": "inputs/neg11-005-S02.pdf",
-      "ts": "2026-12-02T11:08:00+05:30"
+      "kind": "text",
+      "file": "inputs/neg11-005-S02.txt",
+      "ts": "2026-12-02T11:19:00+05:30"
     },
     {
       "msg_id": "neg11-005-S09",
       "supplier_id": "S09",
       "kind": "text",
       "file": "inputs/neg11-005-S09.txt",
-      "ts": "2026-12-02T12:22:00+05:30"
+      "ts": "2026-12-02T12:30:00+05:30"
     },
     {
       "msg_id": "neg11-005-S01",
       "supplier_id": "S01",
-      "kind": "pdf",
-      "file": "inputs/neg11-005-S01.pdf",
-      "ts": "2026-12-02T13:33:00+05:30"
+      "kind": "text",
+      "file": "inputs/neg11-005-S01.txt",
+      "ts": "2026-12-02T13:56:00+05:30"
     }
   ],
   "live_sim": [
@@ -70,6 +70,7 @@
       ]
     },
     "must_ask_gst": [],
+    "must_ask_item": [],
     "eligible_suppliers": [
       "S04",
       "S02",

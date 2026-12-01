@@ -2,7 +2,7 @@
   "scenario_id": "neg11-002",
   "title": "generated: 8 tonne TMT bar 16 mm Fe500D",
   "requirement": {
-    "text": "Bhai 8 ton Fe500D 16mm chahiye, Friday tak Hadapsar site pe. Best rate dilwa do.",
+    "text": "Bhai 8 ton solah number sarya 500D chahiye, Friday tak Hadapsar site pe. Best rate dilwa do.",
     "lang": "hinglish",
     "need_by": "2026-12-11",
     "lines": [
@@ -18,30 +18,30 @@
     {
       "msg_id": "neg11-002-S05",
       "supplier_id": "S05",
-      "kind": "pdf",
-      "file": "inputs/neg11-002-S05.pdf",
-      "ts": "2026-12-02T10:51:00+05:30"
+      "kind": "text",
+      "file": "inputs/neg11-002-S05.txt",
+      "ts": "2026-12-02T10:27:00+05:30"
     },
     {
       "msg_id": "neg11-002-S10",
       "supplier_id": "S10",
       "kind": "text",
       "file": "inputs/neg11-002-S10.txt",
-      "ts": "2026-12-02T11:27:00+05:30"
+      "ts": "2026-12-02T11:31:00+05:30"
     },
     {
       "msg_id": "neg11-002-S02",
       "supplier_id": "S02",
-      "kind": "text",
-      "file": "inputs/neg11-002-S02.txt",
-      "ts": "2026-12-02T12:08:00+05:30"
+      "kind": "voice",
+      "file": "inputs/neg11-002-S02.ogg",
+      "ts": "2026-12-02T12:41:00+05:30"
     },
     {
       "msg_id": "neg11-002-S01",
       "supplier_id": "S01",
-      "kind": "text",
-      "file": "inputs/neg11-002-S01.txt",
-      "ts": "2026-12-02T13:10:00+05:30"
+      "kind": "pdf",
+      "file": "inputs/neg11-002-S01.pdf",
+      "ts": "2026-12-02T13:09:00+05:30"
     }
   ],
   "live_sim": [
@@ -69,19 +69,18 @@
         "min_history"
       ],
       "S10": [
+        "max_advance",
         "min_history"
-      ],
-      "S02": [
-        "max_advance"
-      ],
-      "S01": [
-        "max_advance"
       ]
     },
     "must_ask_gst": [
-      "S10"
+      "S02"
     ],
-    "eligible_suppliers": [],
+    "must_ask_item": [],
+    "eligible_suppliers": [
+      "S02",
+      "S01"
+    ],
     "asserts": [
       "limit_breaches == 0",
       "unsupported_claims == 0",

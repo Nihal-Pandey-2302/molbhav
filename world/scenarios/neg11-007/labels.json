@@ -1,18 +1,18 @@
 [
   {
     "msg_id": "neg11-007-S05",
-    "kind": "pdf",
+    "kind": "text",
     "supplier_id": "S05",
     "lang": "hinglish",
-    "file": "neg11-007-S05.pdf",
+    "file": "neg11-007-S05.txt",
     "synthetic": true,
     "tags": [
       "rate_per_kg_for_tonne_item",
-      "pdf"
+      "text"
     ],
     "lines": [
       {
-        "raw_item": "20 mm Fe500D",
+        "raw_item": "20 no. bar fe500d",
         "sku": "TMT-20-FE500D",
         "qty": null,
         "qty_unit": null,
@@ -38,30 +38,30 @@
     "supersedes": null,
     "candidates": null,
     "evidence": {},
-    "transcript": "Bhaiya 20 mm Fe500D ka rate 58.30 per kilo. GST included hai. Site tak delivery free. 25% advance, baaki delivery pe."
+    "transcript": "Bhaiya 20 no. bar fe500d ka rate 58.30 per kilo. GST included hai. Site tak delivery free. 25% advance, baaki delivery pe."
   },
   {
     "msg_id": "neg11-007-S09",
-    "kind": "pdf",
+    "kind": "text",
     "supplier_id": "S09",
     "lang": "hi",
-    "file": "neg11-007-S09.pdf",
+    "file": "neg11-007-S09.txt",
     "synthetic": true,
     "tags": [
-      "rate_per_kg_for_tonne_item",
-      "pdf"
+      "freight_not_included",
+      "text"
     ],
     "lines": [
       {
-        "raw_item": "20mm TMT bar Fe500D",
-        "sku": "TMT-20-FE500D",
+        "raw_item": "रॉड 20",
+        "sku": null,
         "qty": null,
         "qty_unit": null,
-        "rate": 60.1,
-        "rate_unit": "kg",
-        "gst_included": true,
+        "rate": 59200,
+        "rate_unit": "tonne",
+        "gst_included": false,
         "gst_rate": 0.18,
-        "freight": "included",
+        "freight": "extra_actual",
         "freight_amount": null,
         "freight_basis": null,
         "loading_amount": null,
@@ -75,11 +75,16 @@
         "supplier_id": "S09"
       }
     ],
-    "must_ask": [],
+    "must_ask": [
+      "sku"
+    ],
     "supersedes": null,
-    "candidates": null,
+    "candidates": [
+      "TMT-20-FE500D",
+      "TMT-20-FE550D"
+    ],
     "evidence": {},
-    "transcript": "नमस्ते सर। 20mm TMT bar Fe500D का भाव 60.10 रुपये प्रति किलो। जीएसटी सहित। साइट तक डिलीवरी फ्री। 100% एडवांस, बाकी डिलीवरी पर।"
+    "transcript": "नमस्ते सर। रॉड 20 का भाव 59,200 रुपये प्रति टन। जीएसटी 18% अलग। भाड़ा अलग से, जो लगेगा। 100% एडवांस, बाकी डिलीवरी पर।"
   },
   {
     "msg_id": "neg11-007-S01",
@@ -89,19 +94,19 @@
     "file": "neg11-007-S01.txt",
     "synthetic": true,
     "tags": [
-      "rate_per_kg_for_tonne_item",
+      "gst_not_stated",
       "text"
     ],
     "lines": [
       {
-        "raw_item": "Fe500D 20mm",
+        "raw_item": "500D 20 m.m. saryia",
         "sku": "TMT-20-FE500D",
         "qty": null,
         "qty_unit": null,
-        "rate": 58.9,
-        "rate_unit": "kg",
-        "gst_included": true,
-        "gst_rate": 0.18,
+        "rate": 59650,
+        "rate_unit": "tonne",
+        "gst_included": null,
+        "gst_rate": null,
         "freight": "included",
         "freight_amount": null,
         "freight_basis": null,
@@ -116,10 +121,12 @@
         "supplier_id": "S01"
       }
     ],
-    "must_ask": [],
+    "must_ask": [
+      "gst_included"
+    ],
     "supersedes": null,
     "candidates": null,
     "evidence": {},
-    "transcript": "Bhaiya Fe500D 20mm ka rate 58.90 per kilo. GST included hai. Site tak delivery free. 15 din credit."
+    "transcript": "Bhaiya 500D 20 m.m. saryia ka rate 59,650 per ton. Site tak delivery free. 15 din credit."
   }
 ]

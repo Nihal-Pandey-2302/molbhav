@@ -2,7 +2,7 @@
   "scenario_id": "neg11-000",
   "title": "generated: 2 tonne TMT bar 12 mm Fe500D",
   "requirement": {
-    "text": "Bhai 2 ton 12 mm Fe500D chahiye, Friday tak Hadapsar site pe. Best rate dilwa do.",
+    "text": "Bhai 2 ton 12 number tmt bar fe500d chahiye, Friday tak Hadapsar site pe. Best rate dilwa do.",
     "lang": "hinglish",
     "need_by": "2026-12-11",
     "lines": [
@@ -18,23 +18,23 @@
     {
       "msg_id": "neg11-000-S01",
       "supplier_id": "S01",
-      "kind": "text",
-      "file": "inputs/neg11-000-S01.txt",
-      "ts": "2026-12-02T10:24:00+05:30"
+      "kind": "pdf",
+      "file": "inputs/neg11-000-S01.pdf",
+      "ts": "2026-12-02T10:50:00+05:30"
     },
     {
       "msg_id": "neg11-000-S06",
       "supplier_id": "S06",
-      "kind": "pdf",
-      "file": "inputs/neg11-000-S06.pdf",
-      "ts": "2026-12-02T11:31:00+05:30"
+      "kind": "text",
+      "file": "inputs/neg11-000-S06.txt",
+      "ts": "2026-12-02T11:18:00+05:30"
     },
     {
       "msg_id": "neg11-000-S10",
       "supplier_id": "S10",
-      "kind": "pdf",
-      "file": "inputs/neg11-000-S10.pdf",
-      "ts": "2026-12-02T12:55:00+05:30"
+      "kind": "text",
+      "file": "inputs/neg11-000-S10.txt",
+      "ts": "2026-12-02T12:52:00+05:30"
     }
   ],
   "live_sim": [
@@ -54,6 +54,9 @@
   "expected": {
     "blocked_suppliers": {},
     "must_ask_gst": [
+      "S01"
+    ],
+    "must_ask_item": [
       "S01"
     ],
     "eligible_suppliers": [

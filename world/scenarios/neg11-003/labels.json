@@ -12,7 +12,7 @@
     ],
     "lines": [
       {
-        "raw_item": "metal 20",
+        "raw_item": "kapchi 20mm.",
         "sku": "AGG-20MM",
         "qty": null,
         "qty_unit": null,
@@ -38,7 +38,7 @@
     "supersedes": null,
     "candidates": null,
     "evidence": {},
-    "transcript": "Bhaiya metal 20 ka rate 1,450 per ton. GST 5% alag se. Bhada alag, jitna lagega. 25% advance, baaki delivery pe."
+    "transcript": "Bhaiya kapchi 20mm. ka rate 1,450 per ton. GST 5% alag se. Bhada alag, jitna lagega. 25% advance, baaki delivery pe."
   },
   {
     "msg_id": "neg11-003-S07",
@@ -53,7 +53,7 @@
     ],
     "lines": [
       {
-        "raw_item": "बीस एमएम गिट्टी",
+        "raw_item": "गिट्टी वीस एमएम",
         "sku": "AGG-20MM",
         "qty": null,
         "qty_unit": null,
@@ -65,8 +65,8 @@
         "freight_amount": null,
         "freight_basis": null,
         "loading_amount": null,
-        "advance_pct": 25,
-        "credit_days": null,
+        "advance_pct": 0,
+        "credit_days": 10,
         "delivery_date": null,
         "valid_until": null,
         "brand": null,
@@ -79,6 +79,6 @@
     "supersedes": null,
     "candidates": null,
     "evidence": {},
-    "transcript": "नमस्कार साहेब. बीस एमएम गिट्टी चा रेट १,५०० रुपये प्रति टन. जीएसटी 5% वेगळा. भाडं वेगळं, जसं लागेल तसं. 25% अॅडव्हान्स, बाकी डिलिव्हरीला."
+    "transcript": "नमस्कार साहेब. गिट्टी वीस एमएम चा रेट १,५०० रुपये प्रति टन. जीएसटी 5% वेगळा. भाडं वेगळं, जसं लागेल तसं. 10 दिवस उधार."
   }
 ]

@@ -12,12 +12,12 @@
     "S10": {
       "persona": "pushy",
       "floor_landed_per_owner_unit": 415.36,
-      "first_quote_value_rupees": 138414
+      "first_quote_value_rupees": 117000
     },
     "S04": {
       "persona": "pushy",
       "floor_landed_per_owner_unit": 410.64,
-      "first_quote_value_rupees": 136998
+      "first_quote_value_rupees": 135936
     }
   },
   "feasible_eligible": [

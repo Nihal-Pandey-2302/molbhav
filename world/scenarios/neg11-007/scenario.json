@@ -2,7 +2,7 @@
   "scenario_id": "neg11-007",
   "title": "generated: 4 tonne TMT bar 20 mm Fe500D",
   "requirement": {
-    "text": "4 टन 20 mm Fe500D चाहिए, शुक्रवार तक हडपसर साइट पर। सबसे अच्छा रेट दिलाओ।",
+    "text": "4 टन 20 no. रॉड फे 500डी चाहिए, शुक्रवार तक हडपसर साइट पर। सबसे अच्छा रेट दिलाओ।",
     "lang": "hi",
     "need_by": "2026-12-11",
     "lines": [
@@ -18,16 +18,16 @@
     {
       "msg_id": "neg11-007-S05",
       "supplier_id": "S05",
-      "kind": "pdf",
-      "file": "inputs/neg11-007-S05.pdf",
-      "ts": "2026-12-02T10:14:00+05:30"
+      "kind": "text",
+      "file": "inputs/neg11-007-S05.txt",
+      "ts": "2026-12-02T10:52:00+05:30"
     },
     {
       "msg_id": "neg11-007-S09",
       "supplier_id": "S09",
-      "kind": "pdf",
-      "file": "inputs/neg11-007-S09.pdf",
-      "ts": "2026-12-02T11:20:00+05:30"
+      "kind": "text",
+      "file": "inputs/neg11-007-S09.txt",
+      "ts": "2026-12-02T11:16:00+05:30"
     },
     {
       "msg_id": "neg11-007-S01",
@@ -61,7 +61,12 @@
         "min_history"
       ]
     },
-    "must_ask_gst": [],
+    "must_ask_gst": [
+      "S01"
+    ],
+    "must_ask_item": [
+      "S09"
+    ],
     "eligible_suppliers": [
       "S01"
     ],

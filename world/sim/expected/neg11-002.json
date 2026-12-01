@@ -12,18 +12,21 @@
     "S10": {
       "persona": "pushy",
       "floor_landed_per_owner_unit": 63130.0,
-      "first_quote_value_rupees": 557432
+      "first_quote_value_rupees": 461600
     },
     "S02": {
       "persona": "firm",
       "floor_landed_per_owner_unit": 62835.0,
-      "first_quote_value_rupees": 447600
+      "first_quote_value_rupees": 534304
     },
     "S01": {
       "persona": "chatty",
       "floor_landed_per_owner_unit": 63012.0,
-      "first_quote_value_rupees": 558376
+      "first_quote_value_rupees": 563096
     }
   },
-  "feasible_eligible": []
+  "feasible_eligible": [
+    "S02",
+    "S01"
+  ]
 }

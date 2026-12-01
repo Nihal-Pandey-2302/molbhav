@@ -1,18 +1,18 @@
 [
   {
     "msg_id": "neg11-001-S03",
-    "kind": "text",
+    "kind": "pdf",
     "supplier_id": "S03",
     "lang": "mr",
-    "file": "neg11-001-S03.txt",
+    "file": "neg11-001-S03.pdf",
     "synthetic": true,
     "tags": [
-      "text"
+      "pdf"
     ],
     "lines": [
       {
-        "raw_item": "अल्ट्राटेक पीपीसी",
-        "sku": "CEM-ULTRATECH-PPC",
+        "raw_item": "अल्ट्राटेक",
+        "sku": null,
         "qty": null,
         "qty_unit": null,
         "rate": 369,
@@ -33,34 +33,39 @@
         "supplier_id": "S03"
       }
     ],
-    "must_ask": [],
+    "must_ask": [
+      "sku"
+    ],
     "supersedes": null,
-    "candidates": null,
+    "candidates": [
+      "CEM-ULTRATECH-PPC",
+      "CEM-ULTRATECH-OPC53"
+    ],
     "evidence": {},
-    "transcript": "नमस्कार साहेब. अल्ट्राटेक पीपीसी चा रेट 369 रुपये प्रति बॅग. जीएसटी धरून. साईटवर पोहोच फ्री."
+    "transcript": "नमस्कार साहेब. अल्ट्राटेक चा रेट 369 रुपये प्रति बॅग. जीएसटी धरून. साईटवर पोहोच फ्री."
   },
   {
     "msg_id": "neg11-001-S10",
-    "kind": "text",
+    "kind": "photo",
     "supplier_id": "S10",
     "lang": "en",
-    "file": "neg11-001-S10.txt",
+    "file": "neg11-001-S10.jpg",
     "synthetic": true,
     "tags": [
       "freight_not_included",
-      "text"
+      "photo"
     ],
     "lines": [
       {
-        "raw_item": "ultra tech ppc",
+        "raw_item": "ulta tech ppc 50kg",
         "sku": "CEM-ULTRATECH-PPC",
         "qty": null,
         "qty_unit": null,
-        "rate": 391,
+        "rate": 390,
         "rate_unit": "bag",
-        "gst_included": false,
+        "gst_included": true,
         "gst_rate": 0.18,
-        "freight": "buyer_pickup",
+        "freight": "extra_actual",
         "freight_amount": null,
         "freight_basis": null,
         "loading_amount": null,
@@ -78,29 +83,30 @@
     "supersedes": null,
     "candidates": null,
     "evidence": {},
-    "transcript": "Dear Sir, rate for ultra tech ppc: Rs 391 per bag. + 18% GST extra. Ex-godown, buyer arranges vehicle. 10 days credit."
+    "transcript": "Dear Sir, rate for ulta tech ppc 50kg: Rs 390 per bag. Rate includes GST. Freight extra at actual. 10 days credit."
   },
   {
     "msg_id": "neg11-001-S04",
-    "kind": "photo",
+    "kind": "pdf",
     "supplier_id": "S04",
     "lang": "hi",
-    "file": "neg11-001-S04.jpg",
+    "file": "neg11-001-S04.pdf",
     "synthetic": true,
     "tags": [
+      "gst_not_stated",
       "freight_not_included",
-      "photo"
+      "pdf"
     ],
     "lines": [
       {
-        "raw_item": "अल्ट्राटेक पीपीसी",
+        "raw_item": "अल्ट्रा टेक ppc 50 किलो",
         "sku": "CEM-ULTRATECH-PPC",
         "qty": null,
         "qty_unit": null,
-        "rate": 387,
+        "rate": 384,
         "rate_unit": "bag",
-        "gst_included": false,
-        "gst_rate": 0.18,
+        "gst_included": null,
+        "gst_rate": null,
         "freight": "extra_actual",
         "freight_amount": null,
         "freight_basis": null,
@@ -115,10 +121,12 @@
         "supplier_id": "S04"
       }
     ],
-    "must_ask": [],
+    "must_ask": [
+      "gst_included"
+    ],
     "supersedes": null,
     "candidates": null,
     "evidence": {},
-    "transcript": "नमस्ते सर। अल्ट्राटेक पीपीसी का भाव 387 रुपये प्रति बैग। जीएसटी 18% अलग। भाड़ा अलग से, जो लगेगा।"
+    "transcript": "नमस्ते सर। अल्ट्रा टेक ppc 50 किलो का भाव 384 रुपये प्रति बैग। भाड़ा अलग से, जो लगेगा।"
   }
 ]

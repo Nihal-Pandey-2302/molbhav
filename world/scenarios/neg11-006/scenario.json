@@ -2,7 +2,7 @@
   "scenario_id": "neg11-006",
   "title": "generated: 4 brass Manufactured sand (M-sand)",
   "requirement": {
-    "text": "4 ब्रास क्रश सँड हवं आहे, शुक्रवारपर्यंत हडपसर साईटवर. सर्वात चांगला रेट मिळवा.",
+    "text": "4 ब्रास एमसँड हवं आहे, शुक्रवारपर्यंत हडपसर साईटवर. सर्वात चांगला रेट मिळवा.",
     "lang": "mr",
     "need_by": "2026-12-11",
     "lines": [
@@ -27,7 +27,7 @@
       "supplier_id": "S05",
       "kind": "text",
       "file": "inputs/neg11-006-S05.txt",
-      "ts": "2026-12-02T11:57:00+05:30"
+      "ts": "2026-12-02T11:24:00+05:30"
     }
   ],
   "live_sim": [
@@ -45,6 +45,7 @@
     "must_ask_gst": [
       "S07"
     ],
+    "must_ask_item": [],
     "eligible_suppliers": [
       "S07",
       "S05"
