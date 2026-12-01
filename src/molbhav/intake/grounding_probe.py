@@ -109,8 +109,10 @@ def main() -> None:
                 passed += any(abs(float(f["pred"]) - n) <= 0.01 for n in nums)
     L += [
         "",
-        f"Wrong numbers the rules extracted: {wrong}; of those, {passed} are in the text, so grounding "
-        "would accept them (a wrong reading grounded in the same wrong text passes).",
+        (
+            f"Wrong numbers the rules extracted: {wrong}; of those, {passed} are in the text, so "
+            "grounding would accept them (a wrong reading grounded in the same wrong text passes)."
+        ),
     ]
     (OUT / "GROUNDING.md").write_text("\n".join(L) + "\n")
     print("\n".join(L))
