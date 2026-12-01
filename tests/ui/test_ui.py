@@ -31,7 +31,8 @@ def test_view_from_store(tmp_path):
     assert rows["s1"]["landed"]["complete"] and rows["s1"]["landed"]["trail"]
     assert not rows["s2"]["landed"]["complete"] and "gst_included" in rows["s2"]["landed"]["missing"]
     assert len(v["blocked"]) == 1
-    assert [i["ref"] for i in v["inbox"]] == ["o3", "po1"]
+    assert [i["ref"] for i in v["inbox"]] == ["po1"]
+    assert v["inbox"][0]["message"].startswith("We accept")
     t1 = next(t for t in v["threads"] if t["thread_id"] == "t1")
     assert t1["messages"][0]["quote_lines"][0]["quote_line_id"] == "q1"
     srv.shutdown()
@@ -89,6 +90,6 @@ def test_real_runner_layout_po_json_and_blocked_state(tmp_path):
     (tmp_path / "po.json").write_text(json.dumps({"po_id": "p9", "supplier_id": "s1", "total": 5.0,
                                                   "advance_pct": 0, "status": "awaiting_approval"}))
     v = json.loads(urllib.request.urlopen(f"{base}/api/view?run={run}").read())
-    assert "p9" in [i["ref"] for i in v["inbox"]]
+    assert [i["ref"] for i in v["inbox"]] == ["p9"]
     assert any("40000 has no record" in str(b["claims"]) for b in v["blocked"])
     srv.shutdown()

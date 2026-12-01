@@ -31,7 +31,7 @@ def build(db: str | Path, run_id: str = "fixture-run") -> str:
         "threads": {"t1": {"supplier_id": "s1", "status": "quoted"},
                     "t2": {"supplier_id": "s2", "status": "asked"},
                     "t3": {"supplier_id": "s3", "status": "waiting"}},
-        "pos": [{"po_id": "po1", "supplier_id": "s1", "lines": [], "total": 100000.0,
+        "pos": [{"po_id": "po1", "supplier_id": "s3", "lines": [], "total": 100000.0,
                  "advance_pct": 20.0, "credit_days": 15, "delivery_date": "2026-12-11",
                  "status": "awaiting_approval"}]})
     m1 = InboundMessage("m1", "t1", "s1", "2026-12-02T09:00:00", "text",

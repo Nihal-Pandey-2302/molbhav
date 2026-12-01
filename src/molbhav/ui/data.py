@@ -97,19 +97,27 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
         if d["thread_id"] in threads:
             threads[d["thread_id"]].setdefault("decisions", []).append(d)
 
-    inbox = []
-    for oid, o in outbound.items():
-        if o["status"] in ("awaiting_approval", "approved", "rejected") or o.get("needs_approval"):
-            inbox.append({"kind": "message", "ref": oid, "thread_id": o["thread_id"], "text": o["text"],
-                          "claims": o.get("claims", []), "status": o["status"],
-                          "decision": approvals.get(oid, {}).get("decision")})
+    pending = [o for o in outbound.values()
+               if o["status"] in ("awaiting_approval", "approved", "rejected") or o.get("needs_approval")]
     pos = list(state.get("pos") or [])
     po_file = run_dir / "po.json" if run_dir else None
     if not pos and po_file and po_file.exists():  # the agent's runner writes the PO beside run.db
         pos = [json.loads(po_file.read_text())]
+    # The agent gates on the PO ref only: approving the PO releases its accept message. So the
+    # owner sees one card per PO (with the message that will go out), and message cards only
+    # appear, read-only, when no PO exists.
+    inbox = []
     for po in pos:
+        msg = next((o for o in pending if o.get("supplier_id") == po.get("supplier_id")
+                    and o.get("purpose") == "accept"), None)
         inbox.append({"kind": "po", "ref": po["po_id"], "po": po, "status": po.get("status"),
+                      "message": msg["text"] if msg else None,
                       "decision": approvals.get(po["po_id"], {}).get("decision")})
+    if not pos:
+        for o in pending:
+            inbox.append({"kind": "message", "ref": o["out_id"], "thread_id": o["thread_id"],
+                          "text": o["text"], "claims": o.get("claims", []), "status": o["status"],
+                          "decision": None})
     audit = [_body(r) for r in _rows(c, "audit", run_id)]
     blocked = [o for o in outbound.values() if o["status"] == "blocked"]
     for b_ in state.get("blocked") or []:  # drafts the claim check refused, kept in the run state

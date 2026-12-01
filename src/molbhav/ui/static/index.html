@@ -59,9 +59,10 @@ function right(v){const s=$('#right');s.replaceChildren(el('h2',{},'Owner approv
  if(!v.inbox.length)s.append(el('div',{class:'meta'},'Nothing waiting.'));
  for(const it of v.inbox){const c=el('div',{class:'card'});
   if(it.kind==='message')c.append(el('b',{},'Message to '+it.thread_id),el('div',{},it.text),el('div',{class:'meta'},'claims: '+(it.claims.map(x=>x.text).join(', ')||'none')));
-  else c.append(el('b',{},'Purchase order '+it.ref),el('div',{},`${it.po.supplier_id} · total ${inr(it.po.total)} · advance ${it.po.advance_pct}% · credit ${it.po.credit_days??'—'} days · delivery ${it.po.delivery_date||'—'}`));
+  else{c.append(el('b',{},'Purchase order '+it.ref),el('div',{},`${it.po.supplier_id} · total ${inr(it.po.total)} · advance ${it.po.advance_pct}% · credit ${it.po.credit_days??'—'} days · delivery ${it.po.delivery_date||'—'}`));
+   if(it.message)c.append(el('div',{class:'meta'},'Message released on approval: '+it.message))}
   if(it.decision)c.append(el('div',{class:'meta'},'Decision: '+it.decision));
-  else if(it.status==='awaiting_approval'){const go=(d)=>async()=>{await post('/api/decide',{run,ref:it.ref,kind:it.kind,decision:d});load()};
+  else if(it.kind==='po'&&it.status==='awaiting_approval'){const go=(d)=>async()=>{await post('/api/decide',{run,ref:it.ref,kind:it.kind,decision:d});load()};
    c.append(el('button',{class:'ap',onclick:go('approve')},'Approve'),' ',el('button',{class:'rj',onclick:go('reject')},'Reject'))}
   else c.append(el('div',{class:'meta'},'Status: '+it.status));s.append(c)}
  s.append(el('h2',{},'Audit (denied calls)'));for(const a of v.audit.filter(a=>a.policy!=='allow'))s.append(el('div',{class:'meta'},`${a.tool}: ${a.policy} — ${a.policy_reason}`))}

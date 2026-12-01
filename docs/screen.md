@@ -14,8 +14,11 @@ Without `--db` it reads the agent's store (`MOLBHAV_DB`, default `bench/molbhav.
 
 Built from the agent's store only (plus the buyer and catalogue JSON); the page escapes all text and
 files are served only from `world/`, `bench/` or the fixture's own media folder.
-Real-run layout (checked on the agent's `g0-stub2` stub run, copied, not modified): the screen opens a run's
-`run.db`, reads the purchase order from `po.json` beside it, and shows claim-check-blocked drafts from
-`runs.state["blocked"]`. Approve/Reject write the `approvals` table; the agent's `--approve ask` approver must
-poll it (proposed in `coord/inbox/agent/20261202-0100-ship-ui-read-api.md`, not yet confirmed by `agent`).
+Real-run layout (the agent's runner, `negotiate/run.py`, and `store.py`): the screen opens a run's `run.db`,
+reads the PO from `runs.state["pos"]` (or `po.json` beside it), and shows claim-check-blocked drafts from
+`runs.state["blocked"]`. The agent gates on the PO ref only, so the owner sees one card per PO, including the
+accept message it will release. Approve or Reject writes `approvals(ref=<po_id>)`, which `--approve ask` polls:
+approve sends the held message with `approved_by="human"`, reject leaves it unsent (status "rejected").
+A judge's typed reply goes to `human_inbound` and replaces the simulator for that thread.
+Proved by `tests/ui/test_gate_e2e.py`, which runs the agent's runner in ask mode while the screen's API decides.
 Catalogue and buyer come from `world/*.json` when present, else fixture data.
