@@ -12,7 +12,7 @@ from molbhav.contracts import InboundMessage, QuoteLine
 
 EPS = 0.01
 UNIT_WORDS = {
-    "tonne": ["tonne", "tonnes", "ton", "tons", "टन", "टॅन", "मेट्रिक"],
+    "tonne": ["tonne", "tonnes", "ton", "tons", "mt", "m.t", "m.t.", "टन", "टॅन", "मेट्रिक"],
     "kg": ["kg", "kgs", "kilo", "kilogram", "किलो", "किग्रा", "के.जी"],
     "quintal": ["quintal", "क्विंटल", "क्विण्टल"],
     "piece": ["piece", "pieces", "pcs", "pc", "nos", "नग", "पीस"],

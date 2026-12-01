@@ -185,6 +185,13 @@ def _step(state: State, event: Event, svc: Services):
     if line.qty is None and line.sku == req.sku:  # they are answering our enquiry for this qty
         line.qty, line.qty_unit = req.qty, req.unit  # type: ignore[assignment]
         notes.append("qty_from_enquiry")
+    elif line.qty is not None and line.qty_unit is None and line.qty == req.qty:
+        line.qty_unit = req.unit  # type: ignore[assignment]
+        notes.append("qty_unit_from_enquiry")
+    if line.advance_pct and line.delivery_date is None and req.need_by:
+        # valuing an advance needs a delivery date; they deliver when we asked, which is need-by
+        line.delivery_date = req.need_by
+        notes.append("delivery_date_from_need_by")
     th.quote = line
     th.landed = landed_cost(line, w.buyer, item, state.today) if line.sku else None
     if th.landed and th.landed.complete and th.first_total is None:

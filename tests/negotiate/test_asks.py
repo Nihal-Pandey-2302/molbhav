@@ -110,3 +110,18 @@ def test_counter_ladder_starts_under_target_and_stays_within_walk_away():
     lim = Limits("X", 100000.0, 110000.0)
     assert [_ladder(lim, k) for k in (0, 1, 2, 3)] == [96000.0, 100000.0, 105000.0, 105000.0]
     assert all(_ladder(lim, k) <= lim.walk_away for k in range(6))
+
+
+def test_advance_quote_without_delivery_date_uses_need_by_and_is_priced():
+    st, svc = _setup()
+    st, d, _ = reply(st, svc, line=ql(advance_pct=30.0, credit_days=7))
+    assert "delivery_date_from_need_by" in d.rules and d.action == "counter"
+    assert st.threads["r-s1"].landed.complete
+    assert any("advance 30% paid" in t for t in st.threads["r-s1"].landed.trail)
+
+
+def test_quantity_without_unit_that_matches_the_enquiry_gets_its_unit():
+    st, svc = _setup()
+    st, d, _ = reply(st, svc, line=ql(qty=2.0, qty_unit=None, freight="extra_fixed",
+                                      freight_amount=6000.0))
+    assert "qty_unit_from_enquiry" in d.rules and st.threads["r-s1"].landed.freight == 3000.0

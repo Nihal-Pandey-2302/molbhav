@@ -121,3 +121,9 @@ def test_frontier_failure_falls_back_to_sie():
     s = QuoteLine("sq", "s", "x", rate=55800.0, rate_unit="tonne")
     gi = GroundedIntake(FakeSie([s]), FrontierIntake(Broken(), world.catalogue))
     assert gi.extract(_msg())[0].rate == 55800.0 and gi.report["m1"]["errors"]
+
+
+def test_per_mt_grounds_as_tonne():
+    ln = line(rate=56300.0, rate_unit="tonne", freight="included")
+    d = ground(ln, "TMT Fe500D 10 mm Rs 56,300 per MT + 18% GST. Freight included.")
+    assert "rate_unit" not in d and ln.rate_unit == "tonne"
