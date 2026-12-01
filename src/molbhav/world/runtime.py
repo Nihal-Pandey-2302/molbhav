@@ -1,0 +1,98 @@
+"""What the agent side may see of a scenario, and the supplier replies that come back.
+
+The agent imports this module, never `molbhav.sim`. Hidden floors and personas stay inside the
+simulator objects built here; nothing `load_scenario` returns except the opaque `sims` holds them.
+
+    s = load_scenario("demo1-hinglish-tmt-counter", backend="scripted")
+    s["buyer"], s["catalogue"], s["suppliers"], s["requirement"]   # buyer-visible only
+    s["sims"][supplier_id].reply(out_message, ts) -> InboundMessage | None
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime
+from pathlib import Path
+
+from molbhav.contracts import InboundMessage
+from molbhav.world.loaders import load_buyer, load_catalogue, load_suppliers
+
+ROOT = Path(__file__).resolve().parents[3]
+SCEN = ROOT / "world/scenarios"
+
+
+def _spoken_text(label: dict) -> str:
+    """What a scripted non-text reply says, for the live simulator's view of the thread."""
+    if label.get("slip_text"):
+        return " ".join(label["slip_text"])
+    return label.get("transcript") or "(quote sent as an attachment)"
+
+
+class _Sim:
+    __slots__ = ("reply",)
+
+    def __init__(self, reply):
+        self.reply = reply
+
+
+def _make_sim(scripted: list[tuple[InboundMessage, str]], live):
+    thread: list[dict] = []
+    queue = list(scripted)
+
+    def reply(out, ts: str):
+        thread.append({"role": "buyer", "text": out.text})
+        if queue:
+            msg, said = queue.pop(0)
+            msg = InboundMessage(**{**msg.__dict__, "thread_id": out.thread_id})
+            thread.append({"role": "supplier", "text": said})
+            return msg
+        if live is None:
+            return None
+        m = live.reply(thread, ts=datetime.fromisoformat(ts) if ts else None)
+        thread.append({"role": "supplier", "text": live.last_text})
+        return InboundMessage(**{**m.__dict__, "thread_id": out.thread_id})
+
+    return _Sim(reply)
+
+
+def load_scenario(scenario_id: str, backend: str = "scripted", run_id: str = "dev") -> dict:
+    from molbhav.sim import Supplier  # simulator internals stay on this side
+
+    d = SCEN / scenario_id
+    spec = json.loads((d / "scenario.json").read_text())
+    labels = {l["msg_id"]: l for l in json.loads((d / "labels.json").read_text())}
+    req = spec["requirement"]
+    line = req["lines"][0]
+    scripted: dict[str, list] = {}
+    for r in sorted(spec.get("scripted_replies", []), key=lambda x: x["ts"]):
+        lab = labels.get(r["msg_id"], {})
+        path = d / r["file"]
+        is_text = r["kind"] == "text"
+        msg = InboundMessage(
+            msg_id=r["msg_id"], thread_id=f"T-{scenario_id}-{r['supplier_id']}",
+            supplier_id=r["supplier_id"], ts=r["ts"], kind=r["kind"],
+            raw_path=None if is_text else str(path.resolve()),
+            raw_text=path.read_text().strip() if is_text else None)
+        said = msg.raw_text if is_text else _spoken_text(lab)
+        scripted.setdefault(r["supplier_id"], []).append((msg, said))
+    live = {}
+    for ls in spec.get("live_sim", []):
+        kw: dict = {}
+        for r in spec.get("scripted_replies", []):  # carry on from the supplier's own first quote
+            for ln in labels.get(r["msg_id"], {}).get("lines", []):
+                if (r["supplier_id"] == ls["supplier_id"] and ln.get("sku") == ls["sku"]
+                        and ln.get("rate_unit") == "tonne" and ln.get("rate")):
+                    gr = 1 + (ln.get("gst_rate") or 0) if ln.get("gst_included") else 1
+                    kw["opening"] = round(ln["rate"] / gr / 50) * 50
+        live[ls["supplier_id"]] = Supplier.from_world(
+            ls["supplier_id"], ls["sku"], backend=backend, run_id=run_id,
+            out_dir=Path(ROOT / "bench/sim_out" / scenario_id), **kw)
+    ids = sorted(set(scripted) | set(live))
+    return {
+        "buyer": load_buyer(), "catalogue": load_catalogue(),
+        "suppliers": load_suppliers(),
+        "requirement": {"sku": line["sku"], "qty": line["qty"], "unit": line["unit"],
+                        "need_by": req.get("need_by"), "site": req.get("deliver_to"),
+                        "supplier_ids": ids},
+        "sims": {sid: _make_sim(scripted.get(sid, []), live.get(sid)) for sid in ids},
+    }
