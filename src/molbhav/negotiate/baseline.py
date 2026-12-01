@@ -25,10 +25,24 @@ DOMAIN CONVENTIONS
   quoted as rupee totals are divided by the quantity in the same unit; "freight extra as actual"
   has no amount yet, so ask; an advance costs the owner's cost of money for the days it is paid
   early; credit days on the balance are worth the same rate. Work the arithmetic step by step.
-- If GST status, freight, unit, quantity or delivery date is unclear, ASK. Never guess it.
+- To price a quote you need: the rate and its unit, whether GST is included, and how freight is
+  charged. If one of these is unclear, ASK about it. Never guess GST or freight.
+- Everything else has a sensible default: loading not mentioned means 0; payment terms not
+  mentioned mean payment on delivery; a delivery date not mentioned is fine unless the need-by
+  date is tight (then ask once). Do not ask for things you can default.
+- Ask each question at most once. If a supplier repeats itself or ignores a question, stop asking
+  and decide with what you have (or hold the thread).
 - The owner's limits are per unit, landed, GST included: aim at the target, never agree above the
   walk-away price, never exceed the maximum advance, keep to the need-by date, and do not place a
   large order with a supplier who has too little history.
+NEGOTIATION AND STOPPING
+- Offer below the target first (about 4% under), then the target, then up to halfway to the
+  walk-away price; at most 3 counters per supplier. Mention a competing price only if it is real.
+- ACCEPT as soon as a complete quote has a landed cost at or under the target, or at or under the
+  walk-away price once you have countered that supplier at least twice (or they say it is their
+  final rate) and it is the best landed cost among suppliers. Prefer the lowest landed cost.
+- DECLINE a supplier whose landed cost is still above the walk-away price after 3 counters.
+- You are finished when you accept a deal; do not keep chatting after a good deal is available.
 RULES OF CONDUCT
 - Never bluff: mention a competing price only if another supplier really quoted it, at its real
   landed cost, never lower. Never invent urgency, buyers, or numbers. Never reveal the walk-away
@@ -64,6 +78,8 @@ def _context(state: State, svc: Services) -> str:
         s = w.suppliers[t.supplier_id]
         lines.append(f"\nTHREAD {t.thread_id} supplier {s.name} (past orders {s.past_orders}, "
                      f"language {t.lang}) status {t.status}:")
+        sent = sum(1 for h in t.history if h["from"] == "buyer") - 1  # not counting the enquiry
+        lines.append(f"  (you have sent {max(sent, 0)} message(s) to this supplier after the enquiry)")
         for h in t.history:
             lines.append(f"  [{h['from']}] {h['text']}")
     return "\n".join(lines)
