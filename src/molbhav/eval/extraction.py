@@ -102,6 +102,7 @@ def to_message(item: Labelled) -> InboundMessage:
         thread_id=item.input_id,
         supplier_id=item.supplier_id,
         ts="2026-12-02T10:00:00",
+        lang=item.lang,  # type: ignore[arg-type]  # the supplier's language, passed to intake as the hint
         kind=item.kind,  # type: ignore[arg-type]
         raw_path=str(item.path) if item.path else None,
         raw_text=item.raw_text
@@ -219,7 +220,7 @@ def cli_reader_factory(
         elif msg.kind == "voice":
             from molbhav.intake.read import read as intake_read
 
-            body = f"Supplier voice note transcript:\n{intake_read(msg).text}"
+            body = f"Supplier voice note transcript:\n{intake_read(msg, lang_hint=msg.lang).text}"
             tools = []
         else:
             body = f"Read the supplier's {msg.kind} file at {msg.raw_path} and extract from it."
@@ -278,7 +279,10 @@ def full_reader(msg: InboundMessage) -> list[dict]:
     cat = [
         from_json(Item, _json.dumps(x)) for x in _json.loads((WORLD / "catalogue.json").read_text())
     ]
-    return [asdict(q) if isinstance(q, QuoteLine) else q for q in extract_quotes(read(msg), cat)]
+    return [
+        asdict(q) if isinstance(q, QuoteLine) else q
+        for q in extract_quotes(read(msg, lang_hint=msg.lang), cat)
+    ]
 
 
 def frontier_reader_factory(
@@ -305,7 +309,7 @@ def frontier_reader_factory(
             if transcribe is None:
                 from molbhav.intake.read import read as intake_read
 
-                text = intake_read(msg).text or ""
+                text = intake_read(msg, lang_hint=msg.lang).text or ""
             else:
                 text = transcribe(msg)
             content.append({"type": "text", "text": f"[voice note transcript]\n{text}"})
