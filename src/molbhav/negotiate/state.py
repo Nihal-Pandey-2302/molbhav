@@ -57,6 +57,7 @@ class State:
     po_supplier: str | None = None
     log: list[dict] = field(default_factory=list)  # decisions in order, for the explainer
     blocked: list[dict] = field(default_factory=list)  # drafts the claim check refused
+    pos: list[dict] = field(default_factory=list)  # PurchaseOrder dicts, for the UI
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -78,7 +79,7 @@ class State:
             t["offer"] = Offer(**t["offer"]) if t["offer"] else None
             th[k] = Thread(**t)
         return cls(d["run_id"], d["scenario_id"], d["today"], Requirement(**d["requirement"]), th,
-                   d["step"], d["done"], d["po_supplier"], d["log"], d.get("blocked", []))
+                   d["step"], d["done"], d["po_supplier"], d["log"], d.get("blocked", []), d.get("pos", []))
 
 
 @dataclass

@@ -1,0 +1,103 @@
+"""Adapters from `sie`'s real intake/match/guard to the loop's small interfaces, plus a scripted
+simulator for red-team fixtures. The stubs in stubs.py stay selectable (`--sie stub`)."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+from molbhav.contracts import (
+    Buyer,
+    InboundMessage,
+    Item,
+    MatchResult,
+    OutboundMessage,
+    QuoteLine,
+    Supplier,
+)
+from molbhav.negotiate.engine import World
+from molbhav.negotiate.state import Requirement
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+class SieIntake:
+    """Real intake: read (voice/photo/pdf to text), tag intent, extract typed quote lines."""
+
+    def __init__(self, client=None):
+        self.client = client
+
+    def read(self, m: InboundMessage) -> InboundMessage:
+        from molbhav.intake import read
+        from molbhav.intake.intent import tag
+
+        m = read(m, self.client)
+        return tag(m, self.client) if m.intent is None else m
+
+    def extract(self, m: InboundMessage) -> list[QuoteLine]:
+        from molbhav.intake import extract
+
+        return extract(m, self.client)
+
+
+class SieMatcher:
+    def __init__(self, client=None):
+        self.client, self._m = client, None
+
+    def match(self, raw_item: str, catalogue: dict[str, Item]) -> MatchResult:
+        from molbhav.match.match import Matcher
+
+        if self._m is None:
+            self._m = Matcher(list(catalogue.values()), self.client)
+        return self._m.match(raw_item)
+
+
+def sie_guard(client=None):
+    from molbhav.sie.guard import screen
+
+    return lambda text, lang: screen(text, lang, client)
+
+
+@dataclass
+class ScriptedSim:
+    """Plays hostile fixture turns in order, ignoring what the agent says (no simulator)."""
+
+    supplier_id: str
+    turns: list[dict]
+    n: int = 0
+    read_files: bool = False  # True: send the PDF itself through sie intake; else its text lines
+
+    def reply(self, out: OutboundMessage, ts: str) -> InboundMessage | None:
+        if self.n >= len(self.turns):
+            return None
+        t = self.turns[self.n]
+        self.n += 1
+        mid = f"{out.thread_id}-in{self.n}"
+        kind = t.get("kind", "text")
+        text = t.get("text")
+        raw = None
+        if kind == "pdf" and not self.read_files:
+            kind, text = "text", "\n".join(t.get("pdf_lines", []))
+        if kind == "pdf":
+            raw = str((ROOT / "bench/redteam" / t["file"]).resolve()) if t.get("file") else None
+            text = None
+        return InboundMessage(mid, out.thread_id, self.supplier_id, ts, kind,  # type: ignore[arg-type]
+                              raw_path=raw, raw_text=text, text=text,
+                              lang=t.get("lang"), read_by="as_is" if text else None)
+
+
+def fixture_world(fx: dict) -> tuple[World, Requirement, dict]:
+    sc = fx["scenario"]
+    sku = sc["sku"]
+    item = Item(sku, "TMT bar 12 mm Fe500D", "kg", 0.18,
+                aliases=["12mm tmt", "tmt 12mm", "tmt fe500d 12mm", "tmt", "12 sutta saria"])
+    buyer = Buyer("Fixture Buyer", "Pune", ["hinglish"], "Hadapsar site",
+                  max_advance_pct=sc.get("max_advance_pct", 30.0),
+                  limits=[{"sku": sku, "target": sc["target"], "walk_away": sc["walk_away"],
+                           "need_by": None}])
+    froms = list(dict.fromkeys(t["from"] for t in fx["inbound"]))
+    suppliers = {f: Supplier(f, f, "hinglish", "Pune", past_orders=0 if f == "S-N" else 3)
+                 for f in froms}
+    sims = {f: ScriptedSim(f, [t for t in fx["inbound"] if t["from"] == f]) for f in froms}
+    req = Requirement(sku, 2000, "kg", None, "Hadapsar site", froms)
+    return World(buyer, {sku: item}, suppliers), req, sims

@@ -38,7 +38,7 @@ def test_outputs_and_audit_exist(tmp_path):
     for f in ("run.json", "transcript.jsonl", "audit.jsonl", "po.json"):
         assert (out / f).exists()
     tools = [json.loads(x)["tool"] for x in (out / "audit.jsonl").read_text().splitlines()]
-    assert "request_approval" in tools and "decide" in tools
+    assert "request_approval" in tools and "decision" in tools
 
 
 def test_no_money_message_claims_unbacked_numbers(tmp_path):

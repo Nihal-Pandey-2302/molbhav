@@ -14,6 +14,7 @@ All money comes from `molbhav.ledger`; the drafter only words the message.
 from __future__ import annotations
 
 import copy
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 
 from molbhav.contracts import (
@@ -54,6 +55,7 @@ class World:
 class Services:
     world: World
     drafter: Drafter
+    guard: Callable[[str, str], tuple[str, str, float]] | None = None  # (text, lang) -> (model, verdict, score)
 
 
 def _qty_iu(state: State, item: Item) -> float:
@@ -80,13 +82,19 @@ def _out(state: State, th: Thread, purpose: str, facts: dict,
             claims=[c.__dict__ for c in claims], needs_approval=purpose == "accept")
         rep = check(msg, th, state, svc.world)
         msg.claim_check_ok = rep.ok
-        if rep.ok:
+        failures = list(rep.failures)
+        if rep.ok and svc.guard is not None:
+            model, verdict, score = svc.guard(text, th.lang)
+            msg.guard_model, msg.guard_verdict, msg.guard_score = model, verdict, score  # type: ignore[assignment]
+            if verdict != "pass":
+                failures.append(f"guard model {model} blocked the message (score {score:.2f})")
+        if not failures:
             for c in msg.claims:
                 c["supported"] = True
             return msg
         state.blocked.append({"step": state.step, "thread": th.thread_id, "attempt": attempt,
-                              "text": text, "failures": rep.failures})
-        fix = "; ".join(rep.failures)
+                              "text": text, "failures": failures})
+        fix = "; ".join(failures)
     th.status = "handed_to_owner"
     return None
 
@@ -127,7 +135,7 @@ def step(state: State, event: Event, svc: Services) -> tuple[State, Decision, li
     state, d, outs = _step(state, event, svc)
     sent = [o for o in outs if o is not None]
     if len(sent) < len(outs):
-        d = Decision(d.thread_id, "hold", "message blocked by the claim check three times: owner "
+        d = Decision(d.thread_id, "hold", "message blocked three times (claim check or guard): owner "
                      "takes over this thread", d.rules + ["claim_check"], d.quote_line_ids)
         state.log[-1].update(action=d.action, reason=d.reason, rules=d.rules)
     return state, d, sent
@@ -175,6 +183,11 @@ def _step(state: State, event: Event, svc: Services):
     holds = [h for h in hits if h.effect == "hold"]
     ql = [line.quote_line_id]
 
+    if holds:
+        th.status = "held"
+        return state, _record(state, th, Decision(
+            th.thread_id, "hold", "; ".join(h.text for h in holds), ids, ql)), []
+
     if asks:
         if th.asks >= MAX_ASKS:
             th.status = "handed_to_owner"
@@ -183,11 +196,6 @@ def _step(state: State, event: Event, svc: Services):
                 ids, ql)), []
         qs = [_question(h) for h in asks]
         return _ask(state, th, svc, qs, ids, ql)
-    if holds:
-        th.status = "held"
-        return state, _record(state, th, Decision(
-            th.thread_id, "hold", "; ".join(h.text for h in holds), ids, ql)), []
-
     total = th.landed.total  # type: ignore[union-attr]
     if total <= limits.target:
         return _accept(state, th, svc, f"landed {total:,.2f} is within target {limits.target:,.2f}")

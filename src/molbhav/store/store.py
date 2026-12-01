@@ -32,6 +32,10 @@ create table if not exists decisions(id integer primary key, run_id text, thread
   action text, reason text, rules text, body text);
 create table if not exists outbound(run_id text, out_id text, thread_id text, status text,
   body text, primary key(run_id, out_id));
+create table if not exists approvals(run_id text, ref text, kind text, decision text, ts text,
+  by text, primary key(run_id, ref));
+create table if not exists human_inbound(id integer primary key, run_id text, thread_id text,
+  text text, ts text, consumed integer default 0);
 create table if not exists audit(id integer primary key, run_id text, step integer, ts text,
   actor text, tool text, policy text, body text);
 """
@@ -91,6 +95,12 @@ class Store:
                              json.dumps(asdict(m), ensure_ascii=False)))
         self.db.commit()
 
+    def add_outbound_blocked(self, b: dict) -> None:
+        self.db.execute("insert or replace into outbound values(?,?,?,?,?)",
+                        (self.run_id, f"blocked-{b['step']}-{b['thread']}-{b['attempt']}",
+                         b["thread"], "blocked", json.dumps(b, ensure_ascii=False)))
+        self.db.commit()
+
     def add_quote_line(self, q: QuoteLine, thread_id: str) -> None:
         self.db.execute("insert or replace into quote_lines values(?,?,?,?,?)",
                         (self.run_id, q.quote_line_id, thread_id, q.supplier_id,
@@ -111,9 +121,41 @@ class Store:
                          json.dumps(asdict(ev), ensure_ascii=False)))
         self.db.commit()
 
+    # ---- approval gate (the UI writes `approvals`; the agent only reads it)
+    def approval(self, ref: str) -> str | None:
+        r = self.db.execute("select decision from approvals where run_id=? and ref=?",
+                            (self.run_id, ref)).fetchone()
+        return r[0] if r else None
+
+    def wait_approval(self, ref: str, timeout_s: float = 900, poll_s: float = 1.0) -> str | None:
+        import time
+
+        end = time.time() + timeout_s
+        while time.time() < end:
+            d = self.approval(ref)
+            if d in ("approve", "reject"):
+                return d
+            time.sleep(poll_s)
+        return None
+
+    # ---- a judge playing a supplier through the UI
+    def take_human_inbound(self, thread_id: str) -> list[dict]:
+        cur = self.db.execute("select id, text, ts from human_inbound where run_id=? and "
+                              "thread_id=? and consumed=0 order by id", (self.run_id, thread_id))
+        rows = [{"id": i, "text": t, "ts": ts} for i, t, ts in cur.fetchall()]
+        for r in rows:
+            self.db.execute("update human_inbound set consumed=1 where id=?", (r["id"],))
+        self.db.commit()
+        return rows
+
+    def has_human_inbound(self, thread_id: str) -> bool:
+        return bool(self.db.execute("select 1 from human_inbound where run_id=? and thread_id=? "
+                                    "and consumed=0", (self.run_id, thread_id)).fetchone())
+
     # ---- reads
     def rows(self, table: str, **where) -> list[dict]:
-        assert table in {"messages", "quote_lines", "decisions", "outbound", "audit", "threads"}
+        assert table in {"messages", "quote_lines", "decisions", "outbound", "audit", "threads",
+                         "approvals", "human_inbound"}
         cond = " and ".join(f"{k}=?" for k in ("run_id", *where))
         cur = self.db.execute(f"select * from {table} where {cond} order by rowid",
                               (self.run_id, *where.values()))
