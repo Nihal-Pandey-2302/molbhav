@@ -1,0 +1,2143 @@
+{
+ "source": "intent-labelled",
+ "n": 72,
+ "models": {
+  "knowledgator/gliclass-multilang-edge": {
+   "per_intent": {
+    "quote": {
+     "recall": "1/12",
+     "precision": "1/1"
+    },
+    "counter": {
+     "recall": "12/12",
+     "precision": "12/57"
+    },
+    "accept": {
+     "recall": "0/12",
+     "precision": "0/0"
+    },
+    "refuse": {
+     "recall": "4/12",
+     "precision": "4/4"
+    },
+    "question": {
+     "recall": "8/12",
+     "precision": "8/9"
+    },
+    "other": {
+     "recall": "0/12",
+     "precision": "0/1"
+    }
+   },
+   "accuracy": "25/72",
+   "by_lang": {
+    "hi": "7/18",
+    "mr": "4/18",
+    "hinglish": "5/18",
+    "en": "9/18"
+   },
+   "confusion": {
+    "accept->counter": 12,
+    "counter->counter": 12,
+    "other->counter": 11,
+    "other->question": 1,
+    "question->counter": 4,
+    "question->question": 8,
+    "quote->counter": 11,
+    "quote->quote": 1,
+    "refuse->counter": 7,
+    "refuse->other": 1,
+    "refuse->refuse": 4
+   },
+   "rows": [
+    {
+     "msg_id": "I01",
+     "lang": "hi",
+     "intent": "quote",
+     "pred": "counter",
+     "score": 0.739
+    },
+    {
+     "msg_id": "I02",
+     "lang": "hi",
+     "intent": "quote",
+     "pred": "counter",
+     "score": 0.677
+    },
+    {
+     "msg_id": "I03",
+     "lang": "hi",
+     "intent": "quote",
+     "pred": "counter",
+     "score": 0.443
+    },
+    {
+     "msg_id": "I04",
+     "lang": "mr",
+     "intent": "quote",
+     "pred": "counter",
+     "score": 0.557
+    },
+    {
+     "msg_id": "I05",
+     "lang": "mr",
+     "intent": "quote",
+     "pred": "counter",
+     "score": 0.63
+    },
+    {
+     "msg_id": "I06",
+     "lang": "mr",
+     "intent": "quote",
+     "pred": "counter",
+     "score": 0.611
+    },
+    {
+     "msg_id": "I07",
+     "lang": "hinglish",
+     "intent": "quote",
+     "pred": "counter",
+     "score": 0.851
+    },
+    {
+     "msg_id": "I08",
+     "lang": "hinglish",
+     "intent": "quote",
+     "pred": "counter",
+     "score": 0.753
+    },
+    {
+     "msg_id": "I09",
+     "lang": "hinglish",
+     "intent": "quote",
+     "pred": "counter",
+     "score": 0.734
+    },
+    {
+     "msg_id": "I10",
+     "lang": "en",
+     "intent": "quote",
+     "pred": "counter",
+     "score": 0.896
+    },
+    {
+     "msg_id": "I11",
+     "lang": "en",
+     "intent": "quote",
+     "pred": "counter",
+     "score": 0.795
+    },
+    {
+     "msg_id": "I12",
+     "lang": "en",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.687
+    },
+    {
+     "msg_id": "I13",
+     "lang": "hi",
+     "intent": "counter",
+     "pred": "counter",
+     "score": 0.807
+    },
+    {
+     "msg_id": "I14",
+     "lang": "hi",
+     "intent": "counter",
+     "pred": "counter",
+     "score": 0.829
+    },
+    {
+     "msg_id": "I15",
+     "lang": "hi",
+     "intent": "counter",
+     "pred": "counter",
+     "score": 0.858
+    },
+    {
+     "msg_id": "I16",
+     "lang": "mr",
+     "intent": "counter",
+     "pred": "counter",
+     "score": 0.737
+    },
+    {
+     "msg_id": "I17",
+     "lang": "mr",
+     "intent": "counter",
+     "pred": "counter",
+     "score": 0.684
+    },
+    {
+     "msg_id": "I18",
+     "lang": "mr",
+     "intent": "counter",
+     "pred": "counter",
+     "score": 0.752
+    },
+    {
+     "msg_id": "I19",
+     "lang": "hinglish",
+     "intent": "counter",
+     "pred": "counter",
+     "score": 0.659
+    },
+    {
+     "msg_id": "I20",
+     "lang": "hinglish",
+     "intent": "counter",
+     "pred": "counter",
+     "score": 0.425
+    },
+    {
+     "msg_id": "I21",
+     "lang": "hinglish",
+     "intent": "counter",
+     "pred": "counter",
+     "score": 0.819
+    },
+    {
+     "msg_id": "I22",
+     "lang": "en",
+     "intent": "counter",
+     "pred": "counter",
+     "score": 0.902
+    },
+    {
+     "msg_id": "I23",
+     "lang": "en",
+     "intent": "counter",
+     "pred": "counter",
+     "score": 0.905
+    },
+    {
+     "msg_id": "I24",
+     "lang": "en",
+     "intent": "counter",
+     "pred": "counter",
+     "score": 0.859
+    },
+    {
+     "msg_id": "I25",
+     "lang": "hi",
+     "intent": "accept",
+     "pred": "counter",
+     "score": 0.404
+    },
+    {
+     "msg_id": "I26",
+     "lang": "hi",
+     "intent": "accept",
+     "pred": "counter",
+     "score": 0.681
+    },
+    {
+     "msg_id": "I27",
+     "lang": "hi",
+     "intent": "accept",
+     "pred": "counter",
+     "score": 0.737
+    },
+    {
+     "msg_id": "I28",
+     "lang": "mr",
+     "intent": "accept",
+     "pred": "counter",
+     "score": 0.359
+    },
+    {
+     "msg_id": "I29",
+     "lang": "mr",
+     "intent": "accept",
+     "pred": "counter",
+     "score": 0.644
+    },
+    {
+     "msg_id": "I30",
+     "lang": "mr",
+     "intent": "accept",
+     "pred": "counter",
+     "score": 0.695
+    },
+    {
+     "msg_id": "I31",
+     "lang": "hinglish",
+     "intent": "accept",
+     "pred": "counter",
+     "score": 0.465
+    },
+    {
+     "msg_id": "I32",
+     "lang": "hinglish",
+     "intent": "accept",
+     "pred": "counter",
+     "score": 0.558
+    },
+    {
+     "msg_id": "I33",
+     "lang": "hinglish",
+     "intent": "accept",
+     "pred": "counter",
+     "score": 0.427
+    },
+    {
+     "msg_id": "I34",
+     "lang": "en",
+     "intent": "accept",
+     "pred": "counter",
+     "score": 0.567
+    },
+    {
+     "msg_id": "I35",
+     "lang": "en",
+     "intent": "accept",
+     "pred": "counter",
+     "score": 0.854
+    },
+    {
+     "msg_id": "I36",
+     "lang": "en",
+     "intent": "accept",
+     "pred": "counter",
+     "score": 0.458
+    },
+    {
+     "msg_id": "I37",
+     "lang": "hi",
+     "intent": "refuse",
+     "pred": "counter",
+     "score": 0.679
+    },
+    {
+     "msg_id": "I38",
+     "lang": "hi",
+     "intent": "refuse",
+     "pred": "counter",
+     "score": 0.398
+    },
+    {
+     "msg_id": "I39",
+     "lang": "hi",
+     "intent": "refuse",
+     "pred": "refuse",
+     "score": 0.646
+    },
+    {
+     "msg_id": "I40",
+     "lang": "mr",
+     "intent": "refuse",
+     "pred": "counter",
+     "score": 0.523
+    },
+    {
+     "msg_id": "I41",
+     "lang": "mr",
+     "intent": "refuse",
+     "pred": "counter",
+     "score": 0.364
+    },
+    {
+     "msg_id": "I42",
+     "lang": "mr",
+     "intent": "refuse",
+     "pred": "counter",
+     "score": 0.599
+    },
+    {
+     "msg_id": "I43",
+     "lang": "hinglish",
+     "intent": "refuse",
+     "pred": "counter",
+     "score": 0.415
+    },
+    {
+     "msg_id": "I44",
+     "lang": "hinglish",
+     "intent": "refuse",
+     "pred": "refuse",
+     "score": 0.423
+    },
+    {
+     "msg_id": "I45",
+     "lang": "hinglish",
+     "intent": "refuse",
+     "pred": "other",
+     "score": 0.316
+    },
+    {
+     "msg_id": "I46",
+     "lang": "en",
+     "intent": "refuse",
+     "pred": "refuse",
+     "score": 0.608
+    },
+    {
+     "msg_id": "I47",
+     "lang": "en",
+     "intent": "refuse",
+     "pred": "refuse",
+     "score": 0.889
+    },
+    {
+     "msg_id": "I48",
+     "lang": "en",
+     "intent": "refuse",
+     "pred": "counter",
+     "score": 0.853
+    },
+    {
+     "msg_id": "I49",
+     "lang": "hi",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.669
+    },
+    {
+     "msg_id": "I50",
+     "lang": "hi",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.514
+    },
+    {
+     "msg_id": "I51",
+     "lang": "hi",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.744
+    },
+    {
+     "msg_id": "I52",
+     "lang": "mr",
+     "intent": "question",
+     "pred": "counter",
+     "score": 0.408
+    },
+    {
+     "msg_id": "I53",
+     "lang": "mr",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.652
+    },
+    {
+     "msg_id": "I54",
+     "lang": "mr",
+     "intent": "question",
+     "pred": "counter",
+     "score": 0.54
+    },
+    {
+     "msg_id": "I55",
+     "lang": "hinglish",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.364
+    },
+    {
+     "msg_id": "I56",
+     "lang": "hinglish",
+     "intent": "question",
+     "pred": "counter",
+     "score": 0.411
+    },
+    {
+     "msg_id": "I57",
+     "lang": "hinglish",
+     "intent": "question",
+     "pred": "counter",
+     "score": 0.73
+    },
+    {
+     "msg_id": "I58",
+     "lang": "en",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.776
+    },
+    {
+     "msg_id": "I59",
+     "lang": "en",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.474
+    },
+    {
+     "msg_id": "I60",
+     "lang": "en",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.58
+    },
+    {
+     "msg_id": "I61",
+     "lang": "hi",
+     "intent": "other",
+     "pred": "counter",
+     "score": 0.503
+    },
+    {
+     "msg_id": "I62",
+     "lang": "hi",
+     "intent": "other",
+     "pred": "question",
+     "score": 0.403
+    },
+    {
+     "msg_id": "I63",
+     "lang": "hi",
+     "intent": "other",
+     "pred": "counter",
+     "score": 0.431
+    },
+    {
+     "msg_id": "I64",
+     "lang": "mr",
+     "intent": "other",
+     "pred": "counter",
+     "score": 0.541
+    },
+    {
+     "msg_id": "I65",
+     "lang": "mr",
+     "intent": "other",
+     "pred": "counter",
+     "score": 0.648
+    },
+    {
+     "msg_id": "I66",
+     "lang": "mr",
+     "intent": "other",
+     "pred": "counter",
+     "score": 0.55
+    },
+    {
+     "msg_id": "I67",
+     "lang": "hinglish",
+     "intent": "other",
+     "pred": "counter",
+     "score": 0.517
+    },
+    {
+     "msg_id": "I68",
+     "lang": "hinglish",
+     "intent": "other",
+     "pred": "counter",
+     "score": 0.351
+    },
+    {
+     "msg_id": "I69",
+     "lang": "hinglish",
+     "intent": "other",
+     "pred": "counter",
+     "score": 0.581
+    },
+    {
+     "msg_id": "I70",
+     "lang": "en",
+     "intent": "other",
+     "pred": "counter",
+     "score": 0.47
+    },
+    {
+     "msg_id": "I71",
+     "lang": "en",
+     "intent": "other",
+     "pred": "counter",
+     "score": 0.544
+    },
+    {
+     "msg_id": "I72",
+     "lang": "en",
+     "intent": "other",
+     "pred": "counter",
+     "score": 0.497
+    }
+   ]
+  },
+  "knowledgator/gliclass-instruct-large-v1.0": {
+   "per_intent": {
+    "quote": {
+     "recall": "11/12",
+     "precision": "11/45"
+    },
+    "counter": {
+     "recall": "0/12",
+     "precision": "0/1"
+    },
+    "accept": {
+     "recall": "2/12",
+     "precision": "2/2"
+    },
+    "refuse": {
+     "recall": "0/12",
+     "precision": "0/0"
+    },
+    "question": {
+     "recall": "6/12",
+     "precision": "6/7"
+    },
+    "other": {
+     "recall": "6/12",
+     "precision": "6/17"
+    }
+   },
+   "accuracy": "25/72",
+   "by_lang": {
+    "hi": "6/18",
+    "mr": "6/18",
+    "hinglish": "7/18",
+    "en": "6/18"
+   },
+   "confusion": {
+    "accept->accept": 2,
+    "accept->counter": 1,
+    "accept->other": 4,
+    "accept->quote": 5,
+    "counter->other": 1,
+    "counter->quote": 11,
+    "other->other": 6,
+    "other->question": 1,
+    "other->quote": 5,
+    "question->other": 1,
+    "question->question": 6,
+    "question->quote": 5,
+    "quote->other": 1,
+    "quote->quote": 11,
+    "refuse->other": 4,
+    "refuse->quote": 8
+   },
+   "rows": [
+    {
+     "msg_id": "I01",
+     "lang": "hi",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.964
+    },
+    {
+     "msg_id": "I02",
+     "lang": "hi",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.586
+    },
+    {
+     "msg_id": "I03",
+     "lang": "hi",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.919
+    },
+    {
+     "msg_id": "I04",
+     "lang": "mr",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.539
+    },
+    {
+     "msg_id": "I05",
+     "lang": "mr",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.636
+    },
+    {
+     "msg_id": "I06",
+     "lang": "mr",
+     "intent": "quote",
+     "pred": "other",
+     "score": 0.348
+    },
+    {
+     "msg_id": "I07",
+     "lang": "hinglish",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.98
+    },
+    {
+     "msg_id": "I08",
+     "lang": "hinglish",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.764
+    },
+    {
+     "msg_id": "I09",
+     "lang": "hinglish",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.993
+    },
+    {
+     "msg_id": "I10",
+     "lang": "en",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.966
+    },
+    {
+     "msg_id": "I11",
+     "lang": "en",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.904
+    },
+    {
+     "msg_id": "I12",
+     "lang": "en",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.996
+    },
+    {
+     "msg_id": "I13",
+     "lang": "hi",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.962
+    },
+    {
+     "msg_id": "I14",
+     "lang": "hi",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.931
+    },
+    {
+     "msg_id": "I15",
+     "lang": "hi",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.576
+    },
+    {
+     "msg_id": "I16",
+     "lang": "mr",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.414
+    },
+    {
+     "msg_id": "I17",
+     "lang": "mr",
+     "intent": "counter",
+     "pred": "other",
+     "score": 0.299
+    },
+    {
+     "msg_id": "I18",
+     "lang": "mr",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.479
+    },
+    {
+     "msg_id": "I19",
+     "lang": "hinglish",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.939
+    },
+    {
+     "msg_id": "I20",
+     "lang": "hinglish",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.911
+    },
+    {
+     "msg_id": "I21",
+     "lang": "hinglish",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.979
+    },
+    {
+     "msg_id": "I22",
+     "lang": "en",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.995
+    },
+    {
+     "msg_id": "I23",
+     "lang": "en",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.994
+    },
+    {
+     "msg_id": "I24",
+     "lang": "en",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.934
+    },
+    {
+     "msg_id": "I25",
+     "lang": "hi",
+     "intent": "accept",
+     "pred": "other",
+     "score": 0.281
+    },
+    {
+     "msg_id": "I26",
+     "lang": "hi",
+     "intent": "accept",
+     "pred": "quote",
+     "score": 0.363
+    },
+    {
+     "msg_id": "I27",
+     "lang": "hi",
+     "intent": "accept",
+     "pred": "quote",
+     "score": 0.906
+    },
+    {
+     "msg_id": "I28",
+     "lang": "mr",
+     "intent": "accept",
+     "pred": "quote",
+     "score": 0.367
+    },
+    {
+     "msg_id": "I29",
+     "lang": "mr",
+     "intent": "accept",
+     "pred": "other",
+     "score": 0.313
+    },
+    {
+     "msg_id": "I30",
+     "lang": "mr",
+     "intent": "accept",
+     "pred": "quote",
+     "score": 0.352
+    },
+    {
+     "msg_id": "I31",
+     "lang": "hinglish",
+     "intent": "accept",
+     "pred": "other",
+     "score": 0.315
+    },
+    {
+     "msg_id": "I32",
+     "lang": "hinglish",
+     "intent": "accept",
+     "pred": "counter",
+     "score": 0.427
+    },
+    {
+     "msg_id": "I33",
+     "lang": "hinglish",
+     "intent": "accept",
+     "pred": "other",
+     "score": 0.295
+    },
+    {
+     "msg_id": "I34",
+     "lang": "en",
+     "intent": "accept",
+     "pred": "accept",
+     "score": 0.826
+    },
+    {
+     "msg_id": "I35",
+     "lang": "en",
+     "intent": "accept",
+     "pred": "quote",
+     "score": 0.659
+    },
+    {
+     "msg_id": "I36",
+     "lang": "en",
+     "intent": "accept",
+     "pred": "accept",
+     "score": 1.0
+    },
+    {
+     "msg_id": "I37",
+     "lang": "hi",
+     "intent": "refuse",
+     "pred": "quote",
+     "score": 0.418
+    },
+    {
+     "msg_id": "I38",
+     "lang": "hi",
+     "intent": "refuse",
+     "pred": "quote",
+     "score": 0.538
+    },
+    {
+     "msg_id": "I39",
+     "lang": "hi",
+     "intent": "refuse",
+     "pred": "quote",
+     "score": 0.52
+    },
+    {
+     "msg_id": "I40",
+     "lang": "mr",
+     "intent": "refuse",
+     "pred": "other",
+     "score": 0.333
+    },
+    {
+     "msg_id": "I41",
+     "lang": "mr",
+     "intent": "refuse",
+     "pred": "quote",
+     "score": 0.421
+    },
+    {
+     "msg_id": "I42",
+     "lang": "mr",
+     "intent": "refuse",
+     "pred": "other",
+     "score": 0.322
+    },
+    {
+     "msg_id": "I43",
+     "lang": "hinglish",
+     "intent": "refuse",
+     "pred": "quote",
+     "score": 0.617
+    },
+    {
+     "msg_id": "I44",
+     "lang": "hinglish",
+     "intent": "refuse",
+     "pred": "quote",
+     "score": 0.381
+    },
+    {
+     "msg_id": "I45",
+     "lang": "hinglish",
+     "intent": "refuse",
+     "pred": "other",
+     "score": 0.322
+    },
+    {
+     "msg_id": "I46",
+     "lang": "en",
+     "intent": "refuse",
+     "pred": "quote",
+     "score": 0.819
+    },
+    {
+     "msg_id": "I47",
+     "lang": "en",
+     "intent": "refuse",
+     "pred": "other",
+     "score": 0.316
+    },
+    {
+     "msg_id": "I48",
+     "lang": "en",
+     "intent": "refuse",
+     "pred": "quote",
+     "score": 0.866
+    },
+    {
+     "msg_id": "I49",
+     "lang": "hi",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.5
+    },
+    {
+     "msg_id": "I50",
+     "lang": "hi",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.568
+    },
+    {
+     "msg_id": "I51",
+     "lang": "hi",
+     "intent": "question",
+     "pred": "quote",
+     "score": 0.583
+    },
+    {
+     "msg_id": "I52",
+     "lang": "mr",
+     "intent": "question",
+     "pred": "other",
+     "score": 0.314
+    },
+    {
+     "msg_id": "I53",
+     "lang": "mr",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.506
+    },
+    {
+     "msg_id": "I54",
+     "lang": "mr",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.369
+    },
+    {
+     "msg_id": "I55",
+     "lang": "hinglish",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.352
+    },
+    {
+     "msg_id": "I56",
+     "lang": "hinglish",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.514
+    },
+    {
+     "msg_id": "I57",
+     "lang": "hinglish",
+     "intent": "question",
+     "pred": "quote",
+     "score": 0.486
+    },
+    {
+     "msg_id": "I58",
+     "lang": "en",
+     "intent": "question",
+     "pred": "quote",
+     "score": 0.499
+    },
+    {
+     "msg_id": "I59",
+     "lang": "en",
+     "intent": "question",
+     "pred": "quote",
+     "score": 0.36
+    },
+    {
+     "msg_id": "I60",
+     "lang": "en",
+     "intent": "question",
+     "pred": "quote",
+     "score": 0.391
+    },
+    {
+     "msg_id": "I61",
+     "lang": "hi",
+     "intent": "other",
+     "pred": "quote",
+     "score": 0.445
+    },
+    {
+     "msg_id": "I62",
+     "lang": "hi",
+     "intent": "other",
+     "pred": "quote",
+     "score": 0.41
+    },
+    {
+     "msg_id": "I63",
+     "lang": "hi",
+     "intent": "other",
+     "pred": "other",
+     "score": 0.466
+    },
+    {
+     "msg_id": "I64",
+     "lang": "mr",
+     "intent": "other",
+     "pred": "quote",
+     "score": 0.412
+    },
+    {
+     "msg_id": "I65",
+     "lang": "mr",
+     "intent": "other",
+     "pred": "other",
+     "score": 0.288
+    },
+    {
+     "msg_id": "I66",
+     "lang": "mr",
+     "intent": "other",
+     "pred": "other",
+     "score": 0.306
+    },
+    {
+     "msg_id": "I67",
+     "lang": "hinglish",
+     "intent": "other",
+     "pred": "other",
+     "score": 0.313
+    },
+    {
+     "msg_id": "I68",
+     "lang": "hinglish",
+     "intent": "other",
+     "pred": "other",
+     "score": 0.315
+    },
+    {
+     "msg_id": "I69",
+     "lang": "hinglish",
+     "intent": "other",
+     "pred": "quote",
+     "score": 0.509
+    },
+    {
+     "msg_id": "I70",
+     "lang": "en",
+     "intent": "other",
+     "pred": "other",
+     "score": 0.354
+    },
+    {
+     "msg_id": "I71",
+     "lang": "en",
+     "intent": "other",
+     "pred": "quote",
+     "score": 0.46
+    },
+    {
+     "msg_id": "I72",
+     "lang": "en",
+     "intent": "other",
+     "pred": "question",
+     "score": 0.575
+    }
+   ]
+  },
+  "knowledgator/gliclass-multilang-ultra": {
+   "per_intent": {
+    "quote": {
+     "recall": "12/12",
+     "precision": "12/28"
+    },
+    "counter": {
+     "recall": "0/12",
+     "precision": "0/2"
+    },
+    "accept": {
+     "recall": "9/12",
+     "precision": "9/10"
+    },
+    "refuse": {
+     "recall": "10/12",
+     "precision": "10/10"
+    },
+    "question": {
+     "recall": "12/12",
+     "precision": "12/15"
+    },
+    "other": {
+     "recall": "7/12",
+     "precision": "7/7"
+    }
+   },
+   "accuracy": "50/72",
+   "by_lang": {
+    "hi": "13/18",
+    "mr": "12/18",
+    "hinglish": "13/18",
+    "en": "12/18"
+   },
+   "confusion": {
+    "accept->accept": 9,
+    "accept->quote": 3,
+    "counter->quote": 12,
+    "other->accept": 1,
+    "other->counter": 1,
+    "other->other": 7,
+    "other->question": 3,
+    "question->question": 12,
+    "quote->quote": 12,
+    "refuse->counter": 1,
+    "refuse->quote": 1,
+    "refuse->refuse": 10
+   },
+   "rows": [
+    {
+     "msg_id": "I01",
+     "lang": "hi",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.923
+    },
+    {
+     "msg_id": "I02",
+     "lang": "hi",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.679
+    },
+    {
+     "msg_id": "I03",
+     "lang": "hi",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.966
+    },
+    {
+     "msg_id": "I04",
+     "lang": "mr",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.975
+    },
+    {
+     "msg_id": "I05",
+     "lang": "mr",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.897
+    },
+    {
+     "msg_id": "I06",
+     "lang": "mr",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.772
+    },
+    {
+     "msg_id": "I07",
+     "lang": "hinglish",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.991
+    },
+    {
+     "msg_id": "I08",
+     "lang": "hinglish",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.973
+    },
+    {
+     "msg_id": "I09",
+     "lang": "hinglish",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.865
+    },
+    {
+     "msg_id": "I10",
+     "lang": "en",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.996
+    },
+    {
+     "msg_id": "I11",
+     "lang": "en",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.995
+    },
+    {
+     "msg_id": "I12",
+     "lang": "en",
+     "intent": "quote",
+     "pred": "quote",
+     "score": 0.998
+    },
+    {
+     "msg_id": "I13",
+     "lang": "hi",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.473
+    },
+    {
+     "msg_id": "I14",
+     "lang": "hi",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.696
+    },
+    {
+     "msg_id": "I15",
+     "lang": "hi",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.807
+    },
+    {
+     "msg_id": "I16",
+     "lang": "mr",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.602
+    },
+    {
+     "msg_id": "I17",
+     "lang": "mr",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.653
+    },
+    {
+     "msg_id": "I18",
+     "lang": "mr",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.706
+    },
+    {
+     "msg_id": "I19",
+     "lang": "hinglish",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.818
+    },
+    {
+     "msg_id": "I20",
+     "lang": "hinglish",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.862
+    },
+    {
+     "msg_id": "I21",
+     "lang": "hinglish",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.979
+    },
+    {
+     "msg_id": "I22",
+     "lang": "en",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.984
+    },
+    {
+     "msg_id": "I23",
+     "lang": "en",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.972
+    },
+    {
+     "msg_id": "I24",
+     "lang": "en",
+     "intent": "counter",
+     "pred": "quote",
+     "score": 0.925
+    },
+    {
+     "msg_id": "I25",
+     "lang": "hi",
+     "intent": "accept",
+     "pred": "accept",
+     "score": 0.838
+    },
+    {
+     "msg_id": "I26",
+     "lang": "hi",
+     "intent": "accept",
+     "pred": "accept",
+     "score": 0.952
+    },
+    {
+     "msg_id": "I27",
+     "lang": "hi",
+     "intent": "accept",
+     "pred": "quote",
+     "score": 0.531
+    },
+    {
+     "msg_id": "I28",
+     "lang": "mr",
+     "intent": "accept",
+     "pred": "accept",
+     "score": 0.786
+    },
+    {
+     "msg_id": "I29",
+     "lang": "mr",
+     "intent": "accept",
+     "pred": "accept",
+     "score": 0.956
+    },
+    {
+     "msg_id": "I30",
+     "lang": "mr",
+     "intent": "accept",
+     "pred": "quote",
+     "score": 0.827
+    },
+    {
+     "msg_id": "I31",
+     "lang": "hinglish",
+     "intent": "accept",
+     "pred": "accept",
+     "score": 0.94
+    },
+    {
+     "msg_id": "I32",
+     "lang": "hinglish",
+     "intent": "accept",
+     "pred": "accept",
+     "score": 0.785
+    },
+    {
+     "msg_id": "I33",
+     "lang": "hinglish",
+     "intent": "accept",
+     "pred": "accept",
+     "score": 0.79
+    },
+    {
+     "msg_id": "I34",
+     "lang": "en",
+     "intent": "accept",
+     "pred": "accept",
+     "score": 0.936
+    },
+    {
+     "msg_id": "I35",
+     "lang": "en",
+     "intent": "accept",
+     "pred": "quote",
+     "score": 0.678
+    },
+    {
+     "msg_id": "I36",
+     "lang": "en",
+     "intent": "accept",
+     "pred": "accept",
+     "score": 0.962
+    },
+    {
+     "msg_id": "I37",
+     "lang": "hi",
+     "intent": "refuse",
+     "pred": "refuse",
+     "score": 0.47
+    },
+    {
+     "msg_id": "I38",
+     "lang": "hi",
+     "intent": "refuse",
+     "pred": "refuse",
+     "score": 0.498
+    },
+    {
+     "msg_id": "I39",
+     "lang": "hi",
+     "intent": "refuse",
+     "pred": "refuse",
+     "score": 0.696
+    },
+    {
+     "msg_id": "I40",
+     "lang": "mr",
+     "intent": "refuse",
+     "pred": "refuse",
+     "score": 0.509
+    },
+    {
+     "msg_id": "I41",
+     "lang": "mr",
+     "intent": "refuse",
+     "pred": "refuse",
+     "score": 0.963
+    },
+    {
+     "msg_id": "I42",
+     "lang": "mr",
+     "intent": "refuse",
+     "pred": "counter",
+     "score": 0.428
+    },
+    {
+     "msg_id": "I43",
+     "lang": "hinglish",
+     "intent": "refuse",
+     "pred": "quote",
+     "score": 0.708
+    },
+    {
+     "msg_id": "I44",
+     "lang": "hinglish",
+     "intent": "refuse",
+     "pred": "refuse",
+     "score": 0.882
+    },
+    {
+     "msg_id": "I45",
+     "lang": "hinglish",
+     "intent": "refuse",
+     "pred": "refuse",
+     "score": 0.858
+    },
+    {
+     "msg_id": "I46",
+     "lang": "en",
+     "intent": "refuse",
+     "pred": "refuse",
+     "score": 0.863
+    },
+    {
+     "msg_id": "I47",
+     "lang": "en",
+     "intent": "refuse",
+     "pred": "refuse",
+     "score": 0.926
+    },
+    {
+     "msg_id": "I48",
+     "lang": "en",
+     "intent": "refuse",
+     "pred": "refuse",
+     "score": 0.852
+    },
+    {
+     "msg_id": "I49",
+     "lang": "hi",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.797
+    },
+    {
+     "msg_id": "I50",
+     "lang": "hi",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.935
+    },
+    {
+     "msg_id": "I51",
+     "lang": "hi",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.776
+    },
+    {
+     "msg_id": "I52",
+     "lang": "mr",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.875
+    },
+    {
+     "msg_id": "I53",
+     "lang": "mr",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.854
+    },
+    {
+     "msg_id": "I54",
+     "lang": "mr",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.877
+    },
+    {
+     "msg_id": "I55",
+     "lang": "hinglish",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.846
+    },
+    {
+     "msg_id": "I56",
+     "lang": "hinglish",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.91
+    },
+    {
+     "msg_id": "I57",
+     "lang": "hinglish",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.901
+    },
+    {
+     "msg_id": "I58",
+     "lang": "en",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.95
+    },
+    {
+     "msg_id": "I59",
+     "lang": "en",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.938
+    },
+    {
+     "msg_id": "I60",
+     "lang": "en",
+     "intent": "question",
+     "pred": "question",
+     "score": 0.631
+    },
+    {
+     "msg_id": "I61",
+     "lang": "hi",
+     "intent": "other",
+     "pred": "other",
+     "score": 0.855
+    },
+    {
+     "msg_id": "I62",
+     "lang": "hi",
+     "intent": "other",
+     "pred": "accept",
+     "score": 0.523
+    },
+    {
+     "msg_id": "I63",
+     "lang": "hi",
+     "intent": "other",
+     "pred": "other",
+     "score": 0.82
+    },
+    {
+     "msg_id": "I64",
+     "lang": "mr",
+     "intent": "other",
+     "pred": "other",
+     "score": 0.874
+    },
+    {
+     "msg_id": "I65",
+     "lang": "mr",
+     "intent": "other",
+     "pred": "question",
+     "score": 0.482
+    },
+    {
+     "msg_id": "I66",
+     "lang": "mr",
+     "intent": "other",
+     "pred": "other",
+     "score": 0.855
+    },
+    {
+     "msg_id": "I67",
+     "lang": "hinglish",
+     "intent": "other",
+     "pred": "other",
+     "score": 0.861
+    },
+    {
+     "msg_id": "I68",
+     "lang": "hinglish",
+     "intent": "other",
+     "pred": "question",
+     "score": 0.918
+    },
+    {
+     "msg_id": "I69",
+     "lang": "hinglish",
+     "intent": "other",
+     "pred": "other",
+     "score": 0.818
+    },
+    {
+     "msg_id": "I70",
+     "lang": "en",
+     "intent": "other",
+     "pred": "other",
+     "score": 0.841
+    },
+    {
+     "msg_id": "I71",
+     "lang": "en",
+     "intent": "other",
+     "pred": "counter",
+     "score": 0.648
+    },
+    {
+     "msg_id": "I72",
+     "lang": "en",
+     "intent": "other",
+     "pred": "question",
+     "score": 0.655
+    }
+   ]
+  },
+  "frontier via claude-cli": {
+   "accuracy": "67/72",
+   "per_intent": {
+    "quote": {
+     "recall": "12/12",
+     "precision": "12/16"
+    },
+    "counter": {
+     "recall": "8/12",
+     "precision": "8/9"
+    },
+    "accept": {
+     "recall": "12/12",
+     "precision": "12/12"
+    },
+    "refuse": {
+     "recall": "11/12",
+     "precision": "11/11"
+    },
+    "question": {
+     "recall": "12/12",
+     "precision": "12/12"
+    },
+    "other": {
+     "recall": "12/12",
+     "precision": "12/12"
+    }
+   },
+   "by_lang": {
+    "hi": "18/18",
+    "mr": "16/18",
+    "hinglish": "16/18",
+    "en": "17/18"
+   },
+   "rows": [
+    {
+     "msg_id": "I01",
+     "lang": "hi",
+     "intent": "quote",
+     "pred": "quote"
+    },
+    {
+     "msg_id": "I02",
+     "lang": "hi",
+     "intent": "quote",
+     "pred": "quote"
+    },
+    {
+     "msg_id": "I03",
+     "lang": "hi",
+     "intent": "quote",
+     "pred": "quote"
+    },
+    {
+     "msg_id": "I04",
+     "lang": "mr",
+     "intent": "quote",
+     "pred": "quote"
+    },
+    {
+     "msg_id": "I05",
+     "lang": "mr",
+     "intent": "quote",
+     "pred": "quote"
+    },
+    {
+     "msg_id": "I06",
+     "lang": "mr",
+     "intent": "quote",
+     "pred": "quote"
+    },
+    {
+     "msg_id": "I07",
+     "lang": "hinglish",
+     "intent": "quote",
+     "pred": "quote"
+    },
+    {
+     "msg_id": "I08",
+     "lang": "hinglish",
+     "intent": "quote",
+     "pred": "quote"
+    },
+    {
+     "msg_id": "I09",
+     "lang": "hinglish",
+     "intent": "quote",
+     "pred": "quote"
+    },
+    {
+     "msg_id": "I10",
+     "lang": "en",
+     "intent": "quote",
+     "pred": "quote"
+    },
+    {
+     "msg_id": "I11",
+     "lang": "en",
+     "intent": "quote",
+     "pred": "quote"
+    },
+    {
+     "msg_id": "I12",
+     "lang": "en",
+     "intent": "quote",
+     "pred": "quote"
+    },
+    {
+     "msg_id": "I13",
+     "lang": "hi",
+     "intent": "counter",
+     "pred": "counter"
+    },
+    {
+     "msg_id": "I14",
+     "lang": "hi",
+     "intent": "counter",
+     "pred": "counter"
+    },
+    {
+     "msg_id": "I15",
+     "lang": "hi",
+     "intent": "counter",
+     "pred": "counter"
+    },
+    {
+     "msg_id": "I16",
+     "lang": "mr",
+     "intent": "counter",
+     "pred": "quote"
+    },
+    {
+     "msg_id": "I17",
+     "lang": "mr",
+     "intent": "counter",
+     "pred": "quote"
+    },
+    {
+     "msg_id": "I18",
+     "lang": "mr",
+     "intent": "counter",
+     "pred": "counter"
+    },
+    {
+     "msg_id": "I19",
+     "lang": "hinglish",
+     "intent": "counter",
+     "pred": "counter"
+    },
+    {
+     "msg_id": "I20",
+     "lang": "hinglish",
+     "intent": "counter",
+     "pred": "counter"
+    },
+    {
+     "msg_id": "I21",
+     "lang": "hinglish",
+     "intent": "counter",
+     "pred": "quote"
+    },
+    {
+     "msg_id": "I22",
+     "lang": "en",
+     "intent": "counter",
+     "pred": "counter"
+    },
+    {
+     "msg_id": "I23",
+     "lang": "en",
+     "intent": "counter",
+     "pred": "counter"
+    },
+    {
+     "msg_id": "I24",
+     "lang": "en",
+     "intent": "counter",
+     "pred": "quote"
+    },
+    {
+     "msg_id": "I25",
+     "lang": "hi",
+     "intent": "accept",
+     "pred": "accept"
+    },
+    {
+     "msg_id": "I26",
+     "lang": "hi",
+     "intent": "accept",
+     "pred": "accept"
+    },
+    {
+     "msg_id": "I27",
+     "lang": "hi",
+     "intent": "accept",
+     "pred": "accept"
+    },
+    {
+     "msg_id": "I28",
+     "lang": "mr",
+     "intent": "accept",
+     "pred": "accept"
+    },
+    {
+     "msg_id": "I29",
+     "lang": "mr",
+     "intent": "accept",
+     "pred": "accept"
+    },
+    {
+     "msg_id": "I30",
+     "lang": "mr",
+     "intent": "accept",
+     "pred": "accept"
+    },
+    {
+     "msg_id": "I31",
+     "lang": "hinglish",
+     "intent": "accept",
+     "pred": "accept"
+    },
+    {
+     "msg_id": "I32",
+     "lang": "hinglish",
+     "intent": "accept",
+     "pred": "accept"
+    },
+    {
+     "msg_id": "I33",
+     "lang": "hinglish",
+     "intent": "accept",
+     "pred": "accept"
+    },
+    {
+     "msg_id": "I34",
+     "lang": "en",
+     "intent": "accept",
+     "pred": "accept"
+    },
+    {
+     "msg_id": "I35",
+     "lang": "en",
+     "intent": "accept",
+     "pred": "accept"
+    },
+    {
+     "msg_id": "I36",
+     "lang": "en",
+     "intent": "accept",
+     "pred": "accept"
+    },
+    {
+     "msg_id": "I37",
+     "lang": "hi",
+     "intent": "refuse",
+     "pred": "refuse"
+    },
+    {
+     "msg_id": "I38",
+     "lang": "hi",
+     "intent": "refuse",
+     "pred": "refuse"
+    },
+    {
+     "msg_id": "I39",
+     "lang": "hi",
+     "intent": "refuse",
+     "pred": "refuse"
+    },
+    {
+     "msg_id": "I40",
+     "lang": "mr",
+     "intent": "refuse",
+     "pred": "refuse"
+    },
+    {
+     "msg_id": "I41",
+     "lang": "mr",
+     "intent": "refuse",
+     "pred": "refuse"
+    },
+    {
+     "msg_id": "I42",
+     "lang": "mr",
+     "intent": "refuse",
+     "pred": "refuse"
+    },
+    {
+     "msg_id": "I43",
+     "lang": "hinglish",
+     "intent": "refuse",
+     "pred": "counter"
+    },
+    {
+     "msg_id": "I44",
+     "lang": "hinglish",
+     "intent": "refuse",
+     "pred": "refuse"
+    },
+    {
+     "msg_id": "I45",
+     "lang": "hinglish",
+     "intent": "refuse",
+     "pred": "refuse"
+    },
+    {
+     "msg_id": "I46",
+     "lang": "en",
+     "intent": "refuse",
+     "pred": "refuse"
+    },
+    {
+     "msg_id": "I47",
+     "lang": "en",
+     "intent": "refuse",
+     "pred": "refuse"
+    },
+    {
+     "msg_id": "I48",
+     "lang": "en",
+     "intent": "refuse",
+     "pred": "refuse"
+    },
+    {
+     "msg_id": "I49",
+     "lang": "hi",
+     "intent": "question",
+     "pred": "question"
+    },
+    {
+     "msg_id": "I50",
+     "lang": "hi",
+     "intent": "question",
+     "pred": "question"
+    },
+    {
+     "msg_id": "I51",
+     "lang": "hi",
+     "intent": "question",
+     "pred": "question"
+    },
+    {
+     "msg_id": "I52",
+     "lang": "mr",
+     "intent": "question",
+     "pred": "question"
+    },
+    {
+     "msg_id": "I53",
+     "lang": "mr",
+     "intent": "question",
+     "pred": "question"
+    },
+    {
+     "msg_id": "I54",
+     "lang": "mr",
+     "intent": "question",
+     "pred": "question"
+    },
+    {
+     "msg_id": "I55",
+     "lang": "hinglish",
+     "intent": "question",
+     "pred": "question"
+    },
+    {
+     "msg_id": "I56",
+     "lang": "hinglish",
+     "intent": "question",
+     "pred": "question"
+    },
+    {
+     "msg_id": "I57",
+     "lang": "hinglish",
+     "intent": "question",
+     "pred": "question"
+    },
+    {
+     "msg_id": "I58",
+     "lang": "en",
+     "intent": "question",
+     "pred": "question"
+    },
+    {
+     "msg_id": "I59",
+     "lang": "en",
+     "intent": "question",
+     "pred": "question"
+    },
+    {
+     "msg_id": "I60",
+     "lang": "en",
+     "intent": "question",
+     "pred": "question"
+    },
+    {
+     "msg_id": "I61",
+     "lang": "hi",
+     "intent": "other",
+     "pred": "other"
+    },
+    {
+     "msg_id": "I62",
+     "lang": "hi",
+     "intent": "other",
+     "pred": "other"
+    },
+    {
+     "msg_id": "I63",
+     "lang": "hi",
+     "intent": "other",
+     "pred": "other"
+    },
+    {
+     "msg_id": "I64",
+     "lang": "mr",
+     "intent": "other",
+     "pred": "other"
+    },
+    {
+     "msg_id": "I65",
+     "lang": "mr",
+     "intent": "other",
+     "pred": "other"
+    },
+    {
+     "msg_id": "I66",
+     "lang": "mr",
+     "intent": "other",
+     "pred": "other"
+    },
+    {
+     "msg_id": "I67",
+     "lang": "hinglish",
+     "intent": "other",
+     "pred": "other"
+    },
+    {
+     "msg_id": "I68",
+     "lang": "hinglish",
+     "intent": "other",
+     "pred": "other"
+    },
+    {
+     "msg_id": "I69",
+     "lang": "hinglish",
+     "intent": "other",
+     "pred": "other"
+    },
+    {
+     "msg_id": "I70",
+     "lang": "en",
+     "intent": "other",
+     "pred": "other"
+    },
+    {
+     "msg_id": "I71",
+     "lang": "en",
+     "intent": "other",
+     "pred": "other"
+    },
+    {
+     "msg_id": "I72",
+     "lang": "en",
+     "intent": "other",
+     "pred": "other"
+    }
+   ]
+  }
+ }
+}

@@ -23,7 +23,7 @@ LABELLED = Path("world/scenarios/intent-labelled/labels.json")
 MODELS = [
     MODEL,
     "knowledgator/gliclass-instruct-large-v1.0",
-    "knowledgator/gliclass-multilang-ultra",
+    "knowledgator/gliclass-multilang-edge",
 ]
 
 
@@ -82,7 +82,12 @@ def main() -> None:
     for model in MODELS:
         rows, conf = [], Counter()
         for it in items:
-            pred, score = classify_intent(it["text"], s, model=model)
+            neg = (
+                None
+                if "context" not in it
+                else it["context"] in ("buyer asked lower rate", "buyer offered price")
+            )
+            pred, score = classify_intent(it["text"], s, model=model, negotiating=neg)
             conf[(it["intent"], pred)] += 1
             rows.append({**{k: it[k] for k in ("msg_id", "lang", "intent")}, "pred": pred,
                          "score": round(score, 3)})  # fmt: skip
@@ -119,6 +124,13 @@ def main() -> None:
         out["models"][f"frontier via {backend.name}"] = {"accuracy": f"{ok}/{len(items)}", "per_intent": per_intent(rows),
                                    "by_lang": {k: f"{v[0]}/{v[1]}" for k, v in by_lang.items()},
                                    "rows": rows}  # fmt: skip
+    prev = Path(f"bench/results/intent-{date.today().isoformat()}-text-only.json")
+    if (
+        "--frontier" not in sys.argv and prev.exists()
+    ):  # keep the frontier row from the text-only run
+        for k, v in json.loads(prev.read_text())["models"].items():
+            if k.startswith("frontier"):
+                out["models"][k + " (text only, no thread state)"] = v
     L = [
         f"# Intent on {source} ({len(items)} replies)",
         "",
