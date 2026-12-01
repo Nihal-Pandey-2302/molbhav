@@ -112,3 +112,13 @@ def test_redraft_recovers(tmp_path):
     sent = [json.loads(x) for x in (out / "transcript.jsonl").read_text().splitlines()]
     assert not any("40,000" in m.get("text", "") for m in sent)
     assert any(m.get("purpose") == "counter" for m in sent)
+
+
+def test_string_claim_values_are_parsed_not_crashed():
+    w, st, a, _ = _state()
+    ok = [Claim("2 tonne", "quantity", "2 tonne")]
+    assert check(msg("Hamein 2 tonne chahiye.", ok, a), a, st, w).ok
+    bad = [Claim("5 tonne", "quantity", "5 tonne")]
+    assert not check(msg("Hamein 5 tonne chahiye.", bad, a), a, st, w).ok
+    junk = [Claim("x", "own_offer", "lots", "limit:TMT-12-FE500D")]
+    assert not check(msg("x", junk, a), a, st, w).ok  # no number: blocked, not a crash

@@ -14,6 +14,14 @@ NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
 EPS = 0.01
 
 
+def _f(v) -> float | None:
+    """A claim value as a number: accepts 2, "2", "2 tonne", "Rs 57,000". None if it has none."""
+    if isinstance(v, int | float):
+        return float(v)
+    n = _nums(str(v)) if v is not None else []
+    return n[0] if n else None
+
+
 def _nums(s: str) -> list[float]:
     out = []
     for m in NUM.findall(s or ""):
@@ -42,7 +50,7 @@ def check(out: OutboundMessage, th: Thread, state: State, world) -> ClaimReport:
             fails.append(f"claim text not in message: {text!r}")
         if kind == "own_offer":
             off = th.offer
-            if not off or val is None or abs(float(val) - off.rate) > EPS:
+            if not off or _f(val) is None or abs(_f(val) - off.rate) > EPS:
                 fails.append(f"own offer {val} is not the offer on record "
                              f"({off.rate if off else None})")
             elif off.landed > limits.walk_away + EPS:
@@ -56,15 +64,15 @@ def check(out: OutboundMessage, th: Thread, state: State, world) -> ClaimReport:
                 fails.append(f"competing price cites no other supplier's quote ({rec})")
             elif not (other.landed and other.landed.complete):
                 fails.append("competing quote has no complete landed cost")
-            elif val is None or float(val) < other.landed.total - EPS:
+            elif _f(val) is None or _f(val) < other.landed.total - EPS:
                 fails.append(f"competing price {val} is lower than the real landed "
                              f"{other.landed.total}")
         elif kind == "quantity":
-            if val is None or abs(float(val) - req.qty) > EPS:
+            if _f(val) is None or abs(_f(val) - req.qty) > EPS:
                 fails.append(f"quantity {val} is not the requirement {req.qty}")
         elif kind == "date" and val != req.need_by:
             fails.append(f"date {val} is not the need-by date {req.need_by}")
-        accounted += _nums(str(val)) if isinstance(val, int | float) else []
+        accounted += _nums(str(val)) if val is not None else []
         accounted += _nums(text)
         if kind == "date" and isinstance(val, str):
             accounted += _nums(val)

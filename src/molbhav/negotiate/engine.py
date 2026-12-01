@@ -74,7 +74,13 @@ def _out(state: State, th: Thread, purpose: str, facts: dict,
     fix = None
     for attempt in range(1, MAX_REDRAFTS + 1):
         f = dict(facts, fix=fix) if fix else facts
-        text, claims = svc.drafter.draft(purpose, th.lang, f)  # type: ignore[arg-type]
+        try:
+            text, claims = svc.drafter.draft(purpose, th.lang, f)  # type: ignore[arg-type]
+        except (ValueError, KeyError, TypeError) as exc:  # unparseable model output: redraft
+            state.blocked.append({"step": state.step, "thread": th.thread_id, "attempt": attempt,
+                                  "text": "", "failures": [f"draft unusable: {exc}"]})
+            fix = f"previous draft was not valid JSON: {exc}"
+            continue
         msg = OutboundMessage(
             out_id=f"{state.run_id}-o{state.step}-{th.thread_id}-{attempt}", thread_id=th.thread_id,
             supplier_id=th.supplier_id, lang=th.lang, text=text,  # type: ignore[arg-type]
