@@ -120,8 +120,10 @@ def run(args) -> int:
             from molbhav.intake import read as read_fn
         intake = FrontierIntake(backend, world.catalogue, read_fn)
         matcher, guard = intake, None
-    if args.drafter == "llm" and args.config == "full" or args.config == "no_sie" and args.drafter == "llm":
-        drafter = LLMDrafter(backend)
+    if args.drafter == "llm" and args.config in ("full", "no_sie"):
+        from molbhav.negotiate.draft import HybridDrafter
+
+        drafter = HybridDrafter(LLMDrafter(backend))  # routine messages are templates
     else:
         drafter = TemplateDrafter()
     r = run_scenario(sid, world, req, sims, intake, matcher, drafter, out, run_id, args.config,

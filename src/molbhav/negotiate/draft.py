@@ -84,3 +84,29 @@ class LLMDrafter:
         claims = [Claim(c.get("text", ""), c.get("kind", "other"), c.get("value"),
                         known.get(c.get("kind"))) for c in d.get("claims", [])]
         return d["text"], claims
+
+
+class HybridDrafter:
+    """Routine messages (enquiry, questions, written requests) come from templates; only the
+    messages that negotiate (counter, accept, decline) are worded by the model."""
+
+    def __init__(self, llm: Drafter):
+        self.llm = llm
+        self.templated = 0
+
+    @property
+    def tokens_in(self):
+        return getattr(self.llm, "tokens_in", 0)
+
+    @property
+    def tokens_out(self):
+        return getattr(self.llm, "tokens_out", 0)
+
+    def draft(self, purpose, lang, facts):
+        from molbhav.negotiate.templates import render
+
+        r = render(purpose, lang, facts)
+        if r is not None:
+            self.templated += 1
+            return r
+        return self.llm.draft(purpose, lang, facts)

@@ -339,13 +339,15 @@ def _question(h: RuleHit) -> str:
     return "; ".join(qs)
 
 
-def _ask(state, th, svc, questions, rules, ql, fields=()):
+def _ask(state, th, svc, questions, rules, ql, fields=(), written=False):
     th.asks += 1
     for f in fields:
         th.asked[f] = th.asked.get(f, 0) + 1
     th.status = "asked"
     item = svc.world.catalogue[state.requirement.sku]
-    out = [_out(state, th, "ask", {"item": item.name, "questions": questions}, svc)]
+    facts = {"item": item.name, "questions": questions, "fields": [f for f in fields if f != "written"],
+             "written": written}
+    out = [_out(state, th, "ask", facts, svc)]
     d = Decision(th.thread_id, "ask", "needed before pricing: " + " | ".join(questions), rules, ql)
     return state, _record(state, th, d), out
 
@@ -373,7 +375,7 @@ def _ask_written(state, th, svc, fields, rules, ql):
     what = ", ".join(dict.fromkeys(names.get(f, f) for f in fields))
     th.asked["written"] = th.asked.get("written", 0) + 1
     return _ask(state, th, svc, [WRITTEN.format(how="message", what=what)], rules, ql,
-                tuple(fields))
+                tuple(fields), written=True)
 
 
 def _counter(state, th, svc, item, limits, ids, ql):

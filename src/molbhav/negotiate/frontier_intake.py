@@ -22,6 +22,19 @@ Use null for anything the message does not state. Never guess GST or freight. Pi
 the catalogue given; null when unsure."""
 
 
+SYSTEM_FIELDS = """Read one supplier WhatsApp message (Hindi, Marathi, Hinglish or English) for a buyer
+and return ONE JSON object only:
+{"intent": "quote|counter|accept|refuse|question|other",
+ "lines": [{"raw_item": "<the item words as written>", "qty": number|null,
+ "qty_unit": "kg|tonne|quintal|piece|rod|bundle|bag|brass|cft|litre"|null, "rate": number|null,
+ "rate_unit": same units|null, "gst_included": true|false|null, "gst_rate": number|null,
+ "freight": "included|extra_fixed|extra_actual|buyer_pickup"|null, "freight_amount": number|null,
+ "loading_amount": number|null, "advance_pct": number|null, "credit_days": number|null,
+ "delivery_date": "YYYY-MM-DD"|null, "valid_until": "YYYY-MM-DD"|null}]}
+Use null for anything the message does not state. Never guess GST or freight. Numbers and units
+must be copied from the message."""
+
+
 class FrontierIntake:
     def __init__(self, backend, catalogue: dict[str, Item], read_fn=None):
         self.backend, self.catalogue, self._read, self._cache = backend, catalogue, read_fn, {}
@@ -49,11 +62,9 @@ class FrontierIntake:
         return m
 
     def extract_text(self, m: InboundMessage, text: str) -> list[QuoteLine]:
-        """One frontier call on already-read text (the `full` config's field extraction)."""
-        cat = "\n".join(f"{i.sku}: {i.name} ({i.unit}); aliases {', '.join(i.aliases)}"
-                        for i in self.catalogue.values())
-        r = self.backend.complete(SYSTEM, [{"role": "user",
-                                            "content": f"CATALOGUE:\n{cat}\n\nMESSAGE:\n{text}"}])
+        """One frontier call on already-read text (the `full` config's field extraction). No
+        catalogue in the prompt: matching to the catalogue is sie's job in `full`."""
+        r = self.backend.complete(SYSTEM_FIELDS, [{"role": "user", "content": text}])
         self.tokens_in += r.tokens_in
         self.tokens_out += r.tokens_out
         mm = re.search(r"\{.*\}", r.text, re.DOTALL)

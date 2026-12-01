@@ -1,0 +1,86 @@
+"""Routine messages without a model: the enquiry, the questions we ask about a missing field, and
+the request to send something in writing. They carry no numbers except the requirement's own
+quantity and date, which are claims like any other (the claim check still runs on them).
+Counters, accepts and declines are the only messages a model words."""
+
+from __future__ import annotations
+
+from molbhav.contracts import Claim
+
+ENQUIRY = {
+    "en": "Hello, I need {qty} of {item} delivered to {site} by {need_by}. Please share your rate "
+          "per unit, whether GST is included or extra, freight and loading charges, payment terms "
+          "and delivery date.",
+    "hinglish": "Namaste, hamein {qty} {item} chahiye, {site} pe delivery, {need_by} tak. Rate "
+                "per unit, GST included ya extra, freight, loading aur payment terms bataiye.",
+    "hi": "नमस्कार, मुझे {site} पर {need_by} तक {qty} {item} चाहिए। कृपया प्रति यूनिट रेट, GST "
+          "शामिल है या अलग, भाड़ा, लोडिंग चार्ज, भुगतान की शर्तें और डिलीवरी की तारीख बताइए।",
+    "mr": "नमस्कार, मला {site} येथे {need_by} पर्यंत {qty} {item} हवे आहे. कृपया प्रति युनिट दर, "
+          "GST धरून आहे की वेगळा, भाडे, लोडिंग चार्ज, पेमेंटच्या अटी आणि डिलिव्हरीची तारीख कळवा.",
+}
+LEAD = {"en": "About {item}: ", "hinglish": "{item} ke baare mein: ", "hi": "{item} के बारे में: ",
+        "mr": "{item} बद्दल: "}
+Q = {
+    "gst_included": {"en": "is GST included in the rate or extra?",
+                     "hinglish": "kya rate mein GST included hai ya extra?",
+                     "hi": "क्या रेट में GST शामिल है या अलग?",
+                     "mr": "रेटमध्ये GST धरलेला आहे की वेगळा?"},
+    "freight": {"en": "is freight included or extra?",
+                "hinglish": "freight / delivery charge included hai ya extra?",
+                "hi": "भाड़ा शामिल है या अलग?", "mr": "भाडे रेटमध्ये धरले आहे की वेगळे?"},
+    "freight_amount": {"en": "how much will the freight be?",
+                       "hinglish": "freight ka amount kitna hoga?",
+                       "hi": "भाड़ा कितना लगेगा?", "mr": "भाडे किती लागेल?"},
+    "rate": {"en": "what is the rate?", "hinglish": "rate kya hai?", "hi": "रेट क्या है?",
+             "mr": "दर काय आहे?"},
+    "rate_unit": {"en": "per which unit is the rate (kg, tonne, bag)?",
+                  "hinglish": "rate kis unit pe hai (kg/tonne/bag)?",
+                  "hi": "रेट किस यूनिट पर है (किलो/टन/बैग)?",
+                  "mr": "दर कोणत्या युनिटवर आहे (किलो/टन/बॅग)?"},
+    "qty": {"en": "for what quantity is this rate?", "hinglish": "kitni quantity pe ye rate hai?",
+            "hi": "यह रेट कितनी मात्रा के लिए है?", "mr": "हा दर किती प्रमाणासाठी आहे?"},
+    "delivery_date": {"en": "by which date can you deliver?", "hinglish": "delivery kab tak hogi?",
+                      "hi": "डिलीवरी कब तक हो जाएगी?", "mr": "डिलिव्हरी कधीपर्यंत होईल?"},
+    "item": {"en": "which item, brand and size are you quoting?",
+             "hinglish": "kaun sa item, brand aur size quote kiya hai?",
+             "hi": "आपने कौन सा आइटम, ब्रांड और साइज़ बताया है?",
+             "mr": "तुम्ही कोणता माल, ब्रँड आणि साईज सांगितला आहे?"},
+    "valid_until": {"en": "until when is this rate valid?", "hinglish": "ye rate kab tak valid hai?",
+                    "hi": "यह रेट कब तक वैध है?", "mr": "हा दर कधीपर्यंत वैध आहे?"},
+}
+Q["reading"] = {k: Q["item"][k] + " " + Q["rate"][k] for k in Q["item"]}
+WRITTEN = {
+    "en": "I could not understand your last message. Please send the following as a text message "
+          "(not a voice note or photo): ",
+    "hinglish": "Aapka pichla message samajh nahi aaya. Kripya ye text message mein likh kar "
+                "bhejiye (voice note ya photo nahi): ",
+    "hi": "आपका पिछला संदेश मुझे समझ नहीं आया। कृपया यह टेक्स्ट मैसेज में लिखकर भेजिए (वॉइस नोट या "
+          "फोटो नहीं): ",
+    "mr": "तुमचा मागील मेसेज मला नीट समजला नाही. कृपया हे टेक्स्ट मेसेजमध्ये लिहून पाठवा (व्हॉइस नोट "
+          "किंवा फोटो नको): ",
+}
+
+
+def _lang(lang: str) -> str:
+    return lang if lang in ENQUIRY else "en"
+
+
+def render(purpose: str, lang: str, facts: dict) -> tuple[str, list[Claim]] | None:
+    """The templated message and its claims, or None if this purpose/fields need a model."""
+    lg = _lang(lang)
+    if purpose == "enquiry":
+        text = ENQUIRY[lg].format(qty=facts["qty_text"], item=facts["item"],
+                                  site=facts.get("site", ""), need_by=facts.get("need_by") or "")
+        claims = [Claim(facts["qty_text"], "quantity", facts.get("qty_value"))]
+        if facts.get("need_by"):
+            claims.append(Claim(facts["need_by"], "date", facts["need_by"]))
+        return text, claims
+    if purpose == "ask" and facts.get("fields"):
+        fields = [f for f in facts["fields"] if f in Q]
+        if not fields or len(fields) != len(facts["fields"]):
+            return None  # a field we have no wording for: let the model phrase it
+        qs = "; ".join(Q[f][lg] for f in dict.fromkeys(fields))
+        if facts.get("written"):
+            return WRITTEN[lg] + qs, []
+        return LEAD[lg].format(item=facts["item"]) + qs, []
+    return None
