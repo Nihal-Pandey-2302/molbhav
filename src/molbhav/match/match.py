@@ -46,6 +46,67 @@ def compatible(item: Item, grade: str | None, nums: set[float]) -> bool:
     return not (sizes and nums - {500, 550, 415, 600} and sizes[0] not in nums)
 
 
+_CATEGORY = {
+    "CEM": r"cement|सिमेंट|सीमेंट|सेमेंट|सिमेन्ट",
+    "TMT": r"saria|sariya|सरिया|सरीया|सळई|सळया|tmt|rebar|सळी",
+    "AGG": r"metal|मेटल|खडी|gitti|गिट्टी|aggregate",
+    "SAND": r"sand|सँड|सैंड|वाळू|रेती|बालू",
+    "WIRE": r"wire|वायर|तार",
+    "BLOCK": r"block|ब्लॉक|aac",
+    "COVER": r"cover|कव्हर",
+}
+_CEMENT_GRADE = re.compile(r"\bppc\b|\bopc\s?-?(?:43|53)\b|पीपीसी|ओपीसी", re.IGNORECASE)
+
+
+def categories_in(text: str) -> set[str]:
+    return {k for k, rx in _CATEGORY.items() if re.search(rx, text, re.IGNORECASE)}
+
+
+def cement_grade(text: str) -> str | None:
+    m = _CEMENT_GRADE.search(text)
+    if not m:
+        return None
+    g = re.sub(r"[\s-]", "", m.group()).upper()
+    return {"पीपीसी": "PPC", "ओपीसी": "OPC53"}.get(g, "OPC53" if g.startswith("OPC") else g)
+
+
+def brand_tokens(items: list[Item]) -> dict[str, set[str]]:
+    """brand -> tokens that appear only in that brand's names and aliases (derived from the
+    catalogue, so Devanagari spellings come from world's aliases, not from code)."""
+    toks: dict[str, set[str]] = {}
+    for i in items:
+        if i.brand:
+            t = toks.setdefault(i.brand.lower(), set())
+            for a in [i.name, *i.aliases]:
+                t.update(re.findall(r"[\w\u0900-\u097F]+", a.lower()))
+    out = {}
+    for b, t in toks.items():
+        others = set().union(*(v for k, v in toks.items() if k != b)) if len(toks) > 1 else set()
+        out[b] = {w for w in t - others if len(w) >= 3}
+    # tokens also used by items with no brand (e.g. generic words) are not distinctive
+    generic = {
+        w
+        for i in items
+        if not i.brand
+        for a in [i.name, *i.aliases]
+        for w in re.findall(r"[\w\u0900-\u097F]+", a.lower())
+    }
+    return {b: w - generic for b, w in out.items()}
+
+
+def spec_compatible(item: Item, text: str, brands: dict[str, set[str]]) -> bool:
+    """Category, brand and cement-grade checks on top of `compatible` (size and Fe grade)."""
+    cats = categories_in(text)
+    if cats and item.sku.split("-")[0] not in cats:
+        return False
+    words = set(re.findall(r"[\w\u0900-\u097F]+", text.lower()))
+    said = {b for b, t in brands.items() if t & words}
+    if said and item.brand and item.brand.lower() not in said:
+        return False
+    cg = cement_grade(text)
+    return not (cg and item.sku.startswith("CEM") and item.grade and item.grade != cg)
+
+
 MIN_SCORE = 0.5  # placeholder until tuned
 MIN_MARGIN = 0.15  # placeholder until tuned
 
@@ -66,6 +127,7 @@ class Matcher:
         if isinstance(catalogue, dict):
             catalogue = list(catalogue.values())
         self.cat = {i.sku: i for i in catalogue}
+        self.brands = brand_tokens(catalogue)
         self.min_score, self.min_margin = min_score, min_margin
         self.docs: list[tuple[str, str]] = [
             (i.sku, t) for i in catalogue for t in [i.name, *i.aliases]
@@ -89,7 +151,10 @@ class Matcher:
         probs = {skus[int(e["item_id"])]: _sig(e["score"]) for e in sc}
         grade, nums = stated_grade(raw_item), stated_numbers(raw_item)
         probs = {
-            k: v if compatible(self.cat[k], grade, nums) else v * MISMATCH_FACTOR
+            k: v
+            if compatible(self.cat[k], grade, nums)
+            and spec_compatible(self.cat[k], raw_item, self.brands)
+            else v * MISMATCH_FACTOR
             for k, v in probs.items()
         }
         ranked = sorted(probs.items(), key=lambda kv: -kv[1])

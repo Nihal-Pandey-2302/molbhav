@@ -71,3 +71,34 @@ def test_compatible_filters_grade_and_size():
     b = Item("TMT-12-FE550D", "TMT bar 12 mm Fe550D", "tonne", 0.18, grade="Fe550D")
     assert compatible(a, "FE500D", {12.0}) and not compatible(b, "FE500D", {12.0})
     assert compatible(b, None, {12.0}) and not compatible(b, None, {16.0})
+
+
+def test_category_brand_and_cement_grade():
+    from molbhav.match.match import brand_tokens, cement_grade, spec_compatible
+
+    ut = Item(
+        "CEM-UT-PPC",
+        "UltraTech PPC cement",
+        "bag",
+        0.28,
+        ["ultratech ppc", "अल्ट्राटेक सिमेंट"],
+        brand="UltraTech",
+        grade="PPC",
+    )
+    am = Item(
+        "CEM-AM-OPC53",
+        "Ambuja OPC53 cement",
+        "bag",
+        0.28,
+        ["ambuja opc", "अंबुजा सिमेंट"],
+        brand="Ambuja",
+        grade="OPC53",
+    )
+    tmt = Item("TMT-12", "TMT bar 12 mm", "tonne", 0.18, ["12 mm saria"])
+    b = brand_tokens([ut, am, tmt])
+    assert spec_compatible(ut, "ultratech ppc bag", b) and not spec_compatible(
+        am, "ultratech ppc bag", b
+    )
+    assert spec_compatible(am, "अंबुजा सिमेंट", b) and not spec_compatible(ut, "अंबुजा सिमेंट", b)
+    assert not spec_compatible(tmt, "ultratech ppc cement", b)
+    assert cement_grade("ultratech opc 53 bag") == "OPC53" and cement_grade("पीपीसी") == "PPC"
