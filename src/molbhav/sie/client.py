@@ -104,6 +104,36 @@ def exclusive(timeout_s: float = 3600.0):
     return sie_lock(None, exclusive=True, timeout_s=timeout_s)
 
 
+def run_tags() -> dict:
+    """Which run and scenario this call belongs to (set by the agent's runner via env vars)."""
+    return {
+        "run_id": os.environ.get("MOLBHAV_RUN_ID"),
+        "scenario": os.environ.get("MOLBHAV_SCENARIO"),
+    }
+
+
+def log_cache_hit(call: str, model: str, kind: str, key: str) -> None:
+    """Record that a run relied on an earlier SIE read (read-cache hit): the model that read it,
+    `cached: true`, no latency and no cost, so a run's SIE use counts what it depended on."""
+    _log(
+        {
+            "ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+            "call": call,
+            "model": model,
+            "items": 1,
+            "latency_s": 0.0,
+            "base_url": None,
+            "serverless": False,
+            "credits_debited": None,
+            "est_cost_usd": 0.0,
+            "cached": True,
+            "input": kind,
+            "cache_key": key[:16],
+            **run_tags(),
+        }
+    )
+
+
 def _log(rec: dict) -> None:
     USAGE_PATH.parent.mkdir(parents=True, exist_ok=True)
     with _lock, USAGE_PATH.open("a") as f:
@@ -151,6 +181,8 @@ class Sie:
                 "serverless": self.serverless,
                 "credits_debited": credits,
                 "est_cost_usd": usd,
+                "cached": False,
+                **run_tags(),
                 **extra,
             }
         )

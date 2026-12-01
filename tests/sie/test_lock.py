@@ -52,3 +52,16 @@ def test_exclusive_is_reentrant_and_times_out(tmp_path, monkeypatch):
     with pytest.raises(TimeoutError), client.sie_lock("docling", timeout_s=1):
         pass
     p.join()
+
+
+def test_usage_lines_carry_run_tags_and_cache_flag(tmp_path, monkeypatch):
+    import json
+
+    monkeypatch.setattr(client, "USAGE_PATH", tmp_path / "u.jsonl")
+    monkeypatch.setenv("MOLBHAV_RUN_ID", "run-7")
+    monkeypatch.setenv("MOLBHAV_SCENARIO", "demo1")
+    client.log_cache_hit("extract", "openai/whisper-large-v3-turbo", "voice", "abcd" * 16)
+    rec = json.loads((tmp_path / "u.jsonl").read_text())
+    assert rec["run_id"] == "run-7" and rec["scenario"] == "demo1"
+    assert rec["cached"] is True and rec["model"].startswith("openai/whisper")
+    assert rec["call"] == "extract" and rec["est_cost_usd"] == 0.0

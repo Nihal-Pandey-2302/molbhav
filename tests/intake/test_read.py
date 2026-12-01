@@ -121,3 +121,20 @@ def test_strict_mode_allows_sim_out_live_reads(tmp_path, monkeypatch):
 
     with pytest.raises(ReadCacheMiss):
         read_ex(msg("voice", str(other)), c)
+
+
+def test_cache_hit_is_recorded_with_original_model(tmp_path, monkeypatch):
+    import json
+
+    from molbhav.sie import client
+
+    monkeypatch.setenv("MOLBHAV_READ_CACHE", str(tmp_path / "c"))
+    monkeypatch.setattr(client, "USAGE_PATH", tmp_path / "u.jsonl")
+    p = tmp_path / "a.wav"
+    p.write_bytes(b"audio")
+    c = Fake([{"data": {"text": "रेट 58"}}])
+    read_ex(msg("voice", str(p)), c)
+    read_ex(msg("voice", str(p)), c)
+    recs = [json.loads(ln) for ln in (tmp_path / "u.jsonl").read_text().splitlines()]
+    assert len(recs) == 1 and recs[0]["cached"] is True
+    assert recs[0]["model"] == "openai/whisper-large-v3-turbo" and recs[0]["input"] == "voice"

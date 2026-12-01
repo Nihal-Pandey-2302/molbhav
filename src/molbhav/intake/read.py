@@ -21,10 +21,12 @@ from pathlib import Path
 from molbhav.contracts import InboundMessage
 from molbhav.intake.lang import detect
 from molbhav.sie import Sie
+from molbhav.sie.client import log_cache_hit
 
 WHISPER = "openai/whisper-large-v3-turbo"
 PADDLE = "PaddlePaddle/PaddleOCR-VL-1.5:transformers"
 DOCLING = "docling"
+_MODEL_OF = {"sie_whisper": WHISPER, "sie_ocr": PADDLE, "sie_docling": DOCLING}
 MIN_PDF_TEXT_CHARS = 20
 LOW_CONF = 0.6
 _WHISPER_LANG = {
@@ -136,6 +138,7 @@ def read_ex(
     key = cache_key(path, msg.kind)
     hit = _cache_get(key)
     if hit:  # the same file was read before: no model call
+        log_cache_hit("extract", _MODEL_OF.get(hit["read_by"], hit["read_by"]), msg.kind, key)
         msg.text, msg.read_by = hit["text"], hit["read_by"]
         msg.read_confidence = hit["read_confidence"]
         msg.lang = detect(msg.text or "", lang_hint)
