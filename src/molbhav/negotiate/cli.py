@@ -64,7 +64,11 @@ def run(args) -> int:
     if use_real:
         from molbhav.negotiate.adapters import SieIntake, SieMatcher, sie_guard
 
-        intake, matcher = SieIntake(), SieMatcher()
+        import os
+
+        os.environ.setdefault("MOLBHAV_READ_STRICT", "1")  # cache only: a miss is an error
+        intake = SieIntake(lang_hints={sid_: s.lang for sid_, s in world.suppliers.items()})
+        matcher = SieMatcher()
         guard = sie_guard() if args.guard == "sie" else None
     else:
         from molbhav.negotiate.stubs import StubIntake, StubMatcher

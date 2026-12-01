@@ -24,14 +24,14 @@ ROOT = Path(__file__).resolve().parents[3]
 class SieIntake:
     """Real intake: read (voice/photo/pdf to text), tag intent, extract typed quote lines."""
 
-    def __init__(self, client=None):
-        self.client = client
+    def __init__(self, client=None, lang_hints: dict | None = None):
+        self.client, self.lang_hints = client, lang_hints or {}
 
     def read(self, m: InboundMessage) -> InboundMessage:
         from molbhav.intake import read
         from molbhav.intake.intent import tag
 
-        m = read(m, self.client)
+        m = read(m, self.client, lang_hint=self.lang_hints.get(m.supplier_id))
         return tag(m, self.client) if m.intent is None else m
 
     def extract(self, m: InboundMessage) -> list[QuoteLine]:
