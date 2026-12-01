@@ -88,11 +88,16 @@ def _owner_price(item: dict, quote_unit: str, price: float) -> float:
 
 def generate(
     seed: int, n: int, out_dir: Path, prefix: str = "g", negotiation: bool = False,
-    hidden_dir: Path | None = None,
+    hidden_dir: Path | None = None, anonymize_seed: bool = False,
 ) -> list[str]:
     """negotiation=True: stratified plan (NEG_PLAN), mixed personas, expected-outcome assertions
     in scenario.json and hidden expectations in world/sim/expected/ (for eval only)."""
     out_dir = Path(out_dir)
+    tag = f"{prefix}{seed}"
+    if anonymize_seed:  # hold-out: the seed must not show up in ids, files or logs
+        import hashlib
+
+        tag = f"{prefix}x{hashlib.sha256(f'molbhav-holdout:{seed}'.encode()).hexdigest()[:8]}"
     if hidden_dir is None:  # dev scenarios keep expectations in world/sim/; others beside the output
         hidden_dir = (W / "sim/expected" if (W / "scenarios") in out_dir.resolve().parents
                       or out_dir.resolve() == W / "scenarios" else out_dir / "_hidden_expected")
@@ -104,7 +109,7 @@ def generate(
     ids = []
     for k in range(n):
         rnd = random.Random(f"{seed}:{k}")
-        sid_s = f"{prefix}{seed}-{k:03d}"
+        sid_s = f"{tag}-{k:03d}"
         sku_pool = sorted({sku for h in hid.values() for sku in h["skus"] if sku in cat})
         req_lang = "en"
         if negotiation:
@@ -272,7 +277,7 @@ def generate(
                             "deliver_to": "Hadapsar site"},
             "scripted_replies": replies, "live_sim": live,
             "expected": expected,
-            "facts": {"generator_seed_tag": f"{prefix}{seed}", "generated": True}}, indent=2,
+            "facts": {"generator_seed_tag": tag, "generated": True}}, indent=2,
             ensure_ascii=False) + "\n")
         ids.append(sid_s)
     return ids

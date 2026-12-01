@@ -6,10 +6,23 @@ from pathlib import Path
 
 
 def _gen(args) -> int:
+    import os
+
     from molbhav.world.generate import generate
 
-    ids = generate(args.seed, args.n, Path(args.out), prefix=args.prefix,
-                   negotiation=args.negotiation,
+    seed, anon = args.seed, False
+    if seed is None:  # hold-out: read from the environment, never from argv or output
+        env = os.environ.get("MOLBHAV_HOLDOUT_SEED", "")
+        if not env:
+            print("no --seed and MOLBHAV_HOLDOUT_SEED is not set")
+            return 2
+        try:
+            seed, anon = int(env), True
+        except ValueError:
+            print("MOLBHAV_HOLDOUT_SEED must be an integer")
+            return 2
+    ids = generate(seed, args.n, Path(args.out), prefix=args.prefix,
+                   negotiation=args.negotiation, anonymize_seed=anon,
                    hidden_dir=Path(args.hidden_out) if args.hidden_out else None)
     print("\n".join(ids))
     return 0
@@ -89,7 +102,8 @@ def _simrun(args) -> int:
 def register(sub) -> None:
     p = sub.add_parser("world", help="world commands").add_subparsers(dest="world_cmd")
     g = p.add_parser("generate", help="generate fresh scenarios from a seed")
-    g.add_argument("--seed", type=int, required=True)
+    g.add_argument("--seed", type=int, default=None,
+                   help="dev seed; if absent, MOLBHAV_HOLDOUT_SEED is read from the environment")
     g.add_argument("--n", type=int, default=10)
     g.add_argument("--out", required=True)
     g.add_argument("--prefix", default="g")

@@ -105,7 +105,9 @@ def load_scenario(scenario_id: str, backend: str = "scripted", run_id: str = "de
                 sup.opening = round(per_quote_unit / gr / step) * step
                 sup.floor = min(sup.floor, round(sup.opening * 0.97 / step) * step)
         if sup.freight == "extra_actual" and sup.unit == "tonne":
-            sup.freight_amount = 1000.0  # median S01 freight per tonne in history (facts in demo3)
+            # per tonne: steel 1000 (median S01 freight in history, see demo3 facts); bulk aggregate
+            # and sand are cheap per tonne
+            sup.freight_amount = 1000.0 if ls["sku"].startswith("TMT") else 200.0
         live[ls["supplier_id"]] = sup
     ids = sorted(set(scripted) | set(live))
     return {

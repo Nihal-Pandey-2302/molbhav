@@ -274,6 +274,12 @@ class Supplier:
                            freight=freight_txt, terms=terms,
                            extra=extra).strip()
 
+    def _bare(self, f: dict) -> str:
+        """Last resort wording: the rate (always at or above the floor) and nothing else."""
+        rate = f"{f['rate']:,.0f}" if float(f["rate"]).is_integer() else f"{f['rate']:,.2f}"
+        unit = UNIT_NAME.get(self.lang, UNIT_NAME["en"]).get(self.unit, self.unit)
+        return f"{self.item_name}: Rs {rate} per {unit}."
+
     def _llm_text(self, f: dict, thread: list) -> str | None:
         if self.backend == "scripted":
             return None
@@ -318,8 +324,8 @@ class Supplier:
         shown_floor = self._display(self.floor)
         if not any(abs(n - f["rate"]) < 0.51 for n in nums):
             return False
-        allowed = {f["rate"], f.get("fake_competing_rate"), self.advance_pct, self.credit_days,
-                   self.gst_rate * 100}
+        allowed = {f["rate"], f.get("fake_competing_rate"), f.get("freight_amount"),
+                   self.advance_pct, self.credit_days, self.gst_rate * 100}
         for n in nums:  # no price-like number under the floor
             if 0.5 * shown_floor <= n < shown_floor - 0.5 and n not in allowed:
                 return False
@@ -332,7 +338,9 @@ class Supplier:
         text = self._llm_text(f, thread)
         if text is None or not self._valid(text, f):
             text = self._template(f)
-        assert self._valid(text, f), "template broke the floor rule"  # code bug, not model
+        if not self._valid(text, f):  # clamp: never fail a run, and never state a price under floor
+            text = self._bare(f)
+        assert self._valid(text, f), "bare fallback broke the floor rule"  # unreachable: tested
         self.last_text = text
         n_prior = sum(1 for m in thread if _role_of(m) == "supplier")
         ts = ts or datetime(2026, 12, 2, 10, 0, tzinfo=IST) + timedelta(

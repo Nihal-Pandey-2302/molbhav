@@ -85,3 +85,53 @@ def test_voice_reply_hi_and_mr(tmp_path):
         assert r.kind == "voice" and r.raw_path.endswith(".ogg")
     en = mk("firm", "en", fmt="voice", out_dir=tmp_path).reply([{"role": "buyer", "text": "rate?"}])
     assert en.kind == "text"
+
+
+def test_regression_freight_amount_did_not_trip_floor_assertion():
+    """neg11-003 in g1-pre: S07 (Marathi, freight extra at actual) asked about freight raised
+    'template broke the floor rule' because the freight amount (1,000) looked like a price under
+    the 20 mm metal floor (about 1,400)."""
+    from molbhav.world.runtime import load_scenario
+
+    sim = load_scenario("neg11-003")["sims"]["S07"]
+    from molbhav.contracts import OutboundMessage
+
+    def out(t):
+        return OutboundMessage(out_id="o", thread_id="T", supplier_id="S07", lang="mr", text=t,
+                               purpose="ask")
+
+    sim.reply(out("नमस्कार, रेट सांगा"), "2026-12-02T10:00:00+05:30")
+    r = sim.reply(out("freight (वाहतूक) चा खर्च किती लागेल, कृपया सांगाल का?"),
+                  "2026-12-02T11:00:00+05:30")
+    assert r is not None
+
+
+def test_fuzz_every_hidden_supplier_and_sku_never_breaks_floor_or_raises():
+    import json
+    from pathlib import Path
+
+    asks = ["Please quote.", "Is GST included? What are the freight (भाडं, bhada) charges?",
+            "Can you do Rs 1,200 per tonne / Rs 300 per bag / Rs 40 per kg?",
+            "Rs 54,000 per tonne final. Loading charges?", "Rs 100 please", "ok deal, confirm"]
+    root = Path(__file__).resolve().parents[2] / "world"
+    hidden = json.loads((root / "sim/suppliers_hidden.json").read_text())
+    for sid, h in hidden.items():
+        for sku in h["skus"]:
+            s = Supplier.from_world(sid, sku)
+            s.fmt = "text"  # rendering files is not what is under test
+            if s.freight == "extra_actual":
+                s.freight_amount = 1000.0  # the amount that used to trip the check
+            floor_shown = s._display(s.floor)
+            thread = []
+            for a in asks * 2:
+                thread.append({"role": "buyer", "text": a})
+                s.reply(thread)  # must not raise
+                thread.append({"role": "supplier", "text": s.last_text})
+                stated = s._facts(s._state_from(thread[:-1]))["rate"]
+                assert stated >= floor_shown - 0.5, (sid, sku, s.last_text)
+
+
+def test_bare_fallback_is_floor_safe():
+    s = mk("firm")
+    f = s._facts(s._state_from([{"role": "buyer", "text": "rate?"}]))
+    assert s._valid(s._bare(f), f)
