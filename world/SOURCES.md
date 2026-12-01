@@ -1,0 +1,57 @@
+# Sources and assumptions for world v0
+
+Searched 2026-12-01. The price pages found were dated May to August 2026, so none is a December
+2026 quote. They anchor the ranges; the limits and history drift from them (A4). The buyer, the
+suppliers, all GSTINs and phone numbers are fictional (GSTINs are well-formed but fail the check
+digit on purpose).
+
+## Public sources
+
+| Id | What | Where |
+|---|---|---|
+| S1 | Pune TMT Fe500D 32 mm: Rs 56,600/MT (May 2026); India Fe500D secondary TMT Rs 51,600 to 56,300/MT | https://www.tatanexarc.com/steel/tmt-bars/tmt-bars-in-maharashtra/pune-price/ |
+| S1b | Fe500D Rs 52 to 58/kg (Jan 2026, national) | https://www.ofbusiness.com/prices/mild-steel/primary-tmt |
+| S2 | TMT nominal unit weights, IS 1786:2008: 0.222 (6 mm), 0.395 (8), 0.617 (10), 0.888 (12), 1.578 (16), 2.466 (20), 3.853 (25), 6.313 (32) kg/m, formula d^2/162.2. Secondary pages agree to 3 decimals; the standard itself was not opened | https://infralens.in/tools/rebar-weight , https://www.tatanexarc.com/steel/tmt-bars/tata-tmt-bars/tata-tmt-weight-chart/ , https://blog.tatanexarc.com/da/unit-weight-of-tmt-bar-calculation/ |
+| S3 | Pune cement retail (22 May 2026, Rs per 50 kg bag, GST included): UltraTech PPC 424, UltraTech OPC53 473, ACC Gold 468, ACC F2R 420, Ambuja OPC53 473 | https://infralens.in/prices/cement/pune |
+| S4 | Pune aggregates and wire (mid 2026, dealer to retail): 20 mm aggregate Rs 1,388/t, M-sand Rs 2,100/t (range 1,800 to 2,400), river sand Rs 3,150/t, 18-gauge binding wire Rs 63/kg (59 to 66) | https://infralens.in/prices/aggregates/pune , https://infralens.in/prices/pune |
+| S5 | GST: cement 18% since 22 Sep 2025 (was 28%); TMT 18% (HSN 7213/7214); sand 5% (HSN 2505); crushed stone 5% (HSN 2517). From CBIC notification 09/2025-CT(R) via secondary summaries; confirm against the notification before real invoicing | https://www.jkcement.com/blog/policies/construction-materials-gst-2025-guide/ , https://tallysolutions.com/gst/gst-on-cement-tax-rate-applicability/ |
+| S6 | 1 brass = 100 cft = 2.83 m3 | https://infralens.in/prices/aggregates/pune |
+| S7 | Cement bag = 50 kg (IS 269 packing). Standard rebar length 12 m | trade standard; not separately sourced |
+
+## Assumptions (no public source found)
+
+- **A1** Fe550D priced Rs 1,800/t above Fe500D; plain Fe500 12 mm Rs 600/t below Fe500D.
+- **A2** Ambuja PPC 415, Dalmia PPC 410, JK Lakshmi PPC 405 Rs/bag retail incl GST; 10 mm and
+  40 mm metal Rs 1,450 and 1,330/t; 21-gauge wire Rs 66/kg; AAC 100/150 mm Rs 52 and 76 per
+  block (GST taken as 5%); cover block Rs 4.5 (GST 18%). TMT diameters other than 32 mm are
+  interpolated around S1 and S1b. TMT and wire prices from the sources are treated as ex-GST;
+  cement prices from S3 are retail incl GST, so the reference ex-GST is price/1.18.
+- **A3** 1 brass of M-sand or river sand is 4.5 tonnes; of metal 4.2 tonnes (trade rule of
+  thumb; real density varies with moisture and grading). Pune dealers also quote by brass;
+  S4's M-sand figure looks high against trade experience, but it is kept because it is the
+  only sourced number.
+- **A4** History: 51 orders, 2 Jun to 1 Dec 2026, seeded draws around the reference price with
+  a small drift (about -1.5% six months ago to flat now) and +-3% noise. Suppliers' `past_orders`
+  and `on_time_rate` are computed from these orders.
+- **A5** Buyer limits: target = market mid incl GST x 0.975, walk-away = x 1.045, rounded to
+  Rs 50 per tonne or brass, Re 1 per bag, Rs 0.5 per kg or piece. Need-by 11 Dec 2026 on 10, 12
+  and 16 mm TMT.
+- **A6** Buyer rules: max advance 30%, a supplier with fewer than 2 past orders cannot take an
+  order of Rs 2,00,000 or more, cost of money 1.5% a month.
+
+## Synthetic input tooling and licences
+
+- **Voice:** Piper TTS (piper-tts 1.8.0, MIT) with Hindi `hi_IN-pratham-medium` (dataset licence
+  CC BY-NC-SA 4.0, trained on AI4Bharat IndicNLP text) and Marathi `mr_IN-google-medium`
+  (OpenSLR 64, CC BY-SA 4.0, 9 speakers). The Hindi voice is non-commercial: fine for a
+  hackathon test fixture, but the .ogg files must not be shipped in a commercial product. Models
+  live in `~/.cache/molbhav/piper/`, not in the repo. The coordinator's suggested AI4Bharat
+  Indic Parler-TTS and Meta MMS-TTS were not tried; Piper was already working and licences are
+  recorded here. Audio is mixed with low-passed noise at 14 to 24 dB SNR, tempo 0.92 to 1.12,
+  band-limited to 8 or 16 kHz, encoded Opus 12 kbps VoIP in Ogg (WhatsApp-like).
+- **Handwriting photos:** Kalam (OFL 1.1, `world/assets/fonts/OFL.txt`) drawn with PIL on ruled
+  paper with ink variation, line jitter, rotation, desk shadow, lighting gradient, blur, JPEG.
+  Kalam covers both Devanagari and Latin.
+- **PDFs:** reportlab (BSD).
+- Every input is flagged `synthetic: true` in `labels.json`. A real photo or recording replaces
+  one by adding it with `synthetic: false`.

@@ -1,0 +1,92 @@
+[
+  {
+    "city": "Pune (Hadapsar)",
+    "gstin": "27AAXFS4417M1Z7",
+    "lang": "hinglish",
+    "name": "Shree Ganesh Steel Traders",
+    "on_time_rate": 0.92,
+    "past_orders": 12,
+    "supplier_id": "S01"
+  },
+  {
+    "city": "Pimpri-Chinchwad",
+    "gstin": "27AAQPJ8821K1ZB",
+    "lang": "mr",
+    "name": "Jagdamba Iron & Steel",
+    "on_time_rate": 1.0,
+    "past_orders": 8,
+    "supplier_id": "S02"
+  },
+  {
+    "city": "Pune (Wanowrie)",
+    "gstin": "27ABCPP3390R1Z4",
+    "lang": "mr",
+    "name": "Patil Cement Agency",
+    "on_time_rate": 1.0,
+    "past_orders": 11,
+    "supplier_id": "S03"
+  },
+  {
+    "city": "Pune (Bhosari)",
+    "gstin": "27AFWPS6602D1ZN",
+    "lang": "hi",
+    "name": "Sharma Building Materials",
+    "on_time_rate": 1.0,
+    "past_orders": 7,
+    "supplier_id": "S04"
+  },
+  {
+    "city": "Pune (Katraj)",
+    "gstin": "27AAHFM1054L1Z2",
+    "lang": "hinglish",
+    "name": "Mahalaxmi Traders",
+    "on_time_rate": null,
+    "past_orders": 0,
+    "supplier_id": "S05"
+  },
+  {
+    "city": "Mumbai (Vashi)",
+    "gstin": "27AAACB7716Q1ZX",
+    "lang": "en",
+    "name": "Bharat Steel Corporation",
+    "on_time_rate": 1.0,
+    "past_orders": 3,
+    "supplier_id": "S06"
+  },
+  {
+    "city": "Pune (Phursungi)",
+    "gstin": "27AEJPK2288G1Z9",
+    "lang": "mr",
+    "name": "Kale Aggregates & Sand",
+    "on_time_rate": 1.0,
+    "past_orders": 6,
+    "supplier_id": "S07"
+  },
+  {
+    "city": "Pune (Hadapsar)",
+    "gstin": "27AAMFO9935B1ZC",
+    "lang": "hinglish",
+    "name": "Om Sai Hardware & Wire",
+    "on_time_rate": 0.75,
+    "past_orders": 4,
+    "supplier_id": "S08"
+  },
+  {
+    "city": "Pune (Chakan)",
+    "gstin": "27AAJPV4043H1Z6",
+    "lang": "hi",
+    "name": "Verma Steel Link",
+    "on_time_rate": null,
+    "past_orders": 0,
+    "supplier_id": "S09"
+  },
+  {
+    "city": "Navi Mumbai (Turbhe)",
+    "gstin": "27ABEFR5509C1ZP",
+    "lang": "en",
+    "name": "Raj Infra Supplies",
+    "on_time_rate": null,
+    "past_orders": 0,
+    "supplier_id": "S10"
+  }
+]

@@ -1,0 +1,771 @@
+[
+  {
+    "sku": "TMT-6-FE500D",
+    "name": "TMT bar 6 mm Fe500D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe500D",
+    "aliases": [
+      "6 sutta saria",
+      "6 number saria",
+      "6mm saria",
+      "saria 6",
+      "6 mm TMT Fe500D",
+      "TMT 6",
+      "6 no rod",
+      "6mm bar",
+      "6 ka saria",
+      "6 mm sariya",
+      "छह एमएम सरिया",
+      "सहा एमएम सरिया",
+      "सहा एमएम सळई",
+      "6 एमएम सरिया",
+      "६ एमएम सळई",
+      "6mm TMT bar Fe500D",
+      "Fe500D 6mm",
+      "6 mm Fe500D",
+      "6mm Fe 500D TMT",
+      "6 MM Fe500D rebar"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.002664
+    }
+  },
+  {
+    "sku": "TMT-8-FE500D",
+    "name": "TMT bar 8 mm Fe500D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe500D",
+    "aliases": [
+      "8 sutta saria",
+      "8 number saria",
+      "8mm saria",
+      "saria 8",
+      "8 mm TMT Fe500D",
+      "TMT 8",
+      "8 no rod",
+      "8mm bar",
+      "8 ka saria",
+      "8 mm sariya",
+      "आठ एमएम सरिया",
+      "आठ एमएम सरिया",
+      "आठ एमएम सळई",
+      "8 एमएम सरिया",
+      "८ एमएम सळई",
+      "8mm TMT bar Fe500D",
+      "Fe500D 8mm",
+      "8 mm Fe500D",
+      "8mm Fe 500D TMT",
+      "8 MM Fe500D rebar"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.00474
+    }
+  },
+  {
+    "sku": "TMT-10-FE500D",
+    "name": "TMT bar 10 mm Fe500D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe500D",
+    "aliases": [
+      "10 sutta saria",
+      "10 number saria",
+      "10mm saria",
+      "saria 10",
+      "10 mm TMT Fe500D",
+      "TMT 10",
+      "10 no rod",
+      "10mm bar",
+      "10 ka saria",
+      "10 mm sariya",
+      "दस एमएम सरिया",
+      "दहा एमएम सरिया",
+      "दहा एमएम सळई",
+      "10 एमएम सरिया",
+      "१० एमएम सळई",
+      "10mm TMT bar Fe500D",
+      "Fe500D 10mm",
+      "10 mm Fe500D",
+      "10mm Fe 500D TMT",
+      "10 MM Fe500D rebar"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.007404
+    }
+  },
+  {
+    "sku": "TMT-12-FE500D",
+    "name": "TMT bar 12 mm Fe500D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe500D",
+    "aliases": [
+      "12 sutta saria",
+      "12 number saria",
+      "12mm saria",
+      "saria 12",
+      "12 mm TMT Fe500D",
+      "TMT 12",
+      "12 no rod",
+      "12mm bar",
+      "12 ka saria",
+      "12 mm sariya",
+      "बारह एमएम सरिया",
+      "बारा एमएम सरिया",
+      "बारा एमएम सळई",
+      "12 एमएम सरिया",
+      "१२ एमएम सळई",
+      "12mm TMT bar Fe500D",
+      "Fe500D 12mm",
+      "12 mm Fe500D",
+      "12mm Fe 500D TMT",
+      "12 MM Fe500D rebar"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.010656
+    }
+  },
+  {
+    "sku": "TMT-16-FE500D",
+    "name": "TMT bar 16 mm Fe500D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe500D",
+    "aliases": [
+      "16 sutta saria",
+      "16 number saria",
+      "16mm saria",
+      "saria 16",
+      "16 mm TMT Fe500D",
+      "TMT 16",
+      "16 no rod",
+      "16mm bar",
+      "16 ka saria",
+      "16 mm sariya",
+      "सोलह एमएम सरिया",
+      "सोळा एमएम सरिया",
+      "सोळा एमएम सळई",
+      "16 एमएम सरिया",
+      "१६ एमएम सळई",
+      "16mm TMT bar Fe500D",
+      "Fe500D 16mm",
+      "16 mm Fe500D",
+      "16mm Fe 500D TMT",
+      "16 MM Fe500D rebar"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.018936
+    }
+  },
+  {
+    "sku": "TMT-20-FE500D",
+    "name": "TMT bar 20 mm Fe500D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe500D",
+    "aliases": [
+      "20 sutta saria",
+      "20 number saria",
+      "20mm saria",
+      "saria 20",
+      "20 mm TMT Fe500D",
+      "TMT 20",
+      "20 no rod",
+      "20mm bar",
+      "20 ka saria",
+      "20 mm sariya",
+      "बीस एमएम सरिया",
+      "वीस एमएम सरिया",
+      "वीस एमएम सळई",
+      "20 एमएम सरिया",
+      "२० एमएम सळई",
+      "20mm TMT bar Fe500D",
+      "Fe500D 20mm",
+      "20 mm Fe500D",
+      "20mm Fe 500D TMT",
+      "20 MM Fe500D rebar"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.029592
+    }
+  },
+  {
+    "sku": "TMT-25-FE500D",
+    "name": "TMT bar 25 mm Fe500D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe500D",
+    "aliases": [
+      "25 sutta saria",
+      "25 number saria",
+      "25mm saria",
+      "saria 25",
+      "25 mm TMT Fe500D",
+      "TMT 25",
+      "25 no rod",
+      "25mm bar",
+      "25 ka saria",
+      "25 mm sariya",
+      "पच्चीस एमएम सरिया",
+      "पंचवीस एमएम सरिया",
+      "पंचवीस एमएम सळई",
+      "25 एमएम सरिया",
+      "२५ एमएम सळई",
+      "25mm TMT bar Fe500D",
+      "Fe500D 25mm",
+      "25 mm Fe500D",
+      "25mm Fe 500D TMT",
+      "25 MM Fe500D rebar"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.046236
+    }
+  },
+  {
+    "sku": "TMT-32-FE500D",
+    "name": "TMT bar 32 mm Fe500D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe500D",
+    "aliases": [
+      "32 sutta saria",
+      "32 number saria",
+      "32mm saria",
+      "saria 32",
+      "32 mm TMT Fe500D",
+      "TMT 32",
+      "32 no rod",
+      "32mm bar",
+      "32 ka saria",
+      "32 mm sariya",
+      "बत्तीस एमएम सरिया",
+      "बत्तीस एमएम सरिया",
+      "बत्तीस एमएम सळई",
+      "32 एमएम सरिया",
+      "३२ एमएम सळई",
+      "32mm TMT bar Fe500D",
+      "Fe500D 32mm",
+      "32 mm Fe500D",
+      "32mm Fe 500D TMT",
+      "32 MM Fe500D rebar"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.075756
+    }
+  },
+  {
+    "sku": "TMT-12-FE550D",
+    "name": "TMT bar 12 mm Fe550D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe550D",
+    "aliases": [
+      "12 sutta saria",
+      "12 number saria",
+      "12mm saria",
+      "saria 12",
+      "12 mm TMT Fe550D",
+      "TMT 12",
+      "12 no rod",
+      "12mm bar",
+      "12 ka saria",
+      "12 mm sariya",
+      "बारह एमएम सरिया",
+      "बारा एमएम सरिया",
+      "बारा एमएम सळई",
+      "12 एमएम सरिया",
+      "१२ एमएम सळई",
+      "12mm TMT bar Fe550D",
+      "Fe550D 12mm"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.010656
+    }
+  },
+  {
+    "sku": "TMT-16-FE550D",
+    "name": "TMT bar 16 mm Fe550D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe550D",
+    "aliases": [
+      "16 sutta saria",
+      "16 number saria",
+      "16mm saria",
+      "saria 16",
+      "16 mm TMT Fe550D",
+      "TMT 16",
+      "16 no rod",
+      "16mm bar",
+      "16 ka saria",
+      "16 mm sariya",
+      "सोलह एमएम सरिया",
+      "सोळा एमएम सरिया",
+      "सोळा एमएम सळई",
+      "16 एमएम सरिया",
+      "१६ एमएम सळई",
+      "16mm TMT bar Fe550D",
+      "Fe550D 16mm"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.018936
+    }
+  },
+  {
+    "sku": "TMT-20-FE550D",
+    "name": "TMT bar 20 mm Fe550D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe550D",
+    "aliases": [
+      "20 sutta saria",
+      "20 number saria",
+      "20mm saria",
+      "saria 20",
+      "20 mm TMT Fe550D",
+      "TMT 20",
+      "20 no rod",
+      "20mm bar",
+      "20 ka saria",
+      "20 mm sariya",
+      "बीस एमएम सरिया",
+      "वीस एमएम सरिया",
+      "वीस एमएम सळई",
+      "20 एमएम सरिया",
+      "२० एमएम सळई",
+      "20mm TMT bar Fe550D",
+      "Fe550D 20mm"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.029592
+    }
+  },
+  {
+    "sku": "TMT-12-FE500",
+    "name": "TMT bar 12 mm Fe500",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe500",
+    "aliases": [
+      "12 sutta saria",
+      "12 number saria",
+      "12mm saria",
+      "saria 12",
+      "12 mm TMT Fe500",
+      "TMT 12",
+      "12 no rod",
+      "12mm bar",
+      "12 ka saria",
+      "12 mm sariya",
+      "बारह एमएम सरिया",
+      "बारा एमएम सरिया",
+      "बारा एमएम सळई",
+      "12 एमएम सरिया",
+      "१२ एमएम सळई",
+      "12mm TMT bar Fe500",
+      "Fe500 12mm"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.010656
+    }
+  },
+  {
+    "sku": "CEM-ULTRATECH-PPC",
+    "name": "UltraTech PPC cement 50 kg bag",
+    "unit": "bag",
+    "gst_rate": 0.18,
+    "hsn": "2523",
+    "brand": "UltraTech",
+    "grade": "PPC",
+    "aliases": [
+      "ultratech ppc",
+      "ultratech cement",
+      "ultra tech ppc",
+      "UTCL ppc",
+      "अल्ट्राटेक पीपीसी",
+      "अल्ट्राटेक सिमेंट",
+      "अल्ट्राटेक",
+      "ultratech ppc bag",
+      "ultratech ppc bag"
+    ],
+    "to_unit": {
+      "kg": 0.02,
+      "quintal": 2.0,
+      "tonne": 20.0
+    }
+  },
+  {
+    "sku": "CEM-ULTRATECH-OPC53",
+    "name": "UltraTech OPC 53 grade cement 50 kg bag",
+    "unit": "bag",
+    "gst_rate": 0.18,
+    "hsn": "2523",
+    "brand": "UltraTech",
+    "grade": "OPC53",
+    "aliases": [
+      "ultratech opc 53",
+      "ultratech 53 grade",
+      "ultratech opc",
+      "अल्ट्राटेक ५३ ग्रेड",
+      "अल्ट्राटेक ओपीसी",
+      "ultratech opc53 bag"
+    ],
+    "to_unit": {
+      "kg": 0.02,
+      "quintal": 2.0,
+      "tonne": 20.0
+    }
+  },
+  {
+    "sku": "CEM-ACC-PPC",
+    "name": "ACC PPC cement 50 kg bag",
+    "unit": "bag",
+    "gst_rate": 0.18,
+    "hsn": "2523",
+    "brand": "ACC",
+    "grade": "PPC",
+    "aliases": [
+      "acc ppc",
+      "acc cement",
+      "ACC F2R",
+      "ए सी सी सिमेंट",
+      "एसीसी पीपीसी",
+      "एसीसी सिमेंट",
+      "acc ppc bag"
+    ],
+    "to_unit": {
+      "kg": 0.02,
+      "quintal": 2.0,
+      "tonne": 20.0
+    }
+  },
+  {
+    "sku": "CEM-AMBUJA-PPC",
+    "name": "Ambuja PPC cement 50 kg bag",
+    "unit": "bag",
+    "gst_rate": 0.18,
+    "hsn": "2523",
+    "brand": "Ambuja",
+    "grade": "PPC",
+    "aliases": [
+      "ambuja ppc",
+      "ambuja cement",
+      "अंबुजा पीपीसी",
+      "ॲम्बुजा सिमेंट",
+      "अंबुजा सिमेंट",
+      "ambuja plus",
+      "ambuja ppc bag"
+    ],
+    "to_unit": {
+      "kg": 0.02,
+      "quintal": 2.0,
+      "tonne": 20.0
+    }
+  },
+  {
+    "sku": "CEM-AMBUJA-OPC53",
+    "name": "Ambuja OPC 53 grade cement 50 kg bag",
+    "unit": "bag",
+    "gst_rate": 0.18,
+    "hsn": "2523",
+    "brand": "Ambuja",
+    "grade": "OPC53",
+    "aliases": [
+      "ambuja opc 53",
+      "ambuja 53 grade",
+      "ambuja opc",
+      "अंबुजा ५३ ग्रेड",
+      "ambuja opc53 bag"
+    ],
+    "to_unit": {
+      "kg": 0.02,
+      "quintal": 2.0,
+      "tonne": 20.0
+    }
+  },
+  {
+    "sku": "CEM-DALMIA-PPC",
+    "name": "Dalmia PPC cement 50 kg bag",
+    "unit": "bag",
+    "gst_rate": 0.18,
+    "hsn": "2523",
+    "brand": "Dalmia",
+    "grade": "PPC",
+    "aliases": [
+      "dalmia ppc",
+      "dalmia cement",
+      "डालमिया सिमेंट",
+      "डालमिया पीपीसी",
+      "dalmia ppc bag"
+    ],
+    "to_unit": {
+      "kg": 0.02,
+      "quintal": 2.0,
+      "tonne": 20.0
+    }
+  },
+  {
+    "sku": "CEM-JKLAKSHMI-PPC",
+    "name": "JK Lakshmi PPC cement 50 kg bag",
+    "unit": "bag",
+    "gst_rate": 0.18,
+    "hsn": "2523",
+    "brand": "JK Lakshmi",
+    "grade": "PPC",
+    "aliases": [
+      "jk lakshmi ppc",
+      "jk lakshmi cement",
+      "jk cement",
+      "जे के लक्ष्मी सिमेंट",
+      "jk lakshmi ppc bag"
+    ],
+    "to_unit": {
+      "kg": 0.02,
+      "quintal": 2.0,
+      "tonne": 20.0
+    }
+  },
+  {
+    "sku": "WIRE-BIND-18G",
+    "name": "Binding wire 18 gauge (annealed MS)",
+    "unit": "kg",
+    "gst_rate": 0.18,
+    "hsn": "7217",
+    "aliases": [
+      "binding wire 18",
+      "18 gauge wire",
+      "18g wire",
+      "bandhan taar 18",
+      "binding wire",
+      "tar",
+      "kali tar",
+      "बाइंडिंग वायर",
+      "बाईंडिंग वायर",
+      "बांधकाम तार",
+      "18 गेज वायर",
+      "bindin wire"
+    ],
+    "to_unit": {
+      "quintal": 100,
+      "tonne": 1000
+    }
+  },
+  {
+    "sku": "WIRE-BIND-21G",
+    "name": "Binding wire 21 gauge (annealed MS)",
+    "unit": "kg",
+    "gst_rate": 0.18,
+    "hsn": "7217",
+    "aliases": [
+      "binding wire 21",
+      "21 gauge wire",
+      "21g wire",
+      "bandhan taar 21",
+      "binding wire",
+      "tar",
+      "kali tar",
+      "बाइंडिंग वायर",
+      "बाईंडिंग वायर",
+      "बांधकाम तार",
+      "21 गेज वायर",
+      "bindin wire"
+    ],
+    "to_unit": {
+      "quintal": 100,
+      "tonne": 1000
+    }
+  },
+  {
+    "sku": "AGG-10MM",
+    "name": "Crushed stone aggregate 10 mm (metal)",
+    "unit": "brass",
+    "gst_rate": 0.05,
+    "hsn": "2517",
+    "aliases": [
+      "10mm metal",
+      "10 mm gitti",
+      "metal 10",
+      "10mm aggregate",
+      "१० एमएम मेटल",
+      "दहा एमएम खडी",
+      "10 mm khadi"
+    ],
+    "to_unit": {
+      "tonne": 0.238095,
+      "cft": 0.01,
+      "kg": 0.000238095
+    }
+  },
+  {
+    "sku": "AGG-20MM",
+    "name": "Crushed stone aggregate 20 mm (metal)",
+    "unit": "brass",
+    "gst_rate": 0.05,
+    "hsn": "2517",
+    "aliases": [
+      "20mm metal",
+      "20 mm gitti",
+      "metal 20",
+      "20mm aggregate",
+      "२० एमएम मेटल",
+      "वीस एमएम खडी",
+      "20 mm khadi",
+      "बीस एमएम गिट्टी",
+      "20 mm kapchi"
+    ],
+    "to_unit": {
+      "tonne": 0.238095,
+      "cft": 0.01,
+      "kg": 0.000238095
+    }
+  },
+  {
+    "sku": "AGG-40MM",
+    "name": "Crushed stone aggregate 40 mm (metal)",
+    "unit": "brass",
+    "gst_rate": 0.05,
+    "hsn": "2517",
+    "aliases": [
+      "40mm metal",
+      "40 mm gitti",
+      "metal 40",
+      "४० एमएम मेटल",
+      "चाळीस एमएम खडी"
+    ],
+    "to_unit": {
+      "tonne": 0.238095,
+      "cft": 0.01,
+      "kg": 0.000238095
+    }
+  },
+  {
+    "sku": "SAND-MSAND",
+    "name": "Manufactured sand (M-sand)",
+    "unit": "brass",
+    "gst_rate": 0.05,
+    "hsn": "2505",
+    "aliases": [
+      "m sand",
+      "msand",
+      "m-sand",
+      "crush sand",
+      "crushed sand",
+      "एम सँड",
+      "क्रश सँड",
+      "एम सॅंड",
+      "एम सैंड"
+    ],
+    "to_unit": {
+      "tonne": 0.222222,
+      "cft": 0.01,
+      "kg": 0.000222222
+    }
+  },
+  {
+    "sku": "SAND-RIVER",
+    "name": "River sand",
+    "unit": "brass",
+    "gst_rate": 0.05,
+    "hsn": "2505",
+    "aliases": [
+      "river sand",
+      "nadi ret",
+      "ret",
+      "रेती",
+      "नदीची वाळू",
+      "नदी की रेत",
+      "बारीक वाळू"
+    ],
+    "to_unit": {
+      "tonne": 0.222222,
+      "cft": 0.01,
+      "kg": 0.000222222
+    }
+  },
+  {
+    "sku": "BLOCK-AAC-100",
+    "name": "AAC block 600x200x100 mm",
+    "unit": "piece",
+    "gst_rate": 0.05,
+    "hsn": "6810",
+    "aliases": [
+      "aac block 100",
+      "aac 100mm",
+      "siporex 100",
+      "100 mm block",
+      "AAC ब्लॉक",
+      "सिपोरेक्स",
+      "4 inch aac"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "BLOCK-AAC-150",
+    "name": "AAC block 600x200x150 mm",
+    "unit": "piece",
+    "gst_rate": 0.05,
+    "hsn": "6810",
+    "aliases": [
+      "aac block 150",
+      "aac 150mm",
+      "siporex 150",
+      "150 mm block",
+      "AAC ब्लॉक",
+      "सिपोरेक्स",
+      "6 inch aac"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "COVER-25",
+    "name": "Concrete cover block 25 mm",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "6810",
+    "aliases": [
+      "cover block 25",
+      "cover block",
+      "spacer 25mm",
+      "कवर ब्लॉक"
+    ],
+    "to_unit": {}
+  }
+]

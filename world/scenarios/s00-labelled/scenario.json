@@ -1,0 +1,9 @@
+{
+  "scenario_id": "s00-labelled",
+  "kind": "labelled_inputs",
+  "description": "20 supplier inputs (21 messages: L07 is a two-message thread) across text, PDF, photo and voice; true QuoteLine fields in labels.json.",
+  "inputs_dir": "world/scenarios/s00-labelled/inputs",
+  "manifest": "inputs/manifest.json",
+  "labels": "labels.json",
+  "as_of": "2026-12-02"
+}

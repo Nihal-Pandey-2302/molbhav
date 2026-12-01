@@ -1,0 +1,190 @@
+{
+  "city": "Pune",
+  "cost_of_money_pct_per_month": 1.5,
+  "gstin": "27AAFPK7305E1Z3",
+  "langs": [
+    "mr",
+    "hinglish"
+  ],
+  "large_order_rupees": 200000.0,
+  "limits": [
+    {
+      "need_by": null,
+      "sku": "TMT-6-FE500D",
+      "target": 69600,
+      "walk_away": 74600
+    },
+    {
+      "need_by": null,
+      "sku": "TMT-8-FE500D",
+      "target": 67650,
+      "walk_away": 72500
+    },
+    {
+      "need_by": "2026-12-11",
+      "sku": "TMT-10-FE500D",
+      "target": 65450,
+      "walk_away": 70150
+    },
+    {
+      "need_by": "2026-12-11",
+      "sku": "TMT-12-FE500D",
+      "target": 64200,
+      "walk_away": 68800
+    },
+    {
+      "need_by": "2026-12-11",
+      "sku": "TMT-16-FE500D",
+      "target": 63300,
+      "walk_away": 67800
+    },
+    {
+      "need_by": null,
+      "sku": "TMT-20-FE500D",
+      "target": 63050,
+      "walk_away": 67550
+    },
+    {
+      "need_by": null,
+      "sku": "TMT-25-FE500D",
+      "target": 63750,
+      "walk_away": 68300
+    },
+    {
+      "need_by": null,
+      "sku": "TMT-32-FE500D",
+      "target": 65100,
+      "walk_away": 69800
+    },
+    {
+      "need_by": null,
+      "sku": "TMT-12-FE550D",
+      "target": 66250,
+      "walk_away": 71050
+    },
+    {
+      "need_by": null,
+      "sku": "TMT-16-FE550D",
+      "target": 65350,
+      "walk_away": 70050
+    },
+    {
+      "need_by": null,
+      "sku": "TMT-20-FE550D",
+      "target": 65100,
+      "walk_away": 69800
+    },
+    {
+      "need_by": null,
+      "sku": "TMT-12-FE500",
+      "target": 63500,
+      "walk_away": 68050
+    },
+    {
+      "need_by": null,
+      "sku": "CEM-ULTRATECH-PPC",
+      "target": 413,
+      "walk_away": 443
+    },
+    {
+      "need_by": null,
+      "sku": "CEM-ULTRATECH-OPC53",
+      "target": 461,
+      "walk_away": 494
+    },
+    {
+      "need_by": null,
+      "sku": "CEM-ACC-PPC",
+      "target": 409,
+      "walk_away": 439
+    },
+    {
+      "need_by": null,
+      "sku": "CEM-AMBUJA-PPC",
+      "target": 405,
+      "walk_away": 434
+    },
+    {
+      "need_by": null,
+      "sku": "CEM-AMBUJA-OPC53",
+      "target": 461,
+      "walk_away": 494
+    },
+    {
+      "need_by": null,
+      "sku": "CEM-DALMIA-PPC",
+      "target": 400,
+      "walk_away": 428
+    },
+    {
+      "need_by": null,
+      "sku": "CEM-JKLAKSHMI-PPC",
+      "target": 395,
+      "walk_away": 423
+    },
+    {
+      "need_by": null,
+      "sku": "WIRE-BIND-18G",
+      "target": 72.5,
+      "walk_away": 77.5
+    },
+    {
+      "need_by": null,
+      "sku": "WIRE-BIND-21G",
+      "target": 76.0,
+      "walk_away": 81.5
+    },
+    {
+      "need_by": null,
+      "sku": "AGG-10MM",
+      "target": 6250,
+      "walk_away": 6700
+    },
+    {
+      "need_by": null,
+      "sku": "AGG-20MM",
+      "target": 5950,
+      "walk_away": 6400
+    },
+    {
+      "need_by": null,
+      "sku": "AGG-40MM",
+      "target": 5700,
+      "walk_away": 6150
+    },
+    {
+      "need_by": null,
+      "sku": "SAND-MSAND",
+      "target": 9650,
+      "walk_away": 10350
+    },
+    {
+      "need_by": null,
+      "sku": "SAND-RIVER",
+      "target": 14500,
+      "walk_away": 15550
+    },
+    {
+      "need_by": null,
+      "sku": "BLOCK-AAC-100",
+      "target": 53.0,
+      "walk_away": 57.0
+    },
+    {
+      "need_by": null,
+      "sku": "BLOCK-AAC-150",
+      "target": 78.0,
+      "walk_away": 83.5
+    },
+    {
+      "need_by": null,
+      "sku": "COVER-25",
+      "target": 5.0,
+      "walk_away": 5.5
+    }
+  ],
+  "max_advance_pct": 30.0,
+  "min_history_orders_for_large": 2,
+  "name": "Kulkarni Constructions (fictional)",
+  "site_address": "Plot 14, Survey 52, Hadapsar Industrial Estate, Pune 411013"
+}

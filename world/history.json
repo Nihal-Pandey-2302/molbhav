@@ -1,0 +1,1022 @@
+[
+  {
+    "order_id": "H032",
+    "date": "2026-06-10",
+    "supplier_id": "S04",
+    "lines": [
+      {
+        "sku": "TMT-20-FE550D",
+        "qty": 4.0,
+        "unit": "tonne",
+        "rate_ex_gst": 55965.16,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 223860.64,
+    "gst": 40294.92,
+    "freight": 4000.0,
+    "total": 268155.56,
+    "payment_terms": "7 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H012",
+    "date": "2026-06-16",
+    "supplier_id": "S01",
+    "lines": [
+      {
+        "sku": "TMT-32-FE500D",
+        "qty": 3.0,
+        "unit": "tonne",
+        "rate_ex_gst": 57110.81,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 171332.43,
+    "gst": 30839.84,
+    "freight": 0.0,
+    "total": 202172.27,
+    "payment_terms": "payment on delivery",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H019",
+    "date": "2026-06-18",
+    "supplier_id": "S02",
+    "lines": [
+      {
+        "sku": "TMT-16-FE500D",
+        "qty": 1.0,
+        "unit": "tonne",
+        "rate_ex_gst": 53965.1,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 53965.1,
+    "gst": 9713.72,
+    "freight": 800.0,
+    "total": 64478.82,
+    "payment_terms": "payment on delivery",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H038",
+    "date": "2026-07-01",
+    "supplier_id": "S04",
+    "lines": [
+      {
+        "sku": "CEM-AMBUJA-OPC53",
+        "qty": 200,
+        "unit": "bag",
+        "rate_ex_gst": 407.31,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 81462.0,
+    "gst": 14663.16,
+    "freight": 0,
+    "total": 96125.16,
+    "payment_terms": "payment on delivery",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H047",
+    "date": "2026-07-08",
+    "supplier_id": "S07",
+    "lines": [
+      {
+        "sku": "AGG-20MM",
+        "qty": 4,
+        "unit": "brass",
+        "rate_ex_gst": 5855.86,
+        "gst_rate": 0.05
+      }
+    ],
+    "subtotal_ex_gst": 23423.44,
+    "gst": 1171.17,
+    "freight": 0,
+    "total": 24594.61,
+    "payment_terms": "15 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H046",
+    "date": "2026-07-26",
+    "supplier_id": "S07",
+    "lines": [
+      {
+        "sku": "SAND-MSAND",
+        "qty": 4,
+        "unit": "brass",
+        "rate_ex_gst": 9419.44,
+        "gst_rate": 0.05
+      }
+    ],
+    "subtotal_ex_gst": 37677.76,
+    "gst": 1883.89,
+    "freight": 3600,
+    "total": 43161.65,
+    "payment_terms": "15 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H037",
+    "date": "2026-08-04",
+    "supplier_id": "S04",
+    "lines": [
+      {
+        "sku": "CEM-ULTRATECH-OPC53",
+        "qty": 100,
+        "unit": "bag",
+        "rate_ex_gst": 395.34,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 39534.0,
+    "gst": 7116.12,
+    "freight": 300,
+    "total": 46950.12,
+    "payment_terms": "15 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H044",
+    "date": "2026-08-04",
+    "supplier_id": "S07",
+    "lines": [
+      {
+        "sku": "AGG-10MM",
+        "qty": 5,
+        "unit": "brass",
+        "rate_ex_gst": 6091.53,
+        "gst_rate": 0.05
+      }
+    ],
+    "subtotal_ex_gst": 30457.65,
+    "gst": 1522.88,
+    "freight": 3000,
+    "total": 34980.53,
+    "payment_terms": "10 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H007",
+    "date": "2026-08-06",
+    "supplier_id": "S01",
+    "lines": [
+      {
+        "sku": "TMT-20-FE500D",
+        "qty": 1.5,
+        "unit": "tonne",
+        "rate_ex_gst": 56853.48,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 85280.22,
+    "gst": 15350.44,
+    "freight": 0.0,
+    "total": 100630.66,
+    "payment_terms": "30% advance, balance on delivery",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H021",
+    "date": "2026-08-06",
+    "supplier_id": "S03",
+    "lines": [
+      {
+        "sku": "CEM-ULTRATECH-OPC53",
+        "qty": 300,
+        "unit": "bag",
+        "rate_ex_gst": 414.3,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 124290.0,
+    "gst": 22372.2,
+    "freight": 0,
+    "total": 146662.2,
+    "payment_terms": "15 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H016",
+    "date": "2026-08-08",
+    "supplier_id": "S02",
+    "lines": [
+      {
+        "sku": "TMT-6-FE500D",
+        "qty": 2.5,
+        "unit": "tonne",
+        "rate_ex_gst": 61054.12,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 152635.3,
+    "gst": 27474.35,
+    "freight": 0.0,
+    "total": 180109.65,
+    "payment_terms": "15 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H020",
+    "date": "2026-08-08",
+    "supplier_id": "S02",
+    "lines": [
+      {
+        "sku": "TMT-8-FE500D",
+        "qty": 4.0,
+        "unit": "tonne",
+        "rate_ex_gst": 59226.67,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 236906.68,
+    "gst": 42643.2,
+    "freight": 4800.0,
+    "total": 284349.88,
+    "payment_terms": "30% advance, balance on delivery",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H040",
+    "date": "2026-08-10",
+    "supplier_id": "S06",
+    "lines": [
+      {
+        "sku": "TMT-12-FE550D",
+        "qty": 1.0,
+        "unit": "tonne",
+        "rate_ex_gst": 58730.78,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 58730.78,
+    "gst": 10571.54,
+    "freight": 1200.0,
+    "total": 70502.32,
+    "payment_terms": "30% advance, balance on delivery",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H010",
+    "date": "2026-08-19",
+    "supplier_id": "S01",
+    "lines": [
+      {
+        "sku": "TMT-12-FE550D",
+        "qty": 4.0,
+        "unit": "tonne",
+        "rate_ex_gst": 59566.3,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 238265.2,
+    "gst": 42887.74,
+    "freight": 4800.0,
+    "total": 285952.94,
+    "payment_terms": "15 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H004",
+    "date": "2026-08-20",
+    "supplier_id": "S01",
+    "lines": [
+      {
+        "sku": "TMT-32-FE500D",
+        "qty": 2.5,
+        "unit": "tonne",
+        "rate_ex_gst": 56442.49,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 141106.23,
+    "gst": 25399.12,
+    "freight": 3000.0,
+    "total": 169505.35,
+    "payment_terms": "10 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H008",
+    "date": "2026-08-25",
+    "supplier_id": "S01",
+    "lines": [
+      {
+        "sku": "TMT-25-FE500D",
+        "qty": 3.0,
+        "unit": "tonne",
+        "rate_ex_gst": 57015.55,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 171046.65,
+    "gst": 30788.4,
+    "freight": 1800.0,
+    "total": 203635.05,
+    "payment_terms": "30% advance, balance on delivery",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H025",
+    "date": "2026-08-30",
+    "supplier_id": "S03",
+    "lines": [
+      {
+        "sku": "CEM-JKLAKSHMI-PPC",
+        "qty": 400,
+        "unit": "bag",
+        "rate_ex_gst": 340.14,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 136056.0,
+    "gst": 24490.08,
+    "freight": 0,
+    "total": 160546.08,
+    "payment_terms": "10 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H027",
+    "date": "2026-08-30",
+    "supplier_id": "S03",
+    "lines": [
+      {
+        "sku": "CEM-AMBUJA-OPC53",
+        "qty": 400,
+        "unit": "bag",
+        "rate_ex_gst": 412.98,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 165192.0,
+    "gst": 29734.56,
+    "freight": 0,
+    "total": 194926.56,
+    "payment_terms": "30% advance, balance on delivery",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H017",
+    "date": "2026-09-04",
+    "supplier_id": "S02",
+    "lines": [
+      {
+        "sku": "TMT-25-FE500D",
+        "qty": 1.5,
+        "unit": "tonne",
+        "rate_ex_gst": 55589.38,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 83384.07,
+    "gst": 15009.13,
+    "freight": 900.0,
+    "total": 99293.2,
+    "payment_terms": "payment on delivery",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H049",
+    "date": "2026-09-12",
+    "supplier_id": "S08",
+    "lines": [
+      {
+        "sku": "WIRE-BIND-21G",
+        "qty": 200,
+        "unit": "kg",
+        "rate_ex_gst": 65.58,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 13116.0,
+    "gst": 2360.88,
+    "freight": 0,
+    "total": 15476.88,
+    "payment_terms": "10 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H009",
+    "date": "2026-09-14",
+    "supplier_id": "S01",
+    "lines": [
+      {
+        "sku": "TMT-32-FE500D",
+        "qty": 5.0,
+        "unit": "tonne",
+        "rate_ex_gst": 55460.95,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 277304.75,
+    "gst": 49914.85,
+    "freight": 0.0,
+    "total": 327219.6,
+    "payment_terms": "payment on delivery",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H033",
+    "date": "2026-09-17",
+    "supplier_id": "S04",
+    "lines": [
+      {
+        "sku": "CEM-AMBUJA-OPC53",
+        "qty": 300,
+        "unit": "bag",
+        "rate_ex_gst": 398.24,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 119472.0,
+    "gst": 21504.96,
+    "freight": 0,
+    "total": 140976.96,
+    "payment_terms": "10 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H043",
+    "date": "2026-09-17",
+    "supplier_id": "S07",
+    "lines": [
+      {
+        "sku": "AGG-20MM",
+        "qty": 6,
+        "unit": "brass",
+        "rate_ex_gst": 5747.68,
+        "gst_rate": 0.05
+      }
+    ],
+    "subtotal_ex_gst": 34486.08,
+    "gst": 1724.3,
+    "freight": 5400,
+    "total": 41610.38,
+    "payment_terms": "15 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H002",
+    "date": "2026-09-24",
+    "supplier_id": "S01",
+    "lines": [
+      {
+        "sku": "TMT-6-FE500D",
+        "qty": 2.0,
+        "unit": "tonne",
+        "rate_ex_gst": 60868.26,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 121736.52,
+    "gst": 21912.57,
+    "freight": 0.0,
+    "total": 143649.09,
+    "payment_terms": "30% advance, balance on delivery",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H042",
+    "date": "2026-09-25",
+    "supplier_id": "S07",
+    "lines": [
+      {
+        "sku": "SAND-RIVER",
+        "qty": 6,
+        "unit": "brass",
+        "rate_ex_gst": 14250.7,
+        "gst_rate": 0.05
+      }
+    ],
+    "subtotal_ex_gst": 85504.2,
+    "gst": 4275.21,
+    "freight": 0,
+    "total": 89779.41,
+    "payment_terms": "payment on delivery",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H045",
+    "date": "2026-09-25",
+    "supplier_id": "S07",
+    "lines": [
+      {
+        "sku": "AGG-10MM",
+        "qty": 4,
+        "unit": "brass",
+        "rate_ex_gst": 6227.94,
+        "gst_rate": 0.05
+      }
+    ],
+    "subtotal_ex_gst": 24911.76,
+    "gst": 1245.59,
+    "freight": 2400,
+    "total": 28557.35,
+    "payment_terms": "30% advance, balance on delivery",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H029",
+    "date": "2026-09-27",
+    "supplier_id": "S03",
+    "lines": [
+      {
+        "sku": "CEM-ACC-PPC",
+        "qty": 200,
+        "unit": "bag",
+        "rate_ex_gst": 358.01,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 71602.0,
+    "gst": 12888.36,
+    "freight": 0,
+    "total": 84490.36,
+    "payment_terms": "7 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H018",
+    "date": "2026-09-30",
+    "supplier_id": "S02",
+    "lines": [
+      {
+        "sku": "TMT-6-FE500D",
+        "qty": 3.0,
+        "unit": "tonne",
+        "rate_ex_gst": 61963.05,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 185889.15,
+    "gst": 33460.05,
+    "freight": 3000.0,
+    "total": 222349.2,
+    "payment_terms": "30% advance, balance on delivery",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H041",
+    "date": "2026-10-05",
+    "supplier_id": "S06",
+    "lines": [
+      {
+        "sku": "TMT-20-FE550D",
+        "qty": 3.0,
+        "unit": "tonne",
+        "rate_ex_gst": 57836.87,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 173510.61,
+    "gst": 31231.91,
+    "freight": 0.0,
+    "total": 204742.52,
+    "payment_terms": "30% advance, balance on delivery",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H039",
+    "date": "2026-10-06",
+    "supplier_id": "S06",
+    "lines": [
+      {
+        "sku": "TMT-10-FE500D",
+        "qty": 1.5,
+        "unit": "tonne",
+        "rate_ex_gst": 56805.62,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 85208.43,
+    "gst": 15337.52,
+    "freight": 0.0,
+    "total": 100545.95,
+    "payment_terms": "30% advance, balance on delivery",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H006",
+    "date": "2026-10-10",
+    "supplier_id": "S01",
+    "lines": [
+      {
+        "sku": "TMT-20-FE500D",
+        "qty": 1.5,
+        "unit": "tonne",
+        "rate_ex_gst": 54270.23,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 81405.35,
+    "gst": 14652.96,
+    "freight": 1200.0,
+    "total": 97258.31,
+    "payment_terms": "payment on delivery",
+    "delivered_on_time": false
+  },
+  {
+    "order_id": "H001",
+    "date": "2026-10-12",
+    "supplier_id": "S01",
+    "lines": [
+      {
+        "sku": "TMT-16-FE550D",
+        "qty": 2.0,
+        "unit": "tonne",
+        "rate_ex_gst": 55416.57,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 110833.14,
+    "gst": 19949.97,
+    "freight": 0.0,
+    "total": 130783.11,
+    "payment_terms": "10 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H028",
+    "date": "2026-10-12",
+    "supplier_id": "S03",
+    "lines": [
+      {
+        "sku": "CEM-DALMIA-PPC",
+        "qty": 400,
+        "unit": "bag",
+        "rate_ex_gst": 343.89,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 137556.0,
+    "gst": 24760.08,
+    "freight": 0,
+    "total": 162316.08,
+    "payment_terms": "30% advance, balance on delivery",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H051",
+    "date": "2026-10-13",
+    "supplier_id": "S08",
+    "lines": [
+      {
+        "sku": "WIRE-BIND-18G",
+        "qty": 200,
+        "unit": "kg",
+        "rate_ex_gst": 63.51,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 12702.0,
+    "gst": 2286.36,
+    "freight": 0,
+    "total": 14988.36,
+    "payment_terms": "10 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H003",
+    "date": "2026-10-15",
+    "supplier_id": "S01",
+    "lines": [
+      {
+        "sku": "TMT-8-FE500D",
+        "qty": 3.0,
+        "unit": "tonne",
+        "rate_ex_gst": 57546.42,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 172639.26,
+    "gst": 31075.07,
+    "freight": 1800.0,
+    "total": 205514.33,
+    "payment_terms": "30% advance, balance on delivery",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H036",
+    "date": "2026-10-16",
+    "supplier_id": "S04",
+    "lines": [
+      {
+        "sku": "CEM-AMBUJA-OPC53",
+        "qty": 150,
+        "unit": "bag",
+        "rate_ex_gst": 395.24,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 59286.0,
+    "gst": 10671.48,
+    "freight": 300,
+    "total": 70257.48,
+    "payment_terms": "15 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H013",
+    "date": "2026-10-19",
+    "supplier_id": "S02",
+    "lines": [
+      {
+        "sku": "TMT-25-FE500D",
+        "qty": 4.0,
+        "unit": "tonne",
+        "rate_ex_gst": 55394.43,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 221577.72,
+    "gst": 39883.99,
+    "freight": 4000.0,
+    "total": 265461.71,
+    "payment_terms": "7 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H015",
+    "date": "2026-10-25",
+    "supplier_id": "S02",
+    "lines": [
+      {
+        "sku": "TMT-16-FE550D",
+        "qty": 2.0,
+        "unit": "tonne",
+        "rate_ex_gst": 58193.2,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 116386.4,
+    "gst": 20949.55,
+    "freight": 0.0,
+    "total": 137335.95,
+    "payment_terms": "7 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H005",
+    "date": "2026-10-26",
+    "supplier_id": "S01",
+    "lines": [
+      {
+        "sku": "TMT-25-FE500D",
+        "qty": 3.0,
+        "unit": "tonne",
+        "rate_ex_gst": 56064.77,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 168194.31,
+    "gst": 30274.98,
+    "freight": 3000.0,
+    "total": 201469.29,
+    "payment_terms": "7 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H022",
+    "date": "2026-10-27",
+    "supplier_id": "S03",
+    "lines": [
+      {
+        "sku": "CEM-ULTRATECH-OPC53",
+        "qty": 150,
+        "unit": "bag",
+        "rate_ex_gst": 404.49,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 60673.5,
+    "gst": 10921.23,
+    "freight": 450,
+    "total": 72044.73,
+    "payment_terms": "10 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H031",
+    "date": "2026-10-27",
+    "supplier_id": "S03",
+    "lines": [
+      {
+        "sku": "CEM-ACC-PPC",
+        "qty": 400,
+        "unit": "bag",
+        "rate_ex_gst": 365.21,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 146084.0,
+    "gst": 26295.12,
+    "freight": 0,
+    "total": 172379.12,
+    "payment_terms": "15 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H035",
+    "date": "2026-10-27",
+    "supplier_id": "S04",
+    "lines": [
+      {
+        "sku": "CEM-AMBUJA-OPC53",
+        "qty": 100,
+        "unit": "bag",
+        "rate_ex_gst": 412.04,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 41204.0,
+    "gst": 7416.72,
+    "freight": 0,
+    "total": 48620.72,
+    "payment_terms": "15 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H023",
+    "date": "2026-10-28",
+    "supplier_id": "S03",
+    "lines": [
+      {
+        "sku": "CEM-AMBUJA-OPC53",
+        "qty": 400,
+        "unit": "bag",
+        "rate_ex_gst": 394.32,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 157728.0,
+    "gst": 28391.04,
+    "freight": 1200,
+    "total": 187319.04,
+    "payment_terms": "7 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H030",
+    "date": "2026-10-30",
+    "supplier_id": "S03",
+    "lines": [
+      {
+        "sku": "CEM-ACC-PPC",
+        "qty": 100,
+        "unit": "bag",
+        "rate_ex_gst": 361.55,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 36155.0,
+    "gst": 6507.9,
+    "freight": 200,
+    "total": 42862.9,
+    "payment_terms": "15 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H024",
+    "date": "2026-10-31",
+    "supplier_id": "S03",
+    "lines": [
+      {
+        "sku": "CEM-ULTRATECH-PPC",
+        "qty": 400,
+        "unit": "bag",
+        "rate_ex_gst": 351.5,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 140600.0,
+    "gst": 25308.0,
+    "freight": 0,
+    "total": 165908.0,
+    "payment_terms": "30% advance, balance on delivery",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H048",
+    "date": "2026-11-01",
+    "supplier_id": "S08",
+    "lines": [
+      {
+        "sku": "COVER-25",
+        "qty": 1000,
+        "unit": "piece",
+        "rate_ex_gst": 4.48,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 4480.0,
+    "gst": 806.4,
+    "freight": 0,
+    "total": 5286.4,
+    "payment_terms": "15 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H011",
+    "date": "2026-11-06",
+    "supplier_id": "S01",
+    "lines": [
+      {
+        "sku": "TMT-12-FE550D",
+        "qty": 2.0,
+        "unit": "tonne",
+        "rate_ex_gst": 56667.43,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 113334.86,
+    "gst": 20400.27,
+    "freight": 2000.0,
+    "total": 135735.13,
+    "payment_terms": "15 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H014",
+    "date": "2026-11-07",
+    "supplier_id": "S02",
+    "lines": [
+      {
+        "sku": "TMT-25-FE500D",
+        "qty": 3.0,
+        "unit": "tonne",
+        "rate_ex_gst": 56559.29,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 169677.87,
+    "gst": 30542.02,
+    "freight": 2400.0,
+    "total": 202619.89,
+    "payment_terms": "payment on delivery",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H034",
+    "date": "2026-11-13",
+    "supplier_id": "S04",
+    "lines": [
+      {
+        "sku": "TMT-12-FE550D",
+        "qty": 1.5,
+        "unit": "tonne",
+        "rate_ex_gst": 58563.97,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 87845.96,
+    "gst": 15812.27,
+    "freight": 0.0,
+    "total": 103658.23,
+    "payment_terms": "10 days credit",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H026",
+    "date": "2026-11-20",
+    "supplier_id": "S03",
+    "lines": [
+      {
+        "sku": "CEM-JKLAKSHMI-PPC",
+        "qty": 400,
+        "unit": "bag",
+        "rate_ex_gst": 335.29,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 134116.0,
+    "gst": 24140.88,
+    "freight": 1200,
+    "total": 159456.88,
+    "payment_terms": "payment on delivery",
+    "delivered_on_time": true
+  },
+  {
+    "order_id": "H050",
+    "date": "2026-11-21",
+    "supplier_id": "S08",
+    "lines": [
+      {
+        "sku": "WIRE-BIND-18G",
+        "qty": 150,
+        "unit": "kg",
+        "rate_ex_gst": 61.75,
+        "gst_rate": 0.18
+      }
+    ],
+    "subtotal_ex_gst": 9262.5,
+    "gst": 1667.25,
+    "freight": 0,
+    "total": 10929.75,
+    "payment_terms": "10 days credit",
+    "delivered_on_time": false
+  }
+]

@@ -1,0 +1,169 @@
+{
+  "TMT-6-FE500D": {
+    "mid_ex_gst": 60500,
+    "unit": "tonne",
+    "source": "S1",
+    "_kg_per_rod": 2.664
+  },
+  "TMT-8-FE500D": {
+    "mid_ex_gst": 58800,
+    "unit": "tonne",
+    "source": "S1",
+    "_kg_per_rod": 4.74
+  },
+  "TMT-10-FE500D": {
+    "mid_ex_gst": 56900,
+    "unit": "tonne",
+    "source": "S1",
+    "_kg_per_rod": 7.404
+  },
+  "TMT-12-FE500D": {
+    "mid_ex_gst": 55800,
+    "unit": "tonne",
+    "source": "S1",
+    "_kg_per_rod": 10.656
+  },
+  "TMT-16-FE500D": {
+    "mid_ex_gst": 55000,
+    "unit": "tonne",
+    "source": "S1",
+    "_kg_per_rod": 18.936
+  },
+  "TMT-20-FE500D": {
+    "mid_ex_gst": 54800,
+    "unit": "tonne",
+    "source": "S1",
+    "_kg_per_rod": 29.592
+  },
+  "TMT-25-FE500D": {
+    "mid_ex_gst": 55400,
+    "unit": "tonne",
+    "source": "S1",
+    "_kg_per_rod": 46.236
+  },
+  "TMT-32-FE500D": {
+    "mid_ex_gst": 56600,
+    "unit": "tonne",
+    "source": "S1",
+    "_kg_per_rod": 75.756
+  },
+  "TMT-12-FE550D": {
+    "mid_ex_gst": 57600,
+    "unit": "tonne",
+    "source": "A1",
+    "_kg_per_rod": 10.656
+  },
+  "TMT-16-FE550D": {
+    "mid_ex_gst": 56800,
+    "unit": "tonne",
+    "source": "A1",
+    "_kg_per_rod": 18.936
+  },
+  "TMT-20-FE550D": {
+    "mid_ex_gst": 56600,
+    "unit": "tonne",
+    "source": "A1",
+    "_kg_per_rod": 29.592
+  },
+  "TMT-12-FE500": {
+    "mid_ex_gst": 55200,
+    "unit": "tonne",
+    "source": "A1",
+    "_kg_per_rod": 10.656
+  },
+  "CEM-ULTRATECH-PPC": {
+    "mid_ex_gst": 359.32,
+    "unit": "bag",
+    "source": "S3"
+  },
+  "CEM-ULTRATECH-OPC53": {
+    "mid_ex_gst": 400.85,
+    "unit": "bag",
+    "source": "S3"
+  },
+  "CEM-ACC-PPC": {
+    "mid_ex_gst": 355.93,
+    "unit": "bag",
+    "source": "S3"
+  },
+  "CEM-AMBUJA-PPC": {
+    "mid_ex_gst": 351.69,
+    "unit": "bag",
+    "source": "A2"
+  },
+  "CEM-AMBUJA-OPC53": {
+    "mid_ex_gst": 400.85,
+    "unit": "bag",
+    "source": "S3"
+  },
+  "CEM-DALMIA-PPC": {
+    "mid_ex_gst": 347.46,
+    "unit": "bag",
+    "source": "A2"
+  },
+  "CEM-JKLAKSHMI-PPC": {
+    "mid_ex_gst": 343.22,
+    "unit": "bag",
+    "source": "A2"
+  },
+  "WIRE-BIND-18G": {
+    "mid_ex_gst": 63,
+    "unit": "kg",
+    "source": "S4"
+  },
+  "WIRE-BIND-21G": {
+    "mid_ex_gst": 66,
+    "unit": "kg",
+    "source": "A2"
+  },
+  "AGG-10MM": {
+    "mid_ex_gst": 6090.0,
+    "unit": "brass",
+    "source": "A2",
+    "_per_tonne": 1450,
+    "_tonne_per_brass": 4.2
+  },
+  "AGG-20MM": {
+    "mid_ex_gst": 5829.6,
+    "unit": "brass",
+    "source": "S4",
+    "_per_tonne": 1388,
+    "_tonne_per_brass": 4.2
+  },
+  "AGG-40MM": {
+    "mid_ex_gst": 5586.0,
+    "unit": "brass",
+    "source": "A2",
+    "_per_tonne": 1330,
+    "_tonne_per_brass": 4.2
+  },
+  "SAND-MSAND": {
+    "mid_ex_gst": 9450.0,
+    "unit": "brass",
+    "source": "S4",
+    "_per_tonne": 2100,
+    "_tonne_per_brass": 4.5
+  },
+  "SAND-RIVER": {
+    "mid_ex_gst": 14175.0,
+    "unit": "brass",
+    "source": "S4",
+    "_per_tonne": 3150,
+    "_tonne_per_brass": 4.5
+  },
+  "BLOCK-AAC-100": {
+    "mid_ex_gst": 52,
+    "unit": "piece",
+    "source": "A2"
+  },
+  "BLOCK-AAC-150": {
+    "mid_ex_gst": 76,
+    "unit": "piece",
+    "source": "A2"
+  },
+  "COVER-25": {
+    "mid_ex_gst": 4.5,
+    "unit": "piece",
+    "source": "A2"
+  }
+}
