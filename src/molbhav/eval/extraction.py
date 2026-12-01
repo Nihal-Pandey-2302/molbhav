@@ -261,11 +261,18 @@ def cli_reader_factory(
 
 
 def full_reader(msg: InboundMessage) -> list[dict]:
-    """SIE intake: read to text, then extract typed lines. Imported lazily; needs local SIE."""
-    from molbhav.intake.extract import extract
+    """SIE intake: read to text (through sie's hash-keyed read cache, which holds the heavy-model
+    lock), then extract typed lines the way the agent does. Needs local SIE on a cache miss."""
+    import json as _json
+
+    from molbhav.contracts import Item, from_json
+    from molbhav.intake.quotes import extract_quotes
     from molbhav.intake.read import read
 
-    return [asdict(q) if isinstance(q, QuoteLine) else q for q in extract(read(msg))]
+    cat = [
+        from_json(Item, _json.dumps(x)) for x in _json.loads((WORLD / "catalogue.json").read_text())
+    ]
+    return [asdict(q) if isinstance(q, QuoteLine) else q for q in extract_quotes(read(msg), cat)]
 
 
 def frontier_reader_factory(
