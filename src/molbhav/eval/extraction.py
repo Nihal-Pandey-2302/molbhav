@@ -255,6 +255,12 @@ def cli_reader_factory(
             u.get("cache_creation_input_tokens", 0),
             label=f"eval-extract-cli:{msg.msg_id}",
         )
+        read.last_usage = {  # type: ignore[attr-defined]
+            "tokens_in": u.get("input_tokens", 0),
+            "tokens_out": u.get("output_tokens", 0),
+            "cache_read": u.get("cache_read_input_tokens", 0),
+            "cache_write": u.get("cache_creation_input_tokens", 0),
+        }
         return _parse_lines(str(data.get("result", "")))
 
     return read
@@ -325,6 +331,13 @@ def frontier_reader_factory(
             messages=[{"role": "user", "content": content}],
         )
         spend.usage_record(run_id, model, resp.usage, label=f"eval-extract:{msg.msg_id}")
+        u = resp.usage
+        read.last_usage = {  # type: ignore[attr-defined]
+            "tokens_in": getattr(u, "input_tokens", 0) or 0,
+            "tokens_out": getattr(u, "output_tokens", 0) or 0,
+            "cache_read": getattr(u, "cache_read_input_tokens", 0) or 0,
+            "cache_write": getattr(u, "cache_creation_input_tokens", 0) or 0,
+        }
         text = "".join(b.text for b in resp.content if getattr(b, "type", "") == "text")
         m = re.search(r"\[.*\]", text, re.DOTALL)
         try:
@@ -354,6 +367,8 @@ def run(
         if it.input_id in done:
             continue
         t0 = time.time()
+        if hasattr(reader, "last_usage"):
+            reader.last_usage = {}  # type: ignore[attr-defined]
         try:
             preds, err = reader(to_message(it)), ""
         except Exception as exc:  # noqa: BLE001 - a failed read is a result, not a crash
@@ -361,6 +376,7 @@ def run(
         r = score_input(preds, it) | {
             "error": err,
             "wall_s": round(time.time() - t0, 2),
+            "usage": dict(getattr(reader, "last_usage", {}) or {}),
             "predicted": preds,
         }
         done[it.input_id] = json.dumps(r, ensure_ascii=False, sort_keys=True)
@@ -368,6 +384,17 @@ def run(
     rp.write_text("\n".join(done.values()) + "\n")
     write_summary(out_dir)
     return out_dir
+
+
+def _usd_equiv(u: dict) -> float:
+    """What this call would cost on the API at Sonnet rates (the `claude -p` runs bill $0)."""
+    return spend.cost_usd(
+        spend.DEFAULT_MODEL,
+        u.get("tokens_in", 0),
+        u.get("tokens_out", 0),
+        u.get("cache_read", 0),
+        u.get("cache_write", 0),
+    )
 
 
 def _acc(cells: list[str]) -> tuple[int, int]:
@@ -397,6 +424,9 @@ def summarise(results: list[dict]) -> dict:
                 "extra_lines": sum(r["extra_lines"] for r in rs),
                 "errors": sum(bool(r["error"]) for r in rs),
                 "wall_s": sum(r["wall_s"] for r in rs),
+                "wall_s_per_input": sum(r["wall_s"] for r in rs) / len(rs),
+                "tokens_per_input": sum(sum((r.get("usage") or {}).values()) for r in rs) / len(rs),
+                "usd_equiv_per_input": sum(_usd_equiv(r.get("usage") or {}) for r in rs) / len(rs),
             }
         return out
 
@@ -431,16 +461,17 @@ def render(s: dict, title: str) -> str:
             "",
             (
                 "| group | inputs | field acc (95% Wilson) | rate acc | guesses | line recall | "
-                "extra lines | errors |"
+                "extra lines | errors | tokens/input | API-equiv USD/input | wall s/input |"
             ),
-            "|---|---|---|---|---|---|---|---|",
+            "|---|---|---|---|---|---|---|---|---|---|---|",
         ]
         for k, g in s[name].items():
             lo, hi = g["field_ci95"]
             lines.append(
                 f"| {k} | {g['inputs']} | {_fmt(g['field_acc'])} ({_fmt(lo)}–{_fmt(hi)}) "
                 f"| {_fmt(g['rate_acc'])} | {g['guesses']} | {_fmt(g['line_recall'])} "
-                f"| {g['extra_lines']} | {g['errors']} |"
+                f"| {g['extra_lines']} | {g['errors']} | {g['tokens_per_input']:,.0f} "
+                f"| {g['usd_equiv_per_input']:.4f} | {g['wall_s_per_input']:.1f} |"
             )
         lines.append("")
     lines += ["## by field", "", "| field | right | cells |", "|---|---|---|"]
