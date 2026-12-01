@@ -78,6 +78,15 @@ def flag_numbers(text: str, source: str, confidence: float | None) -> list[Numbe
 READ_VERSION = "v1"  # bump when a reading model or its options change
 
 
+class ReadCacheMiss(RuntimeError):
+    """Strict mode (MOLBHAV_READ_STRICT=1, used by run and eval): a voice, photo or PDF input was
+    not in the read cache. Fill it first with `python -m molbhav.intake.fill_cache`."""
+
+
+def _strict() -> bool:
+    return os.environ.get("MOLBHAV_READ_STRICT", "") == "1"
+
+
 def _cache_dir() -> Path | None:
     d = os.environ.get("MOLBHAV_READ_CACHE", "bench/cache/reads")
     return None if d == "off" else Path(d)
@@ -125,6 +134,11 @@ def read_ex(
         if hit["source"] != "pdf":
             flags = flag_numbers(msg.text or "", hit["source"], msg.read_confidence)
         return msg, flags
+    if _strict():
+        raise ReadCacheMiss(
+            f"{msg.kind} input {path} ({msg.msg_id}) is not in the read cache ({_cache_dir()}); "
+            "run: uv run python -m molbhav.intake.fill_cache"
+        )
     if msg.kind == "voice":
         res = s.extract_item(
             WHISPER,

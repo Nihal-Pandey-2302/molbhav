@@ -79,3 +79,17 @@ def test_cache_skips_second_model_call(tmp_path, monkeypatch):
     m1, _ = read_ex(msg("voice", str(p)), c)
     m2, f2 = read_ex(msg("voice", str(p)), c)  # Fake would raise IndexError on a 2nd call
     assert m2.text == m1.text and len(c.calls) == 1 and f2[0].text == "58"
+
+
+def test_strict_mode_cache_miss_is_an_error(tmp_path, monkeypatch):
+    import pytest
+
+    from molbhav.intake import ReadCacheMiss
+
+    monkeypatch.setenv("MOLBHAV_READ_STRICT", "1")
+    p = tmp_path / "a.wav"
+    p.write_bytes(b"never-read")
+    c = Fake([])
+    with pytest.raises(ReadCacheMiss):
+        read_ex(msg("voice", str(p)), c)
+    assert c.calls == []
