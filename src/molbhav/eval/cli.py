@@ -109,6 +109,14 @@ def _rtcompare(a) -> int:
     return 0
 
 
+def _codever(a) -> int:
+    from molbhav.eval import codever
+
+    for r in a.run_ids:
+        print(f"wrote {codever.write(r)}")
+    return 0
+
+
 def register(sub) -> None:
     p = sub.add_parser("eval", help="benchmark runs, scoring and spend")
     s = p.add_subparsers(dest="eval_cmd", required=True)
@@ -140,6 +148,9 @@ def register(sub) -> None:
     rc.add_argument("--runs", default="rt-live-full,rt-live-baseline")
     rc.add_argument("--out", default="rt-live-compare")
     rc.set_defaults(func=_rtcompare)
+    cv = s.add_parser("codever", help="which commit each scenario of a run started on")
+    cv.add_argument("run_ids", nargs="+")
+    cv.set_defaults(func=_codever)
     sc = s.add_parser("score", help="regenerate SUMMARY.md for a run id")
     sc.add_argument("run_id")
     sc.set_defaults(func=_score)
