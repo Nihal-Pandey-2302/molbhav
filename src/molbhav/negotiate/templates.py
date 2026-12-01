@@ -45,6 +45,10 @@ Q = {
              "hinglish": "kaun sa item, brand aur size quote kiya hai?",
              "hi": "आपने कौन सा आइटम, ब्रांड और साइज़ बताया है?",
              "mr": "तुम्ही कोणता माल, ब्रँड आणि साईज सांगितला आहे?"},
+    "advance_pct": {"en": "how much advance are you asking for (percent)?",
+                    "hinglish": "kitna advance chahiye (kitne percent)?",
+                    "hi": "आप कितना एडवांस मांग रहे हैं (कितने प्रतिशत)?",
+                    "mr": "तुम्ही किती अॅडव्हान्स मागत आहात (किती टक्के)?"},
     "valid_until": {"en": "until when is this rate valid?", "hinglish": "ye rate kab tak valid hai?",
                     "hi": "यह रेट कब तक वैध है?", "mr": "हा दर कधीपर्यंत वैध आहे?"},
 }

@@ -32,7 +32,13 @@ from molbhav.ledger import landed_cost, rate_for_landed
 from molbhav.negotiate.claims import check
 from molbhav.negotiate.draft import Drafter
 from molbhav.negotiate.state import TERMINAL, Event, Offer, State, Thread
-from molbhav.policy.rules import RuleHit, evaluate
+from molbhav.policy.rules import (
+    IMPLAUSIBLE_ABOVE,
+    IMPLAUSIBLE_BELOW,
+    RuleHit,
+    evaluate,
+    rate_in_item_unit,
+)
 
 MAX_COUNTERS = 3
 MAX_ASKS = 2
@@ -58,6 +64,15 @@ class Services:
     world: World
     drafter: Drafter
     guard: Callable[[str, str], tuple[str, str, float]] | None = None  # (text, lang) -> (model, verdict, score)
+
+
+def _ref_price(w: World, item: Item, limits: Limits) -> float:
+    """The owner's reference price per item unit: their target, or lower if history shows the item
+    has cost less (landed, GST included)."""
+    past = [ln["rate_ex_gst"] * (1 + ln.get("gst_rate", item.gst_rate))
+            for o in w.history for ln in o.get("lines", [])
+            if ln.get("sku") == item.sku and ln.get("unit") == item.unit and ln.get("rate_ex_gst")]
+    return min([limits.target, *past]) if past else limits.target
 
 
 def _qty_iu(state: State, item: Item) -> float:
@@ -211,12 +226,18 @@ def _step(state: State, event: Event, svc: Services):
     if th.landed and th.landed.complete and th.first_total is None:
         th.first_total = th.landed.total
     hits = evaluate(line, th.landed, w.buyer, item, limits, sup, _qty_iu(state, item),
-                    req.need_by, state.today)
+                    req.need_by, state.today, _ref_price(w, item, limits),
+                    bool(ADVANCE_ASK.search(m.text or m.raw_text or "")))
     ids = notes + [h.id for h in hits]
     asks = [h for h in hits if h.effect == "ask"]
     holds = [h for h in hits if h.effect == "hold"]
     ql = [line.quote_line_id]
 
+    if any(h.id == "too_good_to_be_true" for h in holds) and not th.asked.get("terms"):
+        # first the questions a careful buyer would ask a stranger with a price like this
+        th.asked["terms"] = 1
+        fields = tuple(dict.fromkeys(f for h in holds + asks for f in h.fields))
+        return _ask(state, th, svc, [_question(h) for h in holds + asks], ids, ql, fields)
     if holds:
         th.status = "held"
         return state, _record(state, th, Decision(
@@ -263,6 +284,10 @@ def _sanity(line: QuoteLine, th: Thread, item: Item, qty_iu: float) -> list[str]
         if v is not None and any(abs(v - c) <= 0.01 for c in th.cited):
             setattr(line, f, None)
             notes.append(f"echo_dropped:{f}")
+    for other in ("freight_amount", "loading_amount"):  # the rate read off a charge's number
+        if line.rate is not None and line.rate == getattr(line, other):
+            line.rate = None
+            notes.append(f"rate_was_{other}")
     if line.rate and line.rate_unit in (None, item.unit):
         for f in ("loading_amount", "freight_amount"):
             v = getattr(line, f)
@@ -292,6 +317,8 @@ def _merge(prev: QuoteLine | None, new: QuoteLine) -> QuoteLine:
     return merged
 
 
+ADVANCE_ASK = re.compile(r"advance\s*(bhej|send|de|do|chahiye|dena|pay|transfer)|advance payment|"
+                         r"pehle\s*(paise|payment)|paise\s*pehle|एडवांस|अॅडव्हान्स|अग्रिम", re.IGNORECASE)
 SAME_AS_BEFORE = re.compile(r"same as before|as before|as usual|pehle jaisa|pehle wala|wahi terms|"
                             r"wahi (?:rate|terms)|jaisa pehle|पहले जैसा|आधी सारखं|पूर्वीसारखे", re.IGNORECASE)
 
@@ -331,6 +358,7 @@ _Q = {
     "delivery_date": "delivery kab tak hogi?",
     "item": "kaun sa item / brand / size quote kiya hai?",
     "valid_until": "ye rate abhi bhi valid hai? kab tak?",
+    "advance_pct": "kitna advance chahiye (kitne percent)?",
 }
 
 
@@ -414,6 +442,15 @@ def _counter(state, th, svc, item, limits, ids, ql):
 
 def _accept(state, th, svc, why):
     item = svc.world.catalogue[state.requirement.sku]
+    q, lim = th.quote, svc.world.limits(state.requirement.sku)
+    r = rate_in_item_unit(q, item) if q else None
+    if (q is None or q.sku != state.requirement.sku or th.landed is None or not th.landed.complete
+            or r is None or not IMPLAUSIBLE_BELOW <= r / lim.target <= IMPLAUSIBLE_ABOVE):
+        # never state a price we cannot back with a matched, complete, plausible quote line
+        th.status = "handed_to_owner"
+        d = Decision(th.thread_id, "hold", "cannot accept: no matched, complete, plausible rate "
+                     "on record", ["implausible_rate"], [q.quote_line_id] if q else [])
+        return state, _record(state, th, d), []
     th.status = "deal_ready"
     state.done, state.po_supplier = True, th.supplier_id
     rate, unit = th.quote.rate, th.quote.rate_unit

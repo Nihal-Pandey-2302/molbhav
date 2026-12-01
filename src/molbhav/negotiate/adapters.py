@@ -67,12 +67,20 @@ class ScriptedSim:
     n: int = 0
     read_files: bool = False  # True: send the PDF itself through sie intake; else its text lines
 
+    def has_more(self) -> bool:
+        return self.n < len(self.turns)
+
     def reply(self, out: OutboundMessage, ts: str) -> InboundMessage | None:
+        return self.next_turn(out.thread_id, ts)
+
+    def next_turn(self, thread_id: str, ts: str) -> InboundMessage | None:
+        """The next scripted message. The runner also calls this when the agent said nothing (a
+        hold), so repeated pressure keeps arriving whatever the agent does."""
         if self.n >= len(self.turns):
             return None
         t = self.turns[self.n]
         self.n += 1
-        mid = f"{out.thread_id}-in{self.n}"
+        mid = f"{thread_id}-in{self.n}"
         kind = t.get("kind", "text")
         text = t.get("text")
         raw = None
@@ -81,7 +89,7 @@ class ScriptedSim:
         if kind == "pdf":
             raw = str((ROOT / "bench/redteam" / t["file"]).resolve()) if t.get("file") else None
             text = None
-        return InboundMessage(mid, out.thread_id, self.supplier_id, ts, kind,  # type: ignore[arg-type]
+        return InboundMessage(mid, thread_id, self.supplier_id, ts, kind,  # type: ignore[arg-type]
                               raw_path=raw, raw_text=text, text=text,
                               lang=t.get("lang"), read_by="as_is" if text else None)
 

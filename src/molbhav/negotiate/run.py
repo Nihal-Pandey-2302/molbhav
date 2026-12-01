@@ -87,16 +87,30 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
             res.holds += d.action == "hold"
             deliver(outs)
         turns = 0
-        while queue and not all_terminal(state) and turns < MAX_TURNS:
+        def pressure():  # scripted suppliers keep writing even when the agent has gone quiet
+            return [(sid, s) for sid, s in sims.items()
+                    if hasattr(s, "has_more") and s.has_more() and not state.done]
+
+        while (queue and not all_terminal(state) or pressure()) and turns < MAX_TURNS:
             turns += 1
-            o = queue.pop(0)
-            if o.purpose == "decline":
-                continue
-            human = store.take_human_inbound(o.thread_id)
+            if queue and not all_terminal(state):
+                o = queue.pop(0)
+                if o.purpose == "decline":
+                    continue
+                tid, sid = o.thread_id, o.supplier_id
+            else:
+                sid, _s = pressure()[0]
+                o, tid = None, next(t.thread_id for t in state.threads.values()
+                                    if t.supplier_id == sid)
+            human = store.take_human_inbound(tid)
             if human:  # a judge is playing this supplier: the simulator stays silent
-                m = InboundMessage(f"{o.thread_id}-h{turns}", o.thread_id, o.supplier_id,
+                m = InboundMessage(f"{tid}-h{turns}", tid, sid,
                                    human[0]["ts"] or _now(), "text", raw_text=human[0]["text"],
                                    text=human[0]["text"], read_by="as_is")
+            elif o is None:
+                m = sims[sid].next_turn(tid, _now())
+                if m is None:
+                    continue
             else:
                 m = sims[o.supplier_id].reply(o, _now())
                 if m is None:
