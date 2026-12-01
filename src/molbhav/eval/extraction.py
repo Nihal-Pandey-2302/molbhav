@@ -7,7 +7,7 @@ Two readers are compared on the same inputs:
                baseline_extract.txt). At this level the `baseline` and `no_sie` configs are the
                same reader, so they are reported once as `frontier`.
 
-LABEL FORMAT ASSUMED (to be confirmed by `world`; coord/PLAN.md "Contracts"). For every scenario
+LABEL FORMAT (confirmed against world/scenarios/s00-labelled/labels.json, a list with `file`; coord/PLAN.md "Contracts"). For every scenario
 folder `world/scenarios/<scenario_id>/`, `labels.json` is an object keyed by the input file name
 under `inputs/`:
     {"01_quote.txt": {"kind": "text", "lang": "hinglish", "supplier_id": "S03",
@@ -41,8 +41,6 @@ WORLD = Path(__file__).resolve().parents[3] / "world"
 PROMPT = Path(__file__).resolve().parents[3] / "bench" / "prompts" / "baseline_extract.txt"
 RESULTS = Path(__file__).resolve().parents[3] / "bench" / "results" / "extraction"
 FIELDS = [
-    "raw_item",
-    "sku",
     "qty",
     "qty_unit",
     "rate",
@@ -78,8 +76,8 @@ def load_labels(scenarios: Path = WORLD / "scenarios") -> list[Labelled]:
     for lab in sorted(scenarios.glob("*/labels.json")):
         sid = lab.parent.name
         data = json.loads(lab.read_text())
-        if isinstance(data, list):
-            data = {d["input"]: d for d in data}
+        if isinstance(data, list):  # world's format: a list; the input file is under "file"
+            data = {d.get("file") or d.get("input") or d["msg_id"]: d for d in data}
         for name, d in sorted(data.items()):
             p = lab.parent / "inputs" / name
             out.append(
@@ -156,6 +154,8 @@ def pair_lines(preds: list[dict], labels: list[dict]) -> list[tuple[dict | None,
                 s += 0.25
             if s > best_s:
                 best, best_s = i, s
+        if best is None and len(labels) == 1:  # one labelled line: pair with the one prediction
+            best = next((i for i in range(len(preds)) if i not in used), None)
         if best is not None:
             used.add(best)
             pairs.append((preds[best], lab))
@@ -190,14 +190,82 @@ def score_input(preds: list[dict], item: Labelled) -> dict:
 
 
 Reader = Callable[[InboundMessage], list[dict]]
+# Item naming (raw_item) and catalogue matching (sku) are matching-level metrics, scored elsewhere;
+# extraction accuracy covers the typed commercial fields only.
+
+
+def _parse_lines(text: str) -> list[dict]:
+    m = re.search(r"\[.*\]", text, re.DOTALL)
+    try:
+        return [d for d in json.loads(m.group(0)) if isinstance(d, dict)] if m else []
+    except json.JSONDecodeError:
+        return []
+
+
+def cli_reader_factory(
+    run_id: str, model: str = spend.DEFAULT_MODEL, claude: str = "claude", timeout_s: int = 240
+) -> Reader:
+    """Frontier reading through headless `claude -p` (no API key needed; recorded as model
+    "claude-cli", USD 0, tokens logged). Images and PDFs are read by Claude Code's Read tool from
+    the file path; audio goes through the same whisper transcript `full` uses."""
+    import subprocess
+
+    prompt = PROMPT.read_text()
+
+    def read(msg: InboundMessage) -> list[dict]:
+        if msg.kind == "text":
+            body = f"Supplier message:\n{msg.raw_text}"
+            tools: list[str] = []
+        elif msg.kind == "voice":
+            from molbhav.intake.read import read as intake_read
+
+            body = f"Supplier voice note transcript:\n{intake_read(msg).text}"
+            tools = []
+        else:
+            body = f"Read the supplier's {msg.kind} file at {msg.raw_path} and extract from it."
+            tools = [
+                "--allowedTools",
+                "Read",
+                "--add-dir",
+                str(Path(msg.raw_path).resolve().parent),
+            ]
+        cmd = [
+            claude,
+            "-p",
+            "--output-format",
+            "json",
+            "--model",
+            model,
+            *tools,
+            "--append-system-prompt",
+            prompt,
+            body,
+        ]
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s, check=False)
+        if p.returncode != 0:
+            raise RuntimeError(f"claude -p exited {p.returncode}: {p.stderr[-200:]}")
+        data = json.loads(p.stdout)
+        u = data.get("usage") or {}
+        spend.record(
+            run_id,
+            spend.CLI_MODEL,
+            u.get("input_tokens", 0),
+            u.get("output_tokens", 0),
+            u.get("cache_read_input_tokens", 0),
+            u.get("cache_creation_input_tokens", 0),
+            label=f"eval-extract-cli:{msg.msg_id}",
+        )
+        return _parse_lines(str(data.get("result", "")))
+
+    return read
 
 
 def full_reader(msg: InboundMessage) -> list[dict]:
     """SIE intake: read to text, then extract typed lines. Imported lazily; needs local SIE."""
-    from molbhav import intake
+    from molbhav.intake.extract import extract
+    from molbhav.intake.read import read
 
-    read = intake.read(msg)
-    return [asdict(q) if isinstance(q, QuoteLine) else q for q in intake.extract(read)]
+    return [asdict(q) if isinstance(q, QuoteLine) else q for q in extract(read(msg))]
 
 
 def frontier_reader_factory(
@@ -222,9 +290,9 @@ def frontier_reader_factory(
             content.append({"type": "text", "text": msg.raw_text or ""})
         elif msg.kind == "voice":
             if transcribe is None:
-                from molbhav import intake
+                from molbhav.intake.read import read as intake_read
 
-                text = intake.read(msg).text or ""
+                text = intake_read(msg).text or ""
             else:
                 text = transcribe(msg)
             content.append({"type": "text", "text": f"[voice note transcript]\n{text}"})

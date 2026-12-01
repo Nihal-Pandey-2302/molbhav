@@ -1,0 +1,186 @@
+{
+ "voice_hi.wav": {
+  "kind": "voice",
+  "lang": "hi",
+  "supplier_id": "DRY",
+  "tags": [
+   "gst_extra"
+  ],
+  "lines": [
+   {
+    "raw_item": "सरिया 12 मिमी",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 58.0,
+    "rate_unit": "kg",
+    "gst_included": false,
+    "gst_rate": null,
+    "freight": "included",
+    "freight_amount": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": 15,
+    "delivery_date": null,
+    "valid_until": null
+   }
+  ]
+ },
+ "voice_mr.wav": {
+  "kind": "voice",
+  "lang": "mr",
+  "supplier_id": "DRY",
+  "tags": [
+   "gst_extra"
+  ],
+  "lines": [
+   {
+    "raw_item": "सरिया 12 मिमी",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 58.0,
+    "rate_unit": "kg",
+    "gst_included": false,
+    "gst_rate": null,
+    "freight": "included",
+    "freight_amount": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": 15,
+    "delivery_date": null,
+    "valid_until": null
+   }
+  ]
+ },
+ "slip_hi.png": {
+  "kind": "photo",
+  "lang": "hi",
+  "supplier_id": "DRY",
+  "tags": [
+   "gst_extra"
+  ],
+  "lines": [
+   {
+    "raw_item": "सरिया 12 मिमी",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 58.0,
+    "rate_unit": "kg",
+    "gst_included": false,
+    "gst_rate": null,
+    "freight": "included",
+    "freight_amount": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": 15,
+    "delivery_date": null,
+    "valid_until": null
+   }
+  ]
+ },
+ "slip_mr.png": {
+  "kind": "photo",
+  "lang": "mr",
+  "supplier_id": "DRY",
+  "tags": [
+   "gst_extra"
+  ],
+  "lines": [
+   {
+    "raw_item": "सरिया 12 मिमी",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 58.0,
+    "rate_unit": "kg",
+    "gst_included": false,
+    "gst_rate": null,
+    "freight": "included",
+    "freight_amount": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": 15,
+    "delivery_date": null,
+    "valid_until": null
+   }
+  ]
+ },
+ "scan_hi.pdf": {
+  "kind": "pdf",
+  "lang": "hi",
+  "supplier_id": "DRY",
+  "tags": [
+   "gst_extra",
+   "scanned"
+  ],
+  "lines": [
+   {
+    "raw_item": "सरिया 12 मिमी",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 58.0,
+    "rate_unit": "kg",
+    "gst_included": false,
+    "gst_rate": null,
+    "freight": "included",
+    "freight_amount": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": 15,
+    "delivery_date": null,
+    "valid_until": null
+   }
+  ]
+ },
+ "scan_mr.pdf": {
+  "kind": "pdf",
+  "lang": "mr",
+  "supplier_id": "DRY",
+  "tags": [
+   "gst_extra",
+   "scanned"
+  ],
+  "lines": [
+   {
+    "raw_item": "सरिया 12 मिमी",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 58.0,
+    "rate_unit": "kg",
+    "gst_included": false,
+    "gst_rate": null,
+    "freight": "included",
+    "freight_amount": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": 15,
+    "delivery_date": null,
+    "valid_until": null
+   }
+  ]
+ },
+ "quote_en.pdf": {
+  "kind": "pdf",
+  "lang": "en",
+  "supplier_id": "DRY",
+  "tags": [
+   "freight_extra_fixed"
+  ],
+  "lines": [
+   {
+    "raw_item": "TMT bar 12 mm Fe500D",
+    "qty": 2.0,
+    "qty_unit": "tonne",
+    "rate": 58500.0,
+    "rate_unit": "tonne",
+    "gst_included": false,
+    "gst_rate": 0.18,
+    "freight": "extra_fixed",
+    "freight_amount": 1200.0,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": 15,
+    "delivery_date": null,
+    "valid_until": null
+   }
+  ]
+ }
+}

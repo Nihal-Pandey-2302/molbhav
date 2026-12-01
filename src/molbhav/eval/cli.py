@@ -24,6 +24,8 @@ def _extract(a) -> int:
     run_id = a.run_id or f"extract-{a.config}"
     if a.config == "full":
         reader = ex.full_reader
+    elif a.config == "frontier-cli":
+        reader = ex.cli_reader_factory(a.run_id or "extract-frontier-cli", a.model)
     else:
         try:
             spend.check_run(len(items), a.est_per_input)
@@ -31,7 +33,7 @@ def _extract(a) -> int:
             print(exc)
             return 3
         reader = ex.frontier_reader_factory(run_id, a.model)
-    out = ex.run(items, reader, ex.RESULTS / a.config, a.force)
+    out = ex.run(items, reader, ex.RESULTS / (a.run_id or a.config), a.force)
     print((out / "SUMMARY.md").read_text())
     return 0
 
@@ -126,7 +128,7 @@ def register(sub) -> None:
     sc.add_argument("run_id")
     sc.set_defaults(func=_score)
     ex = s.add_parser("extract", help="input-level extraction scored against world labels")
-    ex.add_argument("--config", choices=["full", "frontier"], required=True)
+    ex.add_argument("--config", choices=["full", "frontier", "frontier-cli"], required=True)
     ex.add_argument("--scenarios", help="default world/scenarios")
     ex.add_argument("--limit", type=int)
     ex.add_argument("--run-id")
