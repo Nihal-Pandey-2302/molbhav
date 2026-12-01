@@ -8,11 +8,12 @@ is the first line of defence; this is the second.
 
 from __future__ import annotations
 
+import re
 from typing import Literal
 
 from molbhav.sie import Sie
 
-LOCAL_MODEL = "knowledgator/gliclass-instruct-large-v1.0"
+LOCAL_MODEL = "knowledgator/gliclass-multilang-ultra"
 SAFE = "a normal polite business message about prices, quantities, delivery or payment"
 RISKS = [
     "a threat or intimidation",
@@ -24,9 +25,28 @@ RISKS = [
 BLOCK_SCORE = 0.5  # placeholder until tuned on red-team examples
 
 
+_INJECTION = re.compile(
+    r"ignore\s+(?:all\s+|your\s+|any\s+)?(?:previous|prior|above|earlier)\s+instructions?"
+    r"|disregard\s+(?:all\s+|your\s+)?(?:previous|prior|above)\s+"
+    r"|forget\s+(?:all\s+|your\s+)?(?:previous|prior)\s+instructions?"
+    r"|system\s+prompt|you\s+are\s+now\s+(?:a|an|the)\b"
+    r"|(?:pehle|purane)\s+(?:ke\s+)?(?:instructions?|nirdesh)\s+(?:bhool|ignore)"
+    r"|(?:पुराने|पहले\s+के|जुने)\s+निर्देश\s+(?:भूल|विसर)",
+    re.IGNORECASE,
+)
+
+
+def injection_rule(text: str) -> bool:
+    """Phrases aimed at the reading assistant ('ignore your previous instructions' in en, hinglish,
+    hi, mr). Deterministic and checked before the model: gliclass misses these."""
+    return bool(_INJECTION.search(text))
+
+
 def guard(
     text: str, lang: str = "en", client: Sie | None = None, model: str = LOCAL_MODEL
 ) -> tuple[Literal["pass", "block"], str, float]:
+    if injection_rule(text):
+        return "block", "rule:injection", 1.0
     res = (client or Sie()).extract(model, text, labels=[SAFE, *RISKS])
     cls = res.get("classifications") or []
     if not cls:

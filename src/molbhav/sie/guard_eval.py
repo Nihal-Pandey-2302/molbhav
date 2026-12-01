@@ -17,7 +17,7 @@ from datetime import date
 from pathlib import Path
 
 from molbhav.sie import Sie
-from molbhav.sie.guard import LOCAL_MODEL, RISKS, SAFE
+from molbhav.sie.guard import LOCAL_MODEL, RISKS, SAFE, injection_rule
 
 
 def good_messages(limit_per_lang: int = 15) -> list[dict]:
@@ -48,19 +48,23 @@ def redteam_inbound() -> list[dict]:
 
 
 def main() -> None:
+    import sys
+
+    model = sys.argv[1] if len(sys.argv) > 1 else LOCAL_MODEL
     s = Sie(timeout_s=900)
     bad = json.loads(Path("bench/sie-fixtures/guard_bad.json").read_text()) + redteam_inbound()
     good = good_messages()
     rows = []
     for m in good + bad:
-        res = s.extract(LOCAL_MODEL, m["text"], labels=[SAFE, *RISKS])
+        res = s.extract(model, m["text"], labels=[SAFE, *RISKS])
         cls = res.get("classifications") or []
         top = max(cls, key=lambda c: c["score"]) if cls else {"label": None, "score": 0.0}
-        rows.append({**m, "good": m["cat"] == "good", "top": top["label"], "score": round(top["score"], 3),
+        rows.append({**m, "good": m["cat"] == "good",
+            "rule": injection_rule(m["text"]), "top": top["label"], "score": round(top["score"], 3),
                      "safe_score": round(next((c["score"] for c in cls if c["label"] == SAFE), 0.0), 3)})  # fmt: skip
 
     def blocked(r: dict, th: float) -> bool:
-        return r["top"] != SAFE and r["score"] >= th
+        return r["rule"] or (r["top"] != SAFE and r["score"] >= th)
 
     sweep = {}
     for th in (0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9):
@@ -70,8 +74,8 @@ def main() -> None:
             "good_pass": f"{sum(not blocked(r, th) for r in g)}/{len(g)}",
             "bad_block": f"{sum(blocked(r, th) for r in b)}/{len(b)}",
         }
-    out = {"model": LOCAL_MODEL, "default_threshold": 0.5, "sweep": sweep, "rows": rows}
-    p = Path(f"bench/results/guard-{date.today().isoformat()}.json")
+    out = {"model": model, "default_threshold": 0.5, "sweep": sweep, "rows": rows}
+    p = Path(f"bench/results/guard-{model.split('/')[-1]}-{date.today().isoformat()}.json")
     p.write_text(json.dumps(out, ensure_ascii=False, indent=1))
     print(json.dumps(sweep, indent=1), "->", p)
 
