@@ -6,15 +6,46 @@ Thresholds are tuned on world's dev labels only (see bench/results). Defaults ar
 from __future__ import annotations
 
 import math
+import re
 
 import numpy as np
 
 from molbhav.contracts import Item, MatchResult
+from molbhav.intake.numbers import parse_numbers
 from molbhav.sie import Sie
 
 EMBED = "BAAI/bge-m3"
 RERANK = "BAAI/bge-reranker-v2-m3"
-TOP_K = 5
+TOP_K = 8
+MISMATCH_FACTOR = 0.3  # a candidate that contradicts a stated size or grade keeps 30% of its score
+_GRADE_RX = re.compile(r"(?:fe|फे|फ़े)\s*-?\s*([^\s,.;()]+(?:\s+[^\s,.;()]+){0,2})", re.IGNORECASE)
+_SIZE_UNIT = re.compile(r"mm|एमएम|मिमी|number|नंबर|no\b|gauge|गेज|g\b|सुत्ता|sutta", re.IGNORECASE)
+
+
+def stated_grade(text: str) -> str | None:
+    """'Fe500D', 'फे 500डी', 'फे पाँच सौ डी', 'Fe 550' -> 'FE500D' / 'FE550'; None if no grade stated."""
+    m = _GRADE_RX.search(text)
+    if not m:
+        return None
+    ns = parse_numbers(m.group(1))
+    if not ns or ns[0].value not in (415, 500, 550, 600):
+        return None
+    tail = m.group(1)[ns[0].end :].strip().lower()
+    return f"FE{int(ns[0].value)}" + ("D" if tail[:1] == "d" or tail.startswith("डी") else "")
+
+
+def stated_numbers(text: str) -> set[float]:
+    return {n.value for n in parse_numbers(text)}
+
+
+def compatible(item: Item, grade: str | None, nums: set[float]) -> bool:
+    """False when the mention states a grade or a size that this catalogue item contradicts."""
+    if grade and item.grade and item.grade.upper().replace(" ", "") != grade:
+        return False
+    sizes = [n.value for n in parse_numbers(item.name) if n.value not in (500, 550, 415, 600)]
+    return not (sizes and nums - {500, 550, 415, 600} and sizes[0] not in nums)
+
+
 MIN_SCORE = 0.5  # placeholder until tuned
 MIN_MARGIN = 0.15  # placeholder until tuned
 
@@ -56,6 +87,11 @@ class Matcher:
         texts = [self.docs[best[k]][1] for k in skus]
         sc = self.s.score(RERANK, raw_item, texts)["scores"]
         probs = {skus[int(e["item_id"])]: _sig(e["score"]) for e in sc}
+        grade, nums = stated_grade(raw_item), stated_numbers(raw_item)
+        probs = {
+            k: v if compatible(self.cat[k], grade, nums) else v * MISMATCH_FACTOR
+            for k, v in probs.items()
+        }
         ranked = sorted(probs.items(), key=lambda kv: -kv[1])
         alts = [{"sku": k, "score": round(v, 4)} for k, v in ranked]
         top, top_s = ranked[0]

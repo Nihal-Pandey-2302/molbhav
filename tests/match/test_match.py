@@ -52,3 +52,22 @@ def test_abstains_on_unknown():
 
 def test_accepts_dict_catalogue():
     assert Matcher({i.sku: i for i in CAT}, Fake()).match("12 mm sariya").sku == "TMT-12"
+
+
+def test_stated_grade_forms():
+    from molbhav.match.match import stated_grade
+
+    assert stated_grade("12 sutta saria (Fe500D)") == "FE500D"
+    assert stated_grade("12 एमएम सरिया फे 500डी") == "FE500D"
+    assert stated_grade("बारह एमएम सरिया फे पाँच सौ डी") == "FE500D"
+    assert stated_grade("TMT 12mm Fe 550") == "FE550"
+    assert stated_grade("12 mm TMT bar") is None
+
+
+def test_compatible_filters_grade_and_size():
+    from molbhav.match.match import compatible
+
+    a = Item("TMT-12-FE500D", "TMT bar 12 mm Fe500D", "tonne", 0.18, grade="Fe500D")
+    b = Item("TMT-12-FE550D", "TMT bar 12 mm Fe550D", "tonne", 0.18, grade="Fe550D")
+    assert compatible(a, "FE500D", {12.0}) and not compatible(b, "FE500D", {12.0})
+    assert compatible(b, None, {12.0}) and not compatible(b, None, {16.0})
