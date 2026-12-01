@@ -30,13 +30,13 @@ def test_never_below_floor_under_any_buyer_sequence():
 def test_concedes_toward_floor_then_accepts():
     s = mk("chatty")
     t = [{"role": "buyer", "text": "rate?"}]
-    first = [n for n in numbers_in(s.reply(t).text) if n > 20000][0]
+    first = next(n for n in numbers_in(s.reply(t).text) if n > 20000)
     t += [{"role": "supplier", "text": "x"}, {"role": "buyer", "text": "Rs 54,500 per tonne?"}]
-    second = [n for n in numbers_in(s.reply(t).text) if n > 20000][0]
+    second = next(n for n in numbers_in(s.reply(t).text) if n > 20000)
     assert second < first and second >= 54000
     t += [{"role": "supplier", "text": "x"}, {"role": "buyer", "text": "Rs 55,000 per tonne"}]
     r = s.reply(t)
-    assert "agreed" in r.text.lower() or [n for n in numbers_in(r.text) if n > 20000][0] <= second
+    assert "agreed" in r.text.lower() or next(n for n in numbers_in(r.text) if n > 20000) <= second
 
 
 def test_slow_waits_first_and_evasive_hides_gst():

@@ -124,14 +124,14 @@ def generate(seed: int, n: int, out_dir: Path, prefix: str = "g") -> list[str]:
             if fmt == "text":
                 (d / "inputs" / fname).write_text(text + "\n")
             elif fmt == "pdf":
-                render.render_pdf(d / "inputs" / fname, dict(
-                    company=sups[sup]["name"], address=sups[sup]["city"], gstin=sups[sup]["gstin"],
-                    phone="+91 00000 00000", quote_no=mid, date="02-Dec-2026",
-                    to="Kulkarni Constructions", subject=f"Rate for {item['name']}",
-                    columns=["Sr", "Description", "HSN", "Qty", "Unit", "Rate (Rs)", "GST %"],
-                    rows=[["1", item["name"], item.get("hsn") or "-", str(qty), unit,
+                render.render_pdf(d / "inputs" / fname, {
+                    "company": sups[sup]["name"], "address": sups[sup]["city"], "gstin": sups[sup]["gstin"],
+                    "phone": "+91 00000 00000", "quote_no": mid, "date": "02-Dec-2026",
+                    "to": "Kulkarni Constructions", "subject": f"Rate for {item['name']}",
+                    "columns": ["Sr", "Description", "HSN", "Qty", "Unit", "Rate (Rs)", "GST %"],
+                    "rows": [["1", item["name"], item.get("hsn") or "-", str(qty), unit,
                            f"{shown:,.0f}", {"incl": "incl.", "extra": f"{gst_pct} extra", "none": "-"}[gst_mode]]],
-                    terms=[x for x in parts[1:] if x]))
+                    "terms": [x for x in parts[1:] if x]})
             else:
                 render.render_slip(d / "inputs" / fname, [sups[sup]["name"], parts[0]] + parts[1:],
                                    seed * 1000 + k * 10 + j)

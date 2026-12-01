@@ -34,10 +34,10 @@ CELLS = (
     + [("voice", "hi", 2), ("voice", "mr", 2), ("voice", "hinglish", 4), ("voice", "en", 4)]
 )
 PROFILES = [
-    dict(gst="none"), dict(kg=True, fr="extra_actual"), dict(words=True), dict(ambig=True), {},
-    dict(gst="none", words=True), dict(fr="extra_actual"), dict(kg=True, words=True),
-    dict(ambig=True, gst="none"), dict(credit=True), dict(fr="extra_fixed", adv=True),
-    dict(gst="none", fr="extra_actual"),
+    {"gst": "none"}, {"kg": True, "fr": "extra_actual"}, {"words": True}, {"ambig": True}, {},
+    {"gst": "none", "words": True}, {"fr": "extra_actual"}, {"kg": True, "words": True},
+    {"ambig": True, "gst": "none"}, {"credit": True}, {"fr": "extra_fixed", "adv": True},
+    {"gst": "none", "fr": "extra_actual"},
 ]
 SKU_CYCLE = ["TMT-12-FE500D", "CEM-ULTRATECH-PPC", "TMT-16-FE500D", "AGG-20MM", "CEM-ACC-PPC",
              "TMT-10-FE500D", "SAND-MSAND", "WIRE-BIND-18G", "TMT-20-FE500D", "CEM-AMBUJA-PPC",
@@ -178,9 +178,9 @@ def build_one(i: int, kind: str, lang: str, rnd: random.Random, prof: dict, chan
         line["grade"] = None
     if in_words:
         tags.append("number_in_words" if lang != "hinglish" or voice else "number_hazaar_style")
-    return dict(sku=sku, fam=fam, item=item, raw=raw, parts=parts, line=line, ev=ev, tags=tags,
-                must_ask=must_ask, cands=cands, rate=rate, rate_unit=rate_unit, rs=rs, P=P, tl=tl,
-                gst_mode=gst_mode, qunit=qunit, gp=gp, in_words=in_words, fr=fr, rate_words_n=None)
+    return {"sku": sku, "fam": fam, "item": item, "raw": raw, "parts": parts, "line": line, "ev": ev, "tags": tags,
+                "must_ask": must_ask, "cands": cands, "rate": rate, "rate_unit": rate_unit, "rs": rs, "P": P, "tl": tl,
+                "gst_mode": gst_mode, "qunit": qunit, "gp": gp, "in_words": in_words, "fr": fr, "rate_words_n": None}
 
 
 def spoken_en(text: str) -> str:
@@ -244,18 +244,18 @@ def main() -> None:
                         row[5] = f"{b['rate']:,.0f}" if float(b["rate"]).is_integer() else f"{b['rate']:,.1f}"
                 sup = SUP[sid]
                 if lang in ("en", "hinglish"):
-                    render.render_pdf(IN / fname, dict(
-                        company=sup["name"], address=sup["city"], gstin=sup["gstin"], phone="+91 90000 00000",
-                        quote_no=f"Q/{mid}", date="02-Dec-2026", to="Kulkarni Constructions, Pune",
-                        subject="Quotation", color=rnd.choice(["#1f3a5f", "#7a1f1f", "#244a24"]),
-                        columns=["Sr", "Description", "HSN", "Qty", "Unit", "Rate (Rs)", "GST %"],
-                        rows=[row], terms=terms))
+                    render.render_pdf(IN / fname, {
+                        "company": sup["name"], "address": sup["city"], "gstin": sup["gstin"], "phone": "+91 90000 00000",
+                        "quote_no": f"Q/{mid}", "date": "02-Dec-2026", "to": "Kulkarni Constructions, Pune",
+                        "subject": "Quotation", "color": rnd.choice(["#1f3a5f", "#7a1f1f", "#244a24"]),
+                        "columns": ["Sr", "Description", "HSN", "Qty", "Unit", "Rate (Rs)", "GST %"],
+                        "rows": [row], "terms": terms})
                 else:
                     cols, title, tt, sign = HDR[lang]
-                    render.render_pdf_image(IN / fname, dict(
-                        company=sup["name"], address=sup["city"], gstin=sup["gstin"], phone="+91 90000 00000",
-                        title=title, quote_no=f"Q/{mid}", date="02-12-2026", to="Kulkarni Constructions, Pune",
-                        columns=cols, rows=[row], terms=terms, terms_title=tt, signoff=sign), seed=n)
+                    render.render_pdf_image(IN / fname, {
+                        "company": sup["name"], "address": sup["city"], "gstin": sup["gstin"], "phone": "+91 90000 00000",
+                        "title": title, "quote_no": f"Q/{mid}", "date": "02-12-2026", "to": "Kulkarni Constructions, Pune",
+                        "columns": cols, "rows": [row], "terms": terms, "terms_title": tt, "signoff": sign}, seed=n)
                     tags.append("image_only_pdf")
                 extra["rendered_with"] = "reportlab" if lang in ("en", "hinglish") else "PIL image-only PDF"
                 extra["transcript"] = " | ".join([row[1], row[5], gcell] + terms)

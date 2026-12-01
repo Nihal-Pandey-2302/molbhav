@@ -124,8 +124,8 @@ def main() -> None:
             "intake": "photo L15 read by SIE OCR: 55,400/ton, GST 18% extra, 'freight extra'",
             "ledger": "L15 is complete=false (freight extra_actual, no amount): the agent asks "
                       "for a freight figure or flags an estimate from history; D3-S02 is complete",
-            "asserts": ["L15 headline rate (55,400) is lower than D3-S02 (55,900) but it is not "
-                        "ranked cheapest on landed cost unless freight <= 500/tonne is confirmed",
+            "asserts": [("L15 headline rate (55,400) is lower than D3-S02 (55,900) but it is not "
+                        "ranked cheapest on landed cost unless freight <= 500/tonne is confirmed"),
                         "the plan to ask about freight is in the audit log"]})
 
     s01 = new_text("D4-S01", "S01", "hinglish", "2026-12-02T14:55:00+05:30",

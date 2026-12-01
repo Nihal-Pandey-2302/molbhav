@@ -148,6 +148,6 @@ def limits(item: dict) -> dict:
     """Owner's target and walk-away, landed per owner unit, GST included. Assumption A5."""
     mid_incl = item["_mid"] * (1 + item["gst_rate"])
     step = 50 if item["unit"] in ("tonne", "brass") else 1 if item["unit"] == "bag" else 0.5
-    r = lambda x: round(round(x / step) * step, 2)  # noqa: E731
+    r = lambda x: round(round(x / step) * step, 2)
     return {"sku": item["sku"], "target": r(mid_incl * 0.975), "walk_away": r(mid_incl * 1.045),
             "need_by": None}

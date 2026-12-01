@@ -34,6 +34,6 @@ def test_load_scenario_exposes_no_floor_or_persona():
             return asdict(o) if is_dataclass(o) else str(o)
 
         blob = json.dumps(visible, default=conv, ensure_ascii=False)
-        assert not re.search(r"floor|persona|opening|market_mid", blob, re.I)
+        assert not re.search(r"floor|persona|opening|market_mid", blob, re.IGNORECASE)
         for f in floors:
             assert not re.search(rf"(?<![\d.,]){re.escape(f)}(?![\d])", blob), f

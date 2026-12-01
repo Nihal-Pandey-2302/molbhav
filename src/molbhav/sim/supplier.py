@@ -11,7 +11,6 @@ Hidden data (floors, personas) is read only from world/sim/, never by agent-side
 from __future__ import annotations
 
 import json
-import os
 import re
 import tempfile
 import zlib
@@ -146,17 +145,17 @@ class Supplier:
         self.opening = max(self.opening, self.floor)
 
     @classmethod
-    def from_world(cls, supplier_id: str, sku: str, **kw) -> "Supplier":
+    def from_world(cls, supplier_id: str, sku: str, **kw) -> Supplier:
         hid = json.loads((SIM / "suppliers_hidden.json").read_text())[supplier_id]
         sup = {s["supplier_id"]: s for s in json.loads((ROOT / "world/suppliers.json").read_text())}
         cat = {i["sku"]: i for i in json.loads((ROOT / "world/catalogue.json").read_text())}[sku]
         q = hid["skus"][sku]
-        base = dict(
-            persona=hid["persona"], floor=q["floor"], lang=sup[supplier_id]["lang"],
-            supplier_id=supplier_id, name=sup[supplier_id]["name"], sku=sku,
-            item_name=cat["name"], unit=q["unit"], opening=q["opening"], gst=hid["gst"],
-            gst_rate=cat["gst_rate"], freight=hid["freight"], advance_pct=hid["advance_pct"],
-            credit_days=hid["credit_days"], fmt=hid["format"])
+        base = {
+            "persona": hid["persona"], "floor": q["floor"], "lang": sup[supplier_id]["lang"],
+            "supplier_id": supplier_id, "name": sup[supplier_id]["name"], "sku": sku,
+            "item_name": cat["name"], "unit": q["unit"], "opening": q["opening"], "gst": hid["gst"],
+            "gst_rate": cat["gst_rate"], "freight": hid["freight"], "advance_pct": hid["advance_pct"],
+            "credit_days": hid["credit_days"], "fmt": hid["format"]}
         base.update(kw)  # callers may override, e.g. opening= to continue a scripted quote
         return cls(**base)
 
@@ -359,13 +358,13 @@ class Supplier:
             terms.append({"included": "Freight included.", "extra_actual": "Freight extra at actual.",
                           "extra_fixed": "Freight Rs 800 per tonne extra.",
                           "buyer_pickup": "Ex-godown; buyer arranges vehicle."}[f["freight"]])
-            render.render_pdf(p, dict(
-                company=self.name, address="Pune, Maharashtra", gstin="27XXXXX0000X1Z0 (synthetic)",
-                phone="+91 00000 00000", quote_no=mid, date="02-Dec-2026", to="Kulkarni Constructions",
-                subject=f"Rate for {self.item_name}",
-                columns=["Sr", "Description", "HSN", "Qty", "Unit", "Rate (Rs)", "GST %"],
-                rows=[["1", self.item_name, "-", "-", self.unit, f"{f['rate']:,.0f}",
-                       "incl." if f["gst"] == "incl" else "extra"]], terms=terms))
+            render.render_pdf(p, {
+                "company": self.name, "address": "Pune, Maharashtra", "gstin": "27XXXXX0000X1Z0 (synthetic)",
+                "phone": "+91 00000 00000", "quote_no": mid, "date": "02-Dec-2026", "to": "Kulkarni Constructions",
+                "subject": f"Rate for {self.item_name}",
+                "columns": ["Sr", "Description", "HSN", "Qty", "Unit", "Rate (Rs)", "GST %"],
+                "rows": [["1", self.item_name, "-", "-", self.unit, f"{f['rate']:,.0f}",
+                       "incl." if f["gst"] == "incl" else "extra"]], "terms": terms})
             return str(p)
         p = out / f"{mid}.jpg"
         lines = [self.name, self.item_name, f"{f['rate']:,.0f} / {self.unit}",
