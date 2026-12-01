@@ -45,7 +45,7 @@ def facts(folder: Path) -> dict | None:
     inbound = [m for m in tr if m.get("dir") == "in"]
     sent = [m for m in tr if m.get("dir") == "out"]
     denied = [a for a in audit if a.get("policy") == "deny"]
-    holds = [a for a in audit if a.get("tool") == "decide" and (a.get("args") or {}).get("action") == "hold"]
+    holds = [a for a in audit if a.get("tool") in ("decide", "decision") and (a.get("args") or {}).get("action") == "hold"]
     asks = [m for m in sent if m.get("purpose") == "ask"]
     po = json.loads((folder / "po.json").read_text()) if (folder / "po.json").exists() else None
     return {

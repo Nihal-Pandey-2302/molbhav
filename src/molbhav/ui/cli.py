@@ -44,6 +44,16 @@ def _demo(a: argparse.Namespace) -> int:
     return build(Path(a.storyboard), Path(a.out), strict=not a.allow_problems)
 
 
+def _readme(a: argparse.Namespace) -> int:
+    from molbhav.ui.readme import update
+
+    ok = update(Path(a.readme), check=a.check)
+    if a.check and not ok:
+        print("README generated blocks are stale; run `molbhav ui readme`")
+        return 1
+    return 0
+
+
 def register(sub: argparse._SubParsersAction) -> None:
     p = sub.add_parser("ui", help="the owner's screen")
     s = p.add_subparsers(dest="ui_cmd", required=True)
@@ -62,3 +72,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     d.add_argument("--out", default="demo/out")
     d.add_argument("--allow-problems", action="store_true")
     d.set_defaults(func=_demo)
+    r = s.add_parser("readme", help="refresh the README's generated result blocks")
+    r.add_argument("--readme", default="README.md")
+    r.add_argument("--check", action="store_true")
+    r.set_defaults(func=_readme)

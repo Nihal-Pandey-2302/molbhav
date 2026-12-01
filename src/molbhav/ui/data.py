@@ -123,9 +123,34 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
     for b_ in state.get("blocked") or []:  # drafts the claim check refused, kept in the run state
         blocked.append({"text": b_.get("text", ""), "thread_id": b_.get("thread"),
                         "claims": [{"text": f, "supported": False} for f in b_.get("failures", [])]})
+    table = _latest(table, pos)
     return {"run": {k: run[k] for k in ("run_id", "scenario_id", "config")},
             "threads": list(threads.values()), "table": table, "inbox": inbox,
             "audit": audit, "blocked": blocked, "decisions": decisions}
+
+
+def _latest(table: list[dict], pos: list[dict]) -> list[dict]:
+    """One row per (supplier, sku): the latest quote, with the first quote's total for comparison,
+    and the accepted PO line (the agent's authoritative figure) overriding the stored quote line."""
+    out: dict[tuple, dict] = {}
+    for r in table:
+        if r["sku"] is None and not r["raw_item"]:
+            continue  # an empty reading, nothing to show
+        key = (r["supplier_id"], r["sku"] or r["raw_item"])
+        first = out[key]["first_total"] if key in out else (
+            r["landed"]["total"] if r["landed"] and r["landed"]["complete"] else None)
+        out[key] = r | {"first_total": first}
+    for po in pos:
+        for ln in po.get("lines") or []:
+            key = (po["supplier_id"], ln["sku"])
+            base = out.get(key, {"supplier_id": po["supplier_id"], "thread_id": None, "raw_item": "",
+                                 "sku": ln["sku"], "match_score": None, "match_margin": None,
+                                 "first_total": None, "quote_line_id": f"{po['po_id']}-line"})
+            out[key] = base | {"landed": {
+                "quote_line_id": base["quote_line_id"], "sku": ln["sku"], "unit": ln.get("unit"),
+                "total": ln["landed_per_unit"], "complete": ln.get("complete", True), "missing": [],
+                "trail": ln.get("trail", [])}, "accepted": True}
+    return list(out.values())
 
 
 def decide(c: sqlite3.Connection, run_id: str, ref: str, kind: str, decision: str, ts: str) -> None:

@@ -93,3 +93,17 @@ def test_real_runner_layout_po_json_and_blocked_state(tmp_path):
     assert [i["ref"] for i in v["inbox"]] == ["p9"]
     assert any("40000 has no record" in str(b["claims"]) for b in v["blocked"])
     srv.shutdown()
+
+
+def test_table_shows_latest_quote_and_accepted_po_line():
+    from molbhav.ui.data import _latest
+
+    t = [{"supplier_id": "S", "sku": "A", "raw_item": "x", "quote_line_id": "q1",
+          "landed": {"total": 100.0, "complete": True}},
+         {"supplier_id": "S", "sku": "A", "raw_item": "x", "quote_line_id": "q2",
+          "landed": {"total": 90.0, "complete": True}},
+         {"supplier_id": "T", "sku": None, "raw_item": "", "quote_line_id": "q3", "landed": None}]
+    rows = _latest(t, [{"po_id": "p", "supplier_id": "S",
+                        "lines": [{"sku": "A", "landed_per_unit": 85.0, "trail": ["t"]}]}])
+    assert len(rows) == 1 and rows[0]["first_total"] == 100.0
+    assert rows[0]["landed"]["total"] == 85.0 and rows[0]["accepted"]

@@ -52,7 +52,7 @@ function mid(v){const s=$('#mid');s.replaceChildren(el('h2',{},'Landed cost per 
   const tot=cells.map(c=>c?.landed?.complete?c.landed.total:null);const best=Math.min(...tot.filter(x=>x!=null));
   tb.append(el('tr',{},el('td',{},sku),cells.map((c,i)=>{if(!c)return el('td',{},'—');const l=c.landed;
    if(!l||!l.complete)return el('td',{class:'na',onclick:()=>{trail=c;mid(v)}},'needs: '+(l?l.missing.join(', '):'match'));
-   return el('td',{class:'c'+(l.total===best?' best':''),onclick:()=>{trail=c;mid(v)}},inr(l.total)+' /'+l.unit)})))}
+   return el('td',{class:'c'+(l.total===best?' best':''),onclick:()=>{trail=c;mid(v)}},inr(l.total)+' /'+l.unit,c.first_total!=null&&c.first_total!==l.total?el('div',{class:'meta'},'first quote '+inr(c.first_total)):'',c.accepted?el('div',{class:'meta'},'accepted offer'):'')})))}
  s.append(tb);for(const r of v.table.filter(r=>!r.sku))s.append(el('div',{class:'meta low'},`Unmatched: "${r.raw_item}" (${r.supplier_id}) — agent asks instead of guessing`));
  if(trail){const l=trail.landed;s.append(el('h2',{},'Formula trail · '+trail.supplier_id),el('pre',{},l?l.trail.join('\n')+(l.missing.length?'\nMISSING: '+l.missing.join(', '):''):'No match, so no cost computed.'))}}
 function right(v){const s=$('#right');s.replaceChildren(el('h2',{},'Owner approvals'));
