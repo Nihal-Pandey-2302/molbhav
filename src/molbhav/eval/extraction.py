@@ -349,6 +349,7 @@ def run(items: list[Labelled], reader: Reader, out_dir: Path, force: bool = Fals
             "predicted": preds,
         }
         done[it.input_id] = json.dumps(r, ensure_ascii=False, sort_keys=True)
+        rp.write_text("\n".join(done.values()) + "\n")  # after every input: a kill loses one
     rp.write_text("\n".join(done.values()) + "\n")
     write_summary(out_dir)
     return out_dir
