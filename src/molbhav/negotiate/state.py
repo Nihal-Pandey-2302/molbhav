@@ -43,6 +43,7 @@ class Thread:
     asks: int = 0
     asked: dict = field(default_factory=dict)  # field -> times we asked about it
     cited: list = field(default_factory=list)  # competing prices we quoted to this supplier
+    lower_bound: bool = False  # landed excludes "freight at actual" (amount never given)
     redrafts: int = 0
     last_rules: list[str] = field(default_factory=list)
     history: list[dict] = field(default_factory=list)  # {"from": "supplier"|"buyer", "text"} (baseline)

@@ -129,6 +129,7 @@ def start(state: State, svc: Services) -> tuple[State, Decision, list[OutboundMe
 def _best_other(state: State, th: Thread) -> Thread | None:
     c = [t for t in state.threads.values()
          if t is not th and t.landed and t.landed.complete
+         and not t.lower_bound  # a lower bound understates: never cite it
          and t.status not in {"declined", "held", "handed_to_owner"}]  # only buyable quotes
     return min(c, key=lambda t: t.landed.total) if c else None  # type: ignore[union-attr]
 
@@ -199,6 +200,14 @@ def _step(state: State, event: Event, svc: Services):
         notes.append("delivery_date_from_need_by")
     th.quote = line
     th.landed = landed_cost(line, w.buyer, item, state.today) if line.sku else None
+    th.lower_bound = False
+    if (th.landed and not th.landed.complete and th.landed.missing == ["freight_amount"]
+            and line.freight == "extra_actual" and th.asked.get("freight_amount", 0) >= 1):
+        # freight "at actual" is a normal term and they will not put a number on it: compare on
+        # everything else, say so, and let the owner see the flag at approval
+        th.landed = landed_cost(line, w.buyer, item, state.today, allow_actual_freight=True)
+        th.lower_bound = True
+        notes.append("freight_at_actual_excluded")
     if th.landed and th.landed.complete and th.first_total is None:
         th.first_total = th.landed.total
     hits = evaluate(line, th.landed, w.buyer, item, limits, sup, _qty_iu(state, item),
@@ -375,7 +384,8 @@ def _counter(state, th, svc, item, limits, ids, ql):
     if offer_landed >= total:
         return _accept(state, th, svc, f"our next offer {offer_landed:,.2f} is not below their "
                        f"landed {total:,.2f}")
-    rate = rate_for_landed(th.quote, w.buyer, item, offer_landed, state.today)
+    rate = rate_for_landed(th.quote, w.buyer, item, offer_landed, state.today,
+                           allow_actual_freight=th.lower_bound)
     if rate is None:
         th.status = "handed_to_owner"
         return state, _record(state, th, Decision(th.thread_id, "hold", "cannot invert price",
@@ -410,7 +420,10 @@ def _accept(state, th, svc, why):
     facts = {"item": item.name, "offer_text": _fmt_rate(rate, unit), "offer_value": rate,
              "offer_record": f"limit:{item.sku}"}
     out = [_out(state, th, "accept", facts, svc)]
-    d = Decision(th.thread_id, "accept_pending_approval", why, [], [th.quote.quote_line_id])
+    rules = ["freight_at_actual_excluded"] if th.lower_bound else []
+    if th.lower_bound:
+        why += " (freight at actual is NOT included: the owner must confirm it)"
+    d = Decision(th.thread_id, "accept_pending_approval", why, rules, [th.quote.quote_line_id])
     return state, _record(state, th, d), out
 
 

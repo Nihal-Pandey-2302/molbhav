@@ -185,3 +185,32 @@ def test_text_messages_still_use_the_normal_two_ask_rule():
     st, svc = _setup()
     acts = [reply(st, svc, line=ql(gst_included=None, n=n))[1].action for n in (1, 2, 3)]
     assert acts == ["ask", "ask", "hold"]
+
+
+def test_freight_at_actual_is_asked_once_then_priced_as_a_flagged_lower_bound():
+    st, svc = _setup()
+    st, d1, _ = reply(st, svc, line=ql(freight="extra_actual"))
+    assert d1.action == "ask"  # first time: ask for an amount
+    st, d2, _outs = reply(st, svc, line=ql(freight="extra_actual", n=2))  # still no number
+    th = st.threads["r-s1"]
+    assert "freight_at_actual_excluded" in d2.rules and th.lower_bound and d2.action == "counter"
+    assert any("lower bound" in t for t in th.landed.trail)
+
+
+def test_a_lower_bound_quote_is_never_cited_as_competition():
+    st, svc = _setup()
+    for n in (1, 2):  # s2: freight at actual, no amount -> lower bound
+        reply(st, svc, sid="s2", line=ql(rate=50000.0, freight="extra_actual", n=n,
+                                         supplier_id="s2"))
+    assert st.threads["r-s2"].lower_bound
+    st, _, _outs = reply(st, svc, sid="s1", line=ql(rate=60000.0, n=3))
+    assert not st.threads["r-s1"].cited
+
+
+def test_the_amount_arriving_later_replaces_the_lower_bound():
+    st, svc = _setup()
+    reply(st, svc, line=ql(freight="extra_actual"))
+    reply(st, svc, line=ql(freight="extra_actual", n=2))
+    st, _d, _ = reply(st, svc, line=ql(freight="extra_actual", freight_amount=6000.0, n=3))
+    th = st.threads["r-s1"]
+    assert not th.lower_bound and th.landed.freight == 3000.0

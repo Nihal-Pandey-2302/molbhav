@@ -110,3 +110,11 @@ def test_rate_for_landed_never_exceeds_the_target():
     for target in (64200.0, 66543.21, 70000.0):
         line.rate = rate_for_landed(line, BUYER, TMT, target)
         assert landed_cost(line, BUYER, TMT).total <= target
+
+
+def test_freight_at_actual_can_be_excluded_as_a_flagged_lower_bound():
+    line = ql(freight="extra_actual")
+    assert not landed_cost(line, BUYER, TMT).complete  # default: never guess
+    r = landed_cost(line, BUYER, TMT, allow_actual_freight=True)
+    assert r.complete and r.freight == 0.0 and r.total == 68440.0
+    assert any("lower bound" in t for t in r.trail)

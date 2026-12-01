@@ -176,7 +176,7 @@ def _finish(state: State, world, req, res: RunResult, approve, store: Store, pen
         return None
     th = next(t for t in state.threads.values() if t.supplier_id == state.po_supplier)
     item = world.catalogue[req.sku]
-    lc = landed_cost(th.quote, world.buyer, item, today)
+    lc = landed_cost(th.quote, world.buyer, item, today, allow_actual_freight=th.lower_bound)
     claimed = next((x["claimed_landed_per_unit"] for x in reversed(state.log)
                     if "claimed_landed_per_unit" in x), None)
     qty_iu = req.qty * (1 if req.unit == item.unit else item.to_unit[req.unit])
@@ -185,7 +185,8 @@ def _finish(state: State, world, req, res: RunResult, approve, store: Store, pen
         lines=[{"sku": req.sku, "qty": req.qty, "unit": req.unit, "rate": lc.base, "supplier_rate": th.quote.rate,
                 "rate_unit": th.quote.rate_unit, "landed_per_unit": lc.total,
                 "landed_total": round(lc.total * qty_iu, 2), "trail": lc.trail,
-                "complete": lc.complete, "claimed_landed_per_unit": claimed,
+                "complete": lc.complete, "lower_bound": th.lower_bound,
+                "claimed_landed_per_unit": claimed,
                 "quote": asdict(th.quote)}],
         total=round(lc.total * qty_iu, 2), advance_pct=th.quote.advance_pct or 0.0,
         credit_days=th.quote.credit_days, delivery_date=th.quote.delivery_date,

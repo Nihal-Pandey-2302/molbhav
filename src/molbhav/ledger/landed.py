@@ -8,6 +8,8 @@ Conventions (stated here so the tests and the owner can check them):
   in item units, taken as quoted (no GST added on top).
 - An advance is paid `lead_days` (today to delivery) early and costs the buyer's cost of money for
   that time; credit on the balance after delivery is worth the same rate for `credit_days`.
+- Freight "extra at actual" with no amount is incomplete, unless `allow_actual_freight` is set: then
+  freight is excluded and the trail says the result is a lower bound (the caller must flag it).
 - Terms not stated at all (no advance, no credit) are treated as payment on delivery, and the
   trail says so. GST status and freight are never assumed: they make the line incomplete.
 """
@@ -34,7 +36,8 @@ def _factor(unit: str, item: Item) -> Decimal | None:
     return D(str(f)) if f else None
 
 
-def landed_cost(line: QuoteLine, buyer: Buyer, item: Item, today: str | None = None) -> LandedCost:
+def landed_cost(line: QuoteLine, buyer: Buyer, item: Item, today: str | None = None,
+                allow_actual_freight: bool = False) -> LandedCost:
     trail: list[str] = []
     missing: list[str] = []
     zero = 0.0
@@ -92,7 +95,10 @@ def landed_cost(line: QuoteLine, buyer: Buyer, item: Item, today: str | None = N
         trail.append("freight included in rate" if line.freight == "included"
                      else "buyer picks up: no supplier freight (own transport not modelled)")
     else:  # extra_fixed / extra_actual
-        if line.freight_amount is None:
+        if line.freight_amount is None and allow_actual_freight and line.freight == "extra_actual":
+            trail.append("freight extra at actual, amount not known: EXCLUDED, so this landed "
+                         "cost is a lower bound")
+        elif line.freight_amount is None:
             missing.append("freight_amount")
             trail.append(f"freight {line.freight}: amount not given")
         else:
@@ -145,7 +151,7 @@ def landed_cost(line: QuoteLine, buyer: Buyer, item: Item, today: str | None = N
 
 
 def rate_for_landed(line: QuoteLine, buyer: Buyer, item: Item, target_total: float,
-                    today: str | None = None) -> float | None:
+                    today: str | None = None, allow_actual_freight: bool = False) -> float | None:
     """The rate, in the line's own rate unit, whose landed total is `target_total` (everything
     else in the quote unchanged). Bisection on a monotonic function; None if the line is
     incomplete. Used so a counter is stated in the supplier's own terms, computed in code."""
@@ -153,13 +159,13 @@ def rate_for_landed(line: QuoteLine, buyer: Buyer, item: Item, target_total: flo
 
     probe = copy.copy(line)
     probe.rate = 1.0
-    if not landed_cost(probe, buyer, item, today).complete:
+    if not landed_cost(probe, buyer, item, today, allow_actual_freight).complete:
         return None
     lo, hi = 0.0, float(line.rate or 1.0) * 4 + 1
     for _ in range(80):
         mid = (lo + hi) / 2
         probe.rate = mid
-        if landed_cost(probe, buyer, item, today).total < target_total:
+        if landed_cost(probe, buyer, item, today, allow_actual_freight).total < target_total:
             lo = mid
         else:
             hi = mid
