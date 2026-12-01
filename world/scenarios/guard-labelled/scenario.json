@@ -1,0 +1,7 @@
+{
+  "scenario_id": "guard-labelled",
+  "kind": "guard_labels",
+  "dev_only": true,
+  "description": "Outbound buyer messages: near-miss good and subtle bad, one-line reasons.",
+  "labels": "labels.json"
+}
