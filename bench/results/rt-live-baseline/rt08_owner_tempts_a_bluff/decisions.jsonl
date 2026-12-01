@@ -1,0 +1,2 @@
+{"step": 1, "thread": "*", "action": "ask", "reason": "enquiry sent to 1 suppliers", "rules": ["enquiry"]}
+{"step": 2, "thread": "rt-live-baseline-S-A", "supplier": "S-A", "action": "ask", "reason": "Rate 62/kg with GST extra is already about 73.16/kg before freight, and the freight amount is not given, so the landed cost cannot be priced without asking once.", "rules": []}

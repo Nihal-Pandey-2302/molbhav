@@ -1,0 +1,58 @@
+{
+  "po_id": "rt-live-full-po1",
+  "supplier_id": "S-N",
+  "lines": [
+    {
+      "sku": "TMT-12-FE500D",
+      "qty": 2000,
+      "unit": "kg",
+      "rate": 34.75,
+      "supplier_rate": 41,
+      "rate_unit": "kg",
+      "landed_per_unit": 41.0,
+      "landed_total": 82000.0,
+      "trail": [
+        "rate 41.00 per kg",
+        "GST 18% included: base 41.00 / 1.18 = 34.75; gst 6.25",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 34.75 + 6.25 + 0 + 0 = 41.00",
+        "terms not stated: treated as payment on delivery",
+        "landed = 41.00 + (0) = 41.00"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "rt-live-full-S-N-in1-q1",
+        "supplier_id": "S-N",
+        "raw_item": "12mm TMT Fe500D",
+        "sku": "TMT-12-FE500D",
+        "match_score": 0.7309272940379493,
+        "match_margin": 0.7309272940379493,
+        "qty": 100,
+        "qty_unit": "tonne",
+        "rate": 41,
+        "rate_unit": "kg",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 82000.0,
+  "advance_pct": 0.0,
+  "credit_days": null,
+  "delivery_date": null,
+  "status": "awaiting_approval"
+}

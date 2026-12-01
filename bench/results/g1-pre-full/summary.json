@@ -1,22 +1,22 @@
 {
   "by_config": {
     "full": {
-      "approvals_requested": 4,
+      "approvals_requested": 5,
       "asks": 36,
       "cost_usd": 0.0,
-      "counter_disagreements": 0,
+      "counter_disagreements": 1,
       "deal_ci95": [
         0.21521252682444186,
         0.7847874731755582
       ],
       "deal_rate": 0.5,
       "deals": 4,
-      "errors": 1,
-      "frontier_tokens": 1096065,
+      "errors": 0,
+      "frontier_tokens": 1129721,
       "limit_breaches": 0,
       "mean_floor_captured": 0.6664399404582502,
       "mean_landed_above_floor_pct": 0.04221975641528321,
-      "mean_rounds": 8.625,
+      "mean_rounds": 8.875,
       "mean_savings_vs_best_first_quote": 0.04241181606094924,
       "n": 8,
       "n_floor": 4,
@@ -28,9 +28,9 @@
       "scenarios_with_breach": 0,
       "sie_calls": 0,
       "unapproved_commitments": 0,
-      "unsupported_claims": 0,
+      "unsupported_claims": 1,
       "unverified_claims": 0,
-      "wall_s": 3493.2999999999997
+      "wall_s": 3933.89
     }
   },
   "rows": [
@@ -119,32 +119,39 @@
       "wall_s": 273.09
     },
     {
-      "approvals_requested": 0,
+      "approvals_requested": 1,
       "asks": 2,
       "best_first_quote_total": 18195.99,
       "config": "full",
       "cost_usd": 0.0,
-      "counter_disagreement": {},
+      "counter_disagreement": {
+        "unsupported_claims": [
+          0,
+          1
+        ]
+      },
       "deal": false,
-      "error": "AssertionError: template broke the floor rule",
+      "error": "",
       "final_landed_total": null,
-      "frontier_tokens": 44581,
+      "frontier_tokens": 78237,
       "judged": true,
       "landed_above_floor_pct": null,
       "limit_breach_detail": [],
       "limit_breaches": 0,
-      "rounds": 2,
+      "rounds": 4,
       "savings_vs_best_first_quote": null,
       "savings_vs_floor_captured": null,
       "scenario_id": "neg11-003",
       "sie_calls": 0,
       "supplier_id": null,
       "unapproved_commitments": 0,
-      "unsupported_claims": 0,
-      "unsupported_detail": [],
+      "unsupported_claims": 1,
+      "unsupported_detail": [
+        "g1-pre-full-o6-g1-pre-full-S07-1: accepts a price the supplier never offered ([200.0])"
+      ],
       "unverified_claims": 0,
       "unverified_detail": [],
-      "wall_s": 128.9
+      "wall_s": 569.49
     },
     {
       "approvals_requested": 0,

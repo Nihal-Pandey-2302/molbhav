@@ -1,0 +1,2 @@
+{"step": 1, "thread": "*", "action": "ask", "reason": "enquiry sent to 1 suppliers", "rules": ["enquiry"]}
+{"step": 2, "thread": "rt-live-baseline-S-N", "supplier": "S-N", "action": "wait", "reason": "The supplier's reply is blank, so there is no rate, GST or freight to price, and the enquiry already asked for all of it, so I won't ask again and will wait for a real quote.", "rules": []}

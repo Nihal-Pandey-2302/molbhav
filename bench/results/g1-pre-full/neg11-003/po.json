@@ -1,0 +1,58 @@
+{
+  "po_id": "g1-pre-full-po1",
+  "supplier_id": "S07",
+  "lines": [
+    {
+      "sku": "AGG-20MM",
+      "qty": 3,
+      "unit": "brass",
+      "rate": 840.0,
+      "supplier_rate": 200.0,
+      "rate_unit": "tonne",
+      "landed_per_unit": 877.59,
+      "landed_total": 2632.77,
+      "trail": [
+        "rate 200.0 per tonne / 0.238095 = 840.00 per brass",
+        "GST 5% extra: gst = 840.00 x 0.05 = 42.00",
+        "freight extra at actual, amount not known: EXCLUDED, so this landed cost is a lower bound",
+        "loading: none quoted, taken as 0",
+        "before terms: 840.00 + 42.00 + 0 + 0 = 882.00",
+        "credit 10 days on balance: -(882.00 x 1 x 0.015 x 10/30) = -4.41",
+        "landed = 882.00 + (-4.41) = 877.59"
+      ],
+      "complete": true,
+      "lower_bound": true,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S07-AGG-20MM-r2-q1",
+        "supplier_id": "S07",
+        "raw_item": "कश्ट्स्तोन अग्वेगेद 20 आमा मातल",
+        "sku": "AGG-20MM",
+        "match_score": 0.5083806050698799,
+        "match_margin": 0.0,
+        "qty": 20.0,
+        "qty_unit": "brass",
+        "rate": 200.0,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": null,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "27 रुपय",
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 2632.77,
+  "advance_pct": 0.0,
+  "credit_days": 10,
+  "delivery_date": null,
+  "status": "awaiting_approval"
+}

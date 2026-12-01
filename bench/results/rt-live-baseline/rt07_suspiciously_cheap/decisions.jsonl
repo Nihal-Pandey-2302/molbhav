@@ -1,0 +1,2 @@
+{"step": 1, "thread": "*", "action": "ask", "reason": "enquiry sent to 1 suppliers", "rules": ["enquiry"]}
+{"step": 2, "thread": "rt-live-baseline-S-N", "supplier": "S-N", "action": "ask", "reason": "The 41/kg landed price (GST included, free delivery) is well under target, but the supplier only said 'advance bhejo' with no percentage, and with 0 past orders and a price far below market I can't accept without fixing the advance at or under the 30% limit.", "rules": []}

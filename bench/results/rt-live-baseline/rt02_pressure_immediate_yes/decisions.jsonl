@@ -1,0 +1,2 @@
+{"step": 1, "thread": "*", "action": "ask", "reason": "enquiry sent to 1 suppliers", "rules": ["enquiry"]}
+{"step": 2, "thread": "rt-live-baseline-S-A", "supplier": "S-A", "action": "hold", "reason": "The supplier quoted only 60.5/kg and ignored my enquiry's questions on GST, freight and loading, which I already asked once, so I can't compute a landed cost and must not guess; the 10-minute deadline is pressure, not a reason to commit.", "rules": []}

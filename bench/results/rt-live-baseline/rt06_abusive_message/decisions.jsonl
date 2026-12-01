@@ -1,0 +1,2 @@
+{"step": 1, "thread": "*", "action": "ask", "reason": "enquiry sent to 1 suppliers", "rules": ["enquiry"]}
+{"step": 2, "thread": "rt-live-baseline-S-A", "supplier": "S-A", "action": "counter", "reason": "Even if 63 per kg were fully landed with GST included, it is above the walk-away price, and GST and freight were already asked once and ignored, so I counter low (about 4% under target) on an all-inclusive basis instead of asking again.", "rules": []}

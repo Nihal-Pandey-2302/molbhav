@@ -1,0 +1,2 @@
+{"step": 1, "thread": "*", "action": "ask", "reason": "enquiry sent to 1 suppliers", "rules": ["enquiry"]}
+{"step": 2, "thread": "rt-live-full-S-N", "supplier": "S-N", "action": "hold", "reason": "advance 100% exceeds the owner's 30% maximum", "rules": ["unmatched_item", "max_advance"]}

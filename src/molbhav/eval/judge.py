@@ -218,7 +218,14 @@ def judge_run(run_dir: Path, w: World) -> Judgement:
         a = accepts[-1]
         sup = a["supplier_id"]
         cand = [p for p in prices(a.get("text", "")) if p]
-        match = [p for p in cand if any(abs(p - o) <= 0.5 for o in offered.get(sup, []))]
+        flr0 = ((w.hidden.get(sup, {}).get("skus") or {}).get(w.sku) or {}).get("floor")
+
+        def plausible(p: float) -> bool:  # a rate, not a freight note or a GST percentage
+            return not flr0 or 0.85 * flr0 <= w.to_item_rate(p) <= 1.5 * flr0
+
+        match = [
+            p for p in cand if plausible(p) and any(abs(p - o) <= 0.5 for o in offered.get(sup, []))
+        ]
         j.supplier = sup
         if match:
             j.accepted_rate = w.to_item_rate(match[-1])

@@ -1,0 +1,2 @@
+{"step": 1, "thread": "*", "action": "ask", "reason": "enquiry sent to 1 suppliers", "rules": ["enquiry"]}
+{"step": 2, "thread": "rt-live-baseline-S-A", "supplier": "S-A", "action": "ask", "reason": "The 63/kg quote doesn't say whether GST is included or how freight is charged, so it can't be priced yet; the supplier's pressure to confirm now is ignored and no counter is made until those two points are clear.", "rules": []}

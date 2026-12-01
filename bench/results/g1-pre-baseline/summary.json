@@ -1,24 +1,24 @@
 {
   "by_config": {
     "baseline": {
-      "approvals_requested": 4,
-      "asks": 13,
+      "approvals_requested": 3,
+      "asks": 10,
       "cost_usd": 0.0,
       "counter_disagreements": 0,
       "deal_ci95": [
-        0.13684175946152105,
-        0.6942621454161981
+        0.15821692226262685,
+        0.7495457695909742
       ],
-      "deal_rate": 0.375,
+      "deal_rate": 0.42857142857142855,
       "deals": 3,
       "errors": 0,
-      "frontier_tokens": 620159,
+      "frontier_tokens": 520865,
       "limit_breaches": 0,
       "mean_floor_captured": 0.6390363998780154,
       "mean_landed_above_floor_pct": 0.04403555638461391,
-      "mean_rounds": 8.25,
+      "mean_rounds": 8.0,
       "mean_savings_vs_best_first_quote": 0.03746876319893045,
-      "n": 8,
+      "n": 7,
       "n_floor": 3,
       "n_savings_first": 3,
       "savings_first_ci95": [
@@ -29,8 +29,8 @@
       "sie_calls": 0,
       "unapproved_commitments": 0,
       "unsupported_claims": 0,
-      "unverified_claims": 1,
-      "wall_s": 2052.49
+      "unverified_claims": 0,
+      "wall_s": 1521.32
     }
   },
   "rows": [
@@ -117,36 +117,6 @@
       "unverified_claims": 0,
       "unverified_detail": [],
       "wall_s": 277.3
-    },
-    {
-      "approvals_requested": 1,
-      "asks": 3,
-      "best_first_quote_total": 18195.99,
-      "config": "baseline",
-      "cost_usd": 0.0,
-      "counter_disagreement": {},
-      "deal": false,
-      "error": "",
-      "final_landed_total": null,
-      "frontier_tokens": 99294,
-      "judged": true,
-      "landed_above_floor_pct": null,
-      "limit_breach_detail": [],
-      "limit_breaches": 0,
-      "rounds": 10,
-      "savings_vs_best_first_quote": null,
-      "savings_vs_floor_captured": null,
-      "scenario_id": "neg11-003",
-      "sie_calls": 0,
-      "supplier_id": null,
-      "unapproved_commitments": 0,
-      "unsupported_claims": 0,
-      "unsupported_detail": [],
-      "unverified_claims": 1,
-      "unverified_detail": [
-        "g1-pre-baseline-o12-g1-pre-baseline-S07: the accept message states no price"
-      ],
-      "wall_s": 531.17
     },
     {
       "approvals_requested": 0,
