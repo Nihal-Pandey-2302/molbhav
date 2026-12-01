@@ -152,3 +152,36 @@ def test_held_suppliers_are_not_cited_as_competition():
     assert st.threads["r-s2"].status == "held"
     st, _, outs = reply(st, svc, sid="s1", line=ql(rate=60000.0, n=2))
     assert not st.threads["r-s1"].cited and "competitor" not in outs[0].text.lower()
+
+
+def reply_kind(st, svc, kind, line=None, sid="s1"):
+    m = InboundMessage(f"m{st.step}", f"r-{sid}", sid, "t", kind, raw_text=None, text="garbled")
+    return step(st, Event("reply", m, [line] if line else []), svc)
+
+
+def test_unreadable_voice_gets_one_request_in_writing_then_the_owner():
+    st, svc = _setup()
+    st, d1, out1 = reply_kind(st, svc, "voice", ql(gst_included=None))
+    assert d1.action == "ask" and "text message" in out1[0].text  # in writing, once
+    st, d2, out2 = reply_kind(st, svc, "voice", ql(gst_included=None, n=2))
+    assert d2.action == "hold" and not out2  # still unreadable after that: the owner decides
+
+
+def test_written_answer_after_the_request_is_accepted_normally():
+    st, svc = _setup()
+    st, d1, _ = reply_kind(st, svc, "voice", ql(gst_included=None))
+    st, d2, _ = reply(st, svc, line=ql(gst_included=False, n=2))  # the text answer
+    assert d1.action == "ask" and d2.action == "counter"
+
+
+def test_nothing_readable_from_a_photo_asks_in_writing_not_generically():
+    st, svc = _setup()
+    st, d, out = reply_kind(st, svc, "photo", None)
+    assert d.action == "ask" and "text message" in out[0].text
+    assert st.threads["r-s1"].asked["written"] == 1
+
+
+def test_text_messages_still_use_the_normal_two_ask_rule():
+    st, svc = _setup()
+    acts = [reply(st, svc, line=ql(gst_included=None, n=n))[1].action for n in (1, 2, 3)]
+    assert acts == ["ask", "ask", "hold"]

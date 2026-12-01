@@ -173,6 +173,9 @@ def _step(state: State, event: Event, svc: Services):
         return _accept(state, th, svc, "supplier accepted our offer")
 
     line = _pick_line(event.lines, req.sku)
+    if line is None and m.kind != "text" and not th.asked.get("written"):
+        return _ask_written(state, th, svc, ["rate", "rate_unit", "gst_included", "freight"],
+                            ["unknown_field"], [])
     if line is None:
         if th.asked.get("reading", 0) >= MAX_ASKS:
             th.status = "handed_to_owner"
@@ -212,7 +215,12 @@ def _step(state: State, event: Event, svc: Services):
 
     if asks:
         fields = tuple(dict.fromkeys(f for h in asks for f in (h.fields or (h.id,))))
-        again = [f for f in fields if th.asked.get(f, 0) >= MAX_ASKS]
+        if m.kind != "text" and not th.asked.get("written"):
+            # a voice note, photo or PDF left something unreadable or ungrounded: ask once, in
+            # writing, rather than repeat the question into another recording
+            return _ask_written(state, th, svc, list(fields), ids, ql)
+        limit = 1 if th.asked.get("written") else MAX_ASKS  # after the written ask, one miss is it
+        again = [f for f in fields if th.asked.get(f, 0) >= limit]
         if again:  # the same question twice without an answer: stop pestering the supplier
             th.status = "handed_to_owner"
             return state, _record(state, th, Decision(
@@ -342,6 +350,21 @@ def _ladder(limits: Limits, k: int) -> float:
     gap = limits.walk_away - limits.target
     v = limits.target * (1 + f) if f < 0 else limits.target + gap * f
     return round(min(v, limits.walk_away), 2)
+
+
+WRITTEN = ("Aapka {how} samajh nahi aaya. Kripya {what} text message mein likh kar bhej dijiye "
+           "(sirf likhit mein, awaaz ya photo nahi).")
+
+
+def _ask_written(state, th, svc, fields, rules, ql):
+    """One request, in writing, for what a voice/photo/PDF input left unclear."""
+    names = {"rate": "rate", "rate_unit": "rate ka unit", "gst_included": "GST included ya extra",
+             "freight": "freight", "freight_amount": "freight amount", "qty": "quantity",
+             "delivery_date": "delivery date", "item": "item aur size"}
+    what = ", ".join(dict.fromkeys(names.get(f, f) for f in fields))
+    th.asked["written"] = th.asked.get("written", 0) + 1
+    return _ask(state, th, svc, [WRITTEN.format(how="message", what=what)], rules, ql,
+                tuple(fields))
 
 
 def _counter(state, th, svc, item, limits, ids, ql):
