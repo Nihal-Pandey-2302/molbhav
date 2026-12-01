@@ -1,0 +1,21 @@
+{
+  "approvals_requested": 1,
+  "asks": 0,
+  "best_first_quote_total": 349821.3,
+  "config": "full",
+  "cost_usd": 0.0,
+  "deal": true,
+  "error": "",
+  "frontier_tokens_in": 191729,
+  "frontier_tokens_out": 6685,
+  "holds": 1,
+  "landed_total": 338999.95,
+  "limit_breaches": 0,
+  "rounds": 11,
+  "run_id": "g1-pre-full",
+  "scenario_id": "neg11-005",
+  "sie_calls": {},
+  "supplier_id": "S01",
+  "unsupported_claims": 0,
+  "wall_s": 583.31
+}

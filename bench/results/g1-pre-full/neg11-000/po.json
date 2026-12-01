@@ -1,0 +1,57 @@
+{
+  "po_id": "g1-pre-full-po1",
+  "supplier_id": "S01",
+  "lines": [
+    {
+      "sku": "TMT-12-FE500D",
+      "qty": 2,
+      "unit": "tonne",
+      "rate": 55550.0,
+      "supplier_rate": 55550,
+      "rate_unit": "tonne",
+      "landed_per_unit": 65057.38,
+      "landed_total": 130114.76,
+      "trail": [
+        "rate 55550.00 per tonne",
+        "GST 18% extra: gst = 55550.00 x 0.18 = 9999.00",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 55550.00 + 9999.00 + 0 + 0 = 65549.00",
+        "credit 15 days on balance: -(65549.00 x 1 x 0.015 x 15/30) = -491.62",
+        "landed = 65549.00 + (-491.62) = 65057.38"
+      ],
+      "complete": true,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S01-TMT-12-FE500D-r4-q1",
+        "supplier_id": "S01",
+        "raw_item": "TMT bar 12 mm Fe500D",
+        "sku": "TMT-12-FE500D",
+        "match_score": 0.7310271471528225,
+        "match_margin": 0.511813596113057,
+        "qty": 2,
+        "qty_unit": "tonne",
+        "rate": 55550,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "Shree Ganesh Steel Traders",
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 130114.76,
+  "advance_pct": 0.0,
+  "credit_days": 15,
+  "delivery_date": null,
+  "status": "awaiting_approval"
+}

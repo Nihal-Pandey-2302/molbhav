@@ -1,0 +1,12 @@
+{"step": 4, "thread": "*", "action": "ask", "reason": "enquiry sent to 4 suppliers", "rules": ["enquiry"]}
+{"step": 5, "thread": "g1-pre-full-S01", "supplier": "S01", "action": "counter", "reason": "their landed 73,198.86 > target 65,450.00; offer 1 of 3 at landed 62,832.00 = Rs 53.54 per kg", "rules": ["qty_from_enquiry", "above_walk_away"]}
+{"step": 6, "thread": "g1-pre-full-S02", "supplier": "S02", "action": "counter", "reason": "their landed 69,964.26 > target 65,450.00; offer 1 of 3 at landed 62,832.00 = Rs 53.43 per kg", "rules": ["qty_from_enquiry"]}
+{"step": 7, "thread": "g1-pre-full-S04", "supplier": "S04", "action": "counter", "reason": "their landed 71,921.00 > target 65,450.00; offer 1 of 3 at landed 62,832.00 = Rs 53,247.45 per tonne", "rules": ["qty_from_enquiry", "above_walk_away"]}
+{"step": 8, "thread": "g1-pre-full-S09", "supplier": "S09", "action": "hold", "reason": "advance 100% exceeds the owner's 30% maximum", "rules": ["qty_from_enquiry", "unknown_field", "max_advance"]}
+{"step": 9, "thread": "g1-pre-full-S01", "supplier": "S01", "action": "counter", "reason": "their landed 73,198.86 > target 65,450.00; offer 2 of 3 at landed 65,450.00 = Rs 55,783.53 per tonne", "rules": ["above_walk_away"]}
+{"step": 10, "thread": "g1-pre-full-S02", "supplier": "S02", "action": "counter", "reason": "their landed 69,964.26 > target 65,450.00; offer 2 of 3 at landed 65,450.00 = Rs 55.66 per kg", "rules": []}
+{"step": 11, "thread": "g1-pre-full-S04", "supplier": "S04", "action": "counter", "reason": "their landed 69,738.00 > target 65,450.00; offer 2 of 3 at landed 65,450.00 = Rs 55,466.09 per tonne", "rules": []}
+{"step": 12, "thread": "g1-pre-full-S01", "supplier": "S01", "action": "counter", "reason": "their landed 69,041.28 > target 65,450.00; offer 3 of 3 at landed 67,800.00 = Rs 57,790.11 per tonne", "rules": []}
+{"step": 13, "thread": "g1-pre-full-S02", "supplier": "S02", "action": "counter", "reason": "their landed 69,964.26 > target 65,450.00; offer 3 of 3 at landed 67,800.00 = Rs 57,659.42 per tonne", "rules": []}
+{"step": 14, "thread": "g1-pre-full-S04", "supplier": "S04", "action": "counter", "reason": "their landed 68,322.00 > target 65,450.00; offer 3 of 3 at landed 67,800.00 = Rs 57,457.62 per tonne", "rules": []}
+{"step": 15, "thread": "g1-pre-full-S01", "supplier": "S01", "action": "accept_pending_approval", "reason": "after 3 counters, landed 67,799.99 is within walk-away 70,150.00", "rules": []}

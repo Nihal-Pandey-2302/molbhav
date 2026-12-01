@@ -1,0 +1,21 @@
+{
+  "approvals_requested": 1,
+  "asks": 0,
+  "best_first_quote_total": null,
+  "config": "baseline",
+  "cost_usd": 0.0,
+  "deal": true,
+  "error": "",
+  "frontier_tokens_in": 68256,
+  "frontier_tokens_out": 8483,
+  "holds": 0,
+  "landed_total": 345206.4,
+  "limit_breaches": 0,
+  "rounds": 8,
+  "run_id": "g1-pre-baseline",
+  "scenario_id": "neg11-005",
+  "sie_calls": {},
+  "supplier_id": "S01",
+  "unsupported_claims": 0,
+  "wall_s": 106.07
+}

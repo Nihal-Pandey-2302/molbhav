@@ -1,0 +1,8 @@
+{"step": 4, "thread": "*", "action": "ask", "reason": "enquiry sent to 4 suppliers", "rules": ["enquiry"]}
+{"step": 5, "thread": "g1-pre-full-S01", "supplier": "S01", "action": "counter", "reason": "their landed 69,958.35 > target 63,300.00; offer 1 of 3 at landed 60,768.00 = Rs 51,802.70 per tonne", "rules": ["above_walk_away"]}
+{"step": 6, "thread": "g1-pre-full-S02", "supplier": "S02", "action": "ask", "reason": "needed before pricing: kaun sa item / brand / size quote kiya hai?", "rules": ["unmatched_item"]}
+{"step": 7, "thread": "g1-pre-full-S05", "supplier": "S05", "action": "hold", "reason": "advance 50% exceeds the owner's 30% maximum", "rules": ["unknown_field", "max_advance"]}
+{"step": 8, "thread": "g1-pre-full-S10", "supplier": "S10", "action": "hold", "reason": "advance 50% exceeds the owner's 30% maximum", "rules": ["rate_unit_inferred", "qty_from_enquiry", "unknown_field", "max_advance"]}
+{"step": 9, "thread": "g1-pre-full-S01", "supplier": "S01", "action": "counter", "reason": "their landed 66,679.13 > target 63,300.00; offer 2 of 3 at landed 63,300.00 = Rs 53,964.69 per tonne", "rules": []}
+{"step": 10, "thread": "g1-pre-full-S02", "supplier": "S02", "action": "ask", "reason": "needed before pricing: kaun sa item / brand / size quote kiya hai?", "rules": ["unmatched_item"]}
+{"step": 11, "thread": "g1-pre-full-S01", "supplier": "S01", "action": "accept_pending_approval", "reason": "our next offer 65,550.00 is not below their landed 64,863.84", "rules": []}

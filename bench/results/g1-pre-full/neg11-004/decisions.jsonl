@@ -1,0 +1,11 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "g1-pre-full-S03", "supplier": "S03", "action": "ask", "reason": "needed before pricing: kya rate mein GST included hai ya extra?", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 5, "thread": "g1-pre-full-S04", "supplier": "S04", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 6, "thread": "g1-pre-full-S10", "supplier": "S10", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["unknown_field"]}
+{"step": 7, "thread": "g1-pre-full-S03", "supplier": "S03", "action": "ask", "reason": "needed before pricing: which item and rate you are quoting, per unit", "rules": ["unknown_field"]}
+{"step": 8, "thread": "g1-pre-full-S04", "supplier": "S04", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["unknown_field"]}
+{"step": 9, "thread": "g1-pre-full-S10", "supplier": "S10", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["unknown_field"]}
+{"step": 10, "thread": "g1-pre-full-S03", "supplier": "S03", "action": "ask", "reason": "needed before pricing: kya rate mein GST included hai ya extra?", "rules": ["unknown_field"]}
+{"step": 11, "thread": "g1-pre-full-S04", "supplier": "S04", "action": "hold", "reason": "asked about freight_amount twice without a usable answer: owner decides", "rules": ["unknown_field"]}
+{"step": 12, "thread": "g1-pre-full-S10", "supplier": "S10", "action": "hold", "reason": "asked about freight_amount twice without a usable answer: owner decides", "rules": ["unknown_field"]}
+{"step": 13, "thread": "g1-pre-full-S03", "supplier": "S03", "action": "hold", "reason": "asked about gst_included twice without a usable answer: owner decides", "rules": ["unknown_field"]}
