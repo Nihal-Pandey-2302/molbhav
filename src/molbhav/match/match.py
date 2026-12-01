@@ -1,6 +1,7 @@
 """match(raw_item, catalogue) -> MatchResult: bge-m3 dense retrieval over names and aliases,
 bge-reranker on the top candidates, abstain (sku=None) when the score or the margin is too low.
-Thresholds are tuned on world's dev labels only (see bench/results). Defaults are placeholders.
+Margin is tuned on world's dev labels only (bench/results/match-*/SUMMARY.md); min_score is a
+conservative guess because the dev labels hold no out-of-catalogue items.
 """
 
 from __future__ import annotations
@@ -107,8 +108,8 @@ def spec_compatible(item: Item, text: str, brands: dict[str, set[str]]) -> bool:
     return not (cg and item.sku.startswith("CEM") and item.grade and item.grade != cg)
 
 
-MIN_SCORE = 0.5  # placeholder until tuned
-MIN_MARGIN = 0.15  # placeholder until tuned
+MIN_SCORE = 0.55  # dev: correct matches score >= 0.647; no out-of-catalogue negatives to tune on
+MIN_MARGIN = 0.05  # tuned on dev (bench/results/match-*/SUMMARY.md)
 
 
 def _sig(x: float) -> float:
