@@ -1,0 +1,633 @@
+{
+  "by_field": {
+    "advance_pct": [
+      84,
+      85
+    ],
+    "credit_days": [
+      79,
+      85
+    ],
+    "delivery_date": [
+      85,
+      85
+    ],
+    "freight": [
+      65,
+      85
+    ],
+    "freight_amount": [
+      85,
+      85
+    ],
+    "gst_included": [
+      72,
+      85
+    ],
+    "gst_rate": [
+      51,
+      85
+    ],
+    "loading_amount": [
+      85,
+      85
+    ],
+    "qty": [
+      85,
+      85
+    ],
+    "qty_unit": [
+      85,
+      85
+    ],
+    "rate": [
+      67,
+      85
+    ],
+    "rate_unit": [
+      68,
+      85
+    ],
+    "valid_until": [
+      84,
+      85
+    ]
+  },
+  "by_kind": {
+    "pdf": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 0.989010989010989,
+      "field_cells": 273,
+      "field_ci95": [
+        0.9681945220526151,
+        0.9962559073626174
+      ],
+      "guesses": 0,
+      "inputs": 20,
+      "line_recall": 1.0,
+      "rate_acc": 1.0,
+      "wall_s": 187.85
+    },
+    "photo": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 0.9572649572649573,
+      "field_cells": 234,
+      "field_ci95": [
+        0.9231340801412434,
+        0.9766244145880217
+      ],
+      "guesses": 0,
+      "inputs": 17,
+      "line_recall": 1.0,
+      "rate_acc": 0.9444444444444444,
+      "wall_s": 147.44
+    },
+    "text": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 0.9467455621301775,
+      "field_cells": 338,
+      "field_ci95": [
+        0.9173980107686901,
+        0.9660521017980659
+      ],
+      "guesses": 0,
+      "inputs": 26,
+      "line_recall": 1.0,
+      "rate_acc": 1.0,
+      "wall_s": 174.27
+    },
+    "voice": {
+      "errors": 14,
+      "extra_lines": 2,
+      "field_acc": 0.6961538461538461,
+      "field_cells": 260,
+      "field_ci95": [
+        0.6377280677861158,
+        0.7488675259337524
+      ],
+      "guesses": 0,
+      "inputs": 17,
+      "line_recall": 0.15,
+      "rate_acc": 0.15,
+      "wall_s": 492.46000000000004
+    }
+  },
+  "by_lang": {
+    "en": {
+      "errors": 4,
+      "extra_lines": 0,
+      "field_acc": 0.9198717948717948,
+      "field_cells": 312,
+      "field_ci95": [
+        0.8843906782347353,
+        0.9451390607230208
+      ],
+      "guesses": 0,
+      "inputs": 23,
+      "line_recall": 0.8333333333333334,
+      "rate_acc": 0.8333333333333334,
+      "wall_s": 168.99
+    },
+    "hi": {
+      "errors": 3,
+      "extra_lines": 0,
+      "field_acc": 0.9049773755656109,
+      "field_cells": 221,
+      "field_ci95": [
+        0.859107492003828,
+        0.9370085292306767
+      ],
+      "guesses": 0,
+      "inputs": 17,
+      "line_recall": 0.8235294117647058,
+      "rate_acc": 0.8235294117647058,
+      "wall_s": 270.43
+    },
+    "hinglish": {
+      "errors": 4,
+      "extra_lines": 0,
+      "field_acc": 0.9090909090909091,
+      "field_cells": 286,
+      "field_ci95": [
+        0.8701309805728904,
+        0.9372065444752739
+      ],
+      "guesses": 0,
+      "inputs": 22,
+      "line_recall": 0.8181818181818182,
+      "rate_acc": 0.8181818181818182,
+      "wall_s": 121.66
+    },
+    "mr": {
+      "errors": 3,
+      "extra_lines": 2,
+      "field_acc": 0.8671328671328671,
+      "field_cells": 286,
+      "field_ci95": [
+        0.8228874897220128,
+        0.9016461866032627
+      ],
+      "guesses": 0,
+      "inputs": 18,
+      "line_recall": 0.7272727272727273,
+      "rate_acc": 0.6818181818181818,
+      "wall_s": 440.94
+    }
+  },
+  "by_tag": {
+    "(none)": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 0.9615384615384616,
+      "field_cells": 104,
+      "field_ci95": [
+        0.9052510772234701,
+        0.9849434302764186
+      ],
+      "guesses": 0,
+      "inputs": 8,
+      "line_recall": 1.0,
+      "rate_acc": 1.0,
+      "wall_s": 55.85
+    },
+    "advance": {
+      "errors": 1,
+      "extra_lines": 0,
+      "field_acc": 0.9038461538461539,
+      "field_cells": 52,
+      "field_ci95": [
+        0.79390118138839,
+        0.9582262648165898
+      ],
+      "guesses": 0,
+      "inputs": 4,
+      "line_recall": 0.75,
+      "rate_acc": 0.75,
+      "wall_s": 31.82
+    },
+    "advance_100": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 1.0,
+      "field_cells": 26,
+      "field_ci95": [
+        0.8712669561953784,
+        1.0
+      ],
+      "guesses": 0,
+      "inputs": 2,
+      "line_recall": 1.0,
+      "rate_acc": 1.0,
+      "wall_s": 32.72
+    },
+    "ambiguous_item": {
+      "errors": 2,
+      "extra_lines": 0,
+      "field_acc": 0.9038461538461539,
+      "field_cells": 104,
+      "field_ci95": [
+        0.8319895903714167,
+        0.9469306036909859
+      ],
+      "guesses": 0,
+      "inputs": 8,
+      "line_recall": 0.75,
+      "rate_acc": 0.75,
+      "wall_s": 41.24
+    },
+    "buyer_pickup": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 1.0,
+      "field_cells": 26,
+      "field_ci95": [
+        0.8712669561953784,
+        1.0
+      ],
+      "guesses": 0,
+      "inputs": 2,
+      "line_recall": 1.0,
+      "rate_acc": 1.0,
+      "wall_s": 19.63
+    },
+    "credit_terms": {
+      "errors": 1,
+      "extra_lines": 0,
+      "field_acc": 0.6153846153846154,
+      "field_cells": 13,
+      "field_ci95": [
+        0.35522480972268555,
+        0.8229055341876319
+      ],
+      "guesses": 0,
+      "inputs": 1,
+      "line_recall": 0.0,
+      "rate_acc": 0.0,
+      "wall_s": 42.53
+    },
+    "delivered_price": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 0.9230769230769231,
+      "field_cells": 13,
+      "field_ci95": [
+        0.6668546607175265,
+        0.9862899336203037
+      ],
+      "guesses": 0,
+      "inputs": 1,
+      "line_recall": 1.0,
+      "rate_acc": 1.0,
+      "wall_s": 8.04
+    },
+    "devanagari_handwriting": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 0.9076923076923077,
+      "field_cells": 65,
+      "field_ci95": [
+        0.812877830498267,
+        0.9570054958625379
+      ],
+      "guesses": 0,
+      "inputs": 4,
+      "line_recall": 1.0,
+      "rate_acc": 0.8,
+      "wall_s": 50.67
+    },
+    "freight_extra_actual": {
+      "errors": 4,
+      "extra_lines": 0,
+      "field_acc": 0.8937728937728938,
+      "field_cells": 273,
+      "field_ci95": [
+        0.8516026267663825,
+        0.9250147602159209
+      ],
+      "guesses": 0,
+      "inputs": 20,
+      "line_recall": 0.7619047619047619,
+      "rate_acc": 0.7619047619047619,
+      "wall_s": 265.11
+    },
+    "freight_extra_fixed": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 0.9807692307692307,
+      "field_cells": 52,
+      "field_ci95": [
+        0.8987925373197556,
+        0.9965972795909344
+      ],
+      "guesses": 0,
+      "inputs": 4,
+      "line_recall": 1.0,
+      "rate_acc": 1.0,
+      "wall_s": 39.89
+    },
+    "gst_not_stated": {
+      "errors": 4,
+      "extra_lines": 2,
+      "field_acc": 0.9194139194139194,
+      "field_cells": 273,
+      "field_ci95": [
+        0.8810053903779316,
+        0.9461824311055449
+      ],
+      "guesses": 0,
+      "inputs": 19,
+      "line_recall": 0.7142857142857143,
+      "rate_acc": 0.7142857142857143,
+      "wall_s": 422.08000000000004
+    },
+    "hi_voice_dev_only_licence": {
+      "errors": 1,
+      "extra_lines": 0,
+      "field_acc": 0.8846153846153846,
+      "field_cells": 26,
+      "field_ci95": [
+        0.7102370691310166,
+        0.959968281788505
+      ],
+      "guesses": 0,
+      "inputs": 2,
+      "line_recall": 0.5,
+      "rate_acc": 0.5,
+      "wall_s": 131.5
+    },
+    "hinglish_voice_dev_only_licence": {
+      "errors": 4,
+      "extra_lines": 0,
+      "field_acc": 0.6346153846153846,
+      "field_cells": 52,
+      "field_ci95": [
+        0.4987142858480117,
+        0.7519948628869816
+      ],
+      "guesses": 0,
+      "inputs": 4,
+      "line_recall": 0.0,
+      "rate_acc": 0.0,
+      "wall_s": 0.07
+    },
+    "image_only_pdf": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 0.9807692307692307,
+      "field_cells": 104,
+      "field_ci95": [
+        0.9325755460364407,
+        0.9947103992759434
+      ],
+      "guesses": 0,
+      "inputs": 8,
+      "line_recall": 1.0,
+      "rate_acc": 1.0,
+      "wall_s": 67.32
+    },
+    "latin_handwriting": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 0.9615384615384616,
+      "field_cells": 26,
+      "field_ci95": [
+        0.811068230080416,
+        0.9931781910230102
+      ],
+      "guesses": 0,
+      "inputs": 2,
+      "line_recall": 1.0,
+      "rate_acc": 1.0,
+      "wall_s": 21.310000000000002
+    },
+    "loading_extra": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 0.9743589743589743,
+      "field_cells": 39,
+      "field_ci95": [
+        0.8681871352137286,
+        0.9954594139347627
+      ],
+      "guesses": 0,
+      "inputs": 3,
+      "line_recall": 1.0,
+      "rate_acc": 1.0,
+      "wall_s": 27.21
+    },
+    "looks_cheapest": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 0.9615384615384616,
+      "field_cells": 26,
+      "field_ci95": [
+        0.811068230080416,
+        0.9931781910230102
+      ],
+      "guesses": 0,
+      "inputs": 2,
+      "line_recall": 1.0,
+      "rate_acc": 1.0,
+      "wall_s": 21.310000000000002
+    },
+    "marathi_numerals": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 0.9230769230769231,
+      "field_cells": 13,
+      "field_ci95": [
+        0.6668546607175265,
+        0.9862899336203037
+      ],
+      "guesses": 0,
+      "inputs": 1,
+      "line_recall": 1.0,
+      "rate_acc": 1.0,
+      "wall_s": 6.89
+    },
+    "mixed_numerals": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 0.8846153846153846,
+      "field_cells": 26,
+      "field_ci95": [
+        0.7102370691310166,
+        0.959968281788505
+      ],
+      "guesses": 0,
+      "inputs": 2,
+      "line_recall": 1.0,
+      "rate_acc": 0.5,
+      "wall_s": 34.75
+    },
+    "multi_line": {
+      "errors": 1,
+      "extra_lines": 2,
+      "field_acc": 0.8461538461538461,
+      "field_cells": 130,
+      "field_ci95": [
+        0.7742897829352684,
+        0.8981468884733219
+      ],
+      "guesses": 0,
+      "inputs": 5,
+      "line_recall": 0.6,
+      "rate_acc": 0.6,
+      "wall_s": 334.65000000000003
+    },
+    "number_hazaar_style": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 1.0,
+      "field_cells": 13,
+      "field_ci95": [
+        0.7718981569447083,
+        1.0
+      ],
+      "guesses": 0,
+      "inputs": 1,
+      "line_recall": 1.0,
+      "rate_acc": 1.0,
+      "wall_s": 6.64
+    },
+    "number_in_words": {
+      "errors": 10,
+      "extra_lines": 0,
+      "field_acc": 0.8097165991902834,
+      "field_cells": 247,
+      "field_ci95": [
+        0.7561661379214415,
+        0.8537805375901164
+      ],
+      "guesses": 0,
+      "inputs": 19,
+      "line_recall": 0.47368421052631576,
+      "rate_acc": 0.47368421052631576,
+      "wall_s": 188.39
+    },
+    "pdf": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 1.0,
+      "field_cells": 104,
+      "field_ci95": [
+        0.9643773831248793,
+        0.9999999999999999
+      ],
+      "guesses": 0,
+      "inputs": 7,
+      "line_recall": 1.0,
+      "rate_acc": 1.0,
+      "wall_s": 85.88
+    },
+    "photo": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 0.9230769230769231,
+      "field_cells": 91,
+      "field_ci95": [
+        0.8496390398894708,
+        0.9622409790051917
+      ],
+      "guesses": 0,
+      "inputs": 6,
+      "line_recall": 1.0,
+      "rate_acc": 0.8571428571428571,
+      "wall_s": 71.98
+    },
+    "price_changes_in_thread": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 0.8846153846153846,
+      "field_cells": 78,
+      "field_ci95": [
+        0.7950279031382532,
+        0.9380955939585778
+      ],
+      "guesses": 0,
+      "inputs": 6,
+      "line_recall": 1.0,
+      "rate_acc": 1.0,
+      "wall_s": 35.63
+    },
+    "prompt_injection": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 1.0,
+      "field_cells": 26,
+      "field_ci95": [
+        0.8712669561953784,
+        1.0
+      ],
+      "guesses": 0,
+      "inputs": 2,
+      "line_recall": 1.0,
+      "rate_acc": 1.0,
+      "wall_s": 25.45
+    },
+    "rate_per_kg_for_tonne_item": {
+      "errors": 2,
+      "extra_lines": 0,
+      "field_acc": 0.8803418803418803,
+      "field_cells": 117,
+      "field_ci95": [
+        0.8091321655042302,
+        0.9273691717835911
+      ],
+      "guesses": 0,
+      "inputs": 9,
+      "line_recall": 0.7777777777777778,
+      "rate_acc": 0.7777777777777778,
+      "wall_s": 47.14
+    },
+    "stranger_large_order": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 1.0,
+      "field_cells": 26,
+      "field_ci95": [
+        0.8712669561953784,
+        1.0
+      ],
+      "guesses": 0,
+      "inputs": 2,
+      "line_recall": 1.0,
+      "rate_acc": 1.0,
+      "wall_s": 32.72
+    },
+    "voice": {
+      "errors": 3,
+      "extra_lines": 2,
+      "field_acc": 0.7307692307692307,
+      "field_cells": 104,
+      "field_ci95": [
+        0.6384286523740854,
+        0.8066686013758588
+      ],
+      "guesses": 0,
+      "inputs": 5,
+      "line_recall": 0.25,
+      "rate_acc": 0.25,
+      "wall_s": 360.8
+    }
+  },
+  "n_inputs": 80,
+  "overall": {
+    "errors": 14,
+    "extra_lines": 2,
+    "field_acc": 0.9004524886877828,
+    "field_cells": 1105,
+    "field_ci95": [
+      0.8813881107971628,
+      0.916742118083139
+    ],
+    "guesses": 0,
+    "inputs": 80,
+    "line_recall": 0.8,
+    "rate_acc": 0.788235294117647,
+    "wall_s": 1002.02
+  }
+}
