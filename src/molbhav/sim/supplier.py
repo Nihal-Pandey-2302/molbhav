@@ -125,12 +125,13 @@ class Supplier:
     freight: str = "included"
     advance_pct: float = 0.0
     credit_days: int = 0
-    fmt: str = "text"  # text | pdf | photo   (voice falls back to text in v0)
+    fmt: str = "text"  # text | pdf | photo | voice (voice only for hi and mr, else text)
     backend: str = "scripted"  # scripted | claude-cli | anthropic
     out_dir: Path | None = None
     seed: int = 0
     run_id: str = "sim"
     params: dict = field(default_factory=dict)
+    last_text: str = ""  # the wording of the latest reply, even when it was sent as pdf/photo/voice
 
     def __post_init__(self) -> None:
         if isinstance(self.persona, str):
@@ -315,17 +316,19 @@ class Supplier:
         if text is None or not self._valid(text, f):
             text = self._template(f)
         assert self._valid(text, f), "template broke the floor rule"  # code bug, not model
+        self.last_text = text
         n_prior = sum(1 for m in thread if _role_of(m) == "supplier")
         ts = ts or datetime(2026, 12, 2, 10, 0, tzinfo=IST) + timedelta(
             minutes=45 * n_prior + (180 if self.params.get("delay_first") else 5))
         mid = f"{self.supplier_id}-{self.sku}-r{n_prior + 1}"
         tid = f"T-{self.supplier_id}-{self.sku}"
         kind, raw_path, raw_text = "text", None, text
-        if self.fmt in ("pdf", "photo") and f["outcome"] != "wait":
+        fmt = "text" if (self.fmt == "voice" and self.lang not in ("hi", "mr")) else self.fmt
+        if fmt in ("pdf", "photo", "voice") and f["outcome"] != "wait":
             out = Path(self.out_dir or tempfile.mkdtemp(prefix="molbhav-sim-"))
             out.mkdir(parents=True, exist_ok=True)
             raw_path, raw_text = self._render(out, mid, f, text), None
-            kind = self.fmt
+            kind = fmt
         return InboundMessage(msg_id=mid, thread_id=tid, supplier_id=self.supplier_id,
                               ts=ts.isoformat(), kind=kind, raw_path=raw_path,  # type: ignore[arg-type]
                               raw_text=raw_text, text=None if kind != "text" else text,
@@ -334,6 +337,13 @@ class Supplier:
     def _render(self, out: Path, mid: str, f: dict, text: str) -> str:
         from molbhav.world import render
 
+        if self.fmt == "voice":
+            from molbhav.world.numwords import spoken
+
+            p = out / f"{mid}.ogg"
+            render.render_voice(p, spoken(text, self.lang), self.lang,
+                                self.seed or abs(hash(mid)) % 10000)
+            return str(p)
         if self.fmt == "pdf":
             p = out / f"{mid}.pdf"
             terms = [text]

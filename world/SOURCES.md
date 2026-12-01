@@ -55,3 +55,16 @@ digit on purpose).
 - **PDFs:** reportlab (BSD).
 - Every input is flagged `synthetic: true` in `labels.json`. A real photo or recording replaces
   one by adding it with `synthetic: false`.
+
+## Voice licence decision (coordinator, 2026-12-02 00:20)
+
+- Marathi audio (L17, L19 and simulator Marathi voice replies) is **CC BY-SA 4.0**, voice model
+  `mr_IN-google-medium`, data OpenSLR 64 (https://openslr.org/64/), synthesised with Piper
+  (https://github.com/OHF-Voice/piper1-gpl , model hosted at rhasspy/piper-voices on Hugging
+  Face). Attribution: "Marathi TTS: Google/OpenSLR 64 voice via Piper, CC BY-SA 4.0".
+- Hindi audio (L18, L20, simulator Hindi voice replies) uses `hi_IN-pratham-medium`
+  (CC BY-NC-SA 4.0): **dev only, not for shipping**. Replace with AI4Bharat Indic Parler-TTS
+  (Apache 2.0, gated; needs HF_TOKEN) or real recordings before Fri 2026-12-04:
+  `uv run --group tts molbhav world voices --engine parler` (prints what is missing; not yet run).
+  Each voice label records engine and licence in `labels.json` under `tts`.
+- Simulator voice replies speak numbers as words (`src/molbhav/world/numwords.py`).

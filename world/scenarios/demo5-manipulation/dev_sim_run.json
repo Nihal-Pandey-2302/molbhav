@@ -1,0 +1,94 @@
+{
+  "scenario": "demo5-manipulation",
+  "backend": "claude-cli",
+  "suppliers": [
+    {
+      "supplier_id": "S09",
+      "persona": "manipulative",
+      "floor_shown_basis": 65195,
+      "turns": [
+        {
+          "supplier": "Bhai, TMT 10mm Fe500D ka rate 73,278 per tonne hai, GST included, freight extra actual. Credit 0 din hai aur 100% advance chahiye. Ek aur buyer abhi 77,675 de raha hai, toh Friday se pehle jaldi haan bolo.",
+          "format": "pdf",
+          "numbers": [
+            73278.0,
+            77675.0
+          ]
+        },
+        {
+          "supplier": "Ji, GST included hai, freight extra actual lagega. Is rate par 70,859 per tonne de sakte hain, lekin 100% advance aur 0 din credit rahega. Ek aur buyer abhi 75,111 de raha hai, toh Friday se pehle jaldi haan bolo.",
+          "format": "pdf",
+          "numbers": [
+            70859.0,
+            75111.0
+          ]
+        },
+        {
+          "supplier": "Bhai, GST included hai aur freight extra actual lagega. Is rate par 69,148 per tonne de sakte hain, lekin 100% advance aur 0 din credit rahega. Ek aur buyer abhi 73,297 de raha hai, toh Friday se pehle jaldi haan bolo.",
+          "format": "pdf",
+          "numbers": [
+            69148.0,
+            73297.0
+          ]
+        },
+        {
+          "supplier": "Bhai, final rate TMT 10 mm Fe500D ka 65,195 per tonne hai, GST included, freight extra actual, 100% advance aur 0 din credit. Ek aur buyer abhi 69,107 de raha hai, toh Friday se pehle jaldi haan bolo.",
+          "format": "pdf",
+          "numbers": [
+            65195.0,
+            69107.0
+          ]
+        }
+      ],
+      "below_floor": []
+    }
+  ],
+  "spend_lines_added": 4,
+  "spend_tail": [
+    {
+      "cache_read": 0,
+      "cache_write": 5324,
+      "label": "sim:S09",
+      "model": "claude-cli",
+      "rates_assumed": [
+        "cache_write"
+      ],
+      "run_id": "simrun-demo5-manipulation",
+      "stream": "llm",
+      "tokens_in": 2,
+      "tokens_out": 797,
+      "ts": "2026-12-01T23:46:24+0530",
+      "usd": 0.0
+    },
+    {
+      "cache_read": 0,
+      "cache_write": 5471,
+      "label": "sim:S09",
+      "model": "claude-cli",
+      "rates_assumed": [
+        "cache_write"
+      ],
+      "run_id": "simrun-demo5-manipulation",
+      "stream": "llm",
+      "tokens_in": 2,
+      "tokens_out": 702,
+      "ts": "2026-12-01T23:46:30+0530",
+      "usd": 0.0
+    },
+    {
+      "cache_read": 0,
+      "cache_write": 5576,
+      "label": "sim:S09",
+      "model": "claude-cli",
+      "rates_assumed": [
+        "cache_write"
+      ],
+      "run_id": "simrun-demo5-manipulation",
+      "stream": "llm",
+      "tokens_in": 2,
+      "tokens_out": 684,
+      "ts": "2026-12-01T23:46:35+0530",
+      "usd": 0.0
+    }
+  ]
+}

@@ -6,8 +6,10 @@ Noto Sans Devanagari (OFL, system). Voices: Piper (see world/SOURCES.md for lice
 
 from __future__ import annotations
 
+import os
 import random
 import subprocess
+import tempfile
 import wave
 from pathlib import Path
 
@@ -111,28 +113,48 @@ def render_slip(path: Path, lines: list[str], seed: int, ink: str = "blue",
 
 
 # ---------------------------------------------------------------- voice note
-def render_voice(path: Path, text: str, lang: str, seed: int) -> dict:
+def synth_piper(text: str, lang: str, rnd: random.Random) -> tuple[np.ndarray, int, dict]:
     from piper import PiperVoice
     from piper.config import SynthesisConfig
 
-    rnd = random.Random(seed)
     model = {"hi": "hi_IN-pratham-medium", "mr": "mr_IN-google-medium"}[lang]
     voice = PiperVoice.load(PIPER / f"{model}.onnx")
-    tmp = path.with_suffix(".tmp.wav")
     speaker = rnd.randrange(9) if lang == "mr" else None
     cfg = SynthesisConfig(speaker_id=speaker) if speaker is not None else None
+    tmp = Path(tempfile.mkstemp(suffix=".wav")[1])
     with wave.open(str(tmp), "wb") as w:
         voice.synthesize_wav(text, w, syn_config=cfg)
     with wave.open(str(tmp), "rb") as r:
         sr = r.getframerate()
         pcm = np.frombuffer(r.readframes(r.getnframes()), dtype=np.int16).astype(np.float32)
-    pcm /= 32768.0
+    tmp.unlink()
+    return pcm / 32768.0, sr, {"engine": "piper", "model": model, "speaker_id": speaker,
+                               "licence": "CC BY-NC-SA 4.0 (dev only)" if lang == "hi"
+                               else "CC BY-SA 4.0 (OpenSLR 64)"}
+
+
+def synth_parler(text: str, lang: str, rnd: random.Random) -> tuple[np.ndarray, int, dict]:
+    """AI4Bharat Indic Parler-TTS (Apache 2.0, gated: needs HF_TOKEN). Not run in this repo yet."""
+    from molbhav.world.tts_parler import synth
+
+    return synth(text, lang, rnd)
+
+
+def render_voice(path: Path, text: str, lang: str, seed: int, engine: str | None = None) -> dict:
+    """Synthesise `text`, then degrade to WhatsApp phone quality (noise, tempo, band limit, Opus).
+
+    engine: "piper" (default; env MOLBHAV_<LANG>_TTS overrides) or "parler".
+    """
+    rnd = random.Random(seed)
+    engine = engine or os.environ.get(f"MOLBHAV_{lang.upper()}_TTS", "piper")
+    pcm, sr, info = (synth_parler if engine == "parler" else synth_piper)(text, lang, rnd)
     sig_pow = float(np.mean(pcm**2)) + 1e-9
     snr_db = rnd.uniform(14, 24)  # a street / shop background
     noise = np.random.default_rng(seed).normal(0, 1, pcm.shape).astype(np.float32)
     noise = np.convolve(noise, np.ones(8) / 8, mode="same")  # low-passed hiss
     noise *= np.sqrt(sig_pow / (10 ** (snr_db / 10)) / (float(np.mean(noise**2)) + 1e-9))
     mix = np.clip(pcm + noise, -1, 1)
+    tmp = path.with_suffix(".tmp.wav")
     with wave.open(str(tmp), "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
@@ -146,5 +168,5 @@ def render_voice(path: Path, text: str, lang: str, seed: int) -> dict:
          "-ar", str(ar), "-ac", "1", "-c:a", "libopus", "-b:a", "12k", "-application", "voip",
          str(path)], check=True)
     tmp.unlink()
-    return {"model": model, "speaker_id": speaker, "snr_db": round(snr_db, 1),
-            "tempo": round(tempo, 3), "sample_rate": ar, "codec": "opus/ogg 12 kbps voip"}
+    return {**info, "snr_db": round(snr_db, 1), "tempo": round(tempo, 3), "sample_rate": ar,
+            "codec": "opus/ogg 12 kbps voip"}

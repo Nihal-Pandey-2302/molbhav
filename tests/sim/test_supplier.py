@@ -68,3 +68,20 @@ def test_from_world_and_hidden_floor_is_below_opening():
     assert s.floor < s.opening
     r = s.reply([{"role": "buyer", "text": "12 mm rate?"}], ts=None)
     assert r.supplier_id == "S02" and r.kind == "photo"
+
+
+def test_number_words():
+    from molbhav.world.numwords import spoken, words
+
+    assert words(55500, "hi") == "पचपन हज़ार पाँच सौ"
+    assert words(420, "mr") == "चारशे वीस"
+    assert "18" not in spoken("+ 18% जीएसटी 55,800", "hi")
+
+
+def test_voice_reply_hi_and_mr(tmp_path):
+    for lang in ("hi", "mr"):
+        r = mk("firm", lang, fmt="voice", out_dir=tmp_path).reply(
+            [{"role": "buyer", "text": "rate?"}])
+        assert r.kind == "voice" and r.raw_path.endswith(".ogg")
+    en = mk("firm", "en", fmt="voice", out_dir=tmp_path).reply([{"role": "buyer", "text": "rate?"}])
+    assert en.kind == "text"
