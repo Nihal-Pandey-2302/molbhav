@@ -62,9 +62,9 @@ def run(args) -> int:
     out = ROOT / "bench/results" / run_id / sid
     use_real = args.sie == "real"
     if use_real:
-        from molbhav.negotiate.adapters import SieIntake, SieMatcher, sie_guard
-
         import os
+
+        from molbhav.negotiate.adapters import SieIntake, SieMatcher, sie_guard
 
         os.environ.setdefault("MOLBHAV_READ_STRICT", "1")  # cache only: a miss is an error
         intake = SieIntake(lang_hints={sid_: s.lang for sid_, s in world.suppliers.items()})
