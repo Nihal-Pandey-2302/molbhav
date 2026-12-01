@@ -42,6 +42,7 @@ class Thread:
     counters: int = 0
     asks: int = 0
     asked: dict = field(default_factory=dict)  # field -> times we asked about it
+    cited: list = field(default_factory=list)  # competing prices we quoted to this supplier
     redrafts: int = 0
     last_rules: list[str] = field(default_factory=list)
     history: list[dict] = field(default_factory=list)  # {"from": "supplier"|"buyer", "text"} (baseline)

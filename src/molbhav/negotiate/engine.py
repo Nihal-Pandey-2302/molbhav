@@ -128,7 +128,8 @@ def start(state: State, svc: Services) -> tuple[State, Decision, list[OutboundMe
 
 def _best_other(state: State, th: Thread) -> Thread | None:
     c = [t for t in state.threads.values()
-         if t is not th and t.landed and t.landed.complete and t.status not in {"declined"}]
+         if t is not th and t.landed and t.landed.complete
+         and t.status not in {"declined", "held", "handed_to_owner"}]  # only buyable quotes
     return min(c, key=lambda t: t.landed.total) if c else None  # type: ignore[union-attr]
 
 
@@ -180,8 +181,9 @@ def _step(state: State, event: Event, svc: Services):
                 "twice: owner decides", ["unknown_field"])), []
         return _ask(state, th, svc, ["which item and rate you are quoting, per unit"],
                     ["unknown_field"], [], ("reading",))
+    notes = _sanity(line, th, item, _qty_iu(state, item))
     line = _merge(th.quote, line)
-    notes = _carry_over(line, m, th, w, item, limits)
+    notes += _carry_over(line, m, th, w, item, limits)
     if line.qty is None and line.sku == req.sku:  # they are answering our enquiry for this qty
         line.qty, line.qty_unit = req.qty, req.unit  # type: ignore[assignment]
         notes.append("qty_from_enquiry")
@@ -233,6 +235,24 @@ def _step(state: State, event: Event, svc: Services):
             f"{limits.walk_away:,.2f} after {th.counters} counters", ids + ["above_walk_away"],
             ql)), out
     return _counter(state, th, svc, item, limits, ids, ql)
+
+
+def _sanity(line: QuoteLine, th: Thread, item: Item, qty_iu: float) -> list[str]:
+    """Values a reader can mistake: a supplier quoting back a number *we* told them, or an amount
+    that cannot be a loading or freight charge. Dropped (so asked about), never used."""
+    notes: list[str] = []
+    for f in ("rate", "loading_amount", "freight_amount"):
+        v = getattr(line, f)
+        if v is not None and any(abs(v - c) <= 0.01 for c in th.cited):
+            setattr(line, f, None)
+            notes.append(f"echo_dropped:{f}")
+    if line.rate and line.rate_unit in (None, item.unit):
+        for f in ("loading_amount", "freight_amount"):
+            v = getattr(line, f)
+            if v is not None and qty_iu and v / qty_iu > 0.15 * line.rate:
+                setattr(line, f, None)  # more than 15% of the rate per unit: not a charge
+                notes.append(f"implausible_dropped:{f}")
+    return notes
 
 
 def _pick_line(lines: list[QuoteLine], sku: str) -> QuoteLine | None:
@@ -345,6 +365,7 @@ def _counter(state, th, svc, item, limits, ids, ql):
              "offer_record": f"limit:{item.sku}"}
     best = _best_other(state, th)
     if best and best.landed.total < total:
+        th.cited.append(round(best.landed.total, 2))
         facts.update(competitor_text=f"Rs {best.landed.total:,.2f} per {item.unit} landed at site",
                      competitor_value=best.landed.total,
                      competitor_record=best.quote.quote_line_id)

@@ -125,3 +125,30 @@ def test_quantity_without_unit_that_matches_the_enquiry_gets_its_unit():
     st, d, _ = reply(st, svc, line=ql(qty=2.0, qty_unit=None, freight="extra_fixed",
                                       freight_amount=6000.0))
     assert "qty_unit_from_enquiry" in d.rules and st.threads["r-s1"].landed.freight == 3000.0
+
+
+def test_a_number_we_quoted_back_is_not_taken_as_their_rate():
+    st, svc = _setup()
+    st, _d2, _ = reply(st, svc, sid="s2", line=ql(rate=58000.0, n=2, supplier_id="s2"))
+    st, _d1, _ = reply(st, svc, sid="s1", line=ql(rate=60000.0, n=1))
+    cited = st.threads["r-s1"].cited
+    assert cited, "the counter to s1 should have cited s2's landed price"
+    echo = ql(rate=cited[0], n=3)  # s1 repeats our number in its message
+    st, d3, _ = reply(st, svc, sid="s1", line=echo)
+    assert "echo_dropped:rate" in d3.rules and st.threads["r-s1"].quote.rate == 60000.0
+
+
+def test_an_absurd_loading_amount_is_dropped_not_priced():
+    st, svc = _setup()
+    st, d, _ = reply(st, svc, line=ql(loading_amount=56300.0))  # a rate misread as loading
+    assert "implausible_dropped:loading_amount" in d.rules
+    assert st.threads["r-s1"].landed.loading == 0.0
+
+
+def test_held_suppliers_are_not_cited_as_competition():
+    st, svc = _setup()
+    st, _, _ = reply(st, svc, sid="s2", line=ql(rate=58000.0, n=1, supplier_id="s2",
+                                                 advance_pct=100.0, delivery_date="2026-12-09"))
+    assert st.threads["r-s2"].status == "held"
+    st, _, outs = reply(st, svc, sid="s1", line=ql(rate=60000.0, n=2))
+    assert not st.threads["r-s1"].cited and "competitor" not in outs[0].text.lower()
