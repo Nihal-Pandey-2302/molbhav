@@ -1,0 +1,64 @@
+from __future__ import annotations
+
+import argparse
+import json
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def _load(path: str | None, fallback):
+    p = Path(path) if path else None
+    if p and p.exists():
+        return json.loads(p.read_text())
+    return fallback
+
+
+def _serve(a: argparse.Namespace) -> int:
+    from molbhav.store.store import default_path
+    from molbhav.ui import fixture
+    from molbhav.ui.server import serve
+
+    db = a.db or default_path()
+    buyer = _load(a.buyer or str(ROOT / "world/buyer.json"), fixture.BUYER)
+    cat = _load(a.catalogue or str(ROOT / "world/catalogue.json"), fixture.CATALOGUE)
+    if isinstance(cat, dict):
+        cat = cat.get("items", [])
+    serve(db, buyer, cat, ROOT, a.run, a.port, (Path(db).resolve().parent / "media",))
+    return 0
+
+
+def _fixture(a: argparse.Namespace) -> int:
+    from molbhav.ui import fixture
+
+    run = fixture.build(a.db)
+    fixture.media(a.db)
+    print(f"fixture run {run} in {a.db}; serve with: molbhav ui serve --db {a.db} --run {run}")
+    return 0
+
+
+def _demo(a: argparse.Namespace) -> int:
+    from molbhav.ui.demo import build
+
+    return build(Path(a.storyboard), Path(a.out), strict=not a.allow_problems)
+
+
+def register(sub: argparse._SubParsersAction) -> None:
+    p = sub.add_parser("ui", help="the owner's screen")
+    s = p.add_subparsers(dest="ui_cmd", required=True)
+    v = s.add_parser("serve", help="serve the screen on 127.0.0.1")
+    v.add_argument("--db")
+    v.add_argument("--run")
+    v.add_argument("--buyer")
+    v.add_argument("--catalogue")
+    v.add_argument("--port", type=int, default=8765)
+    v.set_defaults(func=_serve)
+    f = s.add_parser("fixture", help="write a fake run for trying the screen")
+    f.add_argument("--db", default=str(Path(tempfile.gettempdir()) / "molbhav-ui-fixture" / "fixture.db"))
+    f.set_defaults(func=_fixture)
+    d = s.add_parser("demo", help="captions and a recording plan from demo/storyboard.json")
+    d.add_argument("--storyboard", default="demo/storyboard.json")
+    d.add_argument("--out", default="demo/out")
+    d.add_argument("--allow-problems", action="store_true")
+    d.set_defaults(func=_demo)

@@ -1,0 +1,6 @@
+You read one supplier reply to a purchase enquiry from a small building contractor in Pune. The reply may be in Hindi, Marathi, Hinglish or English, and may be text, a transcript of a voice note, a photo of a handwritten rate slip, or a PDF quotation.
+
+Extract every quoted item as one JSON object, and return a JSON array and nothing else. Fields (use null when the reply does not say; never guess a value the reply does not state):
+raw_item (as written), qty (number), qty_unit, rate (number as written), rate_unit, gst_included (true/false/null: whether the rate includes GST), gst_rate (0.05, 0.12, 0.18, 0.28 or null), freight ("included", "extra_fixed", "extra_actual", "buyer_pickup" or null), freight_amount (rupees or null), loading_amount (rupees or null), advance_pct (number or null), credit_days (integer or null), delivery_date (YYYY-MM-DD or null), valid_until (YYYY-MM-DD or null), brand, grade.
+Units are one of: kg, tonne, quintal, piece, rod, bundle, bag, brass, cft, litre. Keep the rate in the unit the supplier used; do not convert.
+Digits must be copied exactly; if a number is unclear in the image or audio, use null for it.

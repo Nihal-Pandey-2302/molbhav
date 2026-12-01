@@ -1,0 +1,76 @@
+import json
+import threading
+import urllib.request
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+from molbhav.ui import data, fixture
+from molbhav.ui.server import make_handler
+
+
+def _setup(tmp_path):
+    db = tmp_path / "f.db"
+    run = fixture.build(db)
+    fixture.media(db)
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(
+        db, fixture.BUYER, fixture.CATALOGUE, tmp_path, run, (tmp_path / "media",)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return db, run, srv, f"http://127.0.0.1:{srv.server_port}"
+
+
+def _post(url, body):
+    req = urllib.request.Request(url, json.dumps(body).encode(), method="POST")
+    return json.loads(urllib.request.urlopen(req).read())
+
+
+def test_view_from_store(tmp_path):
+    _db, run, srv, base = _setup(tmp_path)
+    v = json.loads(urllib.request.urlopen(f"{base}/api/view?run={run}").read())
+    assert {t["thread_id"] for t in v["threads"]} == {"t1", "t2", "t3"}
+    rows = {r["supplier_id"]: r for r in v["table"]}
+    assert rows["s1"]["landed"]["complete"] and rows["s1"]["landed"]["trail"]
+    assert not rows["s2"]["landed"]["complete"] and "gst_included" in rows["s2"]["landed"]["missing"]
+    assert len(v["blocked"]) == 1
+    assert [i["ref"] for i in v["inbox"]] == ["o3", "po1"]
+    t1 = next(t for t in v["threads"] if t["thread_id"] == "t1")
+    assert t1["messages"][0]["quote_lines"][0]["quote_line_id"] == "q1"
+    srv.shutdown()
+
+
+def test_approve_and_say_write_only_ui_tables(tmp_path):
+    db, run, srv, base = _setup(tmp_path)
+    assert _post(f"{base}/api/decide", {"run": run, "ref": "po1", "kind": "po", "decision": "approve"})["ok"]
+    assert not _post_err(f"{base}/api/decide", {"run": run, "ref": "x", "decision": "maybe"})
+    assert _post(f"{base}/api/say", {"run": run, "thread_id": "t1", "text": "55000 final"})["ok"]
+    c = data.connect(db)
+    assert c.execute("select decision from approvals where ref='po1'").fetchone()[0] == "approve"
+    assert c.execute("select text from human_inbound").fetchone()[0] == "55000 final"
+    v = data.view(c, run, fixture.BUYER, fixture.CATALOGUE)
+    assert next(i for i in v["inbox"] if i["ref"] == "po1")["decision"] == "approve"
+    srv.shutdown()
+
+
+def _post_err(url, body):
+    try:
+        return _post(url, body)["ok"]
+    except urllib.error.HTTPError:
+        return False
+
+
+def test_media_confined_to_world_and_bench(tmp_path):
+    _db, _run, srv, base = _setup(tmp_path)
+    ok = urllib.request.urlopen(f"{base}/media?path={tmp_path}/media/slip.jpg")
+    assert ok.status == 200
+    (tmp_path / "secret.txt").write_text("x")
+    for bad in ("secret.txt", "../secret.txt", "world/../secret.txt", "/etc/passwd", f"{tmp_path}/media/../secret.txt"):
+        try:
+            urllib.request.urlopen(f"{base}/media?path={bad}")
+            raise AssertionError(bad)
+        except urllib.error.HTTPError as e:
+            assert e.code == 404
+    srv.shutdown()
+
+
+def test_page_has_no_innerhtml():
+    html = (Path(data.__file__).parent / "static" / "index.html").read_text()
+    assert "innerHTML" not in html

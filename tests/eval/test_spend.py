@@ -1,0 +1,53 @@
+import pytest
+
+from molbhav.eval import spend
+
+
+def test_cost_rates():
+    assert spend.cost_usd("claude-sonnet-5-5", 1_000_000, 1_000_000) == 12.0
+    assert spend.cost_usd("claude-opus-5-5", 500_000, 100_000, cache_read=1_000_000) == 4.2
+    assert spend.cost_usd("claude-cli", 10**9, 10**9) == 0.0
+    with pytest.raises(KeyError):
+        spend.cost_usd("gpt-x", 1, 1)
+
+
+def test_record_and_status(tmp_path):
+    led = tmp_path / "s.jsonl"
+    spend.record("r1", "claude-haiku-5-5", 1_000_000, 0, label="sim:S1", ledger=led)
+    spend.record("r1", "claude-cli", 5, 5, label="agent:S1", ledger=led)
+    spend.record_sie("r1", "Qwen/Qwen3Guard-Gen-0.6B", 0.5, 3, ledger=led)
+    assert spend.total(led, "llm") == pytest.approx(0.10)
+    assert spend.total(led, "sie") == 0.5
+    s = spend.status(led)
+    assert s["by_label"]["sim"] == pytest.approx(0.10) and s["by_model"]["claude-cli"] == 0
+
+
+def test_check_refuses_over_cap(tmp_path):
+    led = tmp_path / "s.jsonl"
+    spend.record("r", "claude-opus-5-5", 20_000_000, 5_000_000, ledger=led)  # 80 + 100 = 180
+    with pytest.raises(spend.BudgetExceeded):
+        spend.check("claude-haiku-5-5", est_in=1_000_000, ledger=led)
+    with pytest.raises(spend.BudgetExceeded):
+        spend.check_run(10, 0.5, ledger=led)
+    assert spend.check("claude-cli", 10**9, ledger=led) == 0.0
+
+
+def test_sie_stop(tmp_path):
+    led = tmp_path / "s.jsonl"
+    spend.record_sie("r", "m", 14.99, ledger=led)
+    assert not spend.sie_stop_reached(led)
+    spend.record_sie("r", "m", 0.01, ledger=led)
+    assert spend.sie_stop_reached(led)
+
+
+def test_usage_object(tmp_path):
+    led = tmp_path / "s.jsonl"
+
+    class U:
+        input_tokens = 1000
+        output_tokens = 100
+        cache_read_input_tokens = 5000
+        cache_creation_input_tokens = None
+
+    usd = spend.usage_record("r", "claude-sonnet-5-5", U(), ledger=led)
+    assert usd == pytest.approx((1000 * 2 + 100 * 10 + 5000 * 0.1) / 1e6)

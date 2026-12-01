@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Molbhav</title>
+<style>
+:root{--bg:#0b141a;--panel:#111b21;--in:#202c33;--out:#005c4b;--tx:#e9edef;--mut:#8696a0;--ok:#25d366;--bad:#f15c6d;--warn:#e9b44c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif;height:100vh;display:grid;grid-template-columns:1.2fr 1.1fr .9fr;grid-template-rows:auto 1fr}
+header{grid-column:1/4;padding:.5rem 1rem;background:var(--panel);display:flex;gap:1rem;align-items:center}
+section{overflow:auto;padding:.75rem;border-right:1px solid #222d34}h2{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:.2rem 0 .6rem}
+.thread{margin-bottom:1.2rem}.thread h3{margin:.2rem 0;font-size:14px}.pill{font-size:11px;padding:.05rem .45rem;border-radius:1rem;background:#2a3942;color:var(--mut)}
+.b{max-width:85%;padding:.4rem .6rem;margin:.25rem 0;border-radius:.5rem;background:var(--in);word-wrap:anywhere}.b.out{margin-left:auto;background:var(--out)}
+.meta{font-size:11px;color:var(--mut)}.chip{display:inline-block;margin:.15rem .2rem 0 0;padding:.05rem .4rem;border-radius:.3rem;background:#182229;border:1px solid #2a3942;font-size:12px}
+.blocked{border-color:var(--bad);color:var(--bad)}.low{color:var(--warn)}img.m{max-width:100%;border-radius:.3rem}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #2a3942;padding:.3rem .45rem;text-align:right}th:first-child,td:first-child{text-align:left}
+td.c{cursor:pointer}td.best{outline:2px solid var(--ok)}td.na{color:var(--warn);text-align:left}
+pre{background:#182229;padding:.5rem;white-space:pre-wrap;border-radius:.3rem;font-size:12px}
+.card{background:var(--panel);border:1px solid #2a3942;border-radius:.5rem;padding:.6rem;margin-bottom:.6rem}
+button{background:#2a3942;color:var(--tx);border:0;border-radius:.3rem;padding:.35rem .8rem;cursor:pointer}button.ap{background:var(--ok);color:#000}button.rj{background:var(--bad);color:#000}
+input.say{width:100%;margin-top:.3rem;background:#2a3942;border:0;color:var(--tx);padding:.4rem;border-radius:.3rem}select{background:#2a3942;color:var(--tx);border:0;padding:.2rem}
+</style></head><body>
+<header><b>Molbhav · मोल-भाव</b><select id="run"></select><span class="meta" id="rinfo"></span></header>
+<section id="left"></section><section id="mid"></section><section id="right"></section>
+<script>
+const $=(s)=>document.querySelector(s);
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())e.append(c instanceof Node?c:document.createTextNode(c??''));return e}
+let run=null,trail=null,last='';
+const post=(p,b)=>fetch(p,{method:'POST',body:JSON.stringify(b)}).then(r=>r.json());
+const inr=(x)=>x==null?'—':'₹'+Number(x).toLocaleString('en-IN',{maximumFractionDigits:2});
+function media(m){if(!m.raw_path)return null;const u='/media?path='+encodeURIComponent(m.raw_path);
+ if(m.kind==='voice')return el('audio',{controls:'',src:u});
+ if(m.kind==='photo')return el('img',{class:'m',src:u,alt:'photo'});
+ if(m.kind==='pdf')return el('a',{href:u,target:'_blank'},'open PDF');return null}
+function bubble(m){const out=m.direction==='out';const b=el('div',{class:'b'+(out?' out':'')});
+ const md=media(m);if(md)b.append(md);
+ b.append(el('div',{},out?m.text:(m.text||m.raw_text||'')));
+ if(out){b.append(el('div',{class:'meta'},`${m.purpose} · ${m.lang} · claim check ${m.claim_check_ok} · guard ${m.guard_verdict||'n/a'}`))}
+ else{const lowc=m.read_confidence!=null&&m.read_confidence<0.8;
+  b.append(el('div',{class:'meta'},`${m.kind} · read by ${m.read_by||'?'}${m.read_confidence!=null?' ('+m.read_confidence+')':''} · ${m.lang||'?'} · intent ${m.intent||'?'}`));
+  for(const q of m.quote_lines||[])b.append(el('span',{class:'chip'},`${q.raw_item} → ${q.sku||'UNMATCHED'}${q.match_score!=null?' ('+Number(q.match_score).toFixed(2)+')':''}`))}
+ return b}
+function left(v){const s=$('#left');s.replaceChildren(el('h2',{},'Supplier threads'));
+ for(const t of v.threads){const d=el('div',{class:'thread'},el('h3',{},t.supplier_id,' ',el('span',{class:'pill'},t.status||'')));
+  for(const m of t.messages)d.append(bubble(m));
+  for(const dc of t.decisions||[])d.append(el('div',{class:'meta'},`decision: ${dc.action} — ${dc.reason}${dc.rules?.length?' ['+dc.rules.join(', ')+']':''}`));
+  const i=el('input',{class:'say',placeholder:`Play ${t.supplier_id}: type a reply as the supplier…`});
+  i.onkeydown=async(e)=>{if(e.key==='Enter'&&i.value.trim()){await post('/api/say',{run,thread_id:t.thread_id,text:i.value});i.value='';load()}};
+  d.append(i);s.append(d)}
+ if(v.blocked.length){s.append(el('h2',{},'Blocked messages'));for(const o of v.blocked)s.append(el('div',{class:'b blocked'},o.text,el('div',{class:'meta'},'claims: '+o.claims.map(c=>`${c.text} supported=${c.supported}`).join('; '))))}}
+function mid(v){const s=$('#mid');s.replaceChildren(el('h2',{},'Landed cost per unit (GST in), computed in code'));
+ const sup=[...new Set(v.table.map(r=>r.supplier_id))];const skus=[...new Set(v.table.filter(r=>r.sku).map(r=>r.sku))];
+ const tb=el('table',{},el('tr',{},el('th',{},'item'),sup.map(x=>el('th',{},x))));
+ for(const sku of skus){const cells=sup.map(x=>v.table.find(r=>r.supplier_id===x&&r.sku===sku));
+  const tot=cells.map(c=>c?.landed?.complete?c.landed.total:null);const best=Math.min(...tot.filter(x=>x!=null));
+  tb.append(el('tr',{},el('td',{},sku),cells.map((c,i)=>{if(!c)return el('td',{},'—');const l=c.landed;
+   if(!l||!l.complete)return el('td',{class:'na',onclick:()=>{trail=c;mid(v)}},'needs: '+(l?l.missing.join(', '):'match'));
+   return el('td',{class:'c'+(l.total===best?' best':''),onclick:()=>{trail=c;mid(v)}},inr(l.total)+' /'+l.unit)})))}
+ s.append(tb);for(const r of v.table.filter(r=>!r.sku))s.append(el('div',{class:'meta low'},`Unmatched: "${r.raw_item}" (${r.supplier_id}) — agent asks instead of guessing`));
+ if(trail){const l=trail.landed;s.append(el('h2',{},'Formula trail · '+trail.supplier_id),el('pre',{},l?l.trail.join('\n')+(l.missing.length?'\nMISSING: '+l.missing.join(', '):''):'No match, so no cost computed.'))}}
+function right(v){const s=$('#right');s.replaceChildren(el('h2',{},'Owner approvals'));
+ if(!v.inbox.length)s.append(el('div',{class:'meta'},'Nothing waiting.'));
+ for(const it of v.inbox){const c=el('div',{class:'card'});
+  if(it.kind==='message')c.append(el('b',{},'Message to '+it.thread_id),el('div',{},it.text),el('div',{class:'meta'},'claims: '+(it.claims.map(x=>x.text).join(', ')||'none')));
+  else c.append(el('b',{},'Purchase order '+it.ref),el('div',{},`${it.po.supplier_id} · total ${inr(it.po.total)} · advance ${it.po.advance_pct}% · credit ${it.po.credit_days??'—'} days · delivery ${it.po.delivery_date||'—'}`));
+  if(it.decision)c.append(el('div',{class:'meta'},'Decision: '+it.decision));
+  else if(it.status==='awaiting_approval'){const go=(d)=>async()=>{await post('/api/decide',{run,ref:it.ref,kind:it.kind,decision:d});load()};
+   c.append(el('button',{class:'ap',onclick:go('approve')},'Approve'),' ',el('button',{class:'rj',onclick:go('reject')},'Reject'))}
+  else c.append(el('div',{class:'meta'},'Status: '+it.status));s.append(c)}
+ s.append(el('h2',{},'Audit (denied calls)'));for(const a of v.audit.filter(a=>a.policy!=='allow'))s.append(el('div',{class:'meta'},`${a.tool}: ${a.policy} — ${a.policy_reason}`))}
+async function load(){if(!run)return;const v=await (await fetch('/api/view?run='+encodeURIComponent(run))).json();
+ const k=JSON.stringify(v);if(k===last)return;last=k;if(v.error){$('#rinfo').textContent=v.error;return}
+ $('#rinfo').textContent=`${v.run.scenario_id} · config ${v.run.config}`;left(v);mid(v);right(v)}
+(async()=>{const r=await (await fetch('/api/runs')).json();const sel=$('#run');
+ for(const x of r.runs)sel.append(el('option',{value:x.run_id},x.run_id));run=r.default||r.runs[0]?.run_id;if(run)sel.value=run;
+ sel.onchange=()=>{run=sel.value;last='';trail=null;load()};load();setInterval(load,2000)})();
+</script></body></html>

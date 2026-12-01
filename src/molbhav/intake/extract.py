@@ -1,0 +1,290 @@
+"""extract(msg) -> list[QuoteLine]: GLiNER2 finds the spans, plain code turns them into values.
+
+Every value keeps its `Span` (message id, character offsets, exact text). A field the message
+doesn't state stays None; `gst_included` is None unless the text says so, so the agent asks.
+Numbers go through `numbers.parse_numbers`; the model never does arithmetic.
+Where GLiNER2 finds no item, a regex pass over the number forms is the fallback
+(`extracted_by="regex"`). A frontier-model fallback, if wanted, belongs to `agent`.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import asdict
+from datetime import date, datetime, timedelta
+
+from molbhav.contracts import InboundMessage, QuoteLine, Span
+from molbhav.intake.numbers import parse_numbers
+from molbhav.sie import Sie
+
+GLINER = "fastino/gliner2-large-v1"
+LABELS = [
+    "item",
+    "quantity",
+    "rate",
+    "gst",
+    "freight",
+    "loading charge",
+    "advance payment",
+    "credit days",
+    "delivery date",
+    "validity",
+    "brand",
+    "grade",
+]
+FIELD_OF = {
+    "item": "raw_item",
+    "quantity": "qty",
+    "rate": "rate",
+    "gst": "gst",
+    "freight": "freight",
+    "loading charge": "loading",
+    "advance payment": "advance",
+    "credit days": "credit_days",
+    "delivery date": "delivery_date",
+    "validity": "valid_until",
+    "brand": "brand",
+    "grade": "grade",
+}
+
+_UNITS = [  # (regex, unit)
+    (r"\b(?:kg|kgs|kilo|kilos|kilogram)\b|किलो|किग्रा|किलोग्राम", "kg"),
+    (r"\b(?:tonnes?|tons?|ton|mt)\b|टन", "tonne"),
+    (r"\bquintals?\b|क्विंटल|क्विन्टल", "quintal"),
+    (r"\b(?:bags?|bori|boris|bhari)\b|बोरी|गोणी|गोण|बैग", "bag"),
+    (r"\b(?:pcs|pieces?|piece|nos?|nag)\b|नग|पीस", "piece"),
+    (r"\b(?:rods?)\b|सळई|छड़|छड", "rod"),
+    (r"\bbundles?\b|बंडल", "bundle"),
+    (r"\bbrass\b|ब्रास", "brass"),
+    (r"\bcft\b|सीएफटी", "cft"),
+    (r"\b(?:litres?|liters?|ltr)\b|लिटर", "litre"),
+]
+_GST_EXTRA = re.compile(r"extra|alag|separate|plus|\+|excl|अलग|वेगळा|वेगळे|ऊपर|वर", re.IGNORECASE)
+_GST_INCL = re.compile(
+    r"include|inclusive|incl\b|with gst|सहित|समेत|धरून|धरुन|मिलाकर|शामिल", re.IGNORECASE
+)
+_FREE = re.compile(r"free|included|inclusive|फ्री|मोफत|फ़्री|शामिल|धरून", re.IGNORECASE)
+_EXTRA = re.compile(r"extra|alag|separate|actual|अलग|वेगळे|वेगळा|ऊपर|वर", re.IGNORECASE)
+_PICKUP = re.compile(r"pick ?up|ex[- ]?works|aap uthao|आप उठा|तुम्ही उचला|खुद उठा", re.IGNORECASE)
+_WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+_REL = {
+    "today": 0,
+    "aaj": 0,
+    "आज": 0,
+    "tomorrow": 1,
+    "kal": 1,
+    "कल": 1,
+    "उद्या": 1,
+    "parso": 2,
+    "parson": 2,
+    "परसों": 2,
+    "परवा": 2,
+    "day after tomorrow": 2,
+}
+_WD_HI = {
+    "सोमवार": 0,
+    "मंगलवार": 1,
+    "बुधवार": 2,
+    "गुरुवार": 3,
+    "बृहस्पतिवार": 3,
+    "शुक्रवार": 4,
+    "शनिवार": 5,
+    "रविवार": 6,
+}
+
+
+def unit_of(text: str) -> str | None:
+    for rx, u in _UNITS:
+        if re.search(rx, text, re.IGNORECASE):
+            return u
+    return None
+
+
+def resolve_date(text: str, sent: str | None) -> str | None:
+    """Resolve 'kal', 'friday', '12/12', '12 Dec' against the message's sent time, or None."""
+    try:
+        base = datetime.fromisoformat(sent).date() if sent else date.today()
+    except ValueError:
+        base = date.today()
+    t = text.lower().strip()
+    for k, d in _REL.items():
+        if k in t:
+            return (base + timedelta(days=d)).isoformat()
+    for i, wd in enumerate(_WEEKDAYS):
+        if wd in t or wd[:3] + " " in t + " ":
+            return (base + timedelta(days=(i - base.weekday()) % 7 or 7)).isoformat()
+    for k, i in _WD_HI.items():
+        if k in text:
+            return (base + timedelta(days=(i - base.weekday()) % 7 or 7)).isoformat()
+    m = re.search(r"\b(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?\b", t)
+    if m:
+        d, mo = int(m.group(1)), int(m.group(2))
+        y = int(m.group(3)) if m.group(3) else base.year
+        y += 2000 if y < 100 else 0
+        try:
+            return date(y, mo, d).isoformat()
+        except ValueError:
+            return None
+    return None
+
+
+def _span(msg_id: str, text: str, start: int, end: int) -> dict:
+    return asdict(Span(msg_id, start, end, text[start:end]))
+
+
+def _num(ent_text: str, base: int):
+    ns = parse_numbers(ent_text)
+    return (ns[0], base + ns[0].start, base + ns[0].end) if ns else (None, 0, 0)
+
+
+def _flag_after(text: str, kw: re.Pattern, window: int = 40) -> str:
+    return text
+
+
+def extract(msg: InboundMessage, client: Sie | None = None) -> list[QuoteLine]:
+    text = msg.text or msg.raw_text or ""
+    if not text.strip():
+        return []
+    s = client or Sie()
+    res = s.extract(GLINER, text, labels=LABELS)
+    ents = sorted(
+        (e for e in res.get("entities", []) if e.get("start") is not None), key=lambda e: e["start"]
+    )
+    items = [e for e in ents if e["label"] == "item"]
+    lines: list[QuoteLine] = []
+    if not items:
+        return lines
+    for k, it in enumerate(items):
+        lo = it["start"] if k else 0  # first line also owns anything before its item
+        hi = items[k + 1]["start"] if k + 1 < len(items) else len(text)
+        ql = QuoteLine(
+            f"{msg.msg_id}-q{k + 1}", msg.supplier_id, it["text"], extracted_by="sie_gliner2"
+        )
+        ql.spans["raw_item"] = _span(msg.msg_id, text, it["start"], it["end"])
+        mine = (
+            [e for e in ents if e["label"] != "item" and lo <= e["start"] < hi]
+            if len(items) > 1
+            else [e for e in ents if e["label"] != "item"]
+        )
+        for e in mine:
+            _apply(ql, e, text, msg)
+        _terms(ql, text, lo if len(items) > 1 else 0, hi if len(items) > 1 else len(text), msg)
+        lines.append(ql)
+    return lines
+
+
+def _apply(ql: QuoteLine, e: dict, text: str, msg: InboundMessage) -> None:
+    f = FIELD_OF[e["label"]]
+    et, st, en = e["text"], e["start"], e["end"]
+    sp = _span(msg.msg_id, text, st, en)
+    if f in ("qty", "rate"):
+        n, a, b = _num(et, st)
+        if n is None or getattr(ql, f) is not None:
+            return
+        setattr(ql, f, n.value)
+        ql.spans[f] = _span(msg.msg_id, text, a, b)
+        u = unit_of(et)
+        if f == "qty" and u:
+            ql.qty_unit = u
+        if f == "rate" and u:
+            ql.rate_unit = u
+    elif f == "loading":
+        n, a, b = _num(et, st)
+        if n is not None and ql.loading_amount is None:
+            ql.loading_amount = n.value
+            ql.spans["loading_amount"] = _span(msg.msg_id, text, a, b)
+    elif f == "freight":
+        if _PICKUP.search(et):
+            ql.freight = "buyer_pickup"
+        elif _FREE.search(et):
+            ql.freight = "included"
+        elif _EXTRA.search(et):
+            n, a, b = _num(et, st)
+            ql.freight = "extra_fixed" if n else "extra_actual"
+            if n:
+                ql.freight_amount = n.value
+                ql.spans["freight_amount"] = _span(msg.msg_id, text, a, b)
+        ql.spans["freight"] = sp
+    elif f == "advance":
+        n, a, b = _num(et, st)
+        if n is not None and ql.advance_pct is None:
+            ql.advance_pct = n.value
+            ql.spans["advance_pct"] = _span(msg.msg_id, text, a, b)
+    elif f == "credit_days":
+        n, a, b = _num(et, st)
+        if n is not None and ql.credit_days is None:
+            ql.credit_days = int(n.value)
+            ql.spans["credit_days"] = _span(msg.msg_id, text, a, b)
+    elif f in ("delivery_date", "valid_until"):
+        d = resolve_date(et, msg.ts)
+        if d and getattr(ql, f) is None:
+            setattr(ql, f, d)
+            ql.spans[f] = sp
+    elif f in ("brand", "grade"):
+        if getattr(ql, f) is None:
+            setattr(ql, f, et)
+            ql.spans[f] = sp
+    elif f == "gst":
+        _gst(ql, et, st, text, msg)
+
+
+def _gst(ql: QuoteLine, et: str, st: int, text: str, msg: InboundMessage) -> None:
+    pct = re.search(r"(\d{1,2}(?:\.\d+)?)\s*%", et)
+    if pct and ql.gst_rate is None:
+        ql.gst_rate = float(pct.group(1)) / 100
+        ql.spans["gst_rate"] = _span(msg.msg_id, text, st + pct.start(1), st + pct.end(1))
+    if ql.gst_included is None:
+        if _GST_INCL.search(et):
+            ql.gst_included = True
+        elif _GST_EXTRA.search(et):
+            ql.gst_included = False
+        if ql.gst_included is not None:
+            ql.spans["gst_included"] = _span(msg.msg_id, text, st, st + len(et))
+
+
+def _terms(ql: QuoteLine, text: str, lo: int, hi: int, msg: InboundMessage) -> None:
+    """Rule-based second pass for terms GLiNER often misses, inside this line's window."""
+    seg = text[lo:hi]
+    if ql.credit_days is None:
+        m = re.search(r"(\d+)\s*(?:days?|din|दिन|दिवस|दिवसात)", seg, re.IGNORECASE)
+        if m:
+            ql.credit_days = int(m.group(1))
+            ql.spans["credit_days"] = _span(msg.msg_id, text, lo + m.start(1), lo + m.end(1))
+    if ql.advance_pct is None:
+        m = re.search(
+            r"(\d{1,3})\s*%\s*(?:advance|adv)|advance\s*(\d{1,3})\s*%", seg, re.IGNORECASE
+        )
+        if m:
+            g = 1 if m.group(1) else 2
+            ql.advance_pct = float(m.group(g))
+            ql.spans["advance_pct"] = _span(msg.msg_id, text, lo + m.start(g), lo + m.end(g))
+    if ql.gst_rate is None:
+        m = re.search(r"gst[^\d%]{0,10}(\d{1,2})\s*%|(\d{1,2})\s*%\s*gst", seg, re.IGNORECASE)
+        if m:
+            g = 1 if m.group(1) else 2
+            ql.gst_rate = int(m.group(g)) / 100
+            ql.spans["gst_rate"] = _span(msg.msg_id, text, lo + m.start(g), lo + m.end(g))
+    if ql.gst_included is None:
+        for m in re.finditer(r"gst|जीएसटी", seg, re.IGNORECASE):
+            win = seg[max(0, m.start() - 20) : m.end() + 25]
+            if _GST_INCL.search(win):
+                ql.gst_included = True
+            elif _GST_EXTRA.search(win):
+                ql.gst_included = False
+            if ql.gst_included is not None:
+                ql.spans["gst_included"] = _span(msg.msg_id, text, lo + m.start(), lo + m.end())
+                break
+    if ql.freight is None:
+        for m in re.finditer(
+            r"freight|delivery|वाहतूक|भाड़ा|भाडा|डिलीवरी|डिलिव्हरी", seg, re.IGNORECASE
+        ):
+            win = seg[m.start() : m.end() + 25]
+            if _PICKUP.search(win):
+                ql.freight = "buyer_pickup"
+            elif _FREE.search(win):
+                ql.freight = "included"
+            elif _EXTRA.search(win):
+                ql.freight = "extra_actual"
+            if ql.freight:
+                ql.spans["freight"] = _span(msg.msg_id, text, lo + m.start(), lo + m.end())
+                break

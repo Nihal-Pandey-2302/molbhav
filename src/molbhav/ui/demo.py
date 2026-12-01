@@ -1,0 +1,167 @@
+"""Demo captions and a recording plan from a storyboard and real run folders.
+
+Every caption fact comes from a run folder (`run.json`, `po.json`, `transcript.jsonl`, `audit.jsonl`)
+or from eval's `summary.json`. A scene may state `expect` checks (e.g. "asks>=1"); if a run doesn't
+satisfy them, or a run folder is missing, the caption becomes a visible `[MISSING ...]` or
+`[UNMET ...]` line and the build exits 1, so the video can't claim something the run didn't do.
+The build also checks the brief's coverage: five cases, three input formats, two languages, and
+the tags matched / asks / held / final.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+MAX_SECONDS = 240
+BRIEF_TAGS = ("matched", "asks", "held", "final")
+CMP = re.compile(r"^(\w+)(>=|==|<=)(\d+)$")
+
+
+def _jl(p: Path) -> list[dict]:
+    return [json.loads(x) for x in p.read_text().splitlines() if x.strip()] if p.exists() else []
+
+
+def _ts(sec: float, sep: str) -> str:
+    ms = round(sec * 1000)
+    h, ms = divmod(ms, 3_600_000)
+    m, ms = divmod(ms, 60_000)
+    s, ms = divmod(ms, 1000)
+    return f"{h:02}:{m:02}:{s:02}{sep}{ms:03}"
+
+
+class _Safe(dict):
+    def __missing__(self, key: str) -> str:
+        return f"[MISSING {key}]"
+
+
+def facts(folder: Path) -> dict | None:
+    if not (folder / "run.json").exists():
+        return None
+    run = json.loads((folder / "run.json").read_text())
+    tr = _jl(folder / "transcript.jsonl")
+    audit = _jl(folder / "audit.jsonl")
+    inbound = [m for m in tr if m.get("dir") == "in"]
+    sent = [m for m in tr if m.get("dir") == "out"]
+    denied = [a for a in audit if a.get("policy") == "deny"]
+    holds = [a for a in audit if a.get("tool") == "decide" and (a.get("args") or {}).get("action") == "hold"]
+    asks = [m for m in sent if m.get("purpose") == "ask"]
+    po = json.loads((folder / "po.json").read_text()) if (folder / "po.json").exists() else None
+    return {
+        **run,
+        "formats": ", ".join(sorted({m["kind"] for m in inbound})) or "none",
+        "langs": ", ".join(sorted({m["lang"] for m in inbound if m.get("lang")})) or "none",
+        "_kinds": {m["kind"] for m in inbound}, "_langs": {m["lang"] for m in inbound if m.get("lang")},
+        "n_asks": len(asks), "n_holds": len(holds), "n_denied": len(denied),
+        "ask_text": asks[0]["text"] if asks else "[MISSING ask]",
+        "hold_reason": holds[0].get("result_digest", "") if holds else "[MISSING hold]",
+        "hold_rules": ", ".join((holds[0].get("args") or {}).get("rules", [])) if holds else "",
+        "denied_reason": denied[0].get("policy_reason", "") if denied else "[MISSING denied]",
+        "denied_tool": denied[0].get("tool", "") if denied else "[MISSING denied]",
+        "po_total": po["total"] if po else "[MISSING po]",
+        "po_status": po["status"] if po else "[MISSING po]",
+        "deal": run.get("deal"),
+        "approval": run.get("approvals_requested", 0),
+    }
+
+
+def check(expect: list[str], f: dict) -> list[str]:
+    """Return the unmet expectations."""
+    alias = {"asks": "n_asks", "holds": "n_holds", "denied": "n_denied", "approvals": "approval",
+             "deal": "deal", "breaches": "limit_breaches", "unsupported": "unsupported_claims"}
+    bad = []
+    for e in expect:
+        m = CMP.match(e)
+        if not m:
+            bad.append(f"{e} (unparseable)")
+            continue
+        k, op, n = m.group(1), m.group(2), int(m.group(3))
+        v = int(f.get(alias.get(k, k)) or 0)
+        if not {">=": v >= n, "==": v == n, "<=": v <= n}[op]:
+            bad.append(f"{e} (got {v})")
+    return bad
+
+
+def comparison(summary: dict | None) -> dict | None:
+    if not summary:
+        return None
+    by = summary.get("by_config") or {}
+    rows = []
+    for cfg, a in by.items():
+        sav = a.get("mean_savings_vs_best_first_quote")
+        rows.append(f"{cfg}: deals {a['deals']}/{a['n']}, limit breaches {a['limit_breaches']}, "
+                    f"unsupported claims {a['unsupported_claims']}"
+                    + (f", mean saving vs best first quote {100 * sav:.1f}%" if sav is not None else ""))
+    return {"rows": "; ".join(rows), "n": max((a["n"] for a in by.values()), default=0),
+            "source": f"{summary.get('run_id')}/summary.json"}
+
+
+def build(storyboard: Path, out: Path, *, strict: bool = True) -> int:
+    sb = json.loads(storyboard.read_text())
+    total = sum(s["seconds"] for s in sb["scenes"])
+    if total > MAX_SECONDS:
+        raise SystemExit(f"storyboard is {total}s; limit is {MAX_SECONDS}s")
+    run_dir = Path(sb["run_dir"])
+    sp = Path(sb.get("summary", ""))
+    summary = json.loads(sp.read_text()) if sp.is_file() else None
+    out.mkdir(parents=True, exist_ok=True)
+    cues, t, problems, plan = [], 0.0, [], ["# Recording plan\n"]
+    kinds: set[str] = set()
+    langs: set[str] = set()
+    tags: set[str] = set()
+    cases = 0
+    for sc in sb["scenes"]:
+        f: dict | None = {}
+        note = ""
+        if sc["kind"] == "case":
+            folder = run_dir / sc["scenario_id"]
+            f = facts(folder)
+            if f is None:
+                note = f"[MISSING run folder {folder}]"
+            else:
+                unmet = check(sc.get("expect", []), f)
+                if unmet:
+                    note = f"[UNMET {', '.join(unmet)}]"
+                else:
+                    cases += 1
+                    kinds |= f["_kinds"]
+                    langs |= f["_langs"]
+                    tags |= set(sc.get("tags", []))
+            plan.append(f"- **{sc['id']}** ({sc['seconds']}s): `molbhav ui serve --db {folder}/run.db "
+                        f"--run {f['run_id'] if f else '<run_id>'}`, thread for the case")
+        elif sc["kind"] == "comparison":
+            f = comparison(summary)
+            if f is None:
+                note = "[MISSING summary.json]"
+            plan.append(f"- **{sc['id']}** ({sc['seconds']}s): show `{sb.get('summary')}` / SUMMARY.md")
+        else:
+            plan.append(f"- **{sc['id']}** ({sc['seconds']}s): title card")
+        if note:
+            problems.append(f"{sc['id']}: {note}")
+        texts = sc["captions"]
+        step = sc["seconds"] / len(texts)
+        for i, tpl in enumerate(texts):
+            text = f"{note} {tpl}" if note else tpl.format_map(_Safe(f or {}))
+            cues.append((t + i * step, t + (i + 1) * step, text))
+        t += sc["seconds"]
+    if cases < 5:
+        problems.append(f"only {cases} of 5 cases are present and meet their expectations")
+    if len(kinds) < 3:
+        problems.append(f"only {len(kinds)} input formats shown: {sorted(kinds)}")
+    if len(langs) < 2:
+        problems.append(f"only {len(langs)} languages shown: {sorted(langs)}")
+    for tag in BRIEF_TAGS:
+        if tag not in tags:
+            problems.append(f"no passing scene is tagged '{tag}'")
+    (out / "captions.vtt").write_text(
+        "WEBVTT\n\n" + "\n".join(f"{_ts(a, '.')} --> {_ts(b, '.')}\n{x}\n" for a, b, x in cues))
+    (out / "captions.srt").write_text(
+        "\n".join(f"{i}\n{_ts(a, ',')} --> {_ts(b, ',')}\n{x}\n" for i, (a, b, x) in enumerate(cues, 1)))
+    (out / "plan.md").write_text("\n".join(plan) + "\n")
+    (out / "problems.txt").write_text("\n".join(problems) + "\n")
+    print(f"{total}s of captions in {out}; formats {sorted(kinds)}, languages {sorted(langs)}; "
+          f"problems: {len(problems)}")
+    for p in problems:
+        print(f"  - {p}")
+    return 1 if (problems and strict) else 0

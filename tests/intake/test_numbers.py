@@ -1,0 +1,85 @@
+import pytest
+
+from molbhav.intake.numbers import parse_numbers
+
+
+def vals(t):
+    return [n.value for n in parse_numbers(t)]
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("58", [58]),
+        ("₹ 58/-", [58]),
+        ("Rs. 58/-", [58]),
+        ("58 rs kilo", [58]),
+        ("₹58,500", [58500]),
+        ("1,23,456", [123456]),
+        ("12.5", [12.5]),
+        ("५८ रुपये", [58]),
+        ("१२ मिमी", [12]),
+        ("1,00,000", [100000]),
+        ("5.5k", [5500]),
+        ("58k", [58000]),
+        ("2k", [2000]),
+        ("2 lakh", [200000]),
+        ("1.5 lakh", [150000]),
+        ("३ करोड़", [30000000]),
+        ("2 crore", [20000000]),
+        ("saade paanch sau", [550]),
+        ("sade teen hazaar", [3500]),
+        ("साढ़े पाँच सौ", [550]),
+        ("dedh sau", [150]),
+        ("dhai sau", [250]),
+        ("dedh hazaar", [1500]),
+        ("ढाई हज़ार", [2500]),
+        ("sawa sau", [125]),
+        ("paune do sau", [175]),
+        ("पौने दो सौ", [175]),
+        ("do sau pachaas", [250]),
+        ("दो सौ पचास", [250]),
+        ("पाँच हज़ार", [5000]),
+        ("एक लाख बीस हज़ार", [120000]),
+        ("अट्ठावन", [58]),
+        ("अठ्ठावन", [58]),
+        ("पंद्रह दिन", [15]),
+        ("पंधरा दिवस", [15]),
+        ("बारह एमएम", [12]),
+        ("बारा एमएम", [12]),
+        ("पन्नास रुपये", [50]),
+        ("चाळीस", [40]),
+        ("दीड हजार", [1500]),
+        ("अडीच हजार", [2500]),
+        ("paanch sau", [500]),
+        ("bees", [20]),
+        ("hazaar", [1000]),
+    ],
+)
+def test_forms(text, expected):
+    assert vals(text) == expected
+
+
+def test_spans_point_at_the_text():
+    t = "rate saade paanch sau per tonne, freight Rs 1,200/-"
+    for n in parse_numbers(t):
+        assert t[n.start : n.end] == n.text
+    assert [n.text for n in parse_numbers(t)] == ["saade paanch sau", "1,200"]
+
+
+def test_money_marker():
+    ns = parse_numbers("Rs. 58/- aur 15 din")
+    assert ns[0].money_marked and not ns[1].money_marked
+
+
+def test_multiple_numbers():
+    assert vals("12 mm bar, 58 rs kilo, 15 din credit") == [12, 58, 15]
+
+
+def test_words_without_numbers_give_nothing():
+    assert vals("rate kitna hai bhai") == []
+
+
+def test_no_false_so():
+    # "so" (शे/सो) must not turn plain English "so" into 100
+    assert vals("so thanks") == []

@@ -1,0 +1,166 @@
+"""Landed cost per unit of the item's own unit, GST included. Plain Python, Decimal inside, every
+step in `trail`. A language model never touches these numbers.
+
+Conventions (stated here so the tests and the owner can check them):
+- `rate` is per `rate_unit`; `Item.to_unit[u]` is how many item units one `u` is (kg -> 0.001
+  tonne), so a per-u rate becomes a per-item-unit rate by dividing by that factor.
+- Freight and loading amounts are rupee totals for the whole quantity, spread over the quantity
+  in item units, taken as quoted (no GST added on top).
+- An advance is paid `lead_days` (today to delivery) early and costs the buyer's cost of money for
+  that time; credit on the balance after delivery is worth the same rate for `credit_days`.
+- Terms not stated at all (no advance, no credit) are treated as payment on delivery, and the
+  trail says so. GST status and freight are never assumed: they make the line incomplete.
+"""
+
+from __future__ import annotations
+
+from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
+
+from molbhav.contracts import Buyer, Item, LandedCost, QuoteLine
+
+D = Decimal
+PAISE = D("0.01")
+
+
+def _q(x: Decimal) -> Decimal:
+    return x.quantize(PAISE, rounding=ROUND_HALF_UP)
+
+
+def _factor(unit: str, item: Item) -> Decimal | None:
+    if unit == item.unit:
+        return D(1)
+    f = item.to_unit.get(unit)
+    return D(str(f)) if f else None
+
+
+def landed_cost(line: QuoteLine, buyer: Buyer, item: Item, today: str | None = None) -> LandedCost:
+    trail: list[str] = []
+    missing: list[str] = []
+    zero = 0.0
+
+    def fail() -> LandedCost:
+        return LandedCost(line.quote_line_id, item.sku, item.unit, zero, zero, zero, zero, zero,
+                          zero, False, missing, trail)
+
+    # ---- base rate in the item's unit
+    if line.rate is None or line.rate_unit is None:
+        missing.append("rate" if line.rate is None else "rate_unit")
+    rate_f = _factor(line.rate_unit, item) if line.rate_unit else None
+    if line.rate_unit and rate_f is None:
+        missing.append(f"unit_conversion:{line.rate_unit}->{item.unit}")
+    if line.gst_included is None:
+        missing.append("gst_included")
+    if missing:
+        trail.append(f"cannot price yet: missing {', '.join(missing)}")
+        return fail()
+
+    rate = D(str(line.rate)) / rate_f  # type: ignore[operator]
+    if line.rate_unit != item.unit:
+        trail.append(f"rate {line.rate} per {line.rate_unit} / {rate_f} = {_q(rate)} per {item.unit}")
+    else:
+        trail.append(f"rate {_q(rate)} per {item.unit}")
+    g = D(str(line.gst_rate if line.gst_rate is not None else item.gst_rate))
+    if line.gst_included:
+        base = _q(rate / (1 + g))
+        gst = _q(rate) - base
+        trail.append(f"GST {g:.0%} included: base {_q(rate)} / {1 + g} = {base}; gst {gst}")
+    else:
+        base = _q(rate)
+        gst = _q(base * g)
+        trail.append(f"GST {g:.0%} extra: gst = {base} x {g} = {gst}")
+
+    # ---- quantity in item units (needed to spread rupee totals)
+    qty_iu: Decimal | None = None
+    if line.qty is not None and line.qty_unit:
+        qf = _factor(line.qty_unit, item)
+        qty_iu = D(str(line.qty)) * qf if qf else None
+
+    def spread(amount: float, label: str) -> Decimal | None:
+        if qty_iu is None or qty_iu <= 0:
+            missing.append("qty")
+            return None
+        per = _q(D(str(amount)) / qty_iu)
+        trail.append(f"{label} {amount} / {qty_iu.normalize()} {item.unit} = {per} per {item.unit}")
+        return per
+
+    # ---- freight
+    freight = D(0)
+    if line.freight is None:
+        missing.append("freight")
+    elif line.freight in ("included", "buyer_pickup"):
+        trail.append("freight included in rate" if line.freight == "included"
+                     else "buyer picks up: no supplier freight (own transport not modelled)")
+    else:  # extra_fixed / extra_actual
+        if line.freight_amount is None:
+            missing.append("freight_amount")
+            trail.append(f"freight {line.freight}: amount not given")
+        else:
+            f = spread(line.freight_amount, f"freight ({line.freight})")
+            freight = f if f is not None else D(0)
+
+    # ---- loading
+    loading = D(0)
+    if line.loading_amount:
+        ld = spread(line.loading_amount, "loading")
+        loading = ld if ld is not None else D(0)
+    else:
+        trail.append("loading: none quoted, taken as 0")
+
+    if missing:
+        trail.append(f"cannot price yet: missing {', '.join(dict.fromkeys(missing))}")
+        missing[:] = list(dict.fromkeys(missing))
+        return fail()
+
+    subtotal = base + gst + freight + loading
+    trail.append(f"before terms: {base} + {gst} + {freight} + {loading} = {subtotal}")
+
+    # ---- payment terms at the buyer's cost of money
+    c = D(str(buyer.cost_of_money_pct_per_month)) / 100
+    adv = D(str(line.advance_pct or 0)) / 100
+    credit_days = line.credit_days or 0
+    terms = D(0)
+    if adv > 0:
+        if not (line.delivery_date and today):
+            missing.append("delivery_date")
+            trail.append("advance quoted but no delivery date: cannot value it")
+            return fail()
+        lead = (date.fromisoformat(line.delivery_date) - date.fromisoformat(today)).days
+        lead = max(lead, 0)
+        cost = _q(subtotal * adv * c * D(lead) / 30)
+        trail.append(f"advance {adv:.0%} paid {lead} days early: {subtotal} x {adv} x {c} x "
+                     f"{lead}/30 = {cost}")
+        terms += cost
+    if credit_days:
+        val = _q(subtotal * (1 - adv) * c * D(credit_days) / 30)
+        trail.append(f"credit {credit_days} days on balance: -({subtotal} x {1 - adv} x {c} x "
+                     f"{credit_days}/30) = -{val}")
+        terms -= val
+    if not adv and not credit_days:
+        trail.append("terms not stated: treated as payment on delivery")
+    total = subtotal + terms
+    trail.append(f"landed = {subtotal} + ({terms}) = {total}")
+    return LandedCost(line.quote_line_id, item.sku, item.unit, float(base), float(gst),
+                      float(freight), float(loading), float(terms), float(total), True, [], trail)
+
+
+def rate_for_landed(line: QuoteLine, buyer: Buyer, item: Item, target_total: float,
+                    today: str | None = None) -> float | None:
+    """The rate, in the line's own rate unit, whose landed total is `target_total` (everything
+    else in the quote unchanged). Bisection on a monotonic function; None if the line is
+    incomplete. Used so a counter is stated in the supplier's own terms, computed in code."""
+    import copy
+
+    probe = copy.copy(line)
+    probe.rate = 1.0
+    if not landed_cost(probe, buyer, item, today).complete:
+        return None
+    lo, hi = 0.0, float(line.rate or 1.0) * 4 + 1
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        probe.rate = mid
+        if landed_cost(probe, buyer, item, today).total < target_total:
+            lo = mid
+        else:
+            hi = mid
+    return round(hi, 2)

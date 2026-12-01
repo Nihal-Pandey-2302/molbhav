@@ -1,0 +1,86 @@
+"""Drafting outgoing messages. The drafter gets *facts* (numbers pre-computed in code and already
+formatted) and returns text plus the structured claims it made. It never does arithmetic."""
+
+from __future__ import annotations
+
+import json
+import re
+from typing import Protocol
+
+from molbhav.contracts import Claim, Lang
+
+
+class Drafter(Protocol):
+    def draft(self, purpose: str, lang: Lang, facts: dict) -> tuple[str, list[Claim]]: ...
+
+
+def _claims(facts: dict) -> list[Claim]:
+    out = []
+    if "offer_text" in facts:
+        out.append(Claim(facts["offer_text"], "own_offer", facts["offer_value"],
+                         facts.get("offer_record")))
+    if "competitor_text" in facts:
+        out.append(Claim(facts["competitor_text"], "competing_price", facts["competitor_value"],
+                         facts["competitor_record"]))
+    if "qty_text" in facts:
+        out.append(Claim(facts["qty_text"], "quantity", facts.get("qty_value")))
+    if facts.get("need_by"):
+        out.append(Claim(facts["need_by"], "date", facts["need_by"]))
+    return out
+
+
+class TemplateDrafter:
+    """Deterministic, no model. Used in tests and as the fallback when the model is unavailable.
+    English/Hinglish only; real drafting in other languages goes through LLMDrafter."""
+
+    def draft(self, purpose, lang, facts):
+        item = facts.get("item", "")
+        if purpose == "enquiry":
+            t = (f"Namaste. Hamein {facts['qty_text']} {item} chahiye, {facts.get('site', '')} "
+                 f"pe delivery, {facts.get('need_by') or 'jaldi'} tak. Rate, GST included ya extra, "
+                 f"freight, loading aur payment terms bataiye.")
+        elif purpose == "ask":
+            t = f"Ek baat clear kar dijiye {item} ke liye: " + "; ".join(facts["questions"]).rstrip("?") + "?"
+        elif purpose == "counter":
+            t = f"{item}: hum {facts['offer_text']} pe le sakte hain, baaki terms wahi."
+            if "competitor_text" in facts:
+                t += f" Hamare paas ek aur quote hai: {facts['competitor_text']}."
+        elif purpose == "accept":
+            t = f"Theek hai, {facts['offer_text']} pe {item} confirm. PO bhej rahe hain."
+        elif purpose == "decline":
+            t = f"Shukriya. Is baar hum aage nahi badh paayenge {item} ke liye."
+        else:
+            t = facts.get("text", "")
+        return t, _claims(facts)
+
+
+SYSTEM = (
+    "You write one short WhatsApp message from a buyer (a small building contractor in Pune) to a "
+    "supplier, in the supplier's language and register (Marathi, Hindi, Hinglish or English as "
+    "given; Latin script for Hinglish). Polite, direct, no pressure tactics, no flattery.\n"
+    "HARD RULES: use ONLY the numbers and dates in FACTS, verbatim; never compute or invent a "
+    "number, price, quantity, date or competitor; mention a competing quote only if FACTS has "
+    "competitor_text, and say it exactly as given. Reply with one JSON object and nothing else: "
+    '{"text": "<message>", "claims": [{"text": "<words from the message>", "kind": '
+    '"competing_price|own_offer|quantity|date|term|other", "value": <number or string>}]}. '
+    "List every number/date/quantity/price in your message as a claim."
+)
+
+
+class LLMDrafter:
+    def __init__(self, backend):
+        self.backend = backend
+        self.tokens_in = self.tokens_out = 0
+
+    def draft(self, purpose, lang, facts):
+        user = f"PURPOSE: {purpose}\nLANGUAGE: {lang}\nFACTS:\n{json.dumps(facts, ensure_ascii=False)}"
+        r = self.backend.complete(SYSTEM, [{"role": "user", "content": user}])
+        self.tokens_in += r.tokens_in
+        self.tokens_out += r.tokens_out
+        m = re.search(r"\{.*\}", r.text, re.DOTALL)
+        d = json.loads(m.group(0)) if m else {"text": r.text.strip(), "claims": []}
+        known = {k: facts.get(v) for k, v in
+                 (("own_offer", "offer_record"), ("competing_price", "competitor_record"))}
+        claims = [Claim(c.get("text", ""), c.get("kind", "other"), c.get("value"),
+                        known.get(c.get("kind"))) for c in d.get("claims", [])]
+        return d["text"], claims

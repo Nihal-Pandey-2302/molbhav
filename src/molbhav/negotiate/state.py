@@ -1,0 +1,95 @@
+"""Negotiation state. Plain dataclasses, JSON round-trippable for the store."""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+
+from molbhav.contracts import InboundMessage, LandedCost, OutboundMessage, QuoteLine
+
+TERMINAL = {"declined", "held", "dead", "deal_ready", "handed_to_owner"}
+
+
+@dataclass
+class Requirement:
+    sku: str
+    qty: float
+    unit: str
+    need_by: str | None = None
+    site: str = ""
+    supplier_ids: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Offer:
+    """What we last proposed to a supplier, in their own units, with the landed total it equals."""
+
+    rate: float
+    rate_unit: str
+    landed: float
+    round: int
+
+
+@dataclass
+class Thread:
+    thread_id: str
+    supplier_id: str
+    lang: str = "hinglish"
+    status: str = "new"  # new|enquired|asked|countered|quoted|held|declined|deal_ready|...
+    quote: QuoteLine | None = None  # latest line for the required item (maybe incomplete)
+    landed: LandedCost | None = None
+    first_total: float | None = None  # first complete landed total, for savings accounting
+    offer: Offer | None = None
+    counters: int = 0
+    asks: int = 0
+    redrafts: int = 0
+    last_rules: list[str] = field(default_factory=list)
+
+
+@dataclass
+class State:
+    run_id: str
+    scenario_id: str
+    today: str
+    requirement: Requirement
+    threads: dict[str, Thread] = field(default_factory=dict)
+    step: int = 0
+    done: bool = False
+    po_supplier: str | None = None
+    log: list[dict] = field(default_factory=list)  # decisions in order, for the explainer
+    blocked: list[dict] = field(default_factory=list)  # drafts the claim check refused
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+    @classmethod
+    def from_dict(cls, d: dict) -> State:
+        from molbhav.contracts import from_json  # noqa: F401  (kept for symmetry)
+
+        def line(x):
+            return QuoteLine(**x) if x else None
+
+        def landed(x):
+            return LandedCost(**x) if x else None
+
+        th = {}
+        for k, t in d["threads"].items():
+            t = dict(t)
+            t["quote"], t["landed"] = line(t["quote"]), landed(t["landed"])
+            t["offer"] = Offer(**t["offer"]) if t["offer"] else None
+            th[k] = Thread(**t)
+        return cls(d["run_id"], d["scenario_id"], d["today"], Requirement(**d["requirement"]), th,
+                   d["step"], d["done"], d["po_supplier"], d["log"], d.get("blocked", []))
+
+
+@dataclass
+class Event:
+    kind: str  # "start" | "reply"
+    msg: InboundMessage | None = None
+    lines: list[QuoteLine] = field(default_factory=list)  # typed lines intake read from `msg`
+
+
+@dataclass
+class Turn:
+    """What step() returns besides the new state."""
+
+    outbound: list[OutboundMessage] = field(default_factory=list)

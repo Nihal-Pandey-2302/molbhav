@@ -1,0 +1,141 @@
+"""intake.read: turn an InboundMessage of any kind into text, with language and how it was read.
+
+voice -> whisper (SIE extract, audio); photo -> PaddleOCR-VL, falling back to docling:ocr;
+pdf -> docling (born-digital), falling back to docling's ocr profile when no text layer;
+text -> as is. Numbers are where reading fails: `read_ex` also returns `NumberFlag`s for every
+number read from voice or an image, so the agent can confirm instead of guessing. The digits
+are kept exactly as read.
+"""
+
+from __future__ import annotations
+
+import html
+import math
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+from molbhav.contracts import InboundMessage
+from molbhav.intake.lang import detect
+from molbhav.sie import Sie
+
+WHISPER = "openai/whisper-large-v3-turbo"
+PADDLE = "PaddlePaddle/PaddleOCR-VL-1.5:transformers"
+DOCLING = "docling"
+MIN_PDF_TEXT_CHARS = 20
+LOW_CONF = 0.6
+_WHISPER_LANG = {
+    "hindi": "hi",
+    "hi": "hi",
+    "marathi": "mr",
+    "mr": "mr",
+    "english": "en",
+    "en": "en",
+}
+_NUM = re.compile(r"[0-9०-९]+(?:[.,][0-9०-९]+)*")
+
+
+@dataclass
+class NumberFlag:
+    text: str  # the digits exactly as read
+    start: int
+    end: int
+    source: str  # "voice" | "photo" | "pdf_scan"
+    low_confidence: bool  # True: the agent should confirm this number before using it
+
+
+def plain_text(markdown: str) -> str:
+    """OCR markdown to lines of text: table cells to one line per row, tags and bold dropped."""
+    t = re.sub(r"</t[dh]>", " ", markdown, flags=re.IGNORECASE)
+    t = re.sub(r"</tr>|<br\s*/?>", "\n", t, flags=re.IGNORECASE)
+    t = html.unescape(re.sub(r"<[^>]+>", "", t)).replace("**", "")
+    lines = (re.sub(r"[ \t]+", " ", ln).strip() for ln in t.splitlines())
+    return "\n".join(ln for ln in lines if ln)
+
+
+def _ocr_entity_text(res: dict) -> str:
+    ents = res.get("entities") or []
+    for e in ents:
+        if isinstance(e, dict) and e.get("label") == "markdown":
+            return plain_text(str(e.get("text", "")))
+    return plain_text("\n".join(str(e.get("text", "")) for e in ents if isinstance(e, dict)))
+
+
+def _whisper_conf(data: dict) -> float | None:
+    segs = [s for s in (data.get("segments") or []) if isinstance(s, dict)]
+    lps = [s["avg_logprob"] for s in segs if isinstance(s.get("avg_logprob"), (int, float))]
+    return round(math.exp(sum(lps) / len(lps)), 3) if lps else None
+
+
+def flag_numbers(text: str, source: str, confidence: float | None) -> list[NumberFlag]:
+    low = confidence is None or confidence < LOW_CONF
+    return [NumberFlag(m.group(), m.start(), m.end(), source, low) for m in _NUM.finditer(text)]
+
+
+def read_ex(
+    msg: InboundMessage, client: Sie | None = None
+) -> tuple[InboundMessage, list[NumberFlag]]:
+    """Fill text, lang, read_by, read_confidence on a copy-in-place of msg; return it and the flags."""
+    flags: list[NumberFlag] = []
+    if msg.kind == "text":
+        msg.text = msg.raw_text or ""
+        msg.read_by = "as_is"
+        msg.read_confidence = 1.0
+        msg.lang = detect(msg.text)
+        return msg, flags
+    if not msg.raw_path:
+        raise ValueError(f"{msg.kind} message {msg.msg_id} has no raw_path")
+    path = Path(msg.raw_path)
+    s = client or Sie()
+    fmt = path.suffix.lstrip(".").lower()
+    lang = None
+    if msg.kind == "voice":
+        res = s.extract_item(
+            WHISPER,
+            {"audio": {"data": path.read_bytes(), "format": fmt}},
+            options={"timestamp_granularities": ["segment"]},
+            tag="audio",
+        )
+        data = res.get("data") or {}
+        msg.text = (
+            data.get("text")
+            or " ".join(str(x.get("text", "")).strip() for x in data.get("segments") or [])
+        ).strip()
+        msg.read_by, msg.read_confidence = "sie_whisper", _whisper_conf(data)
+        lang = _WHISPER_LANG.get(str(data.get("language", "")).lower())
+        source = "voice"
+    elif msg.kind == "photo":
+        item = {"images": [{"data": path.read_bytes(), "format": fmt}]}
+        try:
+            text = _ocr_entity_text(s.extract_item(PADDLE, item, tag="image"))
+            msg.read_by = "sie_ocr"
+        except Exception:  # noqa: BLE001 - any OCR failure falls back to docling
+            text = ""
+        if not text.strip():
+            res = s.extract_item(
+                DOCLING, {"images": item["images"]}, options={"profile": "ocr"}, tag="image"
+            )
+            text, msg.read_by = (res.get("data") or {}).get("text", "") or "", "sie_docling"
+        msg.text, msg.read_confidence, source = text, None, "photo"
+    elif msg.kind == "pdf":
+        doc = {"document": {"data": path.read_bytes(), "format": "pdf"}}
+        text = (s.extract_item(DOCLING, doc, tag="pdf").get("data") or {}).get("text") or ""
+        source = "pdf"
+        if len(text.strip()) < MIN_PDF_TEXT_CHARS:  # scanned: no text layer
+            text = (
+                s.extract_item(DOCLING, doc, options={"profile": "ocr"}, tag="pdf-scan").get("data")
+                or {}
+            ).get("text") or ""
+            source = "pdf_scan"
+        msg.text, msg.read_by = text.strip(), "sie_docling"
+        msg.read_confidence = 1.0 if source == "pdf" else None
+    else:
+        raise ValueError(f"unknown kind {msg.kind}")
+    msg.lang = lang or detect(msg.text or "")
+    if source != "pdf":  # a born-digital PDF's digits are the sender's own
+        flags = flag_numbers(msg.text or "", source, msg.read_confidence)
+    return msg, flags
+
+
+def read(msg: InboundMessage, client: Sie | None = None) -> InboundMessage:
+    return read_ex(msg, client)[0]

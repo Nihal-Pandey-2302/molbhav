@@ -1,0 +1,301 @@
+"""The negotiation step. Strategy, one sentence per decision:
+
+- Enquire with every supplier; read each reply; if any needed field is unknown, ASK (never guess).
+- A complete quote at or under the owner's target: ACCEPT, pending the owner's approval.
+- Otherwise COUNTER with an offer that climbs from the target towards the walk-away price in three
+  equal steps, stated in the supplier's own rate unit; mention a competing quote only if a real,
+  complete one is cheaper (its landed price, never lower than the real figure).
+- A quote that breaks an owner rule (advance, history on a large order, need-by) is HELD, naming
+  the rules; a quote still above walk-away after the last counter is DECLINED; a quote within
+  walk-away after the last counter is ACCEPTED pending approval.
+All money comes from `molbhav.ledger`; the drafter only words the message.
+"""
+
+from __future__ import annotations
+
+import copy
+from dataclasses import dataclass, replace
+
+from molbhav.contracts import (
+    Buyer,
+    Decision,
+    InboundMessage,
+    Item,
+    Limits,
+    OutboundMessage,
+    QuoteLine,
+    Supplier,
+)
+from molbhav.ledger import landed_cost, rate_for_landed
+from molbhav.negotiate.claims import check
+from molbhav.negotiate.draft import Drafter
+from molbhav.negotiate.state import TERMINAL, Event, Offer, State, Thread
+from molbhav.policy.rules import RuleHit, evaluate
+
+MAX_COUNTERS = 3
+MAX_ASKS = 2
+MAX_REDRAFTS = 3
+
+
+@dataclass
+class World:
+    buyer: Buyer
+    catalogue: dict[str, Item]
+    suppliers: dict[str, Supplier]
+
+    def limits(self, sku: str) -> Limits:
+        for d in self.buyer.limits:
+            if d["sku"] == sku:
+                return Limits(**d)
+        raise KeyError(f"no owner limits for {sku}")
+
+
+@dataclass
+class Services:
+    world: World
+    drafter: Drafter
+
+
+def _qty_iu(state: State, item: Item) -> float:
+    r = state.requirement
+    f = 1.0 if r.unit == item.unit else item.to_unit.get(r.unit, 1.0)
+    return r.qty * f
+
+
+def _fmt_rate(rate: float, unit: str) -> str:
+    return f"Rs {rate:,.2f} per {unit}"
+
+
+def _out(state: State, th: Thread, purpose: str, facts: dict,
+         svc: Services) -> OutboundMessage | None:
+    """Draft, claim-check, redraft up to MAX_REDRAFTS; None means handed to the owner."""
+    fix = None
+    for attempt in range(1, MAX_REDRAFTS + 1):
+        f = dict(facts, fix=fix) if fix else facts
+        text, claims = svc.drafter.draft(purpose, th.lang, f)  # type: ignore[arg-type]
+        msg = OutboundMessage(
+            out_id=f"{state.run_id}-o{state.step}-{th.thread_id}-{attempt}", thread_id=th.thread_id,
+            supplier_id=th.supplier_id, lang=th.lang, text=text,  # type: ignore[arg-type]
+            purpose=purpose,  # type: ignore[arg-type]
+            claims=[c.__dict__ for c in claims], needs_approval=purpose == "accept")
+        rep = check(msg, th, state, svc.world)
+        msg.claim_check_ok = rep.ok
+        if rep.ok:
+            for c in msg.claims:
+                c["supported"] = True
+            return msg
+        state.blocked.append({"step": state.step, "thread": th.thread_id, "attempt": attempt,
+                              "text": text, "failures": rep.failures})
+        fix = "; ".join(rep.failures)
+    th.status = "handed_to_owner"
+    return None
+
+
+def start(state: State, svc: Services) -> tuple[State, Decision, list[OutboundMessage]]:
+    item = svc.world.catalogue[state.requirement.sku]
+    r = state.requirement
+    out = []
+    for sid in r.supplier_ids:
+        sup = svc.world.suppliers[sid]
+        th = Thread(thread_id=f"{state.run_id}-{sid}", supplier_id=sid, lang=sup.lang,
+                    status="enquired")
+        state.threads[th.thread_id] = th
+        state.step += 1
+        facts = {"item": item.name, "qty_text": f"{r.qty:g} {r.unit}", "qty_value": r.qty,
+                 "site": r.site, "need_by": r.need_by}
+        out.append(_out(state, th, "enquiry", facts, svc))
+    d = Decision("*", "ask", f"enquiry sent to {len(out)} suppliers", ["enquiry"])
+    state.log.append({"step": state.step, "thread": "*", "action": d.action, "reason": d.reason,
+                      "rules": d.rules})
+    return state, d, out
+
+
+def _best_other(state: State, th: Thread) -> Thread | None:
+    c = [t for t in state.threads.values()
+         if t is not th and t.landed and t.landed.complete and t.status not in {"declined"}]
+    return min(c, key=lambda t: t.landed.total) if c else None  # type: ignore[union-attr]
+
+
+def _record(state: State, th: Thread, d: Decision) -> Decision:
+    th.last_rules = d.rules
+    state.log.append({"step": state.step, "thread": th.thread_id, "supplier": th.supplier_id,
+                      "action": d.action, "reason": d.reason, "rules": d.rules})
+    return d
+
+
+def step(state: State, event: Event, svc: Services) -> tuple[State, Decision, list[OutboundMessage]]:
+    state, d, outs = _step(state, event, svc)
+    sent = [o for o in outs if o is not None]
+    if len(sent) < len(outs):
+        d = Decision(d.thread_id, "hold", "message blocked by the claim check three times: owner "
+                     "takes over this thread", d.rules + ["claim_check"], d.quote_line_ids)
+        state.log[-1].update(action=d.action, reason=d.reason, rules=d.rules)
+    return state, d, sent
+
+
+def _step(state: State, event: Event, svc: Services):
+    if event.kind == "start":
+        return start(state, svc)
+    m: InboundMessage = event.msg  # type: ignore[assignment]
+    th = state.threads[m.thread_id]
+    state.step += 1
+    w, req = svc.world, state.requirement
+    item = w.catalogue[req.sku]
+    limits = w.limits(req.sku)
+    sup = w.suppliers[th.supplier_id]
+
+    if m.intent == "refuse":
+        th.status = "declined"
+        return state, _record(state, th, Decision(th.thread_id, "decline",
+                              "supplier refused", ["supplier_refused"])), []
+
+    # supplier accepted our standing offer: price it as our offer
+    if m.intent == "accept" and th.offer and th.quote:
+        q = replace(th.quote, rate=th.offer.rate, rate_unit=th.offer.rate_unit)
+        th.quote, th.landed = q, landed_cost(q, w.buyer, item, state.today)
+        return _accept(state, th, svc, "supplier accepted our offer")
+
+    line = _pick_line(event.lines, req.sku)
+    if line is None:
+        if th.asks >= MAX_ASKS:
+            th.status = "handed_to_owner"
+            return state, _record(state, th, Decision(th.thread_id, "hold",
+                                  "no usable quote after asking", ["unknown_field"])), []
+        return _ask(state, th, svc, ["which item and rate you are quoting, per unit"],
+                    ["unknown_field"], [])
+    line = _merge(th.quote, line)
+    th.quote = line
+    th.landed = landed_cost(line, w.buyer, item, state.today) if line.sku else None
+    if th.landed and th.landed.complete and th.first_total is None:
+        th.first_total = th.landed.total
+    hits = evaluate(line, th.landed, w.buyer, item, limits, sup, _qty_iu(state, item),
+                    req.need_by, state.today)
+    ids = [h.id for h in hits]
+    asks = [h for h in hits if h.effect == "ask"]
+    holds = [h for h in hits if h.effect == "hold"]
+    ql = [line.quote_line_id]
+
+    if asks:
+        if th.asks >= MAX_ASKS:
+            th.status = "handed_to_owner"
+            return state, _record(state, th, Decision(
+                th.thread_id, "hold", "still unclear after asking twice: owner decides",
+                ids, ql)), []
+        qs = [_question(h) for h in asks]
+        return _ask(state, th, svc, qs, ids, ql)
+    if holds:
+        th.status = "held"
+        return state, _record(state, th, Decision(
+            th.thread_id, "hold", "; ".join(h.text for h in holds), ids, ql)), []
+
+    total = th.landed.total  # type: ignore[union-attr]
+    if total <= limits.target:
+        return _accept(state, th, svc, f"landed {total:,.2f} is within target {limits.target:,.2f}")
+    if th.counters >= MAX_COUNTERS:
+        if total <= limits.walk_away:
+            return _accept(state, th, svc, f"after {th.counters} counters, landed {total:,.2f} "
+                           f"is within walk-away {limits.walk_away:,.2f}")
+        th.status = "declined"
+        facts = {"item": item.name}
+        out = [_out(state, th, "decline", facts, svc)]
+        return state, _record(state, th, Decision(
+            th.thread_id, "decline", f"landed {total:,.2f} stays above walk-away "
+            f"{limits.walk_away:,.2f} after {th.counters} counters", ids + ["above_walk_away"],
+            ql)), out
+    return _counter(state, th, svc, item, limits, ids, ql)
+
+
+def _pick_line(lines: list[QuoteLine], sku: str) -> QuoteLine | None:
+    for ln in lines:
+        if ln.sku == sku:
+            return ln
+    unmatched = [ln for ln in lines if ln.sku is None]
+    return unmatched[0] if unmatched else None
+
+
+def _merge(prev: QuoteLine | None, new: QuoteLine) -> QuoteLine:
+    """A reply that answers a question carries only the new fields: keep the rest."""
+    if prev is None:
+        return new
+    merged = copy.copy(prev)
+    for k, v in vars(new).items():
+        if v is not None and k not in {"quote_line_id", "spans"}:
+            setattr(merged, k, v)
+    merged.quote_line_id = new.quote_line_id
+    return merged
+
+
+_Q = {
+    "gst_included": "kya rate mein GST included hai ya extra?",
+    "freight": "freight / delivery charge included hai ya extra?",
+    "freight_amount": "freight ka amount kitna hoga?",
+    "rate": "rate kya hai?", "rate_unit": "rate kis unit pe hai (kg/tonne/piece)?",
+    "qty": "kitni quantity pe ye rate hai?",
+    "delivery_date": "delivery kab tak hogi?",
+    "item": "kaun sa item / brand / size quote kiya hai?",
+    "valid_until": "ye rate abhi bhi valid hai? kab tak?",
+}
+
+
+def _question(h: RuleHit) -> str:
+    qs = [_Q.get(f, f"{f} bataiye") for f in h.fields] or [h.text]
+    return "; ".join(qs)
+
+
+def _ask(state, th, svc, questions, rules, ql):
+    th.asks += 1
+    th.status = "asked"
+    item = svc.world.catalogue[state.requirement.sku]
+    out = [_out(state, th, "ask", {"item": item.name, "questions": questions}, svc)]
+    d = Decision(th.thread_id, "ask", "needed before pricing: " + " | ".join(questions), rules, ql)
+    return state, _record(state, th, d), out
+
+
+def _counter(state, th, svc, item, limits, ids, ql):
+    w = svc.world
+    k = th.counters
+    offer_landed = round(limits.target + (limits.walk_away - limits.target) * k / MAX_COUNTERS, 2)
+    total = th.landed.total
+    if offer_landed >= total:
+        return _accept(state, th, svc, f"our next offer {offer_landed:,.2f} is not below their "
+                       f"landed {total:,.2f}")
+    rate = rate_for_landed(th.quote, w.buyer, item, offer_landed, state.today)
+    if rate is None:
+        th.status = "handed_to_owner"
+        return state, _record(state, th, Decision(th.thread_id, "hold", "cannot invert price",
+                              ["unknown_field"], ql)), []
+    unit = th.quote.rate_unit
+    th.counters += 1
+    th.status = "countered"
+    th.offer = Offer(rate, unit, offer_landed, th.counters)
+    facts = {"item": item.name, "offer_text": _fmt_rate(rate, unit), "offer_value": rate,
+             "offer_record": f"limit:{item.sku}"}
+    best = _best_other(state, th)
+    if best and best.landed.total < total:
+        facts.update(competitor_text=f"Rs {best.landed.total:,.2f} per {item.unit} landed at site",
+                     competitor_value=best.landed.total,
+                     competitor_record=best.quote.quote_line_id)
+    out = [_out(state, th, "counter", facts, svc)]
+    d = Decision(th.thread_id, "counter",
+                 f"their landed {total:,.2f} > target {limits.target:,.2f}; offer {k + 1} of "
+                 f"{MAX_COUNTERS} at landed {offer_landed:,.2f} = {_fmt_rate(rate, unit)}",
+                 ids, ql)
+    return state, _record(state, th, d), out
+
+
+def _accept(state, th, svc, why):
+    item = svc.world.catalogue[state.requirement.sku]
+    th.status = "deal_ready"
+    state.done, state.po_supplier = True, th.supplier_id
+    rate, unit = th.quote.rate, th.quote.rate_unit
+    # accepting commits us to their price: it becomes our offer on record (claim check verifies)
+    th.offer = Offer(rate, unit, th.landed.total, th.counters + 1)
+    facts = {"item": item.name, "offer_text": _fmt_rate(rate, unit), "offer_value": rate,
+             "offer_record": f"limit:{item.sku}"}
+    out = [_out(state, th, "accept", facts, svc)]
+    d = Decision(th.thread_id, "accept_pending_approval", why, [], [th.quote.quote_line_id])
+    return state, _record(state, th, d), out
+
+
+def all_terminal(state: State) -> bool:
+    return state.done or all(t.status in TERMINAL for t in state.threads.values())

@@ -1,0 +1,117 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+
+def _spend(a) -> int:
+    from molbhav.eval import spend
+
+    print(json.dumps(spend.status(), indent=2))
+    return 0
+
+
+def _extract(a) -> int:
+    from molbhav.eval import extraction as ex
+    from molbhav.eval import spend
+
+    items = ex.load_labels(Path(a.scenarios)) if a.scenarios else ex.load_labels()
+    if a.limit:
+        items = items[: a.limit]
+    if not items:
+        print("no labelled inputs found (world/scenarios/*/labels.json)")
+        return 2
+    run_id = a.run_id or f"extract-{a.config}"
+    if a.config == "full":
+        reader = ex.full_reader
+    else:
+        try:
+            spend.check_run(len(items), a.est_per_input)
+        except spend.BudgetExceeded as exc:
+            print(exc)
+            return 3
+        reader = ex.frontier_reader_factory(run_id, a.model)
+    out = ex.run(items, reader, ex.RESULTS / a.config, a.force)
+    print((out / "SUMMARY.md").read_text())
+    return 0
+
+
+def _run(a) -> int:
+    from molbhav.eval import run, spend
+
+    try:
+        d = run.run(
+            a.config,
+            a.split,
+            a.scenarios,
+            a.run_id,
+            a.force,
+            a.approve,
+            est_per_scenario=a.est_per_scenario,
+        )
+    except spend.BudgetExceeded as exc:
+        print(exc)
+        return 3
+    print(f"summary: {d / 'SUMMARY.md'}")
+    return 0
+
+
+def _score(a) -> int:
+    from molbhav.eval import run, score
+
+    score.score_dir(run.RESULTS / a.run_id)
+    print(f"wrote {run.RESULTS / a.run_id / 'SUMMARY.md'}")
+    return 0
+
+
+def _freeze(a) -> int:
+    from molbhav.eval import freeze as fz
+
+    if a.action == "init-seed":
+        print("seed sha256:", fz.init_seed())
+    elif a.action == "freeze":
+        print("wrote", fz.freeze(allow_dirty=a.allow_dirty))
+    elif a.action == "verify":
+        d = fz.verify()
+        print(json.dumps(d, indent=2))
+        return 1 if any(d.values()) else 0
+    elif a.action == "amend":
+        print(json.dumps(fz.amend(a.reason), indent=2))
+    elif a.action == "holdout":
+        print("wrote", fz.generate_holdout(a.generator.split(), a.n))
+    return 0
+
+
+def register(sub) -> None:
+    p = sub.add_parser("eval", help="benchmark runs, scoring and spend")
+    s = p.add_subparsers(dest="eval_cmd", required=True)
+    sp = s.add_parser("spend", help="totals from bench/spend.jsonl")
+    sp.set_defaults(func=_spend)
+    r = s.add_parser("run", help="run a config over a split of scenarios (resumable), then score")
+    r.add_argument("--config", choices=["full", "baseline", "no_sie"], required=True)
+    r.add_argument("--split", choices=["dev", "holdout"], required=True)
+    r.add_argument("--scenarios", type=int, help="limit to the first N")
+    r.add_argument("--run-id")
+    r.add_argument("--force", action="store_true")
+    r.add_argument("--approve", default="auto-deny", choices=["ask", "auto-deny"])
+    r.add_argument("--est-per-scenario", type=float, default=0.50, help="USD, for the cap check")
+    r.set_defaults(func=_run)
+    fz = s.add_parser("freeze", help="E6: freeze hashes and hold-out generation")
+    fz.add_argument("action", choices=["init-seed", "freeze", "verify", "amend", "holdout"])
+    fz.add_argument("--reason", default="")
+    fz.add_argument("--allow-dirty", action="store_true")
+    fz.add_argument("--n", type=int, default=20)
+    fz.add_argument("--generator", default="molbhav world generate")
+    fz.set_defaults(func=_freeze)
+    sc = s.add_parser("score", help="regenerate SUMMARY.md for a run id")
+    sc.add_argument("run_id")
+    sc.set_defaults(func=_score)
+    ex = s.add_parser("extract", help="input-level extraction scored against world labels")
+    ex.add_argument("--config", choices=["full", "frontier"], required=True)
+    ex.add_argument("--scenarios", help="default world/scenarios")
+    ex.add_argument("--limit", type=int)
+    ex.add_argument("--run-id")
+    ex.add_argument("--model", default="claude-sonnet-5-5")
+    ex.add_argument("--est-per-input", type=float, default=0.02, help="USD, for the cap check")
+    ex.add_argument("--force", action="store_true")
+    ex.set_defaults(func=_extract)

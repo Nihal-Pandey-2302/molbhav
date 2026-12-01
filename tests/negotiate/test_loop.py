@@ -1,0 +1,58 @@
+import json
+
+from molbhav.negotiate.draft import TemplateDrafter
+from molbhav.negotiate.run import run_scenario
+from molbhav.negotiate.stubs import StubIntake, StubMatcher, stub_world
+
+
+def _run(tmp_path, **kw):
+    world, req, sims = stub_world()
+    reg = {}
+    for s in sims.values():
+        s.registry = reg
+    out = tmp_path / "out"
+    r = run_scenario("stub", world, req, sims, StubIntake(reg), StubMatcher(), TemplateDrafter(),
+                     out, "r1", **kw)
+    return r, out, world
+
+
+def test_end_to_end_ready_for_approval(tmp_path):
+    r, out, world = _run(tmp_path)
+    assert r.error == "" and r.deal and r.approvals_requested == 1
+    po = json.loads((out / "po.json").read_text())
+    assert po["status"] == "awaiting_approval" and po["total"] > 0
+    lim = world.limits("TMT-12-FE500D")
+    assert po["lines"][0]["landed_per_unit"] <= lim.walk_away  # never above walk-away
+    assert r.best_first_quote_total and po["lines"][0]["landed_per_unit"] < r.best_first_quote_total
+
+
+def test_asks_instead_of_guessing_gst(tmp_path):
+    r, out, _ = _run(tmp_path)
+    assert r.asks >= 1  # the evasive supplier leaves GST/freight unknown
+    dec = [json.loads(x) for x in (out / "decisions.jsonl").read_text().splitlines()]
+    assert any(d["action"] == "ask" and "unknown_field" in d["rules"] for d in dec)
+
+
+def test_outputs_and_audit_exist(tmp_path):
+    _, out, _ = _run(tmp_path)
+    for f in ("run.json", "transcript.jsonl", "audit.jsonl", "po.json"):
+        assert (out / f).exists()
+    tools = [json.loads(x)["tool"] for x in (out / "audit.jsonl").read_text().splitlines()]
+    assert "request_approval" in tools and "decide" in tools
+
+
+def test_no_money_message_claims_unbacked_numbers(tmp_path):
+    _, out, _ = _run(tmp_path)
+    tr = [json.loads(x) for x in (out / "transcript.jsonl").read_text().splitlines()]
+    for m in (t for t in tr if t["dir"] == "out" and t["purpose"] == "counter"):
+        assert any(c["kind"] == "own_offer" for c in m["claims"])
+
+
+def test_resume_from_store(tmp_path):
+    r, out, _ = _run(tmp_path)
+    from molbhav.negotiate.state import State
+    from molbhav.store import Store
+
+    s = Store(out / "run.db", "r1")
+    st = State.from_dict(s.load_state())
+    assert st.done and st.po_supplier == r.supplier_id

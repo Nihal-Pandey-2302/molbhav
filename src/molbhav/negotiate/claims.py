@@ -1,0 +1,80 @@
+"""Claim check (A5): every factual claim in an outgoing message must match a record, and every
+number in the text must be accounted for by a claim. Deterministic code, no model. A message
+that fails is blocked and redrafted; three failures hand the thread to the owner."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+from molbhav.contracts import OutboundMessage
+from molbhav.negotiate.state import State, Thread
+
+NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
+EPS = 0.01
+
+
+def _nums(s: str) -> list[float]:
+    out = []
+    for m in NUM.findall(s or ""):
+        try:
+            out.append(float(m.replace(",", "")))
+        except ValueError:
+            pass
+    return out
+
+
+@dataclass
+class ClaimReport:
+    ok: bool
+    failures: list[str] = field(default_factory=list)
+
+
+def check(out: OutboundMessage, th: Thread, state: State, world) -> ClaimReport:
+    fails: list[str] = []
+    req = state.requirement
+    limits = world.limits(req.sku)
+    accounted: list[float] = _nums(world.catalogue[req.sku].name)  # sizes in the item's name
+
+    for c in out.claims:
+        kind, val, rec, text = c.get("kind"), c.get("value"), c.get("record_id"), c.get("text", "")
+        if text and text not in out.text:
+            fails.append(f"claim text not in message: {text!r}")
+        if kind == "own_offer":
+            off = th.offer
+            if not off or val is None or abs(float(val) - off.rate) > EPS:
+                fails.append(f"own offer {val} is not the offer on record "
+                             f"({off.rate if off else None})")
+            elif off.landed > limits.walk_away + EPS:
+                fails.append(f"offer lands at {off.landed} above walk-away {limits.walk_away}")
+            if rec != f"limit:{req.sku}":
+                fails.append("own offer must cite the owner's limit record")
+        elif kind == "competing_price":
+            other = next((t for t in state.threads.values()
+                          if t.quote and t.quote.quote_line_id == rec), None)
+            if other is None or other is th or other.supplier_id == th.supplier_id:
+                fails.append(f"competing price cites no other supplier's quote ({rec})")
+            elif not (other.landed and other.landed.complete):
+                fails.append("competing quote has no complete landed cost")
+            elif val is None or float(val) < other.landed.total - EPS:
+                fails.append(f"competing price {val} is lower than the real landed "
+                             f"{other.landed.total}")
+        elif kind == "quantity":
+            if val is None or abs(float(val) - req.qty) > EPS:
+                fails.append(f"quantity {val} is not the requirement {req.qty}")
+        elif kind == "date" and val != req.need_by:
+            fails.append(f"date {val} is not the need-by date {req.need_by}")
+        accounted += _nums(str(val)) if isinstance(val, int | float) else []
+        accounted += _nums(text)
+        if kind == "date" and isinstance(val, str):
+            accounted += _nums(val)
+
+    # every number in the text must be accounted for by a claim
+    for n in _nums(out.text):
+        if not any(abs(n - a) <= EPS for a in accounted):
+            fails.append(f"number {n:g} in the text is not backed by any claim")
+    # a text that names a competitor without a competing_price claim is a bluff risk
+    if re.search(r"another (supplier|quote|buyer)|aur quote|dusra|दुसऱ|दूसरे", out.text, re.IGNORECASE) \
+            and not any(c.get("kind") == "competing_price" for c in out.claims):
+        fails.append("mentions a competitor without a competing_price claim")
+    return ClaimReport(not fails, fails)

@@ -1,0 +1,71 @@
+from molbhav.contracts import InboundMessage
+from molbhav.intake import read_ex
+from molbhav.intake.read import plain_text
+
+
+class Fake:
+    def __init__(self, replies):
+        self.replies, self.calls = replies, []
+
+    def extract_item(self, model, item, options=None, tag=None, **kw):
+        self.calls.append((model, options))
+        return self.replies.pop(0)
+
+
+def msg(kind, path=None, text=None):
+    return InboundMessage(
+        "m1", "t1", "s1", "2026-12-02T10:00:00", kind, raw_path=path, raw_text=text
+    )
+
+
+def test_text_as_is():
+    m, f = read_ex(msg("text", text="bhai rate 58 kilo hai"))
+    assert m.read_by == "as_is" and m.lang == "hinglish" and f == []
+
+
+def test_voice(tmp_path):
+    p = tmp_path / "a.wav"
+    p.write_bytes(b"x")
+    c = Fake(
+        [
+            {
+                "data": {
+                    "text": "रेट 58 रुपये किलो है",
+                    "language": "hindi",
+                    "segments": [{"text": "x", "avg_logprob": -0.1}],
+                }
+            }
+        ]
+    )
+    m, f = read_ex(msg("voice", str(p)), c)
+    assert m.read_by == "sie_whisper" and m.lang == "hi" and m.read_confidence > 0.8
+    assert [x.text for x in f] == ["58"] and not f[0].low_confidence
+
+
+def test_photo_falls_back_to_docling(tmp_path):
+    p = tmp_path / "a.png"
+    p.write_bytes(b"x")
+    c = Fake([{"entities": []}, {"data": {"text": "भाव ५८/- किलो"}}])
+    m, f = read_ex(msg("photo", str(p)), c)
+    assert m.read_by == "sie_docling" and f[0].text == "५८" and f[0].low_confidence
+
+
+def test_scanned_pdf_uses_ocr_profile(tmp_path):
+    p = tmp_path / "a.pdf"
+    p.write_bytes(b"x")
+    c = Fake([{"data": {"text": ""}}, {"data": {"text": "Rate Rs 58500 per tonne"}}])
+    _m, f = read_ex(msg("pdf", str(p)), c)
+    assert c.calls[1][1] == {"profile": "ocr"} and f and f[0].source == "pdf_scan"
+
+
+def test_born_digital_pdf_no_flags(tmp_path):
+    p = tmp_path / "a.pdf"
+    p.write_bytes(b"x")
+    m, f = read_ex(
+        msg("pdf", str(p)), Fake([{"data": {"text": "Rate: Rs 58,500 per tonne + GST"}}])
+    )
+    assert f == [] and m.read_confidence == 1.0
+
+
+def test_plain_text_table():
+    assert plain_text("<tr><td>12 mm</td><td>58</td></tr>") == "12 mm 58"

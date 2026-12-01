@@ -1,0 +1,135 @@
+"""Assemble the screen's view of one run from the agent's SQLite store. Read-only on the agent's
+tables; the UI owns only `approvals` and `human_inbound`. Landed costs are recomputed with the
+ledger (plain Python), so the formula trail shown is the real one.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from dataclasses import asdict, fields
+from pathlib import Path
+
+from molbhav.contracts import Buyer, Item, QuoteLine
+from molbhav.ledger import landed_cost
+
+UI_SCHEMA = """
+create table if not exists approvals(run_id text, ref text, kind text, decision text, ts text,
+  by text, primary key(run_id, ref));
+create table if not exists human_inbound(id integer primary key, run_id text, thread_id text,
+  text text, ts text, consumed integer default 0);
+"""
+MEDIA_ROOTS = ("world", "bench")
+
+
+def connect(db: str | Path) -> sqlite3.Connection:
+    c = sqlite3.connect(str(db), check_same_thread=False)
+    c.row_factory = sqlite3.Row
+    c.executescript(UI_SCHEMA)
+    return c
+
+
+def _rows(c: sqlite3.Connection, table: str, run_id: str) -> list[dict]:
+    try:
+        return [dict(r) for r in c.execute(f"select * from {table} where run_id=? order by rowid",
+                                           (run_id,))]
+    except sqlite3.OperationalError:
+        return []
+
+
+def _body(r: dict) -> dict:
+    return json.loads(r["body"]) if r.get("body") else {}
+
+
+def _build(cls, d: dict):
+    names = {f.name for f in fields(cls)}
+    return cls(**{k: v for k, v in d.items() if k in names})
+
+
+def runs(c: sqlite3.Connection) -> list[dict]:
+    return [dict(r) for r in c.execute("select run_id, scenario_id, config, updated from runs "
+                                       "order by updated desc")]
+
+
+def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict]) -> dict:
+    run = c.execute("select * from runs where run_id=?", (run_id,)).fetchone()
+    if run is None:
+        return {"error": f"no run {run_id}"}
+    state = json.loads(run["state"]) if run["state"] else {}
+    items = {i["sku"]: _build(Item, i) for i in catalogue}
+    b = _build(Buyer, buyer)
+    msgs = _rows(c, "messages", run_id)
+    quotes = [(_body(r), r["thread_id"]) for r in _rows(c, "quote_lines", run_id)]
+    decisions = [_body(r) | {"id": r["id"]} for r in _rows(c, "decisions", run_id)]
+    outbound = {r["out_id"]: _body(r) | {"status": r["status"]} for r in _rows(c, "outbound", run_id)}
+    approvals = {r["ref"]: r for r in _rows(c, "approvals", run_id)}
+
+    lines_by_msg: dict[str, list[dict]] = {}
+    table: list[dict] = []
+    for q, tid in quotes:
+        item = items.get(q.get("sku") or "")
+        lc = None
+        if item:
+            lc = asdict(landed_cost(_build(QuoteLine, q), b, item))
+        row = {"quote_line_id": q["quote_line_id"], "supplier_id": q["supplier_id"], "thread_id": tid,
+               "raw_item": q["raw_item"], "sku": q.get("sku"), "match_score": q.get("match_score"),
+               "match_margin": q.get("match_margin"), "landed": lc}
+        table.append(row)
+        for sp in (q.get("spans") or {}).values():
+            lines_by_msg.setdefault(sp["msg_id"], [])
+            if row not in lines_by_msg[sp["msg_id"]]:
+                lines_by_msg[sp["msg_id"]].append(row)
+
+    threads: dict[str, dict] = {}
+    for tid, th in (state.get("threads") or {}).items():
+        threads[tid] = {"thread_id": tid, "supplier_id": th.get("supplier_id"),
+                        "status": th.get("status"), "messages": []}
+    for r in msgs:
+        m = _body(r)
+        t = threads.setdefault(r["thread_id"], {"thread_id": r["thread_id"],
+                                                "supplier_id": m.get("supplier_id"),
+                                                "status": None, "messages": []})
+        m["direction"] = r["direction"]
+        m["quote_lines"] = lines_by_msg.get(m.get("msg_id") or m.get("out_id"), [])
+        t["messages"].append(m)
+    for d in decisions:
+        if d["thread_id"] in threads:
+            threads[d["thread_id"]].setdefault("decisions", []).append(d)
+
+    inbox = []
+    for oid, o in outbound.items():
+        if o["status"] in ("awaiting_approval", "approved", "rejected") or o.get("needs_approval"):
+            inbox.append({"kind": "message", "ref": oid, "thread_id": o["thread_id"], "text": o["text"],
+                          "claims": o.get("claims", []), "status": o["status"],
+                          "decision": approvals.get(oid, {}).get("decision")})
+    for po in state.get("pos") or []:
+        inbox.append({"kind": "po", "ref": po["po_id"], "po": po, "status": po.get("status"),
+                      "decision": approvals.get(po["po_id"], {}).get("decision")})
+    audit = [_body(r) for r in _rows(c, "audit", run_id)]
+    blocked = [o for o in outbound.values() if o["status"] == "blocked"]
+    return {"run": {k: run[k] for k in ("run_id", "scenario_id", "config")},
+            "threads": list(threads.values()), "table": table, "inbox": inbox,
+            "audit": audit, "blocked": blocked, "decisions": decisions}
+
+
+def decide(c: sqlite3.Connection, run_id: str, ref: str, kind: str, decision: str, ts: str) -> None:
+    if decision not in ("approve", "reject"):
+        raise ValueError("decision must be approve or reject")
+    c.execute("insert or ignore into approvals values(?,?,?,?,?,?)",
+              (run_id, ref, kind, decision, ts, "human"))
+    c.commit()
+
+
+def say(c: sqlite3.Connection, run_id: str, thread_id: str, text: str, ts: str) -> None:
+    if not text.strip():
+        raise ValueError("empty message")
+    c.execute("insert into human_inbound(run_id, thread_id, text, ts) values(?,?,?,?)",
+              (run_id, thread_id, text, ts))
+    c.commit()
+
+
+def media_path(raw: str, repo_root: Path, extra_roots: tuple[Path, ...] = ()) -> Path | None:
+    """Resolve a message's raw_path; only files under world/, bench/ or an explicit extra root."""
+    p = (repo_root / raw).resolve() if not Path(raw).is_absolute() else Path(raw).resolve()
+    roots = [(repo_root / r).resolve() for r in MEDIA_ROOTS] + [Path(r).resolve() for r in extra_roots]
+    return p if p.is_file() and any(p.is_relative_to(b) for b in roots) else None
