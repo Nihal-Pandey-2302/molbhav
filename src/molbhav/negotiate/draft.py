@@ -63,7 +63,7 @@ SYSTEM = (
     "competitor_text, and say it exactly as given. Reply with one JSON object and nothing else: "
     '{"text": "<message>", "claims": [{"text": "<words from the message>", "kind": '
     '"competing_price|own_offer|quantity|date|term|other", "value": <number or string>}]}. '
-    "List every number/date/quantity/price in your message as a claim."
+    "List every number/date/quantity/price in your message as a claim. A pack size that is part of the item name (e.g. "50 kg" in "cement 50 kg bag") is not a quantity: do not list it as kind quantity."
 )
 
 

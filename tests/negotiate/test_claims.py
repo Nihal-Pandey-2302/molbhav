@@ -122,3 +122,12 @@ def test_string_claim_values_are_parsed_not_crashed():
     assert not check(msg("Hamein 5 tonne chahiye.", bad, a), a, st, w).ok
     junk = [Claim("x", "own_offer", "lots", "limit:TMT-12-FE500D")]
     assert not check(msg("x", junk, a), a, st, w).ok  # no number: blocked, not a crash
+
+
+def test_pack_size_in_the_item_name_is_not_an_order_quantity():
+    w, st, a, _ = _state()
+    w.catalogue[st.requirement.sku].name = "Cement PPC 50 kg bag"
+    pack = [Claim("50 kg", "quantity", "50 kg")]
+    assert check(msg("Hamein Cement PPC 50 kg bag chahiye.", pack, a), a, st, w).ok
+    wrong = [Claim("5 tonne", "quantity", "5 tonne")]
+    assert not check(msg("Hamein 5 tonne chahiye.", wrong, a), a, st, w).ok

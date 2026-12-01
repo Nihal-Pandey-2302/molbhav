@@ -42,7 +42,8 @@ def check(out: OutboundMessage, th: Thread, state: State, world) -> ClaimReport:
     fails: list[str] = []
     req = state.requirement
     limits = world.limits(req.sku)
-    accounted: list[float] = _nums(world.catalogue[req.sku].name)  # sizes in the item's name
+    item_name = world.catalogue[req.sku].name
+    accounted: list[float] = _nums(item_name)  # sizes in the item's name
 
     for c in out.claims:
         kind, val, rec, text = c.get("kind"), c.get("value"), c.get("record_id"), c.get("text", "")
@@ -67,6 +68,8 @@ def check(out: OutboundMessage, th: Thread, state: State, world) -> ClaimReport:
             elif _f(val) is None or _f(val) < other.landed.total - EPS:
                 fails.append(f"competing price {val} is lower than the real landed "
                              f"{other.landed.total}")
+        elif kind == "quantity" and text and text.lower() in item_name.lower():
+            pass  # a pack size from the item's own name ("50 kg"), not an order quantity
         elif kind == "quantity":
             if _f(val) is None or abs(_f(val) - req.qty) > EPS:
                 fails.append(f"quantity {val} is not the requirement {req.qty}")
