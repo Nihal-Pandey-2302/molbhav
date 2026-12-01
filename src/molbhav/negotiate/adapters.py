@@ -35,7 +35,7 @@ class SieIntake:
         return tag(m, self.client) if m.intent is None else m
 
     def extract(self, m: InboundMessage) -> list[QuoteLine]:
-        from molbhav.intake import extract
+        from molbhav.intake.extract import extract
 
         return extract(m, self.client)
 

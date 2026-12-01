@@ -100,8 +100,13 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
                 m = sims[o.supplier_id].reply(o, _now())
                 if m is None:
                     continue
-            m = intake.read(m)
-            lines = [] if read_only else intake.extract(m)
+            try:
+                m = intake.read(m)
+                lines = [] if read_only else intake.extract(m)
+            except Exception as exc:  # noqa: BLE001  # an unreadable input is asked about, not fatal
+                audit("intake_failed", {"msg_id": m.msg_id, "kind": m.kind}, f"{type(exc).__name__}: "
+                      f"{exc}"[:300], "deny", "could not read the message; asking the supplier")
+                lines = []
             for ln in lines:
                 if ln.sku is None:
                     mr = matcher.match(ln.raw_item, world.catalogue)
