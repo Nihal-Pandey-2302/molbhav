@@ -1,0 +1,63 @@
+{
+ "n": 39,
+ "correct": 32,
+ "confusion": {
+  "text|hinglish|hinglish": 7,
+  "text|hi|hi": 4,
+  "text|mr|mr": 4,
+  "text|en|en": 6,
+  "photo|mr|hi": 1,
+  "photo|en|en": 1,
+  "voice|mr|hi": 1,
+  "voice|hi|hi": 4,
+  "voice|mr|mr": 2,
+  "voice|mr|en": 1,
+  "voice|hinglish|hi": 4,
+  "voice|en|en": 4
+ },
+ "misses": [
+  {
+   "msg_id": "L13",
+   "gold": "mr",
+   "pred": "hi",
+   "text": "जगद्या आयन & स्टील\n१२ एमएम से स्पष्ट करने की कोशिश करें -ट्राइफ्लोरोइथेन (एपॉक्साइड"
+  },
+  {
+   "msg_id": "L17",
+   "gold": "mr",
+   "pred": "hi",
+   "text": "नमस्कार सहिब, अलक्राटे PPC सिमेंट सरे 620 रुपई बैग आहे, अम्बुजा PPC 615 रुपई बैग, साइट और पोहुत तेव।"
+  },
+  {
+   "msg_id": "M38",
+   "gold": "mr",
+   "pred": "en",
+   "text": "નમુસકાર સાહેબ વીસ એમેમ સોઈસે પાંચ સોડી સાર એક સોપણન રુપય પ્રતિ કિલો કેસ્તે અથા પ્રતિશત વેગા ભાળા વેગ"
+  },
+  {
+   "msg_id": "M39",
+   "gold": "hinglish",
+   "pred": "hi",
+   "text": "भीया अल्ट्राटेक तिरपन ग्रेड का रेट 403 पती बैग GST अलग से साइट का दिलिवरी भरी"
+  },
+  {
+   "msg_id": "M40",
+   "gold": "hinglish",
+   "pred": "hi",
+   "text": "भीया 20 mm सरिया का रेट 56,350 प्रति टन GST अलग से साइट तक डिलिवरी प्रेट"
+  },
+  {
+   "msg_id": "M41",
+   "gold": "hinglish",
+   "pred": "hi",
+   "text": "भहिया 10 mm नेटल का रेट 1600 प्रीटन, जीडेस की इंक्लूजेड, साइट का दिलिवरी प्रीड,"
+  },
+  {
+   "msg_id": "M42",
+   "gold": "hinglish",
+   "pred": "hi",
+   "text": "भीया बारा एमेम सली थे 500 डी का रेट 55,300 प्रती टन, साइट तक दिलिवरी फ्री, साथ दिन का उधार"
+  }
+ ],
+ "note": "word lists were tuned on these same dev files; hint not used"
+}

@@ -93,3 +93,11 @@ def test_strict_mode_cache_miss_is_an_error(tmp_path, monkeypatch):
     with pytest.raises(ReadCacheMiss):
         read_ex(msg("voice", str(p)), c)
     assert c.calls == []
+
+
+def test_lang_hint_breaks_hindi_marathi_tie(tmp_path):
+    p = tmp_path / "a.wav"
+    p.write_bytes(b"x")
+    c = Fake([{"data": {"text": "रेट 58 रुपये किलो"}}])  # no marker words either way
+    m, _ = read_ex(msg("voice", str(p)), c, lang_hint="mr")
+    assert m.lang == "mr"

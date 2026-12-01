@@ -110,7 +110,7 @@ def _cache_put(key: str, rec: dict) -> None:
 
 
 def read_ex(
-    msg: InboundMessage, client: Sie | None = None
+    msg: InboundMessage, client: Sie | None = None, lang_hint: str | None = None
 ) -> tuple[InboundMessage, list[NumberFlag]]:
     """Fill text, lang, read_by, read_confidence on a copy-in-place of msg; return it and the flags."""
     flags: list[NumberFlag] = []
@@ -118,7 +118,7 @@ def read_ex(
         msg.text = msg.raw_text or ""
         msg.read_by = "as_is"
         msg.read_confidence = 1.0
-        msg.lang = detect(msg.text)
+        msg.lang = detect(msg.text, lang_hint)
         return msg, flags
     if not msg.raw_path:
         raise ValueError(f"{msg.kind} message {msg.msg_id} has no raw_path")
@@ -130,7 +130,8 @@ def read_ex(
     hit = _cache_get(key)
     if hit:  # the same file was read before: no model call
         msg.text, msg.read_by = hit["text"], hit["read_by"]
-        msg.read_confidence, msg.lang = hit["read_confidence"], hit["lang"]
+        msg.read_confidence = hit["read_confidence"]
+        msg.lang = detect(msg.text or "", lang_hint)
         if hit["source"] != "pdf":
             flags = flag_numbers(msg.text or "", hit["source"], msg.read_confidence)
         return msg, flags
@@ -181,7 +182,7 @@ def read_ex(
         msg.read_confidence = 1.0 if source == "pdf" else None
     else:
         raise ValueError(f"unknown kind {msg.kind}")
-    msg.lang = lang or detect(msg.text or "")
+    msg.lang = lang or detect(msg.text or "", lang_hint)
     _cache_put(
         key,
         {
@@ -197,8 +198,10 @@ def read_ex(
     return msg, flags
 
 
-def read(msg: InboundMessage, client: Sie | None = None) -> InboundMessage:
-    return read_ex(msg, client)[0]
+def read(
+    msg: InboundMessage, client: Sie | None = None, lang_hint: str | None = None
+) -> InboundMessage:
+    return read_ex(msg, client, lang_hint)[0]
 
 
 def read_batch(msgs: list[InboundMessage], client: Sie | None = None) -> list[InboundMessage]:
