@@ -46,6 +46,7 @@ def run(
     dev: Path = DEV,
     holdout: Path = HOLDOUT,
     only: list[str] | None = None,
+    extra: list[str] | None = None,
     runner=subprocess.run,
     **score_kw,
 ) -> Path:
@@ -70,6 +71,7 @@ def run(
             "--run-id",
             run_id,
         ]
+        cmd += extra or []
         if split == "holdout":
             cmd += ["--scenarios-dir", str(holdout)]
         r = runner(cmd, check=False)

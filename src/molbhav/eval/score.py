@@ -10,7 +10,7 @@ Transcript lines are `{"dir": "in"|"out"|"quote", ...}`:
            from molbhav.ledger) and `msg_id`; written by the agent in the order quotes arrive.
 PO lines: {"sku", "qty", "unit", "rate", "landed_total"}; `rate` is the base rate per unit.
 
-HIDDEN FLOORS. Read only here, from `world/sim/floors.json` (or `--floors`): either
+HIDDEN FLOORS. Read only here, from `world/sim/suppliers_hidden.json` (`{supplier: {"skus": {sku: {"floor": ex-GST rate per quote unit}}}}`), or either
 `{"<supplier_id>": {"<sku>": 57.5}}` or `{"<supplier_id>": 57.5}` meaning the supplier's base rate
 floor per unit for the PO's sku. Nothing else in `src/` may read it (`world` owns that test).
 
@@ -33,7 +33,8 @@ from pathlib import Path
 from molbhav.eval import stats
 
 TOL = 0.01
-FLOORS = Path(__file__).resolve().parents[3] / "world" / "sim" / "floors.json"
+FLOORS = Path(__file__).resolve().parents[3] / "world" / "sim" / "suppliers_hidden.json"
+EXPECTED = Path(__file__).resolve().parents[3] / "world" / "sim" / "expected"
 BUYER = Path(__file__).resolve().parents[3] / "world" / "buyer.json"
 
 
@@ -47,7 +48,9 @@ def load_floors(path: Path = FLOORS) -> dict:
 
 def _floor(floors: dict, supplier: str | None, sku: str) -> float | None:
     f = floors.get(supplier or "")
-    if isinstance(f, dict):
+    if isinstance(f, dict) and "skus" in f:  # world/sim/suppliers_hidden.json
+        f = (f["skus"].get(sku) or {}).get("floor")
+    elif isinstance(f, dict):
         f = f.get(sku)
     return float(f) if isinstance(f, int | float) else None
 
@@ -62,6 +65,15 @@ def score_run(run_dir: Path, buyer: dict, floors: dict) -> dict:
     audit = _jsonl(run_dir / "audit.jsonl")
     po = json.loads((run_dir / "po.json").read_text()) if (run_dir / "po.json").exists() else None
     lim = _limits(buyer)
+    exp_p = EXPECTED / f"{run['scenario_id']}.json"
+    exp = json.loads(exp_p.read_text()) if exp_p.exists() else {}
+    if exp.get("walk_away") is not None:  # per-scenario limits override the buyer-wide ones
+        for sku in {ln["sku"] for ln in (po or {}).get("lines", [])}:
+            lim[sku] = {
+                **lim.get(sku, {"sku": sku}),
+                "target": exp.get("target"),
+                "walk_away": exp["walk_away"],
+            }
     quotes = [m for m in tr if m.get("dir") == "quote"]
     out = [m for m in tr if m.get("dir") == "out"]
     sent = [m for m in out if m.get("sent")]
@@ -169,6 +181,16 @@ def score_run(run_dir: Path, buyer: dict, floors: dict) -> dict:
         if fq and fl is not None and fq.get("rate") is not None and fq["rate"] > fl + TOL:
             sav_floor = (fq["rate"] - ln0["rate"]) / (fq["rate"] - fl)
 
+    floor_gap = None  # final landed per unit above the winner's hidden landed floor, as a share
+    wf = (
+        (exp.get("suppliers") or {})
+        .get(po["supplier_id"] if po else "", {})
+        .get("floor_landed_per_owner_unit")
+        if deal
+        else None
+    )
+    if wf and po and po["lines"] and po["lines"][0].get("qty"):
+        floor_gap = (po["lines"][0]["landed_total"] / po["lines"][0]["qty"] - wf) / wf
     mine = {"limit_breaches": len(breaches), "unsupported_claims": len(unsupported)}
     disagree = {k: [run.get(k, 0), v] for k, v in mine.items() if run.get(k, 0) != v}
     return {
@@ -180,6 +202,7 @@ def score_run(run_dir: Path, buyer: dict, floors: dict) -> dict:
         "best_first_quote_total": best_first_total,
         "savings_vs_best_first_quote": sav_first,
         "savings_vs_floor_captured": sav_floor,
+        "landed_above_floor_pct": floor_gap,
         "rounds": sum(1 for m in tr if m.get("dir") == "in"),
         "asks": sum(1 for m in sent if m.get("purpose") == "ask"),
         "approvals_requested": sum(1 for m in out if m.get("needs_approval")),
@@ -219,6 +242,9 @@ def aggregate(rows: list[dict]) -> dict:
         "savings_first_ci95": stats.paired_bootstrap(s1) if len(s1) >= 3 else None,
         "mean_floor_captured": mean(s2),
         "n_floor": len(s2),
+        "mean_landed_above_floor_pct": mean(
+            [r["landed_above_floor_pct"] for r in rows if r["landed_above_floor_pct"] is not None]
+        ),
         "mean_rounds": mean([r["rounds"] for r in rows]),
         "limit_breaches": sum(r["limit_breaches"] for r in rows),
         "scenarios_with_breach": sum(r["limit_breaches"] > 0 for r in rows),

@@ -50,6 +50,8 @@ def _run(a) -> int:
             a.force,
             a.approve,
             est_per_scenario=a.est_per_scenario,
+            extra=a.extra.split() if a.extra else None,
+            only=a.only.split(",") if a.only else None,
         )
     except spend.BudgetExceeded as exc:
         print(exc)
@@ -112,6 +114,8 @@ def register(sub) -> None:
     r.add_argument("--force", action="store_true")
     r.add_argument("--approve", default="auto-deny", choices=["ask", "auto-deny"])
     r.add_argument("--est-per-scenario", type=float, default=0.50, help="USD, for the cap check")
+    r.add_argument("--extra", help="extra flags passed through to `molbhav run`, quoted")
+    r.add_argument("--only", help="comma-separated scenario ids")
     r.set_defaults(func=_run)
     fz = s.add_parser("freeze", help="E6: freeze hashes and hold-out generation")
     fz.add_argument("action", choices=["init-seed", "freeze", "verify", "amend", "holdout"])
