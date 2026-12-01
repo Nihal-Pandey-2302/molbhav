@@ -69,3 +69,13 @@ def test_born_digital_pdf_no_flags(tmp_path):
 
 def test_plain_text_table():
     assert plain_text("<tr><td>12 mm</td><td>58</td></tr>") == "12 mm 58"
+
+
+def test_cache_skips_second_model_call(tmp_path, monkeypatch):
+    monkeypatch.setenv("MOLBHAV_READ_CACHE", str(tmp_path / "c"))
+    p = tmp_path / "a.wav"
+    p.write_bytes(b"audio-bytes")
+    c = Fake([{"data": {"text": "रेट 58 रुपये", "language": "hindi"}}])
+    m1, _ = read_ex(msg("voice", str(p)), c)
+    m2, f2 = read_ex(msg("voice", str(p)), c)  # Fake would raise IndexError on a 2nd call
+    assert m2.text == m1.text and len(c.calls) == 1 and f2[0].text == "58"

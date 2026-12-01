@@ -282,7 +282,9 @@ def _terms(ql: QuoteLine, text: str, lo: int, hi: int, msg: InboundMessage) -> N
         for m in re.finditer(kw, seg, re.IGNORECASE):
             win = seg[m.start() : m.end() + 28]
             amt = re.search(
-                r"^\s*(?:rs\.?|₹|रु\.?)?\s*([0-9][0-9,]*)", seg[m.end() : m.end() + 14], re.IGNORECASE
+                r"^\s*(?:rs\.?|₹|रु\.?)?\s*([0-9][0-9,]*)",
+                seg[m.end() : m.end() + 14],
+                re.IGNORECASE,
             )
             if _PICKUP.search(win):
                 ql.freight = "buyer_pickup"

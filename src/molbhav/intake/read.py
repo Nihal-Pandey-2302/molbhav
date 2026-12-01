@@ -9,8 +9,11 @@ are kept exactly as read.
 
 from __future__ import annotations
 
+import hashlib
 import html
+import json
 import math
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -72,6 +75,31 @@ def flag_numbers(text: str, source: str, confidence: float | None) -> list[Numbe
     return [NumberFlag(m.group(), m.start(), m.end(), source, low) for m in _NUM.finditer(text)]
 
 
+READ_VERSION = "v1"  # bump when a reading model or its options change
+
+
+def _cache_dir() -> Path | None:
+    d = os.environ.get("MOLBHAV_READ_CACHE", "bench/cache/reads")
+    return None if d == "off" else Path(d)
+
+
+def cache_key(path: Path, kind: str) -> str:
+    return hashlib.sha256(path.read_bytes() + f"|{kind}|{READ_VERSION}".encode()).hexdigest()
+
+
+def _cache_get(key: str) -> dict | None:
+    d = _cache_dir()
+    f = d / f"{key}.json" if d else None
+    return json.loads(f.read_text()) if f and f.exists() else None
+
+
+def _cache_put(key: str, rec: dict) -> None:
+    d = _cache_dir()
+    if d:
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"{key}.json").write_text(json.dumps(rec, ensure_ascii=False))
+
+
 def read_ex(
     msg: InboundMessage, client: Sie | None = None
 ) -> tuple[InboundMessage, list[NumberFlag]]:
@@ -89,6 +117,14 @@ def read_ex(
     s = client or Sie()
     fmt = path.suffix.lstrip(".").lower()
     lang = None
+    key = cache_key(path, msg.kind)
+    hit = _cache_get(key)
+    if hit:  # the same file was read before: no model call
+        msg.text, msg.read_by = hit["text"], hit["read_by"]
+        msg.read_confidence, msg.lang = hit["read_confidence"], hit["lang"]
+        if hit["source"] != "pdf":
+            flags = flag_numbers(msg.text or "", hit["source"], msg.read_confidence)
+        return msg, flags
     if msg.kind == "voice":
         res = s.extract_item(
             WHISPER,
@@ -132,6 +168,16 @@ def read_ex(
     else:
         raise ValueError(f"unknown kind {msg.kind}")
     msg.lang = lang or detect(msg.text or "")
+    _cache_put(
+        key,
+        {
+            "text": msg.text,
+            "read_by": msg.read_by,
+            "read_confidence": msg.read_confidence,
+            "lang": msg.lang,
+            "source": source,
+        },
+    )
     if source != "pdf":  # a born-digital PDF's digits are the sender's own
         flags = flag_numbers(msg.text or "", source, msg.read_confidence)
     return msg, flags
@@ -139,3 +185,12 @@ def read_ex(
 
 def read(msg: InboundMessage, client: Sie | None = None) -> InboundMessage:
     return read_ex(msg, client)[0]
+
+
+def read_batch(msgs: list[InboundMessage], client: Sie | None = None) -> list[InboundMessage]:
+    """Read many messages grouped by kind, so each reading model is loaded once (whisper costs
+    ~150 s to reload after eviction). Voice first, then photos, then PDFs, then text."""
+    order = {"voice": 0, "photo": 1, "pdf": 2, "text": 3}
+    for m in sorted(msgs, key=lambda m: order.get(m.kind, 9)):
+        read_ex(m, client)
+    return msgs

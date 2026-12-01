@@ -297,7 +297,28 @@ FRACTION_SAWA = {"sawa", "sava", "सवा", "सव्वा"}
 FRACTION_PAUNE = {"paune", "पौने", "पावणे", "paavne", "pavne"}
 
 for _i, _w in enumerate(
-    ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"],
+    [
+        "one",
+        "two",
+        "three",
+        "four",
+        "five",
+        "six",
+        "seven",
+        "eight",
+        "nine",
+        "ten",
+        "eleven",
+        "twelve",
+        "thirteen",
+        "fourteen",
+        "fifteen",
+        "sixteen",
+        "seventeen",
+        "eighteen",
+        "nineteen",
+        "twenty",
+    ],
     1,
 ):
     WORDS[_w] = float(_i)

@@ -35,7 +35,8 @@ _ON_DELIVERY = re.compile(
     re.IGNORECASE,
 )
 _VALID = re.compile(
-    r"(kal|aaj|parso|today|tomorrow|कल|आज|परसों|उद्या)\s*(?:tak|तक|पर्यंत)?\s*(?:valid|वैध|मान्य)", re.IGNORECASE
+    r"(kal|aaj|parso|today|tomorrow|कल|आज|परसों|उद्या)\s*(?:tak|तक|पर्यंत)?\s*(?:valid|वैध|मान्य)",
+    re.IGNORECASE,
 )
 _SPLIT = re.compile(r"(?<!\d)\.(?!\d)|[।\n;]")
 
