@@ -1,0 +1,95 @@
+"""Asks that a reasonable buyer would not make, and the ones it must (found in demo1-d)."""
+
+from molbhav.contracts import InboundMessage, QuoteLine
+from molbhav.negotiate.draft import TemplateDrafter
+from molbhav.negotiate.engine import Services, start, step
+from molbhav.negotiate.state import Event, State
+from molbhav.negotiate.stubs import stub_world
+
+SKU = "TMT-12-FE500D"
+
+
+def _setup(history=None):
+    world, req, _ = stub_world()
+    world.history = history or []
+    st = State("r", "s", "2026-12-02", req)
+    svc = Services(world, TemplateDrafter())
+    st, _, _ = start(st, svc)
+    return st, svc
+
+
+def reply(st, svc, sid="s1", text="", line=None, intent="quote"):
+    tid = f"r-{sid}"
+    m = InboundMessage(f"m{st.step}", tid, sid, "t", "text", raw_text=text, text=text, intent=intent)
+    return step(st, Event("reply", m, [line] if line else []), svc)
+
+
+def ql(**kw):
+    d = {"quote_line_id": f"q{kw.pop('n', 1)}", "supplier_id": "s1", "raw_item": "tmt", "sku": SKU,
+         "qty": 2, "qty_unit": "tonne", "rate": 60000.0, "rate_unit": "tonne",
+         "gst_included": False, "freight": "included"}
+    d.update(kw)
+    return QuoteLine(**d)
+
+
+def test_unlabelled_rate_is_read_in_the_items_unit_and_logged():
+    st, svc = _setup()
+    st, d, _ = reply(st, svc, line=ql(rate_unit=None))
+    assert "rate_unit_inferred" in d.rules and d.action == "counter"  # no pointless ask
+
+
+def test_implausible_unlabelled_rate_is_still_asked():
+    st, svc = _setup()
+    st, d, _ = reply(st, svc, line=ql(rate_unit=None, rate=60.0))  # looks per kg, not per tonne
+    assert d.action == "ask" and "unknown_field" in d.rules
+
+
+def test_different_questions_do_not_count_against_each_other():
+    st, svc = _setup()
+    st, d1, _ = reply(st, svc, line=ql(gst_included=None, freight=None))  # GST and freight
+    st, d2, _ = reply(st, svc, line=ql(gst_included=False, freight=None, n=2))  # GST answered
+    st, d3, _ = reply(st, svc, line=ql(freight="extra_actual", n=3))  # freight amount: new ask
+    st, d4, _ = reply(st, svc, line=ql(freight_amount=6000.0, n=4))  # answered: priced
+    assert [d1.action, d2.action, d3.action] == ["ask", "ask", "ask"] and d4.action == "counter"
+    assert st.threads["r-s1"].asked == {"gst_included": 1, "freight": 1, "freight_amount": 1}
+
+
+def test_same_question_twice_unanswered_goes_to_the_owner():
+    st, svc = _setup()
+    for n in (1, 2):
+        st, d, _ = reply(st, svc, line=ql(gst_included=None, n=n))
+    st, d, _ = reply(st, svc, line=ql(gst_included=None, n=3))
+    assert d.action == "hold" and "gst_included" in d.reason
+
+
+def test_unreadable_messages_are_asked_twice_then_owner_decides():
+    st, svc = _setup()
+    acts = [reply(st, svc, text="???")[1].action for _ in range(3)]
+    assert acts == ["ask", "ask", "hold"]
+
+
+def test_gst_is_never_inferred_even_from_history():
+    hist = [{"order_id": "H1", "date": "2026-10-01", "supplier_id": "s1",
+             "payment_terms": "15 days credit"}] * 5
+    st, svc = _setup(hist)
+    st, d, _ = reply(st, svc, text="rate same as before", line=ql(gst_included=None))
+    assert d.action == "ask" and "unknown_field" in d.rules
+
+
+def test_same_as_before_carries_payment_terms_from_the_last_order():
+    hist = [{"order_id": "H1", "date": "2026-10-01", "supplier_id": "s1",
+             "payment_terms": "15 days credit"},
+            {"order_id": "H0", "date": "2026-09-01", "supplier_id": "s1",
+             "payment_terms": "7 days credit"}]
+    st, svc = _setup(hist)
+    st, d, _ = reply(st, svc, text="60000 per tonne, payment same as before", line=ql())
+    assert "terms_carried_over" in d.rules
+    assert st.threads["r-s1"].quote.credit_days == 15 and st.threads["r-s1"].quote.advance_pct is None
+    assert any("credit 15 days" in t for t in st.threads["r-s1"].landed.trail)
+
+
+def test_no_history_no_carry_over():
+    st, svc = _setup([])
+    st, d, _ = reply(st, svc, text="payment same as before", line=ql())
+    assert "terms_carried_over" not in d.rules
+    assert st.threads["r-s1"].quote.credit_days is None

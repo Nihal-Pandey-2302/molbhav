@@ -14,8 +14,9 @@ All money comes from `molbhav.ledger`; the drafter only words the message.
 from __future__ import annotations
 
 import copy
+import re
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 from molbhav.contracts import (
     Buyer,
@@ -43,6 +44,7 @@ class World:
     buyer: Buyer
     catalogue: dict[str, Item]
     suppliers: dict[str, Supplier]
+    history: list = field(default_factory=list)  # past orders (world/history.json rows)
 
     def limits(self, sku: str) -> Limits:
         for d in self.buyer.limits:
@@ -171,20 +173,22 @@ def _step(state: State, event: Event, svc: Services):
 
     line = _pick_line(event.lines, req.sku)
     if line is None:
-        if th.asks >= MAX_ASKS:
+        if th.asked.get("reading", 0) >= MAX_ASKS:
             th.status = "handed_to_owner"
-            return state, _record(state, th, Decision(th.thread_id, "hold",
-                                  "no usable quote after asking", ["unknown_field"])), []
+            return state, _record(state, th, Decision(
+                th.thread_id, "hold", "could not read a quote from their messages after asking "
+                "twice: owner decides", ["unknown_field"])), []
         return _ask(state, th, svc, ["which item and rate you are quoting, per unit"],
-                    ["unknown_field"], [])
+                    ["unknown_field"], [], ("reading",))
     line = _merge(th.quote, line)
+    notes = _carry_over(line, m, th, w, item, limits)
     th.quote = line
     th.landed = landed_cost(line, w.buyer, item, state.today) if line.sku else None
     if th.landed and th.landed.complete and th.first_total is None:
         th.first_total = th.landed.total
     hits = evaluate(line, th.landed, w.buyer, item, limits, sup, _qty_iu(state, item),
                     req.need_by, state.today)
-    ids = [h.id for h in hits]
+    ids = notes + [h.id for h in hits]
     asks = [h for h in hits if h.effect == "ask"]
     holds = [h for h in hits if h.effect == "hold"]
     ql = [line.quote_line_id]
@@ -195,13 +199,15 @@ def _step(state: State, event: Event, svc: Services):
             th.thread_id, "hold", "; ".join(h.text for h in holds), ids, ql)), []
 
     if asks:
-        if th.asks >= MAX_ASKS:
+        fields = tuple(dict.fromkeys(f for h in asks for f in (h.fields or (h.id,))))
+        again = [f for f in fields if th.asked.get(f, 0) >= MAX_ASKS]
+        if again:  # the same question twice without an answer: stop pestering the supplier
             th.status = "handed_to_owner"
             return state, _record(state, th, Decision(
-                th.thread_id, "hold", "still unclear after asking twice: owner decides",
-                ids, ql)), []
+                th.thread_id, "hold", f"asked about {', '.join(again)} twice without a usable "
+                "answer: owner decides", ids, ql)), []
         qs = [_question(h) for h in asks]
-        return _ask(state, th, svc, qs, ids, ql)
+        return _ask(state, th, svc, qs, ids, ql, fields)
     total = th.landed.total  # type: ignore[union-attr]
     if total <= limits.target:
         return _accept(state, th, svc, f"landed {total:,.2f} is within target {limits.target:,.2f}")
@@ -239,6 +245,36 @@ def _merge(prev: QuoteLine | None, new: QuoteLine) -> QuoteLine:
     return merged
 
 
+SAME_AS_BEFORE = re.compile(r"same as before|as before|as usual|pehle jaisa|pehle wala|wahi terms|"
+                            r"wahi (?:rate|terms)|jaisa pehle|पहले जैसा|आधी सारखं|पूर्वीसारखे", re.IGNORECASE)
+
+
+def _carry_over(line: QuoteLine, m, th: Thread, w: World, item: Item, limits: Limits) -> list[str]:
+    """Fill gaps a reasonable buyer would fill, and say so (returned rule ids go in the decision).
+    - rate_unit: an unlabelled rate that only makes sense in the item's own unit (per-kg would be
+      absurdly low against the owner's target) is read in that unit.
+    - payment terms: "same as before" takes advance and credit from this supplier's last order.
+    GST and freight are never inferred: the supplier must say."""
+    notes: list[str] = []
+    if line.rate is not None and line.rate_unit is None and line.sku:
+        ratio = line.rate / limits.target
+        if 0.4 <= ratio <= 2.5:
+            line.rate_unit = item.unit
+            notes.append("rate_unit_inferred")
+    text = (getattr(m, "text", None) or getattr(m, "raw_text", None) or "")
+    if SAME_AS_BEFORE.search(text) and line.credit_days is None and line.advance_pct is None:
+        last = next((o for o in sorted(w.history, key=lambda o: o["date"], reverse=True)
+                     if o["supplier_id"] == th.supplier_id), None)
+        terms = (last or {}).get("payment_terms", "")
+        mc = re.search(r"(\d+)\s*days? credit", terms)
+        ma = re.search(r"(\d+)\s*%\s*advance", terms)
+        if mc or ma:
+            line.credit_days = int(mc.group(1)) if mc else None
+            line.advance_pct = float(ma.group(1)) if ma else None
+            notes.append("terms_carried_over")
+    return notes
+
+
 _Q = {
     "gst_included": "kya rate mein GST included hai ya extra?",
     "freight": "freight / delivery charge included hai ya extra?",
@@ -256,8 +292,10 @@ def _question(h: RuleHit) -> str:
     return "; ".join(qs)
 
 
-def _ask(state, th, svc, questions, rules, ql):
+def _ask(state, th, svc, questions, rules, ql, fields=()):
     th.asks += 1
+    for f in fields:
+        th.asked[f] = th.asked.get(f, 0) + 1
     th.status = "asked"
     item = svc.world.catalogue[state.requirement.sku]
     out = [_out(state, th, "ask", {"item": item.name, "questions": questions}, svc)]

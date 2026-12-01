@@ -10,6 +10,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 
 
+def _history() -> list:
+    try:
+        from molbhav.world.loaders import load_history
+
+        return load_history()
+    except (ImportError, OSError):
+        return []
+
+
 def _build(args, run_id: str):
     """Returns (scenario_id, world, req, sims, owner_message)."""
     if args.fixture:
@@ -38,7 +47,7 @@ def _build(args, run_id: str):
 
     sc = rt.load_scenario(args.scenario_id, backend=args.sim_backend, run_id=run_id)
     world = World(sc["buyer"], {i.sku: i for i in sc["catalogue"]},
-                  {s.supplier_id: s for s in sc["suppliers"]})
+                  {s.supplier_id: s for s in sc["suppliers"]}, _history())
     req = Requirement(**sc["requirement"])
     sims = sc["sims"]
     return args.scenario_id, world, req, sims, None
