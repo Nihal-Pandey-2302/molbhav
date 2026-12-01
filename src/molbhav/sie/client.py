@@ -9,6 +9,8 @@ are what to read off. Local calls cost 0.
 
 from __future__ import annotations
 
+import contextlib
+import fcntl
 import json
 import os
 import re
@@ -46,6 +48,40 @@ def _load_dotenv_key() -> str | None:
             if line.startswith("SIE_API_KEY=") and line.split("=", 1)[1].strip():
                 return line.split("=", 1)[1].strip()
     return None
+
+
+HEAVY_PREFIXES = ("openai/whisper", "PaddlePaddle/PaddleOCR", "docling")
+LOCK_PATH = Path(os.environ.get("SIE_HEAVY_LOCK", "bench/.locks/sie-heavy.lock"))
+
+
+@contextlib.contextmanager
+def heavy_lock(model: str, timeout_s: float = 3600.0):
+    """Exclusive lock across every process on this machine for the memory-heavy models (whisper
+    is ~10 GB resident; two heavy loads at once OOM the 14 GB container). Light models skip it."""
+    if not model.startswith(HEAVY_PREFIXES):
+        yield
+        return
+    LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with LOCK_PATH.open("a") as f:
+        t0, last = time.time(), 0.0
+        while True:
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.time() - t0 > timeout_s:
+                    raise TimeoutError(f"waited {timeout_s:.0f}s for {LOCK_PATH}") from None
+                if time.time() - last > 30:
+                    print(
+                        f"[sie] waiting for heavy-model lock ({model}), {time.time() - t0:.0f}s",
+                        flush=True,
+                    )
+                    last = time.time()
+                time.sleep(1)
+        try:
+            yield
+        finally:
+            fcntl.flock(f, fcntl.LOCK_UN)
 
 
 def _log(rec: dict) -> None:
@@ -174,7 +210,8 @@ class Sie:
             }.items()
             if v is not None
         }
-        res = self._retry(self._c.extract, model, items, **kw)
+        with heavy_lock(model):
+            res = self._retry(self._c.extract, model, items, **kw)
         self._meter("extract", model, 1 if single else len(texts), t0, res, labels=labels)
         return res
 
@@ -199,7 +236,8 @@ class Sie:
             }.items()
             if v is not None
         }
-        res = self._retry(self._c.extract, model, Item(**item), **kw)
+        with heavy_lock(model):
+            res = self._retry(self._c.extract, model, Item(**item), **kw)
         self._meter("extract", model, 1, t0, res, input=tag or ",".join(item))
         return res
 
