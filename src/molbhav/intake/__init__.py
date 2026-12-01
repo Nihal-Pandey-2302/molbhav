@@ -1,3 +1,4 @@
+from molbhav.intake.quotes import extract_quotes
 from molbhav.intake.read import NumberFlag, read, read_ex
 
-__all__ = ["NumberFlag", "read", "read_ex"]
+__all__ = ["NumberFlag", "extract_quotes", "read", "read_ex"]

@@ -295,6 +295,51 @@ MULT: dict[str, float] = {
 FRACTION_PLUS_HALF = {"saade", "sade", "saadhe", "sadhe", "साढ़े", "साडे", "साढे", "साड़े"}
 FRACTION_SAWA = {"sawa", "sava", "सवा", "सव्वा"}
 FRACTION_PAUNE = {"paune", "पौने", "पावणे", "paavne", "pavne"}
+
+for _i, _w in enumerate(
+    ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"],
+    1,
+):
+    WORDS[_w] = float(_i)
+for _w, _v in {
+    "thirty": 30,
+    "forty": 40,
+    "fifty": 50,
+    "sixty": 60,
+    "seventy": 70,
+    "eighty": 80,
+    "ninety": 90,
+}.items():
+    WORDS[_w] = float(_v)
+MULT.update({"hundred": 100, "thousand": 1e3})
+# Marathi fused hundreds: चारशे = 400, चौदाशे = 1400, दीडशे = 150, अडीचशे = 250
+MR_HUNDREDS = {
+    "दोनशे": 200,
+    "तीनशे": 300,
+    "चारशे": 400,
+    "पाचशे": 500,
+    "सहाशे": 600,
+    "सातशे": 700,
+    "आठशे": 800,
+    "नऊशे": 900,
+    "दीडशे": 150,
+    "अडीचशे": 250,
+    "सव्वाशे": 125,
+    "एकशे": 100,
+    "अकराशे": 1100,
+    "बाराशे": 1200,
+    "तेराशे": 1300,
+    "चौदाशे": 1400,
+    "पंधराशे": 1500,
+    "सोळाशे": 1600,
+    "सतराशे": 1700,
+    "अठराशे": 1800,
+    "एकोणीसशे": 1900,
+    "एकवीसशे": 2100,
+    "बावीसशे": 2200,
+    "पंचवीसशे": 2500,
+}
+WORDS.update({w: float(v) for w, v in MR_HUNDREDS.items()})
 SINGLE = {
     "dedh": 1.5,
     "डेढ़": 1.5,
@@ -316,7 +361,7 @@ _DIGITS = r"[0-9०-९]+(?:,[0-9०-९]{2,3})*(?:\.[0-9०-९]+)?|\.[0-9०-�
 _SUFFIX = {"k": 1e3, "K": 1e3, "L": 1e5, "l": 1e5, "cr": 1e7, "Cr": 1e7, "m": 1e6, "M": 1e6}
 _MONEY_BEFORE = re.compile(r"(?:₹|rs\.?|inr|रु\.?|रुपये|rupees?)\s*$", re.IGNORECASE)
 _MONEY_AFTER = re.compile(
-    r"^\s*(?:/-|-/|₹|rs\b\.?|inr\b|रु\b\.?|रुपये|रुपया|rupees?\b|rupaye\b)", re.IGNORECASE
+    r"^\s*(?:/-|-/|₹|rs\b\.?|inr\b|रु\.?|रुपये|रुपया|rupees?\b|rupaye\b)", re.IGNORECASE
 )
 _TOKEN = re.compile(
     rf"(?P<num>(?:{_DIGITS}))(?P<suf>(?:cr|Cr|k|K|L|l|m|M)(?![A-Za-z]))?"

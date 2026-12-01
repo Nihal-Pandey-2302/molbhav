@@ -51,7 +51,7 @@ _UNITS = [  # (regex, unit)
     (r"\b(?:kg|kgs|kilo|kilos|kilogram)\b|किलो|किग्रा|किलोग्राम", "kg"),
     (r"\b(?:tonnes?|tons?|ton|mt)\b|टन", "tonne"),
     (r"\bquintals?\b|क्विंटल|क्विन्टल", "quintal"),
-    (r"\b(?:bags?|bori|boris|bhari)\b|बोरी|गोणी|गोण|बैग", "bag"),
+    (r"\b(?:bags?|bori|boris|bhari)\b|बोरी|गोणी|गोण|बैग|बॅग", "bag"),
     (r"\b(?:pcs|pieces?|piece|nos?|nag)\b|नग|पीस", "piece"),
     (r"\b(?:rods?)\b|सळई|छड़|छड", "rod"),
     (r"\bbundles?\b|बंडल", "bundle"),
@@ -59,12 +59,12 @@ _UNITS = [  # (regex, unit)
     (r"\bcft\b|सीएफटी", "cft"),
     (r"\b(?:litres?|liters?|ltr)\b|लिटर", "litre"),
 ]
-_GST_EXTRA = re.compile(r"extra|alag|separate|plus|\+|excl|अलग|वेगळा|वेगळे|ऊपर|वर", re.IGNORECASE)
+_GST_EXTRA = re.compile(r"extra|alag|separate|plus|\+|excl|अलग|वेगळा|वेगळे|वेगळं|ऊपर", re.IGNORECASE)
 _GST_INCL = re.compile(
     r"include|inclusive|incl\b|with gst|सहित|समेत|धरून|धरुन|मिलाकर|शामिल", re.IGNORECASE
 )
 _FREE = re.compile(r"free|included|inclusive|फ्री|मोफत|फ़्री|शामिल|धरून", re.IGNORECASE)
-_EXTRA = re.compile(r"extra|alag|separate|actual|अलग|वेगळे|वेगळा|ऊपर|वर", re.IGNORECASE)
+_EXTRA = re.compile(r"extra|alag|separate|actual|अलग|वेगळे|वेगळा|वेगळं|ऊपर", re.IGNORECASE)
 _PICKUP = re.compile(r"pick ?up|ex[- ]?works|aap uthao|आप उठा|तुम्ही उचला|खुद उठा", re.IGNORECASE)
 _WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 _REL = {
@@ -275,13 +275,23 @@ def _terms(ql: QuoteLine, text: str, lo: int, hi: int, msg: InboundMessage) -> N
                 ql.spans["gst_included"] = _span(msg.msg_id, text, lo + m.start(), lo + m.end())
                 break
     if ql.freight is None:
-        for m in re.finditer(
-            r"freight|delivery|वाहतूक|भाड़ा|भाडा|डिलीवरी|डिलिव्हरी", seg, re.IGNORECASE
-        ):
-            win = seg[m.start() : m.end() + 25]
+        kw = (
+            r"freight|delivery|delivered|वाहतूक|भाड़ा|भाडा|भाडं|डिलीवरी|डिलिव्हरी|पोहोच"
+            r"|पहुँच|पहुंच|साइट तक|साईटवर|site (?:tak|pe)|गाडी"
+        )
+        for m in re.finditer(kw, seg, re.IGNORECASE):
+            win = seg[m.start() : m.end() + 28]
+            amt = re.search(
+                r"^\s*(?:rs\.?|₹|रु\.?)?\s*([0-9][0-9,]*)", seg[m.end() : m.end() + 14], re.IGNORECASE
+            )
             if _PICKUP.search(win):
                 ql.freight = "buyer_pickup"
-            elif _FREE.search(win):
+            elif amt and _EXTRA.search(win):
+                ql.freight = "extra_fixed"
+                ql.freight_amount = float(amt.group(1).replace(",", ""))
+                a0 = lo + m.end() + amt.start(1)
+                ql.spans["freight_amount"] = _span(msg.msg_id, text, a0, lo + m.end() + amt.end(1))
+            elif _FREE.search(win) or m.group().lower() == "delivered":
                 ql.freight = "included"
             elif _EXTRA.search(win):
                 ql.freight = "extra_actual"

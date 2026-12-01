@@ -18,8 +18,9 @@ from datetime import date
 from pathlib import Path
 
 from molbhav.contracts import InboundMessage, Item
-from molbhav.intake.extract import extract
+from molbhav.intake.quotes import extract_quotes
 from molbhav.intake.read import read_ex
+from molbhav.intake.rules import AliasIndex
 from molbhav.match import Matcher
 from molbhav.sie import Sie
 
@@ -66,7 +67,9 @@ def main(argv: list[str]) -> None:
     manifest = {m["msg_id"]: m for m in json.loads((D / "inputs/manifest.json").read_text())}
     labels = json.loads((D / "labels.json").read_text())
     s = Sie(timeout_s=1800)
-    matcher = Matcher(load_catalogue(), s)
+    catalogue = load_catalogue()
+    index = AliasIndex(catalogue)
+    matcher = Matcher(catalogue, s)
     OUT.mkdir(parents=True, exist_ok=True)
     rows = []
     for lab in labels:
@@ -91,15 +94,16 @@ def main(argv: list[str]) -> None:
                     or lab.get("slip_text")
                     or ((D / "inputs" / lab["file"]).read_text() if lab["kind"] == "text" else None)
                 )
-                m.text = src or m.raw_text
+                m.text = "\n".join(src) if isinstance(src, list) else (src or m.raw_text)
             else:
                 m, flags = read_ex(m, s)
                 row["read_by"], row["n_number_flags"] = m.read_by, len(flags)
             row["text"], row["read_s"] = m.text, round(time.time() - t0, 1)
             ref = lab.get("transcript") or lab.get("slip_text")
+            ref = "\n".join(ref) if isinstance(ref, list) else ref
             row["ref_text"] = ref
             t1 = time.time()
-            pred = extract(m, s)
+            pred = extract_quotes(m, catalogue, s, index)
             row["extract_s"] = round(time.time() - t1, 1)
             row["n_pred"], row["n_gold"] = len(pred), len(lab["lines"])
             fa = []
