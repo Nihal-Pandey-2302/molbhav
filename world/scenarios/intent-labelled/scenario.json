@@ -1,0 +1,7 @@
+{
+  "scenario_id": "intent-labelled",
+  "kind": "intent_labels",
+  "dev_only": true,
+  "description": "Short supplier replies labelled with the intent the text itself shows.",
+  "labels": "labels.json"
+}
