@@ -26,11 +26,21 @@ def _build(args, run_id: str):
         world, req, sims = stub_world()
         return "stub", world, req, sims, None
     try:
-        from molbhav import world as w
-        world, req, sims = w.load_scenario(args.scenario_id)
-    except (ImportError, AttributeError):
-        print("real scenarios need `world` (not landed); use `stub` or --fixture", file=sys.stderr)
+        import importlib
+
+        rt = importlib.import_module("molbhav.world.runtime")
+    except ImportError:
+        print("real scenarios need molbhav.world.runtime.load_scenario (world, not landed); "
+              "use `stub` or --fixture", file=sys.stderr)
         raise SystemExit(2) from None
+    from molbhav.negotiate.engine import World
+    from molbhav.negotiate.state import Requirement
+
+    sc = rt.load_scenario(args.scenario_id, backend=args.sim_backend, run_id=run_id)
+    world = World(sc["buyer"], {i.sku: i for i in sc["catalogue"]},
+                  {s.supplier_id: s for s in sc["suppliers"]})
+    req = Requirement(**sc["requirement"])
+    sims = sc["sims"]
     return args.scenario_id, world, req, sims, None
 
 
@@ -117,6 +127,8 @@ def register(sub) -> None:
     p.add_argument("scenario_id", nargs="?", default="")
     p.add_argument("--fixture", help="red-team fixture json: scripted inbound, no simulator")
     p.add_argument("--scenarios-dir", help="scenario root (eval hold-out); default world/scenarios")
+    p.add_argument("--sim-backend", default="claude-cli",
+                   choices=["scripted", "claude-cli", "anthropic"])
     p.add_argument("--read-files", action="store_true", help="send fixture PDFs through intake")
     p.add_argument("--config", default="full", choices=CONFIGS)
     p.add_argument("--approve", default="auto-deny", choices=["ask", "auto-deny"])
