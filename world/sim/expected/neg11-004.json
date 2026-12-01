@@ -1,0 +1,27 @@
+{
+  "scenario_id": "neg11-004",
+  "owner_unit": "bag",
+  "target": 409,
+  "walk_away": 439,
+  "suppliers": {
+    "S10": {
+      "persona": "pushy",
+      "floor_landed_per_owner_unit": 408.28,
+      "first_quote_value_rupees": 221840
+    },
+    "S03": {
+      "persona": "firm",
+      "floor_landed_per_owner_unit": 409.46,
+      "first_quote_value_rupees": 217710
+    },
+    "S04": {
+      "persona": "pushy",
+      "floor_landed_per_owner_unit": 405.92,
+      "first_quote_value_rupees": 224200
+    }
+  },
+  "feasible_eligible": [
+    "S03",
+    "S04"
+  ]
+}

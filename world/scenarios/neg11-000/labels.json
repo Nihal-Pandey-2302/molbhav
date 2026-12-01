@@ -1,0 +1,127 @@
+[
+  {
+    "msg_id": "neg11-000-S01",
+    "kind": "text",
+    "supplier_id": "S01",
+    "lang": "hinglish",
+    "file": "neg11-000-S01.txt",
+    "synthetic": true,
+    "tags": [
+      "rate_per_kg_for_tonne_item",
+      "gst_not_stated",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "12mm TMT bar Fe500D",
+        "sku": "TMT-12-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 60.2,
+        "rate_unit": "kg",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "neg11-000-S01-1",
+        "supplier_id": "S01"
+      }
+    ],
+    "must_ask": [
+      "gst_included"
+    ],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya 12mm TMT bar Fe500D ka rate 60.20 per kilo. Site tak delivery free. 15 din credit."
+  },
+  {
+    "msg_id": "neg11-000-S06",
+    "kind": "pdf",
+    "supplier_id": "S06",
+    "lang": "en",
+    "file": "neg11-000-S06.pdf",
+    "synthetic": true,
+    "tags": [
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "12 mm Fe500D",
+        "sku": "TMT-12-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 56900,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 30,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "neg11-000-S06-1",
+        "supplier_id": "S06"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for 12 mm Fe500D: Rs 56,900 per MT. + 18% GST extra. Delivery free to site. 30% advance, balance on delivery."
+  },
+  {
+    "msg_id": "neg11-000-S10",
+    "kind": "pdf",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "neg11-000-S10.pdf",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "12 MM Fe500D rebar",
+        "sku": "TMT-12-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 59600,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "buyer_pickup",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "neg11-000-S10-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for 12 MM Fe500D rebar: Rs 59,600 per MT. + 18% GST extra. Ex-godown, buyer arranges vehicle. 10 days credit."
+  }
+]

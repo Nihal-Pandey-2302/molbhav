@@ -1,0 +1,164 @@
+[
+  {
+    "msg_id": "neg11-005-S04",
+    "kind": "pdf",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "neg11-005-S04.pdf",
+    "synthetic": true,
+    "tags": [
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "दहा एमएम सळई",
+        "sku": "TMT-10-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 60950,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "neg11-005-S04-1",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्ते सर। दहा एमएम सळई का भाव 60,950 रुपये प्रति टन। जीएसटी 18% अलग। साइट तक डिलीवरी फ्री।"
+  },
+  {
+    "msg_id": "neg11-005-S02",
+    "kind": "pdf",
+    "supplier_id": "S02",
+    "lang": "mr",
+    "file": "neg11-005-S02.pdf",
+    "synthetic": true,
+    "tags": [
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "दहा एमएम सळई",
+        "sku": "TMT-10-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 60100,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 7,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "neg11-005-S02-1",
+        "supplier_id": "S02"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्कार साहेब. दहा एमएम सळई चा रेट ६०,१०० रुपये प्रति टन. जीएसटी धरून. साईटवर पोहोच फ्री. 7 दिवस उधार."
+  },
+  {
+    "msg_id": "neg11-005-S09",
+    "kind": "text",
+    "supplier_id": "S09",
+    "lang": "hi",
+    "file": "neg11-005-S09.txt",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "दहा एमएम सळई",
+        "sku": "TMT-10-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 61900,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 100,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "neg11-005-S09-1",
+        "supplier_id": "S09"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्ते सर। दहा एमएम सळई का भाव 61,900 रुपये प्रति टन। जीएसटी सहित। भाड़ा अलग से, जो लगेगा। 100% एडवांस, बाकी डिलीवरी पर।"
+  },
+  {
+    "msg_id": "neg11-005-S01",
+    "kind": "pdf",
+    "supplier_id": "S01",
+    "lang": "hinglish",
+    "file": "neg11-005-S01.pdf",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "10 ka saria",
+        "sku": "TMT-10-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 62150,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "neg11-005-S01-1",
+        "supplier_id": "S01"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya 10 ka saria ka rate 62,150 per ton. GST 18% alag se. Bhada alag, jitna lagega. 15 din credit."
+  }
+]

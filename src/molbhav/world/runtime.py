@@ -77,16 +77,22 @@ def load_scenario(scenario_id: str, backend: str = "scripted", run_id: str = "de
         scripted.setdefault(r["supplier_id"], []).append((msg, said))
     live = {}
     for ls in spec.get("live_sim", []):
-        kw: dict = {}
+        sup = Supplier.from_world(
+            ls["supplier_id"], ls["sku"], backend=backend, run_id=run_id,
+            out_dir=Path(ROOT / "bench/sim_out" / scenario_id))
         for r in spec.get("scripted_replies", []):  # carry on from the supplier's own first quote
             for ln in labels.get(r["msg_id"], {}).get("lines", []):
-                if (r["supplier_id"] == ls["supplier_id"] and ln.get("sku") == ls["sku"]
-                        and ln.get("rate_unit") == "tonne" and ln.get("rate")):
-                    gr = 1 + (ln.get("gst_rate") or 0) if ln.get("gst_included") else 1
-                    kw["opening"] = round(ln["rate"] / gr / 50) * 50
-        live[ls["supplier_id"]] = Supplier.from_world(
-            ls["supplier_id"], ls["sku"], backend=backend, run_id=run_id,
-            out_dir=Path(ROOT / "bench/sim_out" / scenario_id), **kw)
+                if r["supplier_id"] != ls["supplier_id"] or ln.get("sku") != ls["sku"] \
+                        or not ln.get("rate"):
+                    continue
+                per_quote_unit = ln["rate"] * (1000 if ln.get("rate_unit") == "kg" and sup.unit == "tonne"
+                                               else 1)
+                if ln.get("rate_unit") not in (sup.unit, "kg"):
+                    continue
+                gr = 1 + (ln.get("gst_rate") or 0) if ln.get("gst_included") else 1
+                step = 50 if sup.unit == "tonne" else 1
+                sup.opening = max(sup.floor, round(per_quote_unit / gr / step) * step)
+        live[ls["supplier_id"]] = sup
     ids = sorted(set(scripted) | set(live))
     return {
         "buyer": load_buyer(), "catalogue": load_catalogue(),

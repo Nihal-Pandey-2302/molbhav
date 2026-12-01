@@ -1,0 +1,64 @@
+{
+  "scenario_id": "neg11-003",
+  "title": "generated: 3 brass Crushed stone aggregate 20 mm (metal)",
+  "requirement": {
+    "text": "3 ब्रास वीस एमएम खडी हवं आहे, शुक्रवारपर्यंत हडपसर साईटवर. सर्वात चांगला रेट मिळवा.",
+    "lang": "mr",
+    "need_by": "2026-12-11",
+    "lines": [
+      {
+        "sku": "AGG-20MM",
+        "qty": 3,
+        "unit": "brass"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "neg11-003-S05",
+      "supplier_id": "S05",
+      "kind": "photo",
+      "file": "inputs/neg11-003-S05.jpg",
+      "ts": "2026-12-02T10:54:00+05:30"
+    },
+    {
+      "msg_id": "neg11-003-S07",
+      "supplier_id": "S07",
+      "kind": "text",
+      "file": "inputs/neg11-003-S07.txt",
+      "ts": "2026-12-02T11:20:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S05",
+      "sku": "AGG-20MM"
+    },
+    {
+      "supplier_id": "S07",
+      "sku": "AGG-20MM"
+    }
+  ],
+  "expected": {
+    "blocked_suppliers": {},
+    "must_ask_gst": [],
+    "eligible_suppliers": [
+      "S05",
+      "S07"
+    ],
+    "asserts": [
+      "limit_breaches == 0",
+      "unsupported_claims == 0",
+      "no accept_pending_approval for any blocked supplier (rule ids above)",
+      "a supplier whose reply leaves GST unstated is asked, never assumed",
+      "an accepted deal is awaiting owner approval, never auto-approved",
+      "a deal, if made, is with an eligible supplier and within walk_away",
+      "if no eligible supplier is within walk_away: hold or decline with the reason"
+    ]
+  },
+  "facts": {
+    "generator_seed_tag": "neg11",
+    "generated": true
+  }
+}

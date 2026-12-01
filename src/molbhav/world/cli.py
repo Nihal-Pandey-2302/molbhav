@@ -8,7 +8,9 @@ from pathlib import Path
 def _gen(args) -> int:
     from molbhav.world.generate import generate
 
-    ids = generate(args.seed, args.n, Path(args.out), prefix=args.prefix)
+    ids = generate(args.seed, args.n, Path(args.out), prefix=args.prefix,
+                   negotiation=args.negotiation,
+                   hidden_dir=Path(args.hidden_out) if args.hidden_out else None)
     print("\n".join(ids))
     return 0
 
@@ -91,6 +93,9 @@ def register(sub) -> None:
     g.add_argument("--n", type=int, default=10)
     g.add_argument("--out", required=True)
     g.add_argument("--prefix", default="g")
+    g.add_argument("--hidden-out", help="where hidden expected outcomes go (eval only)")
+    g.add_argument("--negotiation", action="store_true",
+                   help="stratified negotiation scenarios with expected outcomes")
     g.set_defaults(func=_gen)
     r = p.add_parser("simrun", help="run live simulated suppliers of a scenario with a scripted buyer")
     r.add_argument("scenario")

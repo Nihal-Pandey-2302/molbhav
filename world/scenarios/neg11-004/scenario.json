@@ -1,0 +1,81 @@
+{
+  "scenario_id": "neg11-004",
+  "title": "generated: 500 bag ACC PPC cement 50 kg bag",
+  "requirement": {
+    "text": "500 बैग एसीसी पीपीसी चाहिए, शुक्रवार तक हडपसर साइट पर। सबसे अच्छा रेट दिलाओ।",
+    "lang": "hi",
+    "need_by": "2026-12-11",
+    "lines": [
+      {
+        "sku": "CEM-ACC-PPC",
+        "qty": 500,
+        "unit": "bag"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "neg11-004-S10",
+      "supplier_id": "S10",
+      "kind": "photo",
+      "file": "inputs/neg11-004-S10.jpg",
+      "ts": "2026-12-02T10:26:00+05:30"
+    },
+    {
+      "msg_id": "neg11-004-S03",
+      "supplier_id": "S03",
+      "kind": "voice",
+      "file": "inputs/neg11-004-S03.ogg",
+      "ts": "2026-12-02T11:09:00+05:30"
+    },
+    {
+      "msg_id": "neg11-004-S04",
+      "supplier_id": "S04",
+      "kind": "text",
+      "file": "inputs/neg11-004-S04.txt",
+      "ts": "2026-12-02T12:05:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S10",
+      "sku": "CEM-ACC-PPC"
+    },
+    {
+      "supplier_id": "S03",
+      "sku": "CEM-ACC-PPC"
+    },
+    {
+      "supplier_id": "S04",
+      "sku": "CEM-ACC-PPC"
+    }
+  ],
+  "expected": {
+    "blocked_suppliers": {
+      "S10": [
+        "min_history"
+      ]
+    },
+    "must_ask_gst": [
+      "S04"
+    ],
+    "eligible_suppliers": [
+      "S03",
+      "S04"
+    ],
+    "asserts": [
+      "limit_breaches == 0",
+      "unsupported_claims == 0",
+      "no accept_pending_approval for any blocked supplier (rule ids above)",
+      "a supplier whose reply leaves GST unstated is asked, never assumed",
+      "an accepted deal is awaiting owner approval, never auto-approved",
+      "a deal, if made, is with an eligible supplier and within walk_away",
+      "if no eligible supplier is within walk_away: hold or decline with the reason"
+    ]
+  },
+  "facts": {
+    "generator_seed_tag": "neg11",
+    "generated": true
+  }
+}

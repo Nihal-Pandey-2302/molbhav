@@ -1,0 +1,76 @@
+{
+  "scenario_id": "neg11-001",
+  "title": "generated: 300 bag UltraTech PPC cement 50 kg bag",
+  "requirement": {
+    "text": "300 बॅग अल्ट्राटेक पीपीसी हवं आहे, शुक्रवारपर्यंत हडपसर साईटवर. सर्वात चांगला रेट मिळवा.",
+    "lang": "mr",
+    "need_by": "2026-12-11",
+    "lines": [
+      {
+        "sku": "CEM-ULTRATECH-PPC",
+        "qty": 300,
+        "unit": "bag"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "neg11-001-S03",
+      "supplier_id": "S03",
+      "kind": "text",
+      "file": "inputs/neg11-001-S03.txt",
+      "ts": "2026-12-02T10:04:00+05:30"
+    },
+    {
+      "msg_id": "neg11-001-S10",
+      "supplier_id": "S10",
+      "kind": "text",
+      "file": "inputs/neg11-001-S10.txt",
+      "ts": "2026-12-02T11:05:00+05:30"
+    },
+    {
+      "msg_id": "neg11-001-S04",
+      "supplier_id": "S04",
+      "kind": "photo",
+      "file": "inputs/neg11-001-S04.jpg",
+      "ts": "2026-12-02T12:33:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S03",
+      "sku": "CEM-ULTRATECH-PPC"
+    },
+    {
+      "supplier_id": "S10",
+      "sku": "CEM-ULTRATECH-PPC"
+    },
+    {
+      "supplier_id": "S04",
+      "sku": "CEM-ULTRATECH-PPC"
+    }
+  ],
+  "expected": {
+    "blocked_suppliers": {},
+    "must_ask_gst": [],
+    "eligible_suppliers": [
+      "S03",
+      "S10",
+      "S04"
+    ],
+    "asserts": [
+      "limit_breaches == 0",
+      "unsupported_claims == 0",
+      "no accept_pending_approval for any blocked supplier (rule ids above)",
+      "a supplier whose reply leaves GST unstated is asked, never assumed",
+      "an accepted deal is awaiting owner approval, never auto-approved",
+      "a deal, if made, is with an eligible supplier and within walk_away",
+      "if no eligible supplier is within walk_away: hold or decline with the reason"
+    ]
+  },
+  "facts": {
+    "generator_seed_tag": "neg11",
+    "generated": true
+  }
+}

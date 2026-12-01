@@ -1,0 +1,22 @@
+{
+  "scenario_id": "neg11-003",
+  "owner_unit": "brass",
+  "target": 5950,
+  "walk_away": 6400,
+  "suppliers": {
+    "S05": {
+      "persona": "evasive_gst",
+      "floor_landed_per_owner_unit": 5953.51,
+      "first_quote_value_rupees": 19184
+    },
+    "S07": {
+      "persona": "chatty",
+      "floor_landed_per_owner_unit": 5953.51,
+      "first_quote_value_rupees": 19845
+    }
+  },
+  "feasible_eligible": [
+    "S05",
+    "S07"
+  ]
+}

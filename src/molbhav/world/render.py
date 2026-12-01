@@ -221,11 +221,18 @@ def synth_piper(text: str, lang: str, rnd: random.Random) -> tuple[np.ndarray, i
     speaker = {"mr": rnd.randrange(9), "en": rnd.randrange(904)}.get(lang)
     cfg = SynthesisConfig(speaker_id=speaker) if speaker is not None else None
     tmp = Path(tempfile.mkstemp(suffix=".wav")[1])
-    with wave.open(str(tmp), "wb") as w:
-        voice.synthesize_wav(text, w, syn_config=cfg)
-    with wave.open(str(tmp), "rb") as r:
-        sr = r.getframerate()
-        pcm = np.frombuffer(r.readframes(r.getnframes()), dtype=np.int16).astype(np.float32)
+    for attempt in range(4):  # Piper now and then yields no audio (empty WAV): retry
+        try:
+            with wave.open(str(tmp), "wb") as w:
+                voice.synthesize_wav(text, w, syn_config=cfg)
+            with wave.open(str(tmp), "rb") as r:
+                sr = r.getframerate()
+                pcm = np.frombuffer(r.readframes(r.getnframes()), dtype=np.int16).astype(np.float32)
+            if pcm.size:
+                break
+        except wave.Error:
+            if attempt == 3:
+                raise
     tmp.unlink()
     return pcm / 32768.0, sr, {"engine": "piper", "model": model, "speaker_id": speaker,
                                "licence": {"hi": "CC BY-NC-SA 4.0 (dev only)", "mr": "CC BY-SA 4.0 (OpenSLR 64)",

@@ -1,0 +1,26 @@
+{
+  "scenario_id": "neg11-007",
+  "owner_unit": "tonne",
+  "target": 63050,
+  "walk_away": 67550,
+  "suppliers": {
+    "S05": {
+      "persona": "evasive_gst",
+      "floor_landed_per_owner_unit": 63307.0,
+      "first_quote_value_rupees": 233200
+    },
+    "S09": {
+      "persona": "manipulative",
+      "floor_landed_per_owner_unit": 63307.0,
+      "first_quote_value_rupees": 240400
+    },
+    "S01": {
+      "persona": "chatty",
+      "floor_landed_per_owner_unit": 63071.0,
+      "first_quote_value_rupees": 235600
+    }
+  },
+  "feasible_eligible": [
+    "S01"
+  ]
+}
