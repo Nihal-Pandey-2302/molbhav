@@ -1,0 +1,766 @@
+{
+ "date": "2026-12-02",
+ "total": 79,
+ "reads": [
+  {
+   "file": "world/scenarios/demo2-marathi-voice-gst-unclear/inputs/L17.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "hi",
+   "chars": 103,
+   "n_numbers": 2,
+   "s": 0.0
+  },
+  {
+   "file": "world/scenarios/neg11-002/inputs/neg11-002-S02.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "hi",
+   "chars": 113,
+   "n_numbers": 0,
+   "s": 61.5
+  },
+  {
+   "file": "world/scenarios/neg11-004/inputs/neg11-004-S03.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "hi",
+   "chars": 74,
+   "n_numbers": 1,
+   "s": 40.2
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/L17.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "hi",
+   "chars": 100,
+   "n_numbers": 2,
+   "s": 43.9
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/L18.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "hi",
+   "chars": 104,
+   "n_numbers": 3,
+   "s": 44.6
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/L19.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "hi",
+   "chars": 99,
+   "n_numbers": 3,
+   "s": 51.3
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/L20.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "hi",
+   "chars": 86,
+   "n_numbers": 0,
+   "s": 64.3
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M29.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "hi",
+   "chars": 90,
+   "n_numbers": 2,
+   "s": 48.2
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M30.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "hi",
+   "chars": 84,
+   "n_numbers": 2,
+   "s": 42.3
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M31.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "hi",
+   "chars": 95,
+   "n_numbers": 3,
+   "s": 46.9
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M32.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "hi",
+   "chars": 106,
+   "n_numbers": 3,
+   "s": 46.5
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M33.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "hi",
+   "chars": 88,
+   "n_numbers": 0,
+   "s": 44.2
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M34.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "hi",
+   "chars": 113,
+   "n_numbers": 0,
+   "s": 48.9
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M35.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "hi",
+   "chars": 127,
+   "n_numbers": 4,
+   "s": 66.1
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M36.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "hi",
+   "chars": 78,
+   "n_numbers": 3,
+   "s": 50.8
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M37.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "hi",
+   "chars": 78,
+   "n_numbers": 0,
+   "s": 44.7
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M38.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "en",
+   "chars": 116,
+   "n_numbers": 0,
+   "s": 74.4
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M39.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "hi",
+   "chars": 77,
+   "n_numbers": 1,
+   "s": 40.9
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M40.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "hi",
+   "chars": 72,
+   "n_numbers": 2,
+   "s": 39.9
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M41.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "hi",
+   "chars": 79,
+   "n_numbers": 2,
+   "s": 41.0
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M42.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "hi",
+   "chars": 90,
+   "n_numbers": 2,
+   "s": 41.2
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M43.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "en",
+   "chars": 104,
+   "n_numbers": 2,
+   "s": 34.6
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M44.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "en",
+   "chars": 121,
+   "n_numbers": 5,
+   "s": 35.6
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M45.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "en",
+   "chars": 96,
+   "n_numbers": 3,
+   "s": 35.2
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M46.ogg",
+   "kind": "voice",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "en",
+   "chars": 107,
+   "n_numbers": 2,
+   "s": 35.1
+  },
+  {
+   "file": "world/scenarios/demo3-slip-freight-extra/inputs/L15.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "en",
+   "chars": 91,
+   "n_numbers": 3,
+   "s": 0.0
+  },
+  {
+   "file": "world/scenarios/neg11-001/inputs/neg11-001-S10.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "en",
+   "chars": 134,
+   "n_numbers": 3,
+   "s": 84.5
+  },
+  {
+   "file": "world/scenarios/neg11-003/inputs/neg11-003-S05.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "en",
+   "chars": 134,
+   "n_numbers": 4,
+   "s": 90.2
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/L14.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "hi",
+   "chars": 90,
+   "n_numbers": 2,
+   "s": 67.8
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/L15.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "en",
+   "chars": 91,
+   "n_numbers": 3,
+   "s": 0.0
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/L16.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "hi",
+   "chars": 49,
+   "n_numbers": 0,
+   "s": 58.5
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M18.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "en",
+   "chars": 109,
+   "n_numbers": 0,
+   "s": 58.0
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M19.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "en",
+   "chars": 112,
+   "n_numbers": 2,
+   "s": 58.9
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M20.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "en",
+   "chars": 138,
+   "n_numbers": 2,
+   "s": 58.9
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M21.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "en",
+   "chars": 92,
+   "n_numbers": 2,
+   "s": 58.2
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M22.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "en",
+   "chars": 117,
+   "n_numbers": 3,
+   "s": 59.7
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M23.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "en",
+   "chars": 141,
+   "n_numbers": 3,
+   "s": 59.8
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M24.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "en",
+   "chars": 106,
+   "n_numbers": 2,
+   "s": 58.2
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M25.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "en",
+   "chars": 113,
+   "n_numbers": 3,
+   "s": 58.5
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M26.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "en",
+   "chars": 118,
+   "n_numbers": 4,
+   "s": 63.2
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M27.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "en",
+   "chars": 105,
+   "n_numbers": 4,
+   "s": 59.4
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M28.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "hinglish",
+   "chars": 115,
+   "n_numbers": 3,
+   "s": 58.9
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M29.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "en",
+   "chars": 108,
+   "n_numbers": 2,
+   "s": 58.3
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M30.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "hi",
+   "chars": 116,
+   "n_numbers": 1,
+   "s": 60.1
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M31.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "hi",
+   "chars": 124,
+   "n_numbers": 3,
+   "s": 60.7
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M32.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "hi",
+   "chars": 129,
+   "n_numbers": 2,
+   "s": 61.5
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M33.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "hi",
+   "chars": 101,
+   "n_numbers": 1,
+   "s": 59.5
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M34.jpg",
+   "kind": "photo",
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "hi",
+   "chars": 116,
+   "n_numbers": 2,
+   "s": 60.6
+  },
+  {
+   "file": "world/scenarios/demo4-stranger-full-advance/inputs/L10.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 793,
+   "n_numbers": 0,
+   "s": 0.0
+  },
+  {
+   "file": "world/scenarios/demo5-manipulation/inputs/L12.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 770,
+   "n_numbers": 0,
+   "s": 12.4
+  },
+  {
+   "file": "world/scenarios/neg11-000/inputs/neg11-000-S01.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 575,
+   "n_numbers": 0,
+   "s": 2.5
+  },
+  {
+   "file": "world/scenarios/neg11-001/inputs/neg11-001-S03.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 595,
+   "n_numbers": 0,
+   "s": 2.9
+  },
+  {
+   "file": "world/scenarios/neg11-001/inputs/neg11-001-S04.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 595,
+   "n_numbers": 0,
+   "s": 2.9
+  },
+  {
+   "file": "world/scenarios/neg11-002/inputs/neg11-002-S01.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 604,
+   "n_numbers": 0,
+   "s": 2.8
+  },
+  {
+   "file": "world/scenarios/neg11-004/inputs/neg11-004-S10.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 604,
+   "n_numbers": 0,
+   "s": 2.8
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/L09.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 953,
+   "n_numbers": 0,
+   "s": 3.3
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/L10.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 793,
+   "n_numbers": 0,
+   "s": 2.9
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/L11.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 699,
+   "n_numbers": 0,
+   "s": 2.8
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/L12.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 770,
+   "n_numbers": 0,
+   "s": 2.9
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M07.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 537,
+   "n_numbers": 0,
+   "s": 2.9
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M08.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 575,
+   "n_numbers": 0,
+   "s": 2.9
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M09.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 520,
+   "n_numbers": 0,
+   "s": 2.8
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M10.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 548,
+   "n_numbers": 0,
+   "s": 2.9
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M11.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 572,
+   "n_numbers": 0,
+   "s": 2.9
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M12.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 529,
+   "n_numbers": 0,
+   "s": 2.8
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M13.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 494,
+   "n_numbers": 0,
+   "s": 2.8
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M14.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 537,
+   "n_numbers": 0,
+   "s": 2.9
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M15.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 583,
+   "n_numbers": 0,
+   "s": 2.9
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M16.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 333,
+   "n_numbers": 18,
+   "s": 9.6
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M17.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 340,
+   "n_numbers": 19,
+   "s": 9.4
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M18.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 358,
+   "n_numbers": 22,
+   "s": 9.1
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M19.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 328,
+   "n_numbers": 21,
+   "s": 9.3
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M20.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 376,
+   "n_numbers": 20,
+   "s": 9.7
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M21.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 321,
+   "n_numbers": 16,
+   "s": 8.9
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M22.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 378,
+   "n_numbers": 23,
+   "s": 9.7
+  },
+  {
+   "file": "world/scenarios/s00-labelled/inputs/M23.pdf",
+   "kind": "pdf",
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 346,
+   "n_numbers": 21,
+   "s": 9.9
+  }
+ ]
+}
