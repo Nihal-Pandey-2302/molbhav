@@ -56,3 +56,18 @@ def test_resume_from_store(tmp_path):
     s = Store(out / "run.db", "r1")
     st = State.from_dict(s.load_state())
     assert st.done and st.po_supplier == r.supplier_id
+
+
+def test_savings_figures_are_on_the_same_basis(tmp_path):
+    """landed_total and best_first_quote_total are both for the whole requirement quantity."""
+    r, out, world = _run(tmp_path)
+    tr = [json.loads(x) for x in (out / "transcript.jsonl").read_text().splitlines()]
+    first = {}
+    for t in tr:
+        if t["dir"] == "first_quote":
+            first.setdefault(t["supplier_id"], t["landed_per_unit"])
+    qty = 2  # stub requirement: 2 tonnes of a per-tonne item
+    assert r.best_first_quote_total == round(min(first.values()) * qty, 2)
+    po = json.loads((out / "po.json").read_text())
+    assert r.landed_total == po["total"] == round(po["lines"][0]["landed_per_unit"] * qty, 2)
+    assert r.landed_total < r.best_first_quote_total  # a real saving, not a unit mismatch

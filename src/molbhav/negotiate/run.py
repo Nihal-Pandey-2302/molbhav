@@ -44,6 +44,7 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
     res = RunResult(run_id, scenario_id, config)  # type: ignore[arg-type]
     transcript = (out_dir / "transcript.jsonl").open("a")
     queue: list = []
+    first_logged: set = set()
     pending: dict[str, object] = {}  # thread_id -> accept message waiting for the owner
 
     def audit(tool, args, digest="", policy="allow", reason="", actor="agent"):
@@ -127,6 +128,12 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
                      "landed_per_unit": lc.total if lc and lc.complete else None,
                      "landed_missing": lc.missing if lc else ["sku"]}, ensure_ascii=False) + "\n")
             state, d, outs = step_fn(state, Event("reply", m, lines), svc)
+            for t in state.threads.values():  # the supplier's first complete (merged) quote
+                if t.first_total is not None and t.supplier_id not in first_logged:
+                    first_logged.add(t.supplier_id)
+                    transcript.write(json.dumps(
+                        {"dir": "first_quote", "supplier_id": t.supplier_id, "msg_id": m.msg_id,
+                         "landed_per_unit": t.first_total}) + "\n")
             store.add_decision(d)
             audit("decision", {"thread": d.thread_id, "action": d.action, "rules": d.rules,
                                "quote_lines": d.quote_line_ids}, d.reason,
@@ -146,7 +153,10 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
                  approval_timeout_s)
     res.wall_s = round(time.time() - t0, 2)
     firsts = [t.first_total for t in state.threads.values() if t.first_total]
-    res.best_first_quote_total = min(firsts) if firsts else None
+    # same basis as landed_total: the whole requirement (all of req.qty), GST included
+    item = world.catalogue[req.sku]
+    qty_iu = req.qty * (1 if req.unit == item.unit else item.to_unit[req.unit])
+    res.best_first_quote_total = round(min(firsts) * qty_iu, 2) if firsts else None
     if po:
         state.pos = [asdict(po)]
     store.save_state(state.to_dict())
