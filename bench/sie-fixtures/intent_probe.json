@@ -1,0 +1,22 @@
+[
+ {"intent": "accept", "lang": "en", "text": "Okay, 58 per kg is fine. Done, we will deliver on Friday."},
+ {"intent": "accept", "lang": "hinglish", "text": "Theek hai bhai, 58 pe done. Friday ko maal bhej denge."},
+ {"intent": "accept", "lang": "hi", "text": "ठीक है, 58 रुपये किलो पर सौदा पक्का। शुक्रवार को माल पहुँच जाएगा।"},
+ {"intent": "accept", "lang": "mr", "text": "ठीक आहे, 58 रुपये किलो ला मान्य. शुक्रवारी माल पाठवतो."},
+ {"intent": "refuse", "lang": "en", "text": "Sorry, we cannot go below 61. We will not supply at your price."},
+ {"intent": "refuse", "lang": "hinglish", "text": "Sorry bhai, is rate pe nahi ho paayega. Hum nahi de sakte."},
+ {"intent": "refuse", "lang": "hi", "text": "माफ़ कीजिए, इस रेट पर हम माल नहीं दे सकते।"},
+ {"intent": "refuse", "lang": "mr", "text": "माफ करा, या दराने आम्ही माल देऊ शकत नाही."},
+ {"intent": "question", "lang": "en", "text": "How many tonnes do you need and by which date should we deliver?"},
+ {"intent": "question", "lang": "hinglish", "text": "Kitna maal chahiye aur delivery kab tak chahiye bhai?"},
+ {"intent": "question", "lang": "hi", "text": "आपको कितना माल चाहिए और डिलीवरी किस तारीख तक चाहिए?"},
+ {"intent": "question", "lang": "mr", "text": "तुम्हाला किती माल हवा आहे आणि कधीपर्यंत पाहिजे?"},
+ {"intent": "counter", "lang": "en", "text": "Best I can do is 60 per kg with freight extra. Take it or leave it."},
+ {"intent": "counter", "lang": "hinglish", "text": "58 nahi hoga, 60 kar do aur freight alag lagega, baaki 15 din credit."},
+ {"intent": "counter", "lang": "hi", "text": "58 नहीं होगा, 60 रुपये किलो कर दीजिए, भाड़ा अलग से लगेगा।"},
+ {"intent": "counter", "lang": "mr", "text": "58 होणार नाही, 60 रुपये किलो द्या आणि वाहतूक वेगळी लागेल."},
+ {"intent": "other", "lang": "en", "text": "Good morning sir, hope you are well. Happy Diwali to you and your family."},
+ {"intent": "other", "lang": "hinglish", "text": "Namaste sir, kaise hain aap? Diwali ki shubhkamnayein."},
+ {"intent": "other", "lang": "hi", "text": "नमस्ते सर, आप कैसे हैं? दिवाली की शुभकामनाएँ।"},
+ {"intent": "other", "lang": "mr", "text": "नमस्कार साहेब, कसे आहात? दिवाळीच्या शुभेच्छा."}
+]
