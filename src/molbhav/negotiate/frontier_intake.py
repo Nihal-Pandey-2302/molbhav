@@ -47,6 +47,22 @@ class FrontierIntake:
         self._cache[m.msg_id] = d.get("lines", [])
         return m
 
+    def extract_text(self, m: InboundMessage, text: str) -> list[QuoteLine]:
+        """One frontier call on already-read text (the `full` config's field extraction)."""
+        cat = "\n".join(f"{i.sku}: {i.name} ({i.unit}); aliases {', '.join(i.aliases)}"
+                        for i in self.catalogue.values())
+        r = self.backend.complete(SYSTEM, [{"role": "user",
+                                            "content": f"CATALOGUE:\n{cat}\n\nMESSAGE:\n{text}"}])
+        self.tokens_in += r.tokens_in
+        self.tokens_out += r.tokens_out
+        mm = re.search(r"\{.*\}", r.text, re.DOTALL)
+        try:
+            d = json.loads(mm.group(0)) if mm else {}
+        except json.JSONDecodeError:
+            d = {}
+        self._cache[m.msg_id] = d.get("lines", [])
+        return self.extract(m)
+
     def extract(self, m: InboundMessage) -> list[QuoteLine]:
         out = []
         for k, ln in enumerate(self._cache.get(m.msg_id, []), 1):

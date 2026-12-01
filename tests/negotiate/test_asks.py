@@ -93,3 +93,11 @@ def test_no_history_no_carry_over():
     st, d, _ = reply(st, svc, text="payment same as before", line=ql())
     assert "terms_carried_over" not in d.rules
     assert st.threads["r-s1"].quote.credit_days is None
+
+
+def test_quantity_defaults_to_the_enquiry_when_the_quote_omits_it():
+    st, svc = _setup()
+    st, d, _ = reply(st, svc, line=ql(qty=None, qty_unit=None, freight="extra_fixed",
+                                      freight_amount=6000.0))
+    assert "qty_from_enquiry" in d.rules and d.action == "counter"
+    assert st.threads["r-s1"].landed.freight == 3000.0  # 6,000 over the 2 tonnes we asked for

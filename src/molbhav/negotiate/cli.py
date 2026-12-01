@@ -81,11 +81,17 @@ def run(args) -> int:
             intake = FixtureIntake()
     step_fn, read_only = None, False
     backend = None
-    if args.config in ("baseline", "no_sie") or args.drafter == "llm":
+    if (args.config in ("baseline", "no_sie") or args.drafter == "llm"
+            or (use_real and args.extract == "grounded")):
         from molbhav.agent.llm import get_backend
 
         backend = get_backend(args.llm, args.model, run_id=run_id, label=f"agent:{sid}")
     usage: dict = {}
+    if args.config == "full" and use_real and args.extract == "grounded":
+        from molbhav.negotiate.frontier_intake import FrontierIntake
+        from molbhav.negotiate.grounded_intake import GroundedIntake
+
+        intake = GroundedIntake(intake, FrontierIntake(backend, world.catalogue))
     if args.config == "baseline":
         import functools
 
@@ -143,6 +149,8 @@ def register(sub) -> None:
     p.add_argument("--approve", default="auto-deny", choices=["ask", "auto-deny"])
     p.add_argument("--approval-timeout", type=float, default=900)
     p.add_argument("--sie", default="stub", choices=["stub", "real"])
+    p.add_argument("--extract", default="grounded", choices=["grounded", "sie"],
+                   help="full+real: frontier extraction grounded in the text, or sie rules only")
     p.add_argument("--guard", default="sie", choices=["sie", "none"])
     p.add_argument("--run-id")
     p.add_argument("--drafter", default="template", choices=["template", "llm"])

@@ -182,6 +182,9 @@ def _step(state: State, event: Event, svc: Services):
                     ["unknown_field"], [], ("reading",))
     line = _merge(th.quote, line)
     notes = _carry_over(line, m, th, w, item, limits)
+    if line.qty is None and line.sku == req.sku:  # they are answering our enquiry for this qty
+        line.qty, line.qty_unit = req.qty, req.unit  # type: ignore[assignment]
+        notes.append("qty_from_enquiry")
     th.quote = line
     th.landed = landed_cost(line, w.buyer, item, state.today) if line.sku else None
     if th.landed and th.landed.complete and th.first_total is None:

@@ -109,10 +109,16 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
                 lines = []
             for ln in lines:
                 if ln.sku is None:
-                    mr = matcher.match(ln.raw_item, world.catalogue)
+                    mr = matcher.match(ln.raw_item or (m.text or m.raw_text or ""), world.catalogue)
                     ln.sku, ln.match_score, ln.match_margin = mr.sku, mr.score, mr.margin
                 store.add_quote_line(ln, m.thread_id)
             log_in(m)
+            rep = getattr(intake, "report", {}).get(m.msg_id)
+            if rep and (rep["dropped"] or rep["disagreements"] or rep["errors"]):
+                audit("grounding", {"msg_id": m.msg_id, **rep},
+                      f"{len(rep['dropped'])} ungrounded value(s) dropped, "
+                      f"{len(rep['disagreements'])} disagreement(s) with sie",
+                      "deny" if rep["dropped"] else "allow", "value not found in the message text")
             for ln in lines:  # eval reads these: the typed line plus the ledger's landed cost
                 it = world.catalogue.get(ln.sku) if ln.sku else None
                 lc = landed_cost(ln, world.buyer, it, today) if it else None

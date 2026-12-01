@@ -1,0 +1,162 @@
+"""`full` config reading: sie transcribes (whisper, OCR, docling) and tags intent and matches the
+item; the frontier model extracts the typed fields from the text sie produced; code then checks
+that every extracted value is grounded in that text. An ungrounded value is dropped, which makes
+the field unknown, which the agent asks about. sie's rule extractor fills gaps and cross-checks."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import fields
+
+from molbhav.contracts import InboundMessage, QuoteLine
+
+EPS = 0.01
+UNIT_WORDS = {
+    "tonne": ["tonne", "tonnes", "ton", "tons", "टन", "टॅन", "मेट्रिक"],
+    "kg": ["kg", "kgs", "kilo", "kilogram", "किलो", "किग्रा", "के.जी"],
+    "quintal": ["quintal", "क्विंटल", "क्विण्टल"],
+    "piece": ["piece", "pieces", "pcs", "pc", "nos", "नग", "पीस"],
+    "rod": ["rod", "rods", "सळई", "छड़"],
+    "bundle": ["bundle", "बंडल", "गठ्ठा", "बण्डल"],
+    "bag": ["bag", "bags", "बैग", "बॅग", "गोणी", "गोण"],
+    "brass": ["brass", "ब्रास"],
+    "cft": ["cft", "cubic feet", "सीएफटी"],
+    "litre": ["litre", "liter", "ltr", "लीटर"],
+}
+GST_WORD = re.compile(r"gst|g\.s\.t|जीएसटी|जी\.एस\.टी|tax|टॅक्स|टैक्स", re.IGNORECASE)
+GST_IN = re.compile(r"includ|incl\b|inclusive|सहित|धरून|समेत|with gst|all[- ]in", re.IGNORECASE)
+GST_OUT = re.compile(r"extra|alag|अलग|वेगळ|plus|\+|separate|ऊपर|upar|additional|exclusive|excl", re.IGNORECASE)
+FREIGHT_WORD = re.compile(r"freight|bhada|bhaada|भाड़ा|भाडा|भाडं|delivery|डिलीवरी|पोहोच|transport|"
+                          r"gaadi|vehicle|godown|गोदाम|गोडाउन|pickup|pick up|uthana|उठाना|न्यावं|"
+                          r"ex[- ]works|loading", re.IGNORECASE)
+FREIGHT_IN = re.compile(r"free|includ|incl\b|सहित|फ्री|मोफत|धरून|delivered|site tak|पोहोच", re.IGNORECASE)
+FREIGHT_OUT = re.compile(r"extra|alag|अलग|वेगळ|actual|jitna|जो लगेगा|जसं लागेल|separate|ऊपर", re.IGNORECASE)
+FREIGHT_PICKUP = re.compile(r"godown|गोदाम|गोडाउन|uthana|उठाना|न्यावं|pickup|pick up|ex[- ]works",
+                            re.IGNORECASE)
+CREDIT_WORD = re.compile(r"credit|udhaar|udhar|उधार|उधारी|क्रेडिट|din|दिन|days|baad|बाद", re.IGNORECASE)
+ADV_WORD = re.compile(r"advance|एडवांस|अॅडव्हान्स|अडवान्स|पेशगी", re.IGNORECASE)
+DATE_HINT = re.compile(r"\d|kal|aaj|parso|कल|आज|परसों|उद्या|आज|monday|tuesday|wednesday|thursday|"
+                       r"friday|saturday|sunday|somvar|mangal|budh|guru|shukra|shani|ravi|"
+                       r"सोमवार|शुक्रवार|शनिवार|रविवार|friday", re.IGNORECASE)
+NUM_FIELDS = ("qty", "rate", "freight_amount", "loading_amount", "advance_pct", "credit_days")
+
+
+def _numbers(text: str) -> list[float]:
+    from molbhav.intake.numbers import parse_numbers
+
+    return [n.value for n in parse_numbers(text)]
+
+
+def _has_unit(text: str, unit: str) -> bool:
+    low = text.lower()
+    return any(re.search(rf"(?<![a-z]){re.escape(w)}(?![a-z])", low) if w.isascii() else w in low
+               for w in UNIT_WORDS.get(unit, [unit]))
+
+
+def _near(word: re.Pattern, cue: re.Pattern, text: str, before: int = 30, after: int = 40) -> bool:
+    """`cue` appears close to a `word` match (so "GST alag" is not read as "freight alag")."""
+    for m in word.finditer(text):
+        if cue.search(text[max(0, m.start() - before): m.end() + after]):
+            return True
+    return False
+
+
+def ground(line: QuoteLine, text: str) -> list[str]:
+    """Drop (set to None) every field of `line` not supported by `text`. Returns what was dropped."""
+    nums = _numbers(text)
+    dropped: list[str] = []
+
+    def drop(f: str) -> None:
+        if getattr(line, f) is not None:
+            setattr(line, f, None)
+            dropped.append(f)
+
+    for f in NUM_FIELDS:
+        v = getattr(line, f)
+        if v is not None and not any(abs(float(v) - n) <= EPS for n in nums):
+            drop(f)
+    if line.advance_pct is not None and not ADV_WORD.search(text):
+        drop("advance_pct")
+    if line.credit_days is not None and not CREDIT_WORD.search(text):
+        drop("credit_days")
+    for f in ("rate_unit", "qty_unit"):
+        u = getattr(line, f)
+        if u is not None and not _has_unit(text, u):
+            drop(f)
+    if line.rate is None:
+        drop("rate_unit")
+    if line.gst_included is not None:
+        cue = GST_IN if line.gst_included else GST_OUT
+        if not GST_WORD.search(text) or not _near(GST_WORD, cue, text):
+            drop("gst_included")
+    if line.gst_rate is not None and not any(abs(line.gst_rate * 100 - n) <= EPS for n in nums):
+        drop("gst_rate")
+    if line.freight is not None:
+        ok = FREIGHT_WORD.search(text) and (
+            (line.freight == "included" and _near(FREIGHT_WORD, FREIGHT_IN, text))
+            or (line.freight in ("extra_fixed", "extra_actual")
+                and _near(FREIGHT_WORD, FREIGHT_OUT, text))
+            or (line.freight == "buyer_pickup" and FREIGHT_PICKUP.search(text)))
+        if not ok:
+            drop("freight")
+    if line.freight is None:
+        drop("freight_amount")
+    for f in ("delivery_date", "valid_until"):
+        if getattr(line, f) and not DATE_HINT.search(text):
+            drop(f)
+    if line.raw_item and line.raw_item.lower() not in text.lower():
+        line.raw_item = ""  # not a quote of the message: the matcher is asked with the text
+    return dropped
+
+
+class GroundedIntake:
+    """sie reads and matches; the frontier extracts; code grounds. `report[msg_id]` says what was
+    dropped or disagreed, for the audit log."""
+
+    def __init__(self, sie_intake, frontier):
+        self.sie, self.frontier, self.report = sie_intake, frontier, {}
+
+    @property
+    def tokens_in(self):
+        return self.frontier.tokens_in
+
+    @property
+    def tokens_out(self):
+        return self.frontier.tokens_out
+
+    def read(self, m: InboundMessage) -> InboundMessage:
+        return self.sie.read(m)
+
+    def extract(self, m: InboundMessage) -> list[QuoteLine]:
+        text = m.text or m.raw_text or ""
+        rep: dict = {"dropped": [], "filled_from_sie": [], "disagreements": [], "errors": []}
+        try:
+            lines = self.frontier.extract_text(m, text)
+        except Exception as exc:  # noqa: BLE001  # frontier down or unparseable: sie is the fallback
+            rep["errors"].append(f"frontier: {type(exc).__name__}: {exc}"[:200])
+            lines = []
+        try:
+            sie_lines = self.sie.extract(m)
+        except Exception as exc:  # noqa: BLE001
+            rep["errors"].append(f"sie: {type(exc).__name__}: {exc}"[:200])
+            sie_lines = []
+        for ln in lines:
+            ln.sku = None  # matching stays with sie
+            rep["dropped"] += [f"{ln.quote_line_id}:{f}" for f in ground(ln, text)]
+        if not lines:
+            lines = sie_lines
+            rep["filled_from_sie"].append("all (frontier gave no line)")
+        elif sie_lines:
+            s0, f0 = sie_lines[0], lines[0]
+            for f in fields(QuoteLine):
+                if f.name in ("quote_line_id", "supplier_id", "spans", "extracted_by", "sku",
+                              "raw_item", "match_score", "match_margin"):
+                    continue
+                a, b = getattr(f0, f.name), getattr(s0, f.name)
+                if a is None and b is not None:
+                    setattr(f0, f.name, b)
+                    rep["filled_from_sie"].append(f.name)
+                elif a is not None and b is not None and a != b:
+                    rep["disagreements"].append(f"{f.name}: frontier {a!r} vs sie {b!r}")
+        self.report[m.msg_id] = rep
+        return lines
