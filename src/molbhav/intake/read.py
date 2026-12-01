@@ -87,6 +87,13 @@ def _strict() -> bool:
     return os.environ.get("MOLBHAV_READ_STRICT", "") == "1"
 
 
+def _live_read_allowed(path: Path) -> bool:
+    """Strict mode still reads files the simulator renders during a run (bench/sim_out/) live,
+    through the locked client; everything under world/ must come from the cache."""
+    root = Path(os.environ.get("MOLBHAV_SIM_OUT", "bench/sim_out")).resolve()
+    return path.resolve().is_relative_to(root)
+
+
 def _cache_dir() -> Path | None:
     d = os.environ.get("MOLBHAV_READ_CACHE", "bench/cache/reads")
     return None if d == "off" else Path(d)
@@ -135,7 +142,7 @@ def read_ex(
         if hit["source"] != "pdf":
             flags = flag_numbers(msg.text or "", hit["source"], msg.read_confidence)
         return msg, flags
-    if _strict():
+    if _strict() and not _live_read_allowed(path):
         raise ReadCacheMiss(
             f"{msg.kind} input {path} ({msg.msg_id}) is not in the read cache ({_cache_dir()}); "
             "run: uv run python -m molbhav.intake.fill_cache"

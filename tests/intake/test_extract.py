@@ -62,3 +62,31 @@ def test_dates_and_units():
     assert resolve_date("Friday", "2026-12-02T10:00:00") == "2026-12-04"
     assert resolve_date("12/12", "2026-12-02T10:00:00") == "2026-12-12"
     assert unit_of("per quintal") == "quintal" and unit_of("५८ रुपये किलो") == "kg"
+
+
+def test_pdf_table_with_terms():
+    from molbhav.intake.rules import extract_rules
+
+    t = (
+        "Quotation\n\n"
+        "|   Sr | Description | HSN | Qty | Unit | Rate (Rs) | GST% |\n"
+        "|------|-------------|-----|-----|------|-----------|------|\n"
+        "|    1 | TMT Bar Fe500D 12 mm | 7214 | 10 | MT | 55,200 | 18 |\n"
+        "|    2 | TMT Bar Fe500D 16 mm | 7214 | 10 | MT | 54,700 | 18 |\n\n"
+        "Terms\n\n1. Rates are exclusive of GST, to be charged extra as applicable. "
+        "2. Freight included, delivery at your Pune site. 3. Payment: 7 days credit from date of "
+        "invoice. 4. Quotation valid for 5 days from the date above, i.e. up to 07-Dec-2026."
+    )
+    m = msg(t)
+    a, b = extract_rules(m, [])
+    assert (a.rate, a.rate_unit, a.qty, a.qty_unit, a.gst_rate) == (
+        55200,
+        "tonne",
+        10,
+        "tonne",
+        0.18,
+    )
+    assert b.rate == 54700 and b.grade == "FE500D"
+    assert a.gst_included is False and a.freight == "included" and a.credit_days == 7
+    assert a.valid_until == "2026-12-07"
+    assert t[a.spans["rate"]["start"] : a.spans["rate"]["end"]] == "55,200"

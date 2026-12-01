@@ -65,7 +65,16 @@ _GST_INCL = re.compile(
 )
 _FREE = re.compile(r"free|included|inclusive|फ्री|मोफत|फ़्री|शामिल|धरून", re.IGNORECASE)
 _EXTRA = re.compile(r"extra|alag|separate|actual|अलग|वेगळे|वेगळा|वेगळं|ऊपर", re.IGNORECASE)
-_PICKUP = re.compile(r"pick ?up|ex[- ]?works|aap uthao|आप उठा|तुम्ही उचला|खुद उठा", re.IGNORECASE)
+_PICKUP = re.compile(
+    r"pick ?up|ex[- ]?works|ex[- ]?godown|buyer arranges|arrange (?:your |own )?vehicle|aap uthao|आप उठा|तुम्ही उचला|खुद उठा",
+    re.IGNORECASE,
+)
+_MONTHS = {
+    m: i
+    for i, m in enumerate(
+        ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1
+    )
+}
 _WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 _REL = {
     "today": 0,
@@ -246,10 +255,34 @@ def _terms(ql: QuoteLine, text: str, lo: int, hi: int, msg: InboundMessage) -> N
     """Rule-based second pass for terms GLiNER often misses, inside this line's window."""
     seg = text[lo:hi]
     if ql.credit_days is None:
-        m = re.search(r"(\d+)\s*(?:days?|din|दिन|दिवस|दिवसात)", seg, re.IGNORECASE)
+        for m in re.finditer(r"(\d+)\s*(?:days?|din|दिन|दिवस|दिवसात)", seg, re.IGNORECASE):
+            ctx = seg[max(0, m.start() - 30) : m.end() + 30]
+            if re.search(r"credit|payment|invoice|उधार|पेमेंट|क्रेडिट|भुगतान", ctx, re.IGNORECASE):
+                ql.credit_days = int(m.group(1))
+                ql.spans["credit_days"] = _span(msg.msg_id, text, lo + m.start(1), lo + m.end(1))
+                break
+    if ql.loading_amount is None:
+        m = re.search(
+            r"(?:loading|लोडिंग|उतराई)[^\d.]{0,25}?(?:(?:rs\.?|₹|रु\.?)\s*)?(\d[\d,]*)|"
+            r"(?:loading|लोडिंग)\s*(?:charges?)?\s*[:=-]?\s*(?:nil|free|नहीं|नाही|नि:शुल्क)",
+            seg,
+            re.IGNORECASE,
+        )
         if m:
-            ql.credit_days = int(m.group(1))
-            ql.spans["credit_days"] = _span(msg.msg_id, text, lo + m.start(1), lo + m.end(1))
+            ql.loading_amount = float(m.group(1).replace(",", "")) if m.group(1) else 0.0
+            g = 1 if m.group(1) else 0
+            ql.spans["loading_amount"] = _span(msg.msg_id, text, lo + m.start(g), lo + m.end(g))
+    if ql.valid_until is None:
+        m = re.search(
+            r"(?:valid|till|until|up to|upto|tak|तक)[^\d]{0,30}(\d{1,2})[ -]([A-Za-z]{3})[a-z]*[ ,-]*(\d{4})",
+            seg,
+            re.IGNORECASE,
+        )
+        if m:
+            mo = _MONTHS.get(m.group(2).lower())
+            if mo:
+                ql.valid_until = f"{m.group(3)}-{mo:02d}-{int(m.group(1)):02d}"
+                ql.spans["valid_until"] = _span(msg.msg_id, text, lo + m.start(1), lo + m.end(3))
     if ql.advance_pct is None:
         m = re.search(
             r"(\d{1,3})\s*%\s*(?:advance|adv)|advance\s*(\d{1,3})\s*%", seg, re.IGNORECASE
@@ -277,7 +310,7 @@ def _terms(ql: QuoteLine, text: str, lo: int, hi: int, msg: InboundMessage) -> N
     if ql.freight is None:
         kw = (
             r"freight|delivery|delivered|वाहतूक|भाड़ा|भाडा|भाडं|डिलीवरी|डिलिव्हरी|पोहोच"
-            r"|पहुँच|पहुंच|साइट तक|साईटवर|site (?:tak|pe)|गाडी"
+            r"|पहुँच|पहुंच|साइट तक|साईटवर|site (?:tak|pe)|गाडी|ex[- ]?godown|vehicle"
         )
         for m in re.finditer(kw, seg, re.IGNORECASE):
             win = seg[m.start() : m.end() + 28]

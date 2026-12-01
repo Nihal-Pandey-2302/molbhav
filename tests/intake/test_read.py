@@ -101,3 +101,23 @@ def test_lang_hint_breaks_hindi_marathi_tie(tmp_path):
     c = Fake([{"data": {"text": "रेट 58 रुपये किलो"}}])  # no marker words either way
     m, _ = read_ex(msg("voice", str(p)), c, lang_hint="mr")
     assert m.lang == "mr"
+
+
+def test_strict_mode_allows_sim_out_live_reads(tmp_path, monkeypatch):
+    sim = tmp_path / "sim_out"
+    sim.mkdir()
+    monkeypatch.setenv("MOLBHAV_READ_STRICT", "1")
+    monkeypatch.setenv("MOLBHAV_SIM_OUT", str(sim))
+    ok = sim / "a.wav"
+    ok.write_bytes(b"x")
+    other = tmp_path / "world_a.wav"
+    other.write_bytes(b"y")
+    c = Fake([{"data": {"text": "रेट 58"}}])
+    m, _ = read_ex(msg("voice", str(ok)), c)
+    assert m.text == "रेट 58" and len(c.calls) == 1
+    import pytest
+
+    from molbhav.intake import ReadCacheMiss
+
+    with pytest.raises(ReadCacheMiss):
+        read_ex(msg("voice", str(other)), c)

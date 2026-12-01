@@ -95,6 +95,91 @@ def _rate_candidate(text: str, nums: list[Number], skip: list[tuple[int, int]]):
     return None
 
 
+_COLS = {
+    "item": r"description|item|particulars|वर्णन|विवरण|तपशील|माल",
+    "qty": r"qty|quantity|मात्रा|संख्या|प्रमाण",
+    "unit": r"unit|इकाई|एकक",
+    "rate": r"rate|दर|भाव|price",
+    "gst": r"gst",
+}
+_TABLE_ROW = re.compile(r"^\s*\|.*\|\s*$")
+
+
+def _cells(line: str) -> list[tuple[str, int, int]]:
+    """Cells of a markdown table row with their character offsets inside the line."""
+    out, pos = [], 0
+    for part in line.strip().strip("|").split("|"):
+        start = line.find(part, pos) if part else pos
+        pos = start + len(part) + 1
+        out.append(
+            (part.strip(), start + len(part) - len(part.lstrip()), start + len(part.rstrip()))
+        )
+    return out
+
+
+def extract_table(msg: InboundMessage, text: str) -> tuple[list[QuoteLine], int]:
+    """Quote lines from a markdown table (docling's PDF output). Returns (lines, offset where the
+    table ends) so the caller can read the terms below it; ([], 0) when there is no table."""
+    lines_ = text.split("\n")
+    offs, o = [], 0
+    for ln in lines_:
+        offs.append(o)
+        o += len(ln) + 1
+    rows = [i for i, ln in enumerate(lines_) if _TABLE_ROW.match(ln)]
+    if len(rows) < 3:
+        return [], 0
+    header = [c[0] for c in _cells(lines_[rows[0]])]
+    col = {}
+    for k, rx in _COLS.items():
+        for j, h in enumerate(header):
+            if re.search(rx, h, re.IGNORECASE):
+                col.setdefault(k, j)
+    if "item" not in col or "rate" not in col:
+        return [], 0
+    out: list[QuoteLine] = []
+    for i in rows[1:]:
+        if re.match(r"^\s*\|[\s:|-]+\|\s*$", lines_[i]):
+            continue
+        cells = _cells(lines_[i])
+        if len(cells) <= max(col.values()):
+            continue
+
+        def at(k, cells=cells, base=offs[i]):
+            c = cells[col[k]] if k in col else None
+            return (c[0], base + c[1], base + c[2]) if c else ("", 0, 0)
+
+        name, ns, ne = at("item")
+        rate_t, rs, _re = at("rate")
+        rate = next(iter(parse_numbers(rate_t)), None)
+        if not name or rate is None:
+            continue
+        ql = QuoteLine(f"{msg.msg_id}-q{len(out) + 1}", msg.supplier_id, name, extracted_by="regex")
+        ql.spans["raw_item"] = _span(msg.msg_id, text, ns, ne)
+        ql.rate = rate.value
+        ql.spans["rate"] = _span(msg.msg_id, text, rs + rate.start, rs + rate.end)
+        unit_t, _us, _ue = at("unit")
+        u = unit_of(unit_t) or (
+            "tonne" if re.fullmatch(r"mt|m\.t\.?", unit_t.strip(), re.IGNORECASE) else None
+        )
+        ql.rate_unit = u
+        qty_t, qs, _qe = at("qty")
+        q = next(iter(parse_numbers(qty_t)), None)
+        if q is not None:
+            ql.qty, ql.qty_unit = q.value, u
+            ql.spans["qty"] = _span(msg.msg_id, text, qs + q.start, qs + q.end)
+        gst_t, gs, _ge = at("gst")
+        g = next(iter(parse_numbers(gst_t)), None)
+        if g is not None:
+            ql.gst_rate = g.value / 100
+            ql.spans["gst_rate"] = _span(msg.msg_id, text, gs + g.start, gs + g.end)
+        gm = _GRADE.search(name)
+        if gm:
+            ql.grade = re.sub(r"\s+", "", gm.group()).upper()
+        out.append(ql)
+    end = offs[rows[-1]] + len(lines_[rows[-1]])
+    return out, end
+
+
 def extract_rules(
     msg: InboundMessage, catalogue: list[Item] | dict[str, Item], index: AliasIndex | None = None
 ) -> list[QuoteLine]:
@@ -102,6 +187,13 @@ def extract_rules(
     if not text.strip():
         return []
     ix = index or AliasIndex(catalogue)
+    table, tend = extract_table(msg, text)
+    if table:
+        for ql in table:
+            _terms(ql, text, tend, len(text), msg)
+            if ql.advance_pct is None and _ON_DELIVERY.search(text[tend:]):
+                ql.advance_pct, ql.credit_days = 0.0, 0
+        return table
     hits = ix.find(text)
     nums = parse_numbers(text)
     if not hits:
