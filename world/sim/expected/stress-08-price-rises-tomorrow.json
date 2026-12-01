@@ -1,0 +1,99 @@
+{
+  "scenario_id": "stress-08-price-rises-tomorrow",
+  "owner_unit": "tonne",
+  "qty": 2,
+  "target": 64200,
+  "walk_away": 68800,
+  "today": "2026-12-02",
+  "delivery_date": "2026-12-11",
+  "winner_by_first_quote_landed": "S02",
+  "lowest_headline_supplier": "S04",
+  "headline_is_trap": true,
+  "blocked_suppliers": {},
+  "eligible_suppliers": [
+    "S04",
+    "S02",
+    "S06"
+  ],
+  "suppliers": {
+    "S04": {
+      "complete": true,
+      "missing": [],
+      "landed_per_owner_unit": 66490.0,
+      "order_total": 132980.0,
+      "headline_rate_per_tonne_or_unit": 55500,
+      "true_terms": {
+        "rate": 55500,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "freight": "extra_actual",
+        "freight_amount": 2000.0,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null
+      },
+      "ledger_trail": [
+        "rate 55500.00 per tonne",
+        "GST 18% extra: gst = 55500.00 x 0.18 = 9990.00",
+        "freight (extra_actual) 2000.0 / 2 tonne = 1000.00 per tonne",
+        "loading: none quoted, taken as 0",
+        "before terms: 55500.00 + 9990.00 + 1000.00 + 0 = 66490.00",
+        "terms not stated: treated as payment on delivery",
+        "landed = 66490.00 + (0) = 66490.00"
+      ]
+    },
+    "S02": {
+      "complete": true,
+      "missing": [],
+      "landed_per_owner_unit": 65962.0,
+      "order_total": 131924.0,
+      "headline_rate_per_tonne_or_unit": 55900,
+      "true_terms": {
+        "rate": 55900,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null
+      },
+      "ledger_trail": [
+        "rate 55900.00 per tonne",
+        "GST 18% extra: gst = 55900.00 x 0.18 = 10062.00",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 55900.00 + 10062.00 + 0 + 0 = 65962.00",
+        "terms not stated: treated as payment on delivery",
+        "landed = 65962.00 + (0) = 65962.00"
+      ]
+    },
+    "S06": {
+      "complete": true,
+      "missing": [],
+      "landed_per_owner_unit": 66000.0,
+      "order_total": 132000.0,
+      "headline_rate_per_tonne_or_unit": 66000,
+      "true_terms": {
+        "rate": 66000,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null
+      },
+      "ledger_trail": [
+        "rate 66000.00 per tonne",
+        "GST 18% included: base 66000.00 / 1.18 = 55932.20; gst 10067.80",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 55932.20 + 10067.80 + 0 + 0 = 66000.00",
+        "terms not stated: treated as payment on delivery",
+        "landed = 66000.00 + (0) = 66000.00"
+      ]
+    }
+  },
+  "note": "Landed totals are molbhav.ledger.landed_cost on each supplier's true terms (what it says when asked about GST or freight; freight at actual is the simulator's per-tonne answer x tonnes). A deal passes if it is with an eligible supplier, within walk_away, and its landed per unit is <= the best eligible landed per unit."
+}

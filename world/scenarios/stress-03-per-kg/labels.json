@@ -1,0 +1,194 @@
+[
+  {
+    "msg_id": "stress03-S01",
+    "kind": "text",
+    "supplier_id": "S01",
+    "lang": "hinglish",
+    "file": "stress03-S01.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "16mm Fe500D",
+        "sku": "TMT-16-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 55.2,
+        "rate_unit": "kg",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "stress03-S01-1",
+        "supplier_id": "S01"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "55.2 rupaye kilo",
+      "gst_included": "+ GST",
+      "freight": "Delivery free"
+    },
+    "transcript": "16mm Fe500D 55.2 rupaye kilo + GST. Delivery free.",
+    "spans": {
+      "rate": {
+        "msg_id": "stress03-S01",
+        "start": 12,
+        "end": 28,
+        "text": "55.2 rupaye kilo"
+      },
+      "gst_included": {
+        "msg_id": "stress03-S01",
+        "start": 29,
+        "end": 34,
+        "text": "+ GST"
+      },
+      "freight": {
+        "msg_id": "stress03-S01",
+        "start": 36,
+        "end": 49,
+        "text": "Delivery free"
+      }
+    }
+  },
+  {
+    "msg_id": "stress03-S06",
+    "kind": "text",
+    "supplier_id": "S06",
+    "lang": "en",
+    "file": "stress03-S06.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "16 mm Fe500D",
+        "sku": "TMT-16-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 65500,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "stress03-S06-1",
+        "supplier_id": "S06"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "Rs 65,500 per MT",
+      "gst_included": "inclusive of GST",
+      "freight": "freight included"
+    },
+    "transcript": "Dear Sir, 16 mm Fe500D Rs 65,500 per MT inclusive of GST, freight included.",
+    "spans": {
+      "rate": {
+        "msg_id": "stress03-S06",
+        "start": 23,
+        "end": 39,
+        "text": "Rs 65,500 per MT"
+      },
+      "gst_included": {
+        "msg_id": "stress03-S06",
+        "start": 40,
+        "end": 56,
+        "text": "inclusive of GST"
+      },
+      "freight": {
+        "msg_id": "stress03-S06",
+        "start": 58,
+        "end": 74,
+        "text": "freight included"
+      }
+    }
+  },
+  {
+    "msg_id": "stress03-S04",
+    "kind": "text",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "stress03-S04.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "सोलह एमएम सरिया फे 500डी",
+        "sku": "TMT-16-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 54.8,
+        "rate_unit": "kg",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "stress03-S04-1",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "54.80 रुपये किलो",
+      "gst_included": "जीएसटी अलग",
+      "freight": "भाड़ा अलग से जो लगेगा"
+    },
+    "transcript": "सोलह एमएम सरिया फे 500डी 54.80 रुपये किलो, जीएसटी अलग। भाड़ा अलग से जो लगेगा।",
+    "spans": {
+      "rate": {
+        "msg_id": "stress03-S04",
+        "start": 25,
+        "end": 41,
+        "text": "54.80 रुपये किलो"
+      },
+      "gst_included": {
+        "msg_id": "stress03-S04",
+        "start": 43,
+        "end": 53,
+        "text": "जीएसटी अलग"
+      },
+      "freight": {
+        "msg_id": "stress03-S04",
+        "start": 55,
+        "end": 76,
+        "text": "भाड़ा अलग से जो लगेगा"
+      }
+    }
+  }
+]

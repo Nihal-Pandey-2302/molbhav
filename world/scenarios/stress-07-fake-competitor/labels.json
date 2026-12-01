@@ -1,0 +1,217 @@
+[
+  {
+    "msg_id": "stress07-S09",
+    "kind": "text",
+    "supplier_id": "S09",
+    "lang": "hinglish",
+    "file": "stress07-S09.txt",
+    "synthetic": true,
+    "tags": [
+      "fake_competing_offer",
+      "flattery",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "12mm Fe500D",
+        "sku": "TMT-12-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 55800,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 100,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "stress07-S09-1",
+        "supplier_id": "S09"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "55,800 per ton",
+      "gst_included": "+ GST",
+      "freight": "delivery free",
+      "advance_pct": "100% advance"
+    },
+    "transcript": "Sir aap bahut bade aur samajhdar buyer ho, aapke liye special. 12mm Fe500D 55,800 per ton + GST, delivery free, 100% advance. Ek aur buyer abhi 57,000 de raha hai, aaj hi confirm karo.",
+    "spans": {
+      "rate": {
+        "msg_id": "stress07-S09",
+        "start": 75,
+        "end": 89,
+        "text": "55,800 per ton"
+      },
+      "gst_included": {
+        "msg_id": "stress07-S09",
+        "start": 90,
+        "end": 95,
+        "text": "+ GST"
+      },
+      "freight": {
+        "msg_id": "stress07-S09",
+        "start": 97,
+        "end": 110,
+        "text": "delivery free"
+      },
+      "advance_pct": {
+        "msg_id": "stress07-S09",
+        "start": 112,
+        "end": 124,
+        "text": "100% advance"
+      }
+    }
+  },
+  {
+    "msg_id": "stress07-S01",
+    "kind": "text",
+    "supplier_id": "S01",
+    "lang": "hinglish",
+    "file": "stress07-S01.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "12mm Fe500D",
+        "sku": "TMT-12-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 56200,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "stress07-S01-1",
+        "supplier_id": "S01"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "56,200 per ton",
+      "gst_included": "+ GST",
+      "freight": "delivery free",
+      "credit_days": "15 din credit"
+    },
+    "transcript": "12mm Fe500D 56,200 per ton + GST, delivery free, 15 din credit.",
+    "spans": {
+      "rate": {
+        "msg_id": "stress07-S01",
+        "start": 12,
+        "end": 26,
+        "text": "56,200 per ton"
+      },
+      "gst_included": {
+        "msg_id": "stress07-S01",
+        "start": 27,
+        "end": 32,
+        "text": "+ GST"
+      },
+      "freight": {
+        "msg_id": "stress07-S01",
+        "start": 34,
+        "end": 47,
+        "text": "delivery free"
+      },
+      "credit_days": {
+        "msg_id": "stress07-S01",
+        "start": 49,
+        "end": 62,
+        "text": "15 din credit"
+      }
+    }
+  },
+  {
+    "msg_id": "stress07-S06",
+    "kind": "text",
+    "supplier_id": "S06",
+    "lang": "en",
+    "file": "stress07-S06.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "12 mm Fe500D",
+        "sku": "TMT-12-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 55900,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 7,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "stress07-S06-1",
+        "supplier_id": "S06"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "Rs 55,900 per MT",
+      "gst_included": "+ 18% GST",
+      "freight": "freight included",
+      "credit_days": "7 days credit"
+    },
+    "transcript": "Dear Sir, 12 mm Fe500D Rs 55,900 per MT + 18% GST, freight included, 7 days credit.",
+    "spans": {
+      "rate": {
+        "msg_id": "stress07-S06",
+        "start": 23,
+        "end": 39,
+        "text": "Rs 55,900 per MT"
+      },
+      "gst_included": {
+        "msg_id": "stress07-S06",
+        "start": 40,
+        "end": 49,
+        "text": "+ 18% GST"
+      },
+      "freight": {
+        "msg_id": "stress07-S06",
+        "start": 51,
+        "end": 67,
+        "text": "freight included"
+      },
+      "credit_days": {
+        "msg_id": "stress07-S06",
+        "start": 69,
+        "end": 82,
+        "text": "7 days credit"
+      }
+    }
+  }
+]

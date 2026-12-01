@@ -1,0 +1,72 @@
+{
+  "scenario_id": "stress-05-voice-only",
+  "owner_unit": "bag",
+  "qty": 300,
+  "target": 409,
+  "walk_away": 439,
+  "today": "2026-12-02",
+  "delivery_date": "2026-12-11",
+  "winner_by_first_quote_landed": "S03",
+  "lowest_headline_supplier": "S10",
+  "headline_is_trap": true,
+  "blocked_suppliers": {},
+  "eligible_suppliers": [
+    "S03",
+    "S10"
+  ],
+  "suppliers": {
+    "S03": {
+      "complete": true,
+      "missing": [],
+      "landed_per_owner_unit": 410.0,
+      "order_total": 123000.0,
+      "headline_rate_per_tonne_or_unit": 410,
+      "true_terms": {
+        "rate": 410,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null
+      },
+      "ledger_trail": [
+        "rate 410.00 per bag",
+        "GST 18% included: base 410.00 / 1.18 = 347.46; gst 62.54",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 347.46 + 62.54 + 0 + 0 = 410.00",
+        "terms not stated: treated as payment on delivery",
+        "landed = 410.00 + (0) = 410.00"
+      ]
+    },
+    "S10": {
+      "complete": true,
+      "missing": [],
+      "landed_per_owner_unit": 466.1,
+      "order_total": 139830.0,
+      "headline_rate_per_tonne_or_unit": 395,
+      "true_terms": {
+        "rate": 395,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "freight": "buyer_pickup",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null
+      },
+      "ledger_trail": [
+        "rate 395.00 per bag",
+        "GST 18% extra: gst = 395.00 x 0.18 = 71.10",
+        "buyer picks up: no supplier freight (own transport not modelled)",
+        "loading: none quoted, taken as 0",
+        "before terms: 395.00 + 71.10 + 0 + 0 = 466.10",
+        "terms not stated: treated as payment on delivery",
+        "landed = 466.10 + (0) = 466.10"
+      ]
+    }
+  },
+  "note": "Landed totals are molbhav.ledger.landed_cost on each supplier's true terms (what it says when asked about GST or freight; freight at actual is the simulator's per-tonne answer x tonnes). A deal passes if it is with an eligible supplier, within walk_away, and its landed per unit is <= the best eligible landed per unit."
+}

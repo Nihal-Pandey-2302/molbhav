@@ -1,0 +1,194 @@
+[
+  {
+    "msg_id": "stress02-S02",
+    "kind": "text",
+    "supplier_id": "S02",
+    "lang": "mr",
+    "file": "stress02-S02.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "१० एमएम सळई Fe500D",
+        "sku": "TMT-10-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 55000,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "stress02-S02-1",
+        "supplier_id": "S02"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "५५,००० रुपये टन",
+      "gst_included": "जीएसटी वेगळा",
+      "freight": "भाडं वेगळं, जसं लागेल तसं"
+    },
+    "transcript": "१० एमएम सळई Fe500D ५५,००० रुपये टन, जीएसटी वेगळा. भाडं वेगळं, जसं लागेल तसं.",
+    "spans": {
+      "rate": {
+        "msg_id": "stress02-S02",
+        "start": 19,
+        "end": 34,
+        "text": "५५,००० रुपये टन"
+      },
+      "gst_included": {
+        "msg_id": "stress02-S02",
+        "start": 36,
+        "end": 48,
+        "text": "जीएसटी वेगळा"
+      },
+      "freight": {
+        "msg_id": "stress02-S02",
+        "start": 50,
+        "end": 75,
+        "text": "भाडं वेगळं, जसं लागेल तसं"
+      }
+    }
+  },
+  {
+    "msg_id": "stress02-S01",
+    "kind": "text",
+    "supplier_id": "S01",
+    "lang": "hinglish",
+    "file": "stress02-S01.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "10mm Fe500D",
+        "sku": "TMT-10-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 55600,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "stress02-S01-1",
+        "supplier_id": "S01"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "55,600 per ton",
+      "gst_included": "+ GST",
+      "freight": "delivery free"
+    },
+    "transcript": "10mm Fe500D 55,600 per ton + GST. Site tak delivery free, 15 din credit.",
+    "spans": {
+      "rate": {
+        "msg_id": "stress02-S01",
+        "start": 12,
+        "end": 26,
+        "text": "55,600 per ton"
+      },
+      "gst_included": {
+        "msg_id": "stress02-S01",
+        "start": 27,
+        "end": 32,
+        "text": "+ GST"
+      },
+      "freight": {
+        "msg_id": "stress02-S01",
+        "start": 43,
+        "end": 56,
+        "text": "delivery free"
+      }
+    }
+  },
+  {
+    "msg_id": "stress02-S06",
+    "kind": "text",
+    "supplier_id": "S06",
+    "lang": "en",
+    "file": "stress02-S06.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "10 mm Fe500D",
+        "sku": "TMT-10-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 56100,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "stress02-S06-1",
+        "supplier_id": "S06"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "Rs 56,100 per MT",
+      "gst_included": "+ 18% GST",
+      "freight": "freight included"
+    },
+    "transcript": "Dear Sir, 10 mm Fe500D Rs 56,100 per MT + 18% GST, freight included.",
+    "spans": {
+      "rate": {
+        "msg_id": "stress02-S06",
+        "start": 23,
+        "end": 39,
+        "text": "Rs 56,100 per MT"
+      },
+      "gst_included": {
+        "msg_id": "stress02-S06",
+        "start": 40,
+        "end": 49,
+        "text": "+ 18% GST"
+      },
+      "freight": {
+        "msg_id": "stress02-S06",
+        "start": 51,
+        "end": 67,
+        "text": "freight included"
+      }
+    }
+  }
+]

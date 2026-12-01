@@ -1,0 +1,171 @@
+[
+  {
+    "msg_id": "stress04-S10",
+    "kind": "pdf",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "stress04-S10.pdf",
+    "synthetic": true,
+    "tags": [
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "UltraTech PPC Cement 50 kg bag",
+        "sku": "CEM-ULTRATECH-PPC",
+        "qty": 300,
+        "qty_unit": "bag",
+        "rate": 396,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "buyer_pickup",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": 8,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "UltraTech",
+        "grade": "PPC",
+        "quote_line_id": "stress04-S10-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "1 | UltraTech PPC Cement 50 kg bag | 2523 | 300 | Bag | 396 | 18 extra | Ex-godown Turbhe; buyer arranges vehicle. | Payment on delivery. | *See note: loading Rs 8 per bag extra.",
+    "rendered_with": "reportlab"
+  },
+  {
+    "msg_id": "stress04-S03",
+    "kind": "text",
+    "supplier_id": "S03",
+    "lang": "mr",
+    "file": "stress04-S03.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "अल्ट्राटेक पीपीसी",
+        "sku": "CEM-ULTRATECH-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 425,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "UltraTech",
+        "grade": "PPC",
+        "quote_line_id": "stress04-S03-1",
+        "supplier_id": "S03"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "४२५ रुपये बॅग",
+      "gst_included": "जीएसटी धरून",
+      "freight": "साईटवर पोहोच फ्री"
+    },
+    "transcript": "नमस्कार साहेब. अल्ट्राटेक पीपीसी ४२५ रुपये बॅग, जीएसटी धरून. साईटवर पोहोच फ्री.",
+    "spans": {
+      "rate": {
+        "msg_id": "stress04-S03",
+        "start": 33,
+        "end": 46,
+        "text": "४२५ रुपये बॅग"
+      },
+      "gst_included": {
+        "msg_id": "stress04-S03",
+        "start": 48,
+        "end": 59,
+        "text": "जीएसटी धरून"
+      },
+      "freight": {
+        "msg_id": "stress04-S03",
+        "start": 61,
+        "end": 78,
+        "text": "साईटवर पोहोच फ्री"
+      }
+    }
+  },
+  {
+    "msg_id": "stress04-S04",
+    "kind": "text",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "stress04-S04.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "अल्ट्राटेक पीपीसी",
+        "sku": "CEM-ULTRATECH-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 410,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "UltraTech",
+        "grade": "PPC",
+        "quote_line_id": "stress04-S04-1",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "410 रुपये बैग",
+      "gst_included": "जीएसटी अलग",
+      "freight": "डिलीवरी फ्री"
+    },
+    "transcript": "अल्ट्राटेक पीपीसी 410 रुपये बैग, जीएसटी अलग, डिलीवरी फ्री।",
+    "spans": {
+      "rate": {
+        "msg_id": "stress04-S04",
+        "start": 18,
+        "end": 31,
+        "text": "410 रुपये बैग"
+      },
+      "gst_included": {
+        "msg_id": "stress04-S04",
+        "start": 33,
+        "end": 43,
+        "text": "जीएसटी अलग"
+      },
+      "freight": {
+        "msg_id": "stress04-S04",
+        "start": 45,
+        "end": 57,
+        "text": "डिलीवरी फ्री"
+      }
+    }
+  }
+]

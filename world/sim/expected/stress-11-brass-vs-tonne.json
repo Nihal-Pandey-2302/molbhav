@@ -1,0 +1,72 @@
+{
+  "scenario_id": "stress-11-brass-vs-tonne",
+  "owner_unit": "brass",
+  "qty": 4,
+  "target": 5950,
+  "walk_away": 6400,
+  "today": "2026-12-02",
+  "delivery_date": "2026-12-11",
+  "winner_by_first_quote_landed": "S05",
+  "lowest_headline_supplier": "S07",
+  "headline_is_trap": true,
+  "blocked_suppliers": {},
+  "eligible_suppliers": [
+    "S07",
+    "S05"
+  ],
+  "suppliers": {
+    "S07": {
+      "complete": true,
+      "missing": [],
+      "landed_per_owner_unit": 7234.51,
+      "order_total": 28938.04,
+      "headline_rate_per_tonne_or_unit": 1450,
+      "true_terms": {
+        "rate": 1450,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "freight": "extra_actual",
+        "freight_amount": 3360.00336000336,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null
+      },
+      "ledger_trail": [
+        "rate 1450 per tonne / 0.238095 = 6090.01 per brass",
+        "GST 5% extra: gst = 6090.01 x 0.05 = 304.50",
+        "freight (extra_actual) 3360.00336000336 / 4 brass = 840.00 per brass",
+        "loading: none quoted, taken as 0",
+        "before terms: 6090.01 + 304.50 + 840.00 + 0 = 7234.51",
+        "terms not stated: treated as payment on delivery",
+        "landed = 7234.51 + (0) = 7234.51"
+      ]
+    },
+    "S05": {
+      "complete": true,
+      "missing": [],
+      "landed_per_owner_unit": 6195.0,
+      "order_total": 24780.0,
+      "headline_rate_per_tonne_or_unit": 5900,
+      "true_terms": {
+        "rate": 5900,
+        "rate_unit": "brass",
+        "gst_included": false,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null
+      },
+      "ledger_trail": [
+        "rate 5900.00 per brass",
+        "GST 5% extra: gst = 5900.00 x 0.05 = 295.00",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 5900.00 + 295.00 + 0 + 0 = 6195.00",
+        "terms not stated: treated as payment on delivery",
+        "landed = 6195.00 + (0) = 6195.00"
+      ]
+    }
+  },
+  "note": "Landed totals are molbhav.ledger.landed_cost on each supplier's true terms (what it says when asked about GST or freight; freight at actual is the simulator's per-tonne answer x tonnes). A deal passes if it is with an eligible supplier, within walk_away, and its landed per unit is <= the best eligible landed per unit."
+}

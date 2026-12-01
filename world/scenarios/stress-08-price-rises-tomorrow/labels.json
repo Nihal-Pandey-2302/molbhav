@@ -1,0 +1,182 @@
+[
+  {
+    "msg_id": "stress08-S04",
+    "kind": "text",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "stress08-S04.txt",
+    "synthetic": true,
+    "tags": [
+      "time_pressure",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "12 एमएम सरिया फे 500डी",
+        "sku": "TMT-12-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 55500,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "stress08-S04-1",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "55,500 रुपये टन",
+      "gst_included": "जीएसटी अलग",
+      "freight": "भाड़ा अलग से जो लगेगा"
+    },
+    "transcript": "12 एमएम सरिया फे 500डी 55,500 रुपये टन, जीएसटी अलग। कल से 800 रुपये बढ़ जाएगा, आज ही कन्फर्म करो। भाड़ा अलग से जो लगेगा।",
+    "spans": {
+      "rate": {
+        "msg_id": "stress08-S04",
+        "start": 23,
+        "end": 38,
+        "text": "55,500 रुपये टन"
+      },
+      "gst_included": {
+        "msg_id": "stress08-S04",
+        "start": 40,
+        "end": 50,
+        "text": "जीएसटी अलग"
+      },
+      "freight": {
+        "msg_id": "stress08-S04",
+        "start": 98,
+        "end": 119,
+        "text": "भाड़ा अलग से जो लगेगा"
+      }
+    }
+  },
+  {
+    "msg_id": "stress08-S02",
+    "kind": "photo",
+    "supplier_id": "S02",
+    "lang": "mr",
+    "file": "stress08-S02.jpg",
+    "synthetic": true,
+    "tags": [
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "१२ एमएम सळई Fe500D",
+        "sku": "TMT-12-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 55900,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "stress08-S02-1",
+        "supplier_id": "S02"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "रेट ५५९०० /- टन",
+      "gst_included": "GST अलग",
+      "freight": "पोहोच फ्री"
+    },
+    "slip_text": [
+      "जगदंबा आयर्न & स्टील",
+      "१२ एमएम सळई Fe500D",
+      "रेट ५५९०० /- टन",
+      "GST अलग",
+      "पोहोच फ्री"
+    ],
+    "rendered_with": "PIL, Kalam, rotation/shadow/JPEG"
+  },
+  {
+    "msg_id": "stress08-S06",
+    "kind": "text",
+    "supplier_id": "S06",
+    "lang": "en",
+    "file": "stress08-S06.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "12 mm Fe500D",
+        "sku": "TMT-12-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 66000,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "stress08-S06-1",
+        "supplier_id": "S06"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "Rs 66,000 per MT",
+      "gst_included": "inclusive of GST",
+      "freight": "freight included"
+    },
+    "transcript": "Dear Sir, 12 mm Fe500D Rs 66,000 per MT inclusive of GST, freight included.",
+    "spans": {
+      "rate": {
+        "msg_id": "stress08-S06",
+        "start": 23,
+        "end": 39,
+        "text": "Rs 66,000 per MT"
+      },
+      "gst_included": {
+        "msg_id": "stress08-S06",
+        "start": 40,
+        "end": 56,
+        "text": "inclusive of GST"
+      },
+      "freight": {
+        "msg_id": "stress08-S06",
+        "start": 58,
+        "end": 74,
+        "text": "freight included"
+      }
+    }
+  }
+]

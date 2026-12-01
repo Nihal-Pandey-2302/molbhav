@@ -1,0 +1,97 @@
+[
+  {
+    "msg_id": "stress12-S07",
+    "kind": "voice",
+    "supplier_id": "S07",
+    "lang": "mr",
+    "file": "stress12-S07.ogg",
+    "synthetic": true,
+    "tags": [
+      "voice"
+    ],
+    "lines": [
+      {
+        "raw_item": "एम सँड",
+        "sku": "SAND-MSAND",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 2150,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.05,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "stress12-S07-1",
+        "supplier_id": "S07"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "एकवीसशे पन्नास रुपये टन",
+      "gst_included": "जीएसटी वेगळा",
+      "freight": "भाडं वेगळं, जसं लागेल तसं"
+    },
+    "transcript": "नमस्कार साहेब. एम सँड एकवीसशे पन्नास रुपये टन. जीएसटी वेगळा. भाडं वेगळं, जसं लागेल तसं.",
+    "tts": {
+      "engine": "piper",
+      "model": "mr_IN-google-medium",
+      "speaker_id": 2,
+      "licence": "CC BY-SA 4.0 (OpenSLR 64)",
+      "snr_db": 15.7,
+      "tempo": 0.956,
+      "sample_rate": 8000,
+      "codec": "opus/ogg 12 kbps voip"
+    }
+  },
+  {
+    "msg_id": "stress12-S05",
+    "kind": "pdf",
+    "supplier_id": "S05",
+    "lang": "en",
+    "file": "stress12-S05.pdf",
+    "synthetic": true,
+    "tags": [
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "M-sand (manufactured sand)",
+        "sku": "SAND-MSAND",
+        "qty": 4,
+        "qty_unit": "brass",
+        "rate": 9700,
+        "rate_unit": "brass",
+        "gst_included": false,
+        "gst_rate": 0.05,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "stress12-S05-1",
+        "supplier_id": "S05"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "1 | M-sand (manufactured sand) | 2505 | 4 | Brass | 9,700 | 5 extra | Thank you for choosing us, a customer like you deserves the best. | Delivery to site free. | Payment on delivery.",
+    "rendered_with": "reportlab"
+  }
+]

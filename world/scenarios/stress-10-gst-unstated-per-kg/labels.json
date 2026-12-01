@@ -1,0 +1,176 @@
+[
+  {
+    "msg_id": "stress10-S05",
+    "kind": "text",
+    "supplier_id": "S05",
+    "lang": "hinglish",
+    "file": "stress10-S05.txt",
+    "synthetic": true,
+    "tags": [
+      "gst_not_stated",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "saria 8mm Fe500D",
+        "sku": "TMT-8-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 58,
+        "rate_unit": "kg",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "stress10-S05-1",
+        "supplier_id": "S05"
+      }
+    ],
+    "must_ask": [
+      "gst_included"
+    ],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "58 rupaye kilo",
+      "freight": "delivery free"
+    },
+    "transcript": "Sir 8mm Fe500D saria 58 rupaye kilo, delivery free. Bolo kitna bhejna hai.",
+    "spans": {
+      "rate": {
+        "msg_id": "stress10-S05",
+        "start": 21,
+        "end": 35,
+        "text": "58 rupaye kilo"
+      },
+      "freight": {
+        "msg_id": "stress10-S05",
+        "start": 37,
+        "end": 50,
+        "text": "delivery free"
+      }
+    }
+  },
+  {
+    "msg_id": "stress10-S01",
+    "kind": "text",
+    "supplier_id": "S01",
+    "lang": "hinglish",
+    "file": "stress10-S01.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "8mm Fe500D",
+        "sku": "TMT-8-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 68000,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "stress10-S01-1",
+        "supplier_id": "S01"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "68,000 per ton",
+      "gst_included": "GST included",
+      "freight": "Delivery free"
+    },
+    "transcript": "8mm Fe500D 68,000 per ton GST included. Delivery free.",
+    "spans": {
+      "rate": {
+        "msg_id": "stress10-S01",
+        "start": 11,
+        "end": 25,
+        "text": "68,000 per ton"
+      },
+      "gst_included": {
+        "msg_id": "stress10-S01",
+        "start": 26,
+        "end": 38,
+        "text": "GST included"
+      },
+      "freight": {
+        "msg_id": "stress10-S01",
+        "start": 40,
+        "end": 53,
+        "text": "Delivery free"
+      }
+    }
+  },
+  {
+    "msg_id": "stress10-S04",
+    "kind": "photo",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "stress10-S04.jpg",
+    "synthetic": true,
+    "tags": [
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "आठ एमएम सरिया फे 500डी",
+        "sku": "TMT-8-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 68900,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "stress10-S04-1",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "६८९०० रु. टन",
+      "gst_included": "GST सहित",
+      "freight": "डिलीवरी फ्री"
+    },
+    "slip_text": [
+      "शर्मा बिल्डिंग मटेरियल",
+      "आठ एमएम सरिया फे 500डी",
+      "६८९०० रु. टन (GST सहित)",
+      "डिलीवरी फ्री"
+    ],
+    "rendered_with": "PIL, Kalam, rotation/shadow/JPEG"
+  }
+]

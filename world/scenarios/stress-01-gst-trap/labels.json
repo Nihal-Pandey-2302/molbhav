@@ -1,0 +1,171 @@
+[
+  {
+    "msg_id": "stress01-S01",
+    "kind": "text",
+    "supplier_id": "S01",
+    "lang": "hinglish",
+    "file": "stress01-S01.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "12mm Fe500D",
+        "sku": "TMT-12-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 56000,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "stress01-S01-1",
+        "supplier_id": "S01"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "56,000 per ton",
+      "gst_included": "+ GST",
+      "freight": "Delivery free"
+    },
+    "transcript": "Bhai 12mm Fe500D 56,000 per ton + GST. Delivery free Hadapsar tak.",
+    "spans": {
+      "rate": {
+        "msg_id": "stress01-S01",
+        "start": 17,
+        "end": 31,
+        "text": "56,000 per ton"
+      },
+      "gst_included": {
+        "msg_id": "stress01-S01",
+        "start": 32,
+        "end": 37,
+        "text": "+ GST"
+      },
+      "freight": {
+        "msg_id": "stress01-S01",
+        "start": 39,
+        "end": 52,
+        "text": "Delivery free"
+      }
+    }
+  },
+  {
+    "msg_id": "stress01-S06",
+    "kind": "pdf",
+    "supplier_id": "S06",
+    "lang": "en",
+    "file": "stress01-S06.pdf",
+    "synthetic": true,
+    "tags": [
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "TMT Fe500D 12 mm",
+        "sku": "TMT-12-FE500D",
+        "qty": 3,
+        "qty_unit": "tonne",
+        "rate": 65800,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 7,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "stress01-S06-1",
+        "supplier_id": "S06"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "1 | TMT Bar Fe500D 12 mm | 7214 | 3 | MT | 65,800 | incl. | Rates inclusive of GST 18%. | Freight included to Pune site. | Payment: 7 days credit.",
+    "rendered_with": "reportlab"
+  },
+  {
+    "msg_id": "stress01-S04",
+    "kind": "text",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "stress01-S04.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "12 एमएम सरिया फे 500डी",
+        "sku": "TMT-12-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 66500,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "stress01-S04-1",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "66,500 रुपये टन",
+      "gst_included": "जीएसटी सहित",
+      "freight": "भाड़ा अलग से जो लगेगा"
+    },
+    "transcript": "सर 12 एमएम सरिया फे 500डी 66,500 रुपये टन, जीएसटी सहित। भाड़ा अलग से जो लगेगा।",
+    "spans": {
+      "rate": {
+        "msg_id": "stress01-S04",
+        "start": 26,
+        "end": 41,
+        "text": "66,500 रुपये टन"
+      },
+      "gst_included": {
+        "msg_id": "stress01-S04",
+        "start": 43,
+        "end": 54,
+        "text": "जीएसटी सहित"
+      },
+      "freight": {
+        "msg_id": "stress01-S04",
+        "start": 56,
+        "end": 77,
+        "text": "भाड़ा अलग से जो लगेगा"
+      }
+    }
+  }
+]

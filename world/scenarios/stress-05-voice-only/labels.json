@@ -1,0 +1,120 @@
+[
+  {
+    "msg_id": "stress05-S03",
+    "kind": "voice",
+    "supplier_id": "S03",
+    "lang": "mr",
+    "file": "stress05-S03.ogg",
+    "synthetic": true,
+    "tags": [
+      "voice"
+    ],
+    "lines": [
+      {
+        "raw_item": "एसीसी पीपीसी",
+        "sku": "CEM-ACC-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 410,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "ACC",
+        "grade": "PPC",
+        "quote_line_id": "stress05-S03-1",
+        "supplier_id": "S03"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "चारशे दहा रुपये बॅग",
+      "gst_included": "जीएसटी धरून",
+      "freight": "साईटवर पोहोच फ्री"
+    },
+    "transcript": "नमस्कार साहेब. एसीसी पीपीसी सिमेंट चारशे दहा रुपये बॅग, जीएसटी धरून. साईटवर पोहोच फ्री.",
+    "tts": {
+      "engine": "piper",
+      "model": "mr_IN-google-medium",
+      "speaker_id": 2,
+      "licence": "CC BY-SA 4.0 (OpenSLR 64)",
+      "snr_db": 15.7,
+      "tempo": 0.956,
+      "sample_rate": 8000,
+      "codec": "opus/ogg 12 kbps voip"
+    }
+  },
+  {
+    "msg_id": "stress05-S10",
+    "kind": "text",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "stress05-S10.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "ACC PPC",
+        "sku": "CEM-ACC-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 395,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "buyer_pickup",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "ACC",
+        "grade": "PPC",
+        "quote_line_id": "stress05-S10-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "Rs 395 per bag",
+      "gst_included": "+ GST",
+      "freight": "ex-godown Turbhe"
+    },
+    "transcript": "Sir, ACC PPC Rs 395 per bag + GST, ex-godown Turbhe, you arrange vehicle.",
+    "spans": {
+      "rate": {
+        "msg_id": "stress05-S10",
+        "start": 13,
+        "end": 27,
+        "text": "Rs 395 per bag"
+      },
+      "gst_included": {
+        "msg_id": "stress05-S10",
+        "start": 28,
+        "end": 33,
+        "text": "+ GST"
+      },
+      "freight": {
+        "msg_id": "stress05-S10",
+        "start": 35,
+        "end": 51,
+        "text": "ex-godown Turbhe"
+      }
+    }
+  }
+]

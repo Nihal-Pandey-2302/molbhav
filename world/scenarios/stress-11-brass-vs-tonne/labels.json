@@ -1,0 +1,130 @@
+[
+  {
+    "msg_id": "stress11-S07",
+    "kind": "text",
+    "supplier_id": "S07",
+    "lang": "mr",
+    "file": "stress11-S07.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "वीस एमएम मेटल",
+        "sku": "AGG-20MM",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 1450,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.05,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "stress11-S07-1",
+        "supplier_id": "S07"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "१,४५० रुपये टन",
+      "gst_included": "जीएसटी वेगळा",
+      "freight": "भाडं वेगळं, जसं लागेल तसं"
+    },
+    "transcript": "नमस्कार साहेब. वीस एमएम मेटल १,४५० रुपये टन. जीएसटी वेगळा. भाडं वेगळं, जसं लागेल तसं.",
+    "spans": {
+      "rate": {
+        "msg_id": "stress11-S07",
+        "start": 29,
+        "end": 43,
+        "text": "१,४५० रुपये टन"
+      },
+      "gst_included": {
+        "msg_id": "stress11-S07",
+        "start": 45,
+        "end": 57,
+        "text": "जीएसटी वेगळा"
+      },
+      "freight": {
+        "msg_id": "stress11-S07",
+        "start": 59,
+        "end": 84,
+        "text": "भाडं वेगळं, जसं लागेल तसं"
+      }
+    }
+  },
+  {
+    "msg_id": "stress11-S05",
+    "kind": "text",
+    "supplier_id": "S05",
+    "lang": "hinglish",
+    "file": "stress11-S05.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "20mm metal",
+        "sku": "AGG-20MM",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 5900,
+        "rate_unit": "brass",
+        "gst_included": false,
+        "gst_rate": 0.05,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "stress11-S05-1",
+        "supplier_id": "S05"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "5,900 per brass",
+      "gst_included": "+ GST 5%",
+      "freight": "site tak delivery free"
+    },
+    "transcript": "Sir 20mm metal ka rate 5,900 per brass + GST 5%, site tak delivery free.",
+    "spans": {
+      "rate": {
+        "msg_id": "stress11-S05",
+        "start": 23,
+        "end": 38,
+        "text": "5,900 per brass"
+      },
+      "gst_included": {
+        "msg_id": "stress11-S05",
+        "start": 39,
+        "end": 47,
+        "text": "+ GST 5%"
+      },
+      "freight": {
+        "msg_id": "stress11-S05",
+        "start": 49,
+        "end": 71,
+        "text": "site tak delivery free"
+      }
+    }
+  }
+]

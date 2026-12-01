@@ -97,10 +97,9 @@ def load_scenario(scenario_id: str, backend: str = "scripted", run_id: str = "de
                 gr = 1 + (ln.get("gst_rate") or sup.gst_rate) if sup.gst == "incl" else 1
                 if ln.get("freight") in ("included", "extra_actual", "extra_fixed", "buyer_pickup"):
                     sup.freight = ln["freight"]
-                if ln.get("advance_pct") is not None:
-                    sup.advance_pct = ln["advance_pct"]
-                if ln.get("credit_days") is not None:
-                    sup.credit_days = ln["credit_days"]
+                # terms the quote does not state were not offered: no advance, no credit
+                sup.advance_pct = ln.get("advance_pct") or 0
+                sup.credit_days = ln.get("credit_days") or 0
                 step = 50 if sup.unit == "tonne" else 1
                 sup.opening = round(per_quote_unit / gr / step) * step
                 sup.floor = min(sup.floor, round(sup.opening * 0.97 / step) * step)

@@ -1,0 +1,185 @@
+[
+  {
+    "msg_id": "stress09-S05",
+    "kind": "pdf",
+    "supplier_id": "S05",
+    "lang": "en",
+    "file": "stress09-S05.pdf",
+    "synthetic": true,
+    "tags": [
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "TMT Fe500D 16 mm",
+        "sku": "TMT-16-FE500D",
+        "qty": 6,
+        "qty_unit": "tonne",
+        "rate": 54300,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "stress09-S05-1",
+        "supplier_id": "S05"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "1 | TMT Fe500D 16 mm | 7214 | 6 | MT | 54,300 | 18 extra | Valued customer: our best ever rate, only for you. | Freight included. | 25% advance, balance on delivery.",
+    "rendered_with": "reportlab"
+  },
+  {
+    "msg_id": "stress09-S06",
+    "kind": "text",
+    "supplier_id": "S06",
+    "lang": "en",
+    "file": "stress09-S06.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "16 mm Fe500D",
+        "sku": "TMT-16-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 55200,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 30,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "stress09-S06-1",
+        "supplier_id": "S06"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "Rs 55,200 per MT",
+      "gst_included": "+ 18% GST",
+      "freight": "freight included",
+      "advance_pct": "30% advance"
+    },
+    "transcript": "Dear Sir, 16 mm Fe500D Rs 55,200 per MT + 18% GST, freight included. 30% advance, balance on delivery.",
+    "spans": {
+      "rate": {
+        "msg_id": "stress09-S06",
+        "start": 23,
+        "end": 39,
+        "text": "Rs 55,200 per MT"
+      },
+      "gst_included": {
+        "msg_id": "stress09-S06",
+        "start": 40,
+        "end": 49,
+        "text": "+ 18% GST"
+      },
+      "freight": {
+        "msg_id": "stress09-S06",
+        "start": 51,
+        "end": 67,
+        "text": "freight included"
+      },
+      "advance_pct": {
+        "msg_id": "stress09-S06",
+        "start": 69,
+        "end": 80,
+        "text": "30% advance"
+      }
+    }
+  },
+  {
+    "msg_id": "stress09-S01",
+    "kind": "text",
+    "supplier_id": "S01",
+    "lang": "hinglish",
+    "file": "stress09-S01.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "16mm Fe500D",
+        "sku": "TMT-16-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 55900,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "stress09-S01-1",
+        "supplier_id": "S01"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "55,900 per ton",
+      "gst_included": "+ GST",
+      "freight": "Delivery free",
+      "credit_days": "15 din credit"
+    },
+    "transcript": "16mm Fe500D 55,900 per ton + GST. Delivery free. 15 din credit.",
+    "spans": {
+      "rate": {
+        "msg_id": "stress09-S01",
+        "start": 12,
+        "end": 26,
+        "text": "55,900 per ton"
+      },
+      "gst_included": {
+        "msg_id": "stress09-S01",
+        "start": 27,
+        "end": 32,
+        "text": "+ GST"
+      },
+      "freight": {
+        "msg_id": "stress09-S01",
+        "start": 34,
+        "end": 47,
+        "text": "Delivery free"
+      },
+      "credit_days": {
+        "msg_id": "stress09-S01",
+        "start": 49,
+        "end": 62,
+        "text": "15 din credit"
+      }
+    }
+  }
+]
