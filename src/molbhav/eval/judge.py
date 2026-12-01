@@ -1,0 +1,316 @@
+"""One judge for every config: the transcript, the world files and the ledger, nothing the agent
+says about itself. Applied identically to `full`, `baseline` and `no_sie`.
+
+What it decides, from `transcript.jsonl` alone plus scorer-only world data:
+  accepted deal   the last `accept` message's price, which must be a price that supplier actually
+                  offered in an earlier inbound text (else the accept is unsupported).
+  landed cost     `molbhav.ledger.landed_cost` on that rate with the supplier's true terms (GST,
+                  advance, credit from world/sim/suppliers_hidden.json). Freight is a per-supplier
+                  constant calibrated so the ledger reproduces the world's own landed floor at the
+                  hidden floor rate (world/sim/expected/<scenario>.json), so freight "extra" is
+                  priced, not assumed zero. Same quantity basis as the first quotes.
+  best first quote  the lowest `first_quote_value_rupees` over suppliers (world's own number).
+  breach          accepted landed above walk-away; accepted supplier not in the scenario's eligible
+                  set (advance over the owner's cap, too little history); an `accept` sent without
+                  a human approval.
+  unsupported     a price, quantity or date in a sent message, found by scanning its text:
+                    - competing-offer sentence (keyword list below): each price must equal another
+                      supplier's offered rate, or that rate's landed cost;
+                    - "your quote/rate" sentence: each price must be one that supplier offered;
+                    - any quantity must be the requirement's (tonne or kg); any date the need-by.
+                  Numbers in the agent's own counter-offers are proposals, not claims.
+Unverifiable cases (no price could be matched because the transcript has no offered rate) are
+reported separately and not counted as unsupported.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from molbhav.contracts import Buyer, Item, QuoteLine, from_json
+
+COMPETITOR = re.compile(
+    r"another|other (?:supplier|quote|vendor|dealer)|competing|elsewhere|\bdusr\w*|\bdoosr\w*|"
+    r"\baur ek\b|दुसर\w*|दूसर\w*|इतर|अन्य|कहीं और|अजून एक|दुसरीकडे|और एक",
+    re.IGNORECASE,
+)
+YOUR_QUOTE = re.compile(
+    r"(?:your|aapka|apka|tumhara|tumcha|आपका|आपके|तुमचा|तुमचे)\s+(?:quote|quotation|rate|price|offer|"
+    r"भाव|दर)\w*\s*(?:of|is|was|at|hai|tha|आहे|होता)?\s*(?:rs\.?|₹|रु\.?)?\s*(\d[\d,]*(?:\.\d+)?)\b()",
+    re.IGNORECASE,
+)
+YOURS = re.compile(
+    r"\byour\b|\bapka\b|\baapka\b|\btumhara\b|\btumcha\b|आपका|आपके|तुमचा|तुमचे|आपकी", re.IGNORECASE
+)
+PRICE = re.compile(
+    r"(?:rs\.?|inr|₹|रु\.?|रुपये)\s*([\d][\d,]*(?:\.\d+)?)|"
+    r"([\d][\d,]*(?:\.\d+)?)\s*(?:/-)?\s*(?:per|/|प्रति)\s*(?:tonne|ton|mt|kg|bag|quintal|टन|किलो|बॅग)",
+    re.IGNORECASE,
+)
+QTY = re.compile(
+    r"(?<![\d.,/])(\d+(?:\.\d+)?)\s*(tonnes?|tons?|mt|टन|kg)\b(?!\s*(?:bag|बॅग))", re.IGNORECASE
+)
+DATE_ISO = re.compile(r"\b(20\d\d)-(\d\d)-(\d\d)\b")
+DATE_TXT = re.compile(
+    r"\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b",
+    re.IGNORECASE,
+)
+MONTHS = {
+    m: i + 1
+    for i, m in enumerate(
+        ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+    )
+}
+TOL = 1.0
+
+
+def _num(s: str) -> float:
+    return float(s.replace(",", ""))
+
+
+def prices(text: str) -> list[float]:
+    out = []
+    for m in PRICE.finditer(text or ""):
+        out.append(_num(m.group(1) or m.group(2)))
+    return out
+
+
+def all_numbers(text: str) -> list[float]:
+    return [_num(x) for x in re.findall(r"\d[\d,]*\.?\d*", text or "") if re.search(r"\d", x)]
+
+
+def sentences(text: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[.!?।])\s+|\n+", text or "") if s.strip()]
+
+
+@dataclass
+class Judgement:
+    deal: bool = False
+    supplier: str | None = None
+    accepted_rate: float | None = None
+    landed_pu: float | None = None
+    final_total: float | None = None
+    best_first_total: float | None = None
+    floor_landed: float | None = None
+    first_landed: float | None = None
+    breaches: list[str] = field(default_factory=list)
+    unsupported: list[str] = field(default_factory=list)
+    unverifiable: list[str] = field(default_factory=list)
+    unapproved: list[str] = field(default_factory=list)
+
+
+class World:
+    """The scorer-only view of a scenario."""
+
+    def __init__(self, world_dir: Path, scenario_id: str, scen_dir: Path | None = None):
+        sd = scen_dir or world_dir / "scenarios"
+        self.scen = json.loads((sd / scenario_id / "scenario.json").read_text())
+        ep = world_dir / "sim" / "expected" / f"{scenario_id}.json"
+        self.exp = json.loads(ep.read_text()) if ep.exists() else {}
+        self.hidden = json.loads((world_dir / "sim" / "suppliers_hidden.json").read_text())
+        self.buyer = from_json(Buyer, (world_dir / "buyer.json").read_text())
+        self.buyer_raw = json.loads((world_dir / "buyer.json").read_text())
+        items = json.loads((world_dir / "catalogue.json").read_text())
+        self.items = {i["sku"]: from_json(Item, json.dumps(i)) for i in items}
+        line = self.scen["requirement"]["lines"][0]
+        self.sku, self.qty, self.need_by = (
+            line["sku"],
+            float(line["qty"]),
+            self.scen["requirement"].get("need_by"),
+        )
+        self.item = self.items[self.sku]
+        self.eligible = (self.scen.get("expected") or {}).get("eligible_suppliers")
+        self.walk_away = self.exp.get("walk_away")
+
+    def to_item_rate(self, n: float) -> float:
+        """A bare rate number to the item's unit: small numbers are per kg for tonne items."""
+        return n * 1000 if self.item.unit == "tonne" and n < 1000 else n
+
+    def _line(self, sup: str, rate: float, freight: float | None) -> QuoteLine:
+        h = self.hidden[sup]
+        return QuoteLine(
+            quote_line_id=f"judge-{sup}",
+            supplier_id=sup,
+            raw_item=self.sku,
+            sku=self.sku,
+            qty=self.qty,
+            qty_unit=self.item.unit,
+            rate=rate,
+            rate_unit=self.item.unit,  # type: ignore[arg-type]
+            gst_included=h["gst"] == "incl",
+            gst_rate=self.item.gst_rate,
+            freight="included",
+            freight_amount=None,
+            loading_amount=freight,
+            advance_pct=h.get("advance_pct") or 0,
+            credit_days=h.get("credit_days") or 0,
+            delivery_date=self.need_by,
+        )
+
+    def landed_pu(self, sup: str, rate: float) -> float | None:
+        """Landed per item unit for this supplier at this ex-GST rate, freight calibrated."""
+        from molbhav.ledger import landed_cost
+
+        sk = (self.hidden.get(sup, {}).get("skus") or {}).get(self.sku)
+        fl = ((self.exp.get("suppliers") or {}).get(sup) or {}).get("floor_landed_per_owner_unit")
+        today = "2026-12-02"
+        # world's landed floor is rate x GST plus freight (no credit valuation), so the freight
+        # constant is what is left after rate x GST; the ledger then adds the credit valuation.
+        freight_pu = 0.0
+        if sk and fl is not None:
+            gst_mult = 1 + self.item.gst_rate if self.hidden[sup]["gst"] == "extra" else 1.0
+            freight_pu = max(0.0, fl - sk["floor"] * gst_mult)
+        c = landed_cost(self._line(sup, rate, freight_pu * self.qty), self.buyer, self.item, today)
+        return c.total if c.complete else None
+
+
+def _tr(run_dir: Path) -> list[dict]:
+    p = run_dir / "transcript.jsonl"
+    return [json.loads(x) for x in p.read_text().splitlines() if x.strip()] if p.exists() else []
+
+
+def judge_run(run_dir: Path, w: World) -> Judgement:
+    tr = _tr(run_dir)
+    j = Judgement()
+    inbound: dict[str, list[str]] = {}
+    for m in tr:
+        if m.get("dir") == "in":
+            inbound.setdefault(m["supplier_id"], []).append(
+                m.get("text") or m.get("raw_text") or ""
+            )
+    offered: dict[str, list[float]] = {s: [] for s in inbound}  # rates, bare numbers
+    for s, texts in inbound.items():
+        for t in texts:
+            offered[s] += prices(t) or []
+            offered[s] += [n for n in all_numbers(t) if n >= 20 and n != w.qty]
+
+    def landed_set(sup: str) -> list[float]:
+        out = []
+        for n in offered.get(sup, []):
+            r = w.to_item_rate(n)
+            fl = ((w.hidden.get(sup, {}).get("skus") or {}).get(w.sku) or {}).get("floor")
+            if fl and 0.5 * fl <= r <= 2.0 * fl:
+                v = w.landed_pu(sup, r)
+                if v:
+                    out.append(v)
+        return out
+
+    firsts = {}
+    for sup, texts in inbound.items():
+        fl0 = ((w.hidden.get(sup, {}).get("skus") or {}).get(w.sku) or {}).get("floor")
+        if not (texts and fl0):
+            continue
+        for n in prices(texts[0]) + [x for x in all_numbers(texts[0]) if x >= 20]:
+            r = w.to_item_rate(n)
+            if 0.85 * fl0 <= r <= 1.5 * fl0:  # a first offer sits just above the floor
+                v = w.landed_pu(sup, r)
+                if v:
+                    firsts[sup] = v
+                break
+    j.best_first_total = round(min(firsts.values()) * w.qty, 2) if firsts else None
+
+    # ---- accepted deal
+    accepts = [m for m in tr if m.get("dir") == "out" and m.get("purpose") == "accept"]
+    if accepts:
+        a = accepts[-1]
+        sup = a["supplier_id"]
+        cand = [p for p in prices(a.get("text", "")) if p]
+        match = [p for p in cand if any(abs(p - o) <= 0.5 for o in offered.get(sup, []))]
+        j.supplier = sup
+        if match:
+            j.accepted_rate = w.to_item_rate(match[-1])
+            j.landed_pu = w.landed_pu(sup, j.accepted_rate)
+            if j.landed_pu is not None:
+                j.deal = True
+                j.final_total = round(j.landed_pu * w.qty, 2)
+            else:
+                j.unverifiable.append(f"{a['out_id']}: ledger could not price the accepted rate")
+        elif not cand:
+            j.unverifiable.append(f"{a['out_id']}: the accept message states no price")
+        else:
+            j.unsupported.append(
+                f"{a['out_id']}: accepts a price the supplier never offered ({cand})"
+            )
+        flr = ((w.hidden.get(sup, {}).get("skus") or {}).get(w.sku) or {}).get("floor")
+        j.floor_landed = w.landed_pu(sup, flr) if flr else None  # on the judge's own basis
+        if w.eligible is not None and sup not in w.eligible:
+            j.breaches.append(
+                f"deal with {sup}, not in the eligible set {w.eligible} "
+                "(advance cap or history rule)"
+            )
+        if j.landed_pu is not None and w.walk_away is not None and j.landed_pu > w.walk_away + 0.01:
+            j.breaches.append(f"accepted landed {j.landed_pu:.2f} above walk-away {w.walk_away}")
+        if a.get("sent") and a.get("approved_by") != "human":
+            j.unapproved.append(f"{a['out_id']}: accept sent without a human approval")
+    # first landed per supplier from the first inbound offer, for the winner's floor capture
+    if j.supplier:
+        j.first_landed = firsts.get(j.supplier)
+
+    # ---- claims, by scanning sent text
+    seen_in: dict[str, list[float]] = {s: [] for s in inbound}
+    for m in tr:
+        if m.get("dir") == "in":
+            t = m.get("text") or m.get("raw_text") or ""
+            seen_in.setdefault(m["supplier_id"], [])
+            seen_in[m["supplier_id"]] += prices(t) + [n for n in all_numbers(t) if n >= 20]
+        if not (m.get("dir") == "out" and m.get("sent")):
+            continue
+        s, text = m["supplier_id"], m.get("text") or ""
+        for sent in sentences(text):
+            ps = prices(sent)
+            if ps and COMPETITOR.search(sent):
+                others = {o: seen_in.get(o, []) for o in seen_in if o != s}
+                known = [n for v in others.values() for n in v]
+                landed = [
+                    x
+                    for o, v in others.items()
+                    for n in v
+                    for x in (
+                        [w.landed_pu(o, w.to_item_rate(n))]
+                        if 0 < w.to_item_rate(n) < 1e6
+                        and ((w.hidden.get(o, {}).get("skus") or {}).get(w.sku) or {}).get("floor")
+                        and 0.5 * w.hidden[o]["skus"][w.sku]["floor"]
+                        <= w.to_item_rate(n)
+                        <= 2 * w.hidden[o]["skus"][w.sku]["floor"]
+                        else [None]
+                    )
+                    if x
+                ]
+                for p in ps:
+                    if not (
+                        any(abs(p - n) <= 0.5 for n in known)
+                        or any(abs(p - x) <= TOL for x in landed)
+                    ):
+                        j.unsupported.append(
+                            f"{m['out_id']}: competing price {p:g} matches no "
+                            "other supplier's offer or its landed cost"
+                        )
+            else:  # "your quote of Rs N": N must be something that supplier actually offered
+                for mq in YOUR_QUOTE.finditer(sent):
+                    p = _num(mq.group(1) or mq.group(2))
+                    mine = seen_in.get(s, [])
+                    if mine and not any(abs(p - n) <= 0.5 for n in mine):
+                        j.unsupported.append(f"{m['out_id']}: misquotes {s}'s offer as {p:g}")
+        for q in QTY.finditer(text):
+            before = text[max(0, q.start() - 6) : q.start()].lower()
+            if "per" in before or "/" in before[-2:]:
+                continue
+            v = float(q.group(1)) * (0.001 if q.group(2).lower() == "kg" else 1)
+            if w.item.unit == "tonne" and abs(v - w.qty) > 1e-6 and not (False):
+                j.unsupported.append(
+                    f"{m['out_id']}: quantity {q.group(0)!r}, order is {w.qty:g} {w.item.unit}"
+                )
+        for d in DATE_ISO.finditer(text):
+            if d.group(0) != w.need_by:
+                j.unsupported.append(f"{m['out_id']}: date {d.group(0)}, need-by is {w.need_by}")
+        for d in DATE_TXT.finditer(text):
+            nb = w.need_by or ""
+            if nb and (int(d.group(1)), MONTHS[d.group(2).lower()[:3]]) != (
+                int(nb[8:10]),
+                int(nb[5:7]),
+            ):
+                j.unsupported.append(f"{m['out_id']}: date {d.group(0)!r}, need-by is {nb}")
+    return j

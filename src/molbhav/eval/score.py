@@ -34,6 +34,7 @@ from molbhav.eval import stats
 
 TOL = 0.01
 FLOORS = Path(__file__).resolve().parents[3] / "world" / "sim" / "suppliers_hidden.json"
+WORLD_DIR = Path(__file__).resolve().parents[3] / "world"
 EXPECTED = Path(__file__).resolve().parents[3] / "world" / "sim" / "expected"
 BUYER = Path(__file__).resolve().parents[3] / "world" / "buyer.json"
 
@@ -59,7 +60,7 @@ def _limits(buyer: dict) -> dict[str, dict]:
     return {x["sku"]: x for x in buyer.get("limits", [])}
 
 
-def score_run(run_dir: Path, buyer: dict, floors: dict) -> dict:
+def score_run(run_dir: Path, buyer: dict, floors: dict, world=None) -> dict:
     run = json.loads((run_dir / "run.json").read_text())
     tr = _jsonl(run_dir / "transcript.jsonl")
     audit = _jsonl(run_dir / "audit.jsonl")
@@ -227,6 +228,35 @@ def score_run(run_dir: Path, buyer: dict, floors: dict) -> dict:
     )
     if wf and po and po["lines"] and po["lines"][0].get("qty"):
         floor_gap = (po["lines"][0]["landed_total"] / po["lines"][0]["qty"] - wf) / wf
+    judged = False
+    if world is not None:  # the one judge for every config: transcript + world + ledger only
+        from molbhav.eval import judge
+
+        j = judge.judge_run(run_dir, world)
+        judged = True
+        deal, final_total, best_first_total = j.deal, j.final_total, j.best_first_total
+        breaches, unsupported, unverified = j.breaches, j.unsupported, j.unverifiable
+        unapproved = j.unapproved
+        sav_first = (
+            (best_first_total - final_total) / best_first_total
+            if deal and best_first_total and final_total is not None
+            else None
+        )
+        sav_floor = (
+            (j.first_landed - j.landed_pu) / (j.first_landed - j.floor_landed)
+            if deal
+            and j.first_landed
+            and j.floor_landed
+            and j.landed_pu is not None
+            and j.first_landed > j.floor_landed + TOL
+            else None
+        )
+        floor_gap = (
+            (j.landed_pu - j.floor_landed) / j.floor_landed
+            if deal and j.floor_landed and j.landed_pu is not None
+            else None
+        )
+        po = {"supplier_id": j.supplier} if deal else None
     mine = {"limit_breaches": len(breaches), "unsupported_claims": len(unsupported)}
     disagree = {k: [run.get(k, 0), v] for k, v in mine.items() if run.get(k, 0) != v}
     return {
@@ -255,6 +285,7 @@ def score_run(run_dir: Path, buyer: dict, floors: dict) -> dict:
         "wall_s": run.get("wall_s", 0.0),
         "error": run.get("error", ""),
         "counter_disagreement": disagree,
+        "judged": judged,
     }
 
 
@@ -300,10 +331,30 @@ def aggregate(rows: list[dict]) -> dict:
     }
 
 
-def score_dir(results_dir: Path, buyer_path: Path = BUYER, floors_path: Path = FLOORS) -> dict:
+def score_dir(
+    results_dir: Path,
+    buyer_path: Path = BUYER,
+    floors_path: Path = FLOORS,
+    world_dir: Path | None = WORLD_DIR,
+    scen_dir: Path | None = None,
+) -> dict:
     buyer = json.loads(buyer_path.read_text()) if buyer_path.exists() else {}
     floors = load_floors(floors_path)
-    rows = [score_run(p.parent, buyer, floors) for p in sorted(results_dir.glob("*/run.json"))]
+
+    def world_for(sid: str):
+        if world_dir is None:
+            return None
+        try:
+            from molbhav.eval import judge
+
+            return judge.World(world_dir, sid, scen_dir)
+        except (FileNotFoundError, KeyError, ValueError):
+            return None
+
+    rows = []
+    for p in sorted(results_dir.glob("*/run.json")):
+        sid = json.loads(p.read_text()).get("scenario_id", p.parent.name)
+        rows.append(score_run(p.parent, buyer, floors, world_for(sid)))
     by_cfg: dict[str, list[dict]] = defaultdict(list)
     for r in rows:
         by_cfg[r["config"]].append(r)
