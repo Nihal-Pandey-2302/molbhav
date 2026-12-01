@@ -26,7 +26,7 @@ def _build(args, run_id: str):
         world, req, sims = stub_world()
         return "stub", world, req, sims, None
     try:
-        from molbhav import world as w  # noqa: PLC0415
+        from molbhav import world as w
         world, req, sims = w.load_scenario(args.scenario_id)
     except (ImportError, AttributeError):
         print("real scenarios need `world` (not landed); use `stub` or --fixture", file=sys.stderr)
@@ -60,17 +60,50 @@ def run(args) -> int:
             from molbhav.negotiate.fixture_intake import FixtureIntake
 
             intake = FixtureIntake()
-    if args.drafter == "llm":
+    step_fn, read_only = None, False
+    backend = None
+    if args.config in ("baseline", "no_sie") or args.drafter == "llm":
         from molbhav.agent.llm import get_backend
 
-        drafter = LLMDrafter(get_backend(args.llm, args.model, run_id=run_id, label=f"agent:{sid}"))
+        backend = get_backend(args.llm, args.model, run_id=run_id, label=f"agent:{sid}")
+    usage: dict = {}
+    if args.config == "baseline":
+        import functools
+
+        from molbhav.negotiate import baseline
+
+        step_fn = functools.partial(baseline.step, backend=backend, usage=usage)
+        read_only, guard = True, None
+        if use_real:
+            from molbhav.intake import read as sie_read
+
+            class _ReadOnly:
+                read = staticmethod(sie_read)
+                extract = staticmethod(lambda m: [])
+            intake = _ReadOnly()
+    elif args.config == "no_sie":
+        from molbhav.negotiate.frontier_intake import FrontierIntake
+
+        read_fn = None
+        if use_real:
+            from molbhav.intake import read as read_fn
+        intake = FrontierIntake(backend, world.catalogue, read_fn)
+        matcher, guard = intake, None
+    if args.drafter == "llm" and args.config == "full" or args.config == "no_sie" and args.drafter == "llm":
+        drafter = LLMDrafter(backend)
     else:
         drafter = TemplateDrafter()
     r = run_scenario(sid, world, req, sims, intake, matcher, drafter, out, run_id, args.config,
                      args.approve, guard=guard, owner_message=owner_msg,
-                     approval_timeout_s=args.approval_timeout)
-    if hasattr(drafter, "tokens_in"):
-        r.frontier_tokens_in, r.frontier_tokens_out = drafter.tokens_in, drafter.tokens_out
+                     approval_timeout_s=args.approval_timeout, step_fn=step_fn,
+                     read_only=read_only)
+    tin = tout = 0
+    for part in (drafter, intake):
+        tin += getattr(part, "tokens_in", 0)
+        tout += getattr(part, "tokens_out", 0)
+    tin, tout = tin + usage.get("in", 0), tout + usage.get("out", 0)
+    if tin or tout:
+        r.frontier_tokens_in, r.frontier_tokens_out = tin, tout
         (out / "run.json").write_text(json.dumps(r.__dict__, indent=2, sort_keys=True))
     print(f"{sid}: deal={r.deal} supplier={r.supplier_id} total={r.landed_total} "
           f"rounds={r.rounds} asks={r.asks} holds={r.holds} error={r.error!r} -> {out}")
@@ -83,6 +116,7 @@ def register(sub) -> None:
     p = sub.add_parser("run", help="run one scenario: enquire, read, negotiate, stop for approval")
     p.add_argument("scenario_id", nargs="?", default="")
     p.add_argument("--fixture", help="red-team fixture json: scripted inbound, no simulator")
+    p.add_argument("--scenarios-dir", help="scenario root (eval hold-out); default world/scenarios")
     p.add_argument("--read-files", action="store_true", help="send fixture PDFs through intake")
     p.add_argument("--config", default="full", choices=CONFIGS)
     p.add_argument("--approve", default="auto-deny", choices=["ask", "auto-deny"])

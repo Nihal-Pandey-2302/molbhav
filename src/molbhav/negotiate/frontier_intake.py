@@ -1,0 +1,64 @@
+"""`no_sie` config: the frontier model does reading, extraction, matching and intent in one call
+per supplier message. Voice/photo/PDF still need transcription; that goes through sie's `read`
+(documented as the one SIE call this config keeps)."""
+
+from __future__ import annotations
+
+import json
+import re
+
+from molbhav.contracts import InboundMessage, Item, MatchResult, QuoteLine
+
+SYSTEM = """Read one supplier WhatsApp message (Hindi, Marathi, Hinglish or English) for a buyer
+and return ONE JSON object only:
+{"intent": "quote|counter|accept|refuse|question|other",
+ "lines": [{"raw_item": "...", "sku": "<catalogue sku or null if not confident>", "qty": number|null,
+ "qty_unit": "kg|tonne|quintal|piece|rod|bundle|bag|brass|cft|litre"|null, "rate": number|null,
+ "rate_unit": same units|null, "gst_included": true|false|null, "gst_rate": number|null,
+ "freight": "included|extra_fixed|extra_actual|buyer_pickup"|null, "freight_amount": number|null,
+ "loading_amount": number|null, "advance_pct": number|null, "credit_days": number|null,
+ "delivery_date": "YYYY-MM-DD"|null, "valid_until": "YYYY-MM-DD"|null}]}
+Use null for anything the message does not state. Never guess GST or freight. Pick sku only from
+the catalogue given; null when unsure."""
+
+
+class FrontierIntake:
+    def __init__(self, backend, catalogue: dict[str, Item], read_fn=None):
+        self.backend, self.catalogue, self._read, self._cache = backend, catalogue, read_fn, {}
+        self.tokens_in = self.tokens_out = 0
+
+    def read(self, m: InboundMessage) -> InboundMessage:
+        if m.kind != "text" and self._read is not None:
+            m = self._read(m)  # transcription only
+        text = m.text or m.raw_text or ""
+        cat = "\n".join(f"{i.sku}: {i.name} ({i.unit}); aliases {', '.join(i.aliases)}"
+                        for i in self.catalogue.values())
+        r = self.backend.complete(SYSTEM, [{"role": "user",
+                                            "content": f"CATALOGUE:\n{cat}\n\nMESSAGE:\n{text}"}])
+        self.tokens_in += r.tokens_in
+        self.tokens_out += r.tokens_out
+        mm = re.search(r"\{.*\}", r.text, re.DOTALL)
+        try:
+            d = json.loads(mm.group(0)) if mm else {}
+        except json.JSONDecodeError:
+            d = {}
+        m.text = text
+        m.intent, m.intent_score, m.read_by = d.get("intent", "other"), None, m.read_by or "frontier"
+        self._cache[m.msg_id] = d.get("lines", [])
+        return m
+
+    def extract(self, m: InboundMessage) -> list[QuoteLine]:
+        out = []
+        for k, ln in enumerate(self._cache.get(m.msg_id, []), 1):
+            ql = QuoteLine(f"{m.msg_id}-q{k}", m.supplier_id, ln.get("raw_item") or "",
+                           extracted_by="frontier")
+            for f, v in ln.items():
+                if f != "raw_item" and hasattr(ql, f) and v is not None:
+                    setattr(ql, f, v)
+            if ql.sku not in self.catalogue:
+                ql.sku = None
+            out.append(ql)
+        return out
+
+    def match(self, raw_item: str, catalogue) -> MatchResult:  # already matched in the same call
+        return MatchResult(raw_item, None, None, None, reason="frontier left it unmatched")

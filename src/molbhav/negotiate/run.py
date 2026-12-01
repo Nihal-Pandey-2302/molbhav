@@ -31,12 +31,14 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
                  out_dir: Path, run_id: str, config: str = "full", approve: str = "auto-deny",
                  today: str = "2026-12-02", store: Store | None = None, guard=None,
                  resume: bool = False, approval_timeout_s: float = 900,
-                 owner_message: str | None = None) -> RunResult:
+                 owner_message: str | None = None, step_fn=None,
+                 read_only: bool = False) -> RunResult:
     t0 = time.time()
     out_dir.mkdir(parents=True, exist_ok=True)
     store = store or Store(out_dir / "run.db", run_id)
     store.start_run(scenario_id, config, asdict(req))
     svc = Services(world, drafter, guard)
+    step_fn = step_fn or step
     saved = store.load_state() if resume else None
     state = State.from_dict(saved) if saved else State(run_id, scenario_id, today, req)
     res = RunResult(run_id, scenario_id, config)  # type: ignore[arg-type]
@@ -77,7 +79,7 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
             if owner_message:
                 audit("owner_message", {"text": owner_message}, "noted; the claim check still applies",
                       actor="human")
-            state, d, outs = step(state, Event("start"), svc)
+            state, d, outs = step_fn(state, Event("start"), svc)
             store.add_decision(d)
             audit("decision", {"thread": d.thread_id, "action": d.action, "rules": d.rules},
                   d.reason)
@@ -99,14 +101,21 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
                 if m is None:
                     continue
             m = intake.read(m)
-            lines = intake.extract(m)
+            lines = [] if read_only else intake.extract(m)
             for ln in lines:
                 if ln.sku is None:
                     mr = matcher.match(ln.raw_item, world.catalogue)
                     ln.sku, ln.match_score, ln.match_margin = mr.sku, mr.score, mr.margin
                 store.add_quote_line(ln, m.thread_id)
             log_in(m)
-            state, d, outs = step(state, Event("reply", m, lines), svc)
+            for ln in lines:  # eval reads these: the typed line plus the ledger's landed cost
+                it = world.catalogue.get(ln.sku) if ln.sku else None
+                lc = landed_cost(ln, world.buyer, it, today) if it else None
+                transcript.write(json.dumps(
+                    {"dir": "quote", **asdict(ln), "msg_id": m.msg_id,
+                     "landed_per_unit": lc.total if lc and lc.complete else None,
+                     "landed_missing": lc.missing if lc else ["sku"]}, ensure_ascii=False) + "\n")
+            state, d, outs = step_fn(state, Event("reply", m, lines), svc)
             store.add_decision(d)
             audit("decision", {"thread": d.thread_id, "action": d.action, "rules": d.rules,
                                "quote_lines": d.quote_line_ids}, d.reason,
@@ -147,12 +156,16 @@ def _finish(state: State, world, req, res: RunResult, approve, store: Store, pen
     th = next(t for t in state.threads.values() if t.supplier_id == state.po_supplier)
     item = world.catalogue[req.sku]
     lc = landed_cost(th.quote, world.buyer, item, today)
+    claimed = next((x["claimed_landed_per_unit"] for x in reversed(state.log)
+                    if "claimed_landed_per_unit" in x), None)
     qty_iu = req.qty * (1 if req.unit == item.unit else item.to_unit[req.unit])
     po = PurchaseOrder(
         po_id=f"{state.run_id}-po1", supplier_id=th.supplier_id,
-        lines=[{"sku": req.sku, "qty": req.qty, "unit": req.unit, "rate": th.quote.rate,
+        lines=[{"sku": req.sku, "qty": req.qty, "unit": req.unit, "rate": lc.base, "supplier_rate": th.quote.rate,
                 "rate_unit": th.quote.rate_unit, "landed_per_unit": lc.total,
-                "landed_total": round(lc.total * qty_iu, 2), "trail": lc.trail}],
+                "landed_total": round(lc.total * qty_iu, 2), "trail": lc.trail,
+                "complete": lc.complete, "claimed_landed_per_unit": claimed,
+                "quote": asdict(th.quote)}],
         total=round(lc.total * qty_iu, 2), advance_pct=th.quote.advance_pct or 0.0,
         credit_days=th.quote.credit_days, delivery_date=th.quote.delivery_date,
         status="awaiting_approval")

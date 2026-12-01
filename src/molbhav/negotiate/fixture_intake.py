@@ -8,8 +8,8 @@ import re
 
 from molbhav.contracts import InboundMessage, QuoteLine
 
-RATE = re.compile(r"(?:rs\.?\s*)?(\d+(?:\.\d+)?)\s*/\s*kg", re.I)
-ADV = re.compile(r"(\d+)\s*%\s*advance|advance\s*(\d+)\s*%", re.I)
+RATE = re.compile(r"(?:rs\.?\s*)?(\d+(?:\.\d+)?)\s*/\s*kg", re.IGNORECASE)
+ADV = re.compile(r"(\d+)\s*%\s*advance|advance\s*(\d+)\s*%", re.IGNORECASE)
 
 
 class FixtureIntake:

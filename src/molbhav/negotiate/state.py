@@ -43,6 +43,7 @@ class Thread:
     asks: int = 0
     redrafts: int = 0
     last_rules: list[str] = field(default_factory=list)
+    history: list[dict] = field(default_factory=list)  # {"from": "supplier"|"buyer", "text"} (baseline)
 
 
 @dataclass

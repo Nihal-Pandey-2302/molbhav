@@ -65,7 +65,12 @@ class StubSupplier:
             lines = [QuoteLine(f"{mid}-q", self.supplier_id, "TMT 12mm", gst_included=False,
                                freight="included")]
         elif out.purpose == "counter":
-            offer = next((c["value"] for c in out.claims if c["kind"] == "own_offer"), 0.0)
+            offer = next((c["value"] for c in out.claims if c["kind"] == "own_offer"), None)
+            if offer is None:  # free-text counters (baseline): read the last number
+                import re
+
+                nums = re.findall(r"\d[\d,]*(?:\.\d+)?", out.text)
+                offer = float(nums[-1].replace(",", "")) if nums else 0.0
             if offer >= self.floor:
                 intent, text = "accept", "theek hai, done"
             else:
