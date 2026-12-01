@@ -88,6 +88,17 @@ def write_summary(result: dict) -> None:
             f"| {lang} | {r['n_clips']} | {r['wer']:.1%} | {r['n_clips_with_numbers']} | "
             f"{r['number_exact_clip_rate']:.0%} | {r['number_recall']} | {r['mean_latency_s']} |"
         )
+    L += ["", "Caveats from the data itself:"]
+    for lang, r in result.items():
+        refs = {p["ref"] for p in r["clips"]}
+        big = sum(1 for p in r["clips"] for x in p["ref_numbers"] if x >= 20)
+        tot = sum(len(p["ref_numbers"]) for p in r["clips"])
+        L.append(
+            f"- {lang}: {len(refs)} distinct sentences across {r['n_clips']} clips (several speakers "
+            f"per sentence); {big} of {tot} reference numbers are 20 or larger, so number accuracy "
+            "here mostly measures small numbers like 'one' and 'two', not rates like 'चारशे वीस'. "
+            "WER counts spelling variants as errors, so it overstates real misreadings."
+        )
     (OUT / "SUMMARY.md").write_text("\n".join(L) + "\n")
 
 
@@ -151,7 +162,9 @@ def run(n: int) -> None:
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["prepare"]:
+    if sys.argv[1:2] == ["summary"]:  # rebuild SUMMARY.md from an existing speech.json
+        write_summary(json.loads((OUT / "speech.json").read_text()))
+    elif sys.argv[1:2] == ["prepare"]:
         prepare(int(sys.argv[2]) if len(sys.argv) > 2 else 15)
     else:
         run(int(sys.argv[1]) if len(sys.argv) > 1 else 15)
