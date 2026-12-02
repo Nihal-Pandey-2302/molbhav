@@ -1,0 +1,142 @@
+[
+  {
+    "msg_id": "sx259c0b62-006-S04",
+    "kind": "text",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "sx259c0b62-006-S04.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "अल्ट्राटैक पीपीसी सिमेंट",
+        "sku": "CEM-ULTRATECH-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 372,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "UltraTech",
+        "grade": "PPC",
+        "quote_line_id": "sx259c0b62-006-S04-1",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "372"
+    },
+    "transcript": "नमस्ते सर। अल्ट्राटैक पीपीसी सिमेंट का भाव 372 रुपये प्रति बैग। जीएसटी 18% अलग। साइट तक डिलीवरी फ्री।",
+    "spans": {
+      "rate": {
+        "msg_id": "sx259c0b62-006-S04",
+        "start": 43,
+        "end": 46,
+        "text": "372"
+      }
+    }
+  },
+  {
+    "msg_id": "sx259c0b62-006-S10",
+    "kind": "photo",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "sx259c0b62-006-S10.jpg",
+    "synthetic": true,
+    "tags": [
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "ppc utecch",
+        "sku": "CEM-ULTRATECH-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 424,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "UltraTech",
+        "grade": "PPC",
+        "quote_line_id": "sx259c0b62-006-S10-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "424"
+    },
+    "slip_text": [
+      "Raj Infra Supplies",
+      "Dear Sir, rate for ppc utecch: Rs 424 per bag.",
+      "Rate includes GST.",
+      "Delivery free to site."
+    ]
+  },
+  {
+    "msg_id": "sx259c0b62-006-S03",
+    "kind": "pdf",
+    "supplier_id": "S03",
+    "lang": "mr",
+    "file": "sx259c0b62-006-S03.pdf",
+    "synthetic": true,
+    "tags": [
+      "image_only_pdf",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "अल्ट्रा टेक पीपीसी बॅग",
+        "sku": "CEM-ULTRATECH-PPC",
+        "qty": 200,
+        "qty_unit": "bag",
+        "rate": 355,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "buyer_pickup",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": 8,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "UltraTech",
+        "grade": "PPC",
+        "quote_line_id": "sx259c0b62-006-S03-1",
+        "supplier_id": "S03"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "355"
+    },
+    "transcript": "1 | अल्ट्रा टेक पीपीसी बॅग | 2523 | 200 | bag | 355 | 18 extra | जीएसटी 18% वेगळा. | गोडाउनमधून न्यावं लागेल. | *लोडिंग ₹8 प्रति बॅग वेगळं."
+  }
+]

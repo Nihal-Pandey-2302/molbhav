@@ -1,0 +1,141 @@
+[
+  {
+    "msg_id": "sx259c0b62-012-S06",
+    "kind": "text",
+    "supplier_id": "S06",
+    "lang": "en",
+    "file": "sx259c0b62-012-S06.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "500D 20 m.m. bar",
+        "sku": "TMT-20-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 64450,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "sx259c0b62-012-S06-1",
+        "supplier_id": "S06"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "64,450"
+    },
+    "transcript": "Dear Sir, rate for 500D 20 m.m. bar: Rs 64,450 per MT. Rate includes GST. Delivery free to site. 15 days credit.",
+    "spans": {
+      "rate": {
+        "msg_id": "sx259c0b62-012-S06",
+        "start": 40,
+        "end": 46,
+        "text": "64,450"
+      }
+    }
+  },
+  {
+    "msg_id": "sx259c0b62-012-S09",
+    "kind": "photo",
+    "supplier_id": "S09",
+    "lang": "hi",
+    "file": "sx259c0b62-012-S09.jpg",
+    "synthetic": true,
+    "tags": [
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "रॉड 20 फे५००डी",
+        "sku": "TMT-20-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 55.3,
+        "rate_unit": "kg",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "sx259c0b62-012-S09-1",
+        "supplier_id": "S09"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "55.3"
+    },
+    "slip_text": [
+      "Verma Steel Link",
+      "नमस्ते सर। रॉड 20 फे५००डी का भाव 55.3 रुपये प्रति किलो।",
+      "जीएसटी 18% अलग।",
+      "साइट तक डिलीवरी फ्री।"
+    ]
+  },
+  {
+    "msg_id": "sx259c0b62-012-S05",
+    "kind": "pdf",
+    "supplier_id": "S05",
+    "lang": "hinglish",
+    "file": "sx259c0b62-012-S05.pdf",
+    "synthetic": true,
+    "tags": [
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "20 no. iron rod fe500d",
+        "sku": "TMT-20-FE500D",
+        "qty": 4,
+        "qty_unit": "tonne",
+        "rate": 56150,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "sx259c0b62-012-S05-1",
+        "supplier_id": "S05"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "56,150"
+    },
+    "transcript": "1 | 20 no. iron rod fe500d | 7214 | 4 | tonne | 56,150 | 18 extra | GST 18% alag se. | Site tak delivery free. | 15 din credit."
+  }
+]

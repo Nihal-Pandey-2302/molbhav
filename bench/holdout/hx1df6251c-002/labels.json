@@ -1,0 +1,168 @@
+[
+  {
+    "msg_id": "hx1df6251c-002-S04",
+    "kind": "pdf",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "hx1df6251c-002-S04.pdf",
+    "synthetic": true,
+    "tags": [
+      "gst_not_stated",
+      "freight_not_included",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "16 नंबर टीएमटी फे 500डी",
+        "sku": "TMT-16-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 59550,
+        "rate_unit": "tonne",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hx1df6251c-002-S04-1",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [
+      "gst_included"
+    ],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्ते सर। 16 नंबर टीएमटी फे 500डी का भाव 59,550 रुपये प्रति टन। भाड़ा अलग से, जो लगेगा।"
+  },
+  {
+    "msg_id": "hx1df6251c-002-S02",
+    "kind": "text",
+    "supplier_id": "S02",
+    "lang": "mr",
+    "file": "hx1df6251c-002-S02.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "सरिया 16 मिमी 500D",
+        "sku": "TMT-16-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 57050,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 7,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hx1df6251c-002-S02-1",
+        "supplier_id": "S02"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्कार साहेब. सरिया 16 मिमी 500D चा रेट ५७,०५० रुपये प्रति टन. जीएसटी धरून. साईटवर पोहोच फ्री. 7 दिवस उधार."
+  },
+  {
+    "msg_id": "hx1df6251c-002-S09",
+    "kind": "photo",
+    "supplier_id": "S09",
+    "lang": "hi",
+    "file": "hx1df6251c-002-S09.jpg",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "सरीया 16mm फे५००डी",
+        "sku": "TMT-16-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 60050,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 100,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hx1df6251c-002-S09-1",
+        "supplier_id": "S09"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्ते सर। सरीया 16mm फे५००डी का भाव 60,050 रुपये प्रति टन। जीएसटी सहित। भाड़ा अलग से, जो लगेगा। 100% एडवांस, बाकी डिलीवरी पर।"
+  },
+  {
+    "msg_id": "hx1df6251c-002-S05",
+    "kind": "photo",
+    "supplier_id": "S05",
+    "lang": "hinglish",
+    "file": "hx1df6251c-002-S05.jpg",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "16 no. sariya FE500 D",
+        "sku": "TMT-16-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 57700,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hx1df6251c-002-S05-1",
+        "supplier_id": "S05"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya 16 no. sariya FE500 D ka rate 57,700 per ton. GST 18% alag se. Bhada alag, jitna lagega."
+  }
+]

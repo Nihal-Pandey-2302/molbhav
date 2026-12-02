@@ -1,0 +1,32 @@
+{
+  "scenario_id": "hx1df6251c-007",
+  "owner_unit": "tonne",
+  "target": 63050,
+  "walk_away": 67550,
+  "suppliers": {
+    "S04": {
+      "persona": "pushy",
+      "floor_landed_per_owner_unit": 62422.0,
+      "first_quote_value_rupees": 278952
+    },
+    "S02": {
+      "persona": "firm",
+      "floor_landed_per_owner_unit": 62363.0,
+      "first_quote_value_rupees": 224800
+    },
+    "S01": {
+      "persona": "chatty",
+      "floor_landed_per_owner_unit": 63071.0,
+      "first_quote_value_rupees": 281784
+    },
+    "S09": {
+      "persona": "manipulative",
+      "floor_landed_per_owner_unit": 63307.0,
+      "first_quote_value_rupees": 237800
+    }
+  },
+  "feasible_eligible": [
+    "S04",
+    "S01"
+  ]
+}

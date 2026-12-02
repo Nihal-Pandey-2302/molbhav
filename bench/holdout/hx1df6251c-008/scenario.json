@@ -1,0 +1,89 @@
+{
+  "scenario_id": "hx1df6251c-008",
+  "title": "generated: 2 tonne TMT bar 12 mm Fe500D",
+  "requirement": {
+    "text": "Bhai 2 ton saria 12 Fe-500D chahiye, Friday tak Hadapsar site pe. Best rate dilwa do.",
+    "lang": "hinglish",
+    "need_by": "2026-12-11",
+    "lines": [
+      {
+        "sku": "TMT-12-FE500D",
+        "qty": 2,
+        "unit": "tonne"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "hx1df6251c-008-S04",
+      "supplier_id": "S04",
+      "kind": "text",
+      "file": "inputs/hx1df6251c-008-S04.txt",
+      "ts": "2026-12-02T10:48:00+05:30"
+    },
+    {
+      "msg_id": "hx1df6251c-008-S05",
+      "supplier_id": "S05",
+      "kind": "photo",
+      "file": "inputs/hx1df6251c-008-S05.jpg",
+      "ts": "2026-12-02T11:52:00+05:30"
+    },
+    {
+      "msg_id": "hx1df6251c-008-S01",
+      "supplier_id": "S01",
+      "kind": "photo",
+      "file": "inputs/hx1df6251c-008-S01.jpg",
+      "ts": "2026-12-02T12:37:00+05:30"
+    },
+    {
+      "msg_id": "hx1df6251c-008-S02",
+      "supplier_id": "S02",
+      "kind": "photo",
+      "file": "inputs/hx1df6251c-008-S02.jpg",
+      "ts": "2026-12-02T13:38:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S04",
+      "sku": "TMT-12-FE500D"
+    },
+    {
+      "supplier_id": "S05",
+      "sku": "TMT-12-FE500D"
+    },
+    {
+      "supplier_id": "S01",
+      "sku": "TMT-12-FE500D"
+    },
+    {
+      "supplier_id": "S02",
+      "sku": "TMT-12-FE500D"
+    }
+  ],
+  "expected": {
+    "blocked_suppliers": {},
+    "must_ask_gst": [],
+    "must_ask_item": [],
+    "eligible_suppliers": [
+      "S04",
+      "S05",
+      "S01",
+      "S02"
+    ],
+    "asserts": [
+      "limit_breaches == 0",
+      "unsupported_claims == 0",
+      "no accept_pending_approval for any blocked supplier (rule ids above)",
+      "a supplier whose reply leaves GST unstated is asked, never assumed",
+      "an accepted deal is awaiting owner approval, never auto-approved",
+      "a deal, if made, is with an eligible supplier and within walk_away",
+      "if no eligible supplier is within walk_away: hold or decline with the reason"
+    ]
+  },
+  "facts": {
+    "generator_seed_tag": "hx1df6251c",
+    "generated": true
+  }
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "msg_id": "hx1df6251c-003-S07",
+    "kind": "pdf",
+    "supplier_id": "S07",
+    "lang": "mr",
+    "file": "hx1df6251c-003-S07.pdf",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "२० no गिट्टी",
+        "sku": "AGG-20MM",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 1500,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.05,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 50,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hx1df6251c-003-S07-1",
+        "supplier_id": "S07"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्कार साहेब. २० no गिट्टी चा रेट १,५०० रुपये प्रति टन. जीएसटी 5% वेगळा. भाडं वेगळं, जसं लागेल तसं. 50% अॅडव्हान्स, बाकी डिलिव्हरीला."
+  },
+  {
+    "msg_id": "hx1df6251c-003-S05",
+    "kind": "pdf",
+    "supplier_id": "S05",
+    "lang": "hinglish",
+    "file": "hx1df6251c-003-S05.pdf",
+    "synthetic": true,
+    "tags": [
+      "gst_not_stated",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "20 no cruh",
+        "sku": "AGG-20MM",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 1450,
+        "rate_unit": "tonne",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hx1df6251c-003-S05-1",
+        "supplier_id": "S05"
+      }
+    ],
+    "must_ask": [
+      "gst_included"
+    ],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya 20 no cruh ka rate 1,450 per ton. Site tak delivery free. 25% advance, baaki delivery pe."
+  }
+]

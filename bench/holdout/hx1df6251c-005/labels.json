@@ -1,0 +1,124 @@
+[
+  {
+    "msg_id": "hx1df6251c-005-S10",
+    "kind": "pdf",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "hx1df6251c-005-S10.pdf",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "steel 10 Fe-500D",
+        "sku": "TMT-10-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 61100,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "buyer_pickup",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hx1df6251c-005-S10-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for steel 10 Fe-500D: Rs 61,100 per MT. Rate includes GST. Ex-godown, buyer arranges vehicle. 10 days credit."
+  },
+  {
+    "msg_id": "hx1df6251c-005-S06",
+    "kind": "photo",
+    "supplier_id": "S06",
+    "lang": "en",
+    "file": "hx1df6251c-005-S06.jpg",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "10rebar FE500 D",
+        "sku": "TMT-10-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 59050,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 30,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hx1df6251c-005-S06-1",
+        "supplier_id": "S06"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for 10rebar FE500 D: Rs 59,050 per MT. + 18% GST extra. Freight extra at actual. 30% advance, balance on delivery."
+  },
+  {
+    "msg_id": "hx1df6251c-005-S01",
+    "kind": "text",
+    "supplier_id": "S01",
+    "lang": "hinglish",
+    "file": "hx1df6251c-005-S01.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "fe500d rod 10",
+        "sku": "TMT-10-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 61800,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hx1df6251c-005-S01-1",
+        "supplier_id": "S01"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya fe500d rod 10 ka rate 61,800 per ton. GST 18% alag se. Site tak delivery free. 15 din credit."
+  }
+]

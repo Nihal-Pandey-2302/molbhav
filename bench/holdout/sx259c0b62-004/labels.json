@@ -1,0 +1,103 @@
+[
+  {
+    "msg_id": "sx259c0b62-004-S05",
+    "kind": "photo",
+    "supplier_id": "S05",
+    "lang": "hinglish",
+    "file": "sx259c0b62-004-S05.jpg",
+    "synthetic": true,
+    "tags": [
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "m sand",
+        "sku": "SAND-MSAND",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 2200,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.05,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "sx259c0b62-004-S05-1",
+        "supplier_id": "S05"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "2,200"
+    },
+    "slip_text": [
+      "Mahalaxmi Traders",
+      "Bhaiya m sand ka rate 2,200 per ton.",
+      "GST included hai.",
+      "Site tak delivery free."
+    ]
+  },
+  {
+    "msg_id": "sx259c0b62-004-S07",
+    "kind": "voice",
+    "supplier_id": "S07",
+    "lang": "mr",
+    "file": "sx259c0b62-004-S07.ogg",
+    "synthetic": true,
+    "tags": [
+      "voice"
+    ],
+    "lines": [
+      {
+        "raw_item": "एम सँड",
+        "sku": "SAND-MSAND",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 2100,
+        "rate_unit": "tonne",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "sx259c0b62-004-S07-1",
+        "supplier_id": "S07"
+      }
+    ],
+    "must_ask": [
+      "gst_included"
+    ],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "२,१००"
+    },
+    "transcript": "नमस्कार साहेब. एम सँड चा रेट दोन हजार शंभर रुपये प्रति टन. साईटवर पोहोच फ्री.",
+    "tts": {
+      "engine": "piper",
+      "model": "mr_IN-google-medium",
+      "speaker_id": 4,
+      "licence": "CC BY-SA 4.0 (OpenSLR 64)",
+      "snr_db": 23.5,
+      "tempo": 1.044,
+      "sample_rate": 8000,
+      "codec": "opus/ogg 12 kbps voip"
+    }
+  }
+]

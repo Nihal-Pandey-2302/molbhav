@@ -1,0 +1,191 @@
+[
+  {
+    "msg_id": "sx259c0b62-019-S09",
+    "kind": "text",
+    "supplier_id": "S09",
+    "lang": "hi",
+    "file": "sx259c0b62-019-S09.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "पच्चीस no. सरिया फे 500डी",
+        "sku": "TMT-25-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 56850,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "sx259c0b62-019-S09-1",
+        "supplier_id": "S09"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "56,850"
+    },
+    "transcript": "नमस्ते सर। पच्चीस no. सरिया फे 500डी का भाव 56,850 रुपये प्रति टन। जीएसटी 18% अलग। साइट तक डिलीवरी फ्री।",
+    "spans": {
+      "rate": {
+        "msg_id": "sx259c0b62-019-S09",
+        "start": 44,
+        "end": 50,
+        "text": "56,850"
+      }
+    }
+  },
+  {
+    "msg_id": "sx259c0b62-019-S06",
+    "kind": "photo",
+    "supplier_id": "S06",
+    "lang": "en",
+    "file": "sx259c0b62-019-S06.jpg",
+    "synthetic": true,
+    "tags": [
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "fe500d tmt bar 25",
+        "sku": "TMT-25-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 56900,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "sx259c0b62-019-S06-1",
+        "supplier_id": "S06"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "56,900"
+    },
+    "slip_text": [
+      "Bharat Steel Corporation",
+      "Dear Sir, rate for fe500d tmt bar 25: Rs 56,900 per MT.",
+      "+ 18% GST extra.",
+      "Delivery free to site."
+    ]
+  },
+  {
+    "msg_id": "sx259c0b62-019-S10",
+    "kind": "text",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "sx259c0b62-019-S10.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "fe500d iron rod 25",
+        "sku": "TMT-25-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 56050,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "sx259c0b62-019-S10-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "56,050"
+    },
+    "transcript": "Dear Sir, rate for fe500d iron rod 25: Rs 56,050 per MT. + 18% GST extra. Delivery free to site. 10 days credit.",
+    "spans": {
+      "rate": {
+        "msg_id": "sx259c0b62-019-S10",
+        "start": 42,
+        "end": 48,
+        "text": "56,050"
+      }
+    }
+  },
+  {
+    "msg_id": "sx259c0b62-019-S05",
+    "kind": "pdf",
+    "supplier_id": "S05",
+    "lang": "hinglish",
+    "file": "sx259c0b62-019-S05.pdf",
+    "synthetic": true,
+    "tags": [
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "FE500 D steel 25",
+        "sku": "TMT-25-FE500D",
+        "qty": 5,
+        "qty_unit": "tonne",
+        "rate": 54900,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "sx259c0b62-019-S05-1",
+        "supplier_id": "S05"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "54,900"
+    },
+    "transcript": "1 | FE500 D steel 25 | 7214 | 5 | tonne | 54,900 | 18 extra | GST 18% alag se. | Bhada alag, jitna lagega."
+  }
+]

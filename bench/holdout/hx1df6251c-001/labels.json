@@ -1,0 +1,133 @@
+[
+  {
+    "msg_id": "hx1df6251c-001-S04",
+    "kind": "text",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "hx1df6251c-001-S04.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "ppc अल्ट्राटेक",
+        "sku": "CEM-ULTRATECH-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 382,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hx1df6251c-001-S04-1",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्ते सर। ppc अल्ट्राटेक का भाव 382 रुपये प्रति बैग। जीएसटी सहित। साइट तक डिलीवरी फ्री।"
+  },
+  {
+    "msg_id": "hx1df6251c-001-S03",
+    "kind": "text",
+    "supplier_id": "S03",
+    "lang": "mr",
+    "file": "hx1df6251c-001-S03.txt",
+    "synthetic": true,
+    "tags": [
+      "gst_not_stated",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "अल्ट्राटेक ppc",
+        "sku": "CEM-ULTRATECH-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 374,
+        "rate_unit": "bag",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hx1df6251c-001-S03-1",
+        "supplier_id": "S03"
+      }
+    ],
+    "must_ask": [
+      "gst_included"
+    ],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्कार साहेब. अल्ट्राटेक ppc चा रेट ३७४ रुपये प्रति बॅग. साईटवर पोहोच फ्री."
+  },
+  {
+    "msg_id": "hx1df6251c-001-S10",
+    "kind": "photo",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "hx1df6251c-001-S10.jpg",
+    "synthetic": true,
+    "tags": [
+      "gst_not_stated",
+      "freight_not_included",
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "ultratech 50 kg",
+        "sku": null,
+        "qty": null,
+        "qty_unit": null,
+        "rate": 385,
+        "rate_unit": "bag",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "buyer_pickup",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hx1df6251c-001-S10-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [
+      "gst_included",
+      "sku"
+    ],
+    "supersedes": null,
+    "candidates": [
+      "CEM-ULTRATECH-PPC",
+      "CEM-ULTRATECH-OPC53"
+    ],
+    "evidence": {},
+    "transcript": "Dear Sir, rate for ultratech 50 kg: Rs 385 per bag. Ex-godown, buyer arranges vehicle. 10 days credit."
+  }
+]

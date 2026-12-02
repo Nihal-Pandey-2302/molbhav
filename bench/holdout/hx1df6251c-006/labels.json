@@ -1,0 +1,83 @@
+[
+  {
+    "msg_id": "hx1df6251c-006-S05",
+    "kind": "photo",
+    "supplier_id": "S05",
+    "lang": "hinglish",
+    "file": "hx1df6251c-006-S05.jpg",
+    "synthetic": true,
+    "tags": [
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "msannd",
+        "sku": "SAND-MSAND",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 2250,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.05,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hx1df6251c-006-S05-1",
+        "supplier_id": "S05"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya msannd ka rate 2,250 per ton. GST 5% alag se. Site tak delivery free. 25% advance, baaki delivery pe."
+  },
+  {
+    "msg_id": "hx1df6251c-006-S07",
+    "kind": "text",
+    "supplier_id": "S07",
+    "lang": "mr",
+    "file": "hx1df6251c-006-S07.txt",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "क्रश सँड",
+        "sku": "SAND-MSAND",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 2250,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.05,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hx1df6251c-006-S07-1",
+        "supplier_id": "S07"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्कार साहेब. क्रश सँड चा रेट २,२५० रुपये प्रति टन. जीएसटी 5% वेगळा. भाडं वेगळं, जसं लागेल तसं. 10 दिवस उधार."
+  }
+]

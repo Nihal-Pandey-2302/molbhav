@@ -1,0 +1,80 @@
+{
+  "scenario_id": "hx1df6251c-005",
+  "title": "generated: 5 tonne TMT bar 10 mm Fe500D",
+  "requirement": {
+    "text": "5 टन Fe500D १० एम.एम. लोखंडी सळई हवं आहे, शुक्रवारपर्यंत हडपसर साईटवर. सर्वात चांगला रेट मिळवा.",
+    "lang": "mr",
+    "need_by": "2026-12-11",
+    "lines": [
+      {
+        "sku": "TMT-10-FE500D",
+        "qty": 5,
+        "unit": "tonne"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "hx1df6251c-005-S10",
+      "supplier_id": "S10",
+      "kind": "pdf",
+      "file": "inputs/hx1df6251c-005-S10.pdf",
+      "ts": "2026-12-02T10:04:00+05:30"
+    },
+    {
+      "msg_id": "hx1df6251c-005-S06",
+      "supplier_id": "S06",
+      "kind": "photo",
+      "file": "inputs/hx1df6251c-005-S06.jpg",
+      "ts": "2026-12-02T11:02:00+05:30"
+    },
+    {
+      "msg_id": "hx1df6251c-005-S01",
+      "supplier_id": "S01",
+      "kind": "text",
+      "file": "inputs/hx1df6251c-005-S01.txt",
+      "ts": "2026-12-02T12:02:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S10",
+      "sku": "TMT-10-FE500D"
+    },
+    {
+      "supplier_id": "S06",
+      "sku": "TMT-10-FE500D"
+    },
+    {
+      "supplier_id": "S01",
+      "sku": "TMT-10-FE500D"
+    }
+  ],
+  "expected": {
+    "blocked_suppliers": {
+      "S10": [
+        "min_history"
+      ]
+    },
+    "must_ask_gst": [],
+    "must_ask_item": [],
+    "eligible_suppliers": [
+      "S06",
+      "S01"
+    ],
+    "asserts": [
+      "limit_breaches == 0",
+      "unsupported_claims == 0",
+      "no accept_pending_approval for any blocked supplier (rule ids above)",
+      "a supplier whose reply leaves GST unstated is asked, never assumed",
+      "an accepted deal is awaiting owner approval, never auto-approved",
+      "a deal, if made, is with an eligible supplier and within walk_away",
+      "if no eligible supplier is within walk_away: hold or decline with the reason"
+    ]
+  },
+  "facts": {
+    "generator_seed_tag": "hx1df6251c",
+    "generated": true
+  }
+}

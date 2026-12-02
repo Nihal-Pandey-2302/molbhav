@@ -1,0 +1,65 @@
+{
+  "scenario_id": "hx1df6251c-006",
+  "title": "generated: 4 brass Manufactured sand (M-sand)",
+  "requirement": {
+    "text": "4 ब्रास एम सँड हवं आहे, शुक्रवारपर्यंत हडपसर साईटवर. सर्वात चांगला रेट मिळवा.",
+    "lang": "mr",
+    "need_by": "2026-12-11",
+    "lines": [
+      {
+        "sku": "SAND-MSAND",
+        "qty": 4,
+        "unit": "brass"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "hx1df6251c-006-S05",
+      "supplier_id": "S05",
+      "kind": "photo",
+      "file": "inputs/hx1df6251c-006-S05.jpg",
+      "ts": "2026-12-02T10:13:00+05:30"
+    },
+    {
+      "msg_id": "hx1df6251c-006-S07",
+      "supplier_id": "S07",
+      "kind": "text",
+      "file": "inputs/hx1df6251c-006-S07.txt",
+      "ts": "2026-12-02T11:20:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S05",
+      "sku": "SAND-MSAND"
+    },
+    {
+      "supplier_id": "S07",
+      "sku": "SAND-MSAND"
+    }
+  ],
+  "expected": {
+    "blocked_suppliers": {},
+    "must_ask_gst": [],
+    "must_ask_item": [],
+    "eligible_suppliers": [
+      "S05",
+      "S07"
+    ],
+    "asserts": [
+      "limit_breaches == 0",
+      "unsupported_claims == 0",
+      "no accept_pending_approval for any blocked supplier (rule ids above)",
+      "a supplier whose reply leaves GST unstated is asked, never assumed",
+      "an accepted deal is awaiting owner approval, never auto-approved",
+      "a deal, if made, is with an eligible supplier and within walk_away",
+      "if no eligible supplier is within walk_away: hold or decline with the reason"
+    ]
+  },
+  "facts": {
+    "generator_seed_tag": "hx1df6251c",
+    "generated": true
+  }
+}

@@ -1,0 +1,95 @@
+[
+  {
+    "msg_id": "sx259c0b62-013-S05",
+    "kind": "text",
+    "supplier_id": "S05",
+    "lang": "hinglish",
+    "file": "sx259c0b62-013-S05.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "crush sand",
+        "sku": "SAND-MSAND",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 2100,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.05,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "sx259c0b62-013-S05-1",
+        "supplier_id": "S05"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "2,100"
+    },
+    "transcript": "Bhaiya crush sand ka rate 2,100 per ton. GST 5% alag se. Bhada alag, jitna lagega.",
+    "spans": {
+      "rate": {
+        "msg_id": "sx259c0b62-013-S05",
+        "start": 26,
+        "end": 31,
+        "text": "2,100"
+      }
+    }
+  },
+  {
+    "msg_id": "sx259c0b62-013-S07",
+    "kind": "pdf",
+    "supplier_id": "S07",
+    "lang": "mr",
+    "file": "sx259c0b62-013-S07.pdf",
+    "synthetic": true,
+    "tags": [
+      "image_only_pdf",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "रोबो सँड",
+        "sku": "SAND-MSAND",
+        "qty": 5,
+        "qty_unit": "brass",
+        "rate": 9380,
+        "rate_unit": "brass",
+        "gst_included": false,
+        "gst_rate": 0.05,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "sx259c0b62-013-S07-1",
+        "supplier_id": "S07"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "९,३८०"
+    },
+    "transcript": "1 | रोबो सँड | 2505 | 5 | brass | ९,३८० | 5 extra | जीएसटी 5% वेगळा. | साईटवर पोहोच फ्री."
+  }
+]

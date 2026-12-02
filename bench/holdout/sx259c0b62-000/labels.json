@@ -1,0 +1,150 @@
+[
+  {
+    "msg_id": "sx259c0b62-000-S02",
+    "kind": "photo",
+    "supplier_id": "S02",
+    "lang": "mr",
+    "file": "sx259c0b62-000-S02.jpg",
+    "synthetic": true,
+    "tags": [
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "सरिया १० Fe500D",
+        "sku": "TMT-10-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 58600,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "sx259c0b62-000-S02-1",
+        "supplier_id": "S02"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "५८,६००"
+    },
+    "slip_text": [
+      "Jagdamba Iron & Steel",
+      "नमस्कार साहेब. सरिया १० Fe500D चा रेट ५८,६०० रुपये प्रति टन.",
+      "जीएसटी 18% वेगळा.",
+      "साईटवर पोहोच फ्री.",
+      "10 दिवस उधार."
+    ]
+  },
+  {
+    "msg_id": "sx259c0b62-000-S05",
+    "kind": "text",
+    "supplier_id": "S05",
+    "lang": "hinglish",
+    "file": "sx259c0b62-000-S05.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "10 number lohe ka saria Fe-500D",
+        "sku": "TMT-10-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 57.6,
+        "rate_unit": "kg",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "sx259c0b62-000-S05-1",
+        "supplier_id": "S05"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "57.6"
+    },
+    "transcript": "Bhaiya 10 number lohe ka saria Fe-500D ka rate 57.6 per kilo. GST 18% alag se. Site tak delivery free.",
+    "spans": {
+      "rate": {
+        "msg_id": "sx259c0b62-000-S05",
+        "start": 47,
+        "end": 51,
+        "text": "57.6"
+      }
+    }
+  },
+  {
+    "msg_id": "sx259c0b62-000-S01",
+    "kind": "text",
+    "supplier_id": "S01",
+    "lang": "hinglish",
+    "file": "sx259c0b62-000-S01.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "10bar 500D",
+        "sku": "TMT-10-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 67150,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "sx259c0b62-000-S01-1",
+        "supplier_id": "S01"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "67,150"
+    },
+    "transcript": "Bhaiya 10bar 500D ka rate 67,150 per ton. GST included hai. Site tak delivery free.",
+    "spans": {
+      "rate": {
+        "msg_id": "sx259c0b62-000-S01",
+        "start": 26,
+        "end": 32,
+        "text": "67,150"
+      }
+    }
+  }
+]

@@ -1,0 +1,125 @@
+[
+  {
+    "msg_id": "hx1df6251c-004-S03",
+    "kind": "voice",
+    "supplier_id": "S03",
+    "lang": "mr",
+    "file": "hx1df6251c-004-S03.ogg",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "voice"
+    ],
+    "lines": [
+      {
+        "raw_item": "एसीसी पीपीसी",
+        "sku": "CEM-ACC-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 375,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hx1df6251c-004-S03-1",
+        "supplier_id": "S03"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्कार साहेब. एसीसी पीपीसी चा रेट तीनशे पंच्याहत्तर रुपये प्रति बॅग. जीएसटी अठरा प्रतिशत वेगळा. भाडं वेगळं, जसं लागेल तसं. पंचवीस प्रतिशत अॅडव्हान्स, बाकी डिलिव्हरीला."
+  },
+  {
+    "msg_id": "hx1df6251c-004-S10",
+    "kind": "text",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "hx1df6251c-004-S10.txt",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "acc",
+        "sku": "CEM-ACC-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 380,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "buyer_pickup",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hx1df6251c-004-S10-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for acc: Rs 380 per bag. Rate includes GST. Ex-godown, buyer arranges vehicle. 10 days credit."
+  },
+  {
+    "msg_id": "hx1df6251c-004-S04",
+    "kind": "pdf",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "hx1df6251c-004-S04.pdf",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "एसीसी",
+        "sku": "CEM-ACC-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 374,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hx1df6251c-004-S04-1",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्ते सर। एसीसी का भाव 374 रुपये प्रति बैग। जीएसटी सहित। भाड़ा अलग से, जो लगेगा।"
+  }
+]

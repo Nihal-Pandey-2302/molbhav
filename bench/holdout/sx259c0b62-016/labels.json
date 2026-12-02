@@ -1,0 +1,154 @@
+[
+  {
+    "msg_id": "sx259c0b62-016-S03",
+    "kind": "photo",
+    "supplier_id": "S03",
+    "lang": "mr",
+    "file": "sx259c0b62-016-S03.jpg",
+    "synthetic": true,
+    "tags": [
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "अंबुजा पीपीसी बॅग",
+        "sku": "CEM-AMBUJA-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 416,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 7,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "Ambuja",
+        "grade": "PPC",
+        "quote_line_id": "sx259c0b62-016-S03-1",
+        "supplier_id": "S03"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "४१६"
+    },
+    "slip_text": [
+      "Patil Cement Agency",
+      "नमस्कार साहेब. अंबुजा पीपीसी बॅग चा रेट ४१६ रुपये प्रति बॅग.",
+      "जीएसटी धरून.",
+      "साईटवर पोहोच फ्री.",
+      "7 दिवस उधार."
+    ]
+  },
+  {
+    "msg_id": "sx259c0b62-016-S04",
+    "kind": "text",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "sx259c0b62-016-S04.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "अम्बुजा पीपीसी बॅग",
+        "sku": "CEM-AMBUJA-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 362,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 7,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "Ambuja",
+        "grade": "PPC",
+        "quote_line_id": "sx259c0b62-016-S04-1",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "362"
+    },
+    "transcript": "नमस्ते सर। अम्बुजा पीपीसी बॅग का भाव 362 रुपये प्रति बैग। जीएसटी 18% अलग। साइट तक डिलीवरी फ्री। 7 दिन का उधार।",
+    "spans": {
+      "rate": {
+        "msg_id": "sx259c0b62-016-S04",
+        "start": 37,
+        "end": 40,
+        "text": "362"
+      }
+    }
+  },
+  {
+    "msg_id": "sx259c0b62-016-S10",
+    "kind": "voice",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "sx259c0b62-016-S10.ogg",
+    "synthetic": true,
+    "tags": [
+      "voice"
+    ],
+    "lines": [
+      {
+        "raw_item": "ambuja cement p.p.c.",
+        "sku": "CEM-AMBUJA-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 358,
+        "rate_unit": "bag",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "Ambuja",
+        "grade": "PPC",
+        "quote_line_id": "sx259c0b62-016-S10-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [
+      "gst_included"
+    ],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "358"
+    },
+    "transcript": "Dear Sir, rate for ambuja cement p.p.c.: rupees three hundred fifty eight per bag. Delivery free to site.",
+    "tts": {
+      "engine": "piper",
+      "model": "en_US-libritts_r-medium",
+      "speaker_id": 752,
+      "licence": "CC BY 4.0 (LibriTTS-R, US accent)",
+      "snr_db": 21.4,
+      "tempo": 1.054,
+      "sample_rate": 8000,
+      "codec": "opus/ogg 12 kbps voip"
+    }
+  }
+]

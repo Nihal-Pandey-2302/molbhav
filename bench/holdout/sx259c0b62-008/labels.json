@@ -1,0 +1,148 @@
+[
+  {
+    "msg_id": "sx259c0b62-008-S05",
+    "kind": "photo",
+    "supplier_id": "S05",
+    "lang": "hinglish",
+    "file": "sx259c0b62-008-S05.jpg",
+    "synthetic": true,
+    "tags": [
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "8mm. rebar FE500 D",
+        "sku": "TMT-8-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 60950,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "sx259c0b62-008-S05-1",
+        "supplier_id": "S05"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "60,950"
+    },
+    "slip_text": [
+      "Mahalaxmi Traders",
+      "Bhaiya 8mm. rebar FE500 D ka rate 60,950 per ton.",
+      "GST 18% alag se.",
+      "Site tak delivery free."
+    ]
+  },
+  {
+    "msg_id": "sx259c0b62-008-S10",
+    "kind": "voice",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "sx259c0b62-008-S10.ogg",
+    "synthetic": true,
+    "tags": [
+      "voice"
+    ],
+    "lines": [
+      {
+        "raw_item": "8mmsarya Fe-500D",
+        "sku": "TMT-8-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 69600,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "sx259c0b62-008-S10-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "69,600"
+    },
+    "transcript": "Dear Sir, rate for eightmmsarya Fe-five hundredD: rupees sixty nine thousand six hundred per MT. Rate includes GST. Delivery free to site.",
+    "tts": {
+      "engine": "piper",
+      "model": "en_US-libritts_r-medium",
+      "speaker_id": 534,
+      "licence": "CC BY 4.0 (LibriTTS-R, US accent)",
+      "snr_db": 19.6,
+      "tempo": 1.059,
+      "sample_rate": 16000,
+      "codec": "opus/ogg 12 kbps voip"
+    }
+  },
+  {
+    "msg_id": "sx259c0b62-008-S04",
+    "kind": "photo",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "sx259c0b62-008-S04.jpg",
+    "synthetic": true,
+    "tags": [
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "8mm टीएमटी 500D",
+        "sku": "TMT-8-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 59950,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "sx259c0b62-008-S04-1",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "59,950"
+    },
+    "slip_text": [
+      "Sharma Building Materials",
+      "नमस्ते सर। 8mm टीएमटी 500D का भाव 59,950 रुपये प्रति टन।",
+      "जीएसटी 18% अलग।",
+      "साइट तक डिलीवरी फ्री।"
+    ]
+  }
+]

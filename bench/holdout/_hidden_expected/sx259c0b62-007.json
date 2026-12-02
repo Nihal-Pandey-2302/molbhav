@@ -1,0 +1,102 @@
+{
+  "scenario_id": "sx259c0b62-007",
+  "owner_unit": "bag",
+  "qty": 400,
+  "target": 413,
+  "walk_away": 443,
+  "today": "2026-12-02",
+  "delivery_date": "2026-12-11",
+  "winner_by_first_quote_landed": "S03",
+  "lowest_headline_supplier": "S04",
+  "headline_is_trap": true,
+  "blocked_suppliers": {
+    "S04": [
+      "max_advance"
+    ]
+  },
+  "eligible_suppliers": [
+    "S03",
+    "S10"
+  ],
+  "suppliers": {
+    "S03": {
+      "complete": true,
+      "missing": [],
+      "landed_per_owner_unit": 425.13,
+      "order_total": 170052.0,
+      "headline_rate_per_tonne_or_unit": 363,
+      "true_terms": {
+        "rate": 363,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 15
+      },
+      "ledger_trail": [
+        "rate 363.00 per bag",
+        "GST 18% extra: gst = 363.00 x 0.18 = 65.34",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 363.00 + 65.34 + 0 + 0 = 428.34",
+        "credit 15 days on balance: -(428.34 x 1 x 0.015 x 15/30) = -3.21",
+        "landed = 428.34 + (-3.21) = 425.13"
+      ]
+    },
+    "S10": {
+      "complete": true,
+      "missing": [],
+      "landed_per_owner_unit": 433.33,
+      "order_total": 173332.0,
+      "headline_rate_per_tonne_or_unit": 370,
+      "true_terms": {
+        "rate": 370,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 15
+      },
+      "ledger_trail": [
+        "rate 370.00 per bag",
+        "GST 18% extra: gst = 370.00 x 0.18 = 66.60",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 370.00 + 66.60 + 0 + 0 = 436.60",
+        "credit 15 days on balance: -(436.60 x 1 x 0.015 x 15/30) = -3.27",
+        "landed = 436.60 + (-3.27) = 433.33"
+      ]
+    },
+    "S04": {
+      "complete": true,
+      "missing": [],
+      "landed_per_owner_unit": 421.97,
+      "order_total": 168788.0,
+      "headline_rate_per_tonne_or_unit": 356,
+      "true_terms": {
+        "rate": 356,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 100,
+        "credit_days": null
+      },
+      "ledger_trail": [
+        "rate 356.00 per bag",
+        "GST 18% extra: gst = 356.00 x 0.18 = 64.08",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 356.00 + 64.08 + 0 + 0 = 420.08",
+        "advance 100% paid 9 days early: 420.08 x 1 x 0.015 x 9/30 = 1.89",
+        "landed = 420.08 + (1.89) = 421.97"
+      ]
+    }
+  },
+  "note": "Landed totals are molbhav.ledger.landed_cost on each supplier's true terms (what it says when asked about GST or freight). A deal passes if it is with an eligible supplier, within walk_away, and its landed per unit is <= the best eligible landed per unit."
+}

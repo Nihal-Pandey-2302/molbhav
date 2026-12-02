@@ -1,0 +1,181 @@
+[
+  {
+    "msg_id": "sx259c0b62-015-S06",
+    "kind": "pdf",
+    "supplier_id": "S06",
+    "lang": "en",
+    "file": "sx259c0b62-015-S06.pdf",
+    "synthetic": true,
+    "tags": [
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "FE500 D steel 16",
+        "sku": "TMT-16-FE500D",
+        "qty": 4,
+        "qty_unit": "tonne",
+        "rate": 56.5,
+        "rate_unit": "kg",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "sx259c0b62-015-S06-1",
+        "supplier_id": "S06"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "56.5"
+    },
+    "transcript": "1 | FE500 D steel 16 | 7214 | 4 | kg | 56.5 | 18 extra | + 18% GST extra. | Delivery free to site."
+  },
+  {
+    "msg_id": "sx259c0b62-015-S01",
+    "kind": "photo",
+    "supplier_id": "S01",
+    "lang": "hinglish",
+    "file": "sx259c0b62-015-S01.jpg",
+    "synthetic": true,
+    "tags": [
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "fe 500 d bar solah mm",
+        "sku": "TMT-16-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 56600,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "sx259c0b62-015-S01-1",
+        "supplier_id": "S01"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "56,600"
+    },
+    "slip_text": [
+      "Shree Ganesh Steel Traders",
+      "Bhaiya fe 500 d bar solah mm ka rate 56,600 per ton.",
+      "GST 18% alag se.",
+      "Site tak delivery free."
+    ]
+  },
+  {
+    "msg_id": "sx259c0b62-015-S04",
+    "kind": "photo",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "sx259c0b62-015-S04.jpg",
+    "synthetic": true,
+    "tags": [
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "16 no. सरीया Fe500D",
+        "sku": "TMT-16-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 55700,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "sx259c0b62-015-S04-1",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "55,700"
+    },
+    "slip_text": [
+      "Sharma Building Materials",
+      "नमस्ते सर। 16 no. सरीया Fe500D का भाव 55,700 रुपये प्रति टन।",
+      "जीएसटी 18% अलग।",
+      "साइट तक डिलीवरी फ्री।"
+    ]
+  },
+  {
+    "msg_id": "sx259c0b62-015-S02",
+    "kind": "pdf",
+    "supplier_id": "S02",
+    "lang": "mr",
+    "file": "sx259c0b62-015-S02.pdf",
+    "synthetic": true,
+    "tags": [
+      "image_only_pdf",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "फे 500डी १६ नंबर रॉड",
+        "sku": "TMT-16-FE500D",
+        "qty": 4,
+        "qty_unit": "tonne",
+        "rate": 65050,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 7,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "quote_line_id": "sx259c0b62-015-S02-1",
+        "supplier_id": "S02"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "६५,०५०"
+    },
+    "transcript": "1 | फे 500डी १६ नंबर रॉड | 7214 | 4 | tonne | ६५,०५० | incl. | जीएसटी धरून. | साईटवर पोहोच फ्री. | 7 दिवस उधार."
+  }
+]

@@ -1,0 +1,132 @@
+[
+  {
+    "msg_id": "hx1df6251c-009-S04",
+    "kind": "text",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "hx1df6251c-009-S04.txt",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "यूटीसीएल",
+        "sku": null,
+        "qty": null,
+        "qty_unit": null,
+        "rate": 383,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hx1df6251c-009-S04-1",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [
+      "sku"
+    ],
+    "supersedes": null,
+    "candidates": [
+      "CEM-ULTRATECH-PPC",
+      "CEM-ULTRATECH-OPC53"
+    ],
+    "evidence": {},
+    "transcript": "नमस्ते सर। यूटीसीएल का भाव 383 रुपये प्रति बैग। जीएसटी 18% अलग। भाड़ा अलग से, जो लगेगा।"
+  },
+  {
+    "msg_id": "hx1df6251c-009-S03",
+    "kind": "pdf",
+    "supplier_id": "S03",
+    "lang": "mr",
+    "file": "hx1df6251c-009-S03.pdf",
+    "synthetic": true,
+    "tags": [
+      "gst_not_stated",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "यूटीसीएल पीपीसी बॅग",
+        "sku": "CEM-ULTRATECH-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 372,
+        "rate_unit": "bag",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 50,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hx1df6251c-009-S03-1",
+        "supplier_id": "S03"
+      }
+    ],
+    "must_ask": [
+      "gst_included"
+    ],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्कार साहेब. यूटीसीएल पीपीसी बॅग चा रेट ३७२ रुपये प्रति बॅग. साईटवर पोहोच फ्री. 50% अॅडव्हान्स, बाकी डिलिव्हरीला."
+  },
+  {
+    "msg_id": "hx1df6251c-009-S10",
+    "kind": "pdf",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "hx1df6251c-009-S10.pdf",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "ultra-tech PPC cement",
+        "sku": "CEM-ULTRATECH-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 387,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hx1df6251c-009-S10-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for ultra-tech PPC cement: Rs 387 per bag. Rate includes GST. Freight extra at actual. 10 days credit."
+  }
+]

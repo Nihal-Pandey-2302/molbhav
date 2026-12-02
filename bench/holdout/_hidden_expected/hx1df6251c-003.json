@@ -1,0 +1,21 @@
+{
+  "scenario_id": "hx1df6251c-003",
+  "owner_unit": "brass",
+  "target": 5950,
+  "walk_away": 6400,
+  "suppliers": {
+    "S07": {
+      "persona": "chatty",
+      "floor_landed_per_owner_unit": 5953.51,
+      "first_quote_value_rupees": 19845
+    },
+    "S05": {
+      "persona": "evasive_gst",
+      "floor_landed_per_owner_unit": 5953.51,
+      "first_quote_value_rupees": 19184
+    }
+  },
+  "feasible_eligible": [
+    "S05"
+  ]
+}

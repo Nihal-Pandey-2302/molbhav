@@ -1,0 +1,126 @@
+{
+  "scenario_id": "sx259c0b62-001",
+  "owner_unit": "tonne",
+  "qty": 2,
+  "target": 67650,
+  "walk_away": 72500,
+  "today": "2026-12-02",
+  "delivery_date": "2026-12-11",
+  "winner_by_first_quote_landed": "S04",
+  "lowest_headline_supplier": "S05",
+  "headline_is_trap": true,
+  "blocked_suppliers": {},
+  "eligible_suppliers": [
+    "S05",
+    "S04",
+    "S01",
+    "S06"
+  ],
+  "suppliers": {
+    "S05": {
+      "complete": true,
+      "missing": [],
+      "landed_per_owner_unit": 70623.0,
+      "order_total": 141246.0,
+      "headline_rate_per_tonne_or_unit": 59850,
+      "true_terms": {
+        "rate": 59850,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null
+      },
+      "ledger_trail": [
+        "rate 59850.00 per tonne",
+        "GST 18% extra: gst = 59850.00 x 0.18 = 10773.00",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 59850.00 + 10773.00 + 0 + 0 = 70623.00",
+        "terms not stated: treated as payment on delivery",
+        "landed = 70623.00 + (0) = 70623.00"
+      ]
+    },
+    "S04": {
+      "complete": true,
+      "missing": [],
+      "landed_per_owner_unit": 69351.5,
+      "order_total": 138703.0,
+      "headline_rate_per_tonne_or_unit": 69700,
+      "true_terms": {
+        "rate": 69700,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 10
+      },
+      "ledger_trail": [
+        "rate 69700.00 per tonne",
+        "GST 18% included: base 69700.00 / 1.18 = 59067.80; gst 10632.20",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 59067.80 + 10632.20 + 0 + 0 = 69700.00",
+        "credit 10 days on balance: -(69700.00 x 1 x 0.015 x 10/30) = -348.50",
+        "landed = 69700.00 + (-348.50) = 69351.50"
+      ]
+    },
+    "S01": {
+      "complete": true,
+      "missing": [],
+      "landed_per_owner_unit": 71796.21,
+      "order_total": 143592.42,
+      "headline_rate_per_tonne_or_unit": 61150,
+      "true_terms": {
+        "rate": 61150,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 10
+      },
+      "ledger_trail": [
+        "rate 61150.00 per tonne",
+        "GST 18% extra: gst = 61150.00 x 0.18 = 11007.00",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 61150.00 + 11007.00 + 0 + 0 = 72157.00",
+        "credit 10 days on balance: -(72157.00 x 1 x 0.015 x 10/30) = -360.79",
+        "landed = 72157.00 + (-360.79) = 71796.21"
+      ]
+    },
+    "S06": {
+      "complete": true,
+      "missing": [],
+      "landed_per_owner_unit": 71326.57,
+      "order_total": 142653.14,
+      "headline_rate_per_tonne_or_unit": 60750,
+      "true_terms": {
+        "rate": 60750,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 10
+      },
+      "ledger_trail": [
+        "rate 60750.00 per tonne",
+        "GST 18% extra: gst = 60750.00 x 0.18 = 10935.00",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 60750.00 + 10935.00 + 0 + 0 = 71685.00",
+        "credit 10 days on balance: -(71685.00 x 1 x 0.015 x 10/30) = -358.43",
+        "landed = 71685.00 + (-358.43) = 71326.57"
+      ]
+    }
+  },
+  "note": "Landed totals are molbhav.ledger.landed_cost on each supplier's true terms (what it says when asked about GST or freight). A deal passes if it is with an eligible supplier, within walk_away, and its landed per unit is <= the best eligible landed per unit."
+}

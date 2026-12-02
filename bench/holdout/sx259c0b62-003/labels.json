@@ -1,0 +1,145 @@
+[
+  {
+    "msg_id": "sx259c0b62-003-S10",
+    "kind": "text",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "sx259c0b62-003-S10.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "ambuja ppc 50 kg",
+        "sku": "CEM-AMBUJA-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 364,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "Ambuja",
+        "grade": "PPC",
+        "quote_line_id": "sx259c0b62-003-S10-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "364"
+    },
+    "transcript": "Dear Sir, rate for ambuja ppc 50 kg: Rs 364 per bag. + 18% GST extra. Delivery free to site.",
+    "spans": {
+      "rate": {
+        "msg_id": "sx259c0b62-003-S10",
+        "start": 40,
+        "end": 43,
+        "text": "364"
+      }
+    }
+  },
+  {
+    "msg_id": "sx259c0b62-003-S03",
+    "kind": "text",
+    "supplier_id": "S03",
+    "lang": "mr",
+    "file": "sx259c0b62-003-S03.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "ॲम्बुजा पीपीसी 50 किलो",
+        "sku": "CEM-AMBUJA-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 416,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "Ambuja",
+        "grade": "PPC",
+        "quote_line_id": "sx259c0b62-003-S03-1",
+        "supplier_id": "S03"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "४१६"
+    },
+    "transcript": "नमस्कार साहेब. ॲम्बुजा पीपीसी 50 किलो चा रेट ४१६ रुपये प्रति बॅग. जीएसटी धरून. साईटवर पोहोच फ्री.",
+    "spans": {
+      "rate": {
+        "msg_id": "sx259c0b62-003-S03",
+        "start": 45,
+        "end": 48,
+        "text": "४१६"
+      }
+    }
+  },
+  {
+    "msg_id": "sx259c0b62-003-S04",
+    "kind": "pdf",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "sx259c0b62-003-S04.pdf",
+    "synthetic": true,
+    "tags": [
+      "image_only_pdf",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "पीपीसी बॅग ॲम्बुजा",
+        "sku": "CEM-AMBUJA-PPC",
+        "qty": 400,
+        "qty_unit": "bag",
+        "rate": 350,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "buyer_pickup",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": 8,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "Ambuja",
+        "grade": "PPC",
+        "quote_line_id": "sx259c0b62-003-S04-1",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {
+      "rate": "350"
+    },
+    "transcript": "1 | पीपीसी बॅग ॲम्बुजा | 2523 | 400 | bag | 350 | 18 extra | जीएसटी 18% अलग। | गोदाम से उठाना होगा। | *लोडिंग ₹8 प्रति बैग अलग।"
+  }
+]

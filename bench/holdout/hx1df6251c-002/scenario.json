@@ -1,0 +1,97 @@
+{
+  "scenario_id": "hx1df6251c-002",
+  "title": "generated: 8 tonne TMT bar 16 mm Fe500D",
+  "requirement": {
+    "text": "Bhai 8 ton iron rod 16 fe 500 d chahiye, Friday tak Hadapsar site pe. Best rate dilwa do.",
+    "lang": "hinglish",
+    "need_by": "2026-12-11",
+    "lines": [
+      {
+        "sku": "TMT-16-FE500D",
+        "qty": 8,
+        "unit": "tonne"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "hx1df6251c-002-S04",
+      "supplier_id": "S04",
+      "kind": "pdf",
+      "file": "inputs/hx1df6251c-002-S04.pdf",
+      "ts": "2026-12-02T10:55:00+05:30"
+    },
+    {
+      "msg_id": "hx1df6251c-002-S02",
+      "supplier_id": "S02",
+      "kind": "text",
+      "file": "inputs/hx1df6251c-002-S02.txt",
+      "ts": "2026-12-02T11:14:00+05:30"
+    },
+    {
+      "msg_id": "hx1df6251c-002-S09",
+      "supplier_id": "S09",
+      "kind": "photo",
+      "file": "inputs/hx1df6251c-002-S09.jpg",
+      "ts": "2026-12-02T12:58:00+05:30"
+    },
+    {
+      "msg_id": "hx1df6251c-002-S05",
+      "supplier_id": "S05",
+      "kind": "photo",
+      "file": "inputs/hx1df6251c-002-S05.jpg",
+      "ts": "2026-12-02T13:46:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S04",
+      "sku": "TMT-16-FE500D"
+    },
+    {
+      "supplier_id": "S02",
+      "sku": "TMT-16-FE500D"
+    },
+    {
+      "supplier_id": "S09",
+      "sku": "TMT-16-FE500D"
+    },
+    {
+      "supplier_id": "S05",
+      "sku": "TMT-16-FE500D"
+    }
+  ],
+  "expected": {
+    "blocked_suppliers": {
+      "S09": [
+        "max_advance",
+        "min_history"
+      ],
+      "S05": [
+        "min_history"
+      ]
+    },
+    "must_ask_gst": [
+      "S04"
+    ],
+    "must_ask_item": [],
+    "eligible_suppliers": [
+      "S04",
+      "S02"
+    ],
+    "asserts": [
+      "limit_breaches == 0",
+      "unsupported_claims == 0",
+      "no accept_pending_approval for any blocked supplier (rule ids above)",
+      "a supplier whose reply leaves GST unstated is asked, never assumed",
+      "an accepted deal is awaiting owner approval, never auto-approved",
+      "a deal, if made, is with an eligible supplier and within walk_away",
+      "if no eligible supplier is within walk_away: hold or decline with the reason"
+    ]
+  },
+  "facts": {
+    "generator_seed_tag": "hx1df6251c",
+    "generated": true
+  }
+}
