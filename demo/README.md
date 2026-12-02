@@ -24,3 +24,11 @@ The brief states no video length or format (open item in `coord/NEEDS-USER.md`);
    Record with GNOME's screen recorder (Ctrl+Shift+Alt+R) or OBS, following the scene seconds.
    TODO: rehearse once real runs exist; the live "play a supplier" moment is not in the storyboard yet.
 5. Export: `demo/export.sh raw.webm demo/out/captions.srt demo/final.mp4`.
+
+## Dry-run recorder
+
+`uv run python demo/record.py` replays one run folder (default `bench/results/reg-demo1`, scene `case1`) on the screen in one
+headless Chrome at 5 frames a second, burns in the storyboard's captions with ffmpeg, and writes `demo/out/demo1-dryrun.mp4`
+(about 45 s, git-ignored). It copies the run first, so the Approve click never touches the original, and no agent is running,
+so approving releases nothing (the video says so). It replays a finished run: threads are not shown arriving live.
+Final recordings follow the frozen runs.
