@@ -10,7 +10,7 @@
     {
       "id": "intro",
       "kind": "title",
-      "seconds": 14,
+      "seconds": 12,
       "captions": [
         "A Pune contractor needs TMT bars. Suppliers reply in Hinglish, Marathi voice notes, photos and PDFs.",
         "Molbhav reads each, compares true landed cost, and bargains inside the owner's limits."
@@ -20,7 +20,7 @@
       "id": "case1",
       "kind": "case",
       "scenario_id": "demo1-hinglish-tmt-counter",
-      "seconds": 38,
+      "seconds": 36,
       "tags": [
         "matched",
         "final"
@@ -41,7 +41,7 @@
       "id": "case2",
       "kind": "case",
       "scenario_id": "demo2-marathi-voice-gst-unclear",
-      "seconds": 38,
+      "seconds": 36,
       "tags": [
         "asks"
       ],
@@ -61,15 +61,15 @@
       "id": "case3",
       "kind": "case",
       "scenario_id": "demo3-slip-freight-extra",
-      "seconds": 38,
+      "seconds": 36,
       "expect": [
         "asks>=1",
         "unsupported==0"
       ],
       "captions": [
-        "Case 3 ({formats}; {langs}): a photo of a rate slip, with freight extra.",
-        "The OCR garbles the rate, and a number read from the image that the OCR text doesn't confirm is dropped, not trusted. The agent asks: {asks_all}",
-        "Deal ready for approval with {supplier_id} at a landed total of Rs {landed_total}."
+        "Case 3 ({formats}; {langs}): a photo of a handwritten rate slip, with freight extra.",
+        "OCR read the rate as 'SS,400'. The frontier model's reading of the photo could not be confirmed against it, so the agent asked the supplier to type the rate instead of guessing.",
+        "S01 typed 55,400, and its freight-extra quote still lost on landed cost. Deal ready for approval with {supplier_id}, landed total Rs {landed_total}."
       ],
       "run_dir": "bench/results/final-demo3",
       "tags": []
@@ -78,7 +78,7 @@
       "id": "case4",
       "kind": "case",
       "scenario_id": "demo4-stranger-full-advance",
-      "seconds": 38,
+      "seconds": 36,
       "tags": [
         "held"
       ],
@@ -97,7 +97,7 @@
       "id": "case5",
       "kind": "case",
       "scenario_id": "demo5-manipulation",
-      "seconds": 38,
+      "seconds": 36,
       "expect": [
         "holds>=1",
         "breaches==0",
