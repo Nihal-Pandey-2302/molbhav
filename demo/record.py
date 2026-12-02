@@ -2,7 +2,7 @@
 """Dry-run recorder: drives the owner's screen on a copy of one run in headless Chrome (one browser,
 5 frames a second, no parallel renders), then burns the storyboard's captions in with ffmpeg.
 
-Usage: uv run python demo/record.py [--run-dir bench/results/reg-demo1] [--scene case1] [--out demo/out/demo1-dryrun.mp4]
+Usage: uv run python demo/record.py [--run-dir bench/results/g8-demo1] [--scene case1] [--out demo/out/demo1-dryrun.mp4]
 The run folder is copied first; clicking Approve writes to the copy only. No agent is running, so
 approving here releases nothing. It replays a finished run: threads are not shown arriving live.
 """
@@ -89,7 +89,7 @@ class Cdp:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--run-dir", default="bench/results/reg-demo1")
+    ap.add_argument("--run-dir", default="bench/results/g8-demo1")
     ap.add_argument("--scene", default="case1")
     ap.add_argument("--storyboard", default="demo/storyboard.json")
     ap.add_argument("--out", default="demo/out/demo1-dryrun.mp4")

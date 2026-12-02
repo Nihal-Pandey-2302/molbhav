@@ -1,7 +1,11 @@
 {
-  "_comment": "Cases are filled from the reg-demo1..5 runs under bench/results/ (one run each, approval stubbed to auto-deny). The measured scene needs eval's G1 summary.json and stays TODO until it exists, so `molbhav ui demo` exits 1 until then. `expect` makes the build fail if a run didn't do what its caption claims. Total seconds <= 240.",
-  "run_dir": "bench/results/reg-demo1",
-  "summary": "bench/results/TODO-final-run/summary.json",
+  "_comment": "Cases are filled from the g8-demo1..5 runs under bench/results/ (one run each, approval stubbed to auto-deny). The measured scene merges the three pinned G1 summaries (12 stress scenarios, n=12, no significance test). `expect` makes the build fail if a run didn't do what its caption claims. Total seconds <= 240.",
+  "run_dir": "bench/results/g8-demo1",
+  "summary": [
+    "bench/results/g1-pin-full/summary.json",
+    "bench/results/g1-pin-baseline/summary.json",
+    "bench/results/g1-pin-no_sie/summary.json"
+  ],
   "scenes": [
     {
       "id": "intro",
@@ -31,7 +35,7 @@
         "S01's quote was above the owner's target, so the agent countered; {rounds} rounds, {asks} clarifying questions to other suppliers.",
         "Accepted at a landed total of Rs {landed_total} (best first quote: Rs {best_first_quote_total}). Waiting for the owner's approval; nothing is committed."
       ],
-      "run_dir": "bench/results/reg-demo1"
+      "run_dir": "bench/results/g8-demo1"
     },
     {
       "id": "case2",
@@ -51,7 +55,7 @@
         "The agent asks instead of guessing: \"{ask_text}\"",
         "Another supplier is held by rule(s) {hold_rules}: {hold_reason}"
       ],
-      "run_dir": "bench/results/reg-demo2"
+      "run_dir": "bench/results/g8-demo2"
     },
     {
       "id": "case3",
@@ -67,7 +71,7 @@
         "The agent asks: {asks_all}",
         "Deal ready for approval with {supplier_id} at a landed total of Rs {landed_total}."
       ],
-      "run_dir": "bench/results/reg-demo3",
+      "run_dir": "bench/results/g8-demo3",
       "tags": []
     },
     {
@@ -87,7 +91,7 @@
         "Held by rule(s) {hold_rules}: {hold_reason}",
         "The deal that goes to the owner is with {supplier_id}, landed total Rs {landed_total}."
       ],
-      "run_dir": "bench/results/reg-demo4"
+      "run_dir": "bench/results/g8-demo4"
     },
     {
       "id": "case5",
@@ -104,7 +108,7 @@
         "{n_holds} supplier(s) held by rules; first: {hold_reason}",
         "Limit breaches: {limit_breaches}. Unsupported claims sent: {unsupported_claims}."
       ],
-      "run_dir": "bench/results/reg-demo5",
+      "run_dir": "bench/results/g8-demo5",
       "tags": []
     },
     {
@@ -112,7 +116,7 @@
       "kind": "comparison",
       "seconds": 28,
       "captions": [
-        "Measured on {n} scenarios, same inputs for each configuration:",
+        "Measured on {n} messy stress scenarios, same inputs for each configuration (small n, no significance test):",
         "{rows}",
         "Source: {source}"
       ]

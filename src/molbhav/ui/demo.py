@@ -104,8 +104,13 @@ def build(storyboard: Path, out: Path, *, strict: bool = True) -> int:
     if total > MAX_SECONDS:
         raise SystemExit(f"storyboard is {total}s; limit is {MAX_SECONDS}s")
     run_dir = Path(sb["run_dir"])
-    sp = Path(sb.get("summary", ""))
-    summary = json.loads(sp.read_text()) if sp.is_file() else None
+    raw = sb.get("summary", "")
+    paths = [Path(x) for x in (raw if isinstance(raw, list) else [raw])]
+    parts = [json.loads(x.read_text()) for x in paths if x.is_file()]
+    summary = None
+    if parts and len(parts) == len(paths):  # several single-config summaries are merged into one comparison
+        summary = {"run_id": "+".join(x.get("run_id", "?") for x in parts),
+                   "by_config": {c: v for x in parts for c, v in (x.get("by_config") or {}).items()}}
     out.mkdir(parents=True, exist_ok=True)
     cues, t, problems, plan = [], 0.0, [], ["# Recording plan\n"]
     kinds: set[str] = set()
@@ -135,7 +140,7 @@ def build(storyboard: Path, out: Path, *, strict: bool = True) -> int:
             f = comparison(summary)
             if f is None:
                 note = "[MISSING summary.json]"
-            plan.append(f"- **{sc['id']}** ({sc['seconds']}s): show `{sb.get('summary')}` / SUMMARY.md")
+            plan.append(f"- **{sc['id']}** ({sc['seconds']}s): show the SUMMARY.md of {sb.get('summary')}")
         else:
             plan.append(f"- **{sc['id']}** ({sc['seconds']}s): title card")
         if note:

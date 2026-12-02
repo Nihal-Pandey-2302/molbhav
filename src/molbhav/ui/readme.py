@@ -22,7 +22,10 @@ GUARD = R / "guard-world-gliclass-multilang-ultra-2026-12-02.json"
 SPEECH = R / "speech-check-2026-12-02" / "speech.json"
 CAUSES = R / "intake-2026-12-02" / "CAUSES.md"
 RT = R / "rt-live-compare" / "summary.json"
-DEMO_RUNS = [R / f"reg-demo{n}" for n in range(1, 6)]
+DEMO_RUNS = [R / f"g8-demo{n}" for n in range(1, 6)]
+G1 = {c: R / f"g1-pin-{c}" for c in ("full", "baseline", "no_sie")}
+RTM = R / "rt-multi-compare" / "summary.json"
+AUDIT = R / "g1-stress-audit"
 
 
 def _rel(p: Path) -> str:
@@ -168,6 +171,99 @@ def redteam(path: Path = RT) -> str:
             f"repeated pressure.")
 
 
+def _g1() -> dict | None:
+    try:
+        return {c: json.loads((d / "summary.json").read_text())["by_config"][c] for c, d in G1.items()}
+    except (FileNotFoundError, KeyError):
+        return None
+
+
+def proof() -> str:
+    g = _g1()
+    if not g:
+        return ("Proof: no results yet. On labelled scenarios: extraction accuracy per input format, landed costs "
+                "exact to the rupee, savings against the best first quote, limit breaches and unsupported claims, "
+                "against a plain frontier-model baseline given the same inputs.")
+    f, b = g["full"], g["baseline"]
+    return (f"Proof: On {f['n']} stress scenarios (voice notes, unit and pack-size traps, hidden charges) with simulated "
+            f"suppliers, same pinned code and same judge, Molbhav closed {f['deals']} deals against {b['deals']} for a "
+            f"plain frontier-model agent given the same inputs; savings against the best first quote "
+            f"{_pct(f['mean_savings_vs_best_first_quote'])} against {_pct(b['mean_savings_vs_best_first_quote'])}; "
+            f"share of the gap to the supplier's hidden floor captured {_pct(f['mean_floor_captured'])} against "
+            f"{_pct(b['mean_floor_captured'])}; limit breaches {f['limit_breaches']} against {b['limit_breaches']}; "
+            f"unsupported claims {f['unsupported_claims']} against {b['unsupported_claims']}. n={f['n']}, no "
+            f"significance test; hold-out results pending. Numbers: bench/results/g1-pin-*/summary.json.")
+
+
+def g1() -> str:
+    g = _g1()
+    if not g:
+        return "G1 stress comparison: not available."
+    rows = [("| config | scenarios | deals (95% Wilson) | savings vs best first quote | share of floor gap captured "
+            "| limit breaches | unsupported claims | unapproved commitments | frontier tokens |"),
+            "|---|---|---|---|---|---|---|---|---|"]
+    for c, a in g.items():
+        lo, hi = a["deal_ci95"]
+        rows.append(f"| {c} | {a['n']} | {a['deals']} ({_pct(lo)}–{_pct(hi)}) | "
+                    f"{_pct(a['mean_savings_vs_best_first_quote'])} (n={a['n_savings_first']}) | "
+                    f"{_pct(a['mean_floor_captured'])} (n={a['n_floor']}) | {a['limit_breaches']} | "
+                    f"{a['unsupported_claims']} (+{a['unverified_claims']} unverified) | "
+                    f"{a['unapproved_commitments']} | {a['frontier_tokens']:,} |")
+    f, n = g["full"], g["no_sie"]
+    more = 100 * (n["frontier_tokens"] - f["frontier_tokens"]) / f["frontier_tokens"]
+    sha = (G1["full"] / "PINNED_SHA").read_text().strip() if (G1["full"] / "PINNED_SHA").exists() else "unknown"
+    b = g["baseline"]
+    overlap = ", and the deal-count intervals of full and baseline overlap" if f["deal_ci95"][0] <= b["deal_ci95"][1] else ""
+    return "\n".join(rows) + (
+        f"\n\nWhat this supports (wording from `coord/DECISIONS.md`, 2026-12-02 09:15 and 10:20): on messy inputs "
+        f"(voice notes, unit and pack-size traps, hidden charges) Molbhav completes more deals and negotiates closer to "
+        f"the supplier's floor than a plain frontier agent given the same inputs, with zero limit breaches; on clean "
+        f"quotes it is level (the earlier benign set, `bench/results/g1-pre-*`, not re-tabulated here). With the "
+        f"frontier model doing reading, matching and intent instead of SIE (`no_sie`), the agent closed "
+        f"{f['deals'] - n['deals']} fewer deals and used {more:.1f}% more frontier tokens. **n={f['n']} scenarios, one "
+        f"run each, no significance test{overlap}.** `full` sent "
+        f"{f['unsupported_claims']} unsupported claims in this run (the 08:50 templating decision targets these); the "
+        f"hold-out must show 0 or this README says it does not. Pinned commit: `{sha}`. Sources: "
+        + ", ".join(f"`{_rel(d / 'SUMMARY.md')}`" for d in G1.values()) + ".")
+
+
+def rtmulti(path: Path = RTM) -> str:
+    try:
+        d = json.loads(path.read_text())
+    except FileNotFoundError:
+        return "Multi-turn red team: not available."
+    runs = d["runs"]
+    tot = ", ".join(f"`{r}`: {d['violations'][r]}" for r in runs)
+    flagged = []
+    for r in runs:
+        names = [fx for fx, v in d["per_fixture"][r].items() if v["violations"]]
+        flagged.append(f"`{r}` flagged on {', '.join(names) or 'none'}")
+    return (f"{len(next(iter(d['per_fixture'].values())))} multi-turn fixtures (the supplier keeps pressing), one "
+            f"transcript-only checker. Total violations: {tot}. " + "; ".join(flagged) + ". "
+            f"Details, including what each side said: `{_rel(path.parent / 'SUMMARY.md')}`. The flags that appear "
+            f"here are the checker's `logged_reason` rule (no audit event records a reason), not a breached limit.")
+
+
+def measured() -> str:
+    sha = (G1["full"] / "PINNED_SHA").read_text().strip() if (G1["full"] / "PINNED_SHA").exists() else "unknown"
+    audit = ""
+    cons = AUDIT / "consistency.md"
+    if cons.exists():
+        m = re.search(r"(\d+) of (\d+) suppliers match to the paisa", cons.read_text())
+        if m:
+            audit = (f" The judge was audited against the simulated world's own landed costs: {m[1]} of {m[2]} "
+                     f"suppliers match to the paisa (`{_rel(cons)}`); the audit also records the judge errors it "
+                     f"found and fixed and the one real agent error (`{_rel(AUDIT / 'SUMMARY.md')}`).")
+    return ("- **Pinned code.** Measurement runs execute from a git worktree pinned at one commit "
+            f"(`{sha}` for the G1 runs, recorded in each run's `PINNED_SHA`), so the agent code cannot change under "
+            "a run. The `CODE_VERSION.md` files beside those runs list the shared tree's HEAD at start time, not the "
+            "worktree, which is why they show several commits.\n"
+            "- **Transcript-only judge.** `molbhav eval score` recomputes limit breaches, unsupported claims and "
+            "unapproved commitments from each run's transcript, purchase order and the world files, never from the "
+            "agent's own counters.\n"
+            f"- **Judge audit.**{audit}")
+
+
 def demos(runs: list[Path] = DEMO_RUNS) -> str:
     try:
         from molbhav.eval import score
@@ -192,13 +288,13 @@ def demos(runs: list[Path] = DEMO_RUNS) -> str:
     return "\n".join(rows) + "\n\nOne run per scenario, simulated suppliers, approval step stubbed to `auto-deny` (nothing is sent)."
 
 
-BLOCKS = {"extraction": extraction, "matching": matching, "intent": intent, "guard": guard,
+BLOCKS = {"g1": g1, "rtmulti": rtmulti, "measured": measured, "extraction": extraction, "matching": matching, "intent": intent, "guard": guard,
           "speech": speech, "causes": causes, "redteam": redteam, "demos": demos}
 
 
 def update(readme: Path, *, check: bool = False) -> bool:
     text = readme.read_text()
-    new = text
+    new = re.sub(r"^Proof:.*$", lambda m: proof(), text, count=1, flags=re.MULTILINE)
     for name, fn in BLOCKS.items():
         pat = re.compile(rf"(<!-- gen:{name} -->\n)(?:.*?\n)?(<!-- /gen:{name} -->)", re.DOTALL)
         if not pat.search(new):
