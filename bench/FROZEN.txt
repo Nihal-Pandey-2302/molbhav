@@ -339,3 +339,9 @@ reason: TOOLING change, judge logic unchanged: `molbhav eval score` now loads be
   228b24c7242fb14c2adf875b3f113f37619e7a003bdafd5df6ebfcd5882531b1  src/molbhav/eval/spend.py
   460971f3b1395eb8ac5d9cb39a4d6c3254b95d7a133761beb6263239f2ef2c91  src/molbhav/eval/stats.py
 changed: {"added": [], "removed": [], "changed": ["judge:src/molbhav/eval/score.py"]}
+
+== INFRASTRUCTURE RERUNS (no code or judge change) ==
+time: 2026-12-02 evening IST
+commit under test for every run below: d1aac41f15b55f9348e8f4e964a5f2288960fad3
+- final-demo2: first attempt hit the 19:46 SIE out-of-memory kill (stalled in client restart loops, no run.json); partial folder deleted and rerun. Second attempt read a PDF (D2-S10.pdf) that was missing from the committed read cache (kept as bench/results/final-demo2.read-cache-gap, a degraded read, not scored); 11 dev inputs missing from the cache were then read into it (bench/cache/reads) and demo2 rerun once more: bench/results/final-demo2.
+- g3-*: no infrastructure rerun was needed (no error row, no connection or read error in any hold-out run).
