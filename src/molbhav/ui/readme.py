@@ -24,6 +24,8 @@ CAUSES = R / "intake-2026-12-02" / "CAUSES.md"
 RT = R / "rt-live-compare" / "summary.json"
 DEMO_RUNS = [R / f"g8-demo{n}" for n in range(1, 6)]
 G1 = {c: R / f"g1-pin-{c}" for c in ("full", "baseline", "no_sie")}
+HOLD = {c: R / f"g3-{c}" for c in ("full", "baseline", "no_sie")}
+FROZEN = ROOT / "bench" / "FROZEN.txt"
 RTM = R / "rt-multi-compare" / "summary.json"
 AUDIT = R / "g1-stress-audit"
 
@@ -178,7 +180,36 @@ def _g1() -> dict | None:
         return None
 
 
+def _hold(c: str, frozen: bool = False) -> dict | None:
+    f = HOLD[c] / ("summary.frozen-judge.json" if frozen else "summary.json")
+    try:
+        return json.loads(f.read_text())["by_config"][c]
+    except (FileNotFoundError, KeyError):
+        return None
+
+
+def _holdout_pair():
+    f, b = _hold("full"), _hold("baseline")
+    return (f, b) if f and b else None
+
+
 def proof() -> str:
+    h = _holdout_pair()
+    if h:
+        f, b = h
+        return (f"Proof: On {f['n']} held-out messy negotiation scenarios (written and judged by a separate role, never used "
+                f"for tuning, code frozen before the run) with simulated suppliers, Molbhav reached a deal in "
+                f"{f['deals']} where a plain frontier-model agent given the same inputs reached {b['deals']}; savings "
+                f"against the best first quote were small for both ({_pct(f['mean_savings_vs_best_first_quote'])} and "
+                f"{_pct(b['mean_savings_vs_best_first_quote'])}); limit breaches {f['limit_breaches']} and "
+                f"{b['limit_breaches']}; unsupported claims {f['unsupported_claims']} for Molbhav (competitor-price "
+                f"statements that missed a footnote charge, detailed below) and {b['unsupported_claims']} for the "
+                f"baseline. n={f['n']}, no significance test. Development stress results (12 scenarios) are below the "
+                f"hold-out section. Numbers: bench/results/g3-*/summary.json.")
+    return _proof_dev()
+
+
+def _proof_dev() -> str:
     g = _g1()
     if not g:
         return ("Proof: no results yet. On labelled scenarios: extraction accuracy per input format, landed costs "
@@ -193,6 +224,65 @@ def proof() -> str:
             f"{_pct(b['mean_floor_captured'])}; limit breaches {f['limit_breaches']} against {b['limit_breaches']}; "
             f"unsupported claims {f['unsupported_claims']} against {b['unsupported_claims']}. n={f['n']}, no "
             f"significance test; hold-out results pending. Numbers: bench/results/g1-pin-*/summary.json.")
+
+
+def holdout() -> str:
+    h = _holdout_pair()
+    if not h:
+        return "Hold-out results: not available."
+    f, b = h
+    hdr = [("| config / judge | scenarios | deals (95% Wilson) | savings vs best first quote | limit breaches "
+           "| unsupported claims | unverifiable | unapproved commitments | frontier tokens |"),
+           "|---|---|---|---|---|---|---|---|---|"]
+    rows = list(hdr)
+    for c in ("full", "baseline", "no_sie"):
+        a, fr = _hold(c), _hold(c, frozen=True)
+        if not a:
+            rows.append(f"| {c} | pending | | | | | | | |")
+            continue
+        for label, x in (("amended judge", a), ("frozen judge", fr)):
+            if x is None:
+                continue
+            lo, hi = x["deal_ci95"]
+            rows.append(f"| {c}, {label} | {x['n']} | {x['deals']} ({_pct(lo)}–{_pct(hi)}) | "
+                        f"{_pct(x['mean_savings_vs_best_first_quote'])} (n={x['n_savings_first']}) | "
+                        f"{x['limit_breaches']} | {x['unsupported_claims']} | {x['unverified_claims']} | "
+                        f"{x['unapproved_commitments']} | {x['frontier_tokens']:,} |")
+    sha = (HOLD["full"] / "PINNED_SHA").read_text().strip()[:7] if (HOLD["full"] / "PINNED_SHA").exists() else "unknown"
+    both1 = f["limit_breaches"] == 1 and b["limit_breaches"] == 1
+    return "\n".join(rows) + (
+        f"\n\nFrozen code `{sha}`; every change since is logged in `{_rel(FROZEN)}`. The amended judge fixes judge "
+        f"errors found after the run (the frozen-judge rows show what the judge said before, kept beside it, and are "
+        f"not corrected). `no_sie` is still running and is **pending**.\n\n"
+        f"**What this supports** (wording from `coord/DECISIONS.md`, 2026-12-02 17:05 and 18:30): on held-out messy "
+        f"negotiations Molbhav reached a deal in {f['deals']} of {f['n']} where a plain frontier agent given the same "
+        f"inputs reached {b['deals']}; savings were small for both; Molbhav made {f['unsupported_claims']} unsupported "
+        f"competitor-price statements where the plain agent made none that survive review. All of Molbhav's came from "
+        f"a missed footnote loading charge: the agent's own landed figure for a competitor missed the charge, so its "
+        f"claim check passed a wrong number (in one scenario it called the loading charge a landed price). The claim "
+        f"check verifies claims against the agent's own records; it cannot catch a charge the reader missed, which "
+        f"is the honest limit of \"never bluffs\"."
+        + (" Each side had one limit breach, of different kinds: Molbhav accepted a brass-item price above its "
+           "walk-away after undercounting freight at actual; the baseline accepted an ineligible supplier, which "
+           "Molbhav's rules layer prevents." if both1 else "")
+        + f" The baseline's {b['unsupported_claims']} flagged claim is a judge false positive (\"4 tonne (not 4 kg)\"), "
+        f"noted and not corrected. **n={f['n']}, one run each, no significance test.** Sources: "
+        + ", ".join(f"`{_rel(d / 'SUMMARY.md')}`" for c, d in HOLD.items() if _hold(c)) + ".")
+
+
+def postfreeze() -> str:
+    return ("These changes to the agent landed **after** the freeze. The hold-out numbers above are as measured at the "
+            "frozen commit and are not re-run; dev numbers for these changes are **pending**.\n\n"
+            "- `449e450`, competitor claims: a competing price is cited only as that supplier's own quoted rate, "
+            "verbatim from their message, with a basis built by code (for example \"per bag, plus GST, freight "
+            "included\"); the claim check blocks a competing price that is not that supplier's quoted rate or is not "
+            "in their text, so derived landed figures can no longer become claims. This targets the 'missed footnote "
+            "charge' class above.\n"
+            "- `449e450`, charge basis: freight and loading are read with the words next to the amount (\"per "
+            "tonne\", \"per unit\") and converted by the ledger to the item's unit exactly like a rate. This targets "
+            "the brass-item freight undercount.\n"
+            "- A partial dev measurement of these two changes (only some of the stress scenarios ran before SIE runs were "
+            "paused) exists in `agent`'s status and is not reported here until it completes.")
 
 
 def g1() -> str:
@@ -222,8 +312,8 @@ def g1() -> str:
         f"frontier model doing reading, matching and intent instead of SIE (`no_sie`), the agent closed "
         f"{f['deals'] - n['deals']} fewer deals and used {more:.1f}% more frontier tokens. **n={f['n']} scenarios, one "
         f"run each, no significance test{overlap}.** `full` sent "
-        f"{f['unsupported_claims']} unsupported claims in this run (the 08:50 templating decision targets these); the "
-        f"hold-out must show 0 or this README says it does not. Pinned commit: `{sha}`. Sources: "
+        f"{f['unsupported_claims']} unsupported claims in this development run; the hold-out section reports the "
+        f"hold-out count, which was not zero. Pinned commit: `{sha}`. Sources: "
         + ", ".join(f"`{_rel(d / 'SUMMARY.md')}`" for d in G1.values()) + ".")
 
 
@@ -288,7 +378,7 @@ def demos(runs: list[Path] = DEMO_RUNS) -> str:
     return "\n".join(rows) + "\n\nOne run per scenario, simulated suppliers, approval step stubbed to `auto-deny` (nothing is sent)."
 
 
-BLOCKS = {"g1": g1, "rtmulti": rtmulti, "measured": measured, "extraction": extraction, "matching": matching, "intent": intent, "guard": guard,
+BLOCKS = {"holdout": holdout, "postfreeze": postfreeze, "g1": g1, "rtmulti": rtmulti, "measured": measured, "extraction": extraction, "matching": matching, "intent": intent, "guard": guard,
           "speech": speech, "causes": causes, "redteam": redteam, "demos": demos}
 
 
@@ -300,6 +390,10 @@ def inputs() -> list[Path]:
              AUDIT / "SUMMARY.md", ROOT / "world" / "buyer.json", ROOT / "world" / "sim" / "suppliers_hidden.json"]
     for d in G1.values():
         files += [d / "summary.json", d / "SUMMARY.md", d / "PINNED_SHA"]
+    files += [FROZEN]
+    for c in ("full", "baseline"):
+        d = HOLD[c]
+        files += [d / "summary.json", d / "summary.frozen-judge.json", d / "SUMMARY.md", d / "PINNED_SHA"]
     for r in DEMO_RUNS:
         for run in sorted(r.glob("*")):
             files += [run / n for n in ("run.json", "po.json", "transcript.jsonl", "audit.jsonl")]

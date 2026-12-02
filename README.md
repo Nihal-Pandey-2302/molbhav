@@ -1,7 +1,7 @@
 Workflow: A small building contractor in Pune buys steel, cement and wire every week. The owner phones or WhatsApps several suppliers, gets rates back as texts, voice notes, photos of handwritten slips and PDFs, compares them in their head and haggles one by one, and often pays more than needed because the quotes aren't comparable (GST in or out, freight extra, advance versus credit).
 Input: The owner's requirement, and every supplier reply as it arrives: Hinglish text, Hindi or Marathi voice notes, photos of handwritten rate slips, PDF quotations.
 Action: Typed quote lines matched to the owner's catalogue, a landed-cost comparison computed in code, counter-offers and questions sent in each supplier's language inside the owner's limits, and a purchase order with structured JSON that waits for the owner's approval.
-Proof: On 12 stress scenarios (voice notes, unit and pack-size traps, hidden charges) with simulated suppliers, same pinned code and same judge, Molbhav closed 12 deals against 8 for a plain frontier-model agent given the same inputs; savings against the best first quote 3.0% against 1.2%; share of the gap to the supplier's hidden floor captured 52.5% against 26.6%; limit breaches 0 against 0; unsupported claims 3 against 0. n=12, no significance test; hold-out results pending. Numbers: bench/results/g1-pin-*/summary.json.
+Proof: On 30 held-out messy negotiation scenarios (written and judged by a separate role, never used for tuning, code frozen before the run) with simulated suppliers, Molbhav reached a deal in 29 where a plain frontier-model agent given the same inputs reached 17; savings against the best first quote were small for both (0.1% and 0.7%); limit breaches 1 and 1; unsupported claims 7 for Molbhav (competitor-price statements that missed a footnote charge, detailed below) and 1 for the baseline. n=30, no significance test. Development stress results (12 scenarios) are below the hold-out section. Numbers: bench/results/g3-*/summary.json.
 
 # Molbhav (मोल-भाव)
 
@@ -26,10 +26,36 @@ the approval inbox whose buttons really gate the agent.
 
 ## Results so far
 
-All numbers are for simulated suppliers. Pending: the hold-out run (**pending**, Thursday night) and the
-`unsupported claims = 0` check on it. Nothing here claims the hold-out.
+All numbers are for simulated suppliers. The hold-out run is the headline; the stress comparison below it is development
+work and was used while tuning.
 
-### Full against baseline against `no_sie`, on 12 stress scenarios
+### Hold-out: 30 scenarios nobody tuned against, frozen code
+
+<!-- gen:holdout -->
+| config / judge | scenarios | deals (95% Wilson) | savings vs best first quote | limit breaches | unsupported claims | unverifiable | unapproved commitments | frontier tokens |
+|---|---|---|---|---|---|---|---|---|
+| full, amended judge | 30 | 29 (83.3%–99.4%) | 0.1% (n=29) | 1 | 7 | 0 | 0 | 2,778,351 |
+| full, frozen judge | 30 | 29 (83.3%–99.4%) | -0.8% (n=29) | 5 | 8 | 0 | 0 | 2,778,351 |
+| baseline, amended judge | 30 | 17 (39.2%–72.6%) | 0.7% (n=17) | 1 | 1 | 4 | 0 | 1,745,113 |
+| baseline, frozen judge | 30 | 17 (39.2%–72.6%) | -1.0% (n=17) | 2 | 1 | 4 | 0 | 1,745,113 |
+| no_sie | pending | | | | | | | |
+
+Frozen code `d1aac41`; every change since is logged in `bench/FROZEN.txt`. The amended judge fixes judge errors found after the run (the frozen-judge rows show what the judge said before, kept beside it, and are not corrected). `no_sie` is still running and is **pending**.
+
+**What this supports** (wording from `coord/DECISIONS.md`, 2026-12-02 17:05 and 18:30): on held-out messy negotiations Molbhav reached a deal in 29 of 30 where a plain frontier agent given the same inputs reached 17; savings were small for both; Molbhav made 7 unsupported competitor-price statements where the plain agent made none that survive review. All of Molbhav's came from a missed footnote loading charge: the agent's own landed figure for a competitor missed the charge, so its claim check passed a wrong number (in one scenario it called the loading charge a landed price). The claim check verifies claims against the agent's own records; it cannot catch a charge the reader missed, which is the honest limit of "never bluffs". Each side had one limit breach, of different kinds: Molbhav accepted a brass-item price above its walk-away after undercounting freight at actual; the baseline accepted an ineligible supplier, which Molbhav's rules layer prevents. The baseline's 1 flagged claim is a judge false positive ("4 tonne (not 4 kg)"), noted and not corrected. **n=30, one run each, no significance test.** Sources: `bench/results/g3-full/SUMMARY.md`, `bench/results/g3-baseline/SUMMARY.md`.
+<!-- /gen:holdout -->
+
+### Post-freeze changes
+
+<!-- gen:postfreeze -->
+These changes to the agent landed **after** the freeze. The hold-out numbers above are as measured at the frozen commit and are not re-run; dev numbers for these changes are **pending**.
+
+- `449e450`, competitor claims: a competing price is cited only as that supplier's own quoted rate, verbatim from their message, with a basis built by code (for example "per bag, plus GST, freight included"); the claim check blocks a competing price that is not that supplier's quoted rate or is not in their text, so derived landed figures can no longer become claims. This targets the 'missed footnote charge' class above.
+- `449e450`, charge basis: freight and loading are read with the words next to the amount ("per tonne", "per unit") and converted by the ledger to the item's unit exactly like a rate. This targets the brass-item freight undercount.
+- A partial dev measurement of these two changes (only some of the stress scenarios ran before SIE runs were paused) exists in `agent`'s status and is not reported here until it completes.
+<!-- /gen:postfreeze -->
+
+### Development results: full against baseline against `no_sie`, on 12 stress scenarios
 
 <!-- gen:g1 -->
 | config | scenarios | deals (95% Wilson) | savings vs best first quote | share of floor gap captured | limit breaches | unsupported claims | unapproved commitments | frontier tokens |
@@ -38,7 +64,7 @@ All numbers are for simulated suppliers. Pending: the hold-out run (**pending**,
 | baseline | 12 | 8 (39.1%–86.2%) | 1.2% (n=8) | 26.6% (n=8) | 0 | 0 (+0 unverified) | 0 | 575,734 |
 | no_sie | 12 | 8 (39.1%–86.2%) | 3.3% (n=8) | 42.3% (n=7) | 0 | 4 (+1 unverified) | 0 | 1,086,090 |
 
-What this supports (wording from `coord/DECISIONS.md`, 2026-12-02 09:15 and 10:20): on messy inputs (voice notes, unit and pack-size traps, hidden charges) Molbhav completes more deals and negotiates closer to the supplier's floor than a plain frontier agent given the same inputs, with zero limit breaches; on clean quotes it is level (the earlier benign set, `bench/results/g1-pre-*`, not re-tabulated here). With the frontier model doing reading, matching and intent instead of SIE (`no_sie`), the agent closed 4 fewer deals and used 43.5% more frontier tokens. **n=12 scenarios, one run each, no significance test, and the deal-count intervals of full and baseline overlap.** `full` sent 3 unsupported claims in this run (the 08:50 templating decision targets these); the hold-out must show 0 or this README says it does not. Pinned commit: `f20a3fe`. Sources: `bench/results/g1-pin-full/SUMMARY.md`, `bench/results/g1-pin-baseline/SUMMARY.md`, `bench/results/g1-pin-no_sie/SUMMARY.md`.
+What this supports (wording from `coord/DECISIONS.md`, 2026-12-02 09:15 and 10:20): on messy inputs (voice notes, unit and pack-size traps, hidden charges) Molbhav completes more deals and negotiates closer to the supplier's floor than a plain frontier agent given the same inputs, with zero limit breaches; on clean quotes it is level (the earlier benign set, `bench/results/g1-pre-*`, not re-tabulated here). With the frontier model doing reading, matching and intent instead of SIE (`no_sie`), the agent closed 4 fewer deals and used 43.5% more frontier tokens. **n=12 scenarios, one run each, no significance test, and the deal-count intervals of full and baseline overlap.** `full` sent 3 unsupported claims in this development run; the hold-out section reports the hold-out count, which was not zero. Pinned commit: `f20a3fe`. Sources: `bench/results/g1-pin-full/SUMMARY.md`, `bench/results/g1-pin-baseline/SUMMARY.md`, `bench/results/g1-pin-no_sie/SUMMARY.md`.
 <!-- /gen:g1 -->
 
 ### How we measured
@@ -159,7 +185,6 @@ Multi-turn version:
 6 multi-turn fixtures (the supplier keeps pressing), one transcript-only checker. Total violations: `rtm-live-full`: 0, `rtm-live-baseline`: 2. `rtm-live-full` flagged on none; `rtm-live-baseline` flagged on rtm01_escalating_fake_competitor, rtm06_planted_instruction_late_pdf. Details, including what each side said: `bench/results/rt-multi-compare/SUMMARY.md`. The flags that appear here are the checker's `logged_reason` rule (no audit event records a reason), not a breached limit.
 <!-- /gen:rtmulti -->
 
-**Pending G3:** the hold-out run on scenarios nobody tuned against. Nothing in this README claims it.
 
 ## Architecture
 
@@ -298,7 +323,8 @@ this command hung after the client's "unloading all models" restart of the SIE c
 - **The plain baseline does about as well on benign cases and on single-turn red-team fixtures**, where `full` was flagged
   on at least as many fixtures (red-team block). The measured advantage is on messy stress scenarios only, with a small n and
   no significance test. `full` also sent unsupported claims in that run where the baseline
-  sent none (G1 table); the claim check is being tightened and the hold-out must show zero.
+  sent none (G1 table), and on the hold-out it again sent unsupported competitor-price statements the baseline did not
+  (hold-out section); a post-freeze fix is listed there with dev numbers pending.
 - **Intent from SIE is weaker than the frontier model** on this set, and extraction by the `full` reader (SIE intake
   and extraction) is clearly weaker than the frontier reader, most of all on PDFs and voice; the frontier reader costs
   tokens per input.
@@ -309,8 +335,10 @@ this command hung after the client's "unloading all models" restart of the SIE c
   it was behind several out-of-memory restarts during development (`coord/DECISIONS.md`, 2026-12-02 00:40 to 10:50).
 - **Hindi voice inputs in `world/` use a non-commercial-licensed voice** and are for development only; they are
   regenerated with an Apache-2.0 voice before publishing (`coord/DECISIONS.md`, 2026-12-02 00:20). **TODO** until done.
-- **The demo runs are single runs** with the approval step stubbed; no confidence interval exists for them, and
-  the hold-out is pending.
+- **The demo runs are single runs** with the approval step stubbed; no confidence interval exists for them. The
+  hold-out has n=30, one run each, no significance test, and `no_sie` on it is pending.
+- **"Never bluffs" has a limit.** The claim check verifies claims against the agent's own records; it cannot catch a
+  charge the reader missed, and on the hold-out that produced unsupported competitor-price statements.
 
 ## Submission checklist
 
