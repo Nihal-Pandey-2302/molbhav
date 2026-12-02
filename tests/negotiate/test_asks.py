@@ -214,3 +214,11 @@ def test_the_amount_arriving_later_replaces_the_lower_bound():
     st, _d, _ = reply(st, svc, line=ql(freight="extra_actual", freight_amount=6000.0, n=3))
     th = st.threads["r-s1"]
     assert not th.lower_bound and th.landed.freight == 3000.0
+
+
+def test_kg_vs_tonne_unit_mismatch_is_asked_not_inferred():
+    st, svc = _setup()
+    # 60,000 labelled per kg is 60,000,000 per tonne: implausible; as a bare number it fits tonne
+    st, d, _ = reply(st, svc, line=ql(rate_unit="kg"))
+    assert "unit_band_mismatch" in d.rules and "rate_unit_inferred" not in d.rules
+    assert d.action == "ask"

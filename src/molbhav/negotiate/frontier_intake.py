@@ -61,10 +61,18 @@ class FrontierIntake:
         self._cache[m.msg_id] = d.get("lines", [])
         return m
 
-    def extract_text(self, m: InboundMessage, text: str) -> list[QuoteLine]:
+    def extract_text(self, m: InboundMessage, text: str,
+                     images: list[str] | None = None) -> list[QuoteLine]:
         """One frontier call on already-read text (the `full` config's field extraction). No
-        catalogue in the prompt: matching to the catalogue is sie's job in `full`."""
-        r = self.backend.complete(SYSTEM_FIELDS, [{"role": "user", "content": text}])
+        catalogue in the prompt: matching to the catalogue is sie's job in `full`. For a photo or
+        scanned PDF the image itself is attached and read alongside the (possibly garbled) OCR."""
+        if images:
+            r = self.backend.complete(
+                SYSTEM_FIELDS + "\nThe message is an image, attached. Read it directly; the OCR "
+                "text below may be garbled.", [{"role": "user", "content": f"OCR TEXT:\n{text}"}],
+                images=images)
+        else:
+            r = self.backend.complete(SYSTEM_FIELDS, [{"role": "user", "content": text}])
         self.tokens_in += r.tokens_in
         self.tokens_out += r.tokens_out
         mm = re.search(r"\{.*\}", r.text, re.DOTALL)

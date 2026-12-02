@@ -71,3 +71,9 @@ def test_savings_figures_are_on_the_same_basis(tmp_path):
     po = json.loads((out / "po.json").read_text())
     assert r.landed_total == po["total"] == round(po["lines"][0]["landed_per_unit"] * qty, 2)
     assert r.landed_total < r.best_first_quote_total  # a real saving, not a unit mismatch
+
+
+def test_run_json_records_the_code_that_produced_it(tmp_path):
+    _, out, _ = _run(tmp_path)
+    r = json.loads((out / "run.json").read_text())
+    assert len(r["code_commit"]) == 40 and isinstance(r["code_dirty"], bool)

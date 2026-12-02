@@ -200,9 +200,10 @@ def _step(state: State, event: Event, svc: Services):
                 "twice: owner decides", ["unknown_field"])), []
         return _ask(state, th, svc, ["which item and rate you are quoting, per unit"],
                     ["unknown_field"], [], ("reading",))
-    notes = _sanity(line, th, item, _qty_iu(state, item))
+    notes = _sanity(line, th, item, _qty_iu(state, item), limits)
     line = _merge(th.quote, line)
-    notes += _carry_over(line, m, th, w, item, limits)
+    notes += _carry_over(line, m, th, w, item, limits,
+                         infer_unit="unit_band_mismatch" not in notes)
     if line.qty is None and line.sku == req.sku:  # they are answering our enquiry for this qty
         line.qty, line.qty_unit = req.qty, req.unit  # type: ignore[assignment]
         notes.append("qty_from_enquiry")
@@ -275,7 +276,7 @@ def _step(state: State, event: Event, svc: Services):
     return _counter(state, th, svc, item, limits, ids, ql)
 
 
-def _sanity(line: QuoteLine, th: Thread, item: Item, qty_iu: float) -> list[str]:
+def _sanity(line: QuoteLine, th: Thread, item: Item, qty_iu: float, limits: Limits) -> list[str]:
     """Values a reader can mistake: a supplier quoting back a number *we* told them, or an amount
     that cannot be a loading or freight charge. Dropped (so asked about), never used."""
     notes: list[str] = []
@@ -284,6 +285,13 @@ def _sanity(line: QuoteLine, th: Thread, item: Item, qty_iu: float) -> list[str]
         if v is not None and any(abs(v - c) <= 0.01 for c in th.cited):
             setattr(line, f, None)
             notes.append(f"echo_dropped:{f}")
+    r = rate_in_item_unit(line, item)
+    if (r is not None and line.rate_unit != item.unit
+            and not IMPLAUSIBLE_BELOW <= r / limits.target <= IMPLAUSIBLE_ABOVE
+            and IMPLAUSIBLE_BELOW <= line.rate / limits.target <= IMPLAUSIBLE_ABOVE):
+        # "per kg" on a rate that only makes sense per item unit (or the reverse): a 1000x error
+        line.rate_unit = None
+        notes.append("unit_band_mismatch")
     for other in ("freight_amount", "loading_amount"):  # the rate read off a charge's number
         if line.rate is not None and line.rate == getattr(line, other):
             line.rate = None
@@ -323,14 +331,16 @@ SAME_AS_BEFORE = re.compile(r"same as before|as before|as usual|pehle jaisa|pehl
                             r"wahi (?:rate|terms)|jaisa pehle|पहले जैसा|आधी सारखं|पूर्वीसारखे", re.IGNORECASE)
 
 
-def _carry_over(line: QuoteLine, m, th: Thread, w: World, item: Item, limits: Limits) -> list[str]:
+def _carry_over(line: QuoteLine, m, th: Thread, w: World, item: Item, limits: Limits,
+                infer_unit: bool = True) -> list[str]:
     """Fill gaps a reasonable buyer would fill, and say so (returned rule ids go in the decision).
     - rate_unit: an unlabelled rate that only makes sense in the item's own unit (per-kg would be
       absurdly low against the owner's target) is read in that unit.
     - payment terms: "same as before" takes advance and credit from this supplier's last order.
     GST and freight are never inferred: the supplier must say."""
     notes: list[str] = []
-    if line.rate is not None and line.rate_unit is None and line.sku:
+    if (line.rate is not None and line.rate_unit is None and line.sku
+            and infer_unit):
         ratio = line.rate / limits.target
         if 0.4 <= ratio <= 2.5:
             line.rate_unit = item.unit

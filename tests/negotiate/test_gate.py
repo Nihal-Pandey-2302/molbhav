@@ -83,3 +83,24 @@ def test_judge_typing_replaces_the_simulator(tmp_path):
     _, out = _run(tmp_path, pre=pre)
     ins = [m for m in _tr(out) if m["dir"] == "in" and m["thread_id"] == "g-s1"]
     assert ins[0]["raw_text"].startswith("rate 59000") and ins[0]["read_by"] == "as_is"
+
+
+def test_runner_tells_the_intent_model_when_we_are_already_negotiating(tmp_path):
+    from molbhav.negotiate.stubs import StubIntake
+
+    seen = []
+
+    class Spy(StubIntake):
+        negotiating = None
+
+        def read(self, m):
+            seen.append(self.negotiating)
+            return m
+
+    world, req, sims = stub_world()
+    reg = {}
+    for s in sims.values():
+        s.registry = reg
+    run_scenario("stub", world, req, sims, Spy(reg), StubMatcher(), TemplateDrafter(),
+                 tmp_path / "o", "ng")
+    assert seen[0] is False and True in seen  # first replies: not yet; after our counter: yes

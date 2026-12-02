@@ -137,7 +137,9 @@ def run(args) -> int:
     tin, tout = tin + usage.get("in", 0), tout + usage.get("out", 0)
     if tin or tout:
         r.frontier_tokens_in, r.frontier_tokens_out = tin, tout
-        (out / "run.json").write_text(json.dumps(r.__dict__, indent=2, sort_keys=True))
+        d = json.loads((out / "run.json").read_text())  # keep code_commit and friends
+        d.update(frontier_tokens_in=tin, frontier_tokens_out=tout)
+        (out / "run.json").write_text(json.dumps(d, indent=2, sort_keys=True))
     print(f"{sid}: deal={r.deal} supplier={r.supplier_id} total={r.landed_total} "
           f"rounds={r.rounds} asks={r.asks} holds={r.holds} error={r.error!r} -> {out}")
     return 0 if not r.error else 1

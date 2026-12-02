@@ -23,6 +23,17 @@ from molbhav.store import Store
 MAX_TURNS = 40
 
 
+def _git(*args: str) -> str:
+    import subprocess
+    from pathlib import Path
+
+    try:
+        return subprocess.run(["git", *args], cwd=Path(__file__).resolve().parents[3],
+                              capture_output=True, text=True, timeout=20, check=False).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
 def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
@@ -115,6 +126,10 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
                 m = sims[o.supplier_id].reply(o, _now())
                 if m is None:
                     continue
+            th_ = state.threads.get(m.thread_id)
+            if hasattr(intake, "negotiating") and th_ is not None:
+                # sie's intent model reads a reply as a counter once we have asked for less
+                intake.negotiating = bool(th_.counters or th_.offer)
             try:
                 m = intake.read(m)
                 lines = [] if read_only else intake.extract(m)
@@ -175,7 +190,10 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
         state.pos = [asdict(po)]
     store.save_state(state.to_dict())
     store.export_audit_jsonl(out_dir / "audit.jsonl")
-    (out_dir / "run.json").write_text(json.dumps(asdict(res), indent=2, sort_keys=True))
+    run_d = asdict(res)
+    run_d.update(code_commit=_git("rev-parse", "HEAD"),
+                 code_dirty=bool(_git("status", "--porcelain", "--", "src", "tests")))
+    (out_dir / "run.json").write_text(json.dumps(run_d, indent=2, sort_keys=True))
     if po:
         (out_dir / "po.json").write_text(json.dumps(asdict(po), indent=2, ensure_ascii=False))
     (out_dir / "decisions.jsonl").write_text(

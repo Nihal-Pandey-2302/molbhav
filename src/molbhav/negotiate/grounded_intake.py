@@ -41,6 +41,61 @@ DATE_HINT = re.compile(r"\d|kal|aaj|parso|कल|आज|परसों|उद�
 NUM_FIELDS = ("qty", "rate", "freight_amount", "loading_amount", "advance_pct", "credit_days")
 
 
+_DEV = str.maketrans("०१२३४५६७८९", "0123456789")
+_DIGITS = re.compile(r"[0-9०-९][0-9०-९,]*(?:\.[0-9०-९]+)?")
+WORD_FIELDS = ("rate_unit", "qty_unit", "gst_included", "freight")
+
+
+def digit_stream(text: str) -> list[float]:
+    """Numbers written as digits (Latin or Devanagari); no number words."""
+    out = []
+    for t in _DIGITS.findall(text):
+        try:
+            out.append(float(t.translate(_DEV).replace(",", "")))
+        except ValueError:
+            pass
+    return out
+
+
+def is_image_input(m: InboundMessage) -> bool:
+    """A photo, or a PDF whose text layer is (nearly) empty so it was read by OCR."""
+    return m.kind == "photo" or (m.kind == "pdf" and len((m.text or "").strip()) < 200)
+
+
+def lenient(m: InboundMessage) -> bool:
+    """Voice, photo and scanned PDF: the reading itself is noisy, so grounding is by digits and
+    agreement, not by word cues. Typed text and text-layer PDFs keep the full check."""
+    return m.kind == "voice" or is_image_input(m)
+
+
+def ground_lenient(line: QuoteLine, text: str, other: QuoteLine | None) -> list[str]:
+    """Numbers must be in the digit stream; word fields (unit, GST flag, freight) survive only if
+    sie's rule reader says the same, otherwise they become unknown and are asked in writing."""
+    nums = digit_stream(text)
+    dropped: list[str] = []
+
+    def drop(f: str) -> None:
+        if getattr(line, f) is not None:
+            setattr(line, f, None)
+            dropped.append(f)
+
+    for f in NUM_FIELDS:
+        v = getattr(line, f)
+        if v is not None and not any(abs(float(v) - n) <= EPS for n in nums):
+            drop(f)
+    if line.gst_rate is not None and not any(abs(line.gst_rate * 100 - n) <= EPS for n in nums):
+        drop("gst_rate")
+    for f in WORD_FIELDS:
+        v = getattr(line, f)
+        if v is not None and (other is None or getattr(other, f) != v):
+            drop(f)
+    if line.rate is None:
+        drop("rate_unit")
+    if line.freight is None:
+        drop("freight_amount")
+    return dropped
+
+
 def _numbers(text: str) -> list[float]:
     from molbhav.intake.numbers import parse_numbers
 
@@ -124,14 +179,25 @@ class GroundedIntake:
     def tokens_out(self):
         return self.frontier.tokens_out
 
+    @property
+    def negotiating(self):
+        return getattr(self.sie, "negotiating", None)
+
+    @negotiating.setter
+    def negotiating(self, v):
+        self.sie.negotiating = v
+
     def read(self, m: InboundMessage) -> InboundMessage:
         return self.sie.read(m)
 
     def extract(self, m: InboundMessage) -> list[QuoteLine]:
         text = m.text or m.raw_text or ""
         rep: dict = {"dropped": [], "filled_from_sie": [], "disagreements": [], "errors": []}
+        noisy = lenient(m)
+        images = [m.raw_path] if is_image_input(m) and m.raw_path else None
         try:
-            lines = self.frontier.extract_text(m, text)
+            lines = (self.frontier.extract_text(m, text, images=images) if images
+                     else self.frontier.extract_text(m, text))
         except Exception as exc:  # noqa: BLE001  # frontier down or unparseable: sie is the fallback
             rep["errors"].append(f"frontier: {type(exc).__name__}: {exc}"[:200])
             lines = []
@@ -144,7 +210,13 @@ class GroundedIntake:
             m.intent = self.frontier.intents[m.msg_id]  # debug runs without sie's intent model
         for ln in lines:
             ln.sku = None  # matching stays with sie
-            rep["dropped"] += [f"{ln.quote_line_id}:{f}" for f in ground(ln, text)]
+            if noisy:
+                rep["dropped"] += [f"{ln.quote_line_id}:{f}" for f in
+                                   ground_lenient(ln, text, sie_lines[0] if sie_lines else None)]
+            else:
+                rep["dropped"] += [f"{ln.quote_line_id}:{f}" for f in ground(ln, text)]
+        rep["mode"] = "lenient" if noisy else "strict"
+        rep["image_read"] = bool(images)
         if not lines:
             lines = sie_lines
             rep["filled_from_sie"].append("all (frontier gave no line)")
@@ -155,6 +227,8 @@ class GroundedIntake:
                               "raw_item", "match_score", "match_margin"):
                     continue
                 a, b = getattr(f0, f.name), getattr(s0, f.name)
+                if noisy and f.name in WORD_FIELDS and a is None:
+                    continue  # unverified words are asked about, not filled from one reader
                 if a is None and b is not None:
                     setattr(f0, f.name, b)
                     rep["filled_from_sie"].append(f.name)

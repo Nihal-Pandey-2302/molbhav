@@ -40,10 +40,31 @@ class AnthropicBackend:
         self.client, self.model, self.effort = anthropic.Anthropic(), model, effort
         self.run_id, self.label = run_id, label
 
-    def complete(self, system: str, messages: list[dict]) -> Reply:
+    def complete(self, system: str, messages: list[dict], images: list[str] | None = None) -> Reply:
+        if images:  # the frontier reads the picture itself: attach it to the last user message
+            import base64
+            from pathlib import Path
+
+            blocks = []
+            for im in images:
+                data = base64.standard_b64encode(Path(im).read_bytes()).decode()
+                ext = Path(im).suffix.lower().lstrip(".")
+                if ext == "pdf":
+                    blocks.append({"type": "document", "source": {
+                        "type": "base64", "media_type": "application/pdf", "data": data}})
+                else:
+                    mt = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png",
+                          "webp": "image/webp"}.get(ext, "image/jpeg")
+                    blocks.append({"type": "image", "source": {
+                        "type": "base64", "media_type": mt, "data": data}})
+            last = messages[-1]
+            messages = [*messages[:-1], {"role": last["role"],
+                                         "content": [*blocks, {"type": "text",
+                                                               "text": last["content"]}]}]
         sp = _spend()
         if sp:
-            est = sum(len(m["content"]) for m in messages) // 3 + len(system) // 3
+            est = sum(len(m["content"]) if isinstance(m["content"], str) else 1500
+                      for m in messages) // 3 + len(system) // 3
             sp.check(self.model, est_in=est, est_out=2000)
         with self.client.messages.stream(
             model=self.model, max_tokens=8000, system=system, messages=messages,
@@ -68,9 +89,14 @@ class ClaudeCLIBackend:
     def __init__(self, model: str | None = "sonnet", run_id: str = "dev", label: str = "agent"):
         self.model, self.run_id, self.label = model, run_id, label
 
-    def complete(self, system: str, messages: list[dict]) -> Reply:
+    def complete(self, system: str, messages: list[dict], images: list[str] | None = None) -> Reply:
         convo = "\n\n".join(f"[{m['role'].upper()}]\n{m['content']}" for m in messages)
-        cmd = ["claude", "-p", "--output-format", "json", "--tools", "", "--system-prompt", system]
+        tools = ["--tools", ""]
+        if images:  # headless: let it Read exactly these image files, nothing else
+            convo += ("\n\nImage file(s) of the message, open them with the Read tool: "
+                      + ", ".join(images))
+            tools = ["--tools", "Read", "--allowedTools", "Read"]
+        cmd = ["claude", "-p", "--output-format", "json", *tools, "--system-prompt", system]
         if self.model:
             cmd += ["--model", self.model]
         p = subprocess.run(cmd, input=convo, capture_output=True, text=True, timeout=600,

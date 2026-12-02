@@ -127,3 +127,82 @@ def test_per_mt_grounds_as_tonne():
     ln = line(rate=56300.0, rate_unit="tonne", freight="included")
     d = ground(ln, "TMT Fe500D 10 mm Rs 56,300 per MT + 18% GST. Freight included.")
     assert "rate_unit" not in d and ln.rate_unit == "tonne"
+
+
+# ---- grounding by input type (DECISIONS 05:30)
+from molbhav.negotiate.grounded_intake import (
+    digit_stream,
+    ground_lenient,
+    is_image_input,
+    lenient,
+)
+
+GARBLED = "ज्गदम्ब आयरन TMT 12 55,350 / टन जीएसटी एक्सट्रा फ्राइट एक्स्ट्रा"  # OCR: digits ok, words not
+
+
+def _noisy_msg(kind="photo", text=GARBLED, path="/x/slip.jpg"):
+    return InboundMessage("m1", "t", "s", "t", kind, raw_path=path, text=text)
+
+
+def test_which_inputs_are_noisy_and_which_get_the_image():
+    assert lenient(_noisy_msg("photo")) and is_image_input(_noisy_msg("photo"))
+    assert lenient(_noisy_msg("voice", path="/x/a.ogg")) and not is_image_input(_noisy_msg("voice"))
+    assert is_image_input(_noisy_msg("pdf", text="short ocr"))  # scanned: tiny text layer
+    assert not lenient(_noisy_msg("pdf", text="x" * 400))  # text-layer PDF keeps full grounding
+    assert not lenient(_noisy_msg("text"))
+
+
+def test_digit_stream_has_digits_not_number_words():
+    assert digit_stream("रेट ६१,५०० और 55,350.50 per ton, दो सौ") == [61500.0, 55350.5]
+
+
+def test_noisy_numbers_are_grounded_against_digits_only():
+    ln = line(rate=55350.0, rate_unit="tonne", gst_included=False, freight="extra_actual",
+              credit_days=None)
+    sie = line(rate=55350.0, rate_unit="tonne", gst_included=False, freight="extra_actual")
+    assert ground_lenient(ln, GARBLED, sie) == []  # garbled words no longer cost correct fields
+    bad = line(rate=58000.0, credit_days=None)  # invented: 58,000 is not in the digits
+    assert "rate" in ground_lenient(bad, GARBLED, None)
+
+
+def test_word_fields_survive_only_if_both_readers_agree():
+    ln = line(rate=55350.0, rate_unit="tonne", gst_included=False, freight="included",
+              credit_days=None)
+    sie = line(rate=55350.0, rate_unit="kg", gst_included=False, freight=None, credit_days=None)
+    d = ground_lenient(ln, GARBLED, sie)
+    assert set(d) == {"rate_unit", "freight"} and ln.gst_included is False  # only GST agreed
+    alone = line(rate=55350.0, rate_unit="tonne", gst_included=False, credit_days=None)
+    assert "gst_included" in ground_lenient(alone, GARBLED, None)  # frontier alone: ask
+
+
+class RecordingFrontier:
+    def __init__(self, lines):
+        self.lines, self.images = lines, []
+
+    def complete(self, system, messages, images=None):
+        self.images.append(images)
+        return Reply(json.dumps({"intent": "quote", "lines": self.lines}), 100, 20)
+
+
+def test_photo_goes_to_the_frontier_as_an_image_and_noisy_grounding_applies():
+    world, _, _ = stub_world()
+    rec = RecordingFrontier([{"raw_item": "TMT 12", "rate": 55350, "rate_unit": "tonne",
+                              "gst_included": False, "freight": "extra_actual"}])
+    s = QuoteLine("sq", "s", "TMT", rate=55350.0, rate_unit="tonne", gst_included=False,
+                  freight="extra_actual")
+    gi = GroundedIntake(FakeSie([s]), FrontierIntake(rec, world.catalogue))
+    ln = gi.extract(_noisy_msg("photo"))[0]
+    assert rec.images == [["/x/slip.jpg"]] and gi.report["m1"]["mode"] == "lenient"
+    assert ln.rate == 55350.0 and ln.freight == "extra_actual" and gi.report["m1"]["image_read"]
+    rec2 = RecordingFrontier([{"raw_item": "x", "rate": 55350}])
+    gi2 = GroundedIntake(FakeSie([]), FrontierIntake(rec2, world.catalogue))
+    gi2.extract(_msg())  # typed text: no image, strict mode
+    assert rec2.images == [None] and gi2.report["m1"]["mode"] == "strict"
+
+
+def test_voice_has_no_image_but_noisy_grounding():
+    world, _, _ = stub_world()
+    rec = RecordingFrontier([{"raw_item": "x", "rate": 55350, "gst_included": True}])
+    gi = GroundedIntake(FakeSie([]), FrontierIntake(rec, world.catalogue))
+    ln = gi.extract(_noisy_msg("voice", path="/x/a.ogg"))[0]
+    assert rec.images == [None] and ln.rate == 55350.0 and ln.gst_included is None
