@@ -483,26 +483,51 @@ def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
     return state, _record(state, th, d), out
 
 
-def _cheaper_elsewhere(state: State, th: Thread) -> Thread | None:
-    """Another live thread with a firm, complete, lower landed price than this one."""
+def _floor_estimate(state: State, t: Thread, svc: Services) -> float | None:
+    """A lower bound on what thread `t` will cost, from what it has said so far (freight that
+    is not known yet counts as 0). None if its GST status or rate is unknown."""
+    q = t.quote
+    if q is None or q.sku is None or q.gst_included is None or q.rate is None or not q.rate_unit:
+        return None
+    probe = copy.copy(q)
+    probe.freight = probe.freight or "included"
+    if probe.freight in ("extra_actual", "extra_fixed") and probe.freight_amount is None:
+        probe.freight_amount = 0.0
+    lc = landed_cost(probe, svc.world.buyer, svc.world.catalogue[state.requirement.sku],
+                     state.today, allow_actual_freight=True)
+    return lc.total if lc.complete else None
+
+
+def _cheaper_elsewhere(state: State, th: Thread, svc: Services) -> Thread | None:
+    """Another live thread that is, or could still turn out to be, cheaper than this one: a firm
+    complete quote below ours, or a quote still missing an answer whose known part is already
+    below ours."""
     mine = th.landed.total if th.landed else None
-    live = [t for t in state.threads.values()
-            if t is not th and t.landed and t.landed.complete and not t.lower_bound
-            and t.status not in {"declined", "held", "handed_to_owner", "standby", "deal_ready"}
-            and mine is not None and t.landed.total < mine - 0.01]
-    return min(live, key=lambda t: t.landed.total) if live else None
+    if mine is None:
+        return None
+    best, best_v = None, None
+    for t in state.threads.values():
+        if t is th or t.status in {"declined", "held", "handed_to_owner", "standby", "deal_ready"}:
+            continue
+        if t.landed and t.landed.complete and not t.lower_bound:
+            v = t.landed.total
+        else:
+            v = _floor_estimate(state, t, svc)
+        if v is not None and v < mine - 0.01 and (best_v is None or v < best_v):
+            best, best_v = t, v
+    return best
 
 
 def _accept_or_standby(state, th, svc, why):
     """Do not commit to the first supplier inside the limits while a cheaper one is still being
     negotiated: park this one; `finalize` takes the best parked quote if nothing better lands."""
-    better = _cheaper_elsewhere(state, th)
+    better = _cheaper_elsewhere(state, th, svc)
     if better is None:
         return _accept(state, th, svc, why)
     th.status = "standby"
     d = Decision(th.thread_id, "wait",
-                 f"{why}; but {better.supplier_id} is cheaper "
-                 f"({better.landed.total:,.2f}) and still in play: this quote is kept in reserve",
+                 f"{why}; but {better.supplier_id} looks cheaper and is still in play: this "
+                 "quote is kept in reserve",
                  ["cheaper_elsewhere"], [th.quote.quote_line_id])
     return state, _record(state, th, d), []
 

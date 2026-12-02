@@ -211,3 +211,15 @@ def test_standby_is_taken_by_finalize_when_nothing_cheaper_closes():
     st, d, outs = finalize(st, svc)
     assert d.action == "accept_pending_approval" and st.done and st.po_supplier == "s1"
     assert any(o.purpose == "accept" for o in outs)
+
+
+def test_a_quote_still_missing_an_answer_but_already_cheaper_keeps_the_other_in_reserve():
+    """neg11-001 second run: S03 at 368 GST-included was waiting on its freight answer."""
+    st, svc = _setup()
+    cheap = _line(rate=48000.0, freight=None, supplier_id="s2", quote_line_id="q2")  # freight asked
+    st, d2, _ = _reply(st, svc, cheap, sid="s2")
+    assert d2.action == "ask"
+    st, d1, outs = _reply(st, svc, _line(rate=55000.0, quote_line_id="q1b"), sid="s1")
+    if d1.action == "counter":
+        st, d1, outs = _reply(st, svc, _line(rate=55000.0, quote_line_id="q1c"), sid="s1")
+    assert d1.action == "wait" and "cheaper_elsewhere" in d1.rules and not st.done and not outs
