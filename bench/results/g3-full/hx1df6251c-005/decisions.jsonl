@@ -1,0 +1,7 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "g3-full-S01", "supplier": "S01", "action": "counter", "reason": "their landed 72,377.07 > target 65,450.00; offer 1 of 3 at landed 62,832.00 = Rs 53,649.82 per tonne", "rules": ["qty_from_enquiry", "above_walk_away"]}
+{"step": 5, "thread": "g3-full-S06", "supplier": "S06", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya rate ka unit text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["delivery_date_from_need_by", "unknown_field"]}
+{"step": 6, "thread": "g3-full-S10", "supplier": "S10", "action": "hold", "reason": "order of about Rs 303,972 is large and this supplier has 0 past orders (minimum 2)", "rules": ["min_history_large_order"]}
+{"step": 7, "thread": "g3-full-S01", "supplier": "S01", "action": "counter", "reason": "their landed 68,512.27 > target 65,450.00; offer 2 of 3 at landed 65,450.00 = Rs 55,885.23 per tonne", "rules": []}
+{"step": 8, "thread": "g3-full-S06", "supplier": "S06", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["unknown_field"]}
+{"step": 9, "thread": "g3-full-S01", "supplier": "S01", "action": "accept_pending_approval", "reason": "our next offer 67,800.00 is not below their landed 66,404.20", "rules": []}

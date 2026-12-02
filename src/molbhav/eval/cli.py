@@ -151,6 +151,15 @@ def _holdout_check(a) -> int:
     return 1 if d else 0
 
 
+def _g3_failures(a) -> int:
+    from molbhav.eval import g3, run
+
+    out = run.RESULTS / a.run_id / "FAILURES.md"
+    out.write_text(g3.failure_list(a.run_id))
+    print(f"wrote {out}")
+    return 0
+
+
 def register(sub) -> None:
     p = sub.add_parser("eval", help="benchmark runs, scoring and spend")
     s = p.add_subparsers(dest="eval_cmd", required=True)
@@ -196,6 +205,9 @@ def register(sub) -> None:
     g.set_defaults(func=_g3)
     hc = s.add_parser("holdout-check", help="hold-out count, overlap with dev, read-cache coverage")
     hc.set_defaults(func=_holdout_check)
+    gf = s.add_parser("g3-failures", help="failure list for a scored run")
+    gf.add_argument("run_id")
+    gf.set_defaults(func=_g3_failures)
     sc = s.add_parser("score", help="regenerate SUMMARY.md for a run id")
     sc.add_argument("run_id")
     sc.set_defaults(func=_score)

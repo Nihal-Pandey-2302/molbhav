@@ -1,0 +1,59 @@
+{
+  "po_id": "g3-full-po1",
+  "supplier_id": "S10",
+  "lines": [
+    {
+      "sku": "CEM-AMBUJA-PPC",
+      "qty": 300,
+      "unit": "bag",
+      "rate": 345.8,
+      "supplier_rate": 345.8,
+      "rate_unit": "bag",
+      "landed_per_unit": 404.98,
+      "landed_total": 121494.0,
+      "trail": [
+        "rate 345.80 per bag",
+        "GST 18% extra: gst = 345.80 x 0.18 = 62.24",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 345.80 + 62.24 + 0 + 0 = 408.04",
+        "credit 15 days on balance: -(408.04 x 1 x 0.015 x 15/30) = -3.06",
+        "landed = 408.04 + (-3.06) = 404.98"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S10-CEM-AMBUJA-PPC-r3-q1",
+        "supplier_id": "S10",
+        "raw_item": "Ambuja PPC cement 50 kg bag",
+        "sku": "CEM-AMBUJA-PPC",
+        "match_score": 0.7310397575247224,
+        "match_margin": 0.512904768841137,
+        "qty": 50.0,
+        "qty_unit": "kg",
+        "rate": 345.8,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "Raj Infra Supplies",
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 121494.0,
+  "advance_pct": 0.0,
+  "credit_days": 15,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

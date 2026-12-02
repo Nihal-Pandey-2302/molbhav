@@ -1,0 +1,23 @@
+{
+  "approvals_requested": 1,
+  "asks": 3,
+  "best_first_quote_total": 126033.0,
+  "code_commit": "d1aac41f15b55f9348e8f4e964a5f2288960fad3",
+  "code_dirty": false,
+  "config": "full",
+  "cost_usd": 0.0,
+  "deal": true,
+  "error": "",
+  "frontier_tokens_in": 90836,
+  "frontier_tokens_out": 2900,
+  "holds": 0,
+  "landed_total": 126300.0,
+  "limit_breaches": 0,
+  "rounds": 9,
+  "run_id": "g3-full",
+  "scenario_id": "sx259c0b62-002",
+  "sie_calls": {},
+  "supplier_id": "S10",
+  "unsupported_claims": 0,
+  "wall_s": 473.54
+}

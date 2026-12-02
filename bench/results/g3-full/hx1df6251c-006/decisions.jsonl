@@ -1,0 +1,10 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "g3-full-S05", "supplier": "S05", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya rate ka unit text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["qty_from_enquiry", "delivery_date_from_need_by", "unknown_field"]}
+{"step": 4, "thread": "g3-full-S07", "supplier": "S07", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 5, "thread": "g3-full-S05", "supplier": "S05", "action": "counter", "reason": "their landed 10,643.22 > target 9,650.00; offer 1 of 3 at landed 9,264.00 = Rs 1,958.42 per tonne", "rules": ["above_walk_away"]}
+{"step": 6, "thread": "g3-full-S07", "supplier": "S07", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya rate text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["unverified_rate"]}
+{"step": 7, "thread": "g3-full-S05", "supplier": "S05", "action": "counter", "reason": "their landed 10,406.70 > target 9,650.00; offer 2 of 3 at landed 9,650.00 = Rs 2,040.03 per tonne", "rules": ["above_walk_away"]}
+{"step": 8, "thread": "g3-full-S07", "supplier": "S07", "action": "counter", "reason": "their landed 10,687.80 > target 9,650.00; offer 1 of 3 at landed 9,264.00 = Rs 1,947.44 per tonne", "rules": ["delivery_date_from_need_by", "above_walk_away"]}
+{"step": 9, "thread": "g3-full-S05", "supplier": "S05", "action": "counter", "reason": "their landed 10,170.19 > target 9,650.00; offer 3 of 3 at landed 10,000.00 = Rs 2,114.01 per tonne", "rules": []}
+{"step": 10, "thread": "g3-full-S07", "supplier": "S07", "action": "ask", "reason": "needed before pricing: which item and rate you are quoting, per unit", "rules": ["unknown_field"]}
+{"step": 11, "thread": "g3-full-S05", "supplier": "S05", "action": "accept_pending_approval", "reason": "after 3 counters, landed 9,697.16 is within walk-away 10,350.00", "rules": []}

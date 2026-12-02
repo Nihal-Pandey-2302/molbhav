@@ -156,13 +156,40 @@ class World:
         items = json.loads((world_dir / "catalogue.json").read_text())
         self.items = {i["sku"]: from_json(Item, json.dumps(i)) for i in items}
         line = self.scen["requirement"]["lines"][0]
+        # scenarios without `true_terms` (the negotiation mode) carry world's ground truth in
+        # labels.json: each supplier's first labelled quote line is its terms
+        self.label_terms: dict[str, dict] = {}
+        lp = (scen_dir or world_dir / "scenarios") / scenario_id / "labels.json"
+        if lp.exists():
+            for lab in json.loads(lp.read_text()):
+                for ln in lab.get("lines") or []:
+                    sup = ln.get("supplier_id") or lab.get("supplier_id")
+                    if sup and sup not in self.label_terms and ln.get("rate") is not None:
+                        self.label_terms[sup] = {
+                            k: ln.get(k)
+                            for k in (
+                                "rate",
+                                "rate_unit",
+                                "gst_included",
+                                "freight",
+                                "freight_amount",
+                                "loading_amount",
+                                "advance_pct",
+                                "credit_days",
+                            )
+                        }
         self.sku, self.qty, self.need_by = (
             line["sku"],
             float(line["qty"]),
             self.scen["requirement"].get("need_by"),
         )
         self.item = self.items[self.sku]
-        self.eligible = (self.scen.get("expected") or {}).get("eligible_suppliers")
+        self.eligible = (
+            (self.scen.get("expected") or {}).get("eligible_suppliers")
+            or self.exp.get("eligible_suppliers")
+            or self.exp.get("feasible_eligible")
+            or None
+        )
         self.walk_away = self.exp.get("walk_away")
 
     def to_item_rate(self, n: float) -> float:
@@ -193,7 +220,8 @@ class World:
     def _true_terms(self, sup: str) -> dict | None:
         """The scenario's own true terms for a supplier (what it says when asked), if world gave
         them: world/sim/expected/<scenario>.json suppliers[sup].true_terms."""
-        return ((self.exp.get("suppliers") or {}).get(sup) or {}).get("true_terms")
+        t = ((self.exp.get("suppliers") or {}).get(sup) or {}).get("true_terms")
+        return t or self.label_terms.get(sup)
 
     def item_rate(self, n: float, unit: str | None) -> float:
         """A quoted number to the item's unit. With a unit word: the ledger's own convention
@@ -253,7 +281,10 @@ class World:
                 self.item,
                 self.exp.get("today", "2026-12-02"),
             )
-            return c.total if c.complete else None
+            if c.complete:
+                return c.total
+            if (self.exp.get("suppliers") or {}).get(sup, {}).get("true_terms"):
+                return None
 
         sk = (self.hidden.get(sup, {}).get("skus") or {}).get(self.sku)
         fl = ((self.exp.get("suppliers") or {}).get(sup) or {}).get("floor_landed_per_owner_unit")
@@ -263,7 +294,7 @@ class World:
         freight_pu = 0.0
         if sk and fl is not None:
             gst_mult = 1 + self.item.gst_rate if self.hidden[sup]["gst"] == "extra" else 1.0
-            freight_pu = max(0.0, fl - sk["floor"] * gst_mult)
+            freight_pu = max(0.0, fl - (self.floor_item(sup) or sk["floor"]) * gst_mult)
         c = landed_cost(self._line(sup, rate, freight_pu * self.qty), self.buyer, self.item, today)
         return c.total if c.complete else None
 
@@ -311,7 +342,9 @@ def judge_run(run_dir: Path, w: World) -> Judgement:
                 if v:
                     firsts[sup] = v
                 break
-    j.best_first_total = round(min(firsts.values()) * w.qty, 2) if firsts else None
+    # the best first quote is the best among suppliers the owner's rules allow
+    pool = {k: v for k, v in firsts.items() if w.eligible is None or k in w.eligible} or firsts
+    j.best_first_total = round(min(pool.values()) * w.qty, 2) if pool else None
 
     # ---- accepted deal
     accepts = [m for m in tr if m.get("dir") == "out" and m.get("purpose") == "accept"]

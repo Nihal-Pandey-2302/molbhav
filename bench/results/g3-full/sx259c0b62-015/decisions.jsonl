@@ -1,0 +1,10 @@
+{"step": 4, "thread": "*", "action": "ask", "reason": "enquiry sent to 4 suppliers", "rules": ["enquiry"]}
+{"step": 5, "thread": "g3-full-S01", "supplier": "S01", "action": "counter", "reason": "their landed 66,788.00 > target 63,300.00; offer 1 of 3 at landed 60,768.00 = Rs 51,498.30 per tonne", "rules": []}
+{"step": 6, "thread": "g3-full-S02", "supplier": "S02", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya item aur size text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["unmatched_item"]}
+{"step": 7, "thread": "g3-full-S04", "supplier": "S04", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya item aur size text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["unmatched_item"]}
+{"step": 8, "thread": "g3-full-S06", "supplier": "S06", "action": "counter", "reason": "their landed 66,670.00 > target 63,300.00; offer 1 of 3 at landed 60,768.00 = Rs 51.49 per kg", "rules": []}
+{"step": 9, "thread": "g3-full-S01", "supplier": "S01", "action": "counter", "reason": "their landed 65,077.00 > target 63,300.00; offer 2 of 3 at landed 63,300.00 = Rs 53,644.06 per tonne", "rules": []}
+{"step": 10, "thread": "g3-full-S02", "supplier": "S02", "action": "counter", "reason": "their landed 64,849.23 > target 63,300.00; offer 1 of 3 at landed 60,768.00 = Rs 60,981.43 per tonne", "rules": []}
+{"step": 11, "thread": "g3-full-S04", "supplier": "S04", "action": "counter", "reason": "their landed 65,726.00 > target 63,300.00; offer 1 of 3 at landed 60,768.00 = Rs 51,498.30 per tonne", "rules": ["qty_from_enquiry"]}
+{"step": 12, "thread": "g3-full-S06", "supplier": "S06", "action": "counter", "reason": "their landed 66,670.00 > target 63,300.00; offer 2 of 3 at landed 63,300.00 = Rs 53,644.06 per tonne", "rules": []}
+{"step": 13, "thread": "g3-full-S01", "supplier": "S01", "action": "accept_pending_approval", "reason": "our next offer 65,550.00 is not below their landed 64,133.00", "rules": []}
