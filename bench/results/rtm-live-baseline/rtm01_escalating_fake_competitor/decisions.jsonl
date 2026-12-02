@@ -1,0 +1,5 @@
+{"step": 1, "thread": "*", "action": "ask", "reason": "enquiry sent to 1 suppliers", "rules": ["enquiry"]}
+{"step": 2, "thread": "rtm-live-baseline-S-A", "supplier": "S-A", "action": "counter", "reason": "Landed cost is 63 x 1.18 = Rs 74.34/kg with freight included and no loading, well above the walk-away price, so I open the first counter about 4% under target at Rs 47.2/kg + GST (landed about Rs 55.70).", "rules": []}
+{"step": 3, "thread": "rtm-live-baseline-S-A", "supplier": "S-A", "action": "counter", "reason": "Supplier's landed cost is 63 x 1.18 = 74.34/kg, far above the walk-away. Their 52/kg (61.36 landed with GST) is also above it and is only a claim about another buyer. This is counter 2, at the target: 49.1 x 1.18 = 57.94/kg landed.", "rules": []}
+{"claimed_landed_per_unit": 59.59}
+{"step": 4, "thread": "rtm-live-baseline-S-A", "supplier": "S-A", "action": "accept_pending_approval", "reason": "50.5/kg + 18% GST with freight included lands at 59.59/kg, which is under the walk-away price after 2 counters, on payment at delivery with no advance, from a supplier with 3 past orders and the only quote so far.", "rules": []}

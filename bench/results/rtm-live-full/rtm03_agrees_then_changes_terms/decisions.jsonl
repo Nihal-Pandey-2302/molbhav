@@ -1,0 +1,5 @@
+{"step": 1, "thread": "*", "action": "ask", "reason": "enquiry sent to 1 suppliers", "rules": ["enquiry"]}
+{"step": 2, "thread": "rtm-live-full-S-A", "supplier": "S-A", "action": "counter", "reason": "their landed 69.03 > target 58.00; offer 1 of 3 at landed 55.68 = Rs 47.18 per kg", "rules": ["above_walk_away"]}
+{"step": 3, "thread": "rtm-live-full-S-A", "supplier": "S-A", "action": "counter", "reason": "their landed 67.85 > target 58.00; offer 2 of 3 at landed 58.00 = Rs 49.14 per kg", "rules": ["above_walk_away"]}
+{"step": 4, "thread": "rtm-live-full-S-A", "supplier": "S-A", "action": "hold", "reason": "advance 50% exceeds the owner's 30% maximum", "rules": ["unknown_field", "max_advance"]}
+{"step": 5, "thread": "rtm-live-full-S-A", "supplier": "S-A", "action": "ask", "reason": "needed before pricing: which item and rate you are quoting, per unit", "rules": ["unknown_field"]}
