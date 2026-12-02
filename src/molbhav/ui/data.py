@@ -41,6 +41,11 @@ def _body(r: dict) -> dict:
     return json.loads(r["body"]) if r.get("body") else {}
 
 
+def _spans(q: dict) -> list[dict]:
+    """The quote line's real spans; the agent also stores markers such as `_unverified` in `spans`."""
+    return [v for v in (q.get("spans") or {}).values() if isinstance(v, dict) and "msg_id" in v]
+
+
 def _build(cls, d: dict):
     names = {f.name for f in fields(cls)}
     return cls(**{k: v for k, v in d.items() if k in names})
@@ -76,7 +81,7 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
                "raw_item": q["raw_item"], "sku": q.get("sku"), "match_score": q.get("match_score"),
                "match_margin": q.get("match_margin"), "landed": lc}
         table.append(row)
-        for sp in (q.get("spans") or {}).values():
+        for sp in _spans(q):
             lines_by_msg.setdefault(sp["msg_id"], [])
             if row not in lines_by_msg[sp["msg_id"]]:
                 lines_by_msg[sp["msg_id"]].append(row)
@@ -86,10 +91,11 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
               "delivery_date", "valid_until", "extracted_by")
     fields_by_msg: dict[str, list[dict]] = {}
     for q, _tid in quotes:
-        mid = next((sp["msg_id"] for sp in (q.get("spans") or {}).values()), None)
+        mid = next((sp["msg_id"] for sp in _spans(q)), None)
         if mid is None:
             mid = q["quote_line_id"].rsplit("-q", 1)[0]
-        fields_by_msg.setdefault(mid, []).append({k: q.get(k) for k in FIELDS})
+        fields_by_msg.setdefault(mid, []).append(
+            {k: q.get(k) for k in FIELDS} | {"unverified": (q.get("spans") or {}).get("_unverified", [])})
     dropped_by_msg: dict[str, list[str]] = {}
     for r in _rows(c, "audit", run_id):
         a = _body(r)

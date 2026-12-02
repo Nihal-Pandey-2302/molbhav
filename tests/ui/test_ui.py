@@ -107,3 +107,10 @@ def test_table_shows_latest_quote_and_accepted_po_line():
                         "lines": [{"sku": "A", "landed_per_unit": 85.0, "trail": ["t"]}]}])
     assert len(rows) == 1 and rows[0]["first_total"] == 100.0
     assert rows[0]["landed"]["total"] == 85.0 and rows[0]["accepted"]
+
+
+def test_spans_may_hold_markers_not_spans():
+    from molbhav.ui.data import _spans
+
+    q = {"spans": {"rate": {"msg_id": "m1", "start": 0, "end": 1, "text": "x"}, "_unverified": ["rate"]}}
+    assert [s["msg_id"] for s in _spans(q)] == ["m1"] and _spans({"spans": {"_unverified": ["rate"]}}) == []

@@ -34,8 +34,8 @@ function media(m){if(!m.raw_path)return null;const u='/media?path='+encodeURICom
  if(m.kind==='pdf')return el('a',{href:u,target:'_blank'},'open PDF');return null}
 const LBL={sie_whisper:'SIE Whisper transcript',sie_ocr:'SIE OCR text',sie_docling:'SIE docling text',as_is:'text as sent',frontier:'frontier reading',human:'typed by a person'};
 const NAMES={rate:'rate',rate_unit:'per',qty:'qty',qty_unit:'unit',gst_included:'GST in rate',gst_rate:'GST rate',freight:'freight',freight_amount:'freight ₹',loading_amount:'loading ₹',advance_pct:'advance %',credit_days:'credit days',delivery_date:'delivery',valid_until:'valid until'};
-function fieldsLine(t){const parts=[];for(const[k,n]of Object.entries(NAMES)){const v=t[k];if(v!==null&&v!==undefined)parts.push(n+' '+v)}
- return el('div',{},el('b',{},t.raw_item||'(no item)'),' → ',t.sku||'UNMATCHED',t.match_score!=null?' ('+Number(t.match_score).toFixed(2)+')':'',' · ',parts.length?parts.join(', '):el('span',{class:'nr'},'no rate or terms read, so the agent asks'))}
+function fieldsLine(t){const parts=[];for(const u of t.unverified||[])parts.push(el('span',{class:'nr'},(NAMES[u]||u)+' read but not confirmed in the text, dropped'));for(const[k,n]of Object.entries(NAMES)){const v=t[k];if(v!==null&&v!==undefined)parts.push(n+' '+v)}
+ return el('div',{},el('b',{},t.raw_item||'(no item)'),' → ',t.sku||'UNMATCHED',t.match_score!=null?' ('+Number(t.match_score).toFixed(2)+')':'',' · ',parts.length?parts.flatMap((p,i)=>i?[', ',p]:[p]):el('span',{class:'nr'},'no rate or terms read, so the agent asks'))}
 function readBox(m){const d=el('div',{class:'rd'});
  if(m.kind!=='text'&&m.text)d.append(el('div',{},el('b',{},LBL[m.read_by]||m.read_by||'reader'),': '),el('div',{class:'sie'},m.text));
  const by=[...new Set((m.typed_fields||[]).map(t=>t.extracted_by))];

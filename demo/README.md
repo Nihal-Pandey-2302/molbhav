@@ -27,7 +27,7 @@ The brief states no video length or format (open item in `coord/NEEDS-USER.md`);
 
 ## Dry-run recorder
 
-`uv run python demo/record.py` replays one run folder (default `bench/results/g8-demo1`, scene `case1`) on the screen in one
+`uv run python demo/record.py` replays one run folder (default `bench/results/final-demo1`, scene `case1`) on the screen in one
 headless Chrome at 5 frames a second, burns in the storyboard's captions with ffmpeg, and writes `demo/out/demo1-dryrun.mp4`
 (about 45 s, git-ignored). It copies the run first, so the Approve click never touches the original, and no agent is running,
 so approving releases nothing (the video says so). It replays a finished run: threads are not shown arriving live.

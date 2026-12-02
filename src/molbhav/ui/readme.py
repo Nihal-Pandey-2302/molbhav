@@ -22,7 +22,7 @@ GUARD = R / "guard-world-gliclass-multilang-ultra-2026-12-02.json"
 SPEECH = R / "speech-check-2026-12-02" / "speech.json"
 CAUSES = R / "intake-2026-12-02" / "CAUSES.md"
 RT = R / "rt-live-compare" / "summary.json"
-DEMO_RUNS = [R / f"g8-demo{n}" for n in range(1, 6)]
+DEMO_RUNS = [R / f"final-demo{n}" for n in range(1, 6)]
 G1 = {c: R / f"g1-pin-{c}" for c in ("full", "baseline", "no_sie")}
 HOLD = {c: R / f"g3-{c}" for c in ("full", "baseline", "no_sie")}
 FROZEN = ROOT / "bench" / "FROZEN.txt"
@@ -376,7 +376,7 @@ def demos(runs: list[Path] = DEMO_RUNS) -> str:
         rows.append(f"| {run['scenario_id']} | {run['deal']} | {lt} | {_pct(sc['savings_vs_best_first_quote'])} | "
                     f"{run['asks']} | {run['holds']} | {run['limit_breaches']} | {run['unsupported_claims']} "
                     f"| `{_rel(dirs[0])}/` |")
-    return "\n".join(rows) + "\n\nOne run per scenario, simulated suppliers, approval step stubbed to `auto-deny` (nothing is sent)."
+    return "\n".join(rows) + "\n\nOne run per scenario at the frozen commit, simulated suppliers, approval step stubbed to `auto-deny` (nothing is sent)."
 
 
 BLOCKS = {"holdout": holdout, "postfreeze": postfreeze, "g1": g1, "rtmulti": rtmulti, "measured": measured, "extraction": extraction, "matching": matching, "intent": intent, "guard": guard,
@@ -396,7 +396,7 @@ def inputs() -> list[Path]:
         d = HOLD[c]
         files += [d / "summary.json", d / "summary.frozen-judge.json", d / "SUMMARY.md", d / "PINNED_SHA"]
     for r in DEMO_RUNS:
-        for run in sorted(r.glob("*")):
+        for run in sorted(x for x in r.glob("*") if x.is_dir()):
             files += [run / n for n in ("run.json", "po.json", "transcript.jsonl", "audit.jsonl")]
     return files
 
