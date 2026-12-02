@@ -65,3 +65,60 @@ def test_usage_lines_carry_run_tags_and_cache_flag(tmp_path, monkeypatch):
     assert rec["run_id"] == "run-7" and rec["scenario"] == "demo1"
     assert rec["cached"] is True and rec["model"].startswith("openai/whisper")
     assert rec["call"] == "extract" and rec["est_cost_usd"] == 0.0
+
+
+def _fake_memory(monkeypatch, used_gb):
+    state = {"used": used_gb, "restarts": 0}
+    monkeypatch.setattr(
+        client, "server_memory", lambda: (state["used"] * client.GB, 14 * client.GB)
+    )
+
+    def restart():
+        state["restarts"] += 1
+        state["used"] = 0.5
+
+    monkeypatch.setattr(client, "restart_server", restart)
+    return state
+
+
+def test_heavy_call_that_does_not_fit_unloads_everything_first(monkeypatch):
+    st = _fake_memory(monkeypatch, 11.6)  # the four light models resident
+    with client.sie_lock("PaddlePaddle/PaddleOCR-VL-1.5:transformers"):
+        pass
+    assert st["restarts"] == 1
+
+
+def test_call_that_fits_does_not_restart(monkeypatch):
+    st = _fake_memory(monkeypatch, 2.0)
+    with client.sie_lock("openai/whisper-large-v3-turbo"):
+        pass
+    assert st["restarts"] == 0
+
+
+def test_light_call_that_does_not_fit_steps_up_and_unloads(monkeypatch):
+    st = _fake_memory(monkeypatch, 11.0)
+    with client.sie_lock("BAAI/bge-m3"):
+        pass
+    assert st["restarts"] == 1
+
+
+def test_recently_used_model_needs_no_new_memory(monkeypatch):
+    st = _fake_memory(monkeypatch, 11.6)
+    client._last_used["BAAI/bge-m3"] = client.time.time()
+    with client.sie_lock("BAAI/bge-m3"):
+        pass
+    assert st["restarts"] == 0
+
+
+def test_refuses_when_it_cannot_fit_even_when_empty(monkeypatch):
+    _fake_memory(monkeypatch, 11.6)
+    monkeypatch.setattr(client, "restart_server", lambda: None)  # memory stays high
+    with pytest.raises(client.ServerMemoryError), client.sie_lock("openai/whisper-large-v3-turbo"):
+        pass
+
+
+def test_batch_hold_still_makes_room_per_model(monkeypatch):
+    st = _fake_memory(monkeypatch, 10.5)  # e.g. whisper resident during a fill pass
+    with client.exclusive(), client.sie_lock("PaddlePaddle/PaddleOCR-VL-1.5:transformers"):
+        pass
+    assert st["restarts"] == 1

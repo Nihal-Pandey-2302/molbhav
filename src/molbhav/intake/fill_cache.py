@@ -10,7 +10,6 @@ Run: uv run python -m molbhav.intake.fill_cache [--no-restart] [--root world/sce
 from __future__ import annotations
 
 import json
-import subprocess
 import sys
 import time
 from datetime import date
@@ -19,7 +18,7 @@ from pathlib import Path
 from molbhav.contracts import InboundMessage
 from molbhav.intake.read import cache_key, read_ex
 from molbhav.sie import Sie
-from molbhav.sie.client import exclusive
+from molbhav.sie.client import exclusive, restart_server
 
 KIND_OF = {
     ".ogg": "voice", ".wav": "voice", ".mp3": "voice", ".opus": "voice", ".m4a": "voice",
@@ -35,18 +34,6 @@ def collect(root: Path) -> list[tuple[str, Path]]:
         if p.is_file() and "inputs" in p.parts and p.suffix.lower() in KIND_OF
     ]
     return sorted(files, key=lambda kp: ORDER[kp[0]])
-
-
-def restart_server(container: str = "precedent-sie") -> None:
-    subprocess.run(["docker", "restart", container], check=True, capture_output=True)
-    s = Sie()
-    for _ in range(60):
-        try:
-            s.list_models()
-            return
-        except Exception:  # noqa: BLE001 - server still starting
-            time.sleep(5)
-    raise RuntimeError("SIE server did not come back after restart")
 
 
 def main(argv: list[str]) -> None:

@@ -14,6 +14,7 @@ import fcntl
 import json
 import os
 import re
+import subprocess
 import threading
 import time
 from pathlib import Path
@@ -52,45 +53,141 @@ def _load_dotenv_key() -> str | None:
 
 HEAVY_PREFIXES = ("openai/whisper", "PaddlePaddle/PaddleOCR", "docling")
 LOCK_PATH = Path(os.environ.get("SIE_HEAVY_LOCK", "bench/.locks/sie-heavy.lock"))
+CONTAINER = os.environ.get("SIE_CONTAINER", "precedent-sie")
+GB = 1024**3
+HEADROOM = 1.5 * GB
+# Memory a model needs while loading and running, with the load spike (measured: whisper alone
+# took the container to ~10 GB; bge-m3, the reranker, gliclass and gliner2 together sit at ~11.6 GB).
+NEED_GB = {"openai/whisper": 10.0, "PaddlePaddle/PaddleOCR": 4.0, "docling": 3.0}
+LIGHT_NEED_GB = 3.0
+RECENT_S = 120.0  # a model this process used in the last 2 minutes is assumed still loaded
 _held = threading.local()  # this thread already holds the exclusive lock (re-entrancy)
+_last_used: dict[str, float] = {}
+
+
+class ServerMemoryError(RuntimeError):
+    """The model cannot fit in the SIE container even when it is empty."""
 
 
 def is_heavy(model: str) -> bool:
     return model.startswith(HEAVY_PREFIXES)
 
 
+def need_bytes(model: str) -> float:
+    """What this call may add to the container: 0 if this process used the model very recently
+    (it is probably resident), otherwise the model's load cost."""
+    if time.time() - _last_used.get(model, 0.0) < RECENT_S:
+        return 0.0
+    for prefix, gb in NEED_GB.items():
+        if model.startswith(prefix):
+            return gb * GB
+    return LIGHT_NEED_GB * GB
+
+
+def server_memory() -> tuple[float, float] | None:
+    """(used, limit) in bytes for the SIE container from its cgroup, or None if unreadable.
+    `used` is anonymous plus kernel memory: page cache is reclaimable and does not cause OOM."""
+    try:
+        cid = subprocess.run(["docker", "inspect", "-f", "{{.Id}}", CONTAINER],
+                             capture_output=True, text=True, timeout=10, check=True).stdout.strip()  # fmt: skip
+        d = Path(f"/sys/fs/cgroup/system.slice/docker-{cid}.scope")
+        limit = float((d / "memory.max").read_text())
+        stat = dict(ln.split() for ln in (d / "memory.stat").read_text().splitlines())
+        return float(stat["anon"]) + float(stat["kernel"]), limit
+    except (OSError, subprocess.SubprocessError, KeyError, ValueError):
+        return None
+
+
+def fits(model: str) -> bool:
+    mem = server_memory()
+    return True if mem is None else mem[0] + need_bytes(model) + HEADROOM <= mem[1]
+
+
+def restart_server(wait_s: float = 180.0) -> None:
+    """Unload everything by restarting the SIE container (the server has no unload call, and its
+    own memory monitor measures the host's RAM, not the container's limit). Weights stay on the
+    volume, so models reload on demand. Only call this while holding the lock exclusively."""
+    print(f"[sie] unloading all models: restarting {CONTAINER}", flush=True)
+    subprocess.run(["docker", "restart", CONTAINER], check=True, capture_output=True, timeout=120)
+    t0 = time.time()
+    while time.time() - t0 < wait_s:
+        try:
+            httpx.get(f"{base_url()}/v1/models", timeout=5).raise_for_status()
+            return
+        except (httpx.HTTPError, OSError):
+            time.sleep(3)
+    raise RuntimeError(f"{CONTAINER} did not come back within {wait_s:.0f}s")
+
+
+def _make_room(model: str) -> None:
+    """Called with the lock held exclusively: if `model` does not fit, unload everything; if it
+    still does not fit on an empty server, refuse."""
+    if fits(model):
+        return
+    restart_server()
+    _last_used.clear()  # nothing is resident any more
+    if not fits(model):
+        mem = server_memory()
+        free = f"{(mem[1] - mem[0]) / GB:.1f} GB free after a restart" if mem else "no room"
+        raise ServerMemoryError(
+            f"{model} needs ~{need_bytes(model) / GB:.1f} GB but the SIE container has {free}"
+        )
+
+
+def _flock(f, ex: bool, model: str | None, timeout_s: float) -> None:
+    t0, last = time.time(), 0.0
+    while True:
+        try:
+            fcntl.flock(f, (fcntl.LOCK_EX if ex else fcntl.LOCK_SH) | fcntl.LOCK_NB)
+            return
+        except BlockingIOError:
+            if time.time() - t0 > timeout_s:
+                raise TimeoutError(f"waited {timeout_s:.0f}s for {LOCK_PATH}") from None
+            if time.time() - last > 30:
+                print(
+                    f"[sie] waiting for the SIE lock ({model}), {time.time() - t0:.0f}s", flush=True
+                )
+                last = time.time()
+            time.sleep(1)
+
+
 @contextlib.contextmanager
 def sie_lock(model: str | None = None, *, exclusive: bool | None = None, timeout_s: float = 3600.0):
-    """Reader/writer lock across every process on this machine.
+    """Reader/writer lock across every process on this machine, plus memory admission.
 
     whisper (~10 GB resident), PaddleOCR-VL and docling take it exclusively; every other model
-    takes it shared, so light calls run together but never alongside a heavy load (two heavy
-    loads, or a heavy load on top of resident models, OOM the 14 GB container). Re-entrant for a
+    takes it shared, so light calls run together but never alongside a heavy load. Under the lock,
+    a call that would not fit in the container's memory first unloads everything (restart; for a
+    shared caller this means stepping up to the exclusive lock, so no other call is in flight) and
+    is refused with ServerMemoryError if it does not fit even on an empty server. Re-entrant for a
     thread that already holds it exclusively (see `exclusive()`).
     """
     ex = is_heavy(model or "") if exclusive is None else exclusive
-    if getattr(_held, "ex", 0):
+    if getattr(_held, "ex", 0):  # already exclusive (a batch hold): still make room for this model
+        if model:
+            _make_room(model)
+            _last_used[model] = time.time()
         yield
         return
     LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
     with LOCK_PATH.open("a") as f:
-        t0, last = time.time(), 0.0
         while True:
-            try:
-                fcntl.flock(f, (fcntl.LOCK_EX if ex else fcntl.LOCK_SH) | fcntl.LOCK_NB)
+            _flock(f, ex, model, timeout_s)
+            if exclusive is True and model is None:  # an explicit batch hold: no admission
                 break
-            except BlockingIOError:
-                if time.time() - t0 > timeout_s:
-                    raise TimeoutError(f"waited {timeout_s:.0f}s for {LOCK_PATH}") from None
-                if time.time() - last > 30:
-                    print(
-                        f"[sie] waiting for the SIE lock ({model}), {time.time() - t0:.0f}s",
-                        flush=True,
-                    )
-                    last = time.time()
-                time.sleep(1)
+            if ex:
+                _make_room(model or "")
+                break
+            if fits(model or ""):
+                break
+            fcntl.flock(f, fcntl.LOCK_UN)  # a shared call that does not fit: step up and unload
+            _flock(f, True, model, timeout_s)
+            _make_room(model or "")
+            fcntl.flock(f, fcntl.LOCK_UN)
         if ex:
             _held.ex = 1
+        if model:
+            _last_used[model] = time.time()
         try:
             yield
         finally:
