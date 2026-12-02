@@ -102,3 +102,22 @@ def test_category_brand_and_cement_grade():
     assert spec_compatible(am, "अंबुजा सिमेंट", b) and not spec_compatible(ut, "अंबुजा सिमेंट", b)
     assert not spec_compatible(tmt, "ultratech ppc cement", b)
     assert cement_grade("ultratech opc 53 bag") == "OPC53" and cement_grade("पीपीसी") == "PPC"
+
+
+def test_catalogue_embeddings_are_cached_by_content(tmp_path, monkeypatch):
+    monkeypatch.setenv("MOLBHAV_EMBED_CACHE", str(tmp_path / "emb"))
+
+    class Counting(Fake):
+        calls = 0
+
+        def encode(self, model, texts, **kw):
+            if not isinstance(texts, str):
+                Counting.calls += 1
+            return super().encode(model, texts, **kw)
+
+    Matcher(CAT, Counting())
+    Matcher(CAT, Counting())
+    assert Counting.calls == 1  # second Matcher read the file
+    edited = [*CAT[:-1], Item("CEM-X", "Cement X", "bag", 0.28, ["x cement"])]
+    Matcher(edited, Counting())
+    assert Counting.calls == 2  # a changed catalogue is re-embedded

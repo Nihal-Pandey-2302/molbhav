@@ -60,6 +60,7 @@ HEADROOM = 1.5 * GB
 # took the container to ~10 GB; bge-m3, the reranker, gliclass and gliner2 together sit at ~11.6 GB).
 NEED_GB = {"openai/whisper": 10.0, "PaddlePaddle/PaddleOCR": 4.0, "docling": 3.0}
 LIGHT_NEED_GB = 3.0
+BATCH = int(os.environ.get("SIE_CLIENT_BATCH", "16"))
 RECENT_S = 120.0  # a model this process used in the last 2 minutes is assumed still loaded
 _held = threading.local()  # this thread already holds the exclusive lock (re-entrancy)
 _last_used: dict[str, float] = {}
@@ -284,6 +285,18 @@ class Sie:
             }
         )
 
+    def _chunked(self, call, model: str, items: list, **kw) -> tuple[list, int | None]:
+        """Call in batches of BATCH items: the server's peak memory grows with the batch (40 short
+        texts took the container to 11 GB). Returns (results in order, summed credits)."""
+        out, credits = [], None
+        for i in range(0, len(items), BATCH):
+            with sie_lock(model):
+                res = self._retry(call, model, items[i : i + BATCH], **kw)
+            out.extend(res if isinstance(res, list) else [res])
+            c = _credits(res)
+            credits = (credits or 0) + c if c is not None else credits
+        return out, credits
+
     def _retry(self, fn, *args, tries: int = 6, **kw):
         """The server evicts and reloads models under its memory cap; a call that lands while its
         model is (un)loading fails with a transient error. Wait and retry those only."""
@@ -319,9 +332,13 @@ class Sie:
             }.items()
             if v is not None
         }
-        with sie_lock(model):
-            res = self._retry(self._c.encode, model, items, **kw)
-        self._meter("encode", model, 1 if single else len(texts), t0, res)
+        if single:
+            with sie_lock(model):
+                res = self._retry(self._c.encode, model, items, **kw)
+            self._meter("encode", model, 1, t0, res)
+        else:
+            res, credits = self._chunked(self._c.encode, model, items, **kw)
+            self._meter("encode", model, len(texts), t0, None, credits=credits)
         return res
 
     def score(self, model: str, query: str, texts: list[str], *, instruction=None):
@@ -361,9 +378,13 @@ class Sie:
             }.items()
             if v is not None
         }
-        with sie_lock(model):
-            res = self._retry(self._c.extract, model, items, **kw)
-        self._meter("extract", model, 1 if single else len(texts), t0, res, labels=labels)
+        if single:
+            with sie_lock(model):
+                res = self._retry(self._c.extract, model, items, **kw)
+            self._meter("extract", model, 1, t0, res, labels=labels)
+        else:
+            res, credits = self._chunked(self._c.extract, model, items, **kw)
+            self._meter("extract", model, len(texts), t0, None, credits=credits, labels=labels)
         return res
 
     def extract_item(

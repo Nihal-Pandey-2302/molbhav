@@ -6,8 +6,12 @@ conservative guess because the dev labels hold no out-of-catalogue items.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
+import os
 import re
+from pathlib import Path
 
 import numpy as np
 
@@ -133,9 +137,25 @@ class Matcher:
         self.docs: list[tuple[str, str]] = [
             (i.sku, t) for i in catalogue for t in [i.name, *i.aliases]
         ]
-        res = self.s.encode(EMBED, [d for _, d in self.docs], output_types=["dense"])
-        m = np.array([r["dense"] for r in res], dtype=np.float32)
+        m = self._doc_embeddings([d for _, d in self.docs])
         self.vecs = m / np.linalg.norm(m, axis=1, keepdims=True)
+
+    def _doc_embeddings(self, docs: list[str]) -> np.ndarray:
+        """The catalogue is static: embed it once per (model, catalogue text) and reuse the file.
+        Key = hash of the model id and every name and alias, so any catalogue edit re-embeds."""
+        root = os.environ.get("MOLBHAV_EMBED_CACHE", "bench/cache/embeddings")
+        path = None
+        if root != "off":
+            key = hashlib.sha256(json.dumps([EMBED, docs], ensure_ascii=False).encode()).hexdigest()
+            path = Path(root) / f"{key[:32]}.npy"
+            if path.exists():
+                return np.load(path)
+        res = self.s.encode(EMBED, docs, output_types=["dense"])
+        m = np.array([r["dense"] for r in res], dtype=np.float32)
+        if path is not None:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            np.save(path, m)
+        return m
 
     def match(self, raw_item: str) -> MatchResult:
         q = self.s.encode(EMBED, raw_item, output_types=["dense"], is_query=True)["dense"]
