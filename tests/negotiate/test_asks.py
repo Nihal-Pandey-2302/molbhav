@@ -222,3 +222,31 @@ def test_kg_vs_tonne_unit_mismatch_is_asked_not_inferred():
     st, d, _ = reply(st, svc, line=ql(rate_unit="kg"))
     assert "unit_band_mismatch" in d.rules and "rate_unit_inferred" not in d.rules
     assert d.action == "ask"
+
+
+def test_no_advance_is_not_a_request_for_an_advance():
+    from molbhav.negotiate.engine import _advance_requested as req
+
+    assert req("Advance bhejo abhi") and req("please send advance payment")
+    assert not req("जी, रेट 381 रुपये प्रति बैग है। कोई अग्रिम राशि नहीं लगेगी")
+    assert not req("advance ki zaroorat nahi, payment on delivery") and not req("no advance")
+    assert not req("advance 0%") and not req("advance nako, delivery var payment")
+
+
+def test_within_target_still_gets_one_try_below_their_price_then_accepts():
+    st, svc = _setup()
+    st, d1, _outs = reply(st, svc, line=ql(rate=50000.0))  # landed 59,000 < target 66,000
+    assert d1.action == "counter" and "open_below_quote" in d1.rules
+    assert st.threads["r-s1"].offer.landed == round(st.threads["r-s1"].landed.total * 0.96, 2)
+    st, d2, _ = reply(st, svc, line=ql(rate=50000.0, n=2))  # they hold their price
+    assert d2.action == "accept_pending_approval" and st.done
+
+
+def test_a_supplier_accepting_our_lower_offer_is_priced_at_that_offer():
+    st, svc = _setup()
+    st, _d1, _ = reply(st, svc, line=ql(rate=50000.0))
+    m = InboundMessage("m9", "r-s1", "s1", "t", "text", raw_text="theek hai", text="theek hai",
+                       intent="accept")
+    st, d2, _ = step(st, Event("reply", m, []), svc)
+    assert d2.action == "accept_pending_approval"
+    assert st.threads["r-s1"].quote.rate < 50000.0

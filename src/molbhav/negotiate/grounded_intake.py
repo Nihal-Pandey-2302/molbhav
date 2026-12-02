@@ -26,7 +26,7 @@ UNIT_WORDS = {
 GST_WORD = re.compile(r"gst|g\.s\.t|जीएसटी|जी\.एस\.टी|tax|टॅक्स|टैक्स", re.IGNORECASE)
 GST_IN = re.compile(
     r"includ|incl|inclusive|सहित|धरून|धरलेला|समेत|शामिल|सामील|समाविष्ट|समावेश|samavesh|samaavesh|"
-    r"samavisht|sahit|dharun|shamil|shaamil|with gst|all[- ]in", re.IGNORECASE)
+    r"samavisht|sahit|dharun|dharla|dharle|dharlel|shamil|shaamil|with gst|all[- ]in", re.IGNORECASE)
 GST_OUT = re.compile(
     r"extra|alag|अलग|वेगळ|vegla|vegle|vegali|vegal|plus|\+|separate|ऊपर|upar|additional|exclusive|excl",
     re.IGNORECASE)

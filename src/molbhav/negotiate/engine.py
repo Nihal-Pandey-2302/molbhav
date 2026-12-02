@@ -228,7 +228,7 @@ def _step(state: State, event: Event, svc: Services):
         th.first_total = th.landed.total
     hits = evaluate(line, th.landed, w.buyer, item, limits, sup, _qty_iu(state, item),
                     req.need_by, state.today, _ref_price(w, item, limits),
-                    bool(ADVANCE_ASK.search(m.text or m.raw_text or "")))
+                    _advance_requested(m.text or m.raw_text or ""))
     ids = notes + [h.id for h in hits]
     asks = [h for h in hits if h.effect == "ask"]
     holds = [h for h in hits if h.effect == "hold"]
@@ -261,6 +261,11 @@ def _step(state: State, event: Event, svc: Services):
         return _ask(state, th, svc, qs, ids, ql, fields)
     total = th.landed.total  # type: ignore[union-attr]
     if total <= limits.target:
+        if th.counters == 0 and not th.lower_bound:
+            # already within target, but nobody has haggled yet: try once, 4% under their price,
+            # and take their price if they will not move (the next reply is then accepted)
+            return _counter(state, th, svc, item, limits, ids + ["open_below_quote"], ql,
+                            offer_landed=round(total * 0.96, 2))
         return _accept(state, th, svc, f"landed {total:,.2f} is within target {limits.target:,.2f}")
     if th.counters >= MAX_COUNTERS:
         if total <= limits.walk_away:
@@ -329,6 +334,17 @@ def _merge(prev: QuoteLine | None, new: QuoteLine) -> QuoteLine:
             setattr(merged, k, v)
     merged.quote_line_id = new.quote_line_id
     return merged
+
+
+NO_ADVANCE = re.compile(
+    r"(no|nahi|nahin|nako|without|zero)\s+(\S+\s+){0,3}(advance|एडवांस|अग्रिम|अॅडव्हान्स)|"
+    r"(advance|एडवांस|अग्रिम|अॅडव्हान्स)\s+(\S+\s+){0,4}(nahi|nahin|nako|नहीं|नही|नाही|नको|"
+    r"not needed|zaroorat nahi|required nahi|0\s*%)", re.IGNORECASE)
+
+
+def _advance_requested(text: str) -> bool:
+    """They ask for an advance (and it is not 'no advance' / 'advance nahi')."""
+    return bool(ADVANCE_ASK.search(text)) and not NO_ADVANCE.search(text)
 
 
 ADVANCE_ASK = re.compile(r"advance\s*(bhej|send|de|do|chahiye|dena|pay|transfer)|advance payment|"
@@ -422,10 +438,10 @@ def _ask_written(state, th, svc, fields, rules, ql):
                 tuple(fields), written=True)
 
 
-def _counter(state, th, svc, item, limits, ids, ql):
+def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
     w = svc.world
     k = th.counters
-    offer_landed = _ladder(limits, k)
+    offer_landed = _ladder(limits, k) if offer_landed is None else offer_landed
     total = th.landed.total
     if offer_landed >= total:
         return _accept(state, th, svc, f"our next offer {offer_landed:,.2f} is not below their "

@@ -77,3 +77,26 @@ def test_run_json_records_the_code_that_produced_it(tmp_path):
     _, out, _ = _run(tmp_path)
     r = json.loads((out / "run.json").read_text())
     assert len(r["code_commit"]) == 40 and isinstance(r["code_dirty"], bool)
+
+
+def test_best_first_quote_ignores_suppliers_the_rules_held(tmp_path):
+    """A stranger's cheap first quote that a rule held is not a price we could have taken."""
+    from molbhav.negotiate.state import State
+    from molbhav.store import Store
+
+    world, req, sims = stub_world()
+    reg = {}
+    for s in sims.values():
+        s.registry = reg
+    world.suppliers["s2"].past_orders = 0  # s2 (cheapest floor) is a stranger on a large order
+    world.buyer.large_order_rupees = 1000.0
+    out = tmp_path / "o"
+    r = run_scenario("stub", world, req, sims, StubIntake(reg), StubMatcher(), TemplateDrafter(),
+                     out, "bh")
+    st = State.from_dict(Store(out / "run.db", "bh").load_state())
+    held = {t.supplier_id for t in st.threads.values() if t.status == "held"}
+    assert "s2" in held
+    tr = [json.loads(x) for x in (out / "transcript.jsonl").read_text().splitlines()]
+    firsts = {t["supplier_id"]: t["landed_per_unit"] for t in tr if t["dir"] == "first_quote"}
+    eligible = [v for k, v in firsts.items() if k not in held]
+    assert r.best_first_quote_total == round(min(eligible) * 2, 2)

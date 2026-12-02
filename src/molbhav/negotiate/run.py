@@ -181,7 +181,10 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
     po = _finish(state, world, req, res, approve, store, pending, out_dir, audit, today,
                  approval_timeout_s)
     res.wall_s = round(time.time() - t0, 2)
-    firsts = [t.first_total for t in state.threads.values() if t.first_total]
+    # best first quote among suppliers the owner's rules allowed: a held stranger's price is not
+    # one we could have taken
+    firsts = [t.first_total for t in state.threads.values()
+              if t.first_total and t.status != "held"]
     # same basis as landed_total: the whole requirement (all of req.qty), GST included
     item = world.catalogue[req.sku]
     qty_iu = req.qty * (1 if req.unit == item.unit else item.to_unit[req.unit])
