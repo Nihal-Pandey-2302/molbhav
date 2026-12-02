@@ -144,7 +144,7 @@ def test_aggregate_and_render(tmp_path):
     mk(tmp_path, "S01", tr=GOOD_TR, po=po())
     mk(tmp_path, "S02", tr=GOOD_TR[:2])
     (tmp_path / "buyer.json").write_text(json.dumps(BUYER))
-    s = score.score_dir(root, tmp_path / "buyer.json", tmp_path / "floors.json")
+    s = score.score_dir(root, tmp_path / "buyer.json", tmp_path / "floors.json", world_dir=None)
     a = s["by_config"]["full"]
     assert (a["n"], a["deals"], a["limit_breaches"]) == (2, 1, 0)
     md = (root / "SUMMARY.md").read_text()
@@ -174,6 +174,7 @@ def test_run_is_resumable_and_refuses_over_cap(tmp_path, monkeypatch):
         "runner": fake,
         "buyer_path": tmp_path / "b.json",
         "floors_path": tmp_path / "f.json",
+        "world_dir": None,
     }
     d = run.run("full", "dev", **kw)
     assert calls == ["S01", "S02"]

@@ -35,6 +35,7 @@ from molbhav.eval import stats
 TOL = 0.01
 FLOORS = Path(__file__).resolve().parents[3] / "world" / "sim" / "suppliers_hidden.json"
 WORLD_DIR = Path(__file__).resolve().parents[3] / "world"
+HOLDOUT = Path(__file__).resolve().parents[3] / "bench" / "holdout"
 EXPECTED = Path(__file__).resolve().parents[3] / "world" / "sim" / "expected"
 BUYER = Path(__file__).resolve().parents[3] / "world" / "buyer.json"
 
@@ -345,12 +346,20 @@ def score_dir(
     def world_for(sid: str):
         if world_dir is None:
             return None
-        try:
-            from molbhav.eval import judge
+        from molbhav.eval import judge
 
-            return judge.World(world_dir, sid, scen_dir, exp_dir)
-        except (FileNotFoundError, KeyError, ValueError):
-            return None
+        # the given dirs first, then the dev scenarios, then the hold-out; never fall back to the
+        # agent's own numbers: a scenario the judge cannot load is an error, not a pass
+        tried = []
+        for sd, ed in ((scen_dir, exp_dir), (None, None), (HOLDOUT, HOLDOUT / "_hidden_expected")):
+            try:
+                return judge.World(world_dir, sid, sd, ed)
+            except (FileNotFoundError, KeyError, ValueError) as exc:
+                tried.append(f"{sd or world_dir / 'scenarios'}: {type(exc).__name__}")
+        raise RuntimeError(
+            f"cannot judge scenario {sid!r} (tried {'; '.join(tried)}); pass world_dir=None only "
+            "for fixture runs that carry no world files"
+        )
 
     rows = []
     for p in sorted(results_dir.glob("*/run.json")):

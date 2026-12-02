@@ -112,3 +112,37 @@ def test_judge_landed_equals_world_landed_for_every_stress_supplier():
                 checked += 1
     if not checked:
         pytest.skip("no stress scenarios with true terms")
+
+
+def test_score_dir_fails_loudly_when_the_judge_cannot_load_a_scenario(tmp_path):
+    """No silent fallback to the agent's own numbers: an unknown scenario is an error."""
+    from molbhav.eval import score
+
+    d = tmp_path / "run" / "nope-scenario"
+    d.mkdir(parents=True)
+    (d / "run.json").write_text(json.dumps({"scenario_id": "nope-scenario", "config": "full"}))
+    (d / "transcript.jsonl").write_text("")
+    with pytest.raises(RuntimeError, match="cannot judge scenario"):
+        score.score_dir(tmp_path / "run")
+
+
+def test_score_dir_finds_holdout_scenarios_without_being_told(tmp_path, monkeypatch):
+    """A hold-out scenario id is judged from bench/holdout and its hidden expectations."""
+    from molbhav.eval import score
+
+    ho = tmp_path / "ho"
+    src = WORLD / "scenarios" / "neg11-000"
+    (ho / "hx-t").mkdir(parents=True)
+    for f in ("scenario.json", "labels.json"):
+        (ho / "hx-t" / f).write_text((src / f).read_text())
+    (ho / "_hidden_expected").mkdir()
+    (ho / "_hidden_expected" / "hx-t.json").write_text(
+        (WORLD / "sim" / "expected" / "neg11-000.json").read_text()
+    )
+    monkeypatch.setattr(score, "HOLDOUT", ho)
+    d = tmp_path / "run" / "hx-t"
+    d.mkdir(parents=True)
+    (d / "run.json").write_text(json.dumps({"scenario_id": "hx-t", "config": "full"}))
+    (d / "transcript.jsonl").write_text("")
+    s = score.score_dir(tmp_path / "run")
+    assert s["rows"][0]["judged"] is True
