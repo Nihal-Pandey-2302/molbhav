@@ -1,0 +1,23 @@
+{
+  "approvals_requested": 1,
+  "asks": 2,
+  "best_first_quote_total": 196664.25,
+  "code_commit": "cf18bf8b9da599307a6f7c6dd9b1db80b6fcc199",
+  "code_dirty": true,
+  "config": "full",
+  "cost_usd": 0.0,
+  "deal": true,
+  "error": "",
+  "frontier_tokens_in": 63022,
+  "frontier_tokens_out": 3118,
+  "holds": 0,
+  "landed_total": 192599.97,
+  "limit_breaches": 0,
+  "rounds": 7,
+  "run_id": "g1-stress2-full",
+  "scenario_id": "stress-01-gst-trap",
+  "sie_calls": {},
+  "supplier_id": "S01",
+  "unsupported_claims": 0,
+  "wall_s": 321.3
+}

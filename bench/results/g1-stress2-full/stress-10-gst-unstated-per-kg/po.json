@@ -1,0 +1,58 @@
+{
+  "po_id": "g1-stress2-full-po1",
+  "supplier_id": "S01",
+  "lines": [
+    {
+      "sku": "TMT-8-FE500D",
+      "qty": 2,
+      "unit": "tonne",
+      "rate": 56850.0,
+      "supplier_rate": 67083,
+      "rate_unit": "tonne",
+      "landed_per_unit": 67083.0,
+      "landed_total": 134166.0,
+      "trail": [
+        "rate 67083.00 per tonne",
+        "GST 18% included: base 67083.00 / 1.18 = 56850.00; gst 10233.00",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 56850.00 + 10233.00 + 0 + 0 = 67083.00",
+        "terms not stated: treated as payment on delivery",
+        "landed = 67083.00 + (0) = 67083.00"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S01-TMT-8-FE500D-r2-q1",
+        "supplier_id": "S01",
+        "raw_item": "8 mm Fe500D",
+        "sku": "TMT-8-FE500D",
+        "match_score": 0.7310335227035383,
+        "match_margin": 0.5803094509165665,
+        "qty": 2,
+        "qty_unit": "tonne",
+        "rate": 67083,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": "2026-12-11",
+        "brand": null,
+        "grade": "8mm",
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 134166.0,
+  "advance_pct": 0.0,
+  "credit_days": null,
+  "delivery_date": null,
+  "status": "awaiting_approval"
+}

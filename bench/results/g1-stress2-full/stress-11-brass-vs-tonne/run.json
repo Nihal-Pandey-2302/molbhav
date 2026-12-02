@@ -1,0 +1,23 @@
+{
+  "approvals_requested": 1,
+  "asks": 1,
+  "best_first_quote_total": 24780.0,
+  "code_commit": "b1a83f2b12eab831ac57cd5c7a336a7ae8304697",
+  "code_dirty": true,
+  "config": "full",
+  "cost_usd": 0.0,
+  "deal": true,
+  "error": "",
+  "frontier_tokens_in": 80163,
+  "frontier_tokens_out": 4734,
+  "holds": 0,
+  "landed_total": 24699.76,
+  "limit_breaches": 0,
+  "rounds": 7,
+  "run_id": "g1-stress2-full",
+  "scenario_id": "stress-11-brass-vs-tonne",
+  "sie_calls": {},
+  "supplier_id": "S05",
+  "unsupported_claims": 0,
+  "wall_s": 508.72
+}

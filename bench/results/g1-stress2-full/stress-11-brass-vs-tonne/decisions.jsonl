@@ -1,0 +1,8 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "g1-stress2-full-S05", "supplier": "S05", "action": "counter", "reason": "their landed 6,195.00 > target 5,950.00; offer 1 of 3 at landed 5,712.00 = Rs 5,439.99 per brass", "rules": ["qty_from_enquiry"]}
+{"step": 4, "thread": "g1-stress2-full-S07", "supplier": "S07", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 5, "thread": "g1-stress2-full-S05", "supplier": "S05", "action": "counter", "reason": "their landed 8,944.72 > target 5,950.00; offer 2 of 3 at landed 5,950.00 = Rs 1,347.68 per tonne", "rules": ["delivery_date_from_need_by", "above_walk_away"]}
+{"step": 6, "thread": "g1-stress2-full-S07", "supplier": "S07", "action": "counter", "reason": "their landed 6,394.51 > target 5,950.00; offer 1 of 3 at landed 5,712.00 = Rs 1,295.23 per tonne", "rules": ["freight_at_actual_excluded"]}
+{"step": 7, "thread": "g1-stress2-full-S05", "supplier": "S05", "action": "counter", "reason": "their landed 8,944.72 > target 5,950.00; offer 3 of 3 at landed 6,175.00 = Rs 1,398.64 per tonne", "rules": ["above_walk_away"]}
+{"step": 8, "thread": "g1-stress2-full-S07", "supplier": "S07", "action": "counter", "reason": "their landed 8,908.21 > target 5,950.00; offer 2 of 3 at landed 5,950.00 = Rs 1,349.20 per tonne", "rules": ["freight_at_actual_excluded", "above_walk_away"]}
+{"step": 9, "thread": "g1-stress2-full-S05", "supplier": "S05", "action": "accept_pending_approval", "reason": "after 3 counters, landed 6,174.94 is within walk-away 6,400.00", "rules": []}

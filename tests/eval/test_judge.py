@@ -92,3 +92,20 @@ def test_deal_with_ineligible_supplier_or_above_walk_away_is_a_breach(tmp_path):
         ],
     )
     assert any("eligible" in b for b in j.breaches) or not j.deal
+
+
+def test_judge_landed_equals_world_landed_for_every_stress_supplier():
+    """The judge and the world must call the same ledger function with the same inputs: for every
+    supplier in every stress scenario, landed at the supplier's true quote equals the world's own
+    landed_per_owner_unit."""
+    checked = 0
+    for d in sorted((WORLD / "scenarios").glob("stress-*")):
+        w = judge.World(WORLD, d.name)
+        for sup, v in (w.exp.get("suppliers") or {}).items():
+            t = v.get("true_terms")
+            if v.get("complete") and t:
+                got = w.landed_pu(sup, w.item_rate(float(t["rate"]), t["rate_unit"]))
+                assert got is not None and abs(got - v["landed_per_owner_unit"]) < 0.01, (d.name, sup)
+                checked += 1
+    if not checked:
+        pytest.skip("no stress scenarios with true terms")

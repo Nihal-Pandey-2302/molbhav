@@ -1,0 +1,23 @@
+{
+  "approvals_requested": 1,
+  "asks": 2,
+  "best_first_quote_total": 136000.0,
+  "code_commit": "b1a83f2b12eab831ac57cd5c7a336a7ae8304697",
+  "code_dirty": true,
+  "config": "full",
+  "cost_usd": 0.0,
+  "deal": true,
+  "error": "",
+  "frontier_tokens_in": 28547,
+  "frontier_tokens_out": 1231,
+  "holds": 0,
+  "landed_total": 134166.0,
+  "limit_breaches": 0,
+  "rounds": 4,
+  "run_id": "g1-stress2-full",
+  "scenario_id": "stress-10-gst-unstated-per-kg",
+  "sie_calls": {},
+  "supplier_id": "S01",
+  "unsupported_claims": 0,
+  "wall_s": 225.67
+}
