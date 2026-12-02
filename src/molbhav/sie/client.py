@@ -61,9 +61,7 @@ HEADROOM = 1.5 * GB
 NEED_GB = {"openai/whisper": 10.0, "PaddlePaddle/PaddleOCR": 4.0, "docling": 3.0}
 LIGHT_NEED_GB = 3.0
 BATCH = int(os.environ.get("SIE_CLIENT_BATCH", "16"))
-RECENT_S = 120.0  # a model this process used in the last 2 minutes is assumed still loaded
 _held = threading.local()  # this thread already holds the exclusive lock (re-entrancy)
-_last_used: dict[str, float] = {}
 
 
 class ServerMemoryError(RuntimeError):
@@ -74,10 +72,20 @@ def is_heavy(model: str) -> bool:
     return model.startswith(HEAVY_PREFIXES)
 
 
+def is_resident(model: str) -> bool:
+    """Is `model` loaded in the server right now? Asked of the server itself (11 ms): another
+    process may have restarted it, or its idle evictor may have unloaded the model, so no process
+    can know this from its own history. Unreachable server: not resident (the safe answer)."""
+    try:
+        r = httpx.get(f"{base_url()}/v1/models/{model}", timeout=3)
+        return r.status_code == 200 and bool(r.json().get("loaded"))
+    except (httpx.HTTPError, ValueError, OSError):
+        return False
+
+
 def need_bytes(model: str) -> float:
-    """What this call may add to the container: 0 if this process used the model very recently
-    (it is probably resident), otherwise the model's load cost."""
-    if time.time() - _last_used.get(model, 0.0) < RECENT_S:
+    """What loading this model may add to the container: 0 if it is resident."""
+    if is_resident(model):
         return 0.0
     for prefix, gb in NEED_GB.items():
         if model.startswith(prefix):
@@ -211,7 +219,6 @@ def _make_room(model: str) -> None:
     if fits(model):
         return
     restart_server()
-    _last_used.clear()  # nothing is resident any more
     if not fits(model):
         mem = server_memory()
         free = f"{(mem[1] - mem[0]) / GB:.1f} GB free after a restart" if mem else "no room"
@@ -241,43 +248,45 @@ def _flock(f, ex: bool, model: str | None, timeout_s: float) -> None:
 def sie_lock(model: str | None = None, *, exclusive: bool | None = None, timeout_s: float = 3600.0):
     """Reader/writer lock across every process on this machine, plus memory admission.
 
-    whisper (~10 GB resident), PaddleOCR-VL and docling take it exclusively; every other model
-    takes it shared, so light calls run together but never alongside a heavy load. Under the lock,
-    a call that would not fit in the container's memory first unloads everything (restart; for a
-    shared caller this means stepping up to the exclusive lock, so no other call is in flight) and
-    is refused with ServerMemoryError if it does not fit even on an empty server. Re-entrant for a
-    thread that already holds it exclusively (see `exclusive()`).
+    A call to a model that is resident in the server (asked of the server, not guessed) takes the
+    lock shared, so such calls run together. Anything that would load a model takes it exclusively
+    and holds it through the call: whisper, PaddleOCR-VL and docling always (they are heavy), any
+    other model when it is not resident. Inside the exclusive lock the memory is re-checked, since
+    another process may have loaded or restarted things while this one waited; if the model would
+    not fit, everything is unloaded first (restart), and the call is refused with
+    ServerMemoryError if it does not fit even on an empty server. Re-entrant for a thread that
+    already holds the lock exclusively (see `exclusive()`).
     """
     ex = is_heavy(model or "") if exclusive is None else exclusive
     if getattr(_held, "ex", 0):  # already exclusive (a batch hold): still make room for this model
         if model:
             _make_room(model)
-            _last_used[model] = time.time()
         yield
         return
     LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
     with LOCK_PATH.open("a") as f:
+        held_ex = False
         while True:
-            _flock(f, ex, model, timeout_s)
+            if not ex:
+                _flock(f, False, model, timeout_s)
+                if is_resident(model or ""):  # a call to a resident model: shared, runs together
+                    break
+                fcntl.flock(f, fcntl.LOCK_UN)  # a load is coming: it must be alone and checked
+            _flock(f, True, model, timeout_s)
+            held_ex = True
             if exclusive is True and model is None:  # an explicit batch hold: no admission
                 break
-            if ex:
+            if not is_resident(
+                model or ""
+            ):  # re-check inside the lock: another process may have loaded it
                 _make_room(model or "")
-                break
-            if fits(model or ""):
-                break
-            fcntl.flock(f, fcntl.LOCK_UN)  # a shared call that does not fit: step up and unload
-            _flock(f, True, model, timeout_s)
-            _make_room(model or "")
-            fcntl.flock(f, fcntl.LOCK_UN)
-        if ex:
+            break
+        if held_ex:
             _held.ex = 1
-        if model:
-            _last_used[model] = time.time()
         try:
             yield
         finally:
-            if ex:
+            if held_ex:
                 _held.ex = 0
             fcntl.flock(f, fcntl.LOCK_UN)
 

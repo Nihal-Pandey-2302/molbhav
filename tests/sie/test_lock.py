@@ -69,6 +69,7 @@ def test_usage_lines_carry_run_tags_and_cache_flag(tmp_path, monkeypatch):
 
 def _fake_memory(monkeypatch, used_gb):
     state = {"used": used_gb, "restarts": 0}
+    monkeypatch.setattr(client, "is_resident", lambda model: False)  # tests override when resident
     monkeypatch.setattr(
         client, "server_memory", lambda: (state["used"] * client.GB, 14 * client.GB)
     )
@@ -95,16 +96,51 @@ def test_call_that_fits_does_not_restart(monkeypatch):
     assert st["restarts"] == 0
 
 
-def test_light_call_that_does_not_fit_steps_up_and_unloads(monkeypatch):
+def test_light_model_that_is_not_resident_and_does_not_fit_unloads_first(monkeypatch):
     st = _fake_memory(monkeypatch, 11.0)
+    monkeypatch.setattr(client, "is_resident", lambda model: False)
     with client.sie_lock("BAAI/bge-m3"):
         pass
     assert st["restarts"] == 1
 
 
-def test_recently_used_model_needs_no_new_memory(monkeypatch):
+def test_resident_model_needs_no_new_memory_and_stays_shared(monkeypatch):
+    st = _fake_memory(monkeypatch, 11.6)  # full, but bge-m3 is already loaded
+    monkeypatch.setattr(client, "is_resident", lambda model: True)
+    with client.sie_lock("BAAI/bge-m3"):
+        pass
+    assert st["restarts"] == 0
+
+
+def test_loading_a_model_is_exclusive_but_resident_calls_share(tmp_path, monkeypatch):
+    # a process holds the lock shared (a call to a resident model)
+    p = _spawn(tmp_path, monkeypatch, 1.5, "BAAI/bge-m3")
+    t = time.time()
+    monkeypatch.setattr(
+        client, "is_resident", lambda model: model != "knowledgator/gliclass-multilang-ultra"
+    )
+    with client.sie_lock("BAAI/bge-reranker-v2-m3"):  # resident: no wait
+        assert time.time() - t < 0.5
+    with client.sie_lock("knowledgator/gliclass-multilang-ultra"):  # a load: waits for the holder
+        assert time.time() - t > 0.8
+    p.join()
+
+
+def test_stale_belief_cannot_skip_the_check_after_another_process_restarted(monkeypatch):
+    """Two processes: B restarted the server for whisper, so A's models are gone. A asks the server,
+    finds the model not resident, takes the lock exclusively and re-checks the memory."""
+    st = _fake_memory(monkeypatch, 10.5)  # whisper resident
+    state = {"resident": False}
+    monkeypatch.setattr(client, "is_resident", lambda model: state["resident"])
+    with client.sie_lock("knowledgator/gliclass-multilang-ultra"):
+        pass
+    assert st["restarts"] == 1  # it did not load on top of whisper
+
+
+def test_recheck_inside_the_lock_skips_a_load_another_process_just_did(monkeypatch):
     st = _fake_memory(monkeypatch, 11.6)
-    client._last_used["BAAI/bge-m3"] = client.time.time()
+    answers = iter([False, True])  # not resident before the wait, resident when the lock is ours
+    monkeypatch.setattr(client, "is_resident", lambda model: next(answers))
     with client.sie_lock("BAAI/bge-m3"):
         pass
     assert st["restarts"] == 0

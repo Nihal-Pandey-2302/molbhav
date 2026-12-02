@@ -11,4 +11,4 @@ def _no_real_server(monkeypatch, tmp_path):
     monkeypatch.setattr(client, "restart_server", lambda *a, **k: pytest.fail("unexpected restart"))
     monkeypatch.setattr(client, "LOCK_PATH", tmp_path / "lock")
     monkeypatch.setattr(client, "_watchdog_started", True)  # no background thread in tests
-    client._last_used.clear()
+    monkeypatch.setattr(client, "is_resident", lambda model: True)  # tests choose when it is not
