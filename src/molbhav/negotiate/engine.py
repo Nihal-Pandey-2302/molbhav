@@ -194,6 +194,13 @@ def _step(state: State, event: Event, svc: Services):
     line = _pick_line(event.lines, req.sku)
     unverified = list(line.spans.pop("_unverified", [])) if line is not None else []
     if line is not None:
+        fz = line.spans.pop("_fuzzy", None)
+        fuzzy = [f for f in (fz.get("fields", []) if isinstance(fz, dict) else [])]
+        for f in fuzzy:  # a number read from a garbled word: never used, only asked about
+            if getattr(line, f, None) is not None:
+                setattr(line, f, None)
+        unverified += fuzzy
+    if line is not None:
         th.unread_price = m.kind != "text" and ("rate" in unverified or line.rate is None)
     if (line is not None and m.kind != "text" and ("rate" in unverified or line.rate is None)
             and th.quote is not None

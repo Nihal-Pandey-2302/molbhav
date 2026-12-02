@@ -243,6 +243,10 @@ class GroundedIntake:
                 if a is None and b is not None:
                     setattr(f0, f.name, b)
                     rep["filled_from_sie"].append(f.name)
+                    sz = s0.spans.get("_fuzzy")
+                    if isinstance(sz, dict) and f.name in sz.get("fields", []):
+                        cur = f0.spans.setdefault("_fuzzy", {"fields": []})
+                        cur["fields"] = [*cur.get("fields", []), f.name]  # unconfirmed number
                 elif a is not None and b is not None and a != b:
                     rep["disagreements"].append(f"{f.name}: frontier {a!r} vs sie {b!r}")
         self.report[m.msg_id] = rep

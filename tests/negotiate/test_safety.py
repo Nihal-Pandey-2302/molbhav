@@ -325,3 +325,58 @@ def test_no_decline_on_a_price_we_could_not_read():
                                                        quote_line_id="q10")]), svc)
     assert d2.action == "hold" and "owner decides" in d2.reason
     assert th.status == "handed_to_owner" and not any(o.purpose == "decline" for o in outs2)
+
+
+def test_a_fuzzy_voice_price_is_never_used_and_triggers_one_written_request():
+    """sie reads 'चार्शे तेरा' as 413 but marks it fuzzy: ask for the rate in writing."""
+    st, svc = _setup()
+    st, _d0, _ = _reply(st, svc, _line(rate=60000.0, quote_line_id="q1"))
+    fuzzy = _line(rate=413.0, rate_unit="tonne", quote_line_id="q2")
+    fuzzy.spans["_fuzzy"] = {"fields": ["rate"]}
+    m = InboundMessage("m2", "r-s1", "s1", "t", "voice", text="चार्शे तेरा", intent="counter")
+    st, d, outs = step(st, Event("reply", m, [fuzzy]), svc)
+    th = st.threads["r-s1"]
+    assert d.action == "ask" and "unverified_rate" in d.rules and "text message" in outs[0].text
+    assert th.quote.rate == 60000.0 and not th.cited  # 413 is neither used nor cited
+    typed = InboundMessage("m3", "r-s1", "s1", "t", "text", text="rate 59000", intent="counter")
+    st, d2, _ = step(st, Event("reply", typed, [_line(rate=59000.0, quote_line_id="q3")]), svc)
+    assert th.quote.rate == 59000.0 and d2.action in ("counter", "accept_pending_approval")
+
+
+def test_a_second_fuzzy_voice_price_is_never_accepted_either():
+    st, svc = _setup()
+    st, _, _ = _reply(st, svc, _line(rate=60000.0, quote_line_id="q1"))
+    for n in (2, 3):
+        f = _line(rate=40000.0, rate_unit="tonne", quote_line_id=f"q{n}")
+        f.spans["_fuzzy"] = {"fields": ["rate"]}
+        m = InboundMessage(f"m{n}", "r-s1", "s1", "t", "voice", text="x", intent="counter")
+        st, _d, outs = step(st, Event("reply", m, [f]), svc)  # 40,000 would be within target
+        assert not st.done and not any(o.purpose == "accept" for o in outs)
+    assert st.threads["r-s1"].quote.rate == 60000.0
+
+
+def test_grounded_intake_carries_sies_fuzzy_flag_onto_the_filled_field():
+    from molbhav.negotiate.frontier_intake import FrontierIntake
+    from molbhav.negotiate.grounded_intake import GroundedIntake
+    from molbhav.negotiate.stubs import stub_world as sw
+
+    world, _, _ = sw()
+    s = QuoteLine("sq", "s", "x", rate=413.0, rate_unit="bag")
+    s.spans["_fuzzy"] = {"fields": ["rate"]}
+
+    class FrontNoRate:
+        def complete(self, system, messages, images=None):
+            from molbhav.agent.llm import Reply
+            return Reply(json.dumps({"intent": "counter", "lines": [{"raw_item": "x"}]}), 1, 1)
+
+    class Sie:
+        def read(self, m):
+            return m
+
+        def extract(self, m):
+            return [s]
+
+    gi = GroundedIntake(Sie(), FrontierIntake(FrontNoRate(), world.catalogue))
+    m = InboundMessage("m", "t", "s", "t", "voice", raw_path="/x/a.ogg", text="चार्शे तेरा")
+    ln = gi.extract(m)[0]
+    assert ln.rate == 413.0 and ln.spans["_fuzzy"]["fields"] == ["rate"]
