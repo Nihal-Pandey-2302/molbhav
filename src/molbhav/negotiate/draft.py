@@ -86,6 +86,31 @@ class LLMDrafter:
         return d["text"], claims
 
 
+WORDING_SYSTEM = (
+    "You write only the greeting and an optional closing line of a short WhatsApp message from a "
+    "buyer (a small building contractor in Pune) to a supplier, in the supplier's language and "
+    "register (Marathi, Hindi, Hinglish in Latin script, or English). Polite, direct, no "
+    "pressure, no flattery. The prices and facts are added by other code: you must NOT write any "
+    "digit, price, quantity, date, number word, or any claim about other suppliers. Reply with "
+    'one JSON object only: {"greeting": "<a few words>", "closing": "<one short line or empty>"}.'
+)
+
+
+def _wording(self, purpose: str, lang: str, facts: dict) -> tuple[str, str]:
+    """Greeting and closing from the model. Gets no numbers to repeat: only the purpose."""
+    user = (f"PURPOSE: {purpose}\nLANGUAGE: {lang}\nITEM: {facts.get('item', '')}\n"
+            f"FIX: {facts.get('fix') or 'none'}")
+    r = self.backend.complete(WORDING_SYSTEM, [{"role": "user", "content": user}])
+    self.tokens_in += r.tokens_in
+    self.tokens_out += r.tokens_out
+    m = re.search(r"\{.*\}", r.text, re.DOTALL)
+    d = json.loads(m.group(0)) if m else {}
+    return str(d.get("greeting", "")), str(d.get("closing", ""))
+
+
+LLMDrafter.wording = _wording  # type: ignore[attr-defined]
+
+
 class HybridDrafter:
     """Routine messages (enquiry, questions, written requests) come from templates; only the
     messages that negotiate (counter, accept, decline) are worded by the model."""
@@ -103,8 +128,16 @@ class HybridDrafter:
         return getattr(self.llm, "tokens_out", 0)
 
     def draft(self, purpose, lang, facts):
-        from molbhav.negotiate.templates import render
+        from molbhav.negotiate.templates import compose, has_number, render
 
+        if purpose in ("counter", "accept", "decline") and "item" in facts:
+            greeting = closing = ""
+            if facts.get("attempt", 1) < 3 and hasattr(self.llm, "wording"):
+                greeting, closing = self.llm.wording(purpose, lang, facts)
+                if has_number(greeting) or has_number(closing):
+                    raise ValueError("model wording contains a digit or number word")
+            self.templated += 1
+            return compose(purpose, lang, facts, greeting, closing)
         r = render(purpose, lang, facts)
         if r is not None:
             self.templated += 1

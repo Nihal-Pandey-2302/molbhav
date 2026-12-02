@@ -58,6 +58,10 @@ def check(out: OutboundMessage, th: Thread, state: State, world) -> ClaimReport:
                 fails.append(f"offer lands at {off.landed} above walk-away {limits.walk_away}")
             if rec != f"limit:{req.sku}":
                 fails.append("own offer must cite the owner's limit record")
+        elif kind == "other" and rec and th.quote and rec == th.quote.quote_line_id:
+            if _f(val) is None or th.quote.rate is None or abs(_f(val) - th.quote.rate) > EPS:
+                fails.append(f"'your rate' {val} is not what the supplier quoted "
+                             f"({th.quote.rate if th.quote else None})")
         elif kind == "competing_price":
             other = next((t for t in state.threads.values()
                           if t.quote and t.quote.quote_line_id == rec), None)

@@ -88,3 +88,80 @@ def render(purpose: str, lang: str, facts: dict) -> tuple[str, list[Claim]] | No
             return WRITTEN[lg] + qs, []
         return LEAD[lg].format(item=facts["item"]) + qs, []
     return None
+
+
+# ---- sentences that carry money: numbers are inserted by code, attribution is fixed here
+import re
+
+COUNTER = {
+    "en": "Your quote for {item} is {their}. Our offer is {offer}.",
+    "hinglish": "{item} ke liye aapka quote {their} hai. Hamara offer {offer} hai.",
+    "hi": "{item} के लिए आपका कोटेशन {their} है। हमारा ऑफर {offer} है।",
+    "mr": "{item} साठी तुमचा दर {their} आहे. आमचा प्रस्ताव {offer} आहे.",
+}
+COMPETITOR = {
+    "en": "Another supplier's landed price at our site is {comp}.",
+    "hinglish": "Dusre supplier ka hamari site pe landed price {comp} hai.",
+    "hi": "दूसरे सप्लायर का हमारी साइट पर लैंडेड भाव {comp} है।",
+    "mr": "दुसऱ्या पुरवठादाराचा आमच्या साईटवरील लँडेड दर {comp} आहे.",
+}
+CLOSING = {
+    "en": "Can you do this? Please confirm.",
+    "hinglish": "Kya aap is rate pe kar sakte hain? Kripya confirm kijiye.",
+    "hi": "क्या आप इस रेट पर दे सकते हैं? कृपया बताइए।",
+    "mr": "या दरात देता येईल का? कृपया कळवा.",
+}
+ACCEPT = {
+    "en": "We accept {offer} for {item}. We will confirm the order after our owner's approval.",
+    "hinglish": "{item} ke liye {offer} hamein manzoor hai. Order ki confirmation hamare owner ki "
+                "approval ke baad denge.",
+    "hi": "{item} के लिए {offer} हमें मंज़ूर है। ऑर्डर की पुष्टि हमारे मालिक की मंज़ूरी के बाद करेंगे।",
+    "mr": "{item} साठी {offer} आम्हाला मान्य आहे. ऑर्डरची खात्री आमच्या मालकाच्या मंजुरीनंतर देऊ.",
+}
+DECLINE = {
+    "en": "Thank you for your quote on {item}. We will not go ahead with it this time.",
+    "hinglish": "{item} ke quote ke liye shukriya. Is baar hum aage nahi badh paayenge.",
+    "hi": "{item} के कोटेशन के लिए धन्यवाद। इस बार हम आगे नहीं बढ़ पाएंगे।",
+    "mr": "{item} च्या दरपत्रकासाठी धन्यवाद. यावेळी आम्ही पुढे जाऊ शकणार नाही.",
+}
+GREETING = {"en": "Hello,", "hinglish": "Namaste,", "hi": "नमस्कार,", "mr": "नमस्कार,"}
+NUMBER_WORDS = re.compile(
+    r"\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|"
+    r"hundred|thousand|lakh|lac|ek|teen|paanch|panch|chhe|chhah|saat|aath|nau|dus|sau|hazaar|hajar|"
+    r"hajaar|pachaas|chaalis)\b|एक|दो|दोन|तीन|चार|पांच|पाच|छह|सहा|सात|आठ|नौ|नऊ|दस|दहा|सौ|हज़ार|हजार|लाख",
+    re.IGNORECASE)
+DIGITS = re.compile(r"[0-9०-९]")
+
+
+def has_number(text: str) -> bool:
+    """A digit or a number word anywhere in model-written wording."""
+    return bool(DIGITS.search(text or "") or NUMBER_WORDS.search(text or ""))
+
+
+def compose(purpose: str, lang: str, facts: dict, greeting: str = "",
+            closing: str = "") -> tuple[str, list[Claim]]:
+    """Counter, accept or decline: every sentence with a number comes from a template and the
+    numbers from `facts` (computed by code); the model's greeting/closing may carry none."""
+    lg = _lang(lang)
+    g = (greeting or GREETING[lg]).strip()
+    item = facts["item"]
+    claims: list[Claim] = []
+    if purpose == "counter":
+        body = COUNTER[lg].format(item=item, their=facts["their_text"], offer=facts["offer_text"])
+        claims += [Claim(facts["their_text"], "other", facts["their_value"], facts["their_record"]),
+                   Claim(facts["offer_text"], "own_offer", facts["offer_value"],
+                         facts.get("offer_record"))]
+        if "competitor_text" in facts:
+            body += " " + COMPETITOR[lg].format(comp=facts["competitor_text"])
+            claims.append(Claim(facts["competitor_text"], "competing_price",
+                                facts["competitor_value"], facts["competitor_record"]))
+        tail = (closing or CLOSING[lg]).strip()
+    elif purpose == "accept":
+        body = ACCEPT[lg].format(item=item, offer=facts["offer_text"])
+        claims.append(Claim(facts["offer_text"], "own_offer", facts["offer_value"],
+                            facts.get("offer_record")))
+        tail = (closing or "").strip()
+    else:  # decline
+        body = DECLINE[lg].format(item=item)
+        tail = (closing or "").strip()
+    return " ".join(x for x in (g, body, tail) if x), claims

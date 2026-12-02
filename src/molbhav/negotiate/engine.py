@@ -90,7 +90,7 @@ def _out(state: State, th: Thread, purpose: str, facts: dict,
     """Draft, claim-check, redraft up to MAX_REDRAFTS; None means handed to the owner."""
     fix = None
     for attempt in range(1, MAX_REDRAFTS + 1):
-        f = dict(facts, fix=fix) if fix else facts
+        f = dict(facts, attempt=attempt, **({"fix": fix} if fix else {}))
         try:
             text, claims = svc.drafter.draft(purpose, th.lang, f)  # type: ignore[arg-type]
         except (ValueError, KeyError, TypeError) as exc:  # unparseable model output: redraft
@@ -468,7 +468,9 @@ def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
     th.status = "countered"
     th.offer = Offer(rate, unit, offer_landed, th.counters)
     facts = {"item": item.name, "offer_text": _fmt_rate(rate, unit), "offer_value": rate,
-             "offer_record": f"limit:{item.sku}"}
+             "offer_record": f"limit:{item.sku}",
+             "their_text": _fmt_rate(th.quote.rate, th.quote.rate_unit),
+             "their_value": th.quote.rate, "their_record": th.quote.quote_line_id}
     best = _best_other(state, th)
     if best and best.landed.total < total:
         th.cited.append(round(best.landed.total, 2))
