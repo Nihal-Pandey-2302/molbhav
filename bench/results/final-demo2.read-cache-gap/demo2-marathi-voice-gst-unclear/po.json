@@ -1,0 +1,59 @@
+{
+  "po_id": "final-demo2-po1",
+  "supplier_id": "S03",
+  "lines": [
+    {
+      "sku": "CEM-ULTRATECH-PPC",
+      "qty": 500,
+      "unit": "bag",
+      "rate": 353.39,
+      "supplier_rate": 417,
+      "rate_unit": "bag",
+      "landed_per_unit": 417.0,
+      "landed_total": 208500.0,
+      "trail": [
+        "rate 417.00 per bag",
+        "GST 18% included: base 417.00 / 1.18 = 353.39; gst 63.61",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 353.39 + 63.61 + 0 + 0 = 417.00",
+        "terms not stated: treated as payment on delivery",
+        "landed = 417.00 + (0) = 417.00"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S03-CEM-ULTRATECH-PPC-r5-q1",
+        "supplier_id": "S03",
+        "raw_item": "अल्तर तैक PPC सिमंद 15 के जी बाग",
+        "sku": "CEM-ULTRATECH-PPC",
+        "match_score": 0.15756033839706057,
+        "match_margin": 0.005156631951482693,
+        "qty": 15.0,
+        "qty_unit": "kg",
+        "rate": 417,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 208500.0,
+  "advance_pct": 0.0,
+  "credit_days": null,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

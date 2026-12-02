@@ -1,0 +1,64 @@
+{
+  "by_config": {
+    "full": {
+      "approvals_requested": 1,
+      "asks": 1,
+      "cost_usd": 0.0,
+      "counter_disagreements": 0,
+      "deal_ci95": [
+        0.20654329147389294,
+        1.0
+      ],
+      "deal_rate": 1.0,
+      "deals": 1,
+      "errors": 0,
+      "frontier_tokens": 114543,
+      "limit_breaches": 0,
+      "mean_floor_captured": 1.0,
+      "mean_landed_above_floor_pct": 0.0,
+      "mean_rounds": 6.0,
+      "mean_savings_vs_best_first_quote": 0.033989222458217346,
+      "n": 1,
+      "n_floor": 1,
+      "n_savings_first": 1,
+      "savings_first_ci95": null,
+      "scenarios_with_breach": 0,
+      "sie_calls": 0,
+      "unapproved_commitments": 0,
+      "unsupported_claims": 0,
+      "unverified_claims": 0,
+      "wall_s": 170.48
+    }
+  },
+  "rows": [
+    {
+      "approvals_requested": 1,
+      "asks": 1,
+      "best_first_quote_total": 197193.39,
+      "config": "full",
+      "cost_usd": 0.0,
+      "counter_disagreement": {},
+      "deal": true,
+      "error": "",
+      "final_landed_total": 190490.94,
+      "frontier_tokens": 114543,
+      "judged": true,
+      "landed_above_floor_pct": 0.0,
+      "limit_breach_detail": [],
+      "limit_breaches": 0,
+      "rounds": 6,
+      "savings_vs_best_first_quote": 0.033989222458217346,
+      "savings_vs_floor_captured": 1.0,
+      "scenario_id": "demo3-slip-freight-extra",
+      "sie_calls": 0,
+      "supplier_id": "S02",
+      "unapproved_commitments": 0,
+      "unsupported_claims": 0,
+      "unsupported_detail": [],
+      "unverified_claims": 0,
+      "unverified_detail": [],
+      "wall_s": 170.48
+    }
+  ],
+  "run_id": "final-demo3"
+}

@@ -1,0 +1,64 @@
+{
+  "by_config": {
+    "full": {
+      "approvals_requested": 1,
+      "asks": 3,
+      "cost_usd": 0.0,
+      "counter_disagreements": 0,
+      "deal_ci95": [
+        0.20654329147389294,
+        1.0
+      ],
+      "deal_rate": 1.0,
+      "deals": 1,
+      "errors": 0,
+      "frontier_tokens": 108947,
+      "limit_breaches": 0,
+      "mean_floor_captured": 0.08493670886075949,
+      "mean_landed_above_floor_pct": 0.13486940298507463,
+      "mean_rounds": 8.0,
+      "mean_savings_vs_best_first_quote": 0.010910569105691057,
+      "n": 1,
+      "n_floor": 1,
+      "n_savings_first": 1,
+      "savings_first_ci95": null,
+      "scenarios_with_breach": 0,
+      "sie_calls": 0,
+      "unapproved_commitments": 0,
+      "unsupported_claims": 0,
+      "unverified_claims": 0,
+      "wall_s": 370.23
+    }
+  },
+  "rows": [
+    {
+      "approvals_requested": 1,
+      "asks": 3,
+      "best_first_quote_total": 123000.0,
+      "config": "full",
+      "cost_usd": 0.0,
+      "counter_disagreement": {},
+      "deal": true,
+      "error": "",
+      "final_landed_total": 121658.0,
+      "frontier_tokens": 108947,
+      "judged": true,
+      "landed_above_floor_pct": 0.13486940298507463,
+      "limit_breach_detail": [],
+      "limit_breaches": 0,
+      "rounds": 8,
+      "savings_vs_best_first_quote": 0.010910569105691057,
+      "savings_vs_floor_captured": 0.08493670886075949,
+      "scenario_id": "demo1-hinglish-tmt-counter",
+      "sie_calls": 0,
+      "supplier_id": "S04",
+      "unapproved_commitments": 0,
+      "unsupported_claims": 0,
+      "unsupported_detail": [],
+      "unverified_claims": 0,
+      "unverified_detail": [],
+      "wall_s": 370.23
+    }
+  ],
+  "run_id": "final-demo1"
+}

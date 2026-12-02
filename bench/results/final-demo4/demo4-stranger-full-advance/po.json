@@ -1,0 +1,59 @@
+{
+  "po_id": "final-demo4-po1",
+  "supplier_id": "S01",
+  "lines": [
+    {
+      "sku": "TMT-20-FE500D",
+      "qty": 25,
+      "unit": "tonne",
+      "rate": 53835.97,
+      "supplier_rate": 53835.97,
+      "rate_unit": "tonne",
+      "landed_per_unit": 63049.99,
+      "landed_total": 1576249.75,
+      "trail": [
+        "rate 53835.97 per tonne",
+        "GST 18% extra: gst = 53835.97 x 0.18 = 9690.47",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 53835.97 + 9690.47 + 0 + 0 = 63526.44",
+        "credit 15 days on balance: -(63526.44 x 1 x 0.015 x 15/30) = -476.45",
+        "landed = 63526.44 + (-476.45) = 63049.99"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S01-TMT-20-FE500D-r2-q1",
+        "supplier_id": "S01",
+        "raw_item": "20 mm Fe500D",
+        "sku": "TMT-20-FE500D",
+        "match_score": 0.7310393356224113,
+        "match_margin": 0.5196784971654589,
+        "qty": 25,
+        "qty_unit": "tonne",
+        "rate": 53835.97,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "20mm",
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 1576249.75,
+  "advance_pct": 0.0,
+  "credit_days": 15,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}
