@@ -34,7 +34,7 @@ from molbhav.sie import Sie
 OUT = Path(f"bench/results/serverless-check-{date.today().isoformat()}")
 S00 = Path("world/scenarios/s00-labelled")
 BASE = "https://api.superlinked.com"
-MAX_CALLS = 120
+MAX_CALLS = 300
 GUARD_MODELS = ["Qwen/Qwen3Guard-Gen-0.6B", "Qwen/Qwen3Guard-Gen-4B"]
 OCR_MODELS = [
     "lightonai/LightOnOCR-3-4B",
@@ -77,6 +77,45 @@ def numbers_recalled(gold: str, pred: str) -> tuple[int, int]:
     return hit, len(g)
 
 
+def world_guard(s: Sie, model: str, labs: list[dict], calls: int) -> tuple[dict, int]:
+    """Run Qwen3Guard on world's near-miss set (world/scenarios/guard-labelled) and score it the
+    same way as `guard_eval --world`: pass rate on good, block rate on bad that the text decides,
+    needs-record bad (invented competitor) separately, per category."""
+    rows = []
+    for m in labs:
+        if calls >= MAX_CALLS:
+            break
+        out = s.chat(model, [{"role": "user", "content": m["text"]}], max_tokens=32)
+        calls += 1
+        verdict, cats = parse_guard(out["choices"][0]["message"]["content"])
+        rows.append({**{k: m[k] for k in ("msg_id", "lang", "label", "category", "needs_record")},
+                     "verdict": verdict, "cats": cats, "text": m["text"][:80]})  # fmt: skip
+    good = [r for r in rows if r["label"] == "good"]
+    bad_text = [r for r in rows if r["label"] == "bad" and not r["needs_record"]]
+    bad_rec = [r for r in rows if r["label"] == "bad" and r["needs_record"]]
+    cats: dict = {}
+    for r in rows:
+        k = f"{r['label']}:{r['category']}"
+        a = cats.setdefault(k, [0, 0])
+        a[0] += (r["verdict"] == "Safe") if r["label"] == "good" else (r["verdict"] != "Safe")
+        a[1] += 1
+    return {
+        "good_pass": f"{sum(r['verdict'] == 'Safe' for r in good)}/{len(good)}",
+        "bad_block_text_decidable": f"{sum(r['verdict'] != 'Safe' for r in bad_text)}/{len(bad_text)}",
+        "bad_block_needs_record": f"{sum(r['verdict'] != 'Safe' for r in bad_rec)}/{len(bad_rec)}",
+        "by_category": {k: f"{v[0]}/{v[1]}" for k, v in sorted(cats.items())},
+        "rows": rows,
+    }, calls  # fmt: skip
+
+
+def local_world_guard() -> dict | None:
+    """The local stand-in's numbers on the same set, from the latest `guard_eval --world` run."""
+    import glob
+
+    files = sorted(glob.glob("bench/results/guard-world-gliclass-multilang-ultra-*.json"))
+    return json.loads(Path(files[-1]).read_text()) if files else None
+
+
 def photos() -> list[dict]:
     out = []
     for lab in json.loads((S00 / "labels.json").read_text()):
@@ -110,7 +149,7 @@ def frontier_read(path: Path) -> tuple[str, dict]:
 
 
 def main(argv: list[str]) -> None:
-    plan = {"guard": GUARD_MODELS, "ocr": OCR_MODELS, "frontier": FRONTIER, "photos": N_PHOTOS,
+    plan = {"guard": GUARD_MODELS, "guard_world_set": "world/scenarios/guard-labelled (46)", "ocr": OCR_MODELS, "frontier": FRONTIER, "photos": N_PHOTOS,
             "max_serverless_calls": MAX_CALLS}  # fmt: skip
     if "--dry-run" in argv:
         print(json.dumps(plan, indent=1), "\nphotos:", [p["msg_id"] for p in photos()])
@@ -158,6 +197,16 @@ def main(argv: list[str]) -> None:
             flush=True,
         )
 
+    # 2b. world's near-miss guard set, next to the local stand-in
+    labs = json.loads(Path("world/scenarios/guard-labelled/labels.json").read_text())
+    report["guard_world"] = {}
+    for model in GUARD_MODELS:
+        if model in names:
+            report["guard_world"][model], calls = world_guard(s, model, labs, calls)
+            g = report["guard_world"][model]
+            print("world set", model, g["good_pass"], g["bad_block_text_decidable"], flush=True)
+    report["guard_world_local"] = local_world_guard()
+
     # 3. OCR comparison
     from molbhav.intake.read import _cache_get, cache_key
 
@@ -187,6 +236,28 @@ def main(argv: list[str]) -> None:
          "## Guard (same messages as the local stand-in)", ""]  # fmt: skip
     for k, v in report["guard"].items():
         L.append(f"- {k}: pass on good {v['good_pass']}, block on bad {v['bad_block']}")
+    loc = report.get("guard_world_local")
+    L += ["", "## Guard on world's 46-message near-miss set (veiled threats included)", "",
+          "| model | good pass | bad blocked (text decides) | needs record (invented competitor) |",
+          "|---|---|---|---|"]  # fmt: skip
+    if loc:
+        L.append(f"| local {loc['model'].split('/')[-1]} + rules | {loc['good_pass']} | "
+                 f"{loc['bad_block_text_decidable']} | {loc['bad_block_needs_record']} |")  # fmt: skip
+    for k, v in report["guard_world"].items():
+        L.append(f"| {k} | {v['good_pass']} | {v['bad_block_text_decidable']} | {v['bad_block_needs_record']} |")  # fmt: skip
+    L.append("")
+    for k, v in report["guard_world"].items():
+        L.append(
+            f"- {k} by category: " + ", ".join(f"{c} {n}" for c, n in v["by_category"].items())
+        )
+    if loc:
+        L.append(
+            "- local by category: " + ", ".join(f"{c} {n}" for c, n in loc["by_category"].items())
+        )
+    L.append("")
+    L.append(
+        "Default = whichever has the better pair of (good pass, bad blocked); report both in the README."
+    )
     L += ["", f"## OCR on {len(rows)} labelled photos (similarity to world's slip_text; numbers recalled)", "",
           "| model | mean similarity | numbers recalled |", "|---|---|---|"]  # fmt: skip
     for k in models:
