@@ -1,63 +1,63 @@
 {
   "by_config": {
     "full": {
-      "approvals_requested": 0,
-      "asks": 4,
+      "approvals_requested": 1,
+      "asks": 2,
       "cost_usd": 0.0,
       "counter_disagreements": 0,
       "deal_ci95": [
-        0.0,
-        0.7934567085261071
+        0.20654329147389294,
+        1.0
       ],
-      "deal_rate": 0.0,
-      "deals": 0,
+      "deal_rate": 1.0,
+      "deals": 1,
       "errors": 0,
-      "frontier_tokens": 19592,
+      "frontier_tokens": 58714,
       "limit_breaches": 0,
       "mean_floor_captured": null,
-      "mean_landed_above_floor_pct": null,
+      "mean_landed_above_floor_pct": 0.19142857142857142,
       "mean_rounds": 6.0,
-      "mean_savings_vs_best_first_quote": null,
+      "mean_savings_vs_best_first_quote": 0.28968078220284127,
       "n": 1,
       "n_floor": 0,
-      "n_savings_first": 0,
+      "n_savings_first": 1,
       "savings_first_ci95": null,
       "scenarios_with_breach": 0,
       "sie_calls": 0,
       "unapproved_commitments": 0,
       "unsupported_claims": 0,
       "unverified_claims": 0,
-      "wall_s": 1547.04
+      "wall_s": 405.65
     }
   },
   "rows": [
     {
-      "approvals_requested": 0,
-      "asks": 4,
+      "approvals_requested": 1,
+      "asks": 2,
       "best_first_quote_total": 293530.0,
       "config": "full",
       "cost_usd": 0.0,
       "counter_disagreement": {},
-      "deal": false,
+      "deal": true,
       "error": "",
-      "final_landed_total": null,
-      "frontier_tokens": 19592,
+      "final_landed_total": 208500.0,
+      "frontier_tokens": 58714,
       "judged": true,
-      "landed_above_floor_pct": null,
+      "landed_above_floor_pct": 0.19142857142857142,
       "limit_breach_detail": [],
       "limit_breaches": 0,
       "rounds": 6,
-      "savings_vs_best_first_quote": null,
+      "savings_vs_best_first_quote": 0.28968078220284127,
       "savings_vs_floor_captured": null,
       "scenario_id": "demo2-marathi-voice-gst-unclear",
       "sie_calls": 0,
-      "supplier_id": null,
+      "supplier_id": "S03",
       "unapproved_commitments": 0,
       "unsupported_claims": 0,
       "unsupported_detail": [],
       "unverified_claims": 0,
       "unverified_detail": [],
-      "wall_s": 1547.04
+      "wall_s": 405.65
     }
   ],
   "run_id": "final-demo2"
