@@ -193,13 +193,14 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
     # best first quote among suppliers the owner's rules allowed: a held stranger's price is not
     # one we could have taken
     firsts = [t.first_total for t in state.threads.values()
-              if t.first_total and t.status != "held"]
+              if t.first_total and t.status != "held" and not t.lower_bound]
     # same basis as landed_total: the whole requirement (all of req.qty), GST included
     item = world.catalogue[req.sku]
     qty_iu = req.qty * (1 if req.unit == item.unit else item.to_unit[req.unit])
     res.best_first_quote_total = round(min(firsts) * qty_iu, 2) if firsts else None
+    alts = state.pos[0].get("alternatives", []) if state.pos else []
     if po:
-        state.pos = [asdict(po)]
+        state.pos = [{**asdict(po), "alternatives": alts}]
     store.save_state(state.to_dict())
     store.export_audit_jsonl(out_dir / "audit.jsonl")
     run_d = asdict(res)
@@ -207,7 +208,8 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
                  code_dirty=bool(_git("status", "--porcelain", "--", "src", "tests")))
     (out_dir / "run.json").write_text(json.dumps(run_d, indent=2, sort_keys=True))
     if po:
-        (out_dir / "po.json").write_text(json.dumps(asdict(po), indent=2, ensure_ascii=False))
+        (out_dir / "po.json").write_text(
+            json.dumps({**asdict(po), "alternatives": alts}, indent=2, ensure_ascii=False))
     (out_dir / "decisions.jsonl").write_text(
         "\n".join(json.dumps(x, ensure_ascii=False) for x in state.log) + "\n")
     store.close()
@@ -235,12 +237,15 @@ def _finish(state: State, world, req, res: RunResult, approve, store: Store, pen
         total=round(lc.total * qty_iu, 2), advance_pct=th.quote.advance_pct or 0.0,
         credit_days=th.quote.credit_days, delivery_date=th.quote.delivery_date,
         status="awaiting_approval")
+    from molbhav.negotiate.engine import alternatives
+
+    alts = alternatives(state, th)
     res.deal, res.supplier_id, res.landed_total = True, th.supplier_id, po.total
     res.approvals_requested += 1
     audit("request_approval", {"po": po.po_id, "total": po.total, "mode": approve},
           f"PO awaiting owner approval ({approve})", "allow", "commits money")
     msg = pending.get(th.thread_id)
-    state.pos = [asdict(po)]
+    state.pos = [{**asdict(po), "alternatives": alts}]
     store.save_state(state.to_dict())
     if approve == "ask":
         refs = [po.po_id] + ([msg.out_id] if msg else [])

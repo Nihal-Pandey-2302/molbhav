@@ -186,10 +186,19 @@ def _step(state: State, event: Event, svc: Services):
     # supplier accepted our standing offer: price it as our offer
     if m.intent == "accept" and th.offer and th.quote:
         q = replace(th.quote, rate=th.offer.rate, rate_unit=th.offer.rate_unit)
-        th.quote, th.landed = q, landed_cost(q, w.buyer, item, state.today)
-        return _accept(state, th, svc, "supplier accepted our offer")
+        th.quote = q
+        th.landed = landed_cost(q, w.buyer, item, state.today,
+                                allow_actual_freight=th.lower_bound)
+        return _accept_or_standby(state, th, svc, "supplier accepted our offer")
 
     line = _pick_line(event.lines, req.sku)
+    unverified = list(line.spans.pop("_unverified", [])) if line is not None else []
+    if (line is not None and m.kind != "text" and "rate" in unverified and th.quote is not None
+            and th.quote.rate is not None and not th.asked.get("written_rate")):
+        # a voice/photo/scan price we could not verify (number words, garbled digits): do not carry
+        # the old price as if it were current; ask once for the rate in writing
+        th.asked["written_rate"] = 1
+        return _ask_written(state, th, svc, ["rate"], ["unverified_rate"], [line.quote_line_id])
     if line is None and m.kind != "text" and not th.asked.get("written"):
         return _ask_written(state, th, svc, ["rate", "rate_unit", "gst_included", "freight"],
                             ["unknown_field"], [])
@@ -509,8 +518,9 @@ def _cheaper_elsewhere(state: State, th: Thread, svc: Services) -> Thread | None
         return None
     best, best_v = None, None
     for t in state.threads.values():
-        if t is th or t.status in {"declined", "held", "handed_to_owner", "standby", "deal_ready"}:
-            continue
+        if t is th or t.lower_bound or t.status in {"declined", "held", "handed_to_owner",
+                                                    "standby", "deal_ready"}:
+            continue  # (a lower-bound quote can never be accepted, so it cannot be the better one)
         if t.landed and t.landed.complete and not t.lower_bound:
             v = t.landed.total
         else:
@@ -523,6 +533,14 @@ def _cheaper_elsewhere(state: State, th: Thread, svc: Services) -> Thread | None
 def _accept_or_standby(state, th, svc, why):
     """Do not commit to the first supplier inside the limits while a cheaper one is still being
     negotiated: park this one; `finalize` takes the best parked quote if nothing better lands."""
+    if th.lower_bound:
+        # never accept a price that leaves out a charge: keep it as an alternative
+        th.status = "standby"
+        d = Decision(th.thread_id, "wait",
+                     f"{why}; but freight at actual is not priced, so this is only a lower bound "
+                     "and is kept as an alternative, not accepted",
+                     ["freight_at_actual_excluded"], [th.quote.quote_line_id])
+        return state, _record(state, th, d), []
     better = _cheaper_elsewhere(state, th, svc)
     if better is None:
         return _accept(state, th, svc, why)
@@ -534,17 +552,43 @@ def _accept_or_standby(state, th, svc, why):
     return state, _record(state, th, d), []
 
 
+def alternatives(state: State, winner: Thread | None = None) -> list[dict]:
+    """Quotes the owner should see next to the deal: lower bounds with the field they lack."""
+    out = []
+    for t in state.threads.values():
+        if t is winner or not t.lower_bound or not t.landed or not t.quote:
+            continue
+        if t.status in {"declined", "held", "handed_to_owner"}:
+            continue
+        out.append({"supplier_id": t.supplier_id, "landed_per_unit_lower_bound": t.landed.total,
+                    "missing": "freight amount (extra at actual)", "trail": t.landed.trail})
+    return out
+
+
 def finalize(state: State, svc: Services):
-    """No supplier closed: take the best quote kept in reserve, if any."""
+    """No supplier closed: take the best complete quote kept in reserve. A lower-bound quote is
+    never accepted; if only those remain the owner decides and sees them as alternatives."""
     if state.done:
         return state, None, []
-    parked = [t for t in state.threads.values() if t.status == "standby" and t.landed]
-    if not parked:
-        return state, None, []
-    best = min(parked, key=lambda t: t.landed.total)
+    parked = [t for t in state.threads.values()
+              if t.status == "standby" and t.landed and not t.lower_bound]
     state.step += 1
-    return _accept(state, best, svc, f"the cheaper offers did not close; best remaining quote "
-                   f"{best.landed.total:,.2f}")
+    if parked:
+        best = min(parked, key=lambda t: t.landed.total)
+        return _accept(state, best, svc, "the cheaper offers did not close; best remaining "
+                       f"complete quote {best.landed.total:,.2f}")
+    alts = alternatives(state)
+    if not alts:
+        return state, None, []
+    a = min(alts, key=lambda x: x["landed_per_unit_lower_bound"])
+    th = next(t for t in state.threads.values() if t.supplier_id == a["supplier_id"])
+    d = Decision(th.thread_id, "hold",
+                 f"no complete quote: the best is {a['supplier_id']} at "
+                 f"{a['landed_per_unit_lower_bound']:,.2f} per unit but its freight is at actual "
+                 "and unpriced; the owner decides", ["freight_at_actual_excluded"],
+                 [th.quote.quote_line_id])
+    th.status = "alt_only"  # still listed as an alternative for the owner
+    return state, _record(state, th, d), []
 
 
 def _accept(state, th, svc, why):

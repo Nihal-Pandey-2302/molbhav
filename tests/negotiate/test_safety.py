@@ -223,3 +223,74 @@ def test_a_quote_still_missing_an_answer_but_already_cheaper_keeps_the_other_in_
     if d1.action == "counter":
         st, d1, outs = _reply(st, svc, _line(rate=55000.0, quote_line_id="q1c"), sid="s1")
     assert d1.action == "wait" and "cheaper_elsewhere" in d1.rules and not st.done and not outs
+
+
+# ---- never accept on a lower bound; unverifiable voice price is asked in writing
+def _atactual(st, svc, sid, rate, n):
+    return _reply(st, svc, _line(rate=rate, freight="extra_actual", supplier_id=sid,
+                                 quote_line_id=f"q{n}"), sid=sid)
+
+
+def test_a_lower_bound_quote_is_never_accepted_even_within_target():
+    from molbhav.negotiate.engine import alternatives, finalize
+
+    st, svc = _setup()
+    _atactual(st, svc, "s1", 50000.0, 1)  # asks for the freight amount
+    st, d, outs = _atactual(st, svc, "s1", 50000.0, 2)  # still none: lower bound
+    th = st.threads["r-s1"]
+    assert th.lower_bound
+    for n in (3, 4, 5, 6):  # they hold their price through every counter
+        if st.done:
+            break
+        st, d, outs = _atactual(st, svc, "s1", 50000.0, n)
+    assert not st.done and not any(o.purpose == "accept" for o in outs)
+    assert th.status == "standby" or d.action == "wait"
+    st, d, outs = finalize(st, svc)  # nothing complete exists: the owner decides
+    assert d.action == "hold" and not outs and not st.done
+    assert alternatives(st)  # shown to the owner with what is missing
+    assert "freight" in alternatives(st)[0]["missing"]
+
+
+def test_best_complete_quote_is_accepted_and_the_lower_bound_is_shown_as_an_alternative():
+    from molbhav.negotiate.engine import alternatives, finalize
+
+    st, svc = _setup()
+    _atactual(st, svc, "s2", 45000.0, 1)  # cheaper but freight at actual and never priced
+    st, _d, _ = _atactual(st, svc, "s2", 45000.0, 2)
+    assert st.threads["r-s2"].lower_bound
+    st, _d1, _ = _reply(st, svc, _line(rate=55000.0, quote_line_id="q3"), sid="s1")  # complete
+    for n in range(4, 8):
+        if st.done:
+            break
+        st, _d1, _ = _reply(st, svc, _line(rate=55000.0, quote_line_id=f"q{n}"), sid="s1")
+    if not st.done:
+        st, dd, _outs = finalize(st, svc)
+        assert dd.action == "accept_pending_approval"
+    assert st.done and st.po_supplier == "s1"  # the complete quote, not the lower bound
+    alts = alternatives(st, st.threads["r-s1"])
+    assert [a["supplier_id"] for a in alts] == ["s2"] and "freight" in alts[0]["missing"]
+
+
+def test_voice_price_that_cannot_be_verified_asks_once_for_the_rate_in_writing():
+    st, svc = _setup()
+    st, d0, _ = _reply(st, svc, _line(rate=60000.0, quote_line_id="q1"))  # their first, typed
+    assert d0.action == "counter" and st.threads["r-s1"].quote.rate == 60000.0
+    voice = _line(rate=None, rate_unit=None, quote_line_id="q2")
+    voice.spans["_unverified"] = ["rate"]  # 'चारशे तेरा': number words dropped by digit grounding
+    m = InboundMessage("m2", "r-s1", "s1", "t", "voice", text="चारशे तेरा", intent="counter")
+    st, d, outs = step(st, Event("reply", m, [voice]), svc)
+    assert d.action == "ask" and "unverified_rate" in d.rules and "text message" in outs[0].text
+    assert st.threads["r-s1"].quote.rate == 60000.0  # the old price is not treated as current
+    v2 = _line(rate=None, rate_unit=None, quote_line_id="q3")
+    v2.spans["_unverified"] = ["rate"]
+    m2 = InboundMessage("m3", "r-s1", "s1", "t", "voice", text="again", intent="counter")
+    st, d2, _ = step(st, Event("reply", m2, [v2]), svc)
+    assert "unverified_rate" not in d2.rules  # only once
+
+
+def test_grounding_marks_dropped_numbers_as_unverified_not_absent():
+    from molbhav.negotiate.grounded_intake import ground_lenient
+
+    ln = _line(rate=413.0, rate_unit="bag")
+    ground_lenient(ln, "ठीक आहे साहब, चारशे तेरा रुपये बॅग", None)  # number words, no digits
+    assert ln.rate is None and "rate" in ln.spans["_unverified"]

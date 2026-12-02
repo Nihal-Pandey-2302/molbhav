@@ -101,6 +101,9 @@ def ground_lenient(line: QuoteLine, text: str, other: QuoteLine | None) -> list[
         drop("rate_unit")
     if line.freight is None:
         drop("freight_amount")
+    unverified = [f for f in dropped if f in NUM_FIELDS]
+    if unverified:  # the agent must not treat these as 'not stated': they were stated, unreadably
+        line.spans["_unverified"] = unverified
     return dropped
 
 
