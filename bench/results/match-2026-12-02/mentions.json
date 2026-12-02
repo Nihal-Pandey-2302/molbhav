@@ -38,11 +38,11 @@
     "score": 0.7305
    },
    {
-    "sku": "TMT-12-FE500",
+    "sku": "TMT-12-FE550D",
     "score": 0.219
    },
    {
-    "sku": "TMT-12-FE550D",
+    "sku": "TMT-12-FE500",
     "score": 0.219
    }
   ]
@@ -110,11 +110,11 @@
     "score": 0.731
    },
    {
-    "sku": "TMT-20-FE550D",
+    "sku": "TMT-20-FE500D",
     "score": 0.1924
    },
    {
-    "sku": "TMT-20-FE500D",
+    "sku": "TMT-20-FE550D",
     "score": 0.1924
    }
   ]
@@ -173,20 +173,20 @@
   "script": "latin",
   "raw_item": "Saria 12 wala",
   "gold": null,
-  "top": "TMT-12-FE550D",
+  "top": "TMT-12-FE500D",
   "score": 0.7103,
   "margin": 0.0,
   "alts": [
-   {
-    "sku": "TMT-12-FE550D",
-    "score": 0.7103
-   },
    {
     "sku": "TMT-12-FE500D",
     "score": 0.7103
    },
    {
     "sku": "TMT-12-FE500",
+    "score": 0.7103
+   },
+   {
+    "sku": "TMT-12-FE550D",
     "score": 0.7103
    }
   ]
@@ -494,11 +494,11 @@
     "score": 0.6467
    },
    {
-    "sku": "TMT-20-FE550D",
+    "sku": "TMT-20-FE500D",
     "score": 0.1939
    },
    {
-    "sku": "TMT-20-FE500D",
+    "sku": "TMT-20-FE550D",
     "score": 0.1939
    }
   ]
@@ -869,16 +869,16 @@
   "script": "devanagari",
   "raw_item": "बीस एमएम सरिया",
   "gold": null,
-  "top": "TMT-20-FE500D",
+  "top": "TMT-20-FE550D",
   "score": 0.731,
   "margin": 0.0,
   "alts": [
    {
-    "sku": "TMT-20-FE500D",
+    "sku": "TMT-20-FE550D",
     "score": 0.731
    },
    {
-    "sku": "TMT-20-FE550D",
+    "sku": "TMT-20-FE500D",
     "score": 0.731
    },
    {
@@ -941,16 +941,16 @@
   "script": "devanagari",
   "raw_item": "बारा एमएम सरिया",
   "gold": null,
-  "top": "TMT-12-FE500D",
+  "top": "TMT-12-FE500",
   "score": 0.731,
   "margin": 0.0,
   "alts": [
    {
-    "sku": "TMT-12-FE500D",
+    "sku": "TMT-12-FE500",
     "score": 0.731
    },
    {
-    "sku": "TMT-12-FE500",
+    "sku": "TMT-12-FE500D",
     "score": 0.731
    },
    {
@@ -1094,11 +1094,11 @@
     "score": 0.731
    },
    {
-    "sku": "TMT-12-FE550D",
+    "sku": "TMT-12-FE500D",
     "score": 0.731
    },
    {
-    "sku": "TMT-12-FE500D",
+    "sku": "TMT-12-FE550D",
     "score": 0.731
    }
   ]
@@ -1242,7 +1242,7 @@
     "score": 0.1526
    },
    {
-    "sku": "TMT-12-FE500",
+    "sku": "TMT-12-FE550D",
     "score": 0.1522
    }
   ]
@@ -1382,11 +1382,11 @@
     "score": 0.7271
    },
    {
-    "sku": "TMT-12-FE500",
+    "sku": "TMT-12-FE550D",
     "score": 0.2181
    },
    {
-    "sku": "TMT-12-FE550D",
+    "sku": "TMT-12-FE500",
     "score": 0.2181
    }
   ]

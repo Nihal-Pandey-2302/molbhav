@@ -1,0 +1,50 @@
+[
+ {
+  "model": "whisper",
+  "ok": true,
+  "load_s": 147.0,
+  "mem_after": "10.02GiB / 14GiB"
+ },
+ {
+  "model": "paddleocr",
+  "ok": true,
+  "load_s": 143.6,
+  "mem_after": "11.37GiB / 14GiB"
+ },
+ {
+  "model": "docling",
+  "ok": true,
+  "load_s": 5.4,
+  "mem_after": "11.42GiB / 14GiB"
+ },
+ {
+  "model": "gliner2",
+  "ok": true,
+  "load_s": 1.7,
+  "mem_after": "11.38GiB / 14GiB"
+ },
+ {
+  "model": "bge-m3",
+  "ok": true,
+  "load_s": 10.7,
+  "mem_after": "11.7GiB / 14GiB"
+ },
+ {
+  "model": "bge-reranker",
+  "ok": true,
+  "load_s": 88.1,
+  "mem_after": "11.87GiB / 14GiB"
+ },
+ {
+  "model": "gliclass-multilang-edge",
+  "ok": true,
+  "load_s": 10.1,
+  "mem_after": "13.14GiB / 14GiB"
+ },
+ {
+  "model": "gliclass-instruct-large",
+  "ok": true,
+  "load_s": 1.2,
+  "mem_after": "13.14GiB / 14GiB"
+ }
+]

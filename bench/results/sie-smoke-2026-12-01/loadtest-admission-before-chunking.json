@@ -1,0 +1,65 @@
+[
+ {
+  "step": "bge-m3",
+  "ok": true,
+  "s": 38.4,
+  "used_gb_after": 6.47,
+  "peak_used_gb_so_far": 11.23
+ },
+ {
+  "step": "bge-reranker",
+  "ok": true,
+  "s": 5.6,
+  "used_gb_after": 7.05,
+  "peak_used_gb_so_far": 11.23
+ },
+ {
+  "step": "gliner2",
+  "ok": true,
+  "s": 5.5,
+  "used_gb_after": 7.09,
+  "peak_used_gb_so_far": 11.23
+ },
+ {
+  "step": "gliclass-ultra",
+  "ok": true,
+  "s": 5.3,
+  "used_gb_after": 10.79,
+  "peak_used_gb_so_far": 11.82
+ },
+ {
+  "step": "gliclass-edge",
+  "ok": true,
+  "s": 25.2,
+  "used_gb_after": 12.11,
+  "peak_used_gb_so_far": 11.97
+ },
+ {
+  "step": "PaddleOCR-VL",
+  "ok": true,
+  "s": 55.0,
+  "used_gb_after": 4.29,
+  "peak_used_gb_so_far": 12.23
+ },
+ {
+  "step": "docling",
+  "ok": true,
+  "s": 11.2,
+  "used_gb_after": 5.14,
+  "peak_used_gb_so_far": 12.23
+ },
+ {
+  "step": "whisper",
+  "ok": true,
+  "s": 60.5,
+  "used_gb_after": 3.6,
+  "peak_used_gb_so_far": 12.23
+ },
+ {
+  "step": "bge-m3 again",
+  "ok": true,
+  "s": 5.1,
+  "used_gb_after": 4.96,
+  "peak_used_gb_so_far": 12.23
+ }
+]
