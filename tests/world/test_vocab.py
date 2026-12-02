@@ -9,6 +9,14 @@ from molbhav.world.generate import generate
 
 ROOT = Path(__file__).resolve().parents[2]
 MAX_OVERLAP = 0.30
+import importlib.util
+
+import pytest
+
+needs_piper = pytest.mark.skipif(
+    importlib.util.find_spec("piper") is None,
+    reason="piper-tts not installed (uv sync --group world)")
+
 
 
 def _items():
@@ -28,6 +36,7 @@ def test_vocabulary_overlap_with_catalogue_aliases_below_threshold():
     assert hit / total < MAX_OVERLAP, f"{hit}/{total} mentions equal a catalogue alias"
 
 
+@needs_piper
 def test_generated_scenarios_overlap_below_threshold(tmp_path):
     aliases = vocab.catalogue_alias_norms()
     ids = generate(21, 16, tmp_path, negotiation=True) + generate(22, 16, tmp_path, prefix="r")
@@ -39,6 +48,7 @@ def test_generated_scenarios_overlap_below_threshold(tmp_path):
     assert total >= 60 and hit / total < MAX_OVERLAP, f"{hit}/{total}"
 
 
+@needs_piper
 def test_ambiguous_mentions_are_labelled_unanswerable(tmp_path):
     ids = generate(23, 16, tmp_path, negotiation=True)
     seen_amb = 0

@@ -1,9 +1,18 @@
+import importlib.util
 import json
 from pathlib import Path
 
+import pytest
+
 from molbhav.world.generate import generate
 
+needs_piper = pytest.mark.skipif(
+    importlib.util.find_spec("piper") is None,
+    reason="piper-tts not installed (uv sync --group world)")
 
+
+
+@needs_piper
 def test_generator_deterministic_and_labels_match_text(tmp_path):
     a = generate(3, 8, tmp_path / "a")
     b = generate(3, 8, tmp_path / "b")
@@ -21,6 +30,7 @@ def test_generator_deterministic_and_labels_match_text(tmp_path):
     assert n_text > 0
 
 
+@needs_piper
 def test_negotiation_mode_hidden_expectations_stay_outside_scenarios(tmp_path):
     ids = generate(5, 8, tmp_path / "o", prefix="n", negotiation=True)
     hid = tmp_path / "o" / "_hidden_expected"
@@ -47,6 +57,7 @@ def test_dev_negotiation_scenarios_exist_and_runtime_loads_them():
     assert s["requirement"]["supplier_ids"] and s["sims"]
 
 
+@needs_piper
 def test_holdout_seed_from_env_never_appears_in_output(tmp_path, monkeypatch, capsys):
     import os
 

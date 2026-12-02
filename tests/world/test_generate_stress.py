@@ -1,12 +1,21 @@
+import importlib.util
 import json
 import os
 from pathlib import Path
+
+import pytest
 
 from molbhav.cli import main
 from molbhav.world import vocab
 from molbhav.world.generate_stress import KINDS, TRAPS, generate_stress
 
+needs_piper = pytest.mark.skipif(
+    importlib.util.find_spec("piper") is None,
+    reason="piper-tts not installed (uv sync --group world)")
 
+
+
+@needs_piper
 def test_stress_generator_deterministic_and_expectations_from_ledger(tmp_path):
     a = generate_stress(41, 12, tmp_path / "a")
     b = generate_stress(41, 12, tmp_path / "b")
@@ -32,6 +41,7 @@ def test_stress_generator_deterministic_and_expectations_from_ledger(tmp_path):
     assert len(kinds) >= 6
 
 
+@needs_piper
 def test_stress_covers_every_trap_kind_over_enough_draws(tmp_path):
     ids = generate_stress(42, 30, tmp_path)
     seen = {json.loads((tmp_path / s / "scenario.json").read_text())["facts"]["stress_kind"]
@@ -40,6 +50,7 @@ def test_stress_covers_every_trap_kind_over_enough_draws(tmp_path):
     assert set(KINDS) == set(TRAPS)
 
 
+@needs_piper
 def test_stress_item_mentions_are_not_catalogue_aliases(tmp_path):
     aliases = vocab.catalogue_alias_norms()
     ids = generate_stress(43, 16, tmp_path)
@@ -51,6 +62,7 @@ def test_stress_item_mentions_are_not_catalogue_aliases(tmp_path):
     assert total >= 40 and hit / total < 0.30, f"{hit}/{total}"
 
 
+@needs_piper
 def test_stress_cli_holdout_seed_from_env_never_in_output(tmp_path, monkeypatch, capsys):
     seed = "918273645"
     monkeypatch.setenv("MOLBHAV_HOLDOUT_SEED", seed)
@@ -72,6 +84,7 @@ def test_stress_cli_holdout_seed_from_env_never_in_output(tmp_path, monkeypatch,
         assert (out / "_hidden_expected" / f"{sid}.json").exists()
 
 
+@needs_piper
 def test_stress_scenarios_load_through_runtime(tmp_path, monkeypatch):
     import molbhav.world.runtime as rt
 

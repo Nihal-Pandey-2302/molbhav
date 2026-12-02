@@ -4,6 +4,14 @@ from molbhav.sim import Supplier
 from molbhav.sim.supplier import numbers_in
 
 PERSONAS = ["firm", "chatty", "slow", "pushy", "evasive_gst", "manipulative"]
+import importlib.util
+
+import pytest
+
+needs_piper = pytest.mark.skipif(
+    importlib.util.find_spec("piper") is None,
+    reason="piper-tts not installed (uv sync --group world)")
+
 
 
 def mk(persona, lang="en", **kw):
@@ -78,6 +86,7 @@ def test_number_words():
     assert "18" not in spoken("+ 18% जीएसटी 55,800", "hi")
 
 
+@needs_piper
 def test_voice_reply_hi_and_mr(tmp_path):
     for lang in ("hi", "mr"):
         r = mk("firm", lang, fmt="voice", out_dir=tmp_path).reply(
@@ -87,6 +96,7 @@ def test_voice_reply_hi_and_mr(tmp_path):
     assert en.kind == "text"
 
 
+@needs_piper
 def test_regression_freight_amount_did_not_trip_floor_assertion():
     """neg11-003 in g1-pre: S07 (Marathi, freight extra at actual) asked about freight raised
     'template broke the floor rule' because the freight amount (1,000) looked like a price under
@@ -137,6 +147,7 @@ def test_bare_fallback_is_floor_safe():
     assert s._valid(s._bare(f), f)
 
 
+@needs_piper
 def test_asked_in_writing_gets_a_text_reply_with_the_fields_and_respects_floor(tmp_path):
     from molbhav.contracts import OutboundMessage
     from molbhav.world.runtime import load_scenario
@@ -218,3 +229,18 @@ def test_accept_phrase_with_competitor_mention_reads_the_accepted_price():
     t = [{"role": "buyer", "text": "rate?"}, {"role": "supplier", "text": "x"},
          {"role": "buyer", "text": "We accept Rs 56,000 for 12 mm. Another supplier said Rs 55,100."}]
     assert "agreed" in s.reply(t).text.lower()
+
+
+def test_text_path_never_imports_piper(monkeypatch):
+    """The simulator's text replies must work without piper-tts (plain `uv sync`)."""
+    import sys
+
+    monkeypatch.setitem(sys.modules, "piper", None)  # an import of piper now raises ImportError
+    s = mk("chatty", "en")
+    t = [{"role": "buyer", "text": "rate?"}, {"role": "supplier", "text": "x"},
+         {"role": "buyer", "text": "Our offer is Rs 54,500. Please send it in writing."}]
+    r = s.reply(t)
+    assert r.kind == "text" and r.raw_text
+    sv = Supplier.from_world("S03", "CEM-ULTRATECH-PPC")  # a voice supplier asked in writing
+    r2 = sv.reply([{"role": "buyer", "text": "Please send the rate in writing."}])
+    assert r2.kind == "text"

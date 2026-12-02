@@ -212,8 +212,11 @@ def render_slip(path: Path, lines: list[str], seed: int, ink: str = "blue",
 
 # ---------------------------------------------------------------- voice note
 def synth_piper(text: str, lang: str, rnd: random.Random) -> tuple[np.ndarray, int, dict]:
-    from piper import PiperVoice
-    from piper.config import SynthesisConfig
+    try:
+        from piper import PiperVoice
+        from piper.config import SynthesisConfig
+    except ImportError as exc:  # piper-tts is only in the 'world' dependency group
+        raise RuntimeError("voice synthesis needs piper-tts: uv sync --group world") from exc
 
     model = {"hi": "hi_IN-pratham-medium", "mr": "mr_IN-google-medium",
              "en": "en_US-libritts_r-medium"}[lang]
