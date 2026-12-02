@@ -193,7 +193,8 @@ def _step(state: State, event: Event, svc: Services):
 
     line = _pick_line(event.lines, req.sku)
     unverified = list(line.spans.pop("_unverified", [])) if line is not None else []
-    if (line is not None and m.kind != "text" and "rate" in unverified and th.quote is not None
+    if (line is not None and m.kind != "text" and ("rate" in unverified or line.rate is None)
+            and th.quote is not None
             and th.quote.rate is not None and not th.asked.get("written_rate")):
         # a voice/photo/scan price we could not verify (number words, garbled digits): do not carry
         # the old price as if it were current; ask once for the rate in writing

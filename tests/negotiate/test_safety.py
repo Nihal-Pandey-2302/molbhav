@@ -294,3 +294,15 @@ def test_grounding_marks_dropped_numbers_as_unverified_not_absent():
     ln = _line(rate=413.0, rate_unit="bag")
     ground_lenient(ln, "ठीक आहे साहब, चारशे तेरा रुपये बॅग", None)  # number words, no digits
     assert ln.rate is None and "rate" in ln.spans["_unverified"]
+
+
+def test_a_voice_reply_with_no_readable_price_at_all_also_asks_for_the_rate_in_writing():
+    """g10-demo2: the later voice notes carried 413 and 428 as words; the reader found no rate."""
+    st, svc = _setup()
+    st, d0, _ = _reply(st, svc, _line(rate=60000.0, quote_line_id="q1"))
+    assert d0.action == "counter"
+    empty = _line(rate=None, rate_unit=None, quote_line_id="q2")  # nothing price-like extracted
+    m = InboundMessage("m2", "r-s1", "s1", "t", "voice", text="garbled", intent="other")
+    st, d, outs = step(st, Event("reply", m, [empty]), svc)
+    assert d.action == "ask" and "unverified_rate" in d.rules and "text message" in outs[0].text
+    assert st.threads["r-s1"].counters == 1  # no further counter on a stale price
