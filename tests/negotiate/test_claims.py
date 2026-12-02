@@ -17,7 +17,8 @@ def _state():
     def th(sid, rate):
         q = QuoteLine(f"q-{sid}", sid, "x", sku=req.sku, qty=2, qty_unit="tonne", rate=rate,
                       rate_unit="tonne", gst_included=False, freight="included")
-        t = Thread(f"r-{sid}", sid, quote=q, landed=landed_cost(q, world.buyer, item, st.today))
+        t = Thread(f"r-{sid}", sid, quote=q, landed=landed_cost(q, world.buyer, item, st.today),
+                   quote_text=f"TMT 12mm {rate:.0f} per tonne, GST extra, delivery free")
         st.threads[t.thread_id] = t
         return t
 
@@ -32,19 +33,30 @@ def msg(text, claims, th):
 
 
 def test_honest_counter_passes():
+    """A competitor is cited by the rate they wrote, with its stated basis, never a derived figure."""
     w, st, a, b = _state()
+    basis = "Rs 58,000.00 per tonne, plus GST, freight included"
     cs = [Claim("Rs 57,000 per tonne", "own_offer", 57000.0, "limit:TMT-12-FE500D"),
-          Claim("Rs 68,440 per tonne landed", "competing_price", 68440.0, b.quote.quote_line_id)]
-    r = check(msg("We can do Rs 57,000 per tonne. Another quote is Rs 68,440 per tonne landed.",
-                  cs, a), a, st, w)
+          Claim(basis, "competing_price", 58000.0, b.quote.quote_line_id)]
+    r = check(msg(f"We can do Rs 57,000 per tonne. Another supplier has quoted {basis}.", cs, a),
+              a, st, w)
     assert r.ok, r.failures
 
 
-def test_overstated_competitor_is_blocked():
-    w, st, a, b = _state()  # real landed 68,440; claiming 60,000 would be a bluff
-    cs = [Claim("Rs 60,000 landed", "competing_price", 60000.0, b.quote.quote_line_id)]
-    r = check(msg("Another quote is Rs 60,000 landed.", cs, a), a, st, w)
-    assert not r.ok and "lower than the real landed" in r.failures[0]
+def test_a_derived_landed_figure_for_a_competitor_is_blocked():
+    """g3-full: 'competing price 420.11 matches no offer': a figure the agent computed."""
+    w, st, a, b = _state()  # their rate is 58,000; 68,440 is our derived landed
+    cs = [Claim("Rs 68,440 per tonne landed", "competing_price", 68440.0, b.quote.quote_line_id)]
+    r = check(msg("Another quote is Rs 68,440 per tonne landed.", cs, a), a, st, w)
+    assert not r.ok and "not the rate that supplier quoted" in r.failures[0]
+
+
+def test_a_rate_that_is_not_in_the_competitors_own_message_is_blocked():
+    w, st, a, b = _state()
+    b.quote_text = "TMT 12mm, call for the rate"  # the number is not verbatim in their message
+    cs = [Claim("Rs 58,000.00 per tonne", "competing_price", 58000.0, b.quote.quote_line_id)]
+    r = check(msg("Another supplier has quoted Rs 58,000.00 per tonne.", cs, a), a, st, w)
+    assert not r.ok and "verbatim" in r.failures[0]
 
 
 def test_invented_competitor_is_blocked():

@@ -110,10 +110,10 @@ def test_our_offer_is_worded_as_ours_in_every_language(lang):
 
 
 def test_competitor_sentence_attribution_and_accept_and_decline():
-    f = dict(COUNTER_FACTS, competitor_text="Rs 65,664.00 per tonne", competitor_value=65664.0,
-             competitor_record="q-s2")
+    f = dict(COUNTER_FACTS, competitor_text="Rs 356.00 per bag, plus GST, plus loading",
+             competitor_value=356.0, competitor_record="q-s2")
     text, claims = compose("counter", "en", f)
-    assert "Another supplier's landed price at our site is Rs 65,664.00 per tonne" in text
+    assert "Another supplier has quoted Rs 356.00 per bag, plus GST, plus loading." in text
     assert [c.kind for c in claims] == ["own_offer", "competing_price"]
     t, c = compose("accept", "mr", COUNTER_FACTS)
     assert "Rs 396.47 per bag" in t and [x.kind for x in c] == ["own_offer"]

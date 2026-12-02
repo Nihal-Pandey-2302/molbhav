@@ -8,6 +8,7 @@ import re
 from dataclasses import dataclass, field
 
 from molbhav.contracts import OutboundMessage
+from molbhav.negotiate.grounded_intake import digit_stream
 from molbhav.negotiate.state import State, Thread
 
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
@@ -67,14 +68,12 @@ def check(out: OutboundMessage, th: Thread, state: State, world) -> ClaimReport:
                           if t.quote and t.quote.quote_line_id == rec), None)
             if other is None or other is th or other.supplier_id == th.supplier_id:
                 fails.append(f"competing price cites no other supplier's quote ({rec})")
-            elif not (other.landed and other.landed.complete):
-                fails.append("competing quote has no complete landed cost")
-            elif other.lower_bound or (other.quote and other.quote.freight == "extra_actual"):
-                fails.append("competing quote has freight at actual: its landed cost is an "
-                             "estimate, not a price to quote as landed")
-            elif _f(val) is None or _f(val) < other.landed.total - EPS:
-                fails.append(f"competing price {val} is lower than the real landed "
-                             f"{other.landed.total}")
+            elif val is None or other.quote.rate is None or abs(float(_f(val) or -1)
+                                                                   - other.quote.rate) > EPS:
+                fails.append(f"competing price {val} is not the rate that supplier quoted "
+                             f"({other.quote.rate}): only their own quoted rate may be cited")
+            elif not any(abs(other.quote.rate - n) <= 0.005 for n in digit_stream(other.quote_text)):
+                fails.append("that rate does not appear verbatim in the supplier's message")
         elif kind == "quantity" and text and text.lower() in item_name.lower():
             pass  # a pack size from the item's own name ("50 kg"), not an order quantity
         elif kind == "quantity":

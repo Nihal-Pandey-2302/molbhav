@@ -100,10 +100,10 @@ COUNTER = {
     "mr": "{item} साठी आमचा प्रस्ताव {offer} आहे.",
 }
 COMPETITOR = {
-    "en": "Another supplier's landed price at our site is {comp}.",
-    "hinglish": "Dusre supplier ka hamari site pe landed price {comp} hai.",
-    "hi": "दूसरे सप्लायर का हमारी साइट पर लैंडेड भाव {comp} है।",
-    "mr": "दुसऱ्या पुरवठादाराचा आमच्या साईटवरील लँडेड दर {comp} आहे.",
+    "en": "Another supplier has quoted {comp}.",
+    "hinglish": "Ek aur supplier ne {comp} quote kiya hai.",
+    "hi": "एक और सप्लायर ने {comp} का कोटेशन दिया है।",
+    "mr": "आणखी एका पुरवठादाराने {comp} असा दर दिला आहे.",
 }
 CLOSING = {
     "en": "Can you do this? Please confirm.",

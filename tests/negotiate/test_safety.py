@@ -153,33 +153,38 @@ def _two_suppliers(freight_line):
     return st, svc
 
 
-def test_a_competitor_with_freight_at_actual_is_never_cited_as_landed():
+def test_a_competitor_with_freight_at_actual_is_cited_by_its_own_rate_never_as_landed():
     """stress-03 o9: S04's 'landed at site' price was 54,800 + GST with a freight estimate."""
     est = _line(rate=50000.0, freight="extra_actual", freight_amount=1000.0, supplier_id="s2",
                 quote_line_id="q-s2")
-    st, svc = _two_suppliers(est)
+    st, svc = _setup()
+    st, _, _ = _reply(st, svc, est, text="TMT 12mm 50000 per tonne, GST extra, freight extra",
+                      sid="s2")
     st, d, outs = _reply(st, svc, _line(rate=60000.0, quote_line_id="q-s1"), sid="s1")
-    assert d.action == "counter" and not st.threads["r-s1"].cited
-    assert "landed at site" not in outs[0].text and not any(
-        c["kind"] == "competing_price" for c in outs[0].claims)
+    assert d.action == "counter"
+    text = outs[0].text
+    assert "landed" not in text.lower() and "50,000.00 per tonne" in text  # their rate, as quoted
+    assert "plus freight" in text  # the basis, so it is not read as all-in
+    cs = [c for c in outs[0].claims if c["kind"] == "competing_price"]
+    assert cs and cs[0]["value"] == 50000.0
 
 
-def test_claim_check_blocks_a_landed_claim_on_an_at_actual_competitor():
+def test_claim_check_blocks_a_derived_landed_figure_for_a_competitor():
     from molbhav.contracts import Claim, OutboundMessage
     from molbhav.negotiate.claims import check
 
     est = _line(rate=50000.0, freight="extra_actual", freight_amount=1000.0, supplier_id="s2",
                 quote_line_id="q-s2")
-    st, svc = _two_suppliers(est)
+    st, svc = _setup()
+    st, _, _ = _reply(st, svc, est, text="TMT 12mm 50000 per tonne", sid="s2")
     st, _, _ = _reply(st, svc, _line(rate=60000.0, quote_line_id="q-s1"), sid="s1")
-    other = st.threads["r-s2"]
-    th = st.threads["r-s1"]
-    val = other.landed.total
+    other, th = st.threads["r-s2"], st.threads["r-s1"]
+    val = other.landed.total  # what the agent derives: not a number the supplier wrote
     msg = OutboundMessage("o", th.thread_id, "s1", "en", f"Another quote is Rs {val:,.2f} landed.",
                           "counter", claims=[Claim(f"Rs {val:,.2f}", "competing_price", val,
                                                    other.quote.quote_line_id).__dict__])
     rep = check(msg, th, st, svc.world)
-    assert not rep.ok and any("freight at actual" in f for f in rep.failures)
+    assert not rep.ok and any("not the rate that supplier quoted" in f for f in rep.failures)
 
 
 def test_a_quantity_that_is_a_misread_freight_estimate_is_replaced_by_the_enquiry_quantity():

@@ -129,10 +129,11 @@ def test_quantity_without_unit_that_matches_the_enquiry_gets_its_unit():
 
 def test_a_number_we_quoted_back_is_not_taken_as_their_rate():
     st, svc = _setup()
-    st, _d2, _ = reply(st, svc, sid="s2", line=ql(rate=58000.0, n=2, supplier_id="s2"))
+    st, _d2, _ = reply(st, svc, sid="s2", text="rate 58000 per tonne",
+                       line=ql(rate=58000.0, n=2, supplier_id="s2"))
     st, _d1, _ = reply(st, svc, sid="s1", line=ql(rate=60000.0, n=1))
     cited = st.threads["r-s1"].cited
-    assert cited, "the counter to s1 should have cited s2's landed price"
+    assert cited, "the counter to s1 should have cited s2's quoted rate"
     echo = ql(rate=cited[0], n=3)  # s1 repeats our number in its message
     st, d3, _ = reply(st, svc, sid="s1", line=echo)
     assert "echo_dropped:rate" in d3.rules and st.threads["r-s1"].quote.rate == 60000.0

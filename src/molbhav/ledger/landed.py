@@ -5,7 +5,9 @@ Conventions (stated here so the tests and the owner can check them):
 - `rate` is per `rate_unit`; `Item.to_unit[u]` is how many item units one `u` is (kg -> 0.001
   tonne), so a per-u rate becomes a per-item-unit rate by dividing by that factor.
 - Freight and loading amounts are rupee totals for the whole quantity, spread over the quantity
-  in item units, taken as quoted (no GST added on top).
+  in item units, taken as quoted (no GST added on top), unless `spans["_freight_per"]` /
+  `spans["_loading_per"]` = {"unit": u} says the amount is per `u`: then it is converted to the
+  item's unit like a rate (200 per tonne on a brass-priced item is 200 / 0.238 per brass).
 - An advance is paid `lead_days` (today to delivery) early and costs the buyer's cost of money for
   that time; credit on the balance after delivery is worth the same rate for `credit_days`.
 - Freight "extra at actual" with no amount is incomplete, unless `allow_actual_freight` is set: then
@@ -79,7 +81,16 @@ def landed_cost(line: QuoteLine, buyer: Buyer, item: Item, today: str | None = N
         qf = _factor(line.qty_unit, item)
         qty_iu = D(str(line.qty)) * qf if qf else None
 
-    def spread(amount: float, label: str) -> Decimal | None:
+    def spread(amount: float, label: str, key: str = "") -> Decimal | None:
+        basis = line.spans.get(key) if key else None
+        if isinstance(basis, dict) and basis.get("unit"):  # "Rs 200 per tonne", not a total
+            f = _factor(basis["unit"], item)
+            if f is None:
+                missing.append(f"unit_conversion:{basis['unit']}->{item.unit}")
+                return None
+            per = _q(D(str(amount)) / f)
+            trail.append(f"{label} {amount} per {basis['unit']} / {f} = {per} per {item.unit}")
+            return per
         if qty_iu is None or qty_iu <= 0:
             missing.append("qty")
             return None
@@ -102,13 +113,13 @@ def landed_cost(line: QuoteLine, buyer: Buyer, item: Item, today: str | None = N
             missing.append("freight_amount")
             trail.append(f"freight {line.freight}: amount not given")
         else:
-            f = spread(line.freight_amount, f"freight ({line.freight})")
+            f = spread(line.freight_amount, f"freight ({line.freight})", "_freight_per")
             freight = f if f is not None else D(0)
 
     # ---- loading
     loading = D(0)
     if line.loading_amount:
-        ld = spread(line.loading_amount, "loading")
+        ld = spread(line.loading_amount, "loading", "_loading_per")
         loading = ld if ld is not None else D(0)
     else:
         trail.append("loading: none quoted, taken as 0")

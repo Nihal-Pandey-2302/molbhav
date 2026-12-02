@@ -141,13 +141,58 @@ def start(state: State, svc: Services) -> tuple[State, Decision, list[OutboundMe
     return state, d, out
 
 
-def _best_other(state: State, th: Thread) -> Thread | None:
-    c = [t for t in state.threads.values()
-         if t is not th and t.landed and t.landed.complete
-         and not t.lower_bound  # a lower bound understates: never cite it
-         and not (t.quote and t.quote.freight == "extra_actual")  # an estimate, not a landed price
-         and t.status not in {"declined", "held", "handed_to_owner"}]  # only buyable quotes
-    return min(c, key=lambda t: t.landed.total) if c else None  # type: ignore[union-attr]
+def _numbers_in(text: str) -> list[float]:
+    from molbhav.negotiate.grounded_intake import digit_stream
+
+    return digit_stream(text or "")
+
+
+def _basis_words(q: QuoteLine) -> str:
+    """The stated basis of a quoted rate, from fixed words chosen by code."""
+    bits = []
+    if q.gst_included is True:
+        bits.append("GST included")
+    elif q.gst_included is False:
+        bits.append("plus GST")
+    if q.freight == "included":
+        bits.append("freight included")
+    elif q.freight in ("extra_fixed", "extra_actual"):
+        bits.append("plus freight")
+    elif q.freight == "buyer_pickup":
+        bits.append("ex-godown")
+    if q.loading_amount:
+        bits.append("plus loading")
+    return ", ".join(bits)
+
+
+def _citable_quote(t: Thread) -> str | None:
+    """How we may quote another supplier's offer: their own rate, as they wrote it, with its
+    stated basis. Only if that number is verbatim in their message; never a figure we derived."""
+    q = t.quote
+    if not (q and q.rate is not None and q.rate_unit and t.quote_text):
+        return None
+    if not any(abs(q.rate - n) <= 0.005 for n in _numbers_in(t.quote_text)):
+        return None
+    basis = _basis_words(q)
+    return f"Rs {q.rate:,.2f} per {q.rate_unit}" + (f", {basis}" if basis else "")
+
+
+def _best_other(state: State, th: Thread, svc: Services | None = None) -> Thread | None:
+    """The other supplier to mention: the cheapest firm-looking one whose rate we can quote
+    verbatim. Cheapest by landed cost, or by what is known of it so far."""
+    best, best_v = None, None
+    for t in state.threads.values():
+        if t is th or t.status in {"declined", "held", "handed_to_owner"} or not _citable_quote(t):
+            continue
+        if t.landed and t.landed.complete:
+            v = t.landed.total
+        elif svc is not None:
+            v = _floor_estimate(state, t, svc)
+        else:
+            v = None
+        if v is not None and (best_v is None or v < best_v):
+            best, best_v = t, v
+    return best
 
 
 def _record(state: State, th: Thread, d: Decision) -> Decision:
@@ -220,7 +265,9 @@ def _step(state: State, event: Event, svc: Services):
                 "twice: owner decides", ["unknown_field"])), []
         return _ask(state, th, svc, ["which item and rate you are quoting, per unit"],
                     ["unknown_field"], [], ("reading",))
-    notes = _sanity(line, th, item, _qty_iu(state, item), limits)
+    new_rate_text = (m.text or m.raw_text or "") if line.rate is not None else None
+    notes = _charge_basis(line, m.text or m.raw_text or "", item)
+    notes += _sanity(line, th, item, _qty_iu(state, item), limits)
     if line.qty is not None and line.qty_unit and (line.freight_amount or line.loading_amount):
         f = 1.0 if line.qty_unit == item.unit else item.to_unit.get(line.qty_unit)
         want = _qty_iu(state, item)
@@ -243,6 +290,8 @@ def _step(state: State, event: Event, svc: Services):
         line.delivery_date = req.need_by
         notes.append("delivery_date_from_need_by")
     th.quote = line
+    if new_rate_text is not None:
+        th.quote_text = new_rate_text
     th.landed = landed_cost(line, w.buyer, item, state.today) if line.sku else None
     th.lower_bound = False
     if (th.landed and not th.landed.complete and th.landed.missing == ["freight_amount"]
@@ -318,6 +367,55 @@ def _step(state: State, event: Event, svc: Services):
     return _counter(state, th, svc, item, limits, ids, ql)
 
 
+_TOTAL = re.compile(r"^\W*(rupaye|रुपये|रुपए|rs\.?|₹|/-)?\W*(for|ke liye|के लिए|साठी|total|kul|कुल|एकूण|"
+                    r"poora|पूरा|in all|sab mila)", re.IGNORECASE)
+_PER = re.compile(r"(per|prati|प्रति|/|each|हर|एक)\W{0,3}$", re.IGNORECASE)
+_NUM = re.compile(r"[0-9०-९][0-9०-९,]*(?:\.[0-9०-९]+)?")
+
+
+def _charge_basis(line: QuoteLine, text: str, item: Item) -> list[str]:
+    """Is a freight/loading amount a total, or per some unit ("200 per tonne")? Read from the words
+    next to the amount in the message. A per-unit charge is recorded in `spans` so the ledger
+    converts it to the item's unit; an amount whose basis is not clear is dropped (unknown)."""
+    from molbhav.negotiate.grounded_intake import UNIT_WORDS, digit_stream  # noqa: F401
+
+    notes: list[str] = []
+    dev = str.maketrans("०१२३४५६७८९", "0123456789")
+    for fname, key in (("freight_amount", "_freight_per"), ("loading_amount", "_loading_per")):
+        amount = getattr(line, fname)
+        line.spans.pop(key, None)
+        if amount is None or not text:
+            continue
+        spots = [m for m in _NUM.finditer(text)
+                 if abs(float(m.group().translate(dev).replace(",", "")) - float(amount)) < 0.01]
+        if not spots:
+            continue  # not in the text (e.g. carried over): keep the legacy 'total' reading
+        basis = None
+        for sp in spots:
+            tail = text[sp.end(): sp.end() + 32]
+            if _TOTAL.search(tail):
+                basis = "total"
+                break
+            for unit, words in UNIT_WORDS.items():
+                for w in words:
+                    pat = re.escape(w) if not w.isascii() else rf"(?<![a-z]){re.escape(w)}(?![a-z])"
+                    mm = re.search(pat, tail, re.IGNORECASE)
+                    if mm and mm.start() <= 22 and not _TOTAL.search(tail[: mm.start()]):
+                        basis = unit
+                        break
+                if basis:
+                    break
+            if basis:
+                break
+        if basis is None:
+            setattr(line, fname, None)  # a number with no stated basis: do not guess total or per
+            notes.append(f"{fname}_basis_unclear")
+        elif basis != "total":
+            line.spans[key] = {"unit": basis}
+            notes.append(f"{fname}_per_{basis}")
+    return notes
+
+
 def _sanity(line: QuoteLine, th: Thread, item: Item, qty_iu: float, limits: Limits) -> list[str]:
     """Values a reader can mistake: a supplier quoting back a number *we* told them, or an amount
     that cannot be a loading or freight charge. Dropped (so asked about), never used."""
@@ -347,7 +445,12 @@ def _sanity(line: QuoteLine, th: Thread, item: Item, qty_iu: float, limits: Limi
     if line.rate and line.rate_unit in (None, item.unit):
         for f in ("loading_amount", "freight_amount"):
             v = getattr(line, f)
-            if v is not None and qty_iu and v / qty_iu > 0.15 * line.rate:
+            per = line.spans.get("_freight_per" if f == "freight_amount" else "_loading_per")
+            fac = (1.0 if per and per["unit"] == item.unit else item.to_unit.get(per["unit"])
+                   if per else None)
+            per_item = (v / fac) if (v is not None and per and fac) else (
+                v / qty_iu if v is not None and qty_iu else None)
+            if per_item is not None and per_item > 0.15 * line.rate:
                 setattr(line, f, None)  # more than 15% of the rate per unit: not a charge
                 notes.append(f"implausible_dropped:{f}")
     return notes
@@ -370,6 +473,12 @@ def _merge(prev: QuoteLine | None, new: QuoteLine) -> QuoteLine:
         if v is not None and k not in {"quote_line_id", "spans"}:
             setattr(merged, k, v)
     merged.quote_line_id = new.quote_line_id
+    for amount, key in (("freight_amount", "_freight_per"), ("loading_amount", "_loading_per")):
+        if getattr(new, amount) is not None:  # the basis travels with the amount
+            if key in new.spans:
+                merged.spans[key] = new.spans[key]
+            else:
+                merged.spans.pop(key, None)
     return merged
 
 
@@ -497,12 +606,14 @@ def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
              "offer_record": f"limit:{item.sku}",
              "their_text": _fmt_rate(th.quote.rate, th.quote.rate_unit),
              "their_value": th.quote.rate, "their_record": th.quote.quote_line_id}
-    best = _best_other(state, th)
-    if best and best.landed.total < total:
-        th.cited.append(round(best.landed.total, 2))
-        facts.update(competitor_text=f"Rs {best.landed.total:,.2f} per {item.unit} landed at site",
-                     competitor_value=best.landed.total,
-                     competitor_record=best.quote.quote_line_id)
+    best = _best_other(state, th, svc)
+    if best is not None:
+        bl = best.landed.total if best.landed and best.landed.complete else (
+            _floor_estimate(state, best, svc))
+        if bl is not None and bl < total:
+            th.cited.append(best.quote.rate)
+            facts.update(competitor_text=_citable_quote(best), competitor_value=best.quote.rate,
+                         competitor_record=best.quote.quote_line_id)
     out = [_out(state, th, "counter", facts, svc)]
     d = Decision(th.thread_id, "counter",
                  f"their landed {total:,.2f} > target {limits.target:,.2f}; offer {k + 1} of "
