@@ -630,6 +630,10 @@ def _accept(state, th, svc, why):
     rules = ["freight_at_actual_excluded"] if th.lower_bound else []
     if th.lower_bound:
         why += " (freight at actual is NOT included: the owner must confirm it)"
+    if th.unread_price:
+        rules.append("latest_voice_unread")
+        why += (" (their latest voice/photo reply could not be read: the price is the last one "
+                "confirmed in text; the owner must confirm it before approving)")
     d = Decision(th.thread_id, "accept_pending_approval", why, rules, [th.quote.quote_line_id])
     return state, _record(state, th, d), out
 

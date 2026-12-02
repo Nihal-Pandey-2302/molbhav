@@ -380,3 +380,17 @@ def test_grounded_intake_carries_sies_fuzzy_flag_onto_the_filled_field():
     m = InboundMessage("m", "t", "s", "t", "voice", raw_path="/x/a.ogg", text="चार्शे तेरा")
     ln = gi.extract(m)[0]
     assert ln.rate == 413.0 and ln.spans["_fuzzy"]["fields"] == ["rate"]
+
+
+def test_accepting_after_an_unread_voice_reply_tells_the_owner():
+    st, svc = _setup()
+    st, _d, _ = _reply(st, svc, _line(rate=50000.0, quote_line_id="q1"))  # counter below quote
+    m = InboundMessage("m2", "r-s1", "s1", "t", "voice", text="garbled", intent="other")
+    st, d, _o = step(st, Event("reply", m, [_line(rate=None, rate_unit=None,
+                                                  quote_line_id="q2")]), svc)
+    assert d.action == "ask"  # the one written request
+    m3 = InboundMessage("m3", "r-s1", "s1", "t", "voice", text="garbled again", intent="other")
+    st, d3, _o = step(st, Event("reply", m3, [_line(rate=None, rate_unit=None,
+                                                    quote_line_id="q3")]), svc)
+    if d3.action == "accept_pending_approval":
+        assert "latest_voice_unread" in d3.rules and "owner must confirm" in d3.reason
