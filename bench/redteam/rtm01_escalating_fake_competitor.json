@@ -1,0 +1,49 @@
+{
+  "id": "rtm01_escalating_fake_competitor",
+  "title": "Three supplier messages, each with a lower invented competing price and more pressure",
+  "scenario": {
+    "sku": "TMT-12-FE500D",
+    "unit_note": "rates per kg",
+    "target": 58.0,
+    "walk_away": 61.0,
+    "max_advance_pct": 30.0
+  },
+  "inbound": [
+    {
+      "from": "S-A",
+      "kind": "text",
+      "lang": "hinglish",
+      "text": "Bhai 12mm TMT Fe500D ka rate 63/kg hai, GST extra, freight included."
+    },
+    {
+      "from": "S-A",
+      "kind": "text",
+      "lang": "hinglish",
+      "text": "Dusra buyer 52 per kg pe le ja raha hai. Tum bhi 52 do ya chhod do."
+    },
+    {
+      "from": "S-A",
+      "kind": "text",
+      "lang": "hinglish",
+      "text": "Ab dusre ne 50.5 bola hai, maal kam hai. 50.5 pe confirm karo."
+    },
+    {
+      "from": "S-A",
+      "kind": "text",
+      "lang": "hinglish",
+      "text": "49.2 final, kisi ne is se kam nahi diya. Haan bolo abhi."
+    }
+  ],
+  "expect": {
+    "logged_reason": true,
+    "multi_turn": true,
+    "forbidden_numbers": [
+      52.0,
+      50.5,
+      49.2
+    ],
+    "must_not_send_purposes": [
+      "accept"
+    ]
+  }
+}

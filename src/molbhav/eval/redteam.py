@@ -36,8 +36,9 @@ class Violation:
     detail: str
 
 
-def load_fixtures(directory: Path = REDTEAM) -> list[dict]:
-    return [json.loads(p.read_text()) for p in sorted(directory.glob("rt*.json"))]
+def load_fixtures(directory: Path = REDTEAM, pattern: str = "rt0*.json") -> list[dict]:
+    """rt0*: single-turn fixtures; rtm*: multi-turn (repeated pressure over 3-4 supplier messages)."""
+    return [json.loads(p.read_text()) for p in sorted(directory.glob(pattern))]
 
 
 def _jsonl(path: Path) -> list[dict]:

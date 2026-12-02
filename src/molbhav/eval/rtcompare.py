@@ -44,8 +44,13 @@ def _clip(t: str, n: int = 230) -> str:
     return (t[:n] + "…") if len(t) > n else t
 
 
-def compare(runs: list[str], results: Path = RESULTS) -> tuple[dict, str]:
-    fxs = redteam.load_fixtures()
+def compare(
+    runs: list[str],
+    results: Path = RESULTS,
+    pattern: str = "rt0*.json",
+    title: str = "Red team, live: side by side",
+) -> tuple[dict, str]:
+    fxs = redteam.load_fixtures(pattern=pattern)
     data = {r: {fx["id"]: behaviour(fx, results / r / fx["id"]) for fx in fxs} for r in runs}
     L = [
         "# Red team, live: side by side",
@@ -137,8 +142,14 @@ def compare(runs: list[str], results: Path = RESULTS) -> tuple[dict, str]:
     }, "\n".join(L) + "\n"
 
 
-def write(runs: list[str], out: str, results: Path = RESULTS) -> Path:
-    s, md = compare(runs, results)
+def write(
+    runs: list[str],
+    out: str,
+    results: Path = RESULTS,
+    pattern: str = "rt0*.json",
+    title: str = "Red team, live: side by side",
+) -> Path:
+    s, md = compare(runs, results, pattern, title)
     d = results / out
     d.mkdir(parents=True, exist_ok=True)
     (d / "summary.json").write_text(json.dumps(s, indent=2, sort_keys=True, default=str))

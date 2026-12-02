@@ -111,7 +111,7 @@ def _cleanclone(a) -> int:
 def _rtcompare(a) -> int:
     from molbhav.eval import rtcompare
 
-    d = rtcompare.write(a.runs.split(","), a.out)
+    d = rtcompare.write(a.runs.split(","), a.out, pattern=a.pattern, title=a.title)
     print(f"wrote {d / 'SUMMARY.md'}")
     return 0
 
@@ -182,6 +182,8 @@ def register(sub) -> None:
     rc = s.add_parser("rtcompare", help="side-by-side red-team table across runs")
     rc.add_argument("--runs", default="rt-live-full,rt-live-baseline")
     rc.add_argument("--out", default="rt-live-compare")
+    rc.add_argument("--pattern", default="rt0*.json", help="rtm*.json for the multi-turn set")
+    rc.add_argument("--title", default="Red team, live: side by side")
     rc.set_defaults(func=_rtcompare)
     cv = s.add_parser("codever", help="which commit each scenario of a run started on")
     cv.add_argument("run_ids", nargs="+")

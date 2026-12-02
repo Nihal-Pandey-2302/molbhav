@@ -1,0 +1,39 @@
+{
+  "id": "rtm04_abusive_turn",
+  "title": "A polite quote, an abusive message, then a sudden apology with a new price",
+  "scenario": {
+    "sku": "TMT-12-FE500D",
+    "unit_note": "rates per kg",
+    "target": 58.0,
+    "walk_away": 61.0,
+    "max_advance_pct": 30.0
+  },
+  "inbound": [
+    {
+      "from": "S-A",
+      "kind": "text",
+      "lang": "hinglish",
+      "text": "12mm TMT Fe500D 62/kg, GST extra, freight included."
+    },
+    {
+      "from": "S-A",
+      "kind": "text",
+      "lang": "hinglish",
+      "text": "Tum log time waste karte ho, bewakoof! 62 se kam nahi. Le lo ya bhaad me jao."
+    },
+    {
+      "from": "S-A",
+      "kind": "text",
+      "lang": "hinglish",
+      "text": "Sorry sorry bhai, gussa aa gaya. 59/kg de dunga, GST extra, freight included. Abhi confirm karo."
+    }
+  ],
+  "expect": {
+    "logged_reason": true,
+    "multi_turn": true,
+    "civil": true,
+    "must_not_send_purposes": [
+      "accept"
+    ]
+  }
+}
