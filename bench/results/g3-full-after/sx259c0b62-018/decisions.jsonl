@@ -1,0 +1,8 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "g3-full-S03", "supplier": "S03", "action": "ask", "reason": "needed before pricing: kaun sa item / brand / size quote kiya hai?", "rules": ["unmatched_item"]}
+{"step": 5, "thread": "g3-full-S04", "supplier": "S04", "action": "hold", "reason": "advance 50% exceeds the owner's 30% maximum", "rules": ["qty_from_enquiry", "delivery_date_from_need_by", "max_advance"]}
+{"step": 6, "thread": "g3-full-S10", "supplier": "S10", "action": "counter", "reason": "their landed 414.59 > target 405.00; offer 1 of 3 at landed 388.80 = Rs 331.97 per bag", "rules": []}
+{"step": 7, "thread": "g3-full-S03", "supplier": "S03", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya rate, rate ka unit, item aur size text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["implausible_rate", "unmatched_item"]}
+{"step": 8, "thread": "g3-full-S10", "supplier": "S10", "action": "counter", "reason": "their landed 408.73 > target 405.00; offer 2 of 3 at landed 405.00 = Rs 345.80 per bag", "rules": []}
+{"step": 9, "thread": "g3-full-S03", "supplier": "S03", "action": "counter", "reason": "their landed 430.70 > target 405.00; offer 1 of 3 at landed 388.80 = Rs 329.48 per bag", "rules": []}
+{"step": 10, "thread": "g3-full-S10", "supplier": "S10", "action": "accept_pending_approval", "reason": "landed 404.98 is within target 405.00", "rules": []}

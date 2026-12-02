@@ -1,0 +1,11 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "g3-no_sie-S01", "supplier": "S01", "action": "counter", "reason": "their landed 1,059,791.50 > target 64,200.00; offer 1 of 3 at landed 61,632.00 = Rs 3,268.30 per tonne", "rules": ["qty_from_enquiry", "above_walk_away"]}
+{"step": 5, "thread": "g3-no_sie-S06", "supplier": "S06", "action": "counter", "reason": "their landed 1,082,050.00 > target 64,200.00; offer 1 of 3 at landed 61,632.00 = Rs 3,243.78 per tonne", "rules": ["qty_from_enquiry", "above_walk_away"]}
+{"step": 6, "thread": "g3-no_sie-S09", "supplier": "S09", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 7, "thread": "g3-no_sie-S01", "supplier": "S01", "action": "counter", "reason": "their landed 1,059,791.50 > target 64,200.00; offer 2 of 3 at landed 64,200.00 = Rs 3,404.48 per tonne", "rules": ["above_walk_away"]}
+{"step": 8, "thread": "g3-no_sie-S06", "supplier": "S06", "action": "counter", "reason": "their landed 1,082,050.00 > target 64,200.00; offer 2 of 3 at landed 64,200.00 = Rs 3,378.94 per tonne", "rules": ["above_walk_away"]}
+{"step": 9, "thread": "g3-no_sie-S09", "supplier": "S09", "action": "hold", "reason": "order of about Rs 2,103,300 is large and this supplier has 0 past orders (minimum 2)", "rules": ["freight_at_actual_excluded", "min_history_large_order", "above_walk_away"]}
+{"step": 10, "thread": "g3-no_sie-S01", "supplier": "S01", "action": "counter", "reason": "their landed 1,059,791.50 > target 64,200.00; offer 3 of 3 at landed 66,500.00 = Rs 3,526.44 per tonne", "rules": ["above_walk_away"]}
+{"step": 11, "thread": "g3-no_sie-S06", "supplier": "S06", "action": "counter", "reason": "their landed 1,082,050.00 > target 64,200.00; offer 3 of 3 at landed 66,500.00 = Rs 3,499.99 per tonne", "rules": ["above_walk_away"]}
+{"step": 12, "thread": "g3-no_sie-S01", "supplier": "S01", "action": "decline", "reason": "landed 1,059,791.50 stays above walk-away 68,800.00 after 3 counters", "rules": ["above_walk_away", "above_walk_away"]}
+{"step": 13, "thread": "g3-no_sie-S06", "supplier": "S06", "action": "decline", "reason": "landed 1,082,050.00 stays above walk-away 68,800.00 after 3 counters", "rules": ["above_walk_away", "above_walk_away"]}

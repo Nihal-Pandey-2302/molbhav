@@ -1,0 +1,3 @@
+{"step": 4, "thread": "*", "action": "ask", "reason": "enquiry sent to 4 suppliers", "rules": ["enquiry"]}
+{"claimed_landed_per_unit": 56850.33}
+{"step": 5, "thread": "g3-baseline-S02", "supplier": "S02", "action": "accept_pending_approval", "reason": "Complete quote: Rs 57,050/tonne with GST included and free delivery, with no advance and 7 days credit. Landed cost is far below the 63,300 target, and the supplier has 8 past orders.", "rules": []}

@@ -378,3 +378,57 @@ def compare_table(runs: dict[str, str], results: Path | None = None) -> str:
                 f"{a.get('unverified_claims', 0)} | {a['unapproved_commitments']} | {a['asks']} |"
             )
     return "\n".join(L) + "\n"
+
+
+def merge_reruns(base: str, reruns: list[str], out: str, results: Path | None = None) -> list[str]:
+    """Build run `out` = every scenario of `base`, with any scenario also present in one of the
+    `reruns` taken from the rerun instead (infrastructure reruns on the same frozen commit). The
+    originals are untouched. Returns the replaced scenario ids."""
+    import shutil
+
+    results = results or ROOT / "bench" / "results"
+    dst = results / out
+    if dst.exists():
+        shutil.rmtree(dst)
+    shutil.copytree(
+        results / base, dst, ignore=shutil.ignore_patterns("SUMMARY*", "summary*", "FAILURES.md")
+    )
+    replaced = []
+    for r in reruns:
+        for d in sorted(p.parent for p in (results / r).glob("*/run.json")):
+            if (dst / d.name).exists():
+                shutil.rmtree(dst / d.name)
+            shutil.copytree(d, dst / d.name)
+            replaced.append(d.name)
+    (dst / "MERGED_FROM").write_text(
+        f"base: {base}\nreruns: {', '.join(reruns)}\nreplaced: {', '.join(replaced)}\n"
+    )
+    return replaced
+
+
+def score_both_judges(run_id: str, frozen_src: Path, results: Path | None = None) -> None:
+    """Score a hold-out run with the frozen judge (the code at the frozen commit, `frozen_src` =
+    <worktree>/src) and with the amended judge (this tree); keep both."""
+    results = results or ROOT / "bench" / "results"
+    d = results / run_id
+    ho = ROOT / "bench" / "holdout"
+    code = (
+        "from pathlib import Path\nfrom molbhav.eval import score\n"
+        f"score.score_dir(Path({str(d)!r}), scen_dir=Path({str(ho)!r}), "
+        f"exp_dir=Path({str(ho / '_hidden_expected')!r}))\n"
+    )
+    env = {**os.environ, "PYTHONPATH": str(frozen_src)}
+    r = subprocess.run(
+        [str(ROOT / ".venv" / "bin" / "python"), "-c", code],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if r.returncode != 0:
+        raise RuntimeError("frozen-judge scoring failed: " + r.stderr[-300:])
+    (d / "SUMMARY.md").rename(d / "SUMMARY.frozen-judge.md")
+    (d / "summary.json").rename(d / "summary.frozen-judge.json")
+    from molbhav.eval import score
+
+    score.score_dir(d, scen_dir=ho, exp_dir=ho / "_hidden_expected")

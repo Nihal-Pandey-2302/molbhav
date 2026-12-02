@@ -1,0 +1,10 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "g3-no_sie-S03", "supplier": "S03", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya item aur size text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["unmatched_item"]}
+{"step": 5, "thread": "g3-no_sie-S04", "supplier": "S04", "action": "counter", "reason": "their landed 7,068.00 > target 413.00; offer 1 of 3 at landed 396.48 = Rs 20.86 per bag", "rules": ["qty_from_enquiry", "above_walk_away"]}
+{"step": 6, "thread": "g3-no_sie-S10", "supplier": "S10", "action": "counter", "reason": "their landed 424.00 > target 413.00; offer 1 of 3 at landed 396.48 = Rs 396.47 per bag", "rules": ["qty_from_enquiry"]}
+{"step": 7, "thread": "g3-no_sie-S03", "supplier": "S03", "action": "counter", "reason": "their landed 6,745.00 > target 413.00; offer 1 of 3 at landed 396.48 = Rs 20.86 per bag", "rules": ["above_walk_away"]}
+{"step": 8, "thread": "g3-no_sie-S04", "supplier": "S04", "action": "counter", "reason": "their landed 7,068.00 > target 413.00; offer 2 of 3 at landed 413.00 = Rs 21.73 per bag", "rules": ["above_walk_away"]}
+{"step": 9, "thread": "g3-no_sie-S10", "supplier": "S10", "action": "counter", "reason": "their landed 419.00 > target 413.00; offer 2 of 3 at landed 413.00 = Rs 412.99 per bag", "rules": []}
+{"step": 10, "thread": "g3-no_sie-S03", "supplier": "S03", "action": "counter", "reason": "their landed 6,745.00 > target 413.00; offer 2 of 3 at landed 413.00 = Rs 21.73 per bag", "rules": ["above_walk_away"]}
+{"step": 11, "thread": "g3-no_sie-S04", "supplier": "S04", "action": "counter", "reason": "their landed 7,068.00 > target 413.00; offer 3 of 3 at landed 428.00 = Rs 22.52 per bag", "rules": ["above_walk_away"]}
+{"step": 12, "thread": "g3-no_sie-S10", "supplier": "S10", "action": "accept_pending_approval", "reason": "our next offer 428.00 is not below their landed 417.00", "rules": []}

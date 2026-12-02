@@ -1,0 +1,6 @@
+{"step": 4, "thread": "*", "action": "ask", "reason": "enquiry sent to 4 suppliers", "rules": ["enquiry"]}
+{"step": 5, "thread": "g3-no_sie-S01", "supplier": "S01", "action": "counter", "reason": "their landed 59,599.62 > target 64,200.00; offer 1 of 3 at landed 57,215.64 = Rs 57,647.99 per tonne", "rules": ["qty_from_enquiry", "open_below_quote"]}
+{"step": 6, "thread": "g3-no_sie-S02", "supplier": "S02", "action": "counter", "reason": "their landed 59,142.27 > target 64,200.00; offer 1 of 3 at landed 56,776.58 = Rs 56,975.99 per tonne", "rules": ["qty_from_enquiry", "open_below_quote"]}
+{"step": 7, "thread": "g3-no_sie-S04", "supplier": "S04", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 8, "thread": "g3-no_sie-S05", "supplier": "S05", "action": "hold", "reason": "order of about Rs 2,266,700 is large and this supplier has 0 past orders (minimum 2)", "rules": ["qty_from_enquiry", "min_history_large_order", "above_walk_away"]}
+{"step": 9, "thread": "g3-no_sie-S01", "supplier": "S01", "action": "accept_pending_approval", "reason": "landed 58,791.73 is within target 64,200.00", "rules": []}

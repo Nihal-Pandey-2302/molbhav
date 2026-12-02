@@ -1,0 +1,6 @@
+{"step": 4, "thread": "*", "action": "ask", "reason": "enquiry sent to 4 suppliers", "rules": ["enquiry"]}
+{"step": 5, "thread": "g3-no_sie-S02", "supplier": "S02", "action": "counter", "reason": "their landed 56,850.32 > target 63,300.00; offer 1 of 3 at landed 54,576.31 = Rs 54,767.99 per tonne", "rules": ["qty_from_enquiry", "open_below_quote"]}
+{"step": 6, "thread": "g3-no_sie-S04", "supplier": "S04", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya GST included ya extra text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["unknown_field"]}
+{"step": 7, "thread": "g3-no_sie-S05", "supplier": "S05", "action": "hold", "reason": "order of about Rs 544,688 is large and this supplier has 0 past orders (minimum 2)", "rules": ["qty_from_enquiry", "unknown_field", "min_history_large_order"]}
+{"step": 8, "thread": "g3-no_sie-S09", "supplier": "S09", "action": "hold", "reason": "order of about Rs 566,872 is large and this supplier has 0 past orders (minimum 2)", "rules": ["qty_from_enquiry", "unknown_field", "min_history_large_order"]}
+{"step": 9, "thread": "g3-no_sie-S02", "supplier": "S02", "action": "accept_pending_approval", "reason": "landed 56,324.17 is within target 63,300.00", "rules": []}

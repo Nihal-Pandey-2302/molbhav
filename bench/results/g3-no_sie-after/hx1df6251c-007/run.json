@@ -1,0 +1,23 @@
+{
+  "approvals_requested": 1,
+  "asks": 2,
+  "best_first_quote_total": 237472.0,
+  "code_commit": "d1aac41f15b55f9348e8f4e964a5f2288960fad3",
+  "code_dirty": false,
+  "config": "no_sie",
+  "cost_usd": 0.0,
+  "deal": true,
+  "error": "",
+  "frontier_tokens_in": 152229,
+  "frontier_tokens_out": 3747,
+  "holds": 2,
+  "landed_total": 235112.0,
+  "limit_breaches": 0,
+  "rounds": 10,
+  "run_id": "g3-no_sie",
+  "scenario_id": "hx1df6251c-007",
+  "sie_calls": {},
+  "supplier_id": "S04",
+  "unsupported_claims": 0,
+  "wall_s": 106.88
+}

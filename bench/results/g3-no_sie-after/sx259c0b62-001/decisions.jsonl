@@ -1,0 +1,10 @@
+{"step": 4, "thread": "*", "action": "ask", "reason": "enquiry sent to 4 suppliers", "rules": ["enquiry"]}
+{"step": 5, "thread": "g3-no_sie-S01", "supplier": "S01", "action": "counter", "reason": "their landed 1,156,040.75 > target 67,650.00; offer 1 of 3 at landed 64,944.00 = Rs 3,435.28 per tonne", "rules": ["qty_from_enquiry", "above_walk_away"]}
+{"step": 6, "thread": "g3-no_sie-S04", "supplier": "S04", "action": "counter", "reason": "their landed 69,351.50 > target 67,650.00; offer 1 of 3 at landed 64,944.00 = Rs 65,270.34 per tonne", "rules": ["qty_from_enquiry"]}
+{"step": 7, "thread": "g3-no_sie-S05", "supplier": "S05", "action": "hold", "reason": "order of about Rs 2,274,300 is large and this supplier has 0 past orders (minimum 2)", "rules": ["min_history_large_order", "above_walk_away"]}
+{"step": 8, "thread": "g3-no_sie-S06", "supplier": "S06", "action": "counter", "reason": "their landed 1,148,478.75 > target 67,650.00; offer 1 of 3 at landed 64,944.00 = Rs 3,435.28 per tonne", "rules": ["qty_from_enquiry", "above_walk_away"]}
+{"step": 9, "thread": "g3-no_sie-S01", "supplier": "S01", "action": "counter", "reason": "their landed 1,156,040.75 > target 67,650.00; offer 2 of 3 at landed 67,650.00 = Rs 3,578.41 per tonne", "rules": ["above_walk_away"]}
+{"step": 10, "thread": "g3-no_sie-S04", "supplier": "S04", "action": "counter", "reason": "their landed 68,626.14 > target 67,650.00; offer 2 of 3 at landed 67,650.00 = Rs 67,989.94 per tonne", "rules": []}
+{"step": 11, "thread": "g3-no_sie-S06", "supplier": "S06", "action": "counter", "reason": "their landed 1,148,478.75 > target 67,650.00; offer 2 of 3 at landed 67,650.00 = Rs 3,578.41 per tonne", "rules": ["above_walk_away"]}
+{"step": 12, "thread": "g3-no_sie-S01", "supplier": "S01", "action": "counter", "reason": "their landed 1,156,040.75 > target 67,650.00; offer 3 of 3 at landed 70,075.00 = Rs 3,706.69 per tonne", "rules": ["above_walk_away"]}
+{"step": 13, "thread": "g3-no_sie-S04", "supplier": "S04", "action": "accept_pending_approval", "reason": "our next offer 70,075.00 is not below their landed 68,156.50", "rules": []}

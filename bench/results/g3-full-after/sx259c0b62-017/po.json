@@ -1,0 +1,59 @@
+{
+  "po_id": "g3-full-po1",
+  "supplier_id": "S04",
+  "lines": [
+    {
+      "sku": "CEM-ULTRATECH-PPC",
+      "qty": 300,
+      "unit": "bag",
+      "rate": 355.0,
+      "supplier_rate": 355,
+      "rate_unit": "bag",
+      "landed_per_unit": 418.9,
+      "landed_total": 125670.0,
+      "trail": [
+        "rate 355.00 per bag",
+        "GST 18% extra: gst = 355.00 x 0.18 = 63.90",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 355.00 + 63.90 + 0 + 0 = 418.90",
+        "terms not stated: treated as payment on delivery",
+        "landed = 418.90 + (0) = 418.90"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S04-CEM-ULTRATECH-PPC-r3-q1",
+        "supplier_id": "S04",
+        "raw_item": "UltraTech PPC cement 50 kg bag",
+        "sku": "CEM-ULTRATECH-PPC",
+        "match_score": 0.731044867197278,
+        "match_margin": 0.5160140786312497,
+        "qty": 50.0,
+        "qty_unit": "kg",
+        "rate": 355,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": "2026-12-02",
+        "valid_until": "2026-12-02",
+        "brand": "UltraTech PPC cement",
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 125670.0,
+  "advance_pct": 0.0,
+  "credit_days": null,
+  "delivery_date": "2026-12-02",
+  "status": "awaiting_approval",
+  "alternatives": []
+}

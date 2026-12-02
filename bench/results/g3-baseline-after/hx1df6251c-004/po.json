@@ -1,0 +1,59 @@
+{
+  "po_id": "g3-baseline-po1",
+  "supplier_id": "S10",
+  "lines": [
+    {
+      "sku": "CEM-ACC-PPC",
+      "qty": 500,
+      "unit": "bag",
+      "rate": 322.03,
+      "supplier_rate": 380,
+      "rate_unit": "bag",
+      "landed_per_unit": 378.1,
+      "landed_total": 189050.0,
+      "trail": [
+        "rate 380.00 per bag",
+        "GST 18% included: base 380.00 / 1.18 = 322.03; gst 57.97",
+        "buyer picks up: no supplier freight (own transport not modelled)",
+        "loading: none quoted, taken as 0",
+        "before terms: 322.03 + 57.97 + 0 + 0 = 380.00",
+        "credit 10 days on balance: -(380.00 x 1 x 0.015 x 10/30) = -1.90",
+        "landed = 380.00 + (-1.90) = 378.10"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": 378.1,
+      "quote": {
+        "quote_line_id": "hx1df6251c-004-S10-deal",
+        "supplier_id": "S10",
+        "raw_item": "baseline deal",
+        "sku": "CEM-ACC-PPC",
+        "match_score": null,
+        "match_margin": null,
+        "qty": 500,
+        "qty_unit": "bag",
+        "rate": 380,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "buyer_pickup",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 189050.0,
+  "advance_pct": 0.0,
+  "credit_days": 10,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

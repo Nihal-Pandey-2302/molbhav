@@ -1,0 +1,59 @@
+{
+  "po_id": "g3-baseline-po1",
+  "supplier_id": "S10",
+  "lines": [
+    {
+      "sku": "CEM-ULTRATECH-PPC",
+      "qty": 200,
+      "unit": "bag",
+      "rate": 355.08,
+      "supplier_rate": 419,
+      "rate_unit": "bag",
+      "landed_per_unit": 419.0,
+      "landed_total": 83800.0,
+      "trail": [
+        "rate 419.00 per bag",
+        "GST 18% included: base 419.00 / 1.18 = 355.08; gst 63.92",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 355.08 + 63.92 + 0 + 0 = 419.00",
+        "terms not stated: treated as payment on delivery",
+        "landed = 419.00 + (0) = 419.00"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": 419,
+      "quote": {
+        "quote_line_id": "S10-CEM-ULTRATECH-PPC-r3-deal",
+        "supplier_id": "S10",
+        "raw_item": "baseline deal",
+        "sku": "CEM-ULTRATECH-PPC",
+        "match_score": null,
+        "match_margin": null,
+        "qty": 200,
+        "qty_unit": "bag",
+        "rate": 419,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 83800.0,
+  "advance_pct": 0.0,
+  "credit_days": 0,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

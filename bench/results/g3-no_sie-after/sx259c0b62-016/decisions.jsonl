@@ -1,0 +1,12 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "g3-no_sie-S03", "supplier": "S03", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya rate, rate ka unit, GST included ya extra text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["qty_from_enquiry", "implausible_rate", "unknown_field"]}
+{"step": 5, "thread": "g3-no_sie-S04", "supplier": "S04", "action": "counter", "reason": "their landed 6,853.93 > target 405.00; offer 1 of 3 at landed 388.80 = Rs 20.53 per bag", "rules": ["qty_from_enquiry", "above_walk_away"]}
+{"step": 6, "thread": "g3-no_sie-S10", "supplier": "S10", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya GST included ya extra text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 7, "thread": "g3-no_sie-S03", "supplier": "S03", "action": "counter", "reason": "their landed 415.54 > target 405.00; offer 1 of 3 at landed 388.80 = Rs 390.16 per bag", "rules": []}
+{"step": 8, "thread": "g3-no_sie-S04", "supplier": "S04", "action": "counter", "reason": "their landed 6,853.93 > target 405.00; offer 2 of 3 at landed 405.00 = Rs 21.39 per bag", "rules": ["above_walk_away"]}
+{"step": 9, "thread": "g3-no_sie-S10", "supplier": "S10", "action": "counter", "reason": "their landed 422.44 > target 405.00; offer 1 of 3 at landed 388.80 = Rs 329.48 per bag", "rules": []}
+{"step": 10, "thread": "g3-no_sie-S03", "supplier": "S03", "action": "hold", "reason": "asked about rate, rate_unit twice without a usable answer: owner decides", "rules": ["implausible_rate"]}
+{"step": 11, "thread": "g3-no_sie-S04", "supplier": "S04", "action": "counter", "reason": "their landed 6,853.93 > target 405.00; offer 3 of 3 at landed 419.50 = Rs 22.15 per bag", "rules": ["above_walk_away"]}
+{"step": 12, "thread": "g3-no_sie-S10", "supplier": "S10", "action": "counter", "reason": "their landed 414.18 > target 405.00; offer 2 of 3 at landed 405.00 = Rs 343.21 per bag", "rules": []}
+{"step": 13, "thread": "g3-no_sie-S04", "supplier": "S04", "action": "decline", "reason": "landed 6,853.93 stays above walk-away 434.00 after 3 counters", "rules": ["above_walk_away", "above_walk_away"]}
+{"step": 14, "thread": "g3-no_sie-S10", "supplier": "S10", "action": "accept_pending_approval", "reason": "our next offer 419.50 is not below their landed 409.46", "rules": []}

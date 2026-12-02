@@ -1,0 +1,9 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "g3-no_sie-S05", "supplier": "S05", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 4, "thread": "g3-no_sie-S07", "supplier": "S07", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya item aur size text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["unmatched_item"]}
+{"step": 5, "thread": "g3-no_sie-S05", "supplier": "S05", "action": "hold", "reason": "order of about Rs 283,700 is large and this supplier has 0 past orders (minimum 2)", "rules": ["min_history_large_order", "above_walk_away"]}
+{"step": 6, "thread": "g3-no_sie-S07", "supplier": "S07", "action": "counter", "reason": "their landed 56,700.06 > target 9,650.00; offer 1 of 3 at landed 9,264.00 = Rs 343.10 per tonne", "rules": ["above_walk_away"]}
+{"step": 7, "thread": "g3-no_sie-S07", "supplier": "S07", "action": "counter", "reason": "their landed 54,000.06 > target 9,650.00; offer 2 of 3 at landed 9,650.00 = Rs 357.40 per tonne", "rules": ["above_walk_away"]}
+{"step": 8, "thread": "g3-no_sie-S07", "supplier": "S07", "action": "ask", "reason": "needed before pricing: which item and rate you are quoting, per unit", "rules": ["unknown_field"]}
+{"step": 9, "thread": "g3-no_sie-S07", "supplier": "S07", "action": "ask", "reason": "needed before pricing: which item and rate you are quoting, per unit", "rules": ["unknown_field"]}
+{"step": 10, "thread": "g3-no_sie-S07", "supplier": "S07", "action": "hold", "reason": "could not read a quote from their messages after asking twice: owner decides", "rules": ["unknown_field"]}

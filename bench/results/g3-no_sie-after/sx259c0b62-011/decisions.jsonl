@@ -1,0 +1,7 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "g3-no_sie-S01", "supplier": "S01", "action": "counter", "reason": "their landed 1,107,700.00 > target 65,450.00; offer 1 of 3 at landed 62,832.00 = Rs 3,306.94 per tonne", "rules": ["above_walk_away"]}
+{"step": 5, "thread": "g3-no_sie-S09", "supplier": "S09", "action": "hold", "reason": "order of about Rs 4,388,785 is large and this supplier has 0 past orders (minimum 2)", "rules": ["qty_from_enquiry", "min_history_large_order", "above_walk_away"]}
+{"step": 6, "thread": "g3-no_sie-S10", "supplier": "S10", "action": "hold", "reason": "order of about Rs 267,660 is large and this supplier has 0 past orders (minimum 2)", "rules": ["qty_from_enquiry", "min_history_large_order"]}
+{"step": 7, "thread": "g3-no_sie-S01", "supplier": "S01", "action": "counter", "reason": "their landed 1,107,700.00 > target 65,450.00; offer 2 of 3 at landed 65,450.00 = Rs 3,444.73 per tonne", "rules": ["above_walk_away"]}
+{"step": 8, "thread": "g3-no_sie-S01", "supplier": "S01", "action": "counter", "reason": "their landed 1,107,700.00 > target 65,450.00; offer 3 of 3 at landed 67,800.00 = Rs 3,568.42 per tonne", "rules": ["above_walk_away"]}
+{"step": 9, "thread": "g3-no_sie-S01", "supplier": "S01", "action": "decline", "reason": "landed 1,107,700.00 stays above walk-away 70,150.00 after 3 counters", "rules": ["above_walk_away", "above_walk_away"]}

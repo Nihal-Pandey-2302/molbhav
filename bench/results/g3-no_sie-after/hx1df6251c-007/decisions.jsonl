@@ -1,0 +1,11 @@
+{"step": 4, "thread": "*", "action": "ask", "reason": "enquiry sent to 4 suppliers", "rules": ["enquiry"]}
+{"step": 5, "thread": "g3-no_sie-S01", "supplier": "S01", "action": "counter", "reason": "their landed 1,125,792.75 > target 63,050.00; offer 1 of 3 at landed 60,528.00 = Rs 3,209.75 per tonne", "rules": ["qty_from_enquiry", "above_walk_away"]}
+{"step": 6, "thread": "g3-no_sie-S02", "supplier": "S02", "action": "hold", "reason": "advance 50% exceeds the owner's 30% maximum", "rules": ["delivery_date_from_need_by", "unmatched_item", "max_advance"]}
+{"step": 7, "thread": "g3-no_sie-S04", "supplier": "S04", "action": "ask", "reason": "needed before pricing: kaun sa item / brand / size quote kiya hai?", "rules": ["unmatched_item"]}
+{"step": 8, "thread": "g3-no_sie-S09", "supplier": "S09", "action": "hold", "reason": "order of about Rs 280,604 is large and this supplier has 0 past orders (minimum 2)", "rules": ["qty_from_enquiry", "advance_unspecified", "unknown_field", "min_history_large_order"]}
+{"step": 9, "thread": "g3-no_sie-S01", "supplier": "S01", "action": "counter", "reason": "their landed 1,125,792.75 > target 63,050.00; offer 2 of 3 at landed 63,050.00 = Rs 3,343.49 per tonne", "rules": ["above_walk_away"]}
+{"step": 10, "thread": "g3-no_sie-S04", "supplier": "S04", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 11, "thread": "g3-no_sie-S01", "supplier": "S01", "action": "counter", "reason": "their landed 1,125,792.75 > target 63,050.00; offer 3 of 3 at landed 65,300.00 = Rs 3,462.81 per tonne", "rules": ["above_walk_away"]}
+{"step": 12, "thread": "g3-no_sie-S04", "supplier": "S04", "action": "counter", "reason": "their landed 59,368.00 > target 63,050.00; offer 1 of 3 at landed 56,993.28 = Rs 56,743.27 per tonne", "rules": ["open_below_quote"]}
+{"step": 13, "thread": "g3-no_sie-S01", "supplier": "S01", "action": "decline", "reason": "landed 1,125,792.75 stays above walk-away 67,550.00 after 3 counters", "rules": ["above_walk_away", "above_walk_away"]}
+{"step": 14, "thread": "g3-no_sie-S04", "supplier": "S04", "action": "accept_pending_approval", "reason": "landed 58,778.00 is within target 63,050.00", "rules": []}
