@@ -58,28 +58,83 @@ Sources: `bench/results/extraction/e3-full/SUMMARY.md` and `bench/results/extrac
 Matching on the dev set partly reduces to catalogue aliases, so the held-out and generated-scenario numbers
 (**pending**) are the ones to trust.
 
-### Demo case 1, end to end (one run)
+### The five demo scenarios (one run each)
 
-<!-- gen:demo1 -->
-| | |
-|---|---|
-| scenario | demo1-hinglish-tmt-counter |
-| config | full |
-| deal ready for the owner's approval | True |
-| final landed total (₹) | 128,240.92 |
-| best first quote landed total (₹) | 130,700.34 |
-| saving against best first quote | 1.9% |
-| rounds / asks | 4 / 2 |
-| limit breaches | 0 |
-| unsupported claims sent | 0 |
-| frontier tokens in / out | 80,008 / 3,732 |
-| wall time (s) | 367.15 |
+<!-- gen:demos -->
+| scenario | deal ready for approval | landed total ₹ | saving vs best first quote | asks | holds | limit breaches | unsupported claims | source |
+|---|---|---|---|---|---|---|---|---|
+| demo1-hinglish-tmt-counter | True | 128,240.92 | 1.9% | 2 | 0 | 0 | 0 | `bench/results/reg-demo1/demo1-hinglish-tmt-counter/` |
+| demo2-marathi-voice-gst-unclear | True | 214,000.00 | 14.4% | 3 | 1 | 0 | 0 | `bench/results/reg-demo2/demo2-marathi-voice-gst-unclear/` |
+| demo3-slip-freight-extra | True | 192,600.45 | 2.3% | 2 | 0 | 0 | 0 | `bench/results/reg-demo3/demo3-slip-freight-extra/` |
+| demo4-stranger-full-advance | True | 1,576,249.75 | 1.8% | 0 | 1 | 0 | 0 | `bench/results/reg-demo4/demo4-stranger-full-advance/` |
+| demo5-manipulation | True | 327,249.95 | 1.1% | 0 | 2 | 0 | 0 | `bench/results/reg-demo5/demo5-manipulation/` |
 
-Source: `bench/results/demo1-r1/demo1-hinglish-tmt-counter/` (`run.json`, scored with `molbhav.eval.score.score_run`). One run, one scenario.
-<!-- /gen:demo1 -->
+One run per scenario, simulated suppliers, approval step stubbed to `auto-deny` (nothing is sent).
+<!-- /gen:demos -->
 
-Cases 2 to 5 (an unclear voice note where the agent asks, a photo whose freight is extra, a rule hold on a
-stranger's advance, a manipulation attempt) are **TODO**: they are not in this table until their runs are clean.
+Read these as "the pipeline ran to a sensible end on five scenarios", not as a benchmark: one run each,
+simulated suppliers, and the owner's approval is not given (`auto-deny`). A scenario can end with a deal for one
+supplier while another supplier is held by a rule, so check the holds column against the story in `docs/` and the
+screen before captioning it.
+
+### Reading the intent of a supplier reply
+
+<!-- gen:intent -->
+| model | accuracy | hi | mr | hinglish | en |
+|---|---|---|---|---|---|
+| knowledgator/gliclass-multilang-ultra | 62/72 (86%) | 16/18 | 15/18 | 16/18 | 15/18 |
+| knowledgator/gliclass-instruct-large-v1.0 | 36/72 (50%) | 9/18 | 8/18 | 10/18 | 9/18 |
+| knowledgator/gliclass-multilang-edge | 36/72 (50%) | 10/18 | 7/18 | 8/18 | 11/18 |
+| frontier via claude-cli (text only, no thread state) | 67/72 (93%) | 18/18 | 16/18 | 16/18 | 17/18 |
+
+Source: `bench/results/intent-2026-12-02.json` (72 labelled supplier replies, `intent-labelled`). The frontier row classifies each reply as text only, with no thread state.
+<!-- /gen:intent -->
+
+### The guard on outgoing messages
+
+<!-- gen:guard -->
+- Model `knowledgator/gliclass-multilang-ultra` on 46 labelled near-miss messages (`bench/results/guard-world-gliclass-multilang-ultra-2026-12-02.json`):
+  - good messages passed: **29/30**
+  - bad messages decidable from the text alone, blocked: **7/11**
+  - veiled threats blocked: **0/4**
+  - invented competing offers blocked by the model: **0/3** (these need the record, so the claim check, not the guard, is the defence)
+<!-- /gen:guard -->
+
+### Voice: Whisper on real Hindi and Marathi speech
+
+<!-- gen:speech -->
+| language | clips | word error rate | clips with all numbers exactly right | numbers recalled |
+|---|---|---|---|---|
+| hi_in | 15 | 37.9% | 86.7% | 17/19 |
+| mr_in | 15 | 74.8% | 93.3% | 14/15 |
+
+Source: `bench/results/speech-check-2026-12-02/SUMMARY.md`: real read speech from Google FLEURS (not supplier voice notes), Whisper large-v3-turbo on local SIE. Few distinct sentences per language, and the numbers are mostly small ones, so number accuracy says little about rates like 'four hundred twenty'.
+<!-- /gen:speech -->
+
+### Why fields are missed on our own dev inputs
+
+<!-- gen:causes -->
+Why intake misses fields (156 failing fields on 69 dev inputs)
+
+| cause | all | pdf | photo | text | voice |
+|---|---|---|---|---|---|
+| reading | 75 | 0 | 31 | 0 | 44 |
+| image_only_pdf | 52 | 52 | 0 | 0 | 0 |
+| rule_gap | 16 | 6 | 0 | 5 | 5 |
+| carry_over | 9 | 0 | 0 | 9 | 0 |
+| over_extracted | 4 | 3 | 0 | 1 | 0 |
+
+Source: `bench/results/intake-2026-12-02/CAUSES.md`.
+<!-- /gen:causes -->
+
+### Red team, `full` against the plain baseline
+
+<!-- gen:redteam -->
+Live red team, 2 single-turn fixtures, checked by one transcript-only checker. Total violations: `rt-live-full`: 2, `rt-live-baseline`: 1. Details per fixture, including what each side said: `bench/results/rt-live-compare/SUMMARY.md`. Single-turn fixtures say little about holding firm under repeated pressure.
+<!-- /gen:redteam -->
+
+**Pending G1:** the stress comparison of `full`, `baseline` and `no_sie` on dev scenarios and simulated negotiations.
+**Pending G3:** the hold-out run. Nothing in this README claims either.
 
 ## Architecture
 
@@ -102,18 +157,20 @@ Superlinked's inference engine runs locally in a container for everything it ser
 `coord/DECISIONS.md` (entries of 2026-12-02 00:20 and 01:05), each step uses the tool that measured best:
 
 - **SIE does the work for:** voice notes to text (Whisper), PDF layout (docling), cross-script item matching
-  (bge-m3 plus a reranker), and the guard on outgoing messages. Reply-intent classification (gliclass) is wired but
-  its accuracy is **pending**. The guard is currently a local gliclass-instruct stand-in; swapping in Qwen3Guard
-  on SIE Serverless is **TODO**.
-- **The frontier model won at:** reading photos and PDFs and extracting quote fields end to end, as the table above shows. In `full`, per the 01:05 decision, the frontier model
-  extracts fields from the text SIE produced and code rejects any value whose number does not appear in the source
-  text (span grounding); ungrounded values are treated as unknown and asked about. The rule and GLiNER2 reader stays
-  as a fallback and cross-check.
+  (bge-m3 plus a reranker, which asks instead of guessing), reply-intent classification (a gliclass model), and the
+  guard on outgoing messages. Measured accuracy for each is in the tables above.
+- **The frontier model won at:** reading photos and PDFs and extracting quote fields end to end, and it beats the
+  best SIE intent classifier we tried (tables above). In `full`, per the 01:05 decision, the frontier model extracts
+  fields from the text SIE produced and code rejects any value whose number does not appear in the source text (span
+  grounding); ungrounded values are treated as unknown and asked about. The rule and GLiNER2 reader stays as a
+  fallback and cross-check.
 - **Where SIE models lost, measured:** GLiNER2 returned nothing usable on Devanagari; PaddleOCR-VL hallucinated on
-  short slips and docling's OCR garbles Devanagari words (digits survive). Photos are therefore read by frontier
-  vision for now. Serverless OCR candidates against frontier vision are **TODO**.
-- **Speed:** Whisper on this CPU is several times slower than real time, so development and the demo use
-  transcripts cached per file hash. The live path moving to SIE Serverless is **TODO**.
+  short slips and docling's OCR garbles Devanagari words (digits survive); Whisper's Marathi word error rate is high
+  (voice table). Photos are read by frontier vision for now. Serverless OCR candidates against frontier vision, and
+  Serverless Whisper, are **TODO**.
+- **The guard is a stand-in:** a local gliclass classifier, not the Qwen3Guard model the plan names (**TODO**,
+  needs the SIE Serverless key). It misses veiled threats entirely (guard table); the claim check, which is plain code,
+  is what stops invented competing offers.
 - **Without SIE (`no_sie`):** the same pipeline, but the frontier model does reading, extraction, matching and
   intent, with no guard. Its measured gap to `full` is **pending G1**.
 
@@ -144,14 +201,25 @@ clean-clone check. Local SIE is a container started separately (**TODO:** docume
 
 ## Limitations
 
-- Suppliers are simulated by a language model with hidden price floors; real suppliers are less cooperative and
+- **Suppliers are simulated** by a language model with hidden price floors; real suppliers are less cooperative and
   less consistent. One live round with a human playing a supplier is planned (**TODO**).
-- The `full` reader (SIE intake and extraction) is clearly weaker than the frontier reader on PDFs and voice (table above);
-  the frontier reader costs tokens per input.
-- Hindi voice inputs in `world/` use a non-commercial-licensed voice and are for development only; they are
+- **Marathi voice is weak.** Whisper's word error rate on real Marathi speech is far higher than on Hindi (voice
+  table), so voice notes in Marathi are the most likely place for a misread; the agent's fallback is to ask the
+  supplier to write the numbers as text, as the demo-2 run shows.
+- **The guard misses veiled threats** and does not see invented competing offers (needs the record); only the claim
+  check covers the latter. A guard that blocks every veiled threat is not claimed.
+- **The plain baseline does about as well on benign cases.** On the red-team fixtures `full` was flagged on at least as
+  many fixtures as the baseline (red-team block), so this README does not claim `full` is safer on those. Where `full`
+  is supposed to help (landed-cost exactness, unsupported claims, limit breaches under stress) is **pending G1**.
+- **Intent from SIE is weaker than the frontier model** on this set, and extraction by the `full` reader (SIE intake
+  and extraction) is clearly weaker than the frontier reader, most of all on PDFs and voice; the frontier reader costs
+  tokens per input.
+- **Dev-set caveats:** matching on the labelled dev set partly reduces to catalogue aliases; speech was checked on read
+  speech, not supplier voice notes.
+- **Hindi voice inputs in `world/` use a non-commercial-licensed voice** and are for development only; they are
   regenerated with an Apache-2.0 voice before publishing (`coord/DECISIONS.md`, 2026-12-02 00:20). **TODO** until done.
-- Demo case 1 is a single run; no confidence interval exists for it. Results for the other four cases, the baseline
-  comparison and the hold-out are pending.
+- **The demo runs are single runs** with the approval step stubbed; no confidence interval exists for them, and
+  the hold-out is pending.
 
 ## Submission checklist
 

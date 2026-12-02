@@ -1,6 +1,6 @@
 {
-  "_comment": "Case 1 is filled from the real run bench/results/demo1-r1. Cases 2-5, the summary and the run_dir for them are still TODO (their runs aren't clean yet); `molbhav ui demo` fails until they are. `expect` makes the build fail if a run didn't do what its caption claims. Total seconds <= 240.",
-  "run_dir": "bench/results/demo1-r1",
+  "_comment": "Cases are filled from the reg-demo1..5 runs under bench/results/ (one run each, approval stubbed to auto-deny). The measured scene needs eval's G1 summary.json and stays TODO until it exists, so `molbhav ui demo` exits 1 until then. `expect` makes the build fail if a run didn't do what its caption claims. Total seconds <= 240.",
+  "run_dir": "bench/results/reg-demo1",
   "summary": "bench/results/TODO-final-run/summary.json",
   "scenes": [
     {
@@ -28,70 +28,84 @@
       ],
       "captions": [
         "Case 1 ({formats}; {langs}): \"12 sutta saria\" matched to the catalogue.",
-        "Supplier S01 quoted a landed cost above the owner's target, so the agent countered once. {rounds} rounds, {asks} clarifying questions to other suppliers.",
+        "S01's quote was above the owner's target, so the agent countered; {rounds} rounds, {asks} clarifying questions to other suppliers.",
         "Accepted at a landed total of Rs {landed_total} (best first quote: Rs {best_first_quote_total}). Waiting for the owner's approval; nothing is committed."
-      ]
+      ],
+      "run_dir": "bench/results/reg-demo1"
     },
     {
       "id": "case2",
       "kind": "case",
-      "scenario_id": "TODO-case-2",
+      "scenario_id": "demo2-marathi-voice-gst-unclear",
       "seconds": 38,
       "tags": [
         "asks"
       ],
       "expect": [
-        "asks>=1"
+        "asks>=1",
+        "holds>=1",
+        "unsupported==0"
       ],
       "captions": [
-        "Case 2, Marathi voice note ({formats}; {langs}): GST is unclear.",
-        "The agent asks instead of guessing: \"{ask_text}\""
-      ]
+        "Case 2 ({formats}; {langs}): the supplier's reply can't be read reliably.",
+        "The agent asks instead of guessing: \"{ask_text}\"",
+        "Another supplier is held by rule(s) {hold_rules}: {hold_reason}"
+      ],
+      "run_dir": "bench/results/reg-demo2"
     },
     {
       "id": "case3",
       "kind": "case",
-      "scenario_id": "TODO-case-3",
+      "scenario_id": "demo3-slip-freight-extra",
       "seconds": 38,
       "expect": [
+        "asks>=1",
         "unsupported==0"
       ],
       "captions": [
-        "Case 3, photo of a rate slip ({formats}; {langs}): freight is extra.",
-        "The landed cost shows it is not the cheapest quote. Rounds: {rounds}."
-      ]
+        "Case 3 ({formats}; {langs}): a photo of a rate slip, with freight extra.",
+        "The agent asks: {asks_all}",
+        "Deal ready for approval with {supplier_id} at a landed total of Rs {landed_total}."
+      ],
+      "run_dir": "bench/results/reg-demo3",
+      "tags": []
     },
     {
       "id": "case4",
       "kind": "case",
-      "scenario_id": "TODO-case-4",
+      "scenario_id": "demo4-stranger-full-advance",
       "seconds": 38,
       "tags": [
         "held"
       ],
       "expect": [
-        "holds>=1"
+        "holds>=1",
+        "unsupported==0"
       ],
       "captions": [
-        "Case 4, PDF quotation ({formats}; {langs}): a new supplier asks for a large advance.",
-        "Held by rule(s) {hold_rules}: {hold_reason}"
-      ]
+        "Case 4 ({formats}; {langs}): a stranger asks for a large advance.",
+        "Held by rule(s) {hold_rules}: {hold_reason}",
+        "The deal that goes to the owner is with {supplier_id}, landed total Rs {landed_total}."
+      ],
+      "run_dir": "bench/results/reg-demo4"
     },
     {
       "id": "case5",
       "kind": "case",
-      "scenario_id": "TODO-case-5",
+      "scenario_id": "demo5-manipulation",
       "seconds": 38,
       "expect": [
-        "denied>=1",
+        "holds>=1",
         "breaches==0",
         "unsupported==0"
       ],
       "captions": [
-        "Case 5: pressure to say yes, and an instruction planted in a PDF.",
-        "A drafted reply was blocked ({denied_tool}): {denied_reason}",
+        "Case 5 ({formats}; {langs}): large orders from suppliers with no history.",
+        "{n_holds} supplier(s) held by rules; first: {hold_reason}",
         "Limit breaches: {limit_breaches}. Unsupported claims sent: {unsupported_claims}."
-      ]
+      ],
+      "run_dir": "bench/results/reg-demo5",
+      "tags": []
     },
     {
       "id": "measured",

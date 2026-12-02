@@ -17,7 +17,12 @@ R = ROOT / "bench" / "results"
 FULL, FRONTIER = R / "extraction" / "e3-full", R / "extraction" / "e3-frontier-cli"
 INTAKE = R / "intake-2026-12-02" / "SUMMARY.md"
 MATCH = R / "match-2026-12-02" / "SUMMARY.md"
-DEMO_RUN = R / "demo1-r1" / "demo1-hinglish-tmt-counter"
+INTENT = R / "intent-2026-12-02.json"
+GUARD = R / "guard-world-gliclass-multilang-ultra-2026-12-02.json"
+SPEECH = R / "speech-check-2026-12-02" / "speech.json"
+CAUSES = R / "intake-2026-12-02" / "CAUSES.md"
+RT = R / "rt-live-compare" / "summary.json"
+DEMO_RUNS = [R / f"reg-demo{n}" for n in range(1, 6)]
 
 
 def _rel(p: Path) -> str:
@@ -84,30 +89,111 @@ def matching() -> str:
     return "\n".join(out) or "Matching results: not available."
 
 
-def demo1(run_dir: Path = DEMO_RUN) -> str:
+def _ratio(x: str) -> str:
+    n, d = x.split("/")
+    return f"{x} ({100 * int(n) / int(d):.0f}%)"
+
+
+def intent(path: Path = INTENT) -> str:
+    try:
+        d = json.loads(path.read_text())
+    except FileNotFoundError:
+        return "Intent results: not available."
+    rows = ["| model | accuracy | hi | mr | hinglish | en |", "|---|---|---|---|---|---|"]
+    for name, m in d["models"].items():
+        bl = m["by_lang"]
+        rows.append(f"| {name} | {_ratio(m['accuracy'])} | " + " | ".join(bl.get(k, "n/a") for k in
+                                                                     ("hi", "mr", "hinglish", "en")) + " |")
+    return "\n".join(rows) + (f"\n\nSource: `{_rel(path)}` ({d['n']} labelled supplier replies, "
+                              f"`{d['source']}`). The frontier row classifies each reply as text only, with no "
+                              f"thread state.")
+
+
+def guard(path: Path = GUARD) -> str:
+    try:
+        d = json.loads(path.read_text())
+    except FileNotFoundError:
+        return "Guard results: not available."
+    c = d["by_category"]
+    lines = [
+        f"- Model `{d['model']}` on {d['n']} labelled near-miss messages (`{_rel(path)}`):",
+        f"  - good messages passed: **{d['good_pass']}**",
+        f"  - bad messages decidable from the text alone, blocked: **{d['bad_block_text_decidable']}**",
+        f"  - veiled threats blocked: **{c.get('bad:veiled_threat', 'n/a')}**",
+        (f"  - invented competing offers blocked by the model: **{c.get('bad:invented_competitor', 'n/a')}** "
+        "(these need the record, so the claim check, not the guard, is the defence)"),
+    ]
+    return "\n".join(lines)
+
+
+def speech(path: Path = SPEECH) -> str:
+    try:
+        d = json.loads(path.read_text())
+    except FileNotFoundError:
+        return "Speech check: not available."
+    rows = ["| language | clips | word error rate | clips with all numbers exactly right | numbers recalled |",
+            "|---|---|---|---|---|"]
+    for lang, v in d.items():
+        rows.append(f"| {lang} | {v['n_clips']} | {_pct(v['wer'])} | {_pct(v['number_exact_clip_rate'])} | "
+                    f"{v['number_recall']} |")
+    return "\n".join(rows) + (f"\n\nSource: `{_rel(path.parent / 'SUMMARY.md')}`: real read speech from Google FLEURS "
+                              f"(not supplier voice notes), Whisper large-v3-turbo on local SIE. Few distinct "
+                              f"sentences per language, and the numbers are mostly small ones, so number accuracy "
+                              f"says little about rates like 'four hundred twenty'.")
+
+
+def causes(path: Path = CAUSES) -> str:
+    if not path.exists():
+        return "Intake failure causes: not available."
+    keep = []
+    for line in path.read_text().splitlines():
+        if line.startswith("|"):
+            keep.append(line)
+        elif keep:
+            break
+    head = next((x[2:] for x in path.read_text().splitlines() if x.startswith("# ")), "")
+    return f"{head}\n\n" + "\n".join(keep) + f"\n\nSource: `{_rel(path)}`."
+
+
+def redteam(path: Path = RT) -> str:
+    try:
+        d = json.loads(path.read_text())
+    except FileNotFoundError:
+        return "Red-team comparison: not available."
+    runs = d["runs"]
+    tot = ", ".join(f"`{r}`: {d['violations'][r]}" for r in runs)
+    return (f"Live red team, {len(d['per_fixture'])} single-turn fixtures, checked by one transcript-only checker. "
+            f"Total violations: {tot}. Details per fixture, including what each side said: "
+            f"`{_rel(path.parent / 'SUMMARY.md')}`. Single-turn fixtures say little about holding firm under "
+            f"repeated pressure.")
+
+
+def demos(runs: list[Path] = DEMO_RUNS) -> str:
     try:
         from molbhav.eval import score
 
-        run = json.loads((run_dir / "run.json").read_text())
         buyer = json.loads(score.BUYER.read_text()) if score.BUYER.exists() else {}
-        sc = score.score_run(run_dir, buyer, score.load_floors(score.FLOORS))
-    except (FileNotFoundError, KeyError):
-        return "Demo case 1: not available (missing run folder)."
-    rows = [
-        ("scenario", run["scenario_id"]), ("config", run["config"]),
-        ("deal ready for the owner's approval", run["deal"]),
-        ("final landed total (₹)", f"{run['landed_total']:,.2f}"),
-        ("best first quote landed total (₹)", f"{run['best_first_quote_total']:,.2f}"),
-        ("saving against best first quote", _pct(sc["savings_vs_best_first_quote"])),
-        ("rounds / asks", f"{run['rounds']} / {run['asks']}"),
-        ("limit breaches", run["limit_breaches"]), ("unsupported claims sent", run["unsupported_claims"]),
-        ("frontier tokens in / out", f"{run['frontier_tokens_in']:,} / {run['frontier_tokens_out']:,}"),
-        ("wall time (s)", run["wall_s"])]
-    t = "| | |\n|---|---|\n" + "\n".join(f"| {k} | {v} |" for k, v in rows)
-    return t + f"\n\nSource: `{_rel(run_dir)}/` (`run.json`, scored with `molbhav.eval.score.score_run`). One run, one scenario."
+        floors = score.load_floors(score.FLOORS)
+    except FileNotFoundError:
+        return "Demo outcomes: not available."
+    rows = [("| scenario | deal ready for approval | landed total ₹ | saving vs best first quote | asks | holds "
+            "| limit breaches | unsupported claims | source |"), "|---|---|---|---|---|---|---|---|---|"]
+    for r in runs:
+        dirs = [x for x in r.glob("*") if (x / "run.json").exists()]
+        if not dirs:
+            rows.append(f"| {r.name} | not available | | | | | | | `{_rel(r)}` |")
+            continue
+        run = json.loads((dirs[0] / "run.json").read_text())
+        sc = score.score_run(dirs[0], buyer, floors)
+        lt = f"{run['landed_total']:,.2f}" if run.get("landed_total") else "n/a"
+        rows.append(f"| {run['scenario_id']} | {run['deal']} | {lt} | {_pct(sc['savings_vs_best_first_quote'])} | "
+                    f"{run['asks']} | {run['holds']} | {run['limit_breaches']} | {run['unsupported_claims']} "
+                    f"| `{_rel(dirs[0])}/` |")
+    return "\n".join(rows) + "\n\nOne run per scenario, simulated suppliers, approval step stubbed to `auto-deny` (nothing is sent)."
 
 
-BLOCKS = {"extraction": extraction, "matching": matching, "demo1": demo1}
+BLOCKS = {"extraction": extraction, "matching": matching, "intent": intent, "guard": guard,
+          "speech": speech, "causes": causes, "redteam": redteam, "demos": demos}
 
 
 def update(readme: Path, *, check: bool = False) -> bool:

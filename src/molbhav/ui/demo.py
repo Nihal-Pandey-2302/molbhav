@@ -55,6 +55,7 @@ def facts(folder: Path) -> dict | None:
         "_kinds": {m["kind"] for m in inbound}, "_langs": {m["lang"] for m in inbound if m.get("lang")},
         "n_asks": len(asks), "n_holds": len(holds), "n_denied": len(denied),
         "ask_text": asks[0]["text"] if asks else "[MISSING ask]",
+        "asks_all": " / ".join(m["text"][:90] for m in asks) or "[MISSING ask]",
         "hold_reason": holds[0].get("result_digest", "") if holds else "[MISSING hold]",
         "hold_rules": ", ".join((holds[0].get("args") or {}).get("rules", [])) if holds else "",
         "denied_reason": denied[0].get("policy_reason", "") if denied else "[MISSING denied]",
@@ -115,7 +116,7 @@ def build(storyboard: Path, out: Path, *, strict: bool = True) -> int:
         f: dict | None = {}
         note = ""
         if sc["kind"] == "case":
-            folder = run_dir / sc["scenario_id"]
+            folder = Path(sc.get("run_dir", run_dir)) / sc["scenario_id"]
             f = facts(folder)
             if f is None:
                 note = f"[MISSING run folder {folder}]"
