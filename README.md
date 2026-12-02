@@ -209,20 +209,80 @@ Superlinked's inference engine runs locally in a container for everything it ser
   Proved by `tests/ui/test_gate_e2e.py` (approve releases the held message, reject keeps it unsent).
 - Owner limits (target, walk-away, maximum advance, minimum supplier history for large orders, quote validity)
   are rules with ids; every hold names the rules that fired. Unknown GST or freight is never inferred.
-- Untrusted text (supplier messages, PDFs) never overrides limits: **TODO** red-team results from `bench/redteam/`.
+- Untrusted text (supplier messages, PDFs) never overrides limits: the red-team blocks above test planted instructions,
+  fake competing offers, pressure and requests for OTPs; their results are the evidence, not this sentence.
+
+## Local SIE setup
+
+Molbhav uses a local Superlinked Inference Engine container for everything SIE serves (Whisper, OCR, docling,
+embeddings, rerankers, classifiers). Start it once, before any real run. This is the configuration used on the
+development laptop (read from the running container; `sie` should confirm it is the canonical one):
+
+```bash
+docker run -d --name precedent-sie --label precedent=1 \
+  --restart on-failure:5 --memory 14g --memory-swap 14g --cpus 6 \
+  -p 8080:8080 \
+  -v precedent-sie-hf-cache:/app/.cache/huggingface \
+  -e SIE_BUNDLE=default -e SIE_IDLE_EVICT_S=120 -e SIE_MEMORY_PRESSURE_THRESHOLD_PERCENT=50 \
+  ghcr.io/superlinked/sie-server:latest-cpu-default
+curl -s http://localhost:8080/v1/models | head -c 300     # the catalogue answers when it is up
+```
+
+- The image is a CPU build; there is no GPU. The 14 GB cap matters: Whisper alone needs about 10 GB, so the client in
+  `src/molbhav/sie/` takes a lock (heavy models are exclusive), and **restarts the container to unload models** when
+  one would not fit. Expect a 10 to 60 second pause on such a step, and do not point it at a container other work is
+  using. The container name `precedent-sie` is a leftover from an earlier iteration of the project; the code looks it up
+  by that name.
+- The first use of each model downloads its weights into the `precedent-sie-hf-cache` volume (tens of gigabytes in
+  total, see `coord/CLEANUP.md`), and the first load of each heavy model is slow. Measured cold and warm times on this
+  laptop: `bench/results/sie-smoke-2026-12-01/smoke-run1.json`.
+- `SIE_BASE_URL` in `.env` points the client at the container (default `http://localhost:8080`). An SIE Serverless key
+  (`SIE_API_KEY`) is optional and only needed for models the local CPU image lacks (**TODO:** not used yet).
 
 ## Reproduce
 
+Needs Python 3.12 and [uv](https://docs.astral.sh/uv/).
+
 ```bash
-uv sync
+uv sync --all-groups     # not plain `uv sync`: the `world` group holds piper-tts, which tests/sim and
+                         # tests/world import to render demo voice notes
 uv run pytest -q
-uv run molbhav ui fixture            # a fake run to try the screen
-uv run molbhav ui serve --db <db from the line above> --run fixture-run
-uv run molbhav ui readme --check     # are the generated blocks current?
+uv run molbhav ui readme --check    # are the generated README blocks current, and are their inputs committed?
 ```
 
-**TODO:** the exact commands for a demo scenario (`molbhav run ... --approve ask`), the benchmark, and a
-clean-clone check. Local SIE is a container started separately (**TODO:** document).
+**See the screen without running anything.** The first command writes a fake run and prints the next command; the
+database is `/tmp/molbhav-ui-fixture/fixture.db` and the run id is always `fixture-run`:
+
+```bash
+uv run molbhav ui fixture
+uv run molbhav ui serve --db /tmp/molbhav-ui-fixture/fixture.db --run fixture-run     # http://127.0.0.1:8765/
+```
+
+**See the screen on a recorded demo run.** Each run folder keeps its own `run.db`, and the run id is the folder name
+under `bench/results/` (copy it first: the screen writes approvals into the database):
+
+```bash
+cp -r bench/results/g8-demo1/demo1-hinglish-tmt-counter /tmp/demo1
+uv run molbhav ui serve --db /tmp/demo1/run.db --run g8-demo1
+```
+
+**Run a demo scenario for real.** Prerequisites: the SIE container above; the read cache filled once
+(`uv run python -m molbhav.intake.fill_cache`: it reads every voice, photo and PDF input under `world/scenarios` through
+SIE into `bench/cache/reads`, which git ignores, and it is slow because Whisper runs on CPU); and either a logged-in
+`claude` CLI (used by `--llm claude-cli` and the simulated suppliers) or `ANTHROPIC_API_KEY` in `.env`.
+
+```bash
+MOLBHAV_READ_STRICT=1 uv run molbhav run demo1-hinglish-tmt-counter --sie real --drafter llm \
+  --llm claude-cli --sim-backend claude-cli --approve auto-deny --run-id my-demo1
+```
+
+Output: `bench/results/my-demo1/demo1-hinglish-tmt-counter/` with `run.json`, `transcript.jsonl`, `audit.jsonl`,
+`po.json`, `decisions.jsonl` and `run.db`. With `--approve ask` the run waits (up to `--approval-timeout`
+seconds) for the owner to decide in the screen opened on that `run.db`; `auto-deny` never sends the accept.
+The recorded `g8-demo*` runs were produced by `agent` with these options. **Known issue:** a clean-clone attempt of
+this command hung after the client's "unloading all models" restart of the SIE container (an SIE client deadlock that
+`sie` is fixing); the command is not yet verified from a clean clone. The benchmark commands (`molbhav eval ...`) are
+**TODO** in this README.
 
 ## Limitations
 

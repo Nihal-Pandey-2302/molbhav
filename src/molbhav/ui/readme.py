@@ -292,6 +292,37 @@ BLOCKS = {"g1": g1, "rtmulti": rtmulti, "measured": measured, "extraction": extr
           "speech": speech, "causes": causes, "redteam": redteam, "demos": demos}
 
 
+def inputs() -> list[Path]:
+    """Every file the generated blocks read. For `--check` to pass from a clean clone, all must be committed."""
+    files = [FULL / "summary.json", FULL / "SUMMARY.md", FRONTIER / "summary.json", FRONTIER / "SUMMARY.md",
+             INTAKE, MATCH, INTENT, GUARD, SPEECH, SPEECH.parent / "SUMMARY.md", CAUSES, RT,
+             RT.parent / "SUMMARY.md", RTM, RTM.parent / "SUMMARY.md", AUDIT / "consistency.md",
+             AUDIT / "SUMMARY.md", ROOT / "world" / "buyer.json", ROOT / "world" / "sim" / "suppliers_hidden.json"]
+    for d in G1.values():
+        files += [d / "summary.json", d / "SUMMARY.md", d / "PINNED_SHA"]
+    for r in DEMO_RUNS:
+        for run in sorted(r.glob("*")):
+            files += [run / n for n in ("run.json", "po.json", "transcript.jsonl", "audit.jsonl")]
+    return files
+
+
+def not_committed() -> list[str]:
+    """Input files that are missing, or present but not tracked by git (a clean clone would lack them)."""
+    import subprocess
+
+    bad = []
+    for f in inputs():
+        if not f.exists():
+            if f.name not in ("po.json",):  # a run with no deal has no po.json
+                bad.append(f"{_rel(f)} (missing)")
+            continue
+        tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--error-unmatch", str(f)],
+                                 capture_output=True, check=False).returncode == 0
+        if not tracked:
+            bad.append(f"{_rel(f)} (not committed)")
+    return bad
+
+
 def update(readme: Path, *, check: bool = False) -> bool:
     text = readme.read_text()
     new = re.sub(r"^Proof:.*$", lambda m: proof(), text, count=1, flags=re.MULTILINE)

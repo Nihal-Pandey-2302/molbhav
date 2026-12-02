@@ -45,13 +45,25 @@ def _demo(a: argparse.Namespace) -> int:
 
 
 def _readme(a: argparse.Namespace) -> int:
-    from molbhav.ui.readme import update
+    from molbhav.ui.readme import inputs, not_committed, update
 
+    if a.list_inputs:
+        for f in inputs():
+            print(f.relative_to(ROOT).as_posix() if f.is_relative_to(ROOT) else f)
+        return 0
     ok = update(Path(a.readme), check=a.check)
-    if a.check and not ok:
-        print("README generated blocks are stale; run `molbhav ui readme`")
-        return 1
-    return 0
+    code = 0
+    if a.check:
+        bad = not_committed()
+        if bad:
+            print("the README reads files a clean clone would not have; commit them:")
+            for b in bad:
+                print(f"  - {b}")
+            code = 1
+        if not ok:
+            print("README generated blocks are stale; run `molbhav ui readme`")
+            code = 1
+    return code
 
 
 def register(sub: argparse._SubParsersAction) -> None:
@@ -74,5 +86,7 @@ def register(sub: argparse._SubParsersAction) -> None:
     d.set_defaults(func=_demo)
     r = s.add_parser("readme", help="refresh the README's generated result blocks")
     r.add_argument("--readme", default="README.md")
-    r.add_argument("--check", action="store_true")
+    r.add_argument("--check", action="store_true",
+                   help="exit 1 if blocks are stale or read files that are not committed")
+    r.add_argument("--list-inputs", action="store_true", help="print every file the generated blocks read")
     r.set_defaults(func=_readme)
