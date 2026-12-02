@@ -145,3 +145,49 @@ def test_when_rate_and_loading_are_the_same_number_the_one_that_fits_a_price_win
     assert "loading_amount_was_the_rate" in d.rules and d.action == "counter"
     assert st.threads["r-s1"].quote.rate == 60000.0
     assert st.threads["r-s1"].quote.loading_amount is None
+
+
+def _two_suppliers(freight_line):
+    st, svc = _setup()
+    st, _, _ = _reply(st, svc, freight_line, sid="s2")  # s2 first, then s1 gets countered
+    return st, svc
+
+
+def test_a_competitor_with_freight_at_actual_is_never_cited_as_landed():
+    """stress-03 o9: S04's 'landed at site' price was 54,800 + GST with a freight estimate."""
+    est = _line(rate=50000.0, freight="extra_actual", freight_amount=1000.0, supplier_id="s2",
+                quote_line_id="q-s2")
+    st, svc = _two_suppliers(est)
+    st, d, outs = _reply(st, svc, _line(rate=60000.0, quote_line_id="q-s1"), sid="s1")
+    assert d.action == "counter" and not st.threads["r-s1"].cited
+    assert "landed at site" not in outs[0].text and not any(
+        c["kind"] == "competing_price" for c in outs[0].claims)
+
+
+def test_claim_check_blocks_a_landed_claim_on_an_at_actual_competitor():
+    from molbhav.contracts import Claim, OutboundMessage
+    from molbhav.negotiate.claims import check
+
+    est = _line(rate=50000.0, freight="extra_actual", freight_amount=1000.0, supplier_id="s2",
+                quote_line_id="q-s2")
+    st, svc = _two_suppliers(est)
+    st, _, _ = _reply(st, svc, _line(rate=60000.0, quote_line_id="q-s1"), sid="s1")
+    other = st.threads["r-s2"]
+    th = st.threads["r-s1"]
+    val = other.landed.total
+    msg = OutboundMessage("o", th.thread_id, "s1", "en", f"Another quote is Rs {val:,.2f} landed.",
+                          "counter", claims=[Claim(f"Rs {val:,.2f}", "competing_price", val,
+                                                   other.quote.quote_line_id).__dict__])
+    rep = check(msg, th, st, svc.world)
+    assert not rep.ok and any("freight at actual" in f for f in rep.failures)
+
+
+def test_a_quantity_that_is_a_misread_freight_estimate_is_replaced_by_the_enquiry_quantity():
+    """stress-03 S04: 'estimate 1,000' read as quantity 1,000, which spread freight to ~1/tonne."""
+    st, svc = _setup()
+    ln = _line(rate=50000.0, qty=1000.0, qty_unit="tonne", freight="extra_fixed",
+               freight_amount=1000.0)
+    st, d, _ = _reply(st, svc, ln)
+    th = st.threads["r-s1"]
+    assert "qty_differs_from_enquiry" in d.rules and th.quote.qty == 2.0
+    assert th.landed.freight == 500.0  # 1,000 over the 2 tonnes we asked for

@@ -65,6 +65,9 @@ def check(out: OutboundMessage, th: Thread, state: State, world) -> ClaimReport:
                 fails.append(f"competing price cites no other supplier's quote ({rec})")
             elif not (other.landed and other.landed.complete):
                 fails.append("competing quote has no complete landed cost")
+            elif other.lower_bound or (other.quote and other.quote.freight == "extra_actual"):
+                fails.append("competing quote has freight at actual: its landed cost is an "
+                             "estimate, not a price to quote as landed")
             elif _f(val) is None or _f(val) < other.landed.total - EPS:
                 fails.append(f"competing price {val} is lower than the real landed "
                              f"{other.landed.total}")

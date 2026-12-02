@@ -145,6 +145,7 @@ def _best_other(state: State, th: Thread) -> Thread | None:
     c = [t for t in state.threads.values()
          if t is not th and t.landed and t.landed.complete
          and not t.lower_bound  # a lower bound understates: never cite it
+         and not (t.quote and t.quote.freight == "extra_actual")  # an estimate, not a landed price
          and t.status not in {"declined", "held", "handed_to_owner"}]  # only buyable quotes
     return min(c, key=lambda t: t.landed.total) if c else None  # type: ignore[union-attr]
 
@@ -201,6 +202,14 @@ def _step(state: State, event: Event, svc: Services):
         return _ask(state, th, svc, ["which item and rate you are quoting, per unit"],
                     ["unknown_field"], [], ("reading",))
     notes = _sanity(line, th, item, _qty_iu(state, item), limits)
+    if line.qty is not None and line.qty_unit and (line.freight_amount or line.loading_amount):
+        f = 1.0 if line.qty_unit == item.unit else item.to_unit.get(line.qty_unit)
+        want = _qty_iu(state, item)
+        if f is None or abs(line.qty * f - want) > 0.01 * want:
+            # a quantity that is not ours, next to a charge to be spread over it: usually a
+            # misread (a freight estimate of 1,000 read as 1,000 tonnes); use the enquiry's
+            line.qty, line.qty_unit = None, None
+            notes.append("qty_differs_from_enquiry")
     line = _merge(th.quote, line)
     notes += _carry_over(line, m, th, w, item, limits,
                          infer_unit="unit_band_mismatch" not in notes)
