@@ -88,7 +88,9 @@ def holdout_ids(holdout: Path) -> list[str]:
 
 
 def uncached_inputs(holdout: Path, cache_dir: Path) -> list[str]:
-    from molbhav.intake import read as rd
+    import importlib
+
+    rd = importlib.import_module("molbhav.intake.read")
 
     kinds = {
         ".ogg": "voice",
@@ -231,3 +233,31 @@ def run_g3(
             check=False,
         )
     return out
+
+
+def build_holdout(
+    n: int,
+    generator: list[str],
+    root: Path = ROOT,
+    spare: int = 8,
+    seed_path: Path = freeze.SEED_PATH,
+    runner=subprocess.run,
+) -> dict:
+    """Generate n + spare scenarios from the secret seed, drop any that duplicate a dev scenario
+    (same requirement text, or same order, suppliers and replies), keep the first n."""
+    import shutil
+
+    ho = root / "bench" / "holdout"
+    if holdout_ids(ho):
+        raise FileExistsError(f"{ho} already has scenarios; the hold-out is generated once")
+    freeze.generate_holdout(generator, n + spare, ho, seed_path, runner)
+    dupes = holdout_dupes(ho, root / "world" / "scenarios")
+    bad = {d.split(" ")[0] for d in dupes}
+    keep = [i for i in holdout_ids(ho) if i not in bad][:n]
+    for i in holdout_ids(ho):
+        if i not in keep:
+            shutil.rmtree(ho / i)
+            (ho / "_hidden_expected" / f"{i}.json").unlink(missing_ok=True)
+    if len(keep) < n:
+        raise RuntimeError(f"only {len(keep)} non-duplicate scenarios; raise `spare`")
+    return {"kept": len(keep), "dropped_duplicates": sorted(bad), "dir": str(ho)}

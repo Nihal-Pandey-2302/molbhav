@@ -82,7 +82,9 @@ def _freeze(a) -> int:
     elif a.action == "amend":
         print(json.dumps(fz.amend(a.reason), indent=2))
     elif a.action == "holdout":
-        print("wrote", fz.generate_holdout(a.generator.split(), a.n))
+        from molbhav.eval import g3
+
+        print(json.dumps(g3.build_holdout(a.n, a.generator.split())))
     return 0
 
 

@@ -102,3 +102,24 @@ def test_g3_refuses(tmp_path, monkeypatch):
     (r / "src" / "a.py").write_text("x=2\n")  # uncommitted change to a frozen path
     with pytest.raises(RuntimeError, match="uncommitted"):
         g3.run_g3(r, seed_path=tmp_path / "s", check_cache=False)
+
+
+def test_build_holdout_drops_duplicates_and_keeps_n(tmp_path):
+    r = _repo(tmp_path)
+    scen(r / "world" / "scenarios", "neg1", "dup text", lines=(("TMT", 1),))
+    seed = tmp_path / "seed"
+
+    def gen(cmd, env, check):
+        out = r / "bench" / "holdout"
+        for i, text in enumerate(["dup text", "fresh a", "fresh b", "fresh c"]):
+            scen(out, f"h{i}", text, lines=(("X", i),), replies=(f"r{i}",))
+            (out / "_hidden_expected").mkdir(exist_ok=True)
+            (out / "_hidden_expected" / f"h{i}.json").write_text("{}")
+        return subprocess.CompletedProcess(cmd, 0)
+
+    res = g3.build_holdout(2, ["gen"], r, spare=2, seed_path=seed, runner=gen)
+    assert res["kept"] == 2 and res["dropped_duplicates"] == ["h0"]
+    assert g3.holdout_ids(r / "bench" / "holdout") == ["h1", "h2"]
+    assert not (r / "bench" / "holdout" / "_hidden_expected" / "h3.json").exists()
+    with pytest.raises(FileExistsError):
+        g3.build_holdout(2, ["gen"], r, spare=2, seed_path=seed, runner=gen)
