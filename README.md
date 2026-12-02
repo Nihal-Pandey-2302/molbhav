@@ -49,11 +49,20 @@ Frozen code `d1aac41`; every change since is logged in `bench/FROZEN.txt`. The a
 ### Post-freeze changes
 
 <!-- gen:postfreeze -->
-These changes to the agent landed **after** the freeze. The hold-out numbers above are as measured at the frozen commit and are not re-run; dev numbers for these changes are **pending**.
+These changes to the agent landed **after** the freeze. **The hold-out was not re-run: the hold-out numbers above are for the frozen code.** Everything below was measured on the development stress scenarios only, judged by the same judge.
 
 - `449e450`, competitor claims: a competing price is cited only as that supplier's own quoted rate, verbatim from their message, with a basis built by code (for example "per bag, plus GST, freight included"); the claim check blocks a competing price that is not that supplier's quoted rate or is not in their text, so derived landed figures can no longer become claims. This targets the 'missed footnote charge' class above.
 - `449e450`, charge basis: freight and loading are read with the words next to the amount ("per tonne", "per unit") and converted by the ledger to the item's unit exactly like a rate. This targets the brass-item freight undercount.
-- A partial dev measurement of these two changes (only some of the stress scenarios ran before SIE runs were paused) exists in `agent`'s status and is not reported here until it completes.
+- `6d53021`, OCR-confusable rates: a rate grounded only through a character OCR confuses ("SS,400" for 55,400) is kept so it can be priced and ranked, but it is never accepted or cited to another supplier until the supplier confirms it in writing; first the agent asks, then it holds for the owner. Voice stays strict.
+- `59f484a` (`sie`), the OCR confusable-character digit stream that `6d53021` grounds against.
+
+| development run (12 stress scenarios, `full`) | deals | savings vs best first quote | limit breaches | unsupported claims |
+|---|---|---|---|---|
+| `g1-stress-full` | 12/12 | 2.8% (n=11) | 0 | 1 |
+| `g1-stress2-full` | 12/12 | 2.7% (n=11) | 0 | 1 |
+| `g16-stress-full` | 12/12 | 3.1% (n=12) | 0 | 0 |
+
+The pinned run `g16-stress-full` measures `449e450` (the claim and charge-basis changes) only; the two later changes (`6d53021`, `59f484a`) have **no development stress numbers yet**. The earlier two runs (`g1-stress-full`, `g1-stress2-full`) are the same scenarios before these fixes, on mixed agent commits (see their `CODE_VERSION.md`); the judge audit of the first one (`bench/results/g1-stress-audit/SUMMARY.md`) identifies its single unsupported claim as a competitor-price misstatement, the class the first change targets. n=12 each, one run each, no significance test. Because the recorded demo runs and video are at the frozen commit, demo 3 in them still shows the pre-`6d53021` behaviour (rate dropped and asked, not kept as an unconfirmed rate).
 <!-- /gen:postfreeze -->
 
 ### Development results: full against baseline against `no_sie`, on 12 stress scenarios
