@@ -147,8 +147,12 @@ def run_g3(
     if dirty:
         raise RuntimeError("uncommitted changes in frozen paths: " + "; ".join(dirty[:5]))
     frozen = root / "bench" / "FROZEN.txt"
+    resume = False
     if frozen.exists():
-        raise FileExistsError(f"{frozen} exists; record later changes with `freeze amend`")
+        # a launch that died after the freeze may be resumed on the SAME commit, nothing else
+        resume = f"git_head: {_git(root, 'rev-parse', sha)}" in frozen.read_text().splitlines()[:4]
+        if not resume:
+            raise FileExistsError(f"{frozen} exists; record later changes with `freeze amend`")
 
     wt = root / "bench" / "cache" / f"wt-{sha}"
     if not wt.exists():
@@ -176,12 +180,25 @@ def run_g3(
         link.parent.mkdir(parents=True, exist_ok=True)
         link.symlink_to(target)
 
-    hashes = freeze.hash_groups(wt, FROZEN_GROUPS)
-    hashes.update(
-        freeze.hash_groups(root, {"holdout": ["bench/holdout"]})
-    )  # files, not scenario text
-    seed_sha = freeze.init_seed(seed_path)
-    frozen.write_text(freeze.render(hashes, seed_sha, _git(wt, "rev-parse", "HEAD"), "FREEZE"))
+    # `molbhav run <id>` at the frozen commit looks scenarios up under world/scenarios only (its
+    # --scenarios-dir flag is not wired), so the hold-out is linked in there inside the throwaway
+    # worktree. Scenario files only; hidden expectations stay in bench/holdout/_hidden_expected.
+    for i in ids:
+        link = wt / "world" / "scenarios" / i
+        if not (link.is_symlink() or link.exists()):
+            link.parent.mkdir(parents=True, exist_ok=True)
+            link.symlink_to(holdout / i)
+
+    if resume:
+        drift = freeze.verify(wt, frozen, FROZEN_GROUPS)
+        drift = {k: [x for x in v if not x.startswith("holdout:")] for k, v in drift.items()}
+        if any(drift.values()):
+            raise RuntimeError(f"cannot resume: the worktree differs from FROZEN.txt: {drift}")
+    else:
+        hashes = freeze.hash_groups(wt, FROZEN_GROUPS)
+        hashes.update(freeze.hash_groups(root, {"holdout": ["bench/holdout"]}))  # files only
+        seed_sha = freeze.init_seed(seed_path)
+        frozen.write_text(freeze.render(hashes, seed_sha, _git(wt, "rev-parse", "HEAD"), "FREEZE"))
 
     env = {
         **os.environ,
