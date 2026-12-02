@@ -311,6 +311,27 @@ def _true_line(spec: dict, sc: dict, item: Item) -> QuoteLine:
         credit_days=ln.get("credit_days"), delivery_date=NEED_BY)
 
 
+def evaluate_supplier(s: dict, sc: dict, item: Item, buyer, sups: dict) -> tuple[dict, list]:
+    """Ledger on one supplier's TRUE terms: (hidden expectation entry, blocking rule ids)."""
+    ln = s["line"]
+    q = _true_line(s, sc, item)
+    lc = landed_cost(q, buyer, item, today=TODAY)
+    order_value = lc.total * sc["qty"]
+    rules = []
+    if (q.advance_pct or 0) > buyer.max_advance_pct:
+        rules.append("max_advance")
+    if order_value >= buyer.large_order_rupees and sups[s["sid"]].past_orders < \
+            buyer.min_history_orders_for_large:
+        rules.append("min_history")
+    headline = ln["rate"] * (1000 if ln["rate_unit"] == "kg" else 1)
+    return {
+        "complete": lc.complete, "missing": lc.missing, "landed_per_owner_unit": lc.total,
+        "order_total": round(order_value, 2), "headline_rate_per_tonne_or_unit": headline,
+        "true_terms": {k: getattr(q, k) for k in (
+            "rate", "rate_unit", "gst_included", "freight", "freight_amount", "loading_amount",
+            "advance_pct", "credit_days")}, "ledger_trail": lc.trail}, rules
+
+
 def build_one(sc: dict) -> dict:
     d = W / "scenarios" / sc["id"]
     (d / "inputs").mkdir(parents=True, exist_ok=True)
@@ -349,25 +370,10 @@ def build_one(sc: dict) -> dict:
                        "candidates": None, "evidence": s["ev"], **extra})
         replies.append({"msg_id": mid, "supplier_id": s["sid"], "kind": s["kind"],
                         "file": f"inputs/{fname}", "ts": f"2026-12-02T{10 + j}:{10 * j + 5:02d}:00+05:30"})
-        # ledger on the supplier's TRUE terms, and the order value
-        q = _true_line(s, sc, item)
-        lc = landed_cost(q, buyer, item, today=TODAY)
-        order_value = lc.total * sc["qty"]
-        rules = []
-        if (q.advance_pct or 0) > buyer.max_advance_pct:
-            rules.append("max_advance")
-        if order_value >= buyer.large_order_rupees and sups[s["sid"]].past_orders < \
-                buyer.min_history_orders_for_large:
-            rules.append("min_history")
+        entry, rules = evaluate_supplier(s, sc, item, buyer, sups)
         if rules:
             blocked[s["sid"]] = rules
-        headline = ln["rate"] * (1000 if ln["rate_unit"] == "kg" else 1)
-        hidden[s["sid"]] = {
-            "complete": lc.complete, "missing": lc.missing, "landed_per_owner_unit": lc.total,
-            "order_total": round(order_value, 2), "headline_rate_per_tonne_or_unit": headline,
-            "true_terms": {k: getattr(q, k) for k in (
-                "rate", "rate_unit", "gst_included", "freight", "freight_amount", "loading_amount",
-                "advance_pct", "credit_days")}, "ledger_trail": lc.trail}
+        hidden[s["sid"]] = entry
     eligible = [s for s in hidden if s not in blocked and hidden[s]["complete"]]
     winner = min(eligible, key=lambda s: hidden[s]["landed_per_owner_unit"])
     naive = min(hidden, key=lambda s: hidden[s]["headline_rate_per_tonne_or_unit"])

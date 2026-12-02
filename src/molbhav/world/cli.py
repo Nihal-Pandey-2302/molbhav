@@ -21,6 +21,14 @@ def _gen(args) -> int:
         except ValueError:
             print("MOLBHAV_HOLDOUT_SEED must be an integer")
             return 2
+    if args.stress:
+        from molbhav.world.generate_stress import generate_stress
+
+        ids = generate_stress(seed, args.n, Path(args.out), prefix=args.prefix,
+                              hidden_dir=Path(args.hidden_out) if args.hidden_out else None,
+                              anonymize_seed=anon)
+        print("\n".join(ids))
+        return 0
     ids = generate(seed, args.n, Path(args.out), prefix=args.prefix,
                    negotiation=args.negotiation, anonymize_seed=anon,
                    hidden_dir=Path(args.hidden_out) if args.hidden_out else None)
@@ -108,6 +116,8 @@ def register(sub) -> None:
     g.add_argument("--out", required=True)
     g.add_argument("--prefix", default="g")
     g.add_argument("--hidden-out", help="where hidden expected outcomes go (eval only)")
+    g.add_argument("--stress", action="store_true",
+                   help="trap scenarios like the stress-* set, ledger-computed expectations")
     g.add_argument("--negotiation", action="store_true",
                    help="stratified negotiation scenarios with expected outcomes")
     g.set_defaults(func=_gen)

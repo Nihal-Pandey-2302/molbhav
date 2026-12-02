@@ -86,9 +86,12 @@ def load_scenario(scenario_id: str, backend: str = "scripted", run_id: str = "de
                 same = ln.get("sku") == ls["sku"] or ls["sku"] in (lab.get("candidates") or [])
                 if r["supplier_id"] != ls["supplier_id"] or not same or not ln.get("rate"):
                     continue
+                cat_item = next(i for i in load_catalogue() if i.sku == ls["sku"])
                 per_quote_unit = ln["rate"] * (1000 if ln.get("rate_unit") == "kg" and sup.unit == "tonne"
                                                else 1)
-                if ln.get("rate_unit") not in (sup.unit, "kg"):
+                if ln.get("rate_unit") == "brass" and sup.unit == "tonne":
+                    per_quote_unit = ln["rate"] * cat_item.to_unit["tonne"]  # per brass -> per tonne
+                elif ln.get("rate_unit") not in (sup.unit, "kg"):
                     continue
                 # the scripted quote is what the supplier really said: the simulator keeps to it
                 if ln.get("gst_included") is not None:

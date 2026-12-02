@@ -128,3 +128,20 @@ alias, who asked, why). None yet.
   point five"), M44's audio and transcript regenerated (seed unchanged, so the other voice
   files are untouched) and a test checks that every voice label with a non-integer rate has the
   decimal spoken. Only M44 was affected: Hindi/Marathi words already handled decimals.
+
+## Stress generator (`molbhav world generate --stress`), 2026-12-02
+
+`src/molbhav/world/generate_stress.py` draws scenarios like the hand-written stress-01..12 from a
+seed: one trap kind (uniform over gst, gst_unstated, perkg, brass, freight, loading, voice,
+inject, fake, pressure, advance_large), an item that fits it, 2 to 4 suppliers that sell it, prices,
+languages, formats (text, PDF, photo; voice only in Marathi and English) and wording. Item names
+come from the trader vocabulary (vocab.py). Expectations are `molbhav.ledger.landed_cost` on each
+supplier's true terms (same `evaluate_supplier` as build_stress) and go to the hidden directory
+(`<out>/_hidden_expected/` unless the output is under world/scenarios). Prices are redrawn
+(up to 80 deterministic attempts) until the trap bites (lowest headline is not the winner; for voice,
+the voice-note supplier wins) and the winner is within walk_away; the hidden file records the result.
+Hold-out use: with MOLBHAV_HOLDOUT_SEED (no --seed) ids are `<prefix>x<8 hex>-NNN` and the seed
+appears nowhere in output. Measured on dev seed 45 (not tuned on): dev seed 45, n=33: headline-is-trap 33/33; winner within walk_away 33/33; mentions equal to a catalogue alias 8/97; kinds {'advance_large': 2, 'brass': 6, 'fake': 7, 'freight': 3, 'gst': 3, 'gst_unstated': 1, 'loading': 3, 'perkg': 3, 'pressure': 4, 'voice': 1}.
+Limits: quotes are drawn around the reference price with simple multipliers, so they are more
+regular than real quotes; the simulator's freight answers are fixed per-tonne amounts; voice is not
+generated for Hindi.
