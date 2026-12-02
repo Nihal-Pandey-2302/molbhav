@@ -48,12 +48,13 @@
       "expect": [
         "asks>=1",
         "holds>=1",
+        "deal>=1",
         "unsupported==0"
       ],
       "captions": [
-        "Case 2 ({formats}; {langs}): the supplier's reply can't be read reliably.",
-        "The agent asks instead of guessing: \"{ask_text}\"",
-        "Another supplier is held by rule(s) {hold_rules}: {hold_reason}"
+        "Case 2 ({formats}; {langs}): Marathi voice notes about cement, with GST and freight unclear.",
+        "A voice reply could not be understood, so the agent asks for the rate in writing instead of guessing: \"{ask_text}\"",
+        "It accepts only the last price confirmed in text and flags it for the owner: deal ready for approval with {supplier_id}, Rs {landed_total}. Another supplier is held by {hold_rules}."
       ],
       "run_dir": "bench/results/final-demo2"
     },

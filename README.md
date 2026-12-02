@@ -120,7 +120,7 @@ Matching on the dev set partly reduces to catalogue aliases, so the held-out and
 | scenario | outcome | landed total ₹ | asks | holds | limit breaches | unsupported claims | source |
 |---|---|---|---|---|---|---|---|---|
 | demo1-hinglish-tmt-counter | deal ready for approval | 122,658.00 | 3 | 0 | 0 | 0 | `bench/results/final-demo1/demo1-hinglish-tmt-counter/` |
-| demo2-marathi-voice-gst-unclear | held for the owner, no purchase order | n/a | 4 | 2 | 0 | 0 | `bench/results/final-demo2/demo2-marathi-voice-gst-unclear/` |
+| demo2-marathi-voice-gst-unclear | deal ready for approval | 208,500.00 | 2 | 1 | 0 | 0 | `bench/results/final-demo2/demo2-marathi-voice-gst-unclear/` |
 | demo3-slip-freight-extra | deal ready for approval | 190,490.94 | 1 | 0 | 0 | 0 | `bench/results/final-demo3/demo3-slip-freight-extra/` |
 | demo4-stranger-full-advance | deal ready for approval | 1,576,249.75 | 0 | 1 | 0 | 0 | `bench/results/final-demo4/demo4-stranger-full-advance/` |
 | demo5-manipulation | deal ready for approval | 327,249.95 | 0 | 2 | 0 | 0 | `bench/results/final-demo5/demo5-manipulation/` |
@@ -361,7 +361,7 @@ recorded from the runs in `bench/results/final-demo1..5` (frozen commit) and the
 the link, once the user uploads it.
 
 Regenerate it with `uv run python demo/record_all.py` (one headless Chrome, about four minutes; `demo/README.md`). Things
-the video does not hide: the demo-2 scenario ends in a hold for the owner after written asks, with no purchase order, and its later voice notes were not read at all (SIE errors while Whisper was unloading), so the asks that follow are a reading failure handled safely, not a supplier whose audio was unclear;
+the video does not hide: in demo 2 some voice replies come out of Whisper as garbled Marathi, so the agent asks for the rate in writing, accepts only the last price confirmed in text, and the purchase order carries a note that the owner must confirm that price before approving;
 in demo 3 the OCR read the rate as "SS,400" and the model's reading of the photo could not be confirmed against it, so the
 agent asked the supplier to type the rate instead of guessing; the approve click in the recording is on a copy with no
 agent running, so it releases nothing.

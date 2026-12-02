@@ -76,6 +76,7 @@ function right(v){const s=$('#right');s.replaceChildren(el('h2',{},'Owner approv
  for(const it of v.inbox){const c=el('div',{class:'card'});
   if(it.kind==='message')c.append(el('b',{},'Message to '+it.thread_id),el('div',{},it.text),el('div',{class:'meta'},'claims: '+((it.claims||[]).map(x=>x.text).join(', ')||'none')));
   else{c.append(el('b',{},'Purchase order '+it.ref),el('div',{},`${it.po.supplier_id} · total ${inr(it.po.total)} · advance ${it.po.advance_pct}% · credit ${it.po.credit_days??'—'} days · delivery ${it.po.delivery_date||'—'}`));
+   if(it.why)c.append(el('div',{class:'meta'},el('b',{},'Why the agent accepted: '),it.why));
    if(it.message)c.append(el('div',{class:'meta'},'Message released on approval: '+it.message));
    const pre=el('pre',{id:'pojson',style:'display:none'},JSON.stringify(it.po,null,2));
    c.append(el('button',{id:'pobtn',onclick:()=>{pre.style.display=pre.style.display==='none'?'block':'none'}},'PO JSON'),' ',pre)}

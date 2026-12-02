@@ -137,10 +137,12 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
     # appear, read-only, when no PO exists.
     inbox = []
     for po in pos:
+        why = next((d["reason"] for d in reversed(decisions) if d.get("action") == "accept_pending_approval"
+                    and str(d.get("thread_id", "")).endswith(str(po.get("supplier_id")))), None)
         msg = next((o for o in pending if o.get("supplier_id") == po.get("supplier_id")
                     and o.get("purpose") == "accept"), None)
         inbox.append({"kind": "po", "ref": po["po_id"], "po": po, "status": po.get("status"),
-                      "message": msg["text"] if msg else None,
+                      "message": msg["text"] if msg else None, "why": why,
                       "decision": approvals.get(po["po_id"], {}).get("decision")})
     if not pos:
         for o in pending:
