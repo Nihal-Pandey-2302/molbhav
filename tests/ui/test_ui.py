@@ -128,3 +128,19 @@ def test_blocked_outbound_row_in_the_agents_shape(tmp_path):
     v = json.loads(urllib.request.urlopen(f"{base}/api/view?run={run}").read())
     assert v["blocked"][0]["text"] == "bad draft" and v["blocked"][0]["claims"][0]["supported"] is False
     srv.shutdown()
+
+
+def test_unreadable_input_shows_the_read_error(tmp_path):
+    import sqlite3
+
+    db, run, srv, base = _setup(tmp_path)
+    c = sqlite3.connect(db)
+    c.execute("insert into audit(run_id,step,ts,actor,tool,policy,body) values(?,?,?,?,?,?,?)",
+              (run, 9, "t", "agent", "intake_failed", "deny",
+               json.dumps({"tool": "intake_failed", "args": {"msg_id": "m2", "kind": "voice"},
+                           "result_digest": "ServerError: model is unloading"})))
+    c.commit()
+    v = json.loads(urllib.request.urlopen(f"{base}/api/view?run={run}").read())
+    m2 = next(m for t in v["threads"] for m in t["messages"] if m.get("msg_id") == "m2")
+    assert "unloading" in m2["read_error"]
+    srv.shutdown()

@@ -97,8 +97,11 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
         fields_by_msg.setdefault(mid, []).append(
             {k: q.get(k) for k in FIELDS} | {"unverified": (q.get("spans") or {}).get("_unverified", [])})
     dropped_by_msg: dict[str, list[str]] = {}
+    read_errors: dict[str, str] = {}
     for r in _rows(c, "audit", run_id):
         a = _body(r)
+        if a.get("tool") == "intake_failed":  # the input could not be read at all
+            read_errors[a["args"].get("msg_id")] = (a.get("result_digest") or a.get("policy_reason") or "")[:240]
         if a.get("tool") == "grounding":
             dropped_by_msg.setdefault(a["args"].get("msg_id"), []).extend(
                 x.split(":", 1)[-1] for x in a["args"].get("dropped", []))
@@ -117,6 +120,7 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
         m["quote_lines"] = lines_by_msg.get(mid, [])
         m["typed_fields"] = fields_by_msg.get(mid, [])
         m["dropped_fields"] = dropped_by_msg.get(mid, [])
+        m["read_error"] = read_errors.get(mid)
         t["messages"].append(m)
     for d in decisions:
         if d["thread_id"] in threads:

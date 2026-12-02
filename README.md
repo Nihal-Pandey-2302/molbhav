@@ -361,7 +361,7 @@ recorded from the runs in `bench/results/final-demo1..5` (frozen commit) and the
 the link, once the user uploads it.
 
 Regenerate it with `uv run python demo/record_all.py` (one headless Chrome, about four minutes; `demo/README.md`). Things
-the video does not hide: the demo-2 scenario ends in a hold for the owner after two written asks, with no purchase order;
+the video does not hide: the demo-2 scenario ends in a hold for the owner after written asks, with no purchase order, and its later voice notes were not read at all (SIE errors while Whisper was unloading), so the asks that follow are a reading failure handled safely, not a supplier whose audio was unclear;
 in demo 3 the OCR read the rate as "SS,400" and the model's reading of the photo could not be confirmed against it, so the
 agent asked the supplier to type the rate instead of guessing; the approve click in the recording is on a copy with no
 agent running, so it releases nothing.

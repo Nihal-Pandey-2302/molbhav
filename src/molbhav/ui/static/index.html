@@ -37,19 +37,20 @@ const NAMES={rate:'rate',rate_unit:'per',qty:'qty',qty_unit:'unit',gst_included:
 function fieldsLine(t){const parts=[];for(const u of t.unverified||[])parts.push(el('span',{class:'nr'},(NAMES[u]||u)+' read but not confirmed in the text, dropped'));for(const[k,n]of Object.entries(NAMES)){const v=t[k];if(v!==null&&v!==undefined)parts.push(n+' '+v)}
  return el('div',{},el('b',{},t.raw_item||'(no item)'),' → ',t.sku||'UNMATCHED',t.match_score!=null?' ('+Number(t.match_score).toFixed(2)+')':'',' · ',parts.length?parts.flatMap((p,i)=>i?[', ',p]:[p]):el('span',{class:'nr'},'no rate or terms read, so the agent asks'))}
 function readBox(m){const d=el('div',{class:'rd'});
+ if(m.read_error)d.append(el('div',{class:'nr'},'Could not be read: '+m.read_error+'. Nothing was guessed; the agent asks the supplier to write it.'));
  if(m.kind!=='text'&&m.text)d.append(el('div',{},el('b',{},LBL[m.read_by]||m.read_by||'reader'),': '),el('div',{class:'sie'},m.text));
  const by=[...new Set((m.typed_fields||[]).map(t=>t.extracted_by))];
  if(by.length){const how=by.includes('frontier')?(m.kind==='photo'?'frontier model (given the image and the OCR text)':'frontier model (given the text above)'):by.join(', ');
   d.append(el('div',{},el('b',{},'Fields read by '+how+':')));for(const t of m.typed_fields)d.append(fieldsLine(t));
   if((m.dropped_fields||[]).length)d.append(el('div',{class:'nr'},'dropped as not in the message text: '+m.dropped_fields.join(', ')))}
- else if(m.kind!=='text')d.append(el('div',{class:'nr'},'no typed fields read from this input'));
+ else if(m.kind!=='text'&&!m.read_error)d.append(el('div',{class:'nr'},'no typed fields read from this input'));
  return d}
 function bubble(m){const out=m.direction==='out';const b=el('div',{class:'b'+(out?' out':'')});
  const md=media(m);if(md)b.append(md);
  b.append(el('div',{},out?m.text:(m.text||m.raw_text||'')));
  if(out){b.append(el('div',{class:'meta'},`${m.purpose} · ${m.lang} · claim check ${m.claim_check_ok} · guard ${m.guard_verdict||'n/a'}`))}
  else{const lowc=m.read_confidence!=null&&m.read_confidence<0.8;
-  b.append(el('div',{class:'meta'},`${m.kind} · read by ${m.read_by||'?'}${m.read_confidence!=null?' ('+m.read_confidence+')':''} · ${m.lang||'?'} · intent ${m.intent||'?'}`));
+  b.append(el('div',{class:'meta'},`${m.kind} · ${m.read_by?'read by '+m.read_by:'not read'}${m.read_confidence!=null?' ('+m.read_confidence+')':''} · ${m.lang||'?'} · intent ${m.intent||'?'}`));
   b.append(readBox(m))}
  return b}
 function left(v){const s=$('#left');s.replaceChildren(el('h2',{},'Supplier threads'));
