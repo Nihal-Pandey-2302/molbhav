@@ -1,0 +1,8 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "g1r-full-S01", "supplier": "S01", "action": "counter", "reason": "their landed 65,136.00 > target 63,300.00; offer 1 of 3 at landed 60,768.00 = Rs 51.49 per kg", "rules": []}
+{"step": 5, "thread": "g1r-full-S04", "supplier": "S04", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 6, "thread": "g1r-full-S06", "supplier": "S06", "action": "counter", "reason": "their landed 65,500.00 > target 63,300.00; offer 1 of 3 at landed 60,768.00 = Rs 60,767.99 per tonne", "rules": ["qty_from_enquiry"]}
+{"step": 7, "thread": "g1r-full-S01", "supplier": "S01", "action": "counter", "reason": "their landed 65,136.00 > target 63,300.00; offer 2 of 3 at landed 63,300.00 = Rs 53,644.06 per tonne", "rules": []}
+{"step": 8, "thread": "g1r-full-S04", "supplier": "S04", "action": "counter", "reason": "their landed 65,064.00 > target 63,300.00; offer 1 of 3 at landed 60,768.00 = Rs 51,159.31 per tonne", "rules": []}
+{"step": 9, "thread": "g1r-full-S06", "supplier": "S06", "action": "counter", "reason": "their landed 64,900.00 > target 63,300.00; offer 2 of 3 at landed 63,300.00 = Rs 63,299.99 per tonne", "rules": []}
+{"step": 10, "thread": "g1r-full-S01", "supplier": "S01", "action": "accept_pending_approval", "reason": "our next offer 65,550.00 is not below their landed 64,192.00", "rules": []}

@@ -1,0 +1,8 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "g1r-full-S03", "supplier": "S03", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya GST included ya extra text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["rate_unit_inferred", "qty_from_enquiry", "unknown_field"]}
+{"step": 4, "thread": "g1r-full-S10", "supplier": "S10", "action": "counter", "reason": "their landed 466.10 > target 409.00; offer 1 of 3 at landed 392.64 = Rs 332.74 per bag", "rules": ["qty_from_enquiry", "above_walk_away"]}
+{"step": 5, "thread": "g1r-full-S03", "supplier": "S03", "action": "counter", "reason": "their landed 409.00 > target 409.00; offer 1 of 3 at landed 392.64 = Rs 392.63 per bag", "rules": ["open_below_quote"]}
+{"step": 6, "thread": "g1r-full-S10", "supplier": "S10", "action": "counter", "reason": "their landed 446.04 > target 409.00; offer 2 of 3 at landed 409.00 = Rs 346.60 per bag", "rules": ["above_walk_away"]}
+{"step": 7, "thread": "g1r-full-S03", "supplier": "S03", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya rate text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["unverified_rate"]}
+{"step": 8, "thread": "g1r-full-S10", "supplier": "S10", "action": "counter", "reason": "their landed 433.06 > target 409.00; offer 3 of 3 at landed 424.00 = Rs 359.31 per bag", "rules": []}
+{"step": 9, "thread": "g1r-full-S03", "supplier": "S03", "action": "accept_pending_approval", "reason": "landed 406.00 is within target 409.00", "rules": []}
