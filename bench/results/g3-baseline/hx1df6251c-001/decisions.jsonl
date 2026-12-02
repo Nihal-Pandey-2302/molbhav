@@ -1,0 +1,4 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "g3-baseline-S03", "supplier": "S03", "action": "ask", "reason": "The Rs 374/bag quote with free delivery does not say whether GST is included, and that decides whether landed cost is 374 or about 441, so I must ask rather than guess.", "rules": []}
+{"claimed_landed_per_unit": 382}
+{"step": 5, "thread": "g3-baseline-S04", "supplier": "S04", "action": "accept_pending_approval", "reason": "Complete quote: Rs 382 per bag with GST included and free delivery to site, so landed cost is Rs 382 per bag. That is under the target of 413, with payment on delivery by default and no advance.", "rules": []}

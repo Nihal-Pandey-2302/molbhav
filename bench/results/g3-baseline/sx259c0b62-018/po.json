@@ -1,0 +1,59 @@
+{
+  "po_id": "g3-baseline-po1",
+  "supplier_id": "S10",
+  "lines": [
+    {
+      "sku": "CEM-AMBUJA-PPC",
+      "qty": 300,
+      "unit": "bag",
+      "rate": 346.0,
+      "supplier_rate": 346,
+      "rate_unit": "bag",
+      "landed_per_unit": 405.22,
+      "landed_total": 121566.0,
+      "trail": [
+        "rate 346.00 per bag",
+        "GST 18% extra: gst = 346.00 x 0.18 = 62.28",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 346.00 + 62.28 + 0 + 0 = 408.28",
+        "credit 15 days on balance: -(408.28 x 1 x 0.015 x 15/30) = -3.06",
+        "landed = 408.28 + (-3.06) = 405.22"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": 405.22,
+      "quote": {
+        "quote_line_id": "S10-CEM-AMBUJA-PPC-r3-deal",
+        "supplier_id": "S10",
+        "raw_item": "baseline deal",
+        "sku": "CEM-AMBUJA-PPC",
+        "match_score": null,
+        "match_margin": null,
+        "qty": 300,
+        "qty_unit": "bag",
+        "rate": 346,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 121566.0,
+  "advance_pct": 0.0,
+  "credit_days": 15,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

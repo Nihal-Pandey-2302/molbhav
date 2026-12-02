@@ -1,0 +1,59 @@
+{
+  "po_id": "g3-baseline-po1",
+  "supplier_id": "S02",
+  "lines": [
+    {
+      "sku": "TMT-20-FE500D",
+      "qty": 4,
+      "unit": "tonne",
+      "rate": 47650.0,
+      "supplier_rate": 56227,
+      "rate_unit": "tonne",
+      "landed_per_unit": 56302.91,
+      "landed_total": 225211.64,
+      "trail": [
+        "rate 56227.00 per tonne",
+        "GST 18% included: base 56227.00 / 1.18 = 47650.00; gst 8577.00",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 47650.00 + 8577.00 + 0 + 0 = 56227.00",
+        "advance 30% paid 9 days early: 56227.00 x 0.3 x 0.015 x 9/30 = 75.91",
+        "landed = 56227.00 + (75.91) = 56302.91"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": 56302.91,
+      "quote": {
+        "quote_line_id": "S02-TMT-20-FE500D-r2-deal",
+        "supplier_id": "S02",
+        "raw_item": "baseline deal",
+        "sku": "TMT-20-FE500D",
+        "match_score": null,
+        "match_margin": null,
+        "qty": 4,
+        "qty_unit": "tonne",
+        "rate": 56227,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 30,
+        "credit_days": null,
+        "delivery_date": "2026-12-11",
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 225211.64,
+  "advance_pct": 30,
+  "credit_days": null,
+  "delivery_date": "2026-12-11",
+  "status": "awaiting_approval",
+  "alternatives": []
+}
