@@ -216,14 +216,16 @@ Superlinked's inference engine runs locally in a container for everything it ser
 
 Molbhav uses a local Superlinked Inference Engine container for everything SIE serves (Whisper, OCR, docling,
 embeddings, rerankers, classifiers). Start it once, before any real run. This is the configuration used on the
-development laptop (read from the running container; `sie` should confirm it is the canonical one):
+development laptop. It matches `docker inspect precedent-sie` for the container recreated at 10:44 IST on 2026-12-02
+(image tag, name, port, memory and swap cap, CPUs, restart policy, the two `SIE_*` settings, volume and label); the
+server arguments, `SIE_BUNDLE=default` and the thread settings come from the image:
 
 ```bash
 docker run -d --name precedent-sie --label precedent=1 \
   --restart on-failure:5 --memory 14g --memory-swap 14g --cpus 6 \
   -p 8080:8080 \
   -v precedent-sie-hf-cache:/app/.cache/huggingface \
-  -e SIE_BUNDLE=default -e SIE_IDLE_EVICT_S=120 -e SIE_MEMORY_PRESSURE_THRESHOLD_PERCENT=50 \
+  -e SIE_IDLE_EVICT_S=120 -e SIE_MEMORY_PRESSURE_THRESHOLD_PERCENT=50 \
   ghcr.io/superlinked/sie-server:latest-cpu-default
 curl -s http://localhost:8080/v1/models | head -c 300     # the catalogue answers when it is up
 ```
