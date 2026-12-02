@@ -256,7 +256,6 @@ WORDS.update(
         "शून्य": 0,
         "शुन्य": 0,
         "ten": 10,
-        "hundred": 100,
         "dus": 10,
         "nau": 9,
         "daha": 10,
@@ -361,6 +360,14 @@ MR_HUNDREDS = {
     "पंचवीसशे": 2500,
 }
 WORDS.update({w: float(v) for w, v in MR_HUNDREDS.items()})
+MR_COMPOUNDS = {
+    "एकेचाळीस": 41, "बेचाळीस": 42, "त्रेचाळीस": 43, "चव्वेचाळीस": 44, "पंचेचाळीस": 45,
+    "सेहेचाळीस": 46, "सत्तेचाळीस": 47, "अठ्ठेचाळीस": 48, "एकोणपन्नास": 49, "एक्कावन्न": 51,
+    "बावन्न": 52, "त्रेपन्न": 53, "चौपन्न": 54, "पंचावन्न": 55, "छप्पन्न": 56, "सत्तावन्न": 57,
+    "अठ्ठावन्न": 58, "एकोणसाठ": 59, "एकसष्ट": 61, "बासष्ट": 62, "त्रेसष्ट": 63, "चौसष्ट": 64,
+    "पासष्ट": 65, "सहासष्ट": 66, "सदुसष्ट": 67, "अडुसष्ट": 68, "एकोणसत्तर": 69,
+}  # fmt: skip
+WORDS.update({w: float(v) for w, v in MR_COMPOUNDS.items()})
 SINGLE = {
     "dedh": 1.5,
     "डेढ़": 1.5,
@@ -418,6 +425,17 @@ def parse_numbers(text: str) -> list[Number]:
                 v *= MULT[toks[j].group("word").lower()]
                 via, end = "words", toks[j].end()
                 j += 1
+                if (
+                    j < len(toks)
+                    and toks[j].group("num")
+                    and v >= 1000
+                    and _gap_ok(text, end, toks[j].start())
+                ):  # "1 hazaar 450" = 1450
+                    tail = _to_float(toks[j].group("num"))
+                    if tail < 1000:
+                        v += tail
+                        end = toks[j].end("num")
+                        j += 1
             out.append(_mk(text, m.start(), end, v, via))
             i = j
             continue

@@ -90,3 +90,14 @@ def test_pdf_table_with_terms():
     assert a.gst_included is False and a.freight == "included" and a.credit_days == 7
     assert a.valid_until == "2026-12-07"
     assert t[a.spans["rate"]["start"] : a.spans["rate"]["end"]] == "55,200"
+
+
+def test_spoken_terms_in_hindi_marathi_and_english():
+    from molbhav.intake.rules import extract_rules, spoken_grade
+
+    assert spoken_grade("सळई फे पाँच सौ डी का भाव") == "Fe500D"
+    assert spoken_grade("rate for sixteen MM F E five hundred D rebar") == "Fe500D"
+    assert spoken_grade("अल्ट्राटेक तिरपन ग्रेड का रेट") == "OPC53"
+    t = "बारह एमएम सरिया का भाव पचपन हज़ार रुपये टन है. जीएसटी अलग से. पंद्रह दिन का उधार. पचास प्रतिशत एडवांस."
+    (q,) = extract_rules(msg(t), [])
+    assert q.credit_days == 15 and q.advance_pct == 50 and q.gst_included is False

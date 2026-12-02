@@ -324,8 +324,8 @@
     "line": "L02-1",
     "field": "grade",
     "gold": "Fe500D",
-    "pred": null,
-    "ok": false,
+    "pred": "Fe500D",
+    "ok": true,
     "must_ask": false,
     "wrong_nonnull": false
    }
@@ -1349,7 +1349,7 @@
   "text": "Saria 12 wala 56 ka hai bhai, kilo ka. Bolo kitna bhejna hai.",
   "read_s": 0.0,
   "ref_text": "Saria 12 wala 56 ka hai bhai, kilo ka. Bolo kitna bhejna hai.",
-  "extract_s": 1.0,
+  "extract_s": 1.2,
   "n_pred": 1,
   "n_gold": 1,
   "match": [
@@ -2891,7 +2891,7 @@
       "score": 0.5932
      },
      {
-      "sku": "TMT-16-FE500D",
+      "sku": "TMT-16-FE550D",
       "score": 0.1513
      }
     ]
@@ -3629,8 +3629,8 @@
     "line": "L18-1",
     "field": "grade",
     "gold": "Fe500D",
-    "pred": null,
-    "ok": false,
+    "pred": "Fe500D",
+    "ok": true,
     "must_ask": false,
     "wrong_nonnull": false
    }
@@ -3691,7 +3691,7 @@
       "score": 0.5932
      },
      {
-      "sku": "TMT-16-FE500D",
+      "sku": "TMT-16-FE550D",
       "score": 0.1513
      }
     ]
@@ -5331,10 +5331,10 @@
     "line": "M06-1",
     "field": "rate",
     "gold": 2200,
-    "pred": 2102.0,
-    "ok": false,
+    "pred": 2200.0,
+    "ok": true,
     "must_ask": false,
-    "wrong_nonnull": true
+    "wrong_nonnull": false
    },
    {
     "line": "M06-1",
@@ -6379,8 +6379,8 @@
     "line": "M12-1",
     "field": "freight",
     "gold": "extra_actual",
-    "pred": null,
-    "ok": false,
+    "pred": "extra_actual",
+    "ok": true,
     "must_ask": false,
     "wrong_nonnull": false
    },
@@ -6714,8 +6714,8 @@
     "line": "M14-1",
     "field": "freight",
     "gold": "extra_actual",
-    "pred": null,
-    "ok": false,
+    "pred": "extra_actual",
+    "ok": true,
     "must_ask": false,
     "wrong_nonnull": false
    },
@@ -6973,7 +6973,7 @@
   "text": "Sharma Building Materials\n\nPune (Bhosari) GSTIN:27AFWPS6602D1ZN Ph:+91 90000 00000\n\ncNo:Q/M1602-12-2026\n\nKulkarni Constructions, Pune\n\n|   h. |    |   HSN |    | Uchch   |     .) | GST      |\n|------|----|-------|----|---------|--------|----------|\n|    1 | R  |  7214 |  5 | tonne   | 53,450 | 18 extra |\n\n- 1.18%\n- 2.sc af\n\n3fchd 5",
   "read_s": 0.0,
   "ref_text": "बीस एमएम सरिया | 53,450 | 18 extra | जीएसटी 18% अलग। | साइट तक डिलीवरी फ्री।",
-  "extract_s": 2.1,
+  "extract_s": 2.0,
   "n_pred": 2,
   "n_gold": 1,
   "match": [
@@ -6985,11 +6985,11 @@
     "margin": 0.0,
     "alts": [
      {
-      "sku": "TMT-20-FE500D",
+      "sku": "TMT-20-FE550D",
       "score": 0.731
      },
      {
-      "sku": "TMT-20-FE550D",
+      "sku": "TMT-20-FE500D",
       "score": 0.731
      },
      {
@@ -7140,7 +7140,7 @@
   "text": "VermaSteel Link\n\nPune (Chakan) GSTIN:27AAJPV4043H1Z6 Ph:+91 90000 00000\n\ncNo:Q/M17\n\n02-12-2026\n\nKulkarni Constructions,Pune\n\n|   F. | faaRoT   |   HSN |   IKIH | Uchch   |    .) | GST     |\n|------|----------|-------|--------|---------|-------|---------|\n|    1 | ROHHAC   |  2517 |     10 | tonne   | 1,350 | 5 extra |\n\n- 1.5%\n- 2.$cf\n\n3hd",
   "read_s": 0.0,
   "ref_text": "२० एमएम मेटल | 1,350 | 5 extra | जीएसटी 5% अलग। | साइट तक डिलीवरी फ्री।",
-  "extract_s": 2.5,
+  "extract_s": 2.0,
   "n_pred": 1,
   "n_gold": 1,
   "match": [
@@ -7309,7 +7309,7 @@
   "text": "Sharma Building Materials\n\nPune (Bhosari) GSTIN:27AFWPS6602D1ZN Ph:+91 90000 00000\n\na22 No:Q/M18 02-12-2026\n\nKulkarni Constructions, Pune\n\n|   5h. | faaRoT   |   HSN |   IKI | Tchch   |   5.) | GST   |\n|-------|----------|-------|-------|---------|-------|-------|\n|     1 |          |  2523 |   400 | bag     |   364 |       |\n\n- 1.$ca fq h1\n\n- 2.\n\n3fchd 5&",
   "read_s": 0.0,
   "ref_text": "ए सी सी सिमेंट | 364 | - | साइट तक डिलीवरी फ्री। | भाव शब्दों में: तीन सौ चौंसठ रुपये प्रति बैग।",
-  "extract_s": 2.0,
+  "extract_s": 2.1,
   "n_pred": 1,
   "n_gold": 1,
   "match": [
@@ -7477,7 +7477,7 @@
   "text": "Verma Steel Link\n\nPune (Chakan) GSTIN:27AAJPV4043H1Z6 Ph:+91 90000 00000\n\n1 No:Q/M19 02-12-2026\n\nKulkarni Constructions, Pune\n\n|   h. | faaRoT   |   HSN |    | Uchch   |     .) | GST   |\n|------|----------|-------|----|---------|--------|-------|\n|    1 | Fe500D   |  7214 |  5 | tonne   | 69,200 | incl. |\n\n- 1.\n- 2.\n\n3fchd 58R",
   "read_s": 0.0,
   "ref_text": "दहा एमएम सळई Fe500D | 69,200 | incl. | जीएसटी सहित। | भाड़ा अलग से, जो लगेगा।",
-  "extract_s": 2.2,
+  "extract_s": 1.9,
   "n_pred": 0,
   "n_gold": 1,
   "match": [
@@ -7646,7 +7646,7 @@
   "text": "Jagdamba Iron & Steel\n\nPimpri-Chinchwad GSTIN:27AAQPJ8821K1ZB Ph:+9190000 00000\n\ncNo:Q/M2002-12-2026\n\nKulkarni Constructions, Pune\n\n|    |                    |   HSN |   Joltk | gchch   |   5.) | GST   |\n|----|--------------------|-------|---------|---------|-------|-------|\n|  1 | 16 gHUHAR4T Fe500D |  7214 |   10000 | kg      |    67 | incl. |\n\n- 1.\n- 2.$ .\n- 3.15.\n- 4.38",
   "read_s": 0.0,
   "ref_text": "16 एमएम सरिया Fe500D | 67 | incl. | जीएसटी धरून. | साईटवर पोहोच फ्री. | 15 दिवस उधार. | रेट अक्षरी: सदुसष्ठ रुपये प्रति किलो.",
-  "extract_s": 2.4,
+  "extract_s": 2.1,
   "n_pred": 0,
   "n_gold": 1,
   "match": [
@@ -7815,7 +7815,7 @@
   "text": "Jagdamba Iron & Steel\n\nPimpri-Chinchwad GSTIN:27AAQPJ8821K1ZB Ph:+91 90000 00000\n\nc2 No:Q/M21 02-12-2026\n\nKulkarni Constructions, Pune\n\n|    |       |   HSN |   JaltK | gchch   |     .) | GST   |\n|----|-------|-------|---------|---------|--------|-------|\n|  1 | RIHAR |  7214 |      10 | tonne   | 57,800 |       |\n\n- 1.",
   "read_s": 0.0,
   "ref_text": "बारा एमएम सरिया | 57,800 | - | साईटवर पोहोच फ्री.",
-  "extract_s": 3.0,
+  "extract_s": 1.9,
   "n_pred": 1,
   "n_gold": 1,
   "match": [
@@ -8150,7 +8150,7 @@
   "text": "Patil Cement Agency\n\nPune (Wanowrie)GSTIN:27ABCPP3390R1Z4 Ph:+91 90000 00000\n\nc12No:Q/M2302-12-2026\n\nKulkarni Constructions, Pune\n\n|    |         |   HSN |   InltK | Tchch   |   .) | GST      |\n|----|---------|-------|---------|---------|------|----------|\n|  1 | 3gG RAc |  2523 |     400 | bag     |  356 | 18 extra |\n\n- 1.18%\n- 2..\n- 3.25%3 f.",
   "read_s": 0.0,
   "ref_text": "ॲम्बुजा सिमेंट | 356 | 18 extra | जीएसटी 18% वेगळा. | भाडं वेगळं, जसं लागेल तसं. | 25% अॅडव्हान्स, बाकी डिलिव्हरीला.",
-  "extract_s": 2.3,
+  "extract_s": 2.0,
   "n_pred": 2,
   "n_gold": 1,
   "match": [
@@ -8729,8 +8729,8 @@
     "line": "M26-1",
     "field": "freight",
     "gold": "extra_actual",
-    "pred": null,
-    "ok": false,
+    "pred": "extra_actual",
+    "ok": true,
     "must_ask": false,
     "wrong_nonnull": false
    },
@@ -8851,10 +8851,10 @@
     "line": "M27-1",
     "field": "rate",
     "gold": 1450,
-    "pred": 1000.0,
-    "ok": false,
+    "pred": 1450.0,
+    "ok": true,
     "must_ask": false,
-    "wrong_nonnull": true
+    "wrong_nonnull": false
    },
    {
     "line": "M27-1",
@@ -8869,19 +8869,19 @@
     "line": "M27-1",
     "field": "qty",
     "gold": null,
-    "pred": 450.0,
-    "ok": false,
+    "pred": null,
+    "ok": true,
     "must_ask": false,
-    "wrong_nonnull": true
+    "wrong_nonnull": false
    },
    {
     "line": "M27-1",
     "field": "qty_unit",
     "gold": null,
-    "pred": "tonne",
-    "ok": false,
+    "pred": null,
+    "ok": true,
     "must_ask": false,
-    "wrong_nonnull": true
+    "wrong_nonnull": false
    },
    {
     "line": "M27-1",
@@ -9835,11 +9835,11 @@
     "margin": 0.0,
     "alts": [
      {
-      "sku": "TMT-16-FE550D",
+      "sku": "TMT-16-FE500D",
       "score": 0.731
      },
      {
-      "sku": "TMT-16-FE500D",
+      "sku": "TMT-16-FE550D",
       "score": 0.731
      },
      {
@@ -10260,8 +10260,8 @@
     "line": "M35-1",
     "field": "advance_pct",
     "gold": 30,
-    "pred": null,
-    "ok": false,
+    "pred": 30.0,
+    "ok": true,
     "must_ask": false,
     "wrong_nonnull": false
    },
@@ -10475,8 +10475,8 @@
     "line": "M36-1",
     "field": "grade",
     "gold": "Fe500D",
-    "pred": null,
-    "ok": false,
+    "pred": "Fe500D",
+    "ok": true,
     "must_ask": false,
     "wrong_nonnull": false
    }
@@ -10980,10 +10980,10 @@
     "line": "M39-1",
     "field": "grade",
     "gold": "OPC53",
-    "pred": "PPC",
-    "ok": false,
+    "pred": "OPC53",
+    "ok": true,
     "must_ask": false,
-    "wrong_nonnull": true
+    "wrong_nonnull": false
    }
   ]
  },
@@ -11013,11 +11013,11 @@
     "margin": 0.0,
     "alts": [
      {
-      "sku": "TMT-20-FE500D",
+      "sku": "TMT-20-FE550D",
       "score": 0.731
      },
      {
-      "sku": "TMT-20-FE550D",
+      "sku": "TMT-20-FE500D",
       "score": 0.731
      },
      {
@@ -11354,11 +11354,11 @@
       "score": 0.7271
      },
      {
-      "sku": "TMT-12-FE500",
+      "sku": "TMT-12-FE550D",
       "score": 0.2181
      },
      {
-      "sku": "TMT-12-FE550D",
+      "sku": "TMT-12-FE500",
       "score": 0.2181
      }
     ]
@@ -11821,7 +11821,7 @@
     "line": "M44-1",
     "field": "grade",
     "gold": "Fe500D",
-    "pred": "FE500D",
+    "pred": "Fe500D",
     "ok": true,
     "must_ask": false,
     "wrong_nonnull": false
@@ -11854,11 +11854,11 @@
     "margin": 0.0,
     "alts": [
      {
-      "sku": "TMT-16-FE500D",
+      "sku": "TMT-16-FE550D",
       "score": 0.7309
      },
      {
-      "sku": "TMT-16-FE550D",
+      "sku": "TMT-16-FE500D",
       "score": 0.7309
      },
      {

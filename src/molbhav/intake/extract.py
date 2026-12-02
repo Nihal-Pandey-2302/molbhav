@@ -61,14 +61,16 @@ _UNITS = [  # (regex, unit)
 ]
 _GST_EXTRA = re.compile(r"extra|alag|separate|plus|\+|excl|अलग|वेगळा|वेगळे|वेगळं|ऊपर", re.IGNORECASE)
 _GST_INCL = re.compile(
-    r"include|inclusive|incl\b|with gst|सहित|समेत|धरून|धरुन|मिलाकर|शामिल", re.IGNORECASE
+    r"include|inclusive|incl\b|with gst|सहित|समेत|धरून|धरुन|मिलाकर|शामिल|इन्क्लू|इंक्लू|इन्क्लुड|इंक्लुड",
+    re.IGNORECASE,
 )
-_FREE = re.compile(r"free|included|inclusive|फ्री|मोफत|फ़्री|शामिल|धरून", re.IGNORECASE)
+_FREE = re.compile(r"free|included|inclusive|फ्री|मोफत|फ़्री|शामिल|धरून|देऊ|देतो|देणार", re.IGNORECASE)
 _EXTRA = re.compile(r"extra|alag|separate|actual|अलग|वेगळे|वेगळा|वेगळं|ऊपर", re.IGNORECASE)
 _PICKUP = re.compile(
     r"pick ?up|ex[- ]?works|ex[- ]?godown|buyer arranges|arrange (?:your |own )?vehicle|aap uthao|आप उठा|तुम्ही उचला|खुद उठा",
     re.IGNORECASE,
 )
+_ADVANCE = r"advance|adv\b|एडवांस|अॅडव्हान्स|अडवान्स|पेशगी"
 _MONTHS = {
     m: i
     for i, m in enumerate(
@@ -255,11 +257,14 @@ def _terms(ql: QuoteLine, text: str, lo: int, hi: int, msg: InboundMessage) -> N
     """Rule-based second pass for terms GLiNER often misses, inside this line's window."""
     seg = text[lo:hi]
     if ql.credit_days is None:
-        for m in re.finditer(r"(\d+)\s*(?:days?|din|दिन|दिवस|दिवसात)", seg, re.IGNORECASE):
-            ctx = seg[max(0, m.start() - 30) : m.end() + 30]
+        for n in parse_numbers(seg):
+            after = seg[n.end : n.end + 14]
+            if not re.match(r"\s*(?:days?|din|दिन|दिवस|दिवसात)", after, re.IGNORECASE):
+                continue
+            ctx = seg[max(0, n.start - 30) : n.end + 40]
             if re.search(r"credit|payment|invoice|उधार|पेमेंट|क्रेडिट|भुगतान", ctx, re.IGNORECASE):
-                ql.credit_days = int(m.group(1))
-                ql.spans["credit_days"] = _span(msg.msg_id, text, lo + m.start(1), lo + m.end(1))
+                ql.credit_days = int(n.value)
+                ql.spans["credit_days"] = _span(msg.msg_id, text, lo + n.start, lo + n.end)
                 break
     if ql.loading_amount is None:
         m = re.search(
@@ -284,13 +289,26 @@ def _terms(ql: QuoteLine, text: str, lo: int, hi: int, msg: InboundMessage) -> N
                 ql.valid_until = f"{m.group(3)}-{mo:02d}-{int(m.group(1)):02d}"
                 ql.spans["valid_until"] = _span(msg.msg_id, text, lo + m.start(1), lo + m.end(3))
     if ql.advance_pct is None:
-        m = re.search(
-            r"(\d{1,3})\s*%\s*(?:advance|adv)|advance\s*(\d{1,3})\s*%", seg, re.IGNORECASE
-        )
-        if m:
-            g = 1 if m.group(1) else 2
-            ql.advance_pct = float(m.group(g))
-            ql.spans["advance_pct"] = _span(msg.msg_id, text, lo + m.start(g), lo + m.end(g))
+        for n in parse_numbers(seg):
+            after = seg[n.end : n.end + 14]
+            before = re.split(r"[.।]", seg[max(0, n.start - 24) : n.start])[-1]
+            if (
+                re.match(r"\s*(?:%|percent|प्रतिशत|टक्के|pratishat)", after, re.IGNORECASE)
+                and (re.search(_ADVANCE, seg[max(0, n.start - 30) : n.end + 40], re.IGNORECASE))
+                and not re.search(r"gst|जीएसटी", before, re.IGNORECASE)
+            ):
+                ql.advance_pct = float(n.value)
+                ql.spans["advance_pct"] = _span(msg.msg_id, text, lo + n.start, lo + n.end)
+                break
+    if ql.gst_rate is None:
+        for n in parse_numbers(seg):
+            ctx = seg[max(0, n.start - 24) : n.end + 24]
+            if re.match(
+                r"\s*(?:%|percent|प्रतिशत|टक्के)", seg[n.end : n.end + 12], re.IGNORECASE
+            ) and re.search(r"gst|जीएसटी", ctx, re.IGNORECASE):
+                ql.gst_rate = n.value / 100
+                ql.spans["gst_rate"] = _span(msg.msg_id, text, lo + n.start, lo + n.end)
+                break
     if ql.gst_rate is None:
         m = re.search(r"gst[^\d%]{0,10}(\d{1,2})\s*%|(\d{1,2})\s*%\s*gst", seg, re.IGNORECASE)
         if m:
@@ -309,7 +327,7 @@ def _terms(ql: QuoteLine, text: str, lo: int, hi: int, msg: InboundMessage) -> N
                 break
     if ql.freight is None:
         kw = (
-            r"freight|delivery|delivered|वाहतूक|भाड़ा|भाडा|भाडं|डिलीवरी|डिलिव्हरी|पोहोच"
+            r"freight|bhada|bhaada|delivery|delivered|वाहतूक|भाड़ा|भाडा|भाडं|डिलीवरी|डिलिव्हरी|पोहोच"
             r"|पहुँच|पहुंच|साइट तक|साईटवर|site (?:tak|pe)|गाडी|ex[- ]?godown|vehicle"
         )
         for m in re.finditer(kw, seg, re.IGNORECASE):

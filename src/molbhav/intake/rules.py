@@ -180,6 +180,27 @@ def extract_table(msg: InboundMessage, text: str) -> tuple[list[QuoteLine], int]
     return out, end
 
 
+_FE = re.compile(r"(?:\bf\s?e\b|फे|फ़े)\s*-?\s*(.{0,32})", re.IGNORECASE)
+_CEM_GRADE_NUM = re.compile(r"(.{0,16}?)\s*(?:grade|ग्रेड)", re.IGNORECASE)
+
+
+def spoken_grade(seg: str) -> str | None:
+    """'Fe500D', 'फे पाँच सौ डी', 'F E five hundred D', 'तिरपन ग्रेड' -> 'Fe500D' / 'OPC53'."""
+    m = _FE.search(seg)
+    if m:
+        ns = parse_numbers(m.group(1))
+        if ns and ns[0].value in (415, 500, 550, 600):
+            tail = m.group(1)[ns[0].end :].strip().lower()
+            return f"Fe{int(ns[0].value)}" + (
+                "D" if tail[:1] == "d" or tail.startswith("डी") else ""
+            )
+    for m in _CEM_GRADE_NUM.finditer(seg):
+        ns = parse_numbers(m.group(1)[-14:])
+        if ns and ns[-1].value in (43, 53):
+            return f"OPC{int(ns[-1].value)}"
+    return None
+
+
 def extract_rules(
     msg: InboundMessage, catalogue: list[Item] | dict[str, Item], index: AliasIndex | None = None
 ) -> list[QuoteLine]:
@@ -247,6 +268,9 @@ def extract_rules(
         seg = text[lo:hi] if len(windows) > 1 else text
         off = lo if len(windows) > 1 else 0
         _terms(ql, text, off, off + len(seg), msg)
+        sg = spoken_grade(seg)
+        if sg and (ql.grade is None or sg.startswith("OPC")):
+            ql.grade = sg
         if ql.grade is None:
             g = _GRADE.search(seg)
             if g:
@@ -259,4 +283,12 @@ def extract_rules(
             ql.valid_until = resolve_date(v.group(1), msg.ts)
         if ql.rate is not None or ql.raw_item:
             out.append(ql)
+    if len(out) > 1:  # terms stated once for the whole message ("GST alag" in a footer line)
+        glob = QuoteLine("g", msg.supplier_id, "")
+        _terms(glob, text, 0, len(text), msg)
+        for ql in out:
+            for f in ("gst_included", "gst_rate", "freight", "credit_days", "advance_pct",
+                      "loading_amount", "valid_until"):  # fmt: skip
+                if getattr(ql, f) is None and getattr(glob, f) is not None:
+                    setattr(ql, f, getattr(glob, f))
     return out
