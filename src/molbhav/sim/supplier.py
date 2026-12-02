@@ -27,6 +27,18 @@ IST = timezone(timedelta(hours=5, minutes=30))
 DEV_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 HAIKU = "claude-haiku-5-5"
 GST_WORDS = ("gst", "जीएसटी", "जी.एस.टी")
+OFFER_RE = re.compile(
+    r"\b(?:our|my)\s+(?:offer|counter|proposal|price|rate)\b|\bwe\s+(?:can\s+do|offer|propose|accept)\b"
+    r"|\boffer\s+(?:is|of)\b|\bcan\s+you\s+(?:do|make|match)\b|\bwould\s+you\s+do\b"
+    r"|hamara\s+(?:offer|rate|price)|hum\s+\S+\s+(?:pe|par|mein)\s+(?:le|kar)|\bpe\s+(?:le|kar)\s+sakte"
+    r"|\b(?:manzoor|manjoor)\b|\bkar\s+do\b|\bkar\s+sakte\s+ho\b"
+    r"|हमारा\s+(?:ऑफर|प्रस्ताव|भाव|रेट)|हम\s+\S+\s+(?:पर|में)\s+(?:ले|कर)|मंज़ूर|मंजूर|कर\s+दो"
+    r"|आमचा\s+(?:प्रस्ताव|ऑफर|दर|रेट)|आम्ही\s+\S+\s+(?:ला|ने)\s+(?:घेऊ|करू)|मान्य|करता\s+का",
+    re.IGNORECASE)
+COMPETITOR_RE = re.compile(
+    r"another\s+(?:supplier|vendor|dealer|seller|buyer)|other\s+(?:supplier|vendor|dealer|seller)"
+    r"|competitor|\bdusre\b|\bdoosre\b|\bdusra\b|दूसरे|दूसरा|दुसऱ्या|दुसरा|त्यांनी|उन्होंने",
+    re.IGNORECASE)
 WRITTEN_WORDS = ("in writing", "written", "write it", "text message", "send it as text",
                  "as a text", "type it", "likhit", "likhkar", "likh kar", "likh ke", "लिखित",
                  "लिखकर", "लिख कर", "लिहून", "लिखित स्वरूपात", "मेसेज", "संदेश", "text me",
@@ -179,13 +191,26 @@ class Supplier:
         return shown / (1 + self.gst_rate) if self.gst == "incl" else shown
 
     def _counter_in(self, text: str, st: _State) -> float | None:
-        """The buyer's proposed rate, if the message has a plausible one, on the ex-GST basis."""
+        """The buyer's proposed rate on the ex-GST basis.
+
+        Read the way a trader does: the number in the sentence that is the buyer's offer ("hamara
+        offer 61,000", "our offer is ...", "we accept ...") is the counter, whatever else the message
+        mentions. Sentences about a competitor are never the offer. Only when no sentence carries an
+        offer phrase does it fall back to the plausible number, outside competitor sentences, nearest
+        the supplier's own price.
+        """
         shown = self._display(st.current)
-        cands = [n for n in numbers_in(text) if 0.5 * shown <= n <= 1.5 * shown]
-        if not cands:
-            return None
-        n = min(cands, key=lambda x: abs(x - shown))
-        return self._to_ex(n)
+
+        def plausible(t: str) -> list[float]:
+            return [n for n in numbers_in(t) if 0.5 * shown <= n <= 1.5 * shown]
+
+        sentences = [x for x in re.split(r"(?<=[.!?।])\s+|\n", text) if x.strip()]
+        offer = [x for x in sentences if OFFER_RE.search(x) and not COMPETITOR_RE.search(x)]
+        for group in (offer, [x for x in sentences if not COMPETITOR_RE.search(x)]):
+            cands = [n for x in group for n in plausible(x)]
+            if cands:
+                return self._to_ex(min(cands, key=lambda x: abs(x - shown)))
+        return None
 
     def _step(self, st: _State, text: str) -> None:
         st.buyer_msgs += 1

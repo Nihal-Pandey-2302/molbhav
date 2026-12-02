@@ -173,3 +173,48 @@ def test_written_reply_never_below_floor_for_any_supplier():
         r = s.reply(thread)
         assert r.kind == "text"
         assert s._facts(s._state_from(thread))["rate"] >= s._display(s.floor) - 0.5
+
+
+MSG = {
+    "en": "Your quote is Rs 57,000. Another supplier's landed price at our site is Rs 55,100. "
+          "Our offer for 12 mm is Rs 54,500. Can you do this?",
+    "hinglish": "Aapka rate 57,000 hai. Dusre supplier ka hamari site pe landed price 55,100 hai. "
+                "12mm ke liye hamara offer 54,500 hai.",
+    "hi": "आपका भाव 57,000 है। दूसरे सप्लायर का हमारी साइट पर लैंडेड भाव 55,100 है। "
+          "12 एमएम के लिए हमारा ऑफर 54,500 है।",
+    "mr": "तुमचा दर ५७,००० आहे. दुसऱ्या पुरवठादाराचा आमच्या साईटवरील लँडेड दर ५५,१०० आहे. "
+          "१२ एमएम साठी आमचा प्रस्ताव ५४,५०० आहे.",
+}
+
+
+def _first_rate(r):
+    return next(n for n in numbers_in(r.raw_text or "") if n > 20000)
+
+
+def test_counter_is_read_from_the_offer_phrase_not_the_nearest_number():
+    for lang, msg in MSG.items():
+        s = mk("chatty", lang)
+        first = _first_rate(s.reply([{"role": "buyer", "text": "rate?"}]))
+        t = [{"role": "buyer", "text": "rate?"}, {"role": "supplier", "text": "x"},
+             {"role": "buyer", "text": msg}]
+        second = _first_rate(s.reply(t))
+        assert second < first, (lang, first, second)  # it conceded: it read 54,500 as our offer
+        assert second >= 54000
+
+
+def test_competitor_figure_alone_is_not_a_counter_and_fallback_still_works():
+    s = mk("chatty", "en")
+    first = _first_rate(s.reply([{"role": "buyer", "text": "rate?"}]))
+    comp = [{"role": "buyer", "text": "rate?"}, {"role": "supplier", "text": "x"},
+            {"role": "buyer", "text": "Another supplier's landed price at our site is Rs 55,100."}]
+    assert _first_rate(s.reply(comp)) == first  # nothing offered, so no concession
+    bare = [{"role": "buyer", "text": "rate?"}, {"role": "supplier", "text": "x"},
+            {"role": "buyer", "text": "Rs 55,000 please"}]
+    assert _first_rate(s.reply(bare)) < first  # no phrase: nearest-number fallback reads it
+
+
+def test_accept_phrase_with_competitor_mention_reads_the_accepted_price():
+    s = mk("chatty", "en")
+    t = [{"role": "buyer", "text": "rate?"}, {"role": "supplier", "text": "x"},
+         {"role": "buyer", "text": "We accept Rs 56,000 for 12 mm. Another supplier said Rs 55,100."}]
+    assert "agreed" in s.reply(t).text.lower()
