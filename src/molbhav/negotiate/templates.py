@@ -94,10 +94,10 @@ def render(purpose: str, lang: str, facts: dict) -> tuple[str, list[Claim]] | No
 import re
 
 COUNTER = {
-    "en": "Your quote for {item} is {their}. Our offer is {offer}.",
-    "hinglish": "{item} ke liye aapka quote {their} hai. Hamara offer {offer} hai.",
-    "hi": "{item} के लिए आपका कोटेशन {their} है। हमारा ऑफर {offer} है।",
-    "mr": "{item} साठी तुमचा दर {their} आहे. आमचा प्रस्ताव {offer} आहे.",
+    "en": "Our offer for {item} is {offer}.",
+    "hinglish": "{item} ke liye hamara offer {offer} hai.",
+    "hi": "{item} के लिए हमारा ऑफर {offer} है।",
+    "mr": "{item} साठी आमचा प्रस्ताव {offer} आहे.",
 }
 COMPETITOR = {
     "en": "Another supplier's landed price at our site is {comp}.",
@@ -147,10 +147,11 @@ def compose(purpose: str, lang: str, facts: dict, greeting: str = "",
     item = facts["item"]
     claims: list[Claim] = []
     if purpose == "counter":
-        body = COUNTER[lg].format(item=item, their=facts["their_text"], offer=facts["offer_text"])
-        claims += [Claim(facts["their_text"], "other", facts["their_value"], facts["their_record"]),
-                   Claim(facts["offer_text"], "own_offer", facts["offer_value"],
-                         facts.get("offer_record"))]
+        # their own quote is deliberately not repeated: a restated number is a claim about them
+        # that adds nothing (and simple readers take it for our offer)
+        body = COUNTER[lg].format(item=item, offer=facts["offer_text"])
+        claims.append(Claim(facts["offer_text"], "own_offer", facts["offer_value"],
+                            facts.get("offer_record")))
         if "competitor_text" in facts:
             body += " " + COMPETITOR[lg].format(comp=facts["competitor_text"])
             claims.append(Claim(facts["competitor_text"], "competing_price",

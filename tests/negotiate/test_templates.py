@@ -95,22 +95,18 @@ def test_claim_check_still_blocks_a_bad_template_number():
     assert Claim
 
 
-import re
 
 from molbhav.negotiate.templates import compose, has_number
 
 
 @pytest.mark.parametrize("lang", ["en", "hinglish", "hi", "mr"])
-def test_attribution_is_fixed_by_the_template_in_every_language(lang):
-    """stress-04 / stress-11: our offer was worded as 'your rate'. Now the template decides."""
+def test_our_offer_is_worded_as_ours_in_every_language(lang):
+    """stress-04 / stress-11: our offer was worded as 'your rate'. The template cannot do that."""
     text, claims = compose("counter", lang, COUNTER_FACTS)
-    assert text.index("Rs 422.00 per bag") < text.index("Rs 396.47 per bag")  # theirs, then ours
-    kinds = {c.text: c.kind for c in claims}
-    assert kinds == {"Rs 422.00 per bag": "other", "Rs 396.47 per bag": "own_offer"}
-    # the sentence naming 396.47 is the 'our offer' sentence, never the 'your quote' one
-    first, second = re.split(r"(?<=[.।])\s", text)[:2]  # greeting joins the first sentence
-    assert "422.00" in first and "396.47" not in first and "396.47" in second
-    assert "422.00" not in second
+    assert "Rs 396.47 per bag" in text and "422" not in text  # their quote is not restated
+    assert {c.text: c.kind for c in claims} == {"Rs 396.47 per bag": "own_offer"}
+    for wrong in ("your rate", "your quote", "aapka rate", "aapka quote", "तुमचा दर", "आपका"):
+        assert wrong not in text.lower()
 
 
 def test_competitor_sentence_attribution_and_accept_and_decline():
@@ -118,7 +114,7 @@ def test_competitor_sentence_attribution_and_accept_and_decline():
              competitor_record="q-s2")
     text, claims = compose("counter", "en", f)
     assert "Another supplier's landed price at our site is Rs 65,664.00 per tonne" in text
-    assert [c.kind for c in claims] == ["other", "own_offer", "competing_price"]
+    assert [c.kind for c in claims] == ["own_offer", "competing_price"]
     t, c = compose("accept", "mr", COUNTER_FACTS)
     assert "Rs 396.47 per bag" in t and [x.kind for x in c] == ["own_offer"]
     t, c = compose("decline", "hi", COUNTER_FACTS)
@@ -153,7 +149,7 @@ def test_engine_counter_with_a_lying_model_wording_never_reaches_the_supplier():
     assert d.action == "counter" and outs and outs[0].claim_check_ok
     text = outs[0].text
     assert "396.47" not in text and "Aapka rate" not in text  # model words dropped on the last try
-    assert text.index("Rs 62,000.00 per tonne") < text.index("Hamara offer")  # theirs, then ours
+    assert "hamara offer" in text and "62,000.00" not in text
     assert len(st.blocked) >= 2 and "contains a digit" in st.blocked[0]["failures"][0]
 
 
