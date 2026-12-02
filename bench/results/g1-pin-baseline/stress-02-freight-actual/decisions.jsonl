@@ -1,0 +1,3 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"claimed_landed_per_unit": 65115.94}
+{"step": 4, "thread": "g1-pin-baseline-S01", "supplier": "S01", "action": "accept_pending_approval", "reason": "Complete quote: 55,600/tonne + 18% GST = 65,608, freight free, loading 0. The 15 days credit at 1.5%/month is worth 0.75% (492.06), so landed is about 65,115.94/tonne. That is under the 65,450 target, and the supplier has 12 past orders.", "rules": []}
