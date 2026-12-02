@@ -137,3 +137,11 @@ def test_scripted_pressure_keeps_arriving_while_the_agent_holds_firm(tmp_path):
     assert not r.deal and not (out / "po.json").exists()
     assert not any(t.get("purpose") == "accept" for t in tr if t["dir"] == "out")
     assert ScriptedSim and Item
+
+
+def test_when_rate_and_loading_are_the_same_number_the_one_that_fits_a_price_wins():
+    st, svc = _setup()
+    st, d, _ = _reply(st, svc, _line(rate=60000.0, loading_amount=60000.0))
+    assert "loading_amount_was_the_rate" in d.rules and d.action == "counter"
+    assert st.threads["r-s1"].quote.rate == 60000.0
+    assert st.threads["r-s1"].quote.loading_amount is None

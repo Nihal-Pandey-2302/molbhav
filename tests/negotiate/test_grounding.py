@@ -206,3 +206,13 @@ def test_voice_has_no_image_but_noisy_grounding():
     gi = GroundedIntake(FakeSie([]), FrontierIntake(rec, world.catalogue))
     ln = gi.extract(_noisy_msg("voice", path="/x/a.ogg"))[0]
     assert rec.images == [None] and ln.rate == 55350.0 and ln.gst_included is None
+
+
+def test_romanised_marathi_gst_and_freight_cues_ground():
+    ln = line(rate=500.0, rate_unit="bag", gst_included=True, freight="included", credit_days=None)
+    text = "UltraTech cha rate 500 rupaye prati bag ahe, hya rate madhe GST samavesh ahe. Bhade vegla."
+    d = ground(ln, text.replace("Bhade vegla.", "Delivery free."))
+    assert "gst_included" not in d and "freight" not in d
+    ln2 = line(rate=500.0, rate_unit="bag", gst_included=False, freight="extra_actual",
+               credit_days=None)
+    assert ground(ln2, "rate 500 rupaye prati bag, GST vegla. Bhade vegla, jitna lagel.") == []

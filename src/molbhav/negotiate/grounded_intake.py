@@ -24,13 +24,20 @@ UNIT_WORDS = {
     "litre": ["litre", "liter", "ltr", "लीटर"],
 }
 GST_WORD = re.compile(r"gst|g\.s\.t|जीएसटी|जी\.एस\.टी|tax|टॅक्स|टैक्स", re.IGNORECASE)
-GST_IN = re.compile(r"includ|incl\b|inclusive|सहित|धरून|समेत|with gst|all[- ]in", re.IGNORECASE)
-GST_OUT = re.compile(r"extra|alag|अलग|वेगळ|plus|\+|separate|ऊपर|upar|additional|exclusive|excl", re.IGNORECASE)
-FREIGHT_WORD = re.compile(r"freight|bhada|bhaada|भाड़ा|भाडा|भाडं|delivery|डिलीवरी|पोहोच|transport|"
+GST_IN = re.compile(
+    r"includ|incl|inclusive|सहित|धरून|धरलेला|समेत|शामिल|सामील|समाविष्ट|समावेश|samavesh|samaavesh|"
+    r"samavisht|sahit|dharun|shamil|shaamil|with gst|all[- ]in", re.IGNORECASE)
+GST_OUT = re.compile(
+    r"extra|alag|अलग|वेगळ|vegla|vegle|vegali|vegal|plus|\+|separate|ऊपर|upar|additional|exclusive|excl",
+    re.IGNORECASE)
+FREIGHT_WORD = re.compile(r"freight|bhada|bhaada|bhade|भाड़ा|भाडा|भाडं|भाडे|delivery|pohoch|पोहच|डिलीवरी|पोहोच|transport|"
                           r"gaadi|vehicle|godown|गोदाम|गोडाउन|pickup|pick up|uthana|उठाना|न्यावं|"
                           r"ex[- ]works|loading", re.IGNORECASE)
-FREIGHT_IN = re.compile(r"free|includ|incl\b|सहित|फ्री|मोफत|धरून|delivered|site tak|पोहोच", re.IGNORECASE)
-FREIGHT_OUT = re.compile(r"extra|alag|अलग|वेगळ|actual|jitna|जो लगेगा|जसं लागेल|separate|ऊपर", re.IGNORECASE)
+FREIGHT_IN = re.compile(
+    r"free|includ|incl|सहित|फ्री|मोफत|mofat|धरून|dharun|samavesh|समावेश|sahit|delivered|site tak|पोहोच",
+    re.IGNORECASE)
+FREIGHT_OUT = re.compile(
+    r"extra|alag|अलग|वेगळ|vegla|vegle|vegali|actual|jitna|जो लगेगा|जसं लागेल|separate|ऊपर", re.IGNORECASE)
 FREIGHT_PICKUP = re.compile(r"godown|गोदाम|गोडाउन|uthana|उठाना|न्यावं|pickup|pick up|ex[- ]works",
                             re.IGNORECASE)
 CREDIT_WORD = re.compile(r"credit|udhaar|udhar|उधार|उधारी|क्रेडिट|din|दिन|days|baad|बाद", re.IGNORECASE)

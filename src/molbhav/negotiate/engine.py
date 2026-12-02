@@ -292,10 +292,16 @@ def _sanity(line: QuoteLine, th: Thread, item: Item, qty_iu: float, limits: Limi
         # "per kg" on a rate that only makes sense per item unit (or the reverse): a 1000x error
         line.rate_unit = None
         notes.append("unit_band_mismatch")
-    for other in ("freight_amount", "loading_amount"):  # the rate read off a charge's number
-        if line.rate is not None and line.rate == getattr(line, other):
-            line.rate = None
-            notes.append(f"rate_was_{other}")
+    for other in ("freight_amount", "loading_amount"):  # one number read as both rate and charge
+        v = getattr(line, other)
+        if line.rate is not None and v is not None and line.rate == v:
+            r2 = rate_in_item_unit(line, item) or line.rate
+            if IMPLAUSIBLE_BELOW <= r2 / limits.target <= IMPLAUSIBLE_ABOVE:
+                setattr(line, other, None)  # the number fits a price: it is the charge that is wrong
+                notes.append(f"{other}_was_the_rate")
+            else:
+                line.rate = None  # it does not fit a price (neg11-003: the freight estimate)
+                notes.append(f"rate_was_{other}")
     if line.rate and line.rate_unit in (None, item.unit):
         for f in ("loading_amount", "freight_amount"):
             v = getattr(line, f)
