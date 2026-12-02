@@ -104,20 +104,105 @@ def fits(model: str) -> bool:
     return True if mem is None else mem[0] + need_bytes(model) + HEADROOM <= mem[1]
 
 
-def restart_server(wait_s: float = 180.0) -> None:
-    """Unload everything by restarting the SIE container (the server has no unload call, and its
-    own memory monitor measures the host's RAM, not the container's limit). Weights stay on the
-    volume, so models reload on demand. Only call this while holding the lock exclusively."""
-    print(f"[sie] unloading all models: restarting {CONTAINER}", flush=True)
-    subprocess.run(["docker", "restart", CONTAINER], check=True, capture_output=True, timeout=120)
+READY_S = 60.0  # a healthy restart answers in ~8 s; 60 s without an answer means it is stuck
+RESTART_TRIES = 3
+HANG_AFTER_S = 45.0  # in-flight calls and /healthz silent this long: the server is hung
+WATCH_EVERY_S = 5.0
+_inflight = 0
+_inflight_lock = threading.Lock()
+_watchdog_started = False
+
+
+class ServerNotReady(RuntimeError):
+    """The SIE container did not answer after several restarts."""
+
+
+def healthy(timeout: float = 5.0) -> bool:
+    try:
+        httpx.get(f"{base_url()}/healthz", timeout=timeout).raise_for_status()
+        return True
+    except (httpx.HTTPError, OSError):
+        return False
+
+
+def wait_ready(wait_s: float = READY_S) -> bool:
+    """True once /healthz and /v1/models both answer."""
     t0 = time.time()
     while time.time() - t0 < wait_s:
         try:
+            httpx.get(f"{base_url()}/healthz", timeout=3).raise_for_status()
             httpx.get(f"{base_url()}/v1/models", timeout=5).raise_for_status()
-            return
+            return True
         except (httpx.HTTPError, OSError):
-            time.sleep(3)
-    raise RuntimeError(f"{CONTAINER} did not come back within {wait_s:.0f}s")
+            time.sleep(1)
+    return False
+
+
+def restart_server(wait_s: float = READY_S, tries: int = RESTART_TRIES) -> None:
+    """Unload everything by restarting the SIE container (the server has no unload call, and its
+    own memory monitor measures the host's RAM, not the container's limit). Weights stay on the
+    volume, so models reload on demand. Waits for real readiness (/healthz and /v1/models) and, if
+    the server does not answer within `wait_s` (once seen: a first-load deadlock), restarts it
+    again, up to `tries` times, then raises ServerNotReady. Hold the lock exclusively when calling
+    this unless recovering a hung server."""
+    for k in range(tries):
+        print(f"[sie] restarting {CONTAINER} (attempt {k + 1}/{tries})", flush=True)
+        subprocess.run(
+            ["docker", "restart", CONTAINER], check=True, capture_output=True, timeout=120
+        )
+        if wait_ready(wait_s):
+            return
+    state = subprocess.run(["docker", "inspect", "-f", "{{.State.Status}}/{{.State.Health.Status}}", CONTAINER],
+                           capture_output=True, text=True, check=False).stdout.strip()  # fmt: skip
+    raise ServerNotReady(
+        f"{CONTAINER} did not answer /healthz and /v1/models within {wait_s:.0f}s after {tries} "
+        f"restarts (container state {state}). Check `docker logs {CONTAINER}`."
+    )
+
+
+def _watchdog(max_loops: int | None = None) -> None:
+    """While any call is in flight, check /healthz; if it stays silent for HANG_AFTER_S the server
+    is hung (nothing else will unblock the callers), so restart it. One process does this at a
+    time (non-blocking flock). The blocked callers then fail with a connection error and `_retry`
+    waits for readiness and tries again."""
+    silent_since = None
+    loops = 0
+    while max_loops is None or loops < max_loops:
+        loops += 1
+        time.sleep(WATCH_EVERY_S)
+        if _inflight <= 0:
+            silent_since = None
+            continue
+        if healthy():
+            silent_since = None
+            continue
+        silent_since = silent_since or time.time()
+        if time.time() - silent_since < HANG_AFTER_S:
+            continue
+        LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with (LOCK_PATH.parent / "sie-recover.lock").open("a") as f:
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                continue  # another process is recovering it
+            if not healthy():  # still hung after taking the lock
+                print(
+                    f"[sie] server silent for {HANG_AFTER_S:.0f}s with calls in flight: restarting",
+                    flush=True,
+                )
+                try:
+                    restart_server()
+                except (ServerNotReady, subprocess.SubprocessError) as e:
+                    print(f"[sie] recovery failed: {e}", flush=True)
+            fcntl.flock(f, fcntl.LOCK_UN)
+        silent_since = None
+
+
+def start_watchdog() -> None:
+    global _watchdog_started
+    if not _watchdog_started:
+        _watchdog_started = True
+        threading.Thread(target=_watchdog, daemon=True, name="sie-watchdog").start()
 
 
 def _make_room(model: str) -> None:
@@ -299,14 +384,33 @@ class Sie:
 
     def _retry(self, fn, *args, tries: int = 6, **kw):
         """The server evicts and reloads models under its memory cap; a call that lands while its
-        model is (un)loading fails with a transient error. Wait and retry those only."""
-        for k in range(tries):
-            try:
-                return fn(*args, **kw)
-            except Exception as e:
-                if k == tries - 1 or not re.search(r"unloading|is loading|MODEL_LOADING", str(e)):
-                    raise
-                time.sleep(10 * (k + 1))
+        model is (un)loading fails with a transient error: wait and retry those. A connection
+        error (the server was restarted under us, by an unload or the watchdog) waits for
+        readiness and retries too."""
+        global _inflight
+        start_watchdog()
+        with _inflight_lock:
+            _inflight += 1
+        try:
+            for k in range(tries):
+                try:
+                    return fn(*args, **kw)
+                except Exception as e:
+                    loading = re.search(r"unloading|is loading|MODEL_LOADING", str(e))
+                    dropped = isinstance(e, (httpx.TransportError, ConnectionError)) or re.search(
+                        r"Connection|ConnectError|ReadError|RemoteProtocol|reset by peer|refused",
+                        type(e).__name__ + str(e),
+                    )
+                    if k == tries - 1 or not (loading or dropped):
+                        raise
+                    if dropped and not wait_ready(READY_S * 2):
+                        raise ServerNotReady(
+                            f"{CONTAINER} not answering after a dropped connection: {e}"
+                        ) from e
+                    time.sleep(2 if dropped else 10 * (k + 1))
+        finally:
+            with _inflight_lock:
+                _inflight -= 1
 
     # -- primitives ---------------------------------------------------------------------------
     def encode(

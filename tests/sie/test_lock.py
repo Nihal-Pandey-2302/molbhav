@@ -122,3 +122,66 @@ def test_batch_hold_still_makes_room_per_model(monkeypatch):
     with client.exclusive(), client.sie_lock("PaddlePaddle/PaddleOCR-VL-1.5:transformers"):
         pass
     assert st["restarts"] == 1
+
+
+def test_restart_retries_then_raises_a_clear_error(monkeypatch):
+    runs = []
+    monkeypatch.setattr(
+        client.subprocess,
+        "run",
+        lambda *a, **k: runs.append(a[0]) or type("R", (), {"stdout": "running/unhealthy"})(),
+    )
+    monkeypatch.setattr(client, "wait_ready", lambda *a, **k: False)
+    with pytest.raises(client.ServerNotReady, match="did not answer"):
+        client.REAL_RESTART(wait_s=0.1, tries=3)
+    assert len([r for r in runs if r[1] == "restart"]) == 3
+
+
+def test_restart_stops_at_the_first_attempt_that_becomes_ready(monkeypatch):
+    runs, ready = [], iter([False, True])
+    monkeypatch.setattr(client.subprocess, "run", lambda *a, **k: runs.append(a[0]))
+    monkeypatch.setattr(client, "wait_ready", lambda *a, **k: next(ready))
+    client.REAL_RESTART(wait_s=0.1, tries=3)
+    assert len(runs) == 2
+
+
+def test_dropped_connection_waits_for_readiness_and_retries(monkeypatch):
+    import httpx
+
+    s = client.Sie.__new__(client.Sie)
+    calls = []
+
+    def flaky(*a, **k):
+        calls.append(1)
+        if len(calls) == 1:
+            raise httpx.ConnectError("connection refused")
+        return "ok"
+
+    monkeypatch.setattr(client, "wait_ready", lambda *a, **k: True)
+    monkeypatch.setattr(client.time, "sleep", lambda *_: None)
+    assert s._retry(flaky) == "ok" and len(calls) == 2
+
+
+def test_watchdog_restarts_a_hung_server_once(monkeypatch):
+    restarts = []
+    monkeypatch.setattr(client, "restart_server", lambda: restarts.append(1))
+    monkeypatch.setattr(client, "healthy", lambda *a, **k: False)
+    monkeypatch.setattr(client, "WATCH_EVERY_S", 0.0)
+    monkeypatch.setattr(client, "HANG_AFTER_S", 0.0)
+    monkeypatch.setattr(client, "_inflight", 1)
+    client._watchdog(max_loops=3)
+    assert len(restarts) >= 1
+
+
+def test_watchdog_leaves_an_idle_or_healthy_server_alone(monkeypatch):
+    restarts = []
+    monkeypatch.setattr(client, "restart_server", lambda: restarts.append(1))
+    monkeypatch.setattr(client, "WATCH_EVERY_S", 0.0)
+    monkeypatch.setattr(client, "HANG_AFTER_S", 0.0)
+    monkeypatch.setattr(client, "healthy", lambda *a, **k: False)
+    monkeypatch.setattr(client, "_inflight", 0)  # idle: nothing is waiting on the server
+    client._watchdog(max_loops=3)
+    monkeypatch.setattr(client, "healthy", lambda *a, **k: True)
+    monkeypatch.setattr(client, "_inflight", 1)
+    client._watchdog(max_loops=3)
+    assert restarts == []

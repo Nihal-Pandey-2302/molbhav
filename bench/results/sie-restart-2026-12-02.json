@@ -1,0 +1,74 @@
+[
+ {
+  "settle_s": 0.0,
+  "ready_s": 12.0,
+  "first_call_s": 9.8,
+  "ok": true
+ },
+ {
+  "settle_s": 0.0,
+  "ready_s": 8.1,
+  "first_call_s": 10.3,
+  "ok": true
+ },
+ {
+  "settle_s": 0.0,
+  "ready_s": 8.2,
+  "first_call_s": 10.3,
+  "ok": true
+ },
+ {
+  "settle_s": 0.0,
+  "ready_s": 8.0,
+  "first_call_s": 10.2,
+  "ok": true
+ },
+ {
+  "settle_s": 0.0,
+  "ready_s": 8.2,
+  "first_call_s": 10.2,
+  "ok": true
+ },
+ {
+  "settle_s": 0.0,
+  "ready_s": 8.3,
+  "first_call_s": 10.2,
+  "ok": true
+ },
+ {
+  "settle_s": 5.0,
+  "ready_s": 8.2,
+  "first_call_s": 9.2,
+  "ok": true
+ },
+ {
+  "settle_s": 5.0,
+  "ready_s": 8.0,
+  "first_call_s": 9.2,
+  "ok": true
+ },
+ {
+  "settle_s": 5.0,
+  "ready_s": 7.9,
+  "first_call_s": 9.2,
+  "ok": true
+ },
+ {
+  "settle_s": 5.0,
+  "ready_s": 8.3,
+  "first_call_s": 9.2,
+  "ok": true
+ },
+ {
+  "settle_s": 5.0,
+  "ready_s": 8.3,
+  "first_call_s": 9.2,
+  "ok": true
+ },
+ {
+  "settle_s": 5.0,
+  "ready_s": 8.4,
+  "first_call_s": 9.2,
+  "ok": true
+ }
+]
