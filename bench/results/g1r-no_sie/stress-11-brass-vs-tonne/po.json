@@ -1,0 +1,59 @@
+{
+  "po_id": "g1r-no_sie-po1",
+  "supplier_id": "S07",
+  "lines": [
+    {
+      "sku": "AGG-20MM",
+      "qty": 4,
+      "unit": "brass",
+      "rate": 5880.01,
+      "supplier_rate": 1400,
+      "rate_unit": "tonne",
+      "landed_per_unit": 6224.01,
+      "landed_total": 24896.04,
+      "trail": [
+        "rate 1400 per tonne / 0.238095 = 5880.01 per brass",
+        "GST 5% extra: gst = 5880.01 x 0.05 = 294.00",
+        "freight (extra_actual) 200 / 4 brass = 50.00 per brass",
+        "loading: none quoted, taken as 0",
+        "before terms: 5880.01 + 294.00 + 50.00 + 0 = 6224.01",
+        "terms not stated: treated as payment on delivery",
+        "landed = 6224.01 + (0) = 6224.01"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S07-AGG-20MM-r7-q1",
+        "supplier_id": "S07",
+        "raw_item": "कश्ट तोन अगेगे 20 अमां माता",
+        "sku": "AGG-20MM",
+        "match_score": null,
+        "match_margin": null,
+        "qty": 4,
+        "qty_unit": "brass",
+        "rate": 1400,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": null,
+        "freight": "extra_actual",
+        "freight_amount": 200,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 24896.04,
+  "advance_pct": 0.0,
+  "credit_days": 0,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}
