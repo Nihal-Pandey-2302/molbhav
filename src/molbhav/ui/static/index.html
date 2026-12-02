@@ -9,7 +9,9 @@ section{overflow:auto;padding:.75rem;border-right:1px solid #222d34}h2{font-size
 .thread{margin-bottom:1.2rem}.thread h3{margin:.2rem 0;font-size:14px}.pill{font-size:11px;padding:.05rem .45rem;border-radius:1rem;background:#2a3942;color:var(--mut)}
 .b{max-width:85%;padding:.4rem .6rem;margin:.25rem 0;border-radius:.5rem;background:var(--in);word-wrap:anywhere}.b.out{margin-left:auto;background:var(--out)}
 .meta{font-size:11px;color:var(--mut)}.chip{display:inline-block;margin:.15rem .2rem 0 0;padding:.05rem .4rem;border-radius:.3rem;background:#182229;border:1px solid #2a3942;font-size:12px}
-.blocked{border-color:var(--bad);color:var(--bad)}.low{color:var(--warn)}img.m{max-width:100%;border-radius:.3rem}
+.blocked{border-color:var(--bad);color:var(--bad)}.low{color:var(--warn)}img.m{max-width:100%;max-height:340px;object-fit:contain;border-radius:.3rem;cursor:zoom-in;display:block;background:#0b141a}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}#zoom img{max-width:96vw;max-height:96vh}
+.rd{margin-top:.3rem;padding:.3rem .4rem;border-left:3px solid #2a3942;font-size:12px;color:var(--mut)}.rd b{color:var(--tx)}.rd .sie{white-space:pre-wrap}.nr{color:var(--warn)}
 table{border-collapse:collapse;width:100%}td,th{border:1px solid #2a3942;padding:.3rem .45rem;text-align:right}th:first-child,td:first-child{text-align:left}
 td.c{cursor:pointer}td.best{outline:2px solid var(--ok)}td.na{color:var(--warn);text-align:left}
 pre{background:#182229;padding:.5rem;white-space:pre-wrap;border-radius:.3rem;font-size:12px}
@@ -17,6 +19,7 @@ pre{background:#182229;padding:.5rem;white-space:pre-wrap;border-radius:.3rem;fo
 button{background:#2a3942;color:var(--tx);border:0;border-radius:.3rem;padding:.35rem .8rem;cursor:pointer}button.ap{background:var(--ok);color:#000}button.rj{background:var(--bad);color:#000}
 input.say{width:100%;margin-top:.3rem;background:#2a3942;border:0;color:var(--tx);padding:.4rem;border-radius:.3rem}select{background:#2a3942;color:var(--tx);border:0;padding:.2rem}
 </style></head><body>
+<div id="zoom"></div>
 <header><b>Molbhav · मोल-भाव</b><select id="run"></select><span class="meta" id="rinfo"></span></header>
 <section id="left"></section><section id="mid"></section><section id="right"></section>
 <script>
@@ -27,15 +30,27 @@ const post=(p,b)=>fetch(p,{method:'POST',body:JSON.stringify(b)}).then(r=>r.json
 const inr=(x)=>x==null?'—':'₹'+Number(x).toLocaleString('en-IN',{maximumFractionDigits:2});
 function media(m){if(!m.raw_path)return null;const u='/media?path='+encodeURIComponent(m.raw_path);
  if(m.kind==='voice')return el('audio',{controls:'',src:u});
- if(m.kind==='photo')return el('img',{class:'m',src:u,alt:'photo'});
+ if(m.kind==='photo')return el('img',{class:'m',src:u,alt:'photo',title:'click to enlarge',onclick:()=>{const z=$('#zoom');z.replaceChildren(el('img',{src:u}));z.style.display='flex';z.onclick=()=>{z.style.display='none'}}});
  if(m.kind==='pdf')return el('a',{href:u,target:'_blank'},'open PDF');return null}
+const LBL={sie_whisper:'SIE Whisper transcript',sie_ocr:'SIE OCR text',sie_docling:'SIE docling text',as_is:'text as sent',frontier:'frontier reading',human:'typed by a person'};
+const NAMES={rate:'rate',rate_unit:'per',qty:'qty',qty_unit:'unit',gst_included:'GST in rate',gst_rate:'GST rate',freight:'freight',freight_amount:'freight ₹',loading_amount:'loading ₹',advance_pct:'advance %',credit_days:'credit days',delivery_date:'delivery',valid_until:'valid until'};
+function fieldsLine(t){const parts=[];for(const[k,n]of Object.entries(NAMES)){const v=t[k];if(v!==null&&v!==undefined)parts.push(n+' '+v)}
+ return el('div',{},el('b',{},t.raw_item||'(no item)'),' → ',t.sku||'UNMATCHED',t.match_score!=null?' ('+Number(t.match_score).toFixed(2)+')':'',' · ',parts.length?parts.join(', '):el('span',{class:'nr'},'no rate or terms read, so the agent asks'))}
+function readBox(m){const d=el('div',{class:'rd'});
+ if(m.kind!=='text'&&m.text)d.append(el('div',{},el('b',{},LBL[m.read_by]||m.read_by||'reader'),': '),el('div',{class:'sie'},m.text));
+ const by=[...new Set((m.typed_fields||[]).map(t=>t.extracted_by))];
+ if(by.length){const how=by.includes('frontier')?(m.kind==='photo'?'frontier model (given the image and the OCR text)':'frontier model (given the text above)'):by.join(', ');
+  d.append(el('div',{},el('b',{},'Fields read by '+how+':')));for(const t of m.typed_fields)d.append(fieldsLine(t));
+  if((m.dropped_fields||[]).length)d.append(el('div',{class:'nr'},'dropped as not in the message text: '+m.dropped_fields.join(', ')))}
+ else if(m.kind!=='text')d.append(el('div',{class:'nr'},'no typed fields read from this input'));
+ return d}
 function bubble(m){const out=m.direction==='out';const b=el('div',{class:'b'+(out?' out':'')});
  const md=media(m);if(md)b.append(md);
  b.append(el('div',{},out?m.text:(m.text||m.raw_text||'')));
  if(out){b.append(el('div',{class:'meta'},`${m.purpose} · ${m.lang} · claim check ${m.claim_check_ok} · guard ${m.guard_verdict||'n/a'}`))}
  else{const lowc=m.read_confidence!=null&&m.read_confidence<0.8;
   b.append(el('div',{class:'meta'},`${m.kind} · read by ${m.read_by||'?'}${m.read_confidence!=null?' ('+m.read_confidence+')':''} · ${m.lang||'?'} · intent ${m.intent||'?'}`));
-  for(const q of m.quote_lines||[])b.append(el('span',{class:'chip'},`${q.raw_item} → ${q.sku||'UNMATCHED'}${q.match_score!=null?' ('+Number(q.match_score).toFixed(2)+')':''}`))}
+  b.append(readBox(m))}
  return b}
 function left(v){const s=$('#left');s.replaceChildren(el('h2',{},'Supplier threads'));
  for(const t of v.threads){const d=el('div',{class:'thread'},el('h3',{},t.supplier_id,' ',el('span',{class:'pill'},t.status||'')));

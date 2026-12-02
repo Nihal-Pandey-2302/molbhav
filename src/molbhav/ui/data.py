@@ -81,6 +81,22 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
             if row not in lines_by_msg[sp["msg_id"]]:
                 lines_by_msg[sp["msg_id"]].append(row)
 
+    FIELDS = ("raw_item", "sku", "match_score", "rate", "rate_unit", "qty", "qty_unit", "gst_included",
+              "gst_rate", "freight", "freight_amount", "loading_amount", "advance_pct", "credit_days",
+              "delivery_date", "valid_until", "extracted_by")
+    fields_by_msg: dict[str, list[dict]] = {}
+    for q, _tid in quotes:
+        mid = next((sp["msg_id"] for sp in (q.get("spans") or {}).values()), None)
+        if mid is None:
+            mid = q["quote_line_id"].rsplit("-q", 1)[0]
+        fields_by_msg.setdefault(mid, []).append({k: q.get(k) for k in FIELDS})
+    dropped_by_msg: dict[str, list[str]] = {}
+    for r in _rows(c, "audit", run_id):
+        a = _body(r)
+        if a.get("tool") == "grounding":
+            dropped_by_msg.setdefault(a["args"].get("msg_id"), []).extend(
+                x.split(":", 1)[-1] for x in a["args"].get("dropped", []))
+
     threads: dict[str, dict] = {}
     for tid, th in (state.get("threads") or {}).items():
         threads[tid] = {"thread_id": tid, "supplier_id": th.get("supplier_id"),
@@ -91,7 +107,10 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
                                                 "supplier_id": m.get("supplier_id"),
                                                 "status": None, "messages": []})
         m["direction"] = r["direction"]
-        m["quote_lines"] = lines_by_msg.get(m.get("msg_id") or m.get("out_id"), [])
+        mid = m.get("msg_id") or m.get("out_id")
+        m["quote_lines"] = lines_by_msg.get(mid, [])
+        m["typed_fields"] = fields_by_msg.get(mid, [])
+        m["dropped_fields"] = dropped_by_msg.get(mid, [])
         t["messages"].append(m)
     for d in decisions:
         if d["thread_id"] in threads:

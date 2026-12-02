@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from molbhav.ui import demo as demo_mod
 
 W, H, FPS, PORT_UI, PORT_CDP = 1600, 900, 5, 8795, 9333
+BAR = 150  # caption bar below the screen, so captions never cover a pane
 SECONDS = 45
 # (start s, end s, js run once at start, caption index)
 # Timeline: threads, what was read from each, the table and a formula trail, the counter, approval, PO JSON.
@@ -140,8 +141,9 @@ def main() -> int:
         fps = n / (time.time() - t0)
         subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-framerate", f"{fps:.3f}",
                         "-i", str(frames / "f%05d.jpg"), "-vf",
-                        (f"subtitles={tmp / 'caps.srt'}:force_style='FontName=DejaVu Sans,FontSize=11,Outline=2,"
-                        f"Shadow=0,MarginV=30,Alignment=2'"), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                        (f"pad={W}:{H + BAR}:0:0:color=#0b141a,subtitles={tmp / 'caps.srt'}:force_style="
+                        f"'FontName=DejaVu Sans,FontSize=9,Outline=0,Shadow=0,MarginV=22,Alignment=2,"
+                        f"PrimaryColour=&HFFFFFF&'"), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
                         "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)], check=True)
         dur = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                               str(out)], capture_output=True, text=True, check=True).stdout.strip()
