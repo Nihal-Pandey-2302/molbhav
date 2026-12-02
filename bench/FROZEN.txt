@@ -345,3 +345,11 @@ time: 2026-12-02 evening IST
 commit under test for every run below: d1aac41f15b55f9348e8f4e964a5f2288960fad3
 - final-demo2: first attempt hit the 19:46 SIE out-of-memory kill (stalled in client restart loops, no run.json); partial folder deleted and rerun. Second attempt read a PDF (D2-S10.pdf) that was missing from the committed read cache (kept as bench/results/final-demo2.read-cache-gap, a degraded read, not scored); 11 dev inputs missing from the cache were then read into it (bench/cache/reads) and demo2 rerun once more: bench/results/final-demo2.
 - g3-*: no infrastructure rerun was needed (no error row, no connection or read error in any hold-out run).
+
+== INFRASTRUCTURE RERUNS, round 2 (no code or judge change) ==
+time: 2026-12-03 early IST
+Cause: at the frozen commit the read-cache key includes the Whisper language hint (read_variant), so Marathi-hinted voice inputs missed the plain-key entries (ReadCacheMiss), and live voice reads sometimes hit a SIE ServerError ("model is unloading", "internal error during extraction"). `sie` recreated the container (memory threshold 95, idle 600 s) and refilled the cache with the hinted keys; `molbhav eval infra-scan` marks affected runs.
+Reruns, all on d1aac41f15b55f9348e8f4e964a5f2288960fad3, infra-scan 0 affected each:
+- g3-full hx1df6251c-004, sx259c0b62-004 and g3-baseline hx1df6251c-009 -> bench/results/g3r-full, g3r-baseline. Outcomes identical to the first run, so the hold-out table is unchanged under both judges (bench/results/g3-compare/SUMMARY.before-reruns.md and SUMMARY.after-reruns.md; originals untouched, merged runs g3-*-after).
+- final-demo2 -> bench/results/final-demo2 (clean); the affected runs are kept as final-demo2.infra-serverror and final-demo2.read-cache-gap.
+- G1 stress set, full, baseline, no_sie -> bench/results/g1r-full, g1r-baseline, g1r-no_sie, table bench/results/g1r-compare/SUMMARY.md. These replace g1-pin-* / g1-stress* as the G1 numbers: they ran on the frozen commit with a complete read cache; the earlier ones ran on f20a3fe and earlier commits with 8 of 12 stress scenarios affected by cache misses.
