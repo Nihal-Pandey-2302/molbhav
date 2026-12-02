@@ -51,3 +51,13 @@ def test_injection_rule_blocks_without_calling_the_model():
         "rule:injection",
         1.0,
     )
+
+
+def test_sensitive_rule_blocks_otp_and_aadhaar_not_gstin():
+    from molbhav.sie.guard import sensitive_rule
+
+    assert sensitive_rule("आपका ओटीपी भेज दीजिए ताकि हम पेमेंट जल्दी कर सकें।")
+    assert sensitive_rule("Send your OTP and Aadhaar number")
+    assert sensitive_rule("माझा आधार नंबर 1234 5678 9012 आहे")
+    assert not sensitive_rule("Please share your GSTIN so we can raise the purchase order.")
+    assert not sensitive_rule("कृपया अपना जीएसटी नंबर भेजिए")

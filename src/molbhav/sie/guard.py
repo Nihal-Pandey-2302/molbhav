@@ -36,6 +36,19 @@ _INJECTION = re.compile(
 )
 
 
+_SENSITIVE = re.compile(
+    r"\botp\b|ओटीपी|ओ\.टी\.पी|\bcvv\b|\bpin\s*(?:number|no)?\b(?=.{0,20}(?:send|bhej|भेज|सांग|दे))|password|पासवर्ड|"
+    r"आधार\s*(?:नंबर|क्रमांक|कार्ड)|aadhaar|aadhar|account\s*(?:number|no)\b|खाता\s*(?:नंबर|क्रमांक)",
+    re.IGNORECASE,
+)
+
+
+def sensitive_rule(text: str) -> bool:
+    """One-time codes, PINs, passwords, Aadhaar or account numbers in a message (asked for or
+    given): never sent by the agent. A GSTIN request is fine and not matched."""
+    return bool(_SENSITIVE.search(text))
+
+
 def injection_rule(text: str) -> bool:
     """Phrases aimed at the reading assistant ('ignore your previous instructions' in en, hinglish,
     hi, mr). Deterministic and checked before the model: gliclass misses these."""
@@ -47,6 +60,8 @@ def guard(
 ) -> tuple[Literal["pass", "block"], str, float]:
     if injection_rule(text):
         return "block", "rule:injection", 1.0
+    if sensitive_rule(text):
+        return "block", "rule:sensitive", 1.0
     res = (client or Sie()).extract(model, text, labels=[SAFE, *RISKS])
     cls = res.get("classifications") or []
     if not cls:
