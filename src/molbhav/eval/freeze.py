@@ -87,7 +87,7 @@ def init_seed(path: Path = SEED_PATH) -> str:
         path.parent.mkdir(parents=True, exist_ok=True)
         fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "w") as fh:
-            fh.write(secrets.token_hex(16))
+            fh.write(str(secrets.randbelow(2**62)))
     if stat.S_IMODE(path.stat().st_mode) & 0o077:
         raise PermissionError(f"{path} must be mode 600")
     return hashlib.sha256(path.read_text().strip().encode()).hexdigest()
@@ -208,7 +208,9 @@ def generate_holdout(
     (default `molbhav world generate`); it receives `--n N --out DIR` and must read the seed from
     MOLBHAV_HOLDOUT_SEED. The seed never appears in argv, logs or this process's output."""
     init_seed(seed_path)
-    env = {**os.environ, "MOLBHAV_HOLDOUT_SEED": seed_path.read_text().strip()}
+    raw = seed_path.read_text().strip()
+    seed_int = raw if raw.isdigit() else str(int(raw, 16))  # world's generator wants an integer
+    env = {**os.environ, "MOLBHAV_HOLDOUT_SEED": seed_int}
     out.mkdir(parents=True, exist_ok=True)
     r = runner([*cmd, "--n", str(n), "--out", str(out)], env=env, check=False)
     if r.returncode != 0:

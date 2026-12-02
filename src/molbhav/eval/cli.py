@@ -124,6 +124,26 @@ def _audit_judge(a) -> int:
     return 0
 
 
+def _g3(a) -> int:
+    from molbhav.eval import g3
+
+    out = g3.run_g3(sha=a.sha, keep_worktree=a.keep_worktree)
+    print(json.dumps(out, indent=2))
+    return 0 if all(r["exit"] == 0 for r in out["runs"].values()) else 1
+
+
+def _holdout_check(a) -> int:
+    from molbhav.eval import g3
+
+    ids = g3.holdout_ids(g3.ROOT / "bench" / "holdout")
+    d = g3.holdout_dupes(g3.ROOT / "bench" / "holdout", g3.ROOT / "world" / "scenarios")
+    miss = g3.uncached_inputs(g3.ROOT / "bench" / "holdout", g3.ROOT / "bench" / "cache" / "reads")
+    print(
+        json.dumps({"scenarios": len(ids), "duplicates_of_dev": d, "inputs_not_cached": len(miss)})
+    )
+    return 1 if d else 0
+
+
 def register(sub) -> None:
     p = sub.add_parser("eval", help="benchmark runs, scoring and spend")
     s = p.add_subparsers(dest="eval_cmd", required=True)
@@ -160,6 +180,12 @@ def register(sub) -> None:
     cv.set_defaults(func=_codever)
     aj = s.add_parser("audit-judge", help="judge landed vs world landed, per supplier")
     aj.set_defaults(func=_audit_judge)
+    g = s.add_parser("g3", help="freeze, pin a worktree and run the hold-out in all configs")
+    g.add_argument("--sha", help="commit to freeze (default HEAD)")
+    g.add_argument("--keep-worktree", action="store_true")
+    g.set_defaults(func=_g3)
+    hc = s.add_parser("holdout-check", help="hold-out count, overlap with dev, read-cache coverage")
+    hc.set_defaults(func=_holdout_check)
     sc = s.add_parser("score", help="regenerate SUMMARY.md for a run id")
     sc.add_argument("run_id")
     sc.set_defaults(func=_score)

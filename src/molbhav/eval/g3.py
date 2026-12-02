@@ -1,0 +1,233 @@
+"""G3 in one command: `molbhav eval g3 [--sha SHA]`.
+
+Order, and why: (1) refuse unless the frozen paths are committed and clean; (2) refuse unless the
+hold-out exists, shares nothing with a dev scenario, and every voice, photo and PDF input is in the
+read cache (fill it first: `python -m molbhav.intake.fill_cache --root bench/holdout`); (3) pin a
+worktree at the frozen commit; (4) write bench/FROZEN.txt (hashes of agent code, prompts,
+templates, rules, catalogue, the judge, and the hold-out files, plus the hash of the secret seed)
+BEFORE any agent sees the hold-out; (5) run `full`, `baseline` and `no_sie` on the hold-out from
+that worktree, one scenario at a time, same judge, run ids g3-<config>; (6) score and write
+CODE_VERSION.md; (7) remove the worktree. Nothing is tuned afterwards: later changes go through
+`molbhav eval freeze amend`.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+from pathlib import Path
+
+from molbhav.eval import freeze
+
+ROOT = Path(__file__).resolve().parents[3]
+CONFIGS = ("full", "baseline", "no_sie")
+EXTRA = "--sim-backend claude-cli --sie real --drafter llm --llm claude-cli"
+# What the freeze covers, on top of freeze.GROUPS: the judge itself and message templates.
+FROZEN_GROUPS = {
+    **freeze.GROUPS,
+    "judge": ["src/molbhav/eval"],
+    "templates": ["src/molbhav/negotiate", "src/molbhav/agent", "world/assets/templates"],
+}
+
+
+def _norm(t: str) -> str:
+    return re.sub(r"\W+", " ", (t or "").lower()).strip()
+
+
+def signature(d: Path) -> dict:
+    """What would make two scenarios the same test: requirement text, order lines, the supplier
+    set, and the contents of the scripted replies."""
+    s = json.loads((d / "scenario.json").read_text())
+    req = s.get("requirement") or {}
+    replies = []
+    for r in s.get("scripted_replies") or []:
+        f = d / r["file"] if r.get("file") else None
+        replies.append(hashlib.sha256(f.read_bytes() if f and f.exists() else b"").hexdigest())
+    return {
+        "text": _norm(req.get("text", "")),
+        "lines": sorted((x.get("sku"), x.get("qty")) for x in req.get("lines") or []),
+        "suppliers": sorted({r.get("supplier_id") for r in s.get("scripted_replies") or []}),
+        "replies": sorted(replies),
+    }
+
+
+def holdout_dupes(holdout: Path, dev: Path) -> list[str]:
+    dev_sigs = [
+        (p.name, signature(p))
+        for p in sorted(dev.iterdir())
+        if (p / "scenario.json").exists()
+        and "requirement" in json.loads((p / "scenario.json").read_text())
+    ]
+    out = []
+    for h in sorted(holdout.iterdir()):
+        if not (h / "scenario.json").exists():
+            continue
+        hs = signature(h)
+        for name, ds in dev_sigs:
+            if hs["text"] and hs["text"] == ds["text"]:
+                out.append(f"{h.name} has the same requirement text as dev {name}")
+            elif (
+                hs["lines"] == ds["lines"]
+                and hs["suppliers"] == ds["suppliers"]
+                and hs["replies"] == ds["replies"]
+                and hs["replies"]
+            ):
+                out.append(f"{h.name} has the same order, suppliers and replies as dev {name}")
+    return out
+
+
+def holdout_ids(holdout: Path) -> list[str]:
+    return (
+        sorted(p.name for p in holdout.iterdir() if (p / "scenario.json").exists())
+        if holdout.exists()
+        else []
+    )
+
+
+def uncached_inputs(holdout: Path, cache_dir: Path) -> list[str]:
+    from molbhav.intake import read as rd
+
+    kinds = {
+        ".ogg": "voice",
+        ".wav": "voice",
+        ".mp3": "voice",
+        ".opus": "voice",
+        ".m4a": "voice",
+        ".jpg": "photo",
+        ".jpeg": "photo",
+        ".png": "photo",
+        ".pdf": "pdf",
+    }
+    missing = []
+    os.environ.setdefault("MOLBHAV_READ_CACHE", str(cache_dir))
+    for p in sorted(holdout.rglob("*")):
+        is_input = p.is_file() and "inputs" in p.parts and p.suffix.lower() in kinds
+        if is_input and not rd._cache_get(rd.cache_key(p, kinds[p.suffix.lower()])):
+            missing.append(str(p.relative_to(holdout)))
+    return missing
+
+
+def _git(root: Path, *a: str) -> str:
+    return subprocess.run(
+        ["git", *a], cwd=root, capture_output=True, text=True, check=False
+    ).stdout.strip()
+
+
+def run_g3(
+    root: Path = ROOT,
+    sha: str | None = None,
+    configs: tuple[str, ...] = CONFIGS,
+    seed_path: Path = freeze.SEED_PATH,
+    runner=subprocess.run,
+    check_cache: bool = True,
+    keep_worktree: bool = False,
+    python: str | None = None,
+) -> dict:
+    holdout = root / "bench" / "holdout"
+    ids = holdout_ids(holdout)
+    if not ids:
+        raise RuntimeError("no hold-out scenarios: run `molbhav eval freeze holdout --n 30` first")
+    dupes = holdout_dupes(holdout, root / "world" / "scenarios")
+    if dupes:
+        raise RuntimeError("hold-out overlaps dev: " + "; ".join(dupes[:5]))
+    if check_cache:
+        miss = uncached_inputs(holdout, root / "bench" / "cache" / "reads")
+        if miss:
+            raise RuntimeError(
+                f"{len(miss)} hold-out inputs not in the read cache (e.g. {miss[0]}); "
+                "run `python -m molbhav.intake.fill_cache --root bench/holdout`"
+            )
+    sha = sha or _git(root, "rev-parse", "--short", "HEAD")
+    dirty = freeze.dirty_paths(root, FROZEN_GROUPS)
+    if dirty:
+        raise RuntimeError("uncommitted changes in frozen paths: " + "; ".join(dirty[:5]))
+    frozen = root / "bench" / "FROZEN.txt"
+    if frozen.exists():
+        raise FileExistsError(f"{frozen} exists; record later changes with `freeze amend`")
+
+    wt = root / "bench" / "cache" / f"wt-{sha}"
+    if not wt.exists():
+        r = subprocess.run(
+            ["git", "worktree", "add", str(wt), sha],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if r.returncode != 0:
+            raise RuntimeError("git worktree add failed: " + r.stderr.strip()[:200])
+    for link, target in (
+        (wt / "bench" / "results", root / "bench" / "results"),
+        (wt / "bench" / "cache", root / "bench" / "cache"),
+        (wt / "bench" / "holdout", holdout),
+    ):
+        if link.is_symlink() or link.exists():
+            if link.is_dir() and not link.is_symlink():
+                import shutil
+
+                shutil.rmtree(link)
+            else:
+                link.unlink()
+        link.parent.mkdir(parents=True, exist_ok=True)
+        link.symlink_to(target)
+
+    hashes = freeze.hash_groups(wt, FROZEN_GROUPS)
+    hashes.update(
+        freeze.hash_groups(root, {"holdout": ["bench/holdout"]})
+    )  # files, not scenario text
+    seed_sha = freeze.init_seed(seed_path)
+    frozen.write_text(freeze.render(hashes, seed_sha, _git(wt, "rev-parse", "HEAD"), "FREEZE"))
+
+    env = {
+        **os.environ,
+        "PYTHONPATH": str(wt / "src"),
+        "MOLBHAV_READ_STRICT": "1",
+        "MOLBHAV_READ_CACHE": str(root / "bench" / "cache" / "reads"),
+        "MOLBHAV_SPEND_LEDGER": str(root / "bench" / "spend.jsonl"),
+    }
+    py = python or str(root / ".venv" / "bin" / "python")
+    out = {
+        "sha": sha,
+        "worktree": str(wt),
+        "frozen": str(frozen),
+        "scenarios": len(ids),
+        "runs": {},
+    }
+    for c in configs:
+        rid = f"g3-{c}"
+        (root / "bench" / "results" / rid).mkdir(parents=True, exist_ok=True)
+        (root / "bench" / "results" / rid / "PINNED_SHA").write_text(sha + "\n")
+        cmd = [
+            py,
+            "-m",
+            "molbhav.cli",
+            "eval",
+            "run",
+            "--config",
+            c,
+            "--split",
+            "holdout",
+            "--run-id",
+            rid,
+            "--est-per-scenario",
+            "0",
+            "--extra",
+            EXTRA,
+        ]
+        r = runner(cmd, cwd=wt, env=env, check=False)
+        out["runs"][c] = {
+            "run_id": rid,
+            "exit": r.returncode,
+            "summary": str(root / "bench" / "results" / rid / "SUMMARY.md"),
+        }
+    if not keep_worktree:
+        subprocess.run(
+            ["git", "worktree", "remove", "--force", str(wt)],
+            cwd=root,
+            capture_output=True,
+            check=False,
+        )
+    return out

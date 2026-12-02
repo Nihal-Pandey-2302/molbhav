@@ -90,5 +90,8 @@ def run(
                     }
                 )
             )
+    if split == "holdout":  # hold-out scenarios and their hidden expectations live in bench/holdout
+        score_kw.setdefault("scen_dir", holdout)
+        score_kw.setdefault("exp_dir", holdout / "_hidden_expected")
     score.score_dir(run_dir, **score_kw)
     return run_dir

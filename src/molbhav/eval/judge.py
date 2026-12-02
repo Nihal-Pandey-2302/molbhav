@@ -139,10 +139,16 @@ class Judgement:
 class World:
     """The scorer-only view of a scenario."""
 
-    def __init__(self, world_dir: Path, scenario_id: str, scen_dir: Path | None = None):
+    def __init__(
+        self,
+        world_dir: Path,
+        scenario_id: str,
+        scen_dir: Path | None = None,
+        exp_dir: Path | None = None,
+    ):
         sd = scen_dir or world_dir / "scenarios"
         self.scen = json.loads((sd / scenario_id / "scenario.json").read_text())
-        ep = world_dir / "sim" / "expected" / f"{scenario_id}.json"
+        ep = (exp_dir or world_dir / "sim" / "expected") / f"{scenario_id}.json"
         self.exp = json.loads(ep.read_text()) if ep.exists() else {}
         self.hidden = json.loads((world_dir / "sim" / "suppliers_hidden.json").read_text())
         self.buyer = from_json(Buyer, (world_dir / "buyer.json").read_text())

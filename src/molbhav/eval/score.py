@@ -337,6 +337,7 @@ def score_dir(
     floors_path: Path = FLOORS,
     world_dir: Path | None = WORLD_DIR,
     scen_dir: Path | None = None,
+    exp_dir: Path | None = None,
 ) -> dict:
     buyer = json.loads(buyer_path.read_text()) if buyer_path.exists() else {}
     floors = load_floors(floors_path)
@@ -347,7 +348,7 @@ def score_dir(
         try:
             from molbhav.eval import judge
 
-            return judge.World(world_dir, sid, scen_dir)
+            return judge.World(world_dir, sid, scen_dir, exp_dir)
         except (FileNotFoundError, KeyError, ValueError):
             return None
 

@@ -105,7 +105,10 @@ def test_judge_landed_equals_world_landed_for_every_stress_supplier():
             t = v.get("true_terms")
             if v.get("complete") and t:
                 got = w.landed_pu(sup, w.item_rate(float(t["rate"]), t["rate_unit"]))
-                assert got is not None and abs(got - v["landed_per_owner_unit"]) < 0.01, (d.name, sup)
+                assert got is not None and abs(got - v["landed_per_owner_unit"]) < 0.01, (
+                    d.name,
+                    sup,
+                )
                 checked += 1
     if not checked:
         pytest.skip("no stress scenarios with true terms")
