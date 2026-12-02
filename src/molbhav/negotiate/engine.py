@@ -270,7 +270,7 @@ def _step(state: State, event: Event, svc: Services):
         return _ask(state, th, svc, qs, ids, ql, fields)
     total = th.landed.total  # type: ignore[union-attr]
     if total <= limits.target:
-        if th.counters == 0 and not th.lower_bound:
+        if th.counters == 0:
             # already within target, but nobody has haggled yet: try once, 4% under their price,
             # and take their price if they will not move (the next reply is then accepted)
             return _counter(state, th, svc, item, limits, ids + ["open_below_quote"], ql,

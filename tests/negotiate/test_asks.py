@@ -250,3 +250,11 @@ def test_a_supplier_accepting_our_lower_offer_is_priced_at_that_offer():
     st, d2, _ = step(st, Event("reply", m, []), svc)
     assert d2.action == "accept_pending_approval"
     assert st.threads["r-s1"].quote.rate < 50000.0
+
+
+def test_a_lower_bound_quote_within_target_also_gets_one_try_below():
+    st, svc = _setup()
+    reply(st, svc, line=ql(rate=50000.0, freight="extra_actual"))  # asks for the freight amount
+    st, d, _ = reply(st, svc, line=ql(rate=50000.0, freight="extra_actual", n=2))
+    assert st.threads["r-s1"].lower_bound and d.action == "counter"
+    assert "open_below_quote" in d.rules

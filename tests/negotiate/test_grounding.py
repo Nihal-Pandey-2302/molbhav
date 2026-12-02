@@ -222,3 +222,10 @@ def test_dharla_grounds_as_gst_included():
     ln = line(rate=368.0, rate_unit="bag", gst_included=True, freight=None, credit_days=None)
     d = ground(ln, "Ho, rate madhe GST dharla aahe. rate 368 rupaye prati bag")
     assert "gst_included" not in d
+
+
+def test_marathi_sah_means_gst_included_but_saha_six_does_not():
+    ln = line(rate=500.0, rate_unit="bag", gst_included=True, freight=None, credit_days=None)
+    assert "gst_included" not in ground(ln, "बॅगचा दर 500 रुपये प्रति बॅग आहे. हा दर GST सह आहे")
+    ln2 = line(rate=500.0, rate_unit="bag", gst_included=True, freight=None, credit_days=None)
+    assert "gst_included" in ground(ln2, "GST सहा टक्के, दर 500 रुपये प्रति बॅग")  # six percent
