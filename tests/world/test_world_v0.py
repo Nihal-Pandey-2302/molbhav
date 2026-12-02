@@ -66,3 +66,14 @@ def test_labelled_inputs():
     for l in labels:  # a label that says "ask" must not claim a value for that field
         for f in l["must_ask"]:
             assert l["lines"][0][{"sku": "sku", "gst_included": "gst_included"}[f]] is None
+
+
+def test_spoken_decimals_and_alias_additions():
+    from molbhav.world.build_more import spoken_en
+
+    assert "fifty three point five" in spoken_en("rate Rs 53.5 per kg")
+    cat = {i["sku"]: i for i in load("catalogue.json")}
+    assert {"एम सँड", "एम-सँड", "एमसँड", "एम सैंड"} <= set(cat["SAND-MSAND"]["aliases"])
+    for lab in load("scenarios/s00-labelled/labels.json"):  # a voice label's rate must be spoken
+        if lab["kind"] == "voice" and not float(lab["lines"][0]["rate"]).is_integer():
+            assert "point" in lab["transcript"] or "दशमलव" in lab["transcript"], lab["msg_id"]

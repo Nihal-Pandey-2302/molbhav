@@ -186,7 +186,12 @@ def build_one(i: int, kind: str, lang: str, rnd: random.Random, prof: dict, chan
 def spoken_en(text: str) -> str:
     text = text.replace("Fe500D", "F E five hundred D").replace("Rs", "rupees").replace("+", " plus ")
     text = text.replace("%", " percent")
-    return re.sub(r"\d[\d,]*(?:\.\d+)?", lambda m: words_en(int(float(m.group().replace(",", "")))), text)
+    def num(m: re.Match) -> str:
+        whole, _, frac = m.group().replace(",", "").partition(".")
+        out = words_en(int(whole))
+        return out + (" point " + " ".join(words_en(int(c)) for c in frac) if frac else "")
+
+    return re.sub(r"\d[\d,]*(?:\.\d+)?", num, text)
 
 
 def main() -> None:

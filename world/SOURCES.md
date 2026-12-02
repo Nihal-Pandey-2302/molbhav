@@ -114,3 +114,17 @@ not on s00-labelled alone.
 `sie` may report alias gaps found on dev labels. `world` adds only aliases a trader would
 plausibly use, in `src/molbhav/world/catalogue_data.py`, and logs each one here (date, SKU,
 alias, who asked, why). None yet.
+
+### Alias additions log (continued) and label corrections
+
+- 2026-12-02, SAND-MSAND, aliases "एम-सँड" and "एमसँड" added (hyphenated and unspaced spellings, what
+  Whisper and traders produce); asked by sie after L19's second line produced no item. Checked
+  first: "एम सँड" (U+0905... स + chandrabindu U+0901) and "एम सैंड" were already aliases since
+  W1, so the exact L19 text was already in the catalogue; the missing line was not a catalogue
+  gap in that spelling. L19's label was right and is unchanged.
+- 2026-12-02, M44 label vs audio: a real defect, confirmed against the input itself. The label
+  said rate 53.5 per kg; the spoken script said "fifty three". Cause: the English
+  number-to-words helper dropped the decimal part. Fixed (`spoken_en` now says "fifty three
+  point five"), M44's audio and transcript regenerated (seed unchanged, so the other voice
+  files are untouched) and a test checks that every voice label with a non-integer rate has the
+  decimal spoken. Only M44 was affected: Hindi/Marathi words already handled decimals.

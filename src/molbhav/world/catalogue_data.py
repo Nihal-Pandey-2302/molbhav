@@ -86,7 +86,7 @@ AGG = [  # sku, name, ex-GST per tonne, density t/brass, source, aliases
     ("AGG-40MM", "Crushed stone aggregate 40 mm (metal)", 1330, BRASS_TONNE_METAL, "A2",
      ["40mm metal", "40 mm gitti", "metal 40", "४० एमएम मेटल", "चाळीस एमएम खडी"]),
     ("SAND-MSAND", "Manufactured sand (M-sand)", 2100, BRASS_TONNE_SAND, "S4",
-     ["m sand", "msand", "m-sand", "crush sand", "crushed sand", "एम सँड", "क्रश सँड",
+     ["m sand", "msand", "m-sand", "crush sand", "crushed sand", "एम सँड", "एम-सँड", "एमसँड", "क्रश सँड",
       "एम सॅंड", "एम सैंड"]),
     ("SAND-RIVER", "River sand", 3150, BRASS_TONNE_SAND, "S4",
      ["river sand", "nadi ret", "ret", "रेती", "नदीची वाळू", "नदी की रेत", "बारीक वाळू"]),
