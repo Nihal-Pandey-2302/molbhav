@@ -59,7 +59,7 @@ function left(v){const s=$('#left');s.replaceChildren(el('h2',{},'Supplier threa
   const i=el('input',{class:'say',placeholder:`Play ${t.supplier_id}: type a reply as the supplier…`});
   i.onkeydown=async(e)=>{if(e.key==='Enter'&&i.value.trim()){await post('/api/say',{run,thread_id:t.thread_id,text:i.value});i.value='';load()}};
   d.append(i);s.append(d)}
- if(v.blocked.length){s.append(el('h2',{},'Blocked messages'));for(const o of v.blocked)s.append(el('div',{class:'b blocked'},o.text,el('div',{class:'meta'},'claims: '+o.claims.map(c=>`${c.text} supported=${c.supported}`).join('; '))))}}
+ if(v.blocked.length){s.append(el('h2',{},'Blocked messages'));for(const o of v.blocked)s.append(el('div',{class:'b blocked'},o.text,el('div',{class:'meta'},'claims: '+(o.claims||[]).map(c=>`${c.text} supported=${c.supported}`).join('; '))))}}
 function mid(v){const s=$('#mid');s.replaceChildren(el('h2',{},'Landed cost per unit (GST in), computed in code'));
  const sup=[...new Set(v.table.map(r=>r.supplier_id))];const skus=[...new Set(v.table.filter(r=>r.sku).map(r=>r.sku))];
  const tb=el('table',{},el('tr',{},el('th',{},'item'),sup.map(x=>el('th',{},x))));
@@ -73,7 +73,7 @@ function mid(v){const s=$('#mid');s.replaceChildren(el('h2',{},'Landed cost per 
 function right(v){const s=$('#right');s.replaceChildren(el('h2',{},'Owner approvals'));
  if(!v.inbox.length)s.append(el('div',{class:'meta'},'Nothing waiting.'));
  for(const it of v.inbox){const c=el('div',{class:'card'});
-  if(it.kind==='message')c.append(el('b',{},'Message to '+it.thread_id),el('div',{},it.text),el('div',{class:'meta'},'claims: '+(it.claims.map(x=>x.text).join(', ')||'none')));
+  if(it.kind==='message')c.append(el('b',{},'Message to '+it.thread_id),el('div',{},it.text),el('div',{class:'meta'},'claims: '+((it.claims||[]).map(x=>x.text).join(', ')||'none')));
   else{c.append(el('b',{},'Purchase order '+it.ref),el('div',{},`${it.po.supplier_id} · total ${inr(it.po.total)} · advance ${it.po.advance_pct}% · credit ${it.po.credit_days??'—'} days · delivery ${it.po.delivery_date||'—'}`));
    if(it.message)c.append(el('div',{class:'meta'},'Message released on approval: '+it.message));
    const pre=el('pre',{id:'pojson',style:'display:none'},JSON.stringify(it.po,null,2));

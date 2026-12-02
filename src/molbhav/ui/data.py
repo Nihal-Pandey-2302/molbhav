@@ -144,7 +144,14 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
                           "text": o["text"], "claims": o.get("claims", []), "status": o["status"],
                           "decision": None})
     audit = [_body(r) for r in _rows(c, "audit", run_id)]
-    blocked = [o for o in outbound.values() if o["status"] == "blocked"]
+    blocked = []
+    for o in outbound.values():
+        if o["status"] != "blocked":
+            continue
+        # the agent stores blocked drafts as {step, thread, attempt, text, failures}, not as a message
+        blocked.append({"text": o.get("text") or "(draft discarded before sending)", "thread_id": o.get("thread_id") or o.get("thread"),
+                        "claims": o.get("claims") or [{"text": f, "supported": False}
+                                                      for f in o.get("failures", [])]})
     for b_ in state.get("blocked") or []:  # drafts the claim check refused, kept in the run state
         blocked.append({"text": b_.get("text", ""), "thread_id": b_.get("thread"),
                         "claims": [{"text": f, "supported": False} for f in b_.get("failures", [])]})

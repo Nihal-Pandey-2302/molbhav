@@ -359,24 +359,23 @@ def demos(runs: list[Path] = DEMO_RUNS) -> str:
     try:
         from molbhav.eval import score
 
-        buyer = json.loads(score.BUYER.read_text()) if score.BUYER.exists() else {}
-        floors = score.load_floors(score.FLOORS)
+        json.loads(score.BUYER.read_text()) if score.BUYER.exists() else {}
+        score.load_floors(score.FLOORS)
     except FileNotFoundError:
         return "Demo outcomes: not available."
-    rows = [("| scenario | deal ready for approval | landed total ₹ | saving vs best first quote | asks | holds "
+    rows = [("| scenario | outcome | landed total ₹ | asks | holds "
             "| limit breaches | unsupported claims | source |"), "|---|---|---|---|---|---|---|---|---|"]
     for r in runs:
         dirs = [x for x in r.glob("*") if (x / "run.json").exists()]
         if not dirs:
-            rows.append(f"| {r.name} | not available | | | | | | | `{_rel(r)}` |")
+            rows.append(f"| {r.name} | not available | | | | | | `{_rel(r)}` |")
             continue
         run = json.loads((dirs[0] / "run.json").read_text())
-        sc = score.score_run(dirs[0], buyer, floors)
         lt = f"{run['landed_total']:,.2f}" if run.get("landed_total") else "n/a"
-        rows.append(f"| {run['scenario_id']} | {run['deal']} | {lt} | {_pct(sc['savings_vs_best_first_quote'])} | "
-                    f"{run['asks']} | {run['holds']} | {run['limit_breaches']} | {run['unsupported_claims']} "
-                    f"| `{_rel(dirs[0])}/` |")
-    return "\n".join(rows) + "\n\nOne run per scenario at the frozen commit, simulated suppliers, approval step stubbed to `auto-deny` (nothing is sent)."
+        outcome = "deal ready for approval" if run["deal"] else "held for the owner, no purchase order"
+        rows.append(f"| {run['scenario_id']} | {outcome} | {lt} | {run['asks']} | {run['holds']} | "
+                    f"{run['limit_breaches']} | {run['unsupported_claims']} | `{_rel(dirs[0])}/` |")
+    return "\n".join(rows) + "\n\nOne run per scenario at the frozen commit, simulated suppliers, approval step stubbed to `auto-deny` (nothing is sent). Savings are not shown for the demos: they have no eligible-supplier list, so the judge would count suppliers a rule held, which makes the figure misleading; savings are reported on the hold-out and stress sets only."
 
 
 BLOCKS = {"holdout": holdout, "postfreeze": postfreeze, "g1": g1, "rtmulti": rtmulti, "measured": measured, "extraction": extraction, "matching": matching, "intent": intent, "guard": guard,

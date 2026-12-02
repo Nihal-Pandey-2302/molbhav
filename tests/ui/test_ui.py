@@ -114,3 +114,17 @@ def test_spans_may_hold_markers_not_spans():
 
     q = {"spans": {"rate": {"msg_id": "m1", "start": 0, "end": 1, "text": "x"}, "_unverified": ["rate"]}}
     assert [s["msg_id"] for s in _spans(q)] == ["m1"] and _spans({"spans": {"_unverified": ["rate"]}}) == []
+
+
+def test_blocked_outbound_row_in_the_agents_shape(tmp_path):
+    import sqlite3
+
+    db, run, srv, base = _setup(tmp_path)
+    c = sqlite3.connect(db)
+    c.execute("update outbound set body=? where status='blocked'",
+              (json.dumps({"step": 3, "thread": "t1", "attempt": 1, "text": "bad draft",
+                           "failures": ["40000 has no record"]}),))
+    c.commit()
+    v = json.loads(urllib.request.urlopen(f"{base}/api/view?run={run}").read())
+    assert v["blocked"][0]["text"] == "bad draft" and v["blocked"][0]["claims"][0]["supported"] is False
+    srv.shutdown()

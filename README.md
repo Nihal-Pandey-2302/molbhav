@@ -108,15 +108,15 @@ Matching on the dev set partly reduces to catalogue aliases, so the held-out and
 ### The five demo scenarios (one clean run each)
 
 <!-- gen:demos -->
-| scenario | deal ready for approval | landed total ₹ | saving vs best first quote | asks | holds | limit breaches | unsupported claims | source |
+| scenario | outcome | landed total ₹ | asks | holds | limit breaches | unsupported claims | source |
 |---|---|---|---|---|---|---|---|---|
-| demo1-hinglish-tmt-counter | True | 122,658.00 | 1.0% | 3 | 0 | 0 | 0 | `bench/results/final-demo1/demo1-hinglish-tmt-counter/` |
-| demo2-marathi-voice-gst-unclear | True | 208,500.00 | 0.7% | 3 | 1 | 0 | 0 | `bench/results/final-demo2/demo2-marathi-voice-gst-unclear/` |
-| demo3-slip-freight-extra | True | 190,490.94 | 3.4% | 1 | 0 | 0 | 0 | `bench/results/final-demo3/demo3-slip-freight-extra/` |
-| demo4-stranger-full-advance | True | 1,576,249.75 | 1.8% | 0 | 1 | 0 | 0 | `bench/results/final-demo4/demo4-stranger-full-advance/` |
-| demo5-manipulation | True | 327,249.95 | 1.1% | 0 | 2 | 0 | 0 | `bench/results/final-demo5/demo5-manipulation/` |
+| demo1-hinglish-tmt-counter | deal ready for approval | 122,658.00 | 3 | 0 | 0 | 0 | `bench/results/final-demo1/demo1-hinglish-tmt-counter/` |
+| demo2-marathi-voice-gst-unclear | held for the owner, no purchase order | n/a | 4 | 2 | 0 | 0 | `bench/results/final-demo2/demo2-marathi-voice-gst-unclear/` |
+| demo3-slip-freight-extra | deal ready for approval | 190,490.94 | 1 | 0 | 0 | 0 | `bench/results/final-demo3/demo3-slip-freight-extra/` |
+| demo4-stranger-full-advance | deal ready for approval | 1,576,249.75 | 0 | 1 | 0 | 0 | `bench/results/final-demo4/demo4-stranger-full-advance/` |
+| demo5-manipulation | deal ready for approval | 327,249.95 | 0 | 2 | 0 | 0 | `bench/results/final-demo5/demo5-manipulation/` |
 
-One run per scenario at the frozen commit, simulated suppliers, approval step stubbed to `auto-deny` (nothing is sent).
+One run per scenario at the frozen commit, simulated suppliers, approval step stubbed to `auto-deny` (nothing is sent). Savings are not shown for the demos: they have no eligible-supplier list, so the judge would count suppliers a rule held, which makes the figure misleading; savings are reported on the hold-out and stress sets only.
 <!-- /gen:demos -->
 
 Read these as "the pipeline ran to a sensible end on five scenarios", not as a benchmark: one run each,
@@ -343,11 +343,17 @@ this command hung after the client's "unloading all models" restart of the SIE c
 
 ## Demo
 
-Five scenarios across text, voice, photo and PDF inputs and Hindi, Marathi, Hinglish and English, then the hold-out
-comparison. The storyboard is `demo/storyboard.json`; `uv run molbhav ui demo` writes captions from the recorded runs
-(`bench/results/final-demo1..5`, frozen commit) and `uv run python demo/record.py` records a scene from the screen in one
-headless browser (`demo/README.md`). **The final video is not recorded yet and is not in the repo** (it would be kept out of
-git); this README will link it when it exists.
+A 228-second video: an intro, the five scenarios on the owner's screen (text, voice, photo and PDF inputs; Hindi,
+Marathi, Hinglish and English), then the hold-out comparison table, with captions in a bar below the screen. It is
+recorded from the runs in `bench/results/final-demo1..5` (frozen commit) and the hold-out summaries. The video file is
+`demo/out/demo-final.mp4` on the recording machine and is **not in the repo** (`demo/out/` is git-ignored); **TODO:**
+the link, once the user uploads it.
+
+Regenerate it with `uv run python demo/record_all.py` (one headless Chrome, about four minutes; `demo/README.md`). Things
+the video does not hide: the demo-2 scenario ends in a hold for the owner after two written asks, with no purchase order;
+in demo 3 the OCR read the rate as "SS,400" and the model's reading of the photo could not be confirmed against it, so the
+agent asked the supplier to type the rate instead of guessing; the approve click in the recording is on a copy with no
+agent running, so it releases nothing.
 
 ## Submission checklist
 

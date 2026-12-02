@@ -32,3 +32,10 @@ headless Chrome at 5 frames a second, burns in the storyboard's captions with ff
 (about 45 s, git-ignored). It copies the run first, so the Approve click never touches the original, and no agent is running,
 so approving releases nothing (the video says so). It replays a finished run: threads are not shown arriving live.
 Final recordings follow the frozen runs.
+
+## Full recording
+
+`uv run python demo/record_all.py` records the whole storyboard to `demo/out/demo-final.mp4`: title cards, each case on
+the screen, the hold-out table, captions in a bar below. It captures exactly the planned frames per scene (5 a second), so
+the length is exactly the storyboard's seconds and captions stay aligned; it refuses to start if a run folder lacks
+`run.json`. Run it niced when someone is using the machine: `nice -n 19 uv run python demo/record_all.py`.

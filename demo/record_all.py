@@ -105,7 +105,6 @@ def main() -> int:
             raise SystemExit("browser did not start")
         cdp = Cdp(page["webSocketDebuggerUrl"])
         cdp.call("Emulation.setDeviceMetricsOverride", width=W, height=H, deviceScaleFactor=1, mobile=False)
-        t_video = time.time()
         for sc in sb["scenes"]:
             secs = sc["seconds"]
             events: list[tuple[float, str]] = []
@@ -139,19 +138,21 @@ def main() -> int:
                     "in bench/results/.</p>")
                 cdp.call("Page.navigate", url=title_page(tmp, sc["id"], body))
                 time.sleep(1)
-            t0 = time.time()
-            while (now := time.time() - t0) < secs:
+            # exactly secs * FPS frames per scene, timed by frame index, so the video is exactly the planned
+            # length and the captions (which assume the planned seconds) stay aligned however slow capture is
+            for k in range(secs * FPS):
+                now = k / FPS
                 while events and events[0][0] <= now:
                     cdp.call("Runtime.evaluate", expression=events.pop(0)[1])
                 shot = cdp.call("Page.captureScreenshot", format="jpeg", quality=72)
                 (frames / f"f{n:05d}.jpg").write_bytes(base64.b64decode(shot["data"]))
                 n += 1
-                time.sleep(max(0.0, (n / FPS) - (time.time() - t_video)))
+                time.sleep(0.08)
             if ui is not None:
                 ui.terminate()
                 ui.wait(timeout=10)
                 ui = None
-        fps = n / (time.time() - t_video)
+        fps = FPS
         srt = (tmp / "cap" / "captions.srt")
         subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-framerate", f"{fps:.3f}",
                         "-i", str(frames / "f%05d.jpg"), "-vf",
