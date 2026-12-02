@@ -306,3 +306,22 @@ def test_a_voice_reply_with_no_readable_price_at_all_also_asks_for_the_rate_in_w
     st, d, outs = step(st, Event("reply", m, [empty]), svc)
     assert d.action == "ask" and "unverified_rate" in d.rules and "text message" in outs[0].text
     assert st.threads["r-s1"].counters == 1  # no further counter on a stale price
+
+
+def test_no_decline_on_a_price_we_could_not_read():
+    """g11-demo2: S03 conceded by voice (413, 428 as words); we declined on the stale 500."""
+    st, svc = _setup()
+    for n in (1, 2, 3):  # three typed replies far above walk-away: three counters
+        st, d, _ = _reply(st, svc, _line(rate=90000.0, quote_line_id=f"q{n}"))
+        assert d.action == "counter"
+    m = InboundMessage("m9", "r-s1", "s1", "t", "voice", text="garbled", intent="other")
+    st, d, _outs = step(st, Event("reply", m, [_line(rate=None, rate_unit=None,
+                                                    quote_line_id="q9")]), svc)
+    th = st.threads["r-s1"]
+    # first unreadable voice reply asks once in writing; the next one must not decline either
+    assert d.action == "ask" and "unverified_rate" in d.rules
+    m2 = InboundMessage("m10", "r-s1", "s1", "t", "voice", text="garbled2", intent="other")
+    st, d2, outs2 = step(st, Event("reply", m2, [_line(rate=None, rate_unit=None,
+                                                       quote_line_id="q10")]), svc)
+    assert d2.action == "hold" and "owner decides" in d2.reason
+    assert th.status == "handed_to_owner" and not any(o.purpose == "decline" for o in outs2)

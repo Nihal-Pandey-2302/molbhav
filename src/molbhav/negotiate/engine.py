@@ -193,6 +193,8 @@ def _step(state: State, event: Event, svc: Services):
 
     line = _pick_line(event.lines, req.sku)
     unverified = list(line.spans.pop("_unverified", [])) if line is not None else []
+    if line is not None:
+        th.unread_price = m.kind != "text" and ("rate" in unverified or line.rate is None)
     if (line is not None and m.kind != "text" and ("rate" in unverified or line.rate is None)
             and th.quote is not None
             and th.quote.rate is not None and not th.asked.get("written_rate")):
@@ -292,6 +294,13 @@ def _step(state: State, event: Event, svc: Services):
             return _accept_or_standby(state, th, svc,
                                       f"after {th.counters} counters, landed {total:,.2f} "
                            f"is within walk-away {limits.walk_away:,.2f}")
+        if th.unread_price:
+            # do not decline on a price we could not read: their last voice note may have conceded
+            th.status = "handed_to_owner"
+            return state, _record(state, th, Decision(
+                th.thread_id, "hold", "their latest voice/photo reply carried a price we could not "
+                "read, so the quote on record may be stale; the owner decides", ["unverified_rate"],
+                ql)), []
         th.status = "declined"
         facts = {"item": item.name}
         out = [_out(state, th, "decline", facts, svc)]
