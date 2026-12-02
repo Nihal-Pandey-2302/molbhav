@@ -1,0 +1,7 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "g3-no_sie-S03", "supplier": "S03", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya rate, rate ka unit, item aur size text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["delivery_date_from_need_by", "implausible_rate", "unmatched_item"]}
+{"step": 5, "thread": "g3-no_sie-S04", "supplier": "S04", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya freight text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["unknown_field"]}
+{"step": 6, "thread": "g3-no_sie-S10", "supplier": "S10", "action": "counter", "reason": "their landed 378.10 > target 409.00; offer 1 of 3 at landed 362.98 = Rs 364.79 per bag", "rules": ["qty_from_enquiry", "open_below_quote"]}
+{"step": 7, "thread": "g3-no_sie-S03", "supplier": "S03", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 8, "thread": "g3-no_sie-S04", "supplier": "S04", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["unknown_field"]}
+{"step": 9, "thread": "g3-no_sie-S10", "supplier": "S10", "action": "accept_pending_approval", "reason": "landed 373.12 is within target 409.00", "rules": []}

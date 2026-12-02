@@ -160,6 +160,18 @@ def _g3_failures(a) -> int:
     return 0
 
 
+def _g3_compare(a) -> int:
+    from molbhav.eval import g3, run
+
+    out = run.RESULTS / "g3-compare"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "SUMMARY.md").write_text(
+        g3.compare_table({"full": "g3-full", "baseline": "g3-baseline", "no_sie": "g3-no_sie"})
+    )
+    print(f"wrote {out / 'SUMMARY.md'}")
+    return 0
+
+
 def register(sub) -> None:
     p = sub.add_parser("eval", help="benchmark runs, scoring and spend")
     s = p.add_subparsers(dest="eval_cmd", required=True)
@@ -208,6 +220,8 @@ def register(sub) -> None:
     gf = s.add_parser("g3-failures", help="failure list for a scored run")
     gf.add_argument("run_id")
     gf.set_defaults(func=_g3_failures)
+    gc = s.add_parser("g3-compare", help="hold-out table, both judges, all configs")
+    gc.set_defaults(func=_g3_compare)
     sc = s.add_parser("score", help="regenerate SUMMARY.md for a run id")
     sc.add_argument("run_id")
     sc.set_defaults(func=_score)

@@ -1,0 +1,59 @@
+{
+  "po_id": "g3-no_sie-po1",
+  "supplier_id": "S06",
+  "lines": [
+    {
+      "sku": "TMT-12-FE500D",
+      "qty": 2,
+      "unit": "tonne",
+      "rate": 48050.0,
+      "supplier_rate": 56699,
+      "rate_unit": "tonne",
+      "landed_per_unit": 56775.54,
+      "landed_total": 113551.08,
+      "trail": [
+        "rate 56699.00 per tonne",
+        "GST 18% included: base 56699.00 / 1.18 = 48050.00; gst 8649.00",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 48050.00 + 8649.00 + 0 + 0 = 56699.00",
+        "advance 30% paid 9 days early: 56699.00 x 0.3 x 0.015 x 9/30 = 76.54",
+        "landed = 56699.00 + (76.54) = 56775.54"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S06-TMT-12-FE500D-r3-q1",
+        "supplier_id": "S06",
+        "raw_item": "TMT bar 12 mm Fe500D",
+        "sku": "TMT-12-FE500D",
+        "match_score": null,
+        "match_margin": null,
+        "qty": 2,
+        "qty_unit": "tonne",
+        "rate": 56699,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 30,
+        "credit_days": 0,
+        "delivery_date": "2026-12-11",
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 113551.08,
+  "advance_pct": 30,
+  "credit_days": 0,
+  "delivery_date": "2026-12-11",
+  "status": "awaiting_approval",
+  "alternatives": []
+}

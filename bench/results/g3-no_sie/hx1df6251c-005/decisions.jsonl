@@ -1,0 +1,10 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "g3-no_sie-S01", "supplier": "S01", "action": "counter", "reason": "their landed 1,165,393.50 > target 65,450.00; offer 1 of 3 at landed 62,832.00 = Rs 3,331.93 per tonne", "rules": ["qty_from_enquiry", "above_walk_away"]}
+{"step": 5, "thread": "g3-no_sie-S06", "supplier": "S06", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya freight amount text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["qty_from_enquiry", "delivery_date_from_need_by", "unknown_field"]}
+{"step": 6, "thread": "g3-no_sie-S10", "supplier": "S10", "action": "hold", "reason": "order of about Rs 303,972 is large and this supplier has 0 past orders (minimum 2)", "rules": ["min_history_large_order"]}
+{"step": 7, "thread": "g3-no_sie-S01", "supplier": "S01", "action": "counter", "reason": "their landed 1,165,393.50 > target 65,450.00; offer 2 of 3 at landed 65,450.00 = Rs 3,470.76 per tonne", "rules": ["above_walk_away"]}
+{"step": 8, "thread": "g3-no_sie-S06", "supplier": "S06", "action": "counter", "reason": "their landed 1,123,664.90 > target 65,450.00; offer 1 of 3 at landed 62,832.00 = Rs 3,291.96 per tonne", "rules": ["above_walk_away"]}
+{"step": 9, "thread": "g3-no_sie-S01", "supplier": "S01", "action": "counter", "reason": "their landed 1,165,393.50 > target 65,450.00; offer 3 of 3 at landed 67,800.00 = Rs 3,595.38 per tonne", "rules": ["above_walk_away"]}
+{"step": 10, "thread": "g3-no_sie-S06", "supplier": "S06", "action": "counter", "reason": "their landed 1,123,664.90 > target 65,450.00; offer 2 of 3 at landed 65,450.00 = Rs 3,429.56 per tonne", "rules": ["above_walk_away"]}
+{"step": 11, "thread": "g3-no_sie-S01", "supplier": "S01", "action": "decline", "reason": "landed 1,165,393.50 stays above walk-away 70,150.00 after 3 counters", "rules": ["above_walk_away", "above_walk_away"]}
+{"step": 12, "thread": "g3-no_sie-S06", "supplier": "S06", "action": "decline", "reason": "supplier refused", "rules": ["supplier_refused"]}

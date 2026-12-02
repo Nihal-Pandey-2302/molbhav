@@ -1,0 +1,59 @@
+{
+  "po_id": "g3-no_sie-po1",
+  "supplier_id": "S02",
+  "lines": [
+    {
+      "sku": "TMT-16-FE500D",
+      "qty": 8,
+      "unit": "tonne",
+      "rate": 47900.0,
+      "supplier_rate": 56522,
+      "rate_unit": "tonne",
+      "landed_per_unit": 56324.17,
+      "landed_total": 450593.36,
+      "trail": [
+        "rate 56522.00 per tonne",
+        "GST 18% included: base 56522.00 / 1.18 = 47900.00; gst 8622.00",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 47900.00 + 8622.00 + 0 + 0 = 56522.00",
+        "credit 7 days on balance: -(56522.00 x 1 x 0.015 x 7/30) = -197.83",
+        "landed = 56522.00 + (-197.83) = 56324.17"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S02-TMT-16-FE500D-r2-q1",
+        "supplier_id": "S02",
+        "raw_item": "TMT bar 16 mm FeSOOD",
+        "sku": "TMT-16-FE500D",
+        "match_score": null,
+        "match_margin": null,
+        "qty": 8,
+        "qty_unit": "tonne",
+        "rate": 56522,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 7,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 450593.36,
+  "advance_pct": 0.0,
+  "credit_days": 7,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}
