@@ -11,11 +11,10 @@ dist/
 
 # large or regenerable data (small results and manifests stay tracked)
 archive-cache/
-bench/cache/
+bench/cache/*
+!bench/cache/reads/
 bench/*.sqlite
 bench/*.sqlite-*
 bench/holdout-seed*
 world/cache/
 
-# hold-out stays out of git until after the freeze run (only eval reads it)
-bench/holdout/
