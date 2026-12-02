@@ -172,6 +172,18 @@ def _g3_compare(a) -> int:
     return 0
 
 
+def _infra_scan(a) -> int:
+    from molbhav.eval import infra, run
+
+    runs = a.run_ids or infra.all_runs()
+    md, n = infra.report(runs)
+    out = run.RESULTS / "infra-scan"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "SUMMARY.md").write_text(md)
+    print(f"{n} infra-affected scenarios; wrote {out / 'SUMMARY.md'}")
+    return 1 if n else 0
+
+
 def register(sub) -> None:
     p = sub.add_parser("eval", help="benchmark runs, scoring and spend")
     s = p.add_subparsers(dest="eval_cmd", required=True)
@@ -222,6 +234,9 @@ def register(sub) -> None:
     gf.set_defaults(func=_g3_failures)
     gc = s.add_parser("g3-compare", help="hold-out table, both judges, all configs")
     gc.set_defaults(func=_g3_compare)
+    isc = s.add_parser("infra-scan", help="which runs were hurt by SIE/read-cache failures")
+    isc.add_argument("run_ids", nargs="*", help="default: every run under bench/results")
+    isc.set_defaults(func=_infra_scan)
     sc = s.add_parser("score", help="regenerate SUMMARY.md for a run id")
     sc.add_argument("run_id")
     sc.set_defaults(func=_score)
