@@ -236,28 +236,39 @@ def run_g3(
 
 
 def build_holdout(
-    n: int,
-    generator: list[str],
+    parts: list[tuple[list[str], int]],
     root: Path = ROOT,
     spare: int = 8,
     seed_path: Path = freeze.SEED_PATH,
     runner=subprocess.run,
 ) -> dict:
-    """Generate n + spare scenarios from the secret seed, drop any that duplicate a dev scenario
-    (same requirement text, or same order, suppliers and replies), keep the first n."""
+    """Generate each (generator command, n) part from the secret seed into bench/holdout, drop any
+    scenario that duplicates a dev scenario (same requirement text, or same order, suppliers and
+    replies), keep the first n of each part. Parts must use different `--prefix`es."""
     import shutil
 
     ho = root / "bench" / "holdout"
     if holdout_ids(ho):
         raise FileExistsError(f"{ho} already has scenarios; the hold-out is generated once")
-    freeze.generate_holdout(generator, n + spare, ho, seed_path, runner)
-    dupes = holdout_dupes(ho, root / "world" / "scenarios")
-    bad = {d.split(" ")[0] for d in dupes}
-    keep = [i for i in holdout_ids(ho) if i not in bad][:n]
-    for i in holdout_ids(ho):
-        if i not in keep:
-            shutil.rmtree(ho / i)
-            (ho / "_hidden_expected" / f"{i}.json").unlink(missing_ok=True)
-    if len(keep) < n:
-        raise RuntimeError(f"only {len(keep)} non-duplicate scenarios; raise `spare`")
-    return {"kept": len(keep), "dropped_duplicates": sorted(bad), "dir": str(ho)}
+    kept_all: list[str] = []
+    dropped: list[str] = []
+    for cmd, n in parts:
+        before = set(holdout_ids(ho))
+        freeze.generate_holdout(cmd, n + spare, ho, seed_path, runner)
+        new = [i for i in holdout_ids(ho) if i not in before]
+        bad = {d.split(" ")[0] for d in holdout_dupes(ho, root / "world" / "scenarios")} & set(new)
+        keep = [i for i in new if i not in bad][:n]
+        for i in new:
+            if i not in keep:
+                shutil.rmtree(ho / i)
+                (ho / "_hidden_expected" / f"{i}.json").unlink(missing_ok=True)
+        if len(keep) < n:
+            raise RuntimeError(f"only {len(keep)} of {n} non-duplicate scenarios; raise `spare`")
+        kept_all += keep
+        dropped += sorted(bad)
+    return {
+        "kept": len(kept_all),
+        "per_part": [n for _, n in parts],
+        "dropped_duplicates": dropped,
+        "dir": str(ho),
+    }

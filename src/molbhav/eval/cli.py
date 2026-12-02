@@ -84,7 +84,12 @@ def _freeze(a) -> int:
     elif a.action == "holdout":
         from molbhav.eval import g3
 
-        print(json.dumps(g3.build_holdout(a.n, a.generator.split())))
+        gen = a.generator.split()
+        parts = [
+            ([*gen, "--stress", "--prefix", "s"], a.stress),
+            ([*gen, "--negotiation", "--prefix", "h"], a.n),
+        ]
+        print(json.dumps(g3.build_holdout([x for x in parts if x[1] > 0])))
     return 0
 
 
@@ -166,7 +171,8 @@ def register(sub) -> None:
     fz.add_argument("action", choices=["init-seed", "freeze", "verify", "amend", "holdout"])
     fz.add_argument("--reason", default="")
     fz.add_argument("--allow-dirty", action="store_true")
-    fz.add_argument("--n", type=int, default=20)
+    fz.add_argument("--n", type=int, default=10, help="benign negotiation scenarios (holdout)")
+    fz.add_argument("--stress", type=int, default=20, help="stress scenarios (holdout)")
     fz.add_argument("--generator", default="molbhav world generate")
     fz.set_defaults(func=_freeze)
     cc = s.add_parser("cleanclone", help="E7: clone, follow README.md, run demo scenarios")
