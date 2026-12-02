@@ -5,6 +5,7 @@ from molbhav.sim.supplier import numbers_in
 
 PERSONAS = ["firm", "chatty", "slow", "pushy", "evasive_gst", "manipulative"]
 import importlib.util
+import itertools
 
 import pytest
 
@@ -244,3 +245,49 @@ def test_text_path_never_imports_piper(monkeypatch):
     sv = Supplier.from_world("S03", "CEM-ULTRATECH-PPC")  # a voice supplier asked in writing
     r2 = sv.reply([{"role": "buyer", "text": "Please send the rate in writing."}])
     assert r2.kind == "text"
+
+
+def test_regression_g12_demo2_quantity_is_not_a_price_and_written_rate_is_current():
+    """bench/results/g12-demo2: the enquiry said '500 bag ... 2026-12-11'; the simulator read 500 as
+    the buyer's offer, 'agreed' at 500 and then typed 'final rate 500' while its voice notes
+    later conceded to about 413 and 428. A written rate must be its current offer."""
+    from molbhav.contracts import OutboundMessage
+    from molbhav.sim.supplier import _price_numbers
+    from molbhav.world.runtime import load_scenario
+
+    assert _price_numbers("500 bag UltraTech PPC, 2026-12-11, 18% GST") == []
+    assert _price_numbers("Rs 420 bag") == [420.0]
+    sim = load_scenario("demo2-marathi-voice-gst-unclear")["sims"]["S03"]
+
+    def out(t):
+        return OutboundMessage(out_id="o", thread_id="T", supplier_id="S03", lang="mr", text=t,
+                               purpose="ask")
+
+    enquiry = ("नमस्कार, मला Hadapsar site येथे 2026-12-11 पर्यंत 500 bag UltraTech PPC cement 50 kg "
+               "bag हवे आहे. कृपया प्रति युनिट दर, GST धरून आहे की वेगळा, भाडे, लोडिंग चार्ज कळवा.")
+    first = sim.reply(out(enquiry), "2026-12-02T10:00:00+05:30")
+    assert first.kind == "voice"  # the scripted voice note
+    ask = "तुमचा मागील मेसेज मला नीट समजला नाही. कृपया हे टेक्स्ट मेसेजमध्ये लिहून पाठवा: दर काय आहे?"
+    typed = sim.reply(out(ask), "2026-12-02T10:30:00+05:30")
+    assert typed.kind == "text"
+    price0 = next(n for n in numbers_in(typed.raw_text) if n > 300)
+    assert 405 <= price0 <= 421, typed.raw_text  # its own quote (420 incl GST), not 500
+    prices = [price0]
+    for offer in ("396.47", "412.99", "427.99"):
+        msg = (f"नमस्कार दादा, UltraTech PPC साठी आमचा प्रस्ताव Rs {offer} per bag आहे. "
+               "कृपया लिहून पाठवा.")
+        r = sim.reply(out(msg), "2026-12-02T11:00:00+05:30")
+        assert r.kind == "text"  # asked to write it
+        prices.append(next(n for n in numbers_in(r.raw_text) if n > 300))
+    assert all(a >= b for a, b in itertools.pairwise(prices)), prices  # offers never go back up
+    assert min(prices) >= 405  # and never under its floor
+
+
+def test_agreement_is_never_above_the_suppliers_own_price_and_does_not_linger():
+    s = mk("chatty", "en")
+    t = [{"role": "buyer", "text": "rate?"}, {"role": "supplier", "text": "x"},
+         {"role": "buyer", "text": "We accept Rs 60,000 for 12 mm."}]
+    assert _first_rate(s.reply(t)) == 57000  # sells at its own price, not above it
+    t += [{"role": "supplier", "text": "x"},
+          {"role": "buyer", "text": "Our offer is Rs 54,500. Can you do this?"}]
+    assert _first_rate(s.reply(t)) < 57000  # the earlier acceptance did not stick

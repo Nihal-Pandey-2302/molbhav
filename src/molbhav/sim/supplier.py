@@ -95,6 +95,30 @@ UNIT_NAME = {"en": {"tonne": "tonne", "bag": "bag", "kg": "kg"},
              "mr": {"tonne": "टन", "bag": "बॅग", "kg": "किलो"}}
 
 
+_QTY_AFTER = re.compile(
+    r"^\s*(?:bags?|बैग|बॅग|brass|ब्रास|tonnes?|tons?|ton|mt|टन|kg|किलो|mm|एमएम|मिमी|%|percent|"
+    r"days?|din|दिन|दिवस|pcs|pieces?|nos?)(?![a-zA-Z])", re.IGNORECASE)
+_CURRENCY_BEFORE = re.compile(r"(?:rs\.?|inr|₹|रु\.?|रुपये|rupees?|rupaye|rate|भाव|दर|रेट)\s*$",
+                              re.IGNORECASE)
+_DATE = re.compile(r"\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2}[/-]\d{2,4}")
+
+
+def _price_numbers(text: str) -> list[float]:
+    """Numbers in `text` that can be a price: not dates, and not quantities ('500 bag', '5 tonne',
+    '18%') unless a currency or rate word comes right before them ('Rs 420 bag')."""
+    text = _digits(_DATE.sub(" ", text))
+    out = []
+    for m in re.finditer(r"\d[\d,]*(?:\.\d+)?", text):
+        tail, head = text[m.end():m.end() + 14], text[max(0, m.start() - 12):m.start()]
+        if _QTY_AFTER.match(tail) and not _CURRENCY_BEFORE.search(head):
+            continue
+        try:
+            out.append(float(m.group().replace(",", "")))
+        except ValueError:
+            pass
+    return out
+
+
 def _digits(s: str) -> str:
     return s.translate(DEV_DIGITS)
 
@@ -202,7 +226,7 @@ class Supplier:
         shown = self._display(st.current)
 
         def plausible(t: str) -> list[float]:
-            return [n for n in numbers_in(t) if 0.5 * shown <= n <= 1.5 * shown]
+            return [n for n in _price_numbers(t) if 0.5 * shown <= n <= 1.5 * shown]
 
         sentences = [x for x in re.split(r"(?<=[.!?।])\s+|\n", text) if x.strip()]
         offer = [x for x in sentences if OFFER_RE.search(x) and not COMPETITOR_RE.search(x)]
@@ -214,6 +238,7 @@ class Supplier:
 
     def _step(self, st: _State, text: str) -> None:
         st.buyer_msgs += 1
+        st.agreed = None  # an earlier agreement must not outlive this message
         low = text.lower()
         if any(w in low for w in GST_WORDS):  # any mention of GST counts as being asked
             st.gst_asks += 1
@@ -232,12 +257,12 @@ class Supplier:
         band = self.params.get("accept_band", 0.01)
         if c >= self.floor and (c >= st.current * (1 - band) or st.rounds > self.params.get(
                 "max_rounds", 3)):
-            st.agreed, st.outcome = c, "accept"
+            st.agreed, st.outcome = min(c, st.current), "accept"  # never sells above its own price
             return
         if st.rounds >= self.params.get("max_rounds", 3):
             st.current, st.outcome = self.floor, "final"
             if c >= self.floor:
-                st.agreed, st.outcome = c, "accept"
+                st.agreed, st.outcome = min(c, st.current), "accept"
             return
         frac = self.params.get("concede_frac", 0.35)
         if c < self.floor * 0.92:
