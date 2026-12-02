@@ -1,0 +1,4 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "g1-pin-full-S01", "supplier": "S01", "action": "counter", "reason": "their landed 65,467.28 > target 64,200.00; offer 1 of 3 at landed 61,632.00 = Rs 52,625.19 per tonne", "rules": ["qty_from_enquiry"]}
+{"step": 4, "thread": "g1-pin-full-S05", "supplier": "S05", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya rate, rate ka unit, GST included ya extra, freight text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["unknown_field"]}
+{"step": 5, "thread": "g1-pin-full-S01", "supplier": "S01", "action": "accept_pending_approval", "reason": "landed 64,179.02 is within target 64,200.00", "rules": []}

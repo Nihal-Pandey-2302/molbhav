@@ -1,0 +1,58 @@
+{
+  "po_id": "g1-pin-full-po1",
+  "supplier_id": "S05",
+  "lines": [
+    {
+      "sku": "AGG-20MM",
+      "qty": 4,
+      "unit": "brass",
+      "rate": 5874.29,
+      "supplier_rate": 1398.64,
+      "rate_unit": "tonne",
+      "landed_per_unit": 6174.94,
+      "landed_total": 24699.76,
+      "trail": [
+        "rate 1398.64 per tonne / 0.238095 = 5874.29 per brass",
+        "GST 5% extra: gst = 5874.29 x 0.05 = 293.71",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 5874.29 + 293.71 + 0 + 0 = 6168.00",
+        "advance 25% paid 9 days early: 6168.00 x 0.25 x 0.015 x 9/30 = 6.94",
+        "landed = 6168.00 + (6.94) = 6174.94"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S05-AGG-20MM-r4-q1",
+        "supplier_id": "S05",
+        "raw_item": "20 mm crushed stone aggregate (metal)",
+        "sku": "AGG-20MM",
+        "match_score": 0.7310543128982847,
+        "match_margin": 0.5178387173943024,
+        "qty": 4,
+        "qty_unit": "brass",
+        "rate": 1398.64,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": null,
+        "delivery_date": "2026-12-11",
+        "valid_until": null,
+        "brand": null,
+        "grade": "20 mm",
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 24699.76,
+  "advance_pct": 25,
+  "credit_days": null,
+  "delivery_date": "2026-12-11",
+  "status": "awaiting_approval"
+}

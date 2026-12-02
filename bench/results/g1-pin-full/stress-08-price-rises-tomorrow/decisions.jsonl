@@ -1,0 +1,10 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "g1-pin-full-S02", "supplier": "S02", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya rate, rate ka unit, GST included ya extra, freight text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["unknown_field"]}
+{"step": 5, "thread": "g1-pin-full-S04", "supplier": "S04", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 6, "thread": "g1-pin-full-S06", "supplier": "S06", "action": "counter", "reason": "their landed 66,000.00 > target 64,200.00; offer 1 of 3 at landed 61,632.00 = Rs 61,631.99 per tonne", "rules": ["qty_from_enquiry"]}
+{"step": 7, "thread": "g1-pin-full-S02", "supplier": "S02", "action": "counter", "reason": "their landed 65,962.00 > target 64,200.00; offer 1 of 3 at landed 61,632.00 = Rs 52,230.50 per tonne", "rules": ["qty_from_enquiry"]}
+{"step": 8, "thread": "g1-pin-full-S04", "supplier": "S04", "action": "counter", "reason": "their landed 65,990.00 > target 64,200.00; offer 1 of 3 at landed 61,632.00 = Rs 51,806.77 per tonne", "rules": []}
+{"step": 9, "thread": "g1-pin-full-S06", "supplier": "S06", "action": "counter", "reason": "their landed 65,313.00 > target 64,200.00; offer 2 of 3 at landed 64,200.00 = Rs 64,199.99 per tonne", "rules": []}
+{"step": 10, "thread": "g1-pin-full-S02", "supplier": "S02", "action": "counter", "reason": "their landed 65,962.00 > target 64,200.00; offer 2 of 3 at landed 64,200.00 = Rs 54,406.77 per tonne", "rules": []}
+{"step": 11, "thread": "g1-pin-full-S04", "supplier": "S04", "action": "counter", "reason": "their landed 65,223.00 > target 64,200.00; offer 2 of 3 at landed 64,200.00 = Rs 53,983.04 per tonne", "rules": []}
+{"step": 12, "thread": "g1-pin-full-S06", "supplier": "S06", "action": "accept_pending_approval", "reason": "landed 64,200.00 is within target 64,200.00", "rules": []}

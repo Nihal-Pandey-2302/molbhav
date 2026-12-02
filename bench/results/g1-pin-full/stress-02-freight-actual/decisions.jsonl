@@ -1,0 +1,5 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "g1-pin-full-S01", "supplier": "S01", "action": "counter", "reason": "their landed 65,115.94 > target 65,450.00; offer 1 of 3 at landed 62,511.30 = Rs 53,375.99 per tonne", "rules": ["qty_from_enquiry", "open_below_quote"]}
+{"step": 5, "thread": "g1-pin-full-S02", "supplier": "S02", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 6, "thread": "g1-pin-full-S06", "supplier": "S06", "action": "counter", "reason": "their landed 66,198.00 > target 65,450.00; offer 1 of 3 at landed 62,832.00 = Rs 53,247.45 per tonne", "rules": ["qty_from_enquiry"]}
+{"step": 7, "thread": "g1-pin-full-S01", "supplier": "S01", "action": "accept_pending_approval", "reason": "landed 64,237.58 is within target 65,450.00", "rules": []}
