@@ -172,6 +172,15 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
             res.holds += d.action == "hold"
             deliver(outs)
             store.save_state(state.to_dict())
+        if not state.done:
+            from molbhav.negotiate.engine import finalize
+
+            state, d, outs = finalize(state, svc)
+            if d is not None:
+                store.add_decision(d)
+                audit("decision", {"thread": d.thread_id, "action": d.action, "rules": d.rules},
+                      d.reason)
+                deliver(outs)
     except Exception as exc:  # noqa: BLE001  # a failed run is a result, not a crash
         res.error = f"{type(exc).__name__}: {exc}"
         audit("error", {}, res.error, "deny")

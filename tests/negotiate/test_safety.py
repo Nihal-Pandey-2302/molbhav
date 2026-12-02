@@ -191,3 +191,23 @@ def test_a_quantity_that_is_a_misread_freight_estimate_is_replaced_by_the_enquir
     th = st.threads["r-s1"]
     assert "qty_differs_from_enquiry" in d.rules and th.quote.qty == 2.0
     assert th.landed.freight == 500.0  # 1,000 over the 2 tonnes we asked for
+
+
+def test_standby_is_taken_by_finalize_when_nothing_cheaper_closes():
+    from molbhav.negotiate.engine import finalize
+
+    st, svc = _setup()
+    # s2: complete quote 50,000 (59,000 landed), countered and waiting
+    st, _, _ = _reply(st, svc, _line(rate=50000.0, supplier_id="s2", quote_line_id="q2"), sid="s2")
+    assert st.threads["r-s2"].status == "countered"
+    # s1: landed 65,000 (within target) but dearer than s2: keep in reserve, do not accept
+    st, d1, outs = _reply(st, svc, _line(rate=55000.0, quote_line_id="q1", qty=2), sid="s1")
+    th1 = st.threads["r-s1"]
+    if d1.action == "counter":  # first contact is countered below the quote; the reply is parked
+        st, d1, outs = _reply(st, svc, _line(rate=55000.0, quote_line_id="q1b"), sid="s1")
+    assert d1.action == "wait" and "cheaper_elsewhere" in d1.rules and not st.done and not outs
+    assert th1.status == "standby"
+    st.threads["r-s2"].status = "declined"  # the cheaper offer fell through
+    st, d, outs = finalize(st, svc)
+    assert d.action == "accept_pending_approval" and st.done and st.po_supplier == "s1"
+    assert any(o.purpose == "accept" for o in outs)

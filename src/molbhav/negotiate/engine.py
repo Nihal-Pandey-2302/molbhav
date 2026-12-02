@@ -275,10 +275,12 @@ def _step(state: State, event: Event, svc: Services):
             # and take their price if they will not move (the next reply is then accepted)
             return _counter(state, th, svc, item, limits, ids + ["open_below_quote"], ql,
                             offer_landed=round(total * 0.96, 2))
-        return _accept(state, th, svc, f"landed {total:,.2f} is within target {limits.target:,.2f}")
+        return _accept_or_standby(state, th, svc,
+                                  f"landed {total:,.2f} is within target {limits.target:,.2f}")
     if th.counters >= MAX_COUNTERS:
         if total <= limits.walk_away:
-            return _accept(state, th, svc, f"after {th.counters} counters, landed {total:,.2f} "
+            return _accept_or_standby(state, th, svc,
+                                      f"after {th.counters} counters, landed {total:,.2f} "
                            f"is within walk-away {limits.walk_away:,.2f}")
         th.status = "declined"
         facts = {"item": item.name}
@@ -479,6 +481,43 @@ def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
                  f"{MAX_COUNTERS} at landed {offer_landed:,.2f} = {_fmt_rate(rate, unit)}",
                  ids, ql)
     return state, _record(state, th, d), out
+
+
+def _cheaper_elsewhere(state: State, th: Thread) -> Thread | None:
+    """Another live thread with a firm, complete, lower landed price than this one."""
+    mine = th.landed.total if th.landed else None
+    live = [t for t in state.threads.values()
+            if t is not th and t.landed and t.landed.complete and not t.lower_bound
+            and t.status not in {"declined", "held", "handed_to_owner", "standby", "deal_ready"}
+            and mine is not None and t.landed.total < mine - 0.01]
+    return min(live, key=lambda t: t.landed.total) if live else None
+
+
+def _accept_or_standby(state, th, svc, why):
+    """Do not commit to the first supplier inside the limits while a cheaper one is still being
+    negotiated: park this one; `finalize` takes the best parked quote if nothing better lands."""
+    better = _cheaper_elsewhere(state, th)
+    if better is None:
+        return _accept(state, th, svc, why)
+    th.status = "standby"
+    d = Decision(th.thread_id, "wait",
+                 f"{why}; but {better.supplier_id} is cheaper "
+                 f"({better.landed.total:,.2f}) and still in play: this quote is kept in reserve",
+                 ["cheaper_elsewhere"], [th.quote.quote_line_id])
+    return state, _record(state, th, d), []
+
+
+def finalize(state: State, svc: Services):
+    """No supplier closed: take the best quote kept in reserve, if any."""
+    if state.done:
+        return state, None, []
+    parked = [t for t in state.threads.values() if t.status == "standby" and t.landed]
+    if not parked:
+        return state, None, []
+    best = min(parked, key=lambda t: t.landed.total)
+    state.step += 1
+    return _accept(state, best, svc, f"the cheaper offers did not close; best remaining quote "
+                   f"{best.landed.total:,.2f}")
 
 
 def _accept(state, th, svc, why):
