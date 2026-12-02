@@ -203,8 +203,8 @@ def proof() -> str:
                 f"against the best first quote were small for both ({_pct(f['mean_savings_vs_best_first_quote'])} and "
                 f"{_pct(b['mean_savings_vs_best_first_quote'])}); limit breaches {f['limit_breaches']} and "
                 f"{b['limit_breaches']}; unsupported claims {f['unsupported_claims']} for Molbhav (competitor-price "
-                f"statements that missed a footnote charge, detailed below) and {b['unsupported_claims']} for the "
-                f"baseline. n={f['n']}, no significance test. Development stress results (12 scenarios) are below the "
+                f"statements that missed a footnote charge, detailed below) and {b['unsupported_claims']} flagged for the "
+                f"baseline, which is a judge false positive (\"4 tonne (not 4 kg)\" read as a quantity claim). n={f['n']}, no significance test. Development stress results (12 scenarios) are below the "
                 f"hold-out section. Numbers: bench/results/g3-*/summary.json.")
     return _proof_dev()
 
@@ -265,8 +265,9 @@ def holdout() -> str:
         + (" Each side had one limit breach, of different kinds: Molbhav accepted a brass-item price above its "
            "walk-away after undercounting freight at actual; the baseline accepted an ineligible supplier, which "
            "Molbhav's rules layer prevents." if both1 else "")
-        + f" The baseline's {b['unsupported_claims']} flagged claim is a judge false positive (\"4 tonne (not 4 kg)\"), "
-        f"noted and not corrected. **n={f['n']}, one run each, no significance test.** Sources: "
+        + f" The baseline's {b['unsupported_claims']} flagged claim is a judge false positive (\"4 tonne (not 4 kg)\" "
+        f"flagged as a quantity claim, per eval and `coord/DECISIONS.md` 18:30), noted and not corrected, so the "
+        f"table's 1 under the baseline is not a claim it got wrong. **n={f['n']}, one run each, no significance test.** Sources: "
         + ", ".join(f"`{_rel(d / 'SUMMARY.md')}`" for c, d in HOLD.items() if _hold(c)) + ".")
 
 
