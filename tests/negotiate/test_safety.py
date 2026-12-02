@@ -399,3 +399,81 @@ def test_accepting_after_an_unread_voice_reply_tells_the_owner():
                                                     quote_line_id="q3")]), svc)
     if d3.action == "accept_pending_approval":
         assert "latest_voice_unread" in d3.rules and "owner must confirm" in d3.reason
+
+
+# ---- post-freeze: a rate grounded only by an OCR confusable ("SS,400" for 55,400)
+L15 = "Shree Ganesh Steel TMT 12mm Fe500D SS,400 / ton GST 18% extra freight extra (Hadapsar site)"
+
+
+def _blurry_line(rate=50000.0, n=1, sid="s2"):
+    ln = _line(rate=rate, quote_line_id=f"qb{n}", supplier_id=sid)
+    ln.spans["_confusable"] = {"fields": ["rate"]}
+    return ln
+
+
+def test_ocr_confusable_value_is_kept_for_ranking_but_flagged():
+    from molbhav.negotiate.frontier_intake import FrontierIntake
+    from molbhav.negotiate.grounded_intake import GroundedIntake
+
+    world, _, _ = stub_world()
+    row = {"raw_item": "TMT 12mm", "rate": 55400, "rate_unit": "tonne", "gst_included": False,
+           "freight": "extra_actual"}
+    sie = QuoteLine("sq", "s", "x", rate=55400.0, rate_unit="tonne", gst_included=False,
+                    freight="extra_actual")
+
+    class F:
+        def complete(self, system, messages, images=None):
+            from molbhav.agent.llm import Reply
+            return Reply(json.dumps({"intent": "quote", "lines": [row]}), 1, 1)
+
+    class S:
+        def read(self, m):
+            return m
+
+        def extract(self, m):
+            return [sie]
+
+    gi = GroundedIntake(S(), FrontierIntake(F(), world.catalogue))
+    m = InboundMessage("m", "t", "s", "t", "photo", raw_path="/x/L15.jpg", text=L15)
+    ln = gi.extract(m)[0]
+    assert ln.rate == 55400.0 and ln.spans["_confusable"] == {"fields": ["rate"]}
+    v = InboundMessage("m2", "t", "s", "t", "voice", raw_path="/x/a.ogg", text=L15)
+
+    class S0(S):
+        def extract(self, m):
+            return []
+
+    gv = GroundedIntake(S0(), FrontierIntake(F(), world.catalogue))
+    assert gv.extract(v)[0].rate is None  # voice keeps the strict digits-only rule
+
+
+def test_a_blurry_rate_ranks_but_is_never_accepted_or_cited_until_typed():
+    st, svc = _setup()
+    st, d, outs = _reply(st, svc, _blurry_line(50000.0, 1), sid="s2")  # cheaper, from a photo
+    th = st.threads["r-s2"]
+    assert th.rate_unconfirmed and th.landed is not None  # it is priced and can be compared
+    # another supplier is countered: the blurry rate is NOT cited to them
+    st, _d1, outs1 = _reply(st, svc, _line(rate=60000.0, quote_line_id="q-s1"), sid="s1")
+    assert "50,000" not in outs1[0].text and not any(
+        c["kind"] == "competing_price" for c in outs1[0].claims)
+    # drive s2 to the point of an accept: first it asks once, in writing, for the rate
+    for n in range(2, 6):
+        if st.done or d.action == "ask" and "rate_unconfirmed" in d.rules:
+            break
+        st, d, outs = _reply(st, svc, _blurry_line(50000.0, n), sid="s2")
+    assert "rate_unconfirmed" in d.rules and d.action == "ask" and not st.done
+    assert "text message" in outs[0].text
+    # the typed rate confirms it; then the deal can close
+    typed = _line(rate=50000.0, quote_line_id="qt", supplier_id="s2")
+    st, _d2, _ = _reply(st, svc, typed, text="rate 50000 per tonne", sid="s2")
+    assert not st.threads["r-s2"].rate_unconfirmed
+
+
+def test_an_unconfirmed_rate_is_never_accepted_even_if_asked_once_without_an_answer():
+    from molbhav.negotiate.engine import _accept
+
+    st, svc = _setup()
+    st, _, _ = _reply(st, svc, _blurry_line(50000.0, 1), sid="s2")
+    th = st.threads["r-s2"]
+    st, d, outs = _accept(st, th, svc, "test")
+    assert d.action == "hold" and "rate_unconfirmed" in d.rules and not st.done and not outs

@@ -169,6 +169,8 @@ def _citable_quote(t: Thread) -> str | None:
     """How we may quote another supplier's offer: their own rate, as they wrote it, with its
     stated basis. Only if that number is verbatim in their message; never a figure we derived."""
     q = t.quote
+    if t.rate_unconfirmed:
+        return None  # a rate read from a blurry photo is never repeated to anyone
     if not (q and q.rate is not None and q.rate_unit and t.quote_text):
         return None
     if not any(abs(q.rate - n) <= 0.005 for n in _numbers_in(t.quote_text)):
@@ -266,6 +268,9 @@ def _step(state: State, event: Event, svc: Services):
         return _ask(state, th, svc, ["which item and rate you are quoting, per unit"],
                     ["unknown_field"], [], ("reading",))
     new_rate_text = (m.text or m.raw_text or "") if line.rate is not None else None
+    conf = line.spans.pop("_confusable", None)
+    if line.rate is not None:  # a new rate: exact/typed confirms, an OCR confusable does not
+        th.rate_unconfirmed = bool(conf and "rate" in conf.get("fields", []))
     notes = _charge_basis(line, m.text or m.raw_text or "", item)
     notes += _sanity(line, th, item, _qty_iu(state, item), limits)
     if line.qty is not None and line.qty_unit and (line.freight_amount or line.loading_amount):
@@ -661,6 +666,17 @@ def _cheaper_elsewhere(state: State, th: Thread, svc: Services) -> Thread | None
 def _accept_or_standby(state, th, svc, why):
     """Do not commit to the first supplier inside the limits while a cheaper one is still being
     negotiated: park this one; `finalize` takes the best parked quote if nothing better lands."""
+    if th.rate_unconfirmed:
+        # the rate was read from a blurry photo/scan: usable to rank, not to accept
+        if not th.asked.get("confirm_rate"):
+            th.asked["confirm_rate"] = 1
+            return _ask_written(state, th, svc, ["rate"], ["rate_unconfirmed"],
+                                [th.quote.quote_line_id])
+        th.status = "handed_to_owner"
+        return state, _record(state, th, Decision(
+            th.thread_id, "hold", "the rate was read from a photo or scan only approximately and "
+            "has not been confirmed in writing; the owner decides", ["rate_unconfirmed"],
+            [th.quote.quote_line_id])), []
     if th.lower_bound:
         # never accept a price that leaves out a charge: keep it as an alternative
         th.status = "standby"
@@ -721,6 +737,11 @@ def finalize(state: State, svc: Services):
 
 def _accept(state, th, svc, why):
     item = svc.world.catalogue[state.requirement.sku]
+    if th.rate_unconfirmed:  # every route to an accept passes here: only a confirmed rate counts
+        th.status = "handed_to_owner"
+        return state, _record(state, th, Decision(
+            th.thread_id, "hold", "the rate is unconfirmed (read from a photo or scan); the owner "
+            "decides", ["rate_unconfirmed"], [th.quote.quote_line_id] if th.quote else [])), []
     q, lim = th.quote, svc.world.limits(state.requirement.sku)
     r = rate_in_item_unit(q, item) if q else None
     if (q is None or q.sku != state.requirement.sku or th.landed is None or not th.landed.complete

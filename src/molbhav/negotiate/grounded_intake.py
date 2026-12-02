@@ -76,7 +76,8 @@ def lenient(m: InboundMessage) -> bool:
     return m.kind == "voice" or is_image_input(m)
 
 
-def ground_lenient(line: QuoteLine, text: str, other: QuoteLine | None) -> list[str]:
+def ground_lenient(line: QuoteLine, text: str, other: QuoteLine | None,
+                   confusable: bool = False) -> list[str]:
     """Numbers must be in the digit stream; word fields (unit, GST flag, freight) survive only if
     sie's rule reader says the same, otherwise they become unknown and are asked in writing."""
     nums = digit_stream(text)
@@ -87,10 +88,20 @@ def ground_lenient(line: QuoteLine, text: str, other: QuoteLine | None) -> list[
             setattr(line, f, None)
             dropped.append(f)
 
+    fuzzy_ok: list[str] = []
     for f in NUM_FIELDS:
         v = getattr(line, f)
         if v is not None and not any(abs(float(v) - n) <= EPS for n in nums):
+            if confusable:  # OCR confusables ("SS,400" for 55,400): usable to compare, never to accept
+                from molbhav.intake.digits import grounds
+
+                found, fuzzy = grounds(float(v), text)
+                if found and fuzzy:
+                    fuzzy_ok.append(f)
+                    continue
             drop(f)
+    if fuzzy_ok:
+        line.spans["_confusable"] = {"fields": fuzzy_ok}
     if line.gst_rate is not None and not any(abs(line.gst_rate * 100 - n) <= EPS for n in nums):
         drop("gst_rate")
     for f in WORD_FIELDS:
@@ -223,7 +234,8 @@ class GroundedIntake:
             ln.sku = None  # matching stays with sie
             if noisy:
                 rep["dropped"] += [f"{ln.quote_line_id}:{f}" for f in
-                                   ground_lenient(ln, text, sie_lines[0] if sie_lines else None)]
+                                   ground_lenient(ln, text, sie_lines[0] if sie_lines else None,
+                                                  confusable=m.kind != "voice")]
             else:
                 rep["dropped"] += [f"{ln.quote_line_id}:{f}" for f in ground(ln, text)]
         rep["mode"] = "lenient" if noisy else "strict"

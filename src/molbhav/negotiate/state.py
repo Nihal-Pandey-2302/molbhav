@@ -44,6 +44,7 @@ class Thread:
     asked: dict = field(default_factory=dict)  # field -> times we asked about it
     cited: list = field(default_factory=list)  # competing prices we quoted to this supplier
     quote_text: str = ""  # the message text the current rate was read from (competitor claims quote it)
+    rate_unconfirmed: bool = False  # the rate is grounded only by an OCR confusable reading
     unread_price: bool = False  # their latest voice/photo reply carried a price we could not read
     lower_bound: bool = False  # landed excludes "freight at actual" (amount never given)
     redrafts: int = 0
