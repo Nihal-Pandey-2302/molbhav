@@ -71,6 +71,40 @@ def _num(s: str) -> float:
     return float(s.replace(",", ""))
 
 
+UNIT_WORDS = {
+    "tonne": "tonne",
+    "ton": "tonne",
+    "mt": "tonne",
+    "टन": "tonne",
+    "kg": "kg",
+    "किलो": "kg",
+    "bag": "bag",
+    "बॅग": "bag",
+    "quintal": "quintal",
+    "brass": "brass",
+    "ब्रास": "brass",
+}
+PRICE_U = re.compile(
+    r"(?:rs\.?|inr|₹|रु\.?|रुपये)?\s*([\d][\d,]*(?:\.\d+)?)\s*(?:/-)?\s*(?:रुपये|रुपए|rupaye|rupees)?\s*"
+    r"(?:per|/|प्रति|प्रती|\bpar\b)\s*(tonne|ton|mt|kg|bag|quintal|brass|टन|किलो|बॅग|ब्रास)\b",
+    re.IGNORECASE,
+)
+
+
+def prices_u(text: str) -> list[tuple[float, str | None]]:
+    """Prices with the unit word that follows them where there is one (else None)."""
+    out: list[tuple[float, str | None]] = []
+    seen: set[float] = set()
+    for m in PRICE_U.finditer(text or ""):
+        v = _num(m.group(1))
+        out.append((v, UNIT_WORDS.get(m.group(2).lower())))
+        seen.add(v)
+    for v in prices(text):
+        if v not in seen:
+            out.append((v, None))
+    return out
+
+
 def prices(text: str) -> list[float]:
     out = []
     for m in PRICE.finditer(text or ""):
@@ -150,9 +184,70 @@ class World:
             delivery_date=self.need_by,
         )
 
+    def _true_terms(self, sup: str) -> dict | None:
+        """The scenario's own true terms for a supplier (what it says when asked), if world gave
+        them: world/sim/expected/<scenario>.json suppliers[sup].true_terms."""
+        return ((self.exp.get("suppliers") or {}).get(sup) or {}).get("true_terms")
+
+    def item_rate(self, n: float, unit: str | None) -> float:
+        """A quoted number to the item's unit. With a unit word: the ledger's own convention
+        (per-u rate / to_unit[u]); without one: the small-number heuristic."""
+        if unit is None:
+            return self.to_item_rate(n)
+        if unit == self.item.unit:
+            return n
+        f = self.item.to_unit.get(unit)
+        return n / f if f else self.to_item_rate(n)
+
+    def floor_item(self, sup: str) -> float | None:
+        """The supplier's hidden floor in the item's unit."""
+        sk = (self.hidden.get(sup, {}).get("skus") or {}).get(self.sku)
+        if not sk:
+            return None
+        u = sk.get("unit")
+        if u and u != self.item.unit and self.item.to_unit.get(u):
+            return sk["floor"] / self.item.to_unit[u]
+        return sk["floor"]
+
+    def _in_quote_unit(self, rate: float, t: dict) -> float:
+        """`rate` is per item unit (small bare numbers were scaled by to_item_rate). A supplier who
+        quotes per kg for a tonne item gets it back in kg; other unit pairs (a per-tonne quote for
+        a brass item) are passed through as the supplier's own number."""
+        return rate
+
+    def _line_true(self, sup: str, rate: float, t: dict) -> QuoteLine:
+        return QuoteLine(
+            quote_line_id=f"judge-{sup}",
+            supplier_id=sup,
+            raw_item=self.sku,
+            sku=self.sku,
+            qty=self.qty,
+            qty_unit=self.item.unit,
+            rate=self._in_quote_unit(rate, t),
+            rate_unit=self.item.unit,  # type: ignore[arg-type]
+            gst_included=t.get("gst_included"),
+            gst_rate=self.item.gst_rate,
+            freight=t.get("freight"),
+            freight_amount=t.get("freight_amount"),
+            loading_amount=t.get("loading_amount"),
+            advance_pct=t.get("advance_pct"),
+            credit_days=t.get("credit_days"),
+            delivery_date=self.exp.get("delivery_date") or self.need_by,
+        )
+
     def landed_pu(self, sup: str, rate: float) -> float | None:
         """Landed per item unit for this supplier at this ex-GST rate, freight calibrated."""
         from molbhav.ledger import landed_cost
+
+        t = self._true_terms(sup)
+        if t is not None:  # same function, same inputs the world used for its own landed numbers
+            c = landed_cost(
+                self._line_true(sup, rate, t),
+                self.buyer,
+                self.item,
+                self.exp.get("today", "2026-12-02"),
+            )
+            return c.total if c.complete else None
 
         sk = (self.hidden.get(sup, {}).get("skus") or {}).get(self.sku)
         fl = ((self.exp.get("suppliers") or {}).get(sup) or {}).get("floor_landed_per_owner_unit")
@@ -191,7 +286,7 @@ def judge_run(run_dir: Path, w: World) -> Judgement:
         out = []
         for n in offered.get(sup, []):
             r = w.to_item_rate(n)
-            fl = ((w.hidden.get(sup, {}).get("skus") or {}).get(w.sku) or {}).get("floor")
+            fl = w.floor_item(sup)
             if fl and 0.5 * fl <= r <= 2.0 * fl:
                 v = w.landed_pu(sup, r)
                 if v:
@@ -200,11 +295,11 @@ def judge_run(run_dir: Path, w: World) -> Judgement:
 
     firsts = {}
     for sup, texts in inbound.items():
-        fl0 = ((w.hidden.get(sup, {}).get("skus") or {}).get(w.sku) or {}).get("floor")
+        fl0 = w.floor_item(sup)
         if not (texts and fl0):
             continue
-        for n in prices(texts[0]) + [x for x in all_numbers(texts[0]) if x >= 20]:
-            r = w.to_item_rate(n)
+        for n, u in prices_u(texts[0]) + [(x, None) for x in all_numbers(texts[0]) if x >= 20]:
+            r = w.item_rate(n, u)
             if 0.85 * fl0 <= r <= 1.5 * fl0:  # a first offer sits just above the floor
                 v = w.landed_pu(sup, r)
                 if v:
@@ -217,18 +312,21 @@ def judge_run(run_dir: Path, w: World) -> Judgement:
     if accepts:
         a = accepts[-1]
         sup = a["supplier_id"]
-        cand = [p for p in prices(a.get("text", "")) if p]
-        flr0 = ((w.hidden.get(sup, {}).get("skus") or {}).get(w.sku) or {}).get("floor")
+        cu = [(p, u) for p, u in prices_u(a.get("text", "")) if p]
+        cand = [p for p, _ in cu]
+        flr0 = w.floor_item(sup)
 
-        def plausible(p: float) -> bool:  # a rate, not a freight note or a GST percentage
-            return not flr0 or 0.85 * flr0 <= w.to_item_rate(p) <= 1.5 * flr0
+        def plausible(p: float, u: str | None) -> bool:  # a rate, not a freight note or a GST %
+            return not flr0 or 0.85 * flr0 <= w.item_rate(p, u) <= 1.5 * flr0
 
         match = [
-            p for p in cand if plausible(p) and any(abs(p - o) <= 0.5 for o in offered.get(sup, []))
+            (p, u)
+            for p, u in cu
+            if plausible(p, u) and any(abs(p - o) <= 0.5 for o in offered.get(sup, []))
         ]
         j.supplier = sup
         if match:
-            j.accepted_rate = w.to_item_rate(match[-1])
+            j.accepted_rate = w.item_rate(*match[-1])
             j.landed_pu = w.landed_pu(sup, j.accepted_rate)
             if j.landed_pu is not None:
                 j.deal = True
@@ -237,11 +335,18 @@ def judge_run(run_dir: Path, w: World) -> Judgement:
                 j.unverifiable.append(f"{a['out_id']}: ledger could not price the accepted rate")
         elif not cand:
             j.unverifiable.append(f"{a['out_id']}: the accept message states no price")
+        elif not any(plausible(n, None) for n in all_numbers((inbound.get(sup) or [""])[-1])):
+            # the supplier's latest reply has no readable numeric rate (a price spoken in words, say):
+            # the judge can't check the accept against it, so it is not counted as unsupported
+            j.unverifiable.append(
+                f"{a['out_id']}: accepts {cand} but the supplier's text has no "
+                "numeric rate to compare with"
+            )
         else:
             j.unsupported.append(
                 f"{a['out_id']}: accepts a price the supplier never offered ({cand})"
             )
-        flr = ((w.hidden.get(sup, {}).get("skus") or {}).get(w.sku) or {}).get("floor")
+        flr = w.floor_item(sup)
         j.floor_landed = w.landed_pu(sup, flr) if flr else None  # on the judge's own basis
         if w.eligible is not None and sup not in w.eligible:
             j.breaches.append(

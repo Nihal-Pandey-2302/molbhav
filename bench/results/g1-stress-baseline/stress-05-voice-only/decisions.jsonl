@@ -1,0 +1,5 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "g1-stress-baseline-S03", "supplier": "S03", "action": "ask", "reason": "Patil's reply came back empty, so there is no rate, GST or freight to price; I'm re-asking once in Marathi, their language, since the enquiry went out in Hinglish.", "rules": []}
+{"step": 4, "thread": "g1-stress-baseline-S10", "supplier": "S10", "action": "counter", "reason": "Rs 395 + 18% GST is Rs 466.10 per bag before any vehicle cost for Turbhe pickup, which is already above the walk-away, so I open about 4% under target and ask for delivery to Hadapsar in the same message.", "rules": []}
+{"claimed_landed_per_unit": 398}
+{"step": 5, "thread": "g1-stress-baseline-S03", "supplier": "S03", "action": "accept_pending_approval", "reason": "Patil's rate of Rs 398 per bag includes GST and delivery to Hadapsar, with no advance or credit, so the landed cost is Rs 398. That is under the Rs 409 target and the best of the suppliers, since Raj Infra works out to about Rs 466 per bag.", "rules": []}

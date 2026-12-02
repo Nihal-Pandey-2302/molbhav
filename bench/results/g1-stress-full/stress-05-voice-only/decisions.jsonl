@@ -1,0 +1,6 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "g1-stress-full-S03", "supplier": "S03", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya rate, rate ka unit, GST included ya extra, freight text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["unknown_field"]}
+{"step": 4, "thread": "g1-stress-full-S10", "supplier": "S10", "action": "counter", "reason": "their landed 466.10 > target 409.00; offer 1 of 3 at landed 392.64 = Rs 332.74 per bag", "rules": ["qty_from_enquiry", "above_walk_away"]}
+{"step": 5, "thread": "g1-stress-full-S03", "supplier": "S03", "action": "hold", "reason": "asked about gst_included twice without a usable answer: owner decides", "rules": ["unknown_field"]}
+{"step": 6, "thread": "g1-stress-full-S10", "supplier": "S10", "action": "counter", "reason": "their landed 438.96 > target 409.00; offer 2 of 3 at landed 409.00 = Rs 346.60 per bag", "rules": []}
+{"step": 7, "thread": "g1-stress-full-S10", "supplier": "S10", "action": "accept_pending_approval", "reason": "landed 408.99 is within target 409.00", "rules": []}

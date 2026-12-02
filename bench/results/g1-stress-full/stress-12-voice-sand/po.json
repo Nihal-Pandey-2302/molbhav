@@ -1,0 +1,58 @@
+{
+  "po_id": "g1-stress-full-po1",
+  "supplier_id": "S05",
+  "lines": [
+    {
+      "sku": "SAND-MSAND",
+      "qty": 4,
+      "unit": "brass",
+      "rate": 9225.01,
+      "supplier_rate": 2050,
+      "rate_unit": "tonne",
+      "landed_per_unit": 9697.16,
+      "landed_total": 38788.64,
+      "trail": [
+        "rate 2050 per tonne / 0.222222 = 9225.01 per brass",
+        "GST 5% extra: gst = 9225.01 x 0.05 = 461.25",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 9225.01 + 461.25 + 0 + 0 = 9686.26",
+        "advance 25% paid 9 days early: 9686.26 x 0.25 x 0.015 x 9/30 = 10.90",
+        "landed = 9686.26 + (10.90) = 9697.16"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S05-SAND-MSAND-r4-q1",
+        "supplier_id": "S05",
+        "raw_item": "M-sand",
+        "sku": "SAND-MSAND",
+        "match_score": 0.7310136339510658,
+        "match_margin": 0.1962554365512239,
+        "qty": 4,
+        "qty_unit": "brass",
+        "rate": 2050,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": 0,
+        "delivery_date": "2026-12-11",
+        "valid_until": null,
+        "brand": "M-sand",
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 38788.64,
+  "advance_pct": 25,
+  "credit_days": 0,
+  "delivery_date": "2026-12-11",
+  "status": "awaiting_approval"
+}

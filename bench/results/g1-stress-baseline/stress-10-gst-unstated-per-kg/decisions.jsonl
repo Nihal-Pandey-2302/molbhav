@@ -1,0 +1,6 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "g1-stress-baseline-S01", "supplier": "S01", "action": "counter", "reason": "Complete quote lands at Rs 68,000/tonne (GST included, free delivery, no loading), which is above the 67,650 target, so I make the first counter about 4% under target.", "rules": []}
+{"step": 5, "thread": "g1-stress-baseline-S04", "supplier": "S04", "action": "ask", "reason": "The supplier's reply was empty, so there is no rate, GST or freight information to price, and this is the first follow-up on that thread.", "rules": []}
+{"step": 6, "thread": "g1-stress-baseline-S05", "supplier": "S05", "action": "ask", "reason": "Rate is 58 Rs/kg (58,000 per tonne) with free delivery, but the quote doesn't say whether GST is included, and landed cost can't be priced without that (58,000 if included, 68,440 if extra).", "rules": []}
+{"claimed_landed_per_unit": 67083}
+{"step": 7, "thread": "g1-stress-baseline-S01", "supplier": "S01", "action": "accept_pending_approval", "reason": "Supplier's latest quote of Rs 67,083 per tonne is GST included, delivery free and payable on delivery, so the landed cost is 67,083. That is under the 67,650 target, and the supplier has 12 past orders.", "rules": []}

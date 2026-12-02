@@ -1,0 +1,3 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "g1-stress-baseline-S05", "supplier": "S05", "action": "wait", "reason": "Mahalaxmi Traders' reply is empty, so there is no quote to price, and the enquiry already asked for rate, GST, freight, loading and payment terms, so I won't ask again and will wait for a real reply.", "rules": []}
+{"step": 4, "thread": "g1-stress-baseline-S07", "supplier": "S07", "action": "wait", "reason": "Kale Aggregates & Sand has sent no content yet, and the enquiry already asked for rate, GST, freight, loading and payment terms, so asking again would repeat a question.", "rules": []}
