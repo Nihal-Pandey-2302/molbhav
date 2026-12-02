@@ -221,3 +221,10 @@ def test_watchdog_leaves_an_idle_or_healthy_server_alone(monkeypatch):
     monkeypatch.setattr(client, "_inflight", 1)
     client._watchdog(max_loops=3)
     assert restarts == []
+
+
+def test_gliclass_ultra_is_budgeted_at_its_measured_size(monkeypatch):
+    st = _fake_memory(monkeypatch, 8.0)  # 8 + 3 (default) + 1.5 would fit; 8 + 5.5 + 1.5 does not
+    with client.sie_lock("knowledgator/gliclass-multilang-ultra"):
+        pass
+    assert st["restarts"] == 1

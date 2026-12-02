@@ -58,7 +58,12 @@ GB = 1024**3
 HEADROOM = 1.5 * GB
 # Memory a model needs while loading and running, with the load spike (measured: whisper alone
 # took the container to ~10 GB; bge-m3, the reranker, gliclass and gliner2 together sit at ~11.6 GB).
-NEED_GB = {"openai/whisper": 10.0, "PaddlePaddle/PaddleOCR": 4.0, "docling": 3.0}
+NEED_GB = {
+    "openai/whisper": 10.0,
+    "PaddlePaddle/PaddleOCR": 4.0,
+    "docling": 3.0,
+    "knowledgator/gliclass-multilang-ultra": 5.5,  # measured: 5.3 -> 10.7 GB when it loads
+}
 LIGHT_NEED_GB = 3.0
 BATCH = int(os.environ.get("SIE_CLIENT_BATCH", "16"))
 _held = threading.local()  # this thread already holds the exclusive lock (re-entrancy)
