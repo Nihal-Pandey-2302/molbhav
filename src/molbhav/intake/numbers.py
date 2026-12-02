@@ -12,7 +12,11 @@ come through as digits or are left out. Nothing here guesses: unparseable text y
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
+import functools
 import re
+import unicodedata
 from dataclasses import dataclass
 
 _DEV_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
@@ -26,6 +30,7 @@ class Number:
     text: str
     via: str  # "digits" | "suffix" | "words"
     money_marked: bool = False  # preceded/followed by ₹, Rs, रुपये, /-
+    fuzzy: bool = False  # read through tolerant matching of a misspelt number word: low confidence
 
 
 _HI = [
@@ -401,7 +406,107 @@ def _to_float(s: str) -> float:
     return float(s.translate(_DEV_DIGITS).replace(",", ""))
 
 
-def parse_numbers(text: str) -> list[Number]:
+# ---- tolerant matching of misspelt Hindi/Marathi number words (whisper output) -------------------
+TOLERANT = contextvars.ContextVar("tolerant_numbers", default=False)
+
+
+@contextlib.contextmanager
+def tolerant_numbers(on: bool = True):
+    """Within this block `parse_numbers` also reads number words spelt the way whisper garbles them
+    ("चार्शे" for चारशे, "चाशे" for चारशे, "अठाविस" for अठ्ठावीस). Such numbers carry `fuzzy=True`."""
+    tok = TOLERANT.set(on)
+    try:
+        yield
+    finally:
+        TOLERANT.reset(tok)
+
+
+_STRIP = re.compile(
+    "[\u0900-\u0903\u093a-\u094f\u0951-\u0957\u200c\u200d]"
+)  # signs, halant, nukta etc.
+_FOLD = str.maketrans({"श": "स", "ष": "स", "ण": "न", "ळ": "ल", "ङ": "न", "ञ": "न", "ऩ": "न", "ऱ": "र",
+                       "आ": "अ", "इ": "अ", "ई": "अ", "उ": "अ", "ऊ": "अ", "ए": "अ", "ऐ": "अ", "ओ": "अ", "औ": "अ", "ऋ": "अ"})  # fmt: skip
+
+
+def skeleton(w: str) -> str:
+    """Consonant skeleton: vowel signs, halant, anusvara and nukta dropped, sibilants and nasals
+    folded, doubled consonants collapsed. 'चार्शे', 'चारशे' and 'चारसे' all give 'चरस'."""
+    w = unicodedata.normalize("NFD", w)
+    w = _STRIP.sub("", w).translate(_FOLD)
+    return re.sub(r"(.)\1+", r"\1", w)
+
+
+def _lev(a: str, b: str) -> int:
+    prev = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        cur = [i]
+        for j, y in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x != y)))
+        prev = cur
+    return prev[-1]
+
+
+@functools.lru_cache(maxsize=1)
+def _skeleton_index() -> list[tuple[str, str, tuple]]:
+    """(skeleton, word, value key) for every Devanagari number word and multiplier."""
+    out = [(skeleton(w), w, ("n", v)) for w, v in WORDS.items() if not w.isascii()]
+    out += [(skeleton(w), w, ("m", m)) for w, m in MULT.items() if not w.isascii()]
+    return out
+
+
+@functools.lru_cache(maxsize=4096)
+def fuzzy_word(w: str) -> str | None:
+    """The canonical number word a misspelt Devanagari token most plausibly is, or None. Distance
+    is measured on consonant skeletons (at most 1 edit, 0 for skeletons shorter than 3), then on
+    the raw spelling; a tie between different values is ambiguous and gives None."""
+    if w.isascii() or not _STRIP.sub("", unicodedata.normalize("NFD", w)):
+        return None
+    s = skeleton(w)
+    if len(s) < 2:
+        return None
+    best: list[tuple[int, int, str, tuple]] = []
+    limit = 0 if len(s) < 3 else 1
+    for sk, word, key in _skeleton_index():
+        raw = _lev(w, word) if abs(len(w) - len(word)) <= 1 else 9
+        d = _lev(s, sk) if abs(len(sk) - len(s)) <= 1 else 9
+        if d == 0:
+            ok = len(s) >= 3 or raw <= 1  # a two-consonant skeleton alone is too loose
+        else:
+            ok = (d <= limit or raw <= 1) and sk[:1] == s[:1] and sk[-1:] == s[-1:]
+        if ok:  # same skeleton, or one edit inside it (first and last consonant must agree)
+            best.append((d, raw, word, key))
+    if not best:
+        return None
+    best.sort()
+    top = [b for b in best if b[:2] == best[0][:2]]
+    if len({b[3] for b in top}) > 1:
+        # a tie between values: prefer plain hundreds and small numbers over thousands ("चाशे" is
+        # चारशे 400 rather than चौदाशे 1400); the parse stays fuzzy, so grounding can still ask
+        small = [
+            b for b in top if b[3][0] == "n" and b[3][1] < 1000 or b[3][0] == "m" and b[3][1] <= 100
+        ]
+        if len({b[3] for b in small}) != 1:
+            return None
+        return small[0][2]
+    return best[0][2]
+
+
+_CTX_AFTER = re.compile(
+    r"^\s*(?:रुपये|रुपए|रुपई|रुपे|रूपे|उपे|वुपे|उपये|रुपय|रू\b|रु\b|टन|तन|किलो|केजी|बॅग|बैग|बाग|दिन|दिवस|प्रतिशत|टक्के|%|एमएम|मिमी|mm)"
+)
+_CTX_BEFORE = re.compile(r"(?<![\u0900-\u097F])(?:सरेट|रेट|भाव|दर)\s*$")
+
+
+def _context_ok(text: str, start: int, end: int, value: float) -> bool:
+    """A fuzzy parse is only trusted when it sits next to a price, unit or day word; otherwise
+    ordinary words ("साहेब" is close to सहा) would turn into numbers."""
+    return bool(_CTX_AFTER.match(text[end : end + 14])) or bool(
+        _CTX_BEFORE.search(text[max(0, start - 8) : start])
+    )
+
+
+def parse_numbers(text: str, tolerant: bool | None = None) -> list[Number]:
+    tolerant = TOLERANT.get() if tolerant is None else tolerant
     toks = [m for m in _TOKEN.finditer(text)]
     out: list[Number] = []
     i = 0
@@ -440,10 +545,14 @@ def parse_numbers(text: str) -> list[Number]:
             i = j
             continue
         w = m.group("word").lower() if m.group("word").isascii() else m.group("word")
-        if _is_numword(w):
-            j, v, end = _words(toks, i, text)
+        if _is_numword(w) or (tolerant and fuzzy_word(w)):
+            j, v, end, fz = _words(toks, i, text, tolerant)
+            if fz and not _context_ok(text, m.start(), end, v):
+                j, v, end, fz = _words(toks, i, text, False)  # not trusted: exact words only
             if j > i:
-                out.append(_mk(text, m.start(), end, v, "words"))
+                num = _mk(text, m.start(), end, v, "words")
+                num.fuzzy = fz
+                out.append(num)
                 i = j
                 continue
         i += 1
@@ -465,8 +574,10 @@ def _is_numword(w: str) -> bool:
     )
 
 
-def _words(toks, i: int, text: str):
-    """Greedy parse of a run of number words starting at toks[i]. Returns (next_i, value, end)."""
+def _words(toks, i: int, text: str, tolerant: bool = False):
+    """Greedy parse of a run of number words starting at toks[i]. Returns (next_i, value, end,
+    used_fuzzy)."""
+    used_fuzzy = False
     total = current = 0.0
     frac = None  # "half", "sawa", "paune"
     j, end, used = i, toks[i].end(), False
@@ -474,6 +585,10 @@ def _words(toks, i: int, text: str):
     while j < len(toks) and toks[j].group("word") and _gap_ok(text, prev_end, toks[j].start()):
         w = toks[j].group("word")
         w = w.lower() if w.isascii() else w
+        if tolerant and not _is_numword(w):
+            canon = fuzzy_word(w)
+            if canon:
+                w, used_fuzzy = canon, True
         if w in FRACTION_PLUS_HALF:
             frac = "half"
         elif w in FRACTION_SAWA:
@@ -511,8 +626,8 @@ def _words(toks, i: int, text: str):
         prev_end = end
         j += 1
     if not used:
-        return i, 0.0, end
-    return j, total + current, end
+        return i, 0.0, end, False
+    return j, total + current, end, used_fuzzy
 
 
 def _mk(text: str, s: int, e: int, v: float, via: str) -> Number:

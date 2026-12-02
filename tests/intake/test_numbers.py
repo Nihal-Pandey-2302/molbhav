@@ -89,3 +89,27 @@ def test_words_without_numbers_give_nothing():
 def test_no_false_so():
     # "so" (शे/सो) must not turn plain English "so" into 100
     assert vals("so thanks") == []
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("चार्शे तेरा रुपये", 413), ("चाशे अठाविस रुपये", 428), ("चाशे वीस रुपई बैग", 420),
+    ("चाशे पनरा रुपई बैग", 415), ("सरेट चाशे वीस रुपई", 420),
+])  # fmt: skip
+def test_tolerant_marathi_number_words(text, expected):
+    from molbhav.intake.numbers import tolerant_numbers
+
+    with tolerant_numbers():
+        (n,) = parse_numbers(text)
+    assert n.value == expected and n.fuzzy
+    assert expected not in [x.value for x in parse_numbers(text)]  # off by default
+
+
+def test_tolerant_matching_does_not_invent_numbers_from_ordinary_words():
+    from molbhav.intake.numbers import tolerant_numbers
+
+    with tolerant_numbers():
+        for t in ["नमस्कार साहेब, कसे आहात", "साहेब रेट", "तक दार सारे रुपये", "अवेट समरशा", "सहेब"]:
+            assert [n.value for n in parse_numbers(t)] == [], t
+        # exact words stay exact and not fuzzy
+        (n,) = parse_numbers("पन्नास रुपये टन")
+        assert n.value == 50 and not n.fuzzy

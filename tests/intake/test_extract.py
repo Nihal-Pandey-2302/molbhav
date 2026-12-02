@@ -101,3 +101,16 @@ def test_spoken_terms_in_hindi_marathi_and_english():
     t = "बारह एमएम सरिया का भाव पचपन हज़ार रुपये टन है. जीएसटी अलग से. पंद्रह दिन का उधार. पचास प्रतिशत एडवांस."
     (q,) = extract_rules(msg(t), [])
     assert q.credit_days == 15 and q.advance_pct == 50 and q.gst_included is False
+
+
+def test_voice_rules_mark_fuzzy_numbers():
+    from molbhav.contracts import InboundMessage
+    from molbhav.intake.rules import extract_rules
+
+    t = "अल्ट्राटेक पीपीसी सिमेंट सरेट चाशे वीस रुपई बैग आहे"
+    m = InboundMessage("v1", "t", "s", "2026-12-02T10:00:00", "voice", raw_text=t, text=t)
+    (q,) = extract_rules(m, [])
+    assert q.rate == 420 and q.spans["_fuzzy"]["fields"] == ["rate"]
+    m2 = InboundMessage("v1", "t", "s", "2026-12-02T10:00:00", "text", raw_text=t, text=t)
+    (q2,) = extract_rules(m2, [])
+    assert q2.rate != 420 and "_fuzzy" not in q2.spans  # typed text is not read tolerantly

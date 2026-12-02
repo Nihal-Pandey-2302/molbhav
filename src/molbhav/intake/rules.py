@@ -13,7 +13,7 @@ from dataclasses import asdict
 
 from molbhav.contracts import InboundMessage, Item, QuoteLine, Span
 from molbhav.intake.extract import _terms, resolve_date, unit_of
-from molbhav.intake.numbers import Number, parse_numbers
+from molbhav.intake.numbers import Number, parse_numbers, tolerant_numbers
 
 _DEV = str.maketrans("०१२३४५६७८९", "0123456789")
 _RATE_KW = re.compile(
@@ -184,6 +184,30 @@ _FE = re.compile(r"(?:\bf\s?e\b|फे|फ़े)\s*-?\s*(.{0,32})", re.IGNORECA
 _CEM_GRADE_NUM = re.compile(r"(.{0,16}?)\s*(?:grade|ग्रेड)", re.IGNORECASE)
 
 
+FUZZY_FIELDS = ("rate", "qty", "freight_amount", "loading_amount", "advance_pct", "credit_days")
+
+
+def extract_rules(
+    msg: InboundMessage, catalogue: list[Item] | dict[str, Item], index: AliasIndex | None = None
+) -> list[QuoteLine]:
+    """Voice transcripts are read with tolerant number-word matching (whisper misspells Hindi and
+    Marathi number words); a value read that way is listed in `ql.spans["_fuzzy"]["fields"]` so the
+    agent can confirm it in writing instead of trusting it."""
+    voice = msg.kind == "voice"
+    with tolerant_numbers(voice):
+        lines = _extract_rules(msg, catalogue, index)
+        if voice:
+            text = msg.text or msg.raw_text or ""
+            fuzzy = {n.start for n in parse_numbers(text) if n.fuzzy}
+            for ql in lines:
+                fields = [
+                    f for f in FUZZY_FIELDS if f in ql.spans and ql.spans[f]["start"] in fuzzy
+                ]
+                if fields:
+                    ql.spans["_fuzzy"] = {"fields": fields}
+    return lines
+
+
 def spoken_grade(seg: str) -> str | None:
     """'Fe500D', 'फे पाँच सौ डी', 'F E five hundred D', 'तिरपन ग्रेड' -> 'Fe500D' / 'OPC53'."""
     m = _FE.search(seg)
@@ -201,7 +225,7 @@ def spoken_grade(seg: str) -> str | None:
     return None
 
 
-def extract_rules(
+def _extract_rules(
     msg: InboundMessage, catalogue: list[Item] | dict[str, Item], index: AliasIndex | None = None
 ) -> list[QuoteLine]:
     text = msg.text or msg.raw_text or ""
