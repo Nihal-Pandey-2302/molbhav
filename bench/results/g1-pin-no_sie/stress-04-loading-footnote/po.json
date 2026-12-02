@@ -1,0 +1,58 @@
+{
+  "po_id": "g1-pin-no_sie-po1",
+  "supplier_id": "S03",
+  "lines": [
+    {
+      "sku": "CEM-ULTRATECH-PPC",
+      "qty": 300,
+      "unit": "bag",
+      "rate": 349.15,
+      "supplier_rate": 412,
+      "rate_unit": "bag",
+      "landed_per_unit": 412.0,
+      "landed_total": 123600.0,
+      "trail": [
+        "rate 412.00 per bag",
+        "GST 18% included: base 412.00 / 1.18 = 349.15; gst 62.85",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 349.15 + 62.85 + 0 + 0 = 412.00",
+        "terms not stated: treated as payment on delivery",
+        "landed = 412.00 + (0) = 412.00"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S03-CEM-ULTRATECH-PPC-r2-q1",
+        "supplier_id": "S03",
+        "raw_item": "अल्तर तैक पीक पीस्ती सिमान पन्नास के जी बाग (UltraTech PPC cement 50 kg bag)",
+        "sku": "CEM-ULTRATECH-PPC",
+        "match_score": null,
+        "match_margin": null,
+        "qty": 300,
+        "qty_unit": "bag",
+        "rate": 412,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 123600.0,
+  "advance_pct": 0.0,
+  "credit_days": null,
+  "delivery_date": null,
+  "status": "awaiting_approval"
+}

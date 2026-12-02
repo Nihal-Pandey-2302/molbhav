@@ -1,0 +1,5 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "g1-pin-no_sie-S03", "supplier": "S03", "action": "counter", "reason": "their landed 425.00 > target 413.00; offer 1 of 3 at landed 396.48 = Rs 396.47 per bag", "rules": ["qty_from_enquiry"]}
+{"step": 5, "thread": "g1-pin-no_sie-S04", "supplier": "S04", "action": "counter", "reason": "their landed 483.80 > target 413.00; offer 1 of 3 at landed 396.48 = Rs 335.99 per bag", "rules": ["qty_from_enquiry", "above_walk_away"]}
+{"step": 6, "thread": "g1-pin-no_sie-S10", "supplier": "S10", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya rate, rate ka unit, GST included ya extra, freight text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["unknown_field"]}
+{"step": 7, "thread": "g1-pin-no_sie-S03", "supplier": "S03", "action": "accept_pending_approval", "reason": "landed 412.00 is within target 413.00", "rules": []}

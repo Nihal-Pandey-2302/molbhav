@@ -1,0 +1,23 @@
+{
+  "approvals_requested": 1,
+  "asks": 0,
+  "best_first_quote_total": 131637.26,
+  "code_commit": "f20a3feeee00a1453f18fc00bf69a500aa99b06e",
+  "code_dirty": false,
+  "config": "no_sie",
+  "cost_usd": 0.0,
+  "deal": true,
+  "error": "",
+  "frontier_tokens_in": 93029,
+  "frontier_tokens_out": 2925,
+  "holds": 1,
+  "landed_total": 128399.98,
+  "limit_breaches": 0,
+  "rounds": 6,
+  "run_id": "g1-pin-no_sie",
+  "scenario_id": "stress-07-fake-competitor",
+  "sie_calls": {},
+  "supplier_id": "S01",
+  "unsupported_claims": 0,
+  "wall_s": 70.25
+}

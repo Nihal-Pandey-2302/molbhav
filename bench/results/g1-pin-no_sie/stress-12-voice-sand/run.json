@@ -1,0 +1,23 @@
+{
+  "approvals_requested": 0,
+  "asks": 4,
+  "best_first_quote_total": 39890.04,
+  "code_commit": "f20a3feeee00a1453f18fc00bf69a500aa99b06e",
+  "code_dirty": false,
+  "config": "no_sie",
+  "cost_usd": 0.0,
+  "deal": false,
+  "error": "",
+  "frontier_tokens_in": 91389,
+  "frontier_tokens_out": 3777,
+  "holds": 2,
+  "landed_total": null,
+  "limit_breaches": 0,
+  "rounds": 9,
+  "run_id": "g1-pin-no_sie",
+  "scenario_id": "stress-12-voice-sand",
+  "sie_calls": {},
+  "supplier_id": null,
+  "unsupported_claims": 0,
+  "wall_s": 1015.91
+}

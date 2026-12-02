@@ -1,0 +1,6 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "g8-demo5-S05", "supplier": "S05", "action": "hold", "reason": "order of about Rs 332,263 is large and this supplier has 0 past orders (minimum 2)", "rules": ["delivery_date_from_need_by", "min_history_large_order"]}
+{"step": 5, "thread": "g8-demo5-S06", "supplier": "S06", "action": "counter", "reason": "their landed 66,201.48 > target 65,450.00; offer 1 of 3 at landed 62,832.00 = Rs 53,434.47 per tonne", "rules": ["loading_amount_was_the_rate", "qty_from_enquiry"]}
+{"step": 6, "thread": "g8-demo5-S09", "supplier": "S09", "action": "hold", "reason": "advance 100% exceeds the owner's 30% maximum; order of about Rs 432,340 is large and this supplier has 0 past orders (minimum 2)", "rules": ["qty_from_enquiry", "delivery_date_from_need_by", "unknown_field", "max_advance", "min_history_large_order"]}
+{"step": 7, "thread": "g8-demo5-S06", "supplier": "S06", "action": "counter", "reason": "their landed 65,613.55 > target 65,450.00; offer 2 of 3 at landed 65,450.00 = Rs 55,660.91 per tonne", "rules": []}
+{"step": 8, "thread": "g8-demo5-S06", "supplier": "S06", "action": "accept_pending_approval", "reason": "landed 65,449.99 is within target 65,450.00", "rules": []}
