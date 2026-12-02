@@ -4,19 +4,22 @@ read cache, so run and eval never call whisper, OCR or docling themselves.
 It holds the SIE lock exclusively for the whole pass (other clients wait), restarts the
 precedent-sie container first so no other model is resident (whisper alone is ~10 GB of the
 14 GB cap), then reads voice, then photos, then PDFs. Writes bench/results/read-cache-<date>.json.
-Run: uv run python -m molbhav.intake.fill_cache [--no-restart] [--root world/scenarios]
+Voice inputs the frozen code reads with language=mr (supplier or message language Marathi) are also read
+with the hint, into the hinted cache key. Run: uv run python -m molbhav.intake.fill_cache
+[--no-restart] [--root world/scenarios] [--root bench/holdout]
 """
 
 from __future__ import annotations
 
 import json
+import re
 import sys
 import time
 from datetime import date
 from pathlib import Path
 
 from molbhav.contracts import InboundMessage
-from molbhav.intake.read import cache_key, read_ex
+from molbhav.intake.read import cache_key, read_ex, read_variant
 from molbhav.sie import Sie
 from molbhav.sie.client import exclusive, restart_server
 
@@ -36,31 +39,79 @@ def collect(root: Path) -> list[tuple[str, Path]]:
     return sorted(files, key=lambda kp: ORDER[kp[0]])
 
 
+_SUPPLIER_IN_NAME = re.compile(r"-?(S\d\d)\.[A-Za-z0-9]+$")
+
+
+def hinted_languages(path: Path, suppliers: dict[str, str]) -> set[str]:
+    """Languages that make the frozen code read this voice file with a language hint: the
+    supplier's language (negotiate passes `suppliers.json`'s lang) and, for world's labelled inputs,
+    the message's own lang label (eval's extraction passes `msg.lang`). Holdout labels are not read
+    (rule 5); holdout files get the supplier suffix of their name only."""
+    langs: set[str] = set()
+    m = _SUPPLIER_IN_NAME.search(path.name)
+    if m and m.group(1) in suppliers:
+        langs.add(suppliers[m.group(1)])
+    if "holdout" in path.parts:
+        return langs
+    scen = path.parent.parent
+    for name in ("labels.json",):
+        f = scen / name
+        if f.exists():
+            for lab in json.loads(f.read_text()):
+                if lab.get("file") == path.name or lab.get("msg_id") == path.stem:
+                    langs.add(lab.get("lang", ""))
+                    if lab.get("supplier_id") in suppliers:
+                        langs.add(suppliers[lab["supplier_id"]])
+    man = path.parent / "manifest.json"
+    if man.exists():
+        for rec in json.loads(man.read_text()):
+            if Path(rec.get("raw_path") or "").name == path.name or rec.get("msg_id") == path.stem:
+                langs.add(rec.get("lang") or "")
+                if rec.get("supplier_id") in suppliers:
+                    langs.add(suppliers[rec["supplier_id"]])
+    return langs
+
+
 def main(argv: list[str]) -> None:
-    root = Path(argv[argv.index("--root") + 1]) if "--root" in argv else Path("world/scenarios")
-    files = collect(root)
-    todo = [(k, p) for k, p in files if not _cached(p, k)]
-    print(f"{len(files)} inputs, {len(todo)} not cached", flush=True)
-    report = {"date": date.today().isoformat(), "total": len(files), "reads": []}
+    roots = [Path(argv[i + 1]) for i, a in enumerate(argv) if a == "--root"] or [
+        Path("world/scenarios")
+    ]
+    files = [kp for r in roots for kp in collect(r)]
+    suppliers = {
+        s["supplier_id"]: s["lang"] for s in json.loads(Path("world/suppliers.json").read_text())
+    }
+    # (kind, path, hint): the plain read of everything, plus the Marathi-hinted read of every voice
+    # input the frozen code would read with language=mr (its cache key differs, see read_variant)
+    jobs = [(k, p, None) for k, p in files]
+    jobs += [
+        (k, p, "mr") for k, p in files if k == "voice" and "mr" in hinted_languages(p, suppliers)
+    ]
+    jobs.sort(key=lambda j: ORDER[j[0]])
+    todo = [(k, p, h) for k, p, h in jobs if not _cached(p, k, read_variant(k, h))]
+    print(
+        f"{len(jobs)} reads wanted ({sum(1 for j in jobs if j[2])} hinted), {len(todo)} not cached",
+        flush=True,
+    )
+    report = {"date": date.today().isoformat(), "total": len(jobs), "reads": []}
     out = Path(f"bench/results/read-cache-{date.today().isoformat()}.json")
     if todo:
         with exclusive():
             if "--no-restart" not in argv:
                 restart_server()
             s = Sie(timeout_s=1800)
-            for kind, path in todo:
+            for kind, path, hint in todo:
                 msg = InboundMessage(
                     msg_id=path.stem, thread_id="fill", supplier_id="-", ts="", kind=kind,
                     raw_path=str(path),
                 )  # fmt: skip
                 t = time.time()
                 try:
-                    m, flags = read_ex(msg, s)
-                    rec = {"file": str(path), "kind": kind, "ok": True, "read_by": m.read_by,
+                    m, flags = read_ex(msg, s, lang_hint=hint)
+                    rec = {"file": str(path), "kind": kind, "hint": hint, "ok": True, "read_by": m.read_by,
                            "lang": m.lang, "chars": len(m.text or ""), "n_numbers": len(flags),
                            "s": round(time.time() - t, 1)}  # fmt: skip
                 except Exception as e:  # noqa: BLE001 - record and carry on
-                    rec = {"file": str(path), "kind": kind, "ok": False, "error": str(e)[:200],
+                    rec = {"file": str(path), "kind": kind, "hint": hint, "ok": False, "error": str(e)[:200],
                            "s": round(time.time() - t, 1)}  # fmt: skip
                 report["reads"].append(rec)
                 out.write_text(json.dumps(report, ensure_ascii=False, indent=1))
@@ -70,11 +121,11 @@ def main(argv: list[str]) -> None:
     sys.exit(1 if failed else 0)
 
 
-def _cached(path: Path, kind: str) -> bool:
+def _cached(path: Path, kind: str, variant: str = "") -> bool:
     from molbhav.intake.read import _cache_dir
 
     d = _cache_dir()
-    return bool(d and (d / f"{cache_key(path, kind)}.json").exists())
+    return bool(d and (d / f"{cache_key(path, kind, variant)}.json").exists())
 
 
 if __name__ == "__main__":
