@@ -290,8 +290,8 @@ uv run molbhav ui serve --db /tmp/molbhav-ui-fixture/fixture.db --run fixture-ru
 under `bench/results/` (copy it first: the screen writes approvals into the database):
 
 ```bash
-cp -r bench/results/g8-demo1/demo1-hinglish-tmt-counter /tmp/demo1
-uv run molbhav ui serve --db /tmp/demo1/run.db --run g8-demo1
+cp -r bench/results/final-demo1/demo1-hinglish-tmt-counter /tmp/demo1
+uv run molbhav ui serve --db /tmp/demo1/run.db --run final-demo1
 ```
 
 **Run a demo scenario for real.** Prerequisites: the SIE container above; the read cache filled once
@@ -307,10 +307,12 @@ MOLBHAV_READ_STRICT=1 uv run molbhav run demo1-hinglish-tmt-counter --sie real -
 Output: `bench/results/my-demo1/demo1-hinglish-tmt-counter/` with `run.json`, `transcript.jsonl`, `audit.jsonl`,
 `po.json`, `decisions.jsonl` and `run.db`. With `--approve ask` the run waits (up to `--approval-timeout`
 seconds) for the owner to decide in the screen opened on that `run.db`; `auto-deny` never sends the accept.
-The recorded `g8-demo*` runs were produced by `agent` with these options. **Known issue:** a clean-clone attempt of
-this command hung after the client's "unloading all models" restart of the SIE container (an SIE client deadlock that
-`sie` is fixing); the command is not yet verified from a clean clone. The benchmark commands (`molbhav eval ...`) are
-**TODO** in this README.
+The recorded `final-demo*` runs were produced with these options. **Expect about 18 minutes** on the development
+laptop for this one scenario: the SIE client restarts the `precedent-sie` container once at the start ("restarting
+precedent-sie") to free memory, and loading the heavy models after a restart takes minutes. This was measured once, from a
+clean clone, by `eval` (it ended in a deal ready for approval with no limit breaches or unsupported claims); it is one
+observation, not a benchmark, and a faster machine or a warm container will differ. The benchmark commands (`molbhav eval ...`)
+are **TODO** in this README.
 
 ## Limitations
 
