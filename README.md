@@ -7,9 +7,10 @@ Proof: On 30 held-out messy negotiation scenarios (written and judged by a separ
 
 Superlinked has permission to republish this project as an example.
 
-> **Status: final for submission, 2026-12-03.** Anything still marked **TODO** or **pending** below was not done or
-> not measured, and is listed as such rather than hidden. Every number below sits inside a generated block (`<!-- gen:... -->`) that
-> `uv run molbhav ui readme` fills from a file under `bench/results/`; none are typed by hand.
+> **Status: final for submission, 2026-12-03.** What was not done is said where it applies, in plain words (for
+> example: no live round with a human supplier, no Qwen3Guard measurement, no matching score on the hold-out).
+> Every number below sits inside a generated block (`<!-- gen:... -->`) that `uv run molbhav ui readme` fills from a
+> file under `bench/results/`; none are typed by hand.
 > All suppliers in the demo and the benchmark are simulated. No message goes to a real phone number.
 
 ## What it does
@@ -118,8 +119,9 @@ Sources: `bench/results/extraction/e3-full/SUMMARY.md` and `bench/results/extrac
 - Distinct mentions (`bench/results/match-2026-12-02/SUMMARY.md`): top-1 **87%**, asked **13%**, wrong **0%**. Without the ask threshold it would answer every time at top-1 89% with 11% wrong.
 <!-- /gen:matching -->
 
-Matching on the dev set partly reduces to catalogue aliases, so the held-out and generated-scenario numbers
-(**pending**) are the ones to trust.
+Matching on the dev set partly reduces to catalogue aliases, so read these as an upper bound. There is no separate
+matching score on held-out scenarios: on the hold-out, matching is measured only through the negotiation outcomes in
+the hold-out table.
 
 ### The five demo scenarios (one clean run each)
 
@@ -313,10 +315,11 @@ cp -r bench/results/final-demo1/demo1-hinglish-tmt-counter /tmp/demo1
 uv run molbhav ui serve --db /tmp/demo1/run.db --run final-demo1
 ```
 
-**Run a demo scenario for real.** Prerequisites: the SIE container above; the read cache filled once
-(`uv run python -m molbhav.intake.fill_cache`: it reads every voice, photo and PDF input under `world/scenarios` through
-SIE into `bench/cache/reads`, which git ignores, and it is slow because Whisper runs on CPU); and either a logged-in
-`claude` CLI (used by `--llm claude-cli` and the simulated suppliers) or `ANTHROPIC_API_KEY` in `.env`.
+**Run a demo scenario for real.** Prerequisites: the SIE container above; and either a logged-in `claude` CLI (used
+by `--llm claude-cli` and the simulated suppliers) or `ANTHROPIC_API_KEY` in `.env`. The read cache for the committed
+voice, photo and PDF inputs is committed in `bench/cache/reads`, so a fresh clone needs no cache fill for them. If you
+change or add inputs, refill it with `uv run python -m molbhav.intake.fill_cache`, which reads every input under
+`world/scenarios` through SIE (slow, because Whisper runs on CPU).
 
 ```bash
 MOLBHAV_READ_STRICT=1 uv run molbhav run demo1-hinglish-tmt-counter --sie real --drafter llm \
@@ -330,13 +333,25 @@ The recorded `final-demo*` runs were produced with these options. **Expect about
 laptop for this one scenario: the SIE client restarts the `precedent-sie` container once at the start ("restarting
 precedent-sie") to free memory, and loading the heavy models after a restart takes minutes. This was measured once, from a
 clean clone, by `eval` (it ended in a deal ready for approval with no limit breaches or unsupported claims); it is one
-observation, not a benchmark, and a faster machine or a warm container will differ. The benchmark commands (`molbhav eval ...`)
-are **TODO** in this README.
+observation, not a benchmark, and a faster machine or a warm container will differ.
+
+**Benchmark commands** (method and configs: `bench/README.md`; full list: `uv run molbhav eval --help`). The live runs
+call the frontier model and SIE and take hours:
+
+```bash
+uv run molbhav eval run --config full --split dev --run-id my-dev-full   # run a config over the dev scenarios, then score
+uv run molbhav eval score my-dev-full        # rescore a run from its transcripts (writes its SUMMARY.md)
+uv run molbhav eval g3                       # freeze, pin a worktree and run the hold-out in every config
+uv run molbhav eval g3-compare               # hold-out table, both judges, all configs
+uv run molbhav eval extract --config full    # field extraction scored against the world labels
+uv run molbhav eval infra-scan               # which runs were hurt by SIE or read-cache failures
+uv run molbhav eval readme-check             # trace every README figure to a file under bench/results
+```
 
 ## Limitations
 
 - **Suppliers are simulated** by a language model with hidden price floors; real suppliers are less cooperative and
-  less consistent. A live round with a human playing a supplier was not done (**TODO**).
+  less consistent. A live round with a human playing a supplier was not done.
 - **Marathi voice is weak.** Whisper's word error rate on real Marathi speech is far higher than on Hindi (voice
   table), so voice notes in Marathi are the most likely place for a misread; the agent's fallback is to ask the
   supplier to write the numbers as text, as the demo-2 run shows.
