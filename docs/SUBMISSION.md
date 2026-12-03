@@ -1,0 +1,128 @@
+# Submission kit (copy from here; nothing in this file submits anything)
+
+Everything below is ready to paste. Numbers are copied from the files named next to them; if a file changes, the
+README's generated blocks (`uv run molbhav ui readme`) are the up-to-date version.
+
+## Name
+
+Molbhav (मोल-भाव)
+
+## One-line pitch
+
+A buying agent for small Indian businesses that reads supplier quotes from WhatsApp texts, voice notes, photos and
+PDFs in Hindi, Marathi and Hinglish, compares the true landed cost in code, and haggles inside the owner's limits,
+with every purchase waiting for the owner's approval.
+
+## Track
+
+Track 1: Agentic Businesses in India
+
+## Short description (about 80 words)
+
+Molbhav buys for a small business owner, such as a building contractor in Pune. The owner says what they need; the
+agent asks several suppliers and reads whatever comes back: a Hinglish text, a Hindi or Marathi voice note, a photo of
+a handwritten rate slip or a PDF quotation. It turns each reply into typed quote lines, matches messy item names to
+the owner's catalogue, computes one comparable landed cost in plain Python, bargains in each supplier's language, asks
+when unsure, and prepares a purchase order the owner approves.
+
+## Long description (about 250 words)
+
+Small Indian businesses buy over WhatsApp. A contractor asks five suppliers for a rate and gets back a Hinglish text,
+a Marathi voice note, a photo of a handwritten slip and a PDF, each with GST, freight, loading and credit terms stated
+differently or not at all. Comparing them is slow, and the owner often pays more than needed.
+
+Molbhav does that buying. It sends the enquiry, reads each reply through Superlinked's inference engine (Whisper for
+voice, docling and OCR for PDFs and photos), extracts typed quote lines, and checks every extracted number against
+the source text. Supplier item names are matched to the owner's catalogue with an embedding model and a reranker;
+when the match is not clear, the agent asks instead of guessing. Landed cost per unit (GST, freight, loading, cost of
+credit) is computed in plain Python with a formula trail, never by a language model.
+
+The agent then negotiates in each supplier's language inside limits the owner set: target price, walk-away price,
+maximum advance, minimum history for large orders. Every outgoing message passes a claim check (each number must point
+to a record) and a guard model. Anything that commits money waits in the owner's approval inbox, and the output is a
+purchase order with structured JSON.
+
+On 30 held-out scenarios with simulated suppliers, Molbhav reached a deal in 29 where a plain frontier-model agent
+reached 17. Savings against the best first quote were small for both, and Molbhav made 7 unsupported competitor-price
+statements, all from a footnote charge it missed; the README reports these limits in full. All suppliers are
+simulated; no message went to a real person.
+
+## SIE models used, and for what
+
+All run on a local SIE container (CPU image). Source: README, "How SIE is used, and where it didn't win", and the model
+ids in `src/molbhav/intake/read.py`, `src/molbhav/match/match.py`, `src/molbhav/intake/intent.py`,
+`src/molbhav/sie/guard.py`, `src/molbhav/intake/extract.py`.
+
+| Model | Used for |
+|---|---|
+| `openai/whisper-large-v3-turbo` | Voice notes to text (Hindi, Marathi, English) |
+| `docling` | PDF quotations to text and tables; OCR fallback for photos |
+| `PaddlePaddle/PaddleOCR-VL-1.5` | Text of rate-slip photos; its digits are used to check the numbers read from the photo |
+| `BAAI/bge-m3` + `BAAI/bge-reranker-v2-m3` | Matching supplier item names to the owner's catalogue, with a margin that makes the agent ask when unsure |
+| `knowledgator/gliclass-multilang-ultra` | Intent of each supplier reply; also the guard on every outgoing message (a local stand-in) |
+| `fastino/gliner2-large-v1` | Fallback and cross-check field reader |
+
+Not used, so do not list them: Qwen3Guard (the planned guard; it runs on SIE Serverless and that measurement was not
+done), `superlinked/pii-redact`, translation models.
+
+## Headline results (hold-out)
+
+Source: `bench/results/g3-compare/SUMMARY.md` (amended judge rows). 30 held-out scenarios written and judged by a
+separate role, never used for tuning, code frozen before the run, simulated suppliers, one run each, no significance
+test.
+
+| config | deals | savings vs best first quote (n) | limit breaches | unsupported claims |
+|---|---|---|---|---|
+| Molbhav (`full`) | 29/30 | 0.1% (29) | 1 | 7 |
+| plain frontier-model agent (`baseline`) | 17/30 | 0.7% (17) | 1 | 1 (+4 unverifiable) |
+| Molbhav without SIE (`no_sie`) | 21/30 | -0.7% (21) | 1 | 7 |
+
+The baseline's 1 unsupported claim is a judge false positive (README, hold-out section). Development results on 12
+stress scenarios: `bench/results/g1r-compare/SUMMARY.md`.
+
+## Demo video
+
+File: `demo/out/demo-final.mp4` on this laptop. `demo/out/` is git-ignored, so the push below does **not** include the
+video. Upload it wherever the form asks for a link (for example YouTube as unlisted, or Google Drive with "anyone with
+the link can view"), then paste that link into the form.
+
+## Progress update (for the Kiro credits form, "what your project does so far")
+
+Molbhav is a buying agent for small Indian businesses that works the way they already buy: over WhatsApp. It reads
+supplier quotes sent as Hinglish texts, Hindi and Marathi voice notes, photos of handwritten rate slips and PDFs,
+turns them into typed quote lines, and computes a comparable landed cost (GST, freight, loading, credit) in code. It
+then haggles in each supplier's language inside limits the owner sets, blocks any message whose numbers it cannot back
+with a record, and leaves every purchase waiting for the owner's approval. The full pipeline runs end to end against
+simulated suppliers, with an owner's screen, five recorded demo cases and a 30-scenario held-out evaluation against a
+plain frontier-model agent.
+
+## Publish (your steps)
+
+1. In the browser, create a new **public** repository on GitHub. Leave it empty: no README, no licence, no
+   `.gitignore` (the repo already has them; adding them on GitHub makes the first push fail).
+2. In a terminal:
+
+   ```bash
+   cd ~/Projects/Infer-a-thon
+   git remote add origin <url of the new repo>
+   git push -u origin main
+   ```
+
+3. Upload the video (above) and put its link in the form, and in the README's Demo section if you want it there.
+
+## Pre-push checklist
+
+Run from `~/Projects/Infer-a-thon`. Each should give the stated result.
+
+- [ ] No `.env` committed: `git ls-files | grep -i env` lists only `.env.example` and a few markdown files whose
+      names contain "env"; no line is exactly `.env`.
+- [ ] Secret scan clean: `uv run python docs/publish/scan_secrets.py` exits 0 (review any `warn:` lines; see
+      `docs/PUBLISH.md`).
+- [ ] Licence present: `head -3 LICENSE` shows "Apache License" and "Version 2.0", and `grep license pyproject.toml` shows
+      `Apache-2.0`.
+- [ ] README starts with the four lines `Workflow:`, `Input:`, `Action:`, `Proof:` (`head -4 README.md`).
+- [ ] README contains "Superlinked has permission to republish this project as an example."
+      (`grep -c "Superlinked has permission" README.md` prints 1).
+- [ ] Audio licences listed: `world/AUDIO-LICENCES.md` is committed (`git ls-files world/AUDIO-LICENCES.md` prints it).
+- [ ] Nothing left uncommitted that should ship: `git status --short` (untracked run caches are fine).
+- [ ] The full brief checklist is in `docs/PUBLISH.md`, section 3.

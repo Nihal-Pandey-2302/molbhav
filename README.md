@@ -382,7 +382,8 @@ agent running, so it releases nothing.
 
 ## Submission checklist
 
-See `docs/PUBLISH.md`.
+See `docs/PUBLISH.md` (checklist against the brief) and `docs/SUBMISSION.md` (texts for the submission form and the
+publish steps).
 
 ## Prior art
 
@@ -397,6 +398,7 @@ See `docs/prior-art.md`.
     licence).
   - Marathi clips, Piper voice `mr_IN-google-medium`: **CC BY-SA 4.0**. Attribution: "Marathi TTS: Google/OpenSLR 64
     voice via Piper, CC BY-SA 4.0".
-- **Handwriting font** Kalam, used to draw the rate-slip photos: SIL Open Font License 1.1
-  (`world/assets/fonts/OFL.txt`).
+  - English clips and a few smoke-test clips are listed there with their own terms.
+- **Handwriting fonts** in `world/assets/fonts/`, used to draw the rate-slip photos: Kalam, SIL Open Font License 1.1
+  (`world/assets/fonts/OFL.txt`); Caveat, also SIL Open Font License 1.1.
 - Sources and generation details for all synthetic inputs: `world/SOURCES.md`.
