@@ -139,7 +139,7 @@ Run from `~/Projects/Infer-a-thon`. Each should give the stated result.
       `docs/PUBLISH.md`).
 - [ ] Licence present: `head -3 LICENSE` shows "Apache License" and "Version 2.0", and `grep license pyproject.toml` shows
       `Apache-2.0`.
-- [ ] README starts with the four lines `Workflow:`, `Input:`, `Action:`, `Proof:` (`head -4 README.md`).
+- [ ] README starts with the title and then the four lines `Workflow:`, `Input:`, `Action:`, `Proof:`, one list item each (`head -6 README.md`).
 - [ ] README contains "Superlinked has permission to republish this project as an example."
       (`grep -c "Superlinked has permission" README.md` prints 1).
 - [ ] Audio licences listed: `world/AUDIO-LICENCES.md` is committed (`git ls-files world/AUDIO-LICENCES.md` prints it).

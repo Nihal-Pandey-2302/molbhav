@@ -36,7 +36,7 @@ Mark each from the final tree, not from memory.
 
 - [ ] Repo is public.
 - [ ] `LICENSE` is Apache 2.0 (in the tree) and `pyproject.toml` says `Apache-2.0`.
-- [ ] README starts with the four lines `Workflow:`, `Input:`, `Action:`, `Proof:`.
+- [ ] README starts with the title and then the four lines `Workflow:`, `Input:`, `Action:`, `Proof:`, one list item each.
 - [ ] README contains the exact sentence "Superlinked has permission to republish this project as an example."
 - [ ] README names the closest product in the world and what ours handles that it doesn't (`docs/prior-art.md`).
 - [ ] Uses SIE, and the README says which capabilities and what happens without it (`no_sie` config).
