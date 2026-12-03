@@ -39,6 +39,15 @@ def test_resolution_rules(tmp_path):
     (inp / "f.ogg").symlink_to("a.ogg")  # relative link: described by its target
     (inp / "g.ogg").symlink_to("/elsewhere/world/scenarios/x/inputs/b.ogg")  # absolute, other checkout
     (inp / "h.ogg").symlink_to("missing.ogg")  # broken: reported, not raised
+    media = tmp_path / "docs/site/media"
+    media.mkdir(parents=True)
+    (media / "run-a.ogg").write_bytes(b"a.ogg")  # replay copy of a tracked input
+    (media / "run-S01-r1.ogg").write_bytes(b"sim reply")  # replay copy of a simulator reply
+    (tmp_path / "docs/site/data/view").mkdir(parents=True)
+    (tmp_path / "docs/site/data/view/run.json").write_text(json.dumps({"threads": [{"messages": [
+        {"supplier_id": "S01", "kind": "voice", "raw_path": "bench/sim_out/x/S01-r1.ogg",
+         "media_url": "media/run-S01-r1.ogg"}]}]}))
+    (tmp_path / "world/suppliers.json").write_text(json.dumps([{"supplier_id": "S01", "lang": "mr"}]))
     subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
     got = {Path(c.path).name: c for c in al.collect(tmp_path)}
     assert got["a.ogg"].licence == "CC BY-NC-SA 4.0"
@@ -49,3 +58,6 @@ def test_resolution_rules(tmp_path):
     assert (got["f.ogg"].voice, got["f.ogg"].sha) == (got["a.ogg"].voice, got["a.ogg"].sha)
     assert got["g.ogg"].voice == "mr_IN-google-medium"
     assert got["h.ogg"].licence == al.UNKNOWN
+    assert got["run-a.ogg"].licence == "CC BY-NC-SA 4.0"
+    assert "byte-identical" in got["run-a.ogg"].evidence
+    assert (got["run-S01-r1.ogg"].voice, got["run-S01-r1.ogg"].licence) == ("mr_IN-google-medium", "CC BY-SA 4.0")

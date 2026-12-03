@@ -9,7 +9,12 @@ Origin of each file, in this order (the first that applies wins):
    render.render_voice's default engine, Piper, with render.PIPER_MODELS[lang];
 4. no labels.json row, but a script world/voice_scripts/<stem>.<lang>.txt exists (a leftover of
    an earlier build_more layout): the same Piper default for that language;
-5. otherwise "unknown".
+5. a media copy in the static replay (docs/site/media/<name>): the message whose `media_url` is
+   media/<name> in docs/site/data/view/*.json; a simulator reply (raw_path under sim_out/) is
+   render.render_voice's default Piper voice for the supplier's language (molbhav.sim renders
+   voice replies that way); a copy of a tracked input is caught by rule 6;
+6. byte-identical to another tracked audio file whose origin is known: that file's origin;
+7. otherwise "unknown".
 From bench/holdout labels only `file`, `lang`, `synthetic` and `tts` are read.
 """
 
@@ -29,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[3]
 AUDIO_EXT = (".wav", ".ogg", ".mp3", ".opus")
 OUT = "world/AUDIO-LICENCES.md"
 FIXTURE_SCRIPT = "bench/sie-fixtures/make_fixtures.py"
+SITE = "docs/site"
 
 # Dataset licence of each Piper voice (sources in world/SOURCES.md).
 PIPER_LICENCE = {
@@ -134,6 +140,12 @@ def resolve(rel: str, root: Path = ROOT, fixtures: dict | None = None) -> Clip:
         if row.get("synthetic") and lang in PIPER_MODELS:
             return _piper(lang, None, "labels.json row without `tts` (molbhav.world.generate); "
                           "render.py default engine", sha, rel)
+    if (m := _replay_message(root, rel)) is not None and "sim_out/" in str(m.get("raw_path")):
+        lang = _supplier_lang(root, m.get("supplier_id")) or m.get("lang") or ""
+        if lang in PIPER_MODELS:
+            return _piper(lang, None, f"replay copy of simulator reply {m['raw_path']} "
+                          f"(supplier {m.get('supplier_id')}); molbhav.sim -> render.py default engine",
+                          sha, rel)
     scripts = sorted((root / "world/voice_scripts").glob(f"{Path(rel).stem}.*.txt"))
     if row is None and len(scripts) == 1:
         lang = scripts[0].name.split(".")[-2]
@@ -145,9 +157,37 @@ def resolve(rel: str, root: Path = ROOT, fixtures: dict | None = None) -> Clip:
                 "no labels.json `tts`, no fixture match, no single voice script")
 
 
+def _replay_message(root: Path, rel: str) -> dict | None:
+    """The replay message that shows docs/site/media/<name>, or None."""
+    p = Path(rel)
+    if p.parent != Path(SITE) / "media":
+        return None
+    for view in sorted((root / SITE / "data/view").glob("*.json")):
+        for t in json.loads(view.read_text()).get("threads", []):
+            for m in t.get("messages", []):
+                if m.get("media_url") == f"media/{p.name}":
+                    return m
+    return None
+
+
+def _supplier_lang(root: Path, sid) -> str | None:
+    f = root / "world/suppliers.json"
+    if not sid or not f.exists():
+        return None
+    data = json.loads(f.read_text())
+    rows = data if isinstance(data, list) else data.get("suppliers", list(data.values()))
+    return next((r.get("lang") for r in rows if isinstance(r, dict) and sid in (r.get("supplier_id"), r.get("id"))), None)
+
+
 def collect(root: Path = ROOT) -> list[Clip]:
     fixtures = _fixtures(root)
-    return [resolve(p, root, fixtures) for p in tracked_audio(root)]
+    clips = [resolve(p, root, fixtures) for p in tracked_audio(root)]
+    known = {c.sha: c for c in clips if c.licence != UNKNOWN}
+    for i, c in enumerate(clips):
+        if c.licence == UNKNOWN and (src := known.get(c.sha)) is not None:
+            clips[i] = Clip(c.path, c.sha, src.lang, src.engine, src.voice, src.licence,
+                            f"byte-identical to {src.path} ({src.evidence})")
+    return clips
 
 
 HEADER = """# Audio licences

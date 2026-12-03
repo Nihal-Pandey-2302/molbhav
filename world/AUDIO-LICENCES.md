@@ -18,11 +18,11 @@ their own, listed file by file below.
 "Hinglish" clips are the Hindi voice reading Hinglish written in Devanagari. "sha256" is the
 first 12 hex digits of the file's hash.
 
-## Summary: 36 audio files
+## Summary: 39 audio files
 
 | Licence | Files |
 |---|---|
-| CC BY-SA 4.0 | 16 |
+| CC BY-SA 4.0 | 19 |
 | CC BY-NC-SA 4.0 | 13 |
 | CC BY 4.0 | 7 |
 
@@ -39,6 +39,9 @@ first 12 hex digits of the file's hash.
 | `bench/holdout/sx259c0b62-016/inputs/sx259c0b62-016-S10.ogg` | en | Piper | en_US-libritts_r-medium, speaker 752 | CC BY 4.0 | 1a17e1db1554 | labels.json `tts` |
 | `bench/sie-fixtures/files/voice_hi.wav` | hi | Piper | hi_IN-pratham-medium | CC BY-NC-SA 4.0 | 4744c14e723b | bench/sie-fixtures/make_fixtures.py `PIPER_VOICES` |
 | `bench/sie-fixtures/files/voice_mr.wav` | mr | Piper | mr_IN-google-medium, speaker 0 | CC BY-SA 4.0 | 6acd398f87ff | bench/sie-fixtures/make_fixtures.py `PIPER_VOICES` |
+| `docs/site/media/final-demo2-L17.ogg` | mr | Piper | mr_IN-google-medium, speaker 7 | CC BY-SA 4.0 | 5cf3cc0f05e5 | byte-identical to world/scenarios/s00-labelled/inputs/L17.ogg (labels.json `tts`) |
+| `docs/site/media/final-demo2-S03-CEM-ULTRATECH-PPC-r3.ogg` | mr | Piper | mr_IN-google-medium | CC BY-SA 4.0 | 5c438642f03d | replay copy of simulator reply bench/sim_out/demo2-marathi-voice-gst-unclear/S03-CEM-ULTRATECH-PPC-r3.ogg (supplier S03); molbhav.sim -> render.py default engine |
+| `docs/site/media/final-demo2-S03-CEM-ULTRATECH-PPC-r5.ogg` | mr | Piper | mr_IN-google-medium | CC BY-SA 4.0 | 8b4980b1cc2a | replay copy of simulator reply bench/sim_out/demo2-marathi-voice-gst-unclear/S03-CEM-ULTRATECH-PPC-r5.ogg (supplier S03); molbhav.sim -> render.py default engine |
 | `world/scenarios/demo2-marathi-voice-gst-unclear/inputs/L17.ogg` | mr | Piper | mr_IN-google-medium, speaker 7 | CC BY-SA 4.0 | 5cf3cc0f05e5 | labels.json `tts` |
 | `world/scenarios/neg11-002/inputs/neg11-002-S02.ogg` | mr | Piper | mr_IN-google-medium | CC BY-SA 4.0 | e172b3d00813 | labels.json row without `tts` (molbhav.world.generate); render.py default engine |
 | `world/scenarios/neg11-004/inputs/neg11-004-S03.ogg` | mr | Piper | mr_IN-google-medium | CC BY-SA 4.0 | 3750194b4245 | labels.json row without `tts` (molbhav.world.generate); render.py default engine |
