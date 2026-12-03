@@ -1,0 +1,35 @@
+import json
+
+from molbhav.eval import readme_check as rc
+
+
+def mk(tmp_path):
+    res = tmp_path / "results"
+    (res / "g3-compare").mkdir(parents=True)
+    (res / "g3-compare" / "SUMMARY.md").write_text("| full | amended | 29/30 | 0.1% (29) | 1 |")
+    (res / "g1r-full").mkdir()
+    (res / "g1r-full" / "summary.json").write_text(
+        json.dumps({"by_config": {"full": {"deals": 12, "n": 12, "mean_floor_captured": 0.452}}})
+    )
+    (res / "g1-pin-full").mkdir()
+    (res / "g1-pin-full" / "summary.json").write_text(json.dumps({"x": "3.0% 11/12"}))
+    return res
+
+
+def test_matches_traces_and_flags_the_rest(tmp_path):
+    res = mk(tmp_path)
+    rd = tmp_path / "README.md"
+    rd.write_text(
+        "full closed 29/30 hold-out scenarios and 12/12 on dev, floor capture 45.2%.\n"
+        "It saved 7.7% (typed by hand). On 2026-12-03 at commit abc1234 with `99%` inline.\n"
+        "```\nnot counted 88%\n```\n"
+        "<!-- gen:t -->\n| 1,234 | 55.5% |\n<!-- /gen:t -->\n"
+        "Old: g1-pin-full had 3.0%.\n"
+    )
+    r = rc.check(rd, res)
+    toks = {t for _, t, _ in r["unmatched"]}
+    assert "7.7%" in toks and "29/30" not in toks and "12/12" not in toks and "45.2%" not in toks
+    assert "88%" not in toks and "99%" not in toks and "2026" not in " ".join(toks)
+    assert r["in_generated_blocks"] == 2
+    assert "3.0%" in toks  # the superseded run is not a valid source
+    assert len(r["superseded_refs"]) == 1

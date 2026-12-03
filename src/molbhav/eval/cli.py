@@ -184,6 +184,22 @@ def _infra_scan(a) -> int:
     return 1 if n else 0
 
 
+def _readme_check(a) -> int:
+    from molbhav.eval import readme_check as rc
+    from molbhav.eval import run
+
+    res = rc.check()
+    bad = bool(res["unmatched"] or res["superseded_refs"])
+    out = run.RESULTS / "readme-check"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "SUMMARY.md").write_text(rc.render(res, "molbhav eval readme-check", 1 if bad else 0))
+    print(
+        f"{len(res['unmatched'])} unmatched figures, {len(res['superseded_refs'])} superseded "
+        f"refs; wrote {out / 'SUMMARY.md'}"
+    )
+    return 1 if bad else 0
+
+
 def register(sub) -> None:
     p = sub.add_parser("eval", help="benchmark runs, scoring and spend")
     s = p.add_subparsers(dest="eval_cmd", required=True)
@@ -237,6 +253,8 @@ def register(sub) -> None:
     isc = s.add_parser("infra-scan", help="which runs were hurt by SIE/read-cache failures")
     isc.add_argument("run_ids", nargs="*", help="default: every run under bench/results")
     isc.set_defaults(func=_infra_scan)
+    rcm = s.add_parser("readme-check", help="trace every README figure to bench/results")
+    rcm.set_defaults(func=_readme_check)
     sc = s.add_parser("score", help="regenerate SUMMARY.md for a run id")
     sc.add_argument("run_id")
     sc.set_defaults(func=_score)
