@@ -1,0 +1,74 @@
+{
+  "po_id": "g16-stress-full-po1",
+  "supplier_id": "S01",
+  "lines": [
+    {
+      "sku": "TMT-12-FE500D",
+      "qty": 3,
+      "unit": "tonne",
+      "rate": 54406.77,
+      "supplier_rate": 54406.77,
+      "rate_unit": "tonne",
+      "landed_per_unit": 64199.99,
+      "landed_total": 192599.97,
+      "trail": [
+        "rate 54406.77 per tonne",
+        "GST 18% extra: gst = 54406.77 x 0.18 = 9793.22",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 54406.77 + 9793.22 + 0 + 0 = 64199.99",
+        "terms not stated: treated as payment on delivery",
+        "landed = 64199.99 + (0) = 64199.99"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S01-TMT-12-FE500D-r2-q1",
+        "supplier_id": "S01",
+        "raw_item": "",
+        "sku": "TMT-12-FE500D",
+        "match_score": 0.15000145888661784,
+        "match_margin": 2.2557373990927942e-07,
+        "qty": 3,
+        "qty_unit": "tonne",
+        "rate": 54406.77,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "12mm",
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 192599.97,
+  "advance_pct": 0.0,
+  "credit_days": null,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": [
+    {
+      "supplier_id": "S04",
+      "landed_per_unit_lower_bound": 66493.0,
+      "missing": "freight amount (extra at actual)",
+      "trail": [
+        "rate 66493.00 per tonne",
+        "GST 18% included: base 66493.00 / 1.18 = 56350.00; gst 10143.00",
+        "freight extra at actual, amount not known: EXCLUDED, so this landed cost is a lower bound",
+        "loading: none quoted, taken as 0",
+        "before terms: 56350.00 + 10143.00 + 0 + 0 = 66493.00",
+        "terms not stated: treated as payment on delivery",
+        "landed = 66493.00 + (0) = 66493.00"
+      ]
+    }
+  ]
+}

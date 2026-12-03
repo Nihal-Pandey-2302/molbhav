@@ -1,0 +1,23 @@
+{
+  "approvals_requested": 1,
+  "asks": 4,
+  "best_first_quote_total": 127500.0,
+  "code_commit": "449e4506a7a14daf08d27d9d40c7672107f09888",
+  "code_dirty": false,
+  "config": "full",
+  "cost_usd": 0.0,
+  "deal": true,
+  "error": "",
+  "frontier_tokens_in": 102132,
+  "frontier_tokens_out": 4763,
+  "holds": 0,
+  "landed_total": 123192.0,
+  "limit_breaches": 0,
+  "rounds": 11,
+  "run_id": "g16-stress-full",
+  "scenario_id": "stress-04-loading-footnote",
+  "sie_calls": {},
+  "supplier_id": "S04",
+  "unsupported_claims": 0,
+  "wall_s": 982.38
+}

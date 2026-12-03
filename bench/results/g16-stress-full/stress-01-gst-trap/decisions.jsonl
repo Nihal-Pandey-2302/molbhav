@@ -1,0 +1,8 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "g16-stress-full-S01", "supplier": "S01", "action": "counter", "reason": "their landed 66,080.00 > target 64,200.00; offer 1 of 3 at landed 61,632.00 = Rs 52,230.50 per tonne", "rules": ["qty_from_enquiry"]}
+{"step": 5, "thread": "g16-stress-full-S04", "supplier": "S04", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 6, "thread": "g16-stress-full-S06", "supplier": "S06", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya rate, rate ka unit, GST included ya extra, freight text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["unknown_field"]}
+{"step": 7, "thread": "g16-stress-full-S01", "supplier": "S01", "action": "counter", "reason": "their landed 64,782.00 > target 64,200.00; offer 2 of 3 at landed 64,200.00 = Rs 54,406.77 per tonne", "rules": []}
+{"step": 8, "thread": "g16-stress-full-S04", "supplier": "S04", "action": "counter", "reason": "their landed 66,493.00 > target 64,200.00; offer 1 of 3 at landed 61,632.00 = Rs 61,631.99 per tonne", "rules": ["freight_amount_basis_unclear", "freight_at_actual_excluded"]}
+{"step": 9, "thread": "g16-stress-full-S06", "supplier": "S06", "action": "counter", "reason": "their landed 65,554.75 > target 64,200.00; offer 1 of 3 at landed 61,632.00 = Rs 61,848.46 per tonne", "rules": ["qty_from_enquiry"]}
+{"step": 10, "thread": "g16-stress-full-S01", "supplier": "S01", "action": "accept_pending_approval", "reason": "supplier accepted our offer", "rules": []}

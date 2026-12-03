@@ -1,0 +1,74 @@
+{
+  "po_id": "g16-stress-full-po1",
+  "supplier_id": "S06",
+  "lines": [
+    {
+      "sku": "TMT-12-FE500D",
+      "qty": 2,
+      "unit": "tonne",
+      "rate": 54000.0,
+      "supplier_rate": 63720,
+      "rate_unit": "tonne",
+      "landed_per_unit": 63720.0,
+      "landed_total": 127440.0,
+      "trail": [
+        "rate 63720.00 per tonne",
+        "GST 18% included: base 63720.00 / 1.18 = 54000.00; gst 9720.00",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 54000.00 + 9720.00 + 0 + 0 = 63720.00",
+        "terms not stated: treated as payment on delivery",
+        "landed = 63720.00 + (0) = 63720.00"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S06-TMT-12-FE500D-r3-q1",
+        "supplier_id": "S06",
+        "raw_item": "TMT bar 12 mm Fe500D",
+        "sku": "TMT-12-FE500D",
+        "match_score": 0.7310271471528225,
+        "match_margin": 0.511813596113057,
+        "qty": 2,
+        "qty_unit": "tonne",
+        "rate": 63720,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "Bharat Steel Corporation",
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 127440.0,
+  "advance_pct": 0.0,
+  "credit_days": 0,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": [
+    {
+      "supplier_id": "S04",
+      "landed_per_unit_lower_bound": 64723.0,
+      "missing": "freight amount (extra at actual)",
+      "trail": [
+        "rate 54850.00 per tonne",
+        "GST 18% extra: gst = 54850.00 x 0.18 = 9873.00",
+        "freight extra at actual, amount not known: EXCLUDED, so this landed cost is a lower bound",
+        "loading: none quoted, taken as 0",
+        "before terms: 54850.00 + 9873.00 + 0 + 0 = 64723.00",
+        "terms not stated: treated as payment on delivery",
+        "landed = 64723.00 + (0) = 64723.00"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "g16-stress-full-S05", "supplier": "S05", "action": "counter", "reason": "their landed 6,195.00 > target 5,950.00; offer 1 of 3 at landed 5,712.00 = Rs 5,439.99 per brass", "rules": ["qty_from_enquiry"]}
+{"step": 4, "thread": "g16-stress-full-S07", "supplier": "S07", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 5, "thread": "g16-stress-full-S05", "supplier": "S05", "action": "counter", "reason": "their landed 6,174.01 > target 5,950.00; offer 2 of 3 at landed 5,950.00 = Rs 1,349.20 per tonne", "rules": []}
+{"step": 6, "thread": "g16-stress-full-S07", "supplier": "S07", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya rate text message mein likh kar bhej dijiye (sirf likhit mein, awaaz ya photo nahi).", "rules": ["unverified_rate"]}
+{"step": 7, "thread": "g16-stress-full-S05", "supplier": "S05", "action": "accept_pending_approval", "reason": "our next offer 6,175.00 is not below their landed 6,174.01", "rules": []}
