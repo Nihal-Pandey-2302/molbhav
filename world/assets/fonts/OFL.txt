@@ -1,4 +1,10 @@
+Kalam (Kalam-Regular.ttf, Kalam-Light.ttf):
 Copyright (c) 2014, Indian Type Foundry (info@indiantypefoundry.com).
+
+Caveat (Caveat.ttf):
+Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
+(notices as given in each font's own name table, nameID 0; both fonts state they are licensed
+under the SIL Open Font License, Version 1.1, in nameID 13)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
