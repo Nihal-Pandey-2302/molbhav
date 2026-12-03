@@ -92,6 +92,16 @@ https://github.com/<your GitHub user>/<repo name>/blob/main/demo/demo-final.mp4
 GitHub plays it in the browser. Optional: if the form wants a YouTube link, upload the same file to YouTube as
 unlisted and paste that link instead. The README's Demo section already links the file.
 
+## Live demo link (replay)
+
+```text
+https://nihal-pandey-2302.github.io/molbhav/
+```
+
+A read-only replay of the owner's screen for the five recorded demo runs (recorded runs on the frozen commit,
+simulated suppliers; no backend). Use it wherever the form asks for a live or demo link, next to the video link. It
+works only after the push and after GitHub Pages is switched on (step 3 below).
+
 ## Progress update (for the Kiro credits form, "what your project does so far")
 
 Molbhav is a buying agent for small Indian businesses that works the way they already buy: over WhatsApp. It reads
@@ -114,7 +124,10 @@ plain frontier-model agent.
    git push -u origin main
    ```
 
-3. Open the video link (above) in the browser once to check it plays, then paste it into the form.
+3. Switch on GitHub Pages: on the repo page, **Settings → Pages → Build and deployment → Source: Deploy from a
+   branch**, branch `main`, folder `/docs`, then **Save**. After a minute or two the replay is at
+   https://nihal-pandey-2302.github.io/molbhav/ (the repo must be named `molbhav` for this address).
+4. Open the video link and the replay link in the browser once to check both work, then paste them into the form.
 
 ## Pre-push checklist
 
@@ -131,5 +144,6 @@ Run from `~/Projects/Infer-a-thon`. Each should give the stated result.
       (`grep -c "Superlinked has permission" README.md` prints 1).
 - [ ] Audio licences listed: `world/AUDIO-LICENCES.md` is committed (`git ls-files world/AUDIO-LICENCES.md` prints it).
 - [ ] Video committed: `git ls-files demo/demo-final.mp4` prints it.
+- [ ] Replay committed: `git ls-files docs/index.html docs/.nojekyll docs/site | wc -l` prints more than 10.
 - [ ] Nothing left uncommitted that should ship: `git status --short` (untracked run caches are fine).
 - [ ] The full brief checklist is in `docs/PUBLISH.md`, section 3.

@@ -44,6 +44,14 @@ def _demo(a: argparse.Namespace) -> int:
     return build(Path(a.storyboard), Path(a.out), strict=not a.allow_problems)
 
 
+def _export(a: argparse.Namespace) -> int:
+    from molbhav.ui.export import export
+
+    ids = export(Path(a.out))
+    print(f"static replay of {', '.join(ids)} written to {a.out}")
+    return 0
+
+
 def _readme(a: argparse.Namespace) -> int:
     from molbhav.ui.readme import inputs, not_committed, update
 
@@ -84,6 +92,9 @@ def register(sub: argparse._SubParsersAction) -> None:
     d.add_argument("--out", default="demo/out")
     d.add_argument("--allow-problems", action="store_true")
     d.set_defaults(func=_demo)
+    e = s.add_parser("export", help="write a static, read-only replay of the recorded demo runs")
+    e.add_argument("--out", default="docs/site")
+    e.set_defaults(func=_export)
     r = s.add_parser("readme", help="refresh the README's generated result blocks")
     r.add_argument("--readme", default="README.md")
     r.add_argument("--check", action="store_true",

@@ -1,0 +1,115 @@
+"""Export the owner's screen as a static, read-only replay of recorded runs (for GitHub Pages).
+
+Writes `<out>/index.html` (the same page as `molbhav ui serve`, switched to static mode), `<out>/data/runs.json`,
+`<out>/data/view/<run>.json` (exactly what `/api/view` returns, built by `data.view`) and `<out>/media/` (the voice
+notes and photos the threads play or show). Nothing is computed here: the views come from the runs' own stores.
+
+On export, absolute paths become repo-relative ones, and phone-number and GSTIN shapes in the text are replaced
+with a marker, as in the demo video (the frozen inputs themselves are unchanged). PDFs are not copied; the page shows
+the text SIE read from them.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+from pathlib import Path
+
+from molbhav.ui import data
+
+ROOT = Path(__file__).resolve().parents[3]
+STATIC = Path(__file__).parent / "static" / "index.html"
+RUNS = [ROOT / "bench" / "results" / f"final-demo{n}" for n in range(1, 6)]
+BANNER = ("Recorded runs on the frozen commit d1aac41; simulated suppliers; the live agent runs locally "
+          "(see README)")
+PHONE = re.compile(r"\+91[ \d]{10,14}\d")
+GSTIN = re.compile(r"\b\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]\b")
+HIDDEN = "[hidden in replay]"
+WORKTREE = re.compile(r"^.*?/bench/cache/wt-[0-9a-f]+/")
+MEDIA_KINDS = ("voice", "photo")
+
+
+def _rel_path(p: str, root: Path) -> str:
+    """An absolute path from a recorded run, as a path inside the repo (worktree prefix dropped)."""
+    s = WORKTREE.sub("", p)
+    r = str(root) + "/"
+    return s.removeprefix(r)
+
+
+def _clean(x, root: Path):
+    if isinstance(x, dict):
+        return {k: _clean(v, root) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_clean(v, root) for v in x]
+    if isinstance(x, str):
+        s = x
+        if "/" in s and (str(root) in s or "/bench/cache/wt-" in s):
+            s = re.sub(r"/\S*?/bench/cache/wt-[0-9a-f]+/", "", s).replace(str(root) + "/", "")
+        return GSTIN.sub(HIDDEN, PHONE.sub(HIDDEN, s))
+    return x
+
+
+def _media_source(raw: str, root: Path) -> Path | None:
+    for cand in (Path(raw), root / _rel_path(raw, root)):
+        if cand.is_file():
+            return cand
+    return None
+
+
+def _home_free(text: str) -> bool:
+    return "/home/" not in text and "/Users/" not in text
+
+
+def export(out: Path, runs: list[Path] = RUNS, root: Path = ROOT, banner: str = BANNER,
+           buyer: dict | None = None, catalogue: list[dict] | None = None) -> list[str]:
+    """Write the replay into `out`; returns the run ids exported."""
+    if buyer is None:
+        buyer = json.loads((root / "world" / "buyer.json").read_text())
+    cat = catalogue
+    if cat is None:
+        cat = json.loads((root / "world" / "catalogue.json").read_text())
+        cat = cat.get("items", []) if isinstance(cat, dict) else cat
+    if out.exists():
+        shutil.rmtree(out)
+    (out / "data" / "view").mkdir(parents=True)
+    (out / "media").mkdir()
+    listing = []
+    for r in runs:
+        dbs = sorted(r.glob("*/run.db"))
+        if not dbs:
+            raise SystemExit(f"no run.db under {r}")
+        db = dbs[0]
+        c = data.connect(db)
+        try:
+            for meta in data.runs(c):
+                v = data.view(c, meta["run_id"], buyer, cat, db.parent)
+                for t in v.get("threads", []):
+                    for m in t["messages"]:
+                        raw = m.get("raw_path")
+                        if not raw:
+                            continue
+                        src = _media_source(raw, root) if m.get("kind") in MEDIA_KINDS else None
+                        if src is not None:
+                            name = f"{meta['run_id']}-{src.name}"
+                            shutil.copyfile(src, out / "media" / name)
+                            m["media_url"] = f"media/{name}"
+                        m["raw_path"] = _rel_path(raw, root)
+                v = _clean(v, root)
+                body = json.dumps(v, ensure_ascii=False)
+                if not _home_free(body):
+                    raise SystemExit(f"{meta['run_id']}: an absolute home path survived the export")
+                (out / "data" / "view" / f"{meta['run_id']}.json").write_text(body)
+                listing.append({k: meta[k] for k in ("run_id", "scenario_id", "config")})
+        finally:
+            c.close()
+    listing.sort(key=lambda x: x["run_id"])
+    (out / "data" / "runs.json").write_text(json.dumps(
+        {"runs": listing, "default": listing[0]["run_id"] if listing else None}, ensure_ascii=False))
+    page = STATIC.read_text().replace(
+        "<script>\nconst $=",
+        "<script>window.MOLBHAV_STATIC=" + json.dumps(banner, ensure_ascii=False) + "</script>\n<script>\nconst $=", 1)
+    if "MOLBHAV_STATIC=" not in page:
+        raise SystemExit("could not switch the page to static mode")
+    (out / "index.html").write_text(page)
+    return [x["run_id"] for x in listing]

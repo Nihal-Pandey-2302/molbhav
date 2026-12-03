@@ -26,9 +26,12 @@ input.say{width:100%;margin-top:.3rem;background:#2a3942;border:0;color:var(--tx
 const $=(s)=>document.querySelector(s);
 function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())e.append(c instanceof Node?c:document.createTextNode(c??''));return e}
 let run=null,trail=null,last='';
+// Static replay (molbhav ui export): window.MOLBHAV_STATIC holds the banner text; data comes from JSON files.
+const STATIC=window.MOLBHAV_STATIC||null;
+const API={runs:()=>STATIC?'data/runs.json':'/api/runs',view:(r)=>STATIC?'data/view/'+encodeURIComponent(r)+'.json':'/api/view?run='+encodeURIComponent(r)};
 const post=(p,b)=>fetch(p,{method:'POST',body:JSON.stringify(b)}).then(r=>r.json());
 const inr=(x)=>x==null?'—':'₹'+Number(x).toLocaleString('en-IN',{maximumFractionDigits:2});
-function media(m){if(!m.raw_path)return null;const u='/media?path='+encodeURIComponent(m.raw_path);
+function media(m){if(!m.raw_path)return null;const u=STATIC?m.media_url:'/media?path='+encodeURIComponent(m.raw_path);if(!u)return null;
  if(m.kind==='voice')return el('audio',{controls:'',src:u});
  if(m.kind==='photo')return el('img',{class:'m',src:u,alt:'photo',title:'click to enlarge',onclick:()=>{const z=$('#zoom');z.replaceChildren(el('img',{src:u}));z.style.display='flex';z.onclick=()=>{z.style.display='none'}}});
  if(m.kind==='pdf')return el('a',{href:u,target:'_blank'},'open PDF');return null}
@@ -59,7 +62,7 @@ function left(v){const s=$('#left');s.replaceChildren(el('h2',{},'Supplier threa
   for(const dc of t.decisions||[])d.append(el('div',{class:'meta'},`decision: ${dc.action} — ${dc.reason}${dc.rules?.length?' ['+dc.rules.join(', ')+']':''}`));
   const i=el('input',{class:'say',placeholder:`Play ${t.supplier_id}: type a reply as the supplier…`});
   i.onkeydown=async(e)=>{if(e.key==='Enter'&&i.value.trim()){await post('/api/say',{run,thread_id:t.thread_id,text:i.value});i.value='';load()}};
-  d.append(i);s.append(d)}
+  if(!STATIC)d.append(i);s.append(d)}
  if(v.blocked.length){s.append(el('h2',{},'Blocked messages'));for(const o of v.blocked)s.append(el('div',{class:'b blocked'},o.text,el('div',{class:'meta'},'claims: '+(o.claims||[]).map(c=>`${c.text} supported=${c.supported}`).join('; '))))}}
 function mid(v){const s=$('#mid');s.replaceChildren(el('h2',{},'Landed cost per unit (GST in), computed in code'));
  const sup=[...new Set(v.table.map(r=>r.supplier_id))];const skus=[...new Set(v.table.filter(r=>r.sku).map(r=>r.sku))];
@@ -81,14 +84,16 @@ function right(v){const s=$('#right');s.replaceChildren(el('h2',{},'Owner approv
    const pre=el('pre',{id:'pojson',style:'display:none'},JSON.stringify(it.po,null,2));
    c.append(el('button',{id:'pobtn',onclick:()=>{pre.style.display=pre.style.display==='none'?'block':'none'}},'PO JSON'),' ',pre)}
   if(it.decision)c.append(el('div',{class:'meta'},'Decision: '+it.decision));
+  else if(STATIC&&it.kind==='po'&&it.status==='awaiting_approval')c.append(el('div',{class:'meta'},'Status: awaiting the owner\'s approval (read-only replay: approve and reject work on the local screen)'));
   else if(it.kind==='po'&&it.status==='awaiting_approval'){const go=(d)=>async()=>{await post('/api/decide',{run,ref:it.ref,kind:it.kind,decision:d});load()};
    c.append(el('button',{class:'ap',onclick:go('approve')},'Approve'),' ',el('button',{class:'rj',onclick:go('reject')},'Reject'))}
   else c.append(el('div',{class:'meta'},'Status: '+it.status));s.append(c)}
  s.append(el('h2',{},'Audit (denied calls)'));for(const a of v.audit.filter(a=>a.policy!=='allow'))s.append(el('div',{class:'meta'},`${a.tool}: ${a.policy} — ${a.policy_reason}`))}
-async function load(){if(!run)return;const v=await (await fetch('/api/view?run='+encodeURIComponent(run))).json();
+async function load(){if(!run)return;const v=await (await fetch(API.view(run))).json();
  const k=JSON.stringify(v);if(k===last)return;last=k;if(v.error){$('#rinfo').textContent=v.error;return}
  $('#rinfo').textContent=`${v.run.scenario_id} · config ${v.run.config}`;left(v);mid(v);right(v)}
-(async()=>{const r=await (await fetch('/api/runs')).json();const sel=$('#run');
- for(const x of r.runs)sel.append(el('option',{value:x.run_id},x.run_id));run=r.default||r.runs[0]?.run_id;if(run)sel.value=run;
- sel.onchange=()=>{run=sel.value;last='';trail=null;load()};load();setInterval(load,2000)})();
+(async()=>{if(STATIC)$('header').append(el('span',{class:'meta',style:'color:var(--warn)'},STATIC));
+ const r=await (await fetch(API.runs())).json();const sel=$('#run');
+ for(const x of r.runs)sel.append(el('option',{value:x.run_id},x.run_id));const want=new URLSearchParams(location.search).get('run');run=(want&&r.runs.some(x=>x.run_id===want))?want:(r.default||r.runs[0]?.run_id);if(run)sel.value=run;
+ sel.onchange=()=>{run=sel.value;last='';trail=null;load()};load();if(!STATIC)setInterval(load,2000)})();
 </script></body></html>

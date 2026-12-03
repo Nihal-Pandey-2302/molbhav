@@ -368,6 +368,12 @@ are **TODO** in this README.
 
 ## Demo
 
+**Replay (no install):** <https://nihal-pandey-2302.github.io/molbhav/> shows the owner's screen for the five recorded
+demo runs (`bench/results/final-demo1..5`, frozen commit, simulated suppliers). It is a read-only replay of recorded
+runs, not the live agent: approve and reject work only on the local screen (`molbhav ui serve`, see Reproduce).
+Supplier phone numbers and GSTINs are hidden in the replay, as in the video. Rebuild it with
+`uv run molbhav ui export --out docs/site`; GitHub Pages serves it from `docs/` on `main`.
+
 A 228-second video: an intro, the five scenarios on the owner's screen (text, voice, photo and PDF inputs; Hindi,
 Marathi, Hinglish and English), then the hold-out comparison table, with captions in a bar below the screen. It is
 recorded from the runs in `bench/results/final-demo1..5` (frozen commit) and the hold-out summaries. Watch it here:
