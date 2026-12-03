@@ -277,7 +277,7 @@ def holdout() -> str:
     return "\n".join(rows) + (
         f"\n\nFrozen code `{sha}`; every change since is logged in `{_rel(FROZEN)}`. The amended judge fixes judge "
         f"errors found after the run (the frozen-judge rows show what the judge said before, kept beside it, and are "
-        f"not corrected). `no_sie` is still running and is **pending**.\n\n"
+        f"not corrected)." + ("" if _hold("no_sie") else " `no_sie` is **pending**.") + "\n\n"
         f"**What this supports** (wording from `coord/DECISIONS.md`, 2026-12-02 17:05 and 18:30): on held-out messy "
         f"negotiations Molbhav reached a deal in {f['deals']} of {f['n']} where a plain frontier agent given the same "
         f"inputs reached {b['deals']}; savings were small for both; Molbhav made {f['unsupported_claims']} unsupported "
@@ -477,7 +477,7 @@ def inputs() -> list[Path]:
         files += [d / "summary.json", d / "summary.frozen-judge.json", d / "SUMMARY.md", d / "PINNED_SHA"]
     files += [G1_COMPARE, INFRA, G1_OLD / "PINNED_SHA"]
     files += [FROZEN] + [d / "summary.json" for d in POSTFREEZE_RUNS]
-    for c in ("full", "baseline"):
+    for c in ("full", "baseline", "no_sie"):
         d = HOLD[c]
         files += [d / "summary.json", d / "summary.frozen-judge.json", d / "SUMMARY.md", d / "PINNED_SHA"]
     for r in DEMO_RUNS:

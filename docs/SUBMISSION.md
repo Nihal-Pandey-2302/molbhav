@@ -82,9 +82,15 @@ stress scenarios: `bench/results/g1r-compare/SUMMARY.md`.
 
 ## Demo video
 
-File: `demo/out/demo-final.mp4` on this laptop. `demo/out/` is git-ignored, so the push below does **not** include the
-video. Upload it wherever the form asks for a link (for example YouTube as unlisted, or Google Drive with "anyone with
-the link can view"), then paste that link into the form.
+The video is committed at `demo/demo-final.mp4` (under GitHub's 100 MB file limit), so the push below publishes it and
+nothing needs uploading. After the push, the link to paste into the form is:
+
+```text
+https://github.com/<your GitHub user>/<repo name>/blob/main/demo/demo-final.mp4
+```
+
+GitHub plays it in the browser. Optional: if the form wants a YouTube link, upload the same file to YouTube as
+unlisted and paste that link instead. The README's Demo section already links the file.
 
 ## Progress update (for the Kiro credits form, "what your project does so far")
 
@@ -108,7 +114,7 @@ plain frontier-model agent.
    git push -u origin main
    ```
 
-3. Upload the video (above) and put its link in the form, and in the README's Demo section if you want it there.
+3. Open the video link (above) in the browser once to check it plays, then paste it into the form.
 
 ## Pre-push checklist
 
@@ -124,5 +130,6 @@ Run from `~/Projects/Infer-a-thon`. Each should give the stated result.
 - [ ] README contains "Superlinked has permission to republish this project as an example."
       (`grep -c "Superlinked has permission" README.md` prints 1).
 - [ ] Audio licences listed: `world/AUDIO-LICENCES.md` is committed (`git ls-files world/AUDIO-LICENCES.md` prints it).
+- [ ] Video committed: `git ls-files demo/demo-final.mp4` prints it.
 - [ ] Nothing left uncommitted that should ship: `git status --short` (untracked run caches are fine).
 - [ ] The full brief checklist is in `docs/PUBLISH.md`, section 3.

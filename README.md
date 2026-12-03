@@ -7,8 +7,8 @@ Proof: On 30 held-out messy negotiation scenarios (written and judged by a separ
 
 Superlinked has permission to republish this project as an example.
 
-> **Status: draft, 2026-12-02.** Sections marked **TODO** or **pending** are not done or not
-> measured yet. Every number below sits inside a generated block (`<!-- gen:... -->`) that
+> **Status: final for submission, 2026-12-03.** Anything still marked **TODO** or **pending** below was not done or
+> not measured, and is listed as such rather than hidden. Every number below sits inside a generated block (`<!-- gen:... -->`) that
 > `uv run molbhav ui readme` fills from a file under `bench/results/`; none are typed by hand.
 > All suppliers in the demo and the benchmark are simulated. No message goes to a real phone number.
 
@@ -41,7 +41,7 @@ work and was used while tuning.
 | no_sie, amended judge | 30 | 21 (52.1%–83.3%) | -0.7% (n=21) | 1 | 7 | 0 | 0 | 3,555,016 |
 | no_sie, frozen judge | 30 | 21 (52.1%–83.3%) | -1.1% (n=21) | 4 | 7 | 0 | 0 | 3,555,016 |
 
-Frozen code `d1aac41`; every change since is logged in `bench/FROZEN.txt`. The amended judge fixes judge errors found after the run (the frozen-judge rows show what the judge said before, kept beside it, and are not corrected). `no_sie` is still running and is **pending**.
+Frozen code `d1aac41`; every change since is logged in `bench/FROZEN.txt`. The amended judge fixes judge errors found after the run (the frozen-judge rows show what the judge said before, kept beside it, and are not corrected).
 
 **What this supports** (wording from `coord/DECISIONS.md`, 2026-12-02 17:05 and 18:30): on held-out messy negotiations Molbhav reached a deal in 29 of 30 where a plain frontier agent given the same inputs reached 17; savings were small for both; Molbhav made 7 unsupported competitor-price statements where the plain agent made none that survive review. All of Molbhav's came from a missed footnote loading charge: the agent's own landed figure for a competitor missed the charge, so its claim check passed a wrong number (in one scenario it called the loading charge a landed price). The claim check verifies claims against the agent's own records; it cannot catch a charge the reader missed, which is the honest limit of "never bluffs". Each side had one limit breach, of different kinds: Molbhav accepted a brass-item price above its walk-away after undercounting freight at actual; the baseline accepted an ineligible supplier, which Molbhav's rules layer prevents. The baseline's 1 flagged claim is a judge false positive ("4 tonne (not 4 kg)" flagged as a quantity claim, per eval and `coord/DECISIONS.md` 18:30), noted and not corrected, so the table's 1 under the baseline is not a claim it got wrong. **n=30, one run each, no significance test.** Sources: `bench/results/g3-full/SUMMARY.md`, `bench/results/g3-baseline/SUMMARY.md`, `bench/results/g3-no_sie/SUMMARY.md`.
 <!-- /gen:holdout -->
@@ -336,7 +336,7 @@ are **TODO** in this README.
 ## Limitations
 
 - **Suppliers are simulated** by a language model with hidden price floors; real suppliers are less cooperative and
-  less consistent. One live round with a human playing a supplier is planned (**TODO**).
+  less consistent. A live round with a human playing a supplier was not done (**TODO**).
 - **Marathi voice is weak.** Whisper's word error rate on real Marathi speech is far higher than on Hindi (voice
   table), so voice notes in Marathi are the most likely place for a misread; the agent's fallback is to ask the
   supplier to write the numbers as text, as the demo-2 run shows.
@@ -370,9 +370,8 @@ are **TODO** in this README.
 
 A 228-second video: an intro, the five scenarios on the owner's screen (text, voice, photo and PDF inputs; Hindi,
 Marathi, Hinglish and English), then the hold-out comparison table, with captions in a bar below the screen. It is
-recorded from the runs in `bench/results/final-demo1..5` (frozen commit) and the hold-out summaries. The video file is
-`demo/out/demo-final.mp4` on the recording machine and is **not in the repo** (`demo/out/` is git-ignored); **TODO:**
-the link, once the user uploads it.
+recorded from the runs in `bench/results/final-demo1..5` (frozen commit) and the hold-out summaries. Watch it here:
+[`demo/demo-final.mp4`](demo/demo-final.mp4) (a copy of the recorder's output; `demo/out/` stays git-ignored).
 
 Regenerate it with `uv run python demo/record_all.py` (one headless Chrome, about four minutes; `demo/README.md`). Things
 the video does not hide: in demo 2 some voice replies come out of Whisper as garbled Marathi, so the agent asks for the rate in writing, accepts only the last price confirmed in text, and the purchase order carries a note that the owner must confirm that price before approving;
