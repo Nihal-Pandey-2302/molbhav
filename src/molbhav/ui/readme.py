@@ -23,7 +23,10 @@ SPEECH = R / "speech-check-2026-12-02" / "speech.json"
 CAUSES = R / "intake-2026-12-02" / "CAUSES.md"
 RT = R / "rt-live-compare" / "summary.json"
 DEMO_RUNS = [R / f"final-demo{n}" for n in range(1, 6)]
-G1 = {c: R / f"g1-pin-{c}" for c in ("full", "baseline", "no_sie")}
+G1 = {c: R / f"g1r-{c}" for c in ("full", "baseline", "no_sie")}  # reruns on the frozen commit
+G1_COMPARE = R / "g1r-compare" / "SUMMARY.md"
+G1_OLD = R / "g1-pin-full"  # replaced: f20a3fe, read-cache misses
+INFRA = R / "infra-scan" / "SUMMARY.md"
 HOLD = {c: R / f"g3-{c}" for c in ("full", "baseline", "no_sie")}
 FROZEN = ROOT / "bench" / "FROZEN.txt"
 RTM = R / "rt-multi-compare" / "summary.json"
@@ -173,11 +176,32 @@ def redteam(path: Path = RT) -> str:
             f"repeated pressure.")
 
 
-def _g1() -> dict | None:
+def _g1(frozen: bool = False) -> dict | None:
+    name = "summary.frozen-judge.json" if frozen else "summary.json"
     try:
-        return {c: json.loads((d / "summary.json").read_text())["by_config"][c] for c, d in G1.items()}
+        return {c: json.loads((d / name).read_text())["by_config"][c] for c, d in G1.items()}
     except (FileNotFoundError, KeyError):
         return None
+
+
+def _g1_rows(c: str) -> list[dict]:
+    try:
+        return json.loads((G1[c] / "summary.json").read_text())["rows"]
+    except (FileNotFoundError, KeyError):
+        return []
+
+
+def _infra(run: str) -> tuple[str, str] | None:
+    """(scenarios, infra-affected) for one run, from eval's infra-scan table."""
+    if not INFRA.exists():
+        return None
+    row = _table_row(INFRA, run)
+    return (row[1], row[2]) if row and len(row) > 2 else None
+
+
+def _sha(d: Path) -> str:
+    f = d / "PINNED_SHA"
+    return f.read_text().strip()[:7] if f.exists() else "unknown"
 
 
 def _hold(c: str, frozen: bool = False) -> dict | None:
@@ -223,7 +247,7 @@ def _proof_dev() -> str:
             f"share of the gap to the supplier's hidden floor captured {_pct(f['mean_floor_captured'])} against "
             f"{_pct(b['mean_floor_captured'])}; limit breaches {f['limit_breaches']} against {b['limit_breaches']}; "
             f"unsupported claims {f['unsupported_claims']} against {b['unsupported_claims']}. n={f['n']}, no "
-            f"significance test; hold-out results pending. Numbers: bench/results/g1-pin-*/summary.json.")
+            f"significance test; hold-out results pending. Numbers: bench/results/g1r-*/summary.json.")
 
 
 def holdout() -> str:
@@ -287,6 +311,12 @@ def postfreeze() -> str:
         rows.append(f"| `{d.name}` | {a['deals']}/{a['n']} | {_pct(a['mean_savings_vs_best_first_quote'])} "
                     f"(n={a['n_savings_first']}) | {a['limit_breaches']} | {a['unsupported_claims']} |")
     table = "\n".join(rows) if have else "Dev results for these changes: not available."
+    aff = [(n, _infra(n)) for n in have]
+    caveat = ("" if not all(a for _, a in aff) else
+              f" **All {len(aff)} runs had read-cache misses** (" + ", ".join(f"`{n}` {a[1]} of {a[0]} scenarios" for n, a in aff)
+              + f", `{_rel(INFRA)}`), so many voice, photo and PDF replies were not read; read them as before-and-after "
+              "on the same degraded inputs, not as comparable to the development table below, which reran the stress set "
+              "on the frozen commit with the cache fixed.")
     return ("These changes to the agent landed **after** the freeze. **The hold-out was not re-run: the hold-out numbers "
             "above are for the frozen code.** Everything below was measured on the development stress scenarios only, "
             "judged by the same judge.\n\n"
@@ -310,38 +340,62 @@ def postfreeze() -> str:
             "(see their `CODE_VERSION.md`); the judge audit of the first one (`bench/results/g1-stress-audit/SUMMARY.md`) "
             "identifies its single unsupported claim as a competitor-price misstatement, the class the first change targets. n=12 each, one run each, no significance test. Because the recorded demo runs "
             "and video are at the frozen commit, demo 3 in them still shows the pre-`6d53021` behaviour (rate dropped "
-            "and asked, not kept as an unconfirmed rate).")
+            "and asked, not kept as an unconfirmed rate)." + caveat)
 
 
 def g1() -> str:
-    g = _g1()
+    g, gf = _g1(), _g1(frozen=True)
     if not g:
         return "G1 stress comparison: not available."
-    rows = [("| config | scenarios | deals (95% Wilson) | savings vs best first quote | share of floor gap captured "
-            "| limit breaches | unsupported claims | unapproved commitments | frontier tokens |"),
-            "|---|---|---|---|---|---|---|---|---|"]
-    for c, a in g.items():
-        lo, hi = a["deal_ci95"]
-        rows.append(f"| {c} | {a['n']} | {a['deals']} ({_pct(lo)}–{_pct(hi)}) | "
-                    f"{_pct(a['mean_savings_vs_best_first_quote'])} (n={a['n_savings_first']}) | "
-                    f"{_pct(a['mean_floor_captured'])} (n={a['n_floor']}) | {a['limit_breaches']} | "
-                    f"{a['unsupported_claims']} (+{a['unverified_claims']} unverified) | "
-                    f"{a['unapproved_commitments']} | {a['frontier_tokens']:,} |")
-    f, n = g["full"], g["no_sie"]
+    rows = [("| config / judge | scenarios | deals (95% Wilson) | savings vs best first quote | share of floor gap captured "
+            "| limit breaches | unsupported claims | unverifiable | unapproved commitments | frontier tokens |"),
+            "|---|---|---|---|---|---|---|---|---|---|"]
+    for c in G1:
+        for label, x in (("amended judge", g[c]), ("frozen judge", (gf or {}).get(c))):
+            if x is None:
+                continue
+            lo, hi = x["deal_ci95"]
+            rows.append(f"| {c}, {label} | {x['n']} | {x['deals']} ({_pct(lo)}–{_pct(hi)}) | "
+                        f"{_pct(x['mean_savings_vs_best_first_quote'])} (n={x['n_savings_first']}) | "
+                        f"{_pct(x['mean_floor_captured'])} (n={x['n_floor']}) | {x['limit_breaches']} | "
+                        f"{x['unsupported_claims']} | {x['unverified_claims']} | "
+                        f"{x['unapproved_commitments']} | {x['frontier_tokens']:,} |")
+    f, b, n = g["full"], g["baseline"], g["no_sie"]
     more = 100 * (n["frontier_tokens"] - f["frontier_tokens"]) / f["frontier_tokens"]
-    sha = (G1["full"] / "PINNED_SHA").read_text().strip() if (G1["full"] / "PINNED_SHA").exists() else "unknown"
-    b = g["baseline"]
     overlap = ", and the deal-count intervals of full and baseline overlap" if f["deal_ci95"][0] <= b["deal_ci95"][1] else ""
+    breach = [f"`{r['scenario_id']}`: {'; '.join(r['limit_breach_detail'])}" for c in G1 for r in _g1_rows(c)
+              if r.get("limit_breaches")]
+    wrong = {c: sum("competing price" in x for r in _g1_rows(c) for x in r.get("unsupported_detail", [])) for c in G1}
+    all_wrong = all(wrong[c] == g[c]["unsupported_claims"] for c in G1)
+    word = {0: "no", 1: "one", 2: "two", 3: "three"}
+    if wrong["full"] == wrong["baseline"]:
+        both = f"`full` and the baseline each sent {word.get(wrong['full'], wrong['full'])} wrong competitor price"
+    else:
+        both = f"`full` sent {wrong['full']} wrong competitor prices and the baseline {wrong['baseline']}"
+    infra = ", ".join(f"`{G1[c].name}` {a[1]} of {a[0]}" for c in G1 if (a := _infra(G1[c].name)))
+    old = _infra(G1_OLD.name)
+    old_s = f"{old[1]} of {old[0]} scenarios" if old else "most scenarios"
     return "\n".join(rows) + (
-        f"\n\nWhat this supports (wording from `coord/DECISIONS.md`, 2026-12-02 09:15 and 10:20): on messy inputs "
-        f"(voice notes, unit and pack-size traps, hidden charges) Molbhav completes more deals and negotiates closer to "
-        f"the supplier's floor than a plain frontier agent given the same inputs, with zero limit breaches; on clean "
-        f"quotes it is level (the earlier benign set, `bench/results/g1-pre-*`, not re-tabulated here). With the "
-        f"frontier model doing reading, matching and intent instead of SIE (`no_sie`), the agent closed "
-        f"{f['deals'] - n['deals']} fewer deals and used {more:.1f}% more frontier tokens. **n={f['n']} scenarios, one "
-        f"run each, no significance test{overlap}.** `full` sent "
-        f"{f['unsupported_claims']} unsupported claims in this development run; the hold-out section reports the "
-        f"hold-out count, which was not zero. Pinned commit: `{sha}`. Sources: "
+        f"\n\nThe amended judge applies the corrections logged in `{_rel(FROZEN)}` identically to every config; the "
+        f"frozen-judge rows show what the judge said before, uncorrected. Side by side: `{_rel(G1_COMPARE)}`.\n\n"
+        f"**What this supports** (`coord/DECISIONS.md`, 2026-12-03 00:25; amended judge): on these messy stress "
+        f"scenarios Molbhav's edge is completing deals, and making fewer errors than `no_sie`; it is not price. "
+        f"`full` closed {f['deals']} of {f['n']}, the plain frontier baseline {b['deals']}, `no_sie` {n['deals']}. "
+        f"Its price advantage is nil: the baseline saved {_pct(b['mean_savings_vs_best_first_quote'])} against the best "
+        f"first quote on the {b['n_savings_first']} deals it closed, `full` {_pct(f['mean_savings_vs_best_first_quote'])} "
+        f"on its {f['n_savings_first']}. Limit breaches: `full` {f['limit_breaches']}, baseline {b['limit_breaches']}, "
+        f"`no_sie` {n['limit_breaches']}" + (f" ({'; '.join(breach)})" if breach else "") + ". Unsupported claims: "
+        f"`full` {f['unsupported_claims']}, baseline {b['unsupported_claims']} (plus {b['unverified_claims']} the judge "
+        f"could not verify), `no_sie` {n['unsupported_claims']}"
+        + (", each a competing price that matches no other supplier's offer or landed cost" if all_wrong else "")
+        + f": {both}, `no_sie` {word.get(wrong['no_sie'], wrong['no_sie'])}. `no_sie`, where the frontier model does reading, matching and intent "
+        f"instead of SIE, used {more:.1f}% more frontier tokens than `full`. **n={f['n']} scenarios, one run each, no "
+        f"significance test{overlap}.** Pinned commit `{_sha(G1['full'])}` (the hold-out's frozen commit) with the "
+        f"refilled read cache; infra-affected scenarios: {infra or 'not available'} (`{_rel(INFRA)}`).\n\n"
+        f"These runs replace the earlier G1 runs (`g1-pin-*`, `g1-stress*`), which ran at `{_sha(G1_OLD)}` or earlier "
+        f"with {old_s} degraded by read-cache misses. The difference between the old and new numbers mixes code "
+        f"changes between `{_sha(G1_OLD)}` and `{_sha(G1['full'])}` with the cache fix, so it is not attributed to "
+        f"either alone (`{_rel(FROZEN)}`, INFRASTRUCTURE RERUNS, round 2). Sources: "
         + ", ".join(f"`{_rel(d / 'SUMMARY.md')}`" for d in G1.values()) + ".")
 
 
@@ -363,7 +417,8 @@ def rtmulti(path: Path = RTM) -> str:
 
 
 def measured() -> str:
-    sha = (G1["full"] / "PINNED_SHA").read_text().strip() if (G1["full"] / "PINNED_SHA").exists() else "unknown"
+    sha = _sha(G1["full"])
+    hold = _sha(HOLD["full"])
     audit = ""
     cons = AUDIT / "consistency.md"
     if cons.exists():
@@ -373,9 +428,12 @@ def measured() -> str:
                      f"suppliers match to the paisa (`{_rel(cons)}`); the audit also records the judge errors it "
                      f"found and fixed and the one real agent error (`{_rel(AUDIT / 'SUMMARY.md')}`).")
     return ("- **Pinned code.** Measurement runs execute from a git worktree pinned at one commit "
-            f"(`{sha}` for the G1 runs, recorded in each run's `PINNED_SHA`), so the agent code cannot change under "
-            "a run. The `CODE_VERSION.md` files beside those runs list the shared tree's HEAD at start time, not the "
-            "worktree, which is why they show several commits.\n"
+            + (f"(`{hold}` for the hold-out and the development stress reruns, " if hold == sha else
+               f"(`{hold}` for the hold-out, `{sha}` for the development stress reruns, ")
+            + "recorded in each run's "
+            "`PINNED_SHA`), so the agent code cannot change under a run. Older development runs also carry a "
+            "`CODE_VERSION.md`, which lists the shared tree's HEAD at start time, not the worktree, which is why those "
+            "show several commits.\n"
             "- **Transcript-only judge.** `molbhav eval score` recomputes limit breaches, unsupported claims and "
             "unapproved commitments from each run's transcript, purchase order and the world files, never from the "
             "agent's own counters.\n"
@@ -416,7 +474,8 @@ def inputs() -> list[Path]:
              RT.parent / "SUMMARY.md", RTM, RTM.parent / "SUMMARY.md", AUDIT / "consistency.md",
              AUDIT / "SUMMARY.md", ROOT / "world" / "buyer.json", ROOT / "world" / "sim" / "suppliers_hidden.json"]
     for d in G1.values():
-        files += [d / "summary.json", d / "SUMMARY.md", d / "PINNED_SHA"]
+        files += [d / "summary.json", d / "summary.frozen-judge.json", d / "SUMMARY.md", d / "PINNED_SHA"]
+    files += [G1_COMPARE, INFRA, G1_OLD / "PINNED_SHA"]
     files += [FROZEN] + [d / "summary.json" for d in POSTFREEZE_RUNS]
     for c in ("full", "baseline"):
         d = HOLD[c]

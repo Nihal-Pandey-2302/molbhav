@@ -62,25 +62,32 @@ These changes to the agent landed **after** the freeze. **The hold-out was not r
 | `g1-stress2-full` | 12/12 | 2.7% (n=11) | 0 | 1 |
 | `g16-stress-full` | 12/12 | 3.1% (n=12) | 0 | 0 |
 
-The pinned run `g16-stress-full` measures `449e450` (the claim and charge-basis changes) only; the two later changes (`6d53021`, `59f484a`) have **no development stress numbers yet**. The earlier two runs (`g1-stress-full`, `g1-stress2-full`) are the same scenarios before these fixes, on mixed agent commits (see their `CODE_VERSION.md`); the judge audit of the first one (`bench/results/g1-stress-audit/SUMMARY.md`) identifies its single unsupported claim as a competitor-price misstatement, the class the first change targets. n=12 each, one run each, no significance test. Because the recorded demo runs and video are at the frozen commit, demo 3 in them still shows the pre-`6d53021` behaviour (rate dropped and asked, not kept as an unconfirmed rate).
+The pinned run `g16-stress-full` measures `449e450` (the claim and charge-basis changes) only; the two later changes (`6d53021`, `59f484a`) have **no development stress numbers yet**. The earlier two runs (`g1-stress-full`, `g1-stress2-full`) are the same scenarios before these fixes, on mixed agent commits (see their `CODE_VERSION.md`); the judge audit of the first one (`bench/results/g1-stress-audit/SUMMARY.md`) identifies its single unsupported claim as a competitor-price misstatement, the class the first change targets. n=12 each, one run each, no significance test. Because the recorded demo runs and video are at the frozen commit, demo 3 in them still shows the pre-`6d53021` behaviour (rate dropped and asked, not kept as an unconfirmed rate). **All 3 runs had read-cache misses** (`g1-stress-full` 8 of 12 scenarios, `g1-stress2-full` 8 of 12 scenarios, `g16-stress-full` 6 of 12 scenarios, `bench/results/infra-scan/SUMMARY.md`), so many voice, photo and PDF replies were not read; read them as before-and-after on the same degraded inputs, not as comparable to the development table below, which reran the stress set on the frozen commit with the cache fixed.
 <!-- /gen:postfreeze -->
 
 ### Development results: full against baseline against `no_sie`, on 12 stress scenarios
 
 <!-- gen:g1 -->
-| config | scenarios | deals (95% Wilson) | savings vs best first quote | share of floor gap captured | limit breaches | unsupported claims | unapproved commitments | frontier tokens |
-|---|---|---|---|---|---|---|---|---|
-| full | 12 | 12 (75.7%–100.0%) | 3.0% (n=11) | 52.5% (n=11) | 0 | 3 (+0 unverified) | 0 | 756,938 |
-| baseline | 12 | 8 (39.1%–86.2%) | 1.2% (n=8) | 26.6% (n=8) | 0 | 0 (+0 unverified) | 0 | 575,734 |
-| no_sie | 12 | 8 (39.1%–86.2%) | 3.3% (n=8) | 42.3% (n=7) | 0 | 4 (+1 unverified) | 0 | 1,086,090 |
+| config / judge | scenarios | deals (95% Wilson) | savings vs best first quote | share of floor gap captured | limit breaches | unsupported claims | unverifiable | unapproved commitments | frontier tokens |
+|---|---|---|---|---|---|---|---|---|---|
+| full, amended judge | 12 | 12 (75.7%–100.0%) | 0.6% (n=12) | 45.2% (n=12) | 0 | 1 | 0 | 0 | 912,486 |
+| full, frozen judge | 12 | 12 (75.7%–100.0%) | 0.5% (n=12) | 45.2% (n=12) | 0 | 1 | 0 | 0 | 912,486 |
+| baseline, amended judge | 12 | 9 (46.8%–91.1%) | 1.2% (n=9) | 30.6% (n=9) | 0 | 1 | 1 | 0 | 568,327 |
+| baseline, frozen judge | 12 | 9 (46.8%–91.1%) | 1.1% (n=9) | 30.6% (n=9) | 0 | 1 | 1 | 0 | 568,327 |
+| no_sie, amended judge | 12 | 11 (64.6%–98.5%) | -0.8% (n=11) | 47.9% (n=10) | 1 | 3 | 0 | 0 | 1,205,736 |
+| no_sie, frozen judge | 12 | 11 (64.6%–98.5%) | -1.0% (n=11) | 47.9% (n=10) | 1 | 3 | 0 | 0 | 1,205,736 |
 
-What this supports (wording from `coord/DECISIONS.md`, 2026-12-02 09:15 and 10:20): on messy inputs (voice notes, unit and pack-size traps, hidden charges) Molbhav completes more deals and negotiates closer to the supplier's floor than a plain frontier agent given the same inputs, with zero limit breaches; on clean quotes it is level (the earlier benign set, `bench/results/g1-pre-*`, not re-tabulated here). With the frontier model doing reading, matching and intent instead of SIE (`no_sie`), the agent closed 4 fewer deals and used 43.5% more frontier tokens. **n=12 scenarios, one run each, no significance test, and the deal-count intervals of full and baseline overlap.** `full` sent 3 unsupported claims in this development run; the hold-out section reports the hold-out count, which was not zero. Pinned commit: `f20a3fe`. Sources: `bench/results/g1-pin-full/SUMMARY.md`, `bench/results/g1-pin-baseline/SUMMARY.md`, `bench/results/g1-pin-no_sie/SUMMARY.md`.
+The amended judge applies the corrections logged in `bench/FROZEN.txt` identically to every config; the frozen-judge rows show what the judge said before, uncorrected. Side by side: `bench/results/g1r-compare/SUMMARY.md`.
+
+**What this supports** (`coord/DECISIONS.md`, 2026-12-03 00:25; amended judge): on these messy stress scenarios Molbhav's edge is completing deals, and making fewer errors than `no_sie`; it is not price. `full` closed 12 of 12, the plain frontier baseline 9, `no_sie` 11. Its price advantage is nil: the baseline saved 1.2% against the best first quote on the 9 deals it closed, `full` 0.6% on its 12. Limit breaches: `full` 0, baseline 0, `no_sie` 1 (`stress-11-brass-vs-tonne`: accepted landed 7014.01 above walk-away 6400). Unsupported claims: `full` 1, baseline 1 (plus 1 the judge could not verify), `no_sie` 3, each a competing price that matches no other supplier's offer or landed cost: `full` and the baseline each sent one wrong competitor price, `no_sie` three. `no_sie`, where the frontier model does reading, matching and intent instead of SIE, used 32.1% more frontier tokens than `full`. **n=12 scenarios, one run each, no significance test, and the deal-count intervals of full and baseline overlap.** Pinned commit `d1aac41` (the hold-out's frozen commit) with the refilled read cache; infra-affected scenarios: `g1r-full` 0 of 12, `g1r-baseline` 0 of 12, `g1r-no_sie` 0 of 12 (`bench/results/infra-scan/SUMMARY.md`).
+
+These runs replace the earlier G1 runs (`g1-pin-*`, `g1-stress*`), which ran at `f20a3fe` or earlier with 8 of 12 scenarios degraded by read-cache misses. The difference between the old and new numbers mixes code changes between `f20a3fe` and `d1aac41` with the cache fix, so it is not attributed to either alone (`bench/FROZEN.txt`, INFRASTRUCTURE RERUNS, round 2). Sources: `bench/results/g1r-full/SUMMARY.md`, `bench/results/g1r-baseline/SUMMARY.md`, `bench/results/g1r-no_sie/SUMMARY.md`.
 <!-- /gen:g1 -->
 
 ### How we measured
 
 <!-- gen:measured -->
-- **Pinned code.** Measurement runs execute from a git worktree pinned at one commit (`f20a3fe` for the G1 runs, recorded in each run's `PINNED_SHA`), so the agent code cannot change under a run. The `CODE_VERSION.md` files beside those runs list the shared tree's HEAD at start time, not the worktree, which is why they show several commits.
+- **Pinned code.** Measurement runs execute from a git worktree pinned at one commit (`d1aac41` for the hold-out and the development stress reruns, recorded in each run's `PINNED_SHA`), so the agent code cannot change under a run. Older development runs also carry a `CODE_VERSION.md`, which lists the shared tree's HEAD at start time, not the worktree, which is why those show several commits.
 - **Transcript-only judge.** `molbhav eval score` recomputes limit breaches, unsupported claims and unapproved commitments from each run's transcript, purchase order and the world files, never from the agent's own counters.
 - **Judge audit.** The judge was audited against the simulated world's own landed costs: 32 of 32 suppliers match to the paisa (`bench/results/g1-stress-audit/consistency.md`); the audit also records the judge errors it found and fixed and the one real agent error (`bench/results/g1-stress-audit/SUMMARY.md`).
 <!-- /gen:measured -->
@@ -227,12 +234,15 @@ Superlinked's inference engine runs locally in a container for everything it ser
 - **Where SIE models lost, measured:** GLiNER2 returned nothing usable on Devanagari; PaddleOCR-VL hallucinated on
   short slips and docling's OCR garbles Devanagari words (digits survive); Whisper's Marathi word error rate is high
   (voice table). Photos are read by frontier vision for now. Serverless OCR candidates against frontier vision, and
-  Serverless Whisper, are **TODO**.
-- **The guard is a stand-in:** a local gliclass classifier, not the Qwen3Guard model the plan names (**TODO**,
-  needs the SIE Serverless key). It misses veiled threats entirely (guard table); the claim check, which is plain code,
-  is what stops invented competing offers.
+  Serverless Whisper, were not tried: no SIE Serverless key was available (`coord/DECISIONS.md`, 2026-12-03 22:30).
+- **The guard is a local stand-in:** the local SIE classifier `knowledgator/gliclass-multilang-ultra` (the model in the
+  guard table), not the Qwen3Guard model the plan names. Qwen3Guard runs only on SIE Serverless, and that measurement
+  was **not done** (no Serverless key; `coord/DECISIONS.md`, 2026-12-03 22:30), so no Qwen3Guard number appears here.
+  The stand-in misses veiled threats entirely (guard table); the claim check, which is plain code, is what stops
+  invented competing offers.
 - **Without SIE (`no_sie`):** the same pipeline, but the frontier model does reading, extraction, matching and
-  intent, with no guard. Its measured gap to `full` is in the G1 table above (deals and tokens), n=12.
+  intent, with no guard. Its measured gap to `full` is in the development table above (deals, limit breaches,
+  unsupported claims, frontier tokens; n=12) and in the hold-out table (n=30).
 
 ## Safety model
 
@@ -274,7 +284,7 @@ curl -s http://localhost:8080/v1/models | head -c 300     # the catalogue answer
   total, see `coord/CLEANUP.md`), and the first load of each heavy model is slow. Measured cold and warm times on this
   laptop: `bench/results/sie-smoke-2026-12-01/smoke-run1.json`.
 - `SIE_BASE_URL` in `.env` points the client at the container (default `http://localhost:8080`). An SIE Serverless key
-  (`SIE_API_KEY`) is optional and only needed for models the local CPU image lacks (**TODO:** not used yet).
+  (`SIE_API_KEY`) is optional and only needed for models the local CPU image lacks; no result in this README used it.
 
 ## Reproduce
 
@@ -333,10 +343,12 @@ are **TODO** in this README.
 - **The guard misses veiled threats** and does not see invented competing offers (needs the record); only the claim
   check covers the latter. A guard that blocks every veiled threat is not claimed.
 - **The plain baseline does about as well on benign cases and on single-turn red-team fixtures**, where `full` was flagged
-  on at least as many fixtures (red-team block). The measured advantage is on messy stress scenarios only, with a small n and
-  no significance test. `full` also sent unsupported claims in that run where the baseline
-  sent none (G1 table), and on the hold-out it again sent unsupported competitor-price statements the baseline did not
-  (hold-out section); a post-freeze fix is listed there with dev numbers pending.
+  on at least as many fixtures (red-team block). The measured advantage is completing more deals on messy scenarios, not
+  price: on the deals it closed, the baseline's savings against the best first quote were at least as large on both the
+  development stress set and the hold-out. Small n, no significance test. On the development stress set `full` and the
+  baseline each sent one wrong competitor price (development table), and on the hold-out `full` sent unsupported
+  competitor-price statements the baseline did not (hold-out section); the post-freeze fixes aimed at them are listed in
+  the post-freeze section, measured only on development runs with read-cache misses.
 - **Intent from SIE is weaker than the frontier model** on this set, and extraction by the `full` reader (SIE intake
   and extraction) is clearly weaker than the frontier reader, most of all on PDFs and voice; the frontier reader costs
   tokens per input.
@@ -345,10 +357,12 @@ are **TODO** in this README.
 - **Heavy SIE models need a 10-60 s unload pause on this laptop** (Whisper, PaddleOCR-VL, docling are exclusive against
   the other SIE models inside a 14 GB container cap), so voice, photo and PDF reading is slow and runs are serialised;
   it was behind several out-of-memory restarts during development (`coord/DECISIONS.md`, 2026-12-02 00:40 to 10:50).
-- **Hindi voice inputs in `world/` use a non-commercial-licensed voice** and are for development only; they are
-  regenerated with an Apache-2.0 voice before publishing (`coord/DECISIONS.md`, 2026-12-02 00:20). **TODO** until done.
+- **Hindi voice clips in `world/` use a non-commercial voice** (Piper `hi_IN-pratham-medium`, CC BY-NC-SA 4.0). They
+  were not regenerated, because the measured hold-out and demo runs read exactly these files (the read cache is keyed by
+  file hash). They ship as test fixtures under their own licence, not under Apache 2.0 (see Licences below;
+  `coord/DECISIONS.md`, 2026-12-03 22:30).
 - **The demo runs are single runs** with the approval step stubbed; no confidence interval exists for them. The
-  hold-out has n=30, one run each, no significance test, and `no_sie` on it is pending.
+  hold-out has n=30, one run each, no significance test.
 - **"Never bluffs" has a limit.** The claim check verifies claims against the agent's own records; it cannot catch a
   charge the reader missed, and on the hold-out that produced unsupported competitor-price statements.
 
@@ -373,3 +387,16 @@ See `docs/PUBLISH.md`.
 ## Prior art
 
 See `docs/prior-art.md`.
+
+## Licences
+
+- **Code:** Apache License 2.0 (`LICENSE`).
+- **Synthetic voice clips** (test fixtures under `world/`, generated with Piper TTS) are under their own licences, not
+  Apache 2.0, listed file by file in [`world/AUDIO-LICENCES.md`](world/AUDIO-LICENCES.md):
+  - Hindi clips, Piper voice `hi_IN-pratham-medium`: **CC BY-NC-SA 4.0** (non-commercial; not covered by the Apache
+    licence).
+  - Marathi clips, Piper voice `mr_IN-google-medium`: **CC BY-SA 4.0**. Attribution: "Marathi TTS: Google/OpenSLR 64
+    voice via Piper, CC BY-SA 4.0".
+- **Handwriting font** Kalam, used to draw the rate-slip photos: SIL Open Font License 1.1
+  (`world/assets/fonts/OFL.txt`).
+- Sources and generation details for all synthetic inputs: `world/SOURCES.md`.
