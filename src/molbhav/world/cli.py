@@ -107,6 +107,12 @@ def _simrun(args) -> int:
     return 0 if ok else 1
 
 
+def _audio_licences(args) -> int:
+    from molbhav.world.audio_licences import main
+
+    return main(args)
+
+
 def register(sub) -> None:
     p = sub.add_parser("world", help="world commands").add_subparsers(dest="world_cmd")
     g = p.add_parser("generate", help="generate fresh scenarios from a seed")
@@ -130,3 +136,6 @@ def register(sub) -> None:
     v.add_argument("--engine", choices=["piper", "parler"], default="parler")
     v.add_argument("--lang", choices=["hi", "mr"], default="hi")
     v.set_defaults(func=_voices)
+    a = p.add_parser("audio-licences", help="write world/AUDIO-LICENCES.md: licence of every audio file in git")
+    a.add_argument("--out", default=None, help="output path relative to the repo (default world/AUDIO-LICENCES.md)")
+    a.set_defaults(func=_audio_licences)

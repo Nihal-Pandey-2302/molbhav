@@ -56,17 +56,25 @@ digit on purpose).
 - Every input is flagged `synthetic: true` in `labels.json`. A real photo or recording replaces
   one by adding it with `synthetic: false`.
 
-## Voice licence decision (coordinator, 2026-12-02 00:20)
+## Voice licence decision (coordinator, 2026-12-02 00:20; revised 2026-12-03 22:30)
 
 - Marathi audio (L17, L19 and simulator Marathi voice replies) is **CC BY-SA 4.0**, voice model
   `mr_IN-google-medium`, data OpenSLR 64 (https://openslr.org/64/), synthesised with Piper
   (https://github.com/OHF-Voice/piper1-gpl , model hosted at rhasspy/piper-voices on Hugging
   Face). Attribution: "Marathi TTS: Google/OpenSLR 64 voice via Piper, CC BY-SA 4.0".
 - Hindi audio (L18, L20, simulator Hindi voice replies) uses `hi_IN-pratham-medium`
-  (CC BY-NC-SA 4.0): **dev only, not for shipping**. Replace with AI4Bharat Indic Parler-TTS
-  (Apache 2.0, gated; needs HF_TOKEN) or real recordings before Fri 2026-12-04:
-  `uv run --group tts molbhav world voices --engine parler` (prints what is missing; not yet run).
-  Each voice label records engine and licence in `labels.json` under `tts`.
+  (CC BY-NC-SA 4.0, non-commercial). Each voice label records engine and licence in
+  `labels.json` under `tts`.
+- History: the 2026-12-02 00:20 plan was to replace the Hindi clips with AI4Bharat Indic
+  Parler-TTS (Apache 2.0, gated; needs HF_TOKEN) or real recordings before Fri 2026-12-04
+  (`molbhav world voices --engine parler`, prepared but never run). It is **superseded** by the
+  coordinator decision of 2026-12-03 22:30: no HF_TOKEN is coming, and the frozen hold-out and
+  demo runs read the clips through a cache keyed by file hash, so the clips are **not
+  regenerated**. They ship as synthetic test fixtures under their own licences, not under the
+  repository's Apache 2.0, listed file by file in `world/AUDIO-LICENCES.md`
+  (`uv run molbhav world audio-licences` writes it from the files in git; a test fails if it is
+  stale). That list also covers the English LibriTTS-R clips (CC BY 4.0) and four edge-tts clips
+  made by `sie`'s smoke-test fixture script (Microsoft online TTS, no open licence).
 - Simulator voice replies speak numbers as words (`src/molbhav/world/numwords.py`).
 
 ## Additions for the 69-message set (2026-12-02)

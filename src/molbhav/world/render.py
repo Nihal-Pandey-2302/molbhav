@@ -20,6 +20,12 @@ ROOT = Path(__file__).resolve().parents[3]
 FONTS = ROOT / "world/assets/fonts"
 PIPER = Path.home() / ".cache/molbhav/piper"
 DEVA = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf"
+# Piper voice per language (the default engine of render_voice) and the licence note each voice
+# writes into labels.json `tts.licence`. world/AUDIO-LICENCES.md is generated from these.
+PIPER_MODELS = {"hi": "hi_IN-pratham-medium", "mr": "mr_IN-google-medium",
+                "en": "en_US-libritts_r-medium"}
+PIPER_LICENCE_NOTES = {"hi": "CC BY-NC-SA 4.0 (dev only)", "mr": "CC BY-SA 4.0 (OpenSLR 64)",
+                       "en": "CC BY 4.0 (LibriTTS-R, US accent)"}
 
 
 # ---------------------------------------------------------------- PDF quotation
@@ -218,8 +224,7 @@ def synth_piper(text: str, lang: str, rnd: random.Random) -> tuple[np.ndarray, i
     except ImportError as exc:  # piper-tts is only in the 'world' dependency group
         raise RuntimeError("voice synthesis needs piper-tts: uv sync --group world") from exc
 
-    model = {"hi": "hi_IN-pratham-medium", "mr": "mr_IN-google-medium",
-             "en": "en_US-libritts_r-medium"}[lang]
+    model = PIPER_MODELS[lang]
     voice = PiperVoice.load(PIPER / f"{model}.onnx")
     speaker = {"mr": rnd.randrange(9), "en": rnd.randrange(904)}.get(lang)
     cfg = SynthesisConfig(speaker_id=speaker) if speaker is not None else None
@@ -238,8 +243,7 @@ def synth_piper(text: str, lang: str, rnd: random.Random) -> tuple[np.ndarray, i
                 raise
     tmp.unlink()
     return pcm / 32768.0, sr, {"engine": "piper", "model": model, "speaker_id": speaker,
-                               "licence": {"hi": "CC BY-NC-SA 4.0 (dev only)", "mr": "CC BY-SA 4.0 (OpenSLR 64)",
-                                           "en": "CC BY 4.0 (LibriTTS-R, US accent)"}[lang]}
+                               "licence": PIPER_LICENCE_NOTES[lang]}
 
 
 def synth_parler(text: str, lang: str, rnd: random.Random) -> tuple[np.ndarray, int, dict]:
