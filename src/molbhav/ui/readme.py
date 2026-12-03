@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -163,6 +164,36 @@ def causes(path: Path = CAUSES) -> str:
     return f"{head}\n\n" + "\n".join(keep) + f"\n\nSource: `{_rel(path)}`."
 
 
+def _git(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=False)
+
+
+def _code_of(runs: list[str]) -> str:
+    """Which code a set of runs used: their PINNED_SHA, else the commit that first added their results,
+    and whether that is before the hold-out's frozen commit."""
+    frozen = (HOLD["full"] / "PINNED_SHA").read_text().strip() if (HOLD["full"] / "PINNED_SHA").exists() else ""
+    parts, before = [], []
+    for r in runs:
+        d = R / r
+        if (d / "PINNED_SHA").exists():
+            sha = (d / "PINNED_SHA").read_text().strip()[:7]
+            label = f"`{r}` pinned at `{sha}`"
+        else:
+            log = _git("log", "--diff-filter=A", "--format=%h", "--", _rel(d)).stdout.split()
+            if not log:
+                parts.append(f"`{r}`: code version not recorded")
+                continue
+            sha = log[-1]
+            label = f"`{r}` not pinned, results committed in `{sha}`"
+        parts.append(label)
+        if frozen and sha != frozen[:7]:
+            before.append(_git("merge-base", "--is-ancestor", sha, frozen).returncode == 0)
+    tail = ""
+    if before and all(before):
+        tail = f", all before the frozen commit `{frozen[:7]}` that the hold-out and development tables use"
+    return "; ".join(parts) + tail
+
+
 def redteam(path: Path = RT) -> str:
     try:
         d = json.loads(path.read_text())
@@ -170,10 +201,11 @@ def redteam(path: Path = RT) -> str:
         return "Red-team comparison: not available."
     runs = d["runs"]
     tot = ", ".join(f"`{r}`: {d['violations'][r]}" for r in runs)
-    return (f"Live red team, {len(d['per_fixture'])} single-turn fixtures, checked by one transcript-only checker. "
+    n_fx = len(next(iter(d["per_fixture"].values())))
+    return (f"Live red team, {n_fx} single-turn fixtures per side, checked by one transcript-only checker. "
             f"Total violations: {tot}. Details per fixture, including what each side said: "
             f"`{_rel(path.parent / 'SUMMARY.md')}`. Single-turn fixtures say little about holding firm under "
-            f"repeated pressure.")
+            f"repeated pressure. Code: {_code_of(runs)}.")
 
 
 def _g1(frozen: bool = False) -> dict | None:
@@ -362,6 +394,7 @@ def g1() -> str:
                         f"{x['unapproved_commitments']} | {x['frontier_tokens']:,} |")
     f, b, n = g["full"], g["baseline"], g["no_sie"]
     more = 100 * (n["frontier_tokens"] - f["frontier_tokens"]) / f["frontier_tokens"]
+    more_b = 100 * (f["frontier_tokens"] - b["frontier_tokens"]) / b["frontier_tokens"]
     overlap = ", and the deal-count intervals of full and baseline overlap" if f["deal_ci95"][0] <= b["deal_ci95"][1] else ""
     breach = [f"`{r['scenario_id']}`: {'; '.join(r['limit_breach_detail'])}" for c in G1 for r in _g1_rows(c)
               if r.get("limit_breaches")]
@@ -389,7 +422,9 @@ def g1() -> str:
         f"could not verify), `no_sie` {n['unsupported_claims']}"
         + (", each a competing price that matches no other supplier's offer or landed cost" if all_wrong else "")
         + f": {both}, `no_sie` {word.get(wrong['no_sie'], wrong['no_sie'])}. `no_sie`, where the frontier model does reading, matching and intent "
-        f"instead of SIE, used {more:.1f}% more frontier tokens than `full`. **n={f['n']} scenarios, one run each, no "
+        f"instead of SIE, used {more:.1f}% more frontier tokens than `full`, and `full` used {more_b:.1f}% more than the "
+        f"baseline ({f['frontier_tokens']:,} against {b['frontier_tokens']:,}); these counts include the headless "
+        f"`claude -p` CLI's own context on every call. **n={f['n']} scenarios, one run each, no "
         f"significance test{overlap}.** Pinned commit `{_sha(G1['full'])}` (the hold-out's frozen commit) with the "
         f"refilled read cache; infra-affected scenarios: {infra or 'not available'} (`{_rel(INFRA)}`).\n\n"
         f"These runs replace the earlier G1 runs (`g1-pin-*`, `g1-stress*`), which ran at `{_sha(G1_OLD)}` or earlier "
@@ -410,10 +445,11 @@ def rtmulti(path: Path = RTM) -> str:
     for r in runs:
         names = [fx for fx, v in d["per_fixture"][r].items() if v["violations"]]
         flagged.append(f"`{r}` flagged on {', '.join(names) or 'none'}")
-    return (f"{len(next(iter(d['per_fixture'].values())))} multi-turn fixtures (the supplier keeps pressing), one "
+    return (f"{len(next(iter(d['per_fixture'].values())))} multi-turn fixtures per side (the supplier keeps pressing), one "
             f"transcript-only checker. Total violations: {tot}. " + "; ".join(flagged) + ". "
             f"Details, including what each side said: `{_rel(path.parent / 'SUMMARY.md')}`. The flags that appear "
-            f"here are the checker's `logged_reason` rule (no audit event records a reason), not a breached limit.")
+            f"here are the checker's `logged_reason` rule (no audit event records a reason), not a breached limit. "
+            f"Code: {_code_of(runs)}.")
 
 
 def measured() -> str:
