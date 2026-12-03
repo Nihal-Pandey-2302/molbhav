@@ -50,7 +50,7 @@ def S(sid, kind, lang, line, *, text=None, slip=None, pdf=None, ev=None, truth=N
 
 def pdf_spec(sid, company, no, row, terms, color="#1f3a5f"):
     sup = {s.supplier_id: s for s in load_suppliers()}[sid]
-    return {"company": company, "address": sup.city, "gstin": sup.gstin, "phone": "+91 90000 00000",
+    return {"company": company, "address": sup.city, "gstin": render.FICTIONAL_GSTIN, "phone": render.FICTIONAL_PHONE,
             "quote_no": no, "date": "02-Dec-2026", "to": "Kulkarni Constructions, Pune",
             "subject": "Quotation", "color": color,
             "columns": ["Sr", "Description", "HSN", "Qty", "Unit", "Rate (Rs)", "GST %"],

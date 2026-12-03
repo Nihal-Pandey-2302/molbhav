@@ -185,8 +185,8 @@ def generate(
                 (d / "inputs" / fname).write_text(text + "\n")
             elif fmt == "pdf":
                 render.render_pdf(d / "inputs" / fname, {
-                    "company": sups[sup]["name"], "address": sups[sup]["city"], "gstin": sups[sup]["gstin"],
-                    "phone": "+91 00000 00000", "quote_no": mid, "date": "02-Dec-2026",
+                    "company": sups[sup]["name"], "address": sups[sup]["city"], "gstin": render.FICTIONAL_GSTIN,
+                    "phone": render.FICTIONAL_PHONE, "quote_no": mid, "date": "02-Dec-2026",
                     "to": "Kulkarni Constructions", "subject": f"Rate for {item['name']}",
                     "columns": ["Sr", "Description", "HSN", "Qty", "Unit", "Rate (Rs)", "GST %"],
                     "rows": [["1", item["name"], item.get("hsn") or "-", str(qty), unit,

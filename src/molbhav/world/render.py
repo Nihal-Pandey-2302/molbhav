@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import random
+import re
 import subprocess
 import tempfile
 import wave
@@ -20,6 +21,20 @@ ROOT = Path(__file__).resolve().parents[3]
 FONTS = ROOT / "world/assets/fonts"
 PIPER = Path.home() / ".cache/molbhav/piper"
 DEVA = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf"
+# Contact details printed on rendered quotations must be obviously fictional (coord, 2026-12-03 23:35):
+# an all-zero phone number and a GSTIN with X placeholders, so no render can name a real business.
+FICTIONAL_PHONE = "+91 00000 00000"
+FICTIONAL_GSTIN = "27XXXXX0000X1Z0"
+
+
+def check_fictional_contacts(spec: dict) -> None:
+    """Refuse to render a quotation whose phone or GSTIN could belong to someone real."""
+    digits = re.sub(r"\D", "", str(spec.get("phone", "")))
+    digits = digits.removeprefix("91")
+    if digits.strip("0"):
+        raise ValueError(f"phone {spec.get('phone')!r} is not fictional: use render.FICTIONAL_PHONE")
+    if "gstin" in spec and "XXXXX" not in str(spec["gstin"]):
+        raise ValueError(f"GSTIN {spec['gstin']!r} is not fictional: use render.FICTIONAL_GSTIN")
 # Piper voice per language (the default engine of render_voice) and the licence note each voice
 # writes into labels.json `tts.licence`. world/AUDIO-LICENCES.md is generated from these.
 PIPER_MODELS = {"hi": "hi_IN-pratham-medium", "mr": "mr_IN-google-medium",
@@ -30,6 +45,7 @@ PIPER_LICENCE_NOTES = {"hi": "CC BY-NC-SA 4.0 (dev only)", "mr": "CC BY-SA 4.0 (
 
 # ---------------------------------------------------------------- PDF quotation
 def render_pdf(path: Path, spec: dict) -> None:
+    check_fictional_contacts(spec)
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import getSampleStyleSheet
@@ -108,6 +124,7 @@ def _draw_mixed(d: ImageDraw.ImageDraw, x: float, y: float, text: str, size: int
 
 def render_pdf_image(path: Path, spec: dict, seed: int = 0) -> None:
     """A quotation as a scanned page (image inside a PDF): used where Devanagari must shape right."""
+    check_fictional_contacts(spec)
     rnd = random.Random(seed)
     W, H = 1240, 1754
     img = Image.new("RGB", (W, H), (252, 252, 250))

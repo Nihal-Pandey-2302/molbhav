@@ -108,7 +108,7 @@ def main() -> None:
         "_ts": "2026-12-02T13:40:00+05:30",
         "_pdf_spec": {
             "company": "Raj Infra Supplies", "address": "Shop 7, Building Material Market, Turbhe, "
-            "Navi Mumbai 400705", "gstin": "27ABEFR5509C1ZP", "phone": "+91 99 3355 0180",
+            "Navi Mumbai 400705", "gstin": render.FICTIONAL_GSTIN, "phone": render.FICTIONAL_PHONE,
             "quote_no": "RIS-7790", "date": "2 Dec 2026", "to": "M/s Kulkarni Constructions",
             "subject": "Cement rates", "color": "#7a1f1f",
             "columns": ["Sr", "Item", "HSN", "Qty", "Unit", "Rate (Rs)", "GST %"],

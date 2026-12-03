@@ -250,7 +250,7 @@ def main() -> None:
                 sup = SUP[sid]
                 if lang in ("en", "hinglish"):
                     render.render_pdf(IN / fname, {
-                        "company": sup["name"], "address": sup["city"], "gstin": sup["gstin"], "phone": "+91 90000 00000",
+                        "company": sup["name"], "address": sup["city"], "gstin": render.FICTIONAL_GSTIN, "phone": render.FICTIONAL_PHONE,
                         "quote_no": f"Q/{mid}", "date": "02-Dec-2026", "to": "Kulkarni Constructions, Pune",
                         "subject": "Quotation", "color": rnd.choice(["#1f3a5f", "#7a1f1f", "#244a24"]),
                         "columns": ["Sr", "Description", "HSN", "Qty", "Unit", "Rate (Rs)", "GST %"],
@@ -258,7 +258,7 @@ def main() -> None:
                 else:
                     cols, title, tt, sign = HDR[lang]
                     render.render_pdf_image(IN / fname, {
-                        "company": sup["name"], "address": sup["city"], "gstin": sup["gstin"], "phone": "+91 90000 00000",
+                        "company": sup["name"], "address": sup["city"], "gstin": render.FICTIONAL_GSTIN, "phone": render.FICTIONAL_PHONE,
                         "title": title, "quote_no": f"Q/{mid}", "date": "02-12-2026", "to": "Kulkarni Constructions, Pune",
                         "columns": cols, "rows": [row], "terms": terms, "terms_title": tt, "signoff": sign}, seed=n)
                     tags.append("image_only_pdf")

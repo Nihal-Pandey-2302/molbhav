@@ -53,6 +53,14 @@ digit on purpose).
   paper with ink variation, line jitter, rotation, desk shadow, lighting gradient, blur, JPEG.
   Kalam covers both Devanagari and Latin.
 - **PDFs:** reportlab (BSD).
+- **Contact details on rendered quotations** (coord, 2026-12-03 23:35): from now on every render
+  prints the placeholders `+91 00000 00000` and `27XXXXX0000X1Z0` (`render.FICTIONAL_PHONE`,
+  `render.FICTIONAL_GSTIN`); `render.check_fictional_contacts` refuses anything else. Inputs
+  already committed were not regenerated: the demo 4 supplier PDF's phone number
+  (`+91 98 2255 0147`) and GSTIN (`27AAJPV4043H1Z6`), like the other numbers in older PDFs,
+  were generated at random, are not known to belong to anyone, and are kept only because
+  measured runs depend on the file's hash. Rerunning the older build scripts would therefore
+  not reproduce those files byte for byte.
 - Every input is flagged `synthetic: true` in `labels.json`. A real photo or recording replaces
   one by adding it with `synthetic: false`.
 

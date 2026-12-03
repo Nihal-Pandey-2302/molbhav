@@ -293,15 +293,15 @@ def _render(d: _Draw, sc_dir: Path, sc_id: str, j_seed: int) -> tuple[list, list
             if s["lang"] in ("hi", "mr"):
                 cols, title, tt, sign = HDR[s["lang"]]
                 render.render_pdf_image(path, {
-                    "company": sup.name, "address": sup.city, "gstin": sup.gstin,
-                    "phone": "+91 90000 00000", "title": title, "quote_no": f"Q/{mid}",
+                    "company": sup.name, "address": sup.city, "gstin": render.FICTIONAL_GSTIN,
+                    "phone": render.FICTIONAL_PHONE, "title": title, "quote_no": f"Q/{mid}",
                     "date": "02-12-2026", "to": "Kulkarni Constructions, Pune", "columns": cols,
                     "rows": [row], "terms": terms, "terms_title": tt, "signoff": sign}, seed=j_seed + j)
                 s["tags"].append("image_only_pdf")
             else:
                 render.render_pdf(path, {
-                    "company": sup.name, "address": sup.city, "gstin": sup.gstin,
-                    "phone": "+91 90000 00000", "quote_no": f"Q/{mid}", "date": "02-Dec-2026",
+                    "company": sup.name, "address": sup.city, "gstin": render.FICTIONAL_GSTIN,
+                    "phone": render.FICTIONAL_PHONE, "quote_no": f"Q/{mid}", "date": "02-Dec-2026",
                     "to": "Kulkarni Constructions, Pune", "subject": "Quotation", "color": "#1f3a5f",
                     "columns": ["Sr", "Description", "HSN", "Qty", "Unit", "Rate (Rs)", "GST %"],
                     "rows": [row], "terms": terms})

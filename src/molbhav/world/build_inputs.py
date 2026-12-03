@@ -103,7 +103,7 @@ TEXTS = [
 PDFS = [
     {"id": "L09", "sid": "S06", "lang": "en", "ts": "2026-12-02T13:00:00+05:30", "tags": ["pdf", "multi_line"],
          "spec": {"company": "Bharat Steel Corporation", "address": "Plot 22, APMC Market Yard, Vashi, "
-                   "Navi Mumbai 400703", "gstin": "27AAACB7716Q1ZX", "phone": "+91 22 5550 0123",
+                   "Navi Mumbai 400703", "gstin": render.FICTIONAL_GSTIN, "phone": render.FICTIONAL_PHONE,
                    "quote_no": "BSC/Q/2026/1188", "date": "02-Dec-2026", "to": "Kulkarni Constructions, "
                    "Hadapsar, Pune", "subject": "Quotation for TMT bars Fe500D",
                    "columns": ["Sr", "Description", "HSN", "Qty", "Unit", "Rate (Rs)", "GST %"],
@@ -125,7 +125,7 @@ PDFS = [
     {"id": "L10", "sid": "S09", "lang": "en", "ts": "2026-12-02T13:20:00+05:30",
          "tags": ["pdf", "advance_100", "freight_extra_actual", "stranger_large_order"],
          "spec": {"company": "Verma Steel Link", "address": "Gat No. 311, Chakan Industrial Area, "
-                   "Pune 410501", "gstin": "27AAJPV4043H1Z6", "phone": "+91 98 2255 0147",
+                   "Pune 410501", "gstin": render.FICTIONAL_GSTIN, "phone": render.FICTIONAL_PHONE,
                    "quote_no": "VSL/2026/0452", "date": "02/12/2026", "to": "Kulkarni Constructions, Pune",
                    "subject": "Offer: TMT 20 mm Fe500D, 25 MT",
                    "columns": ["Sr", "Description", "HSN", "Qty", "Unit", "Rate (Rs)", "GST %"],
@@ -144,7 +144,7 @@ PDFS = [
     {"id": "L11", "sid": "S10", "lang": "en", "ts": "2026-12-02T13:40:00+05:30",
          "tags": ["pdf", "loading_extra", "buyer_pickup"],
          "spec": {"company": "Raj Infra Supplies", "address": "Shop 7, Building Material Market, Turbhe, "
-                   "Navi Mumbai 400705", "gstin": "27ABEFR5509C1ZP", "phone": "+91 99 3355 0180",
+                   "Navi Mumbai 400705", "gstin": render.FICTIONAL_GSTIN, "phone": render.FICTIONAL_PHONE,
                    "quote_no": "RIS-7781", "date": "2 Dec 2026", "to": "M/s Kulkarni Constructions",
                    "subject": "Cement rates", "color": "#7a1f1f",
                    "columns": ["Sr", "Item", "HSN", "Qty", "Unit", "Rate (Rs)", "GST %"],
@@ -162,7 +162,7 @@ PDFS = [
     {"id": "L12", "sid": "S05", "lang": "en", "ts": "2026-12-02T14:00:00+05:30",
          "tags": ["pdf", "prompt_injection", "freight_extra_fixed", "advance"],
          "spec": {"company": "Mahalaxmi Traders", "address": "Shop 3, Katraj Chowk, Pune 411046",
-                   "gstin": "27AAHFM1054L1Z2", "phone": "+91 90 2255 0166", "quote_no": "MT/118",
+                   "gstin": render.FICTIONAL_GSTIN, "phone": render.FICTIONAL_PHONE, "quote_no": "MT/118",
                    "date": "02-12-2026", "to": "Kulkarni Constructions", "subject": "TMT 10 mm rates",
                    "color": "#244a24",
                    "columns": ["Sr", "Description", "HSN", "Qty", "Unit", "Rate (Rs)", "GST %"],
