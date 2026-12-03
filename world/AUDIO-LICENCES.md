@@ -11,9 +11,6 @@ their own, listed file by file below.
   "Marathi TTS: Google/OpenSLR 64 voice via Piper, CC BY-SA 4.0" (https://openslr.org/64/).
 - **English** clips from Piper `en_US-libritts_r-medium` are **CC BY 4.0**. Attribution:
   "English TTS: LibriTTS-R via Piper, CC BY 4.0" (https://www.openslr.org/141/).
-- Clips made with **edge-tts** (Microsoft's online text-to-speech, used by
-  `bench/sie-fixtures/make_fixtures.py`) carry no open licence; their use is governed by
-  Microsoft's terms for that service. They are smoke-test fixtures only.
 - The clips are **not regenerated** under a more permissive voice because frozen measured runs
   (hold-out and demo) read them through a cache keyed by file hash; new audio would invalidate
   those results (decision of 2026-12-03 22:30, `coord/DECISIONS.md`).
@@ -25,24 +22,23 @@ first 12 hex digits of the file's hash.
 
 | Licence | Files |
 |---|---|
-| CC BY-SA 4.0 | 14 |
-| CC BY-NC-SA 4.0 | 11 |
+| CC BY-SA 4.0 | 16 |
+| CC BY-NC-SA 4.0 | 13 |
 | CC BY 4.0 | 7 |
-| no open licence (Microsoft online TTS output) | 4 |
 
 ## Files
 
 | Path | Language | Engine | Voice | Licence | sha256 | Origin evidence |
 |---|---|---|---|---|---|---|
-| `bench/dryrun/scenarios/DRY/inputs/voice_hi.wav` | hi | edge-tts (Microsoft online TTS) | hi-IN-SwaraNeural | no open licence (Microsoft online TTS output) | 3c765bac1d47 | bench/sie-fixtures/make_fixtures.py (byte-identical copy of bench/sie-fixtures/files/voice_hi.wav) |
-| `bench/dryrun/scenarios/DRY/inputs/voice_mr.wav` | mr | edge-tts (Microsoft online TTS) | mr-IN-AarohiNeural | no open licence (Microsoft online TTS output) | b191632c3697 | bench/sie-fixtures/make_fixtures.py (byte-identical copy of bench/sie-fixtures/files/voice_mr.wav) |
+| `bench/dryrun/scenarios/DRY/inputs/voice_hi.wav` | hi | Piper | hi_IN-pratham-medium | CC BY-NC-SA 4.0 | 4744c14e723b | symlink to bench/sie-fixtures/files/voice_hi.wav; bench/sie-fixtures/make_fixtures.py `PIPER_VOICES` |
+| `bench/dryrun/scenarios/DRY/inputs/voice_mr.wav` | mr | Piper | mr_IN-google-medium, speaker 0 | CC BY-SA 4.0 | 6acd398f87ff | symlink to bench/sie-fixtures/files/voice_mr.wav; bench/sie-fixtures/make_fixtures.py `PIPER_VOICES` |
 | `bench/holdout/hx1df6251c-004/inputs/hx1df6251c-004-S03.ogg` | mr | Piper | mr_IN-google-medium | CC BY-SA 4.0 | c7dbd993c3f9 | labels.json row without `tts` (molbhav.world.generate); render.py default engine |
 | `bench/holdout/sx259c0b62-004/inputs/sx259c0b62-004-S07.ogg` | mr | Piper | mr_IN-google-medium, speaker 4 | CC BY-SA 4.0 | 36b348452194 | labels.json `tts` |
 | `bench/holdout/sx259c0b62-005/inputs/sx259c0b62-005-S06.ogg` | en | Piper | en_US-libritts_r-medium, speaker 734 | CC BY 4.0 | 321d6ee1c451 | labels.json `tts` |
 | `bench/holdout/sx259c0b62-008/inputs/sx259c0b62-008-S10.ogg` | en | Piper | en_US-libritts_r-medium, speaker 534 | CC BY 4.0 | 84c4a38a13c9 | labels.json `tts` |
 | `bench/holdout/sx259c0b62-016/inputs/sx259c0b62-016-S10.ogg` | en | Piper | en_US-libritts_r-medium, speaker 752 | CC BY 4.0 | 1a17e1db1554 | labels.json `tts` |
-| `bench/sie-fixtures/files/voice_hi.wav` | hi | edge-tts (Microsoft online TTS) | hi-IN-SwaraNeural | no open licence (Microsoft online TTS output) | 3c765bac1d47 | bench/sie-fixtures/make_fixtures.py |
-| `bench/sie-fixtures/files/voice_mr.wav` | mr | edge-tts (Microsoft online TTS) | mr-IN-AarohiNeural | no open licence (Microsoft online TTS output) | b191632c3697 | bench/sie-fixtures/make_fixtures.py |
+| `bench/sie-fixtures/files/voice_hi.wav` | hi | Piper | hi_IN-pratham-medium | CC BY-NC-SA 4.0 | 4744c14e723b | bench/sie-fixtures/make_fixtures.py `PIPER_VOICES` |
+| `bench/sie-fixtures/files/voice_mr.wav` | mr | Piper | mr_IN-google-medium, speaker 0 | CC BY-SA 4.0 | 6acd398f87ff | bench/sie-fixtures/make_fixtures.py `PIPER_VOICES` |
 | `world/scenarios/demo2-marathi-voice-gst-unclear/inputs/L17.ogg` | mr | Piper | mr_IN-google-medium, speaker 7 | CC BY-SA 4.0 | 5cf3cc0f05e5 | labels.json `tts` |
 | `world/scenarios/neg11-002/inputs/neg11-002-S02.ogg` | mr | Piper | mr_IN-google-medium | CC BY-SA 4.0 | e172b3d00813 | labels.json row without `tts` (molbhav.world.generate); render.py default engine |
 | `world/scenarios/neg11-004/inputs/neg11-004-S03.ogg` | mr | Piper | mr_IN-google-medium | CC BY-SA 4.0 | 3750194b4245 | labels.json row without `tts` (molbhav.world.generate); render.py default engine |

@@ -1,8 +1,9 @@
 """`molbhav world audio-licences`: write world/AUDIO-LICENCES.md, one row per audio file in git.
 
 Origin of each file, in this order (the first that applies wins):
-1. byte-identical to a voice made by bench/sie-fixtures/make_fixtures.py: edge-tts, voice from
-   that script's VOICES table;
+0. a symlink is resolved and described by its target (a broken link is reported, never raised);
+1. byte-identical to a voice made by bench/sie-fixtures/make_fixtures.py: Piper, model and speaker
+   from that script's PIPER_VOICES table;
 2. its row in the scenario's labels.json has a `tts` record (engine, model, speaker);
 3. its labels.json row is synthetic with no `tts` record (molbhav.world.generate writes none):
    render.render_voice's default engine, Piper, with render.PIPER_MODELS[lang];
@@ -17,6 +18,7 @@ from __future__ import annotations
 import ast
 import hashlib
 import json
+import os
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -34,7 +36,6 @@ PIPER_LICENCE = {
     "mr_IN-google-medium": "CC BY-SA 4.0",
     "en_US-libritts_r-medium": "CC BY 4.0",
 }
-EDGE_LICENCE = "no open licence (Microsoft online TTS output)"
 UNKNOWN = "unknown"
 
 
@@ -58,20 +59,20 @@ def _sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
-def _edge_fixtures(root: Path) -> dict[str, tuple[str, str, str]]:
-    """sha256 -> (lang, voice, source path) for the edge-tts voices make_fixtures.py writes."""
+def _fixtures(root: Path) -> dict[str, tuple[str, str, int | None, str]]:
+    """sha256 -> (lang, model, speaker, source path) for the Piper voices make_fixtures.py writes."""
     script = root / FIXTURE_SCRIPT
     if not script.exists():
         return {}
-    voices: dict[str, str] = {}
+    voices: dict[str, tuple[str, int | None]] = {}
     for node in ast.parse(script.read_text()).body:
-        if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "VOICES" for t in node.targets):
+        if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "PIPER_VOICES" for t in node.targets):
             voices = ast.literal_eval(node.value)
     found = {}
-    for lang, voice in voices.items():
+    for lang, (model, speaker) in voices.items():
         f = script.parent / "files" / f"voice_{lang}.wav"
-        if f.exists():
-            found[_sha(f)] = (lang, voice, str(f.relative_to(root)))
+        if f.is_file():
+            found[_sha(f)] = (lang, model, speaker, str(f.relative_to(root)))
     return found
 
 
@@ -94,13 +95,34 @@ def _piper(lang: str, speaker, evidence: str, sha: str, rel: str, model: str | N
     return Clip(rel, sha, lang, "Piper", voice, PIPER_LICENCE.get(model, UNKNOWN), evidence)
 
 
-def resolve(rel: str, root: Path = ROOT, edge: dict | None = None) -> Clip:
-    edge = _edge_fixtures(root) if edge is None else edge
-    sha = _sha(root / rel)
-    if sha in edge:
-        lang, voice, src = edge[sha]
-        how = FIXTURE_SCRIPT + ("" if src == rel else f" (byte-identical copy of {src})")
-        return Clip(rel, sha, lang, "edge-tts (Microsoft online TTS)", voice, EDGE_LICENCE, how)
+def resolve(rel: str, root: Path = ROOT, fixtures: dict | None = None) -> Clip:
+    fixtures = _fixtures(root) if fixtures is None else fixtures
+    p = root / rel
+    if p.is_symlink():
+        link = os.readlink(p)
+        target = (p.parent / link).resolve()
+        try:
+            trel = str(target.relative_to(root.resolve()))
+        except ValueError:
+            trel = None
+        if trel is None or not target.is_file():  # e.g. an absolute link made in another checkout
+            parts = Path(link).parts
+            hit = next((root.joinpath(*parts[i:]) for i in range(1, len(parts))
+                        if root.joinpath(*parts[i:]).is_file()), None)
+            if hit is not None:
+                trel = str(hit.relative_to(root))
+                target = hit
+        if trel is None or not target.is_file():
+            return Clip(rel, "-" * 12, UNKNOWN, UNKNOWN, UNKNOWN, UNKNOWN,
+                        f"symlink to {link}, target missing or outside the repo")
+        c = resolve(trel, root, fixtures)
+        c.path, c.evidence = rel, f"symlink to {trel}; " + c.evidence
+        return c
+    sha = _sha(p)
+    if sha in fixtures:
+        lang, model, speaker, src = fixtures[sha]
+        how = FIXTURE_SCRIPT + " `PIPER_VOICES`" + ("" if src == rel else f" (byte-identical to {src})")
+        return _piper(lang, speaker, how, sha, rel, model)
     row = _label_row(root, rel)
     if row is not None:
         lang, tts = row.get("lang") or "", row.get("tts")
@@ -124,8 +146,8 @@ def resolve(rel: str, root: Path = ROOT, edge: dict | None = None) -> Clip:
 
 
 def collect(root: Path = ROOT) -> list[Clip]:
-    edge = _edge_fixtures(root)
-    return [resolve(p, root, edge) for p in tracked_audio(root)]
+    fixtures = _fixtures(root)
+    return [resolve(p, root, fixtures) for p in tracked_audio(root)]
 
 
 HEADER = """# Audio licences
@@ -141,9 +163,6 @@ their own, listed file by file below.
   "Marathi TTS: Google/OpenSLR 64 voice via Piper, CC BY-SA 4.0" (https://openslr.org/64/).
 - **English** clips from Piper `en_US-libritts_r-medium` are **CC BY 4.0**. Attribution:
   "English TTS: LibriTTS-R via Piper, CC BY 4.0" (https://www.openslr.org/141/).
-- Clips made with **edge-tts** (Microsoft's online text-to-speech, used by
-  `bench/sie-fixtures/make_fixtures.py`) carry no open licence; their use is governed by
-  Microsoft's terms for that service. They are smoke-test fixtures only.
 - The clips are **not regenerated** under a more permissive voice because frozen measured runs
   (hold-out and demo) read them through a cache keyed by file hash; new audio would invalidate
   those results (decision of 2026-12-03 22:30, `coord/DECISIONS.md`).

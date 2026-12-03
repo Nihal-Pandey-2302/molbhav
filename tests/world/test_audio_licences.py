@@ -36,6 +36,9 @@ def test_resolution_rules(tmp_path):
         {"file": "e.ogg", "lang": "mr"},
     ]))
     (tmp_path / "world/voice_scripts/c.mr.txt").write_text("x\n")
+    (inp / "f.ogg").symlink_to("a.ogg")  # relative link: described by its target
+    (inp / "g.ogg").symlink_to("/elsewhere/world/scenarios/x/inputs/b.ogg")  # absolute, other checkout
+    (inp / "h.ogg").symlink_to("missing.ogg")  # broken: reported, not raised
     subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
     got = {Path(c.path).name: c for c in al.collect(tmp_path)}
     assert got["a.ogg"].licence == "CC BY-NC-SA 4.0"
@@ -43,3 +46,6 @@ def test_resolution_rules(tmp_path):
     assert (got["c.ogg"].lang, got["c.ogg"].licence) == ("mr", "CC BY-SA 4.0")
     assert got["d.ogg"].licence == al.UNKNOWN  # no label, no script: never guessed
     assert got["e.ogg"].licence == al.UNKNOWN  # label without tts and not marked synthetic
+    assert (got["f.ogg"].voice, got["f.ogg"].sha) == (got["a.ogg"].voice, got["a.ogg"].sha)
+    assert got["g.ogg"].voice == "mr_IN-google-medium"
+    assert got["h.ogg"].licence == al.UNKNOWN

@@ -73,8 +73,9 @@ digit on purpose).
   regenerated**. They ship as synthetic test fixtures under their own licences, not under the
   repository's Apache 2.0, listed file by file in `world/AUDIO-LICENCES.md`
   (`uv run molbhav world audio-licences` writes it from the files in git; a test fails if it is
-  stale). That list also covers the English LibriTTS-R clips (CC BY 4.0) and four edge-tts clips
-  made by `sie`'s smoke-test fixture script (Microsoft online TTS, no open licence).
+  stale). That list also covers the English LibriTTS-R clips (CC BY 4.0) and `sie`'s smoke-test
+  fixture voices (`bench/sie-fixtures/make_fixtures.py`, the same Piper voices since 587d16d;
+  they were edge-tts before).
 - Simulator voice replies speak numbers as words (`src/molbhav/world/numwords.py`).
 
 ## Additions for the 69-message set (2026-12-02)
