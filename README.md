@@ -512,9 +512,13 @@ uv run molbhav ui serve --db /tmp/demo1/run.db --run final-demo1
 ### Start the local SIE container
 
 Molbhav uses a local Superlinked Inference Engine container for everything SIE serves (Whisper, OCR, docling,
-embeddings, rerankers, classifiers). Start it once, before any live run. This is the configuration every result here
-was produced with (checked against `docker inspect`); the server arguments, `SIE_BUNDLE=default` and the thread
-settings come from the image.
+embeddings, rerankers, classifiers). Start it once, before any live run. These are the current settings (they match
+`docker inspect precedent-sie`); the server arguments, `SIE_BUNDLE=default` and the thread settings come from the
+image. Earlier runs used a 50% memory-pressure threshold, which the server measures against the whole machine's RAM,
+and 120 s idle eviction; that made SIE evict models constantly. The runs this hurt were rerun with these settings
+([`bench/results/sie-eviction-2026-12-02.md`](bench/results/sie-eviction-2026-12-02.md); reruns listed in
+[`bench/FROZEN.txt`](bench/FROZEN.txt) under INFRASTRUCTURE RERUNS and in
+[`bench/results/infra-scan/SUMMARY.md`](bench/results/infra-scan/SUMMARY.md)).
 
 <!-- cleanclone: skip -->
 ```bash
@@ -522,7 +526,7 @@ docker run -d --name precedent-sie --label precedent=1 \
   --restart on-failure:5 --memory 14g --memory-swap 14g --cpus 6 \
   -p 8080:8080 \
   -v precedent-sie-hf-cache:/app/.cache/huggingface \
-  -e SIE_IDLE_EVICT_S=120 -e SIE_MEMORY_PRESSURE_THRESHOLD_PERCENT=50 \
+  -e SIE_IDLE_EVICT_S=600 -e SIE_MEMORY_PRESSURE_THRESHOLD_PERCENT=95 \
   ghcr.io/superlinked/sie-server:latest-cpu-default
 curl -s http://localhost:8080/v1/models | head -c 300     # the catalogue answers when it is up
 ```
