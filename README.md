@@ -357,7 +357,7 @@ are **TODO** in this README.
 - **Heavy SIE models need a 10-60 s unload pause on this laptop** (Whisper, PaddleOCR-VL, docling are exclusive against
   the other SIE models inside a 14 GB container cap), so voice, photo and PDF reading is slow and runs are serialised;
   it was behind several out-of-memory restarts during development (`coord/DECISIONS.md`, 2026-12-02 00:40 to 10:50).
-- **Hindi voice clips in `world/` use a non-commercial voice** (Piper `hi_IN-pratham-medium`, CC BY-NC-SA 4.0). They
+- **Hindi and Hinglish voice clips use a non-commercial voice** (Piper `hi_IN-pratham-medium`, CC BY-NC-SA 4.0). They
   were not regenerated, because the measured hold-out and demo runs read exactly these files (the read cache is keyed by
   file hash). They ship as test fixtures under their own licence, not under Apache 2.0 (see Licences below;
   `coord/DECISIONS.md`, 2026-12-03 22:30).
@@ -392,13 +392,14 @@ See `docs/prior-art.md`.
 ## Licences
 
 - **Code:** Apache License 2.0 (`LICENSE`).
-- **Synthetic voice clips** (test fixtures under `world/`, generated with Piper TTS) are under their own licences, not
-  Apache 2.0, listed file by file in [`world/AUDIO-LICENCES.md`](world/AUDIO-LICENCES.md):
-  - Hindi clips, Piper voice `hi_IN-pratham-medium`: **CC BY-NC-SA 4.0** (non-commercial; not covered by the Apache
-    licence).
+- **Synthetic voice clips** (test fixtures, generated with Piper TTS) are under their own licences, not Apache 2.0,
+  listed file by file in [`world/AUDIO-LICENCES.md`](world/AUDIO-LICENCES.md):
+  - Hindi and Hinglish clips, Piper voice `hi_IN-pratham-medium`: **CC BY-NC-SA 4.0** (non-commercial; not covered by
+    the Apache licence).
   - Marathi clips, Piper voice `mr_IN-google-medium`: **CC BY-SA 4.0**. Attribution: "Marathi TTS: Google/OpenSLR 64
-    voice via Piper, CC BY-SA 4.0".
-  - English clips and a few smoke-test clips are listed there with their own terms.
+    voice via Piper, CC BY-SA 4.0" (https://openslr.org/64/).
+  - English clips, Piper voice `en_US-libritts_r-medium`: **CC BY 4.0**. Attribution: "English TTS: LibriTTS-R via
+    Piper, CC BY 4.0" (https://www.openslr.org/141/).
 - **Handwriting fonts** in `world/assets/fonts/`, used to draw the rate-slip photos: Kalam, SIL Open Font License 1.1
   (`world/assets/fonts/OFL.txt`); Caveat, also SIL Open Font License 1.1.
 - Sources and generation details for all synthetic inputs: `world/SOURCES.md`.
