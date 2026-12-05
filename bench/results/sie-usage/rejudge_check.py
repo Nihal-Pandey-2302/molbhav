@@ -2,9 +2,13 @@
 its judged rows with the committed summary.json, ignoring only the sie_calls fields.
 Usage: uv run python bench/results/sie-usage/rejudge_check.py <empty scratch dir>"""
 
-import json, shutil, sys
+import json
+import shutil
+import sys
 from pathlib import Path
-from molbhav.eval import score, sie_usage as su
+
+from molbhav.eval import score
+from molbhav.eval import sie_usage as su
 
 S = Path(sys.argv[1])
 for rid in su.MEASURED:

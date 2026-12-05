@@ -4,7 +4,9 @@ defaults to the working tree).
 Compare every changed SUMMARY.md / summary.json with its committed version (git HEAD):
 judged content must be identical; only the SIE calls header/cells and the SIE note may differ."""
 
-import json, subprocess, sys
+import json
+import subprocess
+import sys
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "HEAD"
 TARGET = sys.argv[2] if len(sys.argv) > 2 else None  # None: the working tree
@@ -66,7 +68,7 @@ for p in changed:
         if not x.startswith("| "):
             probs.append(f"removed non-table line {x!r}")
     for y in add:
-        if not (y.startswith("| ") or y.startswith("SIE calls:") or y == ""):
+        if not (y.startswith(("| ", "SIE calls:")) or y == ""):
             probs.append(f"added unexpected line {y!r}")
     # cell-level: removed and added table rows must match except for the SIE column
     for x, y in zip(rem, [y for y in add if y.startswith("| ")]):
