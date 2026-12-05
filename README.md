@@ -719,8 +719,8 @@ better. Sources and details: [`docs/prior-art.md`](docs/prior-art.md).
 
 Team **Salt & Pepper**, Infer-a-Thon 2026, Track 1 (Agentic Businesses in India).
 
-- **Nihal Pandey** (team lead): engineering and demo
-- **Anshika Srivastava**: data and data analysis
+- **Nihal Pandey** (team lead): agent architecture and SIE pipeline
+- **Anshika Srivastava**: datasets and evaluation analysis
 
 ## Licences
 
