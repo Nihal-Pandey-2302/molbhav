@@ -53,3 +53,33 @@ Final recordings follow the frozen runs.
 the screen, the hold-out table, captions in a bar below. It captures exactly the planned frames per scene (5 a second), so
 the length is exactly the storyboard's seconds and captions stay aligned; it refuses to start if a run folder lacks
 `run.json`. Run it niced when someone is using the machine: `nice -n 19 uv run python demo/record_all.py`.
+
+## Narration
+
+`demo/demo-final.mp4` carries an English voiceover. The text is the `narration` field of each scene in
+`storyboard.json`; its numbers are filled in by `demo/narrate.py` from the same run folders, summaries and SIE session
+log the captions quote, and `pronounce` respells words for the voice ("Mohl-bhaav", "S-I-E"). The voice is Kokoro-82M
+(weights Apache 2.0, voice `af_heart`) through kokoro-onnx on CPU; speech and the ASR check run in isolated uv
+environments, so the project's dependencies don't change.
+
+One-time model download (about 350 MB, kept in `~/.cache/molbhav/tts/models/`):
+
+```bash
+mkdir -p ~/.cache/molbhav/tts/models && cd ~/.cache/molbhav/tts/models
+curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+```
+
+Then:
+
+```bash
+uv run python demo/narrate.py --text        # the narration per segment, with its word budget
+nice -n 10 uv run python demo/narrate.py    # synthesize, mix, loudnorm to -16 LUFS, mux; about 4 minutes on CPU
+nice -n 10 uv run python demo/narrate.py --asr   # optional: transcribe the result (faster-whisper base.en) and diff
+```
+
+Each clip starts 0.3 s into its segment and must end within 90% of it; a clip that is too long is re-spoken up to 1.1x
+speed, and the build stops if it still doesn't fit. The mix is muxed as AAC 128k with `-c:v copy`, so the recorded
+frames (and their phone/GSTIN boxes) are unchanged; the result goes to `demo/out/demo-final.mp4` and
+`demo/demo-final.mp4`. `demo/narration.md` (generated) lists each segment's text, clip length and speed. If the video
+is re-recorded with `record_all.py`, run `narrate.py` again afterwards.

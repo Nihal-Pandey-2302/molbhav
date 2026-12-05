@@ -95,8 +95,9 @@ nothing needs uploading. After the push, the link to paste into the form is:
 https://github.com/<your GitHub user>/<repo name>/blob/main/demo/demo-final.mp4
 ```
 
-GitHub plays it in the browser. Optional: if the form wants a YouTube link, upload the same file to YouTube as
-unlisted and paste that link instead. The README's Demo section already links the file.
+GitHub plays it in the browser. It is narrated in English (an AI voice, Kokoro-82M) with captions burned in; the
+narration text per segment is in `demo/narration.md`. Optional: if the form wants a YouTube link, upload the same
+file to YouTube as unlisted and paste that link instead. The README's Demo section already links the file.
 
 ## Live demo link (replay)
 

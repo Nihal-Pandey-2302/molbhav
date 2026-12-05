@@ -282,14 +282,17 @@ that read it, and a bar at the top counts what SIE did in the run. Supplier phon
 the replay, as in the video. Rebuild it with `uv run molbhav ui export --out docs/site`; GitHub Pages serves it from
 `docs/` on `main`.
 
-**Video:** [`demo/demo-final.mp4`](demo/demo-final.mp4), four and a half minutes: an intro; **SIE at work**, the
-recorded session of real SIE calls on the demo inputs
+**Video:** [`demo/demo-final.mp4`](demo/demo-final.mp4), four and a half minutes, narrated, with captions: an
+intro; **SIE at work**, the recorded session of real SIE calls on the demo inputs
 ([`console.txt`](bench/results/sie-live-2026-12-05/console.txt), revealed step by step with the real latencies;
 model-load waits shortened); the five scenarios on the owner's screen; then the hold-out comparison table. Captions
 sit in a bar below the screen, and a green line names the SIE model doing each step, with counts from the run's
 transcript. In the recorded scenarios, voice, photo and PDF readings come from the read cache (made by SIE
-earlier); intent, matching and the guard ran on SIE during the run. Regenerate it with
-`uv run python demo/record_all.py` (one headless Chrome; see [`demo/README.md`](demo/README.md)).
+earlier); intent, matching and the guard ran on SIE during the run. The English voiceover is an AI voice
+(Kokoro-82M) reading the storyboard's narration, with its numbers filled in from the same files as the captions
+(text per segment: [`demo/narration.md`](demo/narration.md)). Regenerate the video with
+`uv run python demo/record_all.py` (one headless Chrome), then the voiceover with `uv run python demo/narrate.py`
+(see [`demo/README.md`](demo/README.md)).
 
 The five scenarios, across text, voice, photo and PDF inputs in Hindi, Marathi, Hinglish and English:
 
@@ -681,6 +684,8 @@ better. Sources and details: [`docs/prior-art.md`](docs/prior-art.md).
     voice via Piper, CC BY-SA 4.0" (<https://openslr.org/64/>).
   - English clips, Piper voice `en_US-libritts_r-medium`: **CC BY 4.0**. Attribution: "English TTS: LibriTTS-R via
     Piper, CC BY 4.0" (<https://www.openslr.org/141/>).
+- **Video narration:** spoken by Kokoro-82M (<https://huggingface.co/hexgrad/Kokoro-82M>), weights Apache 2.0, voice
+  `af_heart`, run locally with kokoro-onnx.
 - **Handwriting fonts** in `world/assets/fonts/`, used to draw the rate-slip photos: Kalam, SIL Open Font License 1.1
   ([`world/assets/fonts/OFL.txt`](world/assets/fonts/OFL.txt)); Caveat, also SIL Open Font License 1.1.
 - Sources and generation details for all synthetic inputs: [`world/SOURCES.md`](world/SOURCES.md).

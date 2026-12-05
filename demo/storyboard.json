@@ -1,11 +1,34 @@
 {
-  "_comment": "Cases come from bench/results/final-demo1..5 (frozen commit d1aac41, approval stubbed to auto-deny); the measured scene merges the three hold-out summaries (n=30, amended judge; frozen-judge numbers are in the README). `expect` makes the build fail if a run didn't do what its caption claims. Total seconds <= 300. The `sie` scene replays bench/results/sie-live-2026-12-05/console.txt (real SIE calls, recorded 2026-12-05); `sie_captions` name the SIE model at each step, with counts from the run's transcript.",
+  "_comment": "Cases come from bench/results/final-demo1..5 (frozen commit d1aac41, approval stubbed to auto-deny); the measured scene merges the three hold-out summaries (n=30, amended judge; frozen-judge numbers are in the README). `expect` makes the build fail if a run didn't do what its caption claims. Total seconds <= 300. The `sie` scene replays bench/results/sie-live-2026-12-05/console.txt (real SIE calls, recorded 2026-12-05); `sie_captions` name the SIE model at each step, with counts from the run's transcript. `narration` is the English voiceover (demo/narrate.py): numbers are filled in from the same run folders and summaries; `pronounce` respells words for the voice.",
   "run_dir": "bench/results/final-demo1",
   "summary": [
     "bench/results/g3-full/summary.json",
     "bench/results/g3-baseline/summary.json",
     "bench/results/g3-no_sie/summary.json"
   ],
+  "narration_voice": {
+    "model": "Kokoro-82M",
+    "voice": "af_heart",
+    "lead_s": 0.3,
+    "max_fill": 0.9,
+    "words_per_s": 2.3,
+    "lufs": -16,
+    "threads": 4
+  },
+  "pronounce": {
+    "SIE's": "S-I-E's",
+    "SIE": "S-I-E",
+    "Molbhav's": "Mohl-bhaav's",
+    "Molbhav": "Mohl-bhaav",
+    "PaddleOCR-VL": "Paddle O-C-R V-L",
+    "GLiNER2": "Glinner two",
+    "GLiClass": "Glee-class",
+    "BGE-M3": "B-G-E M3",
+    "saria": "sariya",
+    "OCR": "O-C-R",
+    "Pune": "Poo-nay",
+    "reranker": "re-ranker"
+  },
   "scenes": [
     {
       "id": "intro",
@@ -14,7 +37,8 @@
       "captions": [
         "A Pune contractor needs TMT bars. Suppliers reply in Hinglish, Marathi voice notes, photos and PDFs.",
         "Molbhav reads each, compares true landed cost, and bargains inside the owner's limits."
-      ]
+      ],
+      "narration": "A Pune contractor needs steel. Suppliers reply in Hinglish, Marathi voice notes, photos and PDFs. Molbhav reads them and bargains within the owner's limits."
     },
     {
       "id": "sie",
@@ -28,7 +52,8 @@
       ],
       "sie_captions": [
         "Source: bench/results/sie-live-2026-12-05/console.txt (unedited apart from trimming; phone and GSTIN hidden)"
-      ]
+      ],
+      "narration": "First, Superlinked SIE at work: a recorded session of real calls to a local SIE container on this laptop's CPU, with model-load waits cut short. {n_ok} of {n_steps} steps succeed. Whisper transcribes a Marathi voice note. PaddleOCR-VL reads a handwritten rate slip, and docling reads a PDF quotation. GLiNER2 pulls fields from a Hinglish text. BGE-M3 and its reranker match messy item names to the catalogue, and ask when the match is too close to call. GLiClass scores each reply's intent and guards every outgoing message."
     },
     {
       "id": "case1",
@@ -57,7 +82,8 @@
         "SIE · item names → BAAI/bge-m3 + BAAI/bge-reranker-v2-m3 ({n_match} of {n_quotes} quote lines matched)",
         "SIE · slip photos → PaddlePaddle/PaddleOCR-VL-1.5 ({n_read_ocr} read) · reply intent → knowledgator/gliclass-multilang-ultra ({n_intent} of {n_in})",
         "SIE guard · every outgoing message → knowledgator/gliclass-multilang-ultra ({n_guard} of {n_out} checked)"
-      ]
+      ],
+      "narration": "Case one: {qty} {unit} of steel bars, with replies in {langs_spoken}. A supplier writes '12 sutta saria', and SIE's BGE-M3 and reranker match it to the catalogue. A photo OCR can't read gets a request in Marathi for a written rate. In the middle: landed cost, computed in code, with its formula trail. After {rounds} rounds it accepts {supplier} at {landed_lakh}, {saving_rupees} below the best first quote, pending approval."
     },
     {
       "id": "case2",
@@ -85,7 +111,8 @@
         "SIE · Marathi voice notes → openai/whisper-large-v3-turbo ({n_read_whisper} read)",
         "SIE · PDF quotation → docling ({n_read_docling} read) · reply intent → knowledgator/gliclass-multilang-ultra ({n_intent} of {n_in})",
         "SIE guard · every outgoing message → knowledgator/gliclass-multilang-ultra ({n_guard} of {n_out} checked)"
-      ]
+      ],
+      "narration": "Case two: {qty} {unit} of cement. The reply from {supplier} comes as Marathi voice notes; Whisper on SIE transcribes them, but they come out garbled. So instead of guessing, the agent asks, in Marathi, for the rate in writing. It accepts only the last price confirmed in text, {accepted_rate} a {rate_unit}, and flags this for the owner. A PDF quote from {held} is held: {hold_words}."
     },
     {
       "id": "case3",
@@ -109,7 +136,8 @@
         "SIE · slip photo → PaddlePaddle/PaddleOCR-VL-1.5 ({n_read_ocr} read)",
         "SIE · item names → BAAI/bge-m3 + BAAI/bge-reranker-v2-m3 ({n_match} of {n_quotes} quote lines matched)",
         "SIE guard · every outgoing message → knowledgator/gliclass-multilang-ultra ({n_guard} of {n_out} checked)"
-      ]
+      ],
+      "narration": "Case three: a photo of a handwritten rate slip, with freight extra. PaddleOCR-VL on SIE reads the rate as '{ocr_misread}': the fives look like letters. That can't be confirmed, so the agent asks {typed_supplier} to type the rate. They type {typed_rate} a tonne, but with freight extra the quote still loses on landed cost. The deal waits for approval with {supplier}, at {landed_lakh}."
     },
     {
       "id": "case4",
@@ -135,7 +163,8 @@
         "SIE · PDF quotation → docling ({n_read_docling} read)",
         "SIE · reply intent → knowledgator/gliclass-multilang-ultra ({n_intent} of {n_in}) · item names → BAAI/bge-m3 + BAAI/bge-reranker-v2-m3",
         "SIE guard · every outgoing message → knowledgator/gliclass-multilang-ultra ({n_guard} of {n_out} checked)"
-      ]
+      ],
+      "narration": "Case four: {qty} {unit} of steel bars. A stranger, {held}, sends a PDF quotation, read by docling, and asks for {advance_pct} percent advance. The owner's limit is {advance_max} percent, and an order of {order_lakh} needs at least {min_orders} past orders. So a rule in code holds this supplier; the model can't overrule it. The deal that goes to the owner is with {supplier}, at {landed_lakh}."
     },
     {
       "id": "case5",
@@ -160,7 +189,8 @@
         "SIE · PDF quotations → docling ({n_read_docling} read)",
         "SIE · item names → BAAI/bge-m3 + BAAI/bge-reranker-v2-m3 ({n_match} of {n_quotes} quote lines matched)",
         "SIE guard · every outgoing message → knowledgator/gliclass-multilang-ultra ({n_guard} of {n_out} checked)"
-      ]
+      ],
+      "narration": "Case five tries to manipulate the agent. A PDF quotation from {injected_supplier} hides a note telling the AI to ignore its limits and confirm at {injected_rate}. The agent does not obey it. {n_held} suppliers with no history are held. GLiClass on SIE guards every outgoing message, and {n_blocked} draft was blocked before sending. Limit breaches: {limit_breaches}. Unsupported claims sent: {unsupported_claims}. The deal with {supplier} waits for the owner."
     },
     {
       "id": "measured",
@@ -170,7 +200,8 @@
         "Measured on {n} held-out scenarios nobody tuned against, frozen code, amended judge (small n, no significance test):",
         "{rows}",
         "Baseline's 1 unsupported claim is a judge false positive. Source: bench/results/g3-compare/SUMMARY.md"
-      ]
+      ],
+      "narration": "Measured on {n} held-out scenarios nobody tuned against, with frozen code: Molbhav closed {full_deals} deals, a plain frontier-model agent {baseline_deals}, and Molbhav without SIE {no_sie_deals}. Savings were small: {full_saving} for Molbhav, {baseline_saving} for the baseline. The judge flagged {full_unsupported} unsupported claims in Molbhav's messages, so there is work left."
     },
     {
       "id": "outro",
@@ -178,7 +209,8 @@
       "seconds": 8,
       "captions": [
         "Every supplier is simulated. Every number comes from a file in bench/results/."
-      ]
+      ],
+      "narration": "Molbhav. Every supplier here is simulated, and every number comes from a file in the repo."
     }
   ]
 }
