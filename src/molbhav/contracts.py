@@ -1,9 +1,8 @@
 """Shared data contracts, v0. Coordinator-owned.
 
 Everything that crosses a role boundary is one of these shapes, serialised to JSON with
-`to_json` / read back with `from_json`. To change a field, message the coordinator
-(coord/inbox/coord/); don't edit this file. Fields get added, not renamed or removed,
-without an entry in coord/DECISIONS.md.
+`to_json` / read back with `from_json`. To change a field, ask the owner of this file; don't
+edit it in place. Fields get added, not renamed or removed, without a recorded decision.
 
 Money is in rupees as float with two decimals only at presentation; all arithmetic on money
 happens in `molbhav.ledger`, never in a language model.
