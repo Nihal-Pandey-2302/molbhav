@@ -1,0 +1,19 @@
+command: uv run python bench/results/sie-usage/rejudge_check.py <empty scratch dir>
+Each measured run re-judged from its raw files in a copy with the current judge and scorer. 'judged rows identical' compares with summary.json in bench/results, ignoring the sie_calls fields; then SUMMARY.md lines that differ outside the SIE column, if any.
+g3-full judged rows identical []
+g3-baseline judged rows identical []
+g3-no_sie judged rows identical []
+g3-full-after judged rows identical []
+g3-baseline-after judged rows identical []
+g3-no_sie-after judged rows identical []
+g1r-full judged rows identical []
+g1r-baseline judged rows identical []
+g1r-no_sie judged rows identical []
+final-demo1 judged rows identical []
+final-demo2 judged rows identical []
+final-demo3 judged rows identical []
+final-demo4 judged rows identical []
+final-demo5 judged rows identical []
+final-demo2.infra-serverror DIFFERS in ['run_id'] ['summary.json differs outside the sie_calls fields', "line 1: '# Run final-demo2' -> '# Run final-demo2.infra-serverror'"]
+final-demo2.read-cache-gap DIFFERS in ['run_id'] ['summary.json differs outside the sie_calls fields', "line 1: '# Run final-demo2' -> '# Run final-demo2.read-cache-gap'"]
+exit: 0

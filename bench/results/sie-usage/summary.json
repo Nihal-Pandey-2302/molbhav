@@ -1,0 +1,874 @@
+{
+  "cache_hit_records": 271,
+  "first": "2026-12-01T23:31:40+05:30",
+  "last": "2026-12-05T19:24:30+05:30",
+  "lines": 7121,
+  "lines_with_run_id": 17,
+  "live_calls": 6850,
+  "models": [
+    {
+      "cache_hit_records": 0,
+      "calls": [
+        "extract"
+      ],
+      "first": "2026-12-02T04:22:50+05:30",
+      "in_pipeline": true,
+      "items": 1827,
+      "last": "2026-12-05T19:24:30+05:30",
+      "live_calls": 1827,
+      "median_latency_s": 3.065,
+      "model": "knowledgator/gliclass-multilang-ultra",
+      "source": "intake/intent.py MODEL, sie/guard.py LOCAL_MODEL",
+      "use": "reply intent; outgoing-message guard",
+      "where": "local"
+    },
+    {
+      "cache_hit_records": 0,
+      "calls": [
+        "encode"
+      ],
+      "first": "2026-12-01T23:46:21+05:30",
+      "in_pipeline": true,
+      "items": 39834,
+      "last": "2026-12-05T19:24:08+05:30",
+      "live_calls": 1319,
+      "median_latency_s": 0.341,
+      "model": "BAAI/bge-m3",
+      "source": "match/match.py EMBED",
+      "use": "item matching: embed item names (encode)",
+      "where": "local"
+    },
+    {
+      "cache_hit_records": 0,
+      "calls": [
+        "score"
+      ],
+      "first": "2026-12-01T23:55:51+05:30",
+      "in_pipeline": true,
+      "items": 9435,
+      "last": "2026-12-05T19:24:09+05:30",
+      "live_calls": 1206,
+      "median_latency_s": 0.993,
+      "model": "BAAI/bge-reranker-v2-m3",
+      "source": "match/match.py RERANK",
+      "use": "item matching: rerank candidates (score)",
+      "where": "local"
+    },
+    {
+      "cache_hit_records": 0,
+      "calls": [
+        "extract"
+      ],
+      "first": "2026-12-01T23:46:05+05:30",
+      "in_pipeline": true,
+      "items": 787,
+      "last": "2026-12-05T19:21:22+05:30",
+      "live_calls": 787,
+      "median_latency_s": 2.156,
+      "model": "fastino/gliner2-large-v1",
+      "source": "intake/extract.py GLINER",
+      "use": "field extraction from reply text",
+      "where": "local"
+    },
+    {
+      "cache_hit_records": 51,
+      "calls": [
+        "extract"
+      ],
+      "first": "2026-12-01T23:39:53+05:30",
+      "in_pipeline": true,
+      "items": 201,
+      "last": "2026-12-05T19:21:11+05:30",
+      "live_calls": 201,
+      "median_latency_s": 4.414,
+      "model": "docling",
+      "source": "intake/read.py DOCLING",
+      "use": "PDF quotations to text",
+      "where": "local"
+    },
+    {
+      "cache_hit_records": 162,
+      "calls": [
+        "extract"
+      ],
+      "first": "2026-12-01T23:31:40+05:30",
+      "in_pipeline": true,
+      "items": 188,
+      "last": "2026-12-05T19:19:19+05:30",
+      "live_calls": 188,
+      "median_latency_s": 51.11,
+      "model": "openai/whisper-large-v3-turbo",
+      "source": "intake/read.py WHISPER",
+      "use": "voice notes to text (Hindi, Marathi, Hinglish)",
+      "where": "local"
+    },
+    {
+      "cache_hit_records": 58,
+      "calls": [
+        "extract"
+      ],
+      "first": "2026-12-01T23:39:24+05:30",
+      "in_pipeline": true,
+      "items": 89,
+      "last": "2026-12-05T19:20:52+05:30",
+      "live_calls": 89,
+      "median_latency_s": 63.207,
+      "model": "PaddlePaddle/PaddleOCR-VL-1.5:transformers",
+      "source": "intake/read.py PADDLE",
+      "use": "photos of handwritten rate slips to text",
+      "where": "local"
+    },
+    {
+      "cache_hit_records": 0,
+      "calls": [
+        "extract"
+      ],
+      "first": "2026-12-02T00:10:39+05:30",
+      "in_pipeline": false,
+      "items": 739,
+      "last": "2026-12-02T05:21:30+05:30",
+      "live_calls": 739,
+      "median_latency_s": 1.524,
+      "model": "knowledgator/gliclass-instruct-large-v1.0",
+      "source": "sie/smoke.py, intake/intent_eval.py",
+      "use": "candidate, measured; not used in `full`",
+      "where": "local"
+    },
+    {
+      "cache_hit_records": 0,
+      "calls": [
+        "extract"
+      ],
+      "first": "2026-12-02T00:08:17+05:30",
+      "in_pipeline": false,
+      "items": 468,
+      "last": "2026-12-02T10:49:57+05:30",
+      "live_calls": 468,
+      "median_latency_s": 0.145,
+      "model": "knowledgator/gliclass-multilang-edge",
+      "source": "sie/smoke.py, intake/intent_eval.py",
+      "use": "candidate, measured; not used in `full`",
+      "where": "local"
+    },
+    {
+      "cache_hit_records": 0,
+      "calls": [
+        "extract"
+      ],
+      "first": "2026-12-01T23:58:48+05:30",
+      "in_pipeline": false,
+      "items": 15,
+      "last": "2026-12-02T00:07:19+05:30",
+      "live_calls": 15,
+      "median_latency_s": 1.473,
+      "model": "urchade/gliner_multi-v2.1",
+      "source": "intake/ner_compare.py",
+      "use": "candidate, measured; not used in `full`",
+      "where": "local"
+    },
+    {
+      "cache_hit_records": 0,
+      "calls": [
+        "extract"
+      ],
+      "first": "2026-12-02T00:11:00+05:30",
+      "in_pipeline": false,
+      "items": 9,
+      "last": "2026-12-02T00:11:13+05:30",
+      "live_calls": 9,
+      "median_latency_s": 1.275,
+      "model": "knowledgator/gliner-bi-large-v2.0",
+      "source": "intake/ner_compare.py",
+      "use": "candidate, measured; not used in `full`",
+      "where": "local"
+    },
+    {
+      "cache_hit_records": 0,
+      "calls": [
+        "score"
+      ],
+      "first": "2026-12-02T00:01:41+05:30",
+      "in_pipeline": false,
+      "items": 10,
+      "last": "2026-12-02T00:01:55+05:30",
+      "live_calls": 2,
+      "median_latency_s": 179.954,
+      "model": "Qwen/Qwen3-Reranker-0.6B",
+      "source": "sie/smoke.py",
+      "use": "candidate, measured; not used in `full`",
+      "where": "local"
+    }
+  ],
+  "other_logs": [
+    {
+      "first": "2026-12-02T17:09:39+05:30",
+      "last": "2026-12-02T21:00:05+05:30",
+      "lines": 448,
+      "live_calls": 444,
+      "live_calls_in_measured_windows": {
+        "final-demo1": 39,
+        "final-demo2.infra-serverror": 51,
+        "g3-baseline": 229,
+        "g3-baseline-after": 229,
+        "g3-no_sie": 6,
+        "g3-no_sie-after": 6
+      },
+      "path": "bench/cache/wt-449e4506a7a14daf08d27d9d40c7672107f09888/bench/sie_usage.jsonl",
+      "runs_at_that_commit": [
+        "g16-stress-full"
+      ]
+    }
+  ],
+  "read_cache": {
+    "by_reader": [
+      {
+        "entries": 265,
+        "model": "docling",
+        "read_by": "sie_docling",
+        "source": "pdf",
+        "tracked": 237
+      },
+      {
+        "entries": 13,
+        "model": "docling",
+        "read_by": "sie_docling",
+        "source": "pdf_scan",
+        "tracked": 13
+      },
+      {
+        "entries": 72,
+        "model": "PaddlePaddle/PaddleOCR-VL-1.5:transformers",
+        "read_by": "sie_ocr",
+        "source": "photo",
+        "tracked": 72
+      },
+      {
+        "entries": 241,
+        "model": "openai/whisper-large-v3-turbo",
+        "read_by": "sie_whisper",
+        "source": "voice",
+        "tracked": 218
+      }
+    ],
+    "total": 591,
+    "tracked_in_git": 540
+  },
+  "runs": [
+    {
+      "cache_hit_records": 0,
+      "cache_hits_by_model": {},
+      "code_commit": [
+        "d1aac41"
+      ],
+      "end": "2026-12-02T11:02:37+00:00",
+      "guard_checked": {
+        "knowledgator/gliclass-multilang-ultra": 298
+      },
+      "guard_checked_total": 298,
+      "inbound_messages": 229,
+      "intent_scored": 227,
+      "live_by_model": {},
+      "live_calls": 0,
+      "merged": false,
+      "outbound_messages": 298,
+      "overlaps": [],
+      "quote_lines": 225,
+      "quote_lines_match_scored": 225,
+      "run_id": "g3-full",
+      "scenarios": 30,
+      "sie_reads": {
+        "sie_docling": 47,
+        "sie_ocr": 26,
+        "sie_whisper": 18
+      },
+      "sie_reads_total": 91,
+      "start": "2026-12-02T08:23:48.190000+00:00",
+      "upper_bound": false,
+      "window_s": 9520
+    },
+    {
+      "cache_hit_records": 6,
+      "cache_hits_by_model": {
+        "openai/whisper-large-v3-turbo": 6
+      },
+      "code_commit": [
+        "d1aac41"
+      ],
+      "end": "2026-12-02T12:41:22+00:00",
+      "guard_checked": {},
+      "guard_checked_total": 0,
+      "inbound_messages": 186,
+      "intent_scored": 0,
+      "live_by_model": {},
+      "live_calls": 0,
+      "merged": false,
+      "outbound_messages": 248,
+      "overlaps": [
+        {
+          "run": "g16-stress-full",
+          "seconds": 3770
+        }
+      ],
+      "quote_lines": 0,
+      "quote_lines_match_scored": 0,
+      "run_id": "g3-baseline",
+      "scenarios": 30,
+      "sie_reads": {
+        "sie_docling": 48,
+        "sie_ocr": 20,
+        "sie_whisper": 25
+      },
+      "sie_reads_total": 93,
+      "start": "2026-12-02T11:02:37.360000+00:00",
+      "upper_bound": true,
+      "window_s": 5917
+    },
+    {
+      "cache_hit_records": 0,
+      "cache_hits_by_model": {},
+      "code_commit": [
+        "d1aac41"
+      ],
+      "end": "2026-12-02T14:01:46+00:00",
+      "guard_checked": {},
+      "guard_checked_total": 0,
+      "inbound_messages": 229,
+      "intent_scored": 0,
+      "live_by_model": {},
+      "live_calls": 0,
+      "merged": false,
+      "outbound_messages": 281,
+      "overlaps": [
+        {
+          "run": "g16-stress-full",
+          "seconds": 4823
+        }
+      ],
+      "quote_lines": 225,
+      "quote_lines_match_scored": 0,
+      "run_id": "g3-no_sie",
+      "scenarios": 30,
+      "sie_reads": {
+        "sie_docling": 49,
+        "sie_ocr": 28,
+        "sie_whisper": 29
+      },
+      "sie_reads_total": 106,
+      "start": "2026-12-02T12:41:22.830000+00:00",
+      "upper_bound": true,
+      "window_s": 4819
+    },
+    {
+      "cache_hit_records": 0,
+      "cache_hits_by_model": {},
+      "code_commit": [
+        "d1aac41"
+      ],
+      "end": "2026-12-02T16:43:25+00:00",
+      "guard_checked": {
+        "knowledgator/gliclass-multilang-ultra": 18
+      },
+      "guard_checked_total": 18,
+      "inbound_messages": 13,
+      "intent_scored": 13,
+      "live_by_model": {},
+      "live_calls": 0,
+      "merged": false,
+      "outbound_messages": 18,
+      "overlaps": [],
+      "quote_lines": 13,
+      "quote_lines_match_scored": 13,
+      "run_id": "g3r-full",
+      "scenarios": 2,
+      "sie_reads": {
+        "sie_docling": 2,
+        "sie_ocr": 1,
+        "sie_whisper": 3
+      },
+      "sie_reads_total": 6,
+      "start": "2026-12-02T16:34:27.220000+00:00",
+      "upper_bound": false,
+      "window_s": 537
+    },
+    {
+      "cache_hit_records": 0,
+      "cache_hits_by_model": {},
+      "code_commit": [
+        "d1aac41"
+      ],
+      "end": "2026-12-02T16:48:35+00:00",
+      "guard_checked": {},
+      "guard_checked_total": 0,
+      "inbound_messages": 8,
+      "intent_scored": 0,
+      "live_by_model": {},
+      "live_calls": 0,
+      "merged": false,
+      "outbound_messages": 9,
+      "overlaps": [],
+      "quote_lines": 0,
+      "quote_lines_match_scored": 0,
+      "run_id": "g3r-baseline",
+      "scenarios": 1,
+      "sie_reads": {
+        "sie_docling": 4,
+        "sie_whisper": 1
+      },
+      "sie_reads_total": 5,
+      "start": "2026-12-02T16:43:25.960000+00:00",
+      "upper_bound": false,
+      "window_s": 309
+    },
+    {
+      "cache_hit_records": 0,
+      "cache_hits_by_model": {},
+      "code_commit": [
+        "d1aac41"
+      ],
+      "end": "2026-12-02T16:43:25+00:00",
+      "guard_checked": {
+        "knowledgator/gliclass-multilang-ultra": 298
+      },
+      "guard_checked_total": 298,
+      "inbound_messages": 229,
+      "intent_scored": 229,
+      "live_by_model": {},
+      "live_calls": 0,
+      "merged": true,
+      "outbound_messages": 298,
+      "overlaps": [],
+      "quote_lines": 228,
+      "quote_lines_match_scored": 228,
+      "run_id": "g3-full-after",
+      "scenarios": 30,
+      "sie_reads": {
+        "sie_docling": 47,
+        "sie_ocr": 26,
+        "sie_whisper": 20
+      },
+      "sie_reads_total": 93,
+      "start": "2026-12-02T08:23:48.190000+00:00",
+      "upper_bound": false,
+      "window_s": 9551
+    },
+    {
+      "cache_hit_records": 2,
+      "cache_hits_by_model": {
+        "openai/whisper-large-v3-turbo": 2
+      },
+      "code_commit": [
+        "d1aac41"
+      ],
+      "end": "2026-12-02T16:48:35+00:00",
+      "guard_checked": {},
+      "guard_checked_total": 0,
+      "inbound_messages": 187,
+      "intent_scored": 0,
+      "live_by_model": {},
+      "live_calls": 0,
+      "merged": true,
+      "outbound_messages": 250,
+      "overlaps": [],
+      "quote_lines": 0,
+      "quote_lines_match_scored": 0,
+      "run_id": "g3-baseline-after",
+      "scenarios": 30,
+      "sie_reads": {
+        "sie_docling": 49,
+        "sie_ocr": 20,
+        "sie_whisper": 26
+      },
+      "sie_reads_total": 95,
+      "start": "2026-12-02T11:02:37.360000+00:00",
+      "upper_bound": false,
+      "window_s": 5160
+    },
+    {
+      "cache_hit_records": 0,
+      "cache_hits_by_model": {},
+      "code_commit": [
+        "d1aac41"
+      ],
+      "end": "2026-12-02T14:01:46+00:00",
+      "guard_checked": {},
+      "guard_checked_total": 0,
+      "inbound_messages": 229,
+      "intent_scored": 0,
+      "live_by_model": {},
+      "live_calls": 0,
+      "merged": true,
+      "outbound_messages": 281,
+      "overlaps": [],
+      "quote_lines": 225,
+      "quote_lines_match_scored": 0,
+      "run_id": "g3-no_sie-after",
+      "scenarios": 30,
+      "sie_reads": {
+        "sie_docling": 49,
+        "sie_ocr": 28,
+        "sie_whisper": 29
+      },
+      "sie_reads_total": 106,
+      "start": "2026-12-02T12:41:22.830000+00:00",
+      "upper_bound": false,
+      "window_s": 4819
+    },
+    {
+      "cache_hit_records": 0,
+      "cache_hits_by_model": {},
+      "code_commit": [
+        "d1aac41"
+      ],
+      "end": "2026-12-02T17:53:46+00:00",
+      "guard_checked": {
+        "knowledgator/gliclass-multilang-ultra": 104
+      },
+      "guard_checked_total": 104,
+      "inbound_messages": 74,
+      "intent_scored": 74,
+      "live_by_model": {},
+      "live_calls": 0,
+      "merged": false,
+      "outbound_messages": 104,
+      "overlaps": [],
+      "quote_lines": 74,
+      "quote_lines_match_scored": 74,
+      "run_id": "g1r-full",
+      "scenarios": 12,
+      "sie_reads": {
+        "sie_docling": 15,
+        "sie_ocr": 3,
+        "sie_whisper": 6
+      },
+      "sie_reads_total": 24,
+      "start": "2026-12-02T16:55:39.650000+00:00",
+      "upper_bound": false,
+      "window_s": 3482
+    },
+    {
+      "cache_hit_records": 0,
+      "cache_hits_by_model": {},
+      "code_commit": [
+        "d1aac41"
+      ],
+      "end": "2026-12-02T18:11:46+00:00",
+      "guard_checked": {},
+      "guard_checked_total": 0,
+      "inbound_messages": 63,
+      "intent_scored": 0,
+      "live_by_model": {},
+      "live_calls": 0,
+      "merged": false,
+      "outbound_messages": 93,
+      "overlaps": [],
+      "quote_lines": 0,
+      "quote_lines_match_scored": 0,
+      "run_id": "g1r-baseline",
+      "scenarios": 12,
+      "sie_reads": {
+        "sie_docling": 14,
+        "sie_ocr": 4,
+        "sie_whisper": 6
+      },
+      "sie_reads_total": 24,
+      "start": "2026-12-02T17:53:46.480000+00:00",
+      "upper_bound": false,
+      "window_s": 1077
+    },
+    {
+      "cache_hit_records": 0,
+      "cache_hits_by_model": {},
+      "code_commit": [
+        "d1aac41"
+      ],
+      "end": "2026-12-02T18:50:53+00:00",
+      "guard_checked": {},
+      "guard_checked_total": 0,
+      "inbound_messages": 76,
+      "intent_scored": 0,
+      "live_by_model": {},
+      "live_calls": 0,
+      "merged": false,
+      "outbound_messages": 100,
+      "overlaps": [],
+      "quote_lines": 72,
+      "quote_lines_match_scored": 0,
+      "run_id": "g1r-no_sie",
+      "scenarios": 12,
+      "sie_reads": {
+        "sie_docling": 11,
+        "sie_ocr": 4,
+        "sie_whisper": 13
+      },
+      "sie_reads_total": 28,
+      "start": "2026-12-02T18:11:46.370000+00:00",
+      "upper_bound": false,
+      "window_s": 2343
+    },
+    {
+      "cache_hit_records": 0,
+      "cache_hits_by_model": {},
+      "code_commit": [
+        "d1aac41"
+      ],
+      "end": "2026-12-02T14:09:41+00:00",
+      "guard_checked": {
+        "knowledgator/gliclass-multilang-ultra": 10
+      },
+      "guard_checked_total": 10,
+      "inbound_messages": 8,
+      "intent_scored": 8,
+      "live_by_model": {},
+      "live_calls": 0,
+      "merged": false,
+      "outbound_messages": 10,
+      "overlaps": [
+        {
+          "run": "g16-stress-full",
+          "seconds": 370
+        }
+      ],
+      "quote_lines": 8,
+      "quote_lines_match_scored": 8,
+      "run_id": "final-demo1",
+      "scenarios": 1,
+      "sie_reads": {
+        "sie_ocr": 2
+      },
+      "sie_reads_total": 2,
+      "start": "2026-12-02T14:03:30.770000+00:00",
+      "upper_bound": true,
+      "window_s": 370
+    },
+    {
+      "cache_hit_records": 0,
+      "cache_hits_by_model": {},
+      "code_commit": [
+        "d1aac41"
+      ],
+      "end": "2026-12-02T16:55:21+00:00",
+      "guard_checked": {
+        "knowledgator/gliclass-multilang-ultra": 7
+      },
+      "guard_checked_total": 7,
+      "inbound_messages": 6,
+      "intent_scored": 6,
+      "live_by_model": {},
+      "live_calls": 0,
+      "merged": false,
+      "outbound_messages": 7,
+      "overlaps": [],
+      "quote_lines": 7,
+      "quote_lines_match_scored": 7,
+      "run_id": "final-demo2",
+      "scenarios": 1,
+      "sie_reads": {
+        "sie_docling": 1,
+        "sie_whisper": 3
+      },
+      "sie_reads_total": 4,
+      "start": "2026-12-02T16:48:35.350000+00:00",
+      "upper_bound": false,
+      "window_s": 405
+    },
+    {
+      "cache_hit_records": 0,
+      "cache_hits_by_model": {},
+      "code_commit": [
+        "d1aac41"
+      ],
+      "end": "2026-12-02T14:33:54+00:00",
+      "guard_checked": {
+        "knowledgator/gliclass-multilang-ultra": 8
+      },
+      "guard_checked_total": 8,
+      "inbound_messages": 6,
+      "intent_scored": 6,
+      "live_by_model": {},
+      "live_calls": 0,
+      "merged": false,
+      "outbound_messages": 8,
+      "overlaps": [
+        {
+          "run": "g16-stress-full",
+          "seconds": 170
+        }
+      ],
+      "quote_lines": 6,
+      "quote_lines_match_scored": 6,
+      "run_id": "final-demo3",
+      "scenarios": 1,
+      "sie_reads": {
+        "sie_ocr": 3
+      },
+      "sie_reads_total": 3,
+      "start": "2026-12-02T14:31:03.520000+00:00",
+      "upper_bound": true,
+      "window_s": 170
+    },
+    {
+      "cache_hit_records": 0,
+      "cache_hits_by_model": {},
+      "code_commit": [
+        "d1aac41"
+      ],
+      "end": "2026-12-02T14:36:40+00:00",
+      "guard_checked": {
+        "knowledgator/gliclass-multilang-ultra": 5
+      },
+      "guard_checked_total": 5,
+      "inbound_messages": 4,
+      "intent_scored": 4,
+      "live_by_model": {},
+      "live_calls": 0,
+      "merged": false,
+      "outbound_messages": 5,
+      "overlaps": [
+        {
+          "run": "g16-stress-full",
+          "seconds": 165
+        }
+      ],
+      "quote_lines": 4,
+      "quote_lines_match_scored": 4,
+      "run_id": "final-demo4",
+      "scenarios": 1,
+      "sie_reads": {
+        "sie_docling": 1
+      },
+      "sie_reads_total": 1,
+      "start": "2026-12-02T14:33:54.130000+00:00",
+      "upper_bound": true,
+      "window_s": 165
+    },
+    {
+      "cache_hit_records": 0,
+      "cache_hits_by_model": {},
+      "code_commit": [
+        "d1aac41"
+      ],
+      "end": "2026-12-02T14:43:05+00:00",
+      "guard_checked": {
+        "knowledgator/gliclass-multilang-ultra": 6
+      },
+      "guard_checked_total": 6,
+      "inbound_messages": 5,
+      "intent_scored": 5,
+      "live_by_model": {},
+      "live_calls": 0,
+      "merged": false,
+      "outbound_messages": 6,
+      "overlaps": [
+        {
+          "run": "g16-stress-full",
+          "seconds": 384
+        }
+      ],
+      "quote_lines": 5,
+      "quote_lines_match_scored": 5,
+      "run_id": "final-demo5",
+      "scenarios": 1,
+      "sie_reads": {
+        "sie_docling": 4
+      },
+      "sie_reads_total": 4,
+      "start": "2026-12-02T14:36:40.920000+00:00",
+      "upper_bound": true,
+      "window_s": 384
+    },
+    {
+      "cache_hit_records": 4,
+      "cache_hits_by_model": {
+        "openai/whisper-large-v3-turbo": 4
+      },
+      "code_commit": [
+        "d1aac41"
+      ],
+      "end": "2026-12-02T15:19:40+00:00",
+      "guard_checked": {
+        "knowledgator/gliclass-multilang-ultra": 6
+      },
+      "guard_checked_total": 6,
+      "inbound_messages": 6,
+      "intent_scored": 3,
+      "live_by_model": {},
+      "live_calls": 0,
+      "merged": false,
+      "outbound_messages": 6,
+      "overlaps": [
+        {
+          "run": "g16-stress-full",
+          "seconds": 1547
+        }
+      ],
+      "quote_lines": 4,
+      "quote_lines_match_scored": 4,
+      "run_id": "final-demo2.infra-serverror",
+      "scenarios": 1,
+      "sie_reads": {
+        "sie_docling": 1,
+        "sie_whisper": 1
+      },
+      "sie_reads_total": 2,
+      "start": "2026-12-02T14:53:52.960000+00:00",
+      "upper_bound": true,
+      "window_s": 1547
+    },
+    {
+      "cache_hit_records": 0,
+      "cache_hits_by_model": {},
+      "code_commit": [
+        "d1aac41"
+      ],
+      "end": "2026-12-02T14:31:03+00:00",
+      "guard_checked": {
+        "knowledgator/gliclass-multilang-ultra": 8
+      },
+      "guard_checked_total": 8,
+      "inbound_messages": 7,
+      "intent_scored": 6,
+      "live_by_model": {},
+      "live_calls": 0,
+      "merged": false,
+      "outbound_messages": 8,
+      "overlaps": [
+        {
+          "run": "g16-stress-full",
+          "seconds": 402
+        }
+      ],
+      "quote_lines": 7,
+      "quote_lines_match_scored": 7,
+      "run_id": "final-demo2.read-cache-gap",
+      "scenarios": 1,
+      "sie_reads": {
+        "sie_whisper": 3
+      },
+      "sie_reads_total": 3,
+      "start": "2026-12-02T14:24:20.130000+00:00",
+      "upper_bound": true,
+      "window_s": 402
+    }
+  ],
+  "serverless_calls": 0,
+  "tagged_runs": [
+    {
+      "cache_hit_records": 0,
+      "cache_hits_by_model": {},
+      "first": "2026-12-05T19:19:19+05:30",
+      "last": "2026-12-05T19:24:30+05:30",
+      "live_by_model": {
+        "BAAI/bge-m3": 4,
+        "BAAI/bge-reranker-v2-m3": 3,
+        "PaddlePaddle/PaddleOCR-VL-1.5:transformers": 1,
+        "docling": 1,
+        "fastino/gliner2-large-v1": 1,
+        "knowledgator/gliclass-multilang-ultra": 6,
+        "openai/whisper-large-v3-turbo": 1
+      },
+      "live_calls": 17,
+      "run_id": "sie-live-2026-12-05"
+    }
+  ],
+  "usage_log": "bench/sie_usage.jsonl"
+}

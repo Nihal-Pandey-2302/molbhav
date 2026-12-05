@@ -1,0 +1,35 @@
+command: python3 bench/results/sie-usage/verify_refresh.py 496fa05   (base = main before this change; target = working tree)
+OK  bench/results/final-demo1/SUMMARY.md: -2 +3 []
+OK  bench/results/final-demo1/summary.json: judged JSON identical=True
+OK  bench/results/final-demo2.infra-serverror/SUMMARY.md: -2 +3 []
+OK  bench/results/final-demo2.infra-serverror/summary.json: judged JSON identical=True
+OK  bench/results/final-demo2.read-cache-gap/SUMMARY.md: -2 +3 []
+OK  bench/results/final-demo2.read-cache-gap/summary.json: judged JSON identical=True
+OK  bench/results/final-demo2/SUMMARY.md: -2 +3 []
+OK  bench/results/final-demo2/summary.json: judged JSON identical=True
+OK  bench/results/final-demo3/SUMMARY.md: -2 +3 []
+OK  bench/results/final-demo3/summary.json: judged JSON identical=True
+OK  bench/results/final-demo4/SUMMARY.md: -2 +3 []
+OK  bench/results/final-demo4/summary.json: judged JSON identical=True
+OK  bench/results/final-demo5/SUMMARY.md: -2 +3 []
+OK  bench/results/final-demo5/summary.json: judged JSON identical=True
+OK  bench/results/g1r-baseline/SUMMARY.md: -2 +3 []
+OK  bench/results/g1r-baseline/summary.json: judged JSON identical=True
+OK  bench/results/g1r-full/SUMMARY.md: -2 +3 []
+OK  bench/results/g1r-full/summary.json: judged JSON identical=True
+OK  bench/results/g1r-no_sie/SUMMARY.md: -2 +3 []
+OK  bench/results/g1r-no_sie/summary.json: judged JSON identical=True
+OK  bench/results/g3-baseline-after/SUMMARY.md: -2 +3 []
+OK  bench/results/g3-baseline-after/summary.json: judged JSON identical=True
+OK  bench/results/g3-baseline/SUMMARY.md: -2 +3 []
+OK  bench/results/g3-baseline/summary.json: judged JSON identical=True
+OK  bench/results/g3-full-after/SUMMARY.md: -2 +3 []
+OK  bench/results/g3-full-after/summary.json: judged JSON identical=True
+OK  bench/results/g3-full/SUMMARY.md: -2 +3 []
+OK  bench/results/g3-full/summary.json: judged JSON identical=True
+OK  bench/results/g3-no_sie-after/SUMMARY.md: -2 +3 []
+OK  bench/results/g3-no_sie-after/summary.json: judged JSON identical=True
+OK  bench/results/g3-no_sie/SUMMARY.md: -2 +3 []
+OK  bench/results/g3-no_sie/summary.json: judged JSON identical=True
+files checked: 32; bad: 0
+exit: 0

@@ -353,3 +353,15 @@ Reruns, all on d1aac41f15b55f9348e8f4e964a5f2288960fad3, infra-scan 0 affected e
 - g3-full hx1df6251c-004, sx259c0b62-004 and g3-baseline hx1df6251c-009 -> bench/results/g3r-full, g3r-baseline. Outcomes identical to the first run, so the hold-out table is unchanged under both judges (bench/results/g3-compare/SUMMARY.before-reruns.md and SUMMARY.after-reruns.md; originals untouched, merged runs g3-*-after).
 - final-demo2 -> bench/results/final-demo2 (clean); the affected runs are kept as final-demo2.infra-serverror and final-demo2.read-cache-gap.
 - G1 stress set, full, baseline, no_sie -> bench/results/g1r-full, g1r-baseline, g1r-no_sie, table bench/results/g1r-compare/SUMMARY.md. These replace g1-pin-* / g1-stress* as the G1 numbers: they ran on the frozen commit with a complete read cache; the earlier ones ran on f20a3fe and earlier commits with 8 of 12 stress scenarios affected by cache misses.
+
+== REPORTING FIX: SIE calls column (no agent code or judge change) ==
+time: 2026-12-05 19:24:56 +0530
+git_head: 45adabbab0bf21e8fee8b4e8e931fc57f9502bf4
+reason: every run.json has `sie_calls: {}` (the agent never filled RunResult.sie_calls), so every measured SUMMARY.md showed "SIE calls 0". score.py now takes the count from bench/sie_usage.jsonl by each scenario's audit.jsonl time window when run.json has none, shows n/a (never 0) when the log attributes no call, and labels the column "SIE calls (from bench/sie_usage.jsonl by time window)" with a note under the table. Judge logic, agent code, prompts, rules and catalogue are unchanged; the frozen commit d1aac41 is unchanged.
+finding: the log has no SIE call inside any measured run's window. The pinned runs executed in a git worktree, and the SIE client writes `bench/sie_usage.jsonl` relative to its working directory, so their calls went to the worktree's copy, removed with it. Every measured row therefore shows n/a. What SIE read and scored in each run (from its transcripts) and the overlap check: bench/results/sie-usage/SUMMARY.md (`uv run molbhav eval sie-usage`).
+summaries refreshed (SUMMARY.md and summary.json; judged rows taken unchanged from summary.json, not re-judged): g3-full, g3-baseline, g3-no_sie, g3-full-after, g3-baseline-after, g3-no_sie-after, g1r-full, g1r-baseline, g1r-no_sie, final-demo1..5, final-demo2.infra-serverror, final-demo2.read-cache-gap. SUMMARY.frozen-judge.* files untouched.
+evidence: bench/results/sie-usage/refresh-check.txt (32 files vs 496fa05: only the SIE header, the SIE cell and the note differ; judged JSON identical; exit 0); bench/results/sie-usage/rejudge-check.txt (every run re-judged from raw files with the current judge: judged rows identical; the two renamed final-demo2.* folders would change only their run_id title, which the refresh keeps as scored).
+files (sha256):
+  ffa9217703b87c981f2eb713e1c215d377f130650bebb050e63bdf4f983d4645  src/molbhav/eval/score.py
+  034160012b1770f29dc40490ec344d4a4a78ba597a247de8b084d8a56d8051b8  src/molbhav/eval/cli.py
+  5572181f8a615b0fa2564b4eee443873d66837f2a86985de63f56a2aa125a994  src/molbhav/eval/sie_usage.py
