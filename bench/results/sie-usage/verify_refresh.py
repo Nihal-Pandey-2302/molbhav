@@ -47,6 +47,7 @@ changed = subprocess.run(
     ],
     capture_output=True,
     text=True,
+    check=False,
 ).stdout.split()
 changed = [p for p in changed if not p.startswith("bench/results/sie-usage/")]
 bad = 0
