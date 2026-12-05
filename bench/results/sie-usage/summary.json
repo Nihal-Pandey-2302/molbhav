@@ -1,10 +1,97 @@
 {
   "cache_hit_records": 271,
   "first": "2026-12-01T23:31:40+05:30",
-  "last": "2026-12-05T19:24:30+05:30",
-  "lines": 7121,
-  "lines_with_run_id": 17,
-  "live_calls": 6850,
+  "last": "2026-12-05T19:35:45+05:30",
+  "lines": 7155,
+  "lines_with_run_id": 51,
+  "live_calls": 6884,
+  "live_session": {
+    "calls_by_model": {
+      "BAAI/bge-m3": 4,
+      "BAAI/bge-reranker-v2-m3": 3,
+      "PaddlePaddle/PaddleOCR-VL-1.5:transformers": 1,
+      "docling": 1,
+      "fastino/gliner2-large-v1": 1,
+      "knowledgator/gliclass-multilang-ultra": 6,
+      "openai/whisper-large-v3-turbo": 1
+    },
+    "calls_in_session_log": 17,
+    "calls_matched_in_usage_log": 17,
+    "first": "2026-12-05T19:32:10+05:30",
+    "last": "2026-12-05T19:35:45+05:30",
+    "latency_s_by_model": {
+      "BAAI/bge-m3": 103.114,
+      "BAAI/bge-reranker-v2-m3": 6.579,
+      "PaddlePaddle/PaddleOCR-VL-1.5:transformers": 66.385,
+      "docling": 12.402,
+      "fastino/gliner2-large-v1": 11.117,
+      "knowledgator/gliclass-multilang-ultra": 15.512,
+      "openai/whisper-large-v3-turbo": 46.67
+    },
+    "other_lines_with_this_run_id": 34,
+    "run_id": "sie-live-2026-12-05",
+    "source": "bench/results/sie-live-2026-12-05/log.jsonl",
+    "steps": 8,
+    "steps_detail": [
+      {
+        "calls": 0,
+        "model": "-",
+        "ok": true,
+        "step": 1,
+        "title": "list models"
+      },
+      {
+        "calls": 1,
+        "model": "openai/whisper-large-v3-turbo",
+        "ok": true,
+        "step": 2,
+        "title": "voice note \u2192 text"
+      },
+      {
+        "calls": 1,
+        "model": "PaddlePaddle/PaddleOCR-VL-1.5:transformers",
+        "ok": true,
+        "step": 3,
+        "title": "rate-slip photo \u2192 text"
+      },
+      {
+        "calls": 1,
+        "model": "docling",
+        "ok": true,
+        "step": 4,
+        "title": "PDF quotation \u2192 text"
+      },
+      {
+        "calls": 1,
+        "model": "fastino/gliner2-large-v1",
+        "ok": true,
+        "step": 5,
+        "title": "Hinglish text \u2192 fields"
+      },
+      {
+        "calls": 7,
+        "model": "BAAI/bge-m3 \u2192 BAAI/bge-reranker-v2-m3",
+        "ok": true,
+        "step": 6,
+        "title": "item matching"
+      },
+      {
+        "calls": 3,
+        "model": "knowledgator/gliclass-multilang-ultra",
+        "ok": true,
+        "step": 7,
+        "title": "reply intent"
+      },
+      {
+        "calls": 3,
+        "model": "knowledgator/gliclass-multilang-ultra",
+        "ok": true,
+        "step": 8,
+        "title": "outgoing-message guard"
+      }
+    ],
+    "steps_ok": 8
+  },
   "models": [
     {
       "cache_hit_records": 0,
@@ -13,10 +100,10 @@
       ],
       "first": "2026-12-02T04:22:50+05:30",
       "in_pipeline": true,
-      "items": 1827,
-      "last": "2026-12-05T19:24:30+05:30",
-      "live_calls": 1827,
-      "median_latency_s": 3.065,
+      "items": 1839,
+      "last": "2026-12-05T19:35:45+05:30",
+      "live_calls": 1839,
+      "median_latency_s": 3.053,
       "model": "knowledgator/gliclass-multilang-ultra",
       "source": "intake/intent.py MODEL, sie/guard.py LOCAL_MODEL",
       "use": "reply intent; outgoing-message guard",
@@ -29,10 +116,10 @@
       ],
       "first": "2026-12-01T23:46:21+05:30",
       "in_pipeline": true,
-      "items": 39834,
-      "last": "2026-12-05T19:24:08+05:30",
-      "live_calls": 1319,
-      "median_latency_s": 0.341,
+      "items": 40604,
+      "last": "2026-12-05T19:35:29+05:30",
+      "live_calls": 1327,
+      "median_latency_s": 0.34,
       "model": "BAAI/bge-m3",
       "source": "match/match.py EMBED",
       "use": "item matching: embed item names (encode)",
@@ -45,10 +132,10 @@
       ],
       "first": "2026-12-01T23:55:51+05:30",
       "in_pipeline": true,
-      "items": 9435,
-      "last": "2026-12-05T19:24:09+05:30",
-      "live_calls": 1206,
-      "median_latency_s": 0.993,
+      "items": 9483,
+      "last": "2026-12-05T19:35:30+05:30",
+      "live_calls": 1212,
+      "median_latency_s": 0.99,
       "model": "BAAI/bge-reranker-v2-m3",
       "source": "match/match.py RERANK",
       "use": "item matching: rerank candidates (score)",
@@ -61,10 +148,10 @@
       ],
       "first": "2026-12-01T23:46:05+05:30",
       "in_pipeline": true,
-      "items": 787,
-      "last": "2026-12-05T19:21:22+05:30",
-      "live_calls": 787,
-      "median_latency_s": 2.156,
+      "items": 789,
+      "last": "2026-12-05T19:33:40+05:30",
+      "live_calls": 789,
+      "median_latency_s": 2.157,
       "model": "fastino/gliner2-large-v1",
       "source": "intake/extract.py GLINER",
       "use": "field extraction from reply text",
@@ -77,10 +164,10 @@
       ],
       "first": "2026-12-01T23:39:53+05:30",
       "in_pipeline": true,
-      "items": 201,
-      "last": "2026-12-05T19:21:11+05:30",
-      "live_calls": 201,
-      "median_latency_s": 4.414,
+      "items": 203,
+      "last": "2026-12-05T19:33:29+05:30",
+      "live_calls": 203,
+      "median_latency_s": 4.424,
       "model": "docling",
       "source": "intake/read.py DOCLING",
       "use": "PDF quotations to text",
@@ -93,9 +180,9 @@
       ],
       "first": "2026-12-01T23:31:40+05:30",
       "in_pipeline": true,
-      "items": 188,
-      "last": "2026-12-05T19:19:19+05:30",
-      "live_calls": 188,
+      "items": 190,
+      "last": "2026-12-05T19:32:10+05:30",
+      "live_calls": 190,
       "median_latency_s": 51.11,
       "model": "openai/whisper-large-v3-turbo",
       "source": "intake/read.py WHISPER",
@@ -109,10 +196,10 @@
       ],
       "first": "2026-12-01T23:39:24+05:30",
       "in_pipeline": true,
-      "items": 89,
-      "last": "2026-12-05T19:20:52+05:30",
-      "live_calls": 89,
-      "median_latency_s": 63.207,
+      "items": 91,
+      "last": "2026-12-05T19:33:16+05:30",
+      "live_calls": 91,
+      "median_latency_s": 63.698,
       "model": "PaddlePaddle/PaddleOCR-VL-1.5:transformers",
       "source": "intake/read.py PADDLE",
       "use": "photos of handwritten rate slips to text",
@@ -856,19 +943,260 @@
       "cache_hit_records": 0,
       "cache_hits_by_model": {},
       "first": "2026-12-05T19:19:19+05:30",
-      "last": "2026-12-05T19:24:30+05:30",
+      "last": "2026-12-05T19:35:45+05:30",
       "live_by_model": {
-        "BAAI/bge-m3": 4,
-        "BAAI/bge-reranker-v2-m3": 3,
-        "PaddlePaddle/PaddleOCR-VL-1.5:transformers": 1,
-        "docling": 1,
-        "fastino/gliner2-large-v1": 1,
-        "knowledgator/gliclass-multilang-ultra": 6,
-        "openai/whisper-large-v3-turbo": 1
+        "BAAI/bge-m3": 12,
+        "BAAI/bge-reranker-v2-m3": 9,
+        "PaddlePaddle/PaddleOCR-VL-1.5:transformers": 3,
+        "docling": 3,
+        "fastino/gliner2-large-v1": 3,
+        "knowledgator/gliclass-multilang-ultra": 18,
+        "openai/whisper-large-v3-turbo": 3
       },
-      "live_calls": 17,
+      "live_calls": 51,
       "run_id": "sie-live-2026-12-05"
     }
   ],
+  "transcript_counts": {
+    "final-demo1": {
+      "guard_checked_total": 10,
+      "inbound_messages": 8,
+      "intent_scored": 8,
+      "outbound_messages": 10,
+      "quote_lines": 8,
+      "quote_lines_match_scored": 8,
+      "sie_reads": {
+        "sie_ocr": 2
+      },
+      "sie_reads_total": 2
+    },
+    "final-demo2": {
+      "guard_checked_total": 7,
+      "inbound_messages": 6,
+      "intent_scored": 6,
+      "outbound_messages": 7,
+      "quote_lines": 7,
+      "quote_lines_match_scored": 7,
+      "sie_reads": {
+        "sie_docling": 1,
+        "sie_whisper": 3
+      },
+      "sie_reads_total": 4
+    },
+    "final-demo2.infra-serverror": {
+      "guard_checked_total": 6,
+      "inbound_messages": 6,
+      "intent_scored": 3,
+      "outbound_messages": 6,
+      "quote_lines": 4,
+      "quote_lines_match_scored": 4,
+      "sie_reads": {
+        "sie_docling": 1,
+        "sie_whisper": 1
+      },
+      "sie_reads_total": 2
+    },
+    "final-demo2.read-cache-gap": {
+      "guard_checked_total": 8,
+      "inbound_messages": 7,
+      "intent_scored": 6,
+      "outbound_messages": 8,
+      "quote_lines": 7,
+      "quote_lines_match_scored": 7,
+      "sie_reads": {
+        "sie_whisper": 3
+      },
+      "sie_reads_total": 3
+    },
+    "final-demo3": {
+      "guard_checked_total": 8,
+      "inbound_messages": 6,
+      "intent_scored": 6,
+      "outbound_messages": 8,
+      "quote_lines": 6,
+      "quote_lines_match_scored": 6,
+      "sie_reads": {
+        "sie_ocr": 3
+      },
+      "sie_reads_total": 3
+    },
+    "final-demo4": {
+      "guard_checked_total": 5,
+      "inbound_messages": 4,
+      "intent_scored": 4,
+      "outbound_messages": 5,
+      "quote_lines": 4,
+      "quote_lines_match_scored": 4,
+      "sie_reads": {
+        "sie_docling": 1
+      },
+      "sie_reads_total": 1
+    },
+    "final-demo5": {
+      "guard_checked_total": 6,
+      "inbound_messages": 5,
+      "intent_scored": 5,
+      "outbound_messages": 6,
+      "quote_lines": 5,
+      "quote_lines_match_scored": 5,
+      "sie_reads": {
+        "sie_docling": 4
+      },
+      "sie_reads_total": 4
+    },
+    "g1r-baseline": {
+      "guard_checked_total": 0,
+      "inbound_messages": 63,
+      "intent_scored": 0,
+      "outbound_messages": 93,
+      "quote_lines": 0,
+      "quote_lines_match_scored": 0,
+      "sie_reads": {
+        "sie_docling": 14,
+        "sie_ocr": 4,
+        "sie_whisper": 6
+      },
+      "sie_reads_total": 24
+    },
+    "g1r-full": {
+      "guard_checked_total": 104,
+      "inbound_messages": 74,
+      "intent_scored": 74,
+      "outbound_messages": 104,
+      "quote_lines": 74,
+      "quote_lines_match_scored": 74,
+      "sie_reads": {
+        "sie_docling": 15,
+        "sie_ocr": 3,
+        "sie_whisper": 6
+      },
+      "sie_reads_total": 24
+    },
+    "g1r-no_sie": {
+      "guard_checked_total": 0,
+      "inbound_messages": 76,
+      "intent_scored": 0,
+      "outbound_messages": 100,
+      "quote_lines": 72,
+      "quote_lines_match_scored": 0,
+      "sie_reads": {
+        "sie_docling": 11,
+        "sie_ocr": 4,
+        "sie_whisper": 13
+      },
+      "sie_reads_total": 28
+    },
+    "g3-baseline": {
+      "guard_checked_total": 0,
+      "inbound_messages": 186,
+      "intent_scored": 0,
+      "outbound_messages": 248,
+      "quote_lines": 0,
+      "quote_lines_match_scored": 0,
+      "sie_reads": {
+        "sie_docling": 48,
+        "sie_ocr": 20,
+        "sie_whisper": 25
+      },
+      "sie_reads_total": 93
+    },
+    "g3-baseline-after": {
+      "guard_checked_total": 0,
+      "inbound_messages": 187,
+      "intent_scored": 0,
+      "outbound_messages": 250,
+      "quote_lines": 0,
+      "quote_lines_match_scored": 0,
+      "sie_reads": {
+        "sie_docling": 49,
+        "sie_ocr": 20,
+        "sie_whisper": 26
+      },
+      "sie_reads_total": 95
+    },
+    "g3-full": {
+      "guard_checked_total": 298,
+      "inbound_messages": 229,
+      "intent_scored": 227,
+      "outbound_messages": 298,
+      "quote_lines": 225,
+      "quote_lines_match_scored": 225,
+      "sie_reads": {
+        "sie_docling": 47,
+        "sie_ocr": 26,
+        "sie_whisper": 18
+      },
+      "sie_reads_total": 91
+    },
+    "g3-full-after": {
+      "guard_checked_total": 298,
+      "inbound_messages": 229,
+      "intent_scored": 229,
+      "outbound_messages": 298,
+      "quote_lines": 228,
+      "quote_lines_match_scored": 228,
+      "sie_reads": {
+        "sie_docling": 47,
+        "sie_ocr": 26,
+        "sie_whisper": 20
+      },
+      "sie_reads_total": 93
+    },
+    "g3-no_sie": {
+      "guard_checked_total": 0,
+      "inbound_messages": 229,
+      "intent_scored": 0,
+      "outbound_messages": 281,
+      "quote_lines": 225,
+      "quote_lines_match_scored": 0,
+      "sie_reads": {
+        "sie_docling": 49,
+        "sie_ocr": 28,
+        "sie_whisper": 29
+      },
+      "sie_reads_total": 106
+    },
+    "g3-no_sie-after": {
+      "guard_checked_total": 0,
+      "inbound_messages": 229,
+      "intent_scored": 0,
+      "outbound_messages": 281,
+      "quote_lines": 225,
+      "quote_lines_match_scored": 0,
+      "sie_reads": {
+        "sie_docling": 49,
+        "sie_ocr": 28,
+        "sie_whisper": 29
+      },
+      "sie_reads_total": 106
+    },
+    "g3r-baseline": {
+      "guard_checked_total": 0,
+      "inbound_messages": 8,
+      "intent_scored": 0,
+      "outbound_messages": 9,
+      "quote_lines": 0,
+      "quote_lines_match_scored": 0,
+      "sie_reads": {
+        "sie_docling": 4,
+        "sie_whisper": 1
+      },
+      "sie_reads_total": 5
+    },
+    "g3r-full": {
+      "guard_checked_total": 18,
+      "inbound_messages": 13,
+      "intent_scored": 13,
+      "outbound_messages": 18,
+      "quote_lines": 13,
+      "quote_lines_match_scored": 13,
+      "sie_reads": {
+        "sie_docling": 2,
+        "sie_ocr": 1,
+        "sie_whisper": 3
+      },
+      "sie_reads_total": 6
+    }
+  },
   "usage_log": "bench/sie_usage.jsonl"
 }

@@ -227,3 +227,38 @@ def test_tagged_runs_group_by_run_id(tmp_path):
     )
     t = sie_usage.tagged_runs(u)
     assert [(x["run_id"], x["live_calls"], x["cache_hit_records"]) for x in t] == [("live", 1, 1)]
+
+
+def test_live_session_counts_only_the_committed_run(tmp_path):
+    live = tmp_path / "sie-live-x"
+    live.mkdir()
+    steps = [
+        {"step": 1, "ok": True, "sie_calls": [{"model": "-", "latency_s": 0.02}]},
+        {
+            "step": 2,
+            "ok": True,
+            "sie_calls": [
+                {"model": "BAAI/bge-m3", "latency_s": 2.5},
+                {"model": "BAAI/bge-m3", "latency_s": 0.2},
+            ],
+        },
+    ]
+    (live / "log.jsonl").write_text("\n".join(json.dumps(s) for s in steps))
+    u = sie_usage.load_usage(
+        write_usage(
+            tmp_path / "u.jsonl",
+            [
+                usage_line(
+                    "2026-12-05T19:20:00+0530", latency=7.0, run_id="sie-live-x"
+                ),  # earlier run
+                usage_line("2026-12-05T19:32:00+0530", latency=2.5001, run_id="sie-live-x"),
+                usage_line("2026-12-05T19:32:01+0530", latency=0.2, run_id="sie-live-x"),
+                usage_line("2026-12-05T19:32:02+0530", latency=0.2, run_id="other"),
+            ],
+        )
+    )
+    ls = sie_usage.live_session(u, live)
+    assert ls["calls_in_session_log"] == 2 and ls["calls_matched_in_usage_log"] == 2
+    assert ls["calls_by_model"] == {"BAAI/bge-m3": 2}
+    assert ls["other_lines_with_this_run_id"] == 1
+    assert ls["first"].startswith("2026-12-05T19:32:00")

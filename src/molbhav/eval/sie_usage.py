@@ -34,6 +34,16 @@ READS = ROOT / "bench" / "cache" / "reads"
 OUT = RESULTS / "sie-usage"
 SCAN_DIRS = ("src/molbhav/sie", "src/molbhav/intake", "src/molbhav/match")
 SIE_READERS = ("sie_whisper", "sie_ocr", "sie_docling")
+TRANSCRIPT_KEYS = (
+    "inbound_messages",
+    "sie_reads_total",
+    "sie_reads",
+    "intent_scored",
+    "quote_lines",
+    "quote_lines_match_scored",
+    "outbound_messages",
+    "guard_checked_total",
+)
 
 # The measured runs (hold-out, its infrastructure reruns and merges, G1 reruns, final demos).
 MEASURED = [
@@ -247,6 +257,68 @@ def tagged_runs(usage: list[dict]) -> list[dict]:
     ]
 
 
+LIVE = RESULTS / "sie-live-2026-12-05"
+
+
+def live_session(usage: list[dict], live_dir: Path = LIVE, tol: float = 0.01) -> dict | None:
+    """The committed live SIE session: its log.jsonl lists every SIE call per step (model and
+    client latency). Each is matched to one usage-log line with the same run_id, model and latency
+    (within `tol` s), so earlier runs under the same run_id are not counted."""
+    lp = live_dir / "log.jsonl"
+    if not lp.exists():
+        return None
+    steps = _jsonl(lp)
+    want = [c for s in steps for c in s.get("sie_calls", []) if c.get("model") not in (None, "-")]
+    rid = live_dir.name
+    tagged = [r for r in usage if r.get("run_id") == rid]
+    # The session ran more than once under the same run_id; log.jsonl is the last run. Match
+    # from its last call backwards, each to the latest unused line at or before the previous
+    # match with the same model and latency (two timers: allow `tol` seconds).
+    tagged.sort(key=lambda r: (r["_t"], r["_i"]), reverse=True)
+    used: set[int] = set()
+    got: list[dict] = []
+    for c in reversed(want):
+        for r in tagged:
+            if (
+                r["_i"] not in used
+                and (not got or r["_t"] <= got[-1]["_t"])
+                and r["model"] == c["model"]
+                and abs(float(r.get("latency_s") or 0) - float(c.get("latency_s") or 0)) <= tol
+            ):
+                used.add(r["_i"])
+                got.append(r)
+                break
+    by = Counter(r["model"] for r in got)
+    lat = Counter()
+    for r in got:
+        lat[r["model"]] += float(r.get("latency_s") or 0)
+    return {
+        "run_id": rid,
+        "source": str(lp.relative_to(ROOT)) if lp.is_relative_to(ROOT) else str(lp),
+        "steps": len(steps),
+        "steps_ok": sum(bool(s.get("ok")) for s in steps),
+        "calls_in_session_log": len(want),
+        "calls_matched_in_usage_log": len(got),
+        "first": min(r["_t"] for r in got).isoformat() if got else None,
+        "last": max(r["_t"] for r in got).isoformat() if got else None,
+        "calls_by_model": dict(sorted(by.items())),
+        "latency_s_by_model": {k: round(v, 3) for k, v in sorted(lat.items())},
+        "other_lines_with_this_run_id": len(tagged) - len(got),
+        "steps_detail": [
+            {
+                "step": s.get("step"),
+                "title": s.get("title"),
+                "model": s.get("model"),
+                "ok": s.get("ok"),
+                "calls": len(
+                    [c for c in s.get("sie_calls", []) if c.get("model") not in (None, "-")]
+                ),
+            }
+            for s in steps
+        ],
+    }
+
+
 def overlaps(spans: dict[str, tuple[datetime, datetime]]) -> list[dict]:
     names = sorted(spans, key=lambda n: spans[n][0])
     out = []
@@ -335,6 +407,7 @@ def build(
     root: Path = ROOT,
     model_of: dict[str, str] | None = None,
     extra_logs: list[Path] | None = None,
+    live_dir: Path | None = LIVE,
 ) -> dict:
     usage = load_usage(usage_path)
     runtime = runtime if runtime is not None else runtime_models()
@@ -405,7 +478,9 @@ def build(
         "last": max(r["_t"] for r in usage).isoformat() if usage else None,
         "models": model_table(usage, runtime, root),
         "tagged_runs": tagged_runs(usage),
+        "live_session": live_session(usage, live_dir) if live_dir is not None else None,
         "runs": runs,
+        "transcript_counts": {r["run_id"]: {k: r[k] for k in TRANSCRIPT_KEYS} for r in runs},
         "read_cache": cache_entries(reads, model_of),
         "other_logs": extra,
     }
@@ -483,6 +558,25 @@ def render(s: dict) -> str:
                 f"| {r['run_id']} | {_d(r['first'])} | {_d(r['last'])} | {r['live_calls']} | "
                 f"{_counts(r['live_by_model'])} | {r['cache_hit_records']} |"
             )
+    ls = s.get("live_session")
+    if ls:
+        L += [
+            "",
+            "## Live SIE session",
+            "",
+            (
+                f"`{ls['source']}`: {ls['steps_ok']}/{ls['steps']} steps ok. Its "
+                f"{ls['calls_in_session_log']} model calls are matched one by one to usage-log lines "
+                f"(same run_id, model and latency): {ls['calls_matched_in_usage_log']} matched, from "
+                f"{_d(ls['first'])} to {_d(ls['last'])}. Another {ls['other_lines_with_this_run_id']} "
+                "lines carry the same run_id from earlier runs of the session and are not counted here."
+            ),
+            "",
+            "| model | calls | SIE latency s |",
+            "|---|---|---|",
+        ]
+        for m, n in ls["calls_by_model"].items():
+            L.append(f"| {m} | {n} | {ls['latency_s_by_model'][m]} |")
     L += [
         "",
         "## Measured runs: SIE calls in the log, by time window",
