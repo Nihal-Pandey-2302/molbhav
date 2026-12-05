@@ -565,7 +565,9 @@ Multi-turn:
 
 ## Reproduce
 
-Needs Python 3.12 and [uv](https://docs.astral.sh/uv/).
+Needs Python 3.12 and [uv](https://docs.astral.sh/uv/). uv reads the pinned version from `.python-version` and
+fetches it if it is missing; the demo video build and one test use `pdftotext` (poppler-utils), and that test is
+skipped without it.
 
 ### Install and test
 
