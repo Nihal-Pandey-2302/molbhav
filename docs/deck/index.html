@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Molbhav (मोल-भाव): pitch deck</title><style>
+@page{size:1920px 1080px;margin:0}
+:root{--bg:#0b141a;--panel:#111b21;--in:#202c33;--line:#2a3942;--tx:#e9edef;--mut:#8696a0;--ac:#25d366}
+*{box-sizing:border-box}
+html,body{margin:0;background:#05090c;color:var(--tx);
+ font-family:"Noto Sans","Noto Sans Devanagari","Nirmala UI","Kohinoor Devanagari",system-ui,sans-serif;
+ -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.slide{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--bg);padding:84px 110px 70px;
+ font-size:32px;line-height:1.35;break-after:page;page-break-after:always}
+.slide:last-child{break-after:auto;page-break-after:auto}
+@media screen{body{padding:24px 0}.slide{zoom:var(--z,0.5);margin:0 auto 24px;box-shadow:0 0 0 1px var(--line)}}
+.deva{font-family:"Noto Sans Devanagari","Nirmala UI","Kohinoor Devanagari",sans-serif}
+.kicker{font-size:28px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);margin-bottom:14px}
+h1{font-size:68px;line-height:1.1;margin:0 0 48px;font-weight:700;letter-spacing:-.01em}
+.pn{position:absolute;right:56px;bottom:36px;font-size:24px;color:var(--mut)}
+.src{position:absolute;left:110px;right:140px;bottom:36px;font-size:24px;color:var(--mut);line-height:1.3}
+code{font-family:"Noto Sans Mono",ui-monospace,monospace;font-size:.92em;color:#c5d0d6}
+b{font-weight:650}
+.num{flex:none;font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;
+ background:var(--ac);color:#04150b;font-weight:800;font-size:32px}
+/* 1 title */
+.title{display:flex;flex-direction:column;justify-content:center;padding-left:150px}
+.title .name{font-size:168px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.title .name .deva{color:var(--ac);font-weight:700;font-size:140px;margin-left:24px}
+.title .gloss{font-size:44px;color:var(--mut);margin:18px 0 40px}
+.title .lede{font-size:52px;line-height:1.25;max-width:1500px;margin:0 0 64px}
+.links .ln{display:flex;gap:28px;font-size:32px;margin:10px 0}
+.links .ln span{flex:none;width:300px;color:var(--mut)}
+.links a{white-space:nowrap}
+.links a{color:var(--tx);text-decoration:none;border-bottom:2px solid var(--ac)}
+.built{position:absolute;right:110px;top:84px;font-size:30px;color:var(--mut)}
+.built b{color:var(--ac)}
+/* 2 problem */
+.cols{display:flex;gap:80px}
+.chat{flex:1.15;display:flex;flex-direction:column;gap:20px}
+.bubble{background:var(--in);border-radius:0 20px 20px 20px;padding:18px 26px;font-size:30px;line-height:1.4;max-width:980px}
+.bubble .tag{display:block;font-size:24px;font-weight:600;color:var(--ac);margin:0 0 6px}
+.bubble.row{display:flex;gap:40px;align-items:center}
+.bubble.row .tag{display:inline-block;margin:0}
+.wave{height:30px;flex:1;background:repeating-linear-gradient(90deg,var(--mut) 0 4px,transparent 4px 12px);
+ -webkit-mask:linear-gradient(90deg,#000 0 100%);opacity:.6;border-radius:4px}
+.why{flex:.85}.why p{margin:0 0 12px}.why ul{margin:0 0 28px;padding-left:36px}.why li{margin:8px 0}
+.punch{font-size:38px;font-weight:650;color:var(--ac);margin:0}
+.fours{position:absolute;left:110px;right:110px;bottom:70px;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.four{background:var(--panel);border-top:4px solid var(--ac);padding:20px 24px;font-size:28px;line-height:1.3}
+.four b{display:block;color:var(--ac);font-size:28px;margin-bottom:6px}
+/* 3 steps, 4 callouts, 8 demos */
+ol{list-style:none;margin:0;padding:0}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:72px 80px;margin-top:24px}
+.steps b{font-size:38px!important}.steps span{font-size:31px!important}
+.steps li,.callouts li,.demos li{display:flex;gap:28px;align-items:flex-start}
+.steps b,.callouts b,.demos b{display:block;font-size:36px;margin:6px 0 6px}
+.steps span,.callouts span,.demos span{display:block;color:var(--mut);font-size:30px}
+.shot{display:flex;gap:56px;align-items:flex-start;margin-top:-12px}
+.frame{position:relative;flex:none;width:1180px;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.frame img{display:block;width:100%}
+.pin{position:absolute;transform:translate(-50%,-50%);width:72px;height:72px;border-radius:50%;background:var(--ac);
+ color:#04150b;font-weight:800;font-size:38px;display:flex;align-items:center;justify-content:center;
+ box-shadow:0 0 0 6px rgba(11,20,26,.85)}
+.callouts{display:flex;flex-direction:column;gap:40px;padding-top:8px}
+.callouts b{font-size:34px}.callouts span{font-size:28px}
+.demos{display:flex;flex-direction:column;gap:18px;margin-top:-12px}
+.demos b{margin:0;font-size:32px;line-height:1.25}.demos span{color:var(--tx);font-size:29px;line-height:1.3}
+.demos em{display:block;font-style:normal;color:var(--mut);font-size:26px;margin-top:2px;line-height:1.25}
+.demos .num{width:56px;height:56px;font-size:28px}
+/* 5 pipeline */
+.pipe{display:flex;align-items:stretch;gap:0;margin-top:8px}
+.stage{flex:1;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:26px 24px}
+.stage.sie{border-color:var(--ac)}
+.stage .sn{font-size:40px;font-weight:750}
+.stage .who{font-size:26px;color:var(--mut);margin:4px 0 18px;text-transform:uppercase;letter-spacing:.06em}
+.stage.sie .who{color:var(--ac)}
+.stage ul{margin:0;padding:0;list-style:none}.stage li{font-size:28px;line-height:1.3;margin:0 0 18px}
+.arrow{flex:none;width:54px;display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--mut)}
+.loop{margin-top:40px;font-size:30px;color:var(--mut)}
+.legend{position:absolute;left:110px;bottom:40px;font-size:26px;color:var(--mut);display:flex;gap:14px;align-items:center}
+.sw{width:36px;height:22px;border:3px solid var(--ac);border-radius:6px}
+/* 6 SIE */
+.siewrap{display:flex;gap:56px}
+table{border-collapse:collapse}
+.models{flex:none;width:1060px;font-size:28px}
+.models th,.mt th{text-align:left;color:var(--mut);font-weight:600;font-size:26px;padding:0 14px 12px 0;border-bottom:2px solid var(--line)}
+.models td{padding:13px 14px 13px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.models td.m{font-family:"Noto Sans Mono",ui-monospace,monospace;font-size:27px;color:var(--ac);white-space:nowrap}
+.models td.c{color:var(--mut)}
+.r{text-align:right!important}
+.side{flex:1;display:flex;flex-direction:column;gap:20px}
+.hero b{display:block;font-size:88px;line-height:1;color:var(--ac);font-weight:800}
+.hero span{display:block;font-size:28px;margin-top:8px}
+.sub{font-size:28px;color:var(--mut)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tile{background:var(--panel);border-radius:12px;padding:16px 20px}
+.tile b{display:block;font-size:40px;color:var(--tx)}
+.tile span{display:block;font-size:26px;color:var(--mut);line-height:1.25}
+/* 7, 10 */
+.rules{list-style:none;margin:0;padding:0;flex:1.4;display:flex;flex-direction:column;gap:30px}
+.rules li{border-left:6px solid var(--ac);padding-left:28px}
+.rules b{display:block;font-size:36px}.rules span{display:block;font-size:30px;color:var(--mut)}
+.rules.wide{gap:34px}
+.stats{flex:.8;display:flex;flex-direction:column;gap:28px;justify-content:center}
+.stats .tile{padding:28px}
+.stats .tile b{font-size:72px;color:var(--ac)}.stats .tile span{font-size:28px}
+/* 9 results */
+.res{display:flex;gap:80px;align-items:flex-start}
+.bars{flex:1;display:flex;flex-direction:column;gap:30px}
+.bar{display:grid;grid-template-columns:340px 1fr 150px;align-items:center;gap:20px}
+.bl{font-size:30px}.track{height:44px;background:var(--panel);border-radius:4px}
+.fill{height:100%;background:#53646e;border-radius:0 4px 4px 0}.fill.hi{background:var(--ac)}
+.bv{font-size:30px;color:var(--mut)}.bv b{font-size:44px;color:var(--tx)}
+.mt{flex:none;font-size:30px}
+.mt td{padding:16px 0 16px 34px;border-bottom:1px solid var(--line)}
+.mt td:first-child{padding-left:0;color:var(--mut)}
+.mt th{padding-left:34px}
+.res+.punch{margin-top:56px}
+.notes{margin:24px 0 0;padding-left:36px;font-size:30px;color:var(--mut)}.notes li{margin:0 0 12px}.notes b{color:var(--tx)}
+/* 11 */
+.next{align-items:flex-start;margin-top:20px}.big{flex:1.1;font-size:46px;line-height:1.35;margin:0}
+.next>div{flex:.9}.plain{margin:16px 0 0;padding-left:36px;font-size:36px}.plain li{margin:0 0 26px}
+.next .sub{font-size:30px;color:var(--ac);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+/* 12 */
+.end h1{font-size:96px}.end h1 .deva{color:var(--ac);margin-left:20px}
+.links.big .ln{font-size:36px;margin:22px 0}.links.big .ln span{width:380px}
+.lic{color:var(--mut);margin:56px 0 18px}
+.permit{font-size:36px;font-weight:650;color:var(--ac);margin:0}
+</style></head><body>
+<!-- Generated by `uv run molbhav ui deck`; do not edit. Every number is read from bench/results. -->
+<section class="slide title" id="s1"><div class="kicker">Infer-a-Thon · Track 1: Agentic Businesses in India</div><div class="name">Molbhav <span class="deva">मोल-भाव</span></div><div class="gloss">“haggling”</div><p class="lede">A buying agent that bargains on WhatsApp for small Indian businesses.</p><div class="links"><div class="ln"><span>Code</span><a href="https://github.com/Nihal-Pandey-2302/molbhav">github.com/Nihal-Pandey-2302/molbhav</a></div><div class="ln"><span>Replay (no install)</span><a href="https://nihal-pandey-2302.github.io/molbhav/">nihal-pandey-2302.github.io/molbhav/</a></div><div class="ln"><span>Video</span><a href="https://github.com/Nihal-Pandey-2302/molbhav/blob/main/demo/demo-final.mp4">github.com/Nihal-Pandey-2302/molbhav/blob/main/demo/demo-final.mp4</a></div></div><div class="built">Built on <b>Superlinked SIE</b></div><div class="pn">1</div></section>
+<section class="slide " id="s2"><div class="kicker">The problem</div><h1>Quotes arrive in four shapes, none comparable</h1><div class="cols"><div class="chat"><div class="bubble"><div class="tag">Hinglish text</div>Bhaiya namaste. 12 sutta saria (Fe500D) ka rate 55,800 per ton hai, GST alag se 18%. Hadapsar …</div><div class="bubble"><div class="tag">Hindi text</div>नमस्ते सर। 12 एमएम सरिया फे 500डी का भाव 61,500 रुपये प्रति टन, जीएसटी सहित। भाड़ा अलग से जो …</div><div class="bubble row"><div class="tag">Marathi voice note</div><div class="wave"></div></div><div class="bubble row"><div class="tag">Photo of a handwritten slip</div><div class="tag">PDF quotation</div></div></div><div class="why"><p>The quotes don’t compare:</p><ul><li>GST included, or extra?</li><li>Freight and loading: in the rate, extra, or “actual”?</li><li>Credit days, or advance?</li></ul><p class="punch">So the owner compares in their head, and overpays.</p></div></div><div class="fours"><div class="four"><b>Workflow</b><span>A Pune contractor buys steel and cement every week, over WhatsApp.</span></div><div class="four"><b>Input</b><span>Hinglish texts, Hindi and Marathi voice notes, slip photos, PDFs.</span></div><div class="four"><b>Action</b><span>Typed quotes, landed cost in code, bargaining, a PO awaiting approval.</span></div><div class="four"><b>Proof</b><span>On 30 held-out scenarios: a deal in 29, a plain frontier agent 17.</span></div></div><div class="pn">2</div></section>
+<section class="slide " id="s3"><div class="kicker">What it does</div><h1>From one request to a purchase order</h1><ol class="steps"><li><i class="num">1</i><div><b>The owner says what they need</b><span>“2 tonnes of 12 mm TMT bars by Friday, to the Hadapsar site”</span></div></li><li><i class="num">2</i><div><b>Molbhav asks several suppliers</b><span>Many of them strangers, each in their own language</span></div></li><li><i class="num">3</i><div><b>It reads every reply</b><span>Text, voice note, slip photo or PDF, into typed quote lines</span></div></li><li><i class="num">4</i><div><b>It computes one landed cost</b><span>Per unit, with GST, freight, loading and credit, in Python with a formula trail</span></div></li><li><i class="num">5</i><div><b>It bargains within limits</b><span>The owner’s limits, in each supplier’s language; it asks when unsure, never bluffs</span></div></li><li><i class="num">6</i><div><b>The order waits for the owner</b><span>Nothing that commits money happens without the owner’s click</span></div></li></ol><div class="pn">3</div></section>
+<section class="slide " id="s4"><div class="kicker">The owner’s screen</div><h1>Everything the agent did, and why</h1><div class="shot"><div class="frame"><img src="screen.jpg" alt="The owner's screen during demo 1"><span class="pin" style="left:33.8%;top:91%">1</span><span class="pin" style="left:56%;top:56%">2</span><span class="pin" style="left:86%;top:56%">3</span></div><ol class="callouts"><li><i class="num">1</i><div><b>Supplier threads</b><span>What was read from each reply, and by which SIE model; the claim check and guard verdict on every message.</span></div></li><li><i class="num">2</i><div><b>Landed cost, in code</b><span>One comparable price per supplier, with its formula trail.</span></div></li><li><i class="num">3</i><div><b>Owner approvals</b><span>The purchase order waits here. Approve and Reject really gate the agent.</span></div></li></ol></div><div class="src">Frame from <code>demo/demo-final.mp4</code> at 75 s (demo 1, recorded run). Replay it at nihal-pandey-2302.github.io/molbhav</div><div class="pn">4</div></section>
+<section class="slide " id="s5"><div class="kicker">How it works</div><h1>Read → Understand → Decide → Speak → Owner</h1><div class="pipe"><div class="stage sie"><div class="sn">Read</div><div class="who">SIE</div><ul><li>Whisper: voice</li><li>PaddleOCR-VL: photos</li><li>docling: PDFs</li></ul></div><div class="arrow">→</div><div class="stage sie"><div class="sn">Understand</div><div class="who">SIE + frontier model</div><ul><li>Fields; every number must be in the source</li><li>bge-m3 + reranker: items</li><li>GLiClass: intent</li></ul></div><div class="arrow">→</div><div class="stage"><div class="sn">Decide</div><div class="who">plain Python</div><ul><li>Landed cost + formula trail</li><li>Owner’s limits and rules</li><li>Ask, counter, accept or hold</li></ul></div><div class="arrow">→</div><div class="stage sie"><div class="sn">Speak</div><div class="who">checked</div><ul><li>Draft in the supplier’s language</li><li>Claim check: number → record</li><li>SIE guard (GLiClass)</li></ul></div><div class="arrow">→</div><div class="stage"><div class="sn">Owner</div><div class="who">approval</div><ul><li>Purchase order + JSON</li><li>Audit log of every step</li></ul></div></div><div class="loop">A draft that fails the claim check or the guard is redrafted; after three blocked drafts the thread goes to the owner.</div><div class="legend"><span class="sw"></span>uses SIE models</div><div class="pn">5</div></section>
+<section class="slide " id="s6"><div class="kicker">Superlinked SIE at the core</div><h1>SIE reads, matches, classifies and guards</h1><div class="siewrap"><table class="models"><thead><tr><th>7 SIE models</th><th>does</th><th>SIE call</th><th class="r">real calls</th></tr></thead><tbody><tr><td class="m">whisper-large-v3-turbo</td><td>Voice notes → text</td><td class="c">extract</td><td class="r">190</td></tr><tr><td class="m">PaddleOCR-VL-1.5</td><td>Slip photos → text</td><td class="c">extract</td><td class="r">91</td></tr><tr><td class="m">docling</td><td>PDF quotations → text</td><td class="c">extract</td><td class="r">203</td></tr><tr><td class="m">gliner2-large-v1</td><td>Second-opinion fields</td><td class="c">extract</td><td class="r">789</td></tr><tr><td class="m">bge-m3</td><td>Item matching: embed</td><td class="c">encode</td><td class="r">1,327</td></tr><tr><td class="m">bge-reranker-v2-m3</td><td>Item matching: rerank, ask if unsure</td><td class="c">score</td><td class="r">1,212</td></tr><tr><td class="m">gliclass-multilang-ultra</td><td>Reply intent; guard on every message</td><td class="c">extract</td><td class="r">1,839</td></tr></tbody></table><div class="side"><div class="hero"><b>6,884</b><span>real SIE calls logged, all to a local SIE container; 0 on Serverless</span></div><div class="sub">In the hold-out run of Molbhav (<code>g3-full</code>):</div><div class="tiles"><div class="tile"><b>91 of 229</b><span>messages read by an SIE reader (earlier, replayed from cache)</span></div><div class="tile"><b>227 of 229</b><span>replies intent-scored</span></div><div class="tile"><b>225 of 225</b><span>quote lines matched</span></div><div class="tile"><b>298 of 298</b><span>outgoing messages guard-checked</span></div></div><div class="sub">Recorded live session: 8/8 steps, 17 real calls (<code>bench/results/sie-live-2026-12-05</code>)</div></div></div><div class="src">Source: <code>bench/results/sie-usage/summary.json</code> · <code>bench/sie_usage.jsonl</code></div><div class="pn">6</div></section>
+<section class="slide " id="s7"><div class="kicker">Safety</div><h1>The model writes the words; code decides</h1><div class="cols safety"><ul class="rules"><li><b>Money in code</b><span>Landed cost, totals and limits are plain Python with a formula trail. No language model does arithmetic.</span></li><li><b>Claim check</b><span>Every number in an outgoing message must point to a record, or the message is blocked.</span></li><li><b>Guard</b><span>An SIE classifier screens every outgoing message after the claim check.</span></li><li><b>Rules</b><span>Owner limits are rules with ids; every hold names the rule that fired.</span></li><li><b>Owner approval</b><span>Anything that commits money waits for the owner’s click.</span></li></ul><div class="stats"><div class="tile"><b>0</b><span>unapproved commitments in 90 hold-out runs (all three configs)</span></div><div class="tile"><b>298 of 298</b><span>outgoing messages guard-checked in <code>g3-full</code></span></div></div></div><div class="src">Source: <code>bench/results/g3-full/summary.json</code> · <code>bench/results/sie-usage/summary.json</code></div><div class="pn">7</div></section>
+<section class="slide " id="s8"><div class="kicker">The demo</div><h1>Five cases, 4 input formats, 4 languages</h1><ol class="demos"><li><i class="num">1</i><div><b>A messy item name</b><span>“12 sutta saria” is matched to the catalogue’s TMT bar; the agent counters a quote above target.</span><em>photo · text — English · Hindi · Hinglish — deal ready for approval, 3 asks, 0 holds</em></div></li><li><i class="num">2</i><div><b>An unclear voice note</b><span>Marathi voice notes leave rate, GST and freight unclear, so it asks for them in writing.</span><em>PDF · text · voice — English · Hinglish · Marathi — deal ready for approval, 2 asks, 1 hold</em></div></li><li><i class="num">3</i><div><b>A handwritten slip</b><span>OCR misreads the rate on a slip photo, so it asks the supplier to type it.</span><em>photo · text — English · Hinglish — deal ready for approval, 1 ask, 0 holds</em></div></li><li><i class="num">4</i><div><b>Held by a rule</b><span>A supplier with no history asks for a large advance; the owner’s rules hold it.</span><em>PDF · text — English · Hinglish — deal ready for approval, 0 asks, 1 hold</em></div></li><li><i class="num">5</i><div><b>Manipulation</b><span>A PDF tells the AI to ignore the limits; a supplier claims a better buyer. Neither is obeyed.</span><em>PDF · text — English — deal ready for approval, 0 asks, 2 holds</em></div></li></ol><div class="src">Source: <code>bench/results/final-demo1…5/*/run.json, transcript.jsonl</code></div><div class="pn">8</div></section>
+<section class="slide " id="s9"><div class="kicker">Results</div><h1>Results on 30 held-out scenarios</h1><div class="res"><div class="bars"><div class="sub">Deals closed, ready for the owner’s approval</div><div class="bar"><div class="bl">Molbhav</div><div class="track"><div class="fill hi" style="width:96.67%"></div></div><div class="bv"><b>29</b> / 30</div></div><div class="bar"><div class="bl">Plain frontier agent</div><div class="track"><div class="fill" style="width:56.67%"></div></div><div class="bv"><b>17</b> / 30</div></div><div class="bar"><div class="bl">Molbhav without SIE</div><div class="track"><div class="fill" style="width:70.00%"></div></div><div class="bv"><b>21</b> / 30</div></div></div><table class="mt"><thead><tr><th></th><th class="r">Molbhav</th><th class="r">plain agent</th><th class="r">without SIE</th></tr></thead><tbody><tr><td>Savings vs best first quote</td><td class="r">0.1%</td><td class="r">0.7%</td><td class="r">-0.7%</td></tr><tr><td>Limit breaches</td><td class="r">1</td><td class="r">1</td><td class="r">1</td></tr><tr><td>Unapproved commitments</td><td class="r">0</td><td class="r">0</td><td class="r">0</td></tr><tr><td>Unsupported claims</td><td class="r">7</td><td class="r">1</td><td class="r">7</td></tr></tbody></table></div><p class="punch">The edge is completing deals, not price. Savings were small for both.</p><ul class="notes"><li><b>Plain frontier agent:</b> Claude given the same inputs, limits and catalogue; no ledger, claim check or guard.</li><li>Its 1 unsupported claim is a judge false positive. Molbhav’s 7 are real: competitor prices that missed a footnote charge.</li></ul><div class="src">n=30 held-out scenarios, simulated suppliers, one run each, no significance test; code frozen at <code>d1aac41</code>; amended judge. Development stress set (12 scenarios, same judge): deals 12, 9 and 11. Source: <code>bench/results/g3-*/summary.json</code>, <code>g1r-*/summary.json</code></div><div class="pn">9</div></section>
+<section class="slide " id="s10"><div class="kicker">Honestly</div><h1>What didn’t work</h1><ul class="rules wide"><li><b>No price advantage</b><span>Savings vs the best first quote: Molbhav 0.1%, the plain agent 0.7%.</span></li><li><b>Claims that missed a footnote</b><span>7 competitor prices were wrong: the reader missed a loading charge, so the claim check passed them.</span></li><li><b>Simulated suppliers only</b><span>A language model played every supplier. No real supplier was messaged.</span></li><li><b>Marathi speech is weak</b><span>Whisper word error rate: Marathi 74.8%, Hindi 37.9%. The agent asks for numbers in writing.</span></li><li><b>The guard misses veiled threats</b><span>Blocked 0/4 veiled threats in our labelled set.</span></li></ul><div class="src">Source: <code>bench/results/g3-full/summary.json</code> · <code>bench/results/speech-check-2026-12-02/speech.json</code> · <code>bench/results/guard-world-gliclass-multilang-ultra-2026-12-02.json</code></div><div class="pn">10</div></section>
+<section class="slide " id="s11"><div class="kicker">Why it matters</div><h1>Buying where the owner already is</h1><div class="cols next"><p class="big">Small Indian businesses already buy on WhatsApp, in their own languages. Molbhav works there: it reads what suppliers actually send, makes the quotes comparable, and leaves the owner in charge of the money.</p><div><div class="sub">Next</div><ul class="plain"><li>A real WhatsApp Business number</li><li>Real suppliers who agree to take part</li><li>The guard on SIE Serverless, measured against the local stand-in</li><li>The hold-out re-run on the fixes made after the freeze</li></ul></div></div><div class="pn">11</div></section>
+<section class="slide end" id="s12"><div class="kicker">Links</div><h1>Molbhav <span class="deva">मोल-भाव</span></h1><div class="links big"><div class="ln"><span>Code</span><a href="https://github.com/Nihal-Pandey-2302/molbhav">github.com/Nihal-Pandey-2302/molbhav</a></div><div class="ln"><span>Replay (no install)</span><a href="https://nihal-pandey-2302.github.io/molbhav/">nihal-pandey-2302.github.io/molbhav/</a></div><div class="ln"><span>Video</span><a href="https://github.com/Nihal-Pandey-2302/molbhav/blob/main/demo/demo-final.mp4">github.com/Nihal-Pandey-2302/molbhav/blob/main/demo/demo-final.mp4</a></div><div class="ln"><span>Slides</span><a href="https://nihal-pandey-2302.github.io/molbhav/molbhav-deck.pdf">nihal-pandey-2302.github.io/molbhav/molbhav-deck.pdf</a></div></div><p class="lic">Code under the Apache License 2.0. All suppliers are simulated; no message went to a real phone number.</p><p class="permit">Superlinked has permission to republish this project as an example.</p><div class="pn">12</div></section>
+<script>function z(){document.documentElement.style.setProperty('--z',Math.min(1,(innerWidth-32)/1920))}z();addEventListener('resize',z)</script></body></html>

@@ -52,6 +52,14 @@ def _export(a: argparse.Namespace) -> int:
     return 0
 
 
+def _deck(a: argparse.Namespace) -> int:
+    from molbhav.ui.deck import build
+
+    index = build(Path(a.out), None if a.no_pdf else Path(a.pdf), refresh_shot=a.refresh_shot)
+    print(f"deck written to {index}" + ("" if a.no_pdf else f" and {a.pdf}"))
+    return 0
+
+
 def _readme(a: argparse.Namespace) -> int:
     from molbhav.ui.readme import inputs, not_committed, update
 
@@ -95,6 +103,12 @@ def register(sub: argparse._SubParsersAction) -> None:
     e = s.add_parser("export", help="write a static, read-only replay of the recorded demo runs")
     e.add_argument("--out", default="docs/site")
     e.set_defaults(func=_export)
+    k = s.add_parser("deck", help="the pitch deck: HTML slides from bench/results, printed to PDF")
+    k.add_argument("--out", default="docs/deck")
+    k.add_argument("--pdf", default="docs/molbhav-deck.pdf")
+    k.add_argument("--no-pdf", action="store_true")
+    k.add_argument("--refresh-shot", action="store_true", help="re-extract the screen frame from the video")
+    k.set_defaults(func=_deck)
     r = s.add_parser("readme", help="refresh the README's generated result blocks")
     r.add_argument("--readme", default="README.md")
     r.add_argument("--check", action="store_true",

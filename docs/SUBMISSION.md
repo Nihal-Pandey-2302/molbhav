@@ -108,6 +108,16 @@ A read-only replay of the owner's screen for the five recorded demo runs (record
 simulated suppliers; no backend). Use it wherever the form asks for a live or demo link, next to the video link. It
 works only after the push and after GitHub Pages is switched on (step 3 below).
 
+## Slides (the form's "PPT" field)
+
+```text
+https://nihal-pandey-2302.github.io/molbhav/molbhav-deck.pdf
+```
+
+12 slides, 16:9, generated from the result files by `uv run molbhav ui deck` (HTML in `docs/deck/`, browsable at
+https://nihal-pandey-2302.github.io/molbhav/deck/, printed to `docs/molbhav-deck.pdf` with headless Chrome). Like the
+replay, the link works after the push, once GitHub Pages has rebuilt.
+
 ## Progress update (for the Kiro credits form, "what your project does so far")
 
 Molbhav is a buying agent for small Indian businesses that works the way they already buy: over WhatsApp. It reads
