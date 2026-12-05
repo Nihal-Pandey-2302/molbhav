@@ -1,5 +1,5 @@
 """Frontier LLM backends with spend metering. Default: `claude-sonnet-5-5`, medium effort, prompt
-caching on (CLAUDE.md rule 9). `claude -p` is the dev fallback (recorded as model "claude-cli").
+caching on. `claude -p` is the dev fallback (recorded as model "claude-cli").
 Every call is checked against the budget before and recorded after."""
 
 from __future__ import annotations
