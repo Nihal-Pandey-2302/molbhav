@@ -19,22 +19,60 @@ pre{background:#182229;padding:.5rem;white-space:pre-wrap;border-radius:.3rem;fo
 .card{background:var(--panel);border:1px solid #2a3942;border-radius:.5rem;padding:.6rem;margin-bottom:.6rem}
 button{background:#2a3942;color:var(--tx);border:0;border-radius:.3rem;padding:.35rem .8rem;cursor:pointer}button.ap{background:var(--ok);color:#000}button.rj{background:var(--bad);color:#000}
 input.say{width:100%;margin-top:.3rem;background:#2a3942;border:0;color:var(--tx);padding:.4rem;border-radius:.3rem}select{background:#2a3942;color:var(--tx);border:0;padding:.2rem}
+#tabs,.vn{display:none}
+/* Recording mode (/?record=1, used by demo/record_all.py): one pane fills a 1280x720 frame, no text under 15px.
+   Every rule is scoped under html.rec, so the normal screen and the static replay are untouched. */
+html.rec body{font:17px/1.5 "Noto Sans","Noto Sans Devanagari",system-ui,sans-serif;grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:var(--stage-top,48px) 0 var(--stage-bottom,112px);overflow:hidden}
+html.rec header{grid-column:1;padding:8px 40px;gap:6px 20px;min-height:46px;border-bottom:1px solid #222d34}
+html.rec header>b,html.rec #run,html.rec #rinfo{display:none}
+html.rec #tabs{display:flex;gap:8px}
+html.rec #tabs span{font-size:15px;line-height:1.3;padding:4px 14px;border-radius:999px;border:1px solid #2a3942;color:var(--mut);white-space:nowrap}
+html.rec #tabs span.on{color:var(--bg);background:var(--tx);border-color:var(--tx);font-weight:600}
+html.rec #siebar{font-size:15px;margin-left:auto}
+html.rec section{display:none;border:0;padding:18px 40px 60px;scrollbar-width:none}
+html.rec section::-webkit-scrollbar{display:none}
+html.rec[data-view=threads] #left,html.rec[data-view=table] #mid,html.rec[data-view=approvals] #right{display:block}
+html.rec section>*,html.rec section>.b{max-width:1000px;margin-left:auto;margin-right:auto}
+html.rec[data-view=all] body{grid-template-columns:1.25fr 1.1fr .9fr;font-size:15px}
+html.rec[data-view=all] header{grid-column:1/4}
+html.rec[data-view=all] section{display:block;padding:14px 18px 60px;border-right:1px solid #222d34}
+html.rec h2{font-size:15px;margin:.2rem auto .7rem}
+html.rec .thread{margin-bottom:2rem}html.rec .thread h3{font-size:20px;margin:.3rem 0 .5rem}
+html.rec .pill,html.rec .meta,html.rec .chip,html.rec .rd,html.rec pre,html.rec input.say,html.rec select{font-size:15px}
+html.rec .meta{line-height:1.45}html.rec .b{padding:.55rem .8rem;margin:.5rem 0;border-radius:.6rem}
+html.rec .b[data-dir=in]:not([data-kind=text])>.raw{display:none}
+html.rec .rd{margin-top:.45rem;padding:.4rem .6rem}html.rec pre{padding:.7rem .9rem;line-height:1.5}
+html.rec td,html.rec th{padding:.55rem .8rem}html.rec td.best{outline-offset:-2px}html.rec table+.meta{margin-top:.9rem}
+html.rec button{font-family:inherit;font-size:16px;padding:.45rem 1rem}html.rec .card{padding:1rem 1.1rem}html.rec .card>div{margin:.35rem 0}
+html.rec #pojson{max-height:150px;overflow:hidden}
+html.rec img.m{display:block;margin:.35rem 0 .55rem;width:560px;height:200px;max-width:100%;max-height:none;object-fit:cover;object-position:0 16%}
+html.rec[data-view=all] img.m{height:150px}
+html.rec audio,html.rec input.say{display:none}
+html.rec .b>a{display:inline-flex;align-items:center;gap:10px;margin:.2rem 0 .35rem;padding:6px 14px 6px 8px;border-radius:6px;background:#18242b;color:var(--tx);font-weight:600;text-decoration:none}
+html.rec .b>a::before{content:"PDF";padding:9px 5px;border-radius:4px;background:#f15c6d;color:#111;font-size:15px;font-weight:700;line-height:1}
+html.rec .vn{display:flex;align-items:center;gap:12px;width:420px;max-width:100%;padding:6px 4px}
+html.rec .vn i{flex:none;width:36px;height:36px;border-radius:50%;background:var(--ok);position:relative}
+html.rec .vn i::after{content:"";position:absolute;left:14px;top:10px;border:8px solid transparent;border-left:12px solid var(--bg);border-right:0}
+html.rec .vn svg{flex:1;height:36px}html.rec .vn span{font-size:15px;color:var(--mut)}
 </style></head><body>
 <div id="zoom"></div>
-<header><b>Molbhav · मोल-भाव</b><select id="run"></select><span class="meta" id="rinfo"></span><span id="siebar"></span></header>
+<header><b>Molbhav · मोल-भाव</b><select id="run"></select><span class="meta" id="rinfo"></span><span id="tabs"><span data-v="threads">Supplier threads</span><span data-v="table">Landed cost</span><span data-v="approvals">Owner approvals</span></span><span id="siebar"></span></header>
 <section id="left"></section><section id="mid"></section><section id="right"></section>
 <script>window.MOLBHAV_STATIC="Recorded runs on the frozen commit d1aac41; simulated suppliers; the live agent runs locally (see README)"</script>
 <script>
 const $=(s)=>document.querySelector(s);
 function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())e.append(c instanceof Node?c:document.createTextNode(c??''));return e}
-let run=null,trail=null,last='';
+let run=null,trail=null,last='',view=null;
 // Static replay (molbhav ui export): window.MOLBHAV_STATIC holds the banner text; data comes from JSON files.
 const STATIC=window.MOLBHAV_STATIC||null;
+// Recording mode: only for the live screen opened with ?record=1 (never the static replay). See the CSS above.
+const REC=!STATIC&&new URLSearchParams(location.search).get('record')==='1';
+if(REC){document.documentElement.classList.add('rec');document.documentElement.dataset.view='threads'}
 const API={runs:()=>STATIC?'data/runs.json':'/api/runs',view:(r)=>STATIC?'data/view/'+encodeURIComponent(r)+'.json':'/api/view?run='+encodeURIComponent(r)};
 const post=(p,b)=>fetch(p,{method:'POST',body:JSON.stringify(b)}).then(r=>r.json());
 const inr=(x)=>x==null?'—':'₹'+Number(x).toLocaleString('en-IN',{maximumFractionDigits:2});
 function media(m){if(!m.raw_path)return null;const u=STATIC?m.media_url:'/media?path='+encodeURIComponent(m.raw_path);if(!u)return null;
- if(m.kind==='voice')return el('audio',{controls:'',src:u});
+ if(m.kind==='voice'){const a=el('audio',{controls:'',src:u});if(!REC)return a;const v=el('div',{class:'vn'},el('i'));voiceNote(v,u);return el('div',{},a,v)}
  if(m.kind==='photo')return el('img',{class:'m',src:u,alt:'photo',title:'click to enlarge',onclick:()=>{const z=$('#zoom');z.replaceChildren(el('img',{src:u}));z.style.display='flex';z.onclick=()=>{z.style.display='none'}}});
  if(m.kind==='pdf')return el('a',{href:u,target:'_blank'},'open PDF');return null}
 // The SIE model behind each reader (src/molbhav/intake/read.py WHISPER, PADDLE, DOCLING); a message's own read_model wins.
@@ -45,28 +83,28 @@ const sieModel=(m)=>m.read_model||SIE_MODEL[m.read_by];
 function readLabel(m){const sm=sieModel(m);return sm?el('span',{},el('span',{class:'sie-tag'},'SIE · '+sm),' '+LBL[m.read_by]):(LBL[m.read_by]||m.read_by||'reader')}
 const NAMES={rate:'rate',rate_unit:'per',qty:'qty',qty_unit:'unit',gst_included:'GST in rate',gst_rate:'GST rate',freight:'freight',freight_amount:'freight ₹',loading_amount:'loading ₹',advance_pct:'advance %',credit_days:'credit days',delivery_date:'delivery',valid_until:'valid until'};
 function fieldsLine(t){const parts=[];for(const u of t.unverified||[])parts.push(el('span',{class:'nr'},(NAMES[u]||u)+' read but not confirmed in the text, dropped'));for(const[k,n]of Object.entries(NAMES)){const v=t[k];if(v!==null&&v!==undefined)parts.push(n+' '+v)}
- return el('div',{},el('b',{},t.raw_item||'(no item)'),' → ',t.sku||'UNMATCHED',t.match_score!=null?' ('+Number(t.match_score).toFixed(2)+')':'',' · ',parts.length?parts.flatMap((p,i)=>i?[', ',p]:[p]):el('span',{class:'nr'},'no rate or terms read, so the agent asks'))}
+ return el('div',{class:'fl'},el('span',{class:'mt'},el('b',{},t.raw_item||'(no item)'),' → ',t.sku||'UNMATCHED',t.match_score!=null?' ('+Number(t.match_score).toFixed(2)+')':''),' · ',parts.length?parts.flatMap((p,i)=>i?[', ',p]:[p]):el('span',{class:'nr'},'no rate or terms read, so the agent asks'))}
 function readBox(m){const d=el('div',{class:'rd'});
  if(m.read_error)d.append(el('div',{class:'nr'},'Could not be read: '+m.read_error+'. Nothing was guessed; the agent asks the supplier to write it.'));
- if(m.kind!=='text'&&m.text)d.append(el('div',{},el('b',{},readLabel(m)),': '),el('div',{class:'sie'},m.text));
+ if(m.kind!=='text'&&m.text)d.append(el('div',{class:'read'},el('div',{},el('b',{},readLabel(m)),': '),el('div',{class:'sie'},m.text)));
  const by=[...new Set((m.typed_fields||[]).map(t=>t.extracted_by))];
  if(by.length){const how=by.includes('frontier')?(m.kind==='photo'?'frontier model (given the image and the OCR text)':'frontier model (given the text above)'):by.join(', ');
   d.append(el('div',{},el('b',{},'Fields read by '+how+':')));for(const t of m.typed_fields)d.append(fieldsLine(t));
   if((m.dropped_fields||[]).length)d.append(el('div',{class:'nr'},'dropped as not in the message text: '+m.dropped_fields.join(', ')))}
  else if(m.kind!=='text'&&!m.read_error)d.append(el('div',{class:'nr'},'no typed fields read from this input'));
  return d}
-function bubble(m){const out=m.direction==='out';const b=el('div',{class:'b'+(out?' out':'')});
+function bubble(m){const out=m.direction==='out';const b=el('div',{class:'b'+(out?' out':''),'data-mid':m.msg_id||m.out_id||'','data-dir':out?'out':'in','data-kind':m.kind||'text','data-purpose':m.purpose||''});
  const md=media(m);if(md)b.append(md);
- b.append(el('div',{},out?m.text:(m.text||m.raw_text||'')));
+ b.append(el('div',{class:'raw'},out?m.text:(m.text||m.raw_text||'')));
  if(out){b.append(el('div',{class:'meta'},`${m.purpose} · ${m.lang} · claim check ${m.claim_check_ok} · `,m.guard_model?el('span',{class:'sie-tag'},`SIE guard · ${m.guard_model}: ${m.guard_verdict}`):`guard ${m.guard_verdict||'n/a'}`))}
  else{const lowc=m.read_confidence!=null&&m.read_confidence<0.8;
   b.append(el('div',{class:'meta'},`${m.kind} · ${sieModel(m)?'read by SIE · '+sieModel(m):m.read_by?'read by '+m.read_by:'not read'}${m.read_confidence!=null?' ('+m.read_confidence+')':''} · ${m.lang||'?'} · intent ${m.intent||'?'}${m.intent_score!=null?' (SIE · '+SIE_INTENT.split('/')[1]+' '+Number(m.intent_score).toFixed(2)+')':''}`));
   b.append(readBox(m))}
  return b}
 function left(v){const s=$('#left');s.replaceChildren(el('h2',{},'Supplier threads'));
- for(const t of v.threads){const d=el('div',{class:'thread'},el('h3',{},t.supplier_id,' ',el('span',{class:'pill'},t.status||'')));
+ for(const t of v.threads){const d=el('div',{class:'thread','data-sup':t.supplier_id||''},el('h3',{},t.supplier_id,' ',el('span',{class:'pill'},t.status||'')));
   for(const m of t.messages)d.append(bubble(m));
-  for(const dc of t.decisions||[])d.append(el('div',{class:'meta'},`decision: ${dc.action} — ${dc.reason}${dc.rules?.length?' ['+dc.rules.join(', ')+']':''}`));
+  for(const dc of t.decisions||[])d.append(el('div',{class:'meta dec','data-action':dc.action||''},`decision: ${dc.action} — ${dc.reason}${dc.rules?.length?' ['+dc.rules.join(', ')+']':''}`));
   const i=el('input',{class:'say',placeholder:`Play ${t.supplier_id}: type a reply as the supplier…`});
   i.onkeydown=async(e)=>{if(e.key==='Enter'&&i.value.trim()){await post('/api/say',{run,thread_id:t.thread_id,text:i.value});i.value='';load()}};
   if(!STATIC)d.append(i);s.append(d)}
@@ -78,15 +116,15 @@ function mid(v){const s=$('#mid');s.replaceChildren(el('h2',{},'Landed cost per 
   const tot=cells.map(c=>c?.landed?.complete?c.landed.total:null);const best=Math.min(...tot.filter(x=>x!=null));
   tb.append(el('tr',{},el('td',{},sku),cells.map((c,i)=>{if(!c)return el('td',{},'—');const l=c.landed;
    if(!l||!l.complete)return el('td',{class:'na',onclick:()=>{trail=c;mid(v)}},'needs: '+(l?l.missing.join(', '):'match'));
-   return el('td',{class:'c'+(l.total===best?' best':''),onclick:()=>{trail=c;mid(v)}},inr(l.total)+' /'+l.unit,c.first_total!=null&&c.first_total!==l.total?el('div',{class:'meta'},'first quote '+inr(c.first_total)):'',c.accepted?el('div',{class:'meta'},'accepted offer'):'')})))}
+   return el('td',{class:'c'+(l.total===best?' best':''),'data-sup':c.supplier_id,onclick:()=>{trail=c;mid(v)}},inr(l.total)+' /'+l.unit,c.first_total!=null&&c.first_total!==l.total?el('div',{class:'meta'},'first quote '+inr(c.first_total)):'',c.accepted?el('div',{class:'meta'},'accepted offer'):'')})))}
  s.append(tb,el('div',{class:'meta'},'Supplier item names matched to the catalogue by ',el('span',{class:'sie-tag'},'SIE · '+MATCH),' (score in brackets in each thread; a small margin means the agent asks)'));for(const r of v.table.filter(r=>!r.sku))s.append(el('div',{class:'meta low'},`Unmatched: "${r.raw_item}" (${r.supplier_id}) — agent asks instead of guessing`));
- if(trail){const l=trail.landed;s.append(el('h2',{},'Formula trail · '+trail.supplier_id),el('pre',{},l?l.trail.join('\n')+(l.missing.length?'\nMISSING: '+l.missing.join(', '):''):'No match, so no cost computed.'))}}
+ if(trail){const l=trail.landed;s.append(el('h2',{},'Formula trail · '+trail.supplier_id),el('pre',{id:'trail'},l?l.trail.join('\n')+(l.missing.length?'\nMISSING: '+l.missing.join(', '):''):'No match, so no cost computed.'))}}
 function right(v){const s=$('#right');s.replaceChildren(el('h2',{},'Owner approvals'));
  if(!v.inbox.length)s.append(el('div',{class:'meta'},'Nothing waiting.'));
- for(const it of v.inbox){const c=el('div',{class:'card'});
+ for(const it of v.inbox){const c=el('div',{class:'card','data-ref':it.ref||''});
   if(it.kind==='message')c.append(el('b',{},'Message to '+it.thread_id),el('div',{},it.text),el('div',{class:'meta'},'claims: '+((it.claims||[]).map(x=>x.text).join(', ')||'none')));
-  else{c.append(el('b',{},'Purchase order '+it.ref),el('div',{},`${it.po.supplier_id} · total ${inr(it.po.total)} · advance ${it.po.advance_pct}% · credit ${it.po.credit_days??'—'} days · delivery ${it.po.delivery_date||'—'}`));
-   if(it.why)c.append(el('div',{class:'meta'},el('b',{},'Why the agent accepted: '),it.why));
+  else{c.append(el('b',{},'Purchase order '+it.ref),el('div',{class:'poline'},`${it.po.supplier_id} · total ${inr(it.po.total)} · advance ${it.po.advance_pct}% · credit ${it.po.credit_days??'—'} days · delivery ${it.po.delivery_date||'—'}`));
+   if(it.why)c.append(el('div',{class:'meta why'},el('b',{},'Why the agent accepted: '),it.why));
    if(it.message)c.append(el('div',{class:'meta'},'Message released on approval: '+it.message));
    const pre=el('pre',{id:'pojson',style:'display:none'},JSON.stringify(it.po,null,2));
    c.append(el('button',{id:'pobtn',onclick:()=>{pre.style.display=pre.style.display==='none'?'block':'none'}},'PO JSON'),' ',pre)}
@@ -95,10 +133,10 @@ function right(v){const s=$('#right');s.replaceChildren(el('h2',{},'Owner approv
   else if(it.kind==='po'&&it.status==='awaiting_approval'){const go=(d)=>async()=>{await post('/api/decide',{run,ref:it.ref,kind:it.kind,decision:d});load()};
    c.append(el('button',{class:'ap',onclick:go('approve')},'Approve'),' ',el('button',{class:'rj',onclick:go('reject')},'Reject'))}
   else c.append(el('div',{class:'meta'},'Status: '+it.status));s.append(c)}
- s.append(el('h2',{},'Audit (denied calls)'));for(const a of v.audit.filter(a=>a.policy!=='allow'))s.append(el('div',{class:'meta'},`${a.tool}: ${a.policy} — ${a.policy_reason}`))}
+ s.append(el('h2',{},'Audit (denied calls)'));for(const a of v.audit.filter(a=>a.policy!=='allow'))s.append(el('div',{class:'meta aud','data-tool':a.tool||''},`${a.tool}: ${a.policy} — ${a.policy_reason}`))}
 async function load(){if(!run)return;const v=await (await fetch(API.view(run))).json();
  const k=JSON.stringify(v);if(k===last)return;last=k;if(v.error){$('#rinfo').textContent=v.error;return}
- $('#rinfo').textContent=`${v.run.scenario_id} · config ${v.run.config}`;siebar(v.sie);left(v);mid(v);right(v)}
+ $('#rinfo').textContent=`${v.run.scenario_id} · config ${v.run.config}`;siebar(v.sie);view=v;left(v);mid(v);right(v)}
 // SIE in this run: counted from the run's transcript (or the store while it is live), never typed in.
 function siebar(s){const b=$('#siebar');if(!s){b.replaceChildren();return}
  const by=[['whisper','Whisper'],['ocr','PaddleOCR-VL'],['docling','docling']].filter(([k])=>s['n_read_'+k]).map(([k,n])=>n+' '+s['n_read_'+k]).join(', ');
@@ -107,5 +145,23 @@ function siebar(s){const b=$('#siebar');if(!s){b.replaceChildren();return}
 (async()=>{if(STATIC)$('header').append(el('span',{class:'meta',style:'color:var(--warn)'},STATIC));
  const r=await (await fetch(API.runs())).json();const sel=$('#run');
  for(const x of r.runs)sel.append(el('option',{value:x.run_id},x.run_id));const want=new URLSearchParams(location.search).get('run');run=(want&&r.runs.some(x=>x.run_id===want))?want:(r.default||r.runs[0]?.run_id);if(run)sel.value=run;
- sel.onchange=()=>{run=sel.value;last='';trail=null;load()};load();if(!STATIC)setInterval(load,2000)})();
+ sel.onchange=()=>{run=sel.value;last='';trail=null;load()};await load();if(!STATIC&&!REC)setInterval(load,2000);if(REC)recHooks()})();
+// Recording mode only. A WhatsApp-style voice-note chip (play mark, waveform and length from the audio file itself).
+async function voiceNote(box,u){try{const ac=new OfflineAudioContext(1,1,48000);const d=await ac.decodeAudioData(await (await fetch(u)).arrayBuffer());
+  const x=d.getChannelData(0),n=56,w=Math.floor(x.length/n),pk=[];for(let i=0;i<n;i++){let p=0;for(let j=i*w;j<(i+1)*w;j+=8)p=Math.max(p,Math.abs(x[j]));pk.push(p)}
+  const mx=Math.max(...pk,1e-6),NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',`0 0 ${n*5} 36`);svg.setAttribute('preserveAspectRatio','none');
+  pk.forEach((p,i)=>{const h=Math.max(3,Math.round(32*p/mx)),r=document.createElementNS(NS,'rect');r.setAttribute('x',i*5+1);r.setAttribute('y',(36-h)/2);r.setAttribute('width',3);r.setAttribute('height',h);r.setAttribute('rx',1.5);r.setAttribute('fill','#8696a0');svg.append(r)});
+  const s=Math.round(d.duration);box.append(svg,el('span',{},Math.floor(s/60)+':'+String(s%60).padStart(2,'0')));box.dataset.ok='1'}catch(e){box.dataset.ok='0';box.previousSibling.style.display='block'}}
+// Hooks for the recorder (demo/record_all.py): which pane fills the frame; open a formula trail or the PO JSON
+// at a given opacity (the recorder fades them in frame by frame); whether everything has loaded.
+function recHooks(){const root=document.documentElement;const tabs=()=>{for(const t of document.querySelectorAll('#tabs span'))t.classList.toggle('on',t.dataset.v===root.dataset.view)};tabs();
+ window.__page={view(n){root.dataset.view=n;tabs()},
+  anim(name,p){
+   if(name.startsWith('trail:')){const sup=name.slice(6);
+    if(p>0&&(!trail||trail.supplier_id!==sup)){const c=view.table.find(r=>r.supplier_id===sup&&r.landed);if(c){trail=c;mid(view)}}
+    if(p<=0&&trail){trail=null;mid(view)}
+    const t=$('#trail');if(t){t.style.opacity=p;t.previousElementSibling.style.opacity=p}return true}
+   if(name==='po'){const x=$('#pojson');if(x){x.style.display=p>0?'block':'none';x.style.opacity=p}return true}
+   return false},
+  ready(){return !!view&&document.fonts.status==='loaded'&&[...document.images].every(i=>i.complete&&i.naturalWidth>0)&&[...document.querySelectorAll('.vn')].every(v=>v.dataset.ok)}}}
 </script></body></html>

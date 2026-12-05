@@ -23,7 +23,11 @@ ROOT = R.ROOT
 OUT = ROOT / "docs" / "deck"
 PDF = ROOT / "docs" / "molbhav-deck.pdf"
 VIDEO = ROOT / "demo" / "demo-final.mp4"
-SHOT, SHOT_AT = "screen.jpg", 75  # seconds into the video: demo 1 on the owner's screen, nothing to redact
+# The owner's screen on slide 4 is a frame of the video: the recorder's still of the beat named in the
+# storyboard's `deck_still`, copied to demo/deck-still.png by demo/build.py (nothing on it needs redacting).
+STILL = ROOT / "demo" / "deck-still.png"
+STORYBOARD = ROOT / "demo" / "storyboard.json"
+SHOT = "screen.jpg"
 REPO = "https://github.com/Nihal-Pandey-2302/molbhav"
 PAGES = "https://nihal-pandey-2302.github.io/molbhav/"
 LINKS = [("Code", REPO), ("Replay (no install)", PAGES), ("Video", f"{REPO}/blob/main/demo/demo-final.mp4"),
@@ -171,17 +175,18 @@ def s_does(d: dict) -> str:
 
 
 def s_screen(d: dict) -> str:
-    pins = [(33.8, 91, 1), (56, 56, 2), (86, 56, 3)]
+    pins = [(39.5, 11.5, 1), (7.8, 17.7, 2), (55, 36.6, 3), (30, 89.3, 4)]
     pin = "".join(f'<span class="pin" style="left:{x}%;top:{y}%">{i}</span>' for x, y, i in pins)
-    notes = [("Supplier threads", ("What was read from each reply, and by which SIE model; the claim check and "
-                                  "guard verdict on every message.")),
-             ("Landed cost, in code", "One comparable price per supplier, with its formula trail."),
-             ("Owner approvals", "The purchase order waits here. Approve and Reject really gate the agent.")]
+    notes = [("Three panes", ("Supplier threads: what was read from each reply, and by which SIE model. Landed cost: one "
+                              "comparable price per supplier, computed in code. Owner approvals: this one.")),
+             ("SIE in this run", "Counted from the run's transcript, never typed in."),
+             ("Why the agent accepted", "The landed cost against the owner's target, with the message it will send."),
+             ("Approve or Reject", "The purchase order waits here. Approve and Reject really gate the agent.")]
     co = "".join(f'<li><i class="num">{i}</i><div><b>{e(a)}</b><span>{e(b)}</span></div></li>'
                  for i, (a, b) in enumerate(notes, 1))
     body = (f'<div class="shot"><div class="frame"><img src="{SHOT}" alt="The owner\'s screen during demo 1">{pin}</div>'
             f'<ol class="callouts">{co}</ol></div>'
-            f'<div class="src">Frame from <code>demo/demo-final.mp4</code> at {SHOT_AT} s (demo 1, recorded run). '
+            f'<div class="src">Frame of <code>demo/demo-final.mp4</code>, beat {e(still_beat())} (demo 1, recorded run). '
             "Replay it at nihal-pandey-2302.github.io/molbhav</div>")
     return _slide(4, "The owner’s screen", "Everything the agent did, and why", body)
 
@@ -418,8 +423,9 @@ ol{list-style:none;margin:0;padding:0}
 .pin{position:absolute;transform:translate(-50%,-50%);width:72px;height:72px;border-radius:50%;background:var(--ac);
  color:#04150b;font-weight:800;font-size:38px;display:flex;align-items:center;justify-content:center;
  box-shadow:0 0 0 6px rgba(11,20,26,.85)}
-.callouts{display:flex;flex-direction:column;gap:40px;padding-top:8px}
-.callouts b{font-size:34px}.callouts span{font-size:28px}
+.shot .pin{width:46px;height:46px;font-size:26px;box-shadow:0 0 0 4px rgba(11,20,26,.85)}
+.callouts{display:flex;flex-direction:column;gap:22px;padding-top:0}
+.callouts b{font-size:31px;margin:2px 0 4px}.callouts span{font-size:25px;line-height:1.3}.callouts .num{width:52px;height:52px;font-size:27px}
 .demos{display:flex;flex-direction:column;gap:18px;margin-top:-12px}
 .demos b{margin:0;font-size:32px;line-height:1.25}.demos span{color:var(--tx);font-size:29px;line-height:1.3}
 .demos em{display:block;font-style:normal;color:var(--mut);font-size:26px;margin-top:2px;line-height:1.25}
@@ -500,11 +506,16 @@ def render(d: dict | None = None) -> str:
             f"{slides}\n{SCREEN_JS}</body></html>\n")
 
 
-def screenshot(out: Path, video: Path = VIDEO, at: int = SHOT_AT) -> Path:
-    """The owner's screen from the demo video, without the caption bar below it."""
+def still_beat() -> str:
+    """The beat whose frame the deck shows, as named in the storyboard (`case1-07-1` is shot 1 of beat case1-07)."""
+    return json.loads(STORYBOARD.read_text())["deck_still"].rsplit("-", 1)[0]
+
+
+def screenshot(out: Path, still: Path = STILL) -> Path:
+    """The owner's screen as the video shows it, without the caption strip below it (the lower 112 of 720 rows)."""
     dst = out / SHOT
-    subprocess.run(["nice", "-n", "10", "ffmpeg", "-loglevel", "error", "-y", "-ss", str(at), "-i", str(video),
-                    "-frames:v", "1", "-vf", "crop=1600:900:0:0", "-q:v", "3", str(dst)], check=True)
+    subprocess.run(["nice", "-n", "10", "ffmpeg", "-loglevel", "error", "-y", "-i", str(still), "-frames:v", "1",
+                    "-vf", "crop=iw:ih*608/720:0:0,scale=1920:-2:flags=lanczos", "-q:v", "2", str(dst)], check=True)
     return dst
 
 
@@ -525,7 +536,7 @@ def print_pdf(index: Path, pdf: Path) -> None:
 
 def build(out: Path = OUT, pdf: Path | None = PDF, *, refresh_shot: bool = False) -> Path:
     out.mkdir(parents=True, exist_ok=True)
-    if refresh_shot or not (out / SHOT).exists():
+    if STILL.exists() and (refresh_shot or not (out / SHOT).exists() or STILL.stat().st_mtime > (out / SHOT).stat().st_mtime):
         screenshot(out)
     index = out / "index.html"
     index.write_text(render())
