@@ -18,7 +18,7 @@ Superlinked has permission to republish this project as an example.
 
 **Contents:** [What it does](#what-it-does) · [Headline result](#headline-result-held-out-negotiations) ·
 [How it works](#how-it-works) · [Demo](#demo) · [Detailed results](#detailed-results) · [Reproduce](#reproduce) ·
-[Limitations](#limitations) · [Prior art](#prior-art) · [Licences](#licences)
+[Limitations](#limitations) · [Prior art](#prior-art) · [Team](#team) · [Licences](#licences)
 
 ## What it does
 
@@ -675,6 +675,13 @@ better. Sources and details: [`docs/prior-art.md`](docs/prior-art.md).
 
 [`docs/PUBLISH.md`](docs/PUBLISH.md) checks the repo against the brief item by item, and
 [`docs/SUBMISSION.md`](docs/SUBMISSION.md) holds the texts for the submission form.
+
+## Team
+
+Team **Salt & Pepper**, Infer-a-Thon 2026, Track 1 (Agentic Businesses in India).
+
+- **Nihal Pandey** (team lead): engineering and demo
+- **Anshika Srivastava**: data and data analysis
 
 ## Licences
 
