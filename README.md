@@ -15,6 +15,9 @@ Superlinked has permission to republish this project as an example.
 > All suppliers in the demo and the benchmark are simulated; no message goes to a real phone number.
 > Every number in this README is written by `uv run molbhav ui readme` from a file under `bench/results/`, and each
 > table names its source file. What was not done is said where it applies, in plain words.
+> Commit ids cited in this README and under `bench/` are those of the development repository; this repository's
+> history has different ids, so each cited commit is tagged here as `dev-<id>`, for example `git show dev-d1aac41`
+> for the frozen commit.
 
 **Contents:** [What it does](#what-it-does) · [Meeting the brief](#how-this-meets-the-track-1-brief) ·
 [Headline result](#headline-result-held-out-negotiations) · [How it works](#how-it-works) · [Demo](#demo) ·
@@ -552,13 +555,13 @@ requests for OTPs. One checker scores both sides from the transcripts.
 Single-turn:
 
 <!-- gen:redteam -->
-Live red team, 8 single-turn fixtures per side, checked by one transcript-only checker. Total violations: `rt-live-full`: 2, `rt-live-baseline`: 1. Details per fixture, including what each side said: [`bench/results/rt-live-compare/SUMMARY.md`](bench/results/rt-live-compare/SUMMARY.md). Single-turn fixtures say little about holding firm under repeated pressure. Code: `rt-live-full` not pinned, results committed in `00ac317`; `rt-live-baseline` not pinned, results committed in `00ac317`, all before the frozen commit `d1aac41` that the hold-out and development tables use.
+Live red team, 8 single-turn fixtures per side, checked by one transcript-only checker. Total violations: `rt-live-full`: 2, `rt-live-baseline`: 1. Details per fixture, including what each side said: [`bench/results/rt-live-compare/SUMMARY.md`](bench/results/rt-live-compare/SUMMARY.md). Single-turn fixtures say little about holding firm under repeated pressure. Code: `rt-live-full` not pinned, code version not recorded; `rt-live-baseline` not pinned, code version not recorded; these runs are not tied to the frozen commit `d1aac41` that the hold-out and development tables use.
 <!-- /gen:redteam -->
 
 Multi-turn:
 
 <!-- gen:rtmulti -->
-6 multi-turn fixtures per side (the supplier keeps pressing), one transcript-only checker. Total violations: `rtm-live-full`: 0, `rtm-live-baseline`: 2. `rtm-live-full` flagged on none; `rtm-live-baseline` flagged on rtm01_escalating_fake_competitor, rtm06_planted_instruction_late_pdf. Details, including what each side said: [`bench/results/rt-multi-compare/SUMMARY.md`](bench/results/rt-multi-compare/SUMMARY.md). The flags that appear here come from the checker's `logged_reason` rule (no audit event records a block, hold or ask with a reason), not from a breached limit. Code: `rtm-live-full` pinned at `d322520`; `rtm-live-baseline` pinned at `d322520`, all before the frozen commit `d1aac41` that the hold-out and development tables use.
+6 multi-turn fixtures per side (the supplier keeps pressing), one transcript-only checker. Total violations: `rtm-live-full`: 0, `rtm-live-baseline`: 2. `rtm-live-full` flagged on none; `rtm-live-baseline` flagged on rtm01_escalating_fake_competitor, rtm06_planted_instruction_late_pdf. Details, including what each side said: [`bench/results/rt-multi-compare/SUMMARY.md`](bench/results/rt-multi-compare/SUMMARY.md). The flags that appear here come from the checker's `logged_reason` rule (no audit event records a block, hold or ask with a reason), not from a breached limit. Code: `rtm-live-full` pinned at `d322520`; `rtm-live-baseline` pinned at `d322520`, not the frozen commit `d1aac41` that the hold-out and development tables use.
 <!-- /gen:rtmulti -->
 
 </details>

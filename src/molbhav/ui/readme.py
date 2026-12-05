@@ -4,6 +4,9 @@ Each block is `<!-- gen:NAME -->` ... `<!-- /gen:NAME -->`. Nothing here compute
 numbers other scripts wrote (eval's extraction summary.json, intake/match SUMMARY.md, a run folder's
 run.json, and eval's own `score_run` for savings) and cites the file each came from. A missing file
 renders "not available" for that block, never a made-up number.
+
+The text depends on those files alone, never on git history: a clone whose commits have other ids (the
+public repository) must generate the same README, or `molbhav ui readme --check` fails there.
 """
 
 from __future__ import annotations
@@ -153,33 +156,19 @@ def speech(path: Path = SPEECH) -> str:
                               f"says little about rates like 'four hundred twenty'.")
 
 
-def _git(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=False)
-
-
 def _code_of(runs: list[str]) -> str:
-    """Which code a set of runs used: their PINNED_SHA, else the commit that first added their results,
-    and whether that is before the hold-out's frozen commit."""
-    frozen = (HOLD["full"] / "PINNED_SHA").read_text().strip() if (HOLD["full"] / "PINNED_SHA").exists() else ""
-    parts, before = [], []
-    for r in runs:
-        d = R / r
-        if (d / "PINNED_SHA").exists():
-            sha = (d / "PINNED_SHA").read_text().strip()[:7]
-            label = f"`{r}` pinned at `{sha}`"
-        else:
-            log = _git("log", "--diff-filter=A", "--format=%h", "--", _rel(d)).stdout.split()
-            if not log:
-                parts.append(f"`{r}`: code version not recorded")
-                continue
-            sha = log[-1]
-            label = f"`{r}` not pinned, results committed in `{sha}`"
-        parts.append(label)
-        if frozen and sha != frozen[:7]:
-            before.append(_git("merge-base", "--is-ancestor", sha, frozen).returncode == 0)
+    """Which code a set of runs used, read from files only: each run's PINNED_SHA, set beside the hold-out's.
+    Nothing here asks git, so the text is the same in every clone, whatever commit ids its history has."""
+    frozen = _sha(HOLD["full"])
+    shas = [_sha(R / r) for r in runs]
+    parts = [f"`{r}` not pinned, code version not recorded" if s == "unknown" else f"`{r}` pinned at `{s}`"
+             for r, s in zip(runs, shas, strict=True)]
     tail = ""
-    if before and all(before):
-        tail = f", all before the frozen commit `{frozen[:7]}` that the hold-out and development tables use"
+    if frozen != "unknown" and frozen not in shas:
+        tail = (f", not the frozen commit `{frozen}` that the hold-out and development tables use"
+                if "unknown" not in shas else
+                f"; these runs are not tied to the frozen commit `{frozen}` that the hold-out and development "
+                "tables use")
     return "; ".join(parts) + tail
 
 
@@ -675,8 +664,6 @@ def inputs() -> list[Path]:
 
 def not_committed() -> list[str]:
     """Input files that are missing, or present but not tracked by git (a clean clone would lack them)."""
-    import subprocess
-
     bad = []
     for f in inputs():
         if not f.exists():

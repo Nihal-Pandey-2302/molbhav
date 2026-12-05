@@ -195,3 +195,36 @@ def test_limitations_state_each_moved_fact(text):
         assert fact in lim, fact
     assert "#limitations" in section(text, "What SIE does, and what the frontier model does", 3)
     assert "Where SIE models lost" not in section(text, "How it works")
+
+
+def test_generated_text_does_not_ask_git(monkeypatch):
+    """The public repository has other commit ids than the development one. A generated block that asked git
+    (which commit added a folder, what is an ancestor of what) would differ there and fail `readme --check`."""
+    def no_git(*a, **k):
+        raise AssertionError(f"a generated block ran a subprocess: {a}")
+
+    monkeypatch.setattr(readme.subprocess, "run", no_git)
+    assert readme.proof().startswith("- **Proof:** ")
+    for name, fn in readme.BLOCKS.items():
+        assert fn().strip(), name
+
+
+def test_red_team_blocks_cite_only_ids_recorded_in_files():
+    pinned = {p.read_text().strip()[:7] for p in readme.R.glob("*/PINNED_SHA")}
+    for block in (readme.redteam(), readme.rtmulti()):
+        code = block[block.index("Code: "):]
+        assert set(re.findall(r"`([0-9a-f]{7,40})`", code)) <= pinned
+        assert "committed in" not in code and "before the frozen commit" not in code
+    assert "not pinned, code version not recorded" in readme.redteam()
+    assert f"not the frozen commit `{readme._sha(readme.HOLD['full'])}`" in readme.rtmulti()
+
+
+def test_published_files_name_no_path_outside_the_public_repo():
+    """Three top-level paths of the development repository are not published. Nothing in the README, the docs,
+    the demo or the screen's code and tests may point a reader at them."""
+    if subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--git-dir"], capture_output=True, check=False).returncode:
+        pytest.skip("not a git checkout")
+    private = "|".join(("co" + "ord/", "CLAUDE" + r"\.md", "arch" + "ive/"))
+    hits = subprocess.run(["git", "-C", str(ROOT), "grep", "-n", "-I", "-E", private, "--", "README.md", "docs",
+                           "demo", "src/molbhav/ui", "tests/ui"], capture_output=True, text=True, check=False).stdout
+    assert hits == ""
