@@ -1,85 +1,116 @@
-# Demo
+# Demo video
 
-Under five minutes: intro, "SIE at work" (a recorded live SIE session), the five cases from `coord/PLAN.md`, the
-measured comparison, outro.
-The brief states no video length or format (open item in `coord/NEEDS-USER.md`); this pipeline makes a
-1080p H.264 mp4 with burned-in captions, and the `.vtt`/`.srt` stay separate.
+`demo/demo-final.mp4`: intro, "SIE at work" (a recorded live SIE session), the five cases, the measured comparison,
+links. 2560x1440, 30 frames a second, under five minutes. The narration is the author's own voice; the captions are
+in the picture and also in `demo/captions.srt`. What the build checked on the encoded file is in `demo/checks.md`.
 
-## Files
+## One command
 
-- `storyboard.json`: scene order, seconds, caption templates, and per-case `expect` checks and brief `tags`.
-  Fill the `TODO-*` run folder, summary path and scenario ids when real runs exist.
-- `export.sh`: raw recording plus captions to mp4 (ffmpeg; checked on a generated clip, not yet on a real recording).
-- `out/` (git-ignored): generated `captions.vtt`, `captions.srt`, `plan.md`, `problems.txt`.
+```bash
+nice -n 10 uv run python demo/build.py
+```
 
-## Steps
+It runs four steps, each a script that can be run on its own, and stops at the first that fails:
 
-1. Run the five demo scenarios and the final comparison so `bench/results/<run>/<scenario>/` holds
-   `run.json`, `transcript.jsonl`, `audit.jsonl`, `po.json`, `run.db`, and eval's `summary.json` exists.
-2. Set `run_dir`, `summary` and the scenario ids in `storyboard.json`.
-3. `uv run molbhav ui demo`. Captions quote only those files. It exits 1 and writes the reason into the caption
-   if a run folder is missing, a scene's `expect` check fails (e.g. a case captioned "asks instead of guessing"
-   with no ask in its transcript), or the brief isn't covered: five cases, three input formats, two languages,
-   and scenes tagged matched, asks, held and final. `problems.txt` lists everything unmet.
-4. Capture: `plan.md` gives the screen command for each scene (`molbhav ui serve --db <folder>/run.db --run <id>`).
-   Record with GNOME's screen recorder (Ctrl+Shift+Alt+R) or OBS, following the scene seconds.
-   TODO: rehearse once real runs exist; the live "play a supplier" moment is not in the storyboard yet.
-5. Export: `demo/export.sh raw.webm demo/out/captions.srt demo/final.mp4`.
+| step | script | what it does |
+| --- | --- | --- |
+| 0. lint | `uv run molbhav ui demo` | the storyboard against the run folders, the SIE session log and eval's summaries: a sentence may only say what those files show |
+| 1. voice | `demo/narrate.py` | one clip per sentence, measured; from the audio: the timeline, the captions and the mastered track (-16 LUFS, peaks under -1 dBTP) |
+| 2. picture | `demo/record_all.py` | every frame of the timeline rendered by frame index in one headless Chrome and captured as a lossless PNG; checked while recording; encoded with the voice |
+| 3. checks | `demo/verify.py` | the encoded file: container, sharpness against the source frames, voice against captions, picture against voice |
 
-## Dry-run recorder
+If every check passes, the results are copied to where they are committed: `demo/demo-final.mp4`,
+`demo/demo-final.redactions.txt`, `demo/captions.srt`, `demo/narration.md`, `demo/checks.md`, `demo/deck-still.png`
+(the frame the pitch deck shows; then run `uv run molbhav ui deck`) and `docs/YOUTUBE.md` (title, description,
+chapters and tags for an upload). Frames, clips and the speech recogniser's model are deleted afterwards unless
+`--keep` is given. Everything else stays in `demo/out/` (git-ignored). About 10 minutes on this laptop.
 
-`uv run python demo/record.py` replays one run folder (default `bench/results/final-demo1`, scene `case1`) on the screen in one
-headless Chrome at 5 frames a second, burns in the storyboard's captions with ffmpeg, and writes `demo/out/demo1-dryrun.mp4`
-(about 45 s, git-ignored). It copies the run first, so the Approve click never touches the original, and no agent is running,
-so approving releases nothing (the video says so). It replays a finished run: threads are not shown arriving live.
-Final recordings follow the frozen runs.
+## How it is built
+
+Audio first. `storyboard.json` lists scenes, and in each scene *beats*: one spoken sentence (`say`) with its
+*shots*, that is what the screen shows while it is spoken (which pane, what is revealed, what is ringed, what text
+must be inside the ring). Numbers in a sentence are placeholders filled in code from the run folders
+(`bench/results/final-demo1..5`), the SIE session log and eval's hold-out summaries.
+
+The voice comes first and is measured. `demo/out/timeline.json` is computed from it: a beat starts when its
+sentence starts and ends when it ends; a caption cue is the sentence being spoken; a shot tied to a word starts when
+that word is heard. Nothing is stretched to fit a planned length. The picture is then rendered from that one file:
+for frame *f* the recorder computes the state the page must be in and captures it (a 1280x720 CSS viewport at device
+scale 2, so 2560x1440 with no scaling), and nothing in the page runs on a clock, so a slow capture cannot move the
+picture against the voice. Captions, the scene header and the SIE tag are HTML in the page.
+
+Run folders are copied before recording and no agent is running, so nothing on screen can change a recorded run.
+
+## Voice engines
+
+`voice.engine` in the storyboard, or `--engine` on `build.py` and `narrate.py`. Speech engines and the recogniser
+run in isolated `uv` environments, so the project's dependencies don't change.
+
+- **`recording`** (the committed video): a person's own reading. `uv run python demo/narrate.py --script` writes
+  `demo/out/recording-script.md`, the lines to read. Put the audio in `demo/out/voice/` (one file or several, any
+  format ffmpeg reads; the folder is git-ignored) and run the build. `demo/recording.py` cleans the audio gently
+  (80 Hz high-pass, light noise reduction, soft gate, de-esser, 2:1 compression), listens to it with word times
+  (faster-whisper `medium.en`) and finds every line by its words. When every line is there once and in order, the
+  reading is kept as **one take**: nothing inside it is cut, moved or shortened, and the timeline follows the
+  reader's own rhythm. Otherwise the last complete take of each line is cut out and the lines are laid end to end.
+  `demo/out/voice/report.md` says what was heard for each line and which lines to look at; a line that was never
+  said stops the build.
+  - Captions are always the scripted sentence (`say`). Where the reader worded a sentence differently on purpose,
+    the beat's `read` holds what was said; it is used only to find the sentence, so the timing is right.
+  - The caption check then matches each cue to the speech as a whole sentence and reports the offset between the
+    cue's start and the first word spoken; a few different words do not fail a cue.
+- **`kokoro`**: Kokoro-82M through kokoro-onnx (weights Apache 2.0), voice and speed in `voice`. One-time model
+  download (about 350 MB):
+
+  ```bash
+  mkdir -p ~/.cache/molbhav/tts/models && cd ~/.cache/molbhav/tts/models
+  curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+  curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+  ```
+
+- **`piper`**, **`command`**: a Piper voice, or any program that turns text into a WAV (see `demo/tts.py`).
+
+`pronounce.<engine>` in the storyboard respells words for a voice ("S-I-E"); captions are not affected.
+
+## Checks
+
+While recording (any failure aborts and nothing is encoded):
+
+- **Redaction.** A script in every page boxes phone-number and GSTIN shapes before each frame is captured. The page
+  text is scanned on every captured frame and a visible one stops the recording. Frames with a box on screen are
+  listed in `demo/demo-final.redactions.txt`.
+- **Picture against voice.** In the middle of every shot the ringed element must exist, lie fully inside the frame
+  above the caption strip, be set in at least 15 px and contain the shot's `expect` strings; the caption on screen
+  must be the sentence being spoken; the SIE tag must name a model the screen shows.
+
+On the encoded file (`demo/verify.py`, results in `demo/checks.md`):
+
+1. **Container**: 2560x1440, 30 fps, H.264 High, yuv420p, bt709, faststart; AAC 48 kHz stereo at -16 LUFS with true
+   peaks at or under -1 dBTP; under 95 MB.
+2. **Sharpness**: frames from every scene, still and moving, decoded and compared with the PNG they were encoded
+   from; SSIM at least 0.98.
+3. **Voice against captions**: the sound track is transcribed with word times; every cue's sentence must be heard
+   inside the cue's window, starting within 0.6 s of the cue; every shot tied to a word must change within 0.6 s of
+   the lead it was given.
+4. **Picture against voice**: the recorder's table has no failure, and every frame of a cue's span was recorded
+   with that caption.
+
+`demo/out/review/` gets one decoded frame per beat for looking at.
 
 ## SIE in the video
 
 - `sie_console.py` turns `bench/results/sie-live-2026-12-05/console.txt` (real calls to the local SIE container,
   recorded by `molbhav.sie.live_demo`) into a terminal page revealed step by step, with a side list of the calls and
-  their real latencies. The text is not reworded; a GSTIN and phone number are boxed. Preview: `uv run python
-  demo/sie_console.py --all`.
-- Each case scene has `sie_captions`: a green line at the bottom of the caption bar naming the SIE model at each step,
-  with counts from the run's transcript (`n_read_whisper`, `n_read_ocr`, `n_read_docling`, `n_intent`, `n_match`,
-  `n_guard`); `expect` checks such as `n_guard>=1` fail the build if the run did not do it.
-- Redaction: `record_all.py` adds a script to every page that boxes phone-number and GSTIN shapes before each frame
-  is captured, refuses to encode if any frame's page text still shows one, and lists the frames with a box on screen
-  in `demo/out/demo-final.redactions.txt`.
+  their real latencies. The text is not reworded; a GSTIN and a phone number are boxed.
+- In the case scenes a green tag names the SIE model at work in each beat (`sie` in the storyboard); the counts a
+  sentence quotes come from the run's transcript, and `run_checks` fail the build if a run did not do what its scene
+  tells.
 
-## Full recording
+## Files
 
-`uv run python demo/record_all.py` records the whole storyboard to `demo/out/demo-final.mp4`: title cards, each case on
-the screen, the hold-out table, captions in a bar below. It captures exactly the planned frames per scene (5 a second), so
-the length is exactly the storyboard's seconds and captions stay aligned; it refuses to start if a run folder lacks
-`run.json`. Run it niced when someone is using the machine: `nice -n 19 uv run python demo/record_all.py`.
-
-## Narration
-
-`demo/demo-final.mp4` carries an English voiceover. The text is the `narration` field of each scene in
-`storyboard.json`; its numbers are filled in by `demo/narrate.py` from the same run folders, summaries and SIE session
-log the captions quote, and `pronounce` respells words for the voice ("Mohl-bhaav", "S-I-E"). The voice is Kokoro-82M
-(weights Apache 2.0, voice `af_heart`) through kokoro-onnx on CPU; speech and the ASR check run in isolated uv
-environments, so the project's dependencies don't change.
-
-One-time model download (about 350 MB, kept in `~/.cache/molbhav/tts/models/`):
-
-```bash
-mkdir -p ~/.cache/molbhav/tts/models && cd ~/.cache/molbhav/tts/models
-curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
-curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
-```
-
-Then:
-
-```bash
-uv run python demo/narrate.py --text        # the narration per segment, with its word budget
-nice -n 10 uv run python demo/narrate.py    # synthesize, mix, loudnorm to -16 LUFS, mux; about 4 minutes on CPU
-nice -n 10 uv run python demo/narrate.py --asr   # optional: transcribe the result (faster-whisper base.en) and diff
-```
-
-Each clip starts 0.3 s into its segment and must end within 90% of it; a clip that is too long is re-spoken up to 1.1x
-speed, and the build stops if it still doesn't fit. The mix is muxed as AAC 128k with `-c:v copy`, so the recorded
-frames (and their phone/GSTIN boxes) are unchanged; the result goes to `demo/out/demo-final.mp4` and
-`demo/demo-final.mp4`. `demo/narration.md` (generated) lists each segment's text, clip length and speed. If the video
-is re-recorded with `record_all.py`, run `narrate.py` again afterwards.
+- `storyboard.json`: scenes, beats, shots, the voice, respellings, the deck frame, the YouTube text.
+- `build.py`, `narrate.py`, `record_all.py`, `verify.py`: the build and its steps.
+- `tts.py`, `recording.py`, `asr.py`: voice engines, a person's recording, the speech recogniser.
+- `pages.py`, `stage.js`, `sie_console.py`: the pages that are recorded.
+- `src/molbhav/ui/timeline.py`: filling the sentences, captions, the schedule, chapters (tests in `tests/ui/`).
+- `out/` (git-ignored): everything generated; `out/voice/` holds the raw recording and is never deleted by a build.

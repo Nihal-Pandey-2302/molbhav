@@ -1,16 +1,15 @@
-"""Demo captions and a recording plan from a storyboard and real run folders.
+"""Facts for the demo video from real run folders, and a check of the storyboard against them.
 
-Every caption fact comes from a run folder (`run.json`, `po.json`, `transcript.jsonl`, `audit.jsonl`)
-or from eval's `summary.json`. A scene may state `expect` checks (e.g. "asks>=1"); if a run doesn't
-satisfy them, or a run folder is missing, the caption becomes a visible `[MISSING ...]` or
-`[UNMET ...]` line and the build exits 1, so the video can't claim something the run didn't do.
-The build also checks the brief's coverage: five cases, three input formats, two languages, and
-the tags matched / asks / held / final.
+Every fact the video quotes comes from a run folder (`run.json`, `po.json`, `transcript.jsonl`, `audit.jsonl`),
+from the recorded SIE session, or from eval's `summary.json`. `build()` checks `demo/storyboard.json` before
+anything is spoken or recorded: every case scene's run folder must exist and satisfy the scene's `run_checks`
+(for example "asks>=1"), so the video cannot tell of something the run did not do; the SIE session log and
+the summaries must exist; and the brief's coverage must be met: five cases, three input formats, two
+languages, and scenes tagged matched / asks / held / final. It then fills every sentence template from the
+files (a missing fact is a problem, not a blank) and writes the script and the problems found.
 
-A scene may also carry `sie_captions`: a second caption line (green, at the bottom of the caption bar) naming the
-SIE model doing each step, with counts from the same run folder (`n_read_<reader>`, `n_intent`, `n_match`,
-`n_guard`). A `kind: "sie"` scene shows a recorded live SIE session (`source`, a console.txt); the build fails if
-that file is missing.
+The timeline, the captions and the picture are built from the same storyboard by `molbhav.ui.timeline`,
+`demo/narrate.py` and `demo/record_all.py`; `demo/build.py` runs everything.
 """
 
 from __future__ import annotations
@@ -34,11 +33,6 @@ def _ts(sec: float, sep: str) -> str:
     m, ms = divmod(ms, 60_000)
     s, ms = divmod(ms, 1000)
     return f"{h:02}:{m:02}:{s:02}{sep}{ms:03}"
-
-
-class _Safe(dict):
-    def __missing__(self, key: str) -> str:
-        return f"[MISSING {key}]"
 
 
 def facts(folder: Path) -> dict | None:
@@ -69,6 +63,7 @@ def facts(folder: Path) -> dict | None:
         "po_status": po["status"] if po else "[MISSING po]",
         "deal": run.get("deal"),
         "approval": run.get("approvals_requested", 0),
+        "n_blocked": sum(a.get("tool") == "claim_check_blocked" for a in audit),
         **sie_counts(tr),
     }
 
@@ -111,87 +106,43 @@ def check(expect: list[str], f: dict) -> list[str]:
     return bad
 
 
-def comparison(summary: dict | None) -> dict | None:
-    if not summary:
-        return None
-    by = summary.get("by_config") or {}
-    rows = []
-    for cfg, a in by.items():
-        sav = a.get("mean_savings_vs_best_first_quote")
-        rows.append(f"{cfg}: deals {a['deals']}/{a['n']}, limit breaches {a['limit_breaches']}, "
-                    f"unsupported claims {a['unsupported_claims']}"
-                    + (f", mean saving vs best first quote {100 * sav:.1f}%" if sav is not None else ""))
-    return {"rows": "; ".join(rows), "n": max((a["n"] for a in by.values()), default=0),
-            "source": f"{summary.get('run_id')}/summary.json"}
-
-
 def build(storyboard: Path, out: Path, *, strict: bool = True) -> int:
+    """Check the storyboard against the files it quotes. Writes `problems.txt` and `script.txt` (one line per
+    beat, numbers filled in) to `out`. Returns 1 if there are problems (and `strict`)."""
+    from molbhav.ui import timeline as T
+
     sb = json.loads(storyboard.read_text())
-    total = sum(s["seconds"] for s in sb["scenes"])
-    if total > MAX_SECONDS:
-        raise SystemExit(f"storyboard is {total}s; limit is {MAX_SECONDS}s")
-    run_dir = Path(sb["run_dir"])
-    raw = sb.get("summary", "")
-    paths = [Path(x) for x in (raw if isinstance(raw, list) else [raw])]
-    parts = [json.loads(x.read_text()) for x in paths if x.is_file()]
-    summary = None
-    if parts and len(parts) == len(paths):  # several single-config summaries are merged into one comparison
-        summary = {"run_id": "+".join(x.get("run_id", "?") for x in parts),
-                   "by_config": {c: v for x in parts for c, v in (x.get("by_config") or {}).items()}}
     out.mkdir(parents=True, exist_ok=True)
-    cues, sie_cues, t, problems, plan = [], [], 0.0, [], ["# Recording plan\n"]
+    problems: list[str] = []
     kinds: set[str] = set()
     langs: set[str] = set()
     tags: set[str] = set()
     cases = 0
     for sc in sb["scenes"]:
-        f: dict | None = {}
-        note = ""
+        if not sc.get("beats"):
+            problems.append(f"{sc['id']}: no beats")
         if sc["kind"] == "case":
-            folder = Path(sc.get("run_dir", run_dir)) / sc["scenario_id"]
+            folder = T.ROOT / sc.get("run_dir", sb.get("run_dir", "")) / sc["scenario_id"]
             f = facts(folder)
             if f is None:
-                note = f"[MISSING run folder {folder}]"
-            else:
-                unmet = check(sc.get("expect", []), f)
-                if unmet:
-                    note = f"[UNMET {', '.join(unmet)}]"
-                else:
-                    cases += 1
-                    kinds |= f["_kinds"]
-                    langs |= f["_langs"]
-                    tags |= set(sc.get("tags", []))
-            plan.append(f"- **{sc['id']}** ({sc['seconds']}s): `molbhav ui serve --db {folder}/run.db "
-                        f"--run {f['run_id'] if f else '<run_id>'}`, thread for the case")
-        elif sc["kind"] == "comparison":
-            f = comparison(summary)
-            if f is None:
-                note = "[MISSING summary.json]"
-            plan.append(f"- **{sc['id']}** ({sc['seconds']}s): show the SUMMARY.md of {sb.get('summary')}")
-        elif sc["kind"] == "sie":
-            src = Path(sc.get("source", ""))
-            if not src.is_file():
-                note = f"[MISSING SIE session {src}]"
-            plan.append(f"- **{sc['id']}** ({sc['seconds']}s): live SIE session from {src}, revealed step by step")
-        else:
-            plan.append(f"- **{sc['id']}** ({sc['seconds']}s): title card")
-        if note:
-            problems.append(f"{sc['id']}: {note}")
-        texts = sc["captions"]
-        step = sc["seconds"] / len(texts)
-        for i, tpl in enumerate(texts):
-            text = f"{note} {tpl}" if note else tpl.format_map(_Safe(f or {}))
-            cues.append((t + i * step, t + (i + 1) * step, text))
-        sie_texts = sc.get("sie_captions") or []
-        for i, tpl in enumerate(sie_texts):
-            sstep = sc["seconds"] / len(sie_texts)
-            text = tpl.format_map(_Safe(f or {}))
-            if "[MISSING" in text:
-                problems.append(f"{sc['id']}: SIE caption {text!r}")
-            sie_cues.append((t + i * sstep, t + (i + 1) * sstep, text))
-        t += sc["seconds"]
+                problems.append(f"{sc['id']}: [MISSING run folder {folder}]")
+                continue
+            unmet = check(sc.get("run_checks", []), f)
+            if unmet:
+                problems.append(f"{sc['id']}: [UNMET {', '.join(unmet)}]")
+                continue
+            cases += 1
+            kinds |= f["_kinds"]
+            langs |= f["_langs"]
+            tags |= set(sc.get("tags", []))
+        elif sc["kind"] == "sie" and not (T.ROOT / sc.get("source", "")).is_file():
+            problems.append(f"{sc['id']}: [MISSING SIE session {sc.get('source')}]")
+        elif sc["kind"] == "measured":
+            gone = [x for x in sb.get("summary", []) if not (T.ROOT / x).is_file()]
+            if gone:
+                problems.append(f"{sc['id']}: [MISSING summary {', '.join(gone)}]")
     if cases < 5:
-        problems.append(f"only {cases} of 5 cases are present and meet their expectations")
+        problems.append(f"only {cases} of 5 cases are present and meet their run checks")
     if len(kinds) < 3:
         problems.append(f"only {len(kinds)} input formats shown: {sorted(kinds)}")
     if len(langs) < 2:
@@ -199,16 +150,22 @@ def build(storyboard: Path, out: Path, *, strict: bool = True) -> int:
     for tag in BRIEF_TAGS:
         if tag not in tags:
             problems.append(f"no passing scene is tagged '{tag}'")
-    (out / "captions.vtt").write_text(
-        "WEBVTT\n\n" + "\n".join(f"{_ts(a, '.')} --> {_ts(b, '.')}\n{x}\n" for a, b, x in cues))
-    (out / "captions.srt").write_text(
-        "\n".join(f"{i}\n{_ts(a, ',')} --> {_ts(b, ',')}\n{x}\n" for i, (a, b, x) in enumerate(cues, 1)))
-    (out / "captions-sie.srt").write_text(
-        "\n".join(f"{i}\n{_ts(a, ',')} --> {_ts(b, ',')}\n{x}\n" for i, (a, b, x) in enumerate(sie_cues, 1)))
-    (out / "plan.md").write_text("\n".join(plan) + "\n")
+    script: list[str] = []
+    seconds = 0.0
+    if not problems:
+        try:
+            bd = T.board(storyboard)
+        except SystemExit as e:  # a template names a fact the files do not have
+            problems.append(f"the storyboard cannot be filled from the files: {e}")
+        else:
+            seconds = T.schedule(bd, T.estimate_clips(bd))["total_s"]
+            script = [f"[{b['id']}] {b['text']}" for b in bd["beats"]]
+            if seconds > MAX_SECONDS:
+                problems.append(f"about {seconds:.0f} s of narration; the limit is {MAX_SECONDS} s")
+    (out / "script.txt").write_text("\n".join(script) + "\n")
     (out / "problems.txt").write_text("\n".join(problems) + "\n")
-    print(f"{total}s of captions in {out}; formats {sorted(kinds)}, languages {sorted(langs)}; "
-          f"problems: {len(problems)}")
-    for p in problems:
-        print(f"  - {p}")
+    print(f"{len(script)} beats, about {seconds:.0f} s by the length of the text (the real length comes from the voice); "
+          f"formats {sorted(kinds)}, languages {sorted(langs)}; problems: {len(problems)}")
+    for x in problems:
+        print(f"  - {x}")
     return 1 if (problems and strict) else 0

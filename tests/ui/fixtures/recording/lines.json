@@ -1,0 +1,237 @@
+{
+ "made_by": "tests/ui/fixtures/make_recording_fixture.py",
+ "asr_names": [
+  "Molbhav",
+  "barah sutta saria",
+  "Superlinked",
+  "PaddleOCR",
+  "Docling",
+  "Hinglish",
+  "Marathi"
+ ],
+ "lines": [
+  {
+   "id": "intro-01",
+   "say": "Every week, a small contractor in Pune buys steel and cement the way so many Indian businesses do: over WhatsApp.",
+   "text": "Every week, a small contractor in Pune buys steel and cement the way so many Indian businesses do: over WhatsApp.",
+   "what": "said once",
+   "kept_take": [
+    1.1,
+    8.4
+   ],
+   "cut": [
+    1.1,
+    8.49
+   ],
+   "clip_s": 7.39,
+   "pauses_shortened": 0
+  },
+  {
+   "id": "intro-02",
+   "say": "The quotes come back as Hinglish texts, Marathi voice notes, photos of handwritten slips, and PDFs.",
+   "text": "The quotes come back as Hinglish texts, Marathi voice notes, photos of handwritten slips, and PDFs.",
+   "what": "said once",
+   "kept_take": [
+    9.58,
+    15.74
+   ],
+   "cut": [
+    9.58,
+    15.85
+   ],
+   "clip_s": 6.27,
+   "pauses_shortened": 0
+  },
+  {
+   "id": "intro-03",
+   "say": "One includes GST, another doesn't. Freight is 'extra'.",
+   "text": "One includes GST, another doesn't. Freight is 'extra'.",
+   "what": "fumbled, then said again",
+   "first_try": [
+    17.23,
+    18.61
+   ],
+   "kept_take": [
+    19.91,
+    23.5
+   ],
+   "cut": [
+    19.91,
+    23.59
+   ],
+   "clip_s": 3.68,
+   "pauses_shortened": 0
+  },
+  {
+   "id": "intro-04",
+   "say": "So comparing them is guesswork, and the haggling happens one supplier at a time.",
+   "text": "So comparing them is guesswork, and the haggling happens one supplier at a time.",
+   "what": "said once",
+   "kept_take": [
+    24.85,
+    29.38
+   ],
+   "cut": [
+    24.85,
+    29.46
+   ],
+   "clip_s": 4.61,
+   "pauses_shortened": 0
+  },
+  {
+   "id": "intro-05",
+   "say": "Molbhav does that job for the owner.",
+   "text": "Molbhav does that job for the owner.",
+   "what": "said once",
+   "kept_take": [
+    30.12,
+    32.16
+   ],
+   "cut": [
+    30.13,
+    32.24
+   ],
+   "clip_s": 2.11,
+   "pauses_shortened": 0
+  },
+  {
+   "id": "intro-06",
+   "say": "It reads every reply, works out the true landed cost, and bargains in the supplier's own language, inside limits the owner sets.",
+   "text": "It reads every reply, works out the true landed cost, and bargains in the supplier's own language, inside limits the owner sets.",
+   "what": "a pause of 1.6 s inside",
+   "pause_at": 36.33,
+   "kept_take": [
+    32.99,
+    42.53
+   ],
+   "cut": [
+    32.99,
+    42.64
+   ],
+   "clip_s": 8.4,
+   "pauses_shortened": 1
+  },
+  {
+   "id": "intro-07",
+   "say": "And it never commits money without the owner's yes.",
+   "text": "And it never commits money without the owner's yes.",
+   "what": "said once",
+   "kept_take": [
+    43.99,
+    46.69
+   ],
+   "cut": [
+    43.99,
+    46.79
+   ],
+   "clip_s": 2.8,
+   "pauses_shortened": 0
+  },
+  {
+   "id": "sie-01",
+   "say": "The reading is done by Superlinked's inference engine, SIE, running locally. These are real calls, recorded on this laptop.",
+   "text": "The reading is done by Superlinked's inference engine, SIE, running locally. These are real calls, recorded on this laptop.",
+   "what": "said once",
+   "kept_take": [
+    47.2,
+    55.11
+   ],
+   "cut": [
+    47.19,
+    55.2
+   ],
+   "clip_s": 8.01,
+   "pauses_shortened": 0
+  },
+  {
+   "id": "sie-02",
+   "say": "Whisper turns a Marathi voice note into text.",
+   "text": "Whisper turns a Marathi voice note into text.",
+   "what": "said twice",
+   "first_take": [
+    56.52,
+    59.13
+   ],
+   "kept_take": [
+    60.03,
+    62.64
+   ],
+   "cut": [
+    60.03,
+    62.75
+   ],
+   "clip_s": 2.72,
+   "pauses_shortened": 0
+  },
+  {
+   "id": "sie-03",
+   "say": "PaddleOCR reads the handwritten slip, and gets the rate wrong. That matters in a minute.",
+   "text": "PaddleOCR reads the handwritten slip, and gets the rate wrong. That matters in a minute.",
+   "what": "said once",
+   "kept_take": [
+    64.02,
+    69.46
+   ],
+   "cut": [
+    64.02,
+    69.55
+   ],
+   "clip_s": 5.53,
+   "pauses_shortened": 0
+  },
+  {
+   "id": "sie-04",
+   "say": "Docling reads the PDF quotation.",
+   "text": "Docling reads the PDF quotation.",
+   "what": "said once",
+   "kept_take": [
+    70.48,
+    72.87
+   ],
+   "cut": [
+    70.47,
+    72.95
+   ],
+   "clip_s": 2.48,
+   "pauses_shortened": 0
+  },
+  {
+   "id": "sie-05",
+   "say": "Then two models match 'barah sutta saria' against the catalogue.",
+   "text": "Then two models match '12 sutta saria' against the catalogue.",
+   "what": "never said"
+  },
+  {
+   "id": "sie-06",
+   "say": "Without a grade, three items tie, so the agent asks instead of guessing.",
+   "text": "Without a grade, three items tie, so the agent asks instead of guessing.",
+   "what": "said once",
+   "kept_take": [
+    73.7,
+    77.95
+   ],
+   "cut": [
+    73.7,
+    78.04
+   ],
+   "clip_s": 4.34,
+   "pauses_shortened": 0
+  },
+  {
+   "id": "sie-07",
+   "say": "One more model works out what each reply means, and checks every message before it goes out.",
+   "text": "One more model works out what each reply means, and checks every message before it goes out.",
+   "what": "said once",
+   "kept_take": [
+    78.75,
+    83.99
+   ],
+   "cut": [
+    78.75,
+    84.1
+   ],
+   "clip_s": 5.35,
+   "pauses_shortened": 0
+  }
+ ]
+}

@@ -152,15 +152,19 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
                           "decision": None})
     audit = [_body(r) for r in _rows(c, "audit", run_id)]
     blocked = []
+    seen: set[tuple] = set()  # the agent records a blocked draft in `outbound` and again in the run state
     for o in outbound.values():
         if o["status"] != "blocked":
             continue
         # the agent stores blocked drafts as {step, thread, attempt, text, failures}, not as a message
+        seen.add((o.get("step"), o.get("thread"), o.get("attempt")))
         blocked.append({"text": o.get("text") or "(draft discarded before sending)", "thread_id": o.get("thread_id") or o.get("thread"),
                         "claims": o.get("claims") or [{"text": f, "supported": False}
                                                       for f in o.get("failures", [])]})
     for b_ in state.get("blocked") or []:  # drafts the claim check refused, kept in the run state
-        blocked.append({"text": b_.get("text", ""), "thread_id": b_.get("thread"),
+        if b_.get("step") is not None and (b_.get("step"), b_.get("thread"), b_.get("attempt")) in seen:
+            continue  # the same draft, already listed from `outbound`
+        blocked.append({"text": b_.get("text") or "(draft discarded before sending)", "thread_id": b_.get("thread"),
                         "claims": [{"text": f, "supported": False} for f in b_.get("failures", [])]})
     table = _latest(table, pos)
     return {"run": {k: run[k] for k in ("run_id", "scenario_id", "config")},
