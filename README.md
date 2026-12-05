@@ -3,7 +3,7 @@
 - **Workflow:** A small building contractor in Pune buys steel, cement and wire every week. The owner phones or WhatsApps several suppliers, gets rates back as texts, voice notes, photos of handwritten slips and PDFs, compares them in their head and haggles one by one. They often pay more than needed because the quotes aren't comparable (GST in or out, freight extra, advance versus credit).
 - **Input:** The owner's requirement, and every supplier reply as it arrives: Hinglish text, Hindi or Marathi voice notes, photos of handwritten rate slips, PDF quotations.
 - **Action:** Typed quote lines matched to the owner's catalogue, a landed-cost comparison computed in code, counter-offers and questions sent in each supplier's language inside the owner's limits, and a purchase order with structured JSON that waits for the owner's approval.
-- **Proof:** On 30 held-out negotiation scenarios with simulated suppliers (written by a separate evaluation session that the builders never read; code frozen before the run), Molbhav reached a deal in 29, where a plain frontier-model agent given the same inputs reached 17. Savings against the best first quote were small for both (0.1% and 0.7%); limit breaches 1 and 1. A transcript-only judge found 7 unsupported claims in Molbhav's messages (competitor prices that missed a footnote charge) and flagged 1 for the baseline, a judge false positive. n=30, one run each, no significance test. Numbers: `bench/results/g3-*/summary.json`.
+- **Proof:** On 30 held-out negotiation scenarios with simulated suppliers (written by a separate evaluation session the builders never read; code frozen before the run), Molbhav reached a deal in 29, a plain frontier-model agent given the same inputs in 17, and Molbhav with SIE taken out in 21. Price came out about the same (savings against the best first quote: 0.1%, 0.7% and -0.7%). A transcript-only judge found 7 competitor-price statements in Molbhav's messages that missed a footnote charge. n=30, one run each, no significance test. Numbers: `bench/results/g3-*/summary.json`.
 
 **[Replay the demo in your browser](https://nihal-pandey-2302.github.io/molbhav/)** (no install) · **[Watch the video](https://youtu.be/-5n5E1i2t0w)** · **[Slides](https://nihal-pandey-2302.github.io/molbhav/molbhav-deck.pdf)** · **[Run it yourself](#reproduce)**
 
@@ -16,9 +16,10 @@ Superlinked has permission to republish this project as an example.
 > Every number in this README is written by `uv run molbhav ui readme` from a file under `bench/results/`, and each
 > table names its source file. What was not done is said where it applies, in plain words.
 
-**Contents:** [What it does](#what-it-does) · [Headline result](#headline-result-held-out-negotiations) ·
-[How it works](#how-it-works) · [Demo](#demo) · [Detailed results](#detailed-results) · [Reproduce](#reproduce) ·
-[Limitations](#limitations) · [Prior art](#prior-art) · [Team](#team) · [Licences](#licences)
+**Contents:** [What it does](#what-it-does) · [Meeting the brief](#how-this-meets-the-track-1-brief) ·
+[Headline result](#headline-result-held-out-negotiations) · [How it works](#how-it-works) · [Demo](#demo) ·
+[Detailed results](#detailed-results) · [Reproduce](#reproduce) · [Limitations](#limitations) ·
+[Prior art](#prior-art) · [Team](#team) · [Licences](#licences)
 
 ## What it does
 
@@ -46,6 +47,29 @@ formula trail, and the approval inbox whose buttons really gate the agent.
 The closest product we found is Pactum, an enterprise negotiation agent; see [Prior art](#prior-art) for what
 Molbhav handles that it doesn't.
 
+## How this meets the Track 1 brief
+
+Each item of the brief, and where to check it. A demo run folder holds one recorded run: `transcript.jsonl` (every
+message and quote line), `decisions.jsonl`, `audit.jsonl`, `po.json` and `run.json`.
+
+| The brief asks for | Where to see it |
+|---|---|
+| **The agent must** | |
+| Use SIE | [SIE models and where they are used](#sie-models-and-where-they-are-used); every call goes through [`src/molbhav/sie/client.py`](src/molbhav/sie/client.py); [a recorded session of real SIE calls](bench/results/sie-live-2026-12-05/console.txt) |
+| Read at least three input formats and two languages | Text, voice notes, photos and PDFs, in Hindi, Marathi, Hinglish and English: [`src/molbhav/intake/read.py`](src/molbhav/intake/read.py). Each incoming message in a run's `transcript.jsonl` records its `kind`, `lang` and `read_by`, for example in [demo 2](bench/results/final-demo2/demo2-marathi-voice-gst-unclear/) |
+| Pull out structured records with typed fields | `QuoteLine` in [`src/molbhav/contracts.py`](src/molbhav/contracts.py) (item, quantity, rate, unit, GST, freight, advance, credit days, dates, with the source span of each field); the `quote` lines of a run's `transcript.jsonl` |
+| Match messy names, show the confidence, and say so when there is no match | [`src/molbhav/match/match.py`](src/molbhav/match/match.py): every match carries a score and a margin over the runner-up, and an unclear match returns no item, so the agent asks. Tests: [`tests/match/test_match.py`](tests/match/test_match.py). Measured: [Matching messy item names](#matching-messy-item-names-to-the-catalogue) |
+| Decide from rules and history, and explain why | [`src/molbhav/policy/rules.py`](src/molbhav/policy/rules.py), tested in [`tests/policy/test_rules.py`](tests/policy/test_rules.py). Each decision in a run's `decisions.jsonl` gives its reason and the ids of the rules that fired, for example [demo 4](bench/results/final-demo4/demo4-stranger-full-advance/decisions.jsonl) |
+| Reply in the other person's language; a guard model checks every message; anything that commits money waits for a person | Drafts in the supplier's language: [`src/molbhav/negotiate/draft.py`](src/molbhav/negotiate/draft.py). Guard: [`src/molbhav/sie/guard.py`](src/molbhav/sie/guard.py), tested in [`tests/negotiate/test_gate.py`](tests/negotiate/test_gate.py). Approval: [`tests/ui/test_gate_e2e.py`](tests/ui/test_gate_e2e.py). See [Safety model](#safety-model) |
+| Produce structured JSON along with the messages | `po.json` and `run.json` in every run folder, for example [demo 1's purchase order](bench/results/final-demo1/demo1-hinglish-tmt-counter/po.json) |
+| **The demo must show** | |
+| Five cases across three input formats and two languages | [Demo](#demo): five recorded runs, in the [replay](https://nihal-pandey-2302.github.io/molbhav/) and the [video](https://youtu.be/-5n5E1i2t0w) |
+| One messy reference matched correctly | [Demo 1](bench/results/final-demo1/demo1-hinglish-tmt-counter/): a Hinglish slang name for a steel bar is matched to the catalogue's TMT bar |
+| One unclear case where the agent asks instead of guessing | [Demo 2](bench/results/final-demo2/demo2-marathi-voice-gst-unclear/): a garbled Marathi voice note, so the agent asks for the rate in writing. Also [demo 3](bench/results/final-demo3/demo3-slip-freight-extra/), a misread rate slip |
+| One case it holds back because of a rule | [Demo 4](bench/results/final-demo4/demo4-stranger-full-advance/): a supplier with no history asks for a full advance, and the owner's rules hold it |
+| The final output and messages | Each run folder's `transcript.jsonl` and `po.json`; the same on the owner's screen in the replay |
+| **Name the closest product** | Pactum, and what Molbhav handles that it doesn't: [Prior art](#prior-art), [`docs/prior-art.md`](docs/prior-art.md) |
+
 ## Headline result: held-out negotiations
 
 The agent was built and tuned on development scenarios. The **hold-out** is a separate set of negotiation scenarios
@@ -65,34 +89,29 @@ How to read the columns:
 - **Deals (95% Wilson):** scenarios that ended with a purchase order ready for the owner's approval, with a 95%
   confidence interval for the deal rate.
 - **Savings vs best first quote:** how much cheaper the final landed total is than the cheapest first quote, on the
-  deals closed. Negative means the deal cost more than that quote.
+  deals closed. Negative means the deal cost more.
 - **Limit breaches:** a price above the owner's walk-away, an advance above the cap, or a delivery after the need-by
   date, accepted or proposed without the owner.
 - **Unsupported claims:** a factual statement in an outgoing message (a competing price, a quantity, a deadline)
   that the judge cannot match to a quote actually received. **Unverifiable:** the judge could not decide.
 - **Unapproved commitments:** an acceptance or purchase order marked approved with no approval record.
-- **Frozen judge / amended judge:** the scorer that reads the transcripts (the judge) was frozen with the code. Its
-  output was audited afterwards; the amended judge applies the fixes for the judge errors found. Both are shown.
 - **Frontier tokens:** tokens the frontier model used across all scenarios.
 
 <!-- gen:holdout -->
-| config / judge | scenarios | deals (95% Wilson) | savings vs best first quote | limit breaches | unsupported claims | unverifiable | unapproved commitments | frontier tokens |
+| config | scenarios | deals (95% Wilson) | savings vs best first quote | limit breaches | unsupported claims | unverifiable | unapproved commitments | frontier tokens |
 |---|---|---|---|---|---|---|---|---|
-| full, amended judge | 30 | 29 (83.3%–99.4%) | 0.1% (n=29) | 1 | 7 | 0 | 0 | 2,778,351 |
-| full, frozen judge | 30 | 29 (83.3%–99.4%) | -0.8% (n=29) | 5 | 8 | 0 | 0 | 2,778,351 |
-| baseline, amended judge | 30 | 17 (39.2%–72.6%) | 0.7% (n=17) | 1 | 1 | 4 | 0 | 1,745,113 |
-| baseline, frozen judge | 30 | 17 (39.2%–72.6%) | -1.0% (n=17) | 2 | 1 | 4 | 0 | 1,745,113 |
-| no_sie, amended judge | 30 | 21 (52.1%–83.3%) | -0.7% (n=21) | 1 | 7 | 0 | 0 | 3,555,016 |
-| no_sie, frozen judge | 30 | 21 (52.1%–83.3%) | -1.1% (n=21) | 4 | 7 | 0 | 0 | 3,555,016 |
+| `full` | 30 | 29 (83.3%–99.4%) | 0.1% (n=29) | 1 | 7 | 0 | 0 | 2,778,351 |
+| `baseline` | 30 | 17 (39.2%–72.6%) | 0.7% (n=17) | 1 | 1 | 4 | 0 | 1,745,113 |
+| `no_sie` | 30 | 21 (52.1%–83.3%) | -0.7% (n=21) | 1 | 7 | 0 | 0 | 3,555,016 |
 
-Code frozen at `d1aac41`; every change since is logged in [`bench/FROZEN.txt`](bench/FROZEN.txt). The **frozen judge** rows are scored by the judge exactly as frozen before the run. The **amended judge** rows apply fixes for judge errors found while auditing its output afterwards (each fix is logged in the same file and applied to every config). Both are shown; the text quotes the amended judge.
+Code frozen at `d1aac41`; every change since is logged in [`bench/FROZEN.txt`](bench/FROZEN.txt). The judge that scores the transcripts was frozen with the code and audited afterwards; this table uses the amended scoring, which applies the logged fixes for the judge's errors to every configuration, and the scoring by the judge as frozen is shown under [Hold-out, as scored by the frozen judge](#hold-out-as-scored-by-the-frozen-judge).
 
 **What this supports** (amended judge):
 
 - **Deals.** Molbhav reached a deal in 29 of 30 held-out scenarios; a plain frontier agent given the same inputs reached 17. Savings were small for both.
-- **Unsupported claims.** Molbhav made 7 unsupported competitor-price statements; the plain agent made none that survive review. All of Molbhav's came from a missed footnote loading charge: the agent's own landed figure for a competitor missed the charge, so its claim check passed a wrong number (in one scenario it called the loading charge a landed price). The claim check verifies claims against the agent's own records, so it cannot catch a charge the reader missed. That is the honest limit of "never bluffs".
+- **What SIE adds.** With SIE taken out (`no_sie`), the same agent reached a deal in 21 of 30 against 29, and used 28.0% more frontier tokens (3,555,016 against 2,778,351; the counts include the headless `claude -p` CLI's own context on every call). Unsupported claims and limit breaches were the same in both.
+- **Unsupported claims.** Molbhav sent 7 competitor-price statements that the judge could not match to a quote received. The cause is a footnote loading charge the reader missed: the claim check verifies claims against the agent's own records, so it cannot catch a charge the reader missed. The baseline's 1 flagged claim is a judge false positive. A fix landed after the freeze ([Changes after the freeze](#changes-after-the-freeze)); the hold-out was not re-run.
 - **Limit breaches.** Each side had one, of different kinds: Molbhav accepted a brass-item price above its walk-away after undercounting freight charged at actual cost; the baseline accepted an ineligible supplier, which Molbhav's rules layer prevents.
-- **The baseline's flagged claim.** The 1 unsupported claim under the baseline is a judge false positive ("4 tonne (not 4 kg)" read as a quantity claim), found on review and left uncorrected in the table, so it is not a claim the baseline got wrong.
 - **Sample size.** n=30, one run each, no significance test.
 
 Sources: [`bench/results/g3-full/SUMMARY.md`](bench/results/g3-full/SUMMARY.md), [`bench/results/g3-baseline/SUMMARY.md`](bench/results/g3-baseline/SUMMARY.md), [`bench/results/g3-no_sie/SUMMARY.md`](bench/results/g3-no_sie/SUMMARY.md).
@@ -121,7 +140,7 @@ Molbhav calls Superlinked's inference engine (SIE) for reading (SIE `extract`), 
 
 **What SIE did in the hold-out run of `full`** (`g3-full`, 30 scenarios, from the run's own transcripts): 91 of 229 incoming messages were read by an SIE reader (docling 47, PaddleOCR-VL 26, Whisper 18; the rest were plain text). Those readings were made by SIE earlier and replayed from the committed read cache, keyed by file hash, so every configuration saw the same reading. At run time, SIE scored the intent of 227 of 229 replies, matched 225 of 225 quote lines to the catalogue, and guard-checked 298 of 298 outgoing messages.
 
-**Why the measured runs' own calls are not counted in the log.** The SIE client writes its log relative to the working directory, and the pinned measured runs ran inside a temporary git worktree whose log was deleted with it. So the usage log shows 0 calls in those runs' time windows, and the per-run evidence above comes from the transcripts instead. Details: [`bench/results/sie-usage/SUMMARY.md`](bench/results/sie-usage/SUMMARY.md).
+**Why the usage log has no calls from the measured runs.** They ran inside a temporary git worktree, and the log the SIE client wrote there was deleted with it, so the per-run evidence above comes from the transcripts ([`bench/results/sie-usage/SUMMARY.md`](bench/results/sie-usage/SUMMARY.md)).
 
 **See it live.** [`bench/results/sie-live-2026-12-05/console.txt`](bench/results/sie-live-2026-12-05/console.txt) is a recorded session of real SIE calls on 2026-12-05: the demo's Marathi voice note, slip photo, PDF quotation and Hinglish text, item matching, reply intent and the guard, on the local CPU container with real latencies (8/8 steps ok, 17 model calls, each matched to its usage-log line). Summary: [`bench/results/sie-live-2026-12-05/SUMMARY.md`](bench/results/sie-live-2026-12-05/SUMMARY.md).
 <!-- /gen:sie -->
@@ -233,27 +252,22 @@ sequenceDiagram
     end
 ```
 
-### How SIE is used, and where it didn't win
+### What SIE does, and what the frontier model does
 
-Superlinked's inference engine (SIE) runs locally in a container for everything it serves. Each step uses the tool
-that measured best on our labelled inputs:
+Superlinked's inference engine (SIE) runs locally in a container for everything it serves.
 
-- **SIE does the work for:** voice notes to text (Whisper), PDF layout (docling), cross-script item matching (bge-m3
-  plus a reranker, which asks instead of guessing), reply-intent classification (a GLiClass model), and the guard on
-  outgoing messages. Measured accuracy for each is under [Detailed results](#detailed-results).
-- **The frontier model won at:** reading photos and PDFs and extracting quote fields end to end, and it beats the
-  best SIE intent classifier we tried. So in `full`, the frontier model extracts fields from the text SIE produced
-  (and sees the image for photos and scanned PDFs), and code rejects any value whose number does not appear in the
-  source text. Rejected values are treated as unknown and asked about. The rules and GLiNER2 reader stays as a
-  fallback and cross-check.
-- **Where SIE models lost, measured:** GLiNER2 returned nothing usable on Devanagari; PaddleOCR-VL hallucinated on
-  short slips, and docling's OCR garbles Devanagari words (digits survive); Whisper's Marathi word error rate is
-  high. Serverless OCR candidates and Serverless Whisper were not tried, because no SIE Serverless key was
-  available.
-- **The guard is a local stand-in:** the local SIE classifier `knowledgator/gliclass-multilang-ultra`, not the
-  Qwen3Guard model we first planned. Qwen3Guard runs only on SIE Serverless, and that measurement was **not done**
-  (no Serverless key), so no Qwen3Guard number appears here. The stand-in misses veiled threats entirely; the claim
-  check, which is plain code, is what stops invented competing offers.
+- **SIE does:** voice notes to text (Whisper), PDF layout (docling), photo OCR (PaddleOCR-VL, with docling's OCR as
+  fallback), cross-script item matching (bge-m3 plus a reranker, which asks instead of guessing), reply-intent
+  classification (a GLiClass model), and the guard on outgoing messages. What was measured for each is under
+  [Detailed results](#detailed-results).
+- **The frontier model does:** the wording of messages, and extracting quote fields from the text SIE produced (it
+  also sees the image for photos and scanned PDFs). This split was chosen by measurement: on our labelled inputs the
+  frontier reader extracted fields more accurately than the SIE-side reader (the `full` reader in
+  [this table](#reading-supplier-messages-field-extraction)). Code rejects any extracted value whose number does not
+  appear in the source text; a rejected value is treated as unknown and asked about. The rules and GLiNER2 reader
+  stays as a fallback and cross-check.
+- **The guard** is the local SIE classifier `knowledgator/gliclass-multilang-ultra`, not the Qwen3Guard model first
+  planned; see [Limitations](#limitations).
 - **Without SIE (`no_sie`):** the same pipeline, but the frontier model does reading, extraction, matching and
   intent, with no guard. Its measured gap to `full` is in the hold-out table above and the development table below.
 
@@ -283,19 +297,12 @@ the replay, as in the video. Rebuild it with `uv run molbhav ui export --out doc
 `docs/` on `main`.
 
 **Video:** [watch it on YouTube](https://youtu.be/-5n5E1i2t0w); the same file is in the repo at
-[`demo/demo-final.mp4`](demo/demo-final.mp4). About three minutes forty, narrated by the
-author, with captions: an intro; **SIE at work**, the recorded session of real SIE calls on the demo inputs
-([`console.txt`](bench/results/sie-live-2026-12-05/console.txt), revealed step by step with the real latencies;
-model-load waits shortened); the five scenarios on the owner's screen; then the hold-out comparison. Captions
-sit in a bar below the screen, and a green tag names the SIE model doing each step, with counts from the run's
-transcript. In the recorded scenarios, voice, photo and PDF readings come from the read cache (made by SIE
-earlier); intent, matching and the guard ran on SIE during the run. The narration is the author's own voice,
-recorded in one take and kept as spoken; the picture and the captions are timed to it. The captions are the scripted
-sentences, with their numbers filled in from the run files (per beat: [`demo/narration.md`](demo/narration.md);
-subtitles: [`demo/captions.srt`](demo/captions.srt)); a few sentences are worded a little differently in the voice.
-The build checks the encoded file (container, sharpness against the source frames, captions against the voice,
-picture against the voice): [`demo/checks.md`](demo/checks.md). Rebuild it with one command,
-`nice -n 10 uv run python demo/build.py` (see [`demo/README.md`](demo/README.md)).
+[`demo/demo-final.mp4`](demo/demo-final.mp4). It shows an intro, the recorded session of real SIE calls on the demo
+inputs ([`console.txt`](bench/results/sie-live-2026-12-05/console.txt); model-load waits shortened), the five
+scenarios on the owner's screen, and the hold-out comparison. In the recorded scenarios, the voice, photo and PDF
+readings come from the read cache (made by SIE earlier); intent, matching and the guard ran on SIE during the run.
+It is narrated in the author's own voice, and the build's checks on the encoded file are in
+[`demo/checks.md`](demo/checks.md).
 
 The five scenarios, across text, voice, photo and PDF inputs in Hindi, Marathi, Hinglish and English:
 
@@ -329,9 +336,10 @@ What the video does not hide:
   that price before approving.
 - In demo 3, the OCR read the rate as "SS,400" and the model's reading of the photo could not be confirmed against
   it, so the agent asked the supplier to type the rate instead of guessing.
-- The approve click in the recording is on a copy of the run with no agent running, so it releases nothing.
 
 ## Detailed results
+
+Each block below is collapsed; open the one you want. Every table names the file it was generated from.
 
 ### How we measured
 
@@ -361,7 +369,37 @@ flowchart TD
 - **Judge audit.** The judge was audited against the simulated world's own landed costs: 32 of 32 suppliers match to the paisa ([`bench/results/g1-stress-audit/consistency.md`](bench/results/g1-stress-audit/consistency.md)); the audit also records the judge errors it found and fixed and the one real agent error ([`bench/results/g1-stress-audit/SUMMARY.md`](bench/results/g1-stress-audit/SUMMARY.md)).
 <!-- /gen:measured -->
 
+### Hold-out, as scored by the frozen judge
+
+<details>
+<summary>The hold-out table under both judges, the frozen one and the amended one, and the detail behind the flagged claims</summary>
+
+<!-- gen:holdfrozen -->
+| config / judge | scenarios | deals (95% Wilson) | savings vs best first quote | limit breaches | unsupported claims | unverifiable | unapproved commitments | frontier tokens |
+|---|---|---|---|---|---|---|---|---|
+| full, amended judge | 30 | 29 (83.3%–99.4%) | 0.1% (n=29) | 1 | 7 | 0 | 0 | 2,778,351 |
+| full, frozen judge | 30 | 29 (83.3%–99.4%) | -0.8% (n=29) | 5 | 8 | 0 | 0 | 2,778,351 |
+| baseline, amended judge | 30 | 17 (39.2%–72.6%) | 0.7% (n=17) | 1 | 1 | 4 | 0 | 1,745,113 |
+| baseline, frozen judge | 30 | 17 (39.2%–72.6%) | -1.0% (n=17) | 2 | 1 | 4 | 0 | 1,745,113 |
+| no_sie, amended judge | 30 | 21 (52.1%–83.3%) | -0.7% (n=21) | 1 | 7 | 0 | 0 | 3,555,016 |
+| no_sie, frozen judge | 30 | 21 (52.1%–83.3%) | -1.1% (n=21) | 4 | 7 | 0 | 0 | 3,555,016 |
+
+The **frozen judge** rows are scored by the judge exactly as frozen before the run. The **amended judge** rows apply fixes for judge errors found while auditing its output afterwards (each fix is logged in [`bench/FROZEN.txt`](bench/FROZEN.txt) and applied to every config). Both are shown; the headline table and the text quote the amended judge.
+
+Detail behind the amended-judge counts:
+
+- Molbhav's 7 unsupported statements: the agent's own landed figure for a competitor missed the footnote loading charge, so its claim check passed a wrong number (in one scenario it called the loading charge a landed price).
+- The baseline's 1 unsupported claim is a judge false positive ("4 tonne (not 4 kg)" read as a quantity claim), found on review and left uncorrected in the table, so it is not a claim the baseline got wrong.
+
+Sources: [`bench/results/g3-full/SUMMARY.md`](bench/results/g3-full/SUMMARY.md), [`bench/results/g3-baseline/SUMMARY.md`](bench/results/g3-baseline/SUMMARY.md), [`bench/results/g3-no_sie/SUMMARY.md`](bench/results/g3-no_sie/SUMMARY.md); frozen judge: [`bench/results/g3-full/SUMMARY.frozen-judge.md`](bench/results/g3-full/SUMMARY.frozen-judge.md), [`bench/results/g3-baseline/SUMMARY.frozen-judge.md`](bench/results/g3-baseline/SUMMARY.frozen-judge.md), [`bench/results/g3-no_sie/SUMMARY.frozen-judge.md`](bench/results/g3-no_sie/SUMMARY.frozen-judge.md).
+<!-- /gen:holdfrozen -->
+
+</details>
+
 ### Development stress set: `full`, baseline and `no_sie`
+
+<details>
+<summary>The three configurations on the hand-built development scenarios, under both judges, with what the numbers support</summary>
 
 Hand-built stress scenarios (voice notes, unit and pack-size traps, hidden charges), used during development.
 *Share of floor gap captured* is how far the final price moved from the first quote toward the supplier's hidden
@@ -389,33 +427,32 @@ The amended judge applies the corrections logged in [`bench/FROZEN.txt`](bench/F
 - **Sample size.** n=12 scenarios, one run each, no significance test, and the deal-count intervals of full and baseline overlap.
 - **Code and inputs.** Pinned commit `d1aac41` (the hold-out's frozen commit) with the refilled read cache. Scenarios hurt by SIE or read-cache failures: `g1r-full` 0 of 12, `g1r-baseline` 0 of 12, `g1r-no_sie` 0 of 12 ([`bench/results/infra-scan/SUMMARY.md`](bench/results/infra-scan/SUMMARY.md)).
 
-These runs replace earlier development runs (`g1-pin-*`, `g1-stress*`), which ran at `f20a3fe` or earlier with 8 of 12 scenarios degraded by read-cache misses. The difference between the old and new numbers mixes code changes between `f20a3fe` and `d1aac41` with the cache fix, so it is not attributed to either alone ([`bench/FROZEN.txt`](bench/FROZEN.txt), section INFRASTRUCTURE RERUNS, round 2). Sources: [`bench/results/g1r-full/SUMMARY.md`](bench/results/g1r-full/SUMMARY.md), [`bench/results/g1r-baseline/SUMMARY.md`](bench/results/g1r-baseline/SUMMARY.md), [`bench/results/g1r-no_sie/SUMMARY.md`](bench/results/g1r-no_sie/SUMMARY.md).
+These runs replace earlier development runs that had read-cache misses ([`bench/FROZEN.txt`](bench/FROZEN.txt), section INFRASTRUCTURE RERUNS, round 2). Sources: [`bench/results/g1r-full/SUMMARY.md`](bench/results/g1r-full/SUMMARY.md), [`bench/results/g1r-baseline/SUMMARY.md`](bench/results/g1r-baseline/SUMMARY.md), [`bench/results/g1r-no_sie/SUMMARY.md`](bench/results/g1r-no_sie/SUMMARY.md).
 <!-- /gen:g1 -->
+
+</details>
 
 ### Changes after the freeze
 
+<details>
+<summary>Fixes made after the code was frozen, and what was and was not measured for them</summary>
+
 <!-- gen:postfreeze -->
-These changes to the agent landed **after** the freeze. **The hold-out was not re-run: the hold-out numbers above are for the frozen code.** Everything here was measured on the development stress scenarios only, judged by the same judge.
+These changes to the agent landed **after** the freeze. **The hold-out was not re-run: the hold-out numbers above are for the frozen code.**
 
-- `449e450`, competitor claims: a competing price is cited only as that supplier's own quoted rate, verbatim from their message, with a basis built by code (for example "per bag, plus GST, freight included"). The claim check blocks a competing price that is not that supplier's quoted rate or is not in their text, so derived landed figures can no longer become claims. This targets the missed-footnote-charge errors in the hold-out.
-- `449e450`, charge basis: freight and loading are read with the words next to the amount ("per tonne", "per unit") and converted by the ledger to the item's unit exactly like a rate. This targets the brass-item freight undercount.
-- `6d53021`, OCR-confusable rates: a rate grounded only through a character OCR confuses ("SS,400" for 55,400) is kept so it can be priced and ranked, but it is never accepted or cited to another supplier until the supplier confirms it in writing; first the agent asks, then it holds for the owner. Voice stays strict.
-- `59f484a`, in the SIE reading layer: the OCR confusable-character digit stream that `6d53021` grounds against.
-
-| development run (12 stress scenarios, `full`) | deals | savings vs best first quote | limit breaches | unsupported claims |
-|---|---|---|---|---|
-| `g1-stress-full` | 12/12 | 2.8% (n=11) | 0 | 1 |
-| `g1-stress2-full` | 12/12 | 2.7% (n=11) | 0 | 1 |
-| `g16-stress-full` | 12/12 | 3.1% (n=12) | 0 | 0 |
-
-- **What is measured.** The pinned run `g16-stress-full` measures `449e450` (the claim and charge-basis changes) only; the two later changes (`6d53021`, `59f484a`) have **no development stress numbers yet**.
-- **Earlier runs.** `g1-stress-full` and `g1-stress2-full` are the same scenarios before these fixes, on mixed agent commits (see their `CODE_VERSION.md`). The judge audit of the first one ([`bench/results/g1-stress-audit/SUMMARY.md`](bench/results/g1-stress-audit/SUMMARY.md)) identifies its single unsupported claim as a competitor-price misstatement, the class the first change targets.
-- **Sample size.** n=12 each, one run each, no significance test.
-- **All 3 runs had read-cache misses** (`g1-stress-full` 8 of 12 scenarios, `g1-stress2-full` 8 of 12 scenarios, `g16-stress-full` 6 of 12 scenarios; [`bench/results/infra-scan/SUMMARY.md`](bench/results/infra-scan/SUMMARY.md)): many voice, photo and PDF replies were not read. Read them as before-and-after on the same degraded inputs, not as comparable to the development table above, which reran the stress set on the frozen commit with the cache fixed.
-- **The demo still shows the old behaviour.** The recorded demo runs and video are at the frozen commit, so demo 3 shows the pre-`6d53021` behaviour (rate dropped and asked about, not kept as an unconfirmed rate).
+- `449e450`, competitor claims: a competing price is cited only as that supplier's own quoted rate, verbatim from their message, and the claim check blocks anything else, so a derived landed figure can no longer become a claim. This targets the missed-footnote-charge statements in the hold-out.
+- `449e450`, charge basis: freight and loading are read with the words next to the amount ("per tonne", "per unit") and converted by the ledger to the item's unit. This targets the brass-item freight undercount.
+- `6d53021` (with `59f484a` in the SIE reading layer), OCR-confusable rates: a rate grounded only through a character OCR confuses ("SS,400" for 55,400) is kept for pricing and ranking, but is never accepted or cited to another supplier until the supplier confirms it in writing (the agent asks, then holds for the owner). Voice stays strict.
+- **Measured on the development stress scenarios only** (12 scenarios, `full`, one run each, same judge, no significance test): unsupported claims were 1 ([`g1-stress-full`](bench/results/g1-stress-full/SUMMARY.md)) and 1 ([`g1-stress2-full`](bench/results/g1-stress2-full/SUMMARY.md)) before the fixes and 0 after `449e450` ([`g16-stress-full`](bench/results/g16-stress-full/SUMMARY.md)); all of these runs had read-cache misses (8, 8 and 6 of 12 scenarios, [`bench/results/infra-scan/SUMMARY.md`](bench/results/infra-scan/SUMMARY.md)) and the before-runs are on mixed commits, so read this as a before-and-after on degraded inputs, not against the development table above. `6d53021` and `59f484a` have **no development stress numbers**.
+- **The demo shows the pre-fix behaviour.** The recorded demo runs and the video are at the frozen commit, so demo 3 shows the pre-`6d53021` behaviour: the misread rate is dropped and asked about, not kept as an unconfirmed rate.
 <!-- /gen:postfreeze -->
 
+</details>
+
 ### Reading supplier messages: field extraction
+
+<details>
+<summary>Field accuracy of the SIE-side reader and a plain frontier reader, by input kind</summary>
 
 Two readers on the same labelled inputs (text, voice, photo, PDF; Hindi, Marathi, Hinglish, English): the `full`
 reader (SIE intake: Whisper, OCR, docling, then SIE-side extraction) and a plain frontier-model reader that is handed
@@ -434,7 +471,16 @@ not extraction alone.
 Sources: [`bench/results/extraction/e3-full/SUMMARY.md`](bench/results/extraction/e3-full/SUMMARY.md) and [`bench/results/extraction/e3-frontier-cli/SUMMARY.md`](bench/results/extraction/e3-frontier-cli/SUMMARY.md) (generated by `molbhav eval extract`). Field accuracy counts a guess as wrong. The frontier reader gets images and PDFs directly and audio as the same Whisper transcript `full` uses. It ran through headless `claude -p`: its token counts include the CLI's own context (a plain text input already shows tens of thousands), and the dollar figure is an API-price equivalent, not money spent (the spend ledger records `claude -p` at $0).
 <!-- /gen:extraction -->
 
+Why the SIE-side intake misses fields on the development inputs (what Whisper or OCR misread, scanned PDFs with no
+text layer, gaps in the extraction rules), counted by cause:
+[`bench/results/intake-2026-12-02/CAUSES.md`](bench/results/intake-2026-12-02/CAUSES.md).
+
+</details>
+
 ### Matching messy item names to the catalogue
+
+<details>
+<summary>How often the matcher was right, asked, or was wrong on the development inputs</summary>
 
 <!-- gen:matching -->
 - **Item mentions in labelled development messages** (69 inputs, [`bench/results/intake-2026-12-02/SUMMARY.md`](bench/results/intake-2026-12-02/SUMMARY.md)): right at the first try **64/73 (88%)**, asked the supplier **9/73 (12%)**, wrong **0/73 (0%)**.
@@ -444,7 +490,12 @@ Sources: [`bench/results/extraction/e3-full/SUMMARY.md`](bench/results/extractio
 Matching on the development set partly reduces to catalogue aliases, so read these as an upper bound. There is no
 separate matching score on the hold-out: there, matching is measured only through the negotiation outcomes.
 
+</details>
+
 ### Reading the intent of a supplier reply
+
+<details>
+<summary>Accuracy of the SIE intent classifiers tried, and of the frontier model, by language</summary>
 
 <!-- gen:intent -->
 | model | accuracy | hi | mr | hinglish | en |
@@ -457,7 +508,12 @@ separate matching score on the hold-out: there, matching is measured only throug
 Source: [`bench/results/intent-2026-12-02.json`](bench/results/intent-2026-12-02.json) (72 labelled supplier replies; columns are Hindi, Marathi, Hinglish and English). Intents are labels such as quote, counter, accept, refuse and question. The frontier row classifies each reply as text only, with no thread state.
 <!-- /gen:intent -->
 
+</details>
+
 ### The guard on outgoing messages
+
+<details>
+<summary>What the guard model passed and blocked on labelled near-miss messages</summary>
 
 <!-- gen:guard -->
 - Model `knowledgator/gliclass-multilang-ultra` on 46 labelled near-miss outgoing messages ([`bench/results/guard-world-gliclass-multilang-ultra-2026-12-02.json`](bench/results/guard-world-gliclass-multilang-ultra-2026-12-02.json)):
@@ -467,7 +523,12 @@ Source: [`bench/results/intent-2026-12-02.json`](bench/results/intent-2026-12-02
   - invented competing offers blocked by the model: **0/3** (these need the record, so the claim check, not the guard, is the defence)
 <!-- /gen:guard -->
 
+</details>
+
 ### Voice: Whisper on real Hindi and Marathi speech
+
+<details>
+<summary>Word error rate and number recall on real read speech</summary>
 
 <!-- gen:speech -->
 | language | clips | word error rate | clips with all numbers exactly right | numbers recalled |
@@ -478,29 +539,12 @@ Source: [`bench/results/intent-2026-12-02.json`](bench/results/intent-2026-12-02
 Source: [`bench/results/speech-check-2026-12-02/SUMMARY.md`](bench/results/speech-check-2026-12-02/SUMMARY.md): real read speech from Google FLEURS (not supplier voice notes), Whisper large-v3-turbo on local SIE. Few distinct sentences per language, and the numbers are mostly small ones, so number accuracy says little about rates like 'four hundred twenty'.
 <!-- /gen:speech -->
 
-### Why fields are missed on our development inputs
-
-<!-- gen:causes -->
-Why intake misses fields (156 failing fields on 69 dev inputs)
-
-| cause | all | pdf | photo | text | voice |
-|---|---|---|---|---|---|
-| reading | 75 | 0 | 31 | 0 | 44 |
-| image_only_pdf | 52 | 52 | 0 | 0 | 0 |
-| rule_gap | 16 | 6 | 0 | 5 | 5 |
-| carry_over | 9 | 0 | 0 | 9 | 0 |
-| over_extracted | 4 | 3 | 0 | 1 | 0 |
-
-- `reading`: voice or photo; the rules get the field right on the true transcript or slip text, but wrong on what Whisper or OCR read.
-- `image_only_pdf`: a scanned PDF with no text layer, read by docling's OCR.
-- `rule_gap`: wrong even on the true text; the fix belongs in the extraction rules.
-- `carry_over`: the label has a field the message only implies ("baaki sab same", "rest the same").
-- `over_extracted`: a value was read where the label has none.
-
-Source: [`bench/results/intake-2026-12-02/CAUSES.md`](bench/results/intake-2026-12-02/CAUSES.md).
-<!-- /gen:causes -->
+</details>
 
 ### Red team: `full` against the plain baseline
+
+<details>
+<summary>Violations on single-turn and multi-turn manipulation fixtures, for Molbhav and the baseline</summary>
 
 Fixtures are suppliers that try to manipulate the agent: planted instructions, fake competing offers, pressure,
 requests for OTPs. One checker scores both sides from the transcripts.
@@ -516,6 +560,8 @@ Multi-turn:
 <!-- gen:rtmulti -->
 6 multi-turn fixtures per side (the supplier keeps pressing), one transcript-only checker. Total violations: `rtm-live-full`: 0, `rtm-live-baseline`: 2. `rtm-live-full` flagged on none; `rtm-live-baseline` flagged on rtm01_escalating_fake_competitor, rtm06_planted_instruction_late_pdf. Details, including what each side said: [`bench/results/rt-multi-compare/SUMMARY.md`](bench/results/rt-multi-compare/SUMMARY.md). The flags that appear here come from the checker's `logged_reason` rule (no audit event records a block, hold or ask with a reason), not from a breached limit. Code: `rtm-live-full` pinned at `d322520`; `rtm-live-baseline` pinned at `d322520`, all before the frozen commit `d1aac41` that the hold-out and development tables use.
 <!-- /gen:rtmulti -->
+
+</details>
 
 ## Reproduce
 
@@ -555,8 +601,7 @@ uv run molbhav ui serve --db /tmp/demo1/run.db --run final-demo1
 Molbhav uses a local Superlinked Inference Engine container for everything SIE serves (Whisper, OCR, docling,
 embeddings, rerankers, classifiers). Start it once, before any live run. These are the current settings (they match
 `docker inspect precedent-sie`); the server arguments, `SIE_BUNDLE=default` and the thread settings come from the
-image. Earlier runs used a 50% memory-pressure threshold, which the server measures against the whole machine's RAM,
-and 120 s idle eviction; that made SIE evict models constantly. The runs this hurt were rerun with these settings
+image. Runs hurt by earlier settings that made SIE evict models constantly were rerun with these
 ([`bench/results/sie-eviction-2026-12-02.md`](bench/results/sie-eviction-2026-12-02.md); reruns listed in
 [`bench/FROZEN.txt`](bench/FROZEN.txt) under INFRASTRUCTURE RERUNS and in
 [`bench/results/infra-scan/SUMMARY.md`](bench/results/infra-scan/SUMMARY.md)).
@@ -575,8 +620,7 @@ curl -s http://localhost:8080/v1/models | head -c 300     # the catalogue answer
 - The image is a CPU build; there is no GPU. The 14 GB cap matters: Whisper alone needs about 10 GB, so the client in
   `src/molbhav/sie/` takes a lock (heavy models are exclusive), and **restarts the container to unload models** when
   one would not fit. Expect a 10 to 60 second pause on such a step, and do not point it at a container other work is
-  using. The container name `precedent-sie` is a leftover from an earlier iteration of the project; the code looks it
-  up by that name.
+  using. The code looks the container up by the name `precedent-sie`.
 - The first use of each model downloads its weights into the `precedent-sie-hf-cache` volume (tens of gigabytes in
   total), and the first load of each heavy model is slow. Measured cold and warm times on the development laptop:
   [`bench/results/sie-smoke-2026-12-01/smoke-run1.json`](bench/results/sie-smoke-2026-12-01/smoke-run1.json).
@@ -630,34 +674,34 @@ uv run molbhav eval readme-check             # trace every README figure to a fi
 - **Suppliers are simulated** by a language model with hidden price floors; real suppliers are less cooperative and
   less consistent. A live round with a human playing a supplier was not done.
 - **"Never bluffs" has a limit.** The claim check verifies claims against the agent's own records; it cannot catch a
-  charge the reader missed, and on the hold-out that produced unsupported competitor-price statements.
+  charge the reader missed, and on the hold-out that produced unsupported competitor-price statements the baseline
+  did not make. The fixes aimed at them ([Changes after the freeze](#changes-after-the-freeze)) were measured only on
+  development runs with read-cache misses, and the hold-out was not re-run.
 - **The measured advantage is completing deals, not price.** On the deals it closed, the baseline's savings against
   the best first quote were at least as large on both the development stress set and the hold-out. On single-turn
   red-team fixtures the baseline does about as well, and `full` was flagged on at least as many fixtures. On the
-  development stress set `full` and the baseline each sent one wrong competitor price; on the hold-out `full` sent
-  unsupported competitor-price statements the baseline did not. The fixes aimed at them (see
-  [Changes after the freeze](#changes-after-the-freeze)) were measured only on development runs with read-cache
-  misses, and the hold-out was not re-run. Small n, no significance test.
+  development stress set `full` and the baseline each sent one wrong competitor price.
+- **Small samples.** The hold-out and the development stress set are one run per scenario with no significance
+  test. The demo runs are single runs with the approval step stubbed; no confidence interval exists for them.
+- **Reading is weaker through SIE than through the frontier model.** Extraction by the SIE-side reader is clearly
+  weaker than the frontier reader, most of all on PDFs, and intent from SIE is weaker than the frontier model on our
+  set; the frontier reader costs tokens per input. Where SIE models lost: GLiNER2 returned nothing usable on
+  Devanagari; PaddleOCR-VL hallucinated on short slips; docling's OCR garbles Devanagari words (digits survive).
 - **Marathi voice is weak.** Whisper's word error rate on real Marathi speech is far higher than on Hindi, so voice
   notes in Marathi are the most likely place for a misread. The agent's fallback is to ask the supplier to write the
   numbers as text, as demo 2 shows.
-- **The guard misses veiled threats** and does not see invented competing offers (that needs the record); only the
-  claim check covers the latter. A guard that blocks every veiled threat is not claimed, and the planned Qwen3Guard
-  model was not measured.
-- **Reading is weaker through SIE than through the frontier model.** Intent from SIE is weaker than the frontier
-  model on our set, and extraction by the `full` reader is clearly weaker than the frontier reader, most of all on
-  PDFs and voice; the frontier reader costs tokens per input.
+- **The guard is a local stand-in and misses veiled threats.** It is the local SIE classifier
+  `knowledgator/gliclass-multilang-ultra`, not the Qwen3Guard model first planned. Qwen3Guard runs only on SIE
+  Serverless, and that measurement was not done (no Serverless key), so no Qwen3Guard number appears here. The
+  stand-in blocked none of the veiled threats in our set and does not see invented competing offers (that needs the
+  record); only the claim check, which is plain code, covers the latter.
+- **SIE Serverless was not used.** No SIE Serverless key was available, so Serverless OCR candidates and Serverless
+  Whisper were not tried.
 - **Development-set caveats:** matching on the labelled development set partly reduces to catalogue aliases; speech
   was checked on read speech, not supplier voice notes.
-- **Heavy SIE models are slow on this laptop.** Whisper, PaddleOCR-VL and docling are exclusive against the other
-  SIE models inside a 14 GB container cap, so each needs a 10 to 60 second unload pause, and voice, photo and PDF
-  reading runs one at a time. This caused several out-of-memory restarts during development.
-- **Hindi and Hinglish voice clips use a non-commercial voice** (Piper `hi_IN-pratham-medium`, CC BY-NC-SA 4.0).
-  They were not regenerated, because the measured hold-out and demo runs read exactly these files (the read cache is
-  keyed by file hash). They ship as test fixtures under their own licence, not under Apache 2.0 (see
-  [Licences](#licences)).
-- **The demo runs are single runs** with the approval step stubbed; no confidence interval exists for them. The
-  hold-out is one run per scenario, with no significance test.
+- **Heavy SIE models are slow on this laptop:** Whisper, PaddleOCR-VL and docling are exclusive against the other
+  SIE models inside the 14 GB container cap, each needing a 10 to 60 second unload pause, so voice, photo and PDF
+  reading runs one at a time; this caused several out-of-memory restarts during development.
 
 ## Prior art
 
@@ -670,11 +714,6 @@ messy item names with a confidence margin and asks when unsure, computes a compa
 each supplier's language inside the owner's limits, blocks any message whose claims aren't backed by a record, and
 waits for the owner before committing money. We could not try Pactum or the others, so we do not claim ours bargains
 better. Sources and details: [`docs/prior-art.md`](docs/prior-art.md).
-
-## Submission checklist
-
-[`docs/PUBLISH.md`](docs/PUBLISH.md) checks the repo against the brief item by item, and
-[`docs/SUBMISSION.md`](docs/SUBMISSION.md) holds the texts for the submission form.
 
 ## Team
 

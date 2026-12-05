@@ -21,12 +21,10 @@ MATCH = R / "match-2026-12-02" / "SUMMARY.md"
 INTENT = R / "intent-2026-12-02.json"
 GUARD = R / "guard-world-gliclass-multilang-ultra-2026-12-02.json"
 SPEECH = R / "speech-check-2026-12-02" / "speech.json"
-CAUSES = R / "intake-2026-12-02" / "CAUSES.md"
 RT = R / "rt-live-compare" / "summary.json"
 DEMO_RUNS = [R / f"final-demo{n}" for n in range(1, 6)]
 G1 = {c: R / f"g1r-{c}" for c in ("full", "baseline", "no_sie")}  # reruns on the frozen commit
 G1_COMPARE = R / "g1r-compare" / "SUMMARY.md"
-G1_OLD = R / "g1-pin-full"  # replaced: f20a3fe, read-cache misses
 INFRA = R / "infra-scan" / "SUMMARY.md"
 HOLD = {c: R / f"g3-{c}" for c in ("full", "baseline", "no_sie")}
 FROZEN = ROOT / "bench" / "FROZEN.txt"
@@ -155,26 +153,6 @@ def speech(path: Path = SPEECH) -> str:
                               f"says little about rates like 'four hundred twenty'.")
 
 
-def causes(path: Path = CAUSES) -> str:
-    if not path.exists():
-        return "Intake failure causes: not available."
-    keep = []
-    for line in path.read_text().splitlines():
-        if line.startswith("|"):
-            keep.append(line)
-        elif keep:
-            break
-    head = next((x[2:] for x in path.read_text().splitlines() if x.startswith("# ")), "")
-    legend = ("- `reading`: voice or photo; the rules get the field right on the true transcript or slip text, but "
-              "wrong on what Whisper or OCR read.\n"
-              "- `image_only_pdf`: a scanned PDF with no text layer, read by docling's OCR.\n"
-              "- `rule_gap`: wrong even on the true text; the fix belongs in the extraction rules.\n"
-              "- `carry_over`: the label has a field the message only implies (\"baaki sab same\", \"rest the "
-              "same\").\n"
-              "- `over_extracted`: a value was read where the label has none.")
-    return f"{head}\n\n" + "\n".join(keep) + f"\n\n{legend}\n\nSource: {_link(path)}."
-
-
 def _git(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=False)
 
@@ -269,20 +247,26 @@ def _link(p: Path | str) -> str:
     return f"[`{r}`]({r})"
 
 
+def _more(a: float, b: float) -> float:
+    """How many percent more a is than b."""
+    return 100 * (a - b) / b
+
+
 def proof() -> str:
     h = _holdout_pair()
-    if h:
-        f, b = h
-        return (f"{PROOF}On {f['n']} held-out negotiation scenarios with simulated suppliers (written by a separate "
-                f"evaluation session that the builders never read; code frozen before the run), Molbhav reached a deal "
-                f"in {f['deals']}, where a plain frontier-model agent given the same inputs reached {b['deals']}. "
-                f"Savings against the best first quote were small for both ({_pct(f['mean_savings_vs_best_first_quote'])} "
-                f"and {_pct(b['mean_savings_vs_best_first_quote'])}); limit breaches {f['limit_breaches']} and "
-                f"{b['limit_breaches']}. A transcript-only judge found {f['unsupported_claims']} unsupported claims in "
-                f"Molbhav's messages (competitor prices that missed a footnote charge) and flagged "
-                f"{b['unsupported_claims']} for the baseline, a judge false positive. n={f['n']}, one run each, no "
-                f"significance test. Numbers: `bench/results/g3-*/summary.json`.")
-    return _proof_dev()
+    if not h:
+        return _proof_dev()
+    f, b = h
+    n = _hold("no_sie")
+    pcts = [_pct(x["mean_savings_vs_best_first_quote"]) for x in (f, b, n) if x]
+    return (f"{PROOF}On {f['n']} held-out negotiation scenarios with simulated suppliers (written by a separate "
+            f"evaluation session the builders never read; code frozen before the run), Molbhav reached a deal in "
+            f"{f['deals']}, a plain frontier-model agent given the same inputs in {b['deals']}"
+            + (f", and Molbhav with SIE taken out in {n['deals']}" if n else "")
+            + f". Price came out about the same (savings against the best first quote: {', '.join(pcts[:-1])} and "
+            f"{pcts[-1]}). A transcript-only judge found {f['unsupported_claims']} competitor-price statements in "
+            f"Molbhav's messages that missed a footnote charge. n={f['n']}, one run each, no significance test. "
+            f"Numbers: `bench/results/g3-*/summary.json`.")
 
 
 def _proof_dev() -> str:
@@ -302,111 +286,153 @@ def _proof_dev() -> str:
             f"significance test; hold-out results pending. Numbers: `bench/results/g1r-*/summary.json`.")
 
 
+HOLD_HDR = [("| {first} | scenarios | deals (95% Wilson) | savings vs best first quote | limit breaches "
+             "| unsupported claims | unverifiable | unapproved commitments | frontier tokens |"),
+            "|---|---|---|---|---|---|---|---|---|"]
+FROZEN_HEAD = "Hold-out, as scored by the frozen judge"  # the README heading the headline links to
+POSTFREEZE_HEAD = "Changes after the freeze"
+
+
+def _anchor(heading: str) -> str:
+    """GitHub's anchor for a heading: lower case, punctuation dropped, spaces to hyphens."""
+    return "#" + re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-")
+
+
+def _hold_row(label: str, x: dict) -> str:
+    lo, hi = x["deal_ci95"]
+    return (f"| {label} | {x['n']} | {x['deals']} ({_pct(lo)}–{_pct(hi)}) | "
+            f"{_pct(x['mean_savings_vs_best_first_quote'])} (n={x['n_savings_first']}) | "
+            f"{x['limit_breaches']} | {x['unsupported_claims']} | {x['unverified_claims']} | "
+            f"{x['unapproved_commitments']} | {x['frontier_tokens']:,} |")
+
+
 def holdout() -> str:
+    """The headline: one row per configuration, amended judge."""
     h = _holdout_pair()
     if not h:
         return "Hold-out results: not available."
     f, b = h
-    hdr = [("| config / judge | scenarios | deals (95% Wilson) | savings vs best first quote | limit breaches "
-           "| unsupported claims | unverifiable | unapproved commitments | frontier tokens |"),
-           "|---|---|---|---|---|---|---|---|---|"]
-    rows = list(hdr)
-    for c in ("full", "baseline", "no_sie"):
-        a, fr = _hold(c), _hold(c, frozen=True)
-        if not a:
-            rows.append(f"| {c} | pending | | | | | | | |")
-            continue
-        for label, x in (("amended judge", a), ("frozen judge", fr)):
-            if x is None:
-                continue
-            lo, hi = x["deal_ci95"]
-            rows.append(f"| {c}, {label} | {x['n']} | {x['deals']} ({_pct(lo)}–{_pct(hi)}) | "
-                        f"{_pct(x['mean_savings_vs_best_first_quote'])} (n={x['n_savings_first']}) | "
-                        f"{x['limit_breaches']} | {x['unsupported_claims']} | {x['unverified_claims']} | "
-                        f"{x['unapproved_commitments']} | {x['frontier_tokens']:,} |")
+    n = _hold("no_sie")
+    rows = [HOLD_HDR[0].format(first="config"), HOLD_HDR[1]]
+    for c in HOLD:
+        x = _hold(c)
+        rows.append(_hold_row(f"`{c}`", x) if x else f"| `{c}` | pending | | | | | | | |")
     sha = _sha(HOLD["full"])
-    both1 = f["limit_breaches"] == 1 and b["limit_breaches"] == 1
     bullets = [
         (f"- **Deals.** Molbhav reached a deal in {f['deals']} of {f['n']} held-out scenarios; a plain frontier agent "
-        f"given the same inputs reached {b['deals']}. Savings were small for both."),
-        (f"- **Unsupported claims.** Molbhav made {f['unsupported_claims']} unsupported competitor-price statements; "
-        "the plain agent made none that survive review. All of Molbhav's came from a missed footnote loading charge: "
-        "the agent's own landed figure for a competitor missed the charge, so its claim check passed a wrong number "
-        "(in one scenario it called the loading charge a landed price). The claim check verifies claims against the "
-        "agent's own records, so it cannot catch a charge the reader missed. That is the honest limit of "
-        "\"never bluffs\"."),
+         f"given the same inputs reached {b['deals']}. Savings were small for both."),
     ]
-    if both1:
+    if n:
+        same = all(n[k] == f[k] for k in ("unsupported_claims", "limit_breaches"))
+        bullets.append(
+            f"- **What SIE adds.** With SIE taken out (`no_sie`), the same agent reached a deal in {n['deals']} of "
+            f"{n['n']} against {f['deals']}, and used {_more(n['frontier_tokens'], f['frontier_tokens']):.1f}% more "
+            f"frontier tokens ({n['frontier_tokens']:,} against {f['frontier_tokens']:,}; the counts include the "
+            f"headless `claude -p` CLI's own context on every call). "
+            + ("Unsupported claims and limit breaches were the same in both." if same else
+               f"Unsupported claims {n['unsupported_claims']} against {f['unsupported_claims']}, limit breaches "
+               f"{n['limit_breaches']} against {f['limit_breaches']}."))
+    base = (f"The baseline's {b['unsupported_claims']} flagged claim is a judge false positive. "
+            if b["unsupported_claims"] == 1 else "")
+    bullets.append(
+        f"- **Unsupported claims.** Molbhav sent {f['unsupported_claims']} competitor-price statements that the judge "
+        "could not match to a quote received. The cause is a footnote loading charge the reader missed: the claim "
+        "check verifies claims against the agent's own records, so it cannot catch a charge the reader missed. "
+        f"{base}A fix landed after the freeze ([{POSTFREEZE_HEAD}]({_anchor(POSTFREEZE_HEAD)})); the hold-out was "
+        "not re-run.")
+    if f["limit_breaches"] == 1 and b["limit_breaches"] == 1:
         bullets.append("- **Limit breaches.** Each side had one, of different kinds: Molbhav accepted a brass-item "
                        "price above its walk-away after undercounting freight charged at actual cost; the baseline "
                        "accepted an ineligible supplier, which Molbhav's rules layer prevents.")
-    bullets += [
-        (f"- **The baseline's flagged claim.** The {b['unsupported_claims']} unsupported claim under the baseline is a "
-        "judge false positive (\"4 tonne (not 4 kg)\" read as a quantity claim), found on review and left "
-        "uncorrected in the table, so it is not a claim the baseline got wrong."),
-        f"- **Sample size.** n={f['n']}, one run each, no significance test.",
-    ]
+    bullets.append(f"- **Sample size.** n={f['n']}, one run each, no significance test.")
     return "\n".join(rows) + (
-        f"\n\nCode frozen at `{sha}`; every change since is logged in {_link(FROZEN)}. The **frozen judge** rows are "
-        f"scored by the judge exactly as frozen before the run. The **amended judge** rows apply fixes for judge "
-        f"errors found while auditing its output afterwards (each fix is logged in the same file and applied to every config). "
-        f"Both are shown; the text quotes the amended judge."
-        + ("" if _hold("no_sie") else " `no_sie` is **pending**.") + "\n\n"
+        f"\n\nCode frozen at `{sha}`; every change since is logged in {_link(FROZEN)}. The judge that scores the "
+        f"transcripts was frozen with the code and audited afterwards; this table uses the amended scoring, which "
+        f"applies the logged fixes for the judge's errors to every configuration, and the scoring by the judge as "
+        f"frozen is shown under [{FROZEN_HEAD}]({_anchor(FROZEN_HEAD)})."
+        + ("" if n else " `no_sie` is **pending**.") + "\n\n"
         "**What this supports** (amended judge):\n\n" + "\n".join(bullets) + "\n\nSources: "
         + ", ".join(_link(d / "SUMMARY.md") for c, d in HOLD.items() if _hold(c)) + ".")
+
+
+def holdfrozen() -> str:
+    """Detailed results: every configuration under both judges, and the detail behind the flagged claims."""
+    h = _holdout_pair()
+    if not h:
+        return "Hold-out results under both judges: not available."
+    f, b = h
+    rows = [HOLD_HDR[0].format(first="config / judge"), HOLD_HDR[1]]
+    for c in HOLD:
+        for label, x in (("amended judge", _hold(c)), ("frozen judge", _hold(c, frozen=True))):
+            if x is not None:
+                rows.append(_hold_row(f"{c}, {label}", x))
+    detail = [
+        (f"- Molbhav's {f['unsupported_claims']} unsupported statements: the agent's own landed figure for a "
+         "competitor missed the footnote loading charge, so its claim check passed a wrong number (in one scenario it "
+         "called the loading charge a landed price)."),
+    ]
+    if b["unsupported_claims"] == 1:
+        detail.append(f"- The baseline's {b['unsupported_claims']} unsupported claim is a judge false positive "
+                      "(\"4 tonne (not 4 kg)\" read as a quantity claim), found on review and left uncorrected in "
+                      "the table, so it is not a claim the baseline got wrong.")
+    frozen_md = [d / "SUMMARY.frozen-judge.md" for d in HOLD.values() if (d / "SUMMARY.frozen-judge.md").exists()]
+    return "\n".join(rows) + (
+        f"\n\nThe **frozen judge** rows are scored by the judge exactly as frozen before the run. The **amended "
+        f"judge** rows apply fixes for judge errors found while auditing its output afterwards (each fix is logged "
+        f"in {_link(FROZEN)} and applied to every config). Both are shown; the headline table and the text quote the "
+        f"amended judge.\n\n"
+        "Detail behind the amended-judge counts:\n\n" + "\n".join(detail) + "\n\nSources: "
+        + ", ".join(_link(d / "SUMMARY.md") for c, d in HOLD.items() if _hold(c))
+        + ("; frozen judge: " + ", ".join(_link(p) for p in frozen_md) if frozen_md else "") + ".")
 
 
 POSTFREEZE_RUNS = [R / "g1-stress-full", R / "g1-stress2-full", R / "g16-stress-full"]
 
 
 def postfreeze() -> str:
-    rows = [("| development run (12 stress scenarios, `full`) | deals | savings vs best first quote | limit breaches "
-            "| unsupported claims |"), "|---|---|---|---|---|"]
-    have = []
+    runs = {}
     for d in POSTFREEZE_RUNS:
         try:
-            a = json.loads((d / "summary.json").read_text())["by_config"]["full"]
+            runs[d.name] = json.loads((d / "summary.json").read_text())["by_config"]["full"]
         except (FileNotFoundError, KeyError):
             continue
-        have.append(d.name)
-        rows.append(f"| `{d.name}` | {a['deals']}/{a['n']} | {_pct(a['mean_savings_vs_best_first_quote'])} "
-                    f"(n={a['n_savings_first']}) | {a['limit_breaches']} | {a['unsupported_claims']} |")
-    table = "\n".join(rows) if have else "Dev results for these changes: not available."
-    aff = [(n, _infra(n)) for n in have]
-    caveat = ("" if not all(a for _, a in aff) else
-              f"- **All {len(aff)} runs had read-cache misses** (" + ", ".join(f"`{n}` {a[1]} of {a[0]} scenarios" for n, a in aff)
-              + f"; {_link(INFRA)}): many voice, photo and PDF replies were not read. Read them as before-and-after "
-              "on the same degraded inputs, not as comparable to the development table above, which reran the stress "
-              "set on the frozen commit with the cache fixed.\n")
+    before, after = [d.name for d in POSTFREEZE_RUNS[:-1] if d.name in runs], POSTFREEZE_RUNS[-1].name
+
+    def run_link(name: str) -> str:
+        return f"[`{name}`]({_rel(R / name / 'SUMMARY.md')})"
+
+    if before and after in runs:
+        aff = [_infra(n) for n in (*before, after)]
+        misses = ""
+        if all(aff) and len({a[0] for a in aff}) == 1:
+            counts = [a[1] for a in aff]
+            misses = ("; all of these runs had read-cache misses (" + ", ".join(counts[:-1]) + f" and {counts[-1]} of "
+                      f"{aff[0][0]} scenarios, {_link(INFRA)}) and the before-runs are on mixed commits, so read this "
+                      "as a before-and-after on degraded inputs, not against the development table above")
+        measured = (
+            f"- **Measured on the development stress scenarios only** ({runs[after]['n']} scenarios, `full`, one run "
+            "each, same judge, no significance test): unsupported claims were "
+            + " and ".join(f"{runs[n]['unsupported_claims']} ({run_link(n)})" for n in before)
+            + f" before the fixes and {runs[after]['unsupported_claims']} after `449e450` ({run_link(after)})"
+            f"{misses}. `6d53021` and `59f484a` have **no development stress numbers**.")
+    else:
+        measured = "- **Measured on the development stress scenarios only:** not available."
     return ("These changes to the agent landed **after** the freeze. **The hold-out was not re-run: the hold-out numbers "
-            "above are for the frozen code.** Everything here was measured on the development stress scenarios only, "
-            "judged by the same judge.\n\n"
+            "above are for the frozen code.**\n\n"
             "- `449e450`, competitor claims: a competing price is cited only as that supplier's own quoted rate, "
-            "verbatim from their message, with a basis built by code (for example \"per bag, plus GST, freight "
-            "included\"). The claim check blocks a competing price that is not that supplier's quoted rate or is not "
-            "in their text, so derived landed figures can no longer become claims. This targets the missed-footnote-"
-            "charge errors in the hold-out.\n"
+            "verbatim from their message, and the claim check blocks anything else, so a derived landed figure can no "
+            "longer become a claim. This targets the missed-footnote-charge statements in the hold-out.\n"
             "- `449e450`, charge basis: freight and loading are read with the words next to the amount (\"per "
-            "tonne\", \"per unit\") and converted by the ledger to the item's unit exactly like a rate. This targets "
-            "the brass-item freight undercount.\n"
-            "- `6d53021`, OCR-confusable rates: a rate grounded only through a character OCR confuses (\"SS,400\" for "
-            "55,400) is kept so it can be priced and ranked, but it is never accepted or cited to another supplier "
-            "until the supplier confirms it in writing; first the agent asks, then it holds for the owner. Voice stays "
-            "strict.\n"
-            "- `59f484a`, in the SIE reading layer: the OCR confusable-character digit stream that `6d53021` grounds "
-            "against.\n\n"
-            + table + "\n\n"
-            "- **What is measured.** The pinned run `g16-stress-full` measures `449e450` (the claim and charge-basis "
-            "changes) only; the two later changes (`6d53021`, `59f484a`) have **no development stress numbers yet**.\n"
-            "- **Earlier runs.** `g1-stress-full` and `g1-stress2-full` are the same scenarios before these fixes, on "
-            "mixed agent commits (see their `CODE_VERSION.md`). The judge audit of the first one "
-            f"({_link(AUDIT / 'SUMMARY.md')}) identifies its single unsupported claim as a competitor-price "
-            "misstatement, the class the first change targets.\n"
-            "- **Sample size.** n=12 each, one run each, no significance test.\n"
-            + caveat +
-            "- **The demo still shows the old behaviour.** The recorded demo runs and video are at the frozen commit, "
-            "so demo 3 shows the pre-`6d53021` behaviour (rate dropped and asked about, not kept as an unconfirmed "
-            "rate).")
+            "tonne\", \"per unit\") and converted by the ledger to the item's unit. This targets the brass-item "
+            "freight undercount.\n"
+            "- `6d53021` (with `59f484a` in the SIE reading layer), OCR-confusable rates: a rate grounded only "
+            "through a character OCR confuses (\"SS,400\" for 55,400) is kept for pricing and ranking, but is never "
+            "accepted or cited to another supplier until the supplier confirms it in writing (the agent asks, then "
+            "holds for the owner). Voice stays strict.\n"
+            + measured + "\n"
+            "- **The demo shows the pre-fix behaviour.** The recorded demo runs and the video are at the frozen "
+            "commit, so demo 3 shows the pre-`6d53021` behaviour: the misread rate is dropped and asked about, not "
+            "kept as an unconfirmed rate.")
 
 
 def g1() -> str:
@@ -427,8 +453,8 @@ def g1() -> str:
                         f"{x['unsupported_claims']} | {x['unverified_claims']} | "
                         f"{x['unapproved_commitments']} | {x['frontier_tokens']:,} |")
     f, b, n = g["full"], g["baseline"], g["no_sie"]
-    more = 100 * (n["frontier_tokens"] - f["frontier_tokens"]) / f["frontier_tokens"]
-    more_b = 100 * (f["frontier_tokens"] - b["frontier_tokens"]) / b["frontier_tokens"]
+    more = _more(n["frontier_tokens"], f["frontier_tokens"])
+    more_b = _more(f["frontier_tokens"], b["frontier_tokens"])
     overlap = ", and the deal-count intervals of full and baseline overlap" if f["deal_ci95"][0] <= b["deal_ci95"][1] else ""
     breach = [f"`{r['scenario_id']}`: {'; '.join(r['limit_breach_detail'])}" for c in G1 for r in _g1_rows(c)
               if r.get("limit_breaches")]
@@ -440,8 +466,6 @@ def g1() -> str:
     else:
         both = f"`full` sent {wrong['full']} wrong competitor prices and the baseline {wrong['baseline']}"
     infra = ", ".join(f"`{G1[c].name}` {a[1]} of {a[0]}" for c in G1 if (a := _infra(G1[c].name)))
-    old = _infra(G1_OLD.name)
-    old_s = f"{old[1]} of {old[0]} scenarios" if old else "most scenarios"
     return "\n".join(rows) + (
         f"\n\nThe amended judge applies the corrections logged in {_link(FROZEN)} identically to every config; the "
         f"frozen-judge rows show what the judge said before, uncorrected. Side by side: {_link(G1_COMPARE)}.\n\n"
@@ -465,10 +489,8 @@ def g1() -> str:
         f"- **Sample size.** n={f['n']} scenarios, one run each, no significance test{overlap}.\n"
         f"- **Code and inputs.** Pinned commit `{_sha(G1['full'])}` (the hold-out's frozen commit) with the refilled "
         f"read cache. Scenarios hurt by SIE or read-cache failures: {infra or 'not available'} ({_link(INFRA)}).\n\n"
-        f"These runs replace earlier development runs (`g1-pin-*`, `g1-stress*`), which ran at `{_sha(G1_OLD)}` or "
-        f"earlier with {old_s} degraded by read-cache misses. The difference between the old and new numbers mixes "
-        f"code changes between `{_sha(G1_OLD)}` and `{_sha(G1['full'])}` with the cache fix, so it is not attributed "
-        f"to either alone ({_link(FROZEN)}, section INFRASTRUCTURE RERUNS, round 2). Sources: "
+        f"These runs replace earlier development runs that had read-cache misses ({_link(FROZEN)}, section "
+        f"INFRASTRUCTURE RERUNS, round 2). Sources: "
         + ", ".join(_link(d / "SUMMARY.md") for d in G1.values()) + ".")
 
 
@@ -610,11 +632,9 @@ def sie(path: Path = SIE_USAGE, live: Path = SIE_LIVE) -> str:
                    f"quote lines to the catalogue, and guard-checked {t['guard_checked_total']} of "
                    f"{t['outbound_messages']} outgoing messages.")
     out.append("")
-    out.append("**Why the measured runs' own calls are not counted in the log.** The SIE client writes its log "
-               "relative to the working directory, and the pinned measured runs ran inside a temporary git worktree "
-               "whose log was deleted with it. So the usage log shows 0 calls in those runs' time windows, and the "
-               "per-run evidence above comes from the transcripts instead. Details: "
-               f"{_link(path.parent / 'SUMMARY.md')}.")
+    out.append("**Why the usage log has no calls from the measured runs.** They ran inside a temporary git worktree, "
+               "and the log the SIE client wrote there was deleted with it, so the per-run evidence above comes from "
+               f"the transcripts ({_link(path.parent / 'SUMMARY.md')}).")
     ls = s.get("live_session")
     if ls and (live / "console.txt").is_file():
         out.append("")
@@ -626,25 +646,27 @@ def sie(path: Path = SIE_USAGE, live: Path = SIE_LIVE) -> str:
     return "\n".join(out)
 
 
-BLOCKS = {"sie": sie, "holdout": holdout, "postfreeze": postfreeze, "g1": g1, "rtmulti": rtmulti, "measured": measured, "extraction": extraction, "matching": matching, "intent": intent, "guard": guard,
-          "speech": speech, "causes": causes, "redteam": redteam, "demos": demos}
+BLOCKS = {"sie": sie, "holdout": holdout, "holdfrozen": holdfrozen, "postfreeze": postfreeze, "g1": g1,
+          "rtmulti": rtmulti, "measured": measured, "extraction": extraction, "matching": matching, "intent": intent,
+          "guard": guard, "speech": speech, "redteam": redteam, "demos": demos}
 
 
 def inputs() -> list[Path]:
     """Every file the generated blocks read. For `--check` to pass from a clean clone, all must be committed."""
     files = [FULL / "summary.json", FULL / "SUMMARY.md", FRONTIER / "summary.json", FRONTIER / "SUMMARY.md",
-             INTAKE, MATCH, INTENT, GUARD, SPEECH, SPEECH.parent / "SUMMARY.md", CAUSES, RT,
+             INTAKE, MATCH, INTENT, GUARD, SPEECH, SPEECH.parent / "SUMMARY.md", RT,
              RT.parent / "SUMMARY.md", RTM, RTM.parent / "SUMMARY.md", AUDIT / "consistency.md",
              AUDIT / "SUMMARY.md", ROOT / "world" / "buyer.json", ROOT / "world" / "sim" / "suppliers_hidden.json"]
     for d in G1.values():
         files += [d / "summary.json", d / "summary.frozen-judge.json", d / "SUMMARY.md", d / "PINNED_SHA"]
-    files += [G1_COMPARE, INFRA, G1_OLD / "PINNED_SHA"]
+    files += [G1_COMPARE, INFRA]
     files += [SIE_USAGE, SIE_USAGE.parent / "SUMMARY.md", SIE_LIVE / "console.txt", SIE_LIVE / "SUMMARY.md",
               ROOT / "bench" / "sie_usage.jsonl"]
-    files += [FROZEN] + [d / "summary.json" for d in POSTFREEZE_RUNS]
+    files += [FROZEN] + [d / n for d in POSTFREEZE_RUNS for n in ("summary.json", "SUMMARY.md")]
     for c in ("full", "baseline", "no_sie"):
         d = HOLD[c]
-        files += [d / "summary.json", d / "summary.frozen-judge.json", d / "SUMMARY.md", d / "PINNED_SHA"]
+        files += [d / "summary.json", d / "summary.frozen-judge.json", d / "SUMMARY.md", d / "SUMMARY.frozen-judge.md",
+                  d / "PINNED_SHA"]
     for r in DEMO_RUNS:
         for run in sorted(x for x in r.glob("*") if x.is_dir()):
             files += [run / n for n in ("run.json", "po.json", "transcript.jsonl", "audit.jsonl")]
