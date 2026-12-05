@@ -13,7 +13,7 @@ their own, listed file by file below.
   "English TTS: LibriTTS-R via Piper, CC BY 4.0" (https://www.openslr.org/141/).
 - The clips are **not regenerated** under a more permissive voice because frozen measured runs
   (hold-out and demo) read them through a cache keyed by file hash; new audio would invalidate
-  those results (decision of 2026-12-03 22:30, `coord/DECISIONS.md`).
+  those results (decision of 2026-12-03).
 
 "Hinglish" clips are the Hindi voice reading Hinglish written in Devanagari. "sha256" is the
 first 12 hex digits of the file's hash.

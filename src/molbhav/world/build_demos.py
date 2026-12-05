@@ -1,4 +1,4 @@
-"""Build the five demo scenarios (coord/PLAN.md) under world/scenarios/demo{1..5}-*.
+"""Build the five demo scenarios under world/scenarios/demo{1..5}-*.
 
 Run after build_v0 and build_inputs:  uv run --group world python -m molbhav.world.build_demos
 Each scenario holds the owner's requirement, the scripted first replies (copied from s00 or newly
