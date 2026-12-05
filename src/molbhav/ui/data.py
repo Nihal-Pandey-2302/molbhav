@@ -164,7 +164,21 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
     table = _latest(table, pos)
     return {"run": {k: run[k] for k in ("run_id", "scenario_id", "config")},
             "threads": list(threads.values()), "table": table, "inbox": inbox,
-            "audit": audit, "blocked": blocked, "decisions": decisions}
+            "audit": audit, "blocked": blocked, "decisions": decisions,
+            "sie": sie_activity(msgs, quotes, run_dir)}
+
+
+def sie_activity(msgs: list[dict], quotes: list[tuple[dict, str]], run_dir: Path | None) -> dict:
+    """What SIE did in this run: messages read by an SIE reader, replies intent-scored, quote lines
+    match-scored, outgoing messages guard-checked. From the run's transcript.jsonl once the run has finished
+    (run.json beside it), the same file eval's sie-usage report counts; while a run is live, from the store."""
+    from molbhav.ui.demo import _jl, sie_counts
+
+    tr_path = run_dir / "transcript.jsonl" if run_dir else None
+    if tr_path and tr_path.exists() and (run_dir / "run.json").exists():
+        return sie_counts(_jl(tr_path)) | {"source": "transcript.jsonl"}
+    tr = [_body(r) | {"dir": r["direction"]} for r in msgs] + [q | {"dir": "quote"} for q, _ in quotes]
+    return sie_counts(tr) | {"source": "store"}
 
 
 def _latest(table: list[dict], pos: list[dict]) -> list[dict]:

@@ -6,6 +6,11 @@ satisfy them, or a run folder is missing, the caption becomes a visible `[MISSIN
 `[UNMET ...]` line and the build exits 1, so the video can't claim something the run didn't do.
 The build also checks the brief's coverage: five cases, three input formats, two languages, and
 the tags matched / asks / held / final.
+
+A scene may also carry `sie_captions`: a second caption line (green, at the bottom of the caption bar) naming the
+SIE model doing each step, with counts from the same run folder (`n_read_<reader>`, `n_intent`, `n_match`,
+`n_guard`). A `kind: "sie"` scene shows a recorded live SIE session (`source`, a console.txt); the build fails if
+that file is missing.
 """
 
 from __future__ import annotations
@@ -14,7 +19,7 @@ import json
 import re
 from pathlib import Path
 
-MAX_SECONDS = 240
+MAX_SECONDS = 300
 BRIEF_TAGS = ("matched", "asks", "held", "final")
 CMP = re.compile(r"^(\w+)(>=|==|<=)(\d+)$")
 
@@ -64,7 +69,29 @@ def facts(folder: Path) -> dict | None:
         "po_status": po["status"] if po else "[MISSING po]",
         "deal": run.get("deal"),
         "approval": run.get("approvals_requested", 0),
+        **sie_counts(tr),
     }
+
+
+SIE_READERS = ("sie_whisper", "sie_ocr", "sie_docling")
+
+
+def sie_counts(tr: list[dict]) -> dict:
+    """What SIE did in a run, from its transcript (same rules as eval's sie-usage report): inbound messages read
+    by an SIE reader, replies whose intent an SIE model scored, quote lines with a match score, and outgoing
+    messages with a guard verdict from an SIE model."""
+    inbound = [m for m in tr if m.get("dir") == "in"]
+    quotes = [m for m in tr if m.get("dir") == "quote"]
+    out = [m for m in tr if m.get("dir") == "out"]
+    c = {f"n_read_{r.removeprefix('sie_')}": sum(m.get("read_by") == r for m in inbound) for r in SIE_READERS}
+    c["n_read"] = sum(c.values())
+    c["n_in"] = len(inbound)
+    c["n_intent"] = sum(m.get("intent_score") is not None for m in inbound)
+    c["n_quotes"] = len(quotes)
+    c["n_match"] = sum(m.get("match_score") is not None for m in quotes)
+    c["n_out"] = len(out)
+    c["n_guard"] = sum(bool(m.get("guard_model")) and m.get("guard_score") is not None for m in out)
+    return c
 
 
 def check(expect: list[str], f: dict) -> list[str]:
@@ -112,7 +139,7 @@ def build(storyboard: Path, out: Path, *, strict: bool = True) -> int:
         summary = {"run_id": "+".join(x.get("run_id", "?") for x in parts),
                    "by_config": {c: v for x in parts for c, v in (x.get("by_config") or {}).items()}}
     out.mkdir(parents=True, exist_ok=True)
-    cues, t, problems, plan = [], 0.0, [], ["# Recording plan\n"]
+    cues, sie_cues, t, problems, plan = [], [], 0.0, [], ["# Recording plan\n"]
     kinds: set[str] = set()
     langs: set[str] = set()
     tags: set[str] = set()
@@ -141,6 +168,11 @@ def build(storyboard: Path, out: Path, *, strict: bool = True) -> int:
             if f is None:
                 note = "[MISSING summary.json]"
             plan.append(f"- **{sc['id']}** ({sc['seconds']}s): show the SUMMARY.md of {sb.get('summary')}")
+        elif sc["kind"] == "sie":
+            src = Path(sc.get("source", ""))
+            if not src.is_file():
+                note = f"[MISSING SIE session {src}]"
+            plan.append(f"- **{sc['id']}** ({sc['seconds']}s): live SIE session from {src}, revealed step by step")
         else:
             plan.append(f"- **{sc['id']}** ({sc['seconds']}s): title card")
         if note:
@@ -150,6 +182,13 @@ def build(storyboard: Path, out: Path, *, strict: bool = True) -> int:
         for i, tpl in enumerate(texts):
             text = f"{note} {tpl}" if note else tpl.format_map(_Safe(f or {}))
             cues.append((t + i * step, t + (i + 1) * step, text))
+        sie_texts = sc.get("sie_captions") or []
+        for i, tpl in enumerate(sie_texts):
+            sstep = sc["seconds"] / len(sie_texts)
+            text = tpl.format_map(_Safe(f or {}))
+            if "[MISSING" in text:
+                problems.append(f"{sc['id']}: SIE caption {text!r}")
+            sie_cues.append((t + i * sstep, t + (i + 1) * sstep, text))
         t += sc["seconds"]
     if cases < 5:
         problems.append(f"only {cases} of 5 cases are present and meet their expectations")
@@ -164,6 +203,8 @@ def build(storyboard: Path, out: Path, *, strict: bool = True) -> int:
         "WEBVTT\n\n" + "\n".join(f"{_ts(a, '.')} --> {_ts(b, '.')}\n{x}\n" for a, b, x in cues))
     (out / "captions.srt").write_text(
         "\n".join(f"{i}\n{_ts(a, ',')} --> {_ts(b, ',')}\n{x}\n" for i, (a, b, x) in enumerate(cues, 1)))
+    (out / "captions-sie.srt").write_text(
+        "\n".join(f"{i}\n{_ts(a, ',')} --> {_ts(b, ',')}\n{x}\n" for i, (a, b, x) in enumerate(sie_cues, 1)))
     (out / "plan.md").write_text("\n".join(plan) + "\n")
     (out / "problems.txt").write_text("\n".join(problems) + "\n")
     print(f"{total}s of captions in {out}; formats {sorted(kinds)}, languages {sorted(langs)}; "

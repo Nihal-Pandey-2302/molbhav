@@ -4,13 +4,14 @@
 <style>
 :root{--bg:#0b141a;--panel:#111b21;--in:#202c33;--out:#005c4b;--tx:#e9edef;--mut:#8696a0;--ok:#25d366;--bad:#f15c6d;--warn:#e9b44c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif;height:100vh;display:grid;grid-template-columns:1.2fr 1.1fr .9fr;grid-template-rows:auto 1fr}
-header{grid-column:1/4;padding:.5rem 1rem;background:var(--panel);display:flex;gap:1rem;align-items:center}
+header{grid-column:1/4;padding:.5rem 1rem;background:var(--panel);display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center}
 section{overflow:auto;padding:.75rem;border-right:1px solid #222d34}h2{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:.2rem 0 .6rem}
 .thread{margin-bottom:1.2rem}.thread h3{margin:.2rem 0;font-size:14px}.pill{font-size:11px;padding:.05rem .45rem;border-radius:1rem;background:#2a3942;color:var(--mut)}
 .b{max-width:85%;padding:.4rem .6rem;margin:.25rem 0;border-radius:.5rem;background:var(--in);word-wrap:anywhere}.b.out{margin-left:auto;background:var(--out)}
 .meta{font-size:11px;color:var(--mut)}.chip{display:inline-block;margin:.15rem .2rem 0 0;padding:.05rem .4rem;border-radius:.3rem;background:#182229;border:1px solid #2a3942;font-size:12px}
 .blocked{border-color:var(--bad);color:var(--bad)}.low{color:var(--warn)}img.m{max-width:100%;max-height:340px;object-fit:contain;border-radius:.3rem;cursor:zoom-in;display:block;background:#0b141a}
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}#zoom img{max-width:96vw;max-height:96vh}
+.sie-tag{color:var(--ok);font-weight:600}#siebar{font-size:12px;color:var(--mut)}#siebar b{color:var(--ok)}
 .rd{margin-top:.3rem;padding:.3rem .4rem;border-left:3px solid #2a3942;font-size:12px;color:var(--mut)}.rd b{color:var(--tx)}.rd .sie{white-space:pre-wrap}.nr{color:var(--warn)}
 table{border-collapse:collapse;width:100%}td,th{border:1px solid #2a3942;padding:.3rem .45rem;text-align:right}th:first-child,td:first-child{text-align:left}
 td.c{cursor:pointer}td.best{outline:2px solid var(--ok)}td.na{color:var(--warn);text-align:left}
@@ -20,7 +21,7 @@ button{background:#2a3942;color:var(--tx);border:0;border-radius:.3rem;padding:.
 input.say{width:100%;margin-top:.3rem;background:#2a3942;border:0;color:var(--tx);padding:.4rem;border-radius:.3rem}select{background:#2a3942;color:var(--tx);border:0;padding:.2rem}
 </style></head><body>
 <div id="zoom"></div>
-<header><b>Molbhav · मोल-भाव</b><select id="run"></select><span class="meta" id="rinfo"></span></header>
+<header><b>Molbhav · मोल-भाव</b><select id="run"></select><span class="meta" id="rinfo"></span><span id="siebar"></span></header>
 <section id="left"></section><section id="mid"></section><section id="right"></section>
 <script>window.MOLBHAV_STATIC="Recorded runs on the frozen commit d1aac41; simulated suppliers; the live agent runs locally (see README)"</script>
 <script>
@@ -36,13 +37,18 @@ function media(m){if(!m.raw_path)return null;const u=STATIC?m.media_url:'/media?
  if(m.kind==='voice')return el('audio',{controls:'',src:u});
  if(m.kind==='photo')return el('img',{class:'m',src:u,alt:'photo',title:'click to enlarge',onclick:()=>{const z=$('#zoom');z.replaceChildren(el('img',{src:u}));z.style.display='flex';z.onclick=()=>{z.style.display='none'}}});
  if(m.kind==='pdf')return el('a',{href:u,target:'_blank'},'open PDF');return null}
-const LBL={sie_whisper:'SIE Whisper transcript',sie_ocr:'SIE OCR text',sie_docling:'SIE docling text',as_is:'text as sent',frontier:'frontier reading',human:'typed by a person'};
+// The SIE model behind each reader (src/molbhav/intake/read.py WHISPER, PADDLE, DOCLING); a message's own read_model wins.
+const SIE_MODEL={sie_whisper:'openai/whisper-large-v3-turbo',sie_ocr:'PaddlePaddle/PaddleOCR-VL-1.5',sie_docling:'docling'};
+const SIE_INTENT='knowledgator/gliclass-multilang-ultra',MATCH='BAAI/bge-m3 + BAAI/bge-reranker-v2-m3';
+const LBL={sie_whisper:'transcript',sie_ocr:'OCR text',sie_docling:'text',as_is:'text as sent',frontier:'frontier reading',human:'typed by a person'};
+const sieModel=(m)=>m.read_model||SIE_MODEL[m.read_by];
+function readLabel(m){const sm=sieModel(m);return sm?el('span',{},el('span',{class:'sie-tag'},'SIE · '+sm),' '+LBL[m.read_by]):(LBL[m.read_by]||m.read_by||'reader')}
 const NAMES={rate:'rate',rate_unit:'per',qty:'qty',qty_unit:'unit',gst_included:'GST in rate',gst_rate:'GST rate',freight:'freight',freight_amount:'freight ₹',loading_amount:'loading ₹',advance_pct:'advance %',credit_days:'credit days',delivery_date:'delivery',valid_until:'valid until'};
 function fieldsLine(t){const parts=[];for(const u of t.unverified||[])parts.push(el('span',{class:'nr'},(NAMES[u]||u)+' read but not confirmed in the text, dropped'));for(const[k,n]of Object.entries(NAMES)){const v=t[k];if(v!==null&&v!==undefined)parts.push(n+' '+v)}
  return el('div',{},el('b',{},t.raw_item||'(no item)'),' → ',t.sku||'UNMATCHED',t.match_score!=null?' ('+Number(t.match_score).toFixed(2)+')':'',' · ',parts.length?parts.flatMap((p,i)=>i?[', ',p]:[p]):el('span',{class:'nr'},'no rate or terms read, so the agent asks'))}
 function readBox(m){const d=el('div',{class:'rd'});
  if(m.read_error)d.append(el('div',{class:'nr'},'Could not be read: '+m.read_error+'. Nothing was guessed; the agent asks the supplier to write it.'));
- if(m.kind!=='text'&&m.text)d.append(el('div',{},el('b',{},LBL[m.read_by]||m.read_by||'reader'),': '),el('div',{class:'sie'},m.text));
+ if(m.kind!=='text'&&m.text)d.append(el('div',{},el('b',{},readLabel(m)),': '),el('div',{class:'sie'},m.text));
  const by=[...new Set((m.typed_fields||[]).map(t=>t.extracted_by))];
  if(by.length){const how=by.includes('frontier')?(m.kind==='photo'?'frontier model (given the image and the OCR text)':'frontier model (given the text above)'):by.join(', ');
   d.append(el('div',{},el('b',{},'Fields read by '+how+':')));for(const t of m.typed_fields)d.append(fieldsLine(t));
@@ -52,9 +58,9 @@ function readBox(m){const d=el('div',{class:'rd'});
 function bubble(m){const out=m.direction==='out';const b=el('div',{class:'b'+(out?' out':'')});
  const md=media(m);if(md)b.append(md);
  b.append(el('div',{},out?m.text:(m.text||m.raw_text||'')));
- if(out){b.append(el('div',{class:'meta'},`${m.purpose} · ${m.lang} · claim check ${m.claim_check_ok} · guard ${m.guard_verdict||'n/a'}`))}
+ if(out){b.append(el('div',{class:'meta'},`${m.purpose} · ${m.lang} · claim check ${m.claim_check_ok} · `,m.guard_model?el('span',{class:'sie-tag'},`SIE guard · ${m.guard_model}: ${m.guard_verdict}`):`guard ${m.guard_verdict||'n/a'}`))}
  else{const lowc=m.read_confidence!=null&&m.read_confidence<0.8;
-  b.append(el('div',{class:'meta'},`${m.kind} · ${m.read_by?'read by '+m.read_by:'not read'}${m.read_confidence!=null?' ('+m.read_confidence+')':''} · ${m.lang||'?'} · intent ${m.intent||'?'}`));
+  b.append(el('div',{class:'meta'},`${m.kind} · ${sieModel(m)?'read by SIE · '+sieModel(m):m.read_by?'read by '+m.read_by:'not read'}${m.read_confidence!=null?' ('+m.read_confidence+')':''} · ${m.lang||'?'} · intent ${m.intent||'?'}${m.intent_score!=null?' (SIE · '+SIE_INTENT.split('/')[1]+' '+Number(m.intent_score).toFixed(2)+')':''}`));
   b.append(readBox(m))}
  return b}
 function left(v){const s=$('#left');s.replaceChildren(el('h2',{},'Supplier threads'));
@@ -73,7 +79,7 @@ function mid(v){const s=$('#mid');s.replaceChildren(el('h2',{},'Landed cost per 
   tb.append(el('tr',{},el('td',{},sku),cells.map((c,i)=>{if(!c)return el('td',{},'—');const l=c.landed;
    if(!l||!l.complete)return el('td',{class:'na',onclick:()=>{trail=c;mid(v)}},'needs: '+(l?l.missing.join(', '):'match'));
    return el('td',{class:'c'+(l.total===best?' best':''),onclick:()=>{trail=c;mid(v)}},inr(l.total)+' /'+l.unit,c.first_total!=null&&c.first_total!==l.total?el('div',{class:'meta'},'first quote '+inr(c.first_total)):'',c.accepted?el('div',{class:'meta'},'accepted offer'):'')})))}
- s.append(tb);for(const r of v.table.filter(r=>!r.sku))s.append(el('div',{class:'meta low'},`Unmatched: "${r.raw_item}" (${r.supplier_id}) — agent asks instead of guessing`));
+ s.append(tb,el('div',{class:'meta'},'Supplier item names matched to the catalogue by ',el('span',{class:'sie-tag'},'SIE · '+MATCH),' (score in brackets in each thread; a small margin means the agent asks)'));for(const r of v.table.filter(r=>!r.sku))s.append(el('div',{class:'meta low'},`Unmatched: "${r.raw_item}" (${r.supplier_id}) — agent asks instead of guessing`));
  if(trail){const l=trail.landed;s.append(el('h2',{},'Formula trail · '+trail.supplier_id),el('pre',{},l?l.trail.join('\n')+(l.missing.length?'\nMISSING: '+l.missing.join(', '):''):'No match, so no cost computed.'))}}
 function right(v){const s=$('#right');s.replaceChildren(el('h2',{},'Owner approvals'));
  if(!v.inbox.length)s.append(el('div',{class:'meta'},'Nothing waiting.'));
@@ -92,7 +98,12 @@ function right(v){const s=$('#right');s.replaceChildren(el('h2',{},'Owner approv
  s.append(el('h2',{},'Audit (denied calls)'));for(const a of v.audit.filter(a=>a.policy!=='allow'))s.append(el('div',{class:'meta'},`${a.tool}: ${a.policy} — ${a.policy_reason}`))}
 async function load(){if(!run)return;const v=await (await fetch(API.view(run))).json();
  const k=JSON.stringify(v);if(k===last)return;last=k;if(v.error){$('#rinfo').textContent=v.error;return}
- $('#rinfo').textContent=`${v.run.scenario_id} · config ${v.run.config}`;left(v);mid(v);right(v)}
+ $('#rinfo').textContent=`${v.run.scenario_id} · config ${v.run.config}`;siebar(v.sie);left(v);mid(v);right(v)}
+// SIE in this run: counted from the run's transcript (or the store while it is live), never typed in.
+function siebar(s){const b=$('#siebar');if(!s){b.replaceChildren();return}
+ const by=[['whisper','Whisper'],['ocr','PaddleOCR-VL'],['docling','docling']].filter(([k])=>s['n_read_'+k]).map(([k,n])=>n+' '+s['n_read_'+k]).join(', ');
+ b.replaceChildren(el('b',{},'SIE in this run: '),`${s.n_read} of ${s.n_in} replies read by an SIE reader${by?' ('+by+')':''} · intent scored ${s.n_intent} of ${s.n_in} · `+
+  `item match ${s.n_match} of ${s.n_quotes} quote lines · guard-checked ${s.n_guard} of ${s.n_out} outgoing`);b.title='from '+s.source+'; models: '+Object.values(SIE_MODEL).join(', ')+', '+MATCH+', '+SIE_INTENT}
 (async()=>{if(STATIC)$('header').append(el('span',{class:'meta',style:'color:var(--warn)'},STATIC));
  const r=await (await fetch(API.runs())).json();const sel=$('#run');
  for(const x of r.runs)sel.append(el('option',{value:x.run_id},x.run_id));const want=new URLSearchParams(location.search).get('run');run=(want&&r.runs.some(x=>x.run_id===want))?want:(r.default||r.runs[0]?.run_id);if(run)sel.value=run;
