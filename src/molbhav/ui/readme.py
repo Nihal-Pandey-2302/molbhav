@@ -544,7 +544,89 @@ def demos(runs: list[Path] = DEMO_RUNS) -> str:
         "a rule held, which makes the figure misleading; savings are reported on the hold-out and stress sets only.")
 
 
-BLOCKS = {"holdout": holdout, "postfreeze": postfreeze, "g1": g1, "rtmulti": rtmulti, "measured": measured, "extraction": extraction, "matching": matching, "intent": intent, "guard": guard,
+SIE_USAGE = R / "sie-usage" / "summary.json"
+SIE_LIVE = R / "sie-live-2026-12-05"
+# What each pipeline model does, in the pipeline's own words; the numbers all come from SIE_USAGE.
+SIE_STEP = {
+    "openai/whisper-large-v3-turbo": "Read: voice notes (Hindi, Marathi, Hinglish) to text",
+    "PaddlePaddle/PaddleOCR-VL-1.5:transformers": "Read: photos of handwritten rate slips to text",
+    "docling": "Read: PDF quotations to text (and OCR fallback for photos)",
+    "fastino/gliner2-large-v1": ("Understand: second-opinion field extraction on Latin-script text when the rules "
+                                 "find no rate; cross-checks the frontier model's fields"),
+    "BAAI/bge-m3": "Understand: item matching, embeds supplier item names and catalogue aliases",
+    "BAAI/bge-reranker-v2-m3": ("Understand: item matching, reranks the candidates; a small margin makes the "
+                                "agent ask instead of guessing"),
+    "knowledgator/gliclass-multilang-ultra": "Understand: reply intent. Speak: the guard on every outgoing message",
+}
+SIE_CANDIDATE = {"intent_eval.py": "reply-intent candidate", "ner_compare.py": "field-extraction candidate",
+                 "smoke.py": "smoke test only"}
+READER_MODEL = {"sie_whisper": "Whisper", "sie_ocr": "PaddleOCR-VL", "sie_docling": "docling"}
+
+
+def _code_links(source: str) -> str:
+    """'intake/intent.py MODEL, sie/guard.py LOCAL_MODEL' -> links to src/molbhav/intake/intent.py etc."""
+    out = []
+    for part in source.split(","):
+        path, *const = part.strip().split()
+        out.append(f"[`{path}`](src/molbhav/{path})" + (f" `{const[0]}`" if const else ""))
+    return ", ".join(out)
+
+
+def sie(path: Path = SIE_USAGE, live: Path = SIE_LIVE) -> str:
+    if not path.is_file():
+        return "SIE usage: not available."
+    s = json.loads(path.read_text())
+    rows = [("| SIE model | SIE call | step in the pipeline | code | real calls in the SIE usage log | "
+             "read-cache hits logged (no call made) |"), "|---|---|---|---|---|---|"]
+    used = [m for m in s["models"] if m.get("in_pipeline")]
+    for m in used:
+        rows.append(f"| `{m['model']}` | {', '.join(m['calls'])} | {SIE_STEP.get(m['model'], m['use'])} | "
+                    f"{_code_links(m['source'])} | {m['live_calls']:,} | {m['cache_hit_records']:,} |")
+    cand = []
+    for m in s["models"]:
+        if m.get("in_pipeline"):
+            continue
+        what = next((v for k, v in SIE_CANDIDATE.items() if k in m["source"]), "candidate")
+        cand.append(f"`{m['model']}` ({what}, {m['live_calls']:,} calls, {', '.join(m['calls'])})")
+    t = (s.get("transcript_counts") or {}).get("g3-full")
+    first, last = s["first"][:10], s["last"][:10]
+    out = ["\n".join(rows), ""]
+    out.append(f"**Measured, not used in `full`:** {'; '.join(cand)}.")
+    out.append("")
+    out.append(f"**Where SIE ran.** All {s['live_calls']:,} real SIE calls in the usage log "
+               f"([`bench/sie_usage.jsonl`](bench/sie_usage.jsonl), {first} to {last}) went to a local SIE container "
+               f"on the laptop; {s['serverless_calls']} went to SIE Serverless. Every SIE call goes through one client, "
+               f"[`src/molbhav/sie/client.py`](src/molbhav/sie/client.py), which writes that log.")
+    if t:
+        reads = ", ".join(f"{READER_MODEL.get(k, k)} {v}" for k, v in sorted(t["sie_reads"].items(),
+                                                                         key=lambda kv: -kv[1]))
+        out.append("")
+        out.append(f"**What SIE did in the hold-out run of `full`** (`g3-full`, 30 scenarios, from the run's own "
+                   f"transcripts): {t['sie_reads_total']} of {t['inbound_messages']} incoming messages were read by an "
+                   f"SIE reader ({reads}; the rest were plain text). Those readings were made by SIE earlier and "
+                   f"replayed from the committed read cache, keyed by file hash, so every configuration saw the same "
+                   f"reading. At run time, SIE scored the intent of {t['intent_scored']} of "
+                   f"{t['inbound_messages']} replies, matched {t['quote_lines_match_scored']} of {t['quote_lines']} "
+                   f"quote lines to the catalogue, and guard-checked {t['guard_checked_total']} of "
+                   f"{t['outbound_messages']} outgoing messages.")
+    out.append("")
+    out.append("**Why the measured runs' own calls are not counted in the log.** The SIE client writes its log "
+               "relative to the working directory, and the pinned measured runs ran inside a temporary git worktree "
+               "whose log was deleted with it. So the usage log shows 0 calls in those runs' time windows, and the "
+               "per-run evidence above comes from the transcripts instead. Details: "
+               f"{_link(path.parent / 'SUMMARY.md')}.")
+    ls = s.get("live_session")
+    if ls and (live / "console.txt").is_file():
+        out.append("")
+        out.append(f"**See it live.** {_link(live / 'console.txt')} is a recorded session of real SIE calls on "
+                   f"2026-12-05: the demo's Marathi voice note, slip photo, PDF quotation and Hinglish text, item "
+                   f"matching, reply intent and the guard, on the local CPU container with real latencies "
+                   f"({ls['steps_ok']}/{ls['steps']} steps ok, {ls['calls_matched_in_usage_log']} model calls, each "
+                   f"matched to its usage-log line). Summary: {_link(live / 'SUMMARY.md')}.")
+    return "\n".join(out)
+
+
+BLOCKS = {"sie": sie, "holdout": holdout, "postfreeze": postfreeze, "g1": g1, "rtmulti": rtmulti, "measured": measured, "extraction": extraction, "matching": matching, "intent": intent, "guard": guard,
           "speech": speech, "causes": causes, "redteam": redteam, "demos": demos}
 
 
@@ -557,6 +639,8 @@ def inputs() -> list[Path]:
     for d in G1.values():
         files += [d / "summary.json", d / "summary.frozen-judge.json", d / "SUMMARY.md", d / "PINNED_SHA"]
     files += [G1_COMPARE, INFRA, G1_OLD / "PINNED_SHA"]
+    files += [SIE_USAGE, SIE_USAGE.parent / "SUMMARY.md", SIE_LIVE / "console.txt", SIE_LIVE / "SUMMARY.md",
+              ROOT / "bench" / "sie_usage.jsonl"]
     files += [FROZEN] + [d / "summary.json" for d in POSTFREEZE_RUNS]
     for c in ("full", "baseline", "no_sie"):
         d = HOLD[c]

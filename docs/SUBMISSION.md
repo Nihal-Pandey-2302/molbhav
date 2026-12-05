@@ -49,18 +49,24 @@ simulated; no message went to a real person.
 
 ## SIE models used, and for what
 
-All run on a local SIE container (CPU image). Source: README, "How SIE is used, and where it didn't win", and the model
-ids in `src/molbhav/intake/read.py`, `src/molbhav/match/match.py`, `src/molbhav/intake/intent.py`,
-`src/molbhav/sie/guard.py`, `src/molbhav/intake/extract.py`.
+All run on a local SIE container (CPU image); the usage log records 0 SIE Serverless calls. Source: the README section
+"SIE models and where they are used" (generated from `bench/results/sie-usage/summary.json`, which also gives the
+real call count per model), and the model constants in the code files named below.
 
-| Model | Used for |
-|---|---|
-| `openai/whisper-large-v3-turbo` | Voice notes to text (Hindi, Marathi, English) |
-| `docling` | PDF quotations to text and tables; OCR fallback for photos |
-| `PaddlePaddle/PaddleOCR-VL-1.5` | Text of rate-slip photos; its digits are used to check the numbers read from the photo |
-| `BAAI/bge-m3` + `BAAI/bge-reranker-v2-m3` | Matching supplier item names to the owner's catalogue, with a margin that makes the agent ask when unsure |
-| `knowledgator/gliclass-multilang-ultra` | Intent of each supplier reply; also the guard on every outgoing message (a local stand-in) |
-| `fastino/gliner2-large-v1` | Fallback and cross-check field reader |
+| Model | SIE call | Used for | Code |
+|---|---|---|---|
+| `openai/whisper-large-v3-turbo` | extract | Voice notes to text (Hindi, Marathi, Hinglish) | `src/molbhav/intake/read.py` |
+| `PaddlePaddle/PaddleOCR-VL-1.5:transformers` | extract | Photos of handwritten rate slips to text; its digits check the numbers read from the photo | `src/molbhav/intake/read.py` |
+| `docling` | extract | PDF quotations to text and tables; OCR fallback for photos | `src/molbhav/intake/read.py` |
+| `fastino/gliner2-large-v1` | extract | Second-opinion field extraction on Latin-script text; cross-checks the frontier model's fields | `src/molbhav/intake/extract.py` |
+| `BAAI/bge-m3` | encode | Item matching: embeds supplier item names and catalogue aliases | `src/molbhav/match/match.py` |
+| `BAAI/bge-reranker-v2-m3` | score | Item matching: reranks candidates; a small margin makes the agent ask instead of guessing | `src/molbhav/match/match.py` |
+| `knowledgator/gliclass-multilang-ultra` | extract | Intent of each supplier reply; the guard on every outgoing message (a local stand-in) | `src/molbhav/intake/intent.py`, `src/molbhav/sie/guard.py` |
+
+Measured as candidates and not used in `full`: `knowledgator/gliclass-instruct-large-v1.0`,
+`knowledgator/gliclass-multilang-edge`, `urchade/gliner_multi-v2.1`, `knowledgator/gliner-bi-large-v2.0`,
+`Qwen/Qwen3-Reranker-0.6B`. A recorded session of real SIE calls on the demo inputs:
+`bench/results/sie-live-2026-12-05/console.txt`; the demo video shows it right after the intro.
 
 Not used, so do not list them: Qwen3Guard (the planned guard; it runs on SIE Serverless and that measurement was not
 done), `superlinked/pii-redact`, translation models.

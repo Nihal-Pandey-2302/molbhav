@@ -7,6 +7,8 @@
 
 **[Replay the demo in your browser](https://nihal-pandey-2302.github.io/molbhav/)** (no install) · **[Watch the video](demo/demo-final.mp4)** · **[Run it yourself](#reproduce)**
 
+**Built on Superlinked SIE:** reading voice notes, photos and PDFs, matching item names, scoring reply intent and guarding every outgoing message all run on SIE models in a local SIE container. [Which models, and where in the code](#sie-models-and-where-they-are-used) · [A recorded session of real SIE calls](bench/results/sie-live-2026-12-05/console.txt)
+
 Superlinked has permission to republish this project as an example.
 
 > [!NOTE]
@@ -24,16 +26,17 @@ The owner says what they need, for example "2 tonnes of 12 mm TMT bars by Friday
 Molbhav sends the enquiry to several suppliers and then, for every reply:
 
 - **Reads it**, whatever the format: a Hinglish text, a Hindi or Marathi voice note, a photo of a handwritten rate
-  slip, a PDF quotation.
+  slip, a PDF quotation. Voice, photos and PDFs are read by SIE models (Whisper, PaddleOCR-VL, docling), and SIE
+  scores the intent of every reply (GLiClass).
 - **Turns it into typed quote lines** (item, quantity, rate, unit, GST, freight, loading, advance, credit days,
-  delivery date) and matches the supplier's item name to the owner's catalogue. When the match is not clear, it asks
-  the supplier instead of guessing.
+  delivery date) and matches the supplier's item name to the owner's catalogue with SIE (bge-m3 embeddings and the
+  bge-reranker-v2-m3 reranker). When the match is not clear, it asks the supplier instead of guessing.
 - **Computes one comparable landed cost per unit** in plain Python (GST, freight, loading, credit terms), with a
   formula trail the owner can open. No language model does arithmetic.
 - **Bargains in each supplier's language**, inside limits the owner set (target price, walk-away price, maximum
   advance, minimum supplier history for large orders).
-- **Checks every outgoing message** before it is sent: each number must point to a record (the claim check), and a
-  guard model screens the text.
+- **Checks every outgoing message** before it is sent: each number must point to a record (the claim check), and an
+  SIE guard model (GLiClass) screens the text.
 - **Waits for the owner** before anything that commits money: the purchase order and its JSON sit in the owner's
   approval inbox.
 
@@ -96,6 +99,32 @@ Sources: [`bench/results/g3-full/SUMMARY.md`](bench/results/g3-full/SUMMARY.md),
 <!-- /gen:holdout -->
 
 ## How it works
+
+### SIE models and where they are used
+
+Molbhav calls Superlinked's inference engine (SIE) for reading (SIE `extract`), item matching (SIE `encode` and `score`), reply intent and the guard (SIE `extract`). The frontier model writes the wording of messages and extracts fields from the text SIE produced; plain Python does the money.
+
+<!-- gen:sie -->
+| SIE model | SIE call | step in the pipeline | code | real calls in the SIE usage log | read-cache hits logged (no call made) |
+|---|---|---|---|---|---|
+| `knowledgator/gliclass-multilang-ultra` | extract | Understand: reply intent. Speak: the guard on every outgoing message | [`intake/intent.py`](src/molbhav/intake/intent.py) `MODEL`, [`sie/guard.py`](src/molbhav/sie/guard.py) `LOCAL_MODEL` | 1,839 | 0 |
+| `BAAI/bge-m3` | encode | Understand: item matching, embeds supplier item names and catalogue aliases | [`match/match.py`](src/molbhav/match/match.py) `EMBED` | 1,327 | 0 |
+| `BAAI/bge-reranker-v2-m3` | score | Understand: item matching, reranks the candidates; a small margin makes the agent ask instead of guessing | [`match/match.py`](src/molbhav/match/match.py) `RERANK` | 1,212 | 0 |
+| `fastino/gliner2-large-v1` | extract | Understand: second-opinion field extraction on Latin-script text when the rules find no rate; cross-checks the frontier model's fields | [`intake/extract.py`](src/molbhav/intake/extract.py) `GLINER` | 789 | 0 |
+| `docling` | extract | Read: PDF quotations to text (and OCR fallback for photos) | [`intake/read.py`](src/molbhav/intake/read.py) `DOCLING` | 203 | 51 |
+| `openai/whisper-large-v3-turbo` | extract | Read: voice notes (Hindi, Marathi, Hinglish) to text | [`intake/read.py`](src/molbhav/intake/read.py) `WHISPER` | 190 | 162 |
+| `PaddlePaddle/PaddleOCR-VL-1.5:transformers` | extract | Read: photos of handwritten rate slips to text | [`intake/read.py`](src/molbhav/intake/read.py) `PADDLE` | 91 | 58 |
+
+**Measured, not used in `full`:** `knowledgator/gliclass-instruct-large-v1.0` (reply-intent candidate, 739 calls, extract); `knowledgator/gliclass-multilang-edge` (reply-intent candidate, 468 calls, extract); `urchade/gliner_multi-v2.1` (field-extraction candidate, 15 calls, extract); `knowledgator/gliner-bi-large-v2.0` (field-extraction candidate, 9 calls, extract); `Qwen/Qwen3-Reranker-0.6B` (smoke test only, 2 calls, score).
+
+**Where SIE ran.** All 6,884 real SIE calls in the usage log ([`bench/sie_usage.jsonl`](bench/sie_usage.jsonl), 2026-12-01 to 2026-12-05) went to a local SIE container on the laptop; 0 went to SIE Serverless. Every SIE call goes through one client, [`src/molbhav/sie/client.py`](src/molbhav/sie/client.py), which writes that log.
+
+**What SIE did in the hold-out run of `full`** (`g3-full`, 30 scenarios, from the run's own transcripts): 91 of 229 incoming messages were read by an SIE reader (docling 47, PaddleOCR-VL 26, Whisper 18; the rest were plain text). Those readings were made by SIE earlier and replayed from the committed read cache, keyed by file hash, so every configuration saw the same reading. At run time, SIE scored the intent of 227 of 229 replies, matched 225 of 225 quote lines to the catalogue, and guard-checked 298 of 298 outgoing messages.
+
+**Why the measured runs' own calls are not counted in the log.** The SIE client writes its log relative to the working directory, and the pinned measured runs ran inside a temporary git worktree whose log was deleted with it. So the usage log shows 0 calls in those runs' time windows, and the per-run evidence above comes from the transcripts instead. Details: [`bench/results/sie-usage/SUMMARY.md`](bench/results/sie-usage/SUMMARY.md).
+
+**See it live.** [`bench/results/sie-live-2026-12-05/console.txt`](bench/results/sie-live-2026-12-05/console.txt) is a recorded session of real SIE calls on 2026-12-05: the demo's Marathi voice note, slip photo, PDF quotation and Hinglish text, item matching, reply intent and the guard, on the local CPU container with real latencies (8/8 steps ok, 17 model calls, each matched to its usage-log line). Summary: [`bench/results/sie-live-2026-12-05/SUMMARY.md`](bench/results/sie-live-2026-12-05/SUMMARY.md).
+<!-- /gen:sie -->
 
 ### The pipeline
 
