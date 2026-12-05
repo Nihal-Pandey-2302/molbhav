@@ -1,4 +1,4 @@
-"""Small statistics helpers (copied from the archived scorer)."""
+"""Small statistics helpers (copied from an earlier scorer)."""
 
 from __future__ import annotations
 

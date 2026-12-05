@@ -1,4 +1,4 @@
-"""Spend ledger (CLAUDE.md rule 9). One append-only file, `bench/spend.jsonl`, shared by every role.
+"""Spend ledger. One append-only file, `bench/spend.jsonl`, shared by every role.
 
 HOW OTHER ROLES CALL IT
     from molbhav.eval import spend
@@ -20,7 +20,7 @@ they are not billed to the API credit.
 
 CLI: `molbhav eval spend` prints totals by model and role label.
 
-Rates: USD per million tokens from coord/DECISIONS.md (2026-12-01). Not stated there, and
+Rates: USD per million tokens from the project's recorded rates (2026-12-01). Not stated there, and
 therefore ASSUMPTIONS: Haiku cache read = 10% of its input rate; cache writes = 1.25x input rate.
 Both are labelled in each ledger line (`rates_assumed`). Update `RATES` when DECISIONS changes.
 
@@ -66,7 +66,7 @@ def cost_usd(
     if model == CLI_MODEL:
         return 0.0
     if model not in RATES:
-        raise KeyError(f"no rate for model {model!r}; add it to RATES from coord/DECISIONS.md")
+        raise KeyError(f"no rate for model {model!r}; add it to RATES from the recorded rates")
     ri, ro, rr, rw = RATES[model]
     return (tokens_in * ri + tokens_out * ro + cache_read * rr + cache_write * rw) / 1_000_000
 

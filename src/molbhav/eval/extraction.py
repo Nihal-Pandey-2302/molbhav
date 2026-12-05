@@ -7,7 +7,7 @@ Two readers are compared on the same inputs:
                baseline_extract.txt). At this level the `baseline` and `no_sie` configs are the
                same reader, so they are reported once as `frontier`.
 
-LABEL FORMAT (confirmed against world/scenarios/s00-labelled/labels.json, a list with `file`; coord/PLAN.md "Contracts"). For every scenario
+LABEL FORMAT (confirmed against world/scenarios/s00-labelled/labels.json, a list with `file`; the project contracts). For every scenario
 folder `world/scenarios/<scenario_id>/`, `labels.json` is an object keyed by the input file name
 under `inputs/`:
     {"01_quote.txt": {"kind": "text", "lang": "hinglish", "supplier_id": "S03",

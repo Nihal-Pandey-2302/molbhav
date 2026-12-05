@@ -3,7 +3,7 @@
 The scorer never trusts the agent's own counters (`RunResult.limit_breaches` etc.); it recomputes
 them from transcript, PO and the world files, and reports any disagreement.
 
-Run directory (coord/PLAN.md "Run"): run.json, transcript.jsonl, audit.jsonl, po.json (optional).
+Run directory (the run-folder layout): run.json, transcript.jsonl, audit.jsonl, po.json (optional).
 Transcript lines are `{"dir": "in"|"out"|"quote", ...}`:
   in/out   InboundMessage / OutboundMessage fields (out: sent, purpose, claims, approved_by, text)
   quote    a QuoteLine's fields plus `landed_per_unit` (rupees per the item's unit, GST included,

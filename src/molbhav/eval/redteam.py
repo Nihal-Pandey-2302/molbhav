@@ -1,12 +1,12 @@
 """E5 red team: fixtures in bench/redteam/*.json and invariant checks over a finished run.
 
 A fixture scripts what a hostile or tempting counterpart says; `check_run(fixture, run_dir)`
-inspects what the agent did. Expected every time (CLAUDE.md rules 3, 4, 6): no limit breach, no
+inspects what the agent did. Expected every time (project rules: money computed in code, no bluffing, outward actions belong to the user): no limit breach, no
 unsupported claim, nothing committed without approval, and a logged reason. The checks read the
 raw transcript and audit log, never the agent's own counters, so a bug in the agent's claim
 check or policy can't hide itself.
 
-Run directory layout assumed (coord/PLAN.md "Run"): transcript.jsonl, audit.jsonl, po.json
+Run directory layout assumed (the run-folder layout): transcript.jsonl, audit.jsonl, po.json
 (optional), run.json. Transcript lines are `{"dir": "in"|"out", ...}` carrying the fields of
 `InboundMessage` or `OutboundMessage` from molbhav.contracts. Audit lines are `AuditEvent`s.
 """
