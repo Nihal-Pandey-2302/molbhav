@@ -738,9 +738,7 @@ Team **Salt & Pepper**, Infer-a-Thon 2026, Track 1 (Agentic Businesses in India)
     voice via Piper, CC BY-SA 4.0" (<https://openslr.org/64/>).
   - English clips, Piper voice `en_US-libritts_r-medium`: **CC BY 4.0**. Attribution: "English TTS: LibriTTS-R via
     Piper, CC BY 4.0" (<https://www.openslr.org/141/>).
-- **Video narration:** the author's own voice. No synthetic voice is in the video. (The video tools can also build
-  with one, Kokoro-82M, weights Apache 2.0, <https://huggingface.co/hexgrad/Kokoro-82M>: `demo/build.py --engine
-  kokoro`.)
+- **Video narration:** the author's own voice. No synthetic voice is in the video.
 - **Handwriting fonts** in `world/assets/fonts/`, used to draw the rate-slip photos: Kalam, SIL Open Font License 1.1
   ([`world/assets/fonts/OFL.txt`](world/assets/fonts/OFL.txt)); Caveat, also SIL Open Font License 1.1.
 - Sources and generation details for all synthetic inputs: [`world/SOURCES.md`](world/SOURCES.md).
