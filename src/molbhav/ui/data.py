@@ -6,6 +6,7 @@ ledger (plain Python), so the formula trail shown is the real one.
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from dataclasses import asdict, fields
 from pathlib import Path
@@ -224,5 +225,9 @@ def say(c: sqlite3.Connection, run_id: str, thread_id: str, text: str, ts: str) 
 def media_path(raw: str, repo_root: Path, extra_roots: tuple[Path, ...] = ()) -> Path | None:
     """Resolve a message's raw_path; only files under world/, bench/ or an explicit extra root."""
     p = (repo_root / raw).resolve() if not Path(raw).is_absolute() else Path(raw).resolve()
+    if not p.is_file():  # a run made in a since-removed git worktree: the same file inside this repo
+        rel = re.sub(r"^.*?/bench/cache/wt-[0-9a-f]+/", "", raw)
+        if rel != raw:
+            p = (repo_root / rel).resolve()
     roots = [(repo_root / r).resolve() for r in MEDIA_ROOTS] + [Path(r).resolve() for r in extra_roots]
     return p if p.is_file() and any(p.is_relative_to(b) for b in roots) else None

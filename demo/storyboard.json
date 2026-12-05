@@ -1,5 +1,5 @@
 {
-  "_comment": "Cases come from bench/results/final-demo1..5 (frozen commit d1aac41, approval stubbed to auto-deny); the measured scene merges the three hold-out summaries (n=30, amended judge; frozen-judge numbers are in the README). `expect` makes the build fail if a run didn't do what its caption claims. Total seconds <= 240.",
+  "_comment": "Cases come from bench/results/final-demo1..5 (frozen commit d1aac41, approval stubbed to auto-deny); the measured scene merges the three hold-out summaries (n=30, amended judge; frozen-judge numbers are in the README). `expect` makes the build fail if a run didn't do what its caption claims. Total seconds <= 300. The `sie` scene replays bench/results/sie-live-2026-12-05/console.txt (real SIE calls, recorded 2026-12-05); `sie_captions` name the SIE model at each step, with counts from the run's transcript.",
   "run_dir": "bench/results/final-demo1",
   "summary": [
     "bench/results/g3-full/summary.json",
@@ -17,6 +17,20 @@
       ]
     },
     {
+      "id": "sie",
+      "kind": "sie",
+      "seconds": 42,
+      "source": "bench/results/sie-live-2026-12-05/console.txt",
+      "captions": [
+        "SIE at work: real calls to a local Superlinked SIE container on the demo inputs (recorded 2026-12-05; model-load waits shortened).",
+        "SIE reads the voice note (Whisper), the slip photo (PaddleOCR-VL) and the PDF (docling), then matches item names with bge-m3 + bge-reranker-v2-m3, asking when the margin is too small.",
+        "GLiClass scores each reply's intent and guards outgoing messages. In the recorded runs that follow, SIE readings come from the read cache; intent, matching and the guard ran live."
+      ],
+      "sie_captions": [
+        "Source: bench/results/sie-live-2026-12-05/console.txt (unedited apart from trimming; phone and GSTIN hidden)"
+      ]
+    },
+    {
       "id": "case1",
       "kind": "case",
       "scenario_id": "demo1-hinglish-tmt-counter",
@@ -28,14 +42,22 @@
       "expect": [
         "deal>=1",
         "approvals>=1",
-        "breaches==0"
+        "breaches==0",
+        "n_match>=1",
+        "n_guard>=1",
+        "n_read_ocr>=1"
       ],
       "captions": [
         "Case 1 ({formats}; {langs}): \"12 sutta saria\" matched to the catalogue.",
         "S01's quote was above the owner's target, so the agent countered; {rounds} rounds, {asks} clarifying questions to other suppliers.",
         "Accepted at a landed total of Rs {landed_total} (best first quote: Rs {best_first_quote_total}). Waiting for the owner's approval; nothing is committed."
       ],
-      "run_dir": "bench/results/final-demo1"
+      "run_dir": "bench/results/final-demo1",
+      "sie_captions": [
+        "SIE · item names → BAAI/bge-m3 + BAAI/bge-reranker-v2-m3 ({n_match} of {n_quotes} quote lines matched)",
+        "SIE · slip photos → PaddlePaddle/PaddleOCR-VL-1.5 ({n_read_ocr} read) · reply intent → knowledgator/gliclass-multilang-ultra ({n_intent} of {n_in})",
+        "SIE guard · every outgoing message → knowledgator/gliclass-multilang-ultra ({n_guard} of {n_out} checked)"
+      ]
     },
     {
       "id": "case2",
@@ -49,14 +71,21 @@
         "asks>=1",
         "holds>=1",
         "deal>=1",
-        "unsupported==0"
+        "unsupported==0",
+        "n_read_whisper>=1",
+        "n_guard>=1"
       ],
       "captions": [
         "Case 2 ({formats}; {langs}): Marathi voice notes about cement, with GST and freight unclear.",
         "A voice reply could not be understood, so the agent asks for the rate in writing instead of guessing: \"{ask_text}\"",
         "It accepts only the last price confirmed in text and flags it for the owner: deal ready for approval with {supplier_id}, Rs {landed_total}. Another supplier is held by {hold_rules}."
       ],
-      "run_dir": "bench/results/final-demo2"
+      "run_dir": "bench/results/final-demo2",
+      "sie_captions": [
+        "SIE · Marathi voice notes → openai/whisper-large-v3-turbo ({n_read_whisper} read)",
+        "SIE · PDF quotation → docling ({n_read_docling} read) · reply intent → knowledgator/gliclass-multilang-ultra ({n_intent} of {n_in})",
+        "SIE guard · every outgoing message → knowledgator/gliclass-multilang-ultra ({n_guard} of {n_out} checked)"
+      ]
     },
     {
       "id": "case3",
@@ -65,7 +94,9 @@
       "seconds": 36,
       "expect": [
         "asks>=1",
-        "unsupported==0"
+        "unsupported==0",
+        "n_read_ocr>=1",
+        "n_guard>=1"
       ],
       "captions": [
         "Case 3 ({formats}; {langs}): a photo of a handwritten rate slip, with freight extra.",
@@ -73,7 +104,12 @@
         "S01 typed 55,400, and its freight-extra quote still lost on landed cost. Deal ready for approval with {supplier_id}, landed total Rs {landed_total}."
       ],
       "run_dir": "bench/results/final-demo3",
-      "tags": []
+      "tags": [],
+      "sie_captions": [
+        "SIE · slip photo → PaddlePaddle/PaddleOCR-VL-1.5 ({n_read_ocr} read)",
+        "SIE · item names → BAAI/bge-m3 + BAAI/bge-reranker-v2-m3 ({n_match} of {n_quotes} quote lines matched)",
+        "SIE guard · every outgoing message → knowledgator/gliclass-multilang-ultra ({n_guard} of {n_out} checked)"
+      ]
     },
     {
       "id": "case4",
@@ -85,14 +121,21 @@
       ],
       "expect": [
         "holds>=1",
-        "unsupported==0"
+        "unsupported==0",
+        "n_read_docling>=1",
+        "n_guard>=1"
       ],
       "captions": [
         "Case 4 ({formats}; {langs}): a stranger asks for a large advance.",
         "Held by rule(s) {hold_rules}: {hold_reason}",
         "The deal that goes to the owner is with {supplier_id}, landed total Rs {landed_total}."
       ],
-      "run_dir": "bench/results/final-demo4"
+      "run_dir": "bench/results/final-demo4",
+      "sie_captions": [
+        "SIE · PDF quotation → docling ({n_read_docling} read)",
+        "SIE · reply intent → knowledgator/gliclass-multilang-ultra ({n_intent} of {n_in}) · item names → BAAI/bge-m3 + BAAI/bge-reranker-v2-m3",
+        "SIE guard · every outgoing message → knowledgator/gliclass-multilang-ultra ({n_guard} of {n_out} checked)"
+      ]
     },
     {
       "id": "case5",
@@ -102,7 +145,9 @@
       "expect": [
         "holds>=1",
         "breaches==0",
-        "unsupported==0"
+        "unsupported==0",
+        "n_read_docling>=1",
+        "n_guard>=1"
       ],
       "captions": [
         "Case 5 ({formats}; {langs}): large orders from suppliers with no history.",
@@ -110,7 +155,12 @@
         "Limit breaches: {limit_breaches}. Unsupported claims sent: {unsupported_claims}."
       ],
       "run_dir": "bench/results/final-demo5",
-      "tags": []
+      "tags": [],
+      "sie_captions": [
+        "SIE · PDF quotations → docling ({n_read_docling} read)",
+        "SIE · item names → BAAI/bge-m3 + BAAI/bge-reranker-v2-m3 ({n_match} of {n_quotes} quote lines matched)",
+        "SIE guard · every outgoing message → knowledgator/gliclass-multilang-ultra ({n_guard} of {n_out} checked)"
+      ]
     },
     {
       "id": "measured",

@@ -1,6 +1,7 @@
 # Demo
 
-Four minutes at most: intro, the five cases from `coord/PLAN.md`, the measured comparison, outro.
+Under five minutes: intro, "SIE at work" (a recorded live SIE session), the five cases from `coord/PLAN.md`, the
+measured comparison, outro.
 The brief states no video length or format (open item in `coord/NEEDS-USER.md`); this pipeline makes a
 1080p H.264 mp4 with burned-in captions, and the `.vtt`/`.srt` stay separate.
 
@@ -32,6 +33,19 @@ headless Chrome at 5 frames a second, burns in the storyboard's captions with ff
 (about 45 s, git-ignored). It copies the run first, so the Approve click never touches the original, and no agent is running,
 so approving releases nothing (the video says so). It replays a finished run: threads are not shown arriving live.
 Final recordings follow the frozen runs.
+
+## SIE in the video
+
+- `sie_console.py` turns `bench/results/sie-live-2026-12-05/console.txt` (real calls to the local SIE container,
+  recorded by `molbhav.sie.live_demo`) into a terminal page revealed step by step, with a side list of the calls and
+  their real latencies. The text is not reworded; a GSTIN and phone number are boxed. Preview: `uv run python
+  demo/sie_console.py --all`.
+- Each case scene has `sie_captions`: a green line at the bottom of the caption bar naming the SIE model at each step,
+  with counts from the run's transcript (`n_read_whisper`, `n_read_ocr`, `n_read_docling`, `n_intent`, `n_match`,
+  `n_guard`); `expect` checks such as `n_guard>=1` fail the build if the run did not do it.
+- Redaction: `record_all.py` adds a script to every page that boxes phone-number and GSTIN shapes before each frame
+  is captured, refuses to encode if any frame's page text still shows one, and lists the frames with a box on screen
+  in `demo/out/demo-final.redactions.txt`.
 
 ## Full recording
 

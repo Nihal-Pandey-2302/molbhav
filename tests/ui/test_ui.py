@@ -144,3 +144,11 @@ def test_unreadable_input_shows_the_read_error(tmp_path):
     m2 = next(m for t in v["threads"] for m in t["messages"] if m.get("msg_id") == "m2")
     assert "unloading" in m2["read_error"]
     srv.shutdown()
+
+
+def test_media_from_a_removed_worktree_resolves_inside_the_repo(tmp_path):
+    (tmp_path / "world").mkdir()
+    (tmp_path / "world" / "slip.jpg").write_bytes(b"x")
+    gone = f"/somewhere/repo/bench/cache/wt-{'a' * 40}/world/slip.jpg"
+    assert data.media_path(gone, tmp_path) == (tmp_path / "world" / "slip.jpg").resolve()
+    assert data.media_path(f"/somewhere/repo/bench/cache/wt-{'a' * 40}/../../etc/passwd", tmp_path) is None

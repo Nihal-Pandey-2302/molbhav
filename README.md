@@ -277,12 +277,18 @@ that measured best on our labelled inputs:
 
 **Replay (no install):** <https://nihal-pandey-2302.github.io/molbhav/> shows the owner's screen for the five
 recorded demo runs. It is a read-only replay of recorded runs, not the live agent: approve and reject work only on
-the local screen (`molbhav ui serve`, see [Reproduce](#reproduce)). Supplier phone numbers and GSTINs are hidden in
+the local screen (`molbhav ui serve`, see [Reproduce](#reproduce)). Each message shows the SIE model
+that read it, and a bar at the top counts what SIE did in the run. Supplier phone numbers and GSTINs are hidden in
 the replay, as in the video. Rebuild it with `uv run molbhav ui export --out docs/site`; GitHub Pages serves it from
 `docs/` on `main`.
 
-**Video:** [`demo/demo-final.mp4`](demo/demo-final.mp4), about four minutes: an intro, the five scenarios on the
-owner's screen, then the hold-out comparison table, with captions in a bar below the screen. Regenerate it with
+**Video:** [`demo/demo-final.mp4`](demo/demo-final.mp4), four and a half minutes: an intro; **SIE at work**, the
+recorded session of real SIE calls on the demo inputs
+([`console.txt`](bench/results/sie-live-2026-12-05/console.txt), revealed step by step with the real latencies;
+model-load waits shortened); the five scenarios on the owner's screen; then the hold-out comparison table. Captions
+sit in a bar below the screen, and a green line names the SIE model doing each step, with counts from the run's
+transcript. In the recorded scenarios, voice, photo and PDF readings come from the read cache (made by SIE
+earlier); intent, matching and the guard ran on SIE during the run. Regenerate it with
 `uv run python demo/record_all.py` (one headless Chrome; see [`demo/README.md`](demo/README.md)).
 
 The five scenarios, across text, voice, photo and PDF inputs in Hindi, Marathi, Hinglish and English:
