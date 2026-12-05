@@ -283,7 +283,7 @@ the replay, as in the video. Rebuild it with `uv run molbhav ui export --out doc
 `docs/` on `main`.
 
 **Video:** [watch it on YouTube](https://youtu.be/-5n5E1i2t0w); the same file is in the repo at
-[`demo/demo-final.mp4`](demo/demo-final.mp4). About three minutes forty, 2560x1440, narrated by the
+[`demo/demo-final.mp4`](demo/demo-final.mp4). About three minutes forty, narrated by the
 author, with captions: an intro; **SIE at work**, the recorded session of real SIE calls on the demo inputs
 ([`console.txt`](bench/results/sie-live-2026-12-05/console.txt), revealed step by step with the real latencies;
 model-load waits shortened); the five scenarios on the owner's screen; then the hold-out comparison. Captions
