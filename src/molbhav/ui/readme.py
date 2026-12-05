@@ -246,15 +246,13 @@ def proof() -> str:
         return _proof_dev()
     f, b = h
     n = _hold("no_sie")
-    pcts = [_pct(x["mean_savings_vs_best_first_quote"]) for x in (f, b, n) if x]
     return (f"{PROOF}On {f['n']} held-out negotiation scenarios with simulated suppliers (written separately and "
-            f"never read while building the agent; code frozen before the run), Molbhav reached a deal in "
-            f"{f['deals']}, a plain frontier-model agent given the same inputs in {b['deals']}"
-            + (f", and Molbhav with SIE taken out in {n['deals']}" if n else "")
-            + f". Price came out about the same (savings against the best first quote: {', '.join(pcts[:-1])} and "
-            f"{pcts[-1]}). A transcript-only judge found {f['unsupported_claims']} competitor-price statements in "
-            f"Molbhav's messages that missed a footnote charge. n={f['n']}, one run each, no significance test. "
-            f"Numbers: `bench/results/g3-*/summary.json`.")
+            f"never read while building the agent; code frozen before the run), Molbhav closed {f['deals']} deals. "
+            f"A plain frontier-model agent given the same inputs closed {b['deals']}"
+            + (f", and Molbhav with SIE taken out closed {n['deals']} while using "
+               f"{_more(n['frontier_tokens'], f['frontier_tokens']):.1f}% more frontier-model tokens" if n else "")
+            + f". One run per scenario; the full table, including where Molbhav fell short, is under "
+            f"[Headline result]({_anchor(HEADLINE_HEAD)}). Numbers: `bench/results/g3-*/summary.json`.")
 
 
 def _proof_dev() -> str:
@@ -277,8 +275,15 @@ def _proof_dev() -> str:
 HOLD_HDR = [("| {first} | scenarios | deals (95% Wilson) | savings vs best first quote | limit breaches "
              "| unsupported claims | unverifiable | unapproved commitments | frontier tokens |"),
             "|---|---|---|---|---|---|---|---|---|"]
-FROZEN_HEAD = "Hold-out, as scored by the frozen judge"  # the README heading the headline links to
+# README headings the generated text links to; tests check each is a heading of the README
+HEADLINE_HEAD = "Headline result: held-out negotiations"
+FROZEN_HEAD = "Hold-out, as scored by the frozen judge"
 POSTFREEZE_HEAD = "Changes after the freeze"
+G1_HEAD = "Development stress set: `full`, baseline and `no_sie`"
+MATCH_HEAD = "Matching messy item names to the catalogue"
+DEMO_HEAD = "Demo"
+SIE_HEAD = "SIE models and where they are used"
+LIMITS_HEAD = "Limitations"
 
 
 def _anchor(heading: str) -> str:
@@ -320,18 +325,16 @@ def holdout() -> str:
             + ("Unsupported claims and limit breaches were the same in both." if same else
                f"Unsupported claims {n['unsupported_claims']} against {f['unsupported_claims']}, limit breaches "
                f"{n['limit_breaches']} against {f['limit_breaches']}."))
-    base = (f"The baseline's {b['unsupported_claims']} flagged claim is a judge false positive. "
+    base = (f"; the baseline's {b['unsupported_claims']} flagged claim is a judge false positive"
             if b["unsupported_claims"] == 1 else "")
+    breach = ("Each side had one limit breach; Molbhav's was a price above its walk-away after undercounting freight "
+              "charged at actual cost. " if f["limit_breaches"] == 1 and b["limit_breaches"] == 1 else
+              f"Limit breaches: Molbhav {f['limit_breaches']}, the baseline {b['limit_breaches']}. ")
     bullets.append(
-        f"- **Unsupported claims.** Molbhav sent {f['unsupported_claims']} competitor-price statements that the judge "
-        "could not match to a quote received. The cause is a footnote loading charge the reader missed: the claim "
-        "check verifies claims against the agent's own records, so it cannot catch a charge the reader missed. "
-        f"{base}A fix landed after the freeze ([{POSTFREEZE_HEAD}]({_anchor(POSTFREEZE_HEAD)})); the hold-out was "
-        "not re-run.")
-    if f["limit_breaches"] == 1 and b["limit_breaches"] == 1:
-        bullets.append("- **Limit breaches.** Each side had one, of different kinds: Molbhav accepted a brass-item "
-                       "price above its walk-away after undercounting freight charged at actual cost; the baseline "
-                       "accepted an ineligible supplier, which Molbhav's rules layer prevents.")
+        f"- **Where it fell short.** Molbhav sent {f['unsupported_claims']} competitor-price statements that missed a "
+        "footnote loading charge the reader had missed (the claim check verifies claims against the agent's own "
+        f"records, so it cannot catch that){base}. {breach}A fix landed after the freeze "
+        f"([{POSTFREEZE_HEAD}]({_anchor(POSTFREEZE_HEAD)})); the hold-out was not re-run.")
     bullets.append(f"- **Sample size.** n={f['n']}, one run each, no significance test.")
     return "\n".join(rows) + (
         f"\n\nCode frozen at `{sha}`; every change since is logged in {_link(FROZEN)}. The judge that scores the "
@@ -363,6 +366,10 @@ def holdfrozen() -> str:
         detail.append(f"- The baseline's {b['unsupported_claims']} unsupported claim is a judge false positive "
                       "(\"4 tonne (not 4 kg)\" read as a quantity claim), found on review and left uncorrected in "
                       "the table, so it is not a claim the baseline got wrong.")
+    if f["limit_breaches"] == 1 and b["limit_breaches"] == 1:
+        detail.append("- The limit breaches, one each, are of different kinds: Molbhav accepted a brass-item price "
+                      "above its walk-away after undercounting freight charged at actual cost; the baseline accepted "
+                      "an ineligible supplier, which Molbhav's rules layer prevents.")
     frozen_md = [d / "SUMMARY.frozen-judge.md" for d in HOLD.values() if (d / "SUMMARY.frozen-judge.md").exists()]
     return "\n".join(rows) + (
         f"\n\nThe **frozen judge** rows are scored by the judge exactly as frozen before the run. The **amended "
@@ -623,7 +630,56 @@ def sie(path: Path = SIE_USAGE, live: Path = SIE_LIVE) -> str:
     return "\n".join(out)
 
 
-BLOCKS = {"sie": sie, "holdout": holdout, "holdfrozen": holdfrozen, "postfreeze": postfreeze, "g1": g1,
+def _see(label: str, heading: str) -> str:
+    return f"[{label}]({_anchor(heading)})"
+
+
+def glance() -> str:
+    """The results that lead the README, one line each, every figure from a result file and every line linked to
+    the section that holds its table. A bullet whose file is missing is left out. Results that come in pairs with
+    one side unfavourable (red team single-turn and multi-turn; breaches and claims on the demos beside the
+    hold-out) are not quoted here: they are in their sections, both sides together."""
+    out = []
+    h, n = _holdout_pair(), _hold("no_sie")
+    if h:
+        f, b = h
+        out.append(f"- {f['deals']} of {f['n']} deals on held-out scenarios, against {b['deals']} for a plain "
+                   f"frontier-model agent on the same inputs. {_see('Headline result', HEADLINE_HEAD)}")
+        if n:
+            out.append(f"- SIE's contribution: without SIE the same agent closes {n['deals']}, and uses "
+                       f"{_more(n['frontier_tokens'], f['frontier_tokens']):.1f}% more frontier-model tokens. "
+                       f"{_see('Headline result', HEADLINE_HEAD)}")
+    g = _g1()
+    if g:
+        out.append(f"- On the development stress scenarios: {g['full']['deals']} of {g['full']['n']} deals, against "
+                   f"{g['baseline']['deals']} for the plain agent and {g['no_sie']['deals']} without SIE. "
+                   f"{_see('Development stress set', G1_HEAD)}")
+    row = _table_row(INTAKE, "all=all") if INTAKE.exists() else None
+    m = [re.match(r"(\d+)/(\d+)", c) for c in row[5:8]] if row else []
+    if m and all(m):
+        right, asked, wrong, total = int(m[0][1]), int(m[1][1]), int(m[2][1]), int(m[0][2])
+        rest = "the other " if right + asked + wrong == total else ""
+        out.append(f"- Messy item names on the labelled development messages: right at the first try {right} of "
+                   f"{total}, asked the supplier for {rest}{asked}, matched wrongly {wrong}. "
+                   f"{_see('Matching', MATCH_HEAD)}")
+    runs = [json.loads(f.read_text()) for r in DEMO_RUNS for f in sorted(r.glob("*/run.json"))[:1]]
+    if runs and len(runs) == len(DEMO_RUNS):
+        word = {5: "five"}.get(len(runs), str(len(runs)))
+        deals = sum(bool(r["deal"]) for r in runs)
+        lead = f"All {word} demo scenarios end" if deals == len(runs) else f"{deals} of {len(runs)} demo scenarios end"
+        out.append(f"- {lead} with a purchase order waiting for the owner's approval. {_see('Demo', DEMO_HEAD)}")
+    if SIE_USAGE.is_file():
+        s = json.loads(SIE_USAGE.read_text())
+        used = [x for x in s["models"] if x.get("in_pipeline")]
+        out.append(f"- SIE in the pipeline: {len(used)} SIE models are used in `full`; the usage log records "
+                   f"{s['live_calls']:,} real SIE calls, {sum(x['live_calls'] for x in used):,} of them to those "
+                   f"models. {_see('SIE models and where they are used', SIE_HEAD)}")
+    if not out:
+        return "Results: not available."
+    return "\n".join(out) + f"\n\nWhere it falls short, measured the same way: {_see('Limitations', LIMITS_HEAD)}."
+
+
+BLOCKS = {"glance": glance, "sie": sie, "holdout": holdout, "holdfrozen": holdfrozen, "postfreeze": postfreeze, "g1": g1,
           "rtmulti": rtmulti, "measured": measured, "extraction": extraction, "matching": matching, "intent": intent,
           "guard": guard, "speech": speech, "redteam": redteam, "demos": demos}
 

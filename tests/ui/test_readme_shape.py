@@ -135,15 +135,58 @@ def _hold(c: str, name: str = "summary.json") -> dict:
     return json.loads((readme.HOLD[c] / name).read_text())["by_config"][c]
 
 
-def test_proof_line_names_all_three_configurations():
+def _more(a: float, b: float) -> str:
+    return f"{100 * (a - b) / b:.1f}%"
+
+
+def test_proof_line_leads_with_the_three_deal_counts(text):
     f, b, n = _hold("full"), _hold("baseline"), _hold("no_sie")
     line = readme.proof()
     assert line.startswith("- **Proof:** ") and "\n" not in line
-    assert f"deal in {f['deals']}, " in line and f"inputs in {b['deals']}, " in line
-    assert f"SIE taken out in {n['deals']}." in line
-    for x in (f, b, n):
-        assert readme._pct(x["mean_savings_vs_best_first_quote"]) in line
-    assert f"found {f['unsupported_claims']} competitor-price statements" in line
+    assert f"On {f['n']} held-out negotiation scenarios" in line and f"Molbhav closed {f['deals']} deals." in line
+    assert f"given the same inputs closed {b['deals']}, " in line
+    assert (f"SIE taken out closed {n['deals']} while using {_more(n['frontier_tokens'], f['frontier_tokens'])} more "
+            "frontier-model tokens.") in line
+    # the misses are one click away, and the line says so
+    assert f"including where Molbhav fell short, is under [Headline result](#{slug(readme.HEADLINE_HEAD)})" in line
+    assert "#" + slug(readme.HEADLINE_HEAD) in {"#" + slug(h) for _, h in headings(text)}
+
+
+def test_results_at_a_glance_come_first_and_from_files(text):
+    top = [h for level, h in headings(text) if level == 2]
+    assert top[0] == "Results at a glance"
+    block = readme.glance()
+    *bullets, blank, last = block.splitlines()
+    assert blank == "" and last == "Where it falls short, measured the same way: [Limitations](#limitations)."
+    assert 5 <= len(bullets) <= 6 and all(x.startswith("- ") for x in bullets)
+    anchors = {"#" + slug(h) for _, h in headings(text)}
+    for x in bullets:
+        m = re.search(r" \[[^\]]+\]\((#[^)]+)\)$", x)
+        assert m and m[1] in anchors, f"no link to its section at the end of: {x}"
+    f, b, n = _hold("full"), _hold("baseline"), _hold("no_sie")
+    assert bullets[0].startswith(f"- {f['deals']} of {f['n']} deals on held-out scenarios, against {b['deals']} for ")
+    assert f"closes {n['deals']}, and uses {_more(n['frontier_tokens'], f['frontier_tokens'])} more" in bullets[1]
+    g = {c: json.loads((d / "summary.json").read_text())["by_config"][c] for c, d in readme.G1.items()}
+    assert (f"{g['full']['deals']} of {g['full']['n']} deals, against {g['baseline']['deals']} for the plain agent and "
+            f"{g['no_sie']['deals']} without SIE.") in bullets[2]
+    row = readme._table_row(readme.INTAKE, "all=all")
+    right, asked, wrong = (c.split()[0] for c in row[5:8])
+    assert (f"right at the first try {right.replace('/', ' of ')}, asked the supplier for the other "
+            f"{asked.split('/')[0]}, matched wrongly {wrong.split('/')[0]}.") in bullets[3]
+    usage = json.loads(readme.SIE_USAGE.read_text())
+    used = [m for m in usage["models"] if m["in_pipeline"]]
+    assert (f"{len(used)} SIE models are used in `full`; the usage log records {usage['live_calls']:,} real SIE calls, "
+            f"{sum(m['live_calls'] for m in used):,} of them to those models.") in bullets[-1]
+
+
+def test_glance_quotes_no_result_whose_sibling_is_unfavourable():
+    """Red team has a single-turn and a multi-turn half, and breaches and claims are zero on the five demos but
+    not on the hold-out. Neither pair is in the highlights; both halves are in their own sections."""
+    block = readme.glance().lower()
+    for word in ("red team", "red-team", "limit breach", "unsupported claim", "violation"):
+        assert word not in block, word
+    assert not re.search(r"robust|powerful|state of the art|best-in-class|seamless", readme.glance() + readme.proof(),
+                         re.IGNORECASE)
 
 
 def test_headline_table_is_amended_judge_only(text):
@@ -151,12 +194,23 @@ def test_headline_table_is_amended_judge_only(text):
     rows = [r for r in block.splitlines() if r.startswith("| `")]
     assert [r.split("|")[1].strip() for r in rows] == ["`full`", "`baseline`", "`no_sie`"]
     assert "frozen judge |" not in block
+    header = next(r for r in block.splitlines() if r.startswith("| config |"))
+    for col in ("deals (95% Wilson)", "savings vs best first quote", "limit breaches", "unsupported claims",
+                "unverifiable", "unapproved commitments", "frontier tokens"):
+        assert f"| {col} " in header, col
     f, n = _hold("full"), _hold("no_sie")
-    more = 100 * (n["frontier_tokens"] - f["frontier_tokens"]) / f["frontier_tokens"]
     assert f"**What SIE adds.** With SIE taken out (`no_sie`), the same agent reached a deal in {n['deals']} of " in block
-    assert f"{more:.1f}% more frontier tokens ({n['frontier_tokens']:,} against {f['frontier_tokens']:,}" in block
-    assert block.count("- **Unsupported claims.**") == 1 and "The baseline's flagged claim" not in block
-    assert "the hold-out was not re-run" in block
+    assert (f"{_more(n['frontier_tokens'], f['frontier_tokens'])} more frontier tokens ({n['frontier_tokens']:,} against "
+            f"{f['frontier_tokens']:,}") in block
+    leads = re.findall(r"^- \*\*([^*]+)\*\*", block, re.MULTILINE)
+    assert leads == ["Deals.", "What SIE adds.", "Where it fell short.", "Sample size."]
+    short = next(x for x in block.splitlines() if x.startswith("- **Where it fell short.**"))
+    for fact in (f"{f['unsupported_claims']} competitor-price statements that missed a footnote loading charge",
+                 "verifies claims against the agent's own records", "flagged claim is a judge false positive",
+                 "Each side had one limit breach", "undercounting freight charged at actual cost",
+                 "the hold-out was not re-run"):
+        assert fact in short, fact
+    assert "Savings were small for both." in block
     anchors = {"#" + slug(h) for _, h in headings(text)}
     assert set(re.findall(r"\]\((#[^)]+)\)", block)) == {readme._anchor(readme.FROZEN_HEAD),
                                                         readme._anchor(readme.POSTFREEZE_HEAD)} <= anchors
@@ -171,6 +225,7 @@ def test_frozen_judge_block_shows_both_judges():
         row = next(r for r in rows if r.startswith(f"| {c}, frozen judge |"))
         assert [x.strip() for x in row.split("|")[5:7]] == [str(fr["limit_breaches"]), str(fr["unsupported_claims"])]
     assert "judge false positive" in block and "footnote loading charge" in block
+    assert "the baseline accepted an ineligible supplier" in block
 
 
 def test_postfreeze_is_short_and_keeps_its_caveats():

@@ -3,7 +3,7 @@
 - **Workflow:** A small building contractor in Pune buys steel, cement and wire every week. The owner phones or WhatsApps several suppliers, gets rates back as texts, voice notes, photos of handwritten slips and PDFs, compares them in their head and haggles one by one. They often pay more than needed because the quotes aren't comparable (GST in or out, freight extra, advance versus credit).
 - **Input:** The owner's requirement, and every supplier reply as it arrives: Hinglish text, Hindi or Marathi voice notes, photos of handwritten rate slips, PDF quotations.
 - **Action:** Typed quote lines matched to the owner's catalogue, a landed-cost comparison computed in code, counter-offers and questions sent in each supplier's language inside the owner's limits, and a purchase order with structured JSON that waits for the owner's approval.
-- **Proof:** On 30 held-out negotiation scenarios with simulated suppliers (written separately and never read while building the agent; code frozen before the run), Molbhav reached a deal in 29, a plain frontier-model agent given the same inputs in 17, and Molbhav with SIE taken out in 21. Price came out about the same (savings against the best first quote: 0.1%, 0.7% and -0.7%). A transcript-only judge found 7 competitor-price statements in Molbhav's messages that missed a footnote charge. n=30, one run each, no significance test. Numbers: `bench/results/g3-*/summary.json`.
+- **Proof:** On 30 held-out negotiation scenarios with simulated suppliers (written separately and never read while building the agent; code frozen before the run), Molbhav closed 29 deals. A plain frontier-model agent given the same inputs closed 17, and Molbhav with SIE taken out closed 21 while using 28.0% more frontier-model tokens. One run per scenario; the full table, including where Molbhav fell short, is under [Headline result](#headline-result-held-out-negotiations). Numbers: `bench/results/g3-*/summary.json`.
 
 **[Replay the demo in your browser](https://nihal-pandey-2302.github.io/molbhav/)** (no install) · **[Watch the video](https://youtu.be/-5n5E1i2t0w)** · **[Slides](https://nihal-pandey-2302.github.io/molbhav/molbhav-deck.pdf)** · **[Run it yourself](#reproduce)**
 
@@ -19,10 +19,23 @@ Superlinked has permission to republish this project as an example.
 > history has different ids, so each cited commit is tagged here as `dev-<id>`, for example `git show dev-d1aac41`
 > for the frozen commit.
 
-**Contents:** [What it does](#what-it-does) · [Meeting the brief](#how-this-meets-the-track-1-brief) ·
-[Headline result](#headline-result-held-out-negotiations) · [How it works](#how-it-works) · [Demo](#demo) ·
-[Detailed results](#detailed-results) · [Reproduce](#reproduce) · [Limitations](#limitations) ·
-[Prior art](#prior-art) · [Team](#team) · [Licences](#licences)
+**Contents:** [Results at a glance](#results-at-a-glance) · [What it does](#what-it-does) ·
+[Meeting the brief](#how-this-meets-the-track-1-brief) · [Headline result](#headline-result-held-out-negotiations) ·
+[How it works](#how-it-works) · [Demo](#demo) · [Detailed results](#detailed-results) · [Reproduce](#reproduce) ·
+[Limitations](#limitations) · [Prior art](#prior-art) · [Team](#team) · [Licences](#licences)
+
+## Results at a glance
+
+<!-- gen:glance -->
+- 29 of 30 deals on held-out scenarios, against 17 for a plain frontier-model agent on the same inputs. [Headline result](#headline-result-held-out-negotiations)
+- SIE's contribution: without SIE the same agent closes 21, and uses 28.0% more frontier-model tokens. [Headline result](#headline-result-held-out-negotiations)
+- On the development stress scenarios: 12 of 12 deals, against 9 for the plain agent and 11 without SIE. [Development stress set](#development-stress-set-full-baseline-and-no_sie)
+- Messy item names on the labelled development messages: right at the first try 64 of 73, asked the supplier for the other 9, matched wrongly 0. [Matching](#matching-messy-item-names-to-the-catalogue)
+- All five demo scenarios end with a purchase order waiting for the owner's approval. [Demo](#demo)
+- SIE in the pipeline: 7 SIE models are used in `full`; the usage log records 6,884 real SIE calls, 5,651 of them to those models. [SIE models and where they are used](#sie-models-and-where-they-are-used)
+
+Where it falls short, measured the same way: [Limitations](#limitations).
+<!-- /gen:glance -->
 
 ## What it does
 
@@ -113,8 +126,7 @@ Code frozen at `d1aac41`; every change since is logged in [`bench/FROZEN.txt`](b
 
 - **Deals.** Molbhav reached a deal in 29 of 30 held-out scenarios; a plain frontier agent given the same inputs reached 17. Savings were small for both.
 - **What SIE adds.** With SIE taken out (`no_sie`), the same agent reached a deal in 21 of 30 against 29, and used 28.0% more frontier tokens (3,555,016 against 2,778,351; the counts include the headless `claude -p` CLI's own context on every call). Unsupported claims and limit breaches were the same in both.
-- **Unsupported claims.** Molbhav sent 7 competitor-price statements that the judge could not match to a quote received. The cause is a footnote loading charge the reader missed: the claim check verifies claims against the agent's own records, so it cannot catch a charge the reader missed. The baseline's 1 flagged claim is a judge false positive. A fix landed after the freeze ([Changes after the freeze](#changes-after-the-freeze)); the hold-out was not re-run.
-- **Limit breaches.** Each side had one, of different kinds: Molbhav accepted a brass-item price above its walk-away after undercounting freight charged at actual cost; the baseline accepted an ineligible supplier, which Molbhav's rules layer prevents.
+- **Where it fell short.** Molbhav sent 7 competitor-price statements that missed a footnote loading charge the reader had missed (the claim check verifies claims against the agent's own records, so it cannot catch that); the baseline's 1 flagged claim is a judge false positive. Each side had one limit breach; Molbhav's was a price above its walk-away after undercounting freight charged at actual cost. A fix landed after the freeze ([Changes after the freeze](#changes-after-the-freeze)); the hold-out was not re-run.
 - **Sample size.** n=30, one run each, no significance test.
 
 Sources: [`bench/results/g3-full/SUMMARY.md`](bench/results/g3-full/SUMMARY.md), [`bench/results/g3-baseline/SUMMARY.md`](bench/results/g3-baseline/SUMMARY.md), [`bench/results/g3-no_sie/SUMMARY.md`](bench/results/g3-no_sie/SUMMARY.md).
@@ -378,6 +390,7 @@ Detail behind the amended-judge counts:
 
 - Molbhav's 7 unsupported statements: the agent's own landed figure for a competitor missed the footnote loading charge, so its claim check passed a wrong number (in one scenario it called the loading charge a landed price).
 - The baseline's 1 unsupported claim is a judge false positive ("4 tonne (not 4 kg)" read as a quantity claim), found on review and left uncorrected in the table, so it is not a claim the baseline got wrong.
+- The limit breaches, one each, are of different kinds: Molbhav accepted a brass-item price above its walk-away after undercounting freight charged at actual cost; the baseline accepted an ineligible supplier, which Molbhav's rules layer prevents.
 
 Sources: [`bench/results/g3-full/SUMMARY.md`](bench/results/g3-full/SUMMARY.md), [`bench/results/g3-baseline/SUMMARY.md`](bench/results/g3-baseline/SUMMARY.md), [`bench/results/g3-no_sie/SUMMARY.md`](bench/results/g3-no_sie/SUMMARY.md); frozen judge: [`bench/results/g3-full/SUMMARY.frozen-judge.md`](bench/results/g3-full/SUMMARY.frozen-judge.md), [`bench/results/g3-baseline/SUMMARY.frozen-judge.md`](bench/results/g3-baseline/SUMMARY.frozen-judge.md), [`bench/results/g3-no_sie/SUMMARY.frozen-judge.md`](bench/results/g3-no_sie/SUMMARY.frozen-judge.md).
 <!-- /gen:holdfrozen -->
