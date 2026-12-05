@@ -200,6 +200,32 @@ def _readme_check(a) -> int:
     return 1 if bad else 0
 
 
+def _sie_usage(a) -> int:
+    from molbhav.eval import sie_usage
+
+    refresh = None
+    if a.refresh_summaries:
+        refresh = (
+            sie_usage.MEASURED
+            if a.refresh_summaries == "measured"
+            else a.refresh_summaries.split(",")
+        )
+    out = sie_usage.main(refresh)
+    print(f"wrote {out['summary']}")
+    bad = 0
+    for rid, r in out["refreshed"].items():
+        state = (
+            "PROBLEMS, not written"
+            if r["problems"]
+            else ("updated" if r["changed"] else "unchanged")
+        )
+        print(f"{rid}: {state}")
+        for p in r["problems"]:
+            print(f"  {p}")
+        bad += bool(r["problems"])
+    return 1 if bad else 0
+
+
 def register(sub) -> None:
     p = sub.add_parser("eval", help="benchmark runs, scoring and spend")
     s = p.add_subparsers(dest="eval_cmd", required=True)
@@ -255,6 +281,15 @@ def register(sub) -> None:
     isc.set_defaults(func=_infra_scan)
     rcm = s.add_parser("readme-check", help="trace every README figure to bench/results")
     rcm.set_defaults(func=_readme_check)
+    su = s.add_parser(
+        "sie-usage", help="SIE models, calls and per-run use, from bench/sie_usage.jsonl"
+    )
+    su.add_argument(
+        "--refresh-summaries",
+        help="'measured' or comma-separated run ids: fill their SIE calls column from the log "
+        "(no re-judging; written only if nothing else changes)",
+    )
+    su.set_defaults(func=_sie_usage)
     sc = s.add_parser("score", help="regenerate SUMMARY.md for a run id")
     sc.add_argument("run_id")
     sc.set_defaults(func=_score)

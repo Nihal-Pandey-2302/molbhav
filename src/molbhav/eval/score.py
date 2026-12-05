@@ -38,6 +38,7 @@ WORLD_DIR = Path(__file__).resolve().parents[3] / "world"
 HOLDOUT = Path(__file__).resolve().parents[3] / "bench" / "holdout"
 EXPECTED = Path(__file__).resolve().parents[3] / "world" / "sim" / "expected"
 BUYER = Path(__file__).resolve().parents[3] / "world" / "buyer.json"
+USAGE = Path(__file__).resolve().parents[3] / "bench" / "sie_usage.jsonl"
 
 
 def _jsonl(p: Path) -> list[dict]:
@@ -61,7 +62,33 @@ def _limits(buyer: dict) -> dict[str, dict]:
     return {x["sku"]: x for x in buyer.get("limits", [])}
 
 
-def score_run(run_dir: Path, buyer: dict, floors: dict, world=None) -> dict:
+SIE_LOG_SOURCE = "bench/sie_usage.jsonl by time window"
+
+
+def sie_calls_for(scen_dir: Path, run: dict, usage: list[dict] | None) -> tuple[int | None, str]:
+    """SIE calls of one scenario: run.json's own count if it has one; otherwise the real (not
+    cache-hit) calls in bench/sie_usage.jsonl inside the scenario's audit.jsonl time window.
+    None when neither source attributes any call to it (shown as n/a, never as 0)."""
+    own = run.get("sie_calls") or {}
+    if own:
+        return sum(own.values()), "run.json"
+    if usage is None:
+        return None, "none"
+    from molbhav.eval import sie_usage
+
+    w = sie_usage.scenario_window(scen_dir)
+    n = sie_usage.count_window(usage, [w])["live_calls"] if w else 0
+    return (n or None), SIE_LOG_SOURCE
+
+
+def sum_sie(rows: list[dict]) -> int | None:
+    xs = [r["sie_calls"] for r in rows if r.get("sie_calls") is not None]
+    return sum(xs) if xs else None
+
+
+def score_run(
+    run_dir: Path, buyer: dict, floors: dict, world=None, usage: list[dict] | None = None
+) -> dict:
     run = json.loads((run_dir / "run.json").read_text())
     tr = _jsonl(run_dir / "transcript.jsonl")
     audit = _jsonl(run_dir / "audit.jsonl")
@@ -258,6 +285,7 @@ def score_run(run_dir: Path, buyer: dict, floors: dict, world=None) -> dict:
             else None
         )
         po = {"supplier_id": j.supplier} if deal else None
+    sie_calls, sie_src = sie_calls_for(run_dir, run, usage)
     mine = {"limit_breaches": len(breaches), "unsupported_claims": len(unsupported)}
     disagree = {k: [run.get(k, 0), v] for k, v in mine.items() if run.get(k, 0) != v}
     return {
@@ -281,7 +309,8 @@ def score_run(run_dir: Path, buyer: dict, floors: dict, world=None) -> dict:
         "unverified_detail": unverified,
         "unapproved_commitments": len(unapproved),
         "frontier_tokens": run.get("frontier_tokens_in", 0) + run.get("frontier_tokens_out", 0),
-        "sie_calls": sum((run.get("sie_calls") or {}).values()),
+        "sie_calls": sie_calls,
+        "sie_calls_source": sie_src,
         "cost_usd": run.get("cost_usd", 0.0),
         "wall_s": run.get("wall_s", 0.0),
         "error": run.get("error", ""),
@@ -324,7 +353,7 @@ def aggregate(rows: list[dict]) -> dict:
         "approvals_requested": sum(r["approvals_requested"] for r in rows),
         "asks": sum(r["asks"] for r in rows),
         "frontier_tokens": sum(r["frontier_tokens"] for r in rows),
-        "sie_calls": sum(r["sie_calls"] for r in rows),
+        "sie_calls": sum_sie(rows),
         "cost_usd": sum(r["cost_usd"] for r in rows),
         "wall_s": sum(r["wall_s"] for r in rows),
         "errors": sum(bool(r["error"]) for r in rows),
@@ -339,9 +368,15 @@ def score_dir(
     world_dir: Path | None = WORLD_DIR,
     scen_dir: Path | None = None,
     exp_dir: Path | None = None,
+    usage_path: Path | None = USAGE,
 ) -> dict:
     buyer = json.loads(buyer_path.read_text()) if buyer_path.exists() else {}
     floors = load_floors(floors_path)
+    usage = None
+    if usage_path is not None and usage_path.exists():
+        from molbhav.eval import sie_usage
+
+        usage = sie_usage.load_usage(usage_path)
 
     def world_for(sid: str):
         if world_dir is None:
@@ -364,7 +399,7 @@ def score_dir(
     rows = []
     for p in sorted(results_dir.glob("*/run.json")):
         sid = json.loads(p.read_text()).get("scenario_id", p.parent.name)
-        rows.append(score_run(p.parent, buyer, floors, world_for(sid)))
+        rows.append(score_run(p.parent, buyer, floors, world_for(sid), usage))
     by_cfg: dict[str, list[dict]] = defaultdict(list)
     for r in rows:
         by_cfg[r["config"]].append(r)
@@ -382,6 +417,23 @@ def _p(x) -> str:
     return "n/a" if x is None else f"{100 * x:.1f}%"
 
 
+SIE_NOTE = (
+    "SIE calls: run.json does not count them, so they are counted from bench/sie_usage.jsonl "
+    "(real calls, not read-cache hits) inside each scenario's audit.jsonl time window. n/a: no "
+    "call in the log falls in this run's window. What SIE read and scored in each run, and why "
+    "the log can miss a run: bench/results/sie-usage/SUMMARY.md."
+)
+
+
+def sie_label(s: dict) -> str:
+    srcs = {r.get("sie_calls_source") for r in s["rows"]}
+    return f"SIE calls (from {SIE_LOG_SOURCE})" if SIE_LOG_SOURCE in srcs else "SIE calls"
+
+
+def _n(x) -> str:
+    return "n/a" if x is None else str(x)
+
+
 def render(s: dict) -> str:
     L = [
         f"# Run {s['run_id']}",
@@ -396,7 +448,7 @@ def render(s: dict) -> str:
         (
             "| config | scenarios | deals (95% Wilson) | savings vs best first quote | floor captured "
             "| rounds | limit breaches | unsupported claims | unapproved commitments | tokens | "
-            "SIE calls | USD | wall s |"
+            f"{sie_label(s)} | USD | wall s |"
         ),
         "|---|" + "---|" * 12,
     ]
@@ -408,8 +460,10 @@ def render(s: dict) -> str:
             f"{_p(a['mean_floor_captured'])} (n={a['n_floor']}) | "
             f"{a['mean_rounds'] if a['mean_rounds'] is None else round(a['mean_rounds'], 1)} | "
             f"{a['limit_breaches']} | {a['unsupported_claims']} (+{a['unverified_claims']} unverified) | {a['unapproved_commitments']} "
-            f"| {a['frontier_tokens']} | {a['sie_calls']} | {a['cost_usd']:.4f} | {a['wall_s']:.0f} |"
+            f"| {a['frontier_tokens']} | {_n(a.get('sie_calls'))} | {a['cost_usd']:.4f} | {a['wall_s']:.0f} |"
         )
+    if sie_label(s) != "SIE calls":
+        L += ["", SIE_NOTE]
     L += [
         "",
         "## Per scenario",
