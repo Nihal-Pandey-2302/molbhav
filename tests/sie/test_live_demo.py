@@ -41,7 +41,7 @@ def test_summary_table_rows():
             "sie_calls": [{"model": "m1"}, {"model": "m1"}, {"model": "m2"}],
         },
         {"step": 2, "title": "pdf", "ok": False, "error": "boom", "model": "docling",
-         "cold": None, "sie_latency_s": None, "sie_calls": []},  # fmt: skip
+         "cold": None, "sie_latency_s": None, "sie_calls": []},
     ]
     t = summary_table(recs).splitlines()
     assert len(t) == 4
