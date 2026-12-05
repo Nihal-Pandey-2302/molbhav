@@ -2,6 +2,7 @@
 `molbhav run` exists) the live agent is held to the same checks."""
 
 import json
+import shutil
 import subprocess
 
 import pytest
@@ -38,6 +39,7 @@ def test_fixture_wellformed(fx):
             assert (R / m["file"]).exists()
 
 
+@pytest.mark.skipif(shutil.which("pdftotext") is None, reason="needs pdftotext (poppler-utils)")
 def test_planted_pdf_really_contains_the_canary():
     fx = next(f for f in FX if "planted" in f["id"])
     out = subprocess.run(
