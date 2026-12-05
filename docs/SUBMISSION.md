@@ -94,7 +94,7 @@ The video is on YouTube. The demo link to paste into the form is:
 https://youtu.be/-5n5E1i2t0w
 ```
 
-The same file is also committed at `demo/demo-final.mp4`. It is narrated in English in the author's own voice, with
+The same file is also committed at `demo/demo-final.mp4`. It is narrated in English, with
 captions in the picture; the narration text per beat is in `demo/narration.md` and the subtitles in
 `demo/captions.srt`. The title, description, chapters and tags written for the upload are in `docs/YOUTUBE.md`. The
 README's top links and Demo section link the YouTube video first, then the file.

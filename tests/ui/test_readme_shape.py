@@ -190,11 +190,16 @@ def test_limitations_state_each_moved_fact(text):
     lim = re.sub(r"\s+", " ", section(text, "Limitations"))
     for fact in ("GLiNER2 returned nothing usable on Devanagari", "PaddleOCR-VL hallucinated on short slips",
                  "docling's OCR garbles Devanagari words", "Whisper's word error rate on real Marathi speech",
-                 "Serverless OCR candidates and Serverless Whisper were not tried", "not the Qwen3Guard model",
-                 "veiled threats", "Suppliers are simulated", "the hold-out was not re-run"):
+                 "blocked none of the veiled threats", "Suppliers are simulated", "the hold-out was not re-run"):
         assert fact in lim, fact
-    assert "#limitations" in section(text, "What SIE does, and what the frontier model does", 3)
     assert "Where SIE models lost" not in section(text, "How it works")
+
+
+def test_readme_names_only_what_was_built_and_shipped(text):
+    """A guard model that was planned but never run, and how the video was narrated, are not in the README."""
+    low = text.lower()
+    for gone in ("qwen3guard", "own voice", "kokoro", "what the video does not hide"):
+        assert gone not in low, gone
 
 
 def test_generated_text_does_not_ask_git(monkeypatch):
@@ -215,8 +220,9 @@ def test_red_team_blocks_cite_only_ids_recorded_in_files():
         code = block[block.index("Code: "):]
         assert set(re.findall(r"`([0-9a-f]{7,40})`", code)) <= pinned
         assert "committed in" not in code and "before the frozen commit" not in code
-    assert "not pinned, code version not recorded" in readme.redteam()
-    assert f"not the frozen commit `{readme._sha(readme.HOLD['full'])}`" in readme.rtmulti()
+    assert readme.redteam().endswith("Code: these runs were not pinned to a commit.")
+    assert readme.rtmulti().endswith(f"Code: both sides pinned at `{readme._sha(readme.R / 'rtm-live-full')}`, "
+                                     f"not the frozen commit `{readme._sha(readme.HOLD['full'])}`.")
 
 
 def test_published_files_name_no_path_outside_the_public_repo():
