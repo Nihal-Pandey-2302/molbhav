@@ -30,8 +30,9 @@ STORYBOARD = ROOT / "demo" / "storyboard.json"
 SHOT = "screen.jpg"
 REPO = "https://github.com/Nihal-Pandey-2302/molbhav"
 PAGES = "https://nihal-pandey-2302.github.io/molbhav/"
-LINKS = [("Code", REPO), ("Replay (no install)", PAGES), ("Video", f"{REPO}/blob/main/demo/demo-final.mp4"),
-         ("Slides", f"{PAGES}molbhav-deck.pdf")]
+YOUTUBE = "https://youtu.be/-5n5E1i2t0w"  # the upload of demo/demo-final.mp4
+VIDEO_FILE = f"{REPO}/blob/main/demo/demo-final.mp4"
+LINKS = [("Code", REPO), ("Replay (no install)", PAGES), ("Video", YOUTUBE), ("Slides", f"{PAGES}molbhav-deck.pdf")]
 SUPERLINKED = "Superlinked has permission to republish this project as an example."
 LANG = {"en": "English", "hi": "Hindi", "mr": "Marathi", "hinglish": "Hinglish"}
 KIND = {"text": "text", "voice": "voice", "photo": "photo", "pdf": "PDF"}

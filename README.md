@@ -5,7 +5,7 @@
 - **Action:** Typed quote lines matched to the owner's catalogue, a landed-cost comparison computed in code, counter-offers and questions sent in each supplier's language inside the owner's limits, and a purchase order with structured JSON that waits for the owner's approval.
 - **Proof:** On 30 held-out negotiation scenarios with simulated suppliers (written by a separate evaluation session that the builders never read; code frozen before the run), Molbhav reached a deal in 29, where a plain frontier-model agent given the same inputs reached 17. Savings against the best first quote were small for both (0.1% and 0.7%); limit breaches 1 and 1. A transcript-only judge found 7 unsupported claims in Molbhav's messages (competitor prices that missed a footnote charge) and flagged 1 for the baseline, a judge false positive. n=30, one run each, no significance test. Numbers: `bench/results/g3-*/summary.json`.
 
-**[Replay the demo in your browser](https://nihal-pandey-2302.github.io/molbhav/)** (no install) · **[Watch the video](demo/demo-final.mp4)** · **[Slides](https://nihal-pandey-2302.github.io/molbhav/molbhav-deck.pdf)** · **[Run it yourself](#reproduce)**
+**[Replay the demo in your browser](https://nihal-pandey-2302.github.io/molbhav/)** (no install) · **[Watch the video](https://youtu.be/-5n5E1i2t0w)** · **[Slides](https://nihal-pandey-2302.github.io/molbhav/molbhav-deck.pdf)** · **[Run it yourself](#reproduce)**
 
 **Built on Superlinked SIE:** reading voice notes, photos and PDFs, matching item names, scoring reply intent and guarding every outgoing message all run on SIE models in a local SIE container. [Which models, and where in the code](#sie-models-and-where-they-are-used) · [A recorded session of real SIE calls](bench/results/sie-live-2026-12-05/console.txt)
 
@@ -282,7 +282,8 @@ that read it, and a bar at the top counts what SIE did in the run. Supplier phon
 the replay, as in the video. Rebuild it with `uv run molbhav ui export --out docs/site`; GitHub Pages serves it from
 `docs/` on `main`.
 
-**Video:** [`demo/demo-final.mp4`](demo/demo-final.mp4), about three minutes forty, 2560x1440, narrated by the
+**Video:** [watch it on YouTube](https://youtu.be/-5n5E1i2t0w); the same file is in the repo at
+[`demo/demo-final.mp4`](demo/demo-final.mp4). About three minutes forty, 2560x1440, narrated by the
 author, with captions: an intro; **SIE at work**, the recorded session of real SIE calls on the demo inputs
 ([`console.txt`](bench/results/sie-live-2026-12-05/console.txt), revealed step by step with the real latencies;
 model-load waits shortened); the five scenarios on the owner's screen; then the hold-out comparison. Captions

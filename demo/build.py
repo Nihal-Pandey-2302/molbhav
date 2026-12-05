@@ -64,7 +64,9 @@ def deliver(sb: dict) -> list[Path]:
         shutil.copyfile(src, dst)
         made.append(dst)
     (demo / "narration.md").write_text(T.narration_md(tl))
-    (ROOT / "docs" / "YOUTUBE.md").write_text(T.youtube_md(tl, sb["youtube"], deck.LINKS))
+    # the description on YouTube links the file in the repo, not the page it is on
+    links = [(k, deck.VIDEO_FILE if k == "Video" else u) for k, u in deck.LINKS]
+    (ROOT / "docs" / "YOUTUBE.md").write_text(T.youtube_md(tl, sb["youtube"], links))
     return [*made, demo / "narration.md", demo / "checks.md", ROOT / "docs" / "YOUTUBE.md"]
 
 

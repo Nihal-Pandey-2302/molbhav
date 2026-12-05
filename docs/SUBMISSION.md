@@ -88,17 +88,16 @@ stress scenarios: `bench/results/g1r-compare/SUMMARY.md`.
 
 ## Demo video
 
-The video is committed at `demo/demo-final.mp4` (under GitHub's 100 MB file limit), so the push below publishes it and
-nothing needs uploading. After the push, the link to paste into the form is:
+The video is on YouTube. The demo link to paste into the form is:
 
 ```text
-https://github.com/<your GitHub user>/<repo name>/blob/main/demo/demo-final.mp4
+https://youtu.be/-5n5E1i2t0w
 ```
 
-GitHub plays it in the browser. It is narrated in English in the author's own voice, with captions in the picture;
-the narration text per beat is in `demo/narration.md` and the subtitles in `demo/captions.srt`. Optional: if the form
-wants a YouTube link, upload the same file to YouTube as unlisted and paste that link instead; the title,
-description, chapters and tags to paste are in `docs/YOUTUBE.md`. The README's Demo section already links the file.
+The same file is also committed at `demo/demo-final.mp4`. It is narrated in English in the author's own voice, with
+captions in the picture; the narration text per beat is in `demo/narration.md` and the subtitles in
+`demo/captions.srt`. The title, description, chapters and tags written for the upload are in `docs/YOUTUBE.md`. The
+README's top links and Demo section link the YouTube video first, then the file.
 
 ## Live demo link (replay)
 
@@ -161,7 +160,8 @@ Run from `~/Projects/Infer-a-thon`. Each should give the stated result.
 - [ ] README contains "Superlinked has permission to republish this project as an example."
       (`grep -c "Superlinked has permission" README.md` prints 1).
 - [ ] Audio licences listed: `world/AUDIO-LICENCES.md` is committed (`git ls-files world/AUDIO-LICENCES.md` prints it).
-- [ ] Video committed: `git ls-files demo/demo-final.mp4` prints it.
+- [ ] Video committed: `git ls-files demo/demo-final.mp4` prints it. (The upload is done: the same file is on
+      YouTube, link under "Demo video" above.)
 - [ ] Replay committed: `git ls-files docs/index.html docs/.nojekyll docs/site | wc -l` prints more than 10.
 - [ ] Nothing left uncommitted that should ship: `git status --short` (untracked run caches are fine).
 - [ ] The full brief checklist is in `docs/PUBLISH.md`, section 3.

@@ -28,7 +28,7 @@ Buying agent for small Indian businesses: reads supplier quotes from WhatsApp te
 
 **Topics:** `agentic-ai` `procurement` `negotiation` `whatsapp` `india` `multilingual` `hindi` `marathi` `superlinked` `sie` `llm-agents` `guardrails` `infer-a-thon`
 
-**Website:** the demo video link, once there is one.
+**Website:** the demo video link, https://youtu.be/-5n5E1i2t0w
 
 ## 3. Checklist against the brief (`coord/brief/problem-statements.txt`, Track 1)
 
