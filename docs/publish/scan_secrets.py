@@ -27,7 +27,7 @@ PATTERNS = {
     "assigned-secret": r"(?i)\b(?:api[_-]?key|secret|token|password)\b\s*[:=]\s*['\"][A-Za-z0-9/+_\-]{20,}['\"]",
 }
 COMPILED = {k: re.compile(v) for k, v in PATTERNS.items()}
-# Possible real phone numbers (CLAUDE.md: no messages to real numbers, none in the repo). Warnings only,
+# Possible real phone numbers (project rule: no messages to real numbers, none in the repo). Warnings only,
 # since fixtures may hold obviously fake ones; review each by hand.
 PHONE = re.compile(r"(?<![\d.])(?:\+91[\s-]?)?[6-9]\d{9}(?!\d)")
 ENV_KEYS_IGNORE = {"SIE_BASE_URL"}  # not secrets

@@ -16,9 +16,8 @@ the project rule is that no real number is in the repo, so check each one is a f
 If it finds something in history, rotate that key first, then rewrite history before pushing.
 
 Also look by hand at: `git ls-files | grep -iE 'env|secret|key|token|pem'`; `.env.example` (placeholders
-only); `archive/` and `archive-cache/` (old project: decide whether to publish it or drop it, and whether
-`archive-cache/` is git-ignored); `bench/spend.jsonl` and any run folder (transcripts must hold no real
-names or numbers); anything in `demo/` that shows a terminal or browser (no keys, no `~/JOB` paths).
+only); `bench/spend.jsonl` and any run folder (transcripts must hold no real names or numbers); anything in
+`demo/` that shows a terminal or browser (no keys, no paths outside the repo).
 The demo suppliers, prices and people are simulated: say so in the README.
 
 ## 2. Repo description and topics (paste into GitHub)
@@ -30,7 +29,7 @@ Buying agent for small Indian businesses: reads supplier quotes from WhatsApp te
 
 **Website:** the demo video link, https://youtu.be/-5n5E1i2t0w
 
-## 3. Checklist against the brief (`coord/brief/problem-statements.txt`, Track 1)
+## 3. Checklist against the brief (Track 1 of the organisers' problem statements)
 
 Mark each from the final tree, not from memory.
 
@@ -53,5 +52,5 @@ Mark each from the final tree, not from memory.
 - [ ] Clean-clone reproduction: fresh clone, `uv sync`, the README's commands work.
 - [ ] CI is green on the public repo.
 - [ ] `docs/publish/scan_secrets.py` exits 0 and its `warn:` lines are reviewed.
-- [ ] Video length, format and submission place and time confirmed (`coord/NEEDS-USER.md`).
+- [ ] Video length, format and submission place and time confirmed with the organisers' instructions.
 - [ ] Luma registration done; Kiro RSVP form filled in by Dec 5.
