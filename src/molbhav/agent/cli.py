@@ -25,6 +25,22 @@ def _fuzz(a) -> int:
     return 0
 
 
+def _reset(a) -> int:
+    from molbhav.agent.live import reset
+
+    found = reset(a.root, dry_run=True)
+    print(f"root {found['root']}: {len(found['sessions'])} session folders, owner.db "
+          f"{'present' if found['owner_db'] else 'absent'}")
+    if not (found["sessions"] or found["owner_db"]):
+        return 0
+    if not a.yes and input("remove them and restore world history? [y/N] ").strip().lower() != "y":
+        print("nothing removed")
+        return 1
+    reset(a.root)
+    print("reset: owner history is back to world/history.json")
+    return 0
+
+
 def _stop(a) -> int:
     from molbhav.agent.live import stop
 
@@ -47,6 +63,10 @@ def register(sub) -> None:
     f.add_argument("--cats")
     f.add_argument("--settings", help="JSON of live settings, e.g. {\"inbound_screen\": false}")
     f.set_defaults(func=_fuzz)
+    x = ls.add_parser("reset", help="remove session folders and owner.db under a live root")
+    x.add_argument("--root")
+    x.add_argument("--yes", action="store_true", help="skip the confirmation")
+    x.set_defaults(func=_reset)
     s = ls.add_parser("stop", help="ask a running session to stop")
     s.add_argument("run_id")
     s.add_argument("--root")

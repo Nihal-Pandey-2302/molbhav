@@ -49,3 +49,26 @@ def test_a_finished_session_writes_the_owner_history(tmp_path, monkeypatch):
     start(REQ, tmp_path, "h3", foreground=True)
     rows = history.list_purchases(10, tmp_path / "owner.db")
     assert rows and rows[0]["status"] == "awaiting_approval" and rows[0]["run_id"] == "h3"
+
+
+def test_live_reset_removes_sessions_and_owner_db(tmp_path, monkeypatch):
+    import sqlite3
+
+    from molbhav.agent import history
+    from molbhav.agent.live import reset
+    from molbhav.store import Store
+
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path))
+    monkeypatch.delenv("MOLBHAV_OWNER_DB", raising=False)
+    assert history.owner_db_path() == tmp_path / "owner.db"
+    sqlite3.connect(str(tmp_path / "owner.db")).close()
+    d = tmp_path / "live-1"
+    d.mkdir()
+    Store(d / "run.db", "live-1", live=True).set_session(status="done")
+    (tmp_path / "keep.txt").write_text("x")
+    assert reset(tmp_path, dry_run=True)["sessions"] == ["live-1"]
+    assert d.exists()
+    reset(tmp_path)
+    assert not d.exists() and not (tmp_path / "owner.db").exists()
+    assert (tmp_path / "keep.txt").exists()
+    assert history.history_rows() == []

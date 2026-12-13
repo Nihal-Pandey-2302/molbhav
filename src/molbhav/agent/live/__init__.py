@@ -44,3 +44,32 @@ def stop(run_id: str, root: str | Path | None = None) -> None:
     s = Store(live_root(root) / run_id / "run.db", run_id, live=True)
     s.set_session(stop_requested=1)
     s.close()
+
+
+def reset(root: str | Path | None = None, dry_run: bool = False) -> dict:
+    """Remove session folders (`live-*`) and `owner.db` under `root`, so the owner store falls
+    back to the world history. Running sessions are refused. `dry_run` only reports."""
+    import shutil
+
+    r = live_root(root)
+    sessions = sorted(d for d in r.glob("live-*") if d.is_dir()) if r.is_dir() else []
+    db = r / "owner.db"
+    found = {"root": str(r), "sessions": [d.name for d in sessions], "owner_db": db.exists()}
+    if dry_run:
+        return found
+    import sqlite3
+
+    for d in sessions:
+        try:
+            c = sqlite3.connect(str(d / "run.db"), timeout=2)
+            st = c.execute("select status from sessions limit 1").fetchone()
+            c.close()
+        except sqlite3.Error:
+            st = None
+        if st and st[0] in ("starting", "running", "warming models"):
+            raise RuntimeError(f"{d.name} is still {st[0]}; stop it first")
+    for d in sessions:
+        shutil.rmtree(d)
+    for f in (db, r / "owner.db-wal", r / "owner.db-shm"):
+        f.unlink(missing_ok=True)
+    return found
