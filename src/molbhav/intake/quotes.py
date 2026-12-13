@@ -39,6 +39,37 @@ def _confusable_digits(msg: InboundMessage):
     return replace(msg, text="".join(chars)), swapped
 
 
+def _item_words(raw: str | None) -> set[str]:
+    from molbhav.sie.ask_scope import content
+
+    return content(raw or "")
+
+
+def _merge_headers(lines: list[QuoteLine]) -> list[QuoteLine]:
+    """A slip whose header names the item ("UltraTech PPC cement 50 kg bag") and whose body gives the rate yields two
+    lines: one with no rate and one with it. A line with no rate whose item words overlap a rated line's is that line's
+    header: its empty fields are filled from it and it is dropped, so the owner is not asked about a rate that is there."""
+    rated = [q for q in lines if q.rate is not None]
+    if not rated or len(rated) == len(lines):
+        return lines
+    keep: list[QuoteLine] = []
+    for q in lines:
+        if q.rate is None:
+            mine = _item_words(q.raw_item)
+            twin = next((r for r in rated if mine and _item_words(r.raw_item) and len(mine & _item_words(r.raw_item)) >= min(len(mine), len(_item_words(r.raw_item)), 2)), None)  # fmt: skip
+            if twin is not None:
+                for f in ("sku", "gst_included", "gst_rate", "freight", "freight_amount", "loading_amount", "advance_pct", "credit_days", "delivery_date", "valid_until", "brand", "grade", "qty", "qty_unit", "rate_unit"):  # fmt: skip
+                    if getattr(twin, f, None) is None and getattr(q, f, None) is not None:
+                        setattr(twin, f, getattr(q, f))
+                        if f in q.spans:
+                            twin.spans.setdefault(f, q.spans[f])
+                if len(q.raw_item or "") > len(twin.raw_item or ""):
+                    twin.raw_item = q.raw_item
+                continue
+        keep.append(q)
+    return keep
+
+
 @step("extract")
 def extract_quotes(
     msg: InboundMessage,
@@ -55,6 +86,7 @@ def extract_quotes(
             ql.spans.setdefault("_fuzzy", {"fields": []})["fields"].extend(fields)
     if not any(q.rate is not None for q in lines) and _latin_share(msg.text or "") > 0.8:
         lines = extract_ner(msg, client) or lines
+    lines = _merge_headers(lines)
     from molbhav.intake import evidence
 
     evidence.attach(lines, msg)  # FS16: cached layout only (no model call); live reads prefetch it

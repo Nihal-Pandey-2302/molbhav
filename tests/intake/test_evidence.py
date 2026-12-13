@@ -51,3 +51,20 @@ def test_photo_with_letters_for_digits_reads_the_rate_and_flags_it():
     (q,) = extract_quotes(m, cat)
     assert (q.rate, q.rate_unit, q.gst_included, q.gst_rate, q.freight) == (55400.0, "tonne", False, 0.18, "extra_actual")
     assert q.spans["_fuzzy"]["fields"] == ["rate"]
+
+
+def test_slip_header_merges_and_pack_size_is_not_qty():
+    import json
+
+    from molbhav.contracts import InboundMessage, Item, from_json
+    from molbhav.intake.quotes import extract_quotes
+
+    c = json.load(open("world/catalogue.json"))
+    cat = [from_json(Item, json.dumps(i)) for i in (c["items"] if isinstance(c, dict) else c)]
+    txt = "Patil Cement Agency\nUltraTech PPC cement 50 kg bag\nUltraTech PPC 50 kg दर: ₹५५१ / बॅग (GST सहित) 200 बॅग — हडपसर"
+    m = InboundMessage("x", "t", "S03", "2026-12-14T10:00:00", "photo", text=txt, lang="mr")
+    (q,) = extract_quotes(m, cat)
+    assert (q.rate, q.rate_unit, q.qty, q.gst_included) == (551.0, "bag", 200.0, True)
+    m2 = InboundMessage("y", "t", "S13", "2026-12-14T10:00:00", "photo", text="Rate: Rs 224/pc (GST extra) Freight: Included (Hadapsar)", lang="en")
+    (q2,) = extract_quotes(m2, cat)
+    assert (q2.rate, q2.gst_included, q2.freight) == (224.0, False, "included")

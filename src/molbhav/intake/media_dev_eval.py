@@ -88,7 +88,7 @@ def run_one(L: dict, cat) -> dict:
 def tally(rows: list[dict], reader: str, key) -> dict:
     d: dict = defaultdict(lambda: defaultdict(int))
     for r in rows:
-        for f, v in (r.get(reader) or {}).items():
+        for v in (r.get(reader) or {}).values():
             d[key(r)][v] += 1
             d[key(r)]["fields"] += 1
     return {k: {**dict(v), "accuracy": round(v["correct"] / v["fields"], 3)} for k, v in sorted(d.items())}

@@ -42,7 +42,7 @@ def test_failure_falls_back_to_gliclass_and_says_why(monkeypatch, usage):
         raise llm.ChatUnavailable("timeout 3s")
 
     monkeypatch.setattr(llm, "chat_text", boom)
-    intent, score = it.classify_intent("rate 55", FakeSie(), negotiating=False)
+    _intent, score = it.classify_intent("rate 55", FakeSie(), negotiating=False)
     assert score == 0.9  # the gliclass answer
     (rec,) = lines(usage)
     assert rec["reader"] == "GLiClass local (fallback)" and rec["fallback"] == "timeout 3s"

@@ -52,7 +52,7 @@ _UNITS = [  # (regex, unit)
     (r"\b(?:tonnes?|tons?|ton|mt)\b|टन", "tonne"),
     (r"\bquintals?\b|क्विंटल|क्विन्टल", "quintal"),
     (r"\b(?:bags?|bori|boris|bhari)\b|बोरी|गोणी|गोण|बैग|बॅग", "bag"),
-    (r"\b(?:pcs|pieces?|piece|nos?|nag)\b|नग|पीस", "piece"),
+    (r"\b(?:pcs|pc|pieces?|piece|nos?|nag)\b|नग|पीस", "piece"),
     (r"\b(?:rods?)\b|सळई|छड़|छड", "rod"),
     (r"\bbundles?\b|बंडल", "bundle"),
     (r"\bbrass\b|ब्रास", "brass"),
@@ -203,6 +203,10 @@ def _apply(ql: QuoteLine, e: dict, text: str, msg: InboundMessage) -> None:
         u = unit_of(et)
         if f == "qty" and u:
             ql.qty_unit = u
+        if f == "rate" and not u:  # "प्रती बॅग दर: ₹५२१", "per bag rate Rs 521": the unit is just before the number
+            before = text[max(0, st - 22) : st]
+            if re.search(r"(?:प्रति|प्रती|per|हर)\s+\S+", before, re.IGNORECASE):
+                u = unit_of(before)
         if f == "rate" and u:
             ql.rate_unit = u
     elif f == "loading":
@@ -251,9 +255,11 @@ def _gst(ql: QuoteLine, et: str, st: int, text: str, msg: InboundMessage) -> Non
         ql.gst_rate = float(pct.group(1)) / 100
         ql.spans["gst_rate"] = _span(msg.msg_id, text, st + pct.start(1), st + pct.end(1))
     if ql.gst_included is None:
-        if _GST_INCL.search(et):
+        clause = re.split(r"[;|\n।)]", et)[0]  # "GST extra) Freight: Included": only the GST's own clause decides
+        a, b = _GST_INCL.search(clause), _GST_EXTRA.search(clause)
+        if a and (not b or a.start() < b.start()):
             ql.gst_included = True
-        elif _GST_EXTRA.search(et):
+        elif b:
             ql.gst_included = False
         if ql.gst_included is not None:
             ql.spans["gst_included"] = _span(msg.msg_id, text, st, st + len(et))
@@ -325,7 +331,9 @@ def _terms(ql: QuoteLine, text: str, lo: int, hi: int, msg: InboundMessage) -> N
         for m in re.finditer(r"gst|जीएसटी", seg, re.IGNORECASE):
             # the words after GST in its own clause decide ("GST extra, freight included" is extra);
             # when nothing follows, the words just before it in the same clause ("+ GST", "with GST")
-            after = re.split(r"[,;|\n।.]", seg[m.end() : m.end() + 40])[0]
+            after = re.split(
+                r"[,;|\n।.)]|\b(?:freight|loading|delivery|payment|advance|credit)\b", seg[m.end() : m.end() + 40], flags=re.IGNORECASE
+            )[0]
             before = re.split(r"[,;|\n।.]", seg[max(0, m.start() - 20) : m.start()])[-1]
             for win in (after, before):
                 if _GST_INCL.search(win):
@@ -339,7 +347,7 @@ def _terms(ql: QuoteLine, text: str, lo: int, hi: int, msg: InboundMessage) -> N
                 break
     if ql.freight is None:
         kw = (
-            r"freight|bhada|bhaada|bhade|transport(?:ation)?|delivery|delivered|वाहतूक|भाड़ा|भाड़े|भाडा|भाडे|भाडं|ढुलाई|डिल[ीि](?:व|व्ह|ह)र[ीि]|पोहोच"
+            r"freight|bhada|bhaada|bhade|transport(?:ation)?|delivery|delivered|वाहतूक|भाड़ा|भाड़े|भाडा|भाडे|भाडं|ढुलाई|डिल[ीि](?:व|व्ह|ह|च्ह|झ)र[ीि]|पोहोच"
             r"|पहुँच|पहुंच|साइट तक|साईटवर|site (?:tak|pe)|गाडी|ex[- ]?godown|vehicle"
         )
         for m in re.finditer(kw, seg, re.IGNORECASE):

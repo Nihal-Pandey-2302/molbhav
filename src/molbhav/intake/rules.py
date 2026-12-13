@@ -103,6 +103,7 @@ _COLS = {
     "rate": r"rate|दर|भाव|price",
     "gst": r"gst",
 }
+_PACK = re.compile(r"\s*(?:kg|किलो)\s*(?:bag|बैग|बॅग|बोरी)", re.IGNORECASE)
 _TABLE_ROW = re.compile(r"^\s*\|.*\|\s*$")
 
 
@@ -173,6 +174,15 @@ def extract_table(msg: InboundMessage, text: str) -> tuple[list[QuoteLine], int]
         if g is not None:
             ql.gst_rate = g.value / 100
             ql.spans["gst_rate"] = _span(msg.msg_id, text, gs + g.start, gs + g.end)
+        if gst_t.strip():  # "18 extra", "GST extra", "included": the cell also says whether the rate has GST in it
+            from molbhav.intake.extract import _GST_EXTRA, _GST_INCL
+
+            if _GST_INCL.search(gst_t):
+                ql.gst_included = True
+            elif _GST_EXTRA.search(gst_t):
+                ql.gst_included = False
+            if ql.gst_included is not None:
+                ql.spans["gst_included"] = _span(msg.msg_id, text, gs, gs + len(gst_t))
         gm = _GRADE.search(name)
         if gm:
             ql.grade = re.sub(r"\s+", "", gm.group()).upper()
@@ -274,6 +284,9 @@ def _extract_rules(
             ql.rate_unit = unit_of(m.group(0)) if m else None
             if ql.rate_unit is None:
                 ql.rate_unit = unit_of(after)
+            if ql.rate_unit is None:  # "प्रती बॅग दर: ₹५२१", "per bag rate Rs 521": the unit comes before the number
+                mb = re.search(r"(?:per|प्रति|प्रती|हर)\s+(\S+)[^\n]{0,8}$", text[max(0, rate.start - 24) : rate.start], re.IGNORECASE)
+                ql.rate_unit = unit_of(mb.group(1)) if mb else None
             # a quantity: a number followed by a unit and not the rate
         for n in seg_nums:
             if n is rate or any(a <= n.start < b for a, b in skip):
@@ -287,12 +300,22 @@ def _extract_rules(
                 and not n.money_marked
                 and not _AFTER_NON_RATE.match(after)
                 and not _PER_AFTER.match(after)  # "54,900 per ton" is a rate, not a quantity
+                and not _PACK.match(after)  # "50 kg bag" is the pack size, not how many bags
+                and not (unit_of(after) == "kg" and ql.rate_unit == "bag")  # "50 kg ... Rs 551 / bag": pack size again
                 and not _CONTEXT_NON_RATE.search(text[max(0, n.start - 16) : n.start])
             ):
                 ql.qty, ql.qty_unit = n.value, unit_of(after)
                 ql.spans["qty"] = _span(msg.msg_id, text, n.start, n.end)
         seg = text[lo:hi] if len(windows) > 1 else text
         off = lo if len(windows) > 1 else 0
+        if ql.qty is None and ql.rate is not None:  # "बॅग 200", "bags: 200": a count after the word
+            mq = re.search(r"(?:bags?|बॅग|बैग|बोरी)\s*[:\-]?\s*(\d+)\b(?!\s*(?:kg|किलो))", seg, re.IGNORECASE)
+            g = 1
+            if not mq:
+                mq, g = re.search(r"(\d+)\s*(?:bags?|बॅग|बैग|बोरी)(?!\s*\S*\s*(?:kg|किलो))", seg, re.IGNORECASE), 1
+            if mq and not _PACK.match(seg[mq.end(g) :]):
+                ql.qty, ql.qty_unit = float(mq.group(g)), "bag"
+                ql.spans["qty"] = _span(msg.msg_id, text, off + mq.start(g), off + mq.end(g))
         _terms(ql, text, off, off + len(seg), msg)
         sg = spoken_grade(seg)
         if sg and (ql.grade is None or sg.startswith("OPC")):
