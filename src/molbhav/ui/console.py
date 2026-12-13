@@ -261,10 +261,10 @@ def put_settings(new: dict) -> dict:
             if not isinstance(v, str):
                 raise ValueError(f"{k} must be text")
         elif k in ("engine", "llm", "model"):
-            if k == "engine" and v not in ("real", "stub"):
-                raise ValueError("engine must be real or stub")
-            if k == "llm" and v not in ("auto", "anthropic", "claude-cli"):
-                raise ValueError("llm must be auto, anthropic or claude-cli")
+            if k == "engine" and v not in ("real", "stub", "all-sie"):
+                raise ValueError("engine must be real, stub or all-sie")
+            if k == "llm" and v not in ("auto", "anthropic", "claude-cli", "sie-chat"):
+                raise ValueError("llm must be auto, anthropic, claude-cli or sie-chat")
         elif k == "quote_valid_days" and v is not None and (not isinstance(v, (int, float)) or v < 1 or v != int(v)):
             raise ValueError("quote_valid_days must be a whole number of days, 1 or more")
         elif v is not None and (not isinstance(v, (int, float)) or v <= 0):
@@ -467,8 +467,38 @@ def sie_feed(run_id: str, run_dir: Path | None = None, limit: int = 60) -> dict:
                            "cached": bool(r.get("cached")), "served_model": r.get("model")})
             feed = [shape(r) | {"call": r.get("call")} for r in rows][-limit:]
             summary = _usage_summary(rows)
-            return {"source": _short(p), "calls": len(rows), "feed": list(reversed(feed)), "summary": summary}
+            return {"source": _short(p), "calls": len(rows), "feed": list(reversed(feed)), "summary": summary,
+                    "frontier": frontier_use(p.parent)}
     return {"source": None, "calls": 0, "feed": []}
+
+
+def frontier_use(folder: Path) -> dict:
+    """The agent's frontier-model use in one session, from its own spend ledger. Simulated suppliers (label
+    "sim:...") are the test harness, not the agent, so they are counted apart. `engine` is the session's setting."""
+    out = {"engine": None, "calls": 0, "tokens": 0, "sim_calls": 0, "source": None}
+    req = folder / "request.json"
+    if req.exists():
+        try:
+            out["engine"] = (json.loads(req.read_text()).get("settings") or {}).get("engine")
+        except (json.JSONDecodeError, AttributeError):
+            pass
+    led = folder / "spend.jsonl"
+    if not led.exists():
+        return out
+    out["source"] = _short(led)
+    for x in led.read_text().splitlines():
+        try:
+            r = json.loads(x)
+        except json.JSONDecodeError:
+            continue
+        if r.get("stream") == "sie":
+            continue
+        if str(r.get("label") or "").startswith("sim:"):
+            out["sim_calls"] += 1
+            continue
+        out["calls"] += 1
+        out["tokens"] += int(r.get("tokens_in") or 0) + int(r.get("tokens_out") or 0)
+    return out
 
 
 def _usage_summary(rows: list[dict]) -> list[dict]:

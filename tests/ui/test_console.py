@@ -71,6 +71,24 @@ def test_settings_validated_and_persisted(srv):
     if "quote_valid_days" in _get(srv + "/api/console/settings"):  # agent's live setting (db19d13)
         assert _post(srv + "/api/console/settings", {"quote_valid_days": 3})["quote_valid_days"] == 3
         assert "whole number" in _post(srv + "/api/console/settings", {"quote_valid_days": 2.5})["error"]
+    # agent FA13: everything on SIE (Gemma drafts, extracts, parses)
+    r = _post(srv + "/api/console/settings", {"engine": "all-sie", "llm": "sie-chat"})
+    assert r["engine"] == "all-sie" and r["llm"] == "sie-chat"
+    assert _post(srv + "/api/console/settings", {"engine": "gpt"})["ok"] is False
+
+
+def test_frontier_use_counts_the_agents_tokens_not_the_simulated_suppliers(tmp_path):
+    d = tmp_path / "run"
+    d.mkdir()
+    (d / "request.json").write_text(json.dumps({"settings": {"engine": "all-sie"}}))
+    rows = [{"stream": "sie", "model": "google/gemma-4-31B-it", "usd": 0.0001},
+            {"stream": "llm", "model": "claude-haiku-5-5", "label": "sim:S04", "tokens_in": 400, "tokens_out": 100}]
+    (d / "spend.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    f = console.frontier_use(d)
+    assert (f["engine"], f["calls"], f["tokens"], f["sim_calls"]) == ("all-sie", 0, 0, 1)
+    with (d / "spend.jsonl").open("a") as h:
+        h.write(json.dumps({"stream": "llm", "model": "claude-sonnet-5-5", "label": "draft", "tokens_in": 300, "tokens_out": 50}) + "\n")
+    assert console.frontier_use(d)["tokens"] == 350  # a frontier call shows, it is never hidden
 
 
 def test_money_limits_edit_validate_reset_and_reach_the_request(srv):

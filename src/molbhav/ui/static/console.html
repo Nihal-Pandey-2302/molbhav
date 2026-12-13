@@ -279,7 +279,7 @@ function meter(text,v,m){const pct=m?Math.min(100,100*v/m):0;return el('div',{cl
 async function poll(){if(!RUN)return;
  const s=await api('/api/console/session?run='+encodeURIComponent(RUN));SESSION=s;const live=s.status&&s.status!=='recorded';const going=live&&!['done','stopped','error'].includes(s.status);$('#playbtn').style.display=going?'':'none';$('#limitsbtn').style.display=going?'':'none';$('#ownerbar').style.display=going?'':'none';guideStep('neg');const cfg=s.settings||{};
  const [tone,word]=SSTATE[s.status]||['wait',s.status||''];const working=live&&['running','waiting_supplier','starting'].includes(s.status);
- $('#negbadge').replaceChildren(...[el('span',{class:'badge '+tone},working?el('span',{class:'dot live'}):null,word),working&&s.phase&&s.phase!=='waiting'?el('span',{class:'small muted',style:'margin-left:8px;font-weight:600'},cap(s.phase)+'…'):null].filter(Boolean));
+ $('#negbadge').replaceChildren(...[el('span',{class:'badge '+tone},working?el('span',{class:'dot live'}):null,word),working&&s.phase&&s.phase!=='waiting'?el('span',{class:'small muted',style:'margin-left:8px;font-weight:600'},cap(s.phase)+'…'):null,allSie()].filter(Boolean));
  titleLine(live,s);
  const r0=s.round??0,m0=s.messages??0,t0=s.elapsed_s||0;$('#meters').replaceChildren(...(live?[meter('Turn '+lim(r0,cfg.max_turns_run),r0,cfg.max_turns_run),meter(lim(m0,cfg.max_messages_run)+' messages',m0,cfg.max_messages_run),meter(mmss(t0)+(cfg.run_s?' of '+mmss(cfg.run_s):''),t0,cfg.run_s)]:[]));
  $('#pill').replaceChildren(el('span',{class:'badge '+tone},live?el('span',{class:'dot'+(['running','waiting_supplier','starting'].includes(s.status)?' live':'')}):'○',' '+word+(live?' · '+Math.round(s.elapsed_s||0)+' s':'')));
@@ -413,9 +413,14 @@ $('#limitsbtn').onclick=(e)=>{e.stopPropagation();document.querySelector('.pop')
  $('#limitsbtn').parentElement.append(pop);setTimeout(()=>document.addEventListener('click',()=>pop.remove(),{once:true}),0)};
 $('#stopbtn').onclick=async()=>{await api('/api/console/stop',{run:RUN});toast('Stopping after the current turn…');poll()};
 let SIEF=null;
+// engine=all-sie: drafting, extraction and parsing on Gemma via SIE. The count is read from the session's own spend ledger
+// (simulated suppliers excluded: they are the test harness, not the agent), so a frontier call would show here, not hide.
+function allSie(){const f=SIEF&&SIEF.frontier;if(!f||f.engine!=='all-sie')return null;const n=f.tokens||0;
+ const t='Counted from '+(f.source||'the session spend ledger')+(f.sim_calls?'; '+f.sim_calls+' simulated-supplier calls not counted':'');
+ return n?el('span',{class:'badge saffron',style:'margin-left:8px',title:t},'! Set to all on SIE, but '+n.toLocaleString('en-IN')+' frontier tokens used'):el('span',{class:'sie',style:'margin-left:8px',title:t},'All on SIE · 0 frontier tokens')}
 // the model that actually served the read: Serverless may route a requested model to another (PaddleOCR-VL -> LightOnOCR)
 const READREQ={sie_whisper:'openai/whisper-large-v3-turbo',sie_ocr:'PaddlePaddle/PaddleOCR-VL-1.5:transformers'};
-function READBY(m){const r=m.read_by;if(!r)return '?';const q=READREQ[r]||r;const hit=((SIEF&&SIEF.feed)||[]).filter(x=>x.model===q&&!x.cached&&x.served_model&&x.served_model!==q).pop();return hit?MODELN(hit.served_model):(MODEL[r]||r)}
+function READBY(m){const r=m.read_by;if(!r)return '?';const q=READREQ[r]||r;const hit=((SIEF&&SIEF.feed)||[]).find(x=>x.model===q&&!x.cached&&x.served_model&&x.served_model!==q);return hit?MODELN(hit.served_model):(MODEL[r]||r)}
 async function sie(){const f=await api('/api/console/sie?run='+encodeURIComponent(RUN));SIEF=f;
  if(f.calls){$('#siesrc').replaceChildren(f.calls+' calls in this session, newest first. ',el('button',{class:'btn quiet',style:'min-height:auto;padding:2px 4px',onclick:()=>summaryPanel(f)},'Summary →'));
   (f.summary||[]).length&&$('#siesrc').append(el('div',{class:'sumlist'},...f.summary.slice(0,5).map(x=>el('div',{},el('b',{},MODELN(x.model)),el('div',{class:'small muted num'},x.calls+' calls · '+(x.serverless?(x.serverless===x.calls?'Serverless':x.serverless+' on Serverless'):'local')+(x.median_s!=null?' · '+Number(x.median_s).toFixed(1)+' s median':''))))));
@@ -489,10 +494,13 @@ async function loadSet(){const s=await api('/api/console/settings');SETS=s;if(s.
   return el('div',{class:'field'},el('label',{for:'s-'+k},n),el('div',{style:'display:flex;gap:var(--s2);align-items:center'},inp,hint),el('div',{class:'help'},h+' ',el('code',{class:'small'},'rule: '+k)))}))));
  const sel=el('select',{class:'input',id:'s-approve'},el('option',{value:'ask'},'Ask me before anything is committed'),el('option',{value:'auto-deny'},'Never send acceptances (test runs)'));sel.value=s.approve;
  groups.push(el('div',{class:'card'},el('h3',{style:'margin-bottom:var(--s3)'},'Approvals'),el('div',{class:'field'},el('label',{for:'s-approve'},'Before money is committed'),sel,el('div',{class:'help'},'Accepting a price or placing an order always waits for this.'))));
+ const eng=s.engine||'real',es=el('select',{class:'input',id:'s-engine'},el('option',{value:'real'},'A frontier model reads and writes; SIE does the rest'),el('option',{value:'all-sie'},'All on SIE: no frontier model at all'),eng==='stub'?el('option',{value:'stub'},'Stub (tests only)'):null);es.value=eng;
+ const ehelp=el('div',{class:'help'});const eh=()=>ehelp.replaceChildren(es.value==='all-sie'?'Gemma 4 31B on SIE Serverless drafts the messages, reads the quotes and understands your request. Voice notes, photos, item matching and the guard stay on SIE as before. ':'Claude Sonnet drafts the messages and reads the quotes. SIE reads voice notes and photos, matches items and guards every message. ','Prices and limits are worked out in code either way. ',el('code',{class:'small'},'setting: engine'));eh();es.onchange=eh;
+ groups.push(el('div',{class:'card',style:'margin-top:var(--s4)'},el('h3',{style:'margin-bottom:var(--s3)'},'Models'),el('div',{class:'field'},el('label',{for:'s-engine'},'Who writes the messages'),es,ehelp)));
  $('#setgroups').replaceChildren(await moneyGroup(),...groups)}
 $('#setsave').onclick=async()=>{const mb={items:{...MDIRTY},buyer:{}};for(const r of (MONEY&&MONEY.rules)||[]){const e=$('#m-'+r.key);if(e&&e.value!==''&&+e.value!==r.value)mb.buyer[r.key]=+e.value}
  if(Object.keys(mb.items).length||Object.keys(mb.buyer).length){const mr=await api('/api/console/money',mb);if(mr.ok===false){$('#setmsg').textContent='✕ '+mr.error;return}CFG=await api('/api/console/config')}
- const b={approve:$('#s-approve').value};if($('#s-quote_valid_days'))b.quote_valid_days=$('#s-quote_valid_days').value===''?null:+$('#s-quote_valid_days').value;for(const[,fields]of SETG)for(const[k]of fields){const e=$('#s-'+k);if(e)b[k]=e.value===''?null:+e.value}
+ const b={approve:$('#s-approve').value};if($('#s-engine')&&$('#s-engine').value!==(SETS.engine||'real')){b.engine=$('#s-engine').value;b.llm=b.engine==='all-sie'?'sie-chat':'auto'}if($('#s-quote_valid_days'))b.quote_valid_days=$('#s-quote_valid_days').value===''?null:+$('#s-quote_valid_days').value;for(const[,fields]of SETG)for(const[k]of fields){const e=$('#s-'+k);if(e)b[k]=e.value===''?null:+e.value}
  const r=await api('/api/console/settings',b);if(r.ok===false){$('#setmsg').textContent=r.error;return}$('#setmsg').textContent='';toast('Settings saved: they apply to the next negotiation.');loadSet()};
 init();
 </script></body></html>
