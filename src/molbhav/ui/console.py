@@ -41,6 +41,27 @@ DEFAULT_SETTINGS = {
 UPLOAD_KINDS = {"photo": {".jpg", ".jpeg", ".png", ".webp"}, "voice": {".ogg", ".opus", ".wav", ".mp3", ".m4a", ".webm"},
                 "pdf": {".pdf"}}
 MAX_UPLOAD = 12 * 1024 * 1024
+MAX_VOICE_S = 150  # the supplier page stops a recording at 2 minutes; a longer file is refused with a reason
+
+
+class UploadRefused(ValueError):
+    """A supplier-page upload we will not queue, with a code the page turns into a sentence in the supplier's language."""
+
+    def __init__(self, code: str, message: str, **facts):
+        super().__init__(message)
+        self.code, self.facts = code, facts
+
+
+def _duration(path: Path) -> float | None:
+    """Seconds of audio, from ffprobe; None when it cannot tell (a browser recording often has no duration header)."""
+    import subprocess
+
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                           capture_output=True, text=True, timeout=10, check=False)
+        return float(r.stdout.strip())
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
 
 
 def live_root() -> Path:
@@ -884,9 +905,11 @@ def supplier_thread(run_id: str, supplier_id: str) -> dict:
                 for x in _arrivals(c, run_id, ws, supplier_id)]
         w = next(iter(ws), None)
         st = c.execute("select status from sessions where run_id=?", (run_id,)).fetchone()
-        names = {s["supplier_id"]: s["name"] for s in _load(world_dir() / "suppliers.json", [])}
+        sups = {s["supplier_id"]: s for s in _load(world_dir() / "suppliers.json", [])}
+        names = {k: v["name"] for k, v in sups.items()}
         buyer = _load(world_dir() / "buyer.json", {}).get("name")
         return {"supplier_id": supplier_id, "supplier": names.get(supplier_id, supplier_id), "buyer": buyer,
+                "lang": (sups.get(supplier_id) or {}).get("lang") or "en",
                 "messages": msgs + pend, "session": st["status"] if st else None,
                 "working": w}
     finally:
@@ -934,12 +957,14 @@ def save_upload(run_id: str, supplier_id: str, kind: str, filename: str, payload
     from molbhav.ui import data
 
     if kind not in UPLOAD_KINDS:
-        raise ValueError("kind must be photo, voice or pdf")
+        raise UploadRefused("type", "kind must be photo, voice or pdf")
     ext = Path(filename).suffix.lower()
     if ext not in UPLOAD_KINDS[kind]:
-        raise ValueError(f"{kind} files must be one of {', '.join(sorted(UPLOAD_KINDS[kind]))}")
-    if not payload or len(payload) > MAX_UPLOAD:
-        raise ValueError("file is empty or larger than 12 MB")
+        raise UploadRefused("type", f"{kind} files must be one of {', '.join(sorted(UPLOAD_KINDS[kind]))}")
+    if not payload:
+        raise UploadRefused("empty", "the file is empty")
+    if len(payload) > MAX_UPLOAD:
+        raise UploadRefused("size", "the file is larger than 12 MB", mb=round(len(payload) / 2**20, 1))
     c = _connect_live(run_id)
     if c is None:
         raise ValueError(f"no live session {run_id}")
@@ -951,6 +976,12 @@ def save_upload(run_id: str, supplier_id: str, kind: str, filename: str, payload
         up.mkdir(parents=True, exist_ok=True)
         dest = up / f"{uuid.uuid4().hex[:12]}{ext}"  # the name is ours; the person's file name is never used
         dest.write_bytes(payload)
+        if kind == "voice":
+            secs = _duration(dest)
+            if secs is not None and secs > MAX_VOICE_S:
+                dest.unlink(missing_ok=True)
+                raise UploadRefused("too_long", f"the voice note is {int(secs // 60)}:{int(secs % 60):02d} long; "
+                                    "the limit is 2 minutes", seconds=round(secs))
         data.say(c, run_id, tid, text, datetime.now(UTC).isoformat(), kind, str(dest))
         return {"ok": True, "kind": kind, "raw_path": str(dest)}
     finally:

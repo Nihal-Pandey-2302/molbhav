@@ -22,6 +22,10 @@ html,body{height:100%}body{display:flex;justify-content:center;background:var(--
 .attachmenu label{flex:1}.attachmenu .btn{width:100%}
 input[type=file]{display:none}.status{font-size:var(--t-xs);padding:4px var(--s4);min-height:22px;color:var(--ink-2);background:var(--surface)}
 .status.err{color:var(--red);font-weight:600}
+.status{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}.status .en{display:block;font-weight:400;color:var(--ink-2)}
+.status .btn{min-height:32px;padding:4px 12px;font-size:var(--t-xs)}.status .prog{flex-basis:100%;height:4px;border-radius:2px;background:var(--sunk);overflow:hidden}
+.status .prog i{display:block;height:100%;background:var(--green);transition:width .2s}
+.icon.rec{background:var(--red);color:#fff;border-color:var(--red)}#cancelrec[hidden],#plus[hidden]{display:none}
 </style></head><body>
 <div class="phone">
  <div class="ph-head"><div class="avatar" id="av">?</div><div><div class="who" id="who">Supplier</div><div class="sub" id="sub">Chat with the buyer's agent</div></div></div>
@@ -35,6 +39,7 @@ input[type=file]{display:none}.status{font-size:var(--t-xs);padding:4px var(--s4
  <form class="composer" id="f">
   <button type="button" class="icon" id="plus" aria-label="Attach a photo, PDF or audio file" aria-expanded="false">＋</button>
   <textarea class="input" id="t" rows="1" placeholder="Message" aria-label="Your message"></textarea>
+  <button type="button" class="icon" id="cancelrec" hidden aria-label="Cancel the voice note">✕</button>
   <button type="button" class="icon" id="mic" aria-label="Record a voice note">🎤</button>
   <button class="icon send" aria-label="Send">➤</button>
  </form>
@@ -47,12 +52,47 @@ const $=(s)=>document.querySelector(s);
 function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())if(c!=null&&c!==false)e.append(c instanceof Node?c:document.createTextNode(c));return e}
 const j=(p,b)=>fetch(p,b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.json()).catch(()=>({ok:false,error:'No connection to the console. Check that it is running.'}));
 function say(t,err){$('#msg').textContent=t||'';$('#msg').classList.toggle('err',!!err)}
+// FH29: every upload and recording message in the supplier's language (English under Hindi and Marathi, for a judge)
+let LANG='en',HELD=null;
+const L={
+ en:{photo:'photo',pdf:'PDF',voice:'voice note',sending:'Sending the {k}… {p}%',preparing:'Preparing the photo…',retry:'Retry',
+  failed:'The {k} did not go: no connection. Tap Retry.',failed_why:'Not sent: {why}.',type:'That file can’t be sent. Send a photo, a PDF or an audio file.',
+  size:'That file is too big ({mb} MB). The limit is 12 MB.',too_long:'That voice note is {dur} long. Send one under 2 minutes, or type the price.',
+  photo_big:'This photo is too large to send from this phone. Take a new photo or a screenshot.',empty:'That file is empty.',
+  mic_ask:'Allow the microphone when your phone asks.',mic_no:'The microphone is not available. Use ＋ → Audio to send a recording, or type the price.',
+  rec:'Recording {t} · tap ■ to send · ✕ to cancel',rec_max:'Voice notes stop at 2 minutes. Sending it now.',cancelled:'Voice note cancelled. Nothing was sent.'},
+ hinglish:{photo:'photo',pdf:'PDF',voice:'voice note',sending:'{k} bhej rahe hain… {p}%',preparing:'Photo taiyaar kar rahe hain…',retry:'Phir bhejiye',
+  failed:'{k} nahi gaya: connection nahi hai. Phir bhejiye dabaiye.',type:'Yeh file nahi bhej sakte. Photo, PDF ya audio file bhejiye.',
+  size:'File bahut badi hai ({mb} MB). 12 MB tak bhej sakte hain.',too_long:'Voice note {dur} ka hai. 2 minute se chhota bhejiye, ya rate type kar dijiye.',
+  photo_big:'Yeh photo is phone se bahut badi hai. Nayi photo ya screenshot bhejiye.',empty:'File khaali hai.',
+  mic_ask:'Phone poochhe to microphone allow kijiye.',mic_no:'Microphone nahi mil raha. ＋ → Audio se recording bhejiye, ya rate type kijiye.',
+  rec:'Recording {t} · ■ dabake bhejiye · ✕ se cancel',rec_max:'Voice note 2 minute par ruk jata hai. Ab bhej rahe hain.',cancelled:'Voice note cancel. Kuch nahi gaya.'},
+ hi:{photo:'फ़ोटो',pdf:'PDF',voice:'वॉइस नोट',sending:'{k} भेज रहे हैं… {p}%',preparing:'फ़ोटो तैयार कर रहे हैं…',retry:'फिर से भेजें',
+  failed:'{k} नहीं गया: कनेक्शन नहीं है। फिर से भेजें दबाएँ।',type:'यह फ़ाइल नहीं भेज सकते। फ़ोटो, PDF या ऑडियो फ़ाइल भेजें।',
+  size:'फ़ाइल बहुत बड़ी है ({mb} MB)। 12 MB तक भेज सकते हैं।',too_long:'वॉइस नोट {dur} का है। 2 मिनट से छोटा भेजें, या रेट टाइप करें।',
+  photo_big:'यह फ़ोटो इस फ़ोन से भेजने के लिए बहुत बड़ी है। नई फ़ोटो या स्क्रीनशॉट भेजें।',empty:'फ़ाइल खाली है।',
+  mic_ask:'फ़ोन पूछे तो माइक्रोफ़ोन की अनुमति दें।',mic_no:'माइक्रोफ़ोन उपलब्ध नहीं है। ＋ → Audio से रिकॉर्डिंग भेजें, या रेट टाइप करें।',
+  rec:'रिकॉर्डिंग {t} · भेजने के लिए ■ · रद्द करने के लिए ✕',rec_max:'वॉइस नोट 2 मिनट पर रुकता है। अब भेज रहे हैं।',cancelled:'वॉइस नोट रद्द। कुछ नहीं भेजा गया।'},
+ mr:{photo:'फोटो',pdf:'PDF',voice:'व्हॉइस नोट',sending:'{k} पाठवत आहोत… {p}%',preparing:'फोटो तयार करत आहोत…',retry:'पुन्हा पाठवा',
+  failed:'{k} गेला नाही: कनेक्शन नाही. पुन्हा पाठवा दाबा.',type:'ही फाइल पाठवता येत नाही. फोटो, PDF किंवा ऑडिओ फाइल पाठवा.',
+  size:'फाइल खूप मोठी आहे ({mb} MB). 12 MB पर्यंत पाठवता येते.',too_long:'व्हॉइस नोट {dur} ची आहे. 2 मिनिटांपेक्षा लहान पाठवा, किंवा दर टाइप करा.',
+  photo_big:'हा फोटो या फोनवरून पाठवायला खूप मोठा आहे. नवीन फोटो किंवा स्क्रीनशॉट पाठवा.',empty:'फाइल रिकामी आहे.',
+  mic_ask:'फोनने विचारल्यावर मायक्रोफोनला परवानगी द्या.',mic_no:'मायक्रोफोन उपलब्ध नाही. ＋ → Audio ने रेकॉर्डिंग पाठवा, किंवा दर टाइप करा.',
+  rec:'रेकॉर्डिंग {t} · पाठवायला ■ · रद्द करायला ✕',rec_max:'व्हॉइस नोट 2 मिनिटांवर थांबते. आता पाठवत आहोत.',cancelled:'व्हॉइस नोट रद्द. काहीही पाठवले नाही.'}};
+const fill=(t,v)=>String(t).replace(/\{(\w+)\}/g,(_,k)=>v[k]??'');
+const tr=(lang,key,v={})=>{const d=L[lang]||L.en;const k=v.k?(d[v.k]||v.k):'';return fill(d[key]||L.en[key]||key,{...v,k})};
+// one status line: the sentence in the supplier's language (+ English for Devanagari), an optional bar and an optional button
+function note(key,v={},opt={}){const m=$('#msg');m.classList.toggle('err',!!opt.err);const own=tr(LANG,key,v),en=tr('en',key,v);
+ const txt=el('span',{},own,LANG==='hi'||LANG==='mr'?el('span',{class:'en small'},en):null);
+ HELD=opt.btn?key:null;  // a message with a Retry button stays until it is used
+ m.replaceChildren(...[txt,opt.prog!=null?el('div',{class:'prog','aria-hidden':'true'},el('i',{style:'width:'+opt.prog+'%'})):null,opt.btn].filter(Boolean))}
+const mmss=(s)=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 let last='',ended=false;
 async function load(){if(!RUN||!SUP){say('This link is missing the session or the supplier. Open it from the owner console.',true);$('#chat').replaceChildren();return}
  const d=await j('/api/supplier/thread?run='+encodeURIComponent(RUN)+'&supplier='+encodeURIComponent(SUP));
- if(d.error||d.ok===false){say(d.error,true);$('#chat').replaceChildren();return}
+ if(d.error||d.ok===false){if(!HELD){say(d.error,true);$('#chat').replaceChildren()}return}
  $('#who').textContent=d.supplier||SUP;$('#av').textContent=(d.supplier||SUP).split(/\s+/).map(w=>w[0]).slice(0,2).join('');
- $('#sub').textContent='Buyer\'s agent for '+(d.buyer||'the buyer').replace(/\s*\(fictional\)\s*/i,'')+(/fictional/i.test(d.buyer||'')?' · demo business':'');
+ LANG=d.lang||'en';$('#sub').textContent='Buyer\'s agent for '+(d.buyer||'the buyer').replace(/\s*\(fictional\)\s*/i,'')+(/fictional/i.test(d.buyer||'')?' · demo business':'');
  ended=['stopped','done','error'].includes(d.session);if(ended){$('#role').textContent='This negotiation has ended. You can read it, but new messages will not be answered.'}
  const w=d.working,wk=w?[w.started,w.phase,w.steps.map(x=>x.step)]:null,k=JSON.stringify([d.messages,wk]);if(k===last){tick(w);return}last=k;
  const items=[];if(!d.messages.length)items.push(el('div',{class:'sysline'},'Waiting for the buyer\'s first message…'));
@@ -75,15 +115,44 @@ function tick(w){const e=document.getElementById('worksecs');if(w&&e){const n=se
 $('#f').onsubmit=async(e)=>{e.preventDefault();const t=$('#t').value.trim();if(!t)return;$('#t').value='';say('Sending…');const r=await j('/api/supplier/say',{run:RUN,supplier:SUP,text:t});say(r.ok===false?r.error:'',r.ok===false);load()};
 $('#t').onkeydown=(e)=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#f').requestSubmit()}};
 $('#plus').onclick=()=>{const m=$('#menu'),open=m.style.display==='none';m.style.display=open?'flex':'none';$('#plus').setAttribute('aria-expanded',String(open))};
-async function upload(kind,file){$('#menu').style.display='none';say('Sending the '+kind+'…');
- const r=await fetch('/api/supplier/upload?run='+encodeURIComponent(RUN)+'&supplier='+encodeURIComponent(SUP)+'&kind='+kind+'&name='+encodeURIComponent(file.name),{method:'POST',body:file}).then(x=>x.json()).catch(()=>({ok:false,error:'Upload failed: no connection.'}));
- say(r.ok?'':r.error,!r.ok);load()}
+const MAXB=12*1024*1024,MAXREC=120;
+const EXT={photo:/\.(jpe?g|png|webp|heic|heif)$/i,pdf:/\.pdf$/i,voice:/\.(ogg|opus|wav|mp3|m4a|webm|aac|amr|3gp)$/i};
+const OKEXT={photo:/\.(jpe?g|png|webp)$/i,voice:/\.(ogg|opus|wav|mp3|m4a|webm)$/i,pdf:/\.pdf$/i};
+// a phone photo (often 4-20 MB, or HEIC on an iPhone) becomes a JPEG of at most 2000 px before it is sent
+async function prepPhoto(file){if(/^image\/(jpeg|png|webp)$/.test(file.type)&&file.size<=2.5*1024*1024)return file;
+ note('preparing');try{const bm=await createImageBitmap(file);const k=Math.min(1,2000/Math.max(bm.width,bm.height));
+  const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.85));if(!blob)throw new Error('encode');return new File([blob],'photo.jpg',{type:'image/jpeg'})}
+ catch(e){return OKEXT.photo.test(file.name)&&file.size<=MAXB?file:null}}
+function send(kind,file){return new Promise(res=>{const x=new XMLHttpRequest();x.open('POST','/api/supplier/upload?run='+encodeURIComponent(RUN)+'&supplier='+encodeURIComponent(SUP)+'&kind='+kind+'&name='+encodeURIComponent(file.name));
+ x.upload.onprogress=(e)=>{if(e.lengthComputable)note('sending',{k:kind,p:Math.round(100*e.loaded/e.total)},{prog:100*e.loaded/e.total})};
+ x.onload=()=>{try{res(JSON.parse(x.responseText))}catch(e){res({ok:false,code:'failed'})}};x.onerror=x.ontimeout=()=>res({ok:false,code:'failed'});x.timeout=120000;x.send(file)})}
+async function upload(kind,file){$('#menu').style.display='none';$('#plus').setAttribute('aria-expanded','false');
+ if(!EXT[kind].test(file.name)&&!(kind==='voice'&&/^audio\//.test(file.type))&&!(kind==='photo'&&/^image\//.test(file.type)))return note('type',{},{err:1});
+ if(!file.size)return note('empty',{},{err:1});
+ if(kind==='photo'){const f=await prepPhoto(file);if(!f)return note('photo_big',{},{err:1});file=f}
+ else if(kind==='voice'&&!OKEXT.voice.test(file.name))return note('type',{},{err:1});
+ if(file.size>MAXB)return note('size',{mb:(file.size/1048576).toFixed(1)},{err:1});
+ note('sending',{k:kind,p:0},{prog:0});const r=await send(kind,file);
+ if(r.ok){say('');load();return}
+ const v={k:kind,mb:r.mb,dur:r.seconds!=null?mmss(r.seconds):''};
+ if(!r.code&&r.error)return note('failed_why',{why:r.error},{err:1,btn:el('button',{class:'btn secondary',type:'button',onclick:()=>upload(kind,file)},tr(LANG,'retry'))});
+ const code=L.en[r.code]?r.code:'failed';
+ note(code,v,{err:1,btn:code==='failed'?el('button',{class:'btn secondary',type:'button',onclick:()=>upload(kind,file)},tr(LANG,'retry')):null})}
 for(const[id,kind]of[['photo','photo'],['pdf','pdf'],['audio','voice']])$('#'+id).onchange=(e)=>{if(e.target.files[0])upload(kind,e.target.files[0]);e.target.value=''};
-let rec=null,chunks=[];
+let rec=null,chunks=[],recT0=0,recTimer=null,recCancel=false;
+function recUi(on){$('#mic').classList.toggle('rec',on);$('#mic').textContent=on?'■':'🎤';$('#mic').setAttribute('aria-label',on?'Send the voice note':'Record a voice note');
+ $('#cancelrec').hidden=!on;$('#plus').hidden=on;$('#t').disabled=on;clearInterval(recTimer);
+ if(on)recTimer=setInterval(()=>{const s=(Date.now()-recT0)/1000;if(s>=MAXREC){note('rec_max');rec&&rec.stop();return}note('rec',{t:mmss(s)})},250)}
+$('#cancelrec').onclick=()=>{if(!rec)return;recCancel=true;rec.stop()};
 $('#mic').onclick=async()=>{if(rec){rec.stop();return}
- try{const st=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(st);chunks=[];rec.ondataavailable=(e)=>chunks.push(e.data);
-  rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());$('#mic').classList.remove('rec');$('#mic').textContent='🎤';const blob=new Blob(chunks,{type:rec.mimeType});rec=null;upload('voice',new File([blob],'note.webm'))};
-  rec.start();$('#mic').classList.add('rec');$('#mic').textContent='■';say('Recording… tap ■ to send the voice note.')}
- catch(err){say('The microphone is not available here. Use ＋ → Audio to send a recording instead.',true)}};
+ if(!navigator.mediaDevices||!window.MediaRecorder)return note('mic_no',{},{err:1});
+ note('mic_ask');
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(st);chunks=[];recCancel=false;rec.ondataavailable=(e)=>chunks.push(e.data);
+  rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());recUi(false);const type=rec.mimeType||'audio/webm';rec=null;
+   if(recCancel){note('cancelled');return}
+   const ext=/ogg/.test(type)?'ogg':/mp4|m4a|aac/.test(type)?'m4a':'webm';upload('voice',new File([new Blob(chunks,{type})],'note.'+ext,{type}))};
+  rec.start(1000);recT0=Date.now();recUi(true);note('rec',{t:'0:00'})}
+ catch(err){rec=null;recUi(false);note('mic_no',{},{err:1})}};
 load();setInterval(load,1500);
 </script></body></html>

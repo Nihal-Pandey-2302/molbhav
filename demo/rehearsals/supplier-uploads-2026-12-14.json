@@ -1,0 +1,81 @@
+{
+  "screen": "390x844 touch, Chrome fake microphone",
+  "cases": [
+    {
+      "case": "20 MB phone photo",
+      "status": "",
+      "new_upload_bytes": [
+        1852400
+      ],
+      "ok": true,
+      "still": "demo/out/supplier-uploads-2026-12-14/00-20 MB phone photo.png"
+    },
+    {
+      "case": "5-minute voice note",
+      "status": "Voice note 5:00 ka hai. 2 minute se chhota bhejiye, ya rate type kar dijiye.",
+      "new_upload_bytes": [],
+      "ok": true,
+      "still": "demo/out/supplier-uploads-2026-12-14/01-5-minute voice note.png"
+    },
+    {
+      "case": "unsupported file (.txt as PDF)",
+      "status": "Yeh file nahi bhej sakte. Photo, PDF ya audio file bhejiye.",
+      "new_upload_bytes": [],
+      "ok": true,
+      "still": "demo/out/supplier-uploads-2026-12-14/02-unsupported file (.txt as PDF).png"
+    },
+    {
+      "case": "15 MB PDF",
+      "status": "File bahut badi hai (15.0 MB). 12 MB tak bhej sakte hain.",
+      "new_upload_bytes": [],
+      "ok": true,
+      "still": "demo/out/supplier-uploads-2026-12-14/03-15 MB PDF.png"
+    },
+    {
+      "case": "recording (2 s in)",
+      "status": "Recording 0:02 · ■ dabake bhejiye · ✕ se cancel",
+      "ok": true,
+      "still": "demo/out/supplier-uploads-2026-12-14/04-recording.png"
+    },
+    {
+      "case": "record, then cancel",
+      "status": "Voice note cancel. Kuch nahi gaya.",
+      "new_upload_bytes": [],
+      "ok": true,
+      "still": "demo/out/supplier-uploads-2026-12-14/05-record, then cancel.png"
+    },
+    {
+      "case": "record 3 s and send",
+      "status": "",
+      "new_upload_bytes": [
+        40563
+      ],
+      "ok": true,
+      "still": "demo/out/supplier-uploads-2026-12-14/06-record 3 s and send.png"
+    },
+    {
+      "case": "PDF while offline",
+      "status": "PDF nahi gaya: connection nahi hai. Phir bhejiye dabaiye.\nPhir bhejiye",
+      "new_upload_bytes": [],
+      "ok": true,
+      "still": "demo/out/supplier-uploads-2026-12-14/07-PDF while offline.png"
+    },
+    {
+      "case": "Retry once back online",
+      "status": "",
+      "new_upload_bytes": [
+        2360
+      ],
+      "ok": true,
+      "still": "demo/out/supplier-uploads-2026-12-14/08-Retry once back online.png"
+    },
+    {
+      "case": "Marathi page: 5-minute voice note",
+      "status": "व्हॉइस नोट 5:00 ची आहे. 2 मिनिटांपेक्षा लहान पाठवा, किंवा दर टाइप करा.\nThat voice note is 5:00 long. Send one under 2 minutes, or type the price.",
+      "new_upload_bytes": [],
+      "ok": true,
+      "still": "demo/out/supplier-uploads-2026-12-14/09-Marathi page: 5-minute voice note.png"
+    }
+  ],
+  "ok": true
+}

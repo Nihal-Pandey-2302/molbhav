@@ -1,4 +1,5 @@
 import json
+import shutil
 import sqlite3
 import threading
 import time
@@ -230,6 +231,22 @@ def test_uploads_are_checked(srv):
     assert "kind must be" in _upload(srv, run, "S10", "video", "x.mp4", b"x")["error"]
     assert not any(f.suffix == ".exe" for f in (console.live_root() / run / "uploads").iterdir())
     assert "innerHTML" not in (ROOT / "src/molbhav/ui/static/supplier.html").read_text()
+    # FH29: each refusal carries a code the phone turns into the supplier's language
+    assert _upload(srv, run, "S10", "photo", "x.exe", b"MZ")["code"] == "type"
+    assert _upload(srv, run, "S10", "pdf", "x.pdf", b"")["code"] == "empty"
+    big = _upload(srv, run, "S10", "pdf", "x.pdf", b"%PDF" + b"0" * (console.MAX_UPLOAD + 10))
+    assert (big["code"], big["mb"]) == ("size", 12.0)  # the server answers instead of dropping the connection
+    if shutil.which("ffmpeg") and shutil.which("ffprobe"):
+        import subprocess
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as d:
+            mp3 = Path(d) / "long.mp3"
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "sine=duration=200", "-b:a", "16k",
+                            str(mp3)], check=True)
+            r = _upload(srv, run, "S10", "voice", "long.mp3", mp3.read_bytes())
+        assert (r["code"], r["seconds"]) == ("too_long", 200) and "3:20" in r["error"]
+        assert not any(f.suffix == ".mp3" for f in (console.live_root() / run / "uploads").iterdir())
 
 
 def test_every_example_request_is_understood_without_questions():

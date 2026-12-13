@@ -179,7 +179,15 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
         def _upload(self, u, q) -> None:
             n = int(self.headers.get("content-length", 0))
             if n > console.MAX_UPLOAD:
-                self._json({"ok": False, "error": "file is larger than 12 MB"}, 413)
+                left = min(n, 64 * 2**20)  # drain it (in chunks, up to 64 MB) so the phone gets the answer, not a reset
+                while left > 0:
+                    got = self.rfile.read(min(left, 2**20))
+                    if not got:
+                        break
+                    left -= len(got)
+                self.close_connection = True
+                self._json({"ok": False, "code": "size", "mb": round(n / 2**20, 1),
+                            "error": "the file is larger than 12 MB"}, 413)
                 return
             payload = self.rfile.read(n)
             if console.is_replay(q.get("run", [""])[0]):
@@ -189,7 +197,8 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 self._json(console.save_upload(q["run"][0], q["supplier"][0], q["kind"][0], q.get("name", [""])[0],
                                                payload, q.get("text", [""])[0]))
             except (KeyError, ValueError) as exc:
-                self._json({"ok": False, "error": str(exc)}, 400)
+                self._json({"ok": False, "error": str(exc), "code": getattr(exc, "code", None),
+                            **getattr(exc, "facts", {})}, 400)
 
         def do_POST(self):
             u = urlparse(self.path)
