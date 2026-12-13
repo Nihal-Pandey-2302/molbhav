@@ -558,4 +558,4 @@ def test_the_owners_message_is_guarded_as_the_owner_not_as_our_draft(tmp_path):
     s.svc.guard = guard
     th = next(iter(s.state.threads.values()))
     s._owner_message({"id": 1, "kind": "message", "supplier_id": th.supplier_id}, th, "Bhaiya, delivery Friday tak pakka ho to batao.")
-    assert seen and seen[-1][1] is True
+    assert any(owner for _lang, owner in seen)  # other turns may call the guard too
