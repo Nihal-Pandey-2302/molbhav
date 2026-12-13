@@ -6,8 +6,9 @@
 Live mode routes whisper, docling and photo OCR (LightOnOCR-3-4B) to SIE Serverless when SIE_API_KEY is
 in .env (metered, $10 stop, local fallback) and keeps the text-turn models (gliclass-ultra, bge-m3,
 bge-reranker) warm on the local container, so a supplier text turn never restarts it. `start()` warms
-that set once and reports what runs where; call `warm()` again after anything that restarted the
-container. The measured path is unchanged unless MOLBHAV_SIE_MODE=live.
+that set once, registers the session (`run_id`) so measurements yield, and reports what runs where; call
+`stop(run_id)` at the end. In live mode a call to a resident light model takes no lock, and a heavy
+read on the local container is refused (it would evict the warm set): Serverless or ask in writing. The measured path is unchanged unless MOLBHAV_SIE_MODE=live.
 """
 
 from __future__ import annotations
@@ -38,9 +39,13 @@ def _key() -> str | None:
     return _load_dotenv_key()
 
 
-def start(background: bool = False, client: Sie | None = None) -> dict:
+def start(background: bool = False, client: Sie | None = None, run_id: str | None = None) -> dict:
     """Warm the local text set and return `plan()` plus the warm-up seconds per model. With
     background=True the warm-up runs in a thread and `warm_up_s` is filled in when it is done."""
+    if run_id:  # tell measurements to yield until stop(run_id) (molbhav.sie.book)
+        from molbhav.sie import book
+
+        book.live_start(run_id)
     info = plan()
     info["warm_up_s"] = None
     s = client or Sie()
@@ -53,3 +58,10 @@ def start(background: bool = False, client: Sie | None = None) -> dict:
     else:
         go()
     return info
+
+
+def stop(run_id: str) -> None:
+    """The live session ended: measurements may continue."""
+    from molbhav.sie import book
+
+    book.live_end(run_id)

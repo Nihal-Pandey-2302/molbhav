@@ -32,3 +32,13 @@ def test_start_warms_the_local_text_set(monkeypatch):
     assert set(s.calls) == set(warm.TEXT_TURN_MODELS) and set(info["warm_up_s"]) == set(
         warm.TEXT_TURN_MODELS
     )
+
+
+def test_start_registers_the_live_session_and_stop_clears_it(monkeypatch):
+    from molbhav.sie import book
+
+    monkeypatch.setattr(client, "is_resident", lambda m: True)
+    live.start(client=Fake(), run_id="r9")
+    assert [a["run_id"] for a in book.live_active()] == ["r9"]
+    live.stop("r9")
+    assert book.live_active() == []
