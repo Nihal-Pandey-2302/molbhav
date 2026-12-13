@@ -855,26 +855,53 @@ def supplier_thread(run_id: str, supplier_id: str) -> dict:
             msgs.append({"dir": "agent" if r["direction"] == "out" else "you", "kind": b.get("kind", "text"),
                          "text": b.get("text") or b.get("raw_text") or "", "ts": r["ts"] or b.get("ts"),
                          "raw_path": b.get("raw_path")})
-        pend = [{"dir": "you", "kind": r["kind"] or "text", "text": r["text"] or "", "ts": r["ts"], "pending": True,
-                 "raw_path": r["raw_path"]}
-                for r in c.execute("select * from human_inbound where run_id=? and thread_id like ? and consumed=0",
-                                   (run_id, f"%{supplier_id}"))]
-        w = next(iter(working(run_id, supplier_id)), None)
-        if w and not w["thread_id"]:  # FH22: the reply the agent has taken but not yet stored stays on the phone
-            shown = {(m["raw_path"] or m["text"]) for m in msgs}
-            hand = [r for r in c.execute("select * from human_inbound where run_id=? and thread_id like ? and consumed=1 "
-                                         "order by id", (run_id, f"%{supplier_id}"))
-                    if (r["raw_path"] or r["text"] or "") not in shown]
-            if hand:
-                r = hand[-1]
-                pend.append({"dir": "you", "kind": r["kind"] or "text", "text": r["text"] or "", "ts": r["ts"],
-                             "in_hand": True, "raw_path": r["raw_path"]})
+        ws = working(run_id, supplier_id)
+        pend = [{"dir": "you", "kind": x["kind"], "text": x["text"], "ts": x["ts"], "raw_path": x["raw_path"],
+                 **({"in_hand": True} if x["state"] == "reading" else {"pending": True})}
+                for x in _arrivals(c, run_id, ws, supplier_id)]
+        w = next(iter(ws), None)
         st = c.execute("select status from sessions where run_id=?", (run_id,)).fetchone()
         names = {s["supplier_id"]: s["name"] for s in _load(world_dir() / "suppliers.json", [])}
         buyer = _load(world_dir() / "buyer.json", {}).get("name")
         return {"supplier_id": supplier_id, "supplier": names.get(supplier_id, supplier_id), "buyer": buyer,
                 "messages": msgs + pend, "session": st["status"] if st else None,
                 "working": w}
+    finally:
+        c.close()
+
+
+def _arrivals(c, run_id: str, ws: list[dict], supplier_id: str | None = None) -> list[dict]:
+    """A person's replies the agent has not stored yet: still queued ("waiting"), or taken into a turn that is under
+    way ("reading", FH22: consumed from human_inbound, not yet in messages). Without this they vanish meanwhile."""
+    sup_of = lambda tid: (m.group(1) if (m := re.search(r"(S\d+)$", tid or "")) else None)  # noqa: E731
+    out = []
+    for r in c.execute("select * from human_inbound where run_id=? and consumed=0 order by id", (run_id,)):
+        if (s := sup_of(r["thread_id"])) and (not supplier_id or s == supplier_id):
+            out.append({"supplier_id": s, "kind": r["kind"] or "text", "text": r["text"] or "", "ts": r["ts"],
+                        "raw_path": r["raw_path"], "state": "waiting"})
+    for w in ws:
+        if w["thread_id"] or (supplier_id and w["supplier_id"] != supplier_id):
+            continue
+        shown = set()
+        for (b,) in c.execute("select body from messages where run_id=? and direction='in'", (run_id,)):
+            b = json.loads(b)
+            if b.get("supplier_id") == w["supplier_id"]:
+                shown.add(b.get("raw_path") or b.get("raw_text") or b.get("text") or "")
+        hand = [r for r in c.execute("select * from human_inbound where run_id=? and consumed=1 order by id", (run_id,))
+                if sup_of(r["thread_id"]) == w["supplier_id"] and (r["raw_path"] or r["text"] or "") not in shown]
+        if hand:
+            r = hand[-1]
+            out.append({"supplier_id": w["supplier_id"], "kind": r["kind"] or "text", "text": r["text"] or "",
+                        "ts": r["ts"], "raw_path": r["raw_path"], "state": "reading"})
+    return out
+
+
+def arrivals(run_id: str) -> list[dict]:
+    c = _connect_live(run_id)
+    if c is None:
+        return []
+    try:
+        return _arrivals(c, run_id, working(run_id))
     finally:
         c.close()
 

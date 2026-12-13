@@ -157,7 +157,9 @@ def _frames(d: Path) -> list[tuple[float, Path]]:
     return sorted((int(p.stem) / 1000, p) for p in d.glob("*.jpg")) if d.exists() else []
 
 
-def compose(frames: Path, caps: list[tuple[float, float, str]], out: Path, title: str = "", end_s: float | None = None) -> Path:
+def compose(frames: Path, caps: list[tuple[float, float, str]], out: Path, title: str = "", end_s: float | None = None,
+            phone_label: str = "Supplier's phone (a person)", phone_wait: str = "Supplier's phone\nopens after the enquiry",
+            footer: str = "DRAFT, real time, no narration") -> Path:
     """Frames + captions -> out (H.264, 1920x1080, FPS). The latest frame at or before each tick is shown."""
     from PIL import Image, ImageDraw, ImageFont
 
@@ -195,14 +197,14 @@ def compose(frames: Path, caps: list[tuple[float, float, str]], out: Path, title
             pim = load("phone", ph[ip][1], PHONE_W)
             ph_h = pim.height
             img.paste(pim, (PHONE_X, CON[1]))
-            d.text((PHONE_X, CON[1] + ph_h + 10), "Supplier's phone (a person)", font=f_small, fill=(200, 200, 195))
-        else:
+            d.text((PHONE_X, CON[1] + ph_h + 10), phone_label, font=f_small, fill=(200, 200, 195))
+        elif phone_wait:
             d.rounded_rectangle((PHONE_X, CON[1], PHONE_X + PHONE_W, CON[1] + 880), 24, outline=(80, 82, 80), width=2)
-            d.text((PHONE_X + 30, CON[1] + 420), "Supplier's phone\nopens after the enquiry", font=f_small, fill=(150, 150, 145))
+            d.text((PHONE_X + 30, CON[1] + 420), phone_wait, font=f_small, fill=(150, 150, 145))
         cur = next((s for a, b, s in caps if a <= t < b), "")
         for i, line in enumerate(_wrap(d, cur, f_cap, CON[2])[:2]):
             d.text((CON[0], BAND_Y + 8 + 44 * i), line, font=f_cap, fill=(255, 255, 255))
-        d.text((CON[0], BAND_Y + 112), f"{title}  ·  {int(t // 60)}:{int(t % 60):02d}  ·  DRAFT, real time, no narration",
+        d.text((CON[0], BAND_Y + 112), f"{title}  ·  {int(t // 60)}:{int(t % 60):02d}  ·  {footer}",
                font=f_small, fill=(160, 160, 155))
         ff.stdin.write(img.tobytes())
     ff.stdin.close()

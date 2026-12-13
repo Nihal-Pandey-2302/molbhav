@@ -41,6 +41,8 @@ input[type=file]{display:none}.status{font-size:var(--t-xs);padding:4px var(--s4
 </div>
 <script>
 const q=new URLSearchParams(location.search),RUN=q.get('run'),SUP=q.get('supplier');
+{const mine=JSON.parse(localStorage.getItem('molbhav-judge-'+RUN)||'null');  // a judge can look at their card again
+ if(mine&&mine.card&&mine.card.supplier_id===SUP){const a=document.createElement('a');a.href='/judge?run='+encodeURIComponent(RUN);a.textContent='Your card: first quote and secret floor →';a.style.cssText='display:block;margin-top:4px;color:inherit;font-weight:700';document.getElementById('role').append(a)}}
 const $=(s)=>document.querySelector(s);
 function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())if(c!=null&&c!==false)e.append(c instanceof Node?c:document.createTextNode(c));return e}
 const j=(p,b)=>fetch(p,b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.json()).catch(()=>({ok:false,error:'No connection to the console. Check that it is running.'}));
@@ -60,7 +62,7 @@ async function load(){if(!RUN||!SUP){say('This link is missing the session or th
    else if(m.kind==='voice')b.append(el('div',{class:'attach'},el('audio',{controls:'',src:u,preload:'none'})));
    else if(m.kind==='pdf')b.append(el('div',{class:'attach'},el('a',{href:u,target:'_blank',class:'badge red'},'PDF')))}
   if(m.text&&!(m.raw_path&&/^\[.*\]$/.test(m.text)))b.append(el('div',{},m.text));
-  b.append(el('div',{class:'meta'},m.pending?'✓ Sent · the agent will read it on its next turn':m.in_hand?'✓ Received · being read now':(me&&m.kind!=='text'?'✓ Received · '+m.kind:'')));items.push(b)}
+  b.append(el('div',{class:'meta'},m.pending?'✓ Sent · waiting for the agent to read it':m.in_hand?'✓ Received · being read now':(me&&m.kind!=='text'?'✓ Received · '+m.kind:'')));items.push(b)}
  if(w)items.push(workRow(w));$('#chat').replaceChildren(...items);const f=$('#field');f.scrollTop=f.scrollHeight}
 // FH22: what the buyer's agent has done with your reply so far: each step listed when its SIE call returns.
 const STEPW={read:{voice:'Listened to your voice note',photo:'Read your photo',pdf:'Read your PDF'},intent:'Understood your reply',extract:'Took out your price and terms',match:'Matched the item',guard:'Checked its answer before sending'};

@@ -309,7 +309,7 @@ $('#micbtn').onclick=async()=>{if(rec){rec.stop();return}
   rec.start();$('#micbtn').textContent='⏹ Stop and send'}catch(err){$('#micmsg').textContent='The microphone is not available in this browser.'}};
 
 // ---------------------------------------------------------------- negotiation
-const TSTATE={stopped_by_owner:['wait','■ Stopped by you'],deal_ready:['green','✓ Deal ready'],accepted:['green','✓ Accepted'],countered:['wait','⇄ Countered'],asked:['saffron','? Asked'],held:['red','■ Held by a rule'],declined:['red','✕ Declined'],
+const TSTATE={enquired:['wait','⏳ Waiting'],stopped_by_owner:['wait','■ Stopped by you'],deal_ready:['green','✓ Deal ready'],accepted:['green','✓ Accepted'],countered:['wait','⇄ Countered'],asked:['saffron','? Asked'],held:['red','■ Held by a rule'],declined:['red','✕ Declined'],
  handed_to_owner:['saffron','! Needs you'],standby:['wait','… On standby'],quoted:['wait','• Quoted'],'enquiry sent':['wait','⏳ Waiting']};
 const tstate0=(s)=>TSTATE[s]||['wait','• '+(s||'waiting').replace(/_/g,' ')];
 // after the owner approves one purchase, that supplier is "Bought" and the other deal-ready threads are "Not chosen" (agent's card rule)
@@ -437,9 +437,14 @@ function workRow(w){const secs=Math.max(0,Math.round((Date.now()-isoT(w.started)
   w.steps.length?el('ul',{},...w.steps.map(st=>{const lab=st.step==='read'?STEPW.read[w.kind]||'Read the file':STEPW[st.step]||st.step;
    return el('li',{},el('span',{class:'ok'},'✓'),el('span',{},el('b',{},lab),el('span',{class:'m'},' · '+st.models.join(' + '))),el('span',{class:'num'},st.cached&&st.step==='read'?'already read':st.seconds.toFixed(1)+' s'))})):null,
   el('div',{class:'bar','aria-hidden':'true'}),el('div',{class:'now'},(NOWW[w.phase]||'Working')+'…'))}
-function workStrip(){document.querySelectorAll('.workrow').forEach(e=>e.remove());const ws=(SESSION&&SESSION.working)||[];if(!ws.length||!VIEW||!$('#chat'))return;
+function arrivalRow(x){const u=x.raw_path&&mediaUrl(x);return el('div',{class:'bubble them workrow arrival',style:'border-style:dashed'},
+ x.kind==='photo'&&u?el('img',{src:u,alt:'Photo from the supplier',style:'max-width:220px;border-radius:8px;display:block'}):x.kind==='voice'&&u?el('audio',{controls:'',src:u,preload:'none'}):x.kind==='pdf'?el('div',{},'PDF quotation'):null,
+ x.text&&!(x.raw_path&&/^\[.*\]$/.test(x.text))?el('div',{},x.text):null,
+ el('div',{class:'meta'},el('span',{class:'badge wait'},x.state==='reading'?'Just arrived · being read now':'Just arrived · the agent reads it next')))}
+function workStrip(){document.querySelectorAll('.workrow').forEach(e=>e.remove());const ws=(SESSION&&SESSION.working)||[],arr=(SESSION&&SESSION.arrivals)||[];if((!ws.length&&!arr.length)||!VIEW||!$('#chat'))return;
  const box=$('#chat').parentElement,atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<80;
  const here=(w)=>w.supplier_id===SEL&&(!VIEW.basket||!w.thread_id||w.thread_id===SELT),also=ws.some(here)?'Also working on ':'Working on ';
+ for(const x of arr)if(x.supplier_id===SEL)$('#chat').append(arrivalRow(x));
  for(const w of ws){if(here(w)){const r=workRow(w);r.classList.add('workrow');$('#chat').append(r)}
   else $('#chat').append(el('button',{class:'sysline workrow',type:'button',style:'cursor:pointer;border:0',onclick:()=>{SEL=w.supplier_id;SELT=w.thread_id||SELT;LASTV='';poll()}},el('span',{class:'dot live'}),' '+also+SUPN(w.supplier_id)+'’s reply · show'))}
  if(atEnd)box.scrollTop=box.scrollHeight}

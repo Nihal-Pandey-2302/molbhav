@@ -777,6 +777,10 @@ def test_working_lists_only_the_finished_sie_steps_of_the_reply_in_hand(tmp_path
     c.commit()
     sup = console.supplier_thread(run, "S01")
     assert sup["working"]["msg_id"] == mid and sup["messages"][-1]["in_hand"]  # the photo stays on their phone
+    c.execute("insert into human_inbound(run_id, thread_id, text, ts, consumed, kind) values(?,?,?,?,?,?)",
+              (run, run + "-S02", "Rate 58,500", "t2", 0, "text"))
+    c.commit()  # the owner's screen shows both: one queued, one being read
+    assert sorted((x["supplier_id"], x["state"]) for x in console.arrivals(run)) == [("S01", "reading"), ("S02", "waiting")]
     c.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t','message_in','th','S01',?,'{}')",
               (mid,))
     c.commit()

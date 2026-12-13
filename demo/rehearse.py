@@ -48,13 +48,18 @@ class Recorder(threading.Thread):
         out.mkdir(parents=True, exist_ok=True)
 
     def run(self):
-        c = Cdp(self.ws)
+        c, fails = Cdp(self.ws), 0
         while not self.stop.is_set():
             t = time.time()
             try:
                 data = c.call("Page.captureScreenshot", format="jpeg", quality=72)["data"]
-            except Exception:  # noqa: BLE001 (a closed tab or browser ends the recording)
-                break
+                fails = 0
+            except Exception:  # noqa: BLE001 (a page mid-navigation fails once or twice; a closed tab keeps failing)
+                fails += 1
+                if fails > 8:
+                    break
+                self.stop.wait(0.3)
+                continue
             (self.out / f"{int((t - self.t0) * 1000)}.jpg").write_bytes(base64.b64decode(data))
             self.stop.wait(max(0.0, self.dt - (time.time() - t)))
 
