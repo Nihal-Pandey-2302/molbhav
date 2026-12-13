@@ -139,10 +139,10 @@ COUNTER = {
     "mr": "{item} साठी आमचा प्रस्ताव {offer} आहे.",
 }
 COUNTER_TERMS = {  # one terms line: rate and basis, quantity, date
-    "en": "For {item}, our offer is {offer}, for {terms}.",
-    "hinglish": "{item} ke liye hamara offer {offer} hai, {terms}.",
-    "hi": "{item} के लिए हमारा ऑफर {offer} है, {terms}।",
-    "mr": "{item} साठी आमचा प्रस्ताव {offer} आहे, {terms}.",
+    "en": "Our offer for {item}: {offer}, {terms}.",
+    "hinglish": "{item} ke liye hamara offer: {offer}, {terms}.",
+    "hi": "{item} के लिए हमारा ऑफर: {offer}, {terms}।",
+    "mr": "{item} साठी आमचा प्रस्ताव: {offer}, {terms}.",
 }
 CLOSING_SHORT = {"en": "Can you do this?", "hinglish": "Ho jayega?", "hi": "क्या हो पाएगा?", "mr": "होईल का?"}
 COMPETITOR = {
