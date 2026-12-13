@@ -47,8 +47,7 @@ def rows() -> list[dict]:
         add("hi", f"WIRE-BIND-{g}G", f"बाइंडिंग वायर {g} गेज")
     for t in (6, 12, 19):
         s = f"PLY-COMM-{t}"
-        add("en", s, f"{t} mm commercial plywood 8x4", f"commercial ply {t}mm", f"{t} mm ply 8x4 ft")
-        add("hi", s, f"{t} एमएम प्लायवुड")
+        add("en", s, f"{t} mm commercial plywood 8x4", f"commercial ply {t}mm")
         add("hinglish", s, f"{t}mm ply chahiye commercial")
     add("en", "PLY-MARINE-19", "19 mm marine plywood", "bwp ply 19mm", "waterproof plywood 19 mm 8x4")
     add("en", "PLY-SHUTTER-12", "12 mm shuttering plywood", "film faced ply 12mm", "centering ply 12 mm")
@@ -98,6 +97,10 @@ def rows() -> list[dict]:
     ask("hinglish", "pvc pipe chahiye 5 piece", [f"PIPE-PVC-{n}" for n in (20, 25, 32, 40, 50)], "size")
     ask("hi", "पीवीसी पाइप चाहिए", [f"PIPE-PVC-{n}" for n in (20, 25, 32, 40, 50)], "size")
     ask("en", "commercial plywood 8x4", [f"PLY-COMM-{t}" for t in (6, 12, 19)], "thickness")
+    ask("en", "12 mm ply 8x4 ft", ["PLY-COMM-12", "PLY-SHUTTER-12"], "type")
+    ask("hi", "12 एमएम प्लायवुड", ["PLY-COMM-12", "PLY-SHUTTER-12"], "type")
+    ask("en", "19 mm ply 8x4 ft", ["PLY-COMM-19", "PLY-MARINE-19", "PLY-BLOCKBOARD-19"], "type")
+    ask("hi", "19 एमएम प्लायवुड", ["PLY-COMM-19", "PLY-MARINE-19", "PLY-BLOCKBOARD-19"], "type")
     ask("hi", "प्लायवुड 8x4 कमर्शियल", [f"PLY-COMM-{t}" for t in (6, 12, 19)], "thickness")
     ask("en", "pvc elbow", ["FIT-ELBOW-PVC-20", "FIT-ELBOW-PVC-25"], "size")
     ask("hinglish", "ball valve pvc kitne ka", ["FIT-BALLVALVE-PVC-20", "FIT-BALLVALVE-PVC-25"], "size")

@@ -17,6 +17,7 @@ import numpy as np
 
 from molbhav.contracts import Item, MatchResult
 from molbhav.intake.numbers import parse_numbers
+from molbhav.match.attrs import Fit
 from molbhav.sie import Sie
 from molbhav.sie.client import step
 
@@ -134,6 +135,7 @@ class Matcher:
             catalogue = list(catalogue.values())
         self.cat = {i.sku: i for i in catalogue}
         self.brands = brand_tokens(catalogue)
+        self.fit = Fit(catalogue)
         self.min_score, self.min_margin = min_score, min_margin
         self.docs: list[tuple[str, str]] = [
             (i.sku, t) for i in catalogue for t in [i.name, *i.aliases]
@@ -158,6 +160,16 @@ class Matcher:
             np.save(path, m)
         return m
 
+    @staticmethod
+    def _attrs_confirm(raw_item: str, ranked: list, fac: dict | None) -> bool:
+        """The reranker is unsure (siblings, short mentions) but the catalogue's own words and numbers single one item
+        out: its fit is complete and every other candidate's is clearly worse. Needs a reranker floor of 0.2."""
+        if not fac or not ranked or ranked[0][1] < 0.2:
+            return False
+        top = ranked[0][0]
+        others = [f for k, f in fac.items() if k != top]
+        return fac[top] >= 0.99 and all(f <= 0.7 * fac[top] for f in others)
+
     def match(self, raw_item: str) -> MatchResult:
         q = self.s.encode(EMBED, raw_item, output_types=["dense"], is_query=True)["dense"]
         q = np.asarray(q, dtype=np.float32)
@@ -169,6 +181,12 @@ class Matcher:
                 break
         skus = list(best)
         texts = [self.docs[best[k]][1] for k in skus]
+        if os.environ.get("MOLBHAV_MATCH_ATTRS", "on") == "on":  # siblings the dense top-K missed but the size and nouns fit
+            extra = sorted((k for k in self.cat if k not in best), key=lambda k: -self.fit.factor(raw_item, k))
+            for k in extra[:6]:
+                if self.fit.factor(raw_item, k) >= 0.95:
+                    skus.append(k)
+                    texts.append(self.cat[k].name)
         sc = self.s.score(RERANK, raw_item, texts)["scores"]
         probs = {skus[int(e["item_id"])]: _sig(e["score"]) for e in sc}
         grade, nums = stated_grade(raw_item), stated_numbers(raw_item)
@@ -179,10 +197,17 @@ class Matcher:
             else v * MISMATCH_FACTOR
             for k, v in probs.items()
         }
+        fac = None
+        if os.environ.get("MOLBHAV_MATCH_ATTRS", "on") == "on":  # sizes, dimensions and product nouns from the catalogue's own text
+            fac = {k: self.fit.factor(raw_item, k) for k in probs}
+            top_f = max(fac.values()) or 1.0  # relative: the best-fitting candidate keeps its reranker score
+            probs = {k: v * fac[k] / top_f for k, v in probs.items()}
         ranked = sorted(probs.items(), key=lambda kv: -kv[1])
         alts = [{"sku": k, "score": round(v, 4)} for k, v in ranked]
         top, top_s = ranked[0]
         margin = top_s - (ranked[1][1] if len(ranked) > 1 else 0.0)
+        if top_s < self.min_score and self._attrs_confirm(raw_item, ranked, fac):
+            return MatchResult(raw_item, top, top_s, margin, alts, "matched on size and name")
         if top_s < self.min_score:
             return MatchResult(raw_item, None, top_s, margin, alts, "below score threshold")
         if margin < self.min_margin:

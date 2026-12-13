@@ -1,0 +1,3656 @@
+{
+ "summary": {
+  "definite": 204,
+  "top1": 0.8480392156862745,
+  "wrong_sku": 0,
+  "no_match": 31,
+  "no_match_but_right_in_top3": 31,
+  "ambiguous": 18,
+  "asked_with_right_candidates": 17,
+  "guessed": 1
+ },
+ "rows": [
+  {
+   "text": "20 mm pvc pipe",
+   "lang": "en",
+   "sku": "PIPE-PVC-20",
+   "got": "PIPE-PVC-20",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-20",
+    "PIPE-CPVC-20",
+    "FIT-ELBOW-PVC-20",
+    "FIT-BALLVALVE-PVC-20",
+    "PIPE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.5
+  },
+  {
+   "text": "pvc pressure pipe 20mm 3 m",
+   "lang": "en",
+   "sku": "PIPE-PVC-20",
+   "got": "PIPE-PVC-20",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-20",
+    "PIPE-CPVC-20",
+    "FIT-BALLVALVE-PVC-20",
+    "PIPE-PVC-32",
+    "PIPE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.01
+  },
+  {
+   "text": "upvc pipe 20 mm",
+   "lang": "en",
+   "sku": "PIPE-PVC-20",
+   "got": "PIPE-PVC-20",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-20",
+    "PIPE-CPVC-20",
+    "FIT-BALLVALVE-PVC-20",
+    "AGG-20MM",
+    "PIPE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 0.95
+  },
+  {
+   "text": "20 mm pvc pipe kitne ka",
+   "lang": "hinglish",
+   "sku": "PIPE-PVC-20",
+   "got": "PIPE-PVC-20",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-20",
+    "PIPE-CPVC-20",
+    "FIT-BALLVALVE-PVC-20",
+    "AGG-20MM",
+    "PIPE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 0.99
+  },
+  {
+   "text": "pipe 20mm pvc chahiye",
+   "lang": "hinglish",
+   "sku": "PIPE-PVC-20",
+   "got": "PIPE-PVC-20",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-20",
+    "PIPE-CPVC-20",
+    "FIT-BALLVALVE-PVC-20",
+    "AGG-20MM",
+    "PIPE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.0
+  },
+  {
+   "text": "20 एमएम पीवीसी पाइप",
+   "lang": "hi",
+   "sku": "PIPE-PVC-20",
+   "got": "PIPE-PVC-20",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-20",
+    "PIPE-CPVC-20",
+    "FIT-BALLVALVE-PVC-20",
+    "AGG-20MM",
+    "PIPE-PVC-50"
+   ],
+   "reason": "matched",
+   "s": 0.99
+  },
+  {
+   "text": "बीस एमएम पीवीसी पाइप",
+   "lang": "hi",
+   "sku": "PIPE-PVC-20",
+   "got": "PIPE-PVC-20",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-20",
+    "PIPE-CPVC-20",
+    "AGG-20MM",
+    "PIPE-PVC-25",
+    "PIPE-PVC-50"
+   ],
+   "reason": "matched",
+   "s": 0.99
+  },
+  {
+   "text": "20 एमएम पीव्हीसी पाईप",
+   "lang": "mr",
+   "sku": "PIPE-PVC-20",
+   "got": "PIPE-PVC-20",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-20",
+    "PIPE-CPVC-20",
+    "FIT-BALLVALVE-PVC-20",
+    "AGG-20MM",
+    "PIPE-PVC-40"
+   ],
+   "reason": "matched",
+   "s": 0.95
+  },
+  {
+   "text": "वीस एमएम पीव्हीसी पाईप",
+   "lang": "mr",
+   "sku": "PIPE-PVC-20",
+   "got": "PIPE-PVC-20",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-20",
+    "PIPE-CPVC-20",
+    "TMT-20-FE550D",
+    "AGG-20MM",
+    "PIPE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.0
+  },
+  {
+   "text": "25 mm pvc pipe",
+   "lang": "en",
+   "sku": "PIPE-PVC-25",
+   "got": "PIPE-PVC-25",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-25",
+    "FIT-TEE-PVC-25",
+    "PIPE-GI-25",
+    "FIT-BALLVALVE-PVC-25",
+    "PIPE-PVC-50"
+   ],
+   "reason": "matched",
+   "s": 1.0
+  },
+  {
+   "text": "pvc pressure pipe 25mm 3 m",
+   "lang": "en",
+   "sku": "PIPE-PVC-25",
+   "got": "PIPE-PVC-25",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-25",
+    "FIT-TEE-PVC-25",
+    "PIPE-GI-25",
+    "PIPE-PVC-32",
+    "PIPE-PVC-50"
+   ],
+   "reason": "matched",
+   "s": 1.01
+  },
+  {
+   "text": "upvc pipe 25 mm",
+   "lang": "en",
+   "sku": "PIPE-PVC-25",
+   "got": "PIPE-PVC-25",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-25",
+    "PIPE-GI-25",
+    "FIT-BALLVALVE-PVC-25",
+    "FIT-TEE-PVC-25",
+    "PIPE-PVC-50"
+   ],
+   "reason": "matched",
+   "s": 0.97
+  },
+  {
+   "text": "25 mm pvc pipe kitne ka",
+   "lang": "hinglish",
+   "sku": "PIPE-PVC-25",
+   "got": "PIPE-PVC-25",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-25",
+    "FIT-TEE-PVC-25",
+    "PIPE-GI-25",
+    "FIT-BALLVALVE-PVC-25",
+    "PIPE-PVC-50"
+   ],
+   "reason": "matched",
+   "s": 1.02
+  },
+  {
+   "text": "pipe 25mm pvc chahiye",
+   "lang": "hinglish",
+   "sku": "PIPE-PVC-25",
+   "got": "PIPE-PVC-25",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-25",
+    "PIPE-GI-25",
+    "FIT-TEE-PVC-25",
+    "FIT-BALLVALVE-PVC-25",
+    "COVER-25"
+   ],
+   "reason": "matched",
+   "s": 1.1
+  },
+  {
+   "text": "25 एमएम पीवीसी पाइप",
+   "lang": "hi",
+   "sku": "PIPE-PVC-25",
+   "got": "PIPE-PVC-25",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-25",
+    "PIPE-GI-25",
+    "FIT-TEE-PVC-25",
+    "FIT-BALLVALVE-PVC-25",
+    "COVER-25"
+   ],
+   "reason": "matched",
+   "s": 1.0
+  },
+  {
+   "text": "पच्चीस एमएम पीवीसी पाइप",
+   "lang": "hi",
+   "sku": "PIPE-PVC-25",
+   "got": "PIPE-PVC-25",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-25",
+    "TMT-25-FE500D",
+    "PIPE-GI-25",
+    "PIPE-PVC-50",
+    "PIPE-PVC-40"
+   ],
+   "reason": "matched",
+   "s": 1.13
+  },
+  {
+   "text": "25 एमएम पीव्हीसी पाईप",
+   "lang": "mr",
+   "sku": "PIPE-PVC-25",
+   "got": "PIPE-PVC-25",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-25",
+    "PIPE-GI-25",
+    "FIT-BALLVALVE-PVC-25",
+    "FIT-TEE-PVC-25",
+    "PIPE-PVC-20"
+   ],
+   "reason": "matched",
+   "s": 1.0
+  },
+  {
+   "text": "पंचवीस एमएम पीव्हीसी पाईप",
+   "lang": "mr",
+   "sku": "PIPE-PVC-25",
+   "got": "PIPE-PVC-25",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-25",
+    "TMT-25-FE500D",
+    "PIPE-PVC-20",
+    "PIPE-PVC-50",
+    "PIPE-PVC-32"
+   ],
+   "reason": "matched",
+   "s": 0.99
+  },
+  {
+   "text": "32 mm pvc pipe",
+   "lang": "en",
+   "sku": "PIPE-PVC-32",
+   "got": "PIPE-PVC-32",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-32",
+    "TMT-32-FE500D",
+    "PIPE-PVC-40",
+    "PIPE-PVC-50",
+    "PIPE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.06
+  },
+  {
+   "text": "pvc pressure pipe 32mm 3 m",
+   "lang": "en",
+   "sku": "PIPE-PVC-32",
+   "got": "PIPE-PVC-32",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-32",
+    "TMT-32-FE500D",
+    "PIPE-PVC-40",
+    "PIPE-PVC-25",
+    "PIPE-PVC-50"
+   ],
+   "reason": "matched",
+   "s": 1.02
+  },
+  {
+   "text": "upvc pipe 32 mm",
+   "lang": "en",
+   "sku": "PIPE-PVC-32",
+   "got": "PIPE-PVC-32",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-32",
+    "TMT-32-FE500D",
+    "PIPE-PVC-40",
+    "PIPE-PVC-20",
+    "PIPE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.0
+  },
+  {
+   "text": "32 mm pvc pipe kitne ka",
+   "lang": "hinglish",
+   "sku": "PIPE-PVC-32",
+   "got": "PIPE-PVC-32",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-32",
+    "TMT-32-FE500D",
+    "PIPE-PVC-40",
+    "PIPE-PVC-50",
+    "PIPE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.02
+  },
+  {
+   "text": "pipe 32mm pvc chahiye",
+   "lang": "hinglish",
+   "sku": "PIPE-PVC-32",
+   "got": "PIPE-PVC-32",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-32",
+    "TMT-32-FE500D",
+    "PIPE-PVC-40",
+    "PIPE-PVC-50",
+    "PIPE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.13
+  },
+  {
+   "text": "32 एमएम पीवीसी पाइप",
+   "lang": "hi",
+   "sku": "PIPE-PVC-32",
+   "got": "PIPE-PVC-32",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-32",
+    "TMT-32-FE500D",
+    "PIPE-PVC-25",
+    "PIPE-PVC-20",
+    "PIPE-PVC-40"
+   ],
+   "reason": "matched",
+   "s": 1.11
+  },
+  {
+   "text": "बत्तीस एमएम पीवीसी पाइप",
+   "lang": "hi",
+   "sku": "PIPE-PVC-32",
+   "got": "PIPE-PVC-32",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-32",
+    "TMT-32-FE500D",
+    "PIPE-PVC-40",
+    "PIPE-PVC-50",
+    "PIPE-PVC-20"
+   ],
+   "reason": "matched",
+   "s": 1.18
+  },
+  {
+   "text": "32 एमएम पीव्हीसी पाईप",
+   "lang": "mr",
+   "sku": "PIPE-PVC-32",
+   "got": "PIPE-PVC-32",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-32",
+    "TMT-32-FE500D",
+    "PIPE-PVC-25",
+    "PIPE-PVC-20",
+    "PIPE-PVC-40"
+   ],
+   "reason": "matched",
+   "s": 1.14
+  },
+  {
+   "text": "बत्तीस एमएम पीव्हीसी पाईप",
+   "lang": "mr",
+   "sku": "PIPE-PVC-32",
+   "got": "PIPE-PVC-32",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-32",
+    "TMT-32-FE500D",
+    "PIPE-PVC-20",
+    "PIPE-PVC-40",
+    "PIPE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.12
+  },
+  {
+   "text": "40 mm pvc pipe",
+   "lang": "en",
+   "sku": "PIPE-PVC-40",
+   "got": "PIPE-PVC-40",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-40",
+    "AGG-40MM",
+    "MS-ANGLE-40X40X5",
+    "PIPE-PVC-50",
+    "PIPE-PVC-32"
+   ],
+   "reason": "matched",
+   "s": 1.24
+  },
+  {
+   "text": "pvc pressure pipe 40mm 3 m",
+   "lang": "en",
+   "sku": "PIPE-PVC-40",
+   "got": "PIPE-PVC-40",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-40",
+    "AGG-40MM",
+    "PIPE-PVC-32",
+    "PIPE-PVC-25",
+    "PIPE-PVC-50"
+   ],
+   "reason": "matched",
+   "s": 1.1
+  },
+  {
+   "text": "upvc pipe 40 mm",
+   "lang": "en",
+   "sku": "PIPE-PVC-40",
+   "got": "PIPE-PVC-40",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-40",
+    "AGG-40MM",
+    "MS-ANGLE-40X40X5",
+    "PIPE-PVC-50",
+    "PIPE-PVC-32"
+   ],
+   "reason": "matched",
+   "s": 1.14
+  },
+  {
+   "text": "40 mm pvc pipe kitne ka",
+   "lang": "hinglish",
+   "sku": "PIPE-PVC-40",
+   "got": "PIPE-PVC-40",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-40",
+    "AGG-40MM",
+    "PIPE-PVC-50",
+    "PIPE-PVC-32",
+    "PIPE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.17
+  },
+  {
+   "text": "pipe 40mm pvc chahiye",
+   "lang": "hinglish",
+   "sku": "PIPE-PVC-40",
+   "got": "PIPE-PVC-40",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-40",
+    "AGG-40MM",
+    "PIPE-PVC-50",
+    "PIPE-PVC-32",
+    "PIPE-PVC-20"
+   ],
+   "reason": "matched",
+   "s": 1.2
+  },
+  {
+   "text": "40 एमएम पीवीसी पाइप",
+   "lang": "hi",
+   "sku": "PIPE-PVC-40",
+   "got": "PIPE-PVC-40",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-40",
+    "AGG-40MM",
+    "MS-ANGLE-40X40X5",
+    "PIPE-PVC-50",
+    "PIPE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.14
+  },
+  {
+   "text": "चालीस एमएम पीवीसी पाइप",
+   "lang": "hi",
+   "sku": "PIPE-PVC-40",
+   "got": "PIPE-PVC-40",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-40",
+    "AGG-40MM",
+    "PIPE-PVC-25",
+    "PIPE-PVC-50",
+    "PIPE-PVC-20"
+   ],
+   "reason": "matched",
+   "s": 1.2
+  },
+  {
+   "text": "40 एमएम पीव्हीसी पाईप",
+   "lang": "mr",
+   "sku": "PIPE-PVC-40",
+   "got": "PIPE-PVC-40",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-40",
+    "AGG-40MM",
+    "MS-ANGLE-40X40X5",
+    "PIPE-PVC-50",
+    "PIPE-PVC-32"
+   ],
+   "reason": "matched",
+   "s": 1.11
+  },
+  {
+   "text": "चाळीस एमएम पीव्हीसी पाईप",
+   "lang": "mr",
+   "sku": "PIPE-PVC-40",
+   "got": "PIPE-PVC-40",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-40",
+    "AGG-40MM",
+    "PIPE-PVC-25",
+    "PIPE-PVC-50",
+    "PIPE-PVC-20"
+   ],
+   "reason": "matched",
+   "s": 1.07
+  },
+  {
+   "text": "50 mm pvc pipe",
+   "lang": "en",
+   "sku": "PIPE-PVC-50",
+   "got": "PIPE-PVC-50",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-50",
+    "PIPE-PVC-40",
+    "PIPE-PVC-25",
+    "PIPE-PVC-32",
+    "PIPE-PVC-20"
+   ],
+   "reason": "matched",
+   "s": 1.07
+  },
+  {
+   "text": "pvc pressure pipe 50mm 3 m",
+   "lang": "en",
+   "sku": "PIPE-PVC-50",
+   "got": "PIPE-PVC-50",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-50",
+    "PIPE-PVC-32",
+    "PIPE-PVC-40",
+    "PIPE-PVC-25",
+    "PIPE-PVC-20"
+   ],
+   "reason": "matched",
+   "s": 1.09
+  },
+  {
+   "text": "upvc pipe 50 mm",
+   "lang": "en",
+   "sku": "PIPE-PVC-50",
+   "got": "PIPE-PVC-50",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-50",
+    "PIPE-PVC-40",
+    "PIPE-PVC-25",
+    "PIPE-PVC-20",
+    "PIPE-PVC-32"
+   ],
+   "reason": "matched",
+   "s": 1.06
+  },
+  {
+   "text": "50 mm pvc pipe kitne ka",
+   "lang": "hinglish",
+   "sku": "PIPE-PVC-50",
+   "got": "PIPE-PVC-50",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-50",
+    "PIPE-PVC-40",
+    "PIPE-PVC-25",
+    "PIPE-PVC-32",
+    "PIPE-PVC-20"
+   ],
+   "reason": "matched",
+   "s": 1.08
+  },
+  {
+   "text": "pipe 50mm pvc chahiye",
+   "lang": "hinglish",
+   "sku": "PIPE-PVC-50",
+   "got": "PIPE-PVC-50",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-50",
+    "PIPE-PVC-25",
+    "PIPE-PVC-20",
+    "PIPE-PVC-32",
+    "PIPE-PVC-40"
+   ],
+   "reason": "matched",
+   "s": 1.11
+  },
+  {
+   "text": "50 एमएम पीवीसी पाइप",
+   "lang": "hi",
+   "sku": "PIPE-PVC-50",
+   "got": "PIPE-PVC-50",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-50",
+    "CEM-ACC-PPC",
+    "PIPE-PVC-40",
+    "PIPE-PVC-25",
+    "PIPE-PVC-20"
+   ],
+   "reason": "matched",
+   "s": 1.14
+  },
+  {
+   "text": "पचास एमएम पीवीसी पाइप",
+   "lang": "hi",
+   "sku": "PIPE-PVC-50",
+   "got": "PIPE-PVC-50",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-50",
+    "PIPE-PVC-25",
+    "PIPE-PVC-40",
+    "PIPE-PVC-20",
+    "PIPE-PVC-32"
+   ],
+   "reason": "matched",
+   "s": 1.12
+  },
+  {
+   "text": "50 एमएम पीव्हीसी पाईप",
+   "lang": "mr",
+   "sku": "PIPE-PVC-50",
+   "got": "PIPE-PVC-50",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-50",
+    "CEM-ACC-PPC",
+    "PIPE-PVC-40",
+    "PIPE-PVC-20",
+    "PIPE-PVC-32"
+   ],
+   "reason": "matched",
+   "s": 1.14
+  },
+  {
+   "text": "पन्नास एमएम पीव्हीसी पाईप",
+   "lang": "mr",
+   "sku": "PIPE-PVC-50",
+   "got": "PIPE-PVC-50",
+   "kind": "right",
+   "alts": [
+    "PIPE-PVC-50",
+    "PIPE-PVC-25",
+    "PIPE-PVC-20",
+    "PIPE-PVC-40",
+    "PIPE-PVC-32"
+   ],
+   "reason": "matched",
+   "s": 1.08
+  },
+  {
+   "text": "110 mm swr pipe",
+   "lang": "en",
+   "sku": "PIPE-SWR-110",
+   "got": "PIPE-SWR-110",
+   "kind": "right",
+   "alts": [
+    "PIPE-SWR-110",
+    "PIPE-PVC-50",
+    "PIPE-PVC-40",
+    "PIPE-PVC-25",
+    "PIPE-PVC-20"
+   ],
+   "reason": "matched",
+   "s": 1.14
+  },
+  {
+   "text": "4 inch drain pipe",
+   "lang": "en",
+   "sku": "PIPE-SWR-110",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "PIPE-SWR-110",
+    "BLOCK-HOLLOW-4",
+    "WIRE-CU-4SQ",
+    "MS-CHANNEL-100X50",
+    "BLOCK-AAC-100"
+   ],
+   "reason": "below score threshold",
+   "s": 1.12
+  },
+  {
+   "text": "soil pipe 110mm",
+   "lang": "en",
+   "sku": "PIPE-SWR-110",
+   "got": "PIPE-SWR-110",
+   "kind": "right",
+   "alts": [
+    "PIPE-SWR-110",
+    "PIPE-PVC-50",
+    "PIPE-PVC-40",
+    "PIPE-PVC-25",
+    "PIPE-PVC-20"
+   ],
+   "reason": "matched",
+   "s": 1.23
+  },
+  {
+   "text": "110 एमएम एसडब्ल्यूआर पाइप",
+   "lang": "hi",
+   "sku": "PIPE-SWR-110",
+   "got": "PIPE-SWR-110",
+   "kind": "right",
+   "alts": [
+    "PIPE-SWR-110",
+    "PIPE-PVC-40",
+    "PIPE-PVC-20",
+    "PIPE-PVC-50",
+    "PIPE-CPVC-20"
+   ],
+   "reason": "matched",
+   "s": 1.15
+  },
+  {
+   "text": "cpvc pipe 20 mm",
+   "lang": "en",
+   "sku": "PIPE-CPVC-20",
+   "got": "PIPE-CPVC-20",
+   "kind": "right",
+   "alts": [
+    "PIPE-CPVC-20",
+    "PIPE-PVC-20",
+    "FIT-BALLVALVE-PVC-20",
+    "FIT-ELBOW-PVC-20",
+    "PIPE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.19
+  },
+  {
+   "text": "hot water pipe 3/4 inch cpvc",
+   "lang": "en",
+   "sku": "PIPE-CPVC-20",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "PIPE-CPVC-20",
+    "BLOCK-HOLLOW-4",
+    "PIPE-PVC-32",
+    "PIPE-PVC-20",
+    "PIPE-PVC-40"
+   ],
+   "reason": "below score threshold",
+   "s": 1.14
+  },
+  {
+   "text": "सीपीवीसी पाइप 20 एमएम",
+   "lang": "hi",
+   "sku": "PIPE-CPVC-20",
+   "got": "PIPE-CPVC-20",
+   "kind": "right",
+   "alts": [
+    "PIPE-CPVC-20",
+    "PIPE-PVC-20",
+    "FIT-BALLVALVE-PVC-20",
+    "AGG-20MM",
+    "PIPE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.08
+  },
+  {
+   "text": "gi pipe 1 inch",
+   "lang": "en",
+   "sku": "PIPE-GI-25",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "PIPE-GI-25",
+    "WIRE-CU-1SQ",
+    "TILE-CER-FLOOR-300X300",
+    "PIPE-PVC-50",
+    "PIPE-SWR-110"
+   ],
+   "reason": "below score threshold",
+   "s": 1.12
+  },
+  {
+   "text": "1'' galvanised pipe",
+   "lang": "en",
+   "sku": "PIPE-GI-25",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "PIPE-GI-25",
+    "WIRE-CU-1SQ",
+    "TILE-CER-FLOOR-300X300",
+    "PIPE-PVC-25",
+    "PIPE-PVC-50"
+   ],
+   "reason": "below score threshold",
+   "s": 1.13
+  },
+  {
+   "text": "gi pipe 25 mm medium",
+   "lang": "en",
+   "sku": "PIPE-GI-25",
+   "got": "PIPE-GI-25",
+   "kind": "right",
+   "alts": [
+    "PIPE-GI-25",
+    "PIPE-PVC-25",
+    "FIT-TEE-PVC-25",
+    "TMT-25-FE500D",
+    "FIT-ELBOW-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.11
+  },
+  {
+   "text": "gi pipe 1 inch 6 meter",
+   "lang": "hinglish",
+   "sku": "PIPE-GI-25",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "PIPE-GI-25",
+    "WIRE-CU-1SQ",
+    "PIPE-PVC-50",
+    "PIPE-PVC-25",
+    "PIPE-PVC-40"
+   ],
+   "reason": "below score threshold",
+   "s": 1.19
+  },
+  {
+   "text": "pvc elbow 20 mm",
+   "lang": "en",
+   "sku": "FIT-ELBOW-PVC-20",
+   "got": "FIT-ELBOW-PVC-20",
+   "kind": "right",
+   "alts": [
+    "FIT-ELBOW-PVC-20",
+    "PIPE-PVC-20",
+    "FIT-BALLVALVE-PVC-20",
+    "PIPE-CPVC-20",
+    "TMT-20-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.12
+  },
+  {
+   "text": "20mm bend pvc",
+   "lang": "en",
+   "sku": "FIT-ELBOW-PVC-20",
+   "got": "FIT-ELBOW-PVC-20",
+   "kind": "right",
+   "alts": [
+    "FIT-ELBOW-PVC-20",
+    "PIPE-PVC-20",
+    "FIT-BALLVALVE-PVC-20",
+    "PIPE-CPVC-20",
+    "TMT-20-FE550D"
+   ],
+   "reason": "matched",
+   "s": 1.15
+  },
+  {
+   "text": "एल्बो 20 एमएम",
+   "lang": "hi",
+   "sku": "FIT-ELBOW-PVC-20",
+   "got": "FIT-ELBOW-PVC-20",
+   "kind": "right",
+   "alts": [
+    "FIT-ELBOW-PVC-20",
+    "TMT-20-FE550D",
+    "TMT-20-FE500D",
+    "PIPE-PVC-20",
+    "AGG-20MM"
+   ],
+   "reason": "matched",
+   "s": 1.21
+  },
+  {
+   "text": "pvc ball valve 20mm",
+   "lang": "en",
+   "sku": "FIT-BALLVALVE-PVC-20",
+   "got": "FIT-BALLVALVE-PVC-20",
+   "kind": "right",
+   "alts": [
+    "FIT-BALLVALVE-PVC-20",
+    "FIT-ELBOW-PVC-20",
+    "PIPE-PVC-20",
+    "PIPE-CPVC-20",
+    "TMT-20-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.11
+  },
+  {
+   "text": "20 mm bib cock",
+   "lang": "en",
+   "sku": "FIT-BALLVALVE-PVC-20",
+   "got": "FIT-BALLVALVE-PVC-20",
+   "kind": "right",
+   "alts": [
+    "FIT-BALLVALVE-PVC-20",
+    "AGG-20MM",
+    "FIT-ELBOW-PVC-20",
+    "PIPE-PVC-20",
+    "TMT-20-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.11
+  },
+  {
+   "text": "बॉल वाल्व 20 एमएम",
+   "lang": "mr",
+   "sku": "FIT-BALLVALVE-PVC-20",
+   "got": "FIT-BALLVALVE-PVC-20",
+   "kind": "right",
+   "alts": [
+    "FIT-BALLVALVE-PVC-20",
+    "TMT-20-FE500D",
+    "TMT-20-FE550D",
+    "FIT-ELBOW-PVC-20",
+    "PIPE-PVC-20"
+   ],
+   "reason": "matched",
+   "s": 1.13
+  },
+  {
+   "text": "pvc elbow 25 mm",
+   "lang": "en",
+   "sku": "FIT-ELBOW-PVC-25",
+   "got": "FIT-ELBOW-PVC-25",
+   "kind": "right",
+   "alts": [
+    "FIT-ELBOW-PVC-25",
+    "PIPE-PVC-25",
+    "FIT-TEE-PVC-25",
+    "FIT-BALLVALVE-PVC-25",
+    "TMT-25-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.07
+  },
+  {
+   "text": "25mm bend pvc",
+   "lang": "en",
+   "sku": "FIT-ELBOW-PVC-25",
+   "got": "FIT-ELBOW-PVC-25",
+   "kind": "right",
+   "alts": [
+    "FIT-ELBOW-PVC-25",
+    "PIPE-PVC-25",
+    "FIT-TEE-PVC-25",
+    "FIT-BALLVALVE-PVC-25",
+    "TMT-25-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.1
+  },
+  {
+   "text": "एल्बो 25 एमएम",
+   "lang": "hi",
+   "sku": "FIT-ELBOW-PVC-25",
+   "got": "FIT-ELBOW-PVC-25",
+   "kind": "right",
+   "alts": [
+    "FIT-ELBOW-PVC-25",
+    "FIT-TEE-PVC-25",
+    "TMT-25-FE500D",
+    "PIPE-PVC-25",
+    "FIT-BALLVALVE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.16
+  },
+  {
+   "text": "pvc ball valve 25mm",
+   "lang": "en",
+   "sku": "FIT-BALLVALVE-PVC-25",
+   "got": "FIT-BALLVALVE-PVC-25",
+   "kind": "right",
+   "alts": [
+    "FIT-BALLVALVE-PVC-25",
+    "FIT-TEE-PVC-25",
+    "FIT-ELBOW-PVC-25",
+    "PIPE-PVC-25",
+    "TMT-25-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.09
+  },
+  {
+   "text": "25 mm bib cock",
+   "lang": "en",
+   "sku": "FIT-BALLVALVE-PVC-25",
+   "got": "FIT-BALLVALVE-PVC-25",
+   "kind": "right",
+   "alts": [
+    "FIT-BALLVALVE-PVC-25",
+    "FIT-TEE-PVC-25",
+    "FIT-ELBOW-PVC-25",
+    "PIPE-PVC-25",
+    "TMT-25-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.11
+  },
+  {
+   "text": "बॉल वाल्व 25 एमएम",
+   "lang": "mr",
+   "sku": "FIT-BALLVALVE-PVC-25",
+   "got": "FIT-BALLVALVE-PVC-25",
+   "kind": "right",
+   "alts": [
+    "FIT-BALLVALVE-PVC-25",
+    "FIT-ELBOW-PVC-25",
+    "FIT-TEE-PVC-25",
+    "TMT-25-FE500D",
+    "PIPE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.1
+  },
+  {
+   "text": "pvc tee 25 mm",
+   "lang": "en",
+   "sku": "FIT-TEE-PVC-25",
+   "got": "FIT-TEE-PVC-25",
+   "kind": "right",
+   "alts": [
+    "FIT-TEE-PVC-25",
+    "PIPE-PVC-25",
+    "FIT-ELBOW-PVC-25",
+    "FIT-BALLVALVE-PVC-25",
+    "PIPE-GI-25"
+   ],
+   "reason": "matched",
+   "s": 1.23
+  },
+  {
+   "text": "25mm tee piece",
+   "lang": "en",
+   "sku": "FIT-TEE-PVC-25",
+   "got": "FIT-TEE-PVC-25",
+   "kind": "right",
+   "alts": [
+    "FIT-TEE-PVC-25",
+    "FIT-ELBOW-PVC-25",
+    "PIPE-PVC-25",
+    "PIPE-GI-25",
+    "FIT-BALLVALVE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.13
+  },
+  {
+   "text": "pvc solvent cement 100 ml",
+   "lang": "en",
+   "sku": "FIT-SOLVENT-100ML",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "FIT-SOLVENT-100ML",
+    "CEM-ULTRATECH-PPC",
+    "CEM-ACC-PPC",
+    "CEM-SHREE-PPC",
+    "CEM-JKLAKSHMI-PPC"
+   ],
+   "reason": "below score threshold",
+   "s": 1.01
+  },
+  {
+   "text": "pipe solvent tin",
+   "lang": "en",
+   "sku": "FIT-SOLVENT-100ML",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "FIT-SOLVENT-100ML",
+    "PIPE-PVC-20",
+    "PIPE-PVC-25",
+    "PIPE-PVC-50",
+    "PIPE-PVC-40"
+   ],
+   "reason": "below score threshold",
+   "s": 1.0
+  },
+  {
+   "text": "1 sq mm copper house wire",
+   "lang": "en",
+   "sku": "WIRE-CU-1SQ",
+   "got": "WIRE-CU-1SQ",
+   "kind": "right",
+   "alts": [
+    "WIRE-CU-1SQ",
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-2_5SQ",
+    "WIRE-CU-4SQ",
+    "PIPE-GI-25"
+   ],
+   "reason": "matched",
+   "s": 1.07
+  },
+  {
+   "text": "1sqmm frls wire coil",
+   "lang": "en",
+   "sku": "WIRE-CU-1SQ",
+   "got": "WIRE-CU-1SQ",
+   "kind": "right",
+   "alts": [
+    "WIRE-CU-1SQ",
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-2_5SQ",
+    "WIRE-CU-4SQ",
+    "TILE-CER-FLOOR-300X300"
+   ],
+   "reason": "matched",
+   "s": 1.12
+  },
+  {
+   "text": "house wire 1 sq mm 90 m",
+   "lang": "en",
+   "sku": "WIRE-CU-1SQ",
+   "got": "WIRE-CU-1SQ",
+   "kind": "right",
+   "alts": [
+    "WIRE-CU-1SQ",
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-4SQ",
+    "WIRE-CU-2_5SQ",
+    "PIPE-GI-25"
+   ],
+   "reason": "matched",
+   "s": 1.03
+  },
+  {
+   "text": "1 sqmm wire coil chahiye",
+   "lang": "hinglish",
+   "sku": "WIRE-CU-1SQ",
+   "got": "WIRE-CU-1SQ",
+   "kind": "right",
+   "alts": [
+    "WIRE-CU-1SQ",
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-2_5SQ",
+    "WIRE-CU-4SQ",
+    "PIPE-GI-25"
+   ],
+   "reason": "matched",
+   "s": 1.06
+  },
+  {
+   "text": "1.5 sq mm copper house wire",
+   "lang": "en",
+   "sku": "WIRE-CU-1_5SQ",
+   "got": "WIRE-CU-1_5SQ",
+   "kind": "right",
+   "alts": [
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-2_5SQ",
+    "WIRE-CU-1SQ",
+    "WIRE-CU-4SQ",
+    "TILE-CER-WALL-300X450"
+   ],
+   "reason": "matched",
+   "s": 1.05
+  },
+  {
+   "text": "1.5sqmm frls wire coil",
+   "lang": "en",
+   "sku": "WIRE-CU-1_5SQ",
+   "got": "WIRE-CU-1_5SQ",
+   "kind": "right",
+   "alts": [
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-2_5SQ",
+    "WIRE-CU-4SQ",
+    "WIRE-CU-1SQ",
+    "TILE-CER-WALL-300X450"
+   ],
+   "reason": "matched",
+   "s": 1.07
+  },
+  {
+   "text": "house wire 1.5 sq mm 90 m",
+   "lang": "en",
+   "sku": "WIRE-CU-1_5SQ",
+   "got": "WIRE-CU-1_5SQ",
+   "kind": "right",
+   "alts": [
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-1SQ",
+    "WIRE-CU-2_5SQ",
+    "WIRE-CU-4SQ",
+    "TILE-CER-WALL-300X450"
+   ],
+   "reason": "matched",
+   "s": 1.08
+  },
+  {
+   "text": "1.5 sqmm wire coil chahiye",
+   "lang": "hinglish",
+   "sku": "WIRE-CU-1_5SQ",
+   "got": "WIRE-CU-1_5SQ",
+   "kind": "right",
+   "alts": [
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-2_5SQ",
+    "WIRE-CU-1SQ",
+    "WIRE-CU-4SQ",
+    "TILE-CER-WALL-300X450"
+   ],
+   "reason": "matched",
+   "s": 1.03
+  },
+  {
+   "text": "2.5 sq mm copper house wire",
+   "lang": "en",
+   "sku": "WIRE-CU-2_5SQ",
+   "got": "WIRE-CU-2_5SQ",
+   "kind": "right",
+   "alts": [
+    "WIRE-CU-2_5SQ",
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-1SQ",
+    "WIRE-CU-4SQ",
+    "PIPE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.11
+  },
+  {
+   "text": "2.5sqmm frls wire coil",
+   "lang": "en",
+   "sku": "WIRE-CU-2_5SQ",
+   "got": "WIRE-CU-2_5SQ",
+   "kind": "right",
+   "alts": [
+    "WIRE-CU-2_5SQ",
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-4SQ",
+    "WIRE-CU-1SQ",
+    "TMT-25-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.05
+  },
+  {
+   "text": "house wire 2.5 sq mm 90 m",
+   "lang": "en",
+   "sku": "WIRE-CU-2_5SQ",
+   "got": "WIRE-CU-2_5SQ",
+   "kind": "right",
+   "alts": [
+    "WIRE-CU-2_5SQ",
+    "WIRE-CU-4SQ",
+    "WIRE-CU-1SQ",
+    "WIRE-CU-1_5SQ",
+    "NAIL-2IN"
+   ],
+   "reason": "matched",
+   "s": 1.12
+  },
+  {
+   "text": "2.5 sqmm wire coil chahiye",
+   "lang": "hinglish",
+   "sku": "WIRE-CU-2_5SQ",
+   "got": "WIRE-CU-2_5SQ",
+   "kind": "right",
+   "alts": [
+    "WIRE-CU-2_5SQ",
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-4SQ",
+    "WIRE-CU-1SQ",
+    "PIPE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.07
+  },
+  {
+   "text": "4 sq mm copper house wire",
+   "lang": "en",
+   "sku": "WIRE-CU-4SQ",
+   "got": "WIRE-CU-4SQ",
+   "kind": "right",
+   "alts": [
+    "WIRE-CU-4SQ",
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-2_5SQ",
+    "WIRE-CU-1SQ",
+    "BLOCK-HOLLOW-4"
+   ],
+   "reason": "matched",
+   "s": 1.21
+  },
+  {
+   "text": "4sqmm frls wire coil",
+   "lang": "en",
+   "sku": "WIRE-CU-4SQ",
+   "got": "WIRE-CU-4SQ",
+   "kind": "right",
+   "alts": [
+    "WIRE-CU-4SQ",
+    "WIRE-CU-2_5SQ",
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-1SQ",
+    "BLOCK-HOLLOW-4"
+   ],
+   "reason": "matched",
+   "s": 1.12
+  },
+  {
+   "text": "house wire 4 sq mm 90 m",
+   "lang": "en",
+   "sku": "WIRE-CU-4SQ",
+   "got": "WIRE-CU-4SQ",
+   "kind": "right",
+   "alts": [
+    "WIRE-CU-4SQ",
+    "WIRE-CU-1SQ",
+    "WIRE-CU-2_5SQ",
+    "WIRE-CU-1_5SQ",
+    "PIPE-SWR-110"
+   ],
+   "reason": "matched",
+   "s": 1.09
+  },
+  {
+   "text": "4 sqmm wire coil chahiye",
+   "lang": "hinglish",
+   "sku": "WIRE-CU-4SQ",
+   "got": "WIRE-CU-4SQ",
+   "kind": "right",
+   "alts": [
+    "WIRE-CU-4SQ",
+    "WIRE-CU-2_5SQ",
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-1SQ",
+    "MS-CHANNEL-100X50"
+   ],
+   "reason": "matched",
+   "s": 1.13
+  },
+  {
+   "text": "binding wire 18 gauge",
+   "lang": "en",
+   "sku": "WIRE-BIND-18G",
+   "got": "WIRE-BIND-18G",
+   "kind": "right",
+   "alts": [
+    "WIRE-BIND-18G",
+    "WIRE-BIND-21G",
+    "TILE-CER-WALL-300X450",
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-2_5SQ"
+   ],
+   "reason": "matched",
+   "s": 1.09
+  },
+  {
+   "text": "18g binding wire",
+   "lang": "en",
+   "sku": "WIRE-BIND-18G",
+   "got": "WIRE-BIND-18G",
+   "kind": "right",
+   "alts": [
+    "WIRE-BIND-18G",
+    "WIRE-BIND-21G",
+    "TILE-CER-WALL-300X450",
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-1SQ"
+   ],
+   "reason": "matched",
+   "s": 1.21
+  },
+  {
+   "text": "bandhan taar 18 number",
+   "lang": "hinglish",
+   "sku": "WIRE-BIND-18G",
+   "got": "WIRE-BIND-18G",
+   "kind": "right",
+   "alts": [
+    "WIRE-BIND-18G",
+    "WIRE-BIND-21G",
+    "TILE-CER-WALL-300X450",
+    "WIRE-CU-1SQ",
+    "WIRE-CU-4SQ"
+   ],
+   "reason": "matched",
+   "s": 1.11
+  },
+  {
+   "text": "बाइंडिंग वायर 18 गेज",
+   "lang": "hi",
+   "sku": "WIRE-BIND-18G",
+   "got": "WIRE-BIND-18G",
+   "kind": "right",
+   "alts": [
+    "WIRE-BIND-18G",
+    "WIRE-BIND-21G",
+    "TILE-CER-WALL-300X450",
+    "WIRE-CU-4SQ",
+    "WIRE-CU-1SQ"
+   ],
+   "reason": "matched",
+   "s": 1.12
+  },
+  {
+   "text": "binding wire 21 gauge",
+   "lang": "en",
+   "sku": "WIRE-BIND-21G",
+   "got": "WIRE-BIND-21G",
+   "kind": "right",
+   "alts": [
+    "WIRE-BIND-21G",
+    "WIRE-BIND-18G",
+    "WIRE-CU-2_5SQ",
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-1SQ"
+   ],
+   "reason": "matched",
+   "s": 1.13
+  },
+  {
+   "text": "21g binding wire",
+   "lang": "en",
+   "sku": "WIRE-BIND-21G",
+   "got": "WIRE-BIND-21G",
+   "kind": "right",
+   "alts": [
+    "WIRE-BIND-21G",
+    "WIRE-BIND-18G",
+    "WIRE-CU-2_5SQ",
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-4SQ"
+   ],
+   "reason": "matched",
+   "s": 1.15
+  },
+  {
+   "text": "bandhan taar 21 number",
+   "lang": "hinglish",
+   "sku": "WIRE-BIND-21G",
+   "got": "WIRE-BIND-21G",
+   "kind": "right",
+   "alts": [
+    "WIRE-BIND-21G",
+    "WIRE-BIND-18G",
+    "WIRE-CU-1SQ",
+    "WIRE-CU-4SQ",
+    "TMT-20-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.17
+  },
+  {
+   "text": "बाइंडिंग वायर 21 गेज",
+   "lang": "hi",
+   "sku": "WIRE-BIND-21G",
+   "got": "WIRE-BIND-21G",
+   "kind": "right",
+   "alts": [
+    "WIRE-BIND-21G",
+    "WIRE-BIND-18G",
+    "WIRE-CU-2_5SQ",
+    "WIRE-CU-4SQ",
+    "WIRE-CU-1_5SQ"
+   ],
+   "reason": "matched",
+   "s": 1.09
+  },
+  {
+   "text": "6 mm commercial plywood 8x4",
+   "lang": "en",
+   "sku": "PLY-COMM-6",
+   "got": "PLY-COMM-6",
+   "kind": "right",
+   "alts": [
+    "PLY-COMM-6",
+    "PLY-COMM-12",
+    "PLY-COMM-19",
+    "PLY-SHUTTER-12",
+    "PLY-MARINE-19"
+   ],
+   "reason": "matched",
+   "s": 1.04
+  },
+  {
+   "text": "commercial ply 6mm",
+   "lang": "en",
+   "sku": "PLY-COMM-6",
+   "got": "PLY-COMM-6",
+   "kind": "right",
+   "alts": [
+    "PLY-COMM-6",
+    "TMT-6-FE500D",
+    "BLOCK-HOLLOW-6",
+    "PLY-COMM-12",
+    "PLY-COMM-19"
+   ],
+   "reason": "matched",
+   "s": 1.04
+  },
+  {
+   "text": "6 mm ply 8x4 ft",
+   "lang": "en",
+   "sku": "PLY-COMM-6",
+   "got": "PLY-COMM-6",
+   "kind": "right",
+   "alts": [
+    "PLY-COMM-6",
+    "PLY-SHUTTER-12",
+    "PLY-MARINE-19",
+    "PLY-COMM-12",
+    "PLY-COMM-19"
+   ],
+   "reason": "matched",
+   "s": 0.96
+  },
+  {
+   "text": "6 एमएम प्लायवुड",
+   "lang": "hi",
+   "sku": "PLY-COMM-6",
+   "got": "PLY-COMM-6",
+   "kind": "right",
+   "alts": [
+    "PLY-COMM-6",
+    "TMT-6-FE500D",
+    "BLOCK-HOLLOW-6",
+    "PLY-COMM-12",
+    "PLY-MARINE-19"
+   ],
+   "reason": "matched",
+   "s": 1.01
+  },
+  {
+   "text": "6mm ply chahiye commercial",
+   "lang": "hinglish",
+   "sku": "PLY-COMM-6",
+   "got": "PLY-COMM-6",
+   "kind": "right",
+   "alts": [
+    "PLY-COMM-6",
+    "TMT-6-FE500D",
+    "BLOCK-HOLLOW-6",
+    "PLY-COMM-12",
+    "PLY-COMM-19"
+   ],
+   "reason": "matched",
+   "s": 1.04
+  },
+  {
+   "text": "12 mm commercial plywood 8x4",
+   "lang": "en",
+   "sku": "PLY-COMM-12",
+   "got": "PLY-COMM-12",
+   "kind": "right",
+   "alts": [
+    "PLY-COMM-12",
+    "PLY-SHUTTER-12",
+    "PLY-COMM-19",
+    "PLY-COMM-6",
+    "PLY-MARINE-19"
+   ],
+   "reason": "matched",
+   "s": 1.07
+  },
+  {
+   "text": "commercial ply 12mm",
+   "lang": "en",
+   "sku": "PLY-COMM-12",
+   "got": "PLY-COMM-12",
+   "kind": "right",
+   "alts": [
+    "PLY-COMM-12",
+    "PLY-SHUTTER-12",
+    "TMT-12-FE500D",
+    "TMT-12-FE550D",
+    "TMT-12-FE500"
+   ],
+   "reason": "matched",
+   "s": 1.07
+  },
+  {
+   "text": "12 mm ply 8x4 ft",
+   "lang": "en",
+   "sku": "PLY-COMM-12",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "PLY-SHUTTER-12",
+    "PLY-COMM-12",
+    "PLY-MARINE-19",
+    "PLY-COMM-19",
+    "PLY-COMM-6"
+   ],
+   "reason": "margin to runner-up too small",
+   "s": 0.99
+  },
+  {
+   "text": "12 एमएम प्लायवुड",
+   "lang": "hi",
+   "sku": "PLY-COMM-12",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "PLY-COMM-12",
+    "PLY-SHUTTER-12",
+    "TMT-12-FE500D",
+    "TMT-12-FE550D",
+    "TMT-12-FE500"
+   ],
+   "reason": "margin to runner-up too small",
+   "s": 1.02
+  },
+  {
+   "text": "12mm ply chahiye commercial",
+   "lang": "hinglish",
+   "sku": "PLY-COMM-12",
+   "got": "PLY-COMM-12",
+   "kind": "right",
+   "alts": [
+    "PLY-COMM-12",
+    "PLY-SHUTTER-12",
+    "TMT-12-FE500D",
+    "TMT-12-FE500",
+    "TMT-12-FE550D"
+   ],
+   "reason": "matched",
+   "s": 1.05
+  },
+  {
+   "text": "19 mm commercial plywood 8x4",
+   "lang": "en",
+   "sku": "PLY-COMM-19",
+   "got": "PLY-COMM-19",
+   "kind": "right",
+   "alts": [
+    "PLY-COMM-19",
+    "PLY-MARINE-19",
+    "PLY-BLOCKBOARD-19",
+    "PLY-COMM-12",
+    "PLY-COMM-6"
+   ],
+   "reason": "matched",
+   "s": 1.07
+  },
+  {
+   "text": "commercial ply 19mm",
+   "lang": "en",
+   "sku": "PLY-COMM-19",
+   "got": "PLY-COMM-19",
+   "kind": "right",
+   "alts": [
+    "PLY-COMM-19",
+    "PLY-MARINE-19",
+    "PLY-BLOCKBOARD-19",
+    "PLY-COMM-12",
+    "PLY-COMM-6"
+   ],
+   "reason": "matched",
+   "s": 1.02
+  },
+  {
+   "text": "19 mm ply 8x4 ft",
+   "lang": "en",
+   "sku": "PLY-COMM-19",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "PLY-MARINE-19",
+    "PLY-COMM-19",
+    "PLY-BLOCKBOARD-19",
+    "PLY-SHUTTER-12",
+    "PLY-COMM-12"
+   ],
+   "reason": "margin to runner-up too small",
+   "s": 1.02
+  },
+  {
+   "text": "19 एमएम प्लायवुड",
+   "lang": "hi",
+   "sku": "PLY-COMM-19",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "PLY-COMM-19",
+    "PLY-MARINE-19",
+    "PLY-BLOCKBOARD-19",
+    "PLY-COMM-12",
+    "PLY-COMM-6"
+   ],
+   "reason": "margin to runner-up too small",
+   "s": 1.08
+  },
+  {
+   "text": "19mm ply chahiye commercial",
+   "lang": "hinglish",
+   "sku": "PLY-COMM-19",
+   "got": "PLY-COMM-19",
+   "kind": "right",
+   "alts": [
+    "PLY-COMM-19",
+    "PLY-MARINE-19",
+    "PLY-BLOCKBOARD-19",
+    "PLY-COMM-12",
+    "PLY-COMM-6"
+   ],
+   "reason": "matched",
+   "s": 1.09
+  },
+  {
+   "text": "19 mm marine plywood",
+   "lang": "en",
+   "sku": "PLY-MARINE-19",
+   "got": "PLY-MARINE-19",
+   "kind": "right",
+   "alts": [
+    "PLY-MARINE-19",
+    "PLY-COMM-19",
+    "PLY-BLOCKBOARD-19",
+    "PLY-SHUTTER-12",
+    "PLY-COMM-12"
+   ],
+   "reason": "matched",
+   "s": 1.11
+  },
+  {
+   "text": "bwp ply 19mm",
+   "lang": "en",
+   "sku": "PLY-MARINE-19",
+   "got": "PLY-MARINE-19",
+   "kind": "right",
+   "alts": [
+    "PLY-MARINE-19",
+    "PLY-COMM-19",
+    "PLY-BLOCKBOARD-19",
+    "PLY-COMM-12",
+    "PLY-SHUTTER-12"
+   ],
+   "reason": "matched",
+   "s": 1.13
+  },
+  {
+   "text": "waterproof plywood 19 mm 8x4",
+   "lang": "en",
+   "sku": "PLY-MARINE-19",
+   "got": "PLY-MARINE-19",
+   "kind": "right",
+   "alts": [
+    "PLY-MARINE-19",
+    "PLY-COMM-19",
+    "PLY-BLOCKBOARD-19",
+    "PLY-SHUTTER-12",
+    "PLY-COMM-12"
+   ],
+   "reason": "matched",
+   "s": 1.22
+  },
+  {
+   "text": "12 mm shuttering plywood",
+   "lang": "en",
+   "sku": "PLY-SHUTTER-12",
+   "got": "PLY-SHUTTER-12",
+   "kind": "right",
+   "alts": [
+    "PLY-SHUTTER-12",
+    "PLY-COMM-12",
+    "TMT-12-FE500D",
+    "TMT-12-FE550D",
+    "TMT-12-FE500"
+   ],
+   "reason": "matched",
+   "s": 1.25
+  },
+  {
+   "text": "film faced ply 12mm",
+   "lang": "en",
+   "sku": "PLY-SHUTTER-12",
+   "got": "PLY-SHUTTER-12",
+   "kind": "right",
+   "alts": [
+    "PLY-SHUTTER-12",
+    "PLY-COMM-12",
+    "TMT-12-FE500",
+    "TMT-12-FE500D",
+    "TMT-12-FE550D"
+   ],
+   "reason": "matched",
+   "s": 1.2
+  },
+  {
+   "text": "centering ply 12 mm",
+   "lang": "en",
+   "sku": "PLY-SHUTTER-12",
+   "got": "PLY-SHUTTER-12",
+   "kind": "right",
+   "alts": [
+    "PLY-SHUTTER-12",
+    "PLY-COMM-12",
+    "TMT-12-FE500",
+    "TMT-12-FE500D",
+    "TMT-12-FE550D"
+   ],
+   "reason": "matched",
+   "s": 1.12
+  },
+  {
+   "text": "शटरिंग प्लाय 12 एमएम",
+   "lang": "hi",
+   "sku": "PLY-SHUTTER-12",
+   "got": "PLY-SHUTTER-12",
+   "kind": "right",
+   "alts": [
+    "PLY-SHUTTER-12",
+    "PLY-COMM-12",
+    "TMT-12-FE500",
+    "TMT-12-FE550D",
+    "TMT-12-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.1
+  },
+  {
+   "text": "19 mm block board",
+   "lang": "en",
+   "sku": "PLY-BLOCKBOARD-19",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "PLY-BLOCKBOARD-19",
+    "PLY-MARINE-19",
+    "PLY-COMM-19",
+    "BLOCK-AAC-150",
+    "BLOCK-AAC-100"
+   ],
+   "reason": "below score threshold",
+   "s": 1.13
+  },
+  {
+   "text": "blockboard 19mm 8x4",
+   "lang": "en",
+   "sku": "PLY-BLOCKBOARD-19",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "PLY-BLOCKBOARD-19",
+    "BLOCK-HOLLOW-8",
+    "PLY-COMM-19",
+    "PLY-MARINE-19",
+    "PLY-COMM-12"
+   ],
+   "reason": "below score threshold",
+   "s": 1.11
+  },
+  {
+   "text": "2x2 vitrified tile",
+   "lang": "en",
+   "sku": "TILE-VIT-600X600",
+   "got": "TILE-VIT-600X600",
+   "kind": "right",
+   "alts": [
+    "TILE-VIT-600X600",
+    "TILE-VIT-600X1200",
+    "NAIL-2IN",
+    "TILE-CER-FLOOR-300X300",
+    "TILE-CER-WALL-300X450"
+   ],
+   "reason": "matched",
+   "s": 1.14
+  },
+  {
+   "text": "600x600 vitrified floor tile",
+   "lang": "en",
+   "sku": "TILE-VIT-600X600",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "TILE-VIT-600X600",
+    "TILE-VIT-600X1200",
+    "BLOCK-AAC-150",
+    "TILE-CER-FLOOR-300X300",
+    "TILE-CER-WALL-300X450"
+   ],
+   "reason": "margin to runner-up too small",
+   "s": 1.12
+  },
+  {
+   "text": "24x24 vitrified",
+   "lang": "en",
+   "sku": "TILE-VIT-600X600",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "TILE-VIT-600X1200",
+    "TILE-VIT-600X600",
+    "TILE-CER-FLOOR-300X300",
+    "AGG-20MM",
+    "MS-FLAT-25X5"
+   ],
+   "reason": "below score threshold",
+   "s": 1.14
+  },
+  {
+   "text": "2 by 2 glossy vitrified tile",
+   "lang": "en",
+   "sku": "TILE-VIT-600X600",
+   "got": "TILE-VIT-600X600",
+   "kind": "right",
+   "alts": [
+    "TILE-VIT-600X600",
+    "TILE-VIT-600X1200",
+    "NAIL-2IN",
+    "TILE-CER-FLOOR-300X300",
+    "TILE-CER-WALL-300X450"
+   ],
+   "reason": "matched",
+   "s": 1.16
+  },
+  {
+   "text": "2x2 ki vitrified tile",
+   "lang": "hinglish",
+   "sku": "TILE-VIT-600X600",
+   "got": "TILE-VIT-600X600",
+   "kind": "right",
+   "alts": [
+    "TILE-VIT-600X600",
+    "TILE-VIT-600X1200",
+    "NAIL-2IN",
+    "TILE-CER-WALL-300X450",
+    "TILE-CER-FLOOR-300X300"
+   ],
+   "reason": "matched",
+   "s": 1.17
+  },
+  {
+   "text": "2x4 vitrified tile",
+   "lang": "en",
+   "sku": "TILE-VIT-600X1200",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "TILE-VIT-600X600",
+    "TILE-VIT-600X1200",
+    "BLOCK-HOLLOW-4",
+    "TILE-CER-WALL-300X450",
+    "TILE-CER-FLOOR-300X300"
+   ],
+   "reason": "below score threshold",
+   "s": 1.08
+  },
+  {
+   "text": "600x1200 mm tile",
+   "lang": "en",
+   "sku": "TILE-VIT-600X1200",
+   "got": "TILE-VIT-600X1200",
+   "kind": "right",
+   "alts": [
+    "TILE-VIT-600X1200",
+    "TILE-VIT-600X600",
+    "TILE-CER-WALL-300X450",
+    "TILE-CER-FLOOR-300X300",
+    "TILE-ADHESIVE-20KG"
+   ],
+   "reason": "matched",
+   "s": 1.19
+  },
+  {
+   "text": "24x48 vitrified tile",
+   "lang": "en",
+   "sku": "TILE-VIT-600X1200",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "TILE-VIT-600X1200",
+    "TILE-VIT-600X600",
+    "TILE-CER-WALL-300X450",
+    "TILE-CER-FLOOR-300X300",
+    "TILE-ADHESIVE-20KG"
+   ],
+   "reason": "below score threshold",
+   "s": 1.42
+  },
+  {
+   "text": "1x1 ceramic floor tile",
+   "lang": "en",
+   "sku": "TILE-CER-FLOOR-300X300",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "TILE-CER-FLOOR-300X300",
+    "TILE-CER-WALL-300X450",
+    "WIRE-CU-1SQ",
+    "CEM-BIRLA-PPC",
+    "TILE-VIT-600X600"
+   ],
+   "reason": "below score threshold",
+   "s": 1.25
+  },
+  {
+   "text": "300x300 floor tile",
+   "lang": "en",
+   "sku": "TILE-CER-FLOOR-300X300",
+   "got": "TILE-CER-FLOOR-300X300",
+   "kind": "right",
+   "alts": [
+    "TILE-CER-FLOOR-300X300",
+    "TILE-CER-WALL-300X450",
+    "TILE-VIT-600X600",
+    "TILE-VIT-600X1200",
+    "TILE-ADHESIVE-20KG"
+   ],
+   "reason": "matched",
+   "s": 1.1
+  },
+  {
+   "text": "12x12 ceramic tile",
+   "lang": "en",
+   "sku": "TILE-CER-FLOOR-300X300",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "TILE-CER-FLOOR-300X300",
+    "TILE-CER-WALL-300X450",
+    "TMT-12-FE500",
+    "TMT-12-FE500D",
+    "TMT-12-FE550D"
+   ],
+   "reason": "below score threshold",
+   "s": 1.11
+  },
+  {
+   "text": "1x1.5 wall tile",
+   "lang": "en",
+   "sku": "TILE-CER-WALL-300X450",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "TILE-CER-WALL-300X450",
+    "TILE-CER-FLOOR-300X300",
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-1SQ",
+    "TILE-VIT-600X600"
+   ],
+   "reason": "below score threshold",
+   "s": 1.07
+  },
+  {
+   "text": "300x450 wall tile",
+   "lang": "en",
+   "sku": "TILE-CER-WALL-300X450",
+   "got": "TILE-CER-WALL-300X450",
+   "kind": "right",
+   "alts": [
+    "TILE-CER-WALL-300X450",
+    "TILE-CER-FLOOR-300X300",
+    "TILE-VIT-600X1200",
+    "TILE-VIT-600X600",
+    "TILE-ADHESIVE-20KG"
+   ],
+   "reason": "matched",
+   "s": 1.19
+  },
+  {
+   "text": "12x18 ceramic wall tile",
+   "lang": "en",
+   "sku": "TILE-CER-WALL-300X450",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "TILE-CER-WALL-300X450",
+    "TILE-CER-FLOOR-300X300",
+    "TMT-12-FE550D",
+    "WIRE-BIND-18G",
+    "PLY-COMM-12"
+   ],
+   "reason": "below score threshold",
+   "s": 1.19
+  },
+  {
+   "text": "tile adhesive 20 kg bag",
+   "lang": "en",
+   "sku": "TILE-ADHESIVE-20KG",
+   "got": "TILE-ADHESIVE-20KG",
+   "kind": "right",
+   "alts": [
+    "TILE-ADHESIVE-20KG",
+    "PAINT-PUTTY-20KG",
+    "PAINT-EMULSION-INT-ECON",
+    "AGG-20MM",
+    "PAINT-EMULSION-EXT"
+   ],
+   "reason": "matched",
+   "s": 1.16
+  },
+  {
+   "text": "tile fixing cement 20kg",
+   "lang": "en",
+   "sku": "TILE-ADHESIVE-20KG",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "TILE-ADHESIVE-20KG",
+    "PAINT-PUTTY-20KG",
+    "CEM-ACC-PPC",
+    "CEM-JKLAKSHMI-PPC",
+    "PAINT-PRIMER-WALL"
+   ],
+   "reason": "below score threshold",
+   "s": 1.24
+  },
+  {
+   "text": "ms angle 40x40x5",
+   "lang": "en",
+   "sku": "MS-ANGLE-40X40X5",
+   "got": "MS-ANGLE-40X40X5",
+   "kind": "right",
+   "alts": [
+    "MS-ANGLE-40X40X5",
+    "MS-PLATE-5MM",
+    "MS-FLAT-25X5",
+    "AGG-40MM",
+    "PIPE-PVC-40"
+   ],
+   "reason": "matched",
+   "s": 1.17
+  },
+  {
+   "text": "angle iron 40x40 5 mm",
+   "lang": "en",
+   "sku": "MS-ANGLE-40X40X5",
+   "got": "MS-ANGLE-40X40X5",
+   "kind": "right",
+   "alts": [
+    "MS-ANGLE-40X40X5",
+    "MS-PLATE-5MM",
+    "AGG-40MM",
+    "PIPE-PVC-40",
+    "MS-FLAT-25X5"
+   ],
+   "reason": "matched",
+   "s": 1.2
+  },
+  {
+   "text": "40x40x5 angle 6 m",
+   "lang": "en",
+   "sku": "MS-ANGLE-40X40X5",
+   "got": "MS-ANGLE-40X40X5",
+   "kind": "right",
+   "alts": [
+    "MS-ANGLE-40X40X5",
+    "AGG-40MM",
+    "PIPE-PVC-40",
+    "PLY-COMM-6",
+    "BLOCK-HOLLOW-6"
+   ],
+   "reason": "matched",
+   "s": 1.12
+  },
+  {
+   "text": "40 no angle 5 mm",
+   "lang": "hinglish",
+   "sku": "MS-ANGLE-40X40X5",
+   "got": "MS-ANGLE-40X40X5",
+   "kind": "right",
+   "alts": [
+    "MS-ANGLE-40X40X5",
+    "MS-PLATE-5MM",
+    "PIPE-PVC-40",
+    "AGG-40MM",
+    "PIPE-PVC-50"
+   ],
+   "reason": "matched",
+   "s": 1.07
+  },
+  {
+   "text": "ms flat 25x5",
+   "lang": "en",
+   "sku": "MS-FLAT-25X5",
+   "got": "MS-FLAT-25X5",
+   "kind": "right",
+   "alts": [
+    "MS-FLAT-25X5",
+    "MS-PLATE-5MM",
+    "FIT-TEE-PVC-25",
+    "TMT-25-FE500D",
+    "PIPE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.15
+  },
+  {
+   "text": "25x5 flat iron 6 m",
+   "lang": "en",
+   "sku": "MS-FLAT-25X5",
+   "got": "MS-FLAT-25X5",
+   "kind": "right",
+   "alts": [
+    "MS-FLAT-25X5",
+    "MS-PLATE-5MM",
+    "PIPE-GI-25",
+    "MS-ANGLE-40X40X5",
+    "PIPE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.08
+  },
+  {
+   "text": "एमएस फ्लैट 25x5",
+   "lang": "hi",
+   "sku": "MS-FLAT-25X5",
+   "got": "MS-FLAT-25X5",
+   "kind": "right",
+   "alts": [
+    "MS-FLAT-25X5",
+    "MS-PLATE-5MM",
+    "FIT-TEE-PVC-25",
+    "TMT-25-FE500D",
+    "FIT-BALLVALVE-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.12
+  },
+  {
+   "text": "ms channel 100x50",
+   "lang": "en",
+   "sku": "MS-CHANNEL-100X50",
+   "got": "MS-CHANNEL-100X50",
+   "kind": "right",
+   "alts": [
+    "MS-CHANNEL-100X50",
+    "PIPE-PVC-50",
+    "MS-FLAT-25X5",
+    "MS-ANGLE-40X40X5",
+    "MS-PLATE-5MM"
+   ],
+   "reason": "matched",
+   "s": 1.16
+  },
+  {
+   "text": "ismc 100 channel",
+   "lang": "en",
+   "sku": "MS-CHANNEL-100X50",
+   "got": "MS-CHANNEL-100X50",
+   "kind": "right",
+   "alts": [
+    "MS-CHANNEL-100X50",
+    "FIT-SOLVENT-100ML",
+    "BLOCK-AAC-100",
+    "WIRE-CU-1SQ",
+    "TMT-20-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.08
+  },
+  {
+   "text": "4 inch channel iron",
+   "lang": "en",
+   "sku": "MS-CHANNEL-100X50",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "MS-CHANNEL-100X50",
+    "BLOCK-HOLLOW-4",
+    "WIRE-CU-4SQ",
+    "PIPE-SWR-110",
+    "BLOCK-AAC-100"
+   ],
+   "reason": "below score threshold",
+   "s": 1.09
+  },
+  {
+   "text": "ms plate 5 mm",
+   "lang": "en",
+   "sku": "MS-PLATE-5MM",
+   "got": "MS-PLATE-5MM",
+   "kind": "right",
+   "alts": [
+    "MS-PLATE-5MM",
+    "MS-ANGLE-40X40X5",
+    "MS-FLAT-25X5",
+    "AGG-10MM",
+    "PIPE-PVC-50"
+   ],
+   "reason": "matched",
+   "s": 0.98
+  },
+  {
+   "text": "5mm iron plate per kg",
+   "lang": "en",
+   "sku": "MS-PLATE-5MM",
+   "got": "MS-PLATE-5MM",
+   "kind": "right",
+   "alts": [
+    "MS-PLATE-5MM",
+    "MS-ANGLE-40X40X5",
+    "MS-FLAT-25X5",
+    "AGG-40MM",
+    "NAIL-2IN"
+   ],
+   "reason": "matched",
+   "s": 1.02
+  },
+  {
+   "text": "2 inch wire nails",
+   "lang": "en",
+   "sku": "NAIL-2IN",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "NAIL-2IN",
+    "TILE-VIT-600X1200",
+    "TILE-VIT-600X600",
+    "WIRE-CU-2_5SQ",
+    "WIRE-BIND-21G"
+   ],
+   "reason": "below score threshold",
+   "s": 1.03
+  },
+  {
+   "text": "nails 2 inch per kg",
+   "lang": "en",
+   "sku": "NAIL-2IN",
+   "got": "NAIL-2IN",
+   "kind": "right",
+   "alts": [
+    "NAIL-2IN",
+    "TILE-VIT-600X600",
+    "TILE-VIT-600X1200",
+    "MS-ANGLE-40X40X5",
+    "PIPE-GI-25"
+   ],
+   "reason": "matched",
+   "s": 0.97
+  },
+  {
+   "text": "कील 2 इंच",
+   "lang": "hi",
+   "sku": "NAIL-2IN",
+   "got": "NAIL-2IN",
+   "kind": "right",
+   "alts": [
+    "NAIL-2IN",
+    "TILE-VIT-600X600",
+    "TILE-VIT-600X1200",
+    "PIPE-GI-25",
+    "MS-CHANNEL-100X50"
+   ],
+   "reason": "matched",
+   "s": 1.09
+  },
+  {
+   "text": "welding rod 6013 3.15 mm",
+   "lang": "en",
+   "sku": "WELDROD-6013-3_15",
+   "got": "WELDROD-6013-3_15",
+   "kind": "right",
+   "alts": [
+    "WELDROD-6013-3_15",
+    "TMT-6-FE500D",
+    "TMT-16-FE500D",
+    "WIRE-CU-1_5SQ",
+    "PLY-COMM-6"
+   ],
+   "reason": "matched",
+   "s": 1.04
+  },
+  {
+   "text": "3.15mm welding electrode",
+   "lang": "en",
+   "sku": "WELDROD-6013-3_15",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "WELDROD-6013-3_15",
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-2_5SQ",
+    "TMT-10-FE500D",
+    "BLOCK-AAC-150"
+   ],
+   "reason": "below score threshold",
+   "s": 1.02
+  },
+  {
+   "text": "aac block 100 mm",
+   "lang": "en",
+   "sku": "BLOCK-AAC-100",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "BLOCK-AAC-100",
+    "BLOCK-AAC-150",
+    "MS-CHANNEL-100X50",
+    "FIT-SOLVENT-100ML",
+    "PLY-BLOCKBOARD-19"
+   ],
+   "reason": "below score threshold",
+   "s": 0.99
+  },
+  {
+   "text": "100mm aac block 600x200",
+   "lang": "en",
+   "sku": "BLOCK-AAC-100",
+   "got": "BLOCK-AAC-100",
+   "kind": "right",
+   "alts": [
+    "BLOCK-AAC-100",
+    "BLOCK-AAC-150",
+    "BLOCK-HOLLOW-6",
+    "TILE-VIT-600X600",
+    "TILE-VIT-600X1200"
+   ],
+   "reason": "matched",
+   "s": 1.04
+  },
+  {
+   "text": "siporex 100 mm",
+   "lang": "hinglish",
+   "sku": "BLOCK-AAC-100",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "BLOCK-AAC-100",
+    "MS-CHANNEL-100X50",
+    "FIT-SOLVENT-100ML",
+    "BLOCK-AAC-150",
+    "TMT-10-FE500D"
+   ],
+   "reason": "below score threshold",
+   "s": 1.07
+  },
+  {
+   "text": "aac block 150 mm",
+   "lang": "en",
+   "sku": "BLOCK-AAC-150",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "BLOCK-AAC-150",
+    "BLOCK-HOLLOW-6",
+    "BLOCK-AAC-100",
+    "PLY-BLOCKBOARD-19",
+    "BLOCK-HOLLOW-8"
+   ],
+   "reason": "below score threshold",
+   "s": 1.03
+  },
+  {
+   "text": "150mm aac block 600x200",
+   "lang": "en",
+   "sku": "BLOCK-AAC-150",
+   "got": "BLOCK-AAC-150",
+   "kind": "right",
+   "alts": [
+    "BLOCK-AAC-150",
+    "BLOCK-AAC-100",
+    "BLOCK-HOLLOW-6",
+    "PLY-BLOCKBOARD-19",
+    "TILE-VIT-600X600"
+   ],
+   "reason": "matched",
+   "s": 1.1
+  },
+  {
+   "text": "siporex 150 mm",
+   "lang": "hinglish",
+   "sku": "BLOCK-AAC-150",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "BLOCK-AAC-150",
+    "BLOCK-AAC-100",
+    "PIPE-PVC-50",
+    "TMT-20-FE500D",
+    "TMT-20-FE550D"
+   ],
+   "reason": "below score threshold",
+   "s": 1.07
+  },
+  {
+   "text": "4 inch hollow block",
+   "lang": "en",
+   "sku": "BLOCK-HOLLOW-4",
+   "got": "BLOCK-HOLLOW-4",
+   "kind": "right",
+   "alts": [
+    "BLOCK-HOLLOW-4",
+    "BLOCK-AAC-100",
+    "PLY-BLOCKBOARD-19",
+    "BLOCK-HOLLOW-6",
+    "BLOCK-HOLLOW-8"
+   ],
+   "reason": "matched",
+   "s": 1.07
+  },
+  {
+   "text": "concrete block 4'' hollow",
+   "lang": "en",
+   "sku": "BLOCK-HOLLOW-4",
+   "got": "BLOCK-HOLLOW-4",
+   "kind": "right",
+   "alts": [
+    "BLOCK-HOLLOW-4",
+    "PLY-BLOCKBOARD-19",
+    "BLOCK-HOLLOW-6",
+    "BLOCK-HOLLOW-8",
+    "COVER-25"
+   ],
+   "reason": "matched",
+   "s": 1.12
+  },
+  {
+   "text": "4 इंच होलो ब्लॉक",
+   "lang": "hi",
+   "sku": "BLOCK-HOLLOW-4",
+   "got": "BLOCK-HOLLOW-4",
+   "kind": "right",
+   "alts": [
+    "BLOCK-HOLLOW-4",
+    "BLOCK-AAC-100",
+    "PLY-BLOCKBOARD-19",
+    "BLOCK-HOLLOW-6",
+    "BLOCK-HOLLOW-8"
+   ],
+   "reason": "matched",
+   "s": 1.11
+  },
+  {
+   "text": "6 inch hollow block",
+   "lang": "en",
+   "sku": "BLOCK-HOLLOW-6",
+   "got": "BLOCK-HOLLOW-6",
+   "kind": "right",
+   "alts": [
+    "BLOCK-HOLLOW-6",
+    "BLOCK-AAC-150",
+    "BLOCK-HOLLOW-4",
+    "BLOCK-HOLLOW-8",
+    "TMT-6-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.14
+  },
+  {
+   "text": "concrete block 6'' hollow",
+   "lang": "en",
+   "sku": "BLOCK-HOLLOW-6",
+   "got": "BLOCK-HOLLOW-6",
+   "kind": "right",
+   "alts": [
+    "BLOCK-HOLLOW-6",
+    "BLOCK-AAC-150",
+    "BLOCK-HOLLOW-8",
+    "BLOCK-HOLLOW-4",
+    "COVER-25"
+   ],
+   "reason": "matched",
+   "s": 1.15
+  },
+  {
+   "text": "6 इंच होलो ब्लॉक",
+   "lang": "hi",
+   "sku": "BLOCK-HOLLOW-6",
+   "got": "BLOCK-HOLLOW-6",
+   "kind": "right",
+   "alts": [
+    "BLOCK-HOLLOW-6",
+    "BLOCK-AAC-150",
+    "BLOCK-HOLLOW-8",
+    "BLOCK-HOLLOW-4",
+    "TMT-6-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.13
+  },
+  {
+   "text": "8 inch hollow block",
+   "lang": "en",
+   "sku": "BLOCK-HOLLOW-8",
+   "got": "BLOCK-HOLLOW-8",
+   "kind": "right",
+   "alts": [
+    "BLOCK-HOLLOW-8",
+    "PLY-BLOCKBOARD-19",
+    "BLOCK-HOLLOW-6",
+    "BLOCK-HOLLOW-4",
+    "TMT-8-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.09
+  },
+  {
+   "text": "concrete block 8'' hollow",
+   "lang": "en",
+   "sku": "BLOCK-HOLLOW-8",
+   "got": "BLOCK-HOLLOW-8",
+   "kind": "right",
+   "alts": [
+    "BLOCK-HOLLOW-8",
+    "PLY-BLOCKBOARD-19",
+    "BLOCK-HOLLOW-6",
+    "BLOCK-HOLLOW-4",
+    "COVER-25"
+   ],
+   "reason": "matched",
+   "s": 1.12
+  },
+  {
+   "text": "8 इंच होलो ब्लॉक",
+   "lang": "hi",
+   "sku": "BLOCK-HOLLOW-8",
+   "got": "BLOCK-HOLLOW-8",
+   "kind": "right",
+   "alts": [
+    "BLOCK-HOLLOW-8",
+    "PLY-BLOCKBOARD-19",
+    "BLOCK-HOLLOW-6",
+    "BLOCK-HOLLOW-4",
+    "TMT-8-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.11
+  },
+  {
+   "text": "10 mm crushed stone aggregate",
+   "lang": "en",
+   "sku": "AGG-10MM",
+   "got": "AGG-10MM",
+   "kind": "right",
+   "alts": [
+    "AGG-10MM",
+    "AGG-40MM",
+    "AGG-20MM",
+    "TMT-10-FE500D",
+    "AGG-GSB-40"
+   ],
+   "reason": "matched",
+   "s": 1.11
+  },
+  {
+   "text": "10mm metal",
+   "lang": "en",
+   "sku": "AGG-10MM",
+   "got": "AGG-10MM",
+   "kind": "right",
+   "alts": [
+    "AGG-10MM",
+    "AGG-40MM",
+    "AGG-20MM",
+    "TMT-10-FE500D",
+    "BLOCK-AAC-100"
+   ],
+   "reason": "matched",
+   "s": 1.16
+  },
+  {
+   "text": "10 mm gitti",
+   "lang": "hinglish",
+   "sku": "AGG-10MM",
+   "got": "AGG-10MM",
+   "kind": "right",
+   "alts": [
+    "AGG-10MM",
+    "AGG-40MM",
+    "AGG-20MM",
+    "TMT-10-FE500D",
+    "BLOCK-AAC-100"
+   ],
+   "reason": "matched",
+   "s": 1.07
+  },
+  {
+   "text": "10 एमएम खडी",
+   "lang": "mr",
+   "sku": "AGG-10MM",
+   "got": "AGG-10MM",
+   "kind": "right",
+   "alts": [
+    "AGG-10MM",
+    "AGG-20MM",
+    "AGG-40MM",
+    "TMT-10-FE500D",
+    "TMT-6-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.43
+  },
+  {
+   "text": "20 mm crushed stone aggregate",
+   "lang": "en",
+   "sku": "AGG-20MM",
+   "got": "AGG-20MM",
+   "kind": "right",
+   "alts": [
+    "AGG-20MM",
+    "AGG-40MM",
+    "AGG-10MM",
+    "TMT-20-FE500D",
+    "TMT-20-FE550D"
+   ],
+   "reason": "matched",
+   "s": 1.14
+  },
+  {
+   "text": "20mm metal",
+   "lang": "en",
+   "sku": "AGG-20MM",
+   "got": "AGG-20MM",
+   "kind": "right",
+   "alts": [
+    "AGG-20MM",
+    "AGG-40MM",
+    "AGG-10MM",
+    "FIT-BALLVALVE-PVC-20",
+    "PIPE-PVC-20"
+   ],
+   "reason": "matched",
+   "s": 1.1
+  },
+  {
+   "text": "20 mm gitti",
+   "lang": "hinglish",
+   "sku": "AGG-20MM",
+   "got": "AGG-20MM",
+   "kind": "right",
+   "alts": [
+    "AGG-20MM",
+    "AGG-40MM",
+    "AGG-10MM",
+    "FIT-ELBOW-PVC-20",
+    "PIPE-PVC-20"
+   ],
+   "reason": "matched",
+   "s": 1.1
+  },
+  {
+   "text": "20 एमएम खडी",
+   "lang": "mr",
+   "sku": "AGG-20MM",
+   "got": "AGG-20MM",
+   "kind": "right",
+   "alts": [
+    "AGG-20MM",
+    "AGG-10MM",
+    "AGG-40MM",
+    "TMT-20-FE500D",
+    "TMT-20-FE550D"
+   ],
+   "reason": "matched",
+   "s": 1.12
+  },
+  {
+   "text": "40 mm crushed stone aggregate",
+   "lang": "en",
+   "sku": "AGG-40MM",
+   "got": "AGG-40MM",
+   "kind": "right",
+   "alts": [
+    "AGG-40MM",
+    "AGG-GSB-40",
+    "AGG-10MM",
+    "AGG-20MM",
+    "PIPE-PVC-40"
+   ],
+   "reason": "matched",
+   "s": 1.18
+  },
+  {
+   "text": "40mm metal",
+   "lang": "en",
+   "sku": "AGG-40MM",
+   "got": "AGG-40MM",
+   "kind": "right",
+   "alts": [
+    "AGG-40MM",
+    "AGG-20MM",
+    "AGG-10MM",
+    "PIPE-PVC-40",
+    "MS-ANGLE-40X40X5"
+   ],
+   "reason": "matched",
+   "s": 1.21
+  },
+  {
+   "text": "40 mm gitti",
+   "lang": "hinglish",
+   "sku": "AGG-40MM",
+   "got": "AGG-40MM",
+   "kind": "right",
+   "alts": [
+    "AGG-40MM",
+    "AGG-GSB-40",
+    "AGG-20MM",
+    "AGG-10MM",
+    "PIPE-PVC-40"
+   ],
+   "reason": "matched",
+   "s": 1.38
+  },
+  {
+   "text": "40 एमएम खडी",
+   "lang": "mr",
+   "sku": "AGG-40MM",
+   "got": "AGG-40MM",
+   "kind": "right",
+   "alts": [
+    "AGG-40MM",
+    "AGG-10MM",
+    "AGG-20MM",
+    "PIPE-PVC-40",
+    "MS-ANGLE-40X40X5"
+   ],
+   "reason": "matched",
+   "s": 1.27
+  },
+  {
+   "text": "25 mm cover block",
+   "lang": "en",
+   "sku": "COVER-25",
+   "got": "COVER-25",
+   "kind": "right",
+   "alts": [
+    "COVER-25",
+    "FIT-BALLVALVE-PVC-25",
+    "FIT-TEE-PVC-25",
+    "FIT-ELBOW-PVC-25",
+    "TMT-25-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.32
+  },
+  {
+   "text": "concrete cover block 25mm",
+   "lang": "en",
+   "sku": "COVER-25",
+   "got": "COVER-25",
+   "kind": "right",
+   "alts": [
+    "COVER-25",
+    "FIT-BALLVALVE-PVC-25",
+    "BLOCK-HOLLOW-4",
+    "TMT-25-FE500D",
+    "FIT-ELBOW-PVC-25"
+   ],
+   "reason": "matched",
+   "s": 1.32
+  },
+  {
+   "text": "exterior emulsion paint 20 litre",
+   "lang": "en",
+   "sku": "PAINT-EMULSION-EXT",
+   "got": "PAINT-EMULSION-EXT",
+   "kind": "right",
+   "alts": [
+    "PAINT-EMULSION-EXT",
+    "PAINT-EMULSION-INT-ECON",
+    "PAINT-PRIMER-WALL",
+    "TILE-ADHESIVE-20KG",
+    "PIPE-PVC-20"
+   ],
+   "reason": "matched",
+   "s": 1.22
+  },
+  {
+   "text": "outside wall emulsion 20 ltr",
+   "lang": "en",
+   "sku": "PAINT-EMULSION-EXT",
+   "got": "PAINT-EMULSION-EXT",
+   "kind": "right",
+   "alts": [
+    "PAINT-EMULSION-EXT",
+    "PAINT-EMULSION-INT-ECON",
+    "PAINT-PRIMER-WALL",
+    "PAINT-PUTTY-20KG",
+    "PIPE-PVC-20"
+   ],
+   "reason": "matched",
+   "s": 1.1
+  },
+  {
+   "text": "interior emulsion economy 20 litre",
+   "lang": "en",
+   "sku": "PAINT-EMULSION-INT-ECON",
+   "got": "PAINT-EMULSION-INT-ECON",
+   "kind": "right",
+   "alts": [
+    "PAINT-EMULSION-INT-ECON",
+    "PAINT-EMULSION-EXT",
+    "TMT-20-FE500D",
+    "TMT-20-FE550D",
+    "PAINT-PRIMER-WALL"
+   ],
+   "reason": "matched",
+   "s": 1.0
+  },
+  {
+   "text": "tractor emulsion 20 ltr",
+   "lang": "en",
+   "sku": "PAINT-EMULSION-INT-ECON",
+   "got": "PAINT-EMULSION-INT-ECON",
+   "kind": "right",
+   "alts": [
+    "PAINT-EMULSION-INT-ECON",
+    "PAINT-EMULSION-EXT",
+    "PAINT-PRIMER-WALL",
+    "TILE-ADHESIVE-20KG",
+    "TMT-20-FE550D"
+   ],
+   "reason": "matched",
+   "s": 1.03
+  },
+  {
+   "text": "wall primer 20 litre water based",
+   "lang": "en",
+   "sku": "PAINT-PRIMER-WALL",
+   "got": "PAINT-PRIMER-WALL",
+   "kind": "right",
+   "alts": [
+    "PAINT-PRIMER-WALL",
+    "PAINT-PUTTY-20KG",
+    "PAINT-EMULSION-INT-ECON",
+    "PAINT-EMULSION-EXT",
+    "PIPE-CPVC-20"
+   ],
+   "reason": "matched",
+   "s": 1.01
+  },
+  {
+   "text": "wall putty 20 kg bag",
+   "lang": "en",
+   "sku": "PAINT-PUTTY-20KG",
+   "got": "PAINT-PUTTY-20KG",
+   "kind": "right",
+   "alts": [
+    "PAINT-PUTTY-20KG",
+    "PAINT-EMULSION-INT-ECON",
+    "PAINT-EMULSION-EXT",
+    "TILE-ADHESIVE-20KG",
+    "FIT-BALLVALVE-PVC-20"
+   ],
+   "reason": "matched",
+   "s": 0.99
+  },
+  {
+   "text": "white cement putty 20kg",
+   "lang": "en",
+   "sku": "PAINT-PUTTY-20KG",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "PAINT-PUTTY-20KG",
+    "TILE-ADHESIVE-20KG",
+    "CEM-ACC-PPC",
+    "CEM-SHREE-PPC",
+    "CEM-JKLAKSHMI-PPC"
+   ],
+   "reason": "below score threshold",
+   "s": 1.05
+  },
+  {
+   "text": "synthetic enamel paint 1 litre",
+   "lang": "en",
+   "sku": "PAINT-ENAMEL-1L",
+   "got": "PAINT-ENAMEL-1L",
+   "kind": "right",
+   "alts": [
+    "PAINT-ENAMEL-1L",
+    "WIRE-CU-1SQ",
+    "PAINT-EMULSION-INT-ECON",
+    "PAINT-EMULSION-EXT",
+    "PAINT-PRIMER-WALL"
+   ],
+   "reason": "matched",
+   "s": 1.08
+  },
+  {
+   "text": "12 mm Fe550D TMT bar",
+   "lang": "en",
+   "sku": "TMT-12-FE550D",
+   "got": "TMT-12-FE550D",
+   "kind": "right",
+   "alts": [
+    "TMT-12-FE550D",
+    "TMT-12-FE500D",
+    "TMT-12-FE500",
+    "TMT-20-FE550D",
+    "TMT-16-FE550D"
+   ],
+   "reason": "matched",
+   "s": 1.05
+  },
+  {
+   "text": "TMT 12mm fe 550d",
+   "lang": "en",
+   "sku": "TMT-12-FE550D",
+   "got": "TMT-12-FE550D",
+   "kind": "right",
+   "alts": [
+    "TMT-12-FE550D",
+    "TMT-16-FE550D",
+    "TMT-12-FE500D",
+    "TMT-12-FE500",
+    "TMT-10-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.07
+  },
+  {
+   "text": "16 mm Fe550D TMT bar",
+   "lang": "en",
+   "sku": "TMT-16-FE550D",
+   "got": "TMT-16-FE550D",
+   "kind": "right",
+   "alts": [
+    "TMT-16-FE550D",
+    "TMT-16-FE500D",
+    "TMT-20-FE550D",
+    "TMT-12-FE550D",
+    "TMT-6-FE500D"
+   ],
+   "reason": "matched",
+   "s": 0.99
+  },
+  {
+   "text": "TMT 16mm fe 550d",
+   "lang": "en",
+   "sku": "TMT-16-FE550D",
+   "got": "TMT-16-FE550D",
+   "kind": "right",
+   "alts": [
+    "TMT-16-FE550D",
+    "TMT-12-FE550D",
+    "TMT-16-FE500D",
+    "TMT-20-FE550D",
+    "TMT-6-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.05
+  },
+  {
+   "text": "16 mm saria fe500d",
+   "lang": "hinglish",
+   "sku": "TMT-16-FE500D",
+   "got": "TMT-16-FE500D",
+   "kind": "right",
+   "alts": [
+    "TMT-16-FE500D",
+    "TMT-16-FE550D",
+    "TMT-32-FE500D",
+    "TMT-6-FE500D",
+    "TMT-12-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.02
+  },
+  {
+   "text": "20 mm Fe550D TMT bar",
+   "lang": "en",
+   "sku": "TMT-20-FE550D",
+   "got": "TMT-20-FE550D",
+   "kind": "right",
+   "alts": [
+    "TMT-20-FE550D",
+    "TMT-20-FE500D",
+    "TMT-16-FE550D",
+    "TMT-12-FE550D",
+    "TMT-25-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.02
+  },
+  {
+   "text": "TMT 20mm fe 550d",
+   "lang": "en",
+   "sku": "TMT-20-FE550D",
+   "got": "TMT-20-FE550D",
+   "kind": "right",
+   "alts": [
+    "TMT-20-FE550D",
+    "TMT-12-FE550D",
+    "TMT-16-FE550D",
+    "TMT-20-FE500D",
+    "TMT-25-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.04
+  },
+  {
+   "text": "20 mm saria fe500d",
+   "lang": "hinglish",
+   "sku": "TMT-20-FE500D",
+   "got": "TMT-20-FE500D",
+   "kind": "right",
+   "alts": [
+    "TMT-20-FE500D",
+    "TMT-16-FE500D",
+    "TMT-20-FE550D",
+    "TMT-25-FE500D",
+    "TMT-12-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.1
+  },
+  {
+   "text": "12 mm Fe500 TMT bar (plain fe500)",
+   "lang": "en",
+   "sku": "TMT-12-FE500",
+   "got": "TMT-12-FE500",
+   "kind": "right",
+   "alts": [
+    "TMT-12-FE500",
+    "TMT-12-FE500D",
+    "TMT-12-FE550D",
+    "TMT-32-FE500D",
+    "TMT-6-FE500D"
+   ],
+   "reason": "matched",
+   "s": 1.11
+  },
+  {
+   "text": "Ambuja OPC 53 grade cement bag",
+   "lang": "en",
+   "sku": "CEM-AMBUJA-OPC53",
+   "got": "CEM-AMBUJA-OPC53",
+   "kind": "right",
+   "alts": [
+    "CEM-AMBUJA-OPC53",
+    "CEM-ULTRATECH-OPC53",
+    "CEM-AMBUJA-PPC",
+    "CEM-ACC-PPC",
+    "CEM-DALMIA-PPC"
+   ],
+   "reason": "matched",
+   "s": 1.06
+  },
+  {
+   "text": "UltraTech OPC53 cement 50 kg",
+   "lang": "en",
+   "sku": "CEM-ULTRATECH-OPC53",
+   "got": "CEM-ULTRATECH-OPC53",
+   "kind": "right",
+   "alts": [
+    "CEM-ULTRATECH-OPC53",
+    "CEM-AMBUJA-OPC53",
+    "CEM-ULTRATECH-PPC",
+    "CEM-ACC-PPC",
+    "CEM-AMBUJA-PPC"
+   ],
+   "reason": "matched",
+   "s": 1.1
+  },
+  {
+   "text": "ACC PPC cement bag",
+   "lang": "en",
+   "sku": "CEM-ACC-PPC",
+   "got": "CEM-ACC-PPC",
+   "kind": "right",
+   "alts": [
+    "CEM-ACC-PPC",
+    "CEM-ULTRATECH-PPC",
+    "CEM-JKLAKSHMI-PPC",
+    "CEM-BIRLA-PPC",
+    "CEM-SHREE-PPC"
+   ],
+   "reason": "matched",
+   "s": 1.15
+  },
+  {
+   "text": "डालमिया पीपीसी सीमेंट",
+   "lang": "hi",
+   "sku": "CEM-DALMIA-PPC",
+   "got": null,
+   "kind": "asked_with_it",
+   "alts": [
+    "CEM-DALMIA-PPC",
+    "CEM-SHREE-PPC",
+    "TILE-ADHESIVE-20KG",
+    "CEM-ACC-PPC",
+    "FIT-SOLVENT-100ML"
+   ],
+   "reason": "below score threshold",
+   "s": 1.07
+  },
+  {
+   "text": "pvc pipe 3 m",
+   "lang": "en",
+   "family": [
+    "PIPE-PVC-20",
+    "PIPE-PVC-25",
+    "PIPE-PVC-32",
+    "PIPE-PVC-40",
+    "PIPE-PVC-50"
+   ],
+   "missing": "size",
+   "got": null,
+   "kind": "asked_right",
+   "alts": [
+    "PIPE-PVC-32",
+    "PIPE-PVC-50",
+    "PIPE-PVC-25",
+    "PIPE-PVC-40",
+    "PIPE-PVC-20"
+   ],
+   "reason": "below score threshold",
+   "s": 1.14
+  },
+  {
+   "text": "pvc pipe chahiye 5 piece",
+   "lang": "hinglish",
+   "family": [
+    "PIPE-PVC-20",
+    "PIPE-PVC-25",
+    "PIPE-PVC-32",
+    "PIPE-PVC-40",
+    "PIPE-PVC-50"
+   ],
+   "missing": "size",
+   "got": null,
+   "kind": "asked_right",
+   "alts": [
+    "PIPE-PVC-50",
+    "PIPE-PVC-32",
+    "PIPE-PVC-25",
+    "PIPE-PVC-40",
+    "PIPE-PVC-20"
+   ],
+   "reason": "below score threshold",
+   "s": 1.23
+  },
+  {
+   "text": "पीवीसी पाइप चाहिए",
+   "lang": "hi",
+   "family": [
+    "PIPE-PVC-20",
+    "PIPE-PVC-25",
+    "PIPE-PVC-32",
+    "PIPE-PVC-40",
+    "PIPE-PVC-50"
+   ],
+   "missing": "size",
+   "got": null,
+   "kind": "asked_right",
+   "alts": [
+    "PIPE-PVC-20",
+    "PIPE-PVC-50",
+    "PIPE-PVC-40",
+    "PIPE-PVC-25",
+    "PIPE-PVC-32"
+   ],
+   "reason": "margin to runner-up too small",
+   "s": 1.17
+  },
+  {
+   "text": "commercial plywood 8x4",
+   "lang": "en",
+   "family": [
+    "PLY-COMM-6",
+    "PLY-COMM-12",
+    "PLY-COMM-19"
+   ],
+   "missing": "thickness",
+   "got": null,
+   "kind": "asked_right",
+   "alts": [
+    "PLY-COMM-6",
+    "PLY-COMM-19",
+    "PLY-COMM-12",
+    "PLY-MARINE-19",
+    "PLY-SHUTTER-12"
+   ],
+   "reason": "below score threshold",
+   "s": 1.09
+  },
+  {
+   "text": "प्लायवुड 8x4 कमर्शियल",
+   "lang": "hi",
+   "family": [
+    "PLY-COMM-6",
+    "PLY-COMM-12",
+    "PLY-COMM-19"
+   ],
+   "missing": "thickness",
+   "got": null,
+   "kind": "asked_right",
+   "alts": [
+    "PLY-COMM-19",
+    "PLY-COMM-6",
+    "PLY-COMM-12",
+    "PLY-SHUTTER-12",
+    "PLY-MARINE-19"
+   ],
+   "reason": "below score threshold",
+   "s": 1.06
+  },
+  {
+   "text": "pvc elbow",
+   "lang": "en",
+   "family": [
+    "FIT-ELBOW-PVC-20",
+    "FIT-ELBOW-PVC-25"
+   ],
+   "missing": "size",
+   "got": null,
+   "kind": "asked_right",
+   "alts": [
+    "FIT-ELBOW-PVC-25",
+    "FIT-ELBOW-PVC-20",
+    "PIPE-PVC-40",
+    "PIPE-PVC-50",
+    "PIPE-PVC-25"
+   ],
+   "reason": "margin to runner-up too small",
+   "s": 1.11
+  },
+  {
+   "text": "ball valve pvc kitne ka",
+   "lang": "hinglish",
+   "family": [
+    "FIT-BALLVALVE-PVC-20",
+    "FIT-BALLVALVE-PVC-25"
+   ],
+   "missing": "size",
+   "got": null,
+   "kind": "asked_right",
+   "alts": [
+    "FIT-BALLVALVE-PVC-20",
+    "FIT-BALLVALVE-PVC-25",
+    "PIPE-PVC-25",
+    "PIPE-PVC-50",
+    "PIPE-PVC-20"
+   ],
+   "reason": "margin to runner-up too small",
+   "s": 1.07
+  },
+  {
+   "text": "binding wire 10 kg",
+   "lang": "en",
+   "family": [
+    "WIRE-BIND-18G",
+    "WIRE-BIND-21G"
+   ],
+   "missing": "gauge",
+   "got": null,
+   "kind": "asked_right",
+   "alts": [
+    "WIRE-BIND-21G",
+    "WIRE-BIND-18G",
+    "NAIL-2IN",
+    "WIRE-CU-1SQ",
+    "WIRE-CU-4SQ"
+   ],
+   "reason": "below score threshold",
+   "s": 1.1
+  },
+  {
+   "text": "bandhan taar chahiye",
+   "lang": "hinglish",
+   "family": [
+    "WIRE-BIND-18G",
+    "WIRE-BIND-21G"
+   ],
+   "missing": "gauge",
+   "got": null,
+   "kind": "asked_right",
+   "alts": [
+    "WIRE-BIND-21G",
+    "WIRE-BIND-18G",
+    "WIRE-CU-1SQ",
+    "SAND-PLASTER",
+    "SAND-MSAND"
+   ],
+   "reason": "margin to runner-up too small",
+   "s": 1.11
+  },
+  {
+   "text": "copper house wire coil 90 m",
+   "lang": "en",
+   "family": [
+    "WIRE-CU-1SQ",
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-2_5SQ",
+    "WIRE-CU-4SQ"
+   ],
+   "missing": "sq mm",
+   "got": null,
+   "kind": "asked_right",
+   "alts": [
+    "WIRE-CU-4SQ",
+    "WIRE-CU-2_5SQ",
+    "WIRE-CU-1_5SQ",
+    "WIRE-CU-1SQ",
+    "WIRE-BIND-18G"
+   ],
+   "reason": "below score threshold",
+   "s": 1.08
+  },
+  {
+   "text": "aac block 600x200",
+   "lang": "en",
+   "family": [
+    "BLOCK-AAC-100",
+    "BLOCK-AAC-150"
+   ],
+   "missing": "thickness",
+   "got": null,
+   "kind": "asked_right",
+   "alts": [
+    "BLOCK-AAC-150",
+    "BLOCK-AAC-100",
+    "BLOCK-HOLLOW-6",
+    "TILE-VIT-600X600",
+    "TILE-VIT-600X1200"
+   ],
+   "reason": "margin to runner-up too small",
+   "s": 1.18
+  },
+  {
+   "text": "hollow concrete block",
+   "lang": "en",
+   "family": [
+    "BLOCK-HOLLOW-4",
+    "BLOCK-HOLLOW-6",
+    "BLOCK-HOLLOW-8"
+   ],
+   "missing": "size",
+   "got": null,
+   "kind": "asked_right",
+   "alts": [
+    "BLOCK-HOLLOW-6",
+    "BLOCK-HOLLOW-8",
+    "BLOCK-HOLLOW-4",
+    "BLOCK-AAC-150",
+    "BLOCK-AAC-100"
+   ],
+   "reason": "margin to runner-up too small",
+   "s": 1.09
+  },
+  {
+   "text": "vitrified tile chahiye glossy",
+   "lang": "hinglish",
+   "family": [
+    "TILE-VIT-600X600",
+    "TILE-VIT-600X1200"
+   ],
+   "missing": "size",
+   "got": "TILE-VIT-600X600",
+   "kind": "guessed",
+   "alts": [
+    "TILE-VIT-600X600",
+    "TILE-VIT-600X1200",
+    "TILE-CER-FLOOR-300X300",
+    "TILE-ADHESIVE-20KG",
+    "TILE-CER-WALL-300X450"
+   ],
+   "reason": "matched",
+   "s": 1.13
+  },
+  {
+   "text": "crushed stone aggregate",
+   "lang": "en",
+   "family": [
+    "AGG-10MM",
+    "AGG-20MM",
+    "AGG-40MM"
+   ],
+   "missing": "size",
+   "got": null,
+   "kind": "asked_right",
+   "alts": [
+    "AGG-40MM",
+    "AGG-10MM",
+    "AGG-20MM",
+    "AGG-GSB-40",
+    "SAND-MSAND"
+   ],
+   "reason": "margin to runner-up too small",
+   "s": 1.12
+  },
+  {
+   "text": "खडी पाहिजे",
+   "lang": "mr",
+   "family": [
+    "AGG-10MM",
+    "AGG-20MM",
+    "AGG-40MM"
+   ],
+   "missing": "size",
+   "got": null,
+   "kind": "asked_right",
+   "alts": [
+    "AGG-20MM",
+    "AGG-10MM",
+    "AGG-40MM",
+    "BRICK-RED-9X4X3",
+    "WIRE-BIND-21G"
+   ],
+   "reason": "margin to runner-up too small",
+   "s": 1.07
+  },
+  {
+   "text": "tmt bar 12 mm",
+   "lang": "en",
+   "family": [
+    "TMT-12-FE500D",
+    "TMT-12-FE550D",
+    "TMT-12-FE500"
+   ],
+   "missing": "grade",
+   "got": null,
+   "kind": "asked_right",
+   "alts": [
+    "TMT-12-FE500D",
+    "TMT-12-FE550D",
+    "TMT-12-FE500",
+    "TMT-10-FE500D",
+    "TMT-16-FE550D"
+   ],
+   "reason": "margin to runner-up too small",
+   "s": 1.09
+  },
+  {
+   "text": "12 एमएम सरिया",
+   "lang": "hi",
+   "family": [
+    "TMT-12-FE500D",
+    "TMT-12-FE550D",
+    "TMT-12-FE500"
+   ],
+   "missing": "grade",
+   "got": null,
+   "kind": "asked_right",
+   "alts": [
+    "TMT-12-FE500D",
+    "TMT-12-FE550D",
+    "TMT-12-FE500",
+    "TMT-10-FE500D",
+    "TMT-16-FE500D"
+   ],
+   "reason": "margin to runner-up too small",
+   "s": 1.15
+  },
+  {
+   "text": "tmt 16 mm",
+   "lang": "en",
+   "family": [
+    "TMT-16-FE500D",
+    "TMT-16-FE550D"
+   ],
+   "missing": "grade",
+   "got": null,
+   "kind": "asked_right",
+   "alts": [
+    "TMT-16-FE500D",
+    "TMT-16-FE550D",
+    "TMT-6-FE500D",
+    "TMT-12-FE550D",
+    "TMT-12-FE500"
+   ],
+   "reason": "margin to runner-up too small",
+   "s": 1.16
+  },
+  {
+   "text": "ms angle iron",
+   "lang": "en",
+   "sku": "MS-ANGLE-40X40X5",
+   "got": "MS-ANGLE-40X40X5",
+   "kind": "right",
+   "alts": [
+    "MS-ANGLE-40X40X5",
+    "MS-FLAT-25X5",
+    "MS-CHANNEL-100X50",
+    "MS-PLATE-5MM",
+    "AGG-20MM"
+   ],
+   "reason": "matched",
+   "s": 1.11
+  }
+ ]
+}
