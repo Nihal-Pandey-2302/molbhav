@@ -609,3 +609,14 @@ def test_the_owners_message_is_guarded_as_the_owner_not_as_our_draft(tmp_path):
     th = next(iter(s.state.threads.values()))
     s._owner_message({"id": 1, "kind": "message", "supplier_id": th.supplier_id}, th, "Bhaiya, delivery Friday tak pakka ho to batao.")
     assert any(owner for _lang, owner in seen)  # other turns may call the guard too
+
+
+def test_the_owner_language_is_the_requests_never_a_default_from_the_buyer_file(tmp_path):
+    s = _bare_session(tmp_path, "r8")
+    s.settings.pop("owner_lang", None)
+    s.request["text"] = ""
+    assert s.owner_lang() == "en"
+    s.request["text"] = "Bhai 2 ton 12 number tmt bar chahiye, Friday tak Hadapsar site pe."
+    assert s.owner_lang() == "hinglish"
+    s.settings["owner_lang"] = "hi"
+    assert s.owner_lang() == "hi"

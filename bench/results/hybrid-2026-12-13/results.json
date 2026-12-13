@@ -1,0 +1,12 @@
+{
+ "mentions": 198,
+ "docs": 866,
+ "top1": {
+  "dense": 0.975,
+  "sparse": 0.929,
+  "multivector": 0.975,
+  "dense+sparse": 0.949,
+  "dense+multivector": 0.985,
+  "all3": 0.965
+ }
+}

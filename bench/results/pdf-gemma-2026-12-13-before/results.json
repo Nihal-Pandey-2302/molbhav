@@ -1,0 +1,31 @@
+{
+ "pdfs": 33,
+ "fields": 170,
+ "correct": 166,
+ "failures": [
+  {
+   "file": "neg11-001-S03.pdf",
+   "field": "freight",
+   "want": "included",
+   "got": null
+  },
+  {
+   "file": "neg11-001-S04.pdf",
+   "field": "freight",
+   "want": "extra_actual",
+   "got": null
+  },
+  {
+   "file": "neg11-000-S01.pdf",
+   "field": "rate",
+   "want": 60.2,
+   "got": 60
+  },
+  {
+   "file": "neg11-000-S01.pdf",
+   "field": "rate_unit",
+   "want": "kg",
+   "got": null
+  }
+ ]
+}

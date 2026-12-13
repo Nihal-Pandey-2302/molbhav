@@ -1,4 +1,4 @@
-"""`molbhav sie preflight | warm --final | share`."""
+"""`molbhav sie preflight | warm --final | share | cost`."""
 
 from __future__ import annotations
 
@@ -21,6 +21,12 @@ def _share(a) -> int:
     return main(a.session_dir, a.out)
 
 
+def _cost(a) -> int:
+    from molbhav.sie.cost import main
+
+    return main(a.path, a.out)
+
+
 def register(sub) -> None:
     s = sub.add_parser("sie", help="SIE day-of tools: preflight, warm --final, share")
     ss = s.add_subparsers(dest="sie_cmd")
@@ -36,3 +42,7 @@ def register(sub) -> None:
     sh.add_argument("session_dir")
     sh.add_argument("--out")
     sh.set_defaults(func=_share)
+    co = ss.add_parser("cost", help="credits and dollars per model for a session, with SIE's own price quotes")
+    co.add_argument("path")
+    co.add_argument("--out")
+    co.set_defaults(func=_cost)
