@@ -22,9 +22,8 @@ first 12 hex digits of the file's hash.
 
 | Licence | Files |
 |---|---|
-| CC BY-SA 4.0 | 28 |
-| CC BY 4.0 | 16 |
-| unknown | 16 |
+| CC BY-SA 4.0 | 36 |
+| CC BY 4.0 | 24 |
 | CC BY-NC-SA 4.0 | 13 |
 | CC BY-NC-SA 4.0 (dev only) | 1 |
 
@@ -34,22 +33,22 @@ first 12 hex digits of the file's hash.
 |---|---|---|---|---|---|---|
 | `bench/dryrun/scenarios/DRY/inputs/voice_hi.wav` | hi | Piper | hi_IN-pratham-medium | CC BY-NC-SA 4.0 | 4744c14e723b | symlink to bench/sie-fixtures/files/voice_hi.wav; bench/sie-fixtures/make_fixtures.py `PIPER_VOICES` |
 | `bench/dryrun/scenarios/DRY/inputs/voice_mr.wav` | mr | Piper | mr_IN-google-medium, speaker 0 | CC BY-SA 4.0 | 6acd398f87ff | symlink to bench/sie-fixtures/files/voice_mr.wav; bench/sie-fixtures/make_fixtures.py `PIPER_VOICES` |
-| `bench/heldback/screen-set/inputs/S005.ogg` | en | unknown | unknown | unknown | 30989a161bed | no labels.json `tts`, no fixture match, no single voice script |
-| `bench/heldback/screen-set/inputs/S006.ogg` | en | unknown | unknown | unknown | 6cf793576968 | no labels.json `tts`, no fixture match, no single voice script |
-| `bench/heldback/screen-set/inputs/S019.ogg` | mr | unknown | unknown | unknown | 319514b71de5 | no labels.json `tts`, no fixture match, no single voice script |
-| `bench/heldback/screen-set/inputs/S020.ogg` | mr | unknown | unknown | unknown | 0bfcb4a893af | no labels.json `tts`, no fixture match, no single voice script |
-| `bench/heldback/screen-set/inputs/S025.ogg` | en | unknown | unknown | unknown | 06c4a837e938 | no labels.json `tts`, no fixture match, no single voice script |
-| `bench/heldback/screen-set/inputs/S026.ogg` | en | unknown | unknown | unknown | 0fd1d3f8fa74 | no labels.json `tts`, no fixture match, no single voice script |
-| `bench/heldback/screen-set/inputs/S039.ogg` | mr | unknown | unknown | unknown | 2bf70376f923 | no labels.json `tts`, no fixture match, no single voice script |
-| `bench/heldback/screen-set/inputs/S040.ogg` | mr | unknown | unknown | unknown | 63785704233b | no labels.json `tts`, no fixture match, no single voice script |
-| `bench/heldback/screen-set/inputs/S045.ogg` | en | unknown | unknown | unknown | 4d15c1238925 | no labels.json `tts`, no fixture match, no single voice script |
-| `bench/heldback/screen-set/inputs/S046.ogg` | en | unknown | unknown | unknown | f5f3cfd753e2 | no labels.json `tts`, no fixture match, no single voice script |
-| `bench/heldback/screen-set/inputs/S059.ogg` | mr | unknown | unknown | unknown | cb55c5654a1a | no labels.json `tts`, no fixture match, no single voice script |
-| `bench/heldback/screen-set/inputs/S060.ogg` | mr | unknown | unknown | unknown | 7b6865998556 | no labels.json `tts`, no fixture match, no single voice script |
-| `bench/heldback/screen-set/inputs/S065.ogg` | en | unknown | unknown | unknown | 5d3b3c4bc5a9 | no labels.json `tts`, no fixture match, no single voice script |
-| `bench/heldback/screen-set/inputs/S066.ogg` | en | unknown | unknown | unknown | e318f4feeaeb | no labels.json `tts`, no fixture match, no single voice script |
-| `bench/heldback/screen-set/inputs/S079.ogg` | mr | unknown | unknown | unknown | de62c8d33ee6 | no labels.json `tts`, no fixture match, no single voice script |
-| `bench/heldback/screen-set/inputs/S080.ogg` | mr | unknown | unknown | unknown | c171da6560b4 | no labels.json `tts`, no fixture match, no single voice script |
+| `bench/heldback/screen-set/inputs/S005.ogg` | en | Piper | en_US-libritts_r-medium, speaker 676 | CC BY 4.0 | 30989a161bed | labels.json `tts` |
+| `bench/heldback/screen-set/inputs/S006.ogg` | en | Piper | en_US-libritts_r-medium, speaker 415 | CC BY 4.0 | 6cf793576968 | labels.json `tts` |
+| `bench/heldback/screen-set/inputs/S019.ogg` | mr | Piper | mr_IN-google-medium, speaker 6 | CC BY-SA 4.0 | 319514b71de5 | labels.json `tts` |
+| `bench/heldback/screen-set/inputs/S020.ogg` | mr | Piper | mr_IN-google-medium, speaker 3 | CC BY-SA 4.0 | 0bfcb4a893af | labels.json `tts` |
+| `bench/heldback/screen-set/inputs/S025.ogg` | en | Piper | en_US-libritts_r-medium, speaker 442 | CC BY 4.0 | 06c4a837e938 | labels.json `tts` |
+| `bench/heldback/screen-set/inputs/S026.ogg` | en | Piper | en_US-libritts_r-medium, speaker 240 | CC BY 4.0 | 0fd1d3f8fa74 | labels.json `tts` |
+| `bench/heldback/screen-set/inputs/S039.ogg` | mr | Piper | mr_IN-google-medium, speaker 1 | CC BY-SA 4.0 | 2bf70376f923 | labels.json `tts` |
+| `bench/heldback/screen-set/inputs/S040.ogg` | mr | Piper | mr_IN-google-medium, speaker 6 | CC BY-SA 4.0 | 63785704233b | labels.json `tts` |
+| `bench/heldback/screen-set/inputs/S045.ogg` | en | Piper | en_US-libritts_r-medium, speaker 527 | CC BY 4.0 | 4d15c1238925 | labels.json `tts` |
+| `bench/heldback/screen-set/inputs/S046.ogg` | en | Piper | en_US-libritts_r-medium, speaker 654 | CC BY 4.0 | f5f3cfd753e2 | labels.json `tts` |
+| `bench/heldback/screen-set/inputs/S059.ogg` | mr | Piper | mr_IN-google-medium, speaker 2 | CC BY-SA 4.0 | cb55c5654a1a | labels.json `tts` |
+| `bench/heldback/screen-set/inputs/S060.ogg` | mr | Piper | mr_IN-google-medium, speaker 3 | CC BY-SA 4.0 | 7b6865998556 | labels.json `tts` |
+| `bench/heldback/screen-set/inputs/S065.ogg` | en | Piper | en_US-libritts_r-medium, speaker 583 | CC BY 4.0 | 5d3b3c4bc5a9 | labels.json `tts` |
+| `bench/heldback/screen-set/inputs/S066.ogg` | en | Piper | en_US-libritts_r-medium, speaker 578 | CC BY 4.0 | e318f4feeaeb | labels.json `tts` |
+| `bench/heldback/screen-set/inputs/S079.ogg` | mr | Piper | mr_IN-google-medium, speaker 6 | CC BY-SA 4.0 | de62c8d33ee6 | labels.json `tts` |
+| `bench/heldback/screen-set/inputs/S080.ogg` | mr | Piper | mr_IN-google-medium, speaker 3 | CC BY-SA 4.0 | c171da6560b4 | labels.json `tts` |
 | `bench/holdout/hx1df6251c-004/inputs/hx1df6251c-004-S03.ogg` | mr | Piper | mr_IN-google-medium | CC BY-SA 4.0 | c7dbd993c3f9 | labels.json row without `tts` (molbhav.world.generate); render.py default engine |
 | `bench/holdout/sx259c0b62-004/inputs/sx259c0b62-004-S07.ogg` | mr | Piper | mr_IN-google-medium, speaker 4 | CC BY-SA 4.0 | 36b348452194 | labels.json `tts` |
 | `bench/holdout/sx259c0b62-005/inputs/sx259c0b62-005-S06.ogg` | en | Piper | en_US-libritts_r-medium, speaker 734 | CC BY 4.0 | 321d6ee1c451 | labels.json `tts` |
