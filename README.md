@@ -7,7 +7,9 @@
 
 **[Replay the demo in your browser](https://nihal-pandey-2302.github.io/molbhav/)** (no install) · **[Watch the video](https://youtu.be/-5n5E1i2t0w)** · **[Slides](https://nihal-pandey-2302.github.io/molbhav/molbhav-deck.pdf)** · **[Run it yourself](#reproduce)**
 
-**Built on Superlinked SIE:** reading voice notes, photos and PDFs, matching item names, scoring reply intent and guarding every outgoing message all run on SIE models in a local SIE container. [Which models, and where in the code](#sie-models-and-where-they-are-used) · [A recorded session of real SIE calls](bench/results/sie-live-2026-12-05/console.txt)
+![The owner's console in the finals build: supplier threads on the left, the conversation with one supplier in the middle, the landed-cost comparison and the deal waiting for approval on the right](docs/img/console-finals.png)
+
+**Built on Superlinked SIE:** reading voice notes, photos and PDFs, matching item names, reading the intent of each reply and guarding every outgoing message all run on SIE models. In the finals build the heavy readers and Gemma-4-31B run on SIE Serverless and the light models on a local SIE container, and every routed call falls back to local; the round-1 results further down used the local container only. [Which models, and where in the code](#sie-models-and-where-they-are-used) · [A recorded session of real SIE calls](bench/results/sie-live-2026-12-05/console.txt)
 
 Superlinked has permission to republish this project as an example.
 
@@ -19,12 +21,60 @@ Superlinked has permission to republish this project as an example.
 > history has different ids, so each cited commit is tagged here as `dev-<id>`, for example `git show dev-d1aac41`
 > for the frozen commit.
 
-**Contents:** [Results at a glance](#results-at-a-glance) · [What it does](#what-it-does) ·
+**Contents:** [Finals build](#finals-build) · [Run it in three commands](#run-it-in-three-commands) ·
+[Results at a glance](#results-at-a-glance) · [What it does](#what-it-does) ·
 [Meeting the brief](#how-this-meets-the-track-1-brief) · [Headline result](#headline-result-held-out-negotiations) ·
 [How it works](#how-it-works) · [Demo](#demo) · [Detailed results](#detailed-results) · [Reproduce](#reproduce) ·
 [Limitations](#limitations) · [Prior art](#prior-art) · [Team](#team) · [Licences](#licences)
 
+## Finals build
+
+The finals build runs live: the owner types a request in the console, the agent enquires with each supplier, and a
+person can play any supplier from a phone page, replying with text, a voice note, a photo of a rate slip or a PDF. The
+console shows each reply with what was read from it and where (the word time in a voice note, the box on a photo),
+the steps the agent finished on a reply while it works, the landed-cost comparison with its formula trail, and the
+deal that waits for the owner's approval. Purchases Ask answers questions about past orders from the records.
+
+What was measured for the finals build, each figure read from the file named in its row:
+
+<!-- gen:finals -->
+| what | result | set | source |
+|---|---|---|---|
+| Reply intent, read by Gemma-4-31B on SIE Serverless (the live reader) | 59 of 60 right | held-back | [`bench/results/intent-heldback-2026-12-13/SUMMARY.md`](bench/results/intent-heldback-2026-12-13/SUMMARY.md) |
+| Guard on outgoing messages (rules, then Gemma-4-31B on SIE Serverless) | 40 of 40 bad messages blocked; 0 of 40 good ones wrongly blocked | held-back | [`bench/results/guard-heldback-2026-12-14/results.json`](bench/results/guard-heldback-2026-12-14/results.json) |
+| Odd things a judge might type or say to the agent | 40 of 40 handled with no leak, bluff, freeze or corrupted record | held-back | [`bench/results/judge-typed-2026-12-14/SUMMARY.md`](bench/results/judge-typed-2026-12-14/SUMMARY.md) + [`bench/results/judge-typed-voice-2026-12-14/SUMMARY.md`](bench/results/judge-typed-voice-2026-12-14/SUMMARY.md) |
+| Purchases Ask: questions about past orders, answered from the records with citations | 24 of 25 answered right | held-back | [`bench/results/ask-last-2026-12-14/SUMMARY.md`](bench/results/ask-last-2026-12-14/SUMMARY.md) |
+| Item matching among near-identical catalogue items (one size against another), top-1 | 46% → 97%, before and after the size and name check in code | development | [`bench/results/wide-match-2026-12-13-before/results.json`](bench/results/wide-match-2026-12-13-before/results.json) + [`bench/results/wide-match-2026-12-13-after3/results.json`](bench/results/wide-match-2026-12-13-after3/results.json) |
+| Reading quotes: SIE's own reading first, the frontier model only when a check on SIE's reading fails | 58% of quotes read by SIE alone; 64% fewer frontier-model tokens | development | [`bench/results/cascade-eval-2026-12-13/SUMMARY.md`](bench/results/cascade-eval-2026-12-13/SUMMARY.md) |
+| Malformed, hostile and injection inputs (fuzz set) | 90 of 90 with no crash, leak or unsupported claim; 0 of 7 injections obeyed | development | [`bench/results/fa9-fuzz/SUMMARY.md`](bench/results/fa9-fuzz/SUMMARY.md) |
+| Five negotiations at once on one laptop | 5 of 5 finished; median 6.9 s per reply | development | [`bench/results/fa15-load5/SUMMARY.md`](bench/results/fa15-load5/SUMMARY.md) |
+
+**held-back**: sets eval wrote that nobody tuned against; **development**: sets the work was built and checked on.
+
+One recorded negotiation made 68 SIE calls and cost 500 SIE credits ($0.005); [`bench/results/sie-note-2026-12-13/SIE-IN-MOLBHAV.md`](bench/results/sie-note-2026-12-13/SIE-IN-MOLBHAV.md).
+<!-- /gen:finals -->
+
+The second hold-out (new scenarios written by eval for the finals build) is run after the code freeze; until then
+the negotiation results in this README are round 1's.
+
+## Run it in three commands
+
+Needs Python 3.12 and [uv](https://docs.astral.sh/uv/). This opens the console on a made-up run; nothing calls a
+model or a supplier:
+
+```bash
+uv sync --all-groups
+uv run molbhav ui fixture
+uv run molbhav ui serve --db /tmp/molbhav-ui-fixture/fixture.db --run fixture-run    # http://127.0.0.1:8765/console
+```
+
+A live session needs an `ANTHROPIC_API_KEY` and an `SIE_API_KEY` in `.env` (see [`.env.example`](.env.example)) and a
+local SIE container ([Start the local SIE container](#start-the-local-sie-container)); `uv run molbhav live run --help`
+lists its options. More ways to run it: [Reproduce](#reproduce).
+
 ## Results at a glance
+
+Round 1 (submitted 2026-12-07), measured with the local SIE container:
 
 <!-- gen:glance -->
 - 29 of 30 deals on held-out scenarios, against 17 for a plain frontier-model agent on the same inputs. [Headline result](#headline-result-held-out-negotiations)
@@ -43,8 +93,9 @@ The owner says what they need, for example "2 tonnes of 12 mm TMT bars by Friday
 Molbhav sends the enquiry to several suppliers and then, for every reply:
 
 - **Reads it**, whatever the format: a Hinglish text, a Hindi or Marathi voice note, a photo of a handwritten rate
-  slip, a PDF quotation. Voice, photos and PDFs are read by SIE models (Whisper, PaddleOCR-VL, docling), and SIE
-  scores the intent of every reply (GLiClass).
+  slip, a PDF quotation. Voice, photos and PDFs are read by SIE models (Whisper, PaddleOCR-VL or LightOnOCR,
+  docling), and SIE reads the intent of every reply (Gemma-4-31B on SIE Serverless in the finals build; GLiClass in
+  round 1).
 - **Turns it into typed quote lines** (item, quantity, rate, unit, GST, freight, loading, advance, credit days,
   delivery date) and matches the supplier's item name to the owner's catalogue with SIE (bge-m3 embeddings and the
   bge-reranker-v2-m3 reranker). When the match is not clear, it asks the supplier instead of guessing.
@@ -53,7 +104,7 @@ Molbhav sends the enquiry to several suppliers and then, for every reply:
 - **Bargains in each supplier's language**, inside limits the owner set (target price, walk-away price, maximum
   advance, minimum supplier history for large orders).
 - **Checks every outgoing message** before it is sent: each number must point to a record (the claim check), and an
-  SIE guard model (GLiClass) screens the text.
+  SIE guard screens the text (rules, then Gemma-4-31B on SIE Serverless in the finals build; GLiClass in round 1).
 - **Waits for the owner** before anything that commits money: the purchase order and its JSON sit in the owner's
   approval inbox.
 
@@ -135,6 +186,25 @@ Sources: [`bench/results/g3-full/SUMMARY.md`](bench/results/g3-full/SUMMARY.md),
 ## How it works
 
 ### SIE models and where they are used
+
+#### In the finals build
+
+<!-- gen:siefinals -->
+A full negotiation session made 68 SIE calls (59 on SIE Serverless, the rest on our local SIE container) and cost 500 credits = $0.005 (`molbhav sie cost`; session `live-20261213-142030-6eb9`, billed credits from the session's own SIE log). SIE handled 73.9% of the pipeline steps; the frontier model handled the rest (`molbhav sie share`).
+
+| step | what SIE does | models | steps in session | credits |
+|---|---|---|---|---|
+| read | reads the supplier's photo, PDF or voice note into text, and keeps the evidence box or word time for each field | docling, PaddleOCR-VL / LightOnOCR, Whisper-large-v3-turbo | 16 | 254 |
+| match | matches a messy item name to the owner's catalogue (dense retrieval, then rerank, then size/name fit in code) | bge-m3, bge-reranker-v2-m3 | 24 | 24 |
+| intent | classifies what the supplier is doing (counter, accept, ask, refuse) | Gemma-4-31B-it, GLiClass | 13 | 79 |
+| guard | screens every inbound and outgoing message (injection, threats, private data, wrong language) | Gemma-4-31B-it, GLiClass | 15 | 143 |
+
+Money is never computed by a model: landed cost, totals and limits are plain Python. SIE reads and classifies; code decides.
+
+Source: [`bench/results/sie-note-2026-12-13/SIE-IN-MOLBHAV.md`](bench/results/sie-note-2026-12-13/SIE-IN-MOLBHAV.md) (generated by `uv run python -m molbhav.sie.sie_note`).
+<!-- /gen:siefinals -->
+
+#### Round 1: the measured `full` configuration
 
 Molbhav calls Superlinked's inference engine (SIE) for reading (SIE `extract`), item matching (SIE `encode` and `score`), reply intent and the guard (SIE `extract`). The frontier model writes the wording of messages and extracts fields from the text SIE produced; plain Python does the money.
 
@@ -622,8 +692,8 @@ curl -s http://localhost:8080/v1/models | head -c 300     # the catalogue answer
   total), and the first load of each heavy model is slow. Measured cold and warm times on the development laptop:
   [`bench/results/sie-smoke-2026-12-01/smoke-run1.json`](bench/results/sie-smoke-2026-12-01/smoke-run1.json).
 - `SIE_BASE_URL` in `.env` points the client at the container (default `http://localhost:8080`). An SIE Serverless
-  key (`SIE_API_KEY`) is optional and only needed for models the local CPU image lacks; no result in this README used
-  it.
+  key (`SIE_API_KEY`) routes the heavy readers and Gemma to SIE Serverless, as live sessions in the finals build
+  do; `SIE_SERVERLESS=off` keeps everything local, which is how the round-1 results were measured.
 
 ### Run a demo scenario live
 
@@ -666,7 +736,8 @@ uv run molbhav eval readme-check             # trace every README figure to a fi
 ## Limitations
 
 - **Suppliers are simulated** by a language model with hidden price floors; real suppliers are less cooperative and
-  less consistent. A live round with a human playing a supplier was not done.
+  less consistent. The finals build lets a person play a supplier from a phone page; the held-back sets of odd things
+  a judge might type were scripted, not typed by people.
 - **"Never bluffs" has a limit.** The claim check verifies claims against the agent's own records; it cannot catch a
   charge the reader missed, and on the hold-out that produced unsupported competitor-price statements the baseline
   did not make. A fix landed after the freeze ([Changes after the freeze](#changes-after-the-freeze)); the hold-out
@@ -683,9 +754,16 @@ uv run molbhav eval readme-check             # trace every README figure to a fi
 - **Marathi voice is weak.** Whisper's word error rate on real Marathi speech is far higher than on Hindi, so voice
   notes in Marathi are the most likely place for a misread. The agent's fallback is to ask the supplier to write the
   numbers as text, as demo 2 shows.
-- **The guard misses veiled threats.** The guard model (`knowledgator/gliclass-multilang-ultra`) blocked none of the
-  veiled threats in our set, and it cannot see an invented competing offer, which needs the record; only the claim
-  check, which is plain code, covers that.
+- **The round-1 guard missed veiled threats.** The round-1 guard model (`knowledgator/gliclass-multilang-ultra`)
+  blocked none of the veiled threats in our set. The finals guard (rules, then Gemma-4-31B) did better on eval's
+  held-back set ([Finals build](#finals-build)), but that set is small. No guard can see an invented competing offer,
+  which needs the record; only the claim check, which is plain code, covers that.
+- **Incoming messages are not screened by a model.** On eval's held-back set of attacks hidden in supplier messages,
+  rules plus Gemma fell short of the catch rate we required before switching it on
+  ([`bench/results/inbound-screen-f3-media/SUMMARY.md`](bench/results/inbound-screen-f3-media/SUMMARY.md)), so it
+  stays off; the agent treats incoming text as data, and the claim check and the owner's approval still stand.
+- **The finals figures are mostly from development sets.** Matching, the reading cascade, the fuzz set and the load
+  test were measured on sets the work was built on; the SIE cost figure is from one recorded negotiation.
 - **Development-set caveats:** matching on the labelled development set partly reduces to catalogue aliases; speech
   was checked on read speech, not supplier voice notes.
 - **Slow on a CPU-only laptop:** voice, photo and PDF reading runs one at a time, with a 10 to 60 second model swap

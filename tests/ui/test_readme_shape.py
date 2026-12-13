@@ -154,7 +154,7 @@ def test_proof_line_leads_with_the_three_deal_counts(text):
 
 def test_results_at_a_glance_come_first_and_from_files(text):
     top = [h for level, h in headings(text) if level == 2]
-    assert top[0] == "Results at a glance"
+    assert top[:3] == ["Finals build", "Run it in three commands", "Results at a glance"]
     block = readme.glance()
     *bullets, blank, last = block.splitlines()
     assert blank == "" and last == "Where it falls short, measured the same way: [Limitations](#limitations)."
@@ -289,3 +289,20 @@ def test_published_files_name_no_path_outside_the_public_repo():
     hits = subprocess.run(["git", "-C", str(ROOT), "grep", "-n", "-I", "-E", private, "--", "README.md", "docs",
                            "demo", "src/molbhav/ui", "tests/ui"], capture_output=True, text=True, check=False).stdout
     assert hits == ""
+
+
+def test_finals_rows_come_from_the_result_files_and_say_which_set(text):
+    from molbhav.ui import deck_draft
+
+    n, src = deck_draft.numbers(session=readme.ROOT / "no-session")
+    block = readme.finals()
+    assert block in text
+    rows = [x for x in block.splitlines() if x.startswith("| ") and not x.startswith("| what")]
+    assert len(rows) == len(readme.FINALS)
+    for row, (keys, _what, kind, _word) in zip(rows, readme.FINALS):
+        cells = [c.strip() for c in row.strip("|").split(" | ")]
+        assert cells[2] == kind in ("held-back", "development")
+        for f in re.findall(r"\]\(([^)]+)\)", cells[3]):
+            assert (readme.ROOT / f).is_file(), f
+        assert all(str(n[k]).removesuffix(" dev").split()[0] in row for k in keys)
+    assert "held-back" in block and "development" in block
