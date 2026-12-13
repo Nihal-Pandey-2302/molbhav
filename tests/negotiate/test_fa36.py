@@ -38,3 +38,18 @@ def test_a_price_far_under_target_is_confirmed_in_writing_once_then_it_stands():
     assert d.action == "ask" and "too_good_to_confirm" in d.rules and outs
     st, d, _ = _reply(st, svc, "yes 38000 per tonne, confirmed", 38000.0, n=2)
     assert d.action != "ask" or "too_good_to_confirm" not in d.rules
+
+
+def test_a_supplier_who_writes_hinglish_in_latin_letters_is_not_answered_in_devanagari():
+    from molbhav.negotiate.engine import _follow_language
+
+    st, svc = _world()
+    th = st.threads["r-s1"]
+    th.lang = "hinglish"
+    m = InboundMessage("x", "r-s1", "s1", "t", "text", raw_text="bhai 56000 per ton final rate hai", text="bhai 56000 per ton final rate hai",
+                       lang="hi")  # the language detector says Hindi for Hinglish
+    _follow_language(th, m, readable=True)
+    assert th.lang == "hinglish"
+    m2 = InboundMessage("y", "r-s1", "s1", "t", "text", raw_text="भाई 56000 रेट फाइनल है", text="भाई 56000 रेट फाइनल है", lang="hi")
+    _follow_language(th, m2, readable=True)
+    assert th.lang == "hi"  # real Devanagari still switches

@@ -709,6 +709,9 @@ def _follow_language(th: Thread, m: InboundMessage, readable: bool) -> None:
     or a voice note/photo that gave a rate): the language of a garbled transcript never changes the thread.
     English is never a reason to switch (a Marathi supplier may write 'Rs 55000 ok')."""
     if m.lang in ("mr", "hi", "hinglish") and m.lang != th.lang and (m.kind == "text" or readable):
+        written = m.text or m.raw_text or ""
+        if m.lang in ("mr", "hi") and th.lang == "hinglish" and not re.search("[\u0900-\u097f]", written):
+            return  # a supplier who writes Hinglish in Latin letters is answered in Hinglish, not Devanagari
         th.lang = m.lang  # type: ignore[assignment]
 
 
