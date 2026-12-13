@@ -228,13 +228,13 @@ class Store:
                             (self.run_id,)).fetchone()
         return bool(r and r[0])
 
-    def ask_owner(self, kind: str, text: str, options: list | None = None) -> int:
+    def ask_owner(self, kind: str, text: str, options: list | dict | None = None) -> int:
         from datetime import UTC, datetime
 
         cur = self.db.execute(
             "insert into owner_questions(ts, kind, text, options) values(?,?,?,?)",
             (datetime.now(UTC).isoformat(timespec="seconds"), kind, text,
-             json.dumps(options or [], ensure_ascii=False)))
+             json.dumps(options if options is not None else [], ensure_ascii=False)))
         self.db.commit()
         return int(cur.lastrowid)
 

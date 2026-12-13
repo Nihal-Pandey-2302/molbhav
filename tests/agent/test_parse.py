@@ -120,3 +120,40 @@ def test_a_session_asks_the_owner_then_goes_on(tmp_path):
     s.close()
     assert status == "done" and "owner_question" in kinds and "parsed" in kinds
     assert answers["n"] == 1
+
+
+def test_parser_questions_carry_structured_facts():
+    p = parse("2 tonne saria", {"item_text": "saria", "qty": 2, "unit": "tonne"})
+    f = p.facts[0]
+    assert f["field"] == "item" and f["rule"] == "unmatched_item" and f["heard"] == "saria"
+    assert {"sku": "TMT-12-FE500D", "name": CAT["TMT-12-FE500D"].name} in f["candidates"]
+    p = parse("12 mm TMT chahiye", {"item_text": "12 mm TMT", "qty": 5, "unit": "tonne"})
+    assert p.facts[0]["field"] == "qty" and p.facts[0]["heard_qty"] == 5
+
+
+def test_a_confirm_rate_question_has_the_facts_the_console_needs(tmp_path):
+    from molbhav.agent.live.session import LiveSession
+    from molbhav.negotiate.state import Requirement, State, Thread
+
+    d = tmp_path / "q1"
+    (d / "uploads").mkdir(parents=True)
+    s = LiveSession(d, {"suppliers": {"S01": "sim"}, "settings": {"engine": "stub"}})
+    from molbhav.agent.live import plan as planmod
+
+    s.plan = planmod.build({"item": {"sku": "TMT-12-FE500D"}, "qty": 2, "unit": "tonne",
+                            "suppliers": {"S01": "sim"}, "settings": {"engine": "stub"}},
+                           s.settings, "q1")
+    s.state = State("q1", "live", "2026-12-14", Requirement("TMT-12-FE500D", 2, "tonne"))
+    th = Thread("q1-S01", "S01")
+    from molbhav.contracts import Decision, QuoteLine
+
+    th.quote = QuoteLine("q", "S01", "x", rate=55000.0, rate_unit="tonne")
+    s.state.threads["q1-S01"] = th
+    s._rate_question(Decision("q1-S01", "ask", "rate unreadable", ["unverified_rate"]), None)
+    ev = [e for e in s.store.events_since(0) if e["kind"] == "owner_question"]
+    f = ev[0]["body"]["facts"]
+    assert ev[0]["body"]["kind"] == "confirm_rate" and ev[0]["body"]["text"] == "rate unreadable"
+    assert f["supplier_id"] == "S01" and f["amount"] == 55000.0 and f["unit"] == "tonne"
+    assert f["field"] == "rate" and f["rule"] == "unverified_rate" and f["currency"] == "INR"
+    row = s.store.db.execute("select kind, options from owner_questions").fetchone()
+    assert row[0] == "confirm_rate" and json.loads(row[1])["facts"]["supplier_id"] == "S01"

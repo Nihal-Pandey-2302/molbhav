@@ -213,6 +213,7 @@ class LiveSession:
                        d.reason, "allow" if d.action not in ("hold", "decline") else "deny")
             self.turns += 1
             self.deliver(outs)
+            self._rate_question(d, m)
             tm = timing.end_turn()
             self.turn_timings.append(tm)
             took = time.perf_counter() - t_turn
@@ -263,6 +264,24 @@ class LiveSession:
                                           pl.world.catalogue)
                 ln.sku, ln.match_score, ln.match_margin = mr.sku, mr.score, mr.margin
         return lines
+
+    def _rate_question(self, d, m) -> None:
+        """A rate we could not read or confirm: show the owner what we have, as fields (the console
+        words and formats them). The agent also asks the supplier in writing; the owner's answer is
+        shown with the thread, it does not replace the supplier's confirmation."""
+        rule = next((r for r in d.rules if r in ("unverified_rate", "rate_unconfirmed")), None)
+        th = self.state.threads.get(d.thread_id)
+        if not rule or th is None:
+            return
+        q, lc = th.quote, th.landed
+        facts = {"supplier_id": th.supplier_id,
+                 "supplier": self.plan.world.suppliers[th.supplier_id].name,
+                 "amount": q.rate if q else None, "unit": q.rate_unit if q else None,
+                 "landed_per_unit": lc.total if lc and lc.complete else None,
+                 "currency": "INR", "field": "rate", "rule": rule, "thread_id": d.thread_id}
+        qid = self.store.ask_owner("confirm_rate", d.reason, {"facts": facts})
+        self.store.emit("owner_question", d.thread_id, th.supplier_id, str(qid),
+                        {"id": qid, "text": d.reason, "kind": "confirm_rate", "facts": facts})
 
     def _hold_blocked(self, m, screen, t_turn) -> None:
         """An instruction or credential request inside a supplier's message: the thread is held, the
@@ -362,8 +381,12 @@ class LiveSession:
                 questions = [x for x in got.questions if planmod.need_clarification(req)]
             if not questions:
                 return True
-            qid = self.store.ask_owner("request_clarify", questions[0])
-            self.store.emit("owner_question", "", "", str(qid), {"id": qid, "text": questions[0]})
+            facts = (got.facts[0] if q and req.get("text") and got.facts else
+                     {"field": "request", "rule": "unknown_field"})
+            qid = self.store.ask_owner("request_clarify", questions[0], {"facts": facts})
+            self.store.emit("owner_question", "", "", str(qid),
+                            {"id": qid, "text": questions[0], "kind": "request_clarify",
+                             "facts": facts})
             self.status("waiting_owner", "clarify")
             ans = self._wait_owner(str(qid), lambda q=qid: self.store.owner_answer(q), 900)
             if not ans:

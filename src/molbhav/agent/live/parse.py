@@ -29,6 +29,7 @@ class Parsed:
     request: dict = field(default_factory=dict)
     questions: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)  # what was dropped as ungrounded
+    facts: list[dict] = field(default_factory=list)  # structured facts for each question
 
 
 def _numbers(text: str) -> list[float]:
@@ -83,14 +84,19 @@ def parse_request(text: str, today: str, backend, matcher, catalogue: dict,
     if sku:
         req["item"] = {"sku": sku}
     else:
-        names = [catalogue[a["sku"]].name for a in alts[:3] if a.get("sku") in catalogue]
+        cands = [{"sku": a["sku"], "name": catalogue[a["sku"]].name}
+                 for a in alts[:3] if a.get("sku") in catalogue]
+        names = [c["name"] for c in cands]
         out.questions.append("Which item do you mean?" + (" " + " or ".join(names) + "?"
                                                          if names else ""))
+        out.facts.append({"field": "item", "rule": "unmatched_item", "heard": item_text,
+                          "candidates": cands})
     if qty and unit:
         req["qty"], req["unit"] = qty, unit
     else:
-        out.questions.append("How much do you need, and in what unit (for example 2 tonne)?"
-                             if not qty or not unit else "")
+        out.questions.append("How much do you need, and in what unit (for example 2 tonne)?")
+        out.facts.append({"field": "qty" if not qty else "unit", "rule": "unknown_field",
+                          "heard_qty": d.get("qty"), "heard_unit": d.get("unit")})
     if d.get("need_by") and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(d["need_by"])):
         req["need_by"] = d["need_by"]
     if d.get("site"):
