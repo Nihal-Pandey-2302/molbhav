@@ -1,0 +1,38 @@
+"""`molbhav sie preflight | warm --final | share`."""
+
+from __future__ import annotations
+
+
+def _preflight(a) -> int:
+    from molbhav.sie.preflight import main
+
+    return main()
+
+
+def _warm(a) -> int:
+    from molbhav.sie.warm_final import main
+
+    return main(a.every, a.once, a.stop_file)
+
+
+def _share(a) -> int:
+    from molbhav.sie.share import main
+
+    return main(a.session_dir, a.out)
+
+
+def register(sub) -> None:
+    s = sub.add_parser("sie", help="SIE day-of tools: preflight, warm --final, share")
+    ss = s.add_subparsers(dest="sie_cmd")
+    p = ss.add_parser("preflight", help="GO / NO-GO per check for the final; exit 1 on any NO-GO")
+    p.set_defaults(func=_preflight)
+    w = ss.add_parser("warm", help="hold the resident set loaded and Serverless warm")
+    w.add_argument("--final", action="store_true", required=True)
+    w.add_argument("--every", type=float, default=240.0)
+    w.add_argument("--once", action="store_true")
+    w.add_argument("--stop-file")
+    w.set_defaults(func=_warm)
+    sh = ss.add_parser("share", help="SIE share of a session's steps as JSON, for the deck")
+    sh.add_argument("session_dir")
+    sh.add_argument("--out")
+    sh.set_defaults(func=_share)

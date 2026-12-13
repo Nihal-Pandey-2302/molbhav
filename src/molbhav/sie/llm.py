@@ -7,6 +7,7 @@ HTTP error, timeout), so a Serverless outage never stops a turn.
 
 from __future__ import annotations
 
+import collections
 import os
 import time
 
@@ -22,7 +23,21 @@ class ChatUnavailable(RuntimeError):
     pass
 
 
-def log_call(call: str, model: str, t0: float, reader: str, *, credits: int | None = None, fallback: str | None = None, **extra) -> None:
+STATS: collections.Counter = (
+    collections.Counter()
+)  # retries by status code and failures, for the concurrency measurement
+
+
+def log_call(
+    call: str,
+    model: str,
+    t0: float,
+    reader: str,
+    *,
+    credits: int | None = None,
+    fallback: str | None = None,
+    **extra,
+) -> None:
     """One usage line per call (bench/sie_usage.jsonl): `reader` says who read it, e.g.
     "gemma-4-31B-it via SIE Serverless" or "GLiClass local (fallback)"; `fallback` is the reason."""
     from molbhav.sie.client import _log, run_tags
@@ -74,6 +89,7 @@ def chat_text(
             raise ChatUnavailable(f"timeout {type(e).__name__}") from e
         except httpx.HTTPError as e:
             raise ChatUnavailable(f"{type(e).__name__}") from e
+        STATS[f"http_{r.status_code}"] += 1
         if r.status_code in (429, 503) and i < attempts - 1:
             wait = min(float(r.headers.get("Retry-After", 2 * (i + 1))), 10)
             if t_end and time.time() + wait >= t_end:
@@ -87,6 +103,12 @@ def chat_text(
         cr = sl.chat_credits(out) or 0
         sl.record(os.environ.get("MOLBHAV_RUN_ID") or tag or "dev", model, sl.usd(cr))
         if call:
-            log_call(call, model, t0, f"{model.split('/')[-1].split(':')[0]} via SIE Serverless", credits=cr)
+            log_call(
+                call,
+                model,
+                t0,
+                f"{model.split('/')[-1].split(':')[0]} via SIE Serverless",
+                credits=cr,
+            )
         return (out["choices"][0]["message"]["content"] or "").strip()
     raise ChatUnavailable(f"HTTP {last}")

@@ -1,0 +1,43 @@
+{
+  "session": "world-finals-scripted-1718",
+  "sources": {
+    "sie": "/home/nihal/.cache/molbhav/live/world-finals-scripted-1718/sie_usage.jsonl",
+    "frontier": "/home/nihal/.cache/molbhav/live/world-finals-scripted-1718/spend.jsonl"
+  },
+  "sie": {
+    "steps": 52,
+    "seconds": 2023.94,
+    "credits": 0,
+    "usd": 0.0,
+    "by_step": {
+      "match": {
+        "steps": 18,
+        "seconds": 56.97,
+        "credits": 0,
+        "serverless": 0,
+        "cached": 0
+      },
+      "read": {
+        "steps": 34,
+        "seconds": 1966.97,
+        "credits": 0,
+        "serverless": 0,
+        "cached": 0
+      }
+    }
+  },
+  "frontier": {
+    "steps": 16,
+    "tokens": 7322,
+    "usd": 0.0465,
+    "by_label": {
+      "live": {
+        "steps": 16,
+        "tokens": 7322,
+        "usd": 0.0465
+      }
+    },
+    "simulated_supplier_calls_not_counted": 0
+  },
+  "sie_share_of_steps": 0.765
+}
