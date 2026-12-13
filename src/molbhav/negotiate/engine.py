@@ -14,6 +14,7 @@ All money comes from `molbhav.ledger`; the drafter only words the message.
 from __future__ import annotations
 
 import copy
+import math
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
@@ -87,8 +88,14 @@ def _qty_iu(state: State, item: Item) -> float:
     return r.qty * f
 
 
+def _rupees(v: float) -> str:
+    """Whole rupees print without paise; a fractional figure (only ever a supplier's own, quoted
+    back verbatim) keeps its two decimals."""
+    return f"{v:,.0f}" if abs(v - round(v)) < 1e-9 else f"{v:,.2f}"
+
+
 def _fmt_rate(rate: float, unit: str) -> str:
-    return f"Rs {rate:,.2f} per {unit}"
+    return f"Rs {_rupees(rate)} per {unit}"
 
 
 def _out(state: State, th: Thread, purpose: str, facts: dict,
@@ -185,7 +192,7 @@ def _citable_quote(t: Thread) -> str | None:
     if not any(abs(q.rate - n) <= 0.005 for n in _numbers_in(t.quote_text)):
         return None
     basis = _basis_words(q)
-    return f"Rs {q.rate:,.2f} per {q.rate_unit}" + (f", {basis}" if basis else "")
+    return f"Rs {_rupees(q.rate)} per {q.rate_unit}" + (f", {basis}" if basis else "")
 
 
 def _best_other(state: State, th: Thread, svc: Services | None = None) -> Thread | None:
@@ -584,8 +591,8 @@ def _ladder(limits: Limits, k: int) -> float:
     return round(min(v, limits.walk_away), 2)
 
 
-WRITTEN = ("Aapka {how} samajh nahi aaya. Kripya {what} text message mein likh kar bhej dijiye "
-           "(sirf likhit mein, awaaz ya photo nahi).")
+WRITTEN = ("Aapka {how} samajh nahi aaya. Kripya {what} text message mein likh dijiye, ya voice "
+           "note ya rate slip ki photo bhej dijiye.")
 
 
 def _ask_written(state, th, svc, fields, rules, ql):
@@ -614,6 +621,8 @@ def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
         return state, _record(state, th, Decision(th.thread_id, "hold", "cannot invert price",
                               ["unknown_field"], ql)), []
     unit = th.quote.rate_unit
+    if (state.settings or {}).get("whole_rupees"):
+        rate = float(math.floor(rate))  # our own offers are whole rupees, rounded in the buyer's favour
     th.counters += 1
     th.status = "countered"
     th.offer = Offer(rate, unit, offer_landed, th.counters)

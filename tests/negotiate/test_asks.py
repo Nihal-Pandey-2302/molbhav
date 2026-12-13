@@ -259,3 +259,14 @@ def test_a_lower_bound_quote_within_target_also_gets_one_try_below():
     st, d, _ = reply(st, svc, line=ql(rate=50000.0, freight="extra_actual", n=2))
     assert st.threads["r-s1"].lower_bound and d.action == "counter"
     assert "open_below_quote" in d.rules
+
+
+def test_no_paise_in_our_messages_and_the_ask_invites_voice_and_photos():
+    from molbhav.negotiate.engine import _fmt_rate, _rupees
+    from molbhav.negotiate.templates import WRITTEN
+
+    assert _rupees(54000.0) == "54,000" and _rupees(54597.86) == "54,597.86"  # only their own keep paise
+    assert _fmt_rate(66375.0, "tonne") == "Rs 66,375 per tonne"
+    for lang, text in WRITTEN.items():
+        assert "text message" in text or lang in ("hi", "mr")
+        assert "nahi)" not in text and "not a voice" not in text

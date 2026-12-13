@@ -377,3 +377,14 @@ def test_owner_actions_apply_while_a_po_waits_and_approval_waits_for_everyone(tm
     assert got["applied"]["ok"], got
     assert got["answered_before"] == {"S01", "S04"}
     assert got["body"]["asked"] == 2 and got["body"]["answered"] == 2 and got["body"]["late"] == []
+
+
+def test_our_messages_carry_whole_rupees_only(tmp_path):
+    import re
+
+    rid = start(REQ, tmp_path, "t11", foreground=True)
+    ev, _ = _events(tmp_path / rid)
+    texts = [e["body"]["text"] for e in ev if e["kind"] == "message_out"]
+    counters = [e["body"]["text"] for e in ev if e["kind"] == "message_out"
+                and e["body"]["purpose"] == "counter"]
+    assert counters and not [t for t in texts if re.search(r"\d\.\d\d\b", t)], texts

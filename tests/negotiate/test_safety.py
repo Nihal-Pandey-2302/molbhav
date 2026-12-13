@@ -163,7 +163,7 @@ def test_a_competitor_with_freight_at_actual_is_cited_by_its_own_rate_never_as_l
     st, d, outs = _reply(st, svc, _line(rate=60000.0, quote_line_id="q-s1"), sid="s1")
     assert d.action == "counter"
     text = outs[0].text
-    assert "landed" not in text.lower() and "50,000.00 per tonne" in text  # their rate, as quoted
+    assert "landed" not in text.lower() and "50,000 per tonne" in text  # their rate, as quoted
     assert "plus freight" in text  # the basis, so it is not read as all-in
     cs = [c for c in outs[0].claims if c["kind"] == "competing_price"]
     assert cs and cs[0]["value"] == 50000.0

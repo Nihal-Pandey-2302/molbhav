@@ -50,7 +50,7 @@ def test_a_competitor_is_cited_by_the_rate_it_wrote_plus_basis_never_a_derived_l
     st, d, outs = _reply(st, svc, "S03", "अल्ट्राटेक पीपीसी 450 रुपये बॅग, जीएसटी धरून. पोहोच फ्री.", s03)
     assert d.action == "counter"
     t = outs[0].text
-    assert "Rs 356.00 per bag, plus GST, freight included, plus loading" in t
+    assert "Rs 356 per bag, plus GST, freight included, plus loading" in t
     assert "landed" not in t.lower() and "15.00" not in t  # the charge is not worded as a price
     comp = [c for c in outs[0].claims if c["kind"] == "competing_price"]
     assert comp and comp[0]["value"] == 356.0 and outs[0].claim_check_ok

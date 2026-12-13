@@ -54,14 +54,14 @@ Q = {
 }
 Q["reading"] = {k: Q["item"][k] + " " + Q["rate"][k] for k in Q["item"]}
 WRITTEN = {
-    "en": "I could not understand your last message. Please send the following as a text message "
-          "(not a voice note or photo): ",
-    "hinglish": "Aapka pichla message samajh nahi aaya. Kripya ye text message mein likh kar "
-                "bhejiye (voice note ya photo nahi): ",
-    "hi": "आपका पिछला संदेश मुझे समझ नहीं आया। कृपया यह टेक्स्ट मैसेज में लिखकर भेजिए (वॉइस नोट या "
-          "फोटो नहीं): ",
-    "mr": "तुमचा मागील मेसेज मला नीट समजला नाही. कृपया हे टेक्स्ट मेसेजमध्ये लिहून पाठवा (व्हॉइस नोट "
-          "किंवा फोटो नको): ",
+    "en": "I could not understand your last message. Please send the following as a text message, "
+          "a voice note, or a photo of the rate slip: ",
+    "hinglish": "Aapka pichla message samajh nahi aaya. Kripya ye text message mein likh dijiye, "
+                "ya voice note ya rate slip ki photo bhej dijiye: ",
+    "hi": "आपका पिछला संदेश मुझे समझ नहीं आया। कृपया यह टेक्स्ट मैसेज में लिखिए, या वॉइस नोट या रेट "
+          "स्लिप की फोटो भेज दीजिए: ",
+    "mr": "तुमचा मागील मेसेज मला नीट समजला नाही. कृपया हे टेक्स्ट मेसेजमध्ये लिहा, किंवा व्हॉइस नोट "
+          "किंवा रेट स्लिपचा फोटो पाठवा: ",
 }
 
 
