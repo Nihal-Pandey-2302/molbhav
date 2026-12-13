@@ -120,7 +120,7 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                     self.end_headers()
                     self.wfile.write(STATIC.read_bytes())
                 elif u.path == "/api/runs":
-                    self._json({"runs": console.live_runs() + data.runs(c), "default": default_run})
+                    self._json({"runs": console.live_runs() + data.runs(c), "default": default_run, "resumed": RESUMED})
                 elif u.path == "/api/view":
                     run = q.get("run", [default_run or ""])[0]
                     rdb = self._run_db(run)
@@ -253,11 +253,28 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
     return H
 
 
+RESUMED: list[str] = []  # live sessions this console restarted at start (agent FA28), shown once to the owner
+
+
+def resume_sessions() -> list[str]:
+    """Restart the worker of every live session that died mid-negotiation; never fatal for the console."""
+    from molbhav.agent.live import resume_all
+    try:
+        RESUMED[:] = resume_all(console.live_root())
+    except Exception as e:  # noqa: BLE001  (a failed resume must not stop the console from starting)
+        print(f"note: could not resume live sessions: {type(e).__name__}")
+        RESUMED.clear()
+    if RESUMED:
+        print(f"resumed {len(RESUMED)} negotiation(s) after a restart: {', '.join(RESUMED)}")
+    return RESUMED
+
+
 def serve(db, buyer, catalogue, repo_root: Path, run: str | None, port: int = 8765,
           extra_roots: tuple[Path, ...] = (), host: str = "127.0.0.1") -> None:
     srv = ThreadingHTTPServer((host, port),
                               make_handler(db, buyer, catalogue, repo_root, run, extra_roots))
     if host not in ("127.0.0.1", "localhost", "::1"):
         print(f"note: listening on {host}: anyone on this network can open the console and the supplier pages")
+    resume_sessions()
     print(f"http://{'127.0.0.1' if host in ('0.0.0.0', '::') else host}:{port}/")
     srv.serve_forever()

@@ -69,6 +69,14 @@ Slides 4 (Live) and 9 (Limits) are for questions; skip them in the talk.
 | The phone can't reach the laptop | Use "Play a supplier" in the console instead; it opens the same supplier page in a new tab. |
 | Anything else | Ctrl-C in the terminal, run `final_day.py` again (about 15 s), or go to the replay. |
 
+## If the console or a worker dies: restart the console
+
+Restart it with the same command you used to start it. At start, the console calls agent's `resume_all()` (FA28).
+Every live negotiation whose worker died mid-session is restarted from its own run folder, and nothing already
+sent goes out twice. The terminal prints `resumed N negotiation(s) after a restart`. The browser shows "↻ Resumed N
+negotiations after a restart", and each resumed session carries a "Picked up again after a restart" line. Reload
+the page if it does not reconnect by itself. If the restart takes longer than about 20 seconds, go to plan B below.
+
 ## Plan B: the recorded replay of the same step (one key)
 
 If the live session stalls or fails during the 3.5 minutes, press **R** in the console. It switches to the recorded
