@@ -1,0 +1,54 @@
+{
+ "n_extract_inputs": 40,
+ "n_intent": 72,
+ "variants": {
+  "separate": {
+   "intent_acc": 0.819,
+   "extract": {
+    "fields": 0.8932,
+    "rates": 0.881,
+    "n_fields": 234,
+    "n_rates": 42,
+    "wrong_by_field": {
+     "rate": 5,
+     "gst_rate": 13,
+     "loading_amount": 1,
+     "qty": 6
+    }
+   },
+   "solo_s": {
+    "p50": 4.32,
+    "p95": 6.83
+   },
+   "three_at_once_s": {
+    "p50": 7.95,
+    "p95": 10.52,
+    "n": 30
+   }
+  },
+  "combined": {
+   "intent_acc": 0.875,
+   "extract": {
+    "fields": 0.8932,
+    "rates": 0.881,
+    "n_fields": 234,
+    "n_rates": 42,
+    "wrong_by_field": {
+     "rate": 5,
+     "gst_rate": 13,
+     "loading_amount": 1,
+     "qty": 6
+    }
+   },
+   "solo_s": {
+    "p50": 3.69,
+    "p95": 5.07
+   },
+   "three_at_once_s": {
+    "p50": 7.16,
+    "p95": 9.31,
+    "n": 30
+   }
+  }
+ }
+}

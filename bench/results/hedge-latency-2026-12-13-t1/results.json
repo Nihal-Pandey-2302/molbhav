@@ -1,0 +1,39 @@
+{
+ "n": 24,
+ "variants": {
+  "no_hedge": {
+   "solo_s": {
+    "p50": 3.77,
+    "p95": 10.14,
+    "max": 10.28
+   },
+   "three_at_once_s": {
+    "p50": 6.16,
+    "p95": 11.43,
+    "max": 11.85
+   },
+   "answered": {
+    "gemma": 36,
+    "frontier": 12,
+    "hedged": 0
+   }
+  },
+  "hedge_4s": {
+   "solo_s": {
+    "p50": 3.83,
+    "p95": 9.07,
+    "max": 9.25
+   },
+   "three_at_once_s": {
+    "p50": 5.24,
+    "p95": 9.93,
+    "max": 10.25
+   },
+   "answered": {
+    "gemma": 36,
+    "frontier": 12,
+    "hedged": 24
+   }
+  }
+ }
+}

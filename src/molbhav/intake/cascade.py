@@ -19,6 +19,8 @@ from __future__ import annotations
 
 import os
 import re
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from concurrent.futures import TimeoutError as FutureTimeout
 from dataclasses import dataclass, field
 
 from molbhav.contracts import InboundMessage, Item, QuoteLine
@@ -166,41 +168,75 @@ def make_cascade_reader(frontier_reader, catalogue=None):
     from molbhav.contracts import from_json
     from molbhav.intake.gemma_extract import extract_text
     from molbhav.intake.read import read
-    from molbhav.sie.llm import ChatUnavailable, log_call
+    from molbhav.sie.llm import ChatUnavailable
 
-    def reader(msg: InboundMessage) -> list[dict]:
+    def gemma_attempt(msg: InboundMessage, text: str, rm) -> tuple[list[dict], list[dict], list[str]]:
+        """Gemma read plus the trust checks: (lines, dropped, reasons); reasons empty = Gemma's answer stands."""
         nonlocal catalogue
-        t0 = time.time()
-        rm = read(msg, lang_hint=msg.lang)
-        text = rm.text or ""
-        reasons: list[str] = []
-        lines: list[dict] = []
-        dropped: list[dict] = []
         try:
             lines, dropped = extract_text(text) if text.strip() else ([], [])
         except ChatUnavailable as e:
-            reasons.append(f"gemma_error:{e}"[:80])
+            return [], [], [f"gemma_error:{e}"[:80]]
         rule_rates: set[float] = set()
-        if not reasons and text.strip():
+        if text.strip():
             if catalogue is None:
                 from pathlib import Path as _P
 
                 root = _P(__file__).resolve().parents[3] / "world" / "catalogue.json"
                 catalogue = [from_json(Item, _json.dumps(x)) for x in _json.loads(root.read_text())]
             rule_rates = {round(q.rate, 2) for q in extract_quotes(rm, catalogue) if q.rate is not None and not q.spans.get("_fuzzy")}
-            reasons += trust_reasons(msg, text, lines, dropped, rule_rates)
+        return lines, dropped, trust_reasons(msg, text, lines, dropped, rule_rates) if text.strip() else []
+
+    def reader(msg: InboundMessage) -> list[dict]:
+        t0 = time.time()
+        rm = read(msg, lang_hint=msg.lang)
+        text = rm.text or ""
+        pool = ThreadPoolExecutor(2)
+        g = pool.submit(gemma_attempt, msg, text, rm)
+        f = None
+        hedged = False
+        try:
+            lines, dropped, reasons = g.result(timeout=HEDGE_S)
+        except FutureTimeout:  # Gemma is slow (Serverless queueing): start the frontier read now, take whichever passes first
+            hedged = True
+            f = pool.submit(frontier_reader, msg)
+            done, _ = wait([g, f], return_when=FIRST_COMPLETED)
+            if g in done:
+                lines, dropped, reasons = g.result()
+            else:
+                lines, dropped, reasons = [], [], ["hedge:gemma_slow"]
+                if f.exception() is None:  # frontier answered first; Gemma is not waited for
+                    out, by = f.result(), "frontier"
+                    return _finish(reader, pool, msg, t0, out, by, dropped, reasons, hedged, frontier_reader)
+                lines, dropped, reasons = g.result()  # frontier failed: fall back to Gemma's read and its checks
         if reasons:
-            out, by = frontier_reader(msg), "frontier"
-            reader.last_usage = getattr(frontier_reader, "last_usage", None)  # type: ignore[attr-defined]
+            try:
+                out = f.result() if f is not None else frontier_reader(msg)
+            except Exception:
+                if f is None:
+                    raise
+                out = frontier_reader(msg)
+            by = "frontier"
         else:
             out, by = lines, "gemma"
-            reader.last_usage = None  # type: ignore[attr-defined]
-        reader.last = {"answered_by": by, "reasons": reasons, "dropped": dropped}  # type: ignore[attr-defined]
-        log_call("extract-cascade", "cascade", t0, "gemma-4-31B-it via SIE Serverless" if by == "gemma" else "frontier (escalated)",
-                 fallback=",".join(reasons) or None, msg_id=msg.msg_id, step="extract")  # fmt: skip
-        return out
+        return _finish(reader, pool, msg, t0, out, by, dropped, reasons, hedged, frontier_reader)
 
     return reader
+
+
+HEDGE_S = float(os.environ.get("MOLBHAV_HEDGE_S", "4"))  # Gemma alone p50 is ~3.2 s; past this the frontier read starts in parallel
+
+
+def _finish(reader, pool, msg, t0, out, by, dropped, reasons, hedged, frontier_reader):
+    from molbhav.sie.llm import GEMMA, log_call
+
+    pool.shutdown(wait=False)
+    reader.last_usage = getattr(frontier_reader, "last_usage", None) if by == "frontier" else None
+    reader.last = {"answered_by": by, "reasons": reasons, "dropped": dropped, "hedged": hedged}
+    model = GEMMA if by == "gemma" else str(getattr(frontier_reader, "model", None) or "frontier")
+    log_call("extract-cascade", model, t0, "gemma-4-31B-it via SIE Serverless" if by == "gemma" else "frontier (escalated)",
+             fallback=",".join(reasons) or None, msg_id=msg.msg_id, step="cascade", hedged=hedged)  # fmt: skip
+    return out
 
 
 def cascade_reader(msg: InboundMessage) -> list[dict]:

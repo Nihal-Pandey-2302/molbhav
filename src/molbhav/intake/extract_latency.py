@@ -52,6 +52,7 @@ def call(variant: str, text: str):
 
 def score(rows: list[dict], preds: dict[str, list[dict]]) -> dict:
     ok = tot = rok = rtot = 0
+    miss: dict[str, int] = {}
     for r in rows:
         got = preds.get(r["id"]) or []
         for L in r["label"]:
@@ -62,10 +63,12 @@ def score(rows: list[dict], preds: dict[str, list[dict]]) -> dict:
                 tot += 1
                 good = g.get(f) == L.get(f)
                 ok += good
+                if not good:
+                    miss[f] = miss.get(f, 0) + 1
                 if f == "rate":
                     rtot += 1
                     rok += good
-    return {"fields": round(ok / tot, 4), "rates": round(rok / rtot, 4), "n_fields": tot, "n_rates": rtot}
+    return {"fields": round(ok / tot, 4), "rates": round(rok / rtot, 4), "n_fields": tot, "n_rates": rtot, "wrong_by_field": miss}
 
 
 def pct(xs: list[float], q: float) -> float:
