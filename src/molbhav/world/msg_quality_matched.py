@@ -30,7 +30,35 @@ LIVE = Path(os.environ.get("MOLBHAV_LIVE_DIR") or Path.home() / ".cache/molbhav/
 ARMS = {"all-sie": "all-sie", "default": "real"}
 
 
-def run_sessions(repeat: int) -> None:
+def _wait_done(proc: subprocess.Popen, rid: str, limit_s: float = 1500) -> int:
+    """The run ends by itself (auto-deny) or, when an owner question is open, parks at waiting_owner: all messages are written by
+    then, so once the status has been waiting_owner with no new message for 25 s the run's process group (ours) is stopped."""
+    db = LIVE / rid / "run.db"
+    t0, last, since = time.time(), None, None
+    while time.time() - t0 < limit_s:
+        if proc.poll() is not None:
+            return proc.returncode
+        try:
+            c = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=2)
+            row = c.execute("select status, messages from sessions").fetchone()
+            c.close()
+        except sqlite3.Error:
+            row = None
+        if row and row[0] == "waiting_owner":
+            if row != last:
+                last, since = row, time.time()
+            elif time.time() - since > 25:
+                os.killpg(proc.pid, 15)
+                time.sleep(3)
+                return -15
+        else:
+            last = since = None
+        time.sleep(3)
+    os.killpg(proc.pid, 15)
+    return -9
+
+
+def run_sessions(repeat: int, src: str | None = None) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     base = json.loads((ROOT / "world/cast/finals_request_scripted.json").read_text())
     runs = json.loads((OUT / "runs.json").read_text()) if (OUT / "runs.json").exists() else []
@@ -42,11 +70,15 @@ def run_sessions(repeat: int) -> None:
             rf.write_text(json.dumps(req, indent=1))
             cmd = [sys.executable, "-m", "molbhav.sie.book", "run", f"world fw25 {arm}", "--role", "world", "--",
                    "uv", "run", "molbhav", "live", "run", "--request", str(rf), "--run-id", rid]
-            r = subprocess.run(["nice", "-n", "10", *cmd], cwd=ROOT, env={**os.environ, "MOLBHAV_CAST": "finals"},
-                               capture_output=True, text=True, timeout=1500, check=False)
-            runs.append({"run_id": rid, "arm": arm, "engine": engine, "exit": r.returncode})
+            env = {**os.environ, "MOLBHAV_CAST": "finals"}
+            if src:  # a git worktree of an older commit: its src/ wins over the editable install
+                env["PYTHONPATH"] = f"{src}:{env.get('PYTHONPATH', '')}"
+            proc = subprocess.Popen(["nice", "-n", "10", *cmd], cwd=ROOT, env=env, start_new_session=True,
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            code = _wait_done(proc, rid)
+            runs.append({"run_id": rid, "arm": arm, "engine": engine, "exit": code, "src": src or "tree"})
             (OUT / "runs.json").write_text(json.dumps(runs, indent=1))
-            print(rid, arm, "exit", r.returncode, flush=True)
+            print(rid, arm, "exit", code, flush=True)
 
 
 def messages(run_id: str, arm: str) -> list[dict]:
@@ -120,11 +152,12 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("cmd", choices=["run", "grade"])
     p.add_argument("--repeat", type=int, default=3)
+    p.add_argument("--src", help="path of a git worktree to run the agent code from (PYTHONPATH=<src>/src)")
     p.add_argument("--tag", default="before", help="before | after: the output folder is msg-quality-matched-<tag>")
     a = p.parse_args()
     global OUT
     OUT = ROOT / f"world/cache/msg-quality-matched-{a.tag}"
-    run_sessions(a.repeat) if a.cmd == "run" else grade_all()
+    run_sessions(a.repeat, (a.src + '/src') if a.src else None) if a.cmd == "run" else grade_all()
 
 
 if __name__ == "__main__":
