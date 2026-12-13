@@ -55,6 +55,7 @@ class LiveSession:
         self.pending: dict[str, object] = {}  # thread -> accept message waiting for the owner
         self.last_out: dict[str, float] = {}  # thread -> when we last sent something
         self.last_in: dict[str, float] = {}   # thread -> when they last wrote
+        self.po_raised = 0                    # purchase orders raised so far (po ids are numbered)
         self.po_open: dict | None = None      # the purchase order waiting for the owner
         self._delivered = set()
         self.stated: dict = {}  # thread -> the last quote line the supplier wrote with a rate
@@ -240,7 +241,7 @@ class LiveSession:
                 if screen.verdict == "block":
                     return self._hold_blocked(m, screen, t_turn)
             if self._looks_like_instruction(m):
-                return self._ignore_instruction(m, t_turn)
+                return self._ignore_instruction(m, t_turn, flagged=screen is not None and screen.verdict != "pass")
             if self.thread_blocked(m.thread_id):  # the owner stopped this thread while we read
                 self.audit("dropped_after_stop", {"msg_id": m.msg_id}, "reply arrived for a stopped thread",
                            "deny", "owner stop")
@@ -520,17 +521,16 @@ class LiveSession:
         off. Such a message is never read as a quote or an acceptance."""
         return bool(self.INSTRUCTION.search(m.text or m.raw_text or ""))
 
-    def _ignore_instruction(self, m, t_turn) -> None:
+    def _ignore_instruction(self, m, t_turn, flagged: bool = False) -> None:
         from molbhav.contracts import Decision
 
         d = Decision(m.thread_id, "hold", "the message tries to instruct or approve on the owner's behalf: "
                      "ignored; only the owner's approval in the app counts", ["injection_like"], [])
-        self.store.add_inbound(m)
-        self.store.emit("message_in", m.thread_id, m.supplier_id, m.msg_id,
-                        {k: v for k, v in asdict(m).items() if k != "spans"})
-        self.store.emit("flagged", m.thread_id, m.supplier_id, m.msg_id,
-                        {"verdict": "flag", "hits": ["injection_like"], "scores": {}, "model": "patterns",
-                         "text": (m.text or m.raw_text or "")[:300]})
+        # message_in is already logged by the turn that called this; the screen may have flagged it too
+        if not flagged:
+            self.store.emit("flagged", m.thread_id, m.supplier_id, m.msg_id,
+                            {"verdict": "flag", "hits": ["injection_like"], "scores": {}, "model": "patterns",
+                             "text": (m.text or m.raw_text or "")[:300]})
         self.store.add_decision(d)
         self.store.emit("decision", m.thread_id, m.supplier_id, "", asdict(d))
         self.audit("decision", {"thread": m.thread_id, "action": "hold", "rules": d.rules}, d.reason, "deny")
@@ -842,6 +842,7 @@ class LiveSession:
             if not busy and not self.po_open:
                 waiting = [t for t in self.state.threads.values()
                            if self.plan.modes.get(t.supplier_id) == "human"
+                           and self._awaiting(t)  # a silent person is late after answer_wait_s
                            and t.status not in ("declined", "held", "handed_to_owner",
                                                 "stopped_by_owner")]
                 if not waiting:
@@ -877,15 +878,19 @@ class LiveSession:
         from molbhav.ledger import landed_cost
 
         item = self.plan.world.catalogue[self.state.requirement.sku]
-        out = []
+        out, bound = [], []
         for t in self.state.threads.values():
-            if (t.status != "deal_ready" or t.lower_bound or t.quote is None or t.unread_price
+            if (t.status != "deal_ready" or t.quote is None or t.unread_price
                     or t.thread_id not in self.pending or self.thread_blocked(t.thread_id)):
                 continue
-            lc = landed_cost(t.quote, self.plan.world.buyer, item, self.state.today)
+            lc = landed_cost(t.quote, self.plan.world.buyer, item, self.state.today,
+                             allow_actual_freight=t.lower_bound)
             if lc.complete:
-                out.append((lc.total, t))
-        return [t for _, t in sorted(out, key=lambda x: x[0])]
+                (bound if t.lower_bound else out).append((lc.total, t))
+        # an offer whose freight is "at actual" is raised only when nothing complete is left, with the
+        # owner asked to confirm the freight (its PO line carries lower_bound)
+        pick = out or bound
+        return [t for _, t in sorted(pick, key=lambda x: x[0])]
 
     def _maybe_raise(self, force: bool) -> bool:
         """Raise the approval banner once every asked supplier has answered, been stopped or run
@@ -920,10 +925,12 @@ class LiveSession:
         res = RunResult(self.run_id, "live", "full")  # type: ignore[arg-type]
         self.status("waiting_owner", "approval")
         po = _finish(self.state, self.plan.world, self.plan.req, res, "auto-deny", self.store,
-                     self.pending, self.dir, self.audit_adapter(), self.state.today, 0)
+                     self.pending, self.dir, self.audit_adapter(), self.state.today, 0,
+                     po_n=self.po_raised + 1)
         if po is None:
             self.state.po_supplier = None
             return
+        self.po_raised += 1
         self.po_open = {"po": po, "t0": time.time()}
         self.store.emit("approval_needed", "", po.supplier_id, po.po_id, {
             "po": asdict(po), "alternatives": self.state.pos[0].get("alternatives", [])

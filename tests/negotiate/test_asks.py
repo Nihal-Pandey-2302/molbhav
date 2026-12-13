@@ -293,3 +293,20 @@ def test_our_counter_states_its_own_basis_and_a_quote_line_is_not_dropped():
     odd = ql(n=2, raw_item="UltraTech PPC bag", sku=None, rate=62000.0)
     st, _d2, _ = reply(st, svc, text="rate 62000 per tonne", line=odd, intent="quote")
     assert st.threads["r-s1"].quote.rate == 62000.0  # a quote-intent line is kept, not dropped
+
+
+def test_a_rate_that_was_read_is_not_asked_for_again():
+    """L15 slip: rate 55,400 read, unit missing: say what was read and ask only for the unit."""
+    from molbhav.negotiate.engine import _ask_written
+    from molbhav.negotiate.templates import render
+
+    st, svc = _setup()
+    th = st.threads["r-s1"]
+    th.lang = "hinglish"
+    th.quote = ql(rate=55400.0, rate_unit=None)
+    st, d, outs = _ask_written(st, th, svc, ["rate", "rate_unit"], ["unknown_field"], [])
+    assert d.action == "ask"
+    txt = render("ask", "hinglish", {"item": "x", "fields": ["rate_unit"], "written": True,
+                                     "heard_rate": "Rs 55,400", "heard_value": 55400.0,
+                                     "heard_record": "q1"})[0]
+    assert "Rs 55,400 rate mila" in txt and "rate kya hai" not in txt and "?;" not in txt

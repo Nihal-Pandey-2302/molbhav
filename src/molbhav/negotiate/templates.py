@@ -65,6 +65,14 @@ WRITTEN = {
 }
 
 
+RATE_HEARD = {
+    "en": "I read the rate as {rate}; is that per kg, tonne or bag?",
+    "hinglish": "{rate} rate mila; ye kis unit pe hai (kg/tonne/bag)?",
+    "hi": "{rate} रेट मिला; यह किस यूनिट पर है (किलो/टन/बैग)?",
+    "mr": "{rate} दर मिळाला; तो कोणत्या युनिटवर आहे (किलो/टन/बॅग)?",
+}
+
+
 def _lang(lang: str) -> str:
     return lang if lang in ENQUIRY else "en"
 
@@ -83,10 +91,17 @@ def render(purpose: str, lang: str, facts: dict) -> tuple[str, list[Claim]] | No
         fields = [f for f in facts["fields"] if f in Q]
         if not fields or len(fields) != len(facts["fields"]):
             return None  # a field we have no wording for: let the model phrase it
-        qs = "; ".join(Q[f][lg] for f in dict.fromkeys(fields))
+        heard = facts.get("heard_rate")
+        parts = [(RATE_HEARD[lg].format(rate=heard) if (heard and f == "rate_unit") else Q[f][lg])
+                 for f in dict.fromkeys(fields)]
+        claims = [Claim(heard, "other", facts["heard_value"], facts["heard_record"])] if heard else []
+        # one sentence per question: a question mark already ends its own
+        qs = " ".join(q if q.endswith("?") else q + "?" for q in parts)
+        if facts.get("written") and not heard:
+            return WRITTEN[lg] + "; ".join(p.rstrip("?") for p in parts) + "?", claims
         if facts.get("written"):
-            return WRITTEN[lg] + qs, []
-        return LEAD[lg].format(item=facts["item"]) + qs, []
+            return qs, claims
+        return LEAD[lg].format(item=facts["item"]) + qs, claims
     return None
 
 

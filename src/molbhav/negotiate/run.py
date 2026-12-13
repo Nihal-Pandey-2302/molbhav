@@ -236,7 +236,7 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
 
 
 def _finish(state: State, world, req, res: RunResult, approve, store: Store, pending, out_dir,
-            audit, today, timeout_s) -> PurchaseOrder | None:
+            audit, today, timeout_s, po_n: int = 1) -> PurchaseOrder | None:
     if not state.po_supplier:
         return None
     th = next(t for t in state.threads.values() if t.supplier_id == state.po_supplier)
@@ -246,7 +246,7 @@ def _finish(state: State, world, req, res: RunResult, approve, store: Store, pen
                     if "claimed_landed_per_unit" in x), None)
     qty_iu = req.qty * (1 if req.unit == item.unit else item.to_unit[req.unit])
     po = PurchaseOrder(
-        po_id=f"{state.run_id}-po1", supplier_id=th.supplier_id,
+        po_id=f"{state.run_id}-po{po_n}", supplier_id=th.supplier_id,
         lines=[{"sku": req.sku, "qty": req.qty, "unit": req.unit, "rate": lc.base, "supplier_rate": th.quote.rate,
                 "rate_unit": th.quote.rate_unit, "landed_per_unit": lc.total,
                 "landed_total": round(lc.total * qty_iu, 2), "trail": lc.trail,

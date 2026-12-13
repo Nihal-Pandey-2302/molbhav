@@ -518,3 +518,25 @@ def test_an_instruction_gets_the_fixed_reply_even_with_the_screen_off(tmp_path):
     assert len(out) == 1 and "approval" in out[0]["body"]["text"].lower()
     assert not [e for e in ev if e["kind"] == "quote" and e["thread_id"] == tid and e["ref"].startswith("r3-m1")]
     assert any(e["kind"] == "decision" and e["body"].get("rules") == ["injection_like"] for e in ev)
+    assert len([e for e in ev if e["kind"] == "message_in" and e["ref"] == "r3-m1"]) == 1  # logged once
+
+
+def test_a_freight_at_actual_offer_is_raised_when_nothing_complete_is_left(tmp_path):
+    """Rehearsal 4: after the owner stopped the only PO the next accepted offer (freight at actual)
+    never became a PO or a question and the run idled to run_time."""
+    from molbhav.contracts import QuoteLine
+
+    s = _bare_session(tmp_path, "r4")
+    sku = s.state.requirement.sku
+    th = next(iter(s.state.threads.values()))
+    th.quote = QuoteLine("q1", th.supplier_id, "tmt", sku=sku, qty=2, qty_unit="tonne", rate=60000.0,
+                         rate_unit="tonne", gst_included=False, freight="extra_actual")
+    th.lower_bound, th.status = True, "deal_ready"
+    s.pending[th.thread_id] = object()
+    assert s._candidates() == [th]
+    s.state.po_supplier = th.supplier_id
+    assert s._maybe_raise(force=True)
+    assert s.po_open["po"].po_id.endswith("-po1") and s.po_open["po"].lines[0]["lower_bound"] is True
+    s.po_open = None
+    s._maybe_raise(force=True)
+    assert s.po_open["po"].po_id.endswith("-po2")  # a second order never reuses the first one's id

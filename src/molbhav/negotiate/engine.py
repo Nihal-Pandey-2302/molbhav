@@ -654,7 +654,16 @@ def _question(h: RuleHit) -> str:
     return "; ".join(qs)
 
 
+def _heard_rate(th, fields) -> tuple[tuple, str | None]:
+    """A rate was read and only its unit is missing: do not ask for the rate again, say what was read."""
+    q = th.quote
+    if q is not None and q.rate is not None and not q.rate_unit and "rate_unit" in fields:
+        return tuple(f for f in fields if f != "rate"), f"Rs {_rupees(float(q.rate))}"
+    return tuple(fields), None
+
+
 def _ask(state, th, svc, questions, rules, ql, fields=(), written=False):
+    fields, heard = _heard_rate(th, fields)
     th.asks += 1
     for f in fields:
         th.asked[f] = th.asked.get(f, 0) + 1
@@ -662,6 +671,8 @@ def _ask(state, th, svc, questions, rules, ql, fields=(), written=False):
     item = svc.world.catalogue[state.requirement.sku]
     facts = {"item": item.name, "questions": questions, "fields": [f for f in fields if f != "written"],
              "written": written}
+    if heard:
+        facts.update(heard_rate=heard, heard_record=th.quote.quote_line_id, heard_value=th.quote.rate)
     out = [_out(state, th, "ask", facts, svc)]
     d = Decision(th.thread_id, "ask", "needed before pricing: " + " | ".join(questions), rules, ql)
     return state, _record(state, th, d), out
@@ -687,6 +698,7 @@ def _ask_written(state, th, svc, fields, rules, ql):
     names = {"rate": "rate", "rate_unit": "rate ka unit", "gst_included": "GST included ya extra",
              "freight": "freight", "freight_amount": "freight amount", "qty": "quantity",
              "delivery_date": "delivery date", "item": "item aur size"}
+    fields, _h = _heard_rate(th, fields)
     what = ", ".join(dict.fromkeys(names.get(f, f) for f in fields))
     th.asked["written"] = th.asked.get("written", 0) + 1
     return _ask(state, th, svc, [WRITTEN.format(how="message", what=what)], rules, ql,
