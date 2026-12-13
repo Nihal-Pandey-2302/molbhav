@@ -350,15 +350,15 @@
       "skus": {
         "SAND-PLASTER": {
           "unit": "tonne",
-          "opening": 1950,
-          "floor": 1800,
-          "market_mid": 1850.0
+          "opening": 2500,
+          "floor": 2350,
+          "market_mid": 2400.0
         },
         "AGG-GSB-40": {
           "unit": "tonne",
-          "opening": 900,
-          "floor": 850,
-          "market_mid": 880.0
+          "opening": 1150,
+          "floor": 1050,
+          "market_mid": 1080.0
         },
         "FILL-MURUM": {
           "unit": "tonne",
@@ -652,9 +652,9 @@
       "extra_skus": {
         "SAND-PLASTER": {
           "unit": "tonne",
-          "opening": 1950,
-          "floor": 1800,
-          "market_mid": 1850.0
+          "opening": 2550,
+          "floor": 2350,
+          "market_mid": 2400.0
         },
         "FILL-MURUM": {
           "unit": "tonne",

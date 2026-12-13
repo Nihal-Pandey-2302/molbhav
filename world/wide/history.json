@@ -1748,14 +1748,14 @@
         "sku": "AGG-GSB-40",
         "qty": 2,
         "unit": "brass",
-        "rate_ex_gst": 3717.07,
+        "rate_ex_gst": 4561.85,
         "gst_rate": 0.05
       }
     ],
-    "subtotal_ex_gst": 7434.14,
-    "gst": 371.71,
+    "subtotal_ex_gst": 9123.7,
+    "gst": 456.19,
     "freight": 0.0,
-    "total": 7805.85,
+    "total": 9579.89,
     "payment_terms": "payment on delivery",
     "delivered_on_time": true
   },

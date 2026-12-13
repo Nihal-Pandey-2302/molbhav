@@ -192,3 +192,38 @@ brands) is an assumption set to be plausible for Pune in late 2026, not a quoted
 4.2-4.5 t per brass rule of thumb as A3. Limits use A5 (target 0.975, walk-away 1.045 of mid incl GST).
 Simulator: `Supplier.from_world` reads the base hidden file first, then wide_hidden.json; rates under Rs 100 are
 shown and checked to the paisa.
+
+## FW12: the finals cast and likely asks against public Pune rates, December 2026 (read 2026-12-13)
+
+Public pages (all quote GST and freight position as stated; InfraLens pages are a 50-city aggregate "inferred from brand
+premium" for brand rows, so indicative):
+- TMT, Pune: "As of December 2026, Pune TMT prices have softened to ₹55 – ₹64 per kg at retail"; "₹54,400 – ₹55,500 per
+  tonne trade band" (Jindal Panther value grades); 12 mm Fe500D rows ₹55-62 per kg by brand; "GST + freight additional."
+  Tata nexarc, updated 3 Dec 2026. https://www.tatanexarc.com/steel/tmt-bars/tmt-bars-in-maharashtra/pune-price/
+  InfraLens: TMT 12 mm Fe500D ₹64 per kg (₹61-67 dealer-to-retail), GST position not stated, 29 Nov 2026.
+  https://infralens.in/prices/steel/pune
+- Cement, Pune, per 50 kg bag, dealer-to-retail, 29 Nov 2026: UltraTech PPC ₹424 (402-446), UltraTech OPC 53 ₹455
+  (432-478), ACC F2R PPC ₹408 (384-431), Ambuja Compocem PPC ₹405 (379-431), Ambuja Plus OPC 53 ₹444 (416-472), Shree
+  Rockstrong PPC ₹390 (363-416). https://infralens.in/prices/cement/pune
+- Pune aggregates per tonne, 29 Nov 2026: M-sand ₹2,100 (1,800-2,400), river sand ₹3,150 (2,800-3,500), plastering sand
+  ₹2,400 (2,100-2,700), 20 mm ₹1,388 (1,091-1,684), 40 mm ₹1,254 (984-1,523), 10 mm ₹1,444, GSB ₹1,082 (868-1,296).
+  https://infralens.in/prices/aggregates/pune
+- Pune binding wire 18 gauge ₹63 per kg (59-66); red clay brick 9x4x3 ₹11 (9-12) per piece, 29 Nov 2026.
+  https://infralens.in/prices/pune
+
+Comparison (base world mid prices are ex-GST for TMT, sand, aggregates and wire; cement and bricks are retail):
+- TMT 12 mm Fe500D: world mid ₹55,800/t ex-GST; cast openings ₹57,500-61,150, hidden floors ₹53,500-54,700. Inside the
+  retail range ₹55-64/kg; the floors of S01 and S04 (₹53,500-53,600) were 1.5% under the trade-band floor of ₹54,400.
+  CHANGE (cast only): `floor_min_ex_gst: 54400` in world/cast.py raises any cast floor below it; the base world's hidden
+  file is unchanged. Cast floors are now ₹54,400-54,700 and openings ₹57,500-61,150.
+- Cement: UltraTech PPC world ₹424 = public ₹424; ACC PPC ₹420 vs ₹408 (range 384-431); Ambuja PPC ₹415 vs ₹405
+  (379-431); UltraTech OPC 53 ₹473 vs ₹455 (432-478); Ambuja OPC 53 ₹473 vs ₹444 (range tops at 472: 0.2% above, left as
+  is); Shree PPC ₹398 vs ₹390 (363-416). No change.
+- M-sand ₹2,100, river sand ₹3,150, 20 mm ₹1,388, binding wire ₹63: identical to the public figures. 10 mm ₹1,450 vs ₹1,444,
+  40 mm ₹1,330 vs ₹1,254 (984-1,523): inside the ranges. No change. Red clay brick ex-GST ₹9 (₹9.45 with 5% GST) inside
+  ₹9-12.
+- Wide world only (not in the base world): plaster sand ₹1,850 was under the public range (2,100-2,700): now ₹2,400/t;
+  GSB ₹880 was at the bottom edge (868-1,296): now ₹1,080/t. Rebuilt with build_wide.py; the base files are untouched.
+Not checked: items a judge may ask for that no public Pune page was found for (tiles, pipes, plywood, paint, MS sections,
+fittings): those wide-world prices stay assumptions (FW1). The Pune prices are November/early December page snapshots, not
+quotes; the world is not a price feed.

@@ -454,14 +454,14 @@
     },
     {
       "sku": "SAND-PLASTER",
-      "target": 8525,
-      "walk_away": 9135,
+      "target": 11050,
+      "walk_away": 11850,
       "need_by": null
     },
     {
       "sku": "AGG-GSB-40",
-      "target": 3785,
-      "walk_away": 4055,
+      "target": 4645,
+      "walk_away": 4975,
       "need_by": null
     },
     {

@@ -165,8 +165,8 @@ add("WELDROD-6013-3_15", "Welding electrode 6013, 3.15 mm (per kg)", "kg", 0.18,
     to_unit={"quintal": 100})
 
 # ---- bulk fills (owner unit brass; quoted per tonne by dealers, 1 brass = 100 cft)
-BULK = (("SAND-PLASTER", "Plaster sand (screened, natural)", 1850.0, 4.5, "2505", ["plaster sand", "plaster ret", "chhani ret", "screened sand", "fine sand", "प्लास्टर रेत", "प्लास्टरची वाळू", "बारीक रेती", "छानी हुई रेत"]),
-        ("AGG-GSB-40", "GSB / wet mix aggregate 40 mm down", 880.0, 4.2, "2517", ["gsb", "gsb material", "wet mix", "sub base aggregate", "जीएसबी", "जीएसबी मटेरियल", "वेट मिक्स"]),
+BULK = (("SAND-PLASTER", "Plaster sand (screened, natural)", 2400.0, 4.5, "2505", ["plaster sand", "plaster ret", "chhani ret", "screened sand", "fine sand", "प्लास्टर रेत", "प्लास्टरची वाळू", "बारीक रेती", "छानी हुई रेत"]),
+        ("AGG-GSB-40", "GSB / wet mix aggregate 40 mm down", 1080.0, 4.2, "2517", ["gsb", "gsb material", "wet mix", "sub base aggregate", "जीएसबी", "जीएसबी मटेरियल", "वेट मिक्स"]),
         ("FILL-MURUM", "Murum (red soil fill)", 640.0, 4.3, "2517", ["murum", "murrum", "red murum", "filling soil", "मुरूम", "मुरुम", "लाल मुरूम", "भराव माती"]))
 for sku, name, per_t, dens, hsn, al in BULK:
     add(sku, name, "brass", 0.05, hsn, round(per_t * dens, 2), "A", al,

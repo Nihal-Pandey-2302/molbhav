@@ -74,3 +74,15 @@ def test_cast_members_never_break_their_floor_and_concede(tmp_path, monkeypatch)
         m = sim.reply(out(sid), "2026-12-14T10:00:00+05:30")
         assert m.kind != "voice"
         assert m.thread_id == f"T-{sid}"
+
+
+def test_cast_prices_sit_inside_the_public_pune_december_range(tmp_path, monkeypatch):
+    """FW12: TMT 12 mm quotes between the Pune trade-band floor (Rs 54,400/t, Tata nexarc 3 Dec 2026) and
+    the top of the retail range (Rs 64/kg, same page), ex-GST."""
+    from molbhav.sim import Supplier
+    from molbhav.world.cast import apply
+
+    for sid in CASTS["finals"]["members"]:
+        s = Supplier.from_world(sid, "TMT-12-FE500D")
+        apply("finals", sid, s)
+        assert 54400 <= s.floor <= s.opening <= 64000, (sid, s.floor, s.opening)

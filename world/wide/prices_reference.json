@@ -392,17 +392,17 @@
     "source": "A"
   },
   "SAND-PLASTER": {
-    "mid_ex_gst": 8325.0,
+    "mid_ex_gst": 10800.0,
     "unit": "brass",
     "source": "A",
-    "_per_tonne": 1850.0,
+    "_per_tonne": 2400.0,
     "_tonne_per_brass": 4.5
   },
   "AGG-GSB-40": {
-    "mid_ex_gst": 3696.0,
+    "mid_ex_gst": 4536.0,
     "unit": "brass",
     "source": "A",
-    "_per_tonne": 880.0,
+    "_per_tonne": 1080.0,
     "_tonne_per_brass": 4.2
   },
   "FILL-MURUM": {

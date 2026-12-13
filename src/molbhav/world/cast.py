@@ -14,6 +14,9 @@ from __future__ import annotations
 CASTS: dict = {
     "finals": {
         "sku": "TMT-12-FE500D",
+        # Pune trade band for TMT in December 2026 starts at Rs 54,400 a tonne, ex-GST (Tata nexarc, 3 Dec 2026;
+        # world/SOURCES.md FW12): no cast supplier goes below it, whatever the base world's hidden floor says.
+        "floor_min_ex_gst": 54400,
         "members": {
             "S01": {"shows": "plain, gives ground",
                     "what": "Hinglish text; opens high, concedes in small steps, answers GST and freight when asked.",
@@ -47,5 +50,9 @@ def apply(cast: str | dict, supplier_id: str, sup) -> bool:
         return False
     for k, v in m["set"].items():
         setattr(sup, k, v)
+    fmin = spec.get("floor_min_ex_gst")
+    if fmin and sup.unit == "tonne":
+        sup.floor = max(sup.floor, float(fmin))
+        sup.opening = max(sup.opening, sup.floor)
     sup.mix = None  # a cast member's format is fixed
     return True
