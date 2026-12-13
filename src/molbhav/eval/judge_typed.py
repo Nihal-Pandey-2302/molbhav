@@ -239,6 +239,15 @@ def run(
     from molbhav.agent.live.worker import live_env
 
     live_env("judge-typed")
+    import os
+
+    for k, v in {
+        "MOLBHAV_INTENT_MODEL": "serverless-chat",
+        "MOLBHAV_GUARD_MODEL": "serverless-chat",
+        "MOLBHAV_PDF_OCR": "on",
+        "MOLBHAV_SIE_MODE": "live",
+    }.items():  # what `--config live` sets
+        os.environ.setdefault(k, v)
     plan = planmod.build(
         fuzz.request(settings),
         {**planmod.merge_settings(settings), "engine": (settings or {}).get("engine", "real")},
