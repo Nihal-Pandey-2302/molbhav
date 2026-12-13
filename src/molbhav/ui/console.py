@@ -126,6 +126,25 @@ def demo_cast(world: Path | None = None) -> dict | None:
             "members": {sid: m.get("shows", "") for sid, m in (c.get("members") or {}).items()}}
 
 
+ADVISOR = ROOT / "bench" / "results" / "sie-advisor-panel" / "models.json"  # sie's file (FH32)
+
+
+def advisor_models(path: Path | None = None) -> dict | None:
+    """'Models, chosen with SIE': per task, SIE's advisor pick, ours, what we measured and the evidence paths, as sie
+    wrote them (`uv run python -m molbhav.sie.advisor_panel`). None when the file is missing or unreadable."""
+    try:
+        d = json.loads((path or ADVISOR).read_text())
+    except (OSError, ValueError):
+        return None
+    rows = [r for r in d.get("rows") or [] if isinstance(r, dict) and r.get("task")]
+    if not rows:
+        return None
+    src = path or ADVISOR
+    return {"generated": d.get("generated"), "file": str(src.relative_to(ROOT)) if src.is_relative_to(ROOT) else src.name,
+            "rows": [{k: r.get(k) for k in ("task", "used_for", "sie_best", "sie_fast", "basis", "ours", "status",
+                                            "measured", "evidence")} for r in rows]}
+
+
 def config(world: Path | None = None) -> dict:
     world = world_dir() if world is None else world
     buyer = _load(world / "buyer.json", {})
@@ -142,7 +161,7 @@ def config(world: Path | None = None) -> dict:
             "sellers": sellers_by_sku([i["sku"] for i in cat]),
             "ask": bool(_memory_module() is not None and hasattr(_memory_module(), "MemoryIndex")),
             "cast": demo_cast(world),
-            "settings": get_settings(), "examples": EXAMPLES, "voice": voice_available(),
+            "settings": get_settings(), "examples": EXAMPLES, "voice": voice_available(), "models": advisor_models(),
             "recent": [{"date": o["date"], "supplier": o["supplier"], "lines": o["lines"], "total": o["total"]}
                        for o in purchases(world)["orders"][:3]]}
 
