@@ -60,6 +60,8 @@ main{flex:1;min-height:0}.screen{display:none}.screen.on{display:block}
 .threadbox{background:#EFEADF;border:1px solid var(--line);border-radius:var(--r2);padding:var(--s4);min-height:240px}
 .needs .q{font-size:var(--t-m);font-weight:600}.needs .acts{display:flex;gap:var(--s2);margin-left:auto;flex-wrap:wrap}.needs .acts.even{flex-direction:column;flex-wrap:nowrap;flex-shrink:0}.needs .acts.even .btn{white-space:nowrap;width:100%}
 .po{display:grid;grid-template-columns:auto 1fr auto;gap:var(--s2) var(--s5);align-items:center;width:100%}
+.withdrawn .po .acts{display:flex;gap:var(--s2);align-items:center;margin-left:auto}.withdrawn .hero,.withdrawn .money{color:var(--ink-2);text-decoration:line-through;text-decoration-thickness:2px}
+.needs .qnext{margin-top:4px}.sysline.walk{font-weight:600;color:var(--ink)}#walkbar .small{flex:1}
 .po .facts{display:flex;flex-direction:column;gap:2px}.po .why{grid-column:1/-1;font-size:var(--t-s);color:var(--ink-2)}
 .feed{display:flex;flex-direction:column;height:100%}.feed header{padding:var(--s4);border-bottom:1px solid var(--line)}
 .feed ol{list-style:none;margin:0;padding:var(--s3) var(--s4);display:flex;flex-direction:column;gap:var(--s2);overflow:auto}
@@ -93,7 +95,7 @@ button.sie{border:0;cursor:pointer;font-family:inherit}button.sie:hover{box-shad
 .setgrid .help{font-size:var(--t-xs);color:var(--ink-2);margin-top:var(--s1)}
 @media (max-width:1100px){.req{grid-template-columns:1fr}.neg{grid-template-columns:1fr;height:auto}.drawer.feed{border-left:0;border-top:1px solid var(--line)}}
 @media (max-width:700px){.appbar{height:auto;flex-wrap:wrap;gap:0 var(--s3);padding:var(--s2) var(--s3) 0}.brand{width:100%;padding:var(--s1) 0}.tabs{display:none}#navsel{display:inline-block;width:auto;min-height:40px;margin:var(--s2) 0}
- .appbar .state{display:none}.wrap,.negmain{padding:var(--s3)}.po{grid-template-columns:1fr}.po .acts{margin-left:0}.po .acts .btn{flex:1}.banner{flex-wrap:wrap}.needs .acts{margin-left:0}.needs .acts.even{width:100%}.needs .acts.even .btn{white-space:normal}
+ .appbar .state{display:none}.withdrawn .po .acts{margin-left:0}.wrap,.negmain{padding:var(--s3)}.po{grid-template-columns:1fr}.po .acts{margin-left:0}.po .acts .btn{flex:1}.banner{flex-wrap:wrap}.needs .acts{margin-left:0}.needs .acts.even{width:100%}.needs .acts.even .btn{white-space:normal}
  .statusline .meters{margin-left:0}.runpick{width:100%;display:flex;flex-wrap:wrap;gap:var(--s2)}.runpick select{flex:1 1 100%;order:-1}.runpick .btn{white-space:nowrap;flex:1}.bubble{max-width:92%}.limits,.setgrid{grid-template-columns:1fr}.money.hero{font-size:var(--t-xl)}
  .bicon{display:none}.bubble .sie,.bubble .badge{white-space:normal;max-width:100%;text-align:left}#ownerform{flex-wrap:wrap}#ownerform .input{flex:1 1 100%}#ownerform .btn{flex:1}
  body.haspo{padding-bottom:96px}}
@@ -171,7 +173,7 @@ mark.ev{background:var(--indigo-bg,#e8e9fb);color:inherit;border-bottom:2px soli
   <section aria-label="Offers"><div class="eyebrow" style="margin-bottom:var(--s2)">Offers, ranked by landed cost per unit (GST, freight and terms included, computed in code)</div><div class="strip" id="strip"></div></section>
   <section aria-label="Conversation"><div class="threadhead" style="margin-bottom:var(--s2)"><h3 id="threadtitle">Conversation</h3><span class="small muted">Click a supplier card above to switch.</span></div>
    <div class="threadbox"><div class="chat" id="chat"></div></div>
-   <div id="ownerbar" style="display:none;margin-top:var(--s2)"><form id="ownerform" style="display:flex;gap:var(--s2)"><input class="input" id="ownertext" placeholder="Write to this supplier in your own words (checked like any message)"><button class="btn primary">Send</button><button type="button" class="btn danger" id="stopthread">Stop this supplier</button></form>
+   <div id="ownerbar" style="display:none;margin-top:var(--s2)"><div id="walkbar" style="display:none;gap:var(--s3);align-items:center;flex-wrap:wrap"></div><form id="ownerform" style="display:flex;gap:var(--s2)"><input class="input" id="ownertext" placeholder="Write to this supplier in your own words (checked like any message)"><button class="btn primary">Send</button><button type="button" class="btn danger" id="stopthread">Stop this supplier</button></form>
    <div class="small muted" id="ownermsg" style="margin-top:4px"></div></div></section>
  </div>
  <aside class="drawer feed" aria-label="SIE activity"><header><div class="eyebrow">Superlinked SIE at work</div><div class="small muted" id="siesrc">Every model call this run made, newest first.</div></header><ol id="sielist"></ol></aside>
@@ -310,7 +312,7 @@ $('#micbtn').onclick=async()=>{if(rec){rec.stop();return}
   rec.start();$('#micbtn').textContent='⏹ Stop and send'}catch(err){$('#micmsg').textContent='The microphone is not available in this browser.'}};
 
 // ---------------------------------------------------------------- negotiation
-const TSTATE={enquired:['wait','⏳ Waiting'],stopped_by_owner:['wait','■ Stopped by you'],deal_ready:['green','✓ Deal ready'],accepted:['green','✓ Accepted'],countered:['wait','⇄ Countered'],asked:['saffron','? Asked'],held:['red','■ Held by a rule'],declined:['red','✕ Declined'],
+const TSTATE={walked:['red','↩ Walked away'],enquired:['wait','⏳ Waiting'],stopped_by_owner:['wait','■ Stopped by you'],deal_ready:['green','✓ Deal ready'],accepted:['green','✓ Accepted'],countered:['wait','⇄ Countered'],asked:['saffron','? Asked'],held:['red','■ Held by a rule'],declined:['red','✕ Declined'],
  handed_to_owner:['saffron','! Needs you'],standby:['wait','… On standby'],quoted:['wait','• Quoted'],'enquiry sent':['wait','⏳ Waiting']};
 const tstate0=(s)=>TSTATE[s]||['wait','• '+(s||'waiting').replace(/_/g,' ')];
 // after the owner approves one purchase, that supplier is "Bought" and the other deal-ready threads are "Not chosen" (agent's card rule)
@@ -354,22 +356,34 @@ function titleLine(live,s){const r=VIEW&&VIEW.story&&VIEW.story.request;const wo
  $('#negstate').replaceChildren(words)}
 const qopts=(q)=>Array.isArray(q.options)?q.options:[];const qfacts=(q)=>(!Array.isArray(q.options)&&q.options&&q.options.facts)||null;
 function qText(q){const hf=qfacts(q);if(q.kind==='confirm_rate'&&hf&&hf.amount!=null)return SUPN(hf.supplier_id)+' quoted '+rup(hf.amount)+' a '+(hf.unit||'unit')+(hf.landed_per_unit!=null?' ('+rup(hf.landed_per_unit)+' a '+((SESSION&&SESSION.request&&SESSION.request.unit)||'unit')+(hf.lower_bound?' + freight at actual)':' delivered)'):'')+'. Is that the rate you expected?';if(q.kind==='hold_decision'&&hf)return SUPN(hf.supplier_id)+': '+String(hf.reason||q.text||'').replace(/:\s*owner decides$/,'').replace(/\b(S\d{2})\b/g,(id)=>SUPN(id))+'. Nothing more goes to them until you choose.';
+ if(q.kind==='walk_last_price'&&hf&&hf.landed_per_unit!=null)return SWN(hf)+' walked away, but their last price, '+rup(hf.landed_per_unit)+' a '+(hf.unit||'unit')+(hf.lower_bound?' + freight at actual':' delivered')+', is inside your walk-away of '+rup(hf.walk_away)+'. Accept it anyway?';
  if(q.kind==='switch_offer'&&hf&&hf.current&&hf.cheaper){const u=hf.cheaper.unit||(SESSION&&SESSION.request&&SESSION.request.unit)||'unit';const lbCur=hf.current.lower_bound!=null?!!hf.current.lower_bound:((VIEW&&VIEW.inbox||[]).find(i=>i.kind==='po'&&i.po&&i.po.po_id===hf.current.po_id)||{po:{lines:[]}}).po.lines.some(x=>x.lower_bound);
   const DLV=(lb)=>lb?' + freight at actual':' delivered';
   return 'A cheaper offer just arrived from '+SWN(hf.cheaper)+': '+rup(hf.cheaper.landed_per_unit)+' a '+u+DLV(!!hf.cheaper.lower_bound)+(hf.saving_per_unit!=null?', '+rup(hf.saving_per_unit)+' a '+u+' less':'')+'. Your order to '+SWN(hf.current)+' ('+rup(hf.current.landed_per_unit)+' a '+u+(lbCur?' + freight at actual':'')+', '+rup(hf.current.total)+(lbCur?' + freight':'')+' in all) is still waiting for you. Keep it, or switch to the cheaper one?'}
  const f=qopts(q).find(o=>o&&typeof o==='object'&&o.supplier_id)||q.fields||null;
  if(f&&q.kind==='confirm_rate'&&f.amount!=null)return SUPN(f.supplier_id)+' quoted '+rup(f.amount)+' a '+(f.unit||'unit')+(f.landed!=null?' ('+rup(f.landed)+(f.lower_bound?' + freight at actual)':' delivered)'):'')+'. Is that the rate you expected?';
  if(f&&f.text)return f.text;return String(q.text||'').replace(/\b(S\d{2})\b/g,(id)=>SUPN(id))}
-const EVEN={switch_offer:1};  // choices the code must not lean on: equal buttons
+const EVEN={switch_offer:1,walk_last_price:1};  // choices between two money outcomes: equal buttons, the code does not lean
+// one line under every owner question: what the choice does next (each from the agent's own rule)
+const QNEXT={walk_last_price:'Accepting raises an order; nothing is sent to them until you approve it.',switch_offer:'Switching withdraws the waiting order before anything is sent.',confirm_rate:'No keeps this rate out of the comparison and asks them again.',hold_decision:'Nothing more goes to them until you choose.'};
+const POSS=(n)=>/s$/i.test(n||'')?n+'’':n+'’s';  // Shree Ganesh Steel Traders’ last price
 const SWN=(x)=>x.supplier_id?SUPN(x.supplier_id):(x.supplier||'');
 const QLABEL=(q,hf,id)=>q.kind==='switch_offer'&&hf.current&&hf.cheaper?(id==='keep'?'Keep '+SWN(hf.current):id==='switch'?'Switch to '+SWN(hf.cheaper):id):id;
 // after the owner chose: what happened, in words (the answer is the owner's; the rest follows from the agent's rule)
-function qDone(q){const hf=qfacts(q);if(q.kind!=='switch_offer'||!hf||!hf.current||!hf.cheaper)return null;
+function qDone(q){const hf=qfacts(q);if(q.kind==='walk_last_price'&&hf)return walkDone(q,hf);if(q.kind!=='switch_offer'||!hf||!hf.current||!hf.cheaper)return null;
  const sw=String(q.answer)==='switch';return el('div',{class:'banner info',role:'status'},sw?'⇄ ':'✓ ',el('div',{},el('b',{},sw?'You switched to '+SWN(hf.cheaper)+'. ':'You kept the order with '+SWN(hf.current)+'. '),
   sw?'The order to '+SWN(hf.current)+' was withdrawn before approval, so nothing was sent to them. An order to '+SWN(hf.cheaper)+' was raised instead.':'The cheaper offer from '+SWN(hf.cheaper)+' ('+rup(hf.cheaper.landed_per_unit)+' a '+(hf.cheaper.unit||'unit')+') was not taken.'))}
-function qBanner(q){const hf=qfacts(q);const opts=hf&&(hf.choices||[]).length?hf.choices.map(c=>typeof c==='string'?{id:c}:c).map(c=>({id:c.id,label:(q.kind==='switch_offer'&&QLABEL(q,hf,c.id)!==c.id?QLABEL(q,hf,c.id):c.label||QLABEL(q,hf,c.id))})):q.kind==='confirm_rate'?[{id:'yes',label:'Yes, that\'s right'},{id:'no',label:'No, ask them again'}]:qopts(q).filter(o=>typeof o==='string').map(o=>({id:o,label:o}));
- return el('div',{class:'banner needs'},el('span',{class:'bicon',style:'font-size:24px'},'!'),el('div',{},el('div',{class:'eyebrow'},'Molbhav needs you'),el('div',{class:'q'},qText(q))),
+function walkDone(q,hf){const acc=String(q.answer).startsWith('accept');const later=(VIEW&&VIEW.inbox||[]).find(i=>i.kind==='po'&&i.po&&i.po.supplier_id===hf.supplier_id&&i.status!=='withdrawn');
+ return el('div',{class:'banner info',role:'status'},acc?'✓ ':'■ ',el('div',{},el('b',{},acc?'You accepted '+POSS(SWN(hf))+' last price. ':'You left it. '),acc?(later?(later.decision?'':'The order waits for your approval.'):'No new order has come up yet.'):'Nothing more is sent to '+SWN(hf)+'.'))}
+function qBanner(q){const hf=qfacts(q);const opts=hf&&(hf.choices||[]).length?hf.choices.map(c=>typeof c==='string'?{id:c}:c).map(c=>({id:c.id,label:(q.kind==='walk_last_price'&&c.id==='accept'?'Accept '+POSS(SWN(hf))+' last price':q.kind==='switch_offer'&&QLABEL(q,hf,c.id)!==c.id?QLABEL(q,hf,c.id):c.label||QLABEL(q,hf,c.id))})):q.kind==='confirm_rate'?[{id:'yes',label:'Yes, that\'s right'},{id:'no',label:'No, ask them again'}]:qopts(q).filter(o=>typeof o==='string').map(o=>({id:o,label:o}));
+ return el('div',{class:'banner needs'},el('span',{class:'bicon',style:'font-size:24px'},'!'),el('div',{},el('div',{class:'eyebrow'},'Molbhav needs you'),el('div',{class:'q'},qText(q)),QNEXT[q.kind]&&!qText(q).endsWith(QNEXT[q.kind])?el('div',{class:'small muted qnext'},QNEXT[q.kind]):null),
   el('div',{class:'acts'+(EVEN[q.kind]?' even':'')},...(opts.length?opts:[{id:'OK',label:'OK'}]).map((o,i)=>el('button',{class:'btn '+(EVEN[q.kind]||i?'secondary':'primary'),onclick:async()=>{await api('/api/console/answer',{run:RUN,id:q.id,answer:o.id});toast('Answer sent: '+o.label);poll()}},o.label))))}
+function withdrawnCard(po){const by=po.withdrawn&&po.withdrawn.by==='supplier'?'supplier':'owner';
+ return el('div',{class:'banner info withdrawn'},el('div',{class:'po'},
+  el('div',{},el('div',{class:'eyebrow'},'Order withdrawn before approval'),money(po.po.total,null,'hero')),
+  el('div',{class:'facts'},el('b',{},SUPN(po.po.supplier_id)),...(po.po.lines||[]).map(ln=>el('span',{class:'small'},(ln.qty??'')+' '+(ln.unit||'')+' of '+ITEM(ln.sku)))),
+  el('div',{class:'acts'},el('button',{class:'btn primary big',disabled:true,title:'This order was withdrawn: there is nothing to approve.'},'✓ Approve'),el('span',{class:'small muted'},'Nothing to approve')),
+  el('div',{class:'why'},el('b',{},by==='supplier'?SUPN(po.po.supplier_id)+' walked away before you approved, so nothing was sent to them.':'You stopped '+SUPN(po.po.supplier_id)+' before approving, so nothing was sent to them.'))))}
 const dead=()=>!!(SESSION&&SESSION.status==='error');
 function render(v,openQs){OPENQS=openQs;
  // needs you: an owner question, or a purchase order waiting for approval
@@ -384,11 +398,11 @@ function render(v,openQs){OPENQS=openQs;
    :el('div',{class:'acts'},el('button',{class:'btn primary big',onclick:()=>decide(po,'approve')},'✓ Approve'),el('button',{class:'btn danger',onclick:()=>decide(po,'reject')},'✕ Reject')),
   el('div',{class:'why'},el('b',{},st.why||''),st.bargain?el('div',{},st.bargain):null))))}
  // only the current state sits at the top: what needs the owner now, else the latest outcome; older outcomes stay in the threads
+ const lastPo=[...v.inbox].reverse().find(i=>i.kind==='po');if(lastPo&&lastPo.status==='withdrawn')needs.push(withdrawnCard(lastPo));
  const appr=v.inbox.filter(i=>i.kind==='po'&&i.decision==='approve');
  if(!needs.length&&v.basket&&appr.length>1)needs.push(el('div',{class:'banner done'},'✓ ',el('div',{},el('b',{},'Approved '+appr.length+' orders. '),appr.map(a=>SUPN(a.po.supplier_id)+' '+rup(a.po.total)).join(' + ')+' = '+rup(appr.reduce((x,a)=>x+(a.po.total||0),0))+'.')));
  if(!needs.length){const last=[...v.inbox].reverse().find(i=>i.kind==='po'&&(i.decision||i.status==='withdrawn'));
-  if(last&&last.status==='withdrawn')needs.push(el('div',{class:'banner info'},'■ ',el('div',{},el('b',{},'Order to '+SUPN(last.po.supplier_id)+' withdrawn. '),'You stopped this supplier before approving, so nothing was sent to them.')));
-  else if(last)needs.push(el('div',{class:'banner '+(last.decision==='approve'?'done':'blocked')},last.decision==='approve'?'✓ ':'✕ ',el('div',{},el('b',{},last.decision==='approve'?'Approved. ':'Rejected. '),(last.decision==='approve'?'The acceptance goes to ':'Nothing is sent to ')+SUPN(last.po.supplier_id)+'.',
+  if(last&&last.status!=='withdrawn')needs.push(el('div',{class:'banner '+(last.decision==='approve'?'done':'blocked')},last.decision==='approve'?'✓ ':'✕ ',el('div',{},el('b',{},last.decision==='approve'?'Approved. ':'Rejected. '),(last.decision==='approve'?'The acceptance goes to ':'Nothing is sent to ')+SUPN(last.po.supplier_id)+'.',
    last.document&&!STATIC?el('a',{href:'/media?path='+encodeURIComponent(last.document.path),target:'_blank',class:'small',style:'margin-left:8px'},'Open the purchase order ↗'):null)))}
  const sm=v.owner_summary;const doc=(p)=>p&&!STATIC?el('a',{href:'/media?path='+encodeURIComponent(p),target:'_blank',class:'small'},'Purchase order ↗'):null;
  if(sm&&!needs.some(n=>n.classList.contains('needs'))){if((sm.lines||[]).length)needs.push(el('div',{class:'card summary'},el('div',{class:'eyebrow'},'What happened'),el('ul',{},...sm.lines.map(x=>el('li',{},x)))));
@@ -421,11 +435,12 @@ function render(v,openQs){OPENQS=openQs;
  if(!SEL||!v.threads.some(t=>t.supplier_id===SEL)||(v.basket&&!v.threads.some(t=>t.thread_id===SELT))){const last=[...v.threads].sort((a,b)=>(b.messages.at(-1)?.ts||'').localeCompare(a.messages.at(-1)?.ts||''))[0];SEL=last?.supplier_id;SELT=last?.thread_id}
  const th=v.basket?v.threads.find(t=>t.thread_id===SELT):v.threads.find(t=>t.supplier_id===SEL);$('#threadtitle').textContent=th?'Conversation with '+SUPN(SEL)+(v.basket&&th.item?' about '+ITEM(th.item):''):'Conversation';if(th)$('#ownertext').placeholder='Write to '+SUPN(SEL)+' in your own words (checked like any message)';if(th){const[tone,w]=tstate(th.status,th.supplier_id,th.item);$('#threadtitle').append(' ',el('span',{class:'badge '+tone,style:'vertical-align:middle'},w))}
  const blocked=(v.blocked||[]).filter(b=>th&&(b.thread_id===th.thread_id));
- $('#chat').replaceChildren(...(th?[...th.messages.map(bubble),...blocked.map(b=>el('div',{class:'bubble blocked'},el('div',{},'✕ Draft stopped before sending'),el('div',{class:'small'},(b.claims||[]).map(c=>c.text).join('; ')))),...(th.decisions||[]).slice(-1).map(d=>el('div',{class:'sysline'},'Decision: '+d.action.replace(/_/g,' ')+' — '+d.reason)),
+ $('#chat').replaceChildren(...(th?[...th.messages.map(bubble),...(th.walked?[el('div',{class:'sysline walk'},'↩ '+th.walked.text)]:[]),...blocked.map(b=>el('div',{class:'bubble blocked'},el('div',{},'✕ Draft stopped before sending'),el('div',{class:'small'},(b.claims||[]).map(c=>c.text).join('; ')))),...(th.decisions||[]).slice(-1).map(d=>el('div',{class:'sysline'},'Decision: '+d.action.replace(/_/g,' ')+' — '+d.reason)),
   ...ACTIONS.filter(a=>a.supplier_id===SEL||a.kind==='set_limit').map(a=>{const res=a.result_text==null?null:(a.result_ok===false?'✕ ':'✓ ')+a.result_text;
    if(a.kind==='message')return el('div',{class:'bubble us',style:'border-style:dashed'},el('div',{class:'small',style:'font-weight:700;color:var(--green-ink)'},'You, in your own words'),el('div',{},a.body.text),el('div',{class:'meta'},res?el('span',{class:'badge '+(a.result_ok===false?'red':'green')},a.result_ok===false?'✕ Not sent: '+a.result_text:'✓ '+a.result_text):el('span',{class:'badge wait'},'⏳ The agent checks it before sending')));
    const what=a.kind==='stop_thread'?'You stopped this supplier':a.kind==='resume_thread'?'You resumed this supplier':'You changed '+(LIMNAME[a.body.key]||a.body.key.replace(/_/g,' '))+' to '+(a.body.value??'no limit');
    return el('div',{class:'sysline'+(a.result_ok===false?' flag':'')},what+' · '+(res||'applying…'))})]:[el('div',{class:'empty'},'Pick a supplier above.')]));
+ const wk=!!(th&&th.walked);$('#ownerform').style.display=wk?'none':'flex';$('#walkbar').replaceChildren(...(wk?[el('span',{class:'small'},'This thread is closed: you cannot write to '+SUPN(SEL)+' until you reopen it.'),el('button',{class:'btn secondary',type:'button',onclick:()=>{if(confirm('Reopen '+SUPN(SEL)+'? The agent reads their next message again.'))act('resume_thread',{},SEL)}},'Reopen this supplier')]:[]));$('#walkbar').style.display=wk?'flex':'none';
  $('#stopthread').textContent=stoppedSel()?'Resume this supplier':'Stop this supplier';$('#stopthread').className='btn '+(stoppedSel()?'secondary':'danger');
  workStrip();const box=$('#chat').parentElement;box.scrollTop=box.scrollHeight}
 // FH22: while the agent works on a reply, the thread lists each SIE step as its call returns (from the session's

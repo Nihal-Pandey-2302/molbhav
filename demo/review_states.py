@@ -30,7 +30,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "demo"))
 from record_all import Cdp
 
-SUFFIX = {"plnb": "0p13", "hero": "0h12", "work": "0f10", "evid": "0e09", "swch": "0c07", "swdn": "0c08", "bask": "0b06", "live": "0a01", "hold": "0b02", "erro": "0e03", "done": "0d04", "appr": "0a05"}
+SUFFIX = {"wq": "0w14", "wacc": "0w15", "wlv": "0w16", "plnb": "0p13", "hero": "0h12", "work": "0f10", "evid": "0e09", "swch": "0c07", "swdn": "0c08", "bask": "0b06", "live": "0a01", "hold": "0b02", "erro": "0e03", "done": "0d04", "appr": "0a05"}
 SIZES = [(1920, 1080), (1280, 720), (390, 844)]
 MAX_H = 3  # a full-page shot is cut at this many viewport heights
 # the deepest visible elements whose right edge passes the viewport (not inside a scrolling box)
@@ -221,6 +221,19 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         c.execute("update sessions set status='running', phase='reading'")
         c.commit()
         c.close()
+    def walk_open(answered: bool):  # FH30: world's FW29 runs, as they stood while the owner was being asked
+        def edit(c):
+            c.execute("update sessions set status=?, phase=?, since=?, error=null",
+                      ("running" if answered else "waiting_owner", "waiting_supplier" if answered else "approval", now))
+            c.execute("delete from approvals")  # world's check pressed Approve on the withdrawn card afterwards
+            c.execute("delete from events where kind='session_summary'")
+        return edit
+
+    walks = {k: next(iter((REPO / "world/cache" / f"walk-pending-{k}" / "live").glob("live-*")), None)
+             for k in ("real", "accept", "leave")}
+    wq_run = _session(walks["real"], live, "wq", walk_open(False)) if walks["real"] else None
+    wacc_run = _session(walks["accept"], live, "wacc", walk_open(True)) if walks["accept"] else None
+    wlv_run = _session(walks["leave"], live, "wlv", walk_open(True)) if walks["leave"] else None
     r9 = next(iter(sessions.glob("run9/live-*")), None)  # the deck's and the README's run
     hero_run = _session(r9, live, "hero") if r9 else None
     r8 = next(iter(sessions.glob("run8/live-*")), None)
@@ -265,6 +278,12 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
             + "".join(f"setTimeout(()=>{KEY.format('ArrowRight')},{2200 + 300 * k});" for k in range(3))),
            ("replay-back", neg + plnb_run, "show('neg');setTimeout(()=>" + KEY.format("r") + ",1200);setTimeout(()=>"
             + KEY.format("r") + ",2000)")] if plnb_run else []),
+        *([("walk-question", neg + wq_run, "show('neg')"),
+           ("walk-thread", neg + wq_run, "show('neg');setTimeout(()=>{" + pick.format("Shree Ganesh")
+            + ";setTimeout(()=>document.querySelector('.sysline.walk')?.scrollIntoView({block:'center'}),600)},1200)")]
+          if wq_run else []),
+        *([("walk-accepted", neg + wacc_run, "show('neg')")] if wacc_run else []),
+        *([("walk-left", neg + wlv_run, "show('neg')")] if wlv_run else []),
         ("neg-error", neg + err_run, "show('neg')"),
         ("neg-done-withdrawn", neg + done_run, "show('neg')"),
         ("neg-done-stopped-thread", neg + done_run, "show('neg');" + pick.format("Jagdamba")),

@@ -223,10 +223,17 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
             w = ex["why"].get(m.get("out_id") or "")
             if w:
                 m["why"] = w
+    for t in out["threads"]:  # a walk stands until the owner reopens the thread
+        w = ex["walks"].get(t["thread_id"])
+        if w and not ex["resumed"].get(t["thread_id"], "") > w["ts"]:
+            t["walked"] = w
     for it in inbox:
         doc = ex["docs"].get(it["ref"])
         if doc:
             it["document"] = doc
+        wd = ex["withdrawn"].get(it["ref"])
+        if wd and it.get("status") == "withdrawn":
+            it["withdrawn"] = wd | {"by": "owner" if "owner" in wd["reason"] else "supplier"}
     out["story"] = story(out, req, buyer, catalogue, run_dir)
     return out
 
@@ -235,10 +242,11 @@ def _live_extras(c: sqlite3.Connection, run_dir: Path | None) -> dict:
     """Agent outputs carried only in a live session's events: outage notices (FA23), the owner summary at the
     end (FA20), the purchase-order document written on approval (FA19) and the "why this price" record of each
     counter or accept (FA22), tied to the message that decision sent (the next message_out on that thread)."""
-    out: dict = {"notices": [], "summary": None, "docs": {}, "why": {}}
+    out: dict = {"notices": [], "summary": None, "docs": {}, "why": {}, "walks": {}, "withdrawn": {}, "resumed": {}}
     try:
         rows = c.execute("select ts, kind, thread_id, ref, body from events where kind in "
-                         "('notice','session_summary','po_document','decision','message_out') order by id").fetchall()
+                         "('notice','session_summary','po_document','decision','message_out','supplier_walked',"
+                         "'thread_resumed') order by id").fetchall()
     except sqlite3.OperationalError:
         return out
     pending: dict[str, dict] = {}
@@ -251,6 +259,13 @@ def _live_extras(c: sqlite3.Connection, run_dir: Path | None) -> dict:
         elif kind == "po_document" and run_dir is not None:
             html = Path(run_dir) / (b.get("html") or "po.html")
             out["docs"][ref] = {"path": str(html), "total_words": b.get("total_words"), "total": b.get("total")}
+        elif kind == "supplier_walked":  # FA26: the supplier ended the thread; the agent's own line for the owner
+            out["walks"][tid or b.get("thread_id") or ""] = {"ts": ts, "text": b.get("text") or "",
+                                                              "kind": b.get("kind") or "walked"}
+        elif kind == "thread_resumed":
+            out["resumed"][tid or ""] = ts
+        elif kind == "decision" and b.get("action") == "po_withdrawn" and ref:
+            out["withdrawn"][ref] = {"ts": ts, "reason": b.get("reason") or ""}
         elif kind == "decision" and b.get("why"):
             pending[tid or b.get("thread_id") or ""] = b["why"]
         elif kind == "message_out" and (tid or b.get("thread_id")) in pending:
