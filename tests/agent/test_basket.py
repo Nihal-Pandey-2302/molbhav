@@ -1,0 +1,87 @@
+import json
+import sqlite3
+import threading
+import time
+
+from molbhav.agent import history
+from molbhav.agent.live import start
+from molbhav.store import Store
+from molbhav.ui import data
+
+# the stub supplier only talks about TMT-12, so the two lines are the same item in two quantities;
+# the real two-item run (steel + cement) is in the evidence notes of FA12
+REQ = {"items": [{"sku": "TMT-12-FE500D", "qty": 2, "unit": "tonne",
+                  "limits": {"target": 64200, "walk_away": 68800}},
+                 {"sku": "TMT-12-FE500D", "qty": 3, "unit": "tonne",
+                  "limits": {"target": 64200, "walk_away": 68800}}],
+       "need_by": "2026-12-18", "site": "Hadapsar site", "suppliers": {"S01": "sim", "S04": "sim"},
+       "settings": {"engine": "stub", "basket": True, "approve": "ask", "approval_timeout_s": 60}}
+
+
+def _decide(root, rid, decision, seen):
+    p = root / rid / "run.db"
+    for _ in range(400):
+        time.sleep(0.1)
+        if not p.exists():
+            continue
+        s = Store(p, rid, live=True)
+        ev = [e for e in s.events_since(0) if e["kind"] == "approval_needed"]
+        s.close()
+        if ev:
+            c = sqlite3.connect(str(p))
+            for e in ev:
+                data.decide(c, rid, e["body"]["po"]["po_id"], "po", decision, "t")
+                seen.append(e["body"])
+            c.close()
+            return
+
+
+def _run(tmp_path, monkeypatch, decision, rid):
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path))
+    seen: list = []
+    t = threading.Thread(target=_decide, args=(tmp_path, rid, decision, seen))
+    t.start()
+    start(REQ, tmp_path, rid, foreground=True)
+    t.join()
+    s = Store(tmp_path / rid / "run.db", rid, live=True)
+    ev, sess = s.events_since(0), s.session()
+    s.close()
+    return ev, sess, seen, json.loads((tmp_path / rid / "summary.json").read_text())
+
+
+def test_a_basket_gets_one_order_per_supplier_with_every_item_priced(tmp_path, monkeypatch):
+    ev, sess, seen, summ = _run(tmp_path, monkeypatch, "approve", "b1")
+    assert sess["status"] == "done" and len(summ["items"]) == 2
+    assert all(i["status"] == "done" for i in summ["items"])
+    # one card per chosen supplier, lines summed in code
+    sids = [b["po"]["supplier_id"] for b in seen]
+    assert len(sids) == len(set(sids)) and seen
+    for b in seen:
+        assert abs(b["po"]["total"] - sum(ln["landed_total"] for ln in b["po"]["lines"])) < 0.01
+    assert sum(len(b["po"]["lines"]) for b in seen) == 2 and sorted(
+        ln["qty"] for b in seen for ln in b["po"]["lines"]) == [2.0, 3.0]
+    # the children's accepts were released and the history has both items
+    sent = [e for e in ev if e["kind"] == "message_out" and e["body"]["purpose"] == "accept"
+            and e["body"]["status"] == "sent"]
+    assert {e["body"]["thread_id"].rsplit("-S", 1)[0] for e in sent} and len(sent) == 2
+    rows = history.list_purchases(10)
+    assert sorted(r["qty"] for r in rows if r["status"] == "approved") == [2.0, 3.0]
+    assert all(e["thread_id"].startswith("b1") for e in ev if e["thread_id"])
+    assert {e["body"].get("item") for e in ev if e["kind"] == "quote"} == {"TMT-12-FE500D"}
+
+
+def test_rejecting_a_basket_order_buys_nothing(tmp_path, monkeypatch):
+    ev, sess, seen, summ = _run(tmp_path, monkeypatch, "reject", "b2")
+    assert sess["status"] == "done" and history.list_purchases(10) == []
+    assert not [e for e in ev if e["kind"] == "message_out" and e["body"]["purpose"] == "accept"
+                and e["body"]["status"] == "sent"]
+    assert all(o["decision"] == "reject" for o in summ["orders"])
+
+
+def test_a_basket_with_a_human_supplier_is_refused(tmp_path):
+    req = {**REQ, "suppliers": {"S01": "human", "S04": "sim"}}
+    rid = start(req, tmp_path, "b3", foreground=True)
+    s = Store(tmp_path / rid / "run.db", rid, live=True)
+    sess = s.session()
+    s.close()
+    assert sess["status"] == "error" and "simulated" in sess["error"]

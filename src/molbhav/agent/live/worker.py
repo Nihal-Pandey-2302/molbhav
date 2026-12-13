@@ -65,7 +65,12 @@ def main(argv: list[str] | None = None) -> int:
         if not stub:
             (d / "worker.log").open("a").write(f"sie live.start failed: {exc}\n")
     try:
-        status = LiveSession(d, request).run()
+        if (request.get("settings") or {}).get("basket") and len(request.get("items") or []) >= 2:
+            from molbhav.agent.live.basket import BasketSession
+
+            status = BasketSession(d, request).run()
+        else:
+            status = LiveSession(d, request).run()
     finally:
         if not stub:
             sie_live.stop(d.name)
