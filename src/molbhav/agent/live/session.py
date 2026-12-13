@@ -16,7 +16,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import ClassVar
 
-from molbhav.agent.live import changes
+from molbhav.agent.live import changes, status_answer
 from molbhav.agent.live import plan as planmod
 from molbhav.agent.live.settings import limits_data, merge
 from molbhav.contracts import AuditEvent, InboundMessage, RunResult
@@ -1062,6 +1062,8 @@ class LiveSession:
                 return self._owner_done(r, True, f"{key}: {before} to {val}, from the next turn")
             if kind in changes.KINDS:  # FA38: the owner changes their mind
                 return changes.apply(self, r)
+            if kind == "message" and status_answer.is_status_question(str(body.get("text", ""))):
+                return self._owner_status(r, str(body.get("text", "")))  # FA38b: a question to us, not for them
             with self.lock:
                 th = self.state.threads.get(tid)
             if th is None:
@@ -1097,6 +1099,28 @@ class LiveSession:
             import traceback
             self.audit("owner_action_error", {"id": r["id"]}, traceback.format_exc()[-600:], "deny")
             self._owner_done(r, False, f"{type(exc).__name__}: {exc}")
+
+    def _owner_status(self, r: dict, text: str) -> None:
+        """FA38b: answer "why are you still talking to S03?" from the thread's records. Nothing goes to a supplier."""
+        with self.lock:
+            ths = list(self.state.threads.values())
+        sid = status_answer.supplier_in(text, [t.supplier_id for t in ths]) or r.get("supplier_id")
+        named = status_answer.SID.search(text)
+        if named and not status_answer.supplier_in(text, [t.supplier_id for t in ths]):
+            return self._owner_done(r, False, f"no supplier {named.group(0).upper()} in this run")
+        pick = [t for t in ths if t.supplier_id == sid] if sid else ths
+        if not pick:
+            return self._owner_done(r, False, f"no thread for {sid}")
+        parts = []
+        for t in pick:
+            ok, ans = status_answer.answer(self, t)
+            if not ok:
+                return self._owner_done(r, False, ans)
+            parts.append(ans)
+        reply = "\n".join(parts)
+        self.store.emit("owner_answer", f"{self.run_id}-{sid}" if sid else "", sid or "", str(r["id"]),
+                        {"question": text, "answer": reply, "by": "records"})
+        self._owner_done(r, True, reply, answer=True)
 
     def owner_text_problems(self, text: str, th) -> list[str]:
         """Numbers in the owner's own message must be ones the agent could say itself: the
