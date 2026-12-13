@@ -413,7 +413,8 @@ $('#playbtn').onclick=(e)=>{e.stopPropagation();document.querySelector('.pop')?.
  const ids=VIEW.threads.map(t=>t.supplier_id).sort((a,b)=>(modes[b]==='human')-(modes[a]==='human'));
  const pop=el('div',{class:'pop',role:'menu',style:'right:0;top:52px'},el('div',{class:'small muted',style:'padding:6px 12px'},'Opens a phone chat in a new tab. Answer as that supplier: text, a photo, a voice note or a PDF.'),
   ...ids.map(id=>el('a',{role:'menuitem',href:'/supplier?run='+encodeURIComponent(RUN)+'&supplier='+encodeURIComponent(id),target:'_blank',rel:'noopener'},el('b',{},SUPN(id)),el('span',{class:'badge '+(modes[id]==='human'?'green':'wait')},modes[id]==='human'?'Waiting for you':'Simulated'))),
-  ids.some(id=>modes[id]!=='human')?el('div',{class:'small muted',style:'padding:6px 12px;max-width:320px'},'For a simulated supplier, your message is used in place of the simulator\'s next reply.'):null);
+  ids.some(id=>modes[id]!=='human')?el('div',{class:'small muted',style:'padding:6px 12px;max-width:320px'},'For a simulated supplier, your message is used in place of the simulator\'s next reply.'):null,
+  el('a',{role:'menuitem',href:'#',onclick:(ev)=>{ev.preventDefault();judgeQR()}},el('b',{},'📱 Hand a judge a phone'),el('span',{class:'badge'},'QR code')));
  $('#playbtn').parentElement.append(pop);setTimeout(()=>document.addEventListener('click',()=>pop.remove(),{once:true}),0)};
 async function act(kind,body,sup){const r=await api('/api/console/owner_action',{run:RUN,kind,supplier:sup,body});$('#ownermsg').textContent=r.ok===false?r.error:'';if(r.ok!==false){toast(kind==='message'?'Sent to the agent: it checks and sends your words.':kind==='stop_thread'?'Stopping '+SUPN(sup)+'.':kind==='resume_thread'?'Resuming '+SUPN(sup)+'.':'Limit changed from the next turn.');LASTV='';poll()}return r}
 $('#ownerform').onsubmit=async(e)=>{e.preventDefault();const t=$('#ownertext').value.trim();if(!t||!SEL)return;const r=await act('message',{text:t},SEL);if(r.ok!==false)$('#ownertext').value=''};
@@ -426,6 +427,13 @@ $('#limitsbtn').onclick=(e)=>{e.stopPropagation();document.querySelector('.pop')
    el('button',{class:'btn secondary',onclick:()=>{const v=$('#lim-'+k).value;act('set_limit',{key:k,value:v===''?null:+v});pop.remove()}},'Set')))),el('div',{class:'small muted'},'Takes effect from the next turn and is logged.'));
  $('#limitsbtn').parentElement.append(pop);setTimeout(()=>document.addEventListener('click',()=>pop.remove(),{once:true}),0)};
 $('#stopbtn').onclick=async()=>{await api('/api/console/stop',{run:RUN});toast('Stopping after the current turn…');poll()};
+// FH10: one QR for every judge; each picks a free supplier persona on their own phone
+function judgeQR(){const url=location.origin+'/judge?run='+encodeURIComponent(RUN);const loop=/^(127\.|localhost$|\[::1\]$)/.test(location.hostname);
+ panel('Judges play the suppliers',el('h2',{style:'margin:var(--s2) 0'},'Scan to play a supplier'),
+  el('img',{src:'/api/qr?text='+encodeURIComponent(url),alt:'QR code for '+url,width:'260',height:'260',style:'display:block;margin:var(--s3) auto;border-radius:8px;border:1px solid var(--line)'}),
+  el('p',{class:'small',style:'word-break:break-all;text-align:center'},el('code',{},url)),
+  el('p',{class:'small muted'},'Each judge picks a supplier that is still free, reads that supplier\'s card (first quote, secret floor, habits) and chats with the agent from the phone. Up to five at once.'),
+  loop?el('div',{class:'banner needs',style:'margin-top:var(--s3)'},el('span',{},'? A phone cannot open 127.0.0.1. Start the console with ',el('code',{},'molbhav ui serve --host 0.0.0.0'),' on the same Wi-Fi and open it by this laptop\'s network address; the code then points there.')):null)}
 let SIEF=null;
 // engine=all-sie: drafting, extraction and parsing on Gemma via SIE. The count is read from the session's own spend ledger
 // (simulated suppliers excluded: they are the test harness, not the agent), so a frontier call would show here, not hide.
@@ -521,6 +529,9 @@ async function loadSet(){const s=await api('/api/console/settings');SETS=s;if(s.
  const eng=s.engine||'real',es=el('select',{class:'input',id:'s-engine'},el('option',{value:'real'},'A frontier model reads and writes; SIE does the rest'),el('option',{value:'all-sie'},'All on SIE: no frontier model at all'),eng==='stub'?el('option',{value:'stub'},'Stub (tests only)'):null);es.value=eng;
  const ehelp=el('div',{class:'help'});const eh=()=>ehelp.replaceChildren(es.value==='all-sie'?'Gemma 4 31B on SIE Serverless drafts the messages, reads the quotes and understands your request. Voice notes, photos, item matching and the guard stay on SIE as before. ':'Claude Sonnet drafts the messages and reads the quotes. SIE reads voice notes and photos, matches items and guards every message. ','Prices and limits are worked out in code either way. ',el('code',{class:'small'},'setting: engine'));eh();es.onchange=eh;
  groups.push(el('div',{class:'card',style:'margin-top:var(--s4)'},el('h3',{style:'margin-bottom:var(--s3)'},'Models'),el('div',{class:'field'},el('label',{for:'s-engine'},'Who writes the messages'),es,ehelp)));
+ groups.push(el('div',{class:'card',style:'margin-top:var(--s4)'},el('h3',{style:'margin-bottom:var(--s2)'},'Between judges'),el('p',{class:'small muted',style:'margin:0 0 var(--s3)'},'Stops every running negotiation and puts settings, money limits and the judges\' supplier picks back to their defaults. Past negotiations stay in the list.'),
+  el('button',{class:'btn danger',id:'judgereset',onclick:async()=>{if(!confirm('Stop running negotiations and reset settings, money limits and supplier picks?'))return;const r=await api('/api/judge/reset',{});if(r.ok===false){$('#setmsg').textContent='✕ '+r.error;return}
+   toast((r.stopped.length?'Stopped '+r.stopped.length+' negotiation'+(r.stopped.length>1?'s':'')+'. ':'')+'Settings, money limits and supplier picks are back to defaults.');CFG=await api('/api/console/config');loadSet()}},'Reset for the next judge')));
  $('#setgroups').replaceChildren(await moneyGroup(),...groups)}
 $('#setsave').onclick=async()=>{const mb={items:{...MDIRTY},buyer:{}};for(const r of (MONEY&&MONEY.rules)||[]){const e=$('#m-'+r.key);if(e&&e.value!==''&&+e.value!==r.value)mb.buyer[r.key]=+e.value}
  if(Object.keys(mb.items).length||Object.keys(mb.buyer).length){const mr=await api('/api/console/money',mb);if(mr.ok===false){$('#setmsg').textContent='✕ '+mr.error;return}CFG=await api('/api/console/config')}

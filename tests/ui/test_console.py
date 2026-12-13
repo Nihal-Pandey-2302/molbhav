@@ -2,6 +2,7 @@ import json
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import date
 from http.server import ThreadingHTTPServer
@@ -428,3 +429,28 @@ def test_supplier_memory_says_only_what_past_rounds_show(tmp_path, monkeypatch):
     c.close()
     m = console.supplier_memory("TMT-12-FE500D", ROOT / "world")
     assert list(m) == ["S01"] and m["S01"].startswith("conceded 2-3% on the second counter in 4 of 5")
+
+
+def test_judge_mode_hands_out_free_personas_qr_and_reset(srv):
+    pytest.importorskip("molbhav.world.judge")
+    p = _get(srv + "/api/judge/personas")
+    assert len(p["personas"]) == 7 and not any(x["in_run"] for x in p["personas"])
+    assert "no negotiation" in _post(srv + "/api/judge/claim", {"run": "", "persona": "J1"})["error"]
+    run = _post(srv + "/api/console/start", {"text": "x", "item": {"sku": "TMT-12-FE500D", "name": "TMT bar 12 mm Fe500D"},
+                                             "qty": 2, "suppliers": {"S01": "human", "S02": "sim"}})["run_id"]
+    p = _get(srv + f"/api/judge/personas?run={run}")
+    assert {x["id"] for x in p["personas"] if x["in_run"]} == {"J1", "J2"}
+    assert "not part of this negotiation" in _post(srv + "/api/judge/claim", {"run": run, "persona": "J3"})["error"]
+    c = _post(srv + "/api/judge/claim", {"run": run, "persona": "J2"})
+    assert c["card"]["supplier_id"] == "S02" and c["supplier_url"] == f"/supplier?run={run}&supplier=S02"
+    assert "never_below" in c["card"] and "sim" not in c["card"]  # the floor goes to the judge's phone only
+    assert next(x for x in _get(srv + f"/api/judge/personas?run={run}")["personas"] if x["id"] == "J2")["taken"]
+    page = urllib.request.urlopen(srv + "/judge").read().decode()
+    assert "Open the chat" in page and "never_below" in page
+    svg = urllib.request.urlopen(srv + "/api/qr?text=" + urllib.parse.quote(f"http://x/judge?run={run}")).read()
+    assert svg.startswith(b"<?xml") or b"<svg" in svg[:200]
+    _post(srv + "/api/console/settings", {"max_rounds": 5})
+    r = _post(srv + "/api/judge/reset", {})
+    assert run in r["stopped"] and "settings.json" in r["cleared"] and "judge_claims.json" in r["cleared"]
+    assert _get(srv + "/api/console/settings")["max_rounds"] != 5
+    assert not any(x["taken"] for x in _get(srv + f"/api/judge/personas?run={run}")["personas"])

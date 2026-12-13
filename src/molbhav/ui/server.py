@@ -1,4 +1,5 @@
-"""Local server for the screen: 127.0.0.1 only. JSON API + one static page."""
+"""Local server for the screen: 127.0.0.1 unless `--host` says otherwise (judges' phones on the same Wi-Fi).
+JSON API + static pages."""
 
 from __future__ import annotations
 
@@ -14,6 +15,7 @@ from molbhav.ui import console, data
 STATIC = Path(__file__).parent / "static" / "index.html"
 CONSOLE = Path(__file__).parent / "static" / "console.html"
 SUPPLIER = Path(__file__).parent / "static" / "supplier.html"
+JUDGE = Path(__file__).parent / "static" / "judge.html"
 
 
 def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: Path,
@@ -70,6 +72,24 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 self.wfile.write(SUPPLIER.read_bytes())
             elif u.path == "/api/supplier/thread":
                 self._json(console.supplier_thread(run, q.get("supplier", [""])[0]))
+            elif u.path == "/judge":
+                self.send_response(200)
+                self.send_header("content-type", "text/html; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(JUDGE.read_bytes())
+            elif u.path == "/api/judge/personas":
+                self._json(console.judge_personas(run or None))
+            elif u.path == "/api/qr":
+                try:
+                    svg = console.qr_svg(q.get("text", [""])[0])
+                except ValueError as e:
+                    self._json({"ok": False, "error": str(e)}, 400)
+                    return True
+                self.send_response(200)
+                self.send_header("content-type", "image/svg+xml")
+                self.send_header("cache-control", "max-age=3600")
+                self.end_headers()
+                self.wfile.write(svg)
             else:
                 return False
             return True
@@ -77,7 +97,8 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
         def do_GET(self):
             u = urlparse(self.path)
             q = parse_qs(u.query)
-            if u.path.startswith(("/api/console", "/api/supplier")) or u.path in ("/console", "/supplier", "/static/molbhav.css"):
+            if u.path.startswith(("/api/console", "/api/supplier", "/api/judge", "/api/qr")) or u.path in (
+                    "/console", "/supplier", "/judge", "/static/molbhav.css"):
                 if not self._console_get(u, q):
                     self.send_error(404)
                 return
@@ -133,6 +154,10 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 return console.put_settings(body)
             if path == "/api/console/money":
                 return console.put_money(body, console.world_dir(repo_root))
+            if path == "/api/judge/claim":
+                return console.judge_claim(body.get("run", ""), body.get("persona", ""))
+            if path == "/api/judge/reset":
+                return console.judge_reset()
             raise ValueError("unknown console call")
 
         def _upload(self, u, q) -> None:
@@ -168,7 +193,7 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 self.send_error(400)
                 return
             now = datetime.now(UTC).isoformat()
-            if self.path.startswith(("/api/console/", "/api/supplier/")):
+            if self.path.startswith(("/api/console/", "/api/supplier/", "/api/judge/")):
                 try:
                     self._json(self._console_post(self.path, body))
                 except (KeyError, ValueError) as exc:
@@ -198,8 +223,10 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
 
 
 def serve(db, buyer, catalogue, repo_root: Path, run: str | None, port: int = 8765,
-          extra_roots: tuple[Path, ...] = ()) -> None:
-    srv = ThreadingHTTPServer(("127.0.0.1", port),
+          extra_roots: tuple[Path, ...] = (), host: str = "127.0.0.1") -> None:
+    srv = ThreadingHTTPServer((host, port),
                               make_handler(db, buyer, catalogue, repo_root, run, extra_roots))
-    print(f"http://127.0.0.1:{port}/")
+    if host not in ("127.0.0.1", "localhost", "::1"):
+        print(f"note: listening on {host}: anyone on this network can open the console and the supplier pages")
+    print(f"http://{'127.0.0.1' if host in ('0.0.0.0', '::') else host}:{port}/")
     srv.serve_forever()

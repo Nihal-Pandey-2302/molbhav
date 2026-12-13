@@ -933,3 +933,92 @@ def _mock_worker(request: dict, run_id: str, folder: Path) -> None:
         time.sleep(0.6)
     status("done", "done")
     st.close()
+
+
+# ------------------------------------------------------------------ judge mode (FH10)
+# A judge scans one QR code, picks a supplier persona (world FW14) that is still free in the running negotiation,
+# reads its card on the phone and opens that supplier's chat. Claims live beside settings.json, per run.
+def _judge_mod():
+    return _agent_module("molbhav.world.judge")
+
+
+def _claims_path() -> Path:
+    return live_root() / "judge_claims.json"
+
+
+def _judge_run(run_id: str | None) -> tuple[str | None, dict]:
+    """(status, request) of a live run; "starting" in the second before the worker writes its session row."""
+    if not run_id or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", run_id) or ".." in run_id:
+        return None, {}
+    if not (live_root() / run_id / "request.json").exists():
+        return None, {}
+    st = live_status(run_id) or {}
+    return st.get("status") or "starting", _load(live_root() / run_id / "request.json", {})
+
+
+def judge_personas(run_id: str | None) -> dict:
+    mod = _judge_mod()
+    if mod is None:
+        return {"ok": False, "error": "judge personas are not available"}
+    st, req = _judge_run(run_id)
+    in_run = set((req.get("suppliers") or {}).keys())
+    claims = _load(_claims_path(), {}).get(run_id or "", {})
+    out = []
+    for c in mod.cards():
+        out.append({k: c.get(k) for k in ("id", "supplier_id", "name", "firm", "town", "language", "item", "sends",
+                                          "tricky")}
+                   | {"in_run": c["supplier_id"] in in_run, "taken": c["id"] in claims})
+    return {"run": run_id, "status": st, "item": (req.get("item") or {}).get("name"),
+            "personas": out}
+
+
+def judge_claim(run_id: str, persona: str) -> dict:
+    """Hand one persona to one judge. The card holds the supplier's floor: it is shown only on this judge's phone,
+    never to the agent side (the agent never reads world/sim)."""
+    mod = _judge_mod()
+    if mod is None:
+        raise ValueError("judge personas are not available")
+    cards = {c["id"]: c for c in mod.cards()}
+    if persona not in cards:
+        raise ValueError(f"unknown persona {persona}")
+    card = cards[persona]
+    st, req = _judge_run(run_id)
+    if st is None or st in ("done", "stopped", "error"):
+        raise ValueError("no negotiation is running yet: ask the owner to start one")
+    if card["supplier_id"] not in (req.get("suppliers") or {}):
+        raise ValueError(f"{card['firm']} is not part of this negotiation: pick another supplier")
+    allc = _load(_claims_path(), {})
+    mine = allc.setdefault(run_id, {})
+    mine[persona] = datetime.now().isoformat(timespec="seconds")
+    _claims_path().parent.mkdir(parents=True, exist_ok=True)
+    _claims_path().write_text(json.dumps(allc, indent=2))
+    return {"card": {k: v for k, v in card.items() if k != "sim"},
+            "supplier_url": f"/supplier?run={run_id}&supplier={card['supplier_id']}"}
+
+
+def judge_reset() -> dict:
+    """One click between judges: stop every running negotiation and put Settings, money limits and the persona
+    claims back to their defaults. Past sessions stay on disk (they are the record); nothing else is deleted."""
+    stopped = []
+    for r in live_runs():
+        st = live_status(r["run_id"]) or {}
+        if st.get("status") in ("starting", "running", "waiting_supplier", "waiting_owner") and live_stop(r["run_id"]):
+            stopped.append(r["run_id"])
+    cleared = []
+    for p in (settings_path(), money_path(), _claims_path()):
+        if p.exists():
+            p.unlink()
+            cleared.append(p.name)
+    return {"stopped": stopped, "cleared": cleared}
+
+
+def qr_svg(text: str) -> bytes:
+    import io
+
+    import segno
+
+    if not text or len(text) > 500:
+        raise ValueError("nothing to encode")
+    b = io.BytesIO()
+    segno.make(text, error="m").save(b, kind="svg", scale=6, border=2, dark="#1d1b16", light="#ffffff")
+    return b.getvalue()

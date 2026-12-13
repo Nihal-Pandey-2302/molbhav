@@ -25,7 +25,7 @@ def _serve(a: argparse.Namespace) -> int:
     cat = _load(a.catalogue or str(ROOT / "world/catalogue.json"), fixture.CATALOGUE)
     if isinstance(cat, dict):
         cat = cat.get("items", [])
-    serve(db, buyer, cat, ROOT, a.run, a.port, (Path(db).resolve().parent / "media",))
+    serve(db, buyer, cat, ROOT, a.run, a.port, (Path(db).resolve().parent / "media",), host=a.host)
     return 0
 
 
@@ -99,6 +99,8 @@ def register(sub: argparse._SubParsersAction) -> None:
     v.add_argument("--buyer")
     v.add_argument("--catalogue")
     v.add_argument("--port", type=int, default=8765)
+    v.add_argument("--host", default="127.0.0.1",
+                   help="127.0.0.1 (default) or 0.0.0.0 so judges' phones on the same Wi-Fi can open /judge")
     v.set_defaults(func=_serve)
     f = s.add_parser("fixture", help="write a fake run for trying the screen")
     f.add_argument("--db", default=str(Path(tempfile.gettempdir()) / "molbhav-ui-fixture" / "fixture.db"))
