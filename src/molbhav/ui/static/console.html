@@ -304,7 +304,8 @@ function render(v,openQs){OPENQS=openQs;
  if(po){const ln=(po.po.lines||[])[0]||{};const st=(v.story&&v.story.po[po.ref])||{};needs.push(el('div',{class:'banner needs'},el('div',{class:'po'},
   el('div',{},el('div',{class:'eyebrow'},'Approve this purchase?'),money(po.po.total,null,'hero')),
   el('div',{class:'facts'},el('b',{},SUPN(po.po.supplier_id)),el('span',{class:'small'},(ln.qty??'')+' '+(ln.unit||'')+' of '+ITEM(ln.sku)),el('span',{class:'small muted'},st.terms||'')),
-  el('div',{class:'acts'},el('button',{class:'btn primary big',onclick:()=>decide(po,'approve')},'✓ Approve'),el('button',{class:'btn danger',onclick:()=>decide(po,'reject')},'✕ Reject')),
+  STATIC?el('div',{class:'acts small muted',style:'max-width:16rem'},'Waiting for the owner. In the live app the order goes out only after they press Approve.')
+   :el('div',{class:'acts'},el('button',{class:'btn primary big',onclick:()=>decide(po,'approve')},'✓ Approve'),el('button',{class:'btn danger',onclick:()=>decide(po,'reject')},'✕ Reject')),
   el('div',{class:'why'},el('b',{},st.why||''),st.bargain?el('div',{},st.bargain):null))))}
  const done=v.inbox.find(i=>i.kind==='po'&&i.decision);if(done)needs.push(el('div',{class:'banner '+(done.decision==='approve'?'done':'blocked')},done.decision==='approve'?'✓ ':'✕ ',el('b',{},done.decision==='approve'?'Approved. ':'Rejected. '),(done.decision==='approve'?'The acceptance goes to ':'Nothing is sent to ')+SUPN(done.po.supplier_id)+'.'));
  $('#needs').replaceChildren(...needs);
