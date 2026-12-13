@@ -15,6 +15,7 @@ import os
 
 from molbhav.contracts import InboundMessage, Intent
 from molbhav.sie import Sie
+from molbhav.sie.client import step
 
 MODEL = "knowledgator/gliclass-multilang-ultra"
 LABELS: dict[str, Intent] = {
@@ -56,6 +57,7 @@ def chat_intent(text: str, negotiating: bool, model: str | None = None) -> Inten
     return next((w for w in reversed(words) if w in INTENTS), "other")  # type: ignore[return-value]
 
 
+@step("intent")
 def classify_intent(
     text: str,
     client: Sie | None = None,

@@ -10,6 +10,7 @@ are what to read off. Local calls cost 0.
 from __future__ import annotations
 
 import contextlib
+import contextvars
 import fcntl
 import json
 import os
@@ -337,11 +338,44 @@ def exclusive(timeout_s: float = 3600.0):
     return sie_lock(None, exclusive=True, timeout_s=timeout_s)
 
 
+_ctx: contextvars.ContextVar[dict | None] = contextvars.ContextVar("sie_usage_ctx", default=None)
+
+
+@contextlib.contextmanager
+def usage_context(msg_id: str | None = None, step: str | None = None, **extra):
+    """Tag every SIE usage line made inside the block (this thread or task) with the message it is
+    for and the pipeline step: `with usage_context(msg_id="M12", step="intent"): ...`. Steps the
+    inspector knows: read, intent, extract, match, guard, screen. Nests; inner values win."""
+    tags = {k: v for k, v in {"msg_id": msg_id, "step": step, **extra}.items() if v is not None}
+    tok = _ctx.set({**(_ctx.get() or {}), **tags})
+    try:
+        yield
+    finally:
+        _ctx.reset(tok)
+
+
+def step(name: str):
+    """Decorator: usage lines made inside the function carry step=`name` (and the caller's msg_id)."""
+    import functools
+
+    def deco(fn):
+        @functools.wraps(fn)
+        def wrapper(*a, **kw):
+            with usage_context(step=name):
+                return fn(*a, **kw)
+
+        return wrapper
+
+    return deco
+
+
 def run_tags() -> dict:
-    """Which run and scenario this call belongs to (set by the agent's runner via env vars)."""
+    """Which run, scenario, message and step this call belongs to (run and scenario from the agent's
+    env vars; msg_id and step from `usage_context`)."""
     return {
         "run_id": os.environ.get("MOLBHAV_RUN_ID"),
         "scenario": os.environ.get("MOLBHAV_SCENARIO"),
+        **(_ctx.get() or {}),
     }
 
 

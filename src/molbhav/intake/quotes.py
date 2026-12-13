@@ -11,6 +11,7 @@ from molbhav.contracts import InboundMessage, Item, QuoteLine
 from molbhav.intake.extract import extract as extract_ner
 from molbhav.intake.rules import AliasIndex, extract_rules
 from molbhav.sie import Sie
+from molbhav.sie.client import step
 
 
 def _latin_share(text: str) -> float:
@@ -18,6 +19,7 @@ def _latin_share(text: str) -> float:
     return sum(c.isascii() for c in letters) / len(letters) if letters else 0.0
 
 
+@step("extract")
 def extract_quotes(
     msg: InboundMessage,
     catalogue: list[Item] | dict[str, Item],

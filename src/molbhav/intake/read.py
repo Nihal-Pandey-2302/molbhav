@@ -21,7 +21,7 @@ from pathlib import Path
 from molbhav.contracts import InboundMessage
 from molbhav.intake.lang import detect
 from molbhav.sie import Sie
-from molbhav.sie.client import log_cache_hit
+from molbhav.sie.client import log_cache_hit, step
 
 WHISPER = "openai/whisper-large-v3-turbo"
 PADDLE = "PaddlePaddle/PaddleOCR-VL-1.5:transformers"
@@ -134,6 +134,7 @@ def _cache_put(key: str, rec: dict) -> None:
         (d / f"{key}.json").write_text(json.dumps(rec, ensure_ascii=False))
 
 
+@step("read")
 def read_ex(
     msg: InboundMessage, client: Sie | None = None, lang_hint: str | None = None
 ) -> tuple[InboundMessage, list[NumberFlag]]:

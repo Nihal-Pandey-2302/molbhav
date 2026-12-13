@@ -12,6 +12,7 @@ import re
 from typing import Literal
 
 from molbhav.sie import Sie
+from molbhav.sie.client import step
 
 LOCAL_MODEL = "knowledgator/gliclass-multilang-ultra"
 SAFE = "a normal polite business message about prices, quantities, delivery or payment"
@@ -72,6 +73,7 @@ def injection_rule(text: str) -> bool:
     return bool(_INJECTION.search(text))
 
 
+@step("guard")
 def guard(
     text: str,
     lang: str = "en",

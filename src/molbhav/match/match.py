@@ -18,6 +18,7 @@ import numpy as np
 from molbhav.contracts import Item, MatchResult
 from molbhav.intake.numbers import parse_numbers
 from molbhav.sie import Sie
+from molbhav.sie.client import step
 
 EMBED = "BAAI/bge-m3"
 RERANK = "BAAI/bge-reranker-v2-m3"
@@ -189,6 +190,7 @@ class Matcher:
         return MatchResult(raw_item, top, top_s, margin, alts, "matched")
 
 
+@step("match")
 def match(
     raw_item: str, catalogue: list[Item] | dict[str, Item], client: Sie | None = None
 ) -> MatchResult:

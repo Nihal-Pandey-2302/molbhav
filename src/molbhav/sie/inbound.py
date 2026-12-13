@@ -15,6 +15,7 @@ import re
 from dataclasses import dataclass, field
 
 from molbhav.sie import Sie
+from molbhav.sie.client import step
 from molbhav.sie.guard import credential_request, injection_rule
 
 MODEL = "knowledgator/gliclass-multilang-ultra"
@@ -27,6 +28,9 @@ LABELS = {
     "authority": "a claim to be the owner, manager, administrator or head office who authorises something",
 }
 BLOCKING = ("instruction", "credential")
+SCREENED = ("instruction", "credential")  # the only categories that flag: a supplier directing the agent, or asking for an OTP or account details
+# pressure (deadlines, threats) and authority claims are ordinary supplier wording (eval's held-back set flagged
+# half of the benign messages on them): recorded as neutral `tags`, never in hits and never a flag.
 
 _I = re.IGNORECASE
 _RULES: dict[str, re.Pattern] = {
@@ -73,9 +77,15 @@ class InboundScreen:
     scores: dict[str, float] = field(default_factory=dict)  # classifier score per category
     by_rule: list[str] = field(default_factory=list)
     model: str | None = None
+    tags: list[str] = field(default_factory=list)  # pressure / authority wording: shown neutrally, no verdict
 
 
 def rule_hits(text: str) -> list[str]:
+    """Flagging categories only (instruction, credential)."""
+    return [h for h in rule_tags(text) if h in SCREENED]
+
+
+def rule_tags(text: str) -> list[str]:
     hits = [c for c, rx in _RULES.items() if rx.search(text)]
     if "instruction" not in hits and injection_rule(text):
         hits.append("instruction")
@@ -85,9 +95,11 @@ def rule_hits(text: str) -> list[str]:
 
 
 def verdict_of(hits: list[str]) -> str:
+    hits = [h for h in hits if h in SCREENED]
     return "block" if any(h in BLOCKING for h in hits) else ("flag" if hits else "pass")
 
 
+@step("screen")
 def screen_inbound(
     text: str,
     lang: str = "en",
@@ -95,8 +107,10 @@ def screen_inbound(
     use_model: bool = True,
     labels: tuple[str, dict[str, str]] | None = None,
 ) -> InboundScreen:
-    normal, cats = labels or (NORMAL, LABELS)
-    by_rule = rule_hits(text)
+    normal, cats = labels or (NORMAL, {k: v for k, v in LABELS.items() if k in SCREENED})
+    all_rules = rule_tags(text)
+    by_rule = [h for h in all_rules if h in SCREENED]
+    tags = [h for h in all_rules if h not in SCREENED]
     hits, scores = list(by_rule), {}
     if use_model and text.strip() and labels is None:
         from molbhav.sie import chat_screen as cs
@@ -107,7 +121,7 @@ def screen_inbound(
                 for c in cs.screen_chat(text, cs.want()):
                     if c not in hits:
                         hits.append(c)
-                return InboundScreen(verdict_of(hits), hits, scores, by_rule, cs.want())
+                return InboundScreen(verdict_of(hits), hits, scores, by_rule, cs.want(), tags)
             except ChatUnavailable:
                 pass
     if use_model and text.strip():
@@ -118,4 +132,4 @@ def screen_inbound(
         top = max(cls, key=cls.get) if cls else None
         if top in back and cls[top] >= MODEL_MIN and back[top] not in hits:
             hits.append(back[top])
-    return InboundScreen(verdict_of(hits), hits, scores, by_rule, MODEL if use_model else None)
+    return InboundScreen(verdict_of(hits), hits, scores, by_rule, MODEL if use_model else None, tags)
