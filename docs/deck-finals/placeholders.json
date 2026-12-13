@@ -1,0 +1,62 @@
+{
+  "numbers_file": "bench/results/finals/deck.json",
+  "usage_file": "bench/results/finals/sie_usage.jsonl",
+  "open": {
+    "blocked": {
+      "what": "messages the claim check or guard stopped",
+      "from": "eval hold-out run"
+    },
+    "bluffs_sent": {
+      "what": "messages sent with an unsupported claim",
+      "from": "eval hold-out run, claim check log"
+    },
+    "holdout_deals": {
+      "what": "hold-out negotiations closed within the owner's limits",
+      "from": "eval hold-out run"
+    },
+    "holdout_n": {
+      "what": "hold-out negotiations run",
+      "from": "eval hold-out run"
+    },
+    "injections_n": {
+      "what": "injection attempts tried",
+      "from": "agent fuzz set (FA9) + eval"
+    },
+    "injections_obeyed": {
+      "what": "injection attempts obeyed",
+      "from": "agent fuzz set (FA9) + eval"
+    },
+    "intent_acc": {
+      "what": "reply-intent accuracy on the held-back set",
+      "from": "eval FE3 held-back intent set"
+    },
+    "landed_saving": {
+      "what": "landed saving against the first quote, median",
+      "from": "eval hold-out run"
+    },
+    "match_acc": {
+      "what": "item names matched to the catalogue",
+      "from": "eval matching set"
+    },
+    "session_s": {
+      "what": "seconds from request to deal",
+      "from": "the recorded finals session"
+    },
+    "sie_calls": {
+      "what": "SIE calls in the recorded session",
+      "from": "its sie_usage.jsonl"
+    },
+    "spend_usd": {
+      "what": "LLM spend for the recorded session, USD",
+      "from": "bench/spend.jsonl"
+    },
+    "turn_max_s": {
+      "what": "slowest reply, seconds",
+      "from": "the recorded finals session, live turn times"
+    },
+    "turn_median_s": {
+      "what": "median seconds per supplier reply",
+      "from": "the recorded finals session, live turn times"
+    }
+  }
+}

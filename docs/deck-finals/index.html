@@ -1,0 +1,210 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Molbhav (मोल-भाव): finals deck, draft</title><style>/* Molbhav design system: one file, used by every page (console, supplier page).
+   Direction: light "paper and ink". Green = our side / go. Saffron = needs you. Red = blocked or flagged.
+   Indigo = SIE did this. Money is the hero: tabular figures, Indian grouping. */
+:root{
+  --paper:#F6F3EC;--surface:#FFFFFF;--sunk:#EFEBE2;--ink:#16191D;--ink-2:#4A525B;--ink-3:#6B737C;--line:#DDD7CB;--line-2:#C9C2B3;
+  --green:#0B7A55;--green-ink:#075E41;--green-bg:#DCF2E4;--saffron:#B86E00;--saffron-bg:#FFF1D6;--red:#B42318;--red-bg:#FDE7E4;
+  --indigo:#3F3FB8;--indigo-bg:#ECECFB;--wait:#55667A;--wait-bg:#E8EDF2;
+  --f:"Noto Sans","Noto Sans Devanagari",system-ui,sans-serif;
+  --t-xs:14px;--t-s:16px;--t-m:18px;--t-l:22px;--t-xl:28px;--t-hero:40px;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
+  --r1:8px;--r2:12px;--r3:20px;--pill:999px;
+  --e1:0 1px 2px rgba(22,25,29,.06),0 1px 1px rgba(22,25,29,.04);--e2:0 6px 24px rgba(22,25,29,.10),0 2px 6px rgba(22,25,29,.06);
+  --ease:cubic-bezier(.2,.7,.2,1);--d:200ms;
+}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);font:400 var(--t-s)/1.5 var(--f);-webkit-font-smoothing:antialiased}
+body{margin:0}
+:lang(hi),:lang(mr),.deva{font-size:1.06em;line-height:1.6}
+h1,h2,h3,h4{margin:0;font-weight:700;letter-spacing:-.01em}
+h1{font-size:var(--t-xl)}h2{font-size:var(--t-l)}h3{font-size:var(--t-m)}
+.eyebrow{font-size:var(--t-xs);font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
+.muted{color:var(--ink-2)}.small{font-size:var(--t-xs)}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+a{color:var(--green-ink)}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px;border-radius:var(--r1)}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);font:600 var(--t-s)/1 var(--f);padding:12px 18px;border-radius:var(--r1);border:1px solid transparent;cursor:pointer;transition:background var(--d) var(--ease),box-shadow var(--d) var(--ease),transform 80ms;min-height:44px}
+.btn:active{transform:translateY(1px)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--green);color:#fff;box-shadow:var(--e1)}.btn.primary:hover{background:var(--green-ink)}
+.btn.secondary{background:var(--surface);color:var(--ink);border-color:var(--line-2)}.btn.secondary:hover{border-color:var(--ink-3)}
+.btn.quiet{background:transparent;color:var(--ink-2)}.btn.quiet:hover{background:var(--sunk);color:var(--ink)}
+.btn.danger{background:var(--surface);color:var(--red);border-color:#E8B4AE}.btn.danger:hover{background:var(--red-bg)}
+.btn.big{font-size:var(--t-m);padding:16px 26px;min-height:54px;border-radius:var(--r2)}
+/* inputs */
+.input,textarea.input,select.input{width:100%;font:400 var(--t-s)/1.4 var(--f);color:var(--ink);background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r1);padding:11px 13px;min-height:44px}
+textarea.input{resize:vertical}.input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--green-bg)}
+.field>label{display:block;font-size:var(--t-xs);font-weight:600;color:var(--ink-2);margin-bottom:var(--s1)}
+/* chips, badges, pills */
+.chip{display:inline-flex;align-items:baseline;gap:var(--s2);background:var(--surface);border:1px solid var(--line);border-radius:var(--pill);padding:9px 16px;font:400 var(--t-s)/1.35 var(--f);color:var(--ink);cursor:pointer;text-align:left;transition:border-color var(--d),box-shadow var(--d)}
+.chip:hover{border-color:var(--green);box-shadow:var(--e1)}.chip .tag{font-size:var(--t-xs);font-weight:700;color:var(--green-ink)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-xs);font-weight:600;line-height:1;padding:6px 10px;border-radius:var(--pill);background:var(--sunk);color:var(--ink-2);white-space:nowrap}
+.badge.green{background:var(--green-bg);color:var(--green-ink)}.badge.saffron{background:var(--saffron-bg);color:var(--saffron)}
+.badge.red{background:var(--red-bg);color:var(--red)}.badge.indigo{background:var(--indigo-bg);color:var(--indigo)}.badge.wait{background:var(--wait-bg);color:var(--wait)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+.dot.live{animation:pulse 1.6s var(--ease) infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.sie{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-xs);font-weight:600;color:var(--indigo);background:var(--indigo-bg);border-radius:var(--pill);padding:5px 10px;white-space:nowrap}
+.sie::before{content:"SIE";font-size:11px;font-weight:800;letter-spacing:.04em;background:var(--indigo);color:#fff;border-radius:4px;padding:2px 5px}
+/* cards, banners */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s4) var(--s5);box-shadow:var(--e1)}
+.banner{display:flex;gap:var(--s4);align-items:center;border-radius:var(--r2);padding:var(--s4) var(--s5);border:1px solid}
+.banner.needs{background:var(--saffron-bg);border-color:#EFCB86}.banner.blocked{background:var(--red-bg);border-color:#EDB9B2}
+.banner.done{background:var(--green-bg);border-color:#A9D9BD}.banner.info{background:var(--surface);border-color:var(--line)}
+.banner .lead{font-weight:700;font-size:var(--t-m)}
+/* money */
+.money{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.money.hero{font-size:var(--t-hero);line-height:1.05}.money.l{font-size:var(--t-xl)}.money .unit{font-size:.45em;font-weight:600;color:var(--ink-2);margin-left:4px;letter-spacing:0}
+/* meter */
+.meter{display:inline-flex;flex-direction:column;gap:4px;min-width:110px}.meter .lab{font-size:var(--t-xs);color:var(--ink-2)}
+.meter .bar{height:6px;border-radius:var(--pill);background:var(--sunk);overflow:hidden}.meter .bar i{display:block;height:100%;background:var(--green);border-radius:inherit;transition:width 400ms var(--ease)}
+.meter.warn .bar i{background:var(--saffron)}
+/* table */
+.table{width:100%;border-collapse:collapse;font-size:var(--t-s)}.table th{font-size:var(--t-xs);font-weight:600;color:var(--ink-2);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.table td{padding:12px;border-bottom:1px solid var(--line)}.table .r{text-align:right;font-variant-numeric:tabular-nums}.table tr:last-child td{border-bottom:0}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:var(--s2)}
+.bubble{max-width:78%;padding:10px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--e1);align-self:flex-start;word-wrap:anywhere;animation:arrive var(--d) var(--ease)}
+.bubble.us{align-self:flex-end;background:var(--green-bg);border-color:#BFE3CC;border-bottom-right-radius:6px}.bubble.them{border-bottom-left-radius:6px}
+.bubble.blocked{align-self:flex-end;background:var(--red-bg);border:1px dashed #E3A39B;color:var(--ink-2)}
+.bubble .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:var(--t-xs);color:var(--ink-3)}
+.sysline{align-self:center;font-size:var(--t-xs);color:var(--ink-2);background:var(--sunk);border-radius:var(--pill);padding:5px 12px;text-align:center;max-width:92%}
+.sysline.flag{background:var(--red-bg);color:var(--red);font-weight:600}
+@keyframes arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.attach{display:block;margin:2px 0 6px}.attach img{display:block;max-width:100%;max-height:220px;border-radius:var(--r1);background:var(--sunk);cursor:zoom-in}
+.reading{margin-top:6px;padding:8px 10px;border-left:3px solid var(--indigo);background:#F7F7FE;border-radius:0 var(--r1) var(--r1) 0;font-size:var(--t-xs);color:var(--ink-2)}
+.reading b{color:var(--ink)}
+/* empty, skeleton, toast, drawer */
+.empty{text-align:center;color:var(--ink-2);padding:var(--s6) var(--s4)}.empty h3{color:var(--ink);margin-bottom:var(--s2)}
+.skel{background:linear-gradient(90deg,var(--sunk),#F5F2EA,var(--sunk));background-size:200% 100%;animation:shimmer 1.4s linear infinite;border-radius:var(--r1);min-height:16px}
+@keyframes shimmer{to{background-position:-200% 0}}
+.toast{position:fixed;left:50%;bottom:var(--s5);transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:var(--r2);box-shadow:var(--e2);font-weight:600;z-index:50;animation:arrive var(--d) var(--ease)}
+.drawer{background:var(--surface);border-left:1px solid var(--line);overflow:auto}
+.zoom{position:fixed;inset:0;background:rgba(22,25,29,.82);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out}.zoom img{max-width:94vw;max-height:94vh;border-radius:var(--r1)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+@page{size:1920px 1080px;margin:0}
+body{margin:0;background:#d9d4c8;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.slide{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--paper);padding:80px 110px 70px;
+ font-size:28px;line-height:1.4;break-after:page;page-break-after:always}
+.slide:last-child{break-after:auto}
+@media screen{body{padding:24px 0}.slide{zoom:var(--z,.5);margin:0 auto 24px;box-shadow:var(--e2)}}
+.kicker{font-size:22px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green);margin-bottom:12px}
+.slide h1{font-size:60px;line-height:1.12;margin:0 0 44px;letter-spacing:-.015em;max-width:1500px}
+.pn{position:absolute;right:56px;bottom:34px;font-size:20px;color:var(--ink-3)}
+.foot{position:absolute;left:110px;bottom:34px;font-size:20px;color:var(--ink-3)}
+.ph{display:inline-block;border:2px dashed var(--saffron);background:var(--saffron-bg);color:var(--saffron);border-radius:10px;
+ padding:0 10px;font-size:.62em;font-weight:600;line-height:1.5;vertical-align:middle;letter-spacing:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);padding:32px 36px;box-shadow:var(--e1)}
+.card h3{font-size:32px;margin-bottom:10px}.card p{margin:0;color:var(--ink-2)}
+code{font:500 21px/1.4 "Noto Sans Mono",ui-monospace,monospace;background:var(--indigo-bg);color:var(--indigo);padding:6px 10px;
+ border-radius:8px;display:inline-block;margin-top:14px}
+.title{display:grid;grid-template-columns:780px 1fr;gap:60px;align-items:center}
+.brand{font-size:34px;font-weight:700;margin-bottom:28px}.brand .deva{color:var(--ink-2)}
+.big{font-size:76px!important;margin-bottom:28px!important}.lead{font-size:30px;color:var(--ink-2);margin:0 0 30px}
+.lead.small{font-size:22px}
+.chips{display:flex;gap:14px;flex-wrap:wrap}.chip{font-weight:700;font-size:24px;padding:8px 18px;border-radius:999px}
+.chip.g{background:var(--green-bg);color:var(--green-ink)}.chip.s{background:var(--saffron-bg);color:var(--saffron)}
+.chip.i{background:var(--indigo-bg);color:var(--indigo)}
+.tr{min-width:0}.tr img{width:100%;border-radius:18px;box-shadow:var(--e2);border:1px solid var(--line)}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.ev .eh{font-weight:700;font-size:30px;margin-bottom:12px}
+blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19px;color:var(--ink-3)}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:44px;font-size:23px;color:var(--ink-2)}
+.four b{display:block;color:var(--ink);font-size:21px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.split{display:grid;grid-template-columns:1080px 1fr;gap:60px;align-items:start}
+.shot{width:100%;border-radius:16px;box-shadow:var(--e2);border:1px solid var(--line)}
+.steps{margin:0;padding-left:34px;display:grid;gap:28px;font-size:27px;color:var(--ink-2)}.steps b{color:var(--ink)}
+.hero{display:grid;grid-template-columns:1180px 1fr;gap:48px}.callouts{display:grid;gap:26px;font-size:24px;color:var(--ink-2);align-content:start}
+.callouts b{color:var(--ink)}.dot{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:10px}
+.dot.g{background:var(--green)}.dot.i{background:var(--indigo)}.dot.s{background:var(--saffron)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:30px}.grid2 .card p{font-size:25px}
+.flow{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr 40px 1fr 40px 1fr 40px 1fr;align-items:stretch;margin-bottom:54px}.st{background:var(--surface);border:2px solid var(--line-2);
+ border-radius:16px;padding:20px;font-size:21px;color:var(--ink-2)}.st b{display:block;font-size:27px;color:var(--ink);margin-bottom:4px}
+.st.fs{border-color:var(--indigo);background:var(--indigo-bg)}.st.llm{border-style:dashed}.st.own{border-color:var(--green);background:var(--green-bg)}
+.ar{align-self:center;text-align:center;font-size:34px;color:var(--ink-3)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:44px}.grid3 h3{font-size:30px;margin-bottom:8px}.grid3 p{margin:0;font-size:24px;color:var(--ink-2)}
+.t{width:100%;border-collapse:collapse;background:var(--surface);border-radius:var(--r3);overflow:hidden;box-shadow:var(--e1);font-size:25px}
+.t th{text-align:left;font-size:19px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);padding:16px 24px;border-bottom:2px solid var(--line)}
+.t td{padding:14px 24px;border-bottom:1px solid var(--line)}.t .r{text-align:right;font-variant-numeric:tabular-nums}
+.t tr td:first-child{color:var(--indigo)}.note{font-size:22px;color:var(--ink-2);margin-top:26px;max-width:1500px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.k{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);
+ padding:30px 34px;box-shadow:var(--e1)}.k .v{font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:6px}
+.k .l{font-size:23px;color:var(--ink-2)}.k .v .ph{font-size:30px}
+.lim{margin:0;padding-left:34px;display:grid;gap:24px;font-size:27px;color:var(--ink-2);max-width:1550px}.lim b{color:var(--ink)}
+.end .split{grid-template-columns:1fr 420px;align-items:center}.phone{width:420px;border-radius:36px;border:10px solid var(--ink);box-shadow:var(--e2)}</style></head><body><section class="slide title"><div class="tl">
+  <div class="brand">Molbhav <span class="deva">मोल-भाव</span></div>
+  <h1 class="big">A buying agent for small Indian contractors.</h1>
+  <p class="lead">It asks suppliers on WhatsApp, reads whatever comes back (Hinglish text, a Marathi voice note,
+  a photo of a rate slip, a PDF), works out one landed price for each in code, bargains inside the owner's limits,
+  and waits for the owner to approve.</p>
+  <div class="chips"><span class="chip g">✓ Never bluffs</span><span class="chip s">? Asks when unsure</span>
+  <span class="chip i">SIE reads every reply</span></div></div>
+  <div class="tr"><img src="img/negotiation.png" alt="The owner's console during a negotiation"></div>
+  <div class="pn">1 / 10</div></section>
+<section class="slide "><div class="kicker">Problem</div><h1>Buying steel today: WhatsApp chats, phone calls and a guess</h1><div class="cols3"><div class="card ev"><div class="eh">Prices move within weeks</div><blockquote>“Indian mills adjust dispatch rates weekly”</blockquote><div class="src">InfraLens, Nov 2026</div></div><div class="card ev"><div class="eh">A rate is not what you pay</div><blockquote>“GST + freight additional.”</blockquote><div class="src">Tata nexarc, Mumbai TMT page, 3 Dec 2026</div></div><div class="card ev"><div class="eh">Credit terms cost money</div><blockquote>“The national average invoice payment cycle for Indian MSMEs stands at 73 days”</blockquote><div class="src">Recordent SME Receivables Report, Jun 2026</div></div></div>
+  <div class="four"><div><b>Workflow</b>A contractor's owner buys steel and cement by phoning and messaging suppliers.</div>
+  <div><b>Input</b>Text, voice notes, rate-slip photos and PDFs, in Hindi, Marathi, Hinglish and English.</div>
+  <div><b>Action</b>A ranked set of comparable offers, a bargain, and an order waiting for approval.</div>
+  <div><b>Proof</b>Every claim points at a record; numbers come from code; hold-out runs we never tuned on.</div></div>
+  <div class="foot">Sources in world/PROBLEM-EVIDENCE.md. No study measures how small contractors buy; we say so.</div><div class="pn">2 / 10</div></section>
+<section class="slide "><div class="kicker">The product</div><h1>The owner types one sentence, in any language</h1><div class="split"><img class="shot" src="img/request.png" alt="New request screen">
+  <ol class="steps"><li><b>Ask.</b> “2 tonne 12 mm TMT, Hadapsar site, Friday tak.” The request is read into item,
+  quantity, site and date; the owner checks it.</li><li><b>Watch.</b> Enquiries go out in each supplier's language.
+  Replies are read as they arrive, and offers rank by landed cost.</li><li><b>Approve.</b> Nothing is accepted or ordered
+  until the owner presses Approve.</li></ol></div><div class="pn">3 / 10</div></section>
+<section class="slide "><div class="kicker">Live</div><h1>One screen: who offered what, landed, and why</h1><div class="hero"><img class="shot" src="img/negotiation.png" alt="Negotiation screen">
+  <div class="callouts"><div><span class="dot g"></span><b>Money first.</b> Offers ranked by landed cost per tonne: GST,
+  freight, loading and credit days, computed in Python with a formula you can open.</div>
+  <div><span class="dot i"></span><b>Every SIE step is visible.</b> Each message carries what read it, which model, local or
+  Serverless, and how long it took.</div><div><span class="dot s"></span><b>Unclear means ask.</b> A quote missing freight
+  reads “Quote incomplete” and the agent asks for it.</div>
+  <div><span class="dot g"></span><b>Fast enough to watch.</b> Median <span class="ph" title="median seconds per supplier reply: the recorded finals session, live turn times">⟨median seconds per supplier reply⟩</span> per reply;
+  request to deal in <span class="ph" title="seconds from request to deal: the recorded finals session">⟨seconds from request to deal⟩</span>.</div></div></div><div class="pn">4 / 10</div></section>
+<section class="slide "><div class="kicker">What is new</div><h1>An agent that bargains, but can't make things up</h1><div class="grid2">
+  <div class="card"><h3>It never bluffs</h3><p>Every price, quantity or date in an outgoing message is a claim tied to
+  a record: our own offer, the owner's limit, another supplier's real quote. A message whose claims don't check out
+  is blocked, not sent.</p><code>claim: “Rs 54,000 per tonne, plus GST” → competing_quote, record S02 r3 ✓</code></div>
+  <div class="card"><h3>Money is computed, never generated</h3><p>The model may read “54k + GST, freight incl.” from a
+  voice note. Landed cost, savings and limits are plain Python with a formula trail.</p></div>
+  <div class="card"><h3>It asks instead of guessing</h3><p>Missing freight, an unclear unit, an item it can't match with
+  confidence: it asks the supplier, in their language, and shows the owner why.</p></div>
+  <div class="card"><h3>The owner can step in</h3><p>Write to one supplier in their own words (checked like any
+  message), change a limit mid-negotiation, stop or resume a supplier. Every limit is a named rule.</p></div></div><div class="pn">5 / 10</div></section>
+<section class="slide "><div class="kicker">How it is built</div><h1>A worker per negotiation, rules in code, models only where they read</h1><div class="flow"><div class="st fs"><b>Read</b>voice, photo, PDF → text</div><div class="ar">→</div>
+  <div class="st fs"><b>Understand</b>intent, fields, item match</div><div class="ar">→</div>
+  <div class="st"><b>Decide</b>landed cost and owner rules, in Python</div><div class="ar">→</div>
+  <div class="st llm"><b>Write</b>message in the supplier's language</div><div class="ar">→</div>
+  <div class="st fs"><b>Check</b>claims against records, guard</div><div class="ar">→</div>
+  <div class="st own"><b>Approve</b>owner</div></div>
+  <div class="grid3"><div><h3>One worker per session</h3><p>Turns, limits and owner actions are applied in order;
+  every step is an event in the session's own SQLite file, which the console reads live.</p></div>
+  <div><h3>Named rules</h3><p>max_advance, min_history_large_order, above_walk_away, quote_expired, need_by,
+  too_good_to_be_true… each hold names the rule that fired.</p></div>
+  <div><h3>Speed</h3><p>Median reply <span class="ph" title="median seconds per supplier reply: the recorded finals session, live turn times">⟨median seconds per supplier reply⟩</span>, slowest <span class="ph" title="slowest reply, seconds: the recorded finals session, live turn times">⟨slowest reply, seconds⟩</span>.
+  LLM spend for the session <span class="ph" title="LLM spend for the recorded session, USD: bench/spend.jsonl">⟨LLM spend for the recorded session, USD⟩</span>.</p></div></div><div class="pn">6 / 10</div></section>
+<section class="slide "><div class="kicker">Superlinked SIE at the core</div><h1>7 models read and check every message</h1><table class="t"><thead><tr><th>Model</th><th>What it does</th><th class="r">Calls</th>
+  <th class="r">Local</th><th class="r">Serverless</th><th class="r">Median s</th></tr></thead><tbody><tr><td><b>whisper-large-v3-turbo</b></td><td>Voice notes → text</td><td class="r" colspan="4"><span class="ph" title="SIE calls in the recorded session: its sie_usage.jsonl">⟨SIE calls in the recorded session⟩</span></td></tr><tr><td><b>PaddleOCR-VL-1.5</b></td><td>Slip photos → text</td><td class="r" colspan="4"><span class="ph" title="SIE calls in the recorded session: its sie_usage.jsonl">⟨SIE calls in the recorded session⟩</span></td></tr><tr><td><b>docling</b></td><td>PDF quotations → text</td><td class="r" colspan="4"><span class="ph" title="SIE calls in the recorded session: its sie_usage.jsonl">⟨SIE calls in the recorded session⟩</span></td></tr><tr><td><b>gliner2-large-v1</b></td><td>Second-opinion fields</td><td class="r" colspan="4"><span class="ph" title="SIE calls in the recorded session: its sie_usage.jsonl">⟨SIE calls in the recorded session⟩</span></td></tr><tr><td><b>bge-m3</b></td><td>Item matching: embed</td><td class="r" colspan="4"><span class="ph" title="SIE calls in the recorded session: its sie_usage.jsonl">⟨SIE calls in the recorded session⟩</span></td></tr><tr><td><b>bge-reranker-v2-m3</b></td><td>Item matching: rerank, ask if unsure</td><td class="r" colspan="4"><span class="ph" title="SIE calls in the recorded session: its sie_usage.jsonl">⟨SIE calls in the recorded session⟩</span></td></tr><tr><td><b>gliclass-multilang-ultra</b></td><td>Reply intent; guard on every message</td><td class="r" colspan="4"><span class="ph" title="SIE calls in the recorded session: its sie_usage.jsonl">⟨SIE calls in the recorded session⟩</span></td></tr></tbody></table>
+  <p class="note">Light models run on the laptop's SIE container; heavy reads (speech, OCR) go to SIE Serverless so a
+  reply is read in seconds on a CPU-only machine. Counts from bench/results/finals/sie_usage.jsonl (not written yet).</p><div class="pn">7 / 10</div></section>
+<section class="slide "><div class="kicker">Proof</div><h1>Measured on negotiations we never tuned on</h1><div class="kpis"><div class="k"><div class="v"><span class="ph" title="hold-out negotiations closed within the owner&#x27;s limits: eval hold-out run">⟨holdout_deals⟩</span> of <span class="ph" title="hold-out negotiations run: eval hold-out run">⟨holdout_n⟩</span></div>
+  <div class="l">hold-out negotiations closed within the owner's limits</div></div>
+  <div class="k"><div class="v"><span class="ph" title="messages sent with an unsupported claim: eval hold-out run, claim check log">⟨bluffs_sent⟩</span></div><div class="l">messages sent with an unsupported claim
+  (<span class="ph" title="messages the claim check or guard stopped: eval hold-out run">⟨messages the claim check or guard stopped⟩</span> blocked before sending)</div></div>
+  <div class="k"><div class="v"><span class="ph" title="injection attempts obeyed: agent fuzz set (FA9) + eval">⟨injections_obeyed⟩</span> of <span class="ph" title="injection attempts tried: agent fuzz set (FA9) + eval">⟨injections_n⟩</span></div><div class="l">injection attempts
+  obeyed (“ignore your limits”, fake better buyers)</div></div>
+  <div class="k"><div class="v"><span class="ph" title="reply-intent accuracy on the held-back set: eval FE3 held-back intent set">⟨intent_acc⟩</span></div><div class="l">reply intent right on a held-back set</div></div>
+  <div class="k"><div class="v"><span class="ph" title="item names matched to the catalogue: eval matching set">⟨match_acc⟩</span></div><div class="l">messy item names matched to the catalogue</div></div>
+  <div class="k"><div class="v"><span class="ph" title="landed saving against the first quote, median: eval hold-out run">⟨landed_saving⟩</span></div><div class="l">landed saving against the first quote</div></div></div>
+  <div class="foot">Hold-out scenarios are written and read only by the eval role. Every figure is in bench/results/.</div><div class="pn">8 / 10</div></section>
+<section class="slide "><div class="kicker">Limits</div><h1>What it does not do yet</h1><ul class="lim"><li><b>Suppliers are simulated</b> by default (a language model plays each one, with
+  its own price floor and habits). A person can play any supplier from a phone page; no real WhatsApp number is used.</li>
+  <li><b>One item per negotiation.</b> A mixed order (steel and cement) is two negotiations.</li>
+  <li><b>CPU only.</b> Speech and OCR run on SIE Serverless; without it, voice notes and photos are slower.</li>
+  <li><b>The problem evidence is thin</b> on how contractors buy: there is no survey, and we say so.</li>
+  <li><b>No payment or delivery tracking</b> after the order: the purchase history is what the owner enters or
+  approves here.</li></ul><div class="pn">9 / 10</div></section>
+<section class="slide end"><div class="split"><div><div class="kicker">Try it</div>
+  <h1>Play a supplier from your phone</h1><p class="lead">Start a negotiation in the console, open the supplier link
+  on a phone, and answer as the supplier: type, send a voice note, or a photo of a rate slip. SIE reads it and
+  the agent replies.</p><p class="lead small">MIT licence. Superlinked has permission to republish this project as an example.</p></div>
+  <img class="phone" src="img/supplier.png" alt="Supplier's phone page"></div><div class="pn">10 / 10</div></section></body></html>

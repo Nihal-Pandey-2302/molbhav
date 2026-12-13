@@ -209,7 +209,7 @@ function show(s){guideStep(s);$('#navsel').value=s;document.querySelectorAll('#n
 function guideStep(s){const done=SESSION&&(['done','stopped'].includes(SESSION.status)||(VIEW&&VIEW.inbox.some(i=>i.kind==='po'&&i.decision)));
  const g=s==='neg'?((done||document.querySelector('#needs .btn'))?'ok':'neg'):s;
  document.querySelectorAll('#guide .step').forEach(x=>{x.classList.toggle('on',x.dataset.g===g);x.querySelector('.n').textContent=(done&&s==='neg'&&x.dataset.g!=='ok')||(done&&x.dataset.g==='ok')?'✓':{req:1,neg:2,ok:3}[x.dataset.g]})}
-function guide(){if(STATIC||localStorage.getItem('molbhav.guide')==='hidden')return;$('#guide').style.display='';$('#guideclose').onclick=()=>{localStorage.setItem('molbhav.guide','hidden');$('#guide').style.display='none'}}
+function guide(){if(STATIC||localStorage.getItem('molbhav.guide')==='hidden'||new URLSearchParams(location.search).get('guide')==='0')return;$('#guide').style.display='';$('#guideclose').onclick=()=>{localStorage.setItem('molbhav.guide','hidden');$('#guide').style.display='none'}}
 async function init(){guide();if(STATIC){document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.s!=='neg')b.remove()});$('#navsel').replaceChildren(el('option',{value:'neg'},'Negotiation'));
   document.querySelector('.appbar').after(el('div',{class:'banner info',style:'border-radius:0;border-width:0 0 1px;padding:10px 24px'},el('span',{class:'badge wait'},'Replay'),STATIC));}
 CFG=await api('/api/console/config');if(CFG.ok===false){$('#owner').replaceChildren(el('div',{class:'banner blocked'},'✕ ',CFG.error));return}

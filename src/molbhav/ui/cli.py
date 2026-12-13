@@ -52,6 +52,14 @@ def _export(a: argparse.Namespace) -> int:
     return 0
 
 
+def _deck_finals(a: argparse.Namespace) -> int:
+    from molbhav.ui.deck_finals import build
+
+    index, open_slots = build(Path(a.out), Path(a.pdf) if a.pdf else None)
+    print(f"finals deck written to {index}; {len(open_slots)} number slots still open (see placeholders.json)")
+    return 0
+
+
 def _deck(a: argparse.Namespace) -> int:
     from molbhav.ui.deck import build
 
@@ -109,6 +117,10 @@ def register(sub: argparse._SubParsersAction) -> None:
     k.add_argument("--no-pdf", action="store_true")
     k.add_argument("--refresh-shot", action="store_true", help="make the screen image again from demo/deck-still.png")
     k.set_defaults(func=_deck)
+    kf = s.add_parser("deck-finals", help="the finals deck (draft): console design, numbers as slots until freeze 2")
+    kf.add_argument("--out", default="docs/deck-finals")
+    kf.add_argument("--pdf", default=None)
+    kf.set_defaults(func=_deck_finals)
     r = s.add_parser("readme", help="refresh the README's generated result blocks")
     r.add_argument("--readme", default="README.md")
     r.add_argument("--check", action="store_true",
