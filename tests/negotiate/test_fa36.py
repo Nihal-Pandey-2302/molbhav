@@ -43,7 +43,7 @@ def test_a_price_far_under_target_is_confirmed_in_writing_once_then_it_stands():
 def test_a_supplier_who_writes_hinglish_in_latin_letters_is_not_answered_in_devanagari():
     from molbhav.negotiate.engine import _follow_language
 
-    st, svc = _world()
+    st, _svc = _world()
     th = st.threads["r-s1"]
     th.lang = "hinglish"
     m = InboundMessage("x", "r-s1", "s1", "t", "text", raw_text="bhai 56000 per ton final rate hai", text="bhai 56000 per ton final rate hai",

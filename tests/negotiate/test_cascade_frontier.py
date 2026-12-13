@@ -43,14 +43,14 @@ def test_gemma_answers_without_a_frontier_call(monkeypatch):
     cf, b = _cf(monkeypatch, "gemma", [])
     lines = cf.extract_text(_msg(), "tmt 12 55000 per tonne")
     assert b.calls == 0 and lines[0].rate == 54000 and lines[0].extracted_by == "gemma_cascade"
-    assert cf.last["m1"] == {"answered_by": "gemma", "reasons": []}
+    assert {k: cf.last["m1"][k] for k in ("answered_by", "reasons")} == {"answered_by": "gemma", "reasons": []}
 
 
 def test_a_doubt_escalates_to_the_frontier_and_says_why(monkeypatch):
     cf, b = _cf(monkeypatch, "frontier", ["missing_rate"])
     lines = cf.extract_text(_msg(), "tmt 12 55000 per tonne")
     assert b.calls == 1 and lines[0].rate == 55000 and lines[0].extracted_by == "frontier"
-    assert cf.last["m1"] == {"answered_by": "frontier", "reasons": ["missing_rate"]}
+    assert (cf.last["m1"]["answered_by"], cf.last["m1"]["reasons"]) == ("frontier", ["missing_rate"])
 
 
 def test_voice_keeps_the_frontier_path(monkeypatch):
@@ -79,7 +79,7 @@ def test_a_photo_that_escalates_is_read_by_the_frontier_with_the_picture(monkeyp
     cf.f.extract_text = spy
     cf.extract_text(_msg("photo"), "tmt 12 55000 per tonne", ["/tmp/x.jpg"])
     assert b.calls == 1 and seen == [["/tmp/x.jpg"]]
-    assert cf.last["m1"] == {"answered_by": "frontier", "reasons": ["confusable_digits"]}
+    assert (cf.last["m1"]["answered_by"], cf.last["m1"]["reasons"]) == ("frontier", ["confusable_digits"])
 
 
 def test_a_failing_cascade_falls_back_to_the_frontier(monkeypatch):
@@ -187,3 +187,28 @@ def test_a_cascade_fallback_is_persisted_as_audit_cascade_error_and_counted_in_r
     assert any(r["tool"] == "cascade_error" and r["args"]["msg_id"] == "m1" and r["args"]["exception"] == "TypeError"
                for r in rows)
     assert cascade_counts(rows) == {"cascade_turns": 1, "cascade_gemma": 0, "cascade_error": 1}
+
+
+def test_the_cascade_record_carries_dropped_field_names_and_text_length(monkeypatch):  # FA39b
+    from molbhav.negotiate.frontier_intake import cascade_events
+
+    cf, _b = _cf(monkeypatch, "frontier", ["ungrounded"])
+    monkeypatch.setattr("molbhav.intake.cascade.make_cascade_reader", lambda fr, catalogue=None: _reader_with_dropped(fr))
+    cf._reader = None
+    cf.cascade = True
+    cf.extract_text(_msg(), "tmt 12 55000 per tonne")
+    rec = cf.last["m1"]
+    assert rec["gemma_dropped"] == ["freight", "rate"] and rec["text_chars"] == len("tmt 12 55000 per tonne")
+    assert "99999" not in str(rec)  # names only: never a value
+    (tool, args, _d, _p), *_ = cascade_events(type("I", (), {"frontier": cf})(), "m1")
+    assert tool == "cascade" and args["gemma_dropped"] == ["freight", "rate"] and args["text_chars"] == rec["text_chars"]
+
+
+def _reader_with_dropped(frontier_reader):
+    def reader(msg):
+        out = frontier_reader(msg)
+        reader.last = {"answered_by": "frontier", "reasons": ["ungrounded"],
+                       "dropped": [{"field": "rate", "value": 99999, "raw_item": "x"},
+                                   {"field": "freight", "value": 5, "raw_item": "x"}]}
+        return out
+    return reader

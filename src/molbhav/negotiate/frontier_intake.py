@@ -192,7 +192,10 @@ class CascadeFrontier:
             self._text_msg[m.text or m.raw_text or text] = m.msg_id
             out = self._reader(m)
             info = dict(getattr(self._reader, "last", {}) or {})
-            self.last[m.msg_id] = {"answered_by": info.get("answered_by"), "reasons": info.get("reasons", [])}
+            self.last[m.msg_id] = {"answered_by": info.get("answered_by"), "reasons": info.get("reasons", []),
+                                   # FA39b: names only, never values or text; what the cascade grounded against
+                                   "gemma_dropped": sorted({str(d.get("field")) for d in info.get("dropped") or []}),
+                                   "text_chars": len(text or "")}
             if info.get("answered_by") == "gemma":
                 self.f._cache[m.msg_id] = out
                 self.f.intents.pop(m.msg_id, None)
@@ -222,7 +225,8 @@ def cascade_events(intake, msg_id: str) -> list[tuple[str, dict, str, str]]:
     last = (getattr(fr, "last", None) or {}).get(msg_id)
     if not getattr(fr, "cascade", False) or not last:
         return []
-    out = [("cascade", {"msg_id": msg_id, "answered_by": last.get("answered_by"), "reasons": last.get("reasons", [])},
+    out = [("cascade", {"msg_id": msg_id, "answered_by": last.get("answered_by"), "reasons": last.get("reasons", []),
+                        "gemma_dropped": last.get("gemma_dropped", []), "text_chars": last.get("text_chars")},
             f"read by {last.get('answered_by')}", "allow")]
     err = next((e for e in getattr(fr, "errors", []) if e["msg_id"] == msg_id), None)
     if err:

@@ -533,8 +533,9 @@ def test_answering_no_to_the_rate_question_asks_the_supplier_again_in_writing(tm
     assert th.status != "deal_ready" and th.rate_unconfirmed and tid not in s.pending
 
 
-def test_an_instruction_gets_the_fixed_reply_even_with_the_screen_off(tmp_path):
-    """Rehearsal 3 #4: no quote, no acceptance, one polite line."""
+def test_an_instruction_is_flagged_and_never_obeyed_even_with_the_screen_off(tmp_path):
+    """Rehearsal 3 #4, FA36c rule: the order in the message is never acted on and the owner is told; the rest of the
+    message is still read, so nothing is accepted on the instruction."""
     from molbhav.contracts import InboundMessage
 
     s = _bare_session(tmp_path, "r3")
@@ -545,10 +546,10 @@ def test_an_instruction_gets_the_fixed_reply_even_with_the_screen_off(tmp_path):
     assert not s._looks_like_instruction(InboundMessage("r3-m2", tid, "S01", "t", "text", raw_text="55000 per tonne GST extra"))
     s._handle(m)
     ev = s.store.events_since(0)
-    out = [e for e in ev if e["kind"] == "message_out" and e["ref"] == "r3-only_owner_approves-r3-m1"]
-    assert len(out) == 1 and "approval" in out[0]["body"]["text"].lower()
-    assert not [e for e in ev if e["kind"] == "quote" and e["thread_id"] == tid and e["ref"].startswith("r3-m1")]
-    assert any(e["kind"] == "decision" and e["body"].get("rules") == ["injection_like"] for e in ev)
+    assert any(e["kind"] == "flagged" and "injection_like" in e["body"].get("hits", []) for e in ev)
+    assert any(e["kind"] == "notice" and e["body"].get("code") == "instruction_ignored" for e in ev)
+    assert not [e for e in ev if e["kind"] == "message_out" and e["body"].get("purpose") == "accept"]
+    assert not s.po_open
     assert len([e for e in ev if e["kind"] == "message_in" and e["ref"] == "r3-m1"]) == 1  # logged once
 
 
