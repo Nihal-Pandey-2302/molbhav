@@ -44,7 +44,7 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
                  today: str = "2026-12-02", store: Store | None = None, guard=None,
                  resume: bool = False, approval_timeout_s: float = 900,
                  owner_message: str | None = None, step_fn=None,
-                 read_only: bool = False) -> RunResult:
+                 read_only: bool = False, settings: dict | None = None) -> RunResult:
     t0 = time.time()
     out_dir.mkdir(parents=True, exist_ok=True)
     store = store or Store(out_dir / "run.db", run_id)
@@ -52,7 +52,7 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
     svc = Services(world, drafter, guard)
     step_fn = step_fn or step
     saved = store.load_state() if resume else None
-    state = State.from_dict(saved) if saved else State(run_id, scenario_id, today, req)
+    state = State.from_dict(saved) if saved else State(run_id, scenario_id, today, req, settings=dict(settings or {}))
     res = RunResult(run_id, scenario_id, config)  # type: ignore[arg-type]
     transcript = (out_dir / "transcript.jsonl").open("a")
     queue: list = []

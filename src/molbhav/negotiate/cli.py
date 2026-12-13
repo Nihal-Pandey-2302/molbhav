@@ -53,11 +53,38 @@ def _build(args, run_id: str):
     return args.scenario_id, world, req, sims, None
 
 
+NAMED = ("live", "all-sie")  # named configs on top of the measured `full`
+LIVE_ENV = {"MOLBHAV_SIE_MODE": "live", "MOLBHAV_INTENT_MODEL": "serverless-chat",
+            "MOLBHAV_GUARD_MODEL": "serverless-chat", "MOLBHAV_PDF_OCR": "on"}
+
+
+def resolve_named(args) -> dict | None:
+    """`--config live|all-sie`: set what a live session sets, run as `full` underneath, and return
+    the resolved config (env and settings) for summary.json. None for the measured configs."""
+    import os
+
+    if args.config not in NAMED:
+        return None
+    for k, v in LIVE_ENV.items():
+        os.environ.setdefault(k, v)
+    settings = {"fill_missing": True, "whole_rupees": True, "inbound_screen": False,
+                "cascade": bool(getattr(args, "cascade", False)),
+                "engine": "all-sie" if args.config == "all-sie" else "real"}
+    named = args.config
+    args.config = "full"  # the engine path underneath is the measured one
+    args.sie, args.drafter = "real", "llm"
+    if named == "all-sie":
+        args.llm = "sie-chat"
+    return {"name": named, "env": {k: os.environ.get(k) for k in LIVE_ENV}, "settings": settings,
+            "llm": args.llm or "auto", "sie": "real", "drafter": "llm"}
+
+
 def run(args) -> int:
     from molbhav.negotiate.draft import LLMDrafter, TemplateDrafter
     from molbhav.negotiate.run import run_scenario
 
     run_id = args.run_id or time.strftime("%Y%m%d-%H%M%S")
+    resolved = resolve_named(args)
     sid, world, req, sims, owner_msg = _build(args, run_id)
     out = ROOT / "bench/results" / run_id / sid
     use_real = args.sie == "real"
@@ -98,6 +125,8 @@ def run(args) -> int:
 
         intake = GroundedIntake(intake if use_real else PassthroughSie(),
                                 FrontierIntake(backend, world.catalogue))
+        if resolved and resolved["settings"]["fill_missing"]:
+            intake.fill_missing = world.catalogue
     if args.config == "baseline":
         import functools
 
@@ -129,7 +158,7 @@ def run(args) -> int:
     r = run_scenario(sid, world, req, sims, intake, matcher, drafter, out, run_id, args.config,
                      args.approve, guard=guard, owner_message=owner_msg,
                      approval_timeout_s=args.approval_timeout, step_fn=step_fn,
-                     read_only=read_only)
+                     read_only=read_only, settings=(resolved or {}).get("settings"))
     tin = tout = 0
     for part in (drafter, intake):
         tin += getattr(part, "tokens_in", 0)
@@ -139,6 +168,14 @@ def run(args) -> int:
         r.frontier_tokens_in, r.frontier_tokens_out = tin, tout
         d = json.loads((out / "run.json").read_text())  # keep code_commit and friends
         d.update(frontier_tokens_in=tin, frontier_tokens_out=tout)
+        (out / "run.json").write_text(json.dumps(d, indent=2, sort_keys=True))
+    if resolved:
+        summ = {"run_id": run_id, "scenario": sid, "resolved_config": resolved, "deal": r.deal,
+                "supplier_id": r.supplier_id, "landed_total": r.landed_total, "rounds": r.rounds,
+                "frontier_tokens_in": tin, "frontier_tokens_out": tout, "error": r.error}
+        (out / "summary.json").write_text(json.dumps(summ, indent=2, sort_keys=True))
+        d = json.loads((out / "run.json").read_text())
+        d["resolved_config"] = resolved
         (out / "run.json").write_text(json.dumps(d, indent=2, sort_keys=True))
     print(f"{sid}: deal={r.deal} supplier={r.supplier_id} total={r.landed_total} "
           f"rounds={r.rounds} asks={r.asks} holds={r.holds} error={r.error!r} -> {out}")
@@ -155,7 +192,11 @@ def register(sub) -> None:
     p.add_argument("--sim-backend", default="claude-cli",
                    choices=["scripted", "claude-cli", "anthropic"])
     p.add_argument("--read-files", action="store_true", help="send fixture PDFs through intake")
-    p.add_argument("--config", default="full", choices=CONFIGS)
+    p.add_argument("--config", default="full", choices=[*CONFIGS, *NAMED],
+                   help="live: what a live session runs (Serverless heavy reads, Gemma intent and guard, "
+                        "fill_missing, whole rupees); all-sie: live plus Gemma drafting and extraction, no "
+                        "frontier tokens")
+    p.add_argument("--cascade", action="store_true", help="(live, all-sie) use sie's cascade reader")
     p.add_argument("--approve", default="auto-deny", choices=["ask", "auto-deny"])
     p.add_argument("--approval-timeout", type=float, default=900)
     p.add_argument("--sie", default="stub", choices=["stub", "real"])

@@ -95,3 +95,22 @@ def test_full_and_no_sie_differ_only_in_reading(tmp_path):
     fi = FrontierIntake(FakeExtractLLM(), w2.catalogue)
     r2 = run_scenario("stub", w2, q2, s2, fi, fi, TemplateDrafter(), o2, "n")
     assert r1.deal and r2.deal  # same engine, ledger and rules in both
+
+
+def test_named_configs_resolve_to_what_a_live_session_sets(monkeypatch):
+    import argparse
+    import os
+
+    from molbhav.negotiate.cli import resolve_named
+
+    for k in ("MOLBHAV_SIE_MODE", "MOLBHAV_INTENT_MODEL", "MOLBHAV_GUARD_MODEL", "MOLBHAV_PDF_OCR"):
+        monkeypatch.delenv(k, raising=False)
+    a = argparse.Namespace(config="all-sie", sie="stub", drafter="template", llm=None, cascade=False)
+    r = resolve_named(a)
+    assert (a.config, a.sie, a.drafter, a.llm) == ("full", "real", "llm", "sie-chat")
+    assert r["name"] == "all-sie" and r["settings"]["engine"] == "all-sie"
+    assert r["settings"]["fill_missing"] and r["settings"]["whole_rupees"]
+    assert r["env"]["MOLBHAV_INTENT_MODEL"] == "serverless-chat" and os.environ["MOLBHAV_SIE_MODE"] == "live"
+    b = argparse.Namespace(config="live", sie="stub", drafter="template", llm=None, cascade=False)
+    assert resolve_named(b)["settings"]["engine"] == "real" and b.llm is None
+    assert resolve_named(argparse.Namespace(config="full")) is None
