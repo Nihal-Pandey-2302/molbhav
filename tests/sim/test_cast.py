@@ -140,3 +140,31 @@ def test_s04_slip_states_the_freight_figure(tmp_path):
     assert f.get("freight_amount") == 1000.0  # the enquiry asks about freight, so the first reply already has the figure
     doc = s._doc_text(f, "x", "photo")
     assert "freight Rs 1,000 / tonne extra" in doc and terms_conflicts(doc, f, "tonne") == []
+
+
+def test_hold_params_exist_only_in_the_finals_cast(monkeypatch):
+    """FW35: hold_landed/hold_rounds are a demo habit. No persona has them, no supplier built without a cast gets
+    them (hold-out scenarios never name a cast), and the only cast member that carries them is finals S01."""
+    import json
+
+    from molbhav.sim.supplier import SIM, Supplier
+
+    monkeypatch.delenv("MOLBHAV_CAST", raising=False)
+    personas = json.loads((SIM / "personas.json").read_text())
+    assert all("hold_landed" not in p and "hold_rounds" not in p for p in personas.values())
+    for world in ("base", "wide"):
+        monkeypatch.setenv("MOLBHAV_WORLD", "" if world == "base" else "wide")
+        hidden = json.loads((SIM / ("wide_hidden.json" if world == "wide" else "suppliers_hidden.json")).read_text())
+        sups = {**hidden.get("new_suppliers", {}), **hidden.get("old_suppliers", {})} if world == "wide" else hidden
+        n = 0
+        for sid, h in sups.items():
+            if not isinstance(h, dict) or "skus" not in h:
+                continue
+            for sku in list(h["skus"])[:2]:
+                sup = Supplier.from_world(sid, sku, backend="scripted")
+                assert "hold_landed" not in sup.params and "hold_rounds" not in sup.params, (world, sid, sku)
+                n += 1
+        assert n > 10, world
+    carriers = [(c, sid) for c, spec in CASTS.items() for sid, m in spec["members"].items()
+                if "hold_landed" in m.get("params", {})]
+    assert carriers == [("finals", "S01")]
