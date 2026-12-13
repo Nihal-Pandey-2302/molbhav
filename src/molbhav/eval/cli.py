@@ -353,7 +353,9 @@ def register(sub) -> None:
     sp = s.add_parser("spend", help="totals from bench/spend.jsonl")
     sp.set_defaults(func=_spend)
     r = s.add_parser("run", help="run a config over a split of scenarios (resumable), then score")
-    r.add_argument("--config", choices=["full", "baseline", "no_sie"], required=True)
+    r.add_argument(
+        "--config", choices=["full", "baseline", "no_sie", "live", "all-sie"], required=True
+    )
     r.add_argument("--split", choices=["dev", "holdout", "holdout2"], required=True)
     r.add_argument("--scenarios", type=int, help="limit to the first N")
     r.add_argument("--run-id")
