@@ -27,6 +27,7 @@ from sie_sdk.types import Item
 from molbhav.sie import serverless as sl
 
 USAGE_PATH = Path(os.environ.get("SIE_USAGE_PATH", "bench/sie_usage.jsonl"))
+_IMPORT_USAGE_PATH = USAGE_PATH
 _lock = threading.Lock()
 
 DEFAULT_BASE_URL = "http://localhost:8080"
@@ -333,9 +334,18 @@ def log_cache_hit(call: str, model: str, kind: str, key: str) -> None:
     )
 
 
+def usage_path() -> Path:
+    """Where usage lines go: SIE_USAGE_PATH as it is NOW (a live session sets it after import, so
+    bench/sie_usage.jsonl is never written in live mode), unless USAGE_PATH was set in code."""
+    if USAGE_PATH != _IMPORT_USAGE_PATH:
+        return USAGE_PATH
+    return Path(os.environ.get("SIE_USAGE_PATH") or USAGE_PATH)
+
+
 def _log(rec: dict) -> None:
-    USAGE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with _lock, USAGE_PATH.open("a") as f:
+    path = usage_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with _lock, path.open("a") as f:
         f.write(json.dumps(rec, sort_keys=True) + "\n")
 
 
