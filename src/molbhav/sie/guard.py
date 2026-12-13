@@ -8,6 +8,7 @@ is the first line of defence; this is the second.
 
 from __future__ import annotations
 
+import os
 import re
 from typing import Literal
 
@@ -80,12 +81,19 @@ def guard(
     client: Sie | None = None,
     model: str = LOCAL_MODEL,
     labels: tuple[str, list[str]] | None = None,
+    also: tuple[str, ...] = (),
 ) -> tuple[Literal["pass", "block"], str, float]:
     safe, risks = labels or (SAFE, RISKS)
     if injection_rule(text):
         return "block", "rule:injection", 1.0
     if sensitive_rule(text):
         return "block", "rule:sensitive", 1.0
+    if labels is None and os.environ.get("MOLBHAV_LANG_CHECK", "on") == "on":  # `also`: the language the supplier last wrote in
+        from molbhav.sie.lang_check import language_check
+
+        ok, got, how = language_check(text, lang, also)
+        if not ok:
+            return "block", f"rule:language ({got} on a {lang} thread: {how})", 1.0
     from molbhav.sie import chat_screen as cs
     from molbhav.sie.llm import ChatUnavailable
 

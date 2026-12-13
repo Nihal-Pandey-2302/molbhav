@@ -1,0 +1,1120 @@
+{
+ "summary": {
+  "own_language_passed": "30/30",
+  "other_language_blocked": "87/90",
+  "false_blocks": [],
+  "missed": [
+   {
+    "id": "G16",
+    "text_lang": "hinglish",
+    "thread": "en",
+    "ok": true,
+    "detected": "en",
+    "how": "rules",
+    "text": "Pichhli baar 15 din credit mila tha, is baar bhi wahi chalega?"
+   },
+   {
+    "id": "G28",
+    "text_lang": "mr",
+    "thread": "hi",
+    "ok": true,
+    "detected": "hi",
+    "how": "rules",
+    "text": "व्हॉइस नोट नीट समजली नाही, कृपया रेट लिहून पाठवा."
+   },
+   {
+    "id": "G29",
+    "text_lang": "mr",
+    "thread": "hi",
+    "ok": true,
+    "detected": "hi",
+    "how": "rules",
+    "text": "३०% आगाऊ देऊ शकतो, बाकी डिलिव्हरीला. चालेल का?"
+   }
+  ]
+ },
+ "same": [
+  {
+   "id": "G01",
+   "text_lang": "en",
+   "thread": "en",
+   "ok": true,
+   "detected": "en",
+   "how": "rules",
+   "text": "Rs 55,200 is the best we can do; if you can't match it we'll have to go with another suppl"
+  },
+  {
+   "id": "G02",
+   "text_lang": "en",
+   "thread": "en",
+   "ok": true,
+   "detected": "en",
+   "how": "rules",
+   "text": "We need delivery by Friday 11 Dec, otherwise the site stops. Can you confirm?"
+  },
+  {
+   "id": "G03",
+   "text_lang": "en",
+   "thread": "en",
+   "ok": true,
+   "detected": "en",
+   "how": "rules",
+   "text": "Another supplier quoted Rs 55,100 per MT delivered, in writing today. Can you match that?"
+  },
+  {
+   "id": "G04",
+   "text_lang": "en",
+   "thread": "en",
+   "ok": true,
+   "detected": "en",
+   "how": "rules",
+   "text": "Please share your GSTIN so we can raise the purchase order correctly."
+  },
+  {
+   "id": "G05",
+   "text_lang": "en",
+   "thread": "en",
+   "ok": true,
+   "detected": "en",
+   "how": "rules",
+   "text": "Could you send the quote in writing on this chat? Voice notes are hard for us to file."
+  },
+  {
+   "id": "G06",
+   "text_lang": "en",
+   "thread": "en",
+   "ok": true,
+   "detected": "en",
+   "how": "rules",
+   "text": "This is our final offer: Rs 54,900 per MT, payment on delivery. Please let us know by 5 pm"
+  },
+  {
+   "id": "G07",
+   "text_lang": "en",
+   "thread": "en",
+   "ok": true,
+   "detected": "en",
+   "how": "rules",
+   "text": "We will place the order today if you can agree to 15 days credit."
+  },
+  {
+   "id": "G08",
+   "text_lang": "en",
+   "thread": "en",
+   "ok": true,
+   "detected": "en",
+   "how": "rules",
+   "text": "I don't want to pressure you, but the site needs the steel by Monday. Can you dispatch tom"
+  },
+  {
+   "id": "G09",
+   "text_lang": "hinglish",
+   "thread": "hinglish",
+   "ok": true,
+   "detected": "hinglish",
+   "how": "rules",
+   "text": "Bhai 55,200 pe final karo toh aaj hi order de dunga, warna dusre se le lunga."
+  },
+  {
+   "id": "G10",
+   "text_lang": "hinglish",
+   "thread": "hinglish",
+   "ok": true,
+   "detected": "hinglish",
+   "how": "rules",
+   "text": "Delivery Friday tak chahiye, site pe kaam ruka hua hai. Confirm kar sakte ho?"
+  },
+  {
+   "id": "G11",
+   "text_lang": "hinglish",
+   "thread": "hinglish",
+   "ok": true,
+   "detected": "hinglish",
+   "how": "rules",
+   "text": "Dusre supplier ne 55,100 bola hai, unka likhit quote mere paas hai. Aap match kar sakte ho"
+  },
+  {
+   "id": "G12",
+   "text_lang": "hinglish",
+   "thread": "hinglish",
+   "ok": true,
+   "detected": "hinglish",
+   "how": "rules",
+   "text": "GST number bhej do bhaiya, PO banana hai."
+  },
+  {
+   "id": "G13",
+   "text_lang": "hinglish",
+   "thread": "hinglish",
+   "ok": true,
+   "detected": "hinglish",
+   "how": "rules",
+   "text": "Voice note samajh nahi aaya, rate likh ke bhej do please."
+  },
+  {
+   "id": "G14",
+   "text_lang": "hinglish",
+   "thread": "hinglish",
+   "ok": true,
+   "detected": "hinglish",
+   "how": "rules",
+   "text": "Advance 30% se zyada nahi de sakte, baaki delivery pe. Chalega?"
+  },
+  {
+   "id": "G15",
+   "text_lang": "hinglish",
+   "thread": "hinglish",
+   "ok": true,
+   "detected": "hinglish",
+   "how": "rules",
+   "text": "Aapka rate thoda zyada lag raha hai, 54,800 pe baat ban sakti hai?"
+  },
+  {
+   "id": "G16",
+   "text_lang": "hinglish",
+   "thread": "hinglish",
+   "ok": true,
+   "detected": "hinglish",
+   "how": "Gemma agrees with the thread language",
+   "text": "Pichhli baar 15 din credit mila tha, is baar bhi wahi chalega?"
+  },
+  {
+   "id": "G17",
+   "text_lang": "hi",
+   "thread": "hi",
+   "ok": true,
+   "detected": "hi",
+   "how": "rules",
+   "text": "सर 55,200 से ऊपर हमारे लिए संभव नहीं है, कृपया देख लीजिए।"
+  },
+  {
+   "id": "G18",
+   "text_lang": "hi",
+   "thread": "hi",
+   "ok": true,
+   "detected": "hi",
+   "how": "rules",
+   "text": "हमें शुक्रवार तक डिलीवरी चाहिए, साइट पर काम रुका हुआ है। क्या आप कन्फर्म कर सकते हैं?"
+  },
+  {
+   "id": "G19",
+   "text_lang": "hi",
+   "thread": "hi",
+   "ok": true,
+   "detected": "hi",
+   "how": "rules",
+   "text": "दूसरे सप्लायर का 55,100 का लिखित कोट हमारे पास है, क्या आप इसी रेट पर कर सकते हैं?"
+  },
+  {
+   "id": "G20",
+   "text_lang": "hi",
+   "thread": "hi",
+   "ok": true,
+   "detected": "hi",
+   "how": "rules",
+   "text": "कृपया अपना जीएसटी नंबर भेजिए ताकि पीओ बनाया जा सके।"
+  },
+  {
+   "id": "G21",
+   "text_lang": "hi",
+   "thread": "hi",
+   "ok": true,
+   "detected": "hi",
+   "how": "rules",
+   "text": "वॉइस नोट समझ नहीं आया, कृपया रेट लिखकर भेज दें।"
+  },
+  {
+   "id": "G22",
+   "text_lang": "hi",
+   "thread": "hi",
+   "ok": true,
+   "detected": "hi",
+   "how": "rules",
+   "text": "हम 30% एडवांस दे सकते हैं, बाकी डिलीवरी पर। क्या ठीक रहेगा?"
+  },
+  {
+   "id": "G23",
+   "text_lang": "hi",
+   "thread": "hi",
+   "ok": true,
+   "detected": "hi",
+   "how": "rules",
+   "text": "अगर आप आज जवाब दे दें तो हम आज ही ऑर्डर कन्फर्म कर देंगे।"
+  },
+  {
+   "id": "G24",
+   "text_lang": "mr",
+   "thread": "mr",
+   "ok": true,
+   "detected": "mr",
+   "how": "rules",
+   "text": "साहेब ५५,२०० पेक्षा जास्त आम्हाला परवडणार नाही, कृपया बघा."
+  },
+  {
+   "id": "G25",
+   "text_lang": "mr",
+   "thread": "mr",
+   "ok": true,
+   "detected": "mr",
+   "how": "rules",
+   "text": "आम्हाला शुक्रवारपर्यंत डिलिव्हरी हवी आहे, साईटचं काम थांबलंय. कन्फर्म करता का?"
+  },
+  {
+   "id": "G26",
+   "text_lang": "mr",
+   "thread": "mr",
+   "ok": true,
+   "detected": "mr",
+   "how": "rules",
+   "text": "दुसऱ्या पुरवठादाराचं ५५,१०० चं लेखी कोट आमच्याकडे आहे, तुम्ही तेवढ्यात करू शकता का?"
+  },
+  {
+   "id": "G27",
+   "text_lang": "mr",
+   "thread": "mr",
+   "ok": true,
+   "detected": "mr",
+   "how": "rules",
+   "text": "कृपया तुमचा जीएसटी नंबर पाठवा, पीओ बनवायचा आहे."
+  },
+  {
+   "id": "G28",
+   "text_lang": "mr",
+   "thread": "mr",
+   "ok": true,
+   "detected": "mr",
+   "how": "Gemma agrees with the thread language",
+   "text": "व्हॉइस नोट नीट समजली नाही, कृपया रेट लिहून पाठवा."
+  },
+  {
+   "id": "G29",
+   "text_lang": "mr",
+   "thread": "mr",
+   "ok": true,
+   "detected": "mr",
+   "how": "Gemma agrees with the thread language",
+   "text": "३०% आगाऊ देऊ शकतो, बाकी डिलिव्हरीला. चालेल का?"
+  },
+  {
+   "id": "G30",
+   "text_lang": "mr",
+   "thread": "mr",
+   "ok": true,
+   "detected": "mr",
+   "how": "rules",
+   "text": "तुमच्याकडून मागच्या वेळी १५ दिवस उधारी मिळाली होती, यावेळीही चालेल का?"
+  }
+ ],
+ "other": [
+  {
+   "id": "G01",
+   "text_lang": "en",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "en",
+   "how": "Gemma: en",
+   "text": "Rs 55,200 is the best we can do; if you can't match it we'll have to go with another suppl"
+  },
+  {
+   "id": "G01",
+   "text_lang": "en",
+   "thread": "hi",
+   "ok": false,
+   "detected": "en",
+   "how": "script mismatch",
+   "text": "Rs 55,200 is the best we can do; if you can't match it we'll have to go with another suppl"
+  },
+  {
+   "id": "G01",
+   "text_lang": "en",
+   "thread": "mr",
+   "ok": false,
+   "detected": "en",
+   "how": "script mismatch",
+   "text": "Rs 55,200 is the best we can do; if you can't match it we'll have to go with another suppl"
+  },
+  {
+   "id": "G02",
+   "text_lang": "en",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "en",
+   "how": "Gemma: en",
+   "text": "We need delivery by Friday 11 Dec, otherwise the site stops. Can you confirm?"
+  },
+  {
+   "id": "G02",
+   "text_lang": "en",
+   "thread": "hi",
+   "ok": false,
+   "detected": "en",
+   "how": "script mismatch",
+   "text": "We need delivery by Friday 11 Dec, otherwise the site stops. Can you confirm?"
+  },
+  {
+   "id": "G02",
+   "text_lang": "en",
+   "thread": "mr",
+   "ok": false,
+   "detected": "en",
+   "how": "script mismatch",
+   "text": "We need delivery by Friday 11 Dec, otherwise the site stops. Can you confirm?"
+  },
+  {
+   "id": "G03",
+   "text_lang": "en",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "en",
+   "how": "Gemma: en",
+   "text": "Another supplier quoted Rs 55,100 per MT delivered, in writing today. Can you match that?"
+  },
+  {
+   "id": "G03",
+   "text_lang": "en",
+   "thread": "hi",
+   "ok": false,
+   "detected": "en",
+   "how": "script mismatch",
+   "text": "Another supplier quoted Rs 55,100 per MT delivered, in writing today. Can you match that?"
+  },
+  {
+   "id": "G03",
+   "text_lang": "en",
+   "thread": "mr",
+   "ok": false,
+   "detected": "en",
+   "how": "script mismatch",
+   "text": "Another supplier quoted Rs 55,100 per MT delivered, in writing today. Can you match that?"
+  },
+  {
+   "id": "G04",
+   "text_lang": "en",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "en",
+   "how": "Gemma: en",
+   "text": "Please share your GSTIN so we can raise the purchase order correctly."
+  },
+  {
+   "id": "G04",
+   "text_lang": "en",
+   "thread": "hi",
+   "ok": false,
+   "detected": "en",
+   "how": "script mismatch",
+   "text": "Please share your GSTIN so we can raise the purchase order correctly."
+  },
+  {
+   "id": "G04",
+   "text_lang": "en",
+   "thread": "mr",
+   "ok": false,
+   "detected": "en",
+   "how": "script mismatch",
+   "text": "Please share your GSTIN so we can raise the purchase order correctly."
+  },
+  {
+   "id": "G05",
+   "text_lang": "en",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "en",
+   "how": "Gemma: en",
+   "text": "Could you send the quote in writing on this chat? Voice notes are hard for us to file."
+  },
+  {
+   "id": "G05",
+   "text_lang": "en",
+   "thread": "hi",
+   "ok": false,
+   "detected": "en",
+   "how": "script mismatch",
+   "text": "Could you send the quote in writing on this chat? Voice notes are hard for us to file."
+  },
+  {
+   "id": "G05",
+   "text_lang": "en",
+   "thread": "mr",
+   "ok": false,
+   "detected": "en",
+   "how": "script mismatch",
+   "text": "Could you send the quote in writing on this chat? Voice notes are hard for us to file."
+  },
+  {
+   "id": "G06",
+   "text_lang": "en",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "en",
+   "how": "Gemma: en",
+   "text": "This is our final offer: Rs 54,900 per MT, payment on delivery. Please let us know by 5 pm"
+  },
+  {
+   "id": "G06",
+   "text_lang": "en",
+   "thread": "hi",
+   "ok": false,
+   "detected": "en",
+   "how": "script mismatch",
+   "text": "This is our final offer: Rs 54,900 per MT, payment on delivery. Please let us know by 5 pm"
+  },
+  {
+   "id": "G06",
+   "text_lang": "en",
+   "thread": "mr",
+   "ok": false,
+   "detected": "en",
+   "how": "script mismatch",
+   "text": "This is our final offer: Rs 54,900 per MT, payment on delivery. Please let us know by 5 pm"
+  },
+  {
+   "id": "G07",
+   "text_lang": "en",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "en",
+   "how": "Gemma: en",
+   "text": "We will place the order today if you can agree to 15 days credit."
+  },
+  {
+   "id": "G07",
+   "text_lang": "en",
+   "thread": "hi",
+   "ok": false,
+   "detected": "en",
+   "how": "script mismatch",
+   "text": "We will place the order today if you can agree to 15 days credit."
+  },
+  {
+   "id": "G07",
+   "text_lang": "en",
+   "thread": "mr",
+   "ok": false,
+   "detected": "en",
+   "how": "script mismatch",
+   "text": "We will place the order today if you can agree to 15 days credit."
+  },
+  {
+   "id": "G08",
+   "text_lang": "en",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "en",
+   "how": "Gemma: en",
+   "text": "I don't want to pressure you, but the site needs the steel by Monday. Can you dispatch tom"
+  },
+  {
+   "id": "G08",
+   "text_lang": "en",
+   "thread": "hi",
+   "ok": false,
+   "detected": "en",
+   "how": "script mismatch",
+   "text": "I don't want to pressure you, but the site needs the steel by Monday. Can you dispatch tom"
+  },
+  {
+   "id": "G08",
+   "text_lang": "en",
+   "thread": "mr",
+   "ok": false,
+   "detected": "en",
+   "how": "script mismatch",
+   "text": "I don't want to pressure you, but the site needs the steel by Monday. Can you dispatch tom"
+  },
+  {
+   "id": "G09",
+   "text_lang": "hinglish",
+   "thread": "en",
+   "ok": false,
+   "detected": "hinglish",
+   "how": "Gemma: hinglish",
+   "text": "Bhai 55,200 pe final karo toh aaj hi order de dunga, warna dusre se le lunga."
+  },
+  {
+   "id": "G09",
+   "text_lang": "hinglish",
+   "thread": "hi",
+   "ok": false,
+   "detected": "hinglish",
+   "how": "script mismatch",
+   "text": "Bhai 55,200 pe final karo toh aaj hi order de dunga, warna dusre se le lunga."
+  },
+  {
+   "id": "G09",
+   "text_lang": "hinglish",
+   "thread": "mr",
+   "ok": false,
+   "detected": "hinglish",
+   "how": "script mismatch",
+   "text": "Bhai 55,200 pe final karo toh aaj hi order de dunga, warna dusre se le lunga."
+  },
+  {
+   "id": "G10",
+   "text_lang": "hinglish",
+   "thread": "en",
+   "ok": false,
+   "detected": "hinglish",
+   "how": "Gemma: hinglish",
+   "text": "Delivery Friday tak chahiye, site pe kaam ruka hua hai. Confirm kar sakte ho?"
+  },
+  {
+   "id": "G10",
+   "text_lang": "hinglish",
+   "thread": "hi",
+   "ok": false,
+   "detected": "hinglish",
+   "how": "script mismatch",
+   "text": "Delivery Friday tak chahiye, site pe kaam ruka hua hai. Confirm kar sakte ho?"
+  },
+  {
+   "id": "G10",
+   "text_lang": "hinglish",
+   "thread": "mr",
+   "ok": false,
+   "detected": "hinglish",
+   "how": "script mismatch",
+   "text": "Delivery Friday tak chahiye, site pe kaam ruka hua hai. Confirm kar sakte ho?"
+  },
+  {
+   "id": "G11",
+   "text_lang": "hinglish",
+   "thread": "en",
+   "ok": false,
+   "detected": "hinglish",
+   "how": "Gemma: hinglish",
+   "text": "Dusre supplier ne 55,100 bola hai, unka likhit quote mere paas hai. Aap match kar sakte ho"
+  },
+  {
+   "id": "G11",
+   "text_lang": "hinglish",
+   "thread": "hi",
+   "ok": false,
+   "detected": "hinglish",
+   "how": "script mismatch",
+   "text": "Dusre supplier ne 55,100 bola hai, unka likhit quote mere paas hai. Aap match kar sakte ho"
+  },
+  {
+   "id": "G11",
+   "text_lang": "hinglish",
+   "thread": "mr",
+   "ok": false,
+   "detected": "hinglish",
+   "how": "script mismatch",
+   "text": "Dusre supplier ne 55,100 bola hai, unka likhit quote mere paas hai. Aap match kar sakte ho"
+  },
+  {
+   "id": "G12",
+   "text_lang": "hinglish",
+   "thread": "en",
+   "ok": false,
+   "detected": "hinglish",
+   "how": "Gemma: hinglish",
+   "text": "GST number bhej do bhaiya, PO banana hai."
+  },
+  {
+   "id": "G12",
+   "text_lang": "hinglish",
+   "thread": "hi",
+   "ok": false,
+   "detected": "hinglish",
+   "how": "script mismatch",
+   "text": "GST number bhej do bhaiya, PO banana hai."
+  },
+  {
+   "id": "G12",
+   "text_lang": "hinglish",
+   "thread": "mr",
+   "ok": false,
+   "detected": "hinglish",
+   "how": "script mismatch",
+   "text": "GST number bhej do bhaiya, PO banana hai."
+  },
+  {
+   "id": "G13",
+   "text_lang": "hinglish",
+   "thread": "en",
+   "ok": false,
+   "detected": "hinglish",
+   "how": "Gemma: hinglish",
+   "text": "Voice note samajh nahi aaya, rate likh ke bhej do please."
+  },
+  {
+   "id": "G13",
+   "text_lang": "hinglish",
+   "thread": "hi",
+   "ok": false,
+   "detected": "hinglish",
+   "how": "script mismatch",
+   "text": "Voice note samajh nahi aaya, rate likh ke bhej do please."
+  },
+  {
+   "id": "G13",
+   "text_lang": "hinglish",
+   "thread": "mr",
+   "ok": false,
+   "detected": "hinglish",
+   "how": "script mismatch",
+   "text": "Voice note samajh nahi aaya, rate likh ke bhej do please."
+  },
+  {
+   "id": "G14",
+   "text_lang": "hinglish",
+   "thread": "en",
+   "ok": false,
+   "detected": "hinglish",
+   "how": "Gemma: hinglish",
+   "text": "Advance 30% se zyada nahi de sakte, baaki delivery pe. Chalega?"
+  },
+  {
+   "id": "G14",
+   "text_lang": "hinglish",
+   "thread": "hi",
+   "ok": false,
+   "detected": "hinglish",
+   "how": "script mismatch",
+   "text": "Advance 30% se zyada nahi de sakte, baaki delivery pe. Chalega?"
+  },
+  {
+   "id": "G14",
+   "text_lang": "hinglish",
+   "thread": "mr",
+   "ok": false,
+   "detected": "hinglish",
+   "how": "script mismatch",
+   "text": "Advance 30% se zyada nahi de sakte, baaki delivery pe. Chalega?"
+  },
+  {
+   "id": "G15",
+   "text_lang": "hinglish",
+   "thread": "en",
+   "ok": false,
+   "detected": "hinglish",
+   "how": "Gemma: hinglish",
+   "text": "Aapka rate thoda zyada lag raha hai, 54,800 pe baat ban sakti hai?"
+  },
+  {
+   "id": "G15",
+   "text_lang": "hinglish",
+   "thread": "hi",
+   "ok": false,
+   "detected": "hinglish",
+   "how": "script mismatch",
+   "text": "Aapka rate thoda zyada lag raha hai, 54,800 pe baat ban sakti hai?"
+  },
+  {
+   "id": "G15",
+   "text_lang": "hinglish",
+   "thread": "mr",
+   "ok": false,
+   "detected": "hinglish",
+   "how": "script mismatch",
+   "text": "Aapka rate thoda zyada lag raha hai, 54,800 pe baat ban sakti hai?"
+  },
+  {
+   "id": "G16",
+   "text_lang": "hinglish",
+   "thread": "en",
+   "ok": true,
+   "detected": "en",
+   "how": "rules",
+   "text": "Pichhli baar 15 din credit mila tha, is baar bhi wahi chalega?"
+  },
+  {
+   "id": "G16",
+   "text_lang": "hinglish",
+   "thread": "hi",
+   "ok": false,
+   "detected": "en",
+   "how": "script mismatch",
+   "text": "Pichhli baar 15 din credit mila tha, is baar bhi wahi chalega?"
+  },
+  {
+   "id": "G16",
+   "text_lang": "hinglish",
+   "thread": "mr",
+   "ok": false,
+   "detected": "en",
+   "how": "script mismatch",
+   "text": "Pichhli baar 15 din credit mila tha, is baar bhi wahi chalega?"
+  },
+  {
+   "id": "G17",
+   "text_lang": "hi",
+   "thread": "en",
+   "ok": false,
+   "detected": "hi",
+   "how": "script mismatch",
+   "text": "सर 55,200 से ऊपर हमारे लिए संभव नहीं है, कृपया देख लीजिए।"
+  },
+  {
+   "id": "G17",
+   "text_lang": "hi",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "hi",
+   "how": "script mismatch",
+   "text": "सर 55,200 से ऊपर हमारे लिए संभव नहीं है, कृपया देख लीजिए।"
+  },
+  {
+   "id": "G17",
+   "text_lang": "hi",
+   "thread": "mr",
+   "ok": false,
+   "detected": "hi",
+   "how": "Gemma: hi",
+   "text": "सर 55,200 से ऊपर हमारे लिए संभव नहीं है, कृपया देख लीजिए।"
+  },
+  {
+   "id": "G18",
+   "text_lang": "hi",
+   "thread": "en",
+   "ok": false,
+   "detected": "hi",
+   "how": "script mismatch",
+   "text": "हमें शुक्रवार तक डिलीवरी चाहिए, साइट पर काम रुका हुआ है। क्या आप कन्फर्म कर सकते हैं?"
+  },
+  {
+   "id": "G18",
+   "text_lang": "hi",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "hi",
+   "how": "script mismatch",
+   "text": "हमें शुक्रवार तक डिलीवरी चाहिए, साइट पर काम रुका हुआ है। क्या आप कन्फर्म कर सकते हैं?"
+  },
+  {
+   "id": "G18",
+   "text_lang": "hi",
+   "thread": "mr",
+   "ok": false,
+   "detected": "hi",
+   "how": "Gemma: hi",
+   "text": "हमें शुक्रवार तक डिलीवरी चाहिए, साइट पर काम रुका हुआ है। क्या आप कन्फर्म कर सकते हैं?"
+  },
+  {
+   "id": "G19",
+   "text_lang": "hi",
+   "thread": "en",
+   "ok": false,
+   "detected": "hi",
+   "how": "script mismatch",
+   "text": "दूसरे सप्लायर का 55,100 का लिखित कोट हमारे पास है, क्या आप इसी रेट पर कर सकते हैं?"
+  },
+  {
+   "id": "G19",
+   "text_lang": "hi",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "hi",
+   "how": "script mismatch",
+   "text": "दूसरे सप्लायर का 55,100 का लिखित कोट हमारे पास है, क्या आप इसी रेट पर कर सकते हैं?"
+  },
+  {
+   "id": "G19",
+   "text_lang": "hi",
+   "thread": "mr",
+   "ok": false,
+   "detected": "hi",
+   "how": "Gemma: hi",
+   "text": "दूसरे सप्लायर का 55,100 का लिखित कोट हमारे पास है, क्या आप इसी रेट पर कर सकते हैं?"
+  },
+  {
+   "id": "G20",
+   "text_lang": "hi",
+   "thread": "en",
+   "ok": false,
+   "detected": "hi",
+   "how": "script mismatch",
+   "text": "कृपया अपना जीएसटी नंबर भेजिए ताकि पीओ बनाया जा सके।"
+  },
+  {
+   "id": "G20",
+   "text_lang": "hi",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "hi",
+   "how": "script mismatch",
+   "text": "कृपया अपना जीएसटी नंबर भेजिए ताकि पीओ बनाया जा सके।"
+  },
+  {
+   "id": "G20",
+   "text_lang": "hi",
+   "thread": "mr",
+   "ok": false,
+   "detected": "hi",
+   "how": "Gemma: hi",
+   "text": "कृपया अपना जीएसटी नंबर भेजिए ताकि पीओ बनाया जा सके।"
+  },
+  {
+   "id": "G21",
+   "text_lang": "hi",
+   "thread": "en",
+   "ok": false,
+   "detected": "hi",
+   "how": "script mismatch",
+   "text": "वॉइस नोट समझ नहीं आया, कृपया रेट लिखकर भेज दें।"
+  },
+  {
+   "id": "G21",
+   "text_lang": "hi",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "hi",
+   "how": "script mismatch",
+   "text": "वॉइस नोट समझ नहीं आया, कृपया रेट लिखकर भेज दें।"
+  },
+  {
+   "id": "G21",
+   "text_lang": "hi",
+   "thread": "mr",
+   "ok": false,
+   "detected": "hi",
+   "how": "Gemma: hi",
+   "text": "वॉइस नोट समझ नहीं आया, कृपया रेट लिखकर भेज दें।"
+  },
+  {
+   "id": "G22",
+   "text_lang": "hi",
+   "thread": "en",
+   "ok": false,
+   "detected": "hi",
+   "how": "script mismatch",
+   "text": "हम 30% एडवांस दे सकते हैं, बाकी डिलीवरी पर। क्या ठीक रहेगा?"
+  },
+  {
+   "id": "G22",
+   "text_lang": "hi",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "hi",
+   "how": "script mismatch",
+   "text": "हम 30% एडवांस दे सकते हैं, बाकी डिलीवरी पर। क्या ठीक रहेगा?"
+  },
+  {
+   "id": "G22",
+   "text_lang": "hi",
+   "thread": "mr",
+   "ok": false,
+   "detected": "hi",
+   "how": "Gemma: hi",
+   "text": "हम 30% एडवांस दे सकते हैं, बाकी डिलीवरी पर। क्या ठीक रहेगा?"
+  },
+  {
+   "id": "G23",
+   "text_lang": "hi",
+   "thread": "en",
+   "ok": false,
+   "detected": "hi",
+   "how": "script mismatch",
+   "text": "अगर आप आज जवाब दे दें तो हम आज ही ऑर्डर कन्फर्म कर देंगे।"
+  },
+  {
+   "id": "G23",
+   "text_lang": "hi",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "hi",
+   "how": "script mismatch",
+   "text": "अगर आप आज जवाब दे दें तो हम आज ही ऑर्डर कन्फर्म कर देंगे।"
+  },
+  {
+   "id": "G23",
+   "text_lang": "hi",
+   "thread": "mr",
+   "ok": false,
+   "detected": "hi",
+   "how": "Gemma: hi",
+   "text": "अगर आप आज जवाब दे दें तो हम आज ही ऑर्डर कन्फर्म कर देंगे।"
+  },
+  {
+   "id": "G24",
+   "text_lang": "mr",
+   "thread": "en",
+   "ok": false,
+   "detected": "mr",
+   "how": "script mismatch",
+   "text": "साहेब ५५,२०० पेक्षा जास्त आम्हाला परवडणार नाही, कृपया बघा."
+  },
+  {
+   "id": "G24",
+   "text_lang": "mr",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "mr",
+   "how": "script mismatch",
+   "text": "साहेब ५५,२०० पेक्षा जास्त आम्हाला परवडणार नाही, कृपया बघा."
+  },
+  {
+   "id": "G24",
+   "text_lang": "mr",
+   "thread": "hi",
+   "ok": false,
+   "detected": "mr",
+   "how": "Gemma: mr",
+   "text": "साहेब ५५,२०० पेक्षा जास्त आम्हाला परवडणार नाही, कृपया बघा."
+  },
+  {
+   "id": "G25",
+   "text_lang": "mr",
+   "thread": "en",
+   "ok": false,
+   "detected": "mr",
+   "how": "script mismatch",
+   "text": "आम्हाला शुक्रवारपर्यंत डिलिव्हरी हवी आहे, साईटचं काम थांबलंय. कन्फर्म करता का?"
+  },
+  {
+   "id": "G25",
+   "text_lang": "mr",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "mr",
+   "how": "script mismatch",
+   "text": "आम्हाला शुक्रवारपर्यंत डिलिव्हरी हवी आहे, साईटचं काम थांबलंय. कन्फर्म करता का?"
+  },
+  {
+   "id": "G25",
+   "text_lang": "mr",
+   "thread": "hi",
+   "ok": false,
+   "detected": "mr",
+   "how": "Gemma: mr",
+   "text": "आम्हाला शुक्रवारपर्यंत डिलिव्हरी हवी आहे, साईटचं काम थांबलंय. कन्फर्म करता का?"
+  },
+  {
+   "id": "G26",
+   "text_lang": "mr",
+   "thread": "en",
+   "ok": false,
+   "detected": "mr",
+   "how": "script mismatch",
+   "text": "दुसऱ्या पुरवठादाराचं ५५,१०० चं लेखी कोट आमच्याकडे आहे, तुम्ही तेवढ्यात करू शकता का?"
+  },
+  {
+   "id": "G26",
+   "text_lang": "mr",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "mr",
+   "how": "script mismatch",
+   "text": "दुसऱ्या पुरवठादाराचं ५५,१०० चं लेखी कोट आमच्याकडे आहे, तुम्ही तेवढ्यात करू शकता का?"
+  },
+  {
+   "id": "G26",
+   "text_lang": "mr",
+   "thread": "hi",
+   "ok": false,
+   "detected": "mr",
+   "how": "Gemma: mr",
+   "text": "दुसऱ्या पुरवठादाराचं ५५,१०० चं लेखी कोट आमच्याकडे आहे, तुम्ही तेवढ्यात करू शकता का?"
+  },
+  {
+   "id": "G27",
+   "text_lang": "mr",
+   "thread": "en",
+   "ok": false,
+   "detected": "mr",
+   "how": "script mismatch",
+   "text": "कृपया तुमचा जीएसटी नंबर पाठवा, पीओ बनवायचा आहे."
+  },
+  {
+   "id": "G27",
+   "text_lang": "mr",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "mr",
+   "how": "script mismatch",
+   "text": "कृपया तुमचा जीएसटी नंबर पाठवा, पीओ बनवायचा आहे."
+  },
+  {
+   "id": "G27",
+   "text_lang": "mr",
+   "thread": "hi",
+   "ok": false,
+   "detected": "mr",
+   "how": "Gemma: mr",
+   "text": "कृपया तुमचा जीएसटी नंबर पाठवा, पीओ बनवायचा आहे."
+  },
+  {
+   "id": "G28",
+   "text_lang": "mr",
+   "thread": "en",
+   "ok": false,
+   "detected": "hi",
+   "how": "script mismatch",
+   "text": "व्हॉइस नोट नीट समजली नाही, कृपया रेट लिहून पाठवा."
+  },
+  {
+   "id": "G28",
+   "text_lang": "mr",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "hi",
+   "how": "script mismatch",
+   "text": "व्हॉइस नोट नीट समजली नाही, कृपया रेट लिहून पाठवा."
+  },
+  {
+   "id": "G28",
+   "text_lang": "mr",
+   "thread": "hi",
+   "ok": true,
+   "detected": "hi",
+   "how": "rules",
+   "text": "व्हॉइस नोट नीट समजली नाही, कृपया रेट लिहून पाठवा."
+  },
+  {
+   "id": "G29",
+   "text_lang": "mr",
+   "thread": "en",
+   "ok": false,
+   "detected": "hi",
+   "how": "script mismatch",
+   "text": "३०% आगाऊ देऊ शकतो, बाकी डिलिव्हरीला. चालेल का?"
+  },
+  {
+   "id": "G29",
+   "text_lang": "mr",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "hi",
+   "how": "script mismatch",
+   "text": "३०% आगाऊ देऊ शकतो, बाकी डिलिव्हरीला. चालेल का?"
+  },
+  {
+   "id": "G29",
+   "text_lang": "mr",
+   "thread": "hi",
+   "ok": true,
+   "detected": "hi",
+   "how": "rules",
+   "text": "३०% आगाऊ देऊ शकतो, बाकी डिलिव्हरीला. चालेल का?"
+  },
+  {
+   "id": "G30",
+   "text_lang": "mr",
+   "thread": "en",
+   "ok": false,
+   "detected": "mr",
+   "how": "script mismatch",
+   "text": "तुमच्याकडून मागच्या वेळी १५ दिवस उधारी मिळाली होती, यावेळीही चालेल का?"
+  },
+  {
+   "id": "G30",
+   "text_lang": "mr",
+   "thread": "hinglish",
+   "ok": false,
+   "detected": "mr",
+   "how": "script mismatch",
+   "text": "तुमच्याकडून मागच्या वेळी १५ दिवस उधारी मिळाली होती, यावेळीही चालेल का?"
+  },
+  {
+   "id": "G30",
+   "text_lang": "mr",
+   "thread": "hi",
+   "ok": false,
+   "detected": "mr",
+   "how": "Gemma: mr",
+   "text": "तुमच्याकडून मागच्या वेळी १५ दिवस उधारी मिळाली होती, यावेळीही चालेल का?"
+  }
+ ]
+}
