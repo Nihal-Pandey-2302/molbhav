@@ -106,14 +106,17 @@ def captions(evs: list[dict], names: dict, beats: list[tuple[float, str]], t0: f
         if e["kind"] == "message_in":
             last_in[sid] = (e["t"], len(items))
         items.append((e["t"], s))
+    beat_texts = {b for _, b in beats}
     items.sort()
-    merged: list[tuple[float, str]] = []
+    merged: list[tuple[float, str, bool]] = []  # a driver beat merges only with a beat, an event only with an event
     for t, s in items:
-        if merged and t - merged[-1][0] <= MERGE_S and len(merged[-1][1]) + len(s) + 2 <= MERGE_LEN and s != merged[-1][1]:
-            merged[-1] = (merged[-1][0], f"{merged[-1][1].rstrip('.')}. {s}")
+        kind = s in beat_texts
+        if (merged and kind == merged[-1][2] and t - merged[-1][0] <= MERGE_S
+                and len(merged[-1][1]) + len(s) + 2 <= MERGE_LEN and s != merged[-1][1]):
+            merged[-1] = (merged[-1][0], f"{merged[-1][1].rstrip('.')}. {s}", kind)
         else:
-            merged.append((t, s))
-    items = merged
+            merged.append((t, s, kind))
+    items = [(t, s) for t, s, _ in merged]
     out: list[tuple[float, float, str]] = []
     for t, s in items:
         if out and out[-1][2] == s:
