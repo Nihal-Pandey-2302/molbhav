@@ -59,7 +59,7 @@ main{flex:1;min-height:0}.screen{display:none}.screen.on{display:block}
 .threadhead{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
 .threadbox{background:#EFEADF;border:1px solid var(--line);border-radius:var(--r2);padding:var(--s4);min-height:240px}
 .needs .q{font-size:var(--t-m);font-weight:600}.needs .acts{display:flex;gap:var(--s2);margin-left:auto;flex-wrap:wrap}.needs .acts.even{flex-direction:column;flex-wrap:nowrap;flex-shrink:0}.needs .acts.even .btn{white-space:nowrap;width:100%}
-.po{display:grid;grid-template-columns:auto 1fr auto;gap:var(--s2) var(--s5);align-items:center;width:100%}
+.po{display:grid;grid-template-columns:auto minmax(12rem,1fr) auto;gap:var(--s2) var(--s5);align-items:center;width:100%}
 .withdrawn .po .acts{display:flex;gap:var(--s2);align-items:center;margin-left:auto}.withdrawn .hero,.withdrawn .money{color:var(--ink-2);text-decoration:line-through;text-decoration-thickness:2px}
 .needs .qnext{margin-top:4px}.sysline.walk{font-weight:600;color:var(--ink)}#walkbar .small{flex:1}
 .po .facts{display:flex;flex-direction:column;gap:2px}.po .why{grid-column:1/-1;font-size:var(--t-s);color:var(--ink-2)}
@@ -98,7 +98,7 @@ button.sie{border:0;cursor:pointer;font-family:inherit}button.sie:hover{box-shad
  .appbar .state{display:none}.withdrawn .po .acts{margin-left:0}.wrap,.negmain{padding:var(--s3)}.po{grid-template-columns:1fr}.po .acts{margin-left:0}.po .acts .btn{flex:1}.banner{flex-wrap:wrap}.needs .acts{margin-left:0}.needs .acts.even{width:100%}.needs .acts.even .btn{white-space:normal}
  .statusline .meters{margin-left:0}.runpick{width:100%;display:flex;flex-wrap:wrap;gap:var(--s2)}.runpick select{flex:1 1 100%;order:-1}.runpick .btn{white-space:nowrap;flex:1}.bubble{max-width:92%}.limits,.setgrid{grid-template-columns:1fr}.money.hero{font-size:var(--t-xl)}
  .bicon{display:none}.bubble .sie,.bubble .badge{white-space:normal;max-width:100%;text-align:left}#ownerform{flex-wrap:wrap}#ownerform .input{flex:1 1 100%}#ownerform .btn{flex:1}
- body.haspo{padding-bottom:96px}.banner>div{flex:1 1 0;min-width:0}.meters{flex-wrap:wrap;gap:var(--s1) var(--s3)}.meters>*{white-space:nowrap}#pobar .t b{white-space:nowrap;font-size:var(--t-m)}body.hasq #pobar{display:none}body.hasq.haspo{padding-bottom:0}}
+ body.haspo{padding-bottom:96px}.banner>div{flex:1 1 0;min-width:0}.banner>.acts{flex:1 1 100%}.banner>.acts .btn{flex:1;white-space:normal}.meters{flex-wrap:wrap;gap:var(--s1) var(--s3)}.meters>*{white-space:nowrap}#pobar .t b{white-space:nowrap;font-size:var(--t-m)}body.hasq #pobar{display:none}body.hasq.haspo{padding-bottom:0}}
 .sie::before{white-space:nowrap;flex:none}
 #pobar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3) calc(var(--s2) + env(safe-area-inset-bottom));background:var(--surface);border-top:2px solid var(--saffron);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
 #pobar .t{flex:1;min-width:0;line-height:1.2}#pobar .t b{font-size:var(--t-l);font-variant-numeric:tabular-nums}#pobar .t div{font-size:var(--t-xs);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pobar .btn{min-height:48px}
@@ -486,7 +486,8 @@ function offer(r,best,status,flagged){const l=r.landed||{};let[tone,w]=tstate(st
 // sie's fair-price band (molbhav.match.band, plain Python): past purchases + the other quotes, ex-GST per item unit
 function bandEl(r){const b=r.band;if(!b)return null;const span=Math.max(1,b.hi-b.lo),pc=x=>Math.max(0,Math.min(100,100*(x-b.lo)/span));
  const where={inside:'inside the usual range',below:'below the usual range',above:'above the usual range'}[b.position];
- const an=b.anomaly;
+ const asking=(OPENQS||[]).some(q=>q.kind==='confirm_rate'&&(qfacts(q)||q.fields||{}).supplier_id===r.supplier_id);
+ const an=asking?null:b.anomaly;  // the owner is already being asked about this rate: one figure on screen, not two
  return el('div',{class:'band',title:'Usual range of the rate before GST, from '+b.n+' prices: the owner\'s past purchases and the quotes in this run, per '+b.unit+'. Computed in code.'},
   el('div',{},el('b',{},'Rate before GST'),' · usual range from '+b.n+' prices'),
   el('div',{class:'track','aria-hidden':'true'},el('b',{style:'left:'+pc(b.median)+'%'}),b.rate_ex_gst!=null?el('i',{style:'left:'+pc(b.rate_ex_gst)+'%'}):null),
