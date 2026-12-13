@@ -18,7 +18,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VIDEO = ROOT / "demo" / "out" / "draft-video-2026-12-14-fh35"  # FH35: storyboard v2 rehearsal
+VIDEO = ROOT / "demo" / "out" / "draft-video-2026-12-14-fh35c"  # FH35 run 3: storyboard v2, both beats fired
 WPS = 2.5  # words a second, an unhurried reading pace
 CAP_S = 150.0  # the whole narration fits in 2:30
 
@@ -81,7 +81,7 @@ LINES = [  # FH43 storyboard v2 (coord approved 2026-12-14): 10 lines, at most o
     ("Offers ranked",
      "Real cost, with tax, freight and credit, is worked out in plain code.", None),
     ("The owner changes the limit",
-     "Midway, the owner raises the limit. The agent doesn't jump at it. It asks: this offer now fits, take it?", None),
+     "Midway, the owner raises the limit. The agent doesn't jump. It asks: this offer fits now, take it?", None),
     ("Every counter-offer",
      "Every claim in a counter points at a real quote.", None),
     ("The supplier tries to give the agent orders",
