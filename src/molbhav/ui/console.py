@@ -318,8 +318,29 @@ def sie_feed(run_id: str, run_dir: Path | None = None, limit: int = 60) -> dict:
                            "latency_s": r.get("latency_s"), "serverless": bool(r.get("serverless")),
                            "cached": bool(r.get("cached")), "served_model": r.get("model")})
             feed = [shape(r) | {"call": r.get("call")} for r in rows][-limit:]
-            return {"source": _short(p), "calls": len(rows), "feed": list(reversed(feed))}
+            summary = _usage_summary(rows)
+            return {"source": _short(p), "calls": len(rows), "feed": list(reversed(feed)), "summary": summary}
     return {"source": None, "calls": 0, "feed": []}
+
+
+def _usage_summary(rows: list[dict]) -> list[dict]:
+    """Calls by model: how many, how many on Serverless, median seconds (cache hits excluded from the median)."""
+    import statistics
+
+    by: dict[str, dict] = {}
+    for r in rows:
+        m = r.get("served_model") or r.get("model") or "?"
+        b = by.setdefault(m, {"model": m, "calls": 0, "serverless": 0, "cached": 0, "lat": []})
+        b["calls"] += 1
+        b["serverless"] += bool(r.get("serverless"))
+        b["cached"] += bool(r.get("cached"))
+        if not r.get("cached") and isinstance(r.get("latency_s"), (int, float)):
+            b["lat"].append(r["latency_s"])
+    out = []
+    for b in sorted(by.values(), key=lambda x: -x["calls"]):
+        lat = b.pop("lat")
+        out.append(b | {"median_s": round(statistics.median(lat), 2) if lat else None})
+    return out
 
 
 def _short(p: Path) -> str:

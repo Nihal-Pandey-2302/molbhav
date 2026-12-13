@@ -57,7 +57,13 @@ main{flex:1;min-height:0}.screen{display:none}.screen.on{display:block}
 .feed li .where{font-size:12px;font-weight:700;color:var(--indigo)}
 .trail{position:fixed;top:60px;right:0;bottom:0;width:min(460px,100vw);background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--e2);padding:var(--s5);overflow:auto;z-index:30;animation:arrive var(--d) var(--ease)}
 .trail ol{padding-left:var(--s5);line-height:1.9;font-variant-numeric:tabular-nums}
-.runpick{display:flex;gap:var(--s2);align-items:center}#navsel{display:none}
+.runpick{display:flex;gap:var(--s2);align-items:center}
+.insp section{margin-top:var(--s5)}.insp h3{font-size:var(--t-s);margin-bottom:var(--s2);display:flex;gap:var(--s2);align-items:center}
+.insp .kv{display:grid;grid-template-columns:auto 1fr;gap:4px var(--s4);font-size:var(--t-s)}.insp .kv dt{color:var(--ink-2)}.insp .kv dd{margin:0;font-variant-numeric:tabular-nums}
+.insp pre{white-space:pre-wrap;background:#F7F7FE;border:1px solid #DFDFF7;border-radius:var(--r1);padding:var(--s3);font:400 var(--t-s)/1.6 var(--f);margin:0}
+.insp .bar{display:grid;grid-template-columns:1fr 64px;gap:4px var(--s3);align-items:center;font-size:var(--t-xs)}.insp .bar i{display:block;height:8px;border-radius:4px;background:var(--indigo)}
+button.sie{border:0;cursor:pointer;font-family:inherit}button.sie:hover{box-shadow:0 0 0 2px var(--indigo) inset}.feed li[data-msg]{cursor:pointer}.feed li[data-msg]:hover{border-color:var(--indigo)}
+.sumtab{width:100%;font-size:var(--t-xs);border-collapse:collapse;margin-top:var(--s2)}.sumtab td{padding:3px 0;border-bottom:1px solid #E6E6F5}.sumtab td.r{text-align:right;font-variant-numeric:tabular-nums}#navsel{display:none}
 /* purchases, settings */
 .ask{display:flex;gap:var(--s2)}.ask .input{font-size:var(--t-m)}.hits{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s3)}
 .setgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s4) var(--s5)}
@@ -164,7 +170,7 @@ const mediaUrl=(m)=>STATIC?(m.media_url||null):'/media?path='+encodeURIComponent
 const rup=(x,d=0)=>x==null?'—':'₹'+Number(x).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
 function money(x,unit,cls='l'){return el('span',{class:'money '+cls},rup(x),unit?el('span',{class:'unit'},'/'+unit):null)}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
-let CFG=null,RUN=null,timer=null,SINCE=0,CAST=false,VIEW=null,SEL=null,LASTV='',OPENQS=[];
+let INSPECTED=0,CFG=null,RUN=null,timer=null,SINCE=0,CAST=false,VIEW=null,SEL=null,LASTV='',OPENQS=[];
 const LANGN={hi:'Hindi',mr:'Marathi',en:'English',hinglish:'Hinglish'};const lang=(c)=>LANGN[c]||c||'';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const day=(iso)=>{if(!iso)return'';const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso);return m?(+m[3])+' '+MON[+m[2]-1]:iso};
@@ -253,7 +259,8 @@ async function poll(){if(!RUN)return;
  if(s.status==='stopped')probs.push(el('div',{class:'banner info'},'■ Stopped by the owner.'));$('#probs').replaceChildren(...probs);
  const v=await api('/api/view?run='+encodeURIComponent(RUN));if(v.error){if(!live)$('#strip').replaceChildren(el('div',{class:'banner blocked'},'✕ ',v.error));return}
  const qs=live?(await api('/api/console/questions?run='+encodeURIComponent(RUN))).questions||[]:[];
- const key=JSON.stringify([v,qs]);if(key!==LASTV){LASTV=key;VIEW=v;render(v,qs.filter(x=>x.answer==null))}
+ const key=JSON.stringify([v,qs]);if(key!==LASTV){LASTV=key;VIEW=v;render(v,qs.filter(x=>x.answer==null));
+  const want=new URLSearchParams(location.search).get('inspect');if(want&&!INSPECTED){INSPECTED=1;for(const t of v.threads)for(const m of t.messages)if((m.msg_id||m.out_id)===want)inspect(m)}}
  sie()}
 const cap=(t)=>t?t[0].toUpperCase()+t.slice(1):t;
 function titleLine(live,s){const r=VIEW&&VIEW.story&&VIEW.story.request;const words=r&&r.item?[(r.qty!=null?r.qty+' '+r.unit+(r.qty>1&&r.unit==='tonne'?'s':''):null),r.item,r.site,r.need_by?'by '+day(r.need_by):null].filter(Boolean).join(' · '):(live?'Negotiation':RUN);
@@ -304,7 +311,35 @@ function trail(r){document.querySelector('.trail')?.remove();const l=r.landed||{
   el('ol',{},...(l.trail||['No quote matched to a catalogue item yet.']).map(x=>el('li',{},x))),
   el('p',{class:'small muted'},'Plain Python with the owner\'s cost of money. No language model does this arithmetic.'));document.body.append(d);d.querySelector('button').focus()}
 document.addEventListener('keydown',(e)=>{if(e.key==='Escape')document.querySelector('.trail')?.remove()});
+function panel(label,...kids){document.querySelector('.trail')?.remove();const d=el('aside',{class:'trail insp',role:'dialog','aria-label':label},
+  el('div',{style:'display:flex;justify-content:space-between;align-items:center'},el('div',{class:'eyebrow'},label),el('button',{class:'btn quiet',onclick:()=>d.remove()},'Close ✕')),...kids);document.body.append(d);d.querySelector('button').focus();return d}
+const kv=(pairs)=>el('dl',{class:'kv'},...pairs.filter(p=>p[1]!=null&&p[1]!=='').flatMap(([k,v])=>[el('dt',{},k),el('dd',{},v)]));
+const bars=(rows)=>el('div',{class:'bar'},...rows.flatMap(([lab,x])=>[el('div',{},el('div',{},lab),el('i',{style:'width:'+Math.round(100*Math.max(0,Math.min(1,x)))+'%'})),el('div',{class:'num',style:'text-align:right'},Number(x).toFixed(2))]));
+const FIELDN={rate:'Rate',rate_unit:'per',qty:'Quantity',qty_unit:'Unit',gst_included:'GST in the rate',gst_rate:'GST rate',freight:'Freight',freight_amount:'Freight ₹',loading_amount:'Loading ₹',advance_pct:'Advance %',credit_days:'Credit days',delivery_date:'Delivery',valid_until:'Valid until',brand:'Brand',grade:'Grade'};
+const PHASE={read:'Read the file',intent:'Intent',extract:'Fields',match:'Item match',guard:'Guard on our reply',draft:'Drafting',claim_check:'Claim check',decide:'Decision',wait_supplier:'Waiting for the supplier'};
+function fval(k,v){if(typeof v==='boolean')return v?'Yes':'No';if(['rate','freight_amount','loading_amount'].includes(k))return rup(v);if(k==='gst_rate')return Math.round(v*100)+'%';
+ if(k==='advance_pct')return v+'%';if(k==='credit_days')return v+' days';if(['delivery_date','valid_until'].includes(k))return day(v);if(k==='freight')return {included:'Included',extra_fixed:'Extra, fixed',extra_actual:'Extra, at actual',buyer_pickup:'Buyer picks up'}[v]||v;return String(v)}
+function inspect(m){const us=m.direction==='out';const pm=(VIEW.per_msg||{})[m.msg_id]||{};const who=SUPN(m.supplier_id);const secs=[];
+ if(us){return panel('What SIE did to our message',el('h2',{style:'margin:var(--s2) 0'},'To '+who),el('pre',{},m.text||''),
+  el('section',{},el('h3',{},el('span',{class:'sie'},'Guard'),MODELN(m.guard_model)||'guard model'),kv([['Verdict',m.guard_verdict==='pass'?'✓ passed: safe to send':m.guard_verdict?'✕ '+m.guard_verdict:'not checked'],['Score',m.guard_score!=null?Number(m.guard_score).toFixed(3):null]])),
+  el('section',{},el('h3',{},'Claims in the message (checked in code, not by a model)'),(m.claims||[]).length?el('ul',{},...m.claims.map(c=>el('li',{},(c.supported?'✓ ':'✕ ')+c.text+(c.kind?' · '+c.kind.replace(/_/g,' '):'')))):el('p',{class:'small muted'},'No figures or claims to check.')))}
+ if(m.raw_path&&mediaUrl(m)){const u=mediaUrl(m);secs.push(el('section',{},el('h3',{},'What the supplier sent'),m.kind==='photo'?el('img',{src:u,alt:'',style:'max-width:100%;border-radius:8px'}):m.kind==='voice'?el('audio',{controls:'',src:u}):el('a',{href:u,target:'_blank'},'Open the PDF')))}
+ if(m.kind!=='text')secs.push(el('section',{},el('h3',{},el('span',{class:'sie'},'Read'),MODEL[m.read_by]||m.read_by||'?'),m.read_error?el('p',{class:'banner blocked'},'✕ Could not be read: '+m.read_error):el('pre',{lang:{hi:'hi',mr:'mr'}[m.lang]||null},m.text||'(nothing read)'),
+  kv([['Language',lang(m.lang)],['Confidence',m.read_confidence!=null?Number(m.read_confidence).toFixed(2):null],['Seconds',pm.timings&&pm.timings.read?pm.timings.read.toFixed(1)+' s':null]])));
+ if(m.intent)secs.push(el('section',{},el('h3',{},el('span',{class:'sie'},'Intent'),'GLiClass multilang ultra'),(pm.sie&&pm.sie.intent_scores)?bars(Object.entries(pm.sie.intent_scores).sort((a,b)=>b[1]-a[1])):bars([[m.intent,m.intent_score??0]]),
+  pm.sie&&pm.sie.intent_scores?null:el('p',{class:'small muted'},'Only the top label and its score were stored for this message.')));
+ for(const t of (m.typed_fields||[])){const rows=Object.entries(FIELDN).filter(([k])=>t[k]!=null).map(([k,n])=>[n,fval(k,t[k])]);
+  secs.push(el('section',{},el('h3',{},'Fields read from the message'),rows.length?kv(rows):el('p',{class:'small muted'},'No price or terms in this message.'),el('p',{class:'small muted'},'Extracted by '+(t.extracted_by==='frontier'?'the frontier model, then checked in code against the message text':t.extracted_by||'?')+'.'),
+   (pm.grounding&&(pm.grounding.dropped||[]).length)?el('p',{class:'small'},'? Dropped as not in the message text: '+pm.grounding.dropped.map(x=>x.split(':').pop().replace(/_/g,' ')).join(', ')):null,
+   (pm.grounding&&(pm.grounding.filled_from_sie||[]).length)?el('p',{class:'small'},'Filled from the SIE reading: '+pm.grounding.filled_from_sie.join(', ')):null));
+  if(t.raw_item){const cands=(pm.sie&&pm.sie.match_candidates)||null;
+   secs.push(el('section',{},el('h3',{},el('span',{class:'sie'},'Item match'),'bge-m3 + bge-reranker-v2-m3'),kv([['Supplier wrote','“'+t.raw_item+'”'],['Matched to',t.sku?ITEM(t.sku):'nothing: the agent asks'],['Score',t.match_score!=null?Number(t.match_score).toFixed(2):null],['Margin over the next item',t.match_margin!=null?Number(t.match_margin).toFixed(2)+(t.match_margin>=0.1?' · clear match':' · too close: the agent asks'):null]]),
+    cands?bars(cands.map(c=>[ITEM(c.sku),c.score])):el('p',{class:'small muted'},'The runner-up items were not stored for this message.')))}}
+ if(pm.screen)secs.push(el('section',{},el('h3',{},el('span',{class:'sie'},'Inbound screen'),MODELN(pm.screen.model)||''),kv([['Verdict',pm.screen.verdict],['Reason',pm.screen.reason],['Score',pm.screen.score!=null?Number(pm.screen.score).toFixed(2):null]])));
+ if(pm.timings){const ph=Object.entries(PHASE).filter(([k])=>pm.timings[k]>0).map(([k,n])=>[n,pm.timings[k].toFixed(1)+' s']);if(ph.length)secs.push(el('section',{},el('h3',{},'Time this turn took'),kv(ph)))}
+ panel('What SIE returned for this message',el('h2',{style:'margin:var(--s2) 0'},'From '+who),el('div',{class:'small muted'},cap(m.kind)+' · '+lang(m.lang)+(m.ts?' · '+day(m.ts):'')),...secs)}
 const READER={sie_whisper:'Whisper',sie_ocr:'OCR',sie_docling:'docling',as_is:null};
+function sp(text,m,title){return el('button',{class:'sie',type:'button',title:(title?title+' · ':'')+'Open what SIE returned',onclick:()=>inspect(m)},text)}
 function bubble(m){const us=m.direction==='out';const b=el('div',{class:'bubble '+(us?'us':'them'),lang:{hi:'hi',mr:'mr'}[m.lang]||null});
  if(m.raw_path&&mediaUrl(m)){const u=mediaUrl(m);
   if(m.kind==='photo')b.append(el('div',{class:'attach'},el('img',{src:u,alt:'Photo from the supplier',onclick:()=>{const z=el('div',{class:'zoom',onclick:()=>z.remove()},el('img',{src:u,alt:''}));document.body.append(z)}})));
@@ -313,29 +348,33 @@ function bubble(m){const us=m.direction==='out';const b=el('div',{class:'bubble 
  const showText=!(m.raw_path&&m.kind!=='text');if(showText||us)b.append(el('div',{},m.text||m.raw_text||''));
  if(!us&&m.kind!=='text'){const r=el('div',{class:'reading'});
   if(m.read_error)r.append(el('div',{},'Could not be read: '+m.read_error+'. Nothing was guessed; the agent asks for it in writing.'));
-  else{r.append(el('div',{},el('span',{class:'sie'},'Read by SIE · '+(MODEL[m.read_by]||m.read_by||'?'))));if(m.text)r.append(el('div',{style:'margin-top:4px;white-space:pre-wrap'},m.text))}
+  else{r.append(el('div',{},sp('Read by SIE · '+(MODEL[m.read_by]||m.read_by||'?'),m)));if(m.text)r.append(el('div',{style:'margin-top:4px;white-space:pre-wrap'},m.text))}
   b.append(r)}
  const tf=(m.typed_fields||[])[0];
  const meta=el('div',{class:'meta'});
- if(us)meta.append(...[el('span',{},cap(m.purpose||'')+(m.lang?' · '+lang(m.lang):'')),el('span',{class:'badge '+(m.claim_check_ok?'green':'red')},m.claim_check_ok?'✓ Claims checked':'✕ Claims failed'),m.guard_verdict?el('span',{class:'sie',title:m.guard_model||''},'Guard · '+(m.guard_verdict==='pass'?'passed':m.guard_verdict)):null].filter(Boolean));
- else{if(m.intent)meta.append(el('span',{class:'sie',title:'GLiClass multilang ultra'},'Intent · '+m.intent));if(tf&&tf.sku)meta.append(el('span',{class:'sie',title:'bge-m3 + bge-reranker-v2-m3 · score '+(tf.match_score!=null?Number(tf.match_score).toFixed(2):'?')+(tf.match_margin!=null?' · margin '+Number(tf.match_margin).toFixed(2):'')},'Matched · '+ITEM(tf.sku)+(tf.match_margin!=null?(tf.match_margin>=0.1?' · clear match':' · close call'):'')));else if(tf&&tf.raw_item)meta.append(el('span',{class:'badge saffron'},'? Not matched: “'+tf.raw_item+'” · the agent asks'));
+ if(us)meta.append(...[el('span',{},cap(m.purpose||'')+(m.lang?' · '+lang(m.lang):'')),el('span',{class:'badge '+(m.claim_check_ok?'green':'red')},m.claim_check_ok?'✓ Claims checked':'✕ Claims failed'),m.guard_verdict?sp('Guard · '+(m.guard_verdict==='pass'?'passed':m.guard_verdict),m,m.guard_model||''):null].filter(Boolean));
+ else{if(m.intent)meta.append(sp('Intent · '+m.intent,m,'GLiClass multilang ultra'));if(tf&&tf.sku)meta.append(el('button',{class:'sie',type:'button',onclick:()=>inspect(m),title:'bge-m3 + bge-reranker-v2-m3 · score '+(tf.match_score!=null?Number(tf.match_score).toFixed(2):'?')+(tf.match_margin!=null?' · margin '+Number(tf.match_margin).toFixed(2):'')},'Matched · '+ITEM(tf.sku)+(tf.match_margin!=null?(tf.match_margin>=0.1?' · clear match':' · close call'):'')));else if(tf&&tf.raw_item)meta.append(el('span',{class:'badge saffron'},'? Not matched: “'+tf.raw_item+'” · the agent asks'));
   if(tf&&tf.rate!=null)meta.append(el('span',{class:'badge'},'Rate '+rup(tf.rate)+(tf.rate_unit?'/'+tf.rate_unit:'')));if((m.dropped_fields||[]).length)meta.append(el('span',{class:'badge saffron'},'? Not in the text: '+m.dropped_fields.join(', ').replace(/_/g,' ')))}
  if(meta.childNodes.length)b.append(meta);return b}
 async function decide(po,d){await api('/api/decide',{run:RUN,ref:po.ref,kind:'po',decision:d});toast(d==='approve'?'Approved. The agent sends the acceptance.':'Rejected. Nothing is sent.');LASTV='';poll()}
 $('#stopbtn').onclick=async()=>{await api('/api/console/stop',{run:RUN});toast('Stopping after the current turn…');poll()};
 async function sie(){const f=await api('/api/console/sie?run='+encodeURIComponent(RUN));
- if(f.calls){$('#siesrc').textContent=f.calls+' calls in this run, newest first.';
-  $('#sielist').replaceChildren(...f.feed.map(x=>sieRow(cap(x.step||x.call||'call'),MODELN(x.served_model||x.model),x.serverless?'Serverless':'Local',x.cached?'cache':(x.latency_s!=null?Number(x.latency_s).toFixed(1)+' s':''))));return}
+ if(f.calls){$('#siesrc').replaceChildren(f.calls+' calls in this session, newest first. ',el('button',{class:'btn quiet',style:'min-height:auto;padding:2px 4px',onclick:()=>summaryPanel(f)},'Summary →'));
+  (f.summary||[]).length&&$('#siesrc').append(el('table',{class:'sumtab'},...f.summary.slice(0,5).map(x=>el('tr',{},el('td',{},MODELN(x.model)),el('td',{class:'r'},x.calls+' calls'),el('td',{class:'r'},(x.serverless?x.serverless+' Serverless':'local')),el('td',{class:'r'},x.median_s!=null?x.median_s+' s':'')))));
+  $('#sielist').replaceChildren(...f.feed.map(x=>sieRow(null,cap(x.step||x.call||'call'),MODELN(x.served_model||x.model),x.serverless?'Serverless':'Local',x.cached?'cache':(x.latency_s!=null?Number(x.latency_s).toFixed(1)+' s':''))));return}
  if(!VIEW)return;const rows=[];
  for(const t of VIEW.threads)for(const m of t.messages){const who=SUPN(t.supplier_id);
-  if(m.direction==='in'){if(m.read_by&&MODEL[m.read_by])rows.push([m.ts,sieRow('Read the '+({voice:'voice note',photo:'photo',pdf:'PDF'}[m.kind]||m.kind)+' from '+who,MODEL[m.read_by],'Local','')]);
-   if(m.intent)rows.push([m.ts,sieRow('Understood '+who+': '+m.intent,'GLiClass multilang ultra','Local','')]);
-   if((m.typed_fields||[]).some(x=>x.sku))rows.push([m.ts,sieRow('Matched '+who+'\'s item to the catalogue','bge-m3 + bge-reranker-v2-m3','Local','')])}
-  else if(m.guard_verdict)rows.push([m.ts,sieRow('Checked our message to '+who,MODELN(m.guard_model)||'guard','Local','')])}
+  if(m.direction==='in'){if(m.read_by&&MODEL[m.read_by])rows.push([m.ts,sieRow(m,'Read the '+({voice:'voice note',photo:'photo',pdf:'PDF'}[m.kind]||m.kind)+' from '+who,MODEL[m.read_by],'Local','')]);
+   if(m.intent)rows.push([m.ts,sieRow(m,'Understood '+who+': '+m.intent,'GLiClass multilang ultra','Local','')]);
+   if((m.typed_fields||[]).some(x=>x.sku))rows.push([m.ts,sieRow(m,'Matched '+who+'\'s item to the catalogue','bge-m3 + bge-reranker-v2-m3','Local','')])}
+  else if(m.guard_verdict)rows.push([m.ts,sieRow(m,'Checked our message to '+who,MODELN(m.guard_model)||'guard','Local','')])}
  rows.sort((a,b)=>(b[0]||'').localeCompare(a[0]||''));
  $('#siesrc').textContent=(f.source===null&&RUN.startsWith('live')?'No SIE call log for this session yet. ':'This run kept no call log. ')+'Each line is what an SIE model did to a message, newest first.';
  $('#sielist').replaceChildren(...rows.map(r=>r[1]))}
-function sieRow(step,model,where,secs){return el('li',{},el('span',{class:'step'},step),el('span',{class:'secs'},secs),el('span',{class:'model'},model,' · ',el('span',{class:'where'},where)))}
+function summaryPanel(f){panel('SIE in this session',el('h2',{style:'margin:var(--s2) 0'},f.calls+' calls'),el('p',{class:'small muted'},'From this session\'s own usage log: '+(f.source||'')),
+ el('table',{class:'sumtab'},el('tr',{},el('td',{},el('b',{},'Model')),el('td',{class:'r'},el('b',{},'Calls')),el('td',{class:'r'},el('b',{},'Serverless')),el('td',{class:'r'},el('b',{},'Median'))),
+  ...(f.summary||[]).map(x=>el('tr',{},el('td',{},MODELN(x.model)),el('td',{class:'r'},x.calls),el('td',{class:'r'},x.serverless),el('td',{class:'r'},x.median_s!=null?x.median_s+' s':'—')))))}
+function sieRow(m,step,model,where,secs){return el('li',m?{'data-msg':'1',tabindex:'0',onclick:()=>inspect(m),onkeydown:(e)=>{if(e.key==='Enter')inspect(m)}}:{},el('span',{class:'step'},step),el('span',{class:'secs'},secs),el('span',{class:'model'},model,' · ',el('span',{class:'where'},where)))}
 
 // ---------------------------------------------------------------- purchases and the Ask box
 async function loadPur(){const p=await api('/api/console/purchases');if(p.ok===false){$('#pursum').textContent=p.error;return}

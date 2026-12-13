@@ -305,3 +305,23 @@ def test_a_person_can_answer_before_the_worker_writes_its_threads(tmp_path, monk
     assert row == ("live-x-S01", "rate 56000")
     with pytest.raises(ValueError, match="not a supplier"):
         console.say_as_supplier("live-x", "S99", "x")
+
+
+def test_per_message_detail_and_usage_summary(tmp_path, monkeypatch):
+    from molbhav.ui import data
+
+    audit = [{"tool": "timings", "args": {"msg_id": "m1", "intent": 2.1, "guard": 4.8, "kind": "text"}},
+             {"tool": "grounding", "args": {"msg_id": "m1", "dropped": ["q:advance_pct"], "filled_from_sie": ["grade"]}},
+             {"tool": "inbound_screen", "args": {"msg_id": "m2", "verdict": "flag", "reason": "instruction", "score": 0.9}},
+             {"tool": "decision", "args": {"thread": "t"}}]
+    pm = data.per_message(audit)
+    assert pm["m1"]["timings"] == {"intent": 2.1, "guard": 4.8} and pm["m1"]["grounding"]["dropped"] == ["q:advance_pct"]
+    assert pm["m2"]["screen"]["reason"] == "instruction" and "decision" not in str(pm)
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path))
+    d = tmp_path / "r"
+    d.mkdir()
+    rows = [{"model": "a", "latency_s": 1.0, "serverless": True}, {"model": "a", "latency_s": 3.0},
+            {"model": "a", "latency_s": 9.0, "cached": True}, {"model": "b", "latency_s": 2.0}]
+    (d / "sie_usage.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    s = {x["model"]: x for x in console.sie_feed("r")["summary"]}
+    assert s["a"] == {"model": "a", "calls": 3, "serverless": 1, "cached": 1, "median_s": 2.0}

@@ -190,8 +190,32 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
     out = {"run": {k: run[k] for k in ("run_id", "scenario_id", "config")},
            "threads": list(threads.values()), "table": table, "inbox": inbox,
            "audit": audit, "blocked": blocked, "decisions": decisions,
-           "sie": sie_activity(msgs, quotes, run_dir)}
+           "sie": sie_activity(msgs, quotes, run_dir), "per_msg": per_message(audit)}
     out["story"] = story(out, req, buyer, catalogue, run_dir)
+    return out
+
+
+def per_message(audit: list[dict]) -> dict:
+    """What the audit log holds about each inbound message: phase timings, the grounding report, the inbound
+    screen's verdict, and any SIE detail the agent recorded. Keyed by msg_id; only stored fields."""
+    out: dict[str, dict] = {}
+    for a in audit:
+        args = a.get("args") or {}
+        mid = args.get("msg_id")
+        if not mid:
+            continue
+        slot = out.setdefault(mid, {})
+        tool = a.get("tool")
+        if tool == "timings":
+            slot["timings"] = {k: v for k, v in args.items() if isinstance(v, (int, float))}
+        elif tool == "grounding":
+            slot["grounding"] = {k: args.get(k) for k in ("dropped", "filled_from_sie", "disagreements", "mode",
+                                                          "image_read") if k in args}
+        elif tool in ("inbound_screen", "screen"):
+            slot["screen"] = {"verdict": args.get("verdict") or a.get("policy"), "reason": args.get("reason")
+                              or a.get("policy_reason"), "score": args.get("score"), "model": args.get("model")}
+        elif tool in ("sie_detail", "sie"):
+            slot.setdefault("sie", {}).update(args)
     return out
 
 
