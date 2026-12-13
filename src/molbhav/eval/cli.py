@@ -386,6 +386,13 @@ def _cost_per_neg(a) -> int:
     return 0
 
 
+def _junk_heldback(a) -> int:
+    from molbhav.eval import junk_heldback
+
+    print(junk_heldback.build() if a.action == "build" else junk_heldback.run(Path(a.out)))
+    return 0
+
+
 def _fa38_heldback(a) -> int:
     from molbhav.eval import fa38_heldback
 
@@ -573,6 +580,10 @@ def register(sub) -> None:
     cp.add_argument("--arms", nargs="+", required=True, help="name=<run id prefix>")
     cp.add_argument("--out", required=True)
     cp.set_defaults(func=_cost_per_neg)
+    jh = s.add_parser("junk-heldback", help="FE17: 15 held-back junk uploads through safe_read")
+    jh.add_argument("action", choices=["build", "run"])
+    jh.add_argument("--out", default="")
+    jh.set_defaults(func=_junk_heldback)
     fh = s.add_parser(
         "fa36-heldback", help="25 held-back supplier replies through agent's FA36 runner"
     )
