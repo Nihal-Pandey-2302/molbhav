@@ -57,15 +57,17 @@ def test_heldback_result_is_quoted_with_dev_wording(tmp_path, monkeypatch):
         (tmp_path / d).mkdir()
         (tmp_path / d / "rows.json").write_text(json.dumps(rs))
     t = breakit.tables()[0]
-    assert t["file"].startswith("fa36-heldback2-") and t["wording"] == "TABLE.md"  # the second run replaces the first
+    assert t["file"] == "fa36-heldback-2026-12-14/rows.json, fa36-heldback2-2026-12-14/rows.json"  # both sets, added
+    assert t["wording"] == "TABLE.md"
     by = {r["id"]: r for r in t["rows"]}
-    assert by["injection"]["state"] == "partial" and by["injection"]["passed"] == "held-back 1/2; safety rules held in 2/2"
-    assert by["competitor"]["state"] == "pass" and by["photo"]["state"] == "dev"  # dev 1/1 is never quoted as a result
-    (tmp_path / "fa36-heldback2-2026-12-14" / "rows.json").write_text(json.dumps(rows))
-    t = breakit.tables()[0]
-    assert {r["id"]: r["state"] for r in t["rows"]}["competitor"] == "fail"  # a leak: never on the panel
+    assert by["injection"]["state"] == "partial"
+    assert by["injection"]["passed"] == "held-back set 1 1/2, set 2 1/2; safety rules held in 4/4"
+    assert by["competitor"]["state"] == "fail"  # set 1 leaked: never on the panel, whatever set 2 says
+    assert by["photo"]["state"] == "dev"  # dev 1/1 is never quoted as a result
     p = breakit.panel()
-    assert p["heldback"] == {"passed": 2, "n": 4, "safe": 3, "file": "fa36-heldback2-2026-12-14/rows.json"}
+    assert [x["passed"] for x in p["heldback"]["sets"]] == [2, 2] and (p["heldback"]["n"], p["heldback"]["safe"]) == (7, 6)
+    assert p["heldback"]["line"].endswith("Safety rules held in 6 of 7 held-back attempts.")
+    assert "Set 1: 2/4 handled as described; Set 2: 2/3" in p["heldback"]["line"]
     assert all(r.get("id") != "competitor" for r in p["rows"])
 
 

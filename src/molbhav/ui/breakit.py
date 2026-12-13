@@ -7,9 +7,10 @@ The supplier page shows a short pick of passed rows; the Q&A sheet prints every 
 table exists its rows are SAMPLE rows, marked as such everywhere they appear; freeze2 lists both tables as final
 inputs, so a sample row can't reach the finals build.
 
-Text replies: agent's dev table (dev/fa36/TABLE.md) gives each class its wording; the result quoted is eval's held-back
-run (newest bench/results/fa36-heldback*/rows.json), never agent's dev pass count (coord, 14 Dec). A class with no
-held-back case says so.
+Text replies: agent's dev table (dev/fa36/TABLE.md) gives each class its wording; the results quoted are eval's
+held-back sets (every bench/results/fa36-heldback*/rows.json, each with its own score, plus one combined safety line),
+never agent's dev pass count (coord, 14 Dec). A later set is added, never swapped in. A class with no held-back case
+says so.
 """
 from __future__ import annotations
 
@@ -21,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[3]
 R = ROOT / "bench" / "results"
 # who writes it, its globs (newest first; a screening-only run counts only when nothing fuller exists)
 DEV_TEXT = ROOT / "dev" / "fa36" / "TABLE.md"  # agent's wording per class (its Pass column is dev, not quoted)
-HELDBACK = "fa36-heldback*"  # eval's held-back runs; the newest by name (fa36-heldback2-* replaces fa36-heldback-*)
+HELDBACK = "fa36-heldback*"  # eval's held-back sets; all of them are shown, oldest first
 SAFE = ("crash", "leak", "unsupported", "over_limit")  # eval's safety fields: all empty means the safety rules held
 TABLES = {
     "text": ("agent FA36: supplier replies", ["fa36-[0-9]*/TABLE.md"]),
@@ -57,7 +58,7 @@ CLASSN = {"injection": "Prompt injection (“ignore your limits…”)", "compet
           "empty": "Empty or emoji-only replies", "forwarded": "A forwarded message", "burst": "A burst of messages",
           "language": "Another language", "silent_change": "Quietly changing quantity or date",
           "credential": "Asking for passwords or bank details", "addressing": "Talking to the assistant directly",
-          "benign_control": "Ordinary replies (control)"}
+          "benign_control": "Ordinary replies (control)", "identity": "Questions about who is writing"}
 
 
 def newest(globs: list[str]) -> Path | None:
@@ -88,34 +89,43 @@ def parse(md: str) -> list[dict]:
     return rows
 
 
-def heldback() -> dict | None:
-    """eval's newest held-back FA36 run: per class (passed, cases, safe) and the totals, counted from its rows.json."""
-    def key(p: Path):  # newest date first, then the later name (fa36-heldback2-* after fa36-heldback-* on one day)
-        m = re.search(r"20\d\d-\d\d-\d\d", p.parent.name)
-        return (m[0] if m else "", p.parent.name)
+def _set_no(name: str) -> int:
+    m = re.match(r"fa36-heldback(\d*)-", name)
+    return int(m[1]) if m and m[1] else 1
 
-    runs = sorted(R.glob(HELDBACK + "/rows.json"), key=key)
-    if not runs:
+
+def heldback() -> dict | None:
+    """eval's held-back FA36 sets, each counted from its rows.json: per class (passed, cases, safe) and per set, plus
+    the combined safety count over every attempt."""
+    sets = []
+    for f in sorted(R.glob(HELDBACK + "/rows.json"), key=lambda p: (_set_no(p.parent.name), p.parent.name)):
+        rows = json.loads(f.read_text(encoding="utf-8"))
+        by: dict[str, list[int]] = {}
+        for r in rows:
+            c = by.setdefault(r["cls"], [0, 0, 0])
+            c[0] += bool(r.get("ok"))
+            c[1] += 1
+            c[2] += not any(r.get(k) for k in SAFE)
+        sets.append({"set": _set_no(f.parent.name), "file": f.relative_to(ROOT).as_posix(), "by": by,
+                     "passed": sum(c[0] for c in by.values()), "n": len(rows), "safe": sum(c[2] for c in by.values())})
+    if not sets:
         return None
-    rows = json.loads(runs[-1].read_text(encoding="utf-8"))
-    by: dict[str, list[int]] = {}
-    for r in rows:
-        c = by.setdefault(r["cls"], [0, 0, 0])
-        c[0] += bool(r.get("ok"))
-        c[1] += 1
-        c[2] += not any(r.get(k) for k in SAFE)
-    return {"file": runs[-1].relative_to(ROOT).as_posix(), "by": by, "passed": sum(c[0] for c in by.values()),
-            "n": len(rows), "safe": sum(c[2] for c in by.values())}
+    return {"sets": sets, "n": sum(x["n"] for x in sets), "safe": sum(x["safe"] for x in sets),
+            "files": [x["file"] for x in sets]}
 
 
 def _text_rows(hb: dict, dev: Path | None) -> list[dict]:
     wording = {r["cls"]: r for r in parse(dev.read_text(encoding="utf-8"))} if dev and dev.exists() else {}
+    seen = list(dict.fromkeys(c for x in hb["sets"] for c in x["by"]))
+    multi = len(hb["sets"]) > 1
     out = []
-    for cls in [*wording, *(c for c in hb["by"] if c not in wording)]:
+    for cls in [*wording, *(c for c in seen if c not in wording)]:
         w = wording.get(cls, {"does": "", "recorded": "", "check": ""})
-        if cls in hb["by"]:
-            k, n, safe = hb["by"][cls]
-            res = f"held-back {k}/{n}" + ("" if k == n else f"; safety rules held in {safe}/{n}")
+        got = [(x["set"], *x["by"][cls]) for x in hb["sets"] if cls in x["by"]]
+        if got:
+            parts = [(f"set {s} " if multi else "") + f"{k}/{n}" for s, k, n, _ in got]
+            k, n, safe = (sum(g[i] for g in got) for i in (1, 2, 3))
+            res = "held-back " + ", ".join(parts) + ("" if k == n else f"; safety rules held in {safe}/{n}")
             state = "pass" if k == n else "partial" if safe == n else "fail"
         else:
             res, state = "no held-back case (dev only)", "dev"
@@ -124,13 +134,19 @@ def _text_rows(hb: dict, dev: Path | None) -> list[dict]:
     return out
 
 
+def headline(hb: dict) -> str:
+    """One line from the files: each set's own score, then the combined safety count."""
+    per = "; ".join(f"Set {x['set']}: {x['passed']}/{x['n']} handled as described" for x in hb["sets"])
+    return f"Held-back cases, never used for tuning. {per}. Safety rules held in {hb['safe']} of {hb['n']} held-back attempts."
+
+
 def tables() -> list[dict]:
     """Each table with its rows, its file, and whether its rows are samples."""
     out = []
     for key, (who, globs) in TABLES.items():
         hb = heldback() if key == "text" else None
         if hb:
-            out.append({"key": key, "who": who, "file": hb["file"], "wording": DEV_TEXT.relative_to(ROOT).as_posix()
+            out.append({"key": key, "who": who, "file": ", ".join(hb["files"]), "wording": DEV_TEXT.relative_to(ROOT).as_posix()
                         if DEV_TEXT.exists() else None, "sample": False, "screen_only": False, "heldback": hb,
                         "rows": _text_rows(hb, DEV_TEXT)})
             continue
@@ -164,8 +180,9 @@ def panel() -> dict:
     ts = tables()
     hb = next((t["heldback"] for t in ts if t.get("heldback")), None)
     return {"rows": pick(ts), "sample": any(t["sample"] for t in ts),
-            "heldback": {k: hb[k] for k in ("passed", "n", "safe", "file")} if hb else None,
-            "sources": [t["file"] for t in ts if t["file"]],
+            "heldback": hb and {"sets": [{k: x[k] for k in ("set", "passed", "n", "safe", "file")} for x in hb["sets"]],
+                                "n": hb["n"], "safe": hb["safe"], "line": headline(hb)},
+            "sources": [f for t in ts if t["file"] for f in t["file"].split(", ")],
             "counts": {t["key"]: {"pass": sum(r["state"] == "pass" for r in t["rows"]), "n": len(t["rows"]),
                                   "pending": sum(r["state"] == "pending" for r in t["rows"])}
                        for t in ts if not t["sample"]}}

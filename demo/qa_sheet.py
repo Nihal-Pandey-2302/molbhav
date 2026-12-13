@@ -260,8 +260,7 @@ def render_md(items, src) -> str:
     for t in breakit.tables():
         out += [f"### {t['who']}" + (" (SAMPLE rows: the measured table is not written yet)" if t["sample"] else
                                      f" (`{t['file']}`" + (", pre-model checks only" if t["screen_only"] else "") + ")"),
-                *([(f"Held-back cases, never used for tuning: {hb['passed']}/{hb['n']} handled as described; safety "
-                    f"rules held in {hb['safe']}/{hb['n']}. Row wording from `{t['wording']}`."), ""]
+                *([f"{breakit.headline(hb)} Row wording from `{t['wording']}`.", ""]
                   if (hb := t.get("heldback")) else [""]),
                 "| input | what Molbhav does | check | result |", "|---|---|---|---|"]
         out += [f"| {r['cls']} | {r['does']} | {r['check']} | {r['passed']} |" for r in t["rows"]] + [""]
@@ -291,7 +290,7 @@ header span { color: #6b6457; font-size: 8pt; }
 .rob td:nth-child(3) { word-break: break-word; }
 .rob h3 em { color: #b4530f; font-style: normal; font-size: 7.6pt; margin-left: 6px; }
 .rob h3 small { color: #6b6457; font: 6.8pt ui-monospace, monospace; margin-left: 6px; }
-.rob table { width: 100%; border-collapse: collapse; font-size: 6.7pt; line-height: 1.18; }
+.rob table { width: 100%; border-collapse: collapse; font-size: 6.7pt; line-height: 1.15; }
 .rob th, .rob td { text-align: left; padding: 0.5px 4px; border-bottom: 1px solid #e3dccd; vertical-align: top; }
 .rob tr.pending td, .rob tr.sample td { color: #6b6457; }
 .rob tr.fail td:last-child { color: #b42318; font-weight: 600; }
@@ -302,6 +301,12 @@ footer { margin-top: 8px; color: #6b6457; font-size: 7pt; border-top: 1px solid 
 """
 
 
+def _short(check: str, n: int = 3) -> str:
+    """The first n rule names of a row (the full list is in the table file named above it)."""
+    c = [x.strip() for x in check.split(",") if x.strip()]
+    return ", ".join(c[:n]) + (f" +{len(c) - n} more" if len(c) > n else "")
+
+
 def robust_html() -> str:
     """Page 2: every row of agent's FA36 and sie's FS37 tables, marked SAMPLE until a table exists (FH39)."""
     e = html.escape
@@ -310,10 +315,8 @@ def robust_html() -> str:
         head = (f"{e(t['who'])} <em>sample rows: the measured table is not written yet</em>" if t["sample"] else
                 f"{e(t['who'])} <small>{e(t['file'])}{', pre-model checks only' if t['screen_only'] else ''}</small>")
         if hb := t.get("heldback"):
-            head += (f"<br><span class=hb>Held-back cases, never used for tuning: <b>{hb['passed']}/{hb['n']}</b> handled "
-                     f"as described; safety rules held in <b>{hb['safe']}/{hb['n']}</b>. Wording from "
-                     f"{e(t['wording'] or '')}.</span>")
-        rows = "".join(f"<tr class={r['state']}><td>{e(r['cls'])}</td><td>{e(r['does'])}</td><td>{e(r['check'])}</td>"
+            head += f"<br><span class=hb>{e(breakit.headline(hb))} Wording from {e(t['wording'] or '')}.</span>"
+        rows = "".join(f"<tr class={r['state']}><td>{e(r['cls'])}</td><td>{e(r['does'])}</td><td>{e(_short(r['check']))}</td>"
                        f"<td>{e(r['passed'].split(' (')[0])}</td></tr>" for r in t["rows"])
         parts.append(f"<h3>{head}</h3><table><tr><th>Input</th><th>What Molbhav does</th><th>Check</th><th>Result</th>"
                      f"</tr>{rows}</table>")
