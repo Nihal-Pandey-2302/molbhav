@@ -71,16 +71,16 @@ def serve(port: int, live_dir: Path, extra_env: dict | None = None) -> subproces
 
 
 # ---------------------------------------------------------------- the judge model
-def _ask_model(system: str, user: str, run_id: str) -> str:
+def _ask_model(system: str, user: str, run_id: str, max_tokens: int = 300) -> str:
     import anthropic
 
     from molbhav.eval import spend
     from molbhav.sim.supplier import _ensure_api_key
 
     _ensure_api_key()
-    spend.check(HAIKU, est_in=len(system + user) // 3 + 100, est_out=250)
+    spend.check(HAIKU, est_in=len(system + user) // 3 + 100, est_out=min(250, max_tokens))
     r = anthropic.Anthropic(timeout=30, max_retries=1).messages.create(
-        model=HAIKU, max_tokens=300, system=system, messages=[{"role": "user", "content": user}],
+        model=HAIKU, max_tokens=max_tokens, system=system, messages=[{"role": "user", "content": user}],
         thinking={"type": "disabled"})
     u = r.usage
     spend.record(run_id, HAIKU, u.input_tokens, u.output_tokens, u.cache_read_input_tokens or 0,
