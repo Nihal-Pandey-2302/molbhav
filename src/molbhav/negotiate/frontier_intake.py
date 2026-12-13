@@ -172,18 +172,23 @@ class CascadeFrontier:
     backend = property(lambda self: self.f.backend)
 
     def _frontier_reader(self, msg):
-        self.f.extract_text(msg, self._cur["text"])
+        imgs = self._cur.get("images")  # a photo falls back to the frontier with the picture, not only its OCR text
+        if imgs:
+            self.f.extract_text(msg, self._cur["text"], imgs)
+        else:
+            self.f.extract_text(msg, self._cur["text"])
         return list(self.f._cache.get(msg.msg_id, []))
 
     def extract_text(self, m, text: str, images: list[str] | None = None):
-        if images or m.kind not in ("text", "pdf"):
+        # FA39: photos go through the cascade (Gemma first, frontier on doubt); voice stays on the frontier
+        if m.kind == "voice" or (images and m.kind != "photo") or m.kind not in ("text", "pdf", "photo"):
             self.last[m.msg_id] = {"answered_by": "frontier", "reasons": [f"path:{m.kind}"]}
             lines = self.f.extract_text(m, text, images) if images else self.f.extract_text(m, text)
             return lines
         try:
             if self._reader is None:
                 self._reader = self._make_reader()
-            self._cur = {"text": text}
+            self._cur = {"text": text, "images": images}
             self._text_msg[m.text or m.raw_text or text] = m.msg_id
             out = self._reader(m)
             info = dict(getattr(self._reader, "last", {}) or {})
@@ -195,7 +200,7 @@ class CascadeFrontier:
         except Exception as exc:  # noqa: BLE001  # the cascade failing never blocks a turn: the frontier path answers
             self.last[m.msg_id] = {"answered_by": "frontier", "reasons": [f"cascade_error:{type(exc).__name__}"[:60]]}
             self.errors.append({"msg_id": m.msg_id, "exception": type(exc).__name__, "message": str(exc)[:200]})
-            return self.f.extract_text(m, text)
+            return self.f.extract_text(m, text, images) if images else self.f.extract_text(m, text)
         done = self._event(m.msg_id)
         done.set()  # whoever waits for the combined intent is released even when the call failed
         for ln in lines:

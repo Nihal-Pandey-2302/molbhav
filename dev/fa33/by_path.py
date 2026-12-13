@@ -19,8 +19,8 @@ for db in glob.glob(f"{root}/live-*/run.db"):
     how = {}
     try:
         lines = open(f"{d}/audit.jsonl").read().splitlines()
-    except OSError:
-        lines = [json.dumps({"tool": "grounding", "args": a}) for (a,) in []]
+    except OSError:  # audit.jsonl is written when the session closes; the audit table in run.db always has the rows
+        lines = [b for (b,) in sqlite3.connect(db).execute("select body from audit")]
     for ln in lines:
         r = json.loads(ln)
         a = r["args"] if r["tool"] == "cascade" else (

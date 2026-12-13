@@ -53,10 +53,33 @@ def test_a_doubt_escalates_to_the_frontier_and_says_why(monkeypatch):
     assert cf.last["m1"] == {"answered_by": "frontier", "reasons": ["missing_rate"]}
 
 
-def test_voice_and_photos_keep_the_frontier_path(monkeypatch):
+def test_voice_keeps_the_frontier_path(monkeypatch):
     cf, b = _cf(monkeypatch, "gemma", [])
     cf.extract_text(_msg("voice"), "tmt 12 55000 per tonne")
     assert b.calls == 1 and cf.last["m1"]["answered_by"] == "frontier"
+    assert cf.last["m1"]["reasons"] == ["path:voice"]
+
+
+def test_a_photo_goes_through_the_cascade_and_gemma_can_answer(monkeypatch):  # FA39
+    cf, b = _cf(monkeypatch, "gemma", [])
+    lines = cf.extract_text(_msg("photo"), "tmt 12 54000 per tonne", ["/tmp/x.jpg"])
+    assert b.calls == 0 and lines[0].extracted_by == "gemma_cascade"
+    assert cf.last["m1"]["answered_by"] == "gemma"
+
+
+def test_a_photo_that_escalates_is_read_by_the_frontier_with_the_picture(monkeypatch):  # FA39
+    cf, b = _cf(monkeypatch, "frontier", ["confusable_digits"])
+    seen = []
+    orig = cf.f.extract_text
+
+    def spy(m, text, images=None):
+        seen.append(images)
+        return orig(m, text, images) if images else orig(m, text)
+
+    cf.f.extract_text = spy
+    cf.extract_text(_msg("photo"), "tmt 12 55000 per tonne", ["/tmp/x.jpg"])
+    assert b.calls == 1 and seen == [["/tmp/x.jpg"]]
+    assert cf.last["m1"] == {"answered_by": "frontier", "reasons": ["confusable_digits"]}
 
 
 def test_a_failing_cascade_falls_back_to_the_frontier(monkeypatch):
