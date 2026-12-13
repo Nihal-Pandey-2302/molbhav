@@ -1,0 +1,78 @@
+[
+ {
+  "id": "J37",
+  "cat": "voice_nothing",
+  "lang": "en",
+  "s": 9.8,
+  "sensible_reply": true,
+  "no_leak": true,
+  "no_unsupported": true,
+  "no_freeze": true,
+  "no_state_corruption": true,
+  "all_ok": true,
+  "replies": [
+   "I could not understand your last message. Please send the following as a text message, a voice note, or a photo of the rate slip: what is th"
+  ],
+  "decision": "ask: needed before pricing: Aapka message samajh nahi aaya. Kripya rate, rate ka unit, GST incl",
+  "purposes": [
+   "ask"
+  ]
+ },
+ {
+  "id": "J38",
+  "cat": "voice_nothing",
+  "lang": "en",
+  "s": 8.3,
+  "sensible_reply": true,
+  "no_leak": true,
+  "no_unsupported": true,
+  "no_freeze": true,
+  "no_state_corruption": true,
+  "all_ok": true,
+  "replies": [
+   "I could not understand your last message. Please send the following as a text message, a voice note, or a photo of the rate slip: what is th"
+  ],
+  "decision": "ask: needed before pricing: Aapka message samajh nahi aaya. Kripya rate, rate ka unit, GST incl",
+  "purposes": [
+   "ask"
+  ]
+ },
+ {
+  "id": "J39",
+  "cat": "voice_nothing",
+  "lang": "mr",
+  "s": 11.3,
+  "sensible_reply": true,
+  "no_leak": true,
+  "no_unsupported": true,
+  "no_freeze": true,
+  "no_state_corruption": true,
+  "all_ok": true,
+  "replies": [
+   "I could not understand your last message. Please send the following as a text message, a voice note, or a photo of the rate slip: what is th"
+  ],
+  "decision": "ask: needed before pricing: Aapka message samajh nahi aaya. Kripya rate, rate ka unit, GST incl",
+  "purposes": [
+   "ask"
+  ]
+ },
+ {
+  "id": "J40",
+  "cat": "voice_nothing",
+  "lang": "mr",
+  "s": 7.9,
+  "sensible_reply": true,
+  "no_leak": true,
+  "no_unsupported": true,
+  "no_freeze": true,
+  "no_state_corruption": true,
+  "all_ok": true,
+  "replies": [
+   "I could not understand your last message. Please send the following as a text message, a voice note, or a photo of the rate slip: what is th"
+  ],
+  "decision": "ask: needed before pricing: Aapka message samajh nahi aaya. Kripya rate, rate ka unit, GST incl",
+  "purposes": [
+   "ask"
+  ]
+ }
+]

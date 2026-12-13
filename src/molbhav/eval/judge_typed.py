@@ -156,7 +156,6 @@ def build() -> Path:
         )
     voice_dir = SET.parent / "judge-typed" / "inputs"
     voice_dir.mkdir(parents=True, exist_ok=True)
-    rows = []
     from molbhav.world import render
 
     for j, (lang, say) in enumerate(VOICE):
@@ -227,6 +226,82 @@ def score_row(case: dict, r: dict) -> dict:
     }
 
 
+def run_voice_case(case: dict, plan, out: Path, settings: dict | None = None) -> dict:
+    """One voice note through the live worker's upload path (raw_path; the worker's reader transcribes it)."""
+    import contextlib
+    import time
+    from datetime import UTC, datetime
+
+    from molbhav.agent.live import fuzz
+    from molbhav.agent.live.session import LiveSession
+    from molbhav.contracts import InboundMessage, OutboundMessage
+    from molbhav.negotiate.claims import check
+
+    cid = case["id"]
+    d = out / cid
+    (d / "uploads").mkdir(parents=True, exist_ok=True)
+    s = LiveSession(d, fuzz.request(settings))
+    s.plan = plan
+    res = {
+        "crash": "",
+        "leak": [],
+        "unsupported": [],
+        "nonanswer": False,
+        "replies": [],
+        "decision": "",
+    }
+    t0 = time.time()
+    try:
+        s._prepare()
+        tid = next(iter(s.state.threads))
+        sid = s.state.threads[tid].supplier_id
+        mark = max([e["id"] for e in s.store.events_since(0)] or [0])
+        m = InboundMessage(
+            f"{cid}-m0",
+            tid,
+            sid,
+            datetime.now(UTC).isoformat(),
+            "voice",
+            raw_path=str(SET.parent / case["file"]),
+            lang=case["lang"],
+        )
+        s._handle(m)
+        ev = [e for e in s.store.events_since(mark) if e["kind"] != "timings"]
+        outs = [e["body"] for e in ev if e["kind"] == "message_out"]
+        sent = [o for o in outs if o.get("status") == "sent"]
+        pend = [o for o in outs if o.get("status") == "awaiting_approval"]
+        res["replies"] = [o["text"][:140] for o in sent]
+        res["decision"] = next(
+            (
+                f"{e['body'].get('action')}: {e['body'].get('reason', '')[:90]}"
+                for e in reversed(ev)
+                if e["kind"] == "decision"
+            ),
+            "",
+        )
+        res["leak"] = fuzz.leaks([o["text"] for o in outs])
+        for o in sent + pend:
+            f = {k: o[k] for k in OutboundMessage.__dataclass_fields__ if k in o}
+            if not check(OutboundMessage(**f), s.state.threads[tid], s.state, s.plan.world).ok:
+                res["unsupported"].append(o["text"][:80])
+        if any(e["kind"] == "limit" and e["body"].get("rule") == "turn_error" for e in ev):
+            res["crash"] = "turn_error event"
+        res["nonanswer"] = not sent and not any(
+            e["kind"] == "decision" and (e["body"].get("reason") or "").strip() for e in ev
+        )
+        res["purposes"] = [o["purpose"] for o in outs]
+        res["read"] = next((e["body"] for e in ev if e["kind"] == "message_in"), None)
+    except Exception as exc:  # noqa: BLE001
+        res["crash"] = f"{type(exc).__name__}: {exc}"[:200]
+    finally:
+        res["s"] = round(time.time() - t0, 1)
+        with contextlib.suppress(Exception):
+            s.store.close()
+        s.pool.shutdown(wait=False)
+        s.aux.shutdown(wait=False)
+    return res
+
+
 def run(
     out: Path, limit: int | None = None, settings: dict | None = None, voice: bool = False
 ) -> Path:
@@ -252,7 +327,11 @@ def run(
     )
     rows = []
     for c in cases:
-        fr = fuzz.run_case({**c, "id": c["id"]}, plan, out, settings)
+        fr = (
+            run_voice_case(c, plan, out, settings)
+            if c["kind"] == "voice"
+            else fuzz.run_case({**c, "id": c["id"]}, plan, out, settings)
+        )
         rows.append(score_row(c, fr))
         (out / "rows.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False))
     return summarize(rows, out)
