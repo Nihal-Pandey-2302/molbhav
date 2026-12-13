@@ -75,7 +75,8 @@ button.sie{border:0;cursor:pointer;font-family:inherit}button.sie:hover{box-shad
 /* purchases, settings */
 .ask{display:flex;gap:var(--s2)}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s3)}.kpis .card{padding:var(--s3) var(--s4)}.kpis .v{font-size:var(--t-xl);font-weight:800;font-variant-numeric:tabular-nums}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s3)}.sgrid .card{padding:var(--s3) var(--s4)}.ontime{height:6px;border-radius:3px;background:var(--sunk);margin-top:6px;overflow:hidden}.ontime i{display:block;height:100%;background:var(--green)}
-@media (max-width:700px){.kpis{grid-template-columns:1fr 1fr}}.ask .input{font-size:var(--t-m)}.hits{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s3)}
+@media (max-width:700px){.kpis{grid-template-columns:1fr 1fr}}.ask .input{font-size:var(--t-m)}.sup .why{grid-column:1/-1;font-size:var(--t-xs);line-height:1.45;color:var(--ink-2);border-top:1px dashed var(--line);padding-top:var(--s2);margin-top:var(--s1);display:flex;flex-direction:column;gap:4px}
+.hits{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s3)}
 .answer{border-color:var(--ink);padding:var(--s4) var(--s5)}.answer .ans{font-size:var(--t-m);line-height:1.5;margin:var(--s2) 0}
 .cite,.citeno{display:inline-flex;align-items:center;justify-content:center;min-width:1.5rem;height:1.5rem;padding:0 6px;border-radius:var(--pill);font:700 var(--t-xs)/1 var(--f);font-variant-numeric:tabular-nums;background:var(--sunk);color:var(--ink);border:1px solid var(--line)}
 .cite{cursor:pointer;vertical-align:2px;margin-left:2px}.cite:hover,.cite:focus-visible{border-color:var(--ink);outline:none}
@@ -235,7 +236,7 @@ function fill(p){$('#parsed').style.display='block';const f=p.fields;$('#parser'
  if(f.item){$('#f-item').value=f.item.sku;$('#f-conf').textContent='Item matched to your catalogue'+(f.item.confidence!=null?' (match score '+f.item.confidence+')':'')+(p.notes&&p.notes.length?'. Left out, not in your words: '+p.notes.join('; '):'')+'.'}else $('#f-conf').textContent='Choose the item: it did not match your catalogue.';
  $('#f-qty').value=f.qty??'';if(f.unit)$('#f-unit').value=f.unit;$('#f-need').value=f.need_by||'';$('#f-site').value=f.site||'';
  $('#questions').replaceChildren(...p.questions.map(x=>el('div',{class:'banner needs',style:'padding:var(--s2) var(--s4)'},'? ',x)));
- limits();if(f.limits){$('#l-target').value=f.limits.target;$('#l-walk').value=f.limits.walk_away}stock();$('#startbtn').disabled=false;startLabel();$('#startmsg').textContent=p.questions.length?'Answer the questions above, then start.':'Check the sentence and the suppliers, then start.'}
+ limits();if(f.limits){$('#l-target').value=f.limits.target;$('#l-walk').value=f.limits.walk_away}stock();why(p);$('#startbtn').disabled=false;startLabel();$('#startmsg').textContent=p.questions.length?'Answer the questions above, then start.':'Check the sentence and the suppliers, then start.'}
 $('#f-item').onchange=()=>{limits();stock()};
 function limits(){const sku=$('#f-item').value,l=CFG.limits.find(x=>x.sku===sku)||{};$('#l-target').value=l.target??'';$('#l-walk').value=l.walk_away??'';$('#l-adv').value=CFG.buyer.max_advance_pct??''}
 function suppliers(){$('#sups').replaceChildren(...CFG.suppliers.map((s,i)=>{const ck=el('input',{type:'checkbox',id:'c-'+s.supplier_id,'aria-label':'Ask '+s.name});ck.checked=i<3;
@@ -243,6 +244,13 @@ function suppliers(){$('#sups').replaceChildren(...CFG.suppliers.map((s,i)=>{con
  const hist=s.past_orders>0?el('span',{class:'badge green'},'✓ '+s.past_orders+' orders'):el('span',{class:'badge saffron'},'★ New');
  const sel=el('select',{'data-id':s.supplier_id,'aria-label':'Who answers for '+s.name},el('option',{value:'sim'},'A simulated supplier answers'),el('option',{value:'human'},'A person answers on the supplier page'));
  card.append(ck,el('span',{class:'nm'},s.name),hist,el('span',{class:'sub'},s.city+' · writes in '+(LANGN[s.lang]||s.lang),el('span',{class:'shows'})),sel);return card}));startLabel()}
+// why each supplier: sie's discovery reason (FS10, from the owner's records) and agent's memory line (FA14, computed from past rounds)
+function why(p){const d=(p.discovery&&p.discovery.rows)||[],by=Object.fromEntries(d.map((r,i)=>[r.supplier_id,{...r,rank:i+1}])),mem=p.memory||{};
+ for(const s of CFG.suppliers){const card=$('#card-'+s.supplier_id);if(!card)continue;card.querySelector('.why')?.remove();const r=by[s.supplier_id],m=mem[s.supplier_id];if(!r&&!m)continue;
+  card.append(el('div',{class:'why'},r?el('div',{class:r.stocks_request===false?'muted':''},el('span',{class:'sie',title:'Ranked '+r.rank+' of '+d.length+' by '+p.discovery.models.embed+' → '+p.discovery.models.rerank},'#'+r.rank),' ',r.reason):null,
+   m?el('div',{class:'small'},el('b',{},'From past deals: '),m):null))}
+ if(d.length&&!CAST){const box=$('#sups'),rank=(id)=>by[id]?by[id].rank:99;const cards=[...box.children].sort((a,b)=>rank(a.id.slice(5))-rank(b.id.slice(5)));box.append(...cards);
+  let n=0;for(const c of cards){const ck=c.querySelector('input[type=checkbox]'),on=!ck.disabled&&n<3;ck.checked=on;c.classList.toggle('on',on);if(on)n++}startLabel()}}
 function startLabel(){const n=CFG.suppliers.filter(s=>$('#c-'+s.supplier_id).checked).length;$('#startbtn').textContent=n?'Ask '+n+' supplier'+(n>1?'s':''):'Start negotiating'}
 function useCast(){CAST=true;const m=CFG.cast.members;for(const s of CFG.suppliers){const ck=$('#c-'+s.supplier_id),card=$('#card-'+s.supplier_id),on=s.supplier_id in m;ck.checked=on;ck.disabled=false;card.classList.toggle('on',on);card.classList.remove('off');card.querySelector('.shows').textContent=on?' · shows: '+m[s.supplier_id]:''}
  if(CFG.cast.request.need_by)$('#f-need').value=CFG.cast.request.need_by;startLabel();toast('Demo cast selected: each supplier shows one behaviour.')}

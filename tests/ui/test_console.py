@@ -411,3 +411,20 @@ def test_owner_steps_in_writes_actions_for_the_worker(srv):
     db.close()
     a = _get(srv + f"/api/console/actions?run={run}")["actions"][0]
     assert a["result_ok"] is False and a["result_text"].startswith("54,000")
+
+
+def test_supplier_memory_says_only_what_past_rounds_show(tmp_path, monkeypatch):
+    history = pytest.importorskip("molbhav.agent.history")
+    pytest.importorskip("molbhav.agent.memory")
+    db = tmp_path / "owner.db"
+    monkeypatch.setenv("MOLBHAV_OWNER_DB", str(db))
+    assert console.supplier_memory("TMT-12-FE500D", ROOT / "world") == {}  # no history: nothing is guessed
+    c = history._db(db)
+    with c:
+        for i, d in enumerate((0.03, 0.025, 0.02, 0.0, 0.03)):
+            for rnd, landed in ((0, 70000.0), (1, 69000.0), (2, round(69000.0 * (1 - d), 2))):
+                c.execute("insert into rounds(run_id, ts, supplier_id, sku, round, landed, reply_s) "
+                          "values(?,?,?,?,?,?,?)", (f"old{i}", "t", "S01", "TMT-12-FE500D", rnd, landed, 30.0))
+    c.close()
+    m = console.supplier_memory("TMT-12-FE500D", ROOT / "world")
+    assert list(m) == ["S01"] and m["S01"].startswith("conceded 2-3% on the second counter in 4 of 5")

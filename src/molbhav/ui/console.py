@@ -163,6 +163,8 @@ def understand(text: str, catalogue: list[dict], site: str, today: date | None =
         out = parse_request(text, catalogue, site, today)
         out["parser"] = "rules (offline)"
         out["fallback_reason"] = f"{type(exc).__name__}: {exc}"[:200]
+        it = (out.get("fields") or {}).get("item")
+        out["memory"] = supplier_memory(it["sku"] if it else None)
         return out
     req, names = p["request"], {i["sku"]: i["name"] for i in catalogue}
     m = p.get("match") or {}
@@ -178,10 +180,29 @@ def understand(text: str, catalogue: list[dict], site: str, today: date | None =
     if not req.get("need_by"):
         qs.append("By when do you need it?")
     return {"parser": "SIE matcher + model, numbers checked in code", "text": text, "questions": qs,
-            "notes": p.get("notes", []),
+            "notes": p.get("notes", []), "discovery": p.get("discovery"),
+            "memory": supplier_memory(item["sku"] if item else None),
             "fields": {"item": item, "qty": req.get("qty"), "unit": req.get("unit"), "need_by": req.get("need_by"),
                        "site": req.get("site") or site, "limits": req.get("limits")}}
 
+
+
+def supplier_memory(sku: str | None, world: Path | None = None) -> dict:
+    """agent's FA14: what past negotiations say about each supplier (computed in code from owner.db). Only
+    suppliers with enough history get a line; the rest are left out, never guessed."""
+    mod = _agent_module("molbhav.agent.memory")
+    if mod is None:
+        return {}
+    out = {}
+    sups = _load((world_dir() if world is None else world) / "suppliers.json", [])
+    for s in sups:
+        try:
+            line = mod.reason_line(mod.profile(s["supplier_id"], sku))
+        except Exception:  # noqa: BLE001  # no owner.db yet: nothing to say
+            line = None
+        if line:
+            out[s["supplier_id"]] = line.replace(s["supplier_id"] + " ", "", 1)
+    return out
 
 
 def parse_request(text: str, catalogue: list[dict], site: str, today: date | None = None) -> dict:

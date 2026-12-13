@@ -50,8 +50,30 @@ def main() -> int:
         book.live_end(tag)
     m = seen[-1] if seen else None
     print(json.dumps({"request": p.request, "questions": p.questions, "notes": p.notes,
-                      "match": {"score": m.score, "alternatives": m.alternatives[:4]} if m else None}, ensure_ascii=False))
+                      "match": {"score": m.score, "alternatives": m.alternatives[:4]} if m else None,
+                      "discovery": _discovery(req["text"], ((p.request or {}).get("item") or {}).get("sku"))}, ensure_ascii=False, default=str))
     return 0
+
+
+def _discovery(text: str, sku: str | None) -> dict | None:
+    """sie's FS10: which suppliers fit the request, and why, from the owner's records (bge-m3, then the
+    reranker; the reason line is built in code). The item the parser matched is passed, so reasons are about
+    that item, not its neighbours. Only when MOLBHAV_DISCOVERY=on; never fails the parse."""
+    try:
+        from molbhav.sie import discover
+    except ImportError:
+        return None
+    if not discover.enabled():
+        return None
+    from molbhav.ui import console
+
+    try:
+        world = console.world_dir()
+        skus = [i["sku"] for i in console.config_catalogue(world)]
+        rows = discover.discover(text, world, stock=console.sellers_by_sku(skus), skus=[sku] if sku else None, k=20)
+    except Exception as exc:  # noqa: BLE001  # the static stock filter still works without it
+        return {"error": f"{type(exc).__name__}: {exc}"[:200], "rows": []}
+    return {"models": {"embed": "BAAI/bge-m3", "rerank": "BAAI/bge-reranker-v2-m3"}, "rows": rows}
 
 
 if __name__ == "__main__":
