@@ -40,6 +40,7 @@ class BasketSession:
         self.store = Store(self.dir / "run.db", self.run_id, live=True)
         self.children: list[dict] = []
         self.merged: dict[str, dict] = {}  # supplier_id -> merged PO waiting for the owner
+        self.qmap: dict[int, tuple[dict, int]] = {}  # our question id -> (child, the child's question id)
         self.t0 = time.time()
 
     # ---------------------------------------------------------------- setup
@@ -97,7 +98,67 @@ class BasketSession:
                     ch["po"] = e["body"]["po"]
                     ch["alternatives"] = e["body"].get("alternatives", [])
                     continue  # the parent raises the merged order instead
+                if e["kind"] == "owner_question":  # the owner answers here; the answer goes down to the item session
+                    b = e["body"]
+                    pid = self.store.ask_owner(b.get("kind", "hold_decision"), b.get("text", ""),
+                                               {"facts": b.get("facts", {})})
+                    self.qmap[pid] = (ch, int(b["id"]))
+                    self.store.emit("owner_question", e["thread_id"], e["supplier_id"], str(pid),
+                                    {**body, "id": pid})
+                    continue
                 self.store.emit(e["kind"], e["thread_id"], e["supplier_id"], e["ref"], body)
+
+    def _child_db(self, ch: dict) -> sqlite3.Connection:
+        return sqlite3.connect(str(ch["dir"] / "run.db"), timeout=30)
+
+    def _forward_answers(self) -> None:
+        """An answer to a question we re-asked goes into the item session that asked it."""
+        for pid, (ch, cq) in list(self.qmap.items()):
+            ans = self.store.owner_answer(pid)
+            if not ans:
+                continue
+            self.qmap.pop(pid)
+            c = self._child_db(ch)
+            with c:
+                c.execute("update owner_questions set answer=? where id=?", (ans, cq))
+            c.close()
+
+    def _item_children_of(self, sid: str) -> list[dict]:
+        return [c for c in self.children if sid in (c["session"].request.get("suppliers") or {})]
+
+    def _forward_owner_actions(self) -> None:
+        """The owner acts on the basket session; each action reaches the item sessions it concerns: a message goes to
+        the first item thread of that supplier (once), stop/resume to all of them, a limit to every item."""
+        for r in self.store.take_owner_actions():
+            body = json.dumps(r.get("body") or {}, ensure_ascii=False)
+            sid = r.get("supplier_id")
+            targets = self.children if r["kind"] == "set_limit" else self._item_children_of(sid or "")
+            if r["kind"] == "message":
+                targets = targets[:1]
+            if not targets:
+                self.store.finish_owner_action(r["id"], {"ok": False, "text": f"no item session asks {sid}"})
+                continue
+            for ch in targets:
+                c = self._child_db(ch)
+                with c:
+                    c.execute("insert into owner_actions(ts, kind, supplier_id, body) values(?,?,?,?)",
+                              (r["ts"], r["kind"], sid, body))
+                c.close()
+            self.store.finish_owner_action(r["id"], {"ok": True, "text": f"passed to {len(targets)} item session(s)"})
+
+    def _forward_human(self) -> None:
+        """A person playing a supplier answers on the basket's page; each reply goes to the item thread it was for."""
+        for ch in self.children:
+            for sid, mode in (ch["session"].request.get("suppliers") or {}).items():
+                if mode != "human":
+                    continue
+                for h in self.store.take_human_inbound(f"{ch['run_id']}-{sid}"):
+                    c = self._child_db(ch)
+                    with c:
+                        c.execute("insert into human_inbound(run_id, thread_id, text, ts, kind, raw_path) "
+                                  "values(?,?,?,?,?,?)", (ch["run_id"], f"{ch['run_id']}-{sid}", h["text"], h["ts"],
+                                                          h["kind"], h["raw_path"]))
+                    c.close()
 
     def _child_status(self, ch: dict) -> str | None:
         try:
@@ -138,10 +199,8 @@ class BasketSession:
 
     # ---------------------------------------------------------------- run
     def run(self) -> str:
-        bad = [s for s, m in (self.request.get("suppliers") or {}).items() if m == "human"]
-        if bad or len(self.request.get("items") or []) < 2:
-            self.store.set_session(status="error", error="a basket needs two or more items and simulated "
-                                   "suppliers (no human supplier page)")
+        if len(self.request.get("items") or []) < 2:
+            self.store.set_session(status="error", error="a basket needs two or more items")
             return "error"
         self.store.set_session(status="running", phase="starting", settings=json.dumps(self.settings),
                                since=_now())
@@ -150,6 +209,9 @@ class BasketSession:
         try:
             while True:
                 self._mirror()
+                self._forward_owner_actions()
+                self._forward_answers()
+                self._forward_human()
                 self.store.set_session(
                     messages=sum(c["session"].sent_total for c in self.children),
                     round=sum(c["session"].turns for c in self.children),

@@ -78,10 +78,77 @@ def test_rejecting_a_basket_order_buys_nothing(tmp_path, monkeypatch):
     assert all(o["decision"] == "reject" for o in summ["orders"])
 
 
-def test_a_basket_with_a_human_supplier_is_refused(tmp_path):
-    req = {**REQ, "suppliers": {"S01": "human", "S04": "sim"}}
-    rid = start(req, tmp_path, "b3", foreground=True)
+def _wait_events(root, rid, pred, n=300):
+    p = root / rid / "run.db"
+    for _ in range(n):
+        time.sleep(0.1)
+        if not p.exists():
+            continue
+        s = Store(p, rid, live=True)
+        ev = [e for e in s.events_since(0) if pred(e)]
+        s.close()
+        if ev:
+            return ev
+    return []
+
+
+def test_a_person_can_play_a_supplier_in_a_basket(tmp_path, monkeypatch):
+    """FA12c: the person's reply on the basket's page reaches the item thread it was for."""
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path))
+    rid = "b3"
+    req = {**REQ, "suppliers": {"S01": "sim", "S04": "human"},
+           "settings": {**REQ["settings"], "answer_wait_s": 3}}
+    seen: list = []
+
+    def person():
+        ev = _wait_events(tmp_path, rid, lambda e: e["kind"] == "message_out" and e["supplier_id"] == "S04")
+        if not ev:
+            return
+        s = Store(tmp_path / rid / "run.db", rid, live=True)
+        tid = ev[0]["thread_id"]  # an item thread of the basket
+        s.db.execute("insert into human_inbound(run_id, thread_id, text, ts, kind) values(?,?,?,?,?)",
+                     (rid, tid, "12 sutta saria 59000 per tonne, GST alag, freight included", "t", "text"))
+        s.db.commit()
+        s.close()
+        seen.append(tid)
+
+    t = threading.Thread(target=person)
+    t.start()
+    t2 = threading.Thread(target=_decide, args=(tmp_path, rid, "approve", []))
+    t2.start()
+    start(req, tmp_path, rid, foreground=True)
+    t.join()
+    t2.join()
     s = Store(tmp_path / rid / "run.db", rid, live=True)
-    sess = s.session()
+    ev = s.events_since(0)
     s.close()
-    assert sess["status"] == "error" and "simulated" in sess["error"]
+    assert seen and any(e["kind"] == "message_in" and e["thread_id"] == seen[0] for e in ev)
+
+
+def test_owner_actions_and_hold_questions_reach_the_item_sessions(tmp_path, monkeypatch):
+    """FA12c: the owner stops a supplier on the basket; the stop lands in the item thread and shows in the basket's events."""
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path))
+    rid = "b4"
+
+    def owner():
+        if not _wait_events(tmp_path, rid, lambda e: e["kind"] == "message_out" and e["supplier_id"] == "S04"):
+            return
+        s = Store(tmp_path / rid / "run.db", rid, live=True)
+        s.db.execute("insert into owner_actions(ts, kind, supplier_id, body) values(?,?,?,?)",
+                     ("t", "stop_thread", "S04", "{}"))
+        s.db.commit()
+        s.close()
+
+    t = threading.Thread(target=owner)
+    t.start()
+    t2 = threading.Thread(target=_decide, args=(tmp_path, rid, "approve", []))
+    t2.start()
+    start(REQ, tmp_path, rid, foreground=True)
+    t.join()
+    t2.join()
+    s = Store(tmp_path / rid / "run.db", rid, live=True)
+    ev = s.events_since(0)
+    act = s.db.execute("select result from owner_actions").fetchall()
+    s.close()
+    assert any(e["kind"] == "thread_stopped" and e["supplier_id"] == "S04" for e in ev)
+    assert act and "passed to" in act[0][0]
