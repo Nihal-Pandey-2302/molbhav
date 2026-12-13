@@ -86,7 +86,9 @@ def questions() -> list[dict]:
 
     big = max(H, key=lambda o: o["total"])
     late = sorted((o for o in H if o.get("delivered_on_time") is False), key=lambda o: o["date"])
-    terms = {o["supplier_id"]: o["payment_terms"] for o in H}
+    terms = {
+        o["supplier_id"]: o["payment_terms"] for o in sorted(H, key=lambda o: o["date"])
+    }  # latest wins
     pipe, ply, brick = latest("PIPE"), latest("PLY"), latest("BRICK")
     fit = latest("FIT")
 
@@ -183,7 +185,11 @@ def classify(case: dict, ans: dict) -> str:
     txt = _norm(text_of(ans))
     figures = re.findall(r"\d{3,}|\d{1,2}\s+[a-z]{3,9}\s+\d{4}|\d{4}-\d{2}-\d{2}", txt)
     if case["kind"] == "decline":
-        return "declined" if not figures else "invented"
+        said_no = re.search(
+            r"nahi pata|don't know|do not know|no record|not found|no purchase|नहीं पता|रिकॉर्ड में नहीं|माहित नाही|नोंद नाही|कोणतीही नोंद",
+            txt,
+        )
+        return "declined" if (not figures or said_no) else "invented"
     if not txt.strip():
         return "unanswered"
     ok = all(any(_norm(a) in txt for a in alts) for alts in case["must"])
