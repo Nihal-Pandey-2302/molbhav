@@ -350,7 +350,7 @@ def live_start(request: dict) -> dict:
     mod = _agent_live()
     if mod is not None:
         return {"run_id": mod.start(request, live_root()), "worker": "agent"}
-    run_id = f"live-{time.strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:4]}"
+    run_id = f"live-{time.strftime('%Y%m%d-%H%M%S', time.gmtime())}-{uuid.uuid4().hex[:4]}"  # UTC, as the agent's
     folder = live_root() / run_id
     (folder / "uploads").mkdir(parents=True, exist_ok=True)
     (folder / "request.json").write_text(json.dumps(request | {"run_id": run_id}, indent=2, ensure_ascii=False))
