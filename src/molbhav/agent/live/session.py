@@ -354,22 +354,26 @@ class LiveSession:
                 return self.status_final or "error"
             if self.plan is None:
                 self.plan = planmod.build(self.request, self.settings, self.run_id)
-            pl = self.plan
-            self.state = State(self.run_id, "live", datetime.now(UTC).date().isoformat(),
-                               pl.req, settings=self.settings)
-            self.svc = Services(pl.world, pl.drafter, pl.guard)
-            self.status("running", "starting")
-            st.start_run("live", "full", asdict(pl.req))
-            with self.lock:
-                self.state, d, outs = step(self.state, Event("start"), self.svc)
-                st.add_decision(d)
-                self.audit("decision", {"thread": d.thread_id, "action": d.action}, d.reason)
-                self.deliver(outs)
+            self._prepare()
             return self._loop()
         except Exception as exc:  # noqa: BLE001
             return self._fail(f"{type(exc).__name__}: {exc}")
 
     status_final = ""
+
+    def _prepare(self) -> None:
+        """Build the state, start the thread for every supplier and send the enquiries."""
+        pl = self.plan
+        self.state = State(self.run_id, "live", datetime.now(UTC).date().isoformat(),
+                           pl.req, settings=self.settings)
+        self.svc = Services(pl.world, pl.drafter, pl.guard)
+        self.status("running", "starting")
+        self.store.start_run("live", "full", asdict(pl.req))
+        with self.lock:
+            self.state, d, outs = step(self.state, Event("start"), self.svc)
+            self.store.add_decision(d)
+            self.audit("decision", {"thread": d.thread_id, "action": d.action}, d.reason)
+            self.deliver(outs)
 
     def _resolve_request(self) -> bool:
         """Free text becomes a structured request; anything unclear is asked back to the owner."""

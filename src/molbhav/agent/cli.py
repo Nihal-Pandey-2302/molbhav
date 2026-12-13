@@ -14,6 +14,17 @@ def _run(a) -> int:
     return 0
 
 
+def _fuzz(a) -> int:
+    import json as _j
+    from pathlib import Path as _P
+
+    from molbhav.agent.live import fuzz
+
+    sm = fuzz.main(_P(a.cases), _P(a.out), a.limit, a.cats, _j.loads(a.settings or "{}"))
+    print(_j.dumps(sm))
+    return 0
+
+
 def _stop(a) -> int:
     from molbhav.agent.live import stop
 
@@ -29,6 +40,13 @@ def register(sub) -> None:
     r.add_argument("--run-id")
     r.add_argument("--root")
     r.set_defaults(func=_run)
+    f = ls.add_parser("fuzz", help="run the development fuzz set of supplier replies")
+    f.add_argument("--cases", default="tests/agent/fuzz/replies.json")
+    f.add_argument("--out", required=True)
+    f.add_argument("--limit", type=int)
+    f.add_argument("--cats")
+    f.add_argument("--settings", help="JSON of live settings, e.g. {\"inbound_screen\": false}")
+    f.set_defaults(func=_fuzz)
     s = ls.add_parser("stop", help="ask a running session to stop")
     s.add_argument("run_id")
     s.add_argument("--root")

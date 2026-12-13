@@ -137,3 +137,9 @@ def default_parser(settings: dict, run_id: str):
     cat = {i.sku: i for i in load_catalogue()}
     backend, matcher, buyer = _backend(settings, run_id), SieMatcher(), load_buyer()
     return lambda text, today: parse_request(text, today, backend, matcher, cat, buyer)
+
+
+def merge_settings(user: dict | None) -> dict:
+    from molbhav.agent.live.settings import merge
+
+    return merge(user)
