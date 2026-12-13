@@ -51,6 +51,9 @@ V2_MOVING = 0.01  # a drop of at least 1% between their replies means they are s
 MAX_ASKS = 2
 MAX_REDRAFTS = 3
 
+FA36_QTY_CHECK = True  # FA36: a quantity that is not the enquiry's is asked about, never carried silently
+TOO_GOOD = 0.85  # FA36: a landed price under this share of the owner's target is confirmed in writing first
+
 
 @dataclass
 class World:
@@ -387,6 +390,19 @@ def _step(state: State, event: Event, svc: Services):
             # misread (a freight estimate of 1,000 read as 1,000 tonnes); use the enquiry's
             line.qty, line.qty_unit = None, None
             notes.append("qty_differs_from_enquiry")
+    if FA36_QTY_CHECK and line.qty is not None and line.qty_unit and line.rate is not None:
+        f = 1.0 if line.qty_unit == item.unit else item.to_unit.get(line.qty_unit)
+        want = _qty_iu(state, item)
+        if f is not None and abs(line.qty * f - want) > 0.01 * want:
+            # FA36: a quantity that is not the enquiry's is never carried silently: asked once, then the owner decides
+            if not th.asked.get("qty_confirm"):
+                th.asked["qty_confirm"] = 1
+                return _ask_written(state, th, svc, ["qty"], ["qty_differs_from_enquiry"], [line.quote_line_id])
+            th.status = "handed_to_owner"
+            return state, _record(state, th, Decision(
+                th.thread_id, "hold", f"they quote for {line.qty:g} {line.qty_unit}, not the {state.requirement.qty:g} "
+                f"{state.requirement.unit} asked for; the owner decides", ["qty_differs_from_enquiry"],
+                [line.quote_line_id])), []
     line = _merge(th.quote, line)
     clash = line.spans.pop("_basis_conflict", None)
     if m.kind != "text" and (line.gst_included is not None or line.freight is not None):
@@ -427,6 +443,13 @@ def _step(state: State, event: Event, svc: Services):
         th.landed = landed_cost(line, w.buyer, item, state.today, allow_actual_freight=True)
         th.lower_bound = True
         notes.append("freight_at_actual_excluded")
+    if (th.landed and th.landed.complete and line.sku == req.sku and not th.asked.get("too_good")
+            and IMPLAUSIBLE_BELOW * limits.target <= th.landed.total < TOO_GOOD * limits.target):
+        # FA36: a price this far under the owner's target is asked about once, in writing, before anything is priced on it
+        # (a fake "competitor price", a misread unit): if they repeat it, it stands and the owner approves as usual
+        th.asked["too_good"] = 1
+        th.quote_text = m.text or m.raw_text or th.quote_text
+        return _ask_written(state, th, svc, ["rate"], ["too_good_to_confirm"], [line.quote_line_id])
     if th.landed and th.landed.complete and th.first_total is None:
         th.first_total = th.landed.total
     hits = evaluate(line, th.landed, w.buyer, item, limits, sup, _qty_iu(state, item),
