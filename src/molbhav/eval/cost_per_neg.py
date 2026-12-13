@@ -5,7 +5,7 @@
 Frontier: llm-stream rows with label `agent:<negotiation id>`, summed per negotiation id across the arm's runs, priced at
 `spend.RATES` list rates (real `usd` is 0.0 for `claude -p`; the rate table is unverified, said in the header).
 SIE: sie-stream rows carry a run id but no scenario, so SIE USD per negotiation is the run's SIE total divided by the
-run's negotiation count, then median and p90 over runs. Writes SUMMARY.md and cost.json (keyed by arm; ship reads the JSON).
+run's negotiation count, each run's average; run_avg is the mean over runs, min and max give the spread. Writes SUMMARY.md and cost.json (keyed by arm; ship reads the JSON).
 """
 
 from __future__ import annotations
@@ -73,15 +73,16 @@ def measure(prefix: str, root: Path, ledger: Path | None = None) -> dict:
     return {
         "frontier_usd_median": round(st.median(f), 4) if f else None,
         "frontier_usd_p90": round(_p(f, 0.9), 4) if f else None,
-        "sie_usd_median": round(st.median(s), 5) if s else None,
-        "sie_usd_p90": round(_p(s, 0.9), 5) if s else None,
+        "sie_usd_per_neg_run_avg": round(st.mean(s), 5) if s else None,
+        "sie_usd_per_neg_run_min": round(min(s), 5) if s else None,
+        "sie_usd_per_neg_run_max": round(max(s), 5) if s else None,
         "n": len(f),
         "runs": len(runs),
         "rates_source": (
             "spend.RATES (claude-sonnet-5-5 list rates, cache reads and writes priced; table unverified: no page "
             "or read date recorded since eb4c512); SIE usd from the metered Serverless client"
         ),
-        "sie_basis": "run SIE total / negotiations in the run (ledger rows carry no scenario); median and p90 over runs",
+        "sie_basis": "run SIE total / negotiations in the run (ledger rows carry no scenario); run_avg is the mean over runs, min and max give the spread",
         "infra_scan": _infra(root, prefix),
     }
 
@@ -100,11 +101,11 @@ def run(arms: dict[str, str], out: Path, root: Path = ROOT / "bench" / "results"
         f"Rates: {next(iter(data.values()))['rates_source']}",
         f"SIE basis: {next(iter(data.values()))['sie_basis']}",
         "",
-        "| arm | negotiations | frontier median | frontier p90 | SIE median | SIE p90 |",
-        "|---|---|---|---|---|---|",
+        "| arm | negotiations | frontier median | frontier p90 | SIE per negotiation, run avg (min-max) |",
+        "|---|---|---|---|---|",
         *[
             f"| {a} | {d['n']} ({d['runs']} runs) | ${d['frontier_usd_median']} | ${d['frontier_usd_p90']} | "
-            f"${d['sie_usd_median']} | ${d['sie_usd_p90']} |"
+            f"${d['sie_usd_per_neg_run_avg']} (${d['sie_usd_per_neg_run_min']}-${d['sie_usd_per_neg_run_max']}) |"
             for a, d in data.items()
         ],
     ]
