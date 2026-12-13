@@ -70,6 +70,9 @@ NEED_GB = {
 LIGHT_NEED_GB = 3.0
 BATCH = int(os.environ.get("SIE_CLIENT_BATCH", "16"))
 _held = threading.local()  # this thread already holds the exclusive lock (re-entrancy)
+_lockinfo = (
+    threading.local()
+)  # how the last sie_lock was entered: {'load': bool, 'restarted': bool}
 
 
 class ServerMemoryError(RuntimeError):
@@ -282,6 +285,7 @@ def sie_lock(model: str | None = None, *, exclusive: bool | None = None, timeout
                 fcntl.flock(f, fcntl.LOCK_UN)  # a load is coming: it must be alone and checked
             _flock(f, True, model, timeout_s)
             held_ex = True
+            _lockinfo.load = not ex  # a shared-class call that had to load its model
             if exclusive is True and model is None:  # an explicit batch hold: no admission
                 break
             if not is_resident(
@@ -396,6 +400,10 @@ class Sie:
             usd = sl.usd(credits)
         if remote:
             extra["served_model"] = served.get("model")
+        if "lock_wait_s" in served:  # latency_s = lock_wait_s + model_s (+ a little client time)
+            extra["lock_wait_s"], extra["model_s"], extra["load"] = (
+                served["lock_wait_s"], served["model_s"], served["load"],
+            )  # fmt: skip
         if served.get("fallback"):
             extra["fallback"] = served["fallback"]
         self._served.info = None
@@ -434,10 +442,18 @@ class Sie:
                 return res
             except Exception as e:  # noqa: BLE001 - any Serverless failure falls back to local
                 fallback = f"{type(e).__name__}: {e}"[:160]
+        _lockinfo.load = False
+        t_lock = time.time()
         with sie_lock(model):
+            lock_wait = time.time() - t_lock  # waiting for other jobs, loading, memory admission
+            t_call = time.time()
             res = self._retry(getattr(self._c, op), model, *args, **kw)
+            model_s = time.time() - t_call
+        info = {"serverless": False, "lock_wait_s": round(lock_wait, 3), "model_s": round(model_s, 3),
+                "load": bool(getattr(_lockinfo, "load", False))}  # fmt: skip
         if fallback:
-            self._served.info = {"serverless": False, "fallback": fallback}
+            info["fallback"] = fallback
+        self._served.info = info
         return res
 
     def _chunked(self, op: str, model: str, items: list, **kw) -> tuple[list, int | None]:

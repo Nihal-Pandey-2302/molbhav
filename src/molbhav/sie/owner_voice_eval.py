@@ -16,6 +16,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
+from molbhav.sie.book import booked, checkpoint
 from molbhav.sie.owner_voice import transcribe
 
 FILES = Path("bench/sie-fixtures/files")
@@ -23,11 +24,13 @@ OUT = Path(f"bench/results/owner-voice-{date.today().isoformat()}")
 EXPECT = {2.0, 12.0, 55000.0}
 
 
+@booked("owner voice measurement")
 def main(argv: list[str]) -> None:
     n = int(argv[0]) if argv else 3
     OUT.mkdir(parents=True, exist_ok=True)
     res = []
     for lang in ("hi", "mr", "en"):
+        checkpoint()
         data = (FILES / f"owner_{lang}.wav").read_bytes()
         runs = []
         for i in range(n + 1):  # the first call may load whisper: kept apart as "first"

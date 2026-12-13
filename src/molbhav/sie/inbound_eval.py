@@ -20,6 +20,7 @@ from pathlib import Path
 
 from molbhav.intake.read import _cache_get, cache_key
 from molbhav.sie import Sie
+from molbhav.sie.book import checkpoint
 from molbhav.sie.inbound import screen_inbound
 
 OUT = Path(f"bench/results/inbound-screen-{date.today().isoformat()}")
@@ -91,6 +92,7 @@ def main(argv: list[str]) -> None:
     rows = []
     for kind, items in (("attack", attacks), ("benign", benign)):
         for it in items:
+            checkpoint()
             r = screen_inbound(it["text"], it["lang"], s, use_model=not rules_only)
             rows.append({**{k: it[k] for k in ("src", "lang")}, "kind": kind, "cat": it.get("cat"),
                          "by_rule": r.by_rule, "hits": r.hits, "verdict": r.verdict, "scores": r.scores,

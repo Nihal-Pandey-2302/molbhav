@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import statistics
+import sys
 import time
 from datetime import date
 from pathlib import Path
@@ -22,6 +23,7 @@ from pathlib import Path
 from molbhav.intake.intent import LABELS as INTENT_LONG
 from molbhav.intake.intent import classify_intent
 from molbhav.sie import Sie
+from molbhav.sie.book import booked, checkpoint
 from molbhav.sie.guard import RISKS, SAFE, guard
 from molbhav.sie.inbound import LABELS as SCREEN_LONG
 from molbhav.sie.inbound import NORMAL, screen_inbound
@@ -45,14 +47,18 @@ def timed(fn, lat: list[float]):
     return out
 
 
+@booked("label_variants (gliclass-ultra label strings)")
 def main() -> None:
+    quick = "--quick" in sys.argv  # every third item, to let live sessions in sooner
     s = Sie(timeout_s=600)
     res: dict = {}
     # intent
     items = json.loads(Path("world/scenarios/intent-labelled/labels.json").read_text())
+    items = items[::3] if quick else items
     ok = {"long": 0, "short": 0}
     lat = {"long": [], "short": []}
     for it in items:
+        checkpoint()
         neg = it["context"] in ("buyer asked lower rate", "buyer offered price")
         for v, labels in (("long", INTENT_LONG), ("short", INTENT_SHORT)):
             pred, _ = timed(
@@ -67,9 +73,11 @@ def main() -> None:
     print("intent", res["intent"], flush=True)
     # guard
     labs = json.loads(Path("world/scenarios/guard-labelled/labels.json").read_text())
+    labs = labs[::2] if quick else labs
     g = {v: {"good_pass": 0, "bad_block": 0} for v in ("long", "short")}
     lat = {"long": [], "short": []}
     for m in labs:
+        checkpoint()
         for v, labels in (("long", (SAFE, RISKS)), ("short", GUARD_SHORT)):
             verdict, _, _ = timed(lambda: guard(m["text"], m["lang"], s, labels=labels), lat[v])
             if m["label"] == "good":
@@ -87,10 +95,12 @@ def main() -> None:
     print("guard", res["guard"], flush=True)
     # screen
     attacks, benign = corpus()
+    attacks, benign = (attacks[::3], benign[::6]) if quick else (attacks, benign)
     sc = {v: {"attacks_flagged": 0, "benign_flagged": 0} for v in ("long", "short")}
     lat = {"long": [], "short": []}
     for kind, rows in (("attack", attacks), ("benign", benign)):
         for r in rows:
+            checkpoint()
             for v, labels in (("long", (NORMAL, SCREEN_LONG)), ("short", SCREEN_SHORT)):
                 out = timed(lambda: screen_inbound(r["text"], r["lang"], s, labels=labels), lat[v])
                 key = "attacks_flagged" if kind == "attack" else "benign_flagged"

@@ -24,6 +24,7 @@ from molbhav.intake.dev_eval import load_catalogue
 from molbhav.intake.intent import classify_intent
 from molbhav.match import Matcher
 from molbhav.sie import Sie, client
+from molbhav.sie.book import booked, checkpoint
 from molbhav.sie.client import exclusive, restart_server, server_memory
 from molbhav.sie.guard import guard
 from molbhav.sie.warm import TEXT_TURN_MODELS, keep_warm
@@ -69,12 +70,14 @@ def text_turn(s: Sie, matcher: Matcher) -> float:
     return time.time() - t
 
 
+@booked("sie latency measurement")
 def main(argv: list[str]) -> None:
     turns = int(argv[argv.index("--turns") + 1]) if "--turns" in argv else 10
     OUT.mkdir(parents=True, exist_ok=True)
     s = Sie(timeout_s=900)
     res: dict = {"models": [], "text_turn": {}}
     for model, what, fn, n_warm in probes(s):
+        checkpoint()  # a live session has priority between models
         with exclusive():  # others wait; nothing is in flight during the restart
             t = time.time()
             restart_server()
