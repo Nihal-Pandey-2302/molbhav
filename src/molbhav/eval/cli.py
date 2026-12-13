@@ -314,6 +314,17 @@ def _langq(a) -> int:
     return 0
 
 
+def _judge_typed(a) -> int:
+    from molbhav.eval import judge_typed
+
+    if a.action == "build":
+        print(judge_typed.build())
+        return 0
+    settings = {"engine": a.engine} if a.engine else None
+    print(judge_typed.run(Path(a.out), a.limit, settings, a.voice))
+    return 0
+
+
 def _intent_measure(a) -> int:
     from molbhav.eval import intent_measure
 
@@ -420,6 +431,13 @@ def register(sub) -> None:
     lq.add_argument("--out", required=True)
     lq.add_argument("--limit", type=int)
     lq.set_defaults(func=_langq)
+    jt = s.add_parser("judge-typed", help="FE10: what a judge might type, held-back set")
+    jt.add_argument("action", choices=["build", "run"])
+    jt.add_argument("--out", default="bench/results/judge-typed")
+    jt.add_argument("--limit", type=int)
+    jt.add_argument("--engine", choices=["real", "all-sie"])
+    jt.add_argument("--voice", action="store_true")
+    jt.set_defaults(func=_judge_typed)
     imm = s.add_parser("intent-measure", help="FE3: reply intent on eval's held-back set")
     imm.set_defaults(func=_intent_measure)
     sc = s.add_parser("score", help="regenerate SUMMARY.md for a run id")
