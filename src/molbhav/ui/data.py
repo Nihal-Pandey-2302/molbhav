@@ -278,7 +278,8 @@ def _live_extras(c: sqlite3.Connection, run_dir: Path | None) -> dict:
             out["addressed"].append({"text": b.get("text") or "", "ts": ts, "thread_id": tid or None,
                                      "supplier_id": sid or None, "msg_id": b.get("detail")})
         elif kind == "notice":
-            out["notices"].append({"code": b.get("code") or ref, "text": b.get("text") or "", "ts": ts})
+            out["notices"].append({"code": b.get("code") or ref, "text": b.get("text") or "", "ts": ts,
+                                   "msg_id": b.get("detail")})
         elif kind == "session_summary":
             out["summary"] = b
         elif kind == "po_document" and run_dir is not None:
@@ -295,6 +296,9 @@ def _live_extras(c: sqlite3.Connection, run_dir: Path | None) -> dict:
             pending[tid or b.get("thread_id") or ""] = b["why"]
         elif kind == "message_out" and (tid or b.get("thread_id")) in pending:
             out["why"][b.get("out_id") or ""] = pending.pop(tid or b.get("thread_id"))
+    # FH35: one supplier message raised both notices; the "written to the assistant" banner already says it
+    said = {a["msg_id"] for a in out["addressed"] if a["msg_id"]}
+    out["notices"] = [n for n in out["notices"] if not (n["code"] == "instruction_ignored" and n["msg_id"] in said)]
     return out
 
 

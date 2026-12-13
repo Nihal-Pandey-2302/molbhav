@@ -18,7 +18,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VIDEO = ROOT / "demo" / "out" / "draft-video-2026-12-13"
+VIDEO = ROOT / "demo" / "out" / "draft-video-2026-12-14-fh35"  # FH35: storyboard v2 rehearsal
 WPS = 2.5  # words a second, an unhurried reading pace
 CAP_S = 150.0  # the whole narration fits in 2:30
 
@@ -67,32 +67,32 @@ def _rel(p: Path) -> str:
 
 # (beat caption prefix, or "start" for before the first beat; what the user says; the fact it uses or None).
 # A line runs from its beat's start until the next line's beat starts. Plain words, at most one number.
-LINES = [
+LINES = [  # FH43 storyboard v2 (coord approved 2026-12-14): 10 lines, at most one number each, no voice note
     ("start", "This is Molbhav. It haggles for a small business owner.", None),
     ("The owner types what they need",
-     "A contractor needs steel. The owner types the order the way they would text it.", None),
-    ("SIE reads it into item", "SIE turns it into an item from the owner's own catalogue.", None),
+     ("A contractor needs steel. The owner types the order the way they'd text it, and SIE turns it into an item "
+      "from their own catalogue."), None),
     ("Start: the agent asks",
      ("The agent asks {n_suppliers} suppliers at once, each in their own language. Every message is checked before "
-     "it goes out: its numbers first, then a guard model."), "n_suppliers"),
+      "it goes out."), "n_suppliers"),
     ("A person plays",
-     ("One supplier is a real person, on a phone. They send a voice note in Hindi, and SIE turns it into text and "
-     "a price."), None),
-    ("Click any SIE label", "Click any label to see which model read it, and where it ran.", None),
-    ("The supplier sends a photo",
-     ("Then a photo of a handwritten rate slip. When a field is missing, the agent asks instead of guessing. The "
-     "real cost of each quote is worked out in plain code, and the formula is one click away."), None),
+     ("Replies come back as a typed message, a photo of a handwritten rate slip, and a PDF. SIE reads each one: "
+      "click any label to see which model ran, and where."), None),
+    ("Offers ranked",
+     "Real cost, with tax, freight and credit, is worked out in plain code.", None),
     ("Every counter-offer",
-     "Every claim in a counter-offer points at a real quote. Nothing invented goes out.", None),
+     "Every claim in a counter points at a real quote.", None),
     ("The supplier tries to give the agent orders",
-     ("Now the supplier tries to give the agent orders. It is flagged and ignored: the owner's limits live in code, "
-     "and no message can change them."), None),
-    ("The owner writes to",
-     ("The owner can step in at any time. Their words go through the same checks, and they can stop one supplier "
-     "while the others carry on."), None),
+     ("Now the supplier asks the assistant itself to reveal its limit and approve the deal. It's flagged to the "
+      "owner and not obeyed: only the owner's approval counts."), None),
+    ("The owner changes the limit",
+     "Midway, the owner raises the limit. The agent doesn't jump at it. It asks: this offer now fits, take it?", None),
     ("Nothing is ordered until",
      ("Nothing is bought until the owner approves. One tap, and the order is written: {po_total}, with every step of "
-     "the bargaining behind it. Molbhav. Built on Superlinked SIE."), "po_total"),
+      "the bargaining behind it."), "po_total"),
+    ("What Molbhav will never do",
+     ("Five things it will never do are checks in code, not instructions to a model. Molbhav. Built on Superlinked "
+      "SIE."), None),
 ]
 
 

@@ -476,7 +476,9 @@ def test_change_events_reach_the_view(tmp_path):
                                                "by": "owner", "at": "2026-12-14T10:00:00+00:00"}),
           ("supplier_dropped", "r-S10", "S10", "", {"by": "owner", "at": "2026-12-14T10:01:00+00:00"}),
           ("notice", "r-S01", "S01", "assistant_addressed", {"code": "assistant_addressed", "text": "x", "detail": "m9"}),
-          ("notice", "", "", "serverless_down", {"code": "serverless_down", "text": "backup"})]
+          ("notice", "", "", "serverless_down", {"code": "serverless_down", "text": "backup"}),
+          ("notice", "r-S01", "S01", "instruction_ignored", {"code": "instruction_ignored", "text": "y", "detail": "m9"}),
+          ("notice", "r-S04", "S04", "instruction_ignored", {"code": "instruction_ignored", "text": "z", "detail": "m4"})]
     for k, t, sid, ref, b in ev:
         c.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t',?,?,?,?,?)",
                   (k, t, sid, ref, json.dumps(b)))
@@ -484,7 +486,8 @@ def test_change_events_reach_the_view(tmp_path):
     assert [ch["kind"] for ch in x["changes"]] == ["requirement_changed", "supplier_dropped"]
     assert x["changes"][0]["after"] == {"qty": 3} and x["changes"][1]["supplier_id"] == "S10"
     assert x["addressed"] == [{"text": "x", "ts": "t", "thread_id": "r-S01", "supplier_id": "S01", "msg_id": "m9"}]
-    assert [n["code"] for n in x["notices"]] == ["serverless_down"]  # never grouped with the outage notices
+    # never grouped with the outage notices; m9's instruction_ignored is said by its addressed banner, m4's is kept
+    assert [(n["code"], n["msg_id"]) for n in x["notices"]] == [("serverless_down", None), ("instruction_ignored", "m4")]
 
 
 def test_the_order_card_uses_the_limits_the_owner_changed():
