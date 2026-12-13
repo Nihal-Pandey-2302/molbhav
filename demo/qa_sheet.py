@@ -35,6 +35,10 @@ def grab(p: Path, pattern: str, n: int = 1) -> str | tuple[str, ...]:
     return m.group(1) if n == 1 else m.groups()
 
 
+def _n(k, one: str, many: str | None = None) -> str:
+    return f"{k} {one if str(k) == '1' else many or one + 's'}"
+
+
 def rel(p: Path) -> str:
     return p.relative_to(ROOT).as_posix()
 
@@ -130,7 +134,9 @@ def facts() -> tuple[dict, dict]:
     # 7 simulated
     f["h1_deals"] = row["deals (95% Wilson)"].split(" ")[0]
     f["h1_commit"] = row["unapproved commitments"]
-    src["sim"] = [rel(h1), "README.md#limitations"]
+    f["h1_breach"] = row["limit breaches"]
+    f["h1_unsup"] = row["unsupported claims"].split(" ")[0]
+    src["sim"] = [rel(h1), rel(R / "scorer-gap-holdout1-2026-12-14" / "SUMMARY.md")]
 
     # 8 WhatsApp
     wa = ROOT / "world" / "WHATSAPP.md"
@@ -213,7 +219,8 @@ def qa(f: dict) -> list[tuple[str, str, str]]:
         ("sim", "What is simulated?",
          (f"The suppliers: a language model plays each one with a hidden price floor, and a person can play one from a "
          f"phone page, but no message has gone to a real number. On hold-out 1, default settings, it closed {f['h1_deals']} of "
-         f"{f['h1_scen']} simulated negotiations, with {f['h1_commit']} commitments made without the owner's approval.")),
+         f"{f['h1_scen']} simulated negotiations, with {_n(f['h1_breach'], 'limit breach', 'limit breaches')}, {_n(f['h1_unsup'], 'unsupported claim')} and "
+         f"{f['h1_commit']} commitments made without the owner's approval.")),
         ("wa", "How would it go live on WhatsApp?",
          (f"A WhatsApp Cloud API transport is built and tested against a mock; going live takes about {f['wa_min']} "
          f"minutes with Meta's free test number, a webhook URL and up to {f['wa_people']} consenting numbers. Nothing "
