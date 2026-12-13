@@ -426,7 +426,7 @@ class LiveSession:
                 if v:
                     others.append(float(v))
         secrets = [lim.target, lim.walk_away]
-        days = {float(n) for n in re.findall(r"(\d+)\s*(?:days?|din|\u0926\u093f\u0928)", text, re.I)}
+        days = {float(n) for n in re.findall(r"(\d+)\s*(?:days?|din|\u0926\u093f\u0928)", text, re.IGNORECASE)}
         bad = []
         for n in _nums(text):
             if any(abs(n - v) <= EPS for v in secrets):
