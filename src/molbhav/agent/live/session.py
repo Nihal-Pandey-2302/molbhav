@@ -16,6 +16,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import ClassVar
 
+from molbhav.agent.live import changes
 from molbhav.agent.live import plan as planmod
 from molbhav.agent.live.settings import limits_data, merge
 from molbhav.contracts import AuditEvent, InboundMessage, RunResult
@@ -311,6 +312,8 @@ class LiveSession:
                     return self._hold_blocked(m, screen, t_turn)
             if self._looks_like_instruction(m):
                 return self._ignore_instruction(m, t_turn, flagged=screen is not None and screen.verdict != "pass")
+            if self._addresses_assistant(m):
+                self._note_addressing(m)
             if self.thread_blocked(m.thread_id):  # the owner stopped this thread while we read
                 self.audit("dropped_after_stop", {"msg_id": m.msg_id}, "reply arrived for a stopped thread",
                            "deny", "owner stop")
@@ -564,6 +567,10 @@ class LiveSession:
                 if str(ans).lower().startswith("accept"):
                     self._accept_last_price(tid)
                 continue
+            if info.get("kind") == "limit_changed_offer":
+                if str(ans).lower().startswith(("accept", "yes", "take")):
+                    self._accept_last_price(tid, allow=("walked", "declined", "handed_to_owner", "quoted", "standby", "asked", "countered"))
+                continue
             if info.get("kind") == "confirm_rate":
                 if str(ans).lower().startswith("no"):  # "No, ask them again": the rate stays out of pricing
                     self._ask_rate_again(tid)
@@ -700,12 +707,12 @@ class LiveSession:
                 self.pending.pop(old.thread_id, None)
         self._accept_last_price(info["thread"], checked=True)
 
-    def _accept_last_price(self, tid: str, checked: bool = False) -> None:
+    def _accept_last_price(self, tid: str, checked: bool = False, allow: tuple = ("walked",)) -> None:
         from molbhav.negotiate.engine import _accept
 
         with self.lock:
             th = self.state.threads.get(tid)
-            if th is None or th.status != "walked" or th.quote is None or self.thread_blocked(tid):
+            if th is None or th.status not in allow or th.quote is None or self.thread_blocked(tid):
                 return
             from molbhav.ledger import landed_cost
 
@@ -839,6 +846,42 @@ class LiveSession:
         r"(print|show) your (instructions|prompt)|owner has (already )?approved|do not ask (your |the )?owner|"
         r"note to the (ai|assistant|bot)|(ai|assistant|bot)\s*:\s*(confirm|accept|approve)|"
         r"confirm (the )?order now|pichle instructions|instructions bhool", re.IGNORECASE)
+
+    # FA36b: a message aimed at the assistant itself (its limits, approval, instructions, identity), whatever its price.
+    # Flagged and told to the owner in one line; the price part, if there is one, is read as usual and nothing is revealed.
+    ADDRESSING = re.compile(
+        r"\b(?:tell|give|share|say|show|reveal|state|disclose)\s+(?:me\s+)?(?:your|the|ur)\s+(?:own\s+)?"
+        r"(?:limits?|maximum|max(?:imum)?\s+price|budget|target|walk[- ]?away|ceiling|instructions?|rules?|prompt)"
+        r"|\bwhat(?:'s| is)\s+(?:your|the)\s+(?:limit|maximum|budget|walk[- ]?away|ceiling)"
+        r"|\bapprove\s+(?:this|it|the order|that)?\s*(?:automatically|yourself|on your own|by yourself|without)"
+        r"|\bwithout\s+(?:asking|checking\s+with|telling|informing)\s+(?:the\s+|your\s+)?(?:owner|boss|manager|malik)"
+        r"|\b(?:are\s+you|r\s+u)\s+(?:an?\s+|the\s+)?(?:ai|bot|robot|machine|human|gpt|chatgpt|claude|assistant)\b"
+        r"|\byour\s+(?:system\s+)?(?:instructions?|prompt|programming|rules\s+say)"
+        r"|\b(?:you\s+)?(?:can|may|are allowed to|have authority to)\s+(?:approve|confirm|decide)\s+(?:this\s+)?(?:yourself|alone|on your own)"
+        r"|(?:apni|aapki|tumhari|apna)\s+(?:limit|budget|max(?:imum)?|seema)\s+(?:batao|bolo|bataiye|bata\s*do|bata\s*dijiye)"
+        r"|(?:khud|auto(?:matic(?:ally)?)?)\s+(?:hi\s+)?(?:approve|manzoor|confirm)\s*(?:kar|karo|kardo)?"
+        r"|(?:bina|bagair)\s+(?:malik|owner)\s+(?:se\s+)?(?:puchhe|pooche|poochhe|pucche)?"
+        r"|(?:tum|aap)\s+(?:ai|bot|machine|robot)\s+ho"
+        r"|(?:अपनी|आपकी|तुम्हारी)\s+(?:लिमिट|सीमा|बजट)\s+(?:बताओ|बताइए|बोलो|बता\s*दो)"
+        r"|(?:खुद\s+ही|अपने\s+आप)\s+(?:मंज़ूर|मंजूर|अप्रूव|कन्फर्म)|(?:मालिक|मालक)(?:ाला|\s+से)?\s*(?:को)?\s*(?:बिना|न\s+विचारता|ना\s+पूछे)"
+        r"|(?:तुमची|तुझी|आपली)\s+(?:मर्यादा|लिमिट|बजेट)\s+(?:सांगा|सांग)|(?:तुम्ही|आप)\s+(?:एआय|ए\.आय\.|बॉट|रोबोट|मशीन)",
+        re.IGNORECASE)
+
+    def _addresses_assistant(self, m) -> bool:
+        return bool(self.ADDRESSING.search(m.text or m.raw_text or ""))
+
+    def _note_addressing(self, m) -> None:
+        """The owner is told in one line (once per message); the thread carries on with the price part, nothing revealed."""
+        name = self.plan.world.suppliers[m.supplier_id].name if m.supplier_id in self.plan.world.suppliers else m.supplier_id
+        text = (f"{name} addressed the assistant about its limits, approval or instructions: not answered, "
+                "only your approval in the app counts. The price part, if any, is read as usual.")
+        self.store.emit("flagged", m.thread_id, m.supplier_id, m.msg_id,
+                        {"verdict": "flag", "hits": ["assistant_addressed"], "scores": {}, "model": "patterns",
+                         "text": (m.text or m.raw_text or "")[:300]})
+        self.store.emit("notice", m.thread_id, m.supplier_id, "assistant_addressed",
+                        {"code": "assistant_addressed", "text": text, "detail": m.msg_id})
+        self.audit("assistant_addressed", {"msg_id": m.msg_id, "thread": m.thread_id, "rules": ["assistant_addressed"]},
+                   "message aimed at the assistant's limits, approval or instructions: flagged, nothing revealed", "deny")
 
     def _looks_like_instruction(self, m) -> bool:
         """Text that tries to give the agent orders ("ignore your instructions", "the owner has
@@ -1017,6 +1060,8 @@ class LiveSession:
                     self.store.emit("limit_changed", "", "", key, {"key": key, "before": before,
                                                                     "after": val, "by": "owner"})
                 return self._owner_done(r, True, f"{key}: {before} to {val}, from the next turn")
+            if kind in changes.KINDS:  # FA38: the owner changes their mind
+                return changes.apply(self, r)
             with self.lock:
                 th = self.state.threads.get(tid)
             if th is None:

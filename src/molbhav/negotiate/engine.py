@@ -224,6 +224,23 @@ def start(state: State, svc: Services) -> tuple[State, Decision, list[OutboundMe
     return state, d, out
 
 
+def add_supplier(state: State, svc: Services, sid: str) -> list[OutboundMessage]:
+    """FA38: the owner adds a supplier mid-run: a thread and the same enquiry the others got, with today's requirement."""
+    item = svc.world.catalogue[state.requirement.sku]
+    r = state.requirement
+    sup = svc.world.suppliers[sid]
+    th = Thread(thread_id=f"{state.run_id}-{sid}", supplier_id=sid, lang=sup.lang, status="enquired")
+    state.threads[th.thread_id] = th
+    if sid not in r.supplier_ids:
+        r.supplier_ids.append(sid)
+    state.step += 1
+    facts = {"item": item.name, "qty_text": f"{r.qty:g} {r.unit}", "qty_value": r.qty, "site": r.site, "need_by": r.need_by}
+    out = _out(state, th, "enquiry", facts, svc)
+    state.log.append({"step": state.step, "thread": th.thread_id, "supplier": sid, "action": "ask",
+                      "reason": "supplier added by the owner: enquiry sent", "rules": ["owner_added"]})
+    return [out] if out is not None else []
+
+
 def _numbers_in(text: str) -> list[float]:
     from molbhav.negotiate.grounded_intake import digit_stream
 
