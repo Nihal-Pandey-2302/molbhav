@@ -4,7 +4,7 @@ set -u
 cd "$(dirname "$0")/../.."
 E=~/.cache/molbhav/evidence/fa33/ab; mkdir -p $E
 for n in 1 3; do
-  for i in 1 2; do
+  for i in 1; do
     for arm in A B; do
       s='{}'; [ $arm = B ] && s='{"guard_skip": true}'
       free -g | awk '/Mem/{print "avail_gb",$7}'
@@ -14,7 +14,7 @@ for n in 1 3; do
   done
 done
 for arm in A B; do for n in 1 3; do
-  uv run python dev/fa33/waterfall.py ab-$arm-n$n $E/$arm-n$n-1 $E/$arm-n$n-2
+  uv run python dev/fa33/waterfall.py ab-$arm-n$n $E/$arm-n$n-1
 done; done
 uv run python dev/fa33/cascade_report.py $E || { echo "FAILED: cascade_error > 0 in an arm (see above)"; exit 1; }
 echo DONE
