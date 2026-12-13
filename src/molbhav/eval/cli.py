@@ -377,6 +377,13 @@ def _holdout2_final(a) -> int:
     return 0
 
 
+def _fa38_heldback(a) -> int:
+    from molbhav.eval import fa38_heldback
+
+    print(fa38_heldback.run(Path(a.out)))
+    return 0
+
+
 def _ask_measure(a) -> int:
     from molbhav.eval import ask_measure
 
@@ -536,6 +543,11 @@ def register(sub) -> None:
     am.add_argument("--limit", type=int)
     am.add_argument("--set", choices=["first", "final", "last"], default="first")
     am.set_defaults(func=_ask_measure)
+    f38 = s.add_parser(
+        "fa38-heldback", help="FE14: 15 held-back owner mind-changes through agent's FA38 harness"
+    )
+    f38.add_argument("--out", required=True)
+    f38.set_defaults(func=_fa38_heldback)
     hf = s.add_parser(
         "holdout2-final",
         help="FE15: infra gate, recompute score, verdict SUMMARY for holdout2 arms",

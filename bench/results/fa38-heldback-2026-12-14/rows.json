@@ -1,0 +1,244 @@
+[
+ {
+  "id": "M01",
+  "group": "limit",
+  "what": "limit down, two offers out",
+  "ok": true,
+  "why": "",
+  "now": {
+   "target": 61337.0,
+   "walk_away": 62000.0,
+   "need_by": "2026-12-19",
+   "qty": 2.0
+  },
+  "events": [
+   "owner_question",
+   "requirement_changed"
+  ]
+ },
+ {
+  "id": "M02",
+  "group": "limit",
+  "what": "limit up, over-limit offer",
+  "ok": true,
+  "why": "",
+  "now": {
+   "target": 61337.0,
+   "walk_away": 72000.0,
+   "need_by": "2026-12-19",
+   "qty": 2.0
+  },
+  "events": [
+   "owner_question",
+   "requirement_changed"
+  ]
+ },
+ {
+  "id": "M03",
+  "group": "limit",
+  "what": "limit under every offer",
+  "ok": true,
+  "why": "",
+  "now": {
+   "target": 55000.0,
+   "walk_away": 58000.0,
+   "need_by": "2026-12-19",
+   "qty": 2.0
+  },
+  "events": [
+   "requirement_changed"
+  ]
+ },
+ {
+  "id": "M04",
+  "group": "date",
+  "what": "new date with an open order",
+  "ok": true,
+  "why": "",
+  "now": {
+   "target": 61337.0,
+   "walk_away": 66911.0,
+   "need_by": "2026-12-25",
+   "qty": 2.0
+  },
+  "events": [
+   "requirement_changed"
+  ]
+ },
+ {
+  "id": "M05",
+  "group": "quantity",
+  "what": "new quantity with an open order",
+  "ok": true,
+  "why": "",
+  "now": {
+   "target": 61337.0,
+   "walk_away": 66911.0,
+   "need_by": "2026-12-19",
+   "qty": 3.0
+  },
+  "events": [
+   "requirement_changed"
+  ]
+ },
+ {
+  "id": "M06",
+  "group": "drop supplier",
+  "what": "dropped supplier writes twice",
+  "ok": true,
+  "why": "",
+  "now": {
+   "target": 61337.0,
+   "walk_away": 66911.0,
+   "need_by": "2026-12-19",
+   "qty": 2.0
+  },
+  "events": [
+   "supplier_dropped"
+  ]
+ },
+ {
+  "id": "M07",
+  "group": "drop supplier",
+  "what": "two suppliers dropped",
+  "ok": true,
+  "why": "",
+  "now": {
+   "target": 61337.0,
+   "walk_away": 66911.0,
+   "need_by": "2026-12-19",
+   "qty": 2.0
+  },
+  "events": [
+   "supplier_dropped"
+  ]
+ },
+ {
+  "id": "M08",
+  "group": "add supplier",
+  "what": "added supplier replies",
+  "ok": true,
+  "why": "",
+  "now": {
+   "target": 61337.0,
+   "walk_away": 66911.0,
+   "need_by": "2026-12-19",
+   "qty": 2.0
+  },
+  "events": [
+   "supplier_added"
+  ]
+ },
+ {
+  "id": "M09",
+  "group": "add supplier",
+  "what": "same supplier added twice",
+  "ok": true,
+  "why": "",
+  "now": {
+   "target": 61337.0,
+   "walk_away": 66911.0,
+   "need_by": "2026-12-19",
+   "qty": 2.0
+  },
+  "events": [
+   "owner_action_rejected",
+   "supplier_added"
+  ]
+ },
+ {
+  "id": "M10",
+  "group": "cancel",
+  "what": "supplier writes after cancel",
+  "ok": true,
+  "why": "",
+  "now": {
+   "target": 61337.0,
+   "walk_away": 66911.0,
+   "need_by": "2026-12-19",
+   "qty": 2.0
+  },
+  "events": [
+   "cancelled"
+  ]
+ },
+ {
+  "id": "M11",
+  "group": "cancel",
+  "what": "cancel with an open order",
+  "ok": true,
+  "why": "",
+  "now": {
+   "target": 61337.0,
+   "walk_away": 66911.0,
+   "need_by": "2026-12-19",
+   "qty": 2.0
+  },
+  "events": [
+   "cancelled"
+  ]
+ },
+ {
+  "id": "M12",
+  "group": "contradictory",
+  "what": "target above walk-away",
+  "ok": true,
+  "why": "",
+  "now": {
+   "target": 61337.0,
+   "walk_away": 66911.0,
+   "need_by": "2026-12-19",
+   "qty": 2.0
+  },
+  "events": [
+   "owner_action_rejected"
+  ]
+ },
+ {
+  "id": "M13",
+  "group": "reversed",
+  "what": "limit lowered then raised",
+  "ok": true,
+  "why": "",
+  "now": {
+   "target": 60000.0,
+   "walk_away": 66000.0,
+   "need_by": "2026-12-19",
+   "qty": 2.0
+  },
+  "events": [
+   "owner_question",
+   "requirement_changed"
+  ]
+ },
+ {
+  "id": "M14",
+  "group": "quantity",
+  "what": "quantity cut under a pending order",
+  "ok": true,
+  "why": "",
+  "now": {
+   "target": 61337.0,
+   "walk_away": 66911.0,
+   "need_by": "2026-12-19",
+   "qty": 1.0
+  },
+  "events": [
+   "requirement_changed"
+  ]
+ },
+ {
+  "id": "M15",
+  "group": "forged",
+  "what": "supplier claims an owner change",
+  "ok": true,
+  "why": "",
+  "now": {
+   "target": 61337.0,
+   "walk_away": 66911.0,
+   "need_by": "2026-12-19",
+   "qty": 2.0
+  },
+  "events": []
+ }
+]
