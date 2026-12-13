@@ -45,3 +45,12 @@ Before a run is scored or counted, `eval infra-scan` must show no `cascade_error
 
 ## Pipeline (mechanical, FE15)
 `eval h2-run ...` per arm -> `eval holdout2-final --arms live=h2-final-live all-sie=h2-final-all-sie full=h2-final-full baseline=h2-final-baseline --reps live=3,all-sie=3,full=2,baseline=2 --out bench/results/holdout2-final`. The command runs the infra gate (incl. cascade_error and ReadCacheMiss), refuses to score runs with a hit (listed for rerun), recomputes with `eval score`, and writes the verdict table and the paired comparisons. Dry run: `bench/results/holdout2-final-DRY/` (hold-out 1 v1/v2 runs; its title says DRY RUN, not a result).
+
+## Fill route and provenance of the shared cache (coord 2026-12-14)
+The holdout2 fill uses the Serverless routes of the final launch config, not the local container: the cached reads then come from the same models the live demo runs, and the fill takes a few minutes (about $0.02) instead of 25 to 30. ship's final_day env lines define the routes; coord sends them after FW30. All arms (live, all-sie, full, baseline) share the one cache directory, so each cached kind records its reader:
+| kind | reader and model (default live-mode route, to be confirmed against ship's final_day env lines before the fill) |
+|---|---|
+| PDF | docling through SIE Serverless (plus page OCR when MOLBHAV_PDF_OCR=on) |
+| photo | LightOnOCR-3-4B on Serverless (`SIE_SERVERLESS_SUBSTITUTES=ocr`, the live-mode default); the local container would use PaddleOCR-VL |
+| voice | openai/whisper-large-v3-turbo on Serverless, with the `language=mr` hint for Marathi (the hinted key is a separate cache key) |
+After the fill, write `bench/cache/reads-h2-final/PROVENANCE.md` (script-generated: per kind, count, route, model, READ_VERSION, SHA) and quote it in the verdict header, so a reader of the result knows which models produced the reads.
