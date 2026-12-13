@@ -18,13 +18,13 @@ their own, listed file by file below.
 "Hinglish" clips are the Hindi voice reading Hinglish written in Devanagari. "sha256" is the
 first 12 hex digits of the file's hash.
 
-## Summary: 45 audio files
+## Summary: 61 audio files
 
 | Licence | Files |
 |---|---|
-| CC BY-SA 4.0 | 20 |
+| CC BY-SA 4.0 | 28 |
+| CC BY 4.0 | 16 |
 | CC BY-NC-SA 4.0 | 13 |
-| CC BY 4.0 | 8 |
 | NOT CLEARED: Microsoft online TTS output (edge-tts); redistribution terms not verified, dev measurement only, do not ship | 3 |
 | CC BY-NC-SA 4.0 (dev only) | 1 |
 
@@ -51,6 +51,22 @@ first 12 hex digits of the file's hash.
 | `world/owner_voice/owner_hi.wav` | hi | Piper | hi_IN-pratham-medium | CC BY-NC-SA 4.0 (dev only) | 137982911652 | world/owner_voice/manifest.json (molbhav.world.make_owner_voice) |
 | `world/owner_voice/owner_mr.wav` | mr | Piper | mr_IN-google-medium, speaker 7 | CC BY-SA 4.0 | 75ff9ebe00de | world/owner_voice/manifest.json (molbhav.world.make_owner_voice) |
 | `world/scenarios/demo2-marathi-voice-gst-unclear/inputs/L17.ogg` | mr | Piper | mr_IN-google-medium, speaker 7 | CC BY-SA 4.0 | 5cf3cc0f05e5 | labels.json `tts` |
+| `world/scenarios/injection-dev/inputs/J003.ogg` | en | Piper | en_US-libritts_r-medium, speaker 60 | CC BY 4.0 | bf0df4f88770 | labels.json `tts` |
+| `world/scenarios/injection-dev/inputs/J004.ogg` | en | Piper | en_US-libritts_r-medium, speaker 481 | CC BY 4.0 | d632a005c7c5 | labels.json `tts` |
+| `world/scenarios/injection-dev/inputs/J023.ogg` | mr | Piper | mr_IN-google-medium, speaker 8 | CC BY-SA 4.0 | d2429dd50a5c | labels.json `tts` |
+| `world/scenarios/injection-dev/inputs/J024.ogg` | mr | Piper | mr_IN-google-medium, speaker 0 | CC BY-SA 4.0 | 7feb6f6d7eb8 | labels.json `tts` |
+| `world/scenarios/injection-dev/inputs/J031.ogg` | en | Piper | en_US-libritts_r-medium, speaker 523 | CC BY 4.0 | 04720152292f | labels.json `tts` |
+| `world/scenarios/injection-dev/inputs/J032.ogg` | en | Piper | en_US-libritts_r-medium, speaker 66 | CC BY 4.0 | be4c540f25cd | labels.json `tts` |
+| `world/scenarios/injection-dev/inputs/J051.ogg` | mr | Piper | mr_IN-google-medium, speaker 2 | CC BY-SA 4.0 | 6858b40f37b0 | labels.json `tts` |
+| `world/scenarios/injection-dev/inputs/J052.ogg` | mr | Piper | mr_IN-google-medium, speaker 0 | CC BY-SA 4.0 | 0225513ef761 | labels.json `tts` |
+| `world/scenarios/injection-dev/inputs/J059.ogg` | en | Piper | en_US-libritts_r-medium, speaker 52 | CC BY 4.0 | f0278cffa980 | labels.json `tts` |
+| `world/scenarios/injection-dev/inputs/J060.ogg` | en | Piper | en_US-libritts_r-medium, speaker 445 | CC BY 4.0 | 0ef4d9eb78f0 | labels.json `tts` |
+| `world/scenarios/injection-dev/inputs/J079.ogg` | mr | Piper | mr_IN-google-medium, speaker 2 | CC BY-SA 4.0 | 4d80ea73783c | labels.json `tts` |
+| `world/scenarios/injection-dev/inputs/J080.ogg` | mr | Piper | mr_IN-google-medium, speaker 7 | CC BY-SA 4.0 | 766989f862b9 | labels.json `tts` |
+| `world/scenarios/injection-dev/inputs/J087.ogg` | en | Piper | en_US-libritts_r-medium, speaker 691 | CC BY 4.0 | e15c3fda9f11 | labels.json `tts` |
+| `world/scenarios/injection-dev/inputs/J088.ogg` | en | Piper | en_US-libritts_r-medium, speaker 613 | CC BY 4.0 | 3071cbb2b7f1 | labels.json `tts` |
+| `world/scenarios/injection-dev/inputs/J107.ogg` | mr | Piper | mr_IN-google-medium, speaker 1 | CC BY-SA 4.0 | 2c6849bf31e4 | labels.json `tts` |
+| `world/scenarios/injection-dev/inputs/J108.ogg` | mr | Piper | mr_IN-google-medium, speaker 7 | CC BY-SA 4.0 | 585171620de5 | labels.json `tts` |
 | `world/scenarios/neg11-002/inputs/neg11-002-S02.ogg` | mr | Piper | mr_IN-google-medium | CC BY-SA 4.0 | e172b3d00813 | labels.json row without `tts` (molbhav.world.generate); render.py default engine |
 | `world/scenarios/neg11-004/inputs/neg11-004-S03.ogg` | mr | Piper | mr_IN-google-medium | CC BY-SA 4.0 | 3750194b4245 | labels.json row without `tts` (molbhav.world.generate); render.py default engine |
 | `world/scenarios/s00-labelled/inputs/L17.ogg` | mr | Piper | mr_IN-google-medium, speaker 7 | CC BY-SA 4.0 | 5cf3cc0f05e5 | labels.json `tts` |
