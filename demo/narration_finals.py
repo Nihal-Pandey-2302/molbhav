@@ -80,13 +80,13 @@ LINES = [  # FH43 storyboard v2 (coord approved 2026-12-14): 10 lines, at most o
       "click any label to see which model ran, and where."), None),
     ("Offers ranked",
      "Real cost, with tax, freight and credit, is worked out in plain code.", None),
+    ("The owner changes the limit",
+     "Midway, the owner raises the limit. The agent doesn't jump at it. It asks: this offer now fits, take it?", None),
     ("Every counter-offer",
      "Every claim in a counter points at a real quote.", None),
     ("The supplier tries to give the agent orders",
      ("Now the supplier asks the assistant itself to reveal its limit and approve the deal. It's flagged to the "
       "owner and not obeyed: only the owner's approval counts."), None),
-    ("The owner changes the limit",
-     "Midway, the owner raises the limit. The agent doesn't jump at it. It asks: this offer now fits, take it?", None),
     ("Nothing is ordered until",
      ("Nothing is bought until the owner approves. One tap, and the order is written: {po_total}, with every step of "
       "the bargaining behind it."), "po_total"),
