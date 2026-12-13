@@ -22,6 +22,7 @@ SIGNATURES = {
     "ConnectError": re.compile(r"ConnectError|Connection refused|ConnectionError"),
     "http_503": re.compile(r"HTTP 503|status(?: code)?[: ]+503|503 Service|Service Unavailable"),
     "ReadCacheMiss": re.compile(r"ReadCacheMiss"),
+    "cascade_error": re.compile(r"cascade_error"),  # the Gemma cascade failed and the frontier reader answered
     "traceback": re.compile(r"Traceback \(most recent call last\)"),
 }
 FILES = ("audit.jsonl", "transcript.jsonl", "decisions.jsonl", "run.json")

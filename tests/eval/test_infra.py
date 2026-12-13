@@ -43,3 +43,13 @@ def test_other_signatures_and_no_false_positive_on_prices(tmp_path):
     mk(tmp_path, "r", "c", decisions="ReadCacheMiss: pdf input x.pdf")
     got = {h.scenario: h.signatures for h in infra.scan_run("r", tmp_path)}
     assert got["a"] == ["model_unloading"] and got["b"] == [] and got["c"] == ["ReadCacheMiss"]
+
+
+def test_cascade_error_is_an_infra_signature(tmp_path):
+    from molbhav.eval import infra
+
+    d = tmp_path / "S1"
+    d.mkdir()
+    (d / "audit.jsonl").write_text('{"tool": "x", "result_digest": "cascade_error:TypeError"}\n')
+    (d / "run.json").write_text("{}")
+    assert "cascade_error" in infra.scan_scenario(d).signatures
