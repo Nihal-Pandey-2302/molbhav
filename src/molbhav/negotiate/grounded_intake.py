@@ -186,6 +186,34 @@ def ground(line: QuoteLine, text: str) -> list[str]:
     return dropped
 
 
+SPAN_FIELDS = ("rate", "qty", "freight_amount", "loading_amount", "advance_pct", "credit_days")
+
+
+def record_spans(lines, m: InboundMessage, text: str) -> None:
+    """FH16: where each numeric value sits in the message text, `spans[field] = {msg_id, start, end, text}`, found by
+    the same digit match the grounding step uses; then sie's evidence.attach adds the carrier from the cached layout."""
+    toks = []
+    for mt in _DIGITS.finditer(text or ""):
+        try:
+            toks.append((float(mt.group().translate(_DEV).replace(",", "")), mt.start(), mt.end(), mt.group()))
+        except ValueError:
+            pass
+    for ln in lines:
+        used: set[int] = set()
+        for f in SPAN_FIELDS:
+            v = getattr(ln, f, None)
+            if v is None or isinstance(ln.spans.get(f), dict) and "start" in ln.spans[f]:
+                continue
+            for i, (n, a, b, t) in enumerate(toks):
+                if i not in used and abs(float(v) - n) <= EPS:
+                    used.add(i)
+                    ln.spans[f] = {"msg_id": m.msg_id, "start": a, "end": b, "text": t}
+                    break
+    from molbhav.intake import evidence
+
+    evidence.attach(lines, m)
+
+
 class GroundedIntake:
     """sie reads and matches; the frontier extracts; code grounds. `report[msg_id]` says what was
     dropped or disagreed, for the audit log."""
@@ -305,6 +333,10 @@ class GroundedIntake:
                     rep["disagreements"].append(f"{f.name}: frontier {a!r} vs sie {b!r}")
         if self.fill_missing is not None and lines:
             rep["filled_by_rules"] = self._fill_missing(lines, m)
+        try:
+            record_spans(lines, m, text)
+        except Exception as exc:  # noqa: BLE001  (evidence for the inspector is never worth a failed read)
+            rep["errors"].append(f"spans: {type(exc).__name__}: {exc}"[:160])
         self.report[m.msg_id] = rep
         return lines
 

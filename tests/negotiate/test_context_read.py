@@ -44,3 +44,16 @@ def test_no_second_read_without_a_number_or_a_context_item():
     f2 = _Frontier()
     gi2 = GroundedIntake(_Sie(), f2)
     assert gi2.extract(_msg("rate 56,700 per tonne")) == [] and len(f2.seen) == 1
+
+
+def test_spans_record_where_each_number_sits():
+    from molbhav.contracts import InboundMessage, QuoteLine
+    from molbhav.negotiate.grounded_intake import record_spans
+
+    text = "rate 56,700 per tonne, credit 15 din"
+    m = InboundMessage("m1", "t1", "S01", "t", "text", raw_text=text, text=text)
+    ln = QuoteLine("q1", "S01", "tmt", rate=56700.0, rate_unit="tonne", credit_days=15)
+    record_spans([ln], m, text)
+    sp = ln.spans["rate"]
+    assert text[sp["start"]:sp["end"]] == "56,700" and sp["msg_id"] == "m1" and "evidence" in sp
+    assert text[ln.spans["credit_days"]["start"]:ln.spans["credit_days"]["end"]] == "15"
