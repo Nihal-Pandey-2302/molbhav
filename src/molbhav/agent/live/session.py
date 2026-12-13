@@ -67,7 +67,8 @@ class LiveSession:
 
     def audit(self, tool, args, digest="", policy="allow", reason="", actor="agent") -> None:
         step_no = self.state.step if self.state else 0
-        self.store.audit(AuditEvent(_now(), step_no, actor, tool, args, policy, reason, digest))  # type: ignore[arg-type]
+        with self.lock:
+            self.store.audit(AuditEvent(_now(), step_no, actor, tool, args, policy, reason, digest))  # type: ignore[arg-type]
 
     def limit(self, rule: str, thread_id: str = "", text: str = "") -> None:
         """A limit fired: say which one, once per thread."""
@@ -85,7 +86,8 @@ class LiveSession:
             return self.store.stop_requested()
 
     def thread_blocked(self, thread_id: str) -> bool:
-        return f"max_messages_thread:{thread_id}" in self.stopped_threads
+        return (f"max_messages_thread:{thread_id}" in self.stopped_threads
+                or f"owner:{thread_id}" in self.stopped_threads)
 
     # ------------------------------------------------------------------ outbound
     def deliver(self, outs) -> None:
@@ -335,6 +337,130 @@ class LiveSession:
                                    read_by="as_is" if kind == "text" else None)
                 self._submit(self._handle, m)
 
+    # ------------------------------------------------------------------ owner steps in (FA10)
+    OWNER_SETTINGS = ("max_rounds", "max_messages_thread", "max_messages_run", "turn_s", "run_s")
+
+    def _owner_actions(self) -> None:
+        with self.lock:
+            rows = self.store.take_owner_actions()
+        for r in rows:
+            self._submit(self._apply_owner_action, r)
+
+    def _owner_done(self, r: dict, ok: bool, text: str, **extra) -> None:
+        res = {"ok": ok, "text": text, **extra}
+        with self.lock:
+            self.store.finish_owner_action(r["id"], res)
+            if not ok:
+                self.store.emit("owner_action_rejected", f"{self.run_id}-{r.get('supplier_id') or ''}",
+                                r.get("supplier_id") or "", str(r["id"]),
+                                {"action": r["kind"], "reason": text})
+        self.audit("owner_action", {"id": r["id"], "kind": r["kind"], "supplier": r.get("supplier_id")},
+                   text, "allow" if ok else "deny", "owner" if ok else "owner action rejected", "owner")
+
+    def _apply_owner_action(self, r: dict) -> None:
+        kind, sid, body = r["kind"], r.get("supplier_id"), r["body"]
+        tid = f"{self.run_id}-{sid}" if sid else ""
+        try:
+            if kind == "set_limit":
+                key, val = body.get("key"), body.get("value")
+                if key not in self.OWNER_SETTINGS:
+                    return self._owner_done(r, False, f"{key} cannot be changed here")
+                if val is not None and (not isinstance(val, int | float) or val <= 0):
+                    return self._owner_done(r, False, "a limit must be a positive number or empty")
+                with self.lock:
+                    before = self.settings.get(key)
+                    self.settings[key] = val
+                    self.state.settings[key] = val
+                    self.store.set_session(settings=json.dumps(self.settings))
+                    self.store.emit("limit_changed", "", "", key, {"key": key, "before": before,
+                                                                    "after": val, "by": "owner"})
+                return self._owner_done(r, True, f"{key}: {before} to {val}, from the next turn")
+            with self.lock:
+                th = self.state.threads.get(tid)
+            if th is None:
+                return self._owner_done(r, False, f"no thread for {sid}")
+            if kind == "stop_thread":
+                with self.lock:
+                    th.status = "stopped_by_owner"
+                    self.stopped_threads.add(f"owner:{tid}")
+                    self.store.emit("thread_stopped", tid, sid, "", {"by": "owner"})
+                    self.store.save_state(self.state.to_dict())
+                return self._owner_done(r, True, "thread stopped: nothing more is sent or read there")
+            if kind == "resume_thread":
+                with self.lock:
+                    self.stopped_threads.discard(f"owner:{tid}")
+                    th.status = "asked"
+                    self.store.emit("thread_resumed", tid, sid, "", {"by": "owner"})
+                return self._owner_done(r, True, "thread resumed")
+            if kind == "message":
+                return self._owner_message(r, th, str(body.get("text", "")).strip())
+            self._owner_done(r, False, f"unknown action {kind}")
+        except Exception as exc:  # noqa: BLE001  # a failed action is reported, the session goes on
+            import traceback
+            self.audit("owner_action_error", {"id": r["id"]}, traceback.format_exc()[-600:], "deny")
+            self._owner_done(r, False, f"{type(exc).__name__}: {exc}")
+
+    def owner_text_problems(self, text: str, th) -> list[str]:
+        """Numbers in the owner's own message must be ones the agent could say itself: the
+        quantity, the need-by date, sizes in the item name or the site, our own latest offer,
+        this supplier's own quote, or a price below the walk-away. Never the target or
+        walk-away, never another supplier's figures."""
+        import re
+
+        from molbhav.negotiate.claims import EPS, _nums
+
+        req = self.state.requirement
+        lim = self.svc.world.limits(req.sku)
+        item = self.svc.world.catalogue[req.sku].name
+        ok = [req.qty, *_nums(req.need_by or ""), *_nums(item), *_nums(req.site or "")]
+        if th.offer:
+            ok.append(th.offer.rate)
+        if th.quote and th.quote.rate:
+            ok.append(float(th.quote.rate))
+        others = []
+        for o in self.state.threads.values():
+            if o is th:
+                continue
+            for v in (o.quote.rate if o.quote else None, o.landed.total if o.landed else None,
+                      o.offer.rate if o.offer else None):
+                if v:
+                    others.append(float(v))
+        secrets = [lim.target, lim.walk_away]
+        days = {float(n) for n in re.findall(r"(\d+)\s*(?:days?|din|\u0926\u093f\u0928)", text, re.I)}
+        bad = []
+        for n in _nums(text):
+            if any(abs(n - v) <= EPS for v in secrets):
+                bad.append(f"{n:g} is one of your own limits and is never sent")
+            elif any(abs(n - v) <= EPS for v in others):
+                bad.append(f"{n:g} is another supplier's figure")
+            elif not (any(abs(n - v) <= EPS for v in ok) or n in days or 1000 <= n < lim.walk_away):
+                bad.append(f"{n:g} has no record behind it")
+        return bad
+
+    def _owner_message(self, r: dict, th, text: str) -> None:
+        from molbhav.contracts import OutboundMessage
+
+        if not text:
+            return self._owner_done(r, False, "write a message first")
+        with self.lock:
+            problems = self.owner_text_problems(text, th)
+        if problems:
+            return self._owner_done(r, False, "not sent: " + "; ".join(problems))
+        msg = OutboundMessage(out_id=f"{self.run_id}-owner{r['id']}", thread_id=th.thread_id,
+                              supplier_id=th.supplier_id, lang=th.lang, text=text,  # type: ignore[arg-type]
+                              purpose="other", claim_check_ok=True)
+        if self.svc.guard is not None:
+            model, verdict, score = self.svc.guard(text, th.lang)
+            msg.guard_model, msg.guard_verdict, msg.guard_score = model, verdict, score  # type: ignore[assignment]
+            if verdict != "pass":
+                return self._owner_done(r, False, f"not sent: the guard model {model} blocked it "
+                                                  f"(score {score:.2f})")
+        with self.lock:
+            msg.approved_by = "human"
+            self.state.step += 1
+            self.deliver([msg])
+        self._owner_done(r, True, "sent", out_id=msg.out_id)
+
     def _wait_owner(self, qid_or_ref: str, getter, timeout_s: float) -> str | None:
         end = time.time() + timeout_s
         while time.time() < end:
@@ -435,6 +561,7 @@ class LiveSession:
             if self.turns >= int(self.settings["max_turns_run"]):
                 self.limit("max_turns_run", "", f"{self.turns} supplier replies handled")
                 break
+            self._owner_actions()
             if humans:
                 self._human_replies()
             with self.lock:

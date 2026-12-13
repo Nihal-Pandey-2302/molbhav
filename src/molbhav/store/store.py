@@ -50,6 +50,8 @@ create table if not exists events(id integer primary key autoincrement, ts text,
   thread_id text, supplier_id text, ref text, body text);
 create table if not exists owner_questions(id integer primary key autoincrement, ts text,
   kind text, text text, options text, answer text, answered_ts text);
+create table if not exists owner_actions(id integer primary key autoincrement, ts text, kind text,
+  supplier_id text, body text, consumed integer default 0, result text);
 """
 
 
@@ -157,6 +159,23 @@ class Store:
         return None
 
     # ---- a judge playing a supplier through the UI
+    def take_owner_actions(self) -> list[dict]:
+        """Unconsumed owner actions, oldest first, marked consumed (the worker applies each once)."""
+        rows = [dict(zip(("id", "ts", "kind", "supplier_id", "body"), r, strict=True))
+                for r in self.db.execute("select id, ts, kind, supplier_id, body from "
+                                         "owner_actions where consumed=0 order by id")]
+        for r in rows:
+            self.db.execute("update owner_actions set consumed=1 where id=?", (r["id"],))
+            r["body"] = json.loads(r["body"]) if r.get("body") else {}
+        if rows:
+            self.db.commit()
+        return rows
+
+    def finish_owner_action(self, action_id: int, result: dict) -> None:
+        self.db.execute("update owner_actions set result=? where id=?",
+                        (json.dumps(result, ensure_ascii=False), action_id))
+        self.db.commit()
+
     def take_human_inbound(self, thread_id: str) -> list[dict]:
         cols = {r[1] for r in self.db.execute("pragma table_info(human_inbound)")}
         extra = "kind, raw_path" if "kind" in cols else "null, null"

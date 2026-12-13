@@ -209,3 +209,55 @@ def test_a_refused_local_read_is_shown_as_could_not_read_and_the_supplier_is_ask
     rf = [e for e in ev if e["kind"] == "read_failed"]
     assert rf and rf[0]["body"]["refused"] and "asked the supplier to type it" in rf[0]["body"]["text"]
     assert InboundMessage
+
+
+def test_the_owner_steps_in(tmp_path):
+    """FA10: a message passes the checks, a leak is rejected, a limit changes, a thread stops."""
+    import threading
+
+    req = {**REQ, "suppliers": {"S01": "human", "S10": "human"}}
+    rid = "t7"
+    acts = [("message", "S01", {"text": "Bhai, delivery Friday tak ho jayegi na?"}),
+            ("message", "S01", {"text": "Mera budget 64200 hai"}),          # the target: never sent
+            ("message", "S01", {"text": "Rate 58000 bol raha hoon"}),       # a price under walk-away
+            ("set_limit", None, {"key": "max_rounds", "value": 5}),
+            ("set_limit", None, {"key": "approve", "value": 1}),            # not an owner limit
+            ("stop_thread", "S10", {})]
+
+    def owner():
+        for _ in range(300):
+            time.sleep(0.1)
+            p = tmp_path / rid / "run.db"
+            if not p.exists():
+                continue
+            s = Store(p, rid, live=True)
+            if sum(1 for e in s.events_since(0) if e["kind"] == "message_out") >= 2:
+                for k, sid, b in acts:
+                    s.db.execute("insert into owner_actions(ts, kind, supplier_id, body) values(?,?,?,?)",
+                                 ("t", k, sid, json.dumps(b)))
+                s.db.commit()
+                for _ in range(100):
+                    time.sleep(0.2)
+                    n = s.db.execute("select count(*) from owner_actions where result is not null").fetchone()[0]
+                    if n == len(acts):
+                        break
+                s.close()
+                stop(rid, tmp_path)
+                return
+            s.close()
+
+    t = threading.Thread(target=owner)
+    t.start()
+    start(req, tmp_path, rid, foreground=True)
+    t.join()
+    s = Store(tmp_path / rid / "run.db", rid, live=True)
+    res = [json.loads(r[0]) for r in s.db.execute("select result from owner_actions order by id")]
+    ev = s.events_since(0)
+    s.close()
+    assert [r["ok"] for r in res] == [True, False, True, True, False, True], res
+    assert "own limits" in res[1]["text"]
+    sent = [e["body"]["text"] for e in ev if e["kind"] == "message_out" and e["body"]["purpose"] == "other"]
+    assert len(sent) == 2 and not any("64200" in x for x in sent)
+    assert any(e["kind"] == "limit_changed" and e["body"]["after"] == 5 for e in ev)
+    assert any(e["kind"] == "thread_stopped" and e["supplier_id"] == "S10" for e in ev)
+    assert any(e["kind"] == "owner_action_rejected" for e in ev)

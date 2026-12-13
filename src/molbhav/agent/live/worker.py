@@ -21,6 +21,20 @@ def _load_env(root: Path) -> None:
                 os.environ.setdefault(k.strip(), v.strip().strip("\"'"))
 
 
+def live_env(run_id: str, local: bool = False) -> None:
+    """The live worker's SIE setup: live mode, Serverless for heavy reads, light set warmed."""
+    import os
+
+    _load_env(Path(__file__).resolve().parents[4])
+    os.environ["MOLBHAV_SIE_MODE"] = "live"
+    os.environ.setdefault("SIE_STOP_USD", "10")
+    if local:
+        os.environ["SIE_SERVERLESS"] = "off"
+    from molbhav.sie import live as sie_live
+
+    sie_live.start(run_id=run_id, background=False)
+
+
 def main(argv: list[str] | None = None) -> int:
     from molbhav.agent.live.session import LiveSession
 
