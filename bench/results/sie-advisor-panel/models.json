@@ -1,0 +1,166 @@
+{
+ "generated": "2026-12-14",
+ "source": "molbhav sie advisor + dev measurements",
+ "rows": [
+  {
+   "task": "rerank",
+   "used_for": "item matching, second stage",
+   "sie_best": "Qwen/Qwen3-Reranker-4B",
+   "sie_fast": "Qwen/Qwen3-Reranker-0.6B",
+   "basis": "ranked",
+   "ours": "BAAI/bge-reranker-v2-m3",
+   "status": "adopted_setting",
+   "measured": "Qwen3-Reranker-4B ties bge-reranker-v2-m3 on the wide catalogue (97.0% top-1, 0 wrong picks); at 3 requests at once 0.34 s vs 2.46 s. On with SIE_SERVERLESS_SUBSTITUTES=rerank.",
+   "evidence": [
+    "bench/results/wide-match-2026-12-14-advisor-qwen4b",
+    "bench/results/advisor-latency-2026-12-14"
+   ]
+  },
+  {
+   "task": "search",
+   "used_for": "item matching, first stage / purchase memory",
+   "sie_best": "search-best",
+   "sie_fast": "Snowflake/snowflake-arctic-embed-l-v2.0",
+   "basis": "ranked",
+   "ours": "BAAI/bge-m3",
+   "status": "kept_ours",
+   "measured": "bge-m3 dense: top-1 97.5% on 198 mentions before rerank; the advisor's fast pick was not measured.",
+   "evidence": [
+    "bench/results/hybrid-2026-12-13"
+   ]
+  },
+  {
+   "task": "multi-vector",
+   "used_for": "matching experiment (kept dense)",
+   "sie_best": "multi-vector-best",
+   "sie_fast": "lightonai/GTE-ModernColBERT-v1",
+   "basis": "ranked",
+   "ours": "BAAI/bge-m3",
+   "status": "not_adopted",
+   "measured": "bge-m3 multivector next to dense: top-1 dense 97.5%, dense+multivector 98.5%: within noise, dense kept.",
+   "evidence": [
+    "bench/results/hybrid-2026-12-13"
+   ]
+  },
+  {
+   "task": "named-entities",
+   "used_for": "quote terms from a reply",
+   "sie_best": "named-entities-best",
+   "sie_fast": "urchade/gliner_multi-v2.1",
+   "basis": "ranked",
+   "ours": "fastino/gliner2-large-v1",
+   "status": "not_tested",
+   "measured": "Not measured: no change planned.",
+   "evidence": []
+  },
+  {
+   "task": "document-field-extraction",
+   "used_for": "quote lines from text, PDFs",
+   "sie_best": "Qwen/Qwen3.8-27B-FP8",
+   "sie_fast": null,
+   "basis": "no_evidence",
+   "ours": "google/gemma-4-31B-it",
+   "status": "not_adopted",
+   "measured": "Qwen3.8-27B got 80.9% of fields and 79.8% of rates on 107 labelled texts; Gemma-4-31B-it 87.4% and 89.9%; solo p50 4.61 s vs 3.16 s.",
+   "evidence": [
+    "bench/results/advisor-extract-2026-12-14"
+   ]
+  },
+  {
+   "task": "document-to-markdown",
+   "used_for": "PDF reading",
+   "sie_best": "docling",
+   "sie_fast": null,
+   "basis": "curated",
+   "ours": "docling",
+   "status": "matches_sie",
+   "measured": "SIE recommends the model we already run.",
+   "evidence": []
+  },
+  {
+   "task": "ocr",
+   "used_for": "photo of a rate slip",
+   "sie_best": "ocr-best",
+   "sie_fast": "ocr-fast",
+   "basis": "ranked",
+   "ours": "PaddlePaddle/PaddleOCR-VL-1.5",
+   "status": "adopted_default_live",
+   "measured": "In live mode photo OCR runs LightOnOCR-3-4B on Serverless: it read more numbers than PaddleOCR on our dev slips.",
+   "evidence": [
+    "bench/results/fs19-2026-12-13-after2"
+   ]
+  },
+  {
+   "task": "speech-to-text",
+   "used_for": "voice notes, owner's spoken request",
+   "sie_best": "openai/whisper-large-v3-turbo",
+   "sie_fast": null,
+   "basis": "curated",
+   "ours": "openai/whisper-large-v3-turbo",
+   "status": "matches_sie",
+   "measured": "SIE recommends the model we already run.",
+   "evidence": []
+  },
+  {
+   "task": "guardrails",
+   "used_for": "screen every message in and out",
+   "sie_best": "guardrails-best",
+   "sie_fast": "fastino/gliguard-LLMGuardrails-300M",
+   "basis": "curated",
+   "ours": "google/gemma-4-31B-it",
+   "status": "not_adopted",
+   "measured": "gliguard-300M caught 9 of 16 bad messages and blocked 4 of 30 good ones (p50 0.36 s): too weak to sit in front of the Gemma guard.",
+   "evidence": [
+    "bench/results/advisor-guard-2026-12-14"
+   ]
+  },
+  {
+   "task": "classify",
+   "used_for": "reply intent",
+   "sie_best": "knowledgator/gliclass-instruct-large-v1.0",
+   "sie_fast": null,
+   "basis": "curated",
+   "ours": "knowledgator/gliclass-multilang-ultra",
+   "status": "not_tested",
+   "measured": "Not measured: no change planned.",
+   "evidence": []
+  },
+  {
+   "task": "typed-decisions",
+   "used_for": "decision guard (tried, not adopted)",
+   "sie_best": "typed-decisions-best",
+   "sie_fast": "typed-decisions-fast",
+   "basis": "no_evidence",
+   "ours": "fastino/GLiNER2.5-Decide",
+   "status": "not_adopted",
+   "measured": "System One (GLiNER2.5-Decide) as a guard caught 4 of 16 bad messages with at most 1 good blocked.",
+   "evidence": [
+    "bench/results/decide-2026-12-13"
+   ]
+  },
+  {
+   "task": "chat",
+   "used_for": "Purchases Ask wording, drafts",
+   "sie_best": "Qwen/Qwen3.8-27B-FP8",
+   "sie_fast": "Qwen/Qwen3.5-4B",
+   "basis": "curated",
+   "ours": "google/gemma-4-31B-it",
+   "status": "not_adopted",
+   "measured": "Same Qwen3.8-27B result as extraction; Gemma-4-31B-it stays for drafts and Ask wording.",
+   "evidence": [
+    "bench/results/advisor-extract-2026-12-14"
+   ]
+  },
+  {
+   "task": "translation",
+   "used_for": "not used: Gemma writes in the supplier's language",
+   "sie_best": "google/madlad400-3b-mt",
+   "sie_fast": "tencent/Hy-MT2-1.8B",
+   "basis": "no_evidence",
+   "ours": "-",
+   "status": "not_tested",
+   "measured": "Not measured: no change planned.",
+   "evidence": []
+  }
+ ]
+}
