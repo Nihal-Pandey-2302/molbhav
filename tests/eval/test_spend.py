@@ -83,3 +83,41 @@ def test_extra_roots_are_found_and_identical_lines_counted_once(tmp_path, monkey
     monkeypatch.setattr(spend, "_extra_roots", lambda: [tmp_path])
     monkeypatch.setattr(spend, "LEDGER", tmp_path / "none.jsonl")
     assert spend.total(None, "llm") == 1.5
+
+
+def test_check_is_fast_on_a_big_ledger_and_keeps_the_cap(tmp_path, monkeypatch):
+    import json
+    import time
+
+    from molbhav.eval import spend
+
+    monkeypatch.setenv("MOLBHAV_SPEND_TTL", "5")
+    spend._CACHE.clear()
+    led = tmp_path / "spend.jsonl"
+    line = json.dumps(
+        {"stream": "llm", "usd": 0.001, "model": "claude-sonnet-5-5", "run_id": "x", "label": "a"}
+    )
+    led.write_text((line + "\n") * 50_000)  # 50 USD
+    assert (
+        abs(spend.check("claude-sonnet-5-5", 10, 10, ledger=led, cap=180.0)) >= 0
+    )  # primes the cache
+    t0 = time.perf_counter()
+    for _ in range(20):
+        spend.check("claude-sonnet-5-5", 10, 10, ledger=led, cap=180.0)
+    per_call = (time.perf_counter() - t0) / 20
+    assert per_call < 0.005, per_call
+    # this process's own appends count at once, inside the TTL window
+    spend.record(
+        "r", "claude-sonnet-5-5", 40_000_000, 0, ledger=led
+    )  # 80 USD, over 50 + 80 > 100 cap
+    with pytest.raises(spend.BudgetExceeded):
+        spend.check("claude-sonnet-5-5", 10, 10, ledger=led, cap=100.0)
+    # another process's write is seen once the TTL has passed
+    spend._CACHE.clear()
+    with led.open("a") as fh:
+        fh.write(
+            json.dumps({"stream": "llm", "usd": 100.0, "model": "m", "run_id": "o", "label": "b"})
+            + "\n"
+        )
+    with pytest.raises(spend.BudgetExceeded):
+        spend.check("claude-sonnet-5-5", 10, 10, ledger=led, cap=150.0)

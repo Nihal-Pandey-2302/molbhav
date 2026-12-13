@@ -36,6 +36,7 @@ from __future__ import annotations
 import fcntl
 import json
 import os
+import threading
 import time
 from pathlib import Path
 
@@ -141,6 +142,47 @@ def total(ledger: Path | None = None, stream: str | None = None) -> float:
     return sum(e["usd"] for e in entries(ledger) if stream is None or e["stream"] == stream)
 
 
+# The cap checks run on every model call, so they read a cached running total instead of re-reading every
+# ledger (33k+ lines, about 0.9 s). The cache lives `_TTL_S` seconds (MOLBHAV_SPEND_TTL, default 5; 0 = always
+# re-read) and is topped up with this process's own appended records, so the cap can be under-counted only by what
+# other processes spend inside one TTL window. `total()` itself stays exact (reports, alerts, tests).
+_CACHE: dict[
+    tuple[str, str | None], list
+] = {}  # (ledger key, stream) -> [read at (monotonic), total, own appends]
+_LOCK = threading.Lock()
+
+
+def _ttl() -> float:
+    try:
+        return float(os.environ.get("MOLBHAV_SPEND_TTL", "5"))
+    except ValueError:
+        return 5.0
+
+
+def fast_total(ledger: Path | None = None, stream: str | None = None) -> float:
+    """`total()` through the short-TTL cache plus this process's own appends since the last read."""
+    key = (str(ledger) if ledger else "*", stream)
+    now = time.monotonic()
+    with _LOCK:
+        hit = _CACHE.get(key)
+        if hit and now - hit[0] < _ttl():
+            return hit[1] + hit[2]
+    value = total(ledger, stream)  # outside the lock: slow
+    with _LOCK:
+        _CACHE[key] = [now, value, 0.0]
+    return value
+
+
+def _note_append(path: Path, line: dict) -> None:
+    usd = float(line.get("usd") or 0.0)
+    if not usd:
+        return
+    with _LOCK:
+        for (lk, stream), hit in _CACHE.items():
+            if (lk == "*" or lk == str(path)) and (stream is None or stream == line.get("stream")):
+                hit[2] += usd
+
+
 ALERTS_USD = (60.0, 120.0)  # tell the coordinator when the API total passes these
 
 
@@ -156,6 +198,7 @@ def _append(line: dict, ledger: Path | None) -> None:
         fcntl.flock(fh, fcntl.LOCK_EX)
         fh.write(json.dumps(line, sort_keys=True, ensure_ascii=False) + "\n")
         fcntl.flock(fh, fcntl.LOCK_UN)
+    _note_append(p, line)
 
 
 def check(
@@ -168,7 +211,7 @@ def check(
 ) -> float:
     """Raise BudgetExceeded if spent + this call's estimate passes the cap. Returns the estimate."""
     est = cost_usd(model, est_in, est_out, cache_read)
-    spent = total(ledger, "llm")
+    spent = fast_total(ledger, "llm")
     if spent + est > cap:
         raise BudgetExceeded(
             f"refusing: spent ${spent:.2f} + estimate ${est:.2f} > cap ${cap:.2f} ({model})"
@@ -181,7 +224,7 @@ def check_run(
 ) -> float:
     """Gate for a whole batch (a scorer run): n_calls x est_per_call USD. Returns the estimate."""
     est = n_calls * est_per_call
-    spent = total(ledger, "llm")
+    spent = fast_total(ledger, "llm")
     if spent + est > cap:
         raise BudgetExceeded(
             f"refusing to start: spent ${spent:.2f} + estimate ${est:.2f} "
@@ -247,7 +290,7 @@ def record_sie(
 
 def sie_stop_reached(ledger: Path | None = None) -> bool:
     """True once SIE Serverless spend reaches the $15 stop-and-ask point."""
-    return total(ledger, "sie") >= SIE_STOP_USD
+    return fast_total(ledger, "sie") >= SIE_STOP_USD
 
 
 def usage_record(
