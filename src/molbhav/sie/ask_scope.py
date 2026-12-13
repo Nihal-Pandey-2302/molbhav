@@ -148,4 +148,4 @@ def families_bought(items: list[dict], skus_bought: set[str]) -> list[str]:
     """Short names of what the owner has bought, for a 'did you mean' line: one word per family, from the catalogue."""
     fw = family_words(items)
     fams = {i["sku"].split("-")[0] for i in items if i["sku"] in skus_bought}
-    return [sorted(fw[f], key=len)[0] if fw.get(f) else f.lower() for f in sorted(fams)]
+    return [min(fw[f], key=len) if fw.get(f) else f.lower() for f in sorted(fams)]

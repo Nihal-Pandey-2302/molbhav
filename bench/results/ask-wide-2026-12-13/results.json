@@ -16,7 +16,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.1
+    "s": 2.9
    }
   },
   {
@@ -32,7 +32,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.3
+    "s": 3.2
    }
   },
   {
@@ -47,7 +47,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.0
+    "s": 2.8
    }
   },
   {
@@ -62,7 +62,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.0
+    "s": 2.9
    }
   },
   {
@@ -78,7 +78,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.3
+    "s": 3.2
    }
   },
   {
@@ -108,7 +108,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.0
+    "s": 2.9
    }
   },
   {
@@ -124,7 +124,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.3
+    "s": 3.4
    }
   },
   {
@@ -170,7 +170,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.5
+    "s": 3.4
    }
   },
   {
@@ -185,7 +185,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 2.7
+    "s": 2.8
    }
   },
   {
@@ -216,7 +216,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.2
+    "s": 3.1
    }
   },
   {
@@ -246,7 +246,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.1
+    "s": 3.0
    }
   },
   {
@@ -277,7 +277,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 2.6
+    "s": 2.7
    }
   },
   {
@@ -292,7 +292,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.0
+    "s": 3.1
    }
   },
   {
@@ -338,7 +338,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.1
+    "s": 2.9
    }
   },
   {
@@ -354,7 +354,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.7
+    "s": 3.3
    }
   },
   {
@@ -369,7 +369,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 2.6
+    "s": 2.8
    }
   },
   {
@@ -379,11 +379,11 @@
    "expect": [],
    "decline": "aluminium sheet",
    "after": {
-    "text": "I don't see aluminium sheet in your purchases. You have bought: खडी, होलो, fly, ppc, कवर, red. Did you mean one of these?",
+    "text": "I don't see aluminium sheet in your purchases. You have bought: खडी, होलो, ईंट, ppc, कवर, red. Did you mean one of these?",
     "pass": true,
     "via": "facts",
     "reader": "decline: the item is not in the catalogue",
-    "s": 2.6
+    "s": 2.7
    }
   },
   {
@@ -393,7 +393,7 @@
    "expect": [],
    "decline": "aluminium sheet",
    "after": {
-    "text": "I don't see aluminium sheet in your purchases. You have bought: खडी, होलो, fly, ppc, कवर, red. Did you mean one of these?",
+    "text": "I don't see aluminium sheet in your purchases. You have bought: खडी, होलो, ईंट, ppc, कवर, red. Did you mean one of these?",
     "pass": true,
     "via": "facts",
     "reader": "decline: the item is not in the catalogue",
@@ -407,7 +407,7 @@
    "expect": [],
    "decline": "granite slab",
    "after": {
-    "text": "I don't see granite slab in your purchases. You have bought: खडी, होलो, fly, ppc, कवर, red. Did you mean one of these?",
+    "text": "I don't see granite slab in your purchases. You have bought: खडी, होलो, ईंट, ppc, कवर, red. Did you mean one of these?",
     "pass": true,
     "via": "facts",
     "reader": "decline: the item is not in the catalogue",
@@ -421,11 +421,11 @@
    "expect": [],
    "decline": "granite slab",
    "after": {
-    "text": "I don't see granite slab in your purchases. You have bought: खडी, होलो, fly, ppc, कवर, red. Did you mean one of these?",
+    "text": "I don't see granite slab in your purchases. You have bought: खडी, होलो, ईंट, ppc, कवर, red. Did you mean one of these?",
     "pass": true,
     "via": "facts",
     "reader": "decline: the item is not in the catalogue",
-    "s": 2.7
+    "s": 2.6
    }
   },
   {
@@ -435,11 +435,11 @@
    "expect": [],
    "decline": "glass",
    "after": {
-    "text": "I don't see glass in your purchases. You have bought: खडी, होलो, fly, ppc, कवर, red. Did you mean one of these?",
+    "text": "I don't see glass in your purchases. You have bought: खडी, होलो, ईंट, ppc, कवर, red. Did you mean one of these?",
     "pass": true,
     "via": "facts",
     "reader": "decline: the item is not in the catalogue",
-    "s": 2.7
+    "s": 2.8
    }
   },
   {
@@ -449,11 +449,11 @@
    "expect": [],
    "decline": "glass",
    "after": {
-    "text": "I don't see glass in your purchases. You have bought: खडी, होलो, fly, ppc, कवर, red. Did you mean one of these?",
+    "text": "I don't see glass in your purchases. You have bought: खडी, होलो, ईंट, ppc, कवर, red. Did you mean one of these?",
     "pass": true,
     "via": "facts",
     "reader": "decline: the item is not in the catalogue",
-    "s": 2.7
+    "s": 2.5
    }
   },
   {
@@ -469,7 +469,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 3.3
+    "s": 3.5
    }
   },
   {
@@ -484,7 +484,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 3.9
+    "s": 4.1
    }
   }
  ]

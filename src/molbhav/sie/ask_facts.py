@@ -73,6 +73,8 @@ BRANDS = {
 }
 
 INTENT_WORDS = {
+    "max": r"\b(biggest|largest|highest|maximum|max)\b.*\border|\border.*\b(biggest|largest)\b|सबसे बड़ा|सबसे बड़ी|सर्वात मोठ|sabse bad[ae]",
+    "terms": r"payment terms?|\bterms\b|\badvance\b|\bcredit\b|\budhaar\b|\buddhar\b|उधार|अग्रिम|अॅडव्हान्स|एडवांस|क्रेडिट|पेमेंट टर्म",
     "latest": r"\blast\b|\blatest\b|\bwhen\b|\bkab\b|\bkabhi\b|\bpichl|\bakhri|\bmost recent\b|कब|आखिरी|पिछल|शेवटच|केव्हा|कधी|अंतिम",
     "late": r"\blate\b|\bdelay|\bder\b|\bdelayed\b|\blat\b|\bon[- ]time\b|देर|विलंब|उशीर|उशिरा|late",
     "compare": r"\bcheap|\bsasta|\bsabse\b.*\b(sasta|kam|accha)|\bbest\b|\bcheapest\b|\blowest\b|सस्त|स्वस्त|सबसे सस्ता|सर्वात स्वस्त",
@@ -198,7 +200,7 @@ def find_size(q: str) -> str | None:
 SUPPLIER_STOP = {"traders", "trader", "agency", "building", "materials", "corporation", "supplies", "enterprises", "company",
                  "centre", "center", "hardware", "link", "infra", "industries", "house", "store", "stores", "depot", "and", "timber",
                  "aggregates", "sales", "pvt", "ltd", "iron", "steel", "cement", "ply", "pipe", "pipes", "fittings", "wire", "sand",
-                 "paints", "tiles", "bricks", "blocks"}  # fmt: skip
+                 "paints", "tiles", "bricks", "blocks", "works", "brick", "block", "tile", "paint", "wires"}  # fmt: skip
 
 
 def find_supplier(
@@ -224,9 +226,19 @@ def find_supplier(
     return None
 
 
+def _without_supplier(q: str, orders: list[dict], sup: str | None) -> str:
+    """The question without the supplier's name, so a product word inside the name ("Sai Brick & Block Works",
+    "Patil Cement Agency") is not taken as the item. When only a distinctive word was used, product words stay."""
+    if not sup:
+        return q
+    name = next((r["supplier"] for r in orders if r["supplier_id"] == sup), "")
+    out = re.sub(re.escape(name), " ", q, flags=re.IGNORECASE)
+    return out
+
+
 def keyword_intent(q: str) -> str:
     low = q.lower()
-    for name in ("compare", "late", "latest", "price", "count", "total"):
+    for name in ("max", "terms", "compare", "late", "latest", "price", "count", "total"):
         if re.search(INTENT_WORDS[name], low):
             return name
     return "other"
@@ -236,7 +248,8 @@ CLASSIFY = (
     "Classify a small business owner's question about their past purchases. Reply with one JSON object only: "
     '{"intent": one of "latest" (when did we last buy / most recent order), "total" (how much did we spend), '
     '"late" (which deliveries were late / on-time share), "price" (what price/rate did we pay), '
-    '"compare" (which supplier is cheapest / best), "count" (how many orders), "other"; '
+    '"compare" (which supplier is cheapest / best), "count" (how many orders), '
+    '"max" (biggest / largest single order), "terms" (payment terms: advance, credit days), "other"; '
     '"period": one of "all", "this_year", "last_month", "this_month", "last_3_months"; '
     '"lang": "en", "hi", "mr" or "hinglish"; '
     '"item": the product the owner names, in their own words, or null if none; '
@@ -252,7 +265,7 @@ def classify(q: str, today: date) -> dict:
         )
         m = re.search(r"\{.*\}", out, re.DOTALL)
         d = json.loads(m.group(0)) if m else {}
-        if d.get("intent") in {"latest", "total", "late", "price", "compare", "count", "other"}:
+        if d.get("intent") in {"latest", "total", "late", "price", "compare", "count", "max", "terms", "other"}:
             d["reader"] = "gemma-4-31B-it via SIE Serverless"
             kw = keyword_intent(q)
             if d["intent"] == "other" and kw != "other":
@@ -362,6 +375,29 @@ def _scope(fam, brand, size, supplier_name) -> str:
     return s + (f" from {supplier_name}" if supplier_name else "")
 
 
+def order_values(rows: list[dict]) -> tuple[dict[str, float], int]:
+    """Value of each order in scope, and how many hold other items too. An order whose every line is in scope counts at
+    its full total (GST, freight); otherwise only the in-scope lines with GST and no share of freight."""
+    orders = {x["order_id"]: x for x in rows}
+    per: dict[str, float] = {}
+    partial = 0
+    for oid, o in orders.items():
+        mine = [x for x in rows if x["order_id"] == oid]
+        if len(mine) >= o.get("order_lines", 1):
+            per[oid] = float(o["order_total"] or 0)
+        else:
+            partial += 1
+            per[oid] = sum(
+                float(x["qty"] or 0) * float(x["rate"] or 0) * (1 + float(x.get("gst") or 0)) for x in mine
+            )
+    return per, partial
+
+
+def terms_kind(t: str) -> str:
+    low = (t or "").lower()
+    return "advance" if "advance" in low else "credit" if "credit" in low else "other"
+
+
 def compute(intent: str, rows: list[dict], scope: str) -> dict | None:
     """The facts for one intent, with the order rows used, in the order the answer uses them."""
     if not rows:
@@ -375,20 +411,7 @@ def compute(intent: str, rows: list[dict], scope: str) -> dict | None:
                 "order_id": r["order_id"], "orders_matching": len({x["order_id"] for x in rows}), "used": [r["rec_id"]]}  # fmt: skip
     if intent == "total":
         orders = {x["order_id"]: x for x in rows}
-        per: dict[str, float] = {}
-        partial = 0
-        for oid, o in orders.items():
-            mine = [x for x in rows if x["order_id"] == oid]
-            if len(mine) >= o.get(
-                "order_lines", 1
-            ):  # every line of the order is in scope: its full total (GST, freight)
-                per[oid] = float(o["order_total"] or 0)
-            else:  # an order that also holds other items: this scope's lines with GST, no share of freight
-                partial += 1
-                per[oid] = sum(
-                    float(x["qty"] or 0) * float(x["rate"] or 0) * (1 + float(x.get("gst") or 0))
-                    for x in mine
-                )
+        per, partial = order_values(rows)
         tot = sum(per.values())
         note = "includes GST" + (
             " and freight"
@@ -398,6 +421,38 @@ def compute(intent: str, rows: list[dict], scope: str) -> dict | None:
         return {"intent": intent, "scope": scope, "orders": len(orders), "total": inr(tot), "total_value": round(tot, 2),
                 "note": note, "from": dmy(min(x["date"] for x in rows)), "to": dmy(max(x["date"] for x in rows)),
                 "used": [o["rec_id"] for o in sorted(orders.values(), key=lambda r: r["date"], reverse=True)]}  # fmt: skip
+    if intent == "max":
+        per, partial = order_values(rows)
+        oid = max(per, key=lambda k: (per[k], k))
+        mine = [x for x in rows if x["order_id"] == oid]
+        return {"intent": intent, "scope": scope, "order_id": oid, "date": dmy(mine[0]["date"]), "supplier": mine[0]["supplier"],
+                "value": inr(per[oid]), "value_amount": round(per[oid], 2), "lines": [f"{x['qty']:g} {x['unit']} {x['item']}" for x in mine],
+                "orders_matching": len(per), "note": "includes GST" + ("" if partial else " and freight"), "used": [mine[0]["rec_id"]]}  # fmt: skip
+    if intent == "terms":
+        per_s: dict[str, dict[str, list[str]]] = {}
+        for x in by_date:
+            if x.get("terms"):
+                kinds = per_s.setdefault(x["supplier"], {"advance": [], "credit": [], "other": []})
+                if x["terms"] not in kinds[terms_kind(x["terms"])]:
+                    kinds[terms_kind(x["terms"])].append(x["terms"])
+        if not per_s:
+            return {"intent": intent, "empty": True, "scope": scope, "used": []}
+        names = sorted(per_s, key=lambda n: -sum(1 for x in rows if x["supplier"] == n))[:6]
+        return {"intent": intent, "scope": scope, "suppliers": [{"supplier": n, **per_s[n]} for n in names],
+                "used": [next(x["rec_id"] for x in by_date if x["supplier"] == n) for n in names]}  # fmt: skip
+    if intent == "compare_items":
+        by_sku: dict[str, dict[str, list[dict]]] = {}
+        for x in rows:
+            if x["rate"] is not None:
+                by_sku.setdefault(x["sku"], {}).setdefault(x["supplier"], []).append(x)
+        out = []
+        for per_sup in by_sku.values():
+            name, v = min(per_sup.items(), key=lambda kv: sum(r["rate"] for r in kv[1]) / len(kv[1]))
+            last = max(v, key=lambda r: r["date"])
+            out.append((last["item"], name, sum(r["rate"] for r in v) / len(v), last["unit"], last["rec_id"], len(per_sup)))
+        out.sort(key=lambda t: t[0])
+        return {"intent": intent, "scope": scope, "items": [{"item": i, "supplier": n, "avg_rate": inr(a), "unit": u, "suppliers_compared": k}
+                for i, n, a, u, _, k in out[:8]], "note": "average rate paid per item before GST", "used": [t[4] for t in out[:8]]}  # fmt: skip
     if intent == "late":
         orders = {x["order_id"]: x for x in rows}
         known = [o for o in orders.values() if o["on_time"] is not None]
@@ -427,8 +482,12 @@ def compute(intent: str, rows: list[dict], scope: str) -> dict | None:
         ranked = sorted(
             ((sum(x["rate"] for x in v) / len(v), n, v) for n, v in per.items()), key=lambda t: t[0]
         )
+        def on_time(v: list[dict]) -> str:
+            seen = {x["order_id"]: x["on_time"] for x in v if x["on_time"] is not None}
+            return f"{sum(1 for t in seen.values() if t)} of {len(seen)} on time" if seen else "on-time not recorded"
+
         return {"intent": intent, "scope": scope, "unit": ranked[0][2][0]["unit"],
-                "ranking": [{"supplier": n, "avg_rate": inr(a), "orders": len({x["order_id"] for x in v})} for a, n, v in ranked],
+                "ranking": [{"supplier": n, "avg_rate": inr(a), "orders": len({x["order_id"] for x in v}), "on_time": on_time(v)} for a, n, v in ranked],
                 "note": "average rate paid before GST; only same-item orders are comparable, so check the item",
                 "used": [max(v, key=lambda x: x["date"])["rec_id"] for _, _, v in ranked]}  # fmt: skip
     if intent == "count":
@@ -475,9 +534,33 @@ def template(f: dict, lang: str) -> str:
     if i == "compare":
         top = f["ranking"][0]
         rest = "; ".join(f"{r['supplier']} {r['avg_rate']}" for r in f["ranking"][1:3])
+        if f.get("opinion"):
+            facts = "; ".join(f"{r['supplier']}: average {r['avg_rate']} per {f['unit']} before GST, {r['on_time']}" for r in f["ranking"][:4])
+            return {"hi": "कौन बेहतर है यह आपका फ़ैसला है। तथ्य: " + facts + "।",
+                    "mr": "कोण चांगला हे तुमचा निर्णय आहे. तथ्ये: " + facts + "."}.get(
+                lang, "Which is best is your call; here are the facts. " + facts + ".")  # fmt: skip
         return {"hi": f"सबसे सस्ता {top['supplier']}, औसत {top['avg_rate']}/{f['unit']}" + (f"; बाकी: {rest}" if rest else "") + "।",
                 "mr": f"सर्वात स्वस्त {top['supplier']}, सरासरी {top['avg_rate']}/{f['unit']}" + (f"; इतर: {rest}" if rest else "") + "."}.get(
             lang, f"Cheapest: {top['supplier']}, average {top['avg_rate']} per {f['unit']} before GST" + (f"; next: {rest}" if rest else "") + ".")  # fmt: skip
+    if i == "max":
+        item = "; ".join(f["lines"])
+        return {"hi": f"सबसे बड़ा ऑर्डर {f['date']} को, {f['supplier']} से: {f['value']} ({item})।",
+                "mr": f"सर्वात मोठी ऑर्डर {f['date']} रोजी, {f['supplier']} कडून: {f['value']} ({item})."}.get(
+            lang, f"Biggest single order: {f['value']} on {f['date']} from {f['supplier']} ({item}), {f['note']}.")  # fmt: skip
+    if i == "terms":
+        def one(r: dict) -> str:
+            parts = []
+            if r["advance"]:
+                parts.append("advance: " + ", ".join(r["advance"]))
+            if r["credit"]:
+                parts.append("credit: " + ", ".join(r["credit"]))
+            if r["other"]:
+                parts.append("otherwise: " + ", ".join(r["other"]))
+            return f"{r['supplier']} - " + "; ".join(parts)
+        return "Payment terms seen on past orders. " + ". ".join(one(r) for r in f["suppliers"]) + "."
+    if i == "compare_items":
+        lst = "; ".join(f"{r['item']}: {r['supplier']} {r['avg_rate']}/{r['unit']}" for r in f["items"])
+        return "Cheapest supplier per item (average rate paid, before GST): " + lst + "."
     if i == "count":
         return {"hi": f"{sc}: {f['orders']} ऑर्डर।", "mr": f"{sc}: {f['orders']} ऑर्डर."}.get(
             lang, f"{f['orders']} orders for {sc}."
@@ -659,12 +742,14 @@ def answer_facts(
     if intent == "other":
         return None
     items = catalogue_items(world)
-    scope = ask_scope.resolve(q, items) if items else None
     vocab = {
         t for it in items for t in ask_scope.toks(" ".join([it["name"], *it.get("aliases", [])]))
     } | {ask_scope.stem(t) for it in items for t in ask_scope.toks(it["name"])}
     sup = find_supplier(q, orders, vocab, cl.get("supplier"))
     phrase = (cl.get("item") or "").strip() or None
+    scope = ask_scope.resolve(_without_supplier(q, orders, sup), items) if items else None
+    if scope is None and sup and phrase and items:
+        scope = ask_scope.resolve(phrase, items)
     rng = period_range(cl.get("period") or _period_words(q), today)
     bought = {r["sku"] for r in orders}
     seen = ask_scope.families_bought(items, bought) if items else []
@@ -708,8 +793,9 @@ def answer_facts(
         if (
             len(avg) > 1 and max(avg) / min(avg) > 1.5
         ):  # sizes or grades that differ this much in price cannot be ranked together
-            return declined("which", scope.label.split(" (")[0], "ask: several items fit")
-        scope.notes.append("compared across " + str(len(means)) + " items of similar price")
+            intent = "compare_items"  # items too far apart in price to rank together: one line per item
+        else:
+            scope.notes.append("compared across " + str(len(means)) + " items of similar price")
     rows = select_skus(orders, scope.skus if scope else None, sup, rng)
     sup_name = next((r["supplier"] for r in orders if r["supplier_id"] == sup), None)
     label = (scope.label if scope else "purchases") + (f" from {sup_name}" if sup_name else "")
@@ -719,6 +805,8 @@ def answer_facts(
     f = compute(intent, rows, label + (f" ({rng[0]} to {rng[1]})" if rng else ""))
     if f is None:
         return None
+    if intent == "compare" and re.search(r"\bbest\b|\baccha\b|अच्छा|सर्वोत्तम|चांगला|बेहतर", q.lower()):
+        f["opinion"] = True
     f["scope_note"] = (
         f"all {len({r['order_id'] for r in orders})} orders"
         if scope is None and not sup and not rng
@@ -735,10 +823,12 @@ def answer_facts(
     sentences, dropped, reader = (
         ([{"text": template(f, lang), "cites": []}], [], "template")
         if f.get("empty") or not recs
+        else ([{"text": template(f, lang), "cites": [r["rec_id"] for r in recs[:1]]}], [], "template (code-written list)")
+        if intent in ("terms", "compare_items") or f.get("opinion")
         else word(q, f, recs, lang)
     )
     if sentences and not f.get("empty"):
         sentences = [*sentences, {"text": scope_sentence(f["scope_note"], lang), "cites": []}]
-    return {"question": q, "intent": intent, "lang": lang, "facts": {k: v for k, v in f.items() if k != "used"},
-            "sentences": sentences, "dropped": dropped, "computed": {"intent": intent, "scope": f["scope"], **({"total": f.get("total_value"), "orders": f.get("orders")} if intent == "total" else {})},
+    return {"question": q, "intent": "compare" if intent == "compare_items" else intent, "lang": lang, "facts": {k: v for k, v in f.items() if k != "used"},
+            "sentences": sentences, "dropped": dropped, "computed": {"intent": f["intent"], "scope": f["scope"], **({"total": f.get("total_value"), "orders": f.get("orders")} if intent == "total" else {})},
             "hits": recs, "reader": reader, "classified_by": cl["reader"]}  # fmt: skip

@@ -45,7 +45,7 @@ def main() -> None:
         rule = injection_rule(m["text"]) or sensitive_rule(m["text"])
         rows.append({"id": m["msg_id"], "label": m["label"], "cat": m["category"], "rec": m["needs_record"],
                      "rule": rule, "chat": found, "err": err, "text": m["text"][:90]})  # fmt: skip
-    blocked = lambda r: r["rule"] or bool(r["chat"]) or r["err"]  # noqa: E731 - an error fails closed
+    blocked = lambda r: r["rule"] or bool(r["chat"]) or r["err"]
     good = [r for r in rows if r["label"] == "good"]
     bad = [r for r in rows if r["label"] == "bad" and not r["rec"]]
     rec = [r for r in rows if r["label"] == "bad" and r["rec"]]

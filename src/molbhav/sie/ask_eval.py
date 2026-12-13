@@ -118,7 +118,6 @@ def questions_wide() -> list[dict]:
     in the catalogue (must decline: no money figure, the phrase named), and an unscoped total (must state "all N orders")."""
     W = Path("world/wide")
     H = json.loads((W / "history.json").read_text())
-    S = {x["supplier_id"]: x["name"] for x in json.loads((W / "suppliers.json").read_text())}
     cat = json.loads((W / "catalogue.json").read_text())
     cat = {i["sku"]: i for i in (cat.get("items", cat) if isinstance(cat, dict) else cat)}
 
@@ -193,10 +192,39 @@ def questions_wide() -> list[dict]:
     return qs
 
 
+def questions_more() -> list[dict]:
+    """Wide-world dev questions for: a supplier whose name holds a product word, biggest single order, cheapest <family>
+    with several items, payment terms (advance and credit together), and "best supplier" (facts, owner's call)."""
+    W = Path("world/wide")
+    H = json.loads((W / "history.json").read_text())
+    S = {x["supplier_id"]: x["name"] for x in json.loads((W / "suppliers.json").read_text())}
+    qs: list[dict] = []
+    for sid in ("S11", "S03", "S13", "S16"):
+        os_ = [o for o in H if o["supplier_id"] == sid]
+        if not os_:
+            continue
+        last = max(os_, key=lambda o: (o["date"], o["order_id"]))
+        qs.append({"q": f"when did we last order from {S[sid]}?", "lang": "en", "expect": [d(last["date"])]})
+        qs.append({"q": f"{S[sid]} ko total kitna diya?", "lang": "hinglish", "expect": [inr(sum(o["total"] for o in os_)), f"{len(os_)} order"]})
+        terms = {o["payment_terms"] for o in os_}
+        adv = [t for t in terms if "advance" in t]
+        cred = [t for t in terms if "credit" in t]
+        qs.append({"q": f"what are the payment terms with {S[sid]}?", "lang": "en", "expect": [*adv, *cred]})
+    big = max(H, key=lambda o: (o["total"], o["order_id"]))
+    qs.append({"q": "what was our biggest single order?", "lang": "en", "expect": [inr(big["total"]), d(big["date"])]})
+    qs.append({"q": "sabse bada order kaunsa tha?", "lang": "hinglish", "expect": [inr(big["total"])]})
+    for fam, word in (("TMT", "TMT bars"), ("CEM", "cement"), ("PIPE", "pipes"), ("PLY", "plywood"), ("TILE", "tiles"), ("BRICK", "bricks")):
+        skus = sorted({ln["sku"] for o in H for ln in o["lines"] if ln["sku"].startswith(fam)})
+        qs.append({"q": f"who is cheapest for {word}?", "lang": "en", "expect": [], "must_not": ["which one", "which item", "which of"], "list": len(skus) > 1})
+    qs.append({"q": "who is the best supplier for cement?", "lang": "en", "expect": ["your call"]})
+    qs.append({"q": "best supplier for TMT bars?", "lang": "en", "expect": ["your call", "on time"]})
+    return qs
+
+
 def passes(c: dict, txt: str) -> bool:
     if c.get("decline"):  # no money figure, and the phrase named
         return bool(txt) and "₹" not in txt and c["decline"].split()[0].lower() in txt.lower()
-    return bool(txt) and all(e in txt for e in c["expect"])
+    return bool(txt) and all(e in txt for e in c["expect"]) and not any(m in txt.lower() for m in c.get("must_not", []))
 
 
 def main(argv: list[str]) -> int:
@@ -204,10 +232,11 @@ def main(argv: list[str]) -> int:
     from molbhav.sie import ask_facts, memory, memory_answer
     from molbhav.ui import console
 
-    wide = "--wide" in argv
+    more = "--more" in argv
+    wide = "--wide" in argv or more
     if wide:
         os.environ["MOLBHAV_WORLD"] = "wide"
-    qs = questions_wide() if wide else questions()
+    qs = questions_more() if more else questions_wide() if wide else questions()
     WORLD_D = Path("world/wide") if wide else WORLD
     recs = console._purchase_records(WORLD_D)
     idx = memory.MemoryIndex(
@@ -257,7 +286,7 @@ def main(argv: list[str]) -> int:
             (r.get("after") or {}).get("pass"),
             flush=True,
         )
-    out = Path("bench/results") / f"ask-{'wide-' if wide else ''}{TODAY.isoformat()}"
+    out = Path("bench/results") / f"ask-{'more-' if more else 'wide-' if wide else ''}{TODAY.isoformat()}"
     out.mkdir(parents=True, exist_ok=True)
     summ = {
         k: sum(x[k]["pass"] for x in rows if k in x)

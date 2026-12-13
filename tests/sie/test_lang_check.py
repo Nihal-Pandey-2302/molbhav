@@ -10,7 +10,7 @@ def no_model(monkeypatch):
 
 def test_script_mismatch_blocks_without_a_model(monkeypatch):
     no_model(monkeypatch)
-    ok, got, how = lc.language_check("Please confirm the delivery date for Friday.", "hi")
+    ok, _got, how = lc.language_check("Please confirm the delivery date for Friday.", "hi")
     assert not ok and how == "script mismatch"
     assert not lc.language_check("कृपया शुक्रवार तक डिलीवरी कन्फर्म करें।", "en")[0]
 

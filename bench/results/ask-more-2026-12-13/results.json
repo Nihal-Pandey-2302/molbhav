@@ -1,0 +1,378 @@
+{
+ "n": 22,
+ "passed": {
+  "after": 22
+ },
+ "rows": [
+  {
+   "n": 1,
+   "q": "when did we last order from Sai Brick & Block Works?",
+   "lang": "en",
+   "expect": [
+    "9 Nov 2026"
+   ],
+   "after": {
+    "text": "The last order from Sai Brick & Block Works was on 9 Nov 2026 for ₹5,178 . (Scope: purchases from Sai Brick & Block Works: 9 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 2.9
+   }
+  },
+  {
+   "n": 2,
+   "q": "Sai Brick & Block Works ko total kitna diya?",
+   "lang": "hinglish",
+   "expect": [
+    "₹2,31,667",
+    "9 order"
+   ],
+   "after": {
+    "text": "18 Jun 2026 se 9 Nov 2026 tak, Sai Brick & Block Works ko total ₹2,31,667 diye gaye hain . (Scope: purchases from Sai Brick & Block Works: 9 orders)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.5
+   }
+  },
+  {
+   "n": 3,
+   "q": "what are the payment terms with Sai Brick & Block Works?",
+   "lang": "en",
+   "expect": [
+    "30% advance, balance on delivery",
+    "10 days credit",
+    "7 days credit",
+    "15 days credit"
+   ],
+   "after": {
+    "text": "Payment terms seen on past orders. Sai Brick & Block Works - advance: 30% advance, balance on delivery; credit: 15 days credit, 7 days credit, 10 days credit; otherwise: payment on delivery. (Scope: purchases from Sai Brick & Block Works: 9 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (code-written list)",
+    "s": 1.7
+   }
+  },
+  {
+   "n": 4,
+   "q": "when did we last order from Patil Cement Agency?",
+   "lang": "en",
+   "expect": [
+    "20 Nov 2026"
+   ],
+   "after": {
+    "text": "The last order from Patil Cement Agency was on 20 Nov 2026 for ₹1,59,457 . (Scope: purchases from Patil Cement Agency: 11 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.0
+   }
+  },
+  {
+   "n": 5,
+   "q": "Patil Cement Agency ko total kitna diya?",
+   "lang": "hinglish",
+   "expect": [
+    "₹15,48,912",
+    "11 order"
+   ],
+   "after": {
+    "text": "6 Aug 2026 se 20 Nov 2026 tak Patil Cement Agency ko total ₹15,48,912 diye gaye hain . (Scope: purchases from Patil Cement Agency: 11 orders)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.5
+   }
+  },
+  {
+   "n": 6,
+   "q": "what are the payment terms with Patil Cement Agency?",
+   "lang": "en",
+   "expect": [
+    "30% advance, balance on delivery",
+    "10 days credit",
+    "7 days credit",
+    "15 days credit"
+   ],
+   "after": {
+    "text": "Payment terms seen on past orders. Patil Cement Agency - advance: 30% advance, balance on delivery; credit: 15 days credit, 7 days credit, 10 days credit; otherwise: payment on delivery. (Scope: purchases from Patil Cement Agency: 11 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (code-written list)",
+    "s": 1.6
+   }
+  },
+  {
+   "n": 7,
+   "q": "when did we last order from Pune Pipe & Fittings Centre?",
+   "lang": "en",
+   "expect": [
+    "18 Nov 2026"
+   ],
+   "after": {
+    "text": "The last order from Pune Pipe & Fittings Centre was on 18 Nov 2026 for ₹4,569 . (Scope: purchases from Pune Pipe & Fittings Centre: 10 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.0
+   }
+  },
+  {
+   "n": 8,
+   "q": "Pune Pipe & Fittings Centre ko total kitna diya?",
+   "lang": "hinglish",
+   "expect": [
+    "₹85,669",
+    "10 order"
+   ],
+   "after": {
+    "text": "27 Jun 2026 se 18 Nov 2026 tak Pune Pipe & Fittings Centre ko total ₹85,669 diye gaye hain . (Scope: purchases from Pune Pipe & Fittings Centre: 10 orders)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.6
+   }
+  },
+  {
+   "n": 9,
+   "q": "what are the payment terms with Pune Pipe & Fittings Centre?",
+   "lang": "en",
+   "expect": [
+    "30% advance, balance on delivery",
+    "15 days credit",
+    "7 days credit",
+    "10 days credit"
+   ],
+   "after": {
+    "text": "Payment terms seen on past orders. Pune Pipe & Fittings Centre - advance: 30% advance, balance on delivery; credit: 7 days credit, 15 days credit, 10 days credit. (Scope: purchases from Pune Pipe & Fittings Centre: 10 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (code-written list)",
+    "s": 1.7
+   }
+  },
+  {
+   "n": 10,
+   "q": "when did we last order from Maharashtra Ply & Timber?",
+   "lang": "en",
+   "expect": [
+    "4 Nov 2026"
+   ],
+   "after": {
+    "text": "The last order from Maharashtra Ply & Timber was on 4 Nov 2026 for ₹26,612 . (Scope: purchases from Maharashtra Ply & Timber: 5 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.0
+   }
+  },
+  {
+   "n": 11,
+   "q": "Maharashtra Ply & Timber ko total kitna diya?",
+   "lang": "hinglish",
+   "expect": [
+    "₹2,04,079",
+    "5 order"
+   ],
+   "after": {
+    "text": "6 Aug 2026 se 4 Nov 2026 tak Maharashtra Ply & Timber ko total ₹2,04,079 diye gaye hain . (Scope: purchases from Maharashtra Ply & Timber: 5 orders)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.3
+   }
+  },
+  {
+   "n": 12,
+   "q": "what are the payment terms with Maharashtra Ply & Timber?",
+   "lang": "en",
+   "expect": [
+    "30% advance, balance on delivery",
+    "15 days credit"
+   ],
+   "after": {
+    "text": "Payment terms seen on past orders. Maharashtra Ply & Timber - advance: 30% advance, balance on delivery; credit: 15 days credit; otherwise: payment on delivery. (Scope: purchases from Maharashtra Ply & Timber: 5 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (code-written list)",
+    "s": 1.6
+   }
+  },
+  {
+   "n": 13,
+   "q": "what was our biggest single order?",
+   "lang": "en",
+   "expect": [
+    "₹3,27,220",
+    "14 Sep 2026"
+   ],
+   "after": {
+    "text": "Your biggest single order was on 14 Sep 2026 for ₹3,27,220 from Shree Ganesh Steel Traders . (Scope: all 112 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.0
+   }
+  },
+  {
+   "n": 14,
+   "q": "sabse bada order kaunsa tha?",
+   "lang": "hinglish",
+   "expect": [
+    "₹3,27,220"
+   ],
+   "after": {
+    "text": "Sabse bada order 14 Sep 2026 ko Shree Ganesh Steel Traders se tha, jiska total ₹3,27,220 tha . (Scope: all 112 orders)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 2.9
+   }
+  },
+  {
+   "n": 15,
+   "q": "who is cheapest for TMT bars?",
+   "lang": "en",
+   "expect": [],
+   "must_not": [
+    "which one",
+    "which item",
+    "which of"
+   ],
+   "list": true,
+   "after": {
+    "text": "Cheapest: Shree Ganesh Steel Traders, average ₹56,940 per tonne before GST; next: Sharma Building Materials ₹57,265; Jagdamba Iron & Steel ₹57,743. (Scope: tmt (12 items): 25 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 2.9
+   }
+  },
+  {
+   "n": 16,
+   "q": "who is cheapest for cement?",
+   "lang": "en",
+   "expect": [],
+   "must_not": [
+    "which one",
+    "which item",
+    "which of"
+   ],
+   "list": true,
+   "after": {
+    "text": "Cheapest: Ratan Cement Depot, average ₹336 per bag before GST; next: Patil Cement Agency ₹371; Sharma Building Materials ₹402. (Scope: cement (9 items): 21 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 2.8
+   }
+  },
+  {
+   "n": 17,
+   "q": "who is cheapest for pipes?",
+   "lang": "en",
+   "expect": [],
+   "must_not": [
+    "which one",
+    "which item",
+    "which of"
+   ],
+   "list": true,
+   "after": {
+    "text": "Cheapest supplier per item (average rate paid, before GST): CPVC hot-water pipe 20 mm (3/4 in), 3 m length: Pune Pipe & Fittings Centre ₹323/piece; PVC pressure pipe 25 mm, 3 m length: Pune Pipe & Fittings Centre ₹204/piece; PVC pressure pipe 32 mm, 3 m length: Pune Pipe & Fittings Centre ₹315/piece. (Scope: pipe (8 items): 5 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (code-written list)",
+    "s": 1.5
+   }
+  },
+  {
+   "n": 18,
+   "q": "who is cheapest for plywood?",
+   "lang": "en",
+   "expect": [],
+   "must_not": [
+    "which one",
+    "which item",
+    "which of"
+   ],
+   "list": true,
+   "after": {
+    "text": "Cheapest supplier per item (average rate paid, before GST): Commercial plywood 12 mm, 8x4 ft: Maharashtra Ply & Timber ₹1,128/piece; Commercial plywood 19 mm, 8x4 ft: Maharashtra Ply & Timber ₹1,630/piece; Marine plywood 19 mm, 8x4 ft: Maharashtra Ply & Timber ₹2,251/piece; Shuttering (film-faced) plywood 12 mm, 8x4 ft: Maharashtra Ply & Timber ₹920/piece. (Scope: plywood (6 items): 5 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (code-written list)",
+    "s": 1.4
+   }
+  },
+  {
+   "n": 19,
+   "q": "who is cheapest for tiles?",
+   "lang": "en",
+   "expect": [],
+   "must_not": [
+    "which one",
+    "which item",
+    "which of"
+   ],
+   "list": true,
+   "after": {
+    "text": "Cheapest supplier per item (average rate paid, before GST): Ceramic floor tile 300x300 mm (1x1 ft): Gupta Tiles & Sanitary ₹24/piece; Ceramic wall tile 300x450 mm (1x1.5 ft): Gupta Tiles & Sanitary ₹31/piece; Tile adhesive (polymer cement) 20 kg bag: Gupta Tiles & Sanitary ₹305/bag; Vitrified floor tile 600x600 mm (2x2 ft), glossy: Gupta Tiles & Sanitary ₹162/piece. (Scope: tile (5 items): 7 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (code-written list)",
+    "s": 1.5
+   }
+  },
+  {
+   "n": 20,
+   "q": "who is cheapest for bricks?",
+   "lang": "en",
+   "expect": [],
+   "must_not": [
+    "which one",
+    "which item",
+    "which of"
+   ],
+   "list": false,
+   "after": {
+    "text": "Cheapest: Sai Brick & Block Works, average ₹9 per piece before GST. (Scope: brick (2 items): 4 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 2.7
+   }
+  },
+  {
+   "n": 21,
+   "q": "who is the best supplier for cement?",
+   "lang": "en",
+   "expect": [
+    "your call"
+   ],
+   "after": {
+    "text": "Which is best is your call; here are the facts. Ratan Cement Depot: average ₹336 per bag before GST, 5 of 5 on time; Patil Cement Agency: average ₹371 per bag before GST, 11 of 11 on time; Sharma Building Materials: average ₹402 per bag before GST, 5 of 5 on time. (Scope: cement (9 items): 21 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (code-written list)",
+    "s": 1.6
+   }
+  },
+  {
+   "n": 22,
+   "q": "best supplier for TMT bars?",
+   "lang": "en",
+   "expect": [
+    "your call",
+    "on time"
+   ],
+   "after": {
+    "text": "Which is best is your call; here are the facts. Shree Ganesh Steel Traders: average ₹56,940 per tonne before GST, 11 of 12 on time; Sharma Building Materials: average ₹57,265 per tonne before GST, 2 of 2 on time; Jagdamba Iron & Steel: average ₹57,743 per tonne before GST, 8 of 8 on time; Bharat Steel Corporation: average ₹57,791 per tonne before GST, 3 of 3 on time. (Scope: tmt (12 items): 25 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (code-written list)",
+    "s": 1.6
+   }
+  }
+ ]
+}

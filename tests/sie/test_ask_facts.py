@@ -138,3 +138,18 @@ def test_scope_is_stated_and_never_the_whole_history_when_an_item_is_named(tmp_p
     assert "Scope" in one["sentences"][-1]["text"] and "2 orders" in one["sentences"][-1]["text"]
     allq = a.answer_facts("how much did we spend in total", w, date(2026, 12, 13))
     assert "all 3 orders" in allq["sentences"][-1]["text"]
+
+
+def test_new_intents_max_terms_items():
+    from molbhav.sie import ask_facts as af
+
+    rows = [
+        {"order_id": "A", "rec_id": "po:A", "date": "2026-01-01", "supplier": "X", "supplier_id": "S1", "sku": "P-1", "item": "Pipe 1", "qty": 2, "unit": "piece", "rate": 100.0, "order_total": 500.0, "on_time": True, "terms": "30% advance, balance on delivery", "order_lines": 1, "gst": 0.18},
+        {"order_id": "B", "rec_id": "po:B", "date": "2026-02-01", "supplier": "X", "supplier_id": "S1", "sku": "P-2", "item": "Pipe 2", "qty": 1, "unit": "piece", "rate": 900.0, "order_total": 1200.0, "on_time": False, "terms": "15 days credit", "order_lines": 1, "gst": 0.18},
+    ]
+    assert af.compute("max", rows, "s")["value"] == "₹1,200"
+    t = af.template(af.compute("terms", rows, "s"), "en")
+    assert "advance: 30% advance" in t and "credit: 15 days credit" in t
+    items = af.compute("compare_items", rows, "s")
+    assert [i["item"] for i in items["items"]] == ["Pipe 1", "Pipe 2"]
+    assert af.compute("compare", rows, "s")["ranking"][0]["on_time"] == "1 of 2 on time"

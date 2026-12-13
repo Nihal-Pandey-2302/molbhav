@@ -142,7 +142,7 @@ def run() -> list[tuple[str, str, str]]:
             from datetime import datetime
 
             age = (
-                datetime.now(UTC) - datetime.fromisoformat(up[1].replace("Z", "+00:00"))
+                datetime.now(UTC) - datetime.fromisoformat(up[1])
             ).total_seconds()
             add(
                 "GO" if age > 600 else "WARN",
