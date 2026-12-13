@@ -1,3 +1,4 @@
+import json
 from molbhav.ui import deck_finals as D
 
 
@@ -55,3 +56,19 @@ def test_draft_render_marks_every_slide_and_lists_sources():
     assert "ask_acc" not in open_slots and "holdout_n" in open_slots
     plain, _ = D.render(nums)
     assert "data-draft" not in plain and '<aside class="notes">' not in plain
+
+
+def test_sie_rows_skip_cascade_wrapper_and_label_untagged_gliclass(tmp_path):
+    from molbhav.ui import deck_finals as D
+
+    u = tmp_path / "sie_usage.jsonl"
+    recs = [{"call": "extract-cascade", "model": "cascade", "latency_s": 4.0, "step": "extract", "cached": False},
+            {"call": "extract", "model": "knowledgator/gliclass-multilang-ultra", "latency_s": 7.2, "serverless": False,
+             "cached": False, "labels": ["quote", "counter"]},
+            {"call": "embed", "model": "BAAI/bge-m3", "latency_s": 0.9, "serverless": True, "cached": False}]
+    u.write_text("\n".join(json.dumps(r) for r in recs) + "\n")
+    rows = D._sie_rows(u)
+    assert [r["model"].split("/")[-1] for r in rows] and all("cascade" not in r["model"] for r in rows)
+    gl = next(r for r in rows if "gliclass" in r["model"])
+    assert gl["steps"] == ["fallback classifier"]
+    assert "2 SIE models in one negotiation" in D.render({}, usage=u)[0]

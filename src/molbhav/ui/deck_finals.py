@@ -127,13 +127,18 @@ def _sie_rows(usage: Path | None = None) -> list[dict] | None:
         if not line.strip():
             continue
         rec = json.loads(line)
+        if rec.get("model") == "cascade":  # a wrapper row: the reads under it are logged as the reader model's own calls
+            continue
         r = row(rec)
         b = by.setdefault(r["served_model"] or "?", {"model": r["served_model"] or "?", "steps": [], "calls": 0,
                                                      "serverless": 0, "lat": [], "fallback_for": {}})
         b["calls"] += 1
         b["serverless"] += r["serverless"]
-        if r["step"] != "remembered read" and r["step"] and r["step"] not in b["steps"]:
-            b["steps"].append(r["step"])
+        step = r["step"]
+        if "gliclass" in (rec.get("model") or "").lower() and not rec.get("step"):
+            step = "fallback classifier"  # untagged call; don't claim the screen ran (it is off in live)
+        if step != "remembered read" and step and step not in b["steps"]:
+            b["steps"].append(step)
         if not r["cached"] and isinstance(r["latency_s"], (int, float)):
             b["lat"].append(r["latency_s"])
         if r["fallback"]:
