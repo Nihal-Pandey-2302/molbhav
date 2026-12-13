@@ -130,7 +130,10 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     say("GO", f"console      {base}/console")
     phone = f"http://{lan_ip()}:{a.port}" if a.lan else base
-    say("GO", f"judge page   {phone}/judge?run=<run id>   (the console's Judges panel shows the QR once a run starts)")
+    say("GO", f"judge page   {phone}/judge?run=<run id>   (for your own check; judges only ever see the public link)")
+    pub = os.environ.get("MOLBHAV_PUBLIC_URL", "").strip()
+    say("GO" if pub else "info", f"judges' QR   from MOLBHAV_PUBLIC_URL={pub}" if pub else
+        "judges' QR   hidden: MOLBHAV_PUBLIC_URL is not set, so the pages say \"We'll share the link in the call\"")
     say("GO", f"60-s card    {phone}/try?run=<run id>   (show it in the call before handing out the link)")
     say("GO", "reset between judges: Settings > Between judges > Reset for the next judge")
     say("GO", "plan B       press R in the console: the recorded replay of the same step; R again: back to live")

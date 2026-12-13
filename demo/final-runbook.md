@@ -25,6 +25,8 @@ uv run python demo/final_day.py          # add --lan if judges' phones are on th
   `final_day.py` at least 5 minutes before the slot, not at the moment of the first basket;
 - starts the console and prints its link, the judge page link and the fallbacks.
 
+For what each preflight line means and the fix for each, the warm and cost commands, the env lines and each step's fallback, see sie's day sheet: [`bench/results/sie-sheet-2026-12-14/SIE-DAY-SHEET.md`](../bench/results/sie-sheet-2026-12-14/SIE-DAY-SHEET.md).
+
 If any line says **NO-GO**, it stops and prints the fallback. Fix the line and run it again, or present from the replay (see Fallbacks). `--force` starts the console despite a NO-GO; use it only when the NO-GO line is something you can live without (for example a slow Serverless model).
 
 Logs: `~/.cache/molbhav/live-<date>/console.log` and `warm.log` (`final_day.py` uses one live dir per day: empty at the first start, the same one if you restart it that day).
@@ -53,7 +55,7 @@ Slides 4 (Live) and 9 (Limits) are for questions; skip them in the talk.
 
 ## Judges playing suppliers
 
-- The console's Judges panel shows a QR for `/judge?run=<run id>`. On the same Wi-Fi this needs `--lan`. Over the internet, the owner decides whether to put the guard proxy (`uv run molbhav ui public --run <run id>`) behind a tunnel. That command only prints the tunnel command; it never runs it.
+- The console's Judges panel and the 60-second card (`/try`) show a QR only when `MOLBHAV_PUBLIC_URL` holds the public link (for example the tunnel URL with its `?t=` code). Without it they say "We'll share the link in the call"; a laptop or Wi-Fi address is never shown or encoded. `--lan` still lets your own phone open `/judge` for a check. Over the internet, the owner decides whether to put the guard proxy (`uv run molbhav ui public --run <run id>`) behind a tunnel. That command only prints the tunnel command; it never runs it.
 - Each judge picks a free supplier, reads their card (what they sell, first quote, secret floor) and opens the chat.
 - **Between judges:** Settings, then Between judges, then Reset for the next judge. This stops running sessions and clears settings, money limits and the judges' picks. Past negotiations stay listed.
 
