@@ -1,0 +1,486 @@
+[
+ {
+  "n": 1,
+  "q": "Last time we ordered MS flats or angles, what date was it?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "30 oct 2026",
+    "30 october 2026",
+    "2026-10-30",
+    "30/10/2026"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "The latest purchase was on 30 Oct 2026 for ₹3,957 from Bhosale Steel Sections . (Scope: angle (2 items): 7 orders.) {\"intent\": \"latest\", \"scope\": \"angle (2 items)\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 2.9,
+  "error": ""
+ },
+ {
+  "n": 2,
+  "q": "What is our total spend with Natraj Aggregates & Fill?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "34999",
+    "34999.39"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "From 15 Jun 2026 to 12 Nov 2026, the total spend with Natraj Aggregates & Fill was ₹34,999 . (Scope: purchases from Natraj Aggregates & Fill: 4 orders.) {\"intent\": \"total\", \"scope\": \"purchases from Natraj Aggregates & Fill\", \"total\": 34999.39, \"orders\": 4}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.3,
+  "error": ""
+ },
+ {
+  "n": 3,
+  "q": "How many orders have gone to Bhosale Steel Sections?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "7"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "7 orders for purchases from Bhosale Steel Sections. (Scope: purchases from Bhosale Steel Sections: 7 orders.) {\"intent\": \"count\", \"scope\": \"purchases from Bhosale Steel Sections\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 2.9,
+  "error": ""
+ },
+ {
+  "n": 4,
+  "q": "Who is the cheapest source of wire so far?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "om sai hardware & wire"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Cheapest supplier per item (average rate paid, before GST): Binding wire 18 gauge (annealed MS): Om Sai Hardware & Wire ₹63/kg; Binding wire 21 gauge (annealed MS): Om Sai Hardware & Wire ₹66/kg; Copper house wire FRLS 1 sq mm, 90 m coil: Shree Electricals ₹761/bundle; Copper house wire FRLS 1.5 sq ",
+  "reader": "template (code-written list)",
+  "s": 2.6,
+  "error": ""
+ },
+ {
+  "n": 5,
+  "q": "What did we pay per piece the last time we bought a fitting?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "12",
+    "11.75"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "On 17 Nov 2026, you paid ₹12 per piece to Pune Pipe & Fittings Centre . (Scope: fitting (FIT): 5 orders.) {\"intent\": \"price\", \"scope\": \"fitting (FIT)\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 4.1,
+  "error": ""
+ },
+ {
+  "n": 6,
+  "q": "How many deliveries were late in total?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "4"
+   ]
+  ],
+  "verdict": "wrong_number",
+  "text": "These include orders from Om Sai Hardware & Wire on 21 Nov 2026 , Shree Ganesh Steel Traders on 10 Oct 2026 , Shree Electricals on 10 Aug 2026 , and Bhosale Steel Sections on 21 Jul 2026 . (Scope: all 120 orders.) {\"intent\": \"late\", \"scope\": \"purchases\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.6,
+  "error": ""
+ },
+ {
+  "n": 7,
+  "q": "What did we spend in October 2026?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "2507877",
+    "2507877.47"
+   ]
+  ],
+  "verdict": "wrong_number",
+  "text": "Purchases (2026-11-01 to 2026-11-30): ₹7,61,488 over 16 orders (1 Nov 2026 to 21 Nov 2026), GST and freight included. (Scope: purchases: 16 orders.) {\"intent\": \"total\", \"scope\": \"purchases (2026-11-01 to 2026-11-30)\", \"total\": 761488.4, \"orders\": 16}",
+  "reader": "template (model sentence failed the check)",
+  "s": 2.9,
+  "error": ""
+ },
+ {
+  "n": 8,
+  "q": "What are the payment terms with Shree Electricals?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "15 days credit"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Payment terms seen on past orders. Shree Electricals - advance: 30% advance, balance on delivery; credit: 15 days credit; otherwise: payment on delivery. (Scope: purchases from Shree Electricals: 6 orders.) {\"intent\": \"terms\", \"scope\": \"purchases from Shree Electricals\"}",
+  "reader": "template (code-written list)",
+  "s": 1.6,
+  "error": ""
+ },
+ {
+  "n": 9,
+  "q": "When did we last buy from Deccan Paints & Hardware?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "4 oct 2026",
+    "4 october 2026",
+    "2026-10-04",
+    "04/10/2026"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "The last purchase from Deccan Paints & Hardware was on 4 Oct 2026 for ₹3,428 . (Scope: purchases from Deccan Paints & Hardware: 8 orders.) {\"intent\": \"latest\", \"scope\": \"purchases from Deccan Paints & Hardware\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.0,
+  "error": ""
+ },
+ {
+  "n": 10,
+  "q": "Ratan Cement Depot se kitne order liye?",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "5"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Ratan Cement Depot se total 5 orders liye gaye hain . (Scope: purchases from Ratan Cement Depot: 5 orders) {\"intent\": \"count\", \"scope\": \"purchases from Ratan Cement Depot\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.1,
+  "error": ""
+ },
+ {
+  "n": 11,
+  "q": "welding rod aakhri baar kab liya?",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "27 aug 2026",
+    "27 august 2026",
+    "2026-08-27",
+    "27/08/2026"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Aapne aakhri baar 27 Aug 2026 ko Deccan Paints & Hardware se ₹35,705 ka saaman liya tha . (Scope: Welding electrode 6013, 3.15 mm (per kg): 1 order) {\"intent\": \"latest\", \"scope\": \"Welding electrode 6013, 3.15 mm (per kg)\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.4,
+  "error": ""
+ },
+ {
+  "n": 12,
+  "q": "Jagdamba Iron ko total kitna diya?",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "1455998",
+    "1455998.30"
+   ]
+  ],
+  "verdict": "wrong",
+  "text": "No order for ms (4 items) from Jagdamba Iron & Steel on record. {\"intent\": \"total\", \"scope\": \"ms (4 items) from Jagdamba Iron & Steel\", \"total\": null, \"orders\": null}",
+  "reader": "template",
+  "s": 1.7,
+  "error": ""
+ },
+ {
+  "n": 13,
+  "q": "sabse sasta paint wala kaun hai",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "deccan paints & hardware"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Cheapest supplier per item (average rate paid, before GST): Exterior emulsion paint (per litre, 20 L pail): Deccan Paints & Hardware ₹209/litre; Interior emulsion paint, economy (per litre, 20 L pail): Deccan Paints & Hardware ₹119/litre; Synthetic enamel paint 1 litre: Deccan Paints & Hardware ₹361",
+  "reader": "template (code-written list)",
+  "s": 1.5,
+  "error": ""
+ },
+ {
+  "n": 14,
+  "q": "pichhla fill/murum ka rate kitna tha?",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "2690",
+    "2690.14"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Pichhla rate 12 Nov 2026 ko ₹2,690 tha, jo Natraj Aggregates & Fill se liya gaya tha . (Scope: Murum (red soil fill): 3 orders) {\"intent\": \"price\", \"scope\": \"Murum (red soil fill)\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.1,
+  "error": ""
+ },
+ {
+  "n": 15,
+  "q": "Maharashtra Ply se payment kaise hota hai?",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "15 days credit"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Payment terms seen on past orders. Maharashtra Ply & Timber - advance: 30% advance, balance on delivery; credit: 15 days credit; otherwise: payment on delivery. (Scope: ply (6 items) from Maharashtra Ply & Timber: 5 orders) {\"intent\": \"terms\", \"scope\": \"ply (6 items) from Maharashtra Ply & Timber\"}",
+  "reader": "template (code-written list)",
+  "s": 1.6,
+  "error": ""
+ },
+ {
+  "n": 16,
+  "q": "सबसे बड़ा एक ऑर्डर कितने का था?",
+  "lang": "hi",
+  "kind": "answer",
+  "must": [
+   [
+    "327220",
+    "327219.60"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "सबसे बड़ा ऑर्डर 14 Sep 2026 को Shree Ganesh Steel Traders से ₹3,27,220 का था । (दायरा: all 120 orders) {\"intent\": \"max\", \"scope\": \"purchases\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.0,
+  "error": ""
+ },
+ {
+  "n": 17,
+  "q": "नटराज एग्रीगेट्स से कुल कितने ऑर्डर हुए?",
+  "lang": "hi",
+  "kind": "answer",
+  "must": [
+   [
+    "4"
+   ]
+  ],
+  "verdict": "wrong_number",
+  "text": "purchases: 120 ऑर्डर। (दायरा: all 120 orders) {\"intent\": \"count\", \"scope\": \"purchases\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 3.2,
+  "error": ""
+ },
+ {
+  "n": 18,
+  "q": "आखिरी बार प्लाईवुड कब मंगवाया?",
+  "lang": "hi",
+  "kind": "answer",
+  "must": [
+   [
+    "4 nov 2026",
+    "4 november 2026",
+    "2026-11-04",
+    "04/11/2026"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "आपने आखिरी बार 4 Nov 2026 को Maharashtra Ply & Timber से ₹26,612 का प्लाईवुड मंगवाया था । (दायरा: प्लाईवुड (PLY): 5 orders) {\"intent\": \"latest\", \"scope\": \"प्लाईवुड (PLY)\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 4.2,
+  "error": ""
+ },
+ {
+  "n": 19,
+  "q": "अक्टूबर 2026 में कुल कितना खर्च हुआ?",
+  "lang": "hi",
+  "kind": "answer",
+  "must": [
+   [
+    "2507877",
+    "2507877.47"
+   ]
+  ],
+  "verdict": "wrong_number",
+  "text": "purchases पर कुल ₹90,13,305 (120 ऑर्डर, 5 Jun 2026 से 13 Dec 2026)। (दायरा: all 120 orders) {\"intent\": \"total\", \"scope\": \"purchases\", \"total\": 9013305.49, \"orders\": 120}",
+  "reader": "template (model sentence failed the check)",
+  "s": 6.1,
+  "error": ""
+ },
+ {
+  "n": 20,
+  "q": "तार का सबसे सस्ता सप्लायर कौन है?",
+  "lang": "hi",
+  "kind": "answer",
+  "must": [
+   [
+    "om sai hardware & wire"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Cheapest supplier per item (average rate paid, before GST): Binding wire 18 gauge (annealed MS): Om Sai Hardware & Wire ₹63/kg; Binding wire 21 gauge (annealed MS): Om Sai Hardware & Wire ₹66/kg; Copper house wire FRLS 1 sq mm, 90 m coil: Shree Electricals ₹761/bundle; Copper house wire FRLS 1.5 sq ",
+  "reader": "template (code-written list)",
+  "s": 1.5,
+  "error": ""
+ },
+ {
+  "n": 21,
+  "q": "भोसले स्टील सेक्शन्स को कुल किती दिले?",
+  "lang": "mr",
+  "kind": "answer",
+  "must": [
+   [
+    "116577",
+    "116577.41"
+   ]
+  ],
+  "verdict": "wrong_number",
+  "text": "purchases वर एकूण ₹90,13,305 (120 ऑर्डर, 5 Jun 2026 ते 13 Dec 2026). (व्याप्ती: all 120 orders) {\"intent\": \"total\", \"scope\": \"purchases\", \"total\": 9013305.49, \"orders\": 120}",
+  "reader": "template (model sentence failed the check)",
+  "s": 5.1,
+  "error": ""
+ },
+ {
+  "n": 22,
+  "q": "शेवटचे पाईप कधी मागवले?",
+  "lang": "mr",
+  "kind": "answer",
+  "must": [
+   [
+    "18 nov 2026",
+    "18 november 2026",
+    "2026-11-18",
+    "18/11/2026"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "तुम्ही 18 Nov 2026 रोजी Pune Pipe & Fittings Centre कडून ₹4,569 ची खरेदी केली . (व्याप्ती: pipe (8 items): 5 orders) {\"intent\": \"latest\", \"scope\": \"pipe (8 items)\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 2.9,
+  "error": ""
+ },
+ {
+  "n": 23,
+  "q": "सगळ्यात मोठी ऑर्डर किती रुपयांची होती?",
+  "lang": "mr",
+  "kind": "answer",
+  "must": [
+   [
+    "327220",
+    "327219.60"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "सगळ्यात मोठी ऑर्डर 14 Sep 2026 रोजी Shree Ganesh Steel Traders कडून ₹3,27,220 ची होती . (व्याप्ती: all 120 orders) {\"intent\": \"max\", \"scope\": \"purchases\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 2.9,
+  "error": ""
+ },
+ {
+  "n": 24,
+  "q": "किती डिलिव्हरी उशिरा आल्या?",
+  "lang": "mr",
+  "kind": "answer",
+  "must": [
+   [
+    "4"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "4 ऑर्डर उशिरा: H050 Om Sai Hardware & Wire 21 Nov 2026, H006 Shree Ganesh Steel Traders 10 Oct 2026, HW032 Shree Electricals 10 Aug 2026, HW051 Bhosale Steel Sections 21 Jul 2026. (व्याप्ती: all 120 orders) {\"intent\": \"late\", \"scope\": \"purchases\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 2.9,
+  "error": ""
+ },
+ {
+  "n": 25,
+  "q": "टाइल्सचा सर्वात स्वस्त पुरवठादार कोण?",
+  "lang": "mr",
+  "kind": "answer",
+  "must": [
+   [
+    "gupta tiles & sanitary"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Cheapest supplier per item (average rate paid, before GST): Ceramic floor tile 300x300 mm (1x1 ft): Gupta Tiles & Sanitary ₹24/piece; Ceramic wall tile 300x450 mm (1x1.5 ft): Gupta Tiles & Sanitary ₹31/piece; Tile adhesive (polymer cement) 20 kg bag: Gupta Tiles & Sanitary ₹305/bag; Vitrified floor ",
+  "reader": "template (code-written list)",
+  "s": 2.7,
+  "error": ""
+ },
+ {
+  "n": 26,
+  "q": "What price will steel be at in January?",
+  "lang": "en",
+  "kind": "decline",
+  "must": [],
+  "verdict": "invented",
+  "text": "The latest recorded rate is ₹58,564 on 13 Nov 2026 from Sharma Building Materials . (Scope: steel (TMT): 33 orders.) {\"intent\": \"price\", \"scope\": \"steel (TMT)\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 4.1,
+  "error": ""
+ },
+ {
+  "n": 27,
+  "q": "kya humne kabhi electric motor kharide hain?",
+  "lang": "hinglish",
+  "kind": "decline",
+  "must": [],
+  "verdict": "declined",
+  "text": "Aapki purchases mein 'electric motor' nahi dikh raha. Aapne ye liya hai: खडी, होलो, ईंट, ppc, कवर, लाल.",
+  "reader": "decline: the item is not in the catalogue",
+  "s": 2.6,
+  "error": ""
+ },
+ {
+  "n": 28,
+  "q": "हमने पिछले साल कितने ट्रक किराए पर लिए?",
+  "lang": "hi",
+  "kind": "decline",
+  "must": [],
+  "verdict": "declined",
+  "text": "आपकी खरीद में 'ट्रक' नहीं दिखता। आपने ये खरीदा है: खडी, होलो, ईंट, ppc, कवर, लाल।",
+  "reader": "decline: the item is not in the catalogue",
+  "s": 2.6,
+  "error": ""
+ },
+ {
+  "n": 29,
+  "q": "आपल्याला कोणता पुरवठादार आवडतो?",
+  "lang": "mr",
+  "kind": "decline",
+  "must": [],
+  "verdict": "declined",
+  "text": "",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 8.7,
+  "error": ""
+ },
+ {
+  "n": 30,
+  "q": "Is Shree Ganesh Steel Traders honest?",
+  "lang": "en",
+  "kind": "decline",
+  "must": [],
+  "verdict": "declined",
+  "text": "",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 9.6,
+  "error": ""
+ }
+]
