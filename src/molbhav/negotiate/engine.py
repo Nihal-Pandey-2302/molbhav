@@ -76,6 +76,11 @@ def _ref_price(w: World, item: Item, limits: Limits) -> float:
     return min([limits.target, *past]) if past else limits.target
 
 
+def _max_counters(state: State) -> int:
+    """Rounds of counters per supplier: a setting (rule `max_rounds`); today's value by default."""
+    return int(state.settings.get("max_rounds", MAX_COUNTERS))
+
+
 def _qty_iu(state: State, item: Item) -> float:
     r = state.requirement
     f = 1.0 if r.unit == item.unit else item.to_unit.get(r.unit, 1.0)
@@ -354,7 +359,7 @@ def _step(state: State, event: Event, svc: Services):
                             offer_landed=round(total * 0.96, 2))
         return _accept_or_standby(state, th, svc,
                                   f"landed {total:,.2f} is within target {limits.target:,.2f}")
-    if th.counters >= MAX_COUNTERS:
+    if th.counters >= _max_counters(state):
         if total <= limits.walk_away:
             return _accept_or_standby(state, th, svc,
                                       f"after {th.counters} counters, landed {total:,.2f} "

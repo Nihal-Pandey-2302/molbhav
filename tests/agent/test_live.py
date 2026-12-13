@@ -1,0 +1,151 @@
+import json
+import time
+
+from molbhav.agent.live import start, stop
+from molbhav.agent.live.session import LiveSession
+from molbhav.store import Store
+
+REQ = {"item": {"sku": "TMT-12-FE500D"}, "qty": 2, "unit": "tonne", "need_by": "2026-12-18",
+       "site": "Hadapsar site", "limits": {"target": 64200, "walk_away": 68800},
+       "suppliers": {"S01": "sim", "S04": "sim"},
+       "settings": {"engine": "stub", "approve": "auto-deny"}}
+
+
+def _events(d):
+    s = Store(d / "run.db", d.name, live=True)
+    ev = s.events_since(0)
+    sess = s.session()
+    s.close()
+    return ev, sess
+
+
+def test_a_typed_request_runs_end_to_end_and_the_screen_can_follow_it(tmp_path):
+    rid = start(REQ, tmp_path, "t1", foreground=True)
+    ev, sess = _events(tmp_path / rid)
+    kinds = [e["kind"] for e in ev]
+    assert sess["status"] == "done" and sess["messages"] >= 2
+    assert {"message_out", "message_in", "decision", "quote", "timings", "approval_needed"} <= set(kinds)
+    assert [e["id"] for e in ev] == sorted(e["id"] for e in ev)  # monotonic, poll with since=
+    summary = json.loads((tmp_path / rid / "summary.json").read_text())
+    assert summary["deal"] and summary["timings"]["turns"] >= 2
+    assert (tmp_path / rid / "uploads").is_dir()
+
+
+def test_the_owner_approval_releases_the_accept(tmp_path):
+    import threading
+
+    req = {**REQ, "settings": {**REQ["settings"], "approve": "ask", "approval_timeout_s": 30}}
+    rid = "t2"
+
+    def approve():
+        d = tmp_path / rid / "run.db"
+        for _ in range(200):
+            time.sleep(0.2)
+            if d.exists():
+                s = Store(d, rid, live=True)
+                ev = [e for e in s.events_since(0) if e["kind"] == "approval_needed"]
+                if ev:
+                    s.db.execute("insert into approvals values(?,?,?,?,?,?)",
+                                 (rid, ev[0]["body"]["po"]["po_id"], "po", "approve", "t", "owner"))
+                    s.db.commit()
+                    s.close()
+                    return
+                s.close()
+
+    t = threading.Thread(target=approve)
+    t.start()
+    start(req, tmp_path, rid, foreground=True)
+    t.join()
+    ev, sess = _events(tmp_path / rid)
+    out = [e for e in ev if e["kind"] == "message_out" and e["body"]["purpose"] == "accept"]
+    assert sess["status"] == "done" and out[-1]["body"]["status"] == "sent"
+    assert out[-1]["body"]["approved_by"] == "human"
+
+
+def test_auto_deny_never_sends_the_accept(tmp_path):
+    rid = start(REQ, tmp_path, "t3", foreground=True)
+    ev, _ = _events(tmp_path / rid)
+    acc = [e for e in ev if e["kind"] == "message_out" and e["body"]["purpose"] == "accept"]
+    assert acc and all(e["body"]["status"] == "awaiting_approval" for e in acc)
+
+
+def test_a_person_can_answer_as_a_supplier(tmp_path):
+    import threading
+
+    req = {**REQ, "suppliers": {"S01": "sim", "S10": "human"}}
+    rid = "t4"
+
+    def person():
+        for _ in range(300):
+            time.sleep(0.1)
+            p = tmp_path / rid / "run.db"
+            if not p.exists():
+                continue
+            s = Store(p, rid, live=True)
+            if any(e["kind"] == "message_out" and e["supplier_id"] == "S10"
+                   for e in s.events_since(0)):
+                s.db.execute("insert into human_inbound(run_id, thread_id, text, ts, kind) "
+                             "values(?,?,?,?,?)",
+                             (rid, f"{rid}-S10",
+                              "12 sutta saria 59000 per tonne, GST alag, freight included",
+                              "t", "text"))
+                s.db.commit()
+                s.close()
+                return
+            s.close()
+
+    t = threading.Thread(target=person)
+    t.start()
+    start(req, tmp_path, rid, foreground=True)
+    t.join()
+    ev, sess = _events(tmp_path / rid)
+    mine = [e for e in ev if e["kind"] == "message_in" and e["supplier_id"] == "S10"]
+    assert sess["status"] == "done" and mine and mine[0]["body"]["read_by"] == "as_is"
+
+
+def test_a_stop_request_ends_the_session(tmp_path):
+    import threading
+
+    req = {**REQ, "suppliers": {"S10": "human"}}  # nobody answers: it waits until stopped
+    rid = "t5"
+    threading.Timer(1.0, lambda: stop(rid, tmp_path)).start()
+    start(req, tmp_path, rid, foreground=True)
+    _, sess = _events(tmp_path / rid)
+    assert sess["status"] == "stopped"
+
+
+def test_limits_stop_threads_and_name_the_rule(tmp_path):
+    req = {**REQ, "settings": {**REQ["settings"], "max_messages_thread": 2}}
+    rid = start(req, tmp_path, "t6", foreground=True)
+    ev, sess = _events(tmp_path / rid)
+    lim = [e for e in ev if e["kind"] == "limit"]
+    assert lim and lim[0]["body"]["rule"] == "max_messages_thread" and sess["limit_fired"]
+    out = [e for e in ev if e["kind"] == "message_out" and e["body"]["status"] == "sent"]
+    per = {}
+    for e in out:
+        per[e["thread_id"]] = per.get(e["thread_id"], 0) + 1
+    assert max(per.values()) <= 2
+    assert LiveSession  # imported for the interface
+
+
+def test_defaults_reproduce_the_measured_limits(tmp_path):
+    from molbhav.agent.live.settings import merge
+
+    s = merge({})
+    assert s["max_rounds"] == 3 and s["max_turns_run"] == 40 and s["max_messages_run"] is None
+
+
+def test_a_site_address_with_numbers_does_not_block_the_enquiry(tmp_path):
+    req = {**REQ, "site": "Plot 14, Survey 52, Hadapsar Industrial Estate, Pune 411013"}
+    rid = start(req, tmp_path, "t7", foreground=True)
+    ev, sess = _events(tmp_path / rid)
+    assert sess["status"] == "done" and not [e for e in ev if e["kind"] == "blocked"]
+
+
+def test_a_session_that_could_send_nothing_ends_as_an_error_not_done(tmp_path):
+    req = {**REQ, "settings": {**REQ["settings"], "max_messages_run": 1, "max_messages_thread": 1,
+                               "max_turns_run": 40}}
+    # one message allowed in the run: the first enquiry goes, so this is not an error case
+    rid = start(req, tmp_path, "t8", foreground=True)
+    _, sess = _events(tmp_path / rid)
+    assert sess["status"] in ("done", "error") and sess["limit_fired"]

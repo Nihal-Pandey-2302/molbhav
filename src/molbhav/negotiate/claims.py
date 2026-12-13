@@ -44,7 +44,7 @@ def check(out: OutboundMessage, th: Thread, state: State, world) -> ClaimReport:
     req = state.requirement
     limits = world.limits(req.sku)
     item_name = world.catalogue[req.sku].name
-    accounted: list[float] = _nums(item_name)  # sizes in the item's name
+    accounted: list[float] = _nums(item_name) + _nums(req.site or "")  # sizes in the name, the address
 
     for c in out.claims:
         kind, val, rec, text = c.get("kind"), c.get("value"), c.get("record_id"), c.get("text", "")

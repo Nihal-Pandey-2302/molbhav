@@ -1,0 +1,112 @@
+"""Turn a request (item, quantity, limits, suppliers) into what the engine runs on: a world, a
+requirement, one answerer per supplier (simulator or a person), and the reading/drafting parts."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+
+from molbhav.negotiate.engine import World
+from molbhav.negotiate.state import Requirement
+
+
+class Human:
+    """A supplier played by a person on the supplier page: never answers by itself."""
+
+    human = True
+
+
+@dataclass
+class Plan:
+    world: World
+    req: Requirement
+    modes: dict[str, str]
+    sims: dict = field(default_factory=dict)
+    intake: object = None
+    matcher: object = None
+    drafter: object = None
+    guard: object = None
+    note: str = ""
+
+
+def _backend(settings: dict, run_id: str):
+    from molbhav.agent.llm import get_backend
+
+    name = settings.get("llm", "auto")
+    if name == "auto":
+        name = "anthropic" if os.environ.get("ANTHROPIC_API_KEY") else "claude-cli"
+    return get_backend(name, settings.get("model"), run_id=run_id, label="live")
+
+
+def need_clarification(request: dict) -> str | None:
+    """What is missing for a structured request, in one question, or None."""
+    item = request.get("item") or {}
+    if not (item.get("sku") or item.get("name")):
+        return "Which item do you want to buy?"
+    if not request.get("qty") or not request.get("unit"):
+        return "How much do you need, and in what unit?"
+    if not request.get("suppliers"):
+        return "Which suppliers should I ask?"
+    return None
+
+
+def build(request: dict, settings: dict, run_id: str) -> Plan:
+    from molbhav.contracts import Limits
+    from molbhav.world.loaders import load_buyer, load_catalogue, load_history, load_suppliers
+
+    cat = {i.sku: i for i in load_catalogue()}
+    sku = (request.get("item") or {}).get("sku")
+    if sku not in cat:
+        raise ValueError(f"unknown item {sku!r}")
+    buyer = load_buyer()
+    lim = request.get("limits") or {}
+    row = next((x for x in buyer.limits if x["sku"] == sku), None)
+    if lim or row is None:
+        base = row or {"sku": sku, "target": lim["target"], "walk_away": lim["walk_away"],
+                       "need_by": None}
+        new = Limits(**{**base, **{k: lim[k] for k in ("target", "walk_away") if k in lim}})
+        buyer.limits = [x for x in buyer.limits if x["sku"] != sku] + [new.__dict__]
+    sups = {s.supplier_id: s for s in load_suppliers()}
+    modes = dict(request["suppliers"])
+    unknown = [s for s in modes if s not in sups]
+    if unknown:
+        raise ValueError(f"unknown suppliers {unknown}")
+    world = World(buyer, {sku: cat[sku]}, {s: sups[s] for s in modes}, load_history())
+    req = Requirement(sku, float(request["qty"]), request["unit"], request.get("need_by"),
+                      request.get("site") or buyer.site_address, list(modes))
+    plan = Plan(world, req, modes)
+    engine = settings.get("engine", "real")
+    if engine == "stub":
+        from molbhav.negotiate.draft import TemplateDrafter
+        from molbhav.negotiate.stubs import StubIntake, StubMatcher, StubSupplier
+
+        reg: dict = {}
+        plan.intake, plan.matcher, plan.drafter = StubIntake(reg), StubMatcher(), TemplateDrafter()
+        for i, (s, m) in enumerate(modes.items()):
+            if m == "human":
+                plan.sims[s] = Human()
+            else:  # an in-memory supplier with a hidden floor, for tests and dry runs
+                plan.sims[s] = StubSupplier(s, floor=float(request.get("stub_floor", 52000)) + 1500 * i,
+                                            markup=1.12 + 0.03 * i, registry=reg)
+        plan.note = "stub engine"
+        return plan
+    from molbhav.negotiate.adapters import SieIntake, SieMatcher, sie_guard
+    from molbhav.negotiate.draft import HybridDrafter, LLMDrafter
+    from molbhav.negotiate.frontier_intake import FrontierIntake
+    from molbhav.negotiate.grounded_intake import GroundedIntake
+
+    backend = _backend(settings, run_id)
+    sie = SieIntake(lang_hints={s: sups[s].lang for s in modes})
+    plan.intake = GroundedIntake(sie, FrontierIntake(backend, world.catalogue))
+    plan.matcher, plan.guard = SieMatcher(), sie_guard()
+    plan.drafter = HybridDrafter(LLMDrafter(backend))
+    sim_ids = [s for s, m in modes.items() if m != "human"]
+    if sim_ids:
+        import importlib
+
+        rt = importlib.import_module("molbhav.world.runtime")  # the only place sims are built
+        made = rt.make_sims(sku, sim_ids, backend="claude-cli" if settings.get("llm") ==
+                            "claude-cli" else "anthropic", run_id=run_id)
+        plan.sims.update(made)
+    plan.sims.update({s: Human() for s, m in modes.items() if m == "human"})
+    return plan

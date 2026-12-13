@@ -1,0 +1,25 @@
+"""Live-session settings. Each limit is a rule with an id; when one fires, the thread (or the run)
+stops and the audit log and an `events` row of kind `limit` say which. The defaults reproduce the
+measured behaviour: 3 counters per supplier and 40 turns per run, nothing else."""
+
+from __future__ import annotations
+
+DEFAULTS: dict = {
+    "max_rounds": 3,            # rule max_rounds: counters per supplier before accept/decline
+    "max_messages_thread": None,  # rule max_messages_thread: messages we send in one thread
+    "max_messages_run": None,     # rule max_messages_run: messages we send in the run
+    "max_turns_run": 40,          # rule max_turns_run: supplier replies handled in the run (MAX_TURNS)
+    "turn_s": None,               # rule turn_time: seconds one turn may take (flagged, not killed)
+    "run_s": None,                # rule run_time: seconds the whole run may take
+    "approve": "ask",             # ask: the owner approves in the console; auto-deny: never
+    "approval_timeout_s": 900,
+    "engine": "real",             # real: SIE + frontier model; stub: in-memory stand-ins (tests)
+    "llm": "auto",                # anthropic | claude-cli | auto (API if a key exists)
+    "model": None,
+}
+
+
+def merge(user: dict | None) -> dict:
+    out = dict(DEFAULTS)
+    out.update({k: v for k, v in (user or {}).items() if k in DEFAULTS})
+    return out

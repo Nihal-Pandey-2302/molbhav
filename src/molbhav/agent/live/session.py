@@ -1,0 +1,394 @@
+"""A live session: one owner's request, several supplier threads side by side, each answered by a
+simulator or by a person. The same engine, rules, claim check and guard as the measured runner
+(`negotiate.engine.step`); this module only schedules turns, applies limits, waits for the owner
+and writes what the console follows (`sessions`, `events`, `owner_questions`, `human_inbound`)."""
+
+from __future__ import annotations
+
+import json
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict
+from datetime import UTC, datetime
+from pathlib import Path
+
+from molbhav.agent.live import plan as planmod
+from molbhav.agent.live.settings import merge
+from molbhav.contracts import AuditEvent, InboundMessage, RunResult
+from molbhav.negotiate import timing
+from molbhav.negotiate.engine import Services, all_terminal, finalize, step
+from molbhav.negotiate.state import Event, State
+from molbhav.store import Store
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+class LiveSession:
+    def __init__(self, run_dir: Path, request: dict, plan: planmod.Plan | None = None,
+                 poll_s: float = 0.25):
+        self.dir = Path(run_dir)
+        self.run_id = self.dir.name
+        self.request = request
+        self.settings = merge(request.get("settings"))
+        self.plan = plan
+        self.poll_s = poll_s
+        self.store = Store(self.dir / "run.db", self.run_id, live=True)
+        self.lock = threading.RLock()  # state, store and decisions
+        self.read_lock = threading.Lock()  # intake keeps per-message flags
+        self.pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="turn")
+        self.inflight: set = set()
+        self.t0 = time.time()
+        self.turns = 0
+        self.sent_total = 0
+        self.sent_thread: dict[str, int] = {}
+        self.stopped_threads: set[str] = set()
+        self.limit_fired = ""
+        self.turn_timings: list[dict] = []
+        self.pending: dict[str, object] = {}  # thread -> accept message waiting for the owner
+        self.state: State | None = None
+        self.svc: Services | None = None
+
+    # ------------------------------------------------------------------ small helpers
+    def status(self, status: str | None = None, phase: str | None = None, **kw) -> None:
+        fields = dict(elapsed_s=round(time.time() - self.t0, 1), **kw)
+        if status:
+            fields["status"] = status
+        if phase:
+            fields["phase"] = phase
+        fields["since"] = _now()
+        with self.lock:
+            self.store.set_session(**fields)
+
+    def audit(self, tool, args, digest="", policy="allow", reason="", actor="agent") -> None:
+        step_no = self.state.step if self.state else 0
+        self.store.audit(AuditEvent(_now(), step_no, actor, tool, args, policy, reason, digest))  # type: ignore[arg-type]
+
+    def limit(self, rule: str, thread_id: str = "", text: str = "") -> None:
+        """A limit fired: say which one, once per thread."""
+        key = f"{rule}:{thread_id}"
+        if key in self.stopped_threads:
+            return
+        self.stopped_threads.add(key)
+        self.limit_fired = self.limit_fired or rule
+        self.store.emit("limit", thread_id, "", rule, {"rule": rule, "text": text})
+        self.audit("limit", {"rule": rule, "thread": thread_id}, text, "deny", rule)
+        self.status(limit_fired=self.limit_fired)
+
+    def stop_requested(self) -> bool:
+        with self.lock:
+            return self.store.stop_requested()
+
+    def thread_blocked(self, thread_id: str) -> bool:
+        return f"max_messages_thread:{thread_id}" in self.stopped_threads
+
+    # ------------------------------------------------------------------ outbound
+    def deliver(self, outs) -> None:
+        for o in outs:
+            if o.needs_approval:  # commits money: waits for the owner, never sent unattended
+                o.sent = False
+                self.pending[o.thread_id] = o
+                self.store.add_outbound(o, "awaiting_approval", _now())
+                self.store.emit("message_out", o.thread_id, o.supplier_id, o.out_id,
+                                {**asdict(o), "sent": False, "status": "awaiting_approval"})
+                continue
+            cap_t, cap_r = self.settings["max_messages_thread"], self.settings["max_messages_run"]
+            if cap_t and self.sent_thread.get(o.thread_id, 0) >= cap_t:
+                self.limit("max_messages_thread", o.thread_id,
+                           f"{cap_t} messages sent in this thread: it stops here")
+                continue
+            if cap_r and self.sent_total >= cap_r:
+                self.limit("max_messages_run", "", f"{cap_r} messages sent in this run")
+                continue
+            o.sent = True
+            self.sent_total += 1
+            self.sent_thread[o.thread_id] = self.sent_thread.get(o.thread_id, 0) + 1
+            self.store.add_outbound(o, "sent", _now())
+            self.store.emit("message_out", o.thread_id, o.supplier_id, o.out_id,
+                            {**asdict(o), "status": "sent"})
+            self.status(messages=self.sent_total)
+            sim = self.plan.sims.get(o.supplier_id)
+            if o.purpose != "decline" and sim is not None and not getattr(sim, "human", False):
+                self._submit(self._sim_turn, o)
+        for b in self.state.blocked[self._blocked_seen:]:
+            self.store.add_outbound_blocked(b)
+            self.store.emit("blocked", b["thread"], "", "", b)
+            self.audit("claim_check_blocked", {"thread": b["thread"], "attempt": b["attempt"]},
+                       b["failures"][0], "deny", "unsupported claim or guard block")
+        self._blocked_seen = len(self.state.blocked)
+
+    _blocked_seen = 0
+
+    def _submit(self, fn, *a) -> None:
+        f = self.pool.submit(self._guard, fn, *a)
+        self.inflight.add(f)
+        f.add_done_callback(lambda x: self.inflight.discard(x))
+
+    def _guard(self, fn, *a):
+        try:
+            return fn(*a)
+        except Exception as exc:  # noqa: BLE001  # a failed turn is recorded, the session goes on
+            with self.lock:
+                self.audit("turn_error", {}, f"{type(exc).__name__}: {exc}"[:300], "deny")
+                self.store.emit("limit", "", "", "turn_error", {"text": str(exc)[:300]})
+
+    # ------------------------------------------------------------------ inbound turns
+    def _sim_turn(self, o) -> None:
+        t = time.perf_counter()
+        m = self.plan.sims[o.supplier_id].reply(o, _now())
+        if m is None:
+            return
+        self._handle(m, waited=time.perf_counter() - t)
+
+    def _handle(self, m: InboundMessage, waited: float = 0.0) -> None:
+        if self.stop_requested() or self.thread_blocked(m.thread_id):
+            return
+        timing.begin_turn()
+        timing.add("wait_supplier", waited)
+        t_turn = time.perf_counter()
+        pl = self.plan
+        self.status(phase="reading")
+        with self.lock:
+            th_ = self.state.threads.get(m.thread_id)
+            negotiating = bool(th_ and (th_.counters or th_.offer))
+        lines = []
+        try:
+            with self.read_lock:
+                if hasattr(pl.intake, "negotiating"):
+                    pl.intake.negotiating = negotiating
+                m = pl.intake.read(m)
+            with timing.timed("extract"):
+                lines = pl.intake.extract(m)
+        except Exception as exc:  # noqa: BLE001  # an unreadable input is asked about, not fatal
+            with self.lock:
+                self.audit("intake_failed", {"msg_id": m.msg_id, "kind": m.kind},
+                           f"{type(exc).__name__}: {exc}"[:300], "deny", "asking the supplier")
+        for ln in lines:
+            if ln.sku is None:
+                with timing.timed("match"):
+                    mr = pl.matcher.match(ln.raw_item or (m.text or m.raw_text or ""),
+                                          pl.world.catalogue)
+                ln.sku, ln.match_score, ln.match_margin = mr.sku, mr.score, mr.margin
+        with self.lock:
+            self.status(phase="deciding")
+            self.store.add_inbound(m)
+            self.store.emit("message_in", m.thread_id, m.supplier_id, m.msg_id,
+                            {k: v for k, v in asdict(m).items() if k != "spans"})
+            rep = getattr(pl.intake, "report", {}).get(m.msg_id)
+            if rep and (rep["dropped"] or rep["disagreements"] or rep["errors"]):
+                self.audit("grounding", {"msg_id": m.msg_id, **rep},
+                           f"{len(rep['dropped'])} ungrounded value(s) dropped", "allow")
+            flag = getattr(m, "flag", None)
+            if flag:
+                self.store.emit("flagged", m.thread_id, m.supplier_id, m.msg_id, flag)
+            for ln in lines:
+                self.store.add_quote_line(ln, m.thread_id)
+                from molbhav.ledger import landed_cost
+
+                it = pl.world.catalogue.get(ln.sku) if ln.sku else None
+                lc = landed_cost(ln, pl.world.buyer, it, self.state.today) if it else None
+                self.store.emit("quote", m.thread_id, m.supplier_id, ln.quote_line_id, {
+                    **asdict(ln), "landed_per_unit": lc.total if lc and lc.complete else None,
+                    "landed_missing": lc.missing if lc else ["sku"],
+                    "trail": lc.trail if lc else []})
+            with timing.exclusive("decide"):
+                self.state, d, outs = step(self.state, Event("reply", m, lines), self.svc)
+            self.store.add_decision(d)
+            self.store.emit("decision", d.thread_id, m.supplier_id, "", asdict(d))
+            self.audit("decision", {"thread": d.thread_id, "action": d.action, "rules": d.rules},
+                       d.reason, "allow" if d.action not in ("hold", "decline") else "deny")
+            self.turns += 1
+            self.deliver(outs)
+            tm = timing.end_turn()
+            self.turn_timings.append(tm)
+            took = time.perf_counter() - t_turn
+            self.store.emit("timings", d.thread_id, m.supplier_id, m.msg_id,
+                            {**tm, "kind": m.kind, "turn_s": round(took, 3)})
+            self.audit("timings", {"thread": d.thread_id, "msg_id": m.msg_id, "kind": m.kind, **tm},
+                       f"turn {took:.2f}s")
+            if self.settings["turn_s"] and took > self.settings["turn_s"]:
+                self.limit("turn_time", d.thread_id, f"turn took {took:.1f}s "
+                           f"(limit {self.settings['turn_s']}s)")
+            cap = self.settings.get("max_rounds")
+            th = self.state.threads.get(d.thread_id)
+            if th and cap != 3 and th.counters >= int(cap):
+                self.limit("max_rounds", d.thread_id, f"{th.counters} counters: no more rounds")
+            self.status(round=self.turns, phase="waiting")
+            self.store.save_state(self.state.to_dict())
+
+    # ------------------------------------------------------------------ the loop
+    def _human_replies(self) -> None:
+        for sid, mode in self.plan.modes.items():
+            if mode != "human":
+                continue
+            tid = f"{self.run_id}-{sid}"
+            with self.lock:
+                rows = self.store.take_human_inbound(tid)
+            for r in rows:
+                kind = r.get("kind") or "text"
+                m = InboundMessage(f"{tid}-h{r['id']}", tid, sid, r["ts"] or _now(), kind,  # type: ignore[arg-type]
+                                   raw_path=r.get("raw_path"),
+                                   raw_text=r["text"] if kind == "text" else None,
+                                   text=r["text"] if kind == "text" else None,
+                                   read_by="as_is" if kind == "text" else None)
+                self._submit(self._handle, m)
+
+    def _wait_owner(self, qid_or_ref: str, getter, timeout_s: float) -> str | None:
+        end = time.time() + timeout_s
+        while time.time() < end:
+            if self.stop_requested():
+                return None
+            v = getter()
+            if v:
+                return v
+            time.sleep(self.poll_s)
+        return None
+
+    def run(self) -> str:
+        st = self.store
+        st.set_session(status="starting", settings=json.dumps(self.settings), since=_now())
+        try:
+            q = None if self.plan else planmod.need_clarification(self.request)
+            if q:  # FA6 turns free text into these fields; until then ask the owner and stop
+                self.status("waiting_owner", "clarify")
+                qid = st.ask_owner("request_clarify", q)
+                st.emit("owner_question", "", "", str(qid), {"id": qid, "text": q})
+                self.audit("owner_question", {"id": qid}, q)
+                return self._fail("the request is incomplete: " + q)
+            if self.plan is None:
+                self.plan = planmod.build(self.request, self.settings, self.run_id)
+            pl = self.plan
+            self.state = State(self.run_id, "live", datetime.now(UTC).date().isoformat(),
+                               pl.req, settings=self.settings)
+            self.svc = Services(pl.world, pl.drafter, pl.guard)
+            self.status("running", "starting")
+            st.start_run("live", "full", asdict(pl.req))
+            with self.lock:
+                self.state, d, outs = step(self.state, Event("start"), self.svc)
+                st.add_decision(d)
+                self.audit("decision", {"thread": d.thread_id, "action": d.action}, d.reason)
+                self.deliver(outs)
+            return self._loop()
+        except Exception as exc:  # noqa: BLE001
+            return self._fail(f"{type(exc).__name__}: {exc}")
+
+    def _fail(self, msg: str) -> str:
+        self.status("error", error=msg[:500])
+        self.store.emit("limit", "", "", "error", {"text": msg[:500]})
+        return "error"
+
+    def _loop(self) -> str:
+        humans = any(m == "human" for m in self.plan.modes.values())
+        idle_since = None
+        while True:
+            if self.stop_requested():
+                self.status("stopped", "stopped")
+                return self._close("stopped")
+            run_s = self.settings["run_s"]
+            if run_s and time.time() - self.t0 > run_s:
+                self.limit("run_time", "", f"{run_s}s elapsed")
+                break
+            if self.turns >= int(self.settings["max_turns_run"]):
+                self.limit("max_turns_run", "", f"{self.turns} supplier replies handled")
+                break
+            if humans:
+                self._human_replies()
+            with self.lock:
+                done = self.state.done
+            busy = bool(self.inflight)
+            if done and not busy:
+                break
+            if not busy and not done:
+                waiting = [t for t in self.state.threads.values()
+                           if self.plan.modes.get(t.supplier_id) == "human"
+                           and t.status not in ("declined", "held", "handed_to_owner")]
+                if not waiting:
+                    idle_since = idle_since or time.time()
+                    if time.time() - idle_since > 1.0 or all_terminal(self.state):
+                        break
+                else:
+                    self.status("running", "waiting_supplier")
+                    idle_since = None
+            else:
+                idle_since = None
+            time.sleep(self.poll_s)
+        for f in list(self.inflight):
+            f.result(timeout=300)
+        with self.lock:
+            if not self.state.done:
+                self.state, d, outs = finalize(self.state, self.svc)
+                if d is not None:
+                    self.store.add_decision(d)
+                    self.store.emit("decision", d.thread_id, "", "", asdict(d))
+                    self.deliver(outs)
+        if self.sent_total == 0 and self.turns == 0:
+            return self._fail("no message could be sent (blocked by the claim check, the guard "
+                              "or a limit): see the blocked events")
+        return self._conclude()
+
+    # ------------------------------------------------------------------ approval and close
+    def _conclude(self) -> str:
+        from molbhav.negotiate.run import _finish
+
+        res = RunResult(self.run_id, "live", "full")  # type: ignore[arg-type]
+        po = None
+        if self.state.po_supplier:
+            self.status("waiting_owner", "approval")
+            with self.lock:
+                po = _finish(self.state, self.plan.world, self.plan.req, res, "auto-deny",
+                             self.store, self.pending, self.dir, self.audit_adapter(),
+                             self.state.today, 0)
+            if po:
+                self.store.emit("approval_needed", "", po.supplier_id, po.po_id,
+                                {"po": asdict(po), "alternatives": self.state.pos[0].get(
+                                    "alternatives", []) if self.state.pos else []})
+                decision = None if self.settings["approve"] == "auto-deny" else self._wait_owner(
+                    po.po_id, lambda: self.store.approval(po.po_id) if self.store.approval(
+                        po.po_id) in ("approve", "reject") else None,
+                    float(self.settings["approval_timeout_s"]))
+                self._apply_approval(po, decision)
+        return self._close("done", po)
+
+    def audit_adapter(self):
+        def audit(tool, args, digest="", policy="allow", reason="", actor="agent"):
+            self.audit(tool, args, digest, policy, reason, actor)
+        return audit
+
+    def _apply_approval(self, po, decision) -> None:
+        msg = self.pending.get(next((t.thread_id for t in self.state.threads.values()
+                                     if t.supplier_id == po.supplier_id), ""))
+        if decision == "approve":
+            po.status = "approved"
+            self.audit("approve_po", {"po": po.po_id}, "approved by the owner", actor="human")
+            if msg:
+                msg.sent, msg.approved_by = True, "human"
+                self.store.add_outbound(msg, "sent", _now())
+                self.store.emit("message_out", msg.thread_id, msg.supplier_id, msg.out_id,
+                                {**asdict(msg), "status": "sent"})
+        else:
+            po.status = "rejected" if decision else po.status
+            if decision:
+                self.audit("approve_po", {"po": po.po_id}, "rejected by the owner", "deny",
+                           actor="human")
+        self.store.emit("decision", "", po.supplier_id, po.po_id,
+                        {"action": f"po_{po.status}", "reason": "owner decision"
+                         if decision else "not decided"})
+
+    def _close(self, status: str, po=None) -> str:
+        with self.lock:
+            self.store.save_state(self.state.to_dict())
+            summary = {"run_id": self.run_id, "status": status, "turns": self.turns,
+                       "messages": self.sent_total, "limit_fired": self.limit_fired,
+                       "deal": bool(po and po.status in ("approved", "awaiting_approval")),
+                       "po": asdict(po) if po else None,
+                       "timings": timing.summarize(self.turn_timings),
+                       "wall_s": round(time.time() - self.t0, 2)}
+            (self.dir / "summary.json").write_text(json.dumps(summary, indent=2,
+                                                              ensure_ascii=False))
+            self.store.export_audit_jsonl(self.dir / "audit.jsonl")
+            self.status(status if status != "done" else "done", "closed", error="")
+        self.pool.shutdown(wait=False)
+        self.store.close()
+        return status
