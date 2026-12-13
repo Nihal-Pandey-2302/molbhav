@@ -29,6 +29,13 @@ class Plan:
     screen: object = None  # screen(text, lang) -> InboundScreen (SIE), or None
 
 
+_NOTIFY = [lambda code, detail: None]  # the live session sets this: one plain line for the owner per outage
+
+
+def set_notifier(fn) -> None:
+    _NOTIFY[0] = fn
+
+
 def _backend(settings: dict, run_id: str):
     from molbhav.agent.llm import get_backend
 
@@ -40,7 +47,18 @@ def _backend(settings: dict, run_id: str):
 
         name = "anthropic" if api_key_available() else "claude-cli"
     kw = {"effort": settings.get("effort", "low")} if name == "anthropic" else {}
-    return get_backend(name, settings.get("model"), run_id=run_id, label="live", **kw)
+    primary = get_backend(name, settings.get("model"), run_id=run_id, label="live", **kw)
+    if name == "sie-chat":
+        return primary
+    from molbhav.agent.fault import FallbackBackend
+    from molbhav.agent.llm import ClaudeCLIBackend, SieChatBackend
+
+    chain = [primary]
+    if name == "anthropic":
+        chain.append(ClaudeCLIBackend("sonnet", run_id=run_id, label="live"))
+    chain.append(SieChatBackend(None, run_id=run_id, label="live"))  # Gemma on SIE: no frontier tokens
+    fb = FallbackBackend(chain, on_fallback=lambda c, d: _NOTIFY[0](c, d))
+    return fb
 
 
 def need_clarification(request: dict) -> str | None:
@@ -123,7 +141,13 @@ def build(request: dict, settings: dict, run_id: str) -> Plan:
     if settings.get("fill_missing"):
         plan.intake.fill_missing = world.catalogue
     plan.intake.parallel = True  # the live path overlaps sie's rules with the frontier call
-    plan.matcher, plan.guard = SieMatcher(), sie_guard()
+    from molbhav.agent.fault import HardenedIntake, HardenedMatcher, hardened_guard
+
+    def down(code, detail):
+        _NOTIFY[0](code, detail)
+
+    plan.intake = HardenedIntake(plan.intake, down)
+    plan.matcher, plan.guard = HardenedMatcher(SieMatcher(), down), hardened_guard(sie_guard(), down)
     from molbhav.sie.inbound import screen_inbound
 
     plan.screen = screen_inbound

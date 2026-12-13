@@ -55,6 +55,7 @@ class LiveSession:
         self.pending: dict[str, object] = {}  # thread -> accept message waiting for the owner
         self.last_out: dict[str, float] = {}  # thread -> when we last sent something
         self.last_in: dict[str, float] = {}   # thread -> when they last wrote
+        self._noticed: set[str] = set()      # outage notices already shown
         self.po_raised = 0                    # purchase orders raised so far (po ids are numbered)
         self.po_open: dict | None = None      # the purchase order waiting for the owner
         self._delivered = set()
@@ -151,6 +152,29 @@ class LiveSession:
         self.inflight.add(f)
         f.add_done_callback(lambda x: self.inflight.discard(x))
 
+    def owner_lang(self) -> str:
+        from molbhav.agent.summary import LANGS
+        from molbhav.intake.lang import detect
+
+        lang = self.settings.get("owner_lang")
+        if not lang:
+            d = detect(str(self.request.get("text") or ""))
+            lang = d if d in LANGS else ((self.plan.world.buyer.langs or ["en"])[0] if self.plan else "en")
+        return lang if lang in LANGS else "en"
+
+    def notice(self, code: str, detail: str = "") -> None:
+        """FA23: one plain line for the owner per kind of outage, in their language; the detail goes to the audit."""
+        from molbhav.agent.fault import NOTICES
+
+        with self.lock:
+            if code in self._noticed:
+                return
+            self._noticed.add(code)
+            lang = self.owner_lang()
+            text = NOTICES.get(code, {}).get(lang) or NOTICES.get(code, {}).get("en") or code
+            self.store.emit("notice", "", "", code, {"code": code, "text": text, "detail": detail})
+            self.audit("degraded", {"code": code}, detail[:200] or text, "allow", "fallback used")
+
     def _guard(self, fn, *a):
         try:
             return fn(*a)
@@ -158,6 +182,20 @@ class LiveSession:
             with self.lock:
                 self.audit("turn_error", {}, f"{type(exc).__name__}: {exc}"[:300], "deny")
                 self.store.emit("limit", "", "", "turn_error", {"text": str(exc)[:300]})
+            m = a[0] if a and isinstance(a[0], InboundMessage) else None
+            if m is not None:  # nothing is left stuck: that supplier is handed to the owner with a question
+                self.notice("turn_failed", f"{type(exc).__name__}: {exc}")
+                from molbhav.contracts import Decision
+
+                with self.lock:
+                    th = self.state.threads.get(m.thread_id)
+                    if th is not None and not self.thread_blocked(m.thread_id):
+                        th.status = "handed_to_owner"
+                        d = Decision(m.thread_id, "hold", "a reply from this supplier could not be processed; "
+                                     "you decide", ["turn_failed"], [])
+                        self.store.add_decision(d)
+                        self.store.emit("decision", m.thread_id, m.supplier_id, "", asdict(d))
+                        self._hold_question(d, m, [])
 
     # ------------------------------------------------------------------ inbound turns
     def _sim_turn(self, o) -> None:
@@ -205,6 +243,8 @@ class LiveSession:
                           "models" if refused else f"{type(exc).__name__}: {exc}"[:200])
                 self.audit("intake_failed", {"msg_id": m.msg_id, "kind": m.kind},
                            f"{type(exc).__name__}: {exc}"[:300], "deny", "asking the supplier")
+                if m.kind != "text":
+                    self.notice("read_down", f"{type(exc).__name__}: {exc}"[:160])
                 self.store.emit("read_failed", m.thread_id, m.supplier_id, m.msg_id, {
                     "kind": m.kind, "reason": reason, "refused": refused,
                     "text": f"Could not read the {what}; asked the supplier to type it"})
@@ -761,6 +801,7 @@ class LiveSession:
     def _prepare(self) -> None:
         """Build the state, start the thread for every supplier and send the enquiries."""
         pl = self.plan
+        planmod.set_notifier(self.notice)
         self.state = State(self.run_id, "live", datetime.now(UTC).date().isoformat(),
                            pl.req, settings=self.settings)
         self.svc = Services(pl.world, pl.drafter, pl.guard)
