@@ -79,6 +79,10 @@ def check(out: OutboundMessage, th: Thread, state: State, world) -> ClaimReport:
         elif kind == "quantity":
             if _f(val) is None or abs(_f(val) - req.qty) > EPS:
                 fails.append(f"quantity {val} is not the requirement {req.qty}")
+        elif kind == "price_band":
+            known = (th.band or {}).get("numbers", [])
+            if _f(val) is None or not any(abs(_f(val) - n) <= 0.5 for n in known):
+                fails.append(f"price-band number {val} is not in the band record")
         elif kind == "date" and val != req.need_by:
             fails.append(f"date {val} is not the need-by date {req.need_by}")
         accounted += _nums(str(val)) if val is not None else []

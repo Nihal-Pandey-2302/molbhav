@@ -48,6 +48,7 @@ class Thread:
     rate_unconfirmed: bool = False  # the rate is grounded only by an OCR confusable reading
     unread_price: bool = False  # their latest voice/photo reply carried a price we could not read
     lower_bound: bool = False  # landed excludes "freight at actual" (amount never given)
+    band: dict | None = None  # the fair-price check on their quote: {kind, numbers, text, evidence, band}
     redrafts: int = 0
     last_rules: list[str] = field(default_factory=list)
     history: list[dict] = field(default_factory=list)  # {"from": "supplier"|"buyer", "text"} (baseline)

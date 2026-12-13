@@ -3,7 +3,6 @@ requirement, one answerer per supplier (simulator or a person), and the reading/
 
 from __future__ import annotations
 
-import os
 from dataclasses import dataclass, field
 
 from molbhav.negotiate.engine import World

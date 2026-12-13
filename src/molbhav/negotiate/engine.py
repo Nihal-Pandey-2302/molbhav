@@ -21,6 +21,7 @@ from dataclasses import dataclass, field, replace
 
 from molbhav.contracts import (
     Buyer,
+    Claim,
     Decision,
     InboundMessage,
     Item,
@@ -107,7 +108,11 @@ def _out(state: State, th: Thread, purpose: str, facts: dict,
         f = dict(facts, attempt=attempt, **({"fix": fix} if fix else {}))
         try:
             with timed("draft"):
-                text, claims = svc.drafter.draft(purpose, th.lang, f)  # type: ignore[arg-type]
+                if facts.get("verbatim"):  # a fixed question built from the records (price band): no model
+                    text = facts["verbatim"]
+                    claims = [Claim(n, "price_band", float(n.replace(",", ""))) for n in _NUM_TOKENS.findall(text)]
+                else:
+                    text, claims = svc.drafter.draft(purpose, th.lang, f)  # type: ignore[arg-type]
         except (ValueError, KeyError, TypeError) as exc:  # unparseable model output: redraft
             state.blocked.append({"step": state.step, "thread": th.thread_id, "attempt": attempt,
                                   "text": "", "failures": [f"draft unusable: {exc}"]})
@@ -320,6 +325,10 @@ def _step(state: State, event: Event, svc: Services):
         th.quote_text = new_rate_text
     th.landed = landed_cost(line, w.buyer, item, state.today) if line.sku else None
     th.lower_bound = False
+    if (state.settings or {}).get("price_band") and line.sku == req.sku:
+        hold = _price_band(state, th, svc, item, line, m)
+        if hold is not None:
+            return hold
     if (th.landed and not th.landed.complete and th.landed.missing == ["freight_amount"]
             and line.freight == "extra_actual" and th.asked.get("freight_amount", 0) >= 1):
         # freight "at actual" is a normal term and they will not put a number on it: compare on
@@ -565,6 +574,79 @@ _Q = {
     "valid_until": "ye rate abhi bhi valid hai? kab tak?",
     "advance_pct": "kitna advance chahiye (kitne percent)?",
 }
+
+
+_NUM_TOKENS = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def _band_for(state: State, th: Thread, svc: Services, item: Item):
+    """The fair-price band for this item: owner's history, the other suppliers' quotes this run, and
+    (when those are thin) the dated public market mid-points of the same unit."""
+    from molbhav.match.band import build_band, ex_gst, to_item_unit
+
+    w = svc.world
+    current = []
+    for t in state.threads.values():
+        q = t.quote
+        if t is th or q is None or q.sku != item.sku or q.rate is None or not q.rate_unit:
+            continue
+        v = to_item_unit(float(q.rate), q.rate_unit, item)
+        if v:
+            current.append((f"quote:{t.supplier_id}", ex_gst(v, q.gst_included, q.gst_rate, item)))
+    band = build_band(item, w.history, current)
+    if band is None:
+        try:
+            from molbhav.world.market import points
+
+            mk = [(r["id"], (r["low"] + r["high"]) / 2) for r in points(item.sku, "Pune")
+                  if r["read_in_full"] and r["kind"] == "price" and r["unit"] == item.unit and r["gst"] == "ex"
+                  and r["scope"] in ("trade", "retail")]
+        except Exception:  # noqa: BLE001  (no market file: no band)
+            mk = []
+        band = build_band(item, w.history, current + mk)
+    return band
+
+
+def _price_band(state, th, svc, item, line, m):
+    """FS11: a rate outside the fair-price band, a unit mismatch or a 5/6 swap is asked about, in the
+    supplier's language, before any counter or accept. Asked once; if they repeat the rate it stands (flagged)."""
+    from molbhav.match.band import ask as band_ask
+    from molbhav.match.band import check_quote
+
+    band = _band_for(state, th, svc, item)
+    an = check_quote(line, item, band, written=(m.text or m.raw_text or None) and _rate_digits(line, m))
+    if an is None:
+        return None
+    if th.asked.get("price_band"):
+        th.last_rules = [*th.last_rules, "price_band_confirmed"]
+        return None  # asked once: their repeat stands, the owner sees the flag at approval
+    th.asked["price_band"] = 1
+    text = band_ask(an, line, item.name, th.lang)
+    nums = [float(n.replace(",", "")) for n in _NUM_TOKENS.findall(text)]
+    th.band = {"kind": an.kind, "numbers": nums, "text": text, "evidence": an.evidence, "lo": an.band.lo,
+               "hi": an.band.hi, "median": an.band.median, "n": an.band.n, "basis": an.band.basis,
+               "suggested": an.suggested_text}
+    out = _out(state, th, "ask", {"item": item.name, "verbatim": text, "questions": [text],
+                                  "fields": ["price_band"], "written": False}, svc)
+    th.asks += 1
+    th.status = "asked"
+    d = Decision(th.thread_id, "ask", f"price check ({an.kind}): {an.evidence}", ["price_band", an.kind],
+                 [line.quote_line_id])
+    return state, _record(state, th, d), [out]
+
+
+def _rate_digits(line, m) -> str | None:
+    """The rate as written in the message (for the 5/6 swap test), if it can be found there."""
+    txt = m.text or m.raw_text or ""
+    dev = "०१२३४५६७८९"
+    for tok in re.findall(r"[0-9०-९][0-9०-९,]*(?:\.[0-9०-९]+)?", txt):
+        v = tok.translate(str.maketrans(dev, "0123456789")).replace(",", "")
+        try:
+            if abs(float(v) - float(line.rate)) < 0.01:
+                return tok
+        except ValueError:
+            pass
+    return None
 
 
 def _question(h: RuleHit) -> str:
