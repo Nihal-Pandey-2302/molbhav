@@ -6,6 +6,7 @@ normal quote falls in. `check_quote(line, item, band)` converts the quote's rate
 a rate far outside the band is an `Anomaly` with the likeliest cause, found by trying what a misreading would give:
   unit_mismatch  the rate read in another unit of the item lands in the band ("58 per tonne" is 58 per kg)
   digit_swap     swapping 5 and 6 (ASCII or Devanagari) lands in the band (handwriting: ५५,८०० read as ६६,८००)
+  unit_missing   the rate came with no unit (a slip lost it): ask "per <unit>?", with the unit that puts it in the band
   out_of_band    nothing explains it: ask, do not decide
 The caller turns an Anomaly into a clarifying question (`ask`) and holds the line instead of negotiating on it.
 """
@@ -36,7 +37,7 @@ class Band:
 
 @dataclass
 class Anomaly:
-    kind: str  # unit_mismatch | digit_swap | out_of_band
+    kind: str  # unit_mismatch | digit_swap | unit_missing | out_of_band
     rate_ex_gst: float  # as quoted, in the item's unit, ex-GST
     band: Band
     suggested: float | None = None  # what the rate would be under the likeliest explanation
@@ -84,8 +85,10 @@ def _swap56(s: str) -> str:
 def check_quote(line: QuoteLine, item: Item, band: Band | None, written: str | None = None) -> Anomaly | None:
     """None when the rate is in the band (or there is no band to judge by). `written` = the rate as it was written in the
     source, for the digit-swap test (default: the number formatted from line.rate)."""
-    if band is None or line.rate is None or not line.rate_unit:
+    if band is None or line.rate is None:
         return None
+    if not line.rate_unit:
+        return _unit_missing(line, item, band)
     v = to_item_unit(float(line.rate), line.rate_unit, item)
     if v is None:
         return None
@@ -118,6 +121,23 @@ def check_quote(line: QuoteLine, item: Item, band: Band | None, written: str | N
     return an if (an.kind != "out_of_band" or not inside) else None  # inside the band and no misreading found: a normal (if high) quote
 
 
+def _unit_missing(line: QuoteLine, item: Item, band: Band) -> Anomaly | None:
+    """A rate with no unit (a slip that says "55,400" and the unit was lost). The units of the item that put it inside the
+    band are the likely reading: one fits -> ask "per <unit>?" with it; none or several -> ask which unit."""
+    fits = []
+    for u in dict.fromkeys([item.unit, *item.to_unit]):
+        v = to_item_unit(float(line.rate), u, item)
+        if v is not None and band.lo <= ex_gst(v, line.gst_included, line.gst_rate, item) <= band.hi:
+            fits.append((u, ex_gst(v, line.gst_included, line.gst_rate, item)))
+    x = ex_gst(float(line.rate), line.gst_included, line.gst_rate, item)
+    an = Anomaly("unit_missing", round(x, 2), band, evidence=f"rate {line.rate:g} has no unit; band is {band.lo:,.2f}-{band.hi:,.2f} per {item.unit} ex-GST ({band.n} points)")  # fmt: skip
+    if len(fits) == 1:
+        u, v = fits[0]
+        an.suggested, an.suggested_unit, an.suggested_text = round(v, 2), u, f"{line.rate:g} per {u}"
+        an.evidence += f"; per {u} it is {v:,.2f} per {item.unit}, inside the band"
+    return an
+
+
 def _near(v: float, band: Band, was_inside: bool) -> bool:
     """A candidate reading explains the quote if it is in the band; for a quote that was inside the band
     already (just 12% or more off the median) it must be much closer to the median than the quote."""
@@ -138,9 +158,26 @@ _ASK_PLAIN = {
 }
 
 
+_ASK_UNIT = {
+    "en": "For {item}: is Rs {rate} per {unit}?",
+    "hinglish": "{item} ka Rs {rate} per {unit} hai na?",
+    "hi": "{item} का Rs {rate} प्रति {unit} है न?",
+    "mr": "{item} चा Rs {rate} प्रति {unit} आहे ना?",
+}
+_ASK_UNIT_WHICH = {
+    "en": "For {item}: is Rs {rate} per {unit}, or per another unit? Please tell me the unit.",
+    "hinglish": "{item} ka Rs {rate} kis unit ka hai? Per {unit} ya kuch aur? Unit bata dijiye.",
+    "hi": "{item} का Rs {rate} किस यूनिट का है? प्रति {unit} या कुछ और? कृपया यूनिट बताइए।",
+    "mr": "{item} चा Rs {rate} कोणत्या युनिटचा आहे? प्रति {unit} की दुसरे? कृपया युनिट सांगा.",
+}
+
+
 def ask(an: Anomaly, line: QuoteLine, item_name: str, lang: str = "en") -> str:
     """The clarifying question to send instead of negotiating. Every number is copied from the line or the band."""
     lang = lang if lang in _ASK else "en"
+    if an.kind == "unit_missing":
+        tbl = _ASK_UNIT if an.suggested_unit else _ASK_UNIT_WHICH
+        return tbl[lang].format(item=item_name, rate=f"{line.rate:g}", unit=an.suggested_unit or an.band.unit)
     q = f"{line.rate:g} per {line.rate_unit}"
     if an.suggested_text:
         return _ASK[lang].format(item=item_name, sug=an.suggested_text, q=q)

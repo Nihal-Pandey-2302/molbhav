@@ -63,3 +63,16 @@ def test_thin_history_uses_the_other_quotes_of_the_same_request():
     assert build_band(thin, HIST) is None
     b = build_band(thin, HIST, current=[("quote:S1", 57000), ("quote:S2", 56500), ("quote:S3", 58200)])
     assert b.n == 3 and b.basis == ["quote:S1", "quote:S2", "quote:S3"]
+
+
+def test_unit_missing_suggests_the_unit_that_fits_the_band(band):
+    an = check_quote(line(band.median, None), TMT, band)
+    assert an and an.kind == "unit_missing" and an.suggested_unit == TMT.unit
+    txt = ask(an, line(band.median, None), TMT.name, "hinglish")
+    assert f"{band.median:g}" in txt and TMT.unit in txt and "None" not in txt
+
+
+def test_unit_missing_with_no_fitting_unit_asks_which(band):
+    an = check_quote(line(7, None), TMT, band)
+    assert an and an.kind == "unit_missing" and an.suggested_unit is None
+    assert "None" not in ask(an, line(7, None), TMT.name, "en")
