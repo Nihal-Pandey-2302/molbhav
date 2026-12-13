@@ -110,7 +110,7 @@ def numbers(session: Path = SESSION) -> tuple[dict, dict]:
     put("load_turn_p50", m[1] if m else None, p)
     put("load_turn_p95", m[2] if m else None, p)
     if m:
-        n["load_config"] = (f"the final config, arm {final_arm()}" if arm is not None
+        n["load_config"] = (f"the final config, FW30 arm {final_arm()}" if arm is not None
                             else "frontier reader, before the cascade; 13 Dec")
     # world FW26: the problem slide's market check and landed example
     m = D.market()

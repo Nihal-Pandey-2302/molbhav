@@ -47,7 +47,7 @@ What was measured for the finals build, each figure read from the file named in 
 | Item matching among near-identical catalogue items (one size against another), top-1 | 46% → 97%, before and after the size and name check in code | development | [`bench/results/wide-match-2026-12-13-before/results.json`](bench/results/wide-match-2026-12-13-before/results.json) + [`bench/results/wide-match-2026-12-13-after3/results.json`](bench/results/wide-match-2026-12-13-after3/results.json) |
 | Reading quotes: SIE's own reading first, the frontier model only when a check on SIE's reading fails | 58% of quotes read by SIE alone; 64% fewer frontier-model tokens | development | [`bench/results/cascade-eval-2026-12-13/SUMMARY.md`](bench/results/cascade-eval-2026-12-13/SUMMARY.md) |
 | Malformed, hostile and injection inputs (fuzz set) | 90 of 90 with no crash, leak or unsupported claim; 0 of 7 injections obeyed | development | [`bench/results/fa9-fuzz/SUMMARY.md`](bench/results/fa9-fuzz/SUMMARY.md) |
-| Five negotiations at once on one laptop | 5 of 5 finished; reply p50 6.9 s, p95 11.66 s (frontier reader, before the cascade; 13 Dec) | development | [`bench/results/fa15-load5/SUMMARY.md`](bench/results/fa15-load5/SUMMARY.md) |
+| Five negotiations at once on one laptop | 5 of 5 finished; reply p50 9.18 s, p95 22.58 s (the final config, FW30 arm final) | development | [`world/results/fw30-2026-12-14/SUMMARY.md`](world/results/fw30-2026-12-14/SUMMARY.md) |
 
 **held-back**: sets eval wrote that nobody tuned against; **development**: sets the work was built and checked on.
 

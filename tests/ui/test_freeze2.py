@@ -45,7 +45,7 @@ def test_fw30_arm_section(tmp_path, monkeypatch):
     monkeypatch.setenv("MOLBHAV_FINAL_ARM", "cand-real")
     n, src = deck_draft.numbers(session=tmp_path / "none")
     assert (n["load_sessions"], n["load_turn_p50"], n["load_turn_p95"]) == ("5 of 5", "4.1", "7.2")
-    assert n["load_config"] == "the final config, arm cand-real" and src["load_turn_p50"].endswith("SUMMARY.md")
+    assert n["load_config"] == "the final config, FW30 arm cand-real" and src["load_turn_p50"].endswith("SUMMARY.md")
     monkeypatch.setenv("MOLBHAV_FINAL_ARM", "missing")
     assert deck_draft.fw30_arm() is None
     n, src = deck_draft.numbers(session=tmp_path / "none")

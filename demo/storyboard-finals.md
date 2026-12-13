@@ -41,8 +41,9 @@ How to read the table:
 
 - Times are from pressing Ask.
 - "Stalls" means nothing new on screen for 20 s; the 20 s rule comes from the runbook's fallbacks table.
-- Turn times are the launch config's FW30 arm `final`, in `world/results/fw30-2026-12-14/SUMMARY.md`. Until that arm
-  lands, the nearest arm is cand-real: p50 5.53 s, p95 14.2 s (it ran with combined_read on).
+- Turn times: the launch config's FW30 arm `final` (`world/results/fw30-2026-12-14/SUMMARY.md`, 5 sessions at once,
+  one run) has p50 9.18 s, p95 22.58 s, max 25.66 s. So about one turn in twenty passes the 20 s mark: keep talking
+  over the SIE pane up to 40 s before pressing R. FH35's single-session timings replace these for the live flow.
 
 | Time | Screen | What happens · what is said | File behind any number | If it stalls |
 |---|---|---|---|---|
