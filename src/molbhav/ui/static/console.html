@@ -49,6 +49,7 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--li
    <div><label>Maximum advance %</label><input id="l-adv" type="number" step="any" style="width:100%"></div></div></div>
  </div>
  <h2>Suppliers Molbhav will ask <span class="meta">(tick who to ask; choose who answers: the simulator or you)</span></h2>
+ <div id="castbar" style="display:none;margin:.3rem 0 .7rem"><button class="sec" id="castbtn">Use the demo cast: five suppliers, one behaviour each</button> <span class="meta" id="castmsg"></span></div>
  <div class="scards" id="sups"></div>
  <div style="margin:1.2rem 0"><button class="pri" id="startbtn" disabled>Start negotiating</button> <span class="meta" id="startmsg">Understand your request first.</span></div>
 </section>
@@ -66,12 +67,12 @@ const $=(s)=>document.querySelector(s);
 function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())e.append(c instanceof Node?c:document.createTextNode(c??''));return e}
 const api=(p,b)=>fetch(p,b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.json());
 const inr=(x)=>'₹'+Number(x).toLocaleString('en-IN',{maximumFractionDigits:0});
-let CFG=null,RUN=null,PARSED=null,timer=null,SINCE=0,EV=[];
+let CFG=null,RUN=null,PARSED=null,timer=null,SINCE=0,EV=[],CAST=false;
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
 function show(s){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id==='screen-'+s));
  if(s==='neg')loadRuns();if(s==='pur')loadPur();if(s==='set')loadSet()}
 async function init(){CFG=await api('/api/console/config');const sel=$('#f-item');for(const i of CFG.catalogue)sel.append(el('option',{value:i.sku},i.name));
- owner();examples();suppliers();if(CFG.voice)$('#micbtn').style.display='';
+ owner();examples();suppliers();if(CFG.cast){$('#castbar').style.display='';$('#castbtn').onclick=useCast}if(CFG.voice)$('#micbtn').style.display='';
  const q=new URLSearchParams(location.search);if(q.get('run')){RUN=q.get('run');show('neg')}}
 function owner(){const b=CFG.buyer,o=$('#owner');const n=CFG.limits.length;
  const rec=CFG.recent.length?CFG.recent.map(r=>r.date+' · '+r.supplier+' · '+inr(r.total)).join('   |   '):'No purchases yet';
@@ -87,7 +88,10 @@ function fill(p){$('#parsed').style.display='block';const f=p.fields;$('#parser'
  $('#questions').replaceChildren(...p.questions.map(x=>el('div',{class:'q'},'? '+x)));limits();stock();$('#startbtn').disabled=false;$('#startmsg').textContent=p.questions.length?'Answer the questions above, then start.':'';}
 $('#f-item').onchange=()=>{limits();stock()};
 function limits(){const sku=$('#f-item').value;const l=CFG.limits.find(x=>x.sku===sku)||{};$('#l-target').value=l.target??'';$('#l-walk').value=l.walk_away??'';$('#l-adv').value=CFG.buyer.max_advance_pct??''}
-function stock(){const sku=$('#f-item').value,sellers=(CFG.sellers||{})[sku];if(!sellers)return;let n=0;
+function useCast(){CAST=true;const m=CFG.cast.members;for(const s of CFG.suppliers){const ck=$('#c-'+s.supplier_id),card=$('#card-'+s.supplier_id),on=s.supplier_id in m;
+  ck.checked=on;card.classList.toggle('on',on);let n=card.querySelector('.shows');if(!n){n=el('div',{class:'meta shows'});card.append(n)}n.textContent=on?'In this demo: '+m[s.supplier_id]:''}
+ $('#castmsg').textContent='Demo cast selected ('+Object.keys(m).length+' suppliers).'}
+function stock(){if(CAST)return;const sku=$('#f-item').value,sellers=(CFG.sellers||{})[sku];if(!sellers)return;let n=0;
  for(const s of CFG.suppliers){const ck=$('#c-'+s.supplier_id),card=$('#card-'+s.supplier_id),ok=sellers.includes(s.supplier_id);
   ck.disabled=!ok;ck.checked=ok&&n<3;if(ok&&n<3)n++;card.classList.toggle('on',ck.checked);card.classList.toggle('off',!ok);
   let note=card.querySelector('.stock');if(!note){note=el('div',{class:'meta stock'});card.append(note)}note.textContent=ok?'':'Does not stock this item'}}
@@ -100,7 +104,7 @@ $('#startbtn').onclick=async()=>{const sups={};for(const s of CFG.suppliers)if($
  if(!Object.keys(sups).length){$('#startmsg').textContent='Tick at least one supplier.';return}
  const sku=$('#f-item').value,item=CFG.catalogue.find(i=>i.sku===sku);
  const req={text:$('#reqtext').value,item:{sku,name:item.name},qty:+$('#f-qty').value||null,unit:$('#f-unit').value,need_by:$('#f-need').value||null,site:$('#f-site').value,
-  limits:{target:+$('#l-target').value||null,walk_away:+$('#l-walk').value||null},suppliers:sups,settings:await api('/api/console/settings')};
+  limits:{target:+$('#l-target').value||null,walk_away:+$('#l-walk').value||null},suppliers:sups,settings:{...(await api('/api/console/settings')),...(CAST?CFG.cast.request.settings:{})}};
  const r=await api('/api/console/start',req);$('#startmsg').textContent='Started '+r.run_id+' · worker: '+r.worker;RUN=r.run_id;show('neg')};
 // ---- voice request (button is shown only when sie's owner_voice.transcribe is importable)
 let rec=null,chunks=[];
@@ -130,7 +134,7 @@ async function poll(){if(!RUN)return;const s=await api('/api/console/session?run
   $('#qbox').replaceChildren(...qs.map(x=>el('div',{class:'card'},el('b',{},'Molbhav needs you: '),x.text,el('div',{style:'margin-top:.4rem'},...(x.options.length?x.options:['OK']).map(o=>el('button',{class:'sec',style:'margin-right:.4rem',onclick:async()=>{await api('/api/console/answer',{run:RUN,id:x.id,answer:o});poll()}},o))))))}
  else{$('#qbox').replaceChildren()}
  const f=await api('/api/console/sie?run='+encodeURIComponent(RUN));$('#siesrc').textContent=f.source?('from '+f.source+' · '+f.calls+' calls'):'no SIE usage log for this run';
- $('#sielist').replaceChildren(...f.feed.map(x=>el('div',{class:'row'},el('span',{class:'m'},x.model||'?'),' · ',x.call||'',' · ',x.latency_s!=null?x.latency_s+' s':'',x.serverless?' · Serverless':' · local')))}
+ $('#sielist').replaceChildren(...f.feed.map(x=>el('div',{class:'row'},el('b',{},x.step||x.call||''),' · ',el('span',{class:'m'},x.served_model||x.model||'?'),' · ',x.cached?'from cache':(x.latency_s!=null?x.latency_s+' s':''),x.serverless?' · Serverless':' · local')))}
 $('#stopbtn').onclick=async()=>{await api('/api/console/stop',{run:RUN});poll()};
 // ---- purchases
 async function loadPur(){const p=await api('/api/console/purchases');$('#pursrc').textContent='Source: '+p.source;$('#pursum').textContent=p.orders.length+' orders, total '+inr(p.total);

@@ -64,6 +64,15 @@ def sellers_by_sku(skus: list[str]) -> dict[str, list[str]]:
     return {k: list(sellers_of(k)) for k in skus}
 
 
+def demo_cast(world: Path = ROOT / "world") -> dict | None:
+    """World's finals cast (five suppliers, one behaviour each) and the request that starts it, if present."""
+    c, r = _load(world / "cast" / "finals.json", None), _load(world / "cast" / "finals_request.json", None)
+    if not c or not r:
+        return None
+    return {"name": c.get("cast"), "sku": c.get("sku"), "request": r,
+            "members": {sid: m.get("shows", "") for sid, m in (c.get("members") or {}).items()}}
+
+
 def config(world: Path = ROOT / "world") -> dict:
     buyer = _load(world / "buyer.json", {})
     cat = _load(world / "catalogue.json", [])
@@ -76,6 +85,7 @@ def config(world: Path = ROOT / "world") -> dict:
             "suppliers": [{k: s.get(k) for k in ("supplier_id", "name", "lang", "city", "past_orders",
                                                  "on_time_rate")} for s in sup],
             "sellers": sellers_by_sku([i["sku"] for i in cat]),
+            "cast": demo_cast(world),
             "settings": get_settings(), "examples": EXAMPLES, "voice": voice_available(),
             "recent": [{"date": o["date"], "supplier": o["supplier"], "lines": o["lines"], "total": o["total"]}
                        for o in purchases(world)["orders"][:3]]}
@@ -237,10 +247,18 @@ def sie_feed(run_id: str, run_dir: Path | None = None, limit: int = 60) -> dict:
     paths = [live_root() / run_id / "sie_usage.jsonl"] + ([run_dir / "sie_usage.jsonl"] if run_dir else [])
     for p in paths:
         if p.exists():
-            rows = [json.loads(x) for x in p.read_text().splitlines() if x.strip()]
-            feed = [{"ts": r.get("ts"), "call": r.get("call"), "model": r.get("model"),
-                     "latency_s": r.get("latency_s"), "serverless": bool(r.get("serverless")),
-                     "step": r.get("step") or r.get("tag") or ""} for r in rows][-limit:]
+            rows = []
+            for x in p.read_text().splitlines():
+                try:
+                    rows.append(json.loads(x))
+                except json.JSONDecodeError:  # a half-written last line
+                    continue
+            fmod = _agent_module("molbhav.sie.feed")
+            shape = fmod.row if fmod is not None and hasattr(fmod, "row") else (
+                lambda r: {"ts": r.get("ts"), "kind": r.get("call"), "model": r.get("model"), "step": r.get("call"),
+                           "latency_s": r.get("latency_s"), "serverless": bool(r.get("serverless")),
+                           "cached": bool(r.get("cached")), "served_model": r.get("model")})
+            feed = [shape(r) | {"call": r.get("call")} for r in rows][-limit:]
             return {"source": _short(p), "calls": len(rows), "feed": list(reversed(feed))}
     return {"source": None, "calls": 0, "feed": []}
 
