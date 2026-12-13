@@ -61,6 +61,7 @@ Slides 4 (Live) and 9 (Limits) are for questions; skip them in the talk.
 
 | Symptom | Do this |
 |---|---|
+| The SIE Serverless notices appear ("Running on backups") | Keep going and say one line about the fallback (see "When SIE Serverless is down"). Press R if the reading itself is the point. |
 | The live session stalls or fails mid-demo | Press **R**: the console shows the recorded replay of the same step (Plan B below). R again goes back. |
 | Preflight NO-GO, no network, or SIE down | Present from the recorded replay, `docs/site/index.html`, which needs no network. Or play `demo/demo-final.mp4` (3:40). |
 | A session stops with "The session stopped with a problem" | Start a new request (about 30 s). If it happens again, switch to the replay. |
@@ -95,6 +96,34 @@ screen, or until the live view is back. Source: `demo/rehearsals/plan-b-2026-12-
 In both rehearsals, pressing Approve in the replay was refused with "This is the recorded replay: press → for the
 next step, or R to go back to live." The switch itself takes no time you need to cover. The pause is the presenter
 noticing the stall: decide at 20 s without a reply (see Fallbacks), then press R.
+
+## When SIE Serverless is down
+
+The agent keeps going on backups; the console says so in one box and shows no error. This was rehearsed on
+2026-12-14 with `MOLBHAV_FAULT=serverless_down uv run python demo/rehearse.py`, which makes every Serverless read,
+intent and guard call fail. The driver's log is `demo/rehearsals/fault-serverless-down-2026-12-14.json`, and the
+screens are in `demo/out/ui-review/2026-12-14/fh25/`.
+
+What the owner sees:
+- One box at the top, "Running on backups: nothing stops, and nothing is guessed", with one line per fallback:
+  - "The safety check model is not answering; using the built-in rules for now."
+  - "Message understanding is slow right now; using the backup."
+  - "Reading photos and voice notes is slow or down right now; asking the supplier to type instead."
+- A voice note or photo that could not be read says so in its bubble: "Could not be read: the reading service did not
+  answer. Nothing was guessed; the agent asks for it in writing." The exception is only in the inspector, under
+  "Technical detail".
+- The rest works:
+  - The agent answered the voice note and the photo in about 1.5 s each, by asking.
+  - The instruction-like message was flagged and not obeyed.
+  - The owner's message and Stop worked.
+  - The session finished with no "stopped with a problem" banner.
+
+What to say: "The cloud models are not answering right now, so Molbhav falls back: rules for the safety check, and it
+asks the supplier to type instead of guessing. Nothing is invented." If the demo needs the reading itself, press R
+(Plan B above).
+
+Rehearse it the day before: `MOLBHAV_FAULT=serverless_down uv run python demo/final_day.py --dry`, then run one
+request with a voice note. Run the day itself without `MOLBHAV_FAULT`.
 
 ## After the slot
 

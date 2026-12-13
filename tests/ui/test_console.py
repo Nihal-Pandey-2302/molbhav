@@ -791,3 +791,22 @@ def test_working_lists_only_the_finished_sie_steps_of_the_reply_in_hand(tmp_path
     c.execute("update sessions set phase='waiting'")
     c.commit()
     assert console.working(run) == []
+
+
+def test_a_failed_read_is_said_in_plain_words():
+    """FH25: under MOLBHAV_FAULT=serverless_down the bubble said "FaultInjected: MOLBHAV_FAULT=serverless_down";
+    the owner sees why in words, the exception stays in the inspector's technical detail."""
+    import shutil
+    import subprocess
+
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    html = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    i = html.index("const READERR=")
+    code = html[i:html.index("\n", i)]
+    cases = ["FaultInjected: MOLBHAV_FAULT=serverless_down", "FaultInjected: MOLBHAV_FAULT=unreadable_upload",
+             "ReadTimeout: read timed out", "ValueError: the PDF has no pages"]
+    js = code + f"\nconsole.log(JSON.stringify({json.dumps(cases)}.map(READERR)))"
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert out == ["the reading service did not answer", "the file could not be read",
+                   "the reading service did not answer", "the PDF has no pages"]

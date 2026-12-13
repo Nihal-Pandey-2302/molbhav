@@ -394,7 +394,7 @@ function render(v,openQs){OPENQS=openQs;
  if(sm&&!needs.some(n=>n.classList.contains('needs'))){if((sm.lines||[]).length)needs.push(el('div',{class:'card summary'},el('div',{class:'eyebrow'},'What happened'),el('ul',{},...sm.lines.map(x=>el('li',{},x)))));
   else if((sm.items||[]).length)needs.push(el('div',{class:'card summary'},el('div',{class:'eyebrow'},'What happened'),...sm.items.map(it=>el('div',{class:'sumitem'},el('div',{style:'display:flex;gap:var(--s3);align-items:baseline;flex-wrap:wrap'},el('b',{},it.item),doc(it.document)),el('ul',{},...(it.lines||[]).map(x=>el('li',{},x)))))))}
  const live=SESSION&&['starting','running','waiting_supplier','waiting_owner'].includes(SESSION.status);
- const notes=(v.notices||[]).map(n=>el('div',{class:'banner info',role:'status'},'! ',el('div',{},el('b',{},n.text),live?null:el('span',{class:'small muted',style:'margin-left:8px'},'(during this run)'))));
+ const nl=v.notices||[];const notes=nl.length?[el('div',{class:'banner info notices',role:'status'},'! ',el('div',{},nl.length>1?el('div',{class:'small muted'},'Running on backups'+(live?'':' during this run')+': nothing stops, and nothing is guessed'):null,...nl.map(n=>el('div',{},el('b',{},n.text),live||nl.length>1?null:el('span',{class:'small muted',style:'margin-left:8px'},'(during this run)')))))]:[];
  $('#needs').replaceChildren(...notes,...needs);
  // phones: the decision stays under the thumb while the owner scrolls the offers and the chat
  document.getElementById('pobar')?.remove();document.body.classList.toggle('haspo',!!(po&&!STATIC&&!dead()));
@@ -432,6 +432,7 @@ function render(v,openQs){OPENQS=openQs;
 // own usage log, via /api/console/session `working`), under a quiet progress line. Only finished steps are listed.
 const STEPW={read:{voice:'Listened to the voice note',photo:'Read the photo',pdf:'Read the PDF'},intent:'Understood the reply',extract:'Took out price and terms',match:'Matched the item to your catalogue',guard:'Checked our reply before sending'};
 const NOWW={reading:'Reading their reply',deciding:'Deciding in code, inside your limits',drafting:'Writing our reply',sending:'Sending'};
+const READERR=(e)=>/unreadable_upload/.test(e||'')?'the file could not be read':/FaultInjected|serverless_down|Timeout|ConnectionError|Connection|HTTP 5\d\d|unavailable|refused/i.test(e||'')?'the reading service did not answer':String(e||'').replace(/^[A-Za-z]+(Error|Exception|Injected):\s*/,'');
 const isoT=(t)=>new Date(String(t||'').replace(/([+-]\d\d)(\d\d)$/,'$1:$2'));
 function workRow(w){const secs=Math.max(0,Math.round((Date.now()-isoT(w.started))/1000));
  return el('div',{class:'work',role:'status','aria-live':'polite'},el('div',{class:'wh'},el('span',{class:'dot live'}),'Working on '+SUPN(w.supplier_id)+'’s reply',isFinite(secs)?el('span',{class:'small muted num'},secs+' s'):null),
@@ -522,7 +523,7 @@ function inspect(m){const us=m.direction==='out';const pm=(VIEW.per_msg||{})[m.m
   el('section',{},el('h3',{},el('span',{class:'sie'},'Guard'),MODELN(m.guard_model)||'guard model'),kv([['Verdict',m.guard_verdict==='pass'?'✓ passed: safe to send':m.guard_verdict?'✕ '+m.guard_verdict:'not checked'],['Score',m.guard_score!=null?Number(m.guard_score).toFixed(3):null]])),
   el('section',{},el('h3',{},'Claims in the message (checked in code, not by a model)'),(m.claims||[]).length?el('ul',{},...m.claims.map(c=>el('li',{},(c.supported?'✓ ':'✕ ')+c.text+(c.kind?' · '+c.kind.replace(/_/g,' '):'')))):el('p',{class:'small muted'},'No figures or claims to check.')))}
  if(m.raw_path&&mediaUrl(m)){const u=mediaUrl(m);secs.push(el('section',{},el('h3',{},'What the supplier sent'),m.kind==='photo'?el('img',{src:u,alt:'',style:'max-width:100%;border-radius:8px'}):m.kind==='voice'?el('audio',{controls:'',src:u}):el('a',{href:u,target:'_blank'},'Open the PDF')))}
- if(m.kind!=='text')secs.push(el('section',{},el('h3',{},el('span',{class:'sie'},'Read'),READBY(m)),m.read_error?el('p',{class:'banner blocked'},'✕ Could not be read: '+m.read_error):el('pre',{lang:{hi:'hi',mr:'mr'}[m.lang]||null},m.text||'(nothing read)'),
+ if(m.kind!=='text')secs.push(el('section',{},el('h3',{},el('span',{class:'sie'},'Read'),READBY(m)),m.read_error?el('div',{class:'banner blocked'},'✕ ',el('div',{},'Could not be read: '+READERR(m.read_error)+'. Nothing was guessed; the agent asks for it in writing.',el('div',{class:'small muted',style:'margin-top:4px'},'Technical detail: '+String(m.read_error).slice(0,200)))):el('pre',{lang:{hi:'hi',mr:'mr'}[m.lang]||null},m.text||'(nothing read)'),
   kv([['Language',lang(m.lang)],['Confidence',m.read_confidence!=null?Number(m.read_confidence).toFixed(2):null],['Seconds',pm.timings&&pm.timings.read!=null?(pm.timings.read<0.05?'under 0.1 s · remembered from an earlier read of the same file':pm.timings.read.toFixed(1)+' s'):null]])));
  if(m.intent)secs.push(el('section',{},el('h3',{},el('span',{class:'sie'},'Intent'),m.intent_model?MODELN(m.intent_model):(((SIEF&&SIEF.summary)||[]).map(x=>x.model).filter(x=>/gemma|gliclass/i.test(x||'')).map(MODELN).join(' or ')||'GLiClass multilang ultra')),(pm.sie&&pm.sie.intent_scores)?bars(Object.entries(pm.sie.intent_scores).sort((a,b)=>b[1]-a[1])):bars([[m.intent,m.intent_score??0]]),
   pm.sie&&pm.sie.intent_scores?null:el('p',{class:'small muted'},'Only the top label and its score were stored for this message.')));
@@ -574,7 +575,7 @@ function bubble(m){const us=m.direction==='out';const b=el('div',{class:'bubble 
   if(m.kind==='pdf')b.append(el('div',{class:'attach'},el('a',{href:u,target:'_blank',class:'badge red'},'PDF quotation')))}
  const showText=!(m.raw_path&&m.kind!=='text');if(showText||us)b.append(el('div',{},m.text||m.raw_text||''));
  if(!us&&m.kind!=='text'){const r=el('div',{class:'reading'});
-  if(m.read_error)r.append(el('div',{},'Could not be read: '+m.read_error+'. Nothing was guessed; the agent asks for it in writing.'));
+  if(m.read_error)r.append(el('div',{},'Could not be read: '+READERR(m.read_error)+'. Nothing was guessed; the agent asks for it in writing.'));
   else{r.append(el('div',{},sp('Read by SIE · '+READBY(m),m)));if(m.text)r.append(el('div',{style:'margin-top:4px;white-space:pre-wrap'},m.text))}
   b.append(r)}
  const tf=(m.typed_fields||[])[0];
