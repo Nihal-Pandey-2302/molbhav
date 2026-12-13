@@ -202,14 +202,20 @@ def classify(case: dict, ans: dict) -> str:
     return "wrong_number" if figures else "wrong"
 
 
-def run(out: Path, limit: int | None = None) -> Path:
+def run(out: Path, limit: int | None = None, which: str = "first") -> Path:
     os.environ["MOLBHAV_WORLD"] = "wide"
     os.environ.setdefault("MOLBHAV_SIE_MODE", "live")
     from molbhav.sie import memory, memory_answer
     from molbhav.ui import console
 
     out.mkdir(parents=True, exist_ok=True)
-    qs = questions()[:limit] if limit else questions()
+    if which == "final":
+        from molbhav.eval import ask_final
+
+        allq = ask_final.questions()
+    else:
+        allq = questions()
+    qs = allq[:limit] if limit else allq
     recs = console._purchase_records(WIDE)
     idx = memory.MemoryIndex(out / "memory-index")
     idx.add([memory.MemoryRecord(**r) for r in recs])
