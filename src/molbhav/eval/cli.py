@@ -359,6 +359,13 @@ def _owner_heldback(a) -> int:
     return 0
 
 
+def _fa36_heldback(a) -> int:
+    from molbhav.eval import fa36_heldback
+
+    print(fa36_heldback.build() if a.action == "build" else fa36_heldback.run(Path(a.out)))
+    return 0
+
+
 def _ask_measure(a) -> int:
     from molbhav.eval import ask_measure
 
@@ -518,6 +525,12 @@ def register(sub) -> None:
     am.add_argument("--limit", type=int)
     am.add_argument("--set", choices=["first", "final", "last"], default="first")
     am.set_defaults(func=_ask_measure)
+    fh = s.add_parser(
+        "fa36-heldback", help="25 held-back supplier replies through agent's FA36 runner"
+    )
+    fh.add_argument("action", choices=["build", "run"])
+    fh.add_argument("--out", default="")
+    fh.set_defaults(func=_fa36_heldback)
     oh = s.add_parser("owner-heldback", help="owner New-request inputs, held-back set of 30")
     oh.add_argument("--out", required=True)
     oh.set_defaults(func=_owner_heldback)
