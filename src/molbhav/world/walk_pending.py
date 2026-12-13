@@ -138,8 +138,8 @@ def one(api: Api, live: Path, engine: str, lang: str, sid: str = "S01", answer: 
             def second():
                 c = _db(live, run)
                 try:
-                    rows = c.execute("select ref from events where kind='approval_needed' order by id").fetchall()
-                    return rows[-1]["ref"] if len(rows) > 1 else None
+                    rows = c.execute("select ref from events where kind='approval_needed' and supplier_id=? order by id", (sid,)).fetchall()
+                    return rows[-1]["ref"] if len(rows) > 1 else None  # a new order for the scripted supplier, not the other's
                 finally:
                     c.close()
             ref2 = _wait(second, 60 if answer == "accept" else 20)
