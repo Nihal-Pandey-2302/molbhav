@@ -184,6 +184,9 @@ def extract(msg: InboundMessage, client: Sie | None = None) -> list[QuoteLine]:
             _apply(ql, e, text, msg)
         _terms(ql, text, lo if len(items) > 1 else 0, hi if len(items) > 1 else len(text), msg)
         lines.append(ql)
+    from molbhav.intake import evidence
+
+    evidence.attach(lines, msg)  # the cached layout only: no model call, no added turn time
     return lines
 
 

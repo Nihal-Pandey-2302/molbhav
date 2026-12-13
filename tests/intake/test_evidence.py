@@ -1,0 +1,38 @@
+from molbhav.contracts import InboundMessage, QuoteLine
+from molbhav.intake import evidence as ev
+
+TEXT = "Rate 55,800 per MT freight included"
+
+
+def _lines(start, end):
+    ql = QuoteLine("q", "S1", "x")
+    ql.spans["rate"] = {"msg_id": "m", "start": start, "end": end, "text": TEXT[start:end]}
+    return [ql]
+
+
+def test_voice_word_times():
+    words = [{"w": w, "s": i * 0.5, "e": i * 0.5 + 0.4} for i, w in enumerate(TEXT.split())]
+    lay = {"kind": "voice", "words": words}
+    e = ev.locate(TEXT, lay, "voice", 5, 11)
+    assert (e["start_s"], e["end_s"], e["words"]) == (0.5, 0.9, ["55,800"])
+
+
+def test_photo_block_matched_by_digits_despite_ocr_noise():
+    lay = {"kind": "photo", "blocks": [
+        {"text": "Bharat Steel", "page": 1, "box": [0.1, 0.1, 0.5, 0.15]},
+        {"text": "TMT FeS00D Rs 55,800 per MT", "page": 1, "box": [0.1, 0.3, 0.9, 0.4]}]}
+    e = ev.locate(TEXT, lay, "photo", 5, 11)
+    assert e["box"] == [0.1, 0.3, 0.9, 0.4] and e["granularity"] == "block"
+
+
+def test_photo_without_a_matching_block_is_a_marked_estimate():
+    lay = {"kind": "photo", "blocks": [{"text": "xx", "page": 1, "box": [0.1, 0.2, 0.9, 0.8]}]}
+    e = ev.locate("a\nRate 55,800", lay, "photo", 7, 13)
+    assert e["approximate"] and e["granularity"] == "line-estimate" and e["line"] == 2
+
+
+def test_attach_text_and_no_layout(tmp_path):
+    msg = InboundMessage("m", "t", "S1", "x", "text", raw_text=TEXT)
+    lines = _lines(5, 11)
+    ev.attach(lines, msg)
+    assert lines[0].spans["rate"]["evidence"] == {"carrier": "text", "start": 5, "end": 11}

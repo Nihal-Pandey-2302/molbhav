@@ -205,6 +205,7 @@ def read_ex(
         msg.lang = detect(msg.text or "", lang_hint)
         if hit["source"] != "pdf":
             flags = flag_numbers(msg.text or "", hit["source"], msg.read_confidence)
+        _prefetch_evidence(msg, s, lang_hint)
         return msg, flags
     if _strict() and not _live_read_allowed(path):
         raise ReadCacheMiss(
@@ -276,7 +277,18 @@ def read_ex(
     )
     if source != "pdf":  # a born-digital PDF's digits are the sender's own
         flags = flag_numbers(msg.text or "", source, msg.read_confidence)
+    _prefetch_evidence(msg, s, lang_hint)
     return msg, flags
+
+
+def _prefetch_evidence(msg, client, lang_hint) -> None:
+    """Live mode: fetch the evidence layout (Whisper word times, docling blocks) in the background."""
+    from molbhav.sie import serverless as sl
+
+    if sl.live_mode() and os.environ.get("MOLBHAV_EVIDENCE", "on") != "off":
+        from molbhav.intake import evidence
+
+        evidence.prefetch(msg, client, lang_hint)
 
 
 def read(

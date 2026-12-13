@@ -27,10 +27,9 @@ def extract_quotes(
     index: AliasIndex | None = None,
 ) -> list[QuoteLine]:
     lines = extract_rules(msg, catalogue, index)
-    if any(q.rate is not None for q in lines):
-        return lines
-    if _latin_share(msg.text or "") > 0.8:
-        ner = extract_ner(msg, client)
-        if ner:
-            return ner
+    if not any(q.rate is not None for q in lines) and _latin_share(msg.text or "") > 0.8:
+        lines = extract_ner(msg, client) or lines
+    from molbhav.intake import evidence
+
+    evidence.attach(lines, msg)  # FS16: cached layout only (no model call); live reads prefetch it
     return lines
