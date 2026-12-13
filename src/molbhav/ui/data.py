@@ -109,12 +109,15 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
               "gst_rate", "freight", "freight_amount", "loading_amount", "advance_pct", "credit_days",
               "delivery_date", "valid_until", "extracted_by", "match_margin")
     fields_by_msg: dict[str, list[dict]] = {}
+    filled = _filled_by_rules(c)
     for q, _tid in quotes:
         mid = next((sp["msg_id"] for sp in _spans(q)), None)
         if mid is None:
             mid = q["quote_line_id"].rsplit("-q", 1)[0]
         fields_by_msg.setdefault(mid, []).append(
-            {k: q.get(k) for k in FIELDS} | {"unverified": (q.get("spans") or {}).get("_unverified", [])})
+            {k: q.get(k) for k in FIELDS} | {"unverified": (q.get("spans") or {}).get("_unverified", []),
+                                               "filled_by_rules": q.get("filled_by_rules")
+                                               or filled.get(q["quote_line_id"], [])})
     dropped_by_msg: dict[str, list[str]] = {}
     read_errors: dict[str, str] = {}
     for r in _rows(c, "audit", run_id):
@@ -194,6 +197,24 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
            "audit": audit, "blocked": blocked, "decisions": decisions,
            "sie": sie_activity(msgs, quotes, run_dir), "per_msg": per_message(audit)}
     out["story"] = story(out, req, buyer, catalogue, run_dir)
+    return out
+
+
+def _filled_by_rules(c: sqlite3.Connection) -> dict[str, list[dict]]:
+    """A live session's `quote` events say which fields sie's rules reader restored after the model left them
+    out (agent's fill_missing). The store's quote table doesn't keep that, so it is read from the events."""
+    try:
+        rows = c.execute("select body from events where kind='quote'").fetchall()
+    except sqlite3.OperationalError:  # a recorded run without an events table
+        return {}
+    out: dict[str, list[dict]] = {}
+    for (b,) in rows:
+        try:
+            q = json.loads(b)
+        except (TypeError, json.JSONDecodeError):
+            continue
+        if q.get("filled_by_rules") and q.get("quote_line_id"):
+            out[q["quote_line_id"]] = q["filled_by_rules"]
     return out
 
 
