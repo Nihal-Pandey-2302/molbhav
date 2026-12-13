@@ -421,7 +421,7 @@ def test_a_hold_asks_the_owner_and_tells_the_supplier(tmp_path):
     from molbhav.contracts import Decision, InboundMessage
 
     s = _bare_session(tmp_path, "h1")
-    tid = f"h1-S01"
+    tid = "h1-S01"
     m = InboundMessage("h1-m1", tid, "S01", "t", "text", raw_text="x", text="x")
     d = Decision(tid, "hold", "asked about freight twice without a usable answer: owner decides",
                  ["unknown_field"], [])
