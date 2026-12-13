@@ -314,7 +314,12 @@ class Supplier:
     def _walks_enabled(self) -> bool:
         if self.walkaway is not None:
             return self.walkaway
-        return os.environ.get("MOLBHAV_SIM_WALKAWAY") == "1"
+        return os.environ.get("MOLBHAV_SIM_WALKAWAY") in ("1", "impatient")
+
+    def _walk_after(self) -> int:
+        n = self.params.get("walk_after", 10**6)
+        # test mode for the agent's walk handling: every supplier leaves after its 2nd unmet counter
+        return min(n, 2) if os.environ.get("MOLBHAV_SIM_WALKAWAY") == "impatient" else n
 
     def _step(self, st: _State, text: str) -> None:
         if st.outcome == "walk":  # a supplier who has walked away accepts nothing further
@@ -345,7 +350,7 @@ class Supplier:
             below = self.params.get("walk_if_below")
             if below and c < self.floor * below:
                 st.lowballs += 1
-            if (st.rounds >= self.params.get("walk_after", 10**6)
+            if (st.rounds >= self._walk_after()
                     or (below and st.lowballs >= 2)):
                 st.outcome, st.agreed = "walk", None
                 return

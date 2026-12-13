@@ -84,3 +84,9 @@ def test_accepts_nothing_after_walk():
 
 def test_chatty_has_no_lowball_rule():
     assert "walk_if_below" not in PERSONAS["chatty"]
+
+
+def test_impatient_mode_walks_everyone_after_two(monkeypatch):
+    monkeypatch.setenv("MOLBHAV_SIM_WALKAWAY", "impatient")
+    out, _ = run(mk("chatty"), [FLOOR - 100] * 4)
+    assert out.index("walk") == 2
