@@ -371,4 +371,14 @@ def test_owner_steps_in_writes_actions_for_the_worker(srv):
         assert err in _post(srv + "/api/console/owner_action", {"run": run, **b})["error"]
     acts = _get(srv + f"/api/console/actions?run={run}")["actions"]
     assert [a["kind"] for a in acts] == ["message", "set_limit", "stop_thread"] and acts[0]["consumed"] == 0
-    assert acts[0]["body"]["text"].startswith("Bhai")
+    assert acts[0]["body"]["text"].startswith("Bhai") and acts[0]["result_ok"] is None
+    assert _post(srv + "/api/console/owner_action", {"run": run, "kind": "resume_thread", "supplier": "S10"})["ok"]
+    # the worker's result is {"ok", "text"} (agent store.finish_owner_action); the console splits it for the screen
+    import sqlite3
+    db = sqlite3.connect(console.live_db(run))
+    db.execute("update owner_actions set consumed=1, result=? where id=?",
+               (json.dumps({"ok": False, "text": "54,000 is not a figure the agent can say"}), ok["id"]))
+    db.commit()
+    db.close()
+    a = _get(srv + f"/api/console/actions?run={run}")["actions"][0]
+    assert a["result_ok"] is False and a["result_text"].startswith("54,000")

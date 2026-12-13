@@ -657,10 +657,10 @@ OWNER_LIMITS = ("max_rounds", "max_messages_thread", "max_messages_run", "turn_s
 
 
 def owner_action(run_id: str, kind: str, supplier_id: str | None, body: dict) -> dict:
-    """The owner steps in (FA10 shape proposed to agent): a message in their own words, a limit change, or stopping
-    one supplier. Written to `owner_actions`; the worker applies it and fills `result`."""
-    if kind not in ("message", "set_limit", "stop_thread"):
-        raise ValueError("kind must be message, set_limit or stop_thread")
+    """The owner steps in (FA10): a message in their own words, a limit change, stopping or resuming one supplier.
+    Written to `owner_actions`; the worker applies it once and fills `result` with {"ok", "text"}."""
+    if kind not in ("message", "set_limit", "stop_thread", "resume_thread"):
+        raise ValueError("kind must be message, set_limit, stop_thread or resume_thread")
     if kind == "message" and not str(body.get("text", "")).strip():
         raise ValueError("write a message first")
     if kind == "set_limit":
@@ -694,6 +694,12 @@ def owner_actions(run_id: str) -> list[dict]:
         rows = [dict(r) for r in c.execute("select * from owner_actions order by id")]
         for r in rows:
             r["body"] = json.loads(r["body"]) if r.get("body") else {}
+            res = r.get("result")
+            try:
+                res = json.loads(res) if res else None
+            except ValueError:  # plain text from an older worker
+                res = {"ok": not res.lower().startswith("blocked"), "text": res}
+            r["result_ok"], r["result_text"] = (res.get("ok"), res.get("text")) if isinstance(res, dict) else (None, None)
         return rows
     finally:
         c.close()
