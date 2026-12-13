@@ -252,6 +252,13 @@ def _fe1(a) -> int:
     return 0
 
 
+def _inbound_measure(a) -> int:
+    from molbhav.eval import inbound_measure
+
+    print(inbound_measure.run(rules_only=a.rules_only))
+    return 0
+
+
 def register(sub) -> None:
     p = sub.add_parser("eval", help="benchmark runs, scoring and spend")
     s = p.add_subparsers(dest="eval_cmd", required=True)
@@ -327,6 +334,9 @@ def register(sub) -> None:
     f1 = s.add_parser("latency-fe1", help="FE1 summary: old path by phase, new path beside it")
     f1.add_argument("run_id", nargs="?", default="lat-demo1")
     f1.set_defaults(func=_fe1)
+    im = s.add_parser("inbound-measure", help="FE3: inbound screen on the dev injection fixtures")
+    im.add_argument("--rules-only", action="store_true")
+    im.set_defaults(func=_inbound_measure)
     sc = s.add_parser("score", help="regenerate SUMMARY.md for a run id")
     sc.add_argument("run_id")
     sc.set_defaults(func=_score)
