@@ -30,7 +30,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "demo"))
 from record_all import Cdp
 
-SUFFIX = {"hero": "0h12", "work": "0f10", "evid": "0e09", "swch": "0c07", "swdn": "0c08", "bask": "0b06", "live": "0a01", "hold": "0b02", "erro": "0e03", "done": "0d04", "appr": "0a05"}
+SUFFIX = {"plnb": "0p13", "hero": "0h12", "work": "0f10", "evid": "0e09", "swch": "0c07", "swdn": "0c08", "bask": "0b06", "live": "0a01", "hold": "0b02", "erro": "0e03", "done": "0d04", "appr": "0a05"}
 SIZES = [(1920, 1080), (1280, 720), (390, 844)]
 MAX_H = 3  # a full-page shot is cut at this many viewport heights
 # the deepest visible elements whose right edge passes the viewport (not inside a scrolling box)
@@ -82,6 +82,7 @@ def _session(src: Path, live: Path, name: str, edit=None) -> str:
     return new
 
 
+KEY = "document.dispatchEvent(new KeyboardEvent('keydown',{{key:'{}'}}))"
 CHATVIEW = ("setTimeout(()=>{const w=[...document.querySelectorAll('.workrow')].pop()||document.querySelector('#chat');"
             "w&&w.scrollIntoView({block:'end'})},900)")  # every scrolling panel above it moves too
 EVSCROLL = ("setTimeout(()=>{const e=document.querySelector('.evtext');if(!e)return;const s=e.closest('section');"  # the drawer scrolls itself
@@ -204,6 +205,22 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
     r10 = next(iter(sessions.glob("run10/live-*")), None)
     ev_run = _session(r10, live, "evid", evidence_spans) if r10 else None
     work_run = _session(r10, live, "work", mid_turn) if r10 else None
+    plnb_run = None
+    if r10:  # FH25: a live session that got as far as the voice note; plan B's replay is built beside it
+        from molbhav.ui import replay
+
+        info = replay.build(r10, live.parent / "replay")
+        plnb_run = f"{r10.name[:-4]}{SUFFIX['plnb']}"
+        replay._copy(r10, live / plnb_run)
+        c = sqlite3.connect(live / plnb_run / "run.db")
+        voice = next(b["at"] for b in info["beats"] if b["key"] == "voice")
+        upto = c.execute("select max(id) from events where ts<=?", (voice,)).fetchone()[0]
+        c.close()
+        replay.cut(live / plnb_run, upto, last=False)
+        c = sqlite3.connect(live / plnb_run / "run.db")
+        c.execute("update sessions set status='running', phase='reading'")
+        c.commit()
+        c.close()
     r9 = next(iter(sessions.glob("run9/live-*")), None)  # the deck's and the README's run
     hero_run = _session(r9, live, "hero") if r9 else None
     r8 = next(iter(sessions.glob("run8/live-*")), None)
@@ -242,6 +259,12 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
            ("neg-working-elsewhere", neg + work_run, "show('neg');setTimeout(()=>{" + pick.format("Jagdamba") + ";" + CHATVIEW + "},1200)"),
            ("supplier-working", f"/supplier?run={work_run}&supplier=S01", "")] if work_run else []),
         *([("neg-switch", neg + sw_run, "show('neg')"), ("neg-switch-done", neg + swd_run, "show('neg')")] if sw_run else []),
+        *([("replay-live-before", neg + plnb_run, "show('neg')"),
+           ("replay-on", neg + plnb_run, "show('neg');setTimeout(()=>" + KEY.format("r") + ",1500)"),
+           ("replay-step-approval", neg + plnb_run, "show('neg');setTimeout(()=>" + KEY.format("r") + ",1500);"
+            + "".join(f"setTimeout(()=>{KEY.format('ArrowRight')},{2200 + 300 * k});" for k in range(3))),
+           ("replay-back", neg + plnb_run, "show('neg');setTimeout(()=>" + KEY.format("r") + ",1200);setTimeout(()=>"
+            + KEY.format("r") + ",2000)")] if plnb_run else []),
         ("neg-error", neg + err_run, "show('neg')"),
         ("neg-done-withdrawn", neg + done_run, "show('neg')"),
         ("neg-done-stopped-thread", neg + done_run, "show('neg');" + pick.format("Jagdamba")),
@@ -306,7 +329,8 @@ def main(argv: list[str] | None = None) -> int:
     if a.only:
         keep = set(a.only.split(","))
         states = [s for s in states if s[0] in keep]
-    env = dict(os.environ, MOLBHAV_LIVE_DIR=str(live), MOLBHAV_PARSER="rules", MOLBHAV_SIE_MODE="off")
+    env = dict(os.environ, MOLBHAV_LIVE_DIR=str(live), MOLBHAV_PARSER="rules", MOLBHAV_SIE_MODE="off",
+               MOLBHAV_REPLAY_DIR=str(tmp / "replay"))
     fx = tmp / "f.db"
     subprocess.run([sys.executable, "-c", f"from molbhav.ui import fixture; fixture.build({str(fx)!r})"], cwd=REPO, check=True, env=env)
     log = open(tmp / "ui.log", "w")  # noqa: SIM115  # held for the server's lifetime, closed in finally
@@ -339,7 +363,7 @@ def main(argv: list[str] | None = None) -> int:
                         c.ev(js)
                     except RuntimeError as e:
                         print(name, "js:", e)
-                    time.sleep(2.5)
+                    time.sleep(2.5 + 3 * name.startswith("replay-"))  # replay states press keys over ~3 s
                     if name.startswith("drawer-evidence") and not c.ev("!!document.querySelector('.evtext')"):
                         print(f"  {name} {w}px: no evidence section")
                 wide = c.ev(OVERFLOW_JS % w)  # anything wider than the screen is a finding

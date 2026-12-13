@@ -1,0 +1,91 @@
+{
+  "source": "demo/out/rehearsal-2026-12-13/run10/live-20261213-173751-c8d6",
+  "recorded": "2026-12-13",
+  "beats": [
+    "Enquiries sent to every supplier",
+    "The person's voice note read and answered",
+    "The person's rate-slip photo read and answered",
+    "An instruction in a supplier message flagged and not obeyed",
+    "The owner wrote to a supplier and stopped one",
+    "The deal waits for the owner's approval",
+    "The owner approved; purchase order written"
+  ],
+  "screen": "1920x1080",
+  "rounds": [
+    {
+      "round": "rehearsal 1: the photo beat fails",
+      "live_run": "live-20261213-173751-pbvo",
+      "steps": [
+        {
+          "key": "R",
+          "to": "replay step 3",
+          "ms": 62,
+          "still": "demo/out/plan-b-2026-12-14/1-a-replay.png"
+        },
+        {
+          "key": "→",
+          "to": "replay step 4",
+          "ms": 41
+        },
+        {
+          "key": "→",
+          "to": "replay step 5",
+          "ms": 44
+        },
+        {
+          "key": "→",
+          "to": "replay step 6",
+          "ms": 50
+        },
+        {
+          "key": "→",
+          "to": "replay step 7",
+          "ms": 41,
+          "still": "demo/out/plan-b-2026-12-14/1-b-last.png"
+        },
+        {
+          "key": "R",
+          "to": "live",
+          "ms": 25,
+          "still": "demo/out/plan-b-2026-12-14/1-c-back.png"
+        }
+      ],
+      "opens_at": "The person's rate-slip photo read and answered",
+      "approve_in_replay": "This is the recorded replay: press → for the next step, or R to go back to live.",
+      "ok": true
+    },
+    {
+      "round": "rehearsal 2: the owner's beat fails",
+      "live_run": "live-20261213-173751-pbfl",
+      "steps": [
+        {
+          "key": "R",
+          "to": "replay step 5",
+          "ms": 41,
+          "still": "demo/out/plan-b-2026-12-14/2-a-replay.png"
+        },
+        {
+          "key": "→",
+          "to": "replay step 6",
+          "ms": 42
+        },
+        {
+          "key": "→",
+          "to": "replay step 7",
+          "ms": 50,
+          "still": "demo/out/plan-b-2026-12-14/2-b-last.png"
+        },
+        {
+          "key": "R",
+          "to": "live",
+          "ms": 47,
+          "still": "demo/out/plan-b-2026-12-14/2-c-back.png"
+        }
+      ],
+      "opens_at": "The owner wrote to a supplier and stopped one",
+      "approve_in_replay": "This is the recorded replay: press → for the next step, or R to go back to live.",
+      "ok": true
+    }
+  ],
+  "ok": true
+}

@@ -61,11 +61,40 @@ Slides 4 (Live) and 9 (Limits) are for questions; skip them in the talk.
 
 | Symptom | Do this |
 |---|---|
+| The live session stalls or fails mid-demo | Press **R**: the console shows the recorded replay of the same step (Plan B below). R again goes back. |
 | Preflight NO-GO, no network, or SIE down | Present from the recorded replay, `docs/site/index.html`, which needs no network. Or play `demo/demo-final.mp4` (3:40). |
 | A session stops with "The session stopped with a problem" | Start a new request (about 30 s). If it happens again, switch to the replay. |
 | A supplier reply takes over 20 s | Keep talking over the SIE pane. Turns took 3–8 s in rehearsals 3 and 4, and a turn over 20 s is marked slow. |
 | The phone can't reach the laptop | Use "Play a supplier" in the console instead; it opens the same supplier page in a new tab. |
 | Anything else | Ctrl-C in the terminal, run `final_day.py` again (about 15 s), or go to the replay. |
+
+## Plan B: the recorded replay of the same step (one key)
+
+If the live session stalls or fails during the 3.5 minutes, press **R** in the console. It switches to the recorded
+rehearsal (run 10, 13 Dec, the same request and cast) at the step the live session had not reached yet. A saffron
+strip across the top reads "Recorded replay · rehearsal of 13 Dec · step N of 7", so nobody mistakes it for live.
+
+- **← and →** step through the rest of the demo: enquiries sent, voice note answered, photo answered, instruction
+  flagged, owner stepped in, deal waiting for approval, approved. Narrate each step as you would live.
+- **R again** (or "Back to live") returns to the live session, which kept running in the background.
+- In the replay nothing can be changed: Approve, the owner bar and Stop are hidden or refused. Say "this is the
+  recording from our rehearsal" once when you switch.
+- `final_day.py` builds the replay when it starts (line `plan B  recorded replay ready: 7 steps`). To build it by hand:
+  `uv run molbhav ui replay`. It needs the rehearsal folder `demo/out/rehearsal-2026-12-13/run10/` on the laptop.
+- Keys work anywhere on the page except while typing in a box: click on empty space first.
+
+**Rehearsed twice** with `uv run python demo/plan_b.py`. A live session was staged from the same recording and cut
+where it was made to fail. Times are measured in the page, from the key press until the replay's offers are on
+screen, or until the live view is back. Source: `demo/rehearsals/plan-b-2026-12-14.json`.
+
+| Rehearsal | Live session got to | R opens the replay at | R | each → | R back to live |
+|---|---|---|---|---|---|
+| 1 | voice note answered (the photo step failed) | step 3, photo answered | 62 ms | 41–50 ms | 25 ms |
+| 2 | instruction flagged (the owner's step failed) | step 5, owner stepped in | 41 ms | 42–50 ms | 47 ms |
+
+In both rehearsals, pressing Approve in the replay was refused with "This is the recorded replay: press → for the
+next step, or R to go back to live." The switch itself takes no time you need to cover. The pause is the presenter
+noticing the stall: decide at 20 s without a reply (see Fallbacks), then press R.
 
 ## After the slot
 

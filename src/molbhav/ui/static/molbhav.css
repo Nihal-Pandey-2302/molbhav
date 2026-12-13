@@ -52,6 +52,8 @@ textarea.input{resize:vertical}.input:focus{outline:none;border-color:var(--gree
 .banner.needs{background:var(--saffron-bg);border-color:#EFCB86}.banner.blocked{background:var(--red-bg);border-color:#EDB9B2}
 .banner.done{background:var(--green-bg);border-color:#A9D9BD}.banner.info{background:var(--surface);border-color:var(--line)}
 .banner .lead{font-weight:700;font-size:var(--t-m)}
+.banner.replay{background:var(--saffron-bg);border-color:#EFCB86;position:sticky;top:0;z-index:6;margin-bottom:var(--s3);flex-wrap:wrap}
+.banner.replay .keys{margin-left:auto}.banner.replay .btn{min-height:36px}
 /* money */
 .money{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
 .money.hero{font-size:var(--t-hero);line-height:1.05}.money.l{font-size:var(--t-xl)}.money .unit{font-size:.45em;font-weight:600;color:var(--ink-2);margin-left:4px;letter-spacing:0}

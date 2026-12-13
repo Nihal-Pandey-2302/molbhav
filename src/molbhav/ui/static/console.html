@@ -162,6 +162,7 @@ mark.ev{background:var(--indigo-bg,#e8e9fb);color:inherit;border-bottom:2px soli
 <!-- Negotiation -->
 <section class="screen" id="screen-neg"><div class="neg">
  <div class="negmain" id="negmain">
+  <div id="replaybar"></div>
   <div class="statusline"><span class="sentence-text" id="negstate">No negotiation open</span><span id="negbadge"></span>
    <div class="meters" id="meters"></div>
    <div class="runpick" style="position:relative"><button class="btn secondary" id="playbtn" style="display:none" aria-haspopup="true">🎭 Play a supplier</button><select class="input" id="runpick" aria-label="Open a run" style="width:auto;min-height:40px"></select><button class="btn secondary" id="limitsbtn" style="display:none">Limits</button><button class="btn danger" id="stopbtn" disabled>Stop</button></div></div>
@@ -209,7 +210,7 @@ function staticGet(p){const u=new URL(p,location.href),run=u.searchParams.get('r
  if(p.startsWith('/api/view'))return 'data/view/'+encodeURIComponent(run)+'.json';
  if(p.startsWith('/api/console/session'))return {run_id:run,status:'recorded'};if(p.startsWith('/api/console/sie'))return 'data/sie/'+encodeURIComponent(run)+'.json';
  if(p.startsWith('/api/console/questions'))return {questions:[]};return {ok:false,error:'Not available in the recorded replay.'}}
-const api=(p,b)=>{if(STATIC){if(b)return Promise.resolve({ok:false,error:'This is a recorded replay: run Molbhav locally to approve or start a negotiation.'});const t=staticGet(p);
+const api=(p,b)=>{if(b&&REPLAY)return Promise.resolve({ok:false,error:'This is the recorded replay: press → for the next step, or R to go back to live.'});if(STATIC){if(b)return Promise.resolve({ok:false,error:'This is a recorded replay: run Molbhav locally to approve or start a negotiation.'});const t=staticGet(p);
   return typeof t==='string'?fetch(t).then(r=>r.json()).catch(()=>({ok:false,error:'Could not load '+t})):Promise.resolve(t)}
  return fetch(p,b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.json()).catch(()=>({ok:false,error:'The console server did not answer.'}))};
 const mediaUrl=(m)=>STATIC?(m.media_url||null):'/media?path='+encodeURIComponent(m.raw_path);
@@ -217,7 +218,7 @@ const rup=(x,d=0)=>x==null?'—':'₹'+Number(x).toLocaleString('en-IN',{maximum
 function money(x,unit,cls='l'){return el('span',{class:'money '+cls},rup(x),unit?el('span',{class:'unit'},'/'+unit):null)}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 let SELT=null;const isSel=(x)=>VIEW&&VIEW.basket?x.thread_id===SELT:x.supplier_id===SEL;
-let ACTIONS=[],SESSION=null,INSPECTED=0,CFG=null,RUN=null,timer=null,SINCE=0,CAST=false,VIEW=null,SEL=null,LASTV='',OPENQS=[],DONEQS=[];
+let REPLAY=null,ACTIONS=[],SESSION=null,INSPECTED=0,CFG=null,RUN=null,timer=null,SINCE=0,CAST=false,VIEW=null,SEL=null,LASTV='',OPENQS=[],DONEQS=[];
 const LANGN={hi:'Hindi',mr:'Marathi',en:'English',hinglish:'Hinglish'};const lang=(c)=>LANGN[c]||c||'';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const day=(iso)=>{if(!iso)return'';const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso);return m?(+m[3])+' '+MON[+m[2]-1]:iso};
@@ -330,13 +331,13 @@ function skeleton(){$('#strip').replaceChildren(...[1,2,3].map(()=>el('div',{cla
 const lim=(v,m)=>m?v+' of '+m:''+v;const mmss=(t)=>{t=Math.max(0,Math.round(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function meter(text,v,m){const pct=m?Math.min(100,100*v/m):0;return el('div',{class:'meter'+(m&&v/m>.8?' warn':'')},el('span',{class:'lab num'},text),m?el('div',{class:'bar'},el('i',{style:'width:'+pct+'%'})):null)}
 async function poll(){if(!RUN)return;
- const s=await api('/api/console/session?run='+encodeURIComponent(RUN));SESSION=s;const live=s.status&&s.status!=='recorded';const going=live&&!['done','stopped','error'].includes(s.status);$('#playbtn').style.display=going?'':'none';$('#limitsbtn').style.display=going?'':'none';$('#ownerbar').style.display=going?'':'none';guideStep('neg');const cfg=s.settings||{};
+ const s=await api('/api/console/session?run='+encodeURIComponent(RUN));SESSION=s;const live=s.status&&s.status!=='recorded';const going=live&&!REPLAY&&!['done','stopped','error'].includes(s.status);$('#playbtn').style.display=going?'':'none';$('#limitsbtn').style.display=going?'':'none';$('#ownerbar').style.display=going?'':'none';guideStep('neg');const cfg=s.settings||{};
  const [tone,word]=SSTATE[s.status]||['wait',s.status||''];const working=live&&['running','waiting_supplier','starting'].includes(s.status);
  $('#negbadge').replaceChildren(...[el('span',{class:'badge '+tone},working?el('span',{class:'dot live'}):null,word),working&&PHASEW[s.phase]?el('span',{class:'small muted',style:'margin-left:8px;font-weight:600'},(s.phase==='approval'&&OPENQS.length?'Waiting for your answer':PHASEW[s.phase])+'…'):null,allSie()].filter(Boolean));
  titleLine(live,s);
  const r0=s.round??0,m0=s.messages??0,t0=s.elapsed_s||0;$('#meters').replaceChildren(...(live?[meter('Turn '+lim(r0,cfg.max_turns_run),r0,cfg.max_turns_run),meter(lim(m0,cfg.max_messages_run)+' messages',m0,cfg.max_messages_run),meter(mmss(t0)+(cfg.run_s?' of '+mmss(cfg.run_s):''),t0,cfg.run_s)]:[]));
  $('#pill').replaceChildren(el('span',{class:'badge '+tone},live?el('span',{class:'dot'+(['running','waiting_supplier','starting'].includes(s.status)?' live':'')}):'○',' '+word+(live?' · '+Math.round(s.elapsed_s||0)+' s':'')));
- $('#stopbtn').style.display=live?'':'none';$('#stopbtn').disabled=!(live&&['starting','running','waiting_supplier','waiting_owner'].includes(s.status));if(!live)$('#negbadge').replaceChildren();
+ $('#stopbtn').style.display=live&&!REPLAY?'':'none';$('#runpick').style.display=REPLAY?'none':'';$('#stopbtn').disabled=!(live&&['starting','running','waiting_supplier','waiting_owner'].includes(s.status));if(!live)$('#negbadge').replaceChildren();
  const probs=[];if(s.limit_fired)probs.push(el('div',{class:'banner info'},'■ ',el('div',{},el('b',{},'Stopped by a limit you set: '),LIMITW(s.limit_fired,cfg)+'.',el('span',{class:'small muted',style:'margin-left:8px'},'Change limits in Settings.'))));
  if(s.error)probs.push(el('div',{class:'banner blocked'},'✕ ',el('div',{},el('b',{},'The session stopped with a problem. '),'Nothing more is sent or approved from it. Start a new negotiation to carry on.',el('div',{class:'small muted',style:'margin-top:4px'},'Technical detail: '+String(s.error).slice(0,200)))));
  if(s.status==='stopped')probs.push(el('div',{class:'banner info'},'■ Stopped by the owner.'));$('#probs').replaceChildren(...probs);
@@ -492,6 +493,21 @@ function trail(r){document.querySelector('.trail')?.remove();const l=r.landed||{
   el('ol',{},...(l.trail||['No quote matched to a catalogue item yet.']).map(x=>el('li',{},x))),
   el('p',{class:'small muted'},'Plain Python with the owner\'s cost of money. No language model does this arithmetic.'));document.body.append(d);d.querySelector('button').focus()}
 document.addEventListener('keydown',(e)=>{if(e.key==='Escape')document.querySelector('.trail')?.remove()});
+// FH25 plan B: R switches to the recorded replay at the beat the live session had not reached, and back; ← → step
+async function replayToggle(){if(STATIC)return;
+ if(REPLAY){const back=REPLAY.live;REPLAY=null;$('#replaybar').replaceChildren();RUN=back;show('neg');return}
+ const r=await api('/api/console/replay?run='+encodeURIComponent(RUN||''));
+ if(!r.beats||!r.beats.length){toast('No recorded replay on this laptop. Build it with: uv run molbhav ui replay');return}
+ REPLAY={beats:r.beats,i:r.start??0,live:RUN,recorded:r.recorded};replayGo(0)}
+function replayGo(d){REPLAY.i=Math.max(0,Math.min(REPLAY.beats.length-1,REPLAY.i+d));RUN=REPLAY.beats[REPLAY.i].run_id;replayBar();show('neg')}
+function replayBar(){const b=REPLAY.beats[REPLAY.i],n=REPLAY.beats.length;
+ $('#replaybar').replaceChildren(el('div',{class:'banner replay',role:'status'},el('div',{},el('b',{},'⏵ Recorded replay'),' · rehearsal of '+day(REPLAY.recorded)+' · step '+(REPLAY.i+1)+' of '+n+': '+b.label),
+  el('span',{class:'small muted keys'},'← → step · R '+(REPLAY.live?'back to live':'closes')),
+  el('button',{class:'btn secondary',onclick:()=>replayGo(-1),disabled:REPLAY.i===0,'aria-label':'Previous step'},'←'),
+  el('button',{class:'btn secondary',onclick:()=>replayGo(1),disabled:REPLAY.i===n-1,'aria-label':'Next step'},'→'),
+  el('button',{class:'btn primary',onclick:replayToggle},REPLAY.live?'Back to live':'Close replay')))}
+document.addEventListener('keydown',(e)=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&(t.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(t.tagName)))return;
+ if(e.key==='r'||e.key==='R'){e.preventDefault();replayToggle()}else if(REPLAY&&e.key==='ArrowRight'){e.preventDefault();replayGo(1)}else if(REPLAY&&e.key==='ArrowLeft'){e.preventDefault();replayGo(-1)}});
 function panel(label,...kids){document.querySelector('.trail')?.remove();const d=el('aside',{class:'trail insp',role:'dialog','aria-label':label},
   el('div',{style:'display:flex;justify-content:space-between;align-items:center'},el('div',{class:'eyebrow'},label),el('button',{class:'btn quiet',onclick:()=>d.remove()},'Close ✕')),...kids);document.body.append(d);d.querySelector('button').focus();return d}
 const kv=(pairs)=>el('dl',{class:'kv'},...pairs.filter(p=>p[1]!=null&&p[1]!=='').flatMap(([k,v])=>[el('dt',{},k),el('dd',{},v)]));
@@ -570,7 +586,7 @@ function bubble(m){const us=m.direction==='out';const b=el('div',{class:'bubble 
  if(meta.childNodes.length)b.append(meta);return b}
 async function buyAgain(o){const r=await api('/api/console/buy_again',{po_id:o.order_id});if(!r.ok){toast('✕ '+(r.error||'Could not start'));return}
  toast('Asking '+o.supplier+' and the others again'+((r.notes||[]).length?': '+r.notes[0]:''));RUN=r.run_id;LASTV='';show('neg');poll()}
-async function decide(po,d){await api('/api/decide',{run:RUN,ref:po.ref,kind:'po',decision:d});toast(d==='approve'?'Approved. The agent sends the acceptance.':'Rejected. Nothing is sent.');LASTV='';poll()}
+async function decide(po,d){const r=await api('/api/decide',{run:RUN,ref:po.ref,kind:'po',decision:d});if(r&&r.ok===false){toast(r.error||'Not done.');return}toast(d==='approve'?'Approved. The agent sends the acceptance.':'Rejected. Nothing is sent.');LASTV='';poll()}
 $('#playbtn').onclick=(e)=>{e.stopPropagation();document.querySelector('.pop')?.remove();if(!VIEW)return;const modes=(SESSION&&SESSION.request&&SESSION.request.suppliers)||{};
  const ids=VIEW.threads.map(t=>t.supplier_id).sort((a,b)=>(modes[b]==='human')-(modes[a]==='human'));
  const pop=el('div',{class:'pop',role:'menu',style:'right:0;top:52px'},el('div',{class:'small muted',style:'padding:6px 12px'},'Opens a phone chat in a new tab. Answer as that supplier: text, a photo, a voice note or a PDF.'),

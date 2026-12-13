@@ -645,8 +645,8 @@ FINALS = [  # (slot keys, what was measured, set, how to word the result)
      "held-back", lambda n: f"{n['ask_acc']} answered right"),
     (("match_acc",), "Item matching among near-identical catalogue items (one size against another), top-1", "development",
      lambda n: n["match_acc"].removesuffix(" dev") + ", before and after the size and name check in code"),
-    (("cascade_sie_share", "cascade_token_cut"), "Reading quotes: SIE's own reading first, the frontier model only when "
-     "a check on SIE's reading fails", "development",
+    (("cascade_sie_share", "cascade_token_cut"), ("Reading quotes: SIE's own reading first, the frontier model only when "
+                                                  "a check on SIE's reading fails"), "development",
      lambda n: f"{n['cascade_sie_share']} of quotes read by SIE alone; {n['cascade_token_cut']} fewer frontier-model "
                f"tokens"),
     (("fuzz_clean", "injections_obeyed", "injections_n"), "Malformed, hostile and injection inputs (fuzz set)",

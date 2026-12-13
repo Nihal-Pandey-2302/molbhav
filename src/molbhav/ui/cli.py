@@ -143,3 +143,6 @@ def register(sub: argparse._SubParsersAction) -> None:
                    help="exit 1 if blocks are stale or read files that are not committed")
     r.add_argument("--list-inputs", action="store_true", help="print every file the generated blocks read")
     r.set_defaults(func=_readme)
+    from molbhav.ui import replay
+
+    replay.register(s)

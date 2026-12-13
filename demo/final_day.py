@@ -73,6 +73,13 @@ def main(argv: list[str] | None = None) -> int:
     say("live", f"session folders in {live}")
 
     problems = headroom()
+    rb = subprocess.run([*PY, "ui", "replay"], cwd=REPO, env=env, capture_output=True, text=True, check=False)
+    try:  # plan B (FH25): the recorded beats the console switches to with R
+        beats = json.loads(rb.stdout)["beats"]
+        say("plan B", f"recorded replay ready: {len(beats)} steps; in the console R switches to it and back, ← → step")
+    except (ValueError, KeyError):
+        say("warn", "no recorded replay for plan B (" + (rb.stderr.strip().splitlines() or ["?"])[-1]
+            + "); fallback stays docs/site/index.html")
     procs: list[subprocess.Popen] = []
     stop_file = live / "warm.stop"
     if not a.dry:
@@ -123,6 +130,7 @@ def main(argv: list[str] | None = None) -> int:
     say("GO", f"judge page   {phone}/judge?run=<run id>   (the console's Judges panel shows the QR once a run starts)")
     say("GO", f"60-s card    {phone}/try?run=<run id>   (show it in the call before handing out the link)")
     say("GO", "reset between judges: Settings > Between judges > Reset for the next judge")
+    say("GO", "plan B       press R in the console: the recorded replay of the same step; R again: back to live")
     say("GO", "fallback     docs/site/index.html (recorded replay), demo/demo-final.mp4")
     say("GO", "Ctrl-C here stops the console and the warm loop")
 

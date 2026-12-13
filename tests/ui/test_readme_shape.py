@@ -294,7 +294,7 @@ def test_published_files_name_no_path_outside_the_public_repo():
 def test_finals_rows_come_from_the_result_files_and_say_which_set(text):
     from molbhav.ui import deck_draft
 
-    n, src = deck_draft.numbers(session=readme.ROOT / "no-session")
+    n, _src = deck_draft.numbers(session=readme.ROOT / "no-session")
     block = readme.finals()
     assert block in text
     rows = [x for x in block.splitlines() if x.startswith("| ") and not x.startswith("| what")]

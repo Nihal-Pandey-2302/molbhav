@@ -56,6 +56,8 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 st = console.live_status(run)
                 self._json(st | {"working": console.working(run), "arrivals": console.arrivals(run)} if st
                            else {"run_id": run, "status": "recorded"})
+            elif u.path == "/api/console/replay":
+                self._json(console.replay_info(run or None))
             elif u.path == "/api/console/events":
                 self._json(console.events_since(run, int(q.get("since", ["0"])[0])))
             elif u.path == "/api/console/actions":
@@ -132,7 +134,7 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                     finally:
                         rc.close()
                 elif u.path == "/media":
-                    p = data.media_path(q.get("path", [""])[0], repo_root, (*extra_roots, console.live_root()))
+                    p = data.media_path(q.get("path", [""])[0], repo_root, (*extra_roots, console.live_root(), console.replay_root()))
                     if p is None:
                         self.send_error(404)
                         return
@@ -180,6 +182,9 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 self._json({"ok": False, "error": "file is larger than 12 MB"}, 413)
                 return
             payload = self.rfile.read(n)
+            if console.is_replay(q.get("run", [""])[0]):
+                self._json({"ok": False, "error": "This is the recorded replay: nothing in it can be changed."}, 409)
+                return
             try:
                 self._json(console.save_upload(q["run"][0], q["supplier"][0], q["kind"][0], q.get("name", [""])[0],
                                                payload, q.get("text", [""])[0]))
@@ -207,6 +212,9 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 self.send_error(400)
                 return
             now = datetime.now(UTC).isoformat()
+            if console.is_replay(str(body.get("run") or "")):  # FH25: a recorded beat is never written to
+                self._json({"ok": False, "error": "This is the recorded replay: nothing in it can be changed."}, 409)
+                return
             if self.path.startswith(("/api/console/", "/api/supplier/", "/api/judge/")):
                 try:
                     self._json(self._console_post(self.path, body))

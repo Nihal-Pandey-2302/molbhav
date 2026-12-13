@@ -19,6 +19,8 @@ import uuid
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
+from molbhav.ui.replay import replay_root
+
 ROOT = Path(__file__).resolve().parents[3]
 UNITS = {"tonne": "tonne", "tonnes": "tonne", "ton": "tonne", "tons": "tonne", "t": "tonne", "kg": "kg",
          "quintal": "quintal", "quintals": "quintal", "bag": "bag", "bags": "bag", "brass": "brass",
@@ -45,9 +47,30 @@ def live_root() -> Path:
     return Path(os.environ.get("MOLBHAV_LIVE_DIR") or Path.home() / ".cache" / "molbhav" / "live")
 
 
+def run_dir(run_id: str) -> Path:
+    """A session's folder: under the live root, or (FH25 plan B) a recorded beat snapshot under the replay root."""
+    p = live_root() / run_id
+    if not (p / "run.db").exists() and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", run_id or ""):
+        r = replay_root() / run_id
+        if (r / "run.db").exists():
+            return r
+    return p
+
+
+def is_replay(run_id: str) -> bool:
+    return bool(run_id) and run_dir(run_id).parent == replay_root()
+
+
 def live_db(run_id: str) -> Path | None:
-    p = live_root() / run_id / "run.db"
+    p = run_dir(run_id) / "run.db"
     return p if p.exists() else None
+
+
+def replay_info(run_id: str | None) -> dict:
+    """FH25: the recorded beats, and which one matches where this live session got to."""
+    from molbhav.ui import replay
+
+    return replay.info(live_db(run_id) if run_id else None)
 
 
 def _load(p: Path, default):
@@ -506,9 +529,9 @@ def _ask_process(q: str, world: Path, k: int) -> dict:
 
 
 # ------------------------------------------------------------------ SIE feed
-def sie_feed(run_id: str, run_dir: Path | None = None, limit: int = 60) -> dict:
+def sie_feed(run_id: str, folder: Path | None = None, limit: int = 60) -> dict:
     """The session's own usage log, never bench/sie_usage.jsonl. A recorded run reads what its folder has."""
-    paths = [live_root() / run_id / "sie_usage.jsonl"] + ([run_dir / "sie_usage.jsonl"] if run_dir else [])
+    paths = [run_dir(run_id) / "sie_usage.jsonl"] + ([folder / "sie_usage.jsonl"] if folder else [])
     for p in paths:
         if p.exists():
             rows = []
@@ -627,7 +650,7 @@ def working(run_id: str, supplier_id: str | None = None) -> list[dict]:
         s = c.execute("select status, phase from sessions where run_id=?", (run_id,)).fetchone()
         if not s or s["status"] not in ("running", "waiting_supplier", "starting") or s["phase"] not in ACTIVE_PHASES:
             return []
-        p = live_root() / run_id / "sie_usage.jsonl"
+        p = run_dir(run_id) / "sie_usage.jsonl"
         rows = []
         for x in (p.read_text().splitlines() if p.exists() else []):
             try:
@@ -721,7 +744,7 @@ def _po_document(run_id: str | None) -> str | None:
     """The purchase order the agent wrote on approval (FA19), beside that session's run.db."""
     if not run_id or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", run_id):
         return None
-    p = live_root() / run_id / "po.html"
+    p = run_dir(run_id) / "po.html"
     return str(p) if p.exists() else None
 
 
@@ -773,10 +796,10 @@ def live_status(run_id: str) -> dict | None:
                     stored = json.loads(sr[0]) if sr and sr[0] else {}
                 except sqlite3.OperationalError:
                     stored = {}
-            req = _load(live_root() / run_id / "request.json", {})
+            req = _load(run_dir(run_id) / "request.json", {})
             # what the worker ran with: defaults, then the request's settings, then what the worker stored
             out["settings"] = _defaults() | (req.get("settings") or {}) | (stored or {})
-            out["request"] = _load(live_root() / run_id / "request.json", {})
+            out["request"] = _load(run_dir(run_id) / "request.json", {})
         return out
     finally:
         c.close()
@@ -873,7 +896,7 @@ def supplier_thread(run_id: str, supplier_id: str) -> dict:
 def _arrivals(c, run_id: str, ws: list[dict], supplier_id: str | None = None) -> list[dict]:
     """A person's replies the agent has not stored yet: still queued ("waiting"), or taken into a turn that is under
     way ("reading", FH22: consumed from human_inbound, not yet in messages). Without this they vanish meanwhile."""
-    sup_of = lambda tid: (m.group(1) if (m := re.search(r"(S\d+)$", tid or "")) else None)  # noqa: E731
+    sup_of = lambda tid: (m.group(1) if (m := re.search(r"(S\d+)$", tid or "")) else None)
     out = []
     for r in c.execute("select * from human_inbound where run_id=? and consumed=0 order by id", (run_id,)):
         if (s := sup_of(r["thread_id"])) and (not supplier_id or s == supplier_id):
@@ -924,7 +947,7 @@ def save_upload(run_id: str, supplier_id: str, kind: str, filename: str, payload
         tid = _thread_id(c, run_id, supplier_id)
         if "raw_path" not in {r[1] for r in c.execute("pragma table_info(human_inbound)")}:
             raise ValueError("the session is still starting; try again in a moment")
-        up = live_root() / run_id / "uploads"
+        up = run_dir(run_id) / "uploads"
         up.mkdir(parents=True, exist_ok=True)
         dest = up / f"{uuid.uuid4().hex[:12]}{ext}"  # the name is ours; the person's file name is never used
         dest.write_bytes(payload)
@@ -940,7 +963,7 @@ def _thread_id(c, run_id: str, supplier_id: str) -> str:
     row = c.execute("select thread_id from threads where run_id=? and supplier_id=?", (run_id, supplier_id)).fetchone()
     if row is not None:
         return row["thread_id"]
-    req = _load(live_root() / run_id / "request.json", {})
+    req = _load(run_dir(run_id) / "request.json", {})
     if supplier_id in (req.get("suppliers") or {}):
         return f"{run_id}-{supplier_id}"
     raise ValueError(f"{supplier_id} is not a supplier in this session")
@@ -1140,10 +1163,10 @@ def _judge_run(run_id: str | None) -> tuple[str | None, dict]:
     """(status, request) of a live run; "starting" in the second before the worker writes its session row."""
     if not run_id or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", run_id) or ".." in run_id:
         return None, {}
-    if not (live_root() / run_id / "request.json").exists():
+    if not (run_dir(run_id) / "request.json").exists():
         return None, {}
     st = live_status(run_id) or {}
-    return st.get("status") or "starting", _load(live_root() / run_id / "request.json", {})
+    return st.get("status") or "starting", _load(run_dir(run_id) / "request.json", {})
 
 
 def judge_personas(run_id: str | None) -> dict:
