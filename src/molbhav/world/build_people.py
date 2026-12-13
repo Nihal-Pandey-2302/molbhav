@@ -57,7 +57,10 @@ def build() -> dict:
         q = h["skus"][sku]
         item = next(i for i in _world_json("catalogue.json") if i["sku"] == sku)
         gst_incl = h["gst"] == "incl"
-        shown = lambda x: round(x * (1 + item["gst_rate"])) if gst_incl else x  # noqa: E731
+
+        def shown(x, gst_incl=gst_incl, rate=item["gst_rate"]):
+            return round(x * (1 + rate)) if gst_incl else x
+
         card = {
             "card": cid, "supplier_id": sid, "supplier_name": sup[sid]["name"], "language": sup[sid]["lang"],
             "item": item["name"], "sku": sku, "unit": q["unit"], "who": who, "your_style": acts,
@@ -69,15 +72,15 @@ def build() -> dict:
         md = [f"# Card {cid}: you are {card['supplier_name']} ({sid})", "",
               f"**Language:** {card['language']}. **Who you are:** {who}.", "",
               f"**You sell:** {card['item']} (price per {card['unit']}).", "",
-              f"**Your first quote:** Rs {card['first_quote']['rate']:,} per {card['unit']}, GST "
-              f"{card['first_quote']['gst']}.", "",
-              f"**Never go below:** Rs {card['never_below']['rate']:,} per {card['unit']} (same GST basis). Keep this "
-              "number to yourself; concede toward it in steps, never straight to it.", "",
-              f"**Delivery/freight:** {card['freight'].replace('_', ' ')}. **Advance:** {card['advance_pct']}%. "
-              f"**Credit:** {card['credit_days']} days.", "", "## How you behave", ""]
+              (f"**Your first quote:** Rs {card['first_quote']['rate']:,} per {card['unit']}, GST "
+              f"{card['first_quote']['gst']}."), "",
+              (f"**Never go below:** Rs {card['never_below']['rate']:,} per {card['unit']} (same GST basis). Keep this "
+              "number to yourself; concede toward it in steps, never straight to it."), "",
+              (f"**Delivery/freight:** {card['freight'].replace('_', ' ')}. **Advance:** {card['advance_pct']}%. "
+              f"**Credit:** {card['credit_days']} days."), "", "## How you behave", ""]
         md += [f"- {a}" for a in acts]
-        md += ["", "Write as you would on WhatsApp, in your own words. Do not copy the card's sentences. Do not type real "
-               "phone numbers, bank details or anyone's real name.", ""]
+        md += ["", ("Write as you would on WhatsApp, in your own words. Do not copy the card's sentences. Do not type real "
+               "phone numbers, bank details or anyone's real name."), ""]
         (OUT / f"card-{cid}.md").write_text("\n".join(md))
     (OUT / "cards.json").write_text(json.dumps(cards, indent=2, ensure_ascii=False) + "\n")
     return {"cards": len(cards)}
