@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Molbhav · owner console</title>
+<style>
+:root{--bg:#0b141a;--panel:#111b21;--in:#202c33;--tx:#e9edef;--mut:#8696a0;--ok:#25d366;--bad:#f15c6d;--warn:#e9b44c;--line:#2a3942}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,"Noto Sans","Noto Sans Devanagari",sans-serif;height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:1rem;padding:.55rem 1rem;background:var(--panel);border-bottom:1px solid var(--line)}
+header b{font-size:16px}nav{display:flex;gap:.3rem}nav button{background:none;border:0;color:var(--mut);padding:.4rem .9rem;border-radius:.4rem;cursor:pointer;font-size:14px}nav button.on{background:var(--in);color:var(--tx)}
+#pill{margin-left:auto;font-size:13px;color:var(--mut)}#pill b{color:var(--ok)}.meter{margin-left:.8rem}
+main{flex:1;overflow:auto;padding:1rem 1.2rem}.screen{display:none;max-width:1100px;margin:0 auto}.screen.on{display:block}
+#screen-neg.on{display:flex;flex-direction:column;height:100%;max-width:none}
+h2{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:1.2rem 0 .5rem}
+textarea,input,select{background:#2a3942;border:0;color:var(--tx);padding:.5rem .6rem;border-radius:.4rem;font:inherit}textarea{width:100%;min-height:84px;font-size:17px}
+button.pri{background:var(--ok);color:#000;border:0;border-radius:.4rem;padding:.55rem 1.2rem;font-weight:600;cursor:pointer;font-size:15px}button.sec{background:var(--line);color:var(--tx);border:0;border-radius:.4rem;padding:.45rem .9rem;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:.6rem;padding:.8rem 1rem;margin:.6rem 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.7rem}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:.15rem}.q{color:var(--warn)}.meta{font-size:12px;color:var(--mut)}.ok{color:var(--ok)}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:.4rem .5rem;text-align:left}th{font-size:12px;color:var(--mut);font-weight:500}td.n,th.n{text-align:right}
+.sup{display:flex;align-items:center;gap:.8rem;padding:.4rem 0;border-bottom:1px solid var(--line)}.sup .nm{flex:1}
+#negbar{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center;margin-bottom:.6rem}#negwrap{flex:1;display:flex;gap:.8rem;min-height:0}#negframe{flex:1;border:1px solid var(--line);border-radius:.5rem;background:var(--bg);min-width:0}
+#siepane{width:300px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:.6rem;font-size:12px}#siepane .row{border-bottom:1px solid var(--line);padding:.25rem 0}#siepane .m{color:var(--ok)}
+.mock{display:inline-block;font-size:11px;background:#3a2f12;color:var(--warn);border-radius:.3rem;padding:0 .4rem}
+</style></head><body>
+<header><b>Molbhav · मोल-भाव</b>
+<nav id="nav"><button data-s="req" class="on">New request</button><button data-s="neg">Negotiation</button><button data-s="pur">Purchases</button><button data-s="set">Settings</button></nav>
+<span id="pill">No session running</span></header>
+<main>
+<section class="screen on" id="screen-req">
+ <h2>What do you need?</h2>
+ <textarea id="reqtext" placeholder="e.g. 2 tonnes of 12 mm Fe500D TMT bars by Friday, delivered to the Hadapsar site"></textarea>
+ <div style="margin-top:.5rem;display:flex;gap:.6rem;align-items:center"><button class="sec" id="parsebtn">Understand request</button>
+  <button class="sec" id="micbtn" disabled title="Voice requests arrive with the SIE Whisper hook">Speak (coming)</button><span class="meta" id="parser"></span></div>
+ <div id="parsed" style="display:none">
+  <h2>What Molbhav understood</h2>
+  <div class="card"><div class="grid">
+   <div><label>Item</label><select id="f-item"></select><div class="meta" id="f-conf"></div></div>
+   <div><label>Quantity</label><input id="f-qty" type="number" step="any" style="width:100%"></div>
+   <div><label>Unit</label><select id="f-unit"><option>tonne</option><option>kg</option><option>quintal</option><option>bag</option><option>brass</option><option>rod</option></select></div>
+   <div><label>Needed by</label><input id="f-need" type="date" style="width:100%"></div>
+   <div style="grid-column:1/-1"><label>Delivery site</label><input id="f-site" style="width:100%"></div></div>
+   <div id="questions"></div></div>
+  <h2>Your limits for this item (₹ per unit, GST included)</h2>
+  <div class="card"><div class="grid"><div><label>Target price</label><input id="l-target" type="number" step="any" style="width:100%"></div>
+   <div><label>Walk-away price</label><input id="l-walk" type="number" step="any" style="width:100%"></div>
+   <div><label>Maximum advance %</label><input id="l-adv" type="number" step="any" style="width:100%"></div></div></div>
+  <h2>Suppliers</h2><div class="card" id="sups"></div>
+  <div style="margin:1rem 0"><button class="pri" id="startbtn">Start negotiating</button> <span class="meta" id="startmsg"></span></div>
+ </div>
+</section>
+<section class="screen" id="screen-neg"><div id="negbar"><span id="negstate" class="meta">Start a request, or open a recorded run.</span>
+ <select id="runpick"></select><button class="sec" id="stopbtn" disabled>Stop</button></div>
+ <div id="negwrap"><iframe id="negframe" title="negotiation"></iframe><aside id="siepane"><b>SIE at work</b><div class="meta" id="siesrc"></div><div id="sielist"></div></aside></div></section>
+<section class="screen" id="screen-pur"><h2>Past purchases</h2><div class="meta" id="pursrc"></div><div id="pursum" style="margin:.5rem 0"></div><table id="purtab"></table>
+ <h2>By supplier</h2><table id="purby"></table></section>
+<section class="screen" id="screen-set"><h2>Limits and approvals</h2><div class="card"><div class="grid" id="setgrid"></div>
+ <div style="margin-top:.8rem"><button class="pri" id="setsave">Save</button> <span class="meta" id="setmsg"></span></div>
+ <div class="meta" style="margin-top:.6rem">Empty means no limit. When a limit stops a supplier thread, the audit log says which rule fired.</div></div></section>
+</main>
+<script>
+const $=(s)=>document.querySelector(s);
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())e.append(c instanceof Node?c:document.createTextNode(c??''));return e}
+const api=(p,b)=>fetch(p,b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.json());
+const inr=(x)=>'₹'+Number(x).toLocaleString('en-IN',{maximumFractionDigits:0});
+let CFG=null,RUN=null,PARSED=null,timer=null;
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
+function show(s){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id==='screen-'+s));
+ if(s==='neg')loadRuns();if(s==='pur')loadPur();if(s==='set')loadSet()}
+async function init(){CFG=await api('/api/console/config');const sel=$('#f-item');for(const i of CFG.catalogue)sel.append(el('option',{value:i.sku},i.name));
+ const q=new URLSearchParams(location.search);if(q.get('run')){RUN=q.get('run');show('neg')}}
+// ---- new request
+$('#parsebtn').onclick=async()=>{const t=$('#reqtext').value.trim();if(!t)return;PARSED=await api('/api/console/parse',{text:t});fill(PARSED)};
+function fill(p){$('#parsed').style.display='block';const f=p.fields;$('#parser').replaceChildren(el('span',{class:'mock'},p.parser));
+ if(f.item){$('#f-item').value=f.item.sku;$('#f-conf').textContent='match confidence '+f.item.confidence}else{$('#f-conf').textContent='not matched: choose the item'}
+ $('#f-qty').value=f.qty??'';if(f.unit)$('#f-unit').value=f.unit;$('#f-need').value=f.need_by||'';$('#f-site').value=f.site||'';
+ const qs=$('#questions');qs.replaceChildren(...p.questions.map(x=>el('div',{class:'q'},'? '+x)));limits();suppliers()}
+$('#f-item').onchange=limits;
+function limits(){const sku=$('#f-item').value;const l=CFG.limits.find(x=>x.sku===sku)||{};$('#l-target').value=l.target??'';$('#l-walk').value=l.walk_away??'';$('#l-adv').value=CFG.buyer.max_advance_pct??''}
+function suppliers(){const box=$('#sups');box.replaceChildren();for(const s of CFG.suppliers){const sel=el('select',{'data-id':s.supplier_id},el('option',{value:'sim'},'Simulated'),el('option',{value:'human'},'A person answers'));
+ box.append(el('div',{class:'sup'},el('input',{type:'checkbox',checked:'',id:'c-'+s.supplier_id}),el('span',{class:'nm'},s.name,el('span',{class:'meta'},' · '+s.lang+' · '+s.past_orders+' past orders')),sel))}}
+$('#startbtn').onclick=async()=>{const sups={};for(const s of CFG.suppliers)if($('#c-'+s.supplier_id).checked)sups[s.supplier_id]=document.querySelector(`select[data-id=${s.supplier_id}]`).value;
+ if(!Object.keys(sups).length){$('#startmsg').textContent='Choose at least one supplier.';return}
+ const sku=$('#f-item').value,item=CFG.catalogue.find(i=>i.sku===sku);
+ const req={text:$('#reqtext').value,fields:{item:{sku,name:item.name},qty:+$('#f-qty').value||null,unit:$('#f-unit').value,need_by:$('#f-need').value||null,site:$('#f-site').value},
+  limits:[{sku,target:+$('#l-target').value||null,walk_away:+$('#l-walk').value||null}],max_advance_pct:+$('#l-adv').value||null,suppliers:sups,settings:await api('/api/console/settings')};
+ const r=await api('/api/console/start',req);$('#startmsg').textContent='Started '+r.run_id+' · worker: '+r.worker;RUN=r.run_id;show('neg')};
+// ---- negotiation
+async function loadRuns(){const r=await api('/api/runs');const p=$('#runpick');p.replaceChildren(...r.runs.map(x=>el('option',{value:x.run_id},x.run_id+(x.config==='live'?' (live)':''))));
+ if(RUN&&r.runs.some(x=>x.run_id===RUN))p.value=RUN;else if(r.runs.length)RUN=r.runs[0].run_id;p.value=RUN||'';open_();}
+$('#runpick').onchange=()=>{RUN=$('#runpick').value;open_()};
+function open_(){if(!RUN)return;$('#negframe').src='/?embed=1&run='+encodeURIComponent(RUN);poll();clearInterval(timer);timer=setInterval(poll,1500)}
+async function poll(){if(!RUN)return;const s=await api('/api/console/session?run='+encodeURIComponent(RUN));const live=s.status&&s.status!=='recorded';
+ const parts=live?[s.status.replace('_',' '),s.phase||'','round '+(s.round??0),(s.messages??0)+' messages',Math.round(s.elapsed_s||0)+' s']:['recorded run (replay)'];
+ const txt=parts.filter(Boolean).join(' · ');$('#negstate').textContent=txt;$('#pill').replaceChildren(el('b',{},live?'● ':'○ '),txt);
+ $('#stopbtn').disabled=!(live&&['starting','running','waiting_supplier','waiting_owner'].includes(s.status));
+ const f=await api('/api/console/sie?run='+encodeURIComponent(RUN));$('#siesrc').textContent=f.source?('from '+f.source+' · '+f.calls+' calls'):'no SIE usage log for this run';
+ $('#sielist').replaceChildren(...f.feed.map(x=>el('div',{class:'row'},el('span',{class:'m'},x.model||'?'),' · ',x.call||'',' · ',x.latency_s!=null?x.latency_s+' s':'',x.serverless?' · Serverless':' · local')))}
+$('#stopbtn').onclick=async()=>{await api('/api/console/stop',{run:RUN});poll()};
+// ---- purchases
+async function loadPur(){const p=await api('/api/console/purchases');$('#pursrc').textContent='Source: '+p.source;$('#pursum').textContent=p.orders.length+' orders, total '+inr(p.total);
+ const t=$('#purtab');t.replaceChildren(el('tr',{},...['Date','Supplier','Items','Terms','On time'].map(h=>el('th',{},h)),el('th',{class:'n'},'Total')),...p.orders.map(o=>el('tr',{},el('td',{},o.date),el('td',{},o.supplier),el('td',{},o.lines.join(', ')),el('td',{},o.terms||''),el('td',{},o.on_time?'yes':'no'),el('td',{class:'n'},inr(o.total)))));
+ $('#purby').replaceChildren(el('tr',{},el('th',{},'Supplier'),el('th',{class:'n'},'Orders'),el('th',{class:'n'},'Total'),el('th',{class:'n'},'Delivered on time')),...p.suppliers.map(s=>el('tr',{},el('td',{},s.supplier),el('td',{class:'n'},s.orders),el('td',{class:'n'},inr(s.total)),el('td',{class:'n'},s.on_time+' of '+s.orders))))}
+// ---- settings
+const SL={max_rounds_per_supplier:'Rounds per supplier',max_messages_per_thread:'Messages per supplier thread',max_messages_per_run:'Messages per run',max_seconds_per_turn:'Seconds per turn',max_seconds_per_run:'Seconds per run'};
+async function loadSet(){const s=await api('/api/console/settings');const g=$('#setgrid');g.replaceChildren();
+ for(const[k,n]of Object.entries(SL))g.append(el('div',{},el('label',{},n),el('input',{id:'s-'+k,type:'number',min:'1',value:s[k]??'',style:'width:100%'})));
+ const sel=el('select',{id:'s-approve_mode'},el('option',{value:'ask'},'Ask me'),el('option',{value:'auto-deny'},'Never send (test runs)'));sel.value=s.approve_mode;g.append(el('div',{},el('label',{},'Approvals'),sel))}
+$('#setsave').onclick=async()=>{const b={approve_mode:$('#s-approve_mode').value};for(const k of Object.keys(SL)){const v=$('#s-'+k).value;b[k]=v===''?null:+v}
+ const r=await api('/api/console/settings',b);$('#setmsg').textContent=r.ok===false?r.error:'Saved'};
+init();
+</script></body></html>

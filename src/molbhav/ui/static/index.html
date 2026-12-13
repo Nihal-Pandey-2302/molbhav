@@ -20,6 +20,7 @@ pre{background:#182229;padding:.5rem;white-space:pre-wrap;border-radius:.3rem;fo
 button{background:#2a3942;color:var(--tx);border:0;border-radius:.3rem;padding:.35rem .8rem;cursor:pointer}button.ap{background:var(--ok);color:#000}button.rj{background:var(--bad);color:#000}
 input.say{width:100%;margin-top:.3rem;background:#2a3942;border:0;color:var(--tx);padding:.4rem;border-radius:.3rem}select{background:#2a3942;color:var(--tx);border:0;padding:.2rem}
 #tabs,.vn{display:none}
+html.emb header{display:none}html.emb body{grid-template-rows:1fr}
 /* Recording mode (/?record=1, used by demo/record_all.py): one pane fills a 1280x720 frame, no text under 15px.
    Every rule is scoped under html.rec, so the normal screen and the static replay are untouched. */
 html.rec body{font:17px/1.5 "Noto Sans","Noto Sans Devanagari",system-ui,sans-serif;grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:var(--stage-top,48px) 0 var(--stage-bottom,112px);overflow:hidden}
@@ -65,6 +66,7 @@ let run=null,trail=null,last='',view=null;
 // Static replay (molbhav ui export): window.MOLBHAV_STATIC holds the banner text; data comes from JSON files.
 const STATIC=window.MOLBHAV_STATIC||null;
 // Recording mode: only for the live screen opened with ?record=1 (never the static replay). See the CSS above.
+if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('emb');
 const REC=!STATIC&&new URLSearchParams(location.search).get('record')==='1';
 if(REC){document.documentElement.classList.add('rec');document.documentElement.dataset.view='threads'}
 const API={runs:()=>STATIC?'data/runs.json':'/api/runs',view:(r)=>STATIC?'data/view/'+encodeURIComponent(r)+'.json':'/api/view?run='+encodeURIComponent(r)};

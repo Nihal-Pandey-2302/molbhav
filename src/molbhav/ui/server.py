@@ -9,9 +9,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from molbhav.ui import data
+from molbhav.ui import console, data
 
 STATIC = Path(__file__).parent / "static" / "index.html"
+CONSOLE = Path(__file__).parent / "static" / "console.html"
 
 
 def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: Path,
@@ -25,9 +26,39 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
             self.end_headers()
             self.wfile.write(body)
 
+        def _run_db(self, run: str):
+            """A live session has its own run.db under MOLBHAV_LIVE_DIR; any other run is in the server's db."""
+            return console.live_db(run) or Path(db)
+
+        def _console_get(self, u, q) -> bool:
+            run = q.get("run", [""])[0]
+            if u.path == "/console":
+                self.send_response(200)
+                self.send_header("content-type", "text/html; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(CONSOLE.read_bytes())
+            elif u.path == "/api/console/config":
+                self._json(console.config(repo_root / "world"))
+            elif u.path == "/api/console/settings":
+                self._json(console.get_settings())
+            elif u.path == "/api/console/purchases":
+                self._json(console.purchases(repo_root / "world"))
+            elif u.path == "/api/console/sie":
+                rdb = self._run_db(run)
+                self._json(console.sie_feed(run, None if console.live_db(run) else Path(rdb).resolve().parent))
+            elif u.path == "/api/console/session":
+                self._json(console.live_status(run) or {"run_id": run, "status": "recorded"})
+            else:
+                return False
+            return True
+
         def do_GET(self):
             u = urlparse(self.path)
             q = parse_qs(u.query)
+            if u.path.startswith("/api/console") or u.path == "/console":
+                if not self._console_get(u, q):
+                    self.send_error(404)
+                return
             c = data.connect(db)
             try:
                 if u.path == "/":
@@ -36,12 +67,17 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                     self.end_headers()
                     self.wfile.write(STATIC.read_bytes())
                 elif u.path == "/api/runs":
-                    self._json({"runs": data.runs(c), "default": default_run})
+                    self._json({"runs": console.live_runs() + data.runs(c), "default": default_run})
                 elif u.path == "/api/view":
-                    self._json(data.view(c, q.get("run", [default_run or ""])[0], buyer, catalogue,
-                                         Path(db).resolve().parent))
+                    run = q.get("run", [default_run or ""])[0]
+                    rdb = self._run_db(run)
+                    rc = data.connect(rdb)
+                    try:
+                        self._json(data.view(rc, run, buyer, catalogue, Path(rdb).resolve().parent))
+                    finally:
+                        rc.close()
                 elif u.path == "/media":
-                    p = data.media_path(q.get("path", [""])[0], repo_root, extra_roots)
+                    p = data.media_path(q.get("path", [""])[0], repo_root, (*extra_roots, console.live_root()))
                     if p is None:
                         self.send_error(404)
                         return
@@ -55,6 +91,18 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
             finally:
                 c.close()
 
+        def _console_post(self, path: str, body: dict):
+            if path == "/api/console/parse":
+                cfg = console.config(repo_root / "world")
+                return console.parse_request(body.get("text", ""), cfg["catalogue"], cfg["buyer"]["site_address"])
+            if path == "/api/console/start":
+                return console.live_start(body)
+            if path == "/api/console/stop":
+                return {"ok": console.live_stop(body["run"])}
+            if path == "/api/console/settings":
+                return console.put_settings(body)
+            raise ValueError("unknown console call")
+
         def do_POST(self):
             n = int(self.headers.get("content-length", 0))
             try:
@@ -62,8 +110,14 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
             except json.JSONDecodeError:
                 self.send_error(400)
                 return
-            c = data.connect(db)
             now = datetime.now(UTC).isoformat()
+            if self.path.startswith("/api/console/"):
+                try:
+                    self._json(self._console_post(self.path, body))
+                except (KeyError, ValueError) as exc:
+                    self._json({"ok": False, "error": str(exc)}, 400)
+                return
+            c = data.connect(self._run_db(body.get("run", "")))
             try:
                 if self.path == "/api/decide":
                     data.decide(c, body["run"], body["ref"], body.get("kind", ""), body["decision"], now)
