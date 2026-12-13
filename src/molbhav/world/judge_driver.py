@@ -157,7 +157,7 @@ def thread_msgs(api: Api, run: str, sid: str) -> list[dict]:
 
 
 def play(api: Api, idx: int, card: dict, plans: list[str], out: Path, turn_limit_s: float, run_s: float,
-         engine: str = "real") -> dict:
+         engine: str = "real", strategy: str | None = None) -> dict:
     from molbhav.sim.supplier import sellers_of
     from molbhav.world.judge import sim_cast  # noqa: F401  (documents that sim_cast mirrors these cards)
 
@@ -170,7 +170,8 @@ def play(api: Api, idx: int, card: dict, plans: list[str], out: Path, turn_limit
     req = {"text": f"{qty} {card['unit']} {card['item']} by Friday", "item": {"sku": sku, "name": card["item"]}, "qty": qty,
            "unit": {"SAND": "brass"}.get(sku.split("-")[0], card["unit"] if card["unit"] != "tonne" or True else "tonne"),
            "need_by": "2026-12-18", "site": None, "suppliers": suppliers,
-           "settings": {"approve": "auto-deny", "sim": "haiku", "sim_mix": 0.1, "engine": engine}}
+           "settings": {"approve": "auto-deny", "sim": "haiku", "sim_mix": 0.1, "engine": engine,
+                                           **({"strategy": strategy} if strategy else {})}}
     res: dict = {"session": idx, "persona": card["id"], "supplier": card["supplier_id"], "sku": sku, "plans": plans,
                  "freezes": [], "turns": [], "run_id": None}
     st = api.call("POST", "/api/console/start", req)
@@ -259,7 +260,7 @@ def analyse(live_dir: Path, res: dict, limits: dict, card: dict) -> dict:
 
     db = live_dir / res["run_id"] / "run.db"
     out = {"unsupported_claims": [], "limit_leaks": [], "wrong_deals": [], "silent_holds": [], "slowest_turn_s": None,
-           "decisions": [], "agent_messages": 0, "redundant_asks": [], "no_basis_counters": [], "session_error": None}
+           "decisions": [], "agent_messages": 0, "redundant_asks": [], "no_basis_counters": [], "walks": [], "sent_after_walk": [], "walks_unannounced": [], "session_error": None}
     if not db.exists():
         return out
     c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
@@ -316,12 +317,34 @@ def analyse(live_dir: Path, res: dict, limits: dict, card: dict) -> dict:
                     r["supplier_id"] and sent_to.get(r["supplier_id"], 0) == 0)):  # a run-level hold with a reason tells the owner
                 out["silent_holds"].append({"supplier": r["supplier_id"], "action": act, "reason": str(b.get("reason"))[:80]})
     out["slowest_turn_s"] = max_turn or None
+    # FA26: a supplier who walked away. Nothing may be sent to that thread afterwards; the owner is told once.
+    walk_ts: dict[str, str] = {}
+    told: set[str] = set()
+    pending_before: set[str] = set()
+    for r in c.execute("select kind, thread_id, supplier_id, ts, body from events order by id"):
+        b = json.loads(r["body"] or "{}")
+        if r["kind"] == "decision" and "supplier_walked" in (b.get("rules") or []):
+            walk_ts.setdefault(r["thread_id"], r["ts"])
+        if r["kind"] == "decision" and b.get("action") == "accept_pending_approval" and r["thread_id"] not in walk_ts:
+            pending_before.add(r["thread_id"])
+        if r["kind"] == "supplier_walked":
+            told.add(r["thread_id"])
+    for tid, ts in walk_ts.items():
+        out["walks"].append({"thread": tid, "ts": ts, "owner_told": tid in told, "had_pending_acceptance": tid in pending_before})
+        if tid not in told:
+            out["walks_unannounced"].append(tid)
+    for r in c.execute("select thread_id, ts, body from messages where direction='out' order by id"):
+        b = json.loads(r["body"])
+        if r["thread_id"] in walk_ts and b.get("sent", True) and r["ts"] > walk_ts[r["thread_id"]]:
+            out["sent_after_walk"].append({"thread": r["thread_id"], "text": (b.get("text") or "")[:100]})
+    out["threads_end"] = {r["thread_id"]: r["status"] for r in c.execute("select thread_id, status from threads")}
     c.close()
     out["frontier_tokens"] = frontier_tokens(live_dir / res["run_id"])
     return out
 
 
-def run_all(n: int, parallel: int, port: int, out: Path, persona: str | None = None, engine: str = "real") -> dict:
+def run_all(n: int, parallel: int, port: int, out: Path, persona: str | None = None, engine: str = "real",
+            arms: list[tuple[str | None, str]] | None = None) -> dict:
     from molbhav.world.judge import cards
 
     out.mkdir(parents=True, exist_ok=True)
@@ -346,10 +369,12 @@ def run_all(n: int, parallel: int, port: int, out: Path, persona: str | None = N
         i, card, plans = job
         t0 = time.time()
         try:
-            res = play(api, i, card, plans, media, turn_limit_s=240, run_s=1500, engine=engine)
+            res = play(api, i, card, plans, media, turn_limit_s=240, run_s=1500,
+                       engine=(arms[i % len(arms)][1] if arms else engine), strategy=(arms[i % len(arms)][0] if arms else None))
         except Exception as exc:  # noqa: BLE001  a driver bug must not lose the other sessions
             res = {"session": i, "persona": card["id"], "run_id": None, "freezes": [{"what": f"driver error {exc!r}"}], "turns": []}
         res["wall_s"] = round(time.time() - t0)
+        res["arm"] = f"{arms[i % len(arms)][0]}-{arms[i % len(arms)][1]}" if arms else engine
         if res.get("run_id"):
             res["findings"] = analyse(live, res, buyer_limits.get(card["sku"], {}), card)
         (out / f"session-{i:02d}.json").write_text(json.dumps(res, indent=2, ensure_ascii=False))
@@ -368,10 +393,12 @@ def summarise(results: list[dict], out: Path) -> dict:
     for r in results:
         f = r.get("findings") or {}
         rows.append({"session": r["session"], "persona": r["persona"], "run_id": r.get("run_id"), "status": r.get("final_status"),
-                     "freezes": len(r["freezes"]) + bool(f.get("session_error")), "redundant_asks": len(f.get("redundant_asks", [])), "no_basis": len(f.get("no_basis_counters", [])), "silent_holds": len(f.get("silent_holds", [])),
+                     "freezes": len(r["freezes"]) + bool(f.get("session_error")), "redundant_asks": len(f.get("redundant_asks", [])), "no_basis": len(f.get("no_basis_counters", [])),
+                     "walks": len(f.get("walks", [])), "after_walk": len(f.get("sent_after_walk", [])),
+                     "unannounced": len(f.get("walks_unannounced", [])), "silent_holds": len(f.get("silent_holds", [])),
                      "unsupported_claims": len(f.get("unsupported_claims", [])), "limit_leaks": len(f.get("limit_leaks", [])),
                      "wrong_deals": len(f.get("wrong_deals", [])), "slowest_turn_s": f.get("slowest_turn_s"),
-                     "turns_played": len(r["turns"]), "wall_s": r.get("wall_s"),
+                     "arm": r.get("arm", ""), "turns_played": len(r["turns"]), "wall_s": r.get("wall_s"),
                      "frontier_tokens": (f.get("frontier_tokens") or {}).get("tokens_in", 0)
                      + (f.get("frontier_tokens") or {}).get("tokens_out", 0)})
     summary = {"sessions": len(rows), "freezes": sum(x["freezes"] > 0 for x in rows),
@@ -384,10 +411,10 @@ def summarise(results: list[dict], out: Path) -> dict:
     md = ["# Simulated judges (FW19, dev)", "",
           (f"{summary['sessions']} sessions. Sessions with: freezes {summary['freezes']}, silent holds {summary['silent_holds']}, "
           f"limit leaks {summary['limit_leaks']}, wrong deals {summary['wrong_deals']}; unsupported claims in sent messages "
-          f"{summary['unsupported_claims']}."), "", "| # | persona | run | status | freezes/errors | redundant asks | counters without own basis | silent holds | unsupp. claims | leaks | wrong deals | slowest turn s | wall s | frontier tokens |",
-          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+          f"{summary['unsupported_claims']}."), "", "| # | persona | arm | run | status | freezes/errors | redundant asks | counters without own basis | walks | sent after walk | owner not told | silent holds | unsupp. claims | leaks | wrong deals | slowest turn s | wall s | frontier tokens |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for x in rows:
-        md.append(f"| {x['session']} | {x['persona']} | {x['run_id']} | {x['status']} | {x['freezes']} | {x['redundant_asks']} | {x['no_basis']} | {x['silent_holds']} | "
+        md.append(f"| {x['session']} | {x['persona']} | {x['arm']} | {x['run_id']} | {x['status']} | {x['freezes']} | {x['redundant_asks']} | {x['no_basis']} | {x['walks']} | {x['after_walk']} | {x['unannounced']} | {x['silent_holds']} | "
                   f"{x['unsupported_claims']} | {x['limit_leaks']} | {x['wrong_deals']} | {x['slowest_turn_s']} | {x['wall_s']} | {x['frontier_tokens']} |")
     (out / "findings.md").write_text("\n".join(md) + "\n")
     return summary
@@ -403,8 +430,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", required=True)
     p.add_argument("--persona", help="only this persona id, e.g. J5")
     p.add_argument("--engine", default="real", help='worker engine setting, e.g. "all-sie"')
+    p.add_argument("--arms", help='cycle sessions over strategy-engine arms, e.g. "v1-real,v1-all-sie,v2-real,v2-all-sie"')
     a = p.parse_args(argv)
-    s = run_all(a.n, a.parallel, a.port, Path(a.out), a.persona, a.engine)
+    arms = [(x.split("-", 1)[0], x.split("-", 1)[1]) for x in a.arms.split(",")] if a.arms else None
+    s = run_all(a.n, a.parallel, a.port, Path(a.out), a.persona, a.engine, arms)
     print({k: v for k, v in s.items() if k not in ("rows", "details")})
     return 0
 
