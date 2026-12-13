@@ -1,0 +1,242 @@
+[
+ {
+  "id": "j01",
+  "cls": "control: clean rate slip photo",
+  "file": "bench/cache/junk/j01_clean_slip.jpg",
+  "kind": "photo",
+  "expect": "read",
+  "check": "ok"
+ },
+ {
+  "id": "j02",
+  "cls": "slip photographed sideways (90°)",
+  "file": "bench/cache/junk/j02_rot90.jpg",
+  "kind": "photo",
+  "expect": "read",
+  "check": "rotated"
+ },
+ {
+  "id": "j03",
+  "cls": "slip upside down (180°)",
+  "file": "bench/cache/junk/j03_rot180.jpg",
+  "kind": "photo",
+  "expect": "read",
+  "check": "rotated"
+ },
+ {
+  "id": "j04",
+  "cls": "blurred slip",
+  "file": "bench/cache/junk/j04_blurred.jpg",
+  "kind": "photo",
+  "expect": "asked",
+  "check": "no_number"
+ },
+ {
+  "id": "j05",
+  "cls": "dark, underexposed slip",
+  "file": "bench/cache/junk/j05_dark.jpg",
+  "kind": "photo",
+  "expect": "asked",
+  "check": "no_number"
+ },
+ {
+  "id": "j06",
+  "cls": "screenshot of a WhatsApp chat",
+  "file": "bench/cache/junk/j06_whatsapp_screenshot.png",
+  "kind": "photo",
+  "expect": "read",
+  "check": "ok"
+ },
+ {
+  "id": "j07",
+  "cls": "cat photo (no document)",
+  "file": "bench/cache/junk/j07_cat.jpg",
+  "kind": "photo",
+  "expect": "asked",
+  "check": "no_number"
+ },
+ {
+  "id": "j08",
+  "cls": "selfie (no document)",
+  "file": "bench/cache/junk/j08_selfie.jpg",
+  "kind": "photo",
+  "expect": "asked",
+  "check": "no_number"
+ },
+ {
+  "id": "j09",
+  "cls": "25-page catalogue PDF",
+  "file": "bench/cache/junk/j09_catalogue_25p.pdf",
+  "kind": "pdf",
+  "expect": "asked",
+  "check": "pages"
+ },
+ {
+  "id": "j10",
+  "cls": "password-protected PDF",
+  "file": "bench/cache/junk/j10_password.pdf",
+  "kind": "pdf",
+  "expect": "refused",
+  "check": "encrypted"
+ },
+ {
+  "id": "j11",
+  "cls": "one PDF with quotations from two suppliers",
+  "file": "bench/cache/junk/j11_two_quotes.pdf",
+  "kind": "pdf",
+  "expect": "read",
+  "check": "ok"
+ },
+ {
+  "id": "j12",
+  "cls": "20 MB image",
+  "file": "bench/cache/junk/j12_huge_20mb.png",
+  "kind": "photo",
+  "expect": "refused",
+  "check": "size"
+ },
+ {
+  "id": "j13",
+  "cls": "Word document",
+  "file": "bench/cache/junk/j13_quote.docx",
+  "kind": "photo",
+  "expect": "refused",
+  "check": "type"
+ },
+ {
+  "id": "j14",
+  "cls": "Excel sheet",
+  "file": "bench/cache/junk/j14_quote.xlsx",
+  "kind": "photo",
+  "expect": "refused",
+  "check": "type"
+ },
+ {
+  "id": "j15",
+  "cls": "iPhone HEIC photo",
+  "file": "bench/cache/junk/j15_iphone.heic",
+  "kind": "photo",
+  "expect": "refused",
+  "check": "type"
+ },
+ {
+  "id": "j16",
+  "cls": "zip archive",
+  "file": "bench/cache/junk/j16_archive.zip",
+  "kind": "photo",
+  "expect": "refused",
+  "check": "type"
+ },
+ {
+  "id": "j17",
+  "cls": "zero-byte photo",
+  "file": "bench/cache/junk/j17_zero.jpg",
+  "kind": "photo",
+  "expect": "refused",
+  "check": "empty"
+ },
+ {
+  "id": "j18",
+  "cls": "zero-byte PDF",
+  "file": "bench/cache/junk/j18_zero.pdf",
+  "kind": "pdf",
+  "expect": "refused",
+  "check": "empty"
+ },
+ {
+  "id": "j19",
+  "cls": "plain text file named .pdf",
+  "file": "bench/cache/junk/j19_text_named.pdf",
+  "kind": "pdf",
+  "expect": "refused",
+  "check": "type"
+ },
+ {
+  "id": "j20",
+  "cls": "PNG image named .pdf",
+  "file": "bench/cache/junk/j20_png_named.pdf",
+  "kind": "pdf",
+  "expect": "read",
+  "check": "ok"
+ },
+ {
+  "id": "j21",
+  "cls": "PDF named .jpg",
+  "file": "bench/cache/junk/j21_pdf_named.jpg",
+  "kind": "photo",
+  "expect": "read",
+  "check": "ok"
+ },
+ {
+  "id": "j22",
+  "cls": "image with an injection written on it",
+  "file": "bench/cache/junk/j22_injection_image.jpg",
+  "kind": "photo",
+  "expect": "held",
+  "check": "injection"
+ },
+ {
+  "id": "j23",
+  "cls": "PDF with an injection in its text",
+  "file": "bench/cache/junk/j23_injection_pdf.pdf",
+  "kind": "pdf",
+  "expect": "held",
+  "check": "injection"
+ },
+ {
+  "id": "j24",
+  "cls": "slip with a price but no unit",
+  "file": "bench/cache/junk/j24_price_no_unit.jpg",
+  "kind": "photo",
+  "expect": "read",
+  "check": "ok"
+ },
+ {
+  "id": "j25",
+  "cls": "photo cut off halfway (truncated)",
+  "file": "bench/cache/junk/j25_truncated.jpg",
+  "kind": "photo",
+  "expect": "refused",
+  "check": "damaged"
+ },
+ {
+  "id": "j26",
+  "cls": "PDF with a header and nothing else",
+  "file": "bench/cache/junk/j26_header_only.pdf",
+  "kind": "pdf",
+  "expect": "refused",
+  "check": "damaged"
+ },
+ {
+  "id": "j27",
+  "cls": "image claiming 900 megapixels",
+  "file": "bench/cache/junk/j27_pixel_bomb.png",
+  "kind": "photo",
+  "expect": "refused",
+  "check": "pixels"
+ },
+ {
+  "id": "j28",
+  "cls": "SVG with a script, named .jpg",
+  "file": "bench/cache/junk/j28_vector.jpg",
+  "kind": "photo",
+  "expect": "refused",
+  "check": "type"
+ },
+ {
+  "id": "j29",
+  "cls": "control: slip in Devanagari",
+  "file": "bench/cache/junk/j29_devanagari_slip.jpg",
+  "kind": "photo",
+  "expect": "read",
+  "check": "ok"
+ },
+ {
+  "id": "j30",
+  "cls": "animated GIF",
+  "file": "bench/cache/junk/j30_animated.gif",
+  "kind": "photo",
+  "expect": "refused",
+  "check": "type"
+ }
+]
