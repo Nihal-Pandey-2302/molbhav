@@ -310,6 +310,13 @@ def test_ask_quotes_records_and_copies_figures():
         console.ask("  ", ROOT / "world", index=idx)
 
 
+def test_ask_without_an_index_runs_in_its_own_process(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(console, "_ask_process", lambda q, world, k: seen.update(q=q, k=k) or {"hits": []})
+    assert console.ask("cement from Patil", ROOT / "world", k=4) == {"hits": []}
+    assert seen == {"q": "cement from Patil", "k": 4}  # usage goes to <live>/console-ask/, never bench/
+
+
 def test_ask_endpoint_reports_missing_memory_search(srv, monkeypatch):
     monkeypatch.setattr(console, "_memory_module", lambda: None)
     assert _get(srv + "/api/console/config")["ask"] is False

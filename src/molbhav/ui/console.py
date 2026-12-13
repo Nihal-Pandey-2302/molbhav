@@ -439,13 +439,34 @@ def ask(question: str, world: Path | None = None, k: int = 5, index=None) -> dic
     recs = _purchase_records(world)
     if not recs:
         return {"question": q, "hits": [], "note": "No purchases on record yet."}
-    idx = index if index is not None else mod.MemoryIndex(live_root() / "memory" / "purchases")
+    if index is None:
+        return _ask_process(q, world, k)
+    idx = index
     embedded = idx.add([mod.MemoryRecord(**r) for r in recs])
     hits = idx.search(q, k, kind="purchase_order")
     return {"question": q, "searched": len(recs), "embedded_now": embedded,
             "models": {"embed": getattr(mod, "EMBED", ""), "rerank": getattr(mod, "RERANK", "")},
             "hits": [{"text": h.record.text, "meta": h.record.meta, "dense": round(float(h.dense), 3),
                       "rerank": None if h.rerank is None else round(float(h.rerank), 3)} for h in hits]}
+
+
+def _ask_process(q: str, world: Path, k: int) -> dict:
+    """The server's own path: `python -m molbhav.ui.ask` in its own process, so its SIE usage and spend land in
+    <live root>/console-ask/. sie's FS9 reader adds cited sentences and a total computed in Python."""
+    import subprocess
+    import sys
+
+    env = os.environ | {"MOLBHAV_LIVE_DIR": str(live_root())}
+    try:
+        r = subprocess.run([sys.executable, "-m", "molbhav.ui.ask"], input=json.dumps(
+            {"question": q, "world": str(world), "k": k}), capture_output=True, text=True, env=env,
+            timeout=45, cwd=ROOT, check=False)
+    except subprocess.TimeoutExpired:
+        raise ValueError("the search took longer than 45 s; try again") from None
+    if r.returncode != 0:
+        last = (r.stderr or "").strip().splitlines()[-1:] or ["no output"]
+        raise ValueError("the search failed: " + last[0][:200])
+    return json.loads(r.stdout.strip().splitlines()[-1])
 
 
 # ------------------------------------------------------------------ SIE feed

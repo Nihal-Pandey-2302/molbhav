@@ -76,6 +76,12 @@ button.sie{border:0;cursor:pointer;font-family:inherit}button.sie:hover{box-shad
 .ask{display:flex;gap:var(--s2)}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s3)}.kpis .card{padding:var(--s3) var(--s4)}.kpis .v{font-size:var(--t-xl);font-weight:800;font-variant-numeric:tabular-nums}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s3)}.sgrid .card{padding:var(--s3) var(--s4)}.ontime{height:6px;border-radius:3px;background:var(--sunk);margin-top:6px;overflow:hidden}.ontime i{display:block;height:100%;background:var(--green)}
 @media (max-width:700px){.kpis{grid-template-columns:1fr 1fr}}.ask .input{font-size:var(--t-m)}.hits{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s3)}
+.answer{border-color:var(--ink);padding:var(--s4) var(--s5)}.answer .ans{font-size:var(--t-m);line-height:1.5;margin:var(--s2) 0}
+.cite,.citeno{display:inline-flex;align-items:center;justify-content:center;min-width:1.5rem;height:1.5rem;padding:0 6px;border-radius:var(--pill);font:700 var(--t-xs)/1 var(--f);font-variant-numeric:tabular-nums;background:var(--sunk);color:var(--ink);border:1px solid var(--line)}
+.cite{cursor:pointer;vertical-align:2px;margin-left:2px}.cite:hover,.cite:focus-visible{border-color:var(--ink);outline:none}
+.computed{margin-top:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--r2);background:var(--green-bg);display:flex;flex-direction:column;gap:2px}
+.hit.flash{animation:flash 1.4s ease}@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--ink)}100%{box-shadow:var(--e1)}}
+@media (prefers-reduced-motion:reduce){.hit.flash{animation:none;box-shadow:0 0 0 3px var(--ink)}}
 .setgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s4) var(--s5)}
 .setgrid .help{font-size:var(--t-xs);color:var(--ink-2);margin-top:var(--s1)}
 @media (max-width:1100px){.req{grid-template-columns:1fr}.neg{grid-template-columns:1fr;height:auto}.drawer.feed{border-left:0;border-top:1px solid var(--line)}}
@@ -455,11 +461,21 @@ async function loadPur(){const p=await api('/api/console/purchases');if(p.ok===f
  $('#pursrc').textContent='From '+p.source+'. Every figure is copied from the order records.';
  if(CFG&&CFG.ask&&!$('#askex').childNodes.length)$('#askex').replaceChildren(...['When did we last buy cement?','Which supplier delivered late?','What did we pay for 12 mm TMT bars?'].map(q=>el('button',{class:'chip',onclick:()=>{$('#askq').value=q;ask_()}},q)))}
 $('#askbtn').onclick=ask_;$('#askq').onkeydown=(e)=>{if(e.key==='Enter')ask_()};
-async function ask_(){const q=$('#askq').value.trim();if(!q)return;$('#askmeta').replaceChildren(el('span',{class:'sie'},'Searching your records'));$('#askhits').replaceChildren(el('div',{class:'skel',style:'height:56px'}));
- const r=await api('/api/console/ask',{question:q});$('#askhits').replaceChildren();if(r.ok===false){$('#askmeta').textContent=r.error;return}
+async function ask_(){const q=$('#askq').value.trim();if(!q)return;$('#askmeta').replaceChildren(el('span',{class:'sie'},'Searching your records'));$('#askhits').replaceChildren(el('div',{class:'skel',style:'height:96px'}),el('div',{class:'skel',style:'height:56px'}));
+ const r=await api('/api/console/ask',{question:q});$('#askhits').replaceChildren();if(r.ok===false){$('#askmeta').textContent='✕ '+r.error;return}
  if(!r.hits.length){$('#askmeta').textContent=r.note||'Nothing in your records matches that.';return}
- $('#askmeta').replaceChildren('Closest records out of '+r.searched+' · found by ',el('span',{class:'sie'},r.models.embed+' → '+r.models.rerank),' · every figure is copied from the record.');
- $('#askhits').replaceChildren(...r.hits.map(h=>el('div',{class:'card',style:'display:flex;justify-content:space-between;gap:var(--s4);align-items:center'},el('div',{},el('b',{},(h.meta.date||'')+' · '+(h.meta.supplier||'')),el('div',{class:'small muted'},(h.meta.lines||[]).join(', ')+(h.meta.terms?' · '+h.meta.terms:''))),money(h.meta.total))))}
+ const num={};r.hits.forEach((h,i)=>{if(h.rec_id)num[h.rec_id]=i+1});
+ const go=(n)=>{const c=$('#hit-'+n);if(!c)return;c.scrollIntoView({block:'center',behavior:'smooth'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')};
+ const sents=(r.sentences||[]),comp=r.computed;const parts=[];
+ if(sents.length||comp){parts.push(el('div',{class:'card answer'},
+  el('div',{style:'display:flex;justify-content:space-between;gap:var(--s3);align-items:center;flex-wrap:wrap'},el('div',{class:'eyebrow'},'Answer'),sents.length?el('span',{class:'sie'},'Written by '+MODELN('google/'+(r.reader||'').replace(/ via .*/,''))+(/Serverless/.test(r.reader||'')?' · Serverless':'')):null),
+  ...sents.map(x=>el('p',{class:'ans'},x.text,' ',...(x.cites||[]).filter(c=>num[c]).map(c=>el('button',{class:'cite',title:'Open record '+num[c],'aria-label':'Record '+num[c],onclick:()=>go(num[c])},String(num[c]))))),
+  comp?el('div',{class:'computed'},el('div',{class:'small muted'},'Total worked out in code, not by a model'),el('div',{class:'num',style:'font-size:var(--t-l);font-weight:700'},rup(comp.total)),el('div',{class:'small'},el('b',{},'Over: '),(comp.scope||'the orders cited')+' ('+comp.orders+' order'+(comp.orders===1?'':'s')+')'),comp.formula&&!/^\d+ orders? summed$/.test(comp.formula)?el('code',{class:'small'},comp.formula):null):null,
+  (r.dropped||[]).length?el('div',{class:'small muted',style:'margin-top:var(--s2)'},(r.dropped.length===1?'One sentence was':r.dropped.length+' sentences were')+' left out: a figure in it was not in the records.'):null,
+  el('div',{class:'small muted',style:'margin-top:var(--s2)'},'Each number above is checked against the records it cites.')))}
+ $('#askmeta').replaceChildren((sents.length?'':(r.reader==='records only'?'No written answer this time; the closest records are below. ':''))+'Closest '+r.hits.length+' records out of '+r.searched+' · found by ',el('span',{class:'sie'},MODELN(r.models.embed)+' → '+MODELN(r.models.rerank)),' · every figure is copied from the record.');
+ parts.push(...r.hits.map((h,i)=>el('div',{class:'card hit',id:'hit-'+(i+1),style:'display:flex;justify-content:space-between;gap:var(--s4);align-items:center'},el('div',{style:'display:flex;gap:var(--s3);align-items:baseline'},el('span',{class:'citeno'},String(i+1)),el('div',{},el('b',{},(h.meta.date||'')+' · '+(h.meta.supplier||'')),el('div',{class:'small muted'},(h.meta.lines||[]).join(', ')+(h.meta.terms?' · '+h.meta.terms:'')))),money(h.meta.total))));
+ $('#askhits').replaceChildren(...parts)}
 
 // ---------------------------------------------------------------- settings
 const SETG=[['Bargaining',[['max_rounds','Counter-offers per supplier','After this many counters the agent accepts within your limits or walks away.'],['max_messages_thread','Messages per supplier','The most messages the agent sends one supplier.'],
