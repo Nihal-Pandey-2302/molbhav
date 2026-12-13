@@ -340,6 +340,9 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         # drawers and panels, on the approved run
         ("drawer-formula", neg + appr_run, "show('neg');setTimeout(()=>" + click.format("See the formula") + ",1500)"),
         ("drawer-why", neg + appr_run, "show('neg');setTimeout(()=>" + click.format("Why this price?") + ",1500)"),
+        ("siecard-none", neg + appr_run, "show('neg');setTimeout(()=>siecard({card:null}),2500)"),
+        ("siecard-error", neg + appr_run,
+         "show('neg');setTimeout(()=>siecard({card:null,error:'could not read this session\\'s SIE log (JSONDecodeError)'}),2500)"),
         ("drawer-sie-summary", neg + appr_run, "show('neg');setTimeout(()=>" + click.format("Summary →") + ",1500)"),
         *([("drawer-evidence-voice", neg + ev_run, "show('neg');setTimeout(()=>" + insp.format(
             "m.direction!=='out'&&m.kind==='voice'") + ",1500);" + EVSCROLL),

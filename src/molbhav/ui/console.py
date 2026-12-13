@@ -569,6 +569,24 @@ def _ask_process(q: str, world: Path, k: int) -> dict:
 
 
 # ------------------------------------------------------------------ SIE feed
+def sie_card(run_id: str, folder: Path | None = None) -> dict:
+    """sie's per-session card (FS38): calls, share of steps done by SIE, credits and dollars, from the session's own
+    usage logs (molbhav.sie.session_card, a pure read). {"card": None} before the first SIE call."""
+    d = next((x for x in [run_dir(run_id), folder] if x is not None and (x / "sie_usage.jsonl").exists()), None)
+    if d is None:
+        return {"card": None}
+    mod = _agent_module("molbhav.sie.session_card")
+    if mod is None or not hasattr(mod, "build"):
+        return {"card": None, "error": "the SIE card is not available in this build"}
+    try:
+        card = mod.build(d)
+    except Exception as e:  # noqa: BLE001 - a half-written log must not break the console
+        return {"card": None, "error": f"could not read this session's SIE log ({type(e).__name__})"}
+    return {"card": {k: card.get(k) for k in ("sie_calls", "serverless_calls", "local_calls", "credits", "usd",
+                                               "fallbacks", "sie_steps", "frontier_steps", "frontier_tokens",
+                                               "sie_share_pct", "line")} if isinstance(card, dict) else None}
+
+
 def sie_feed(run_id: str, folder: Path | None = None, limit: int = 60) -> dict:
     """The session's own usage log, never bench/sie_usage.jsonl. A recorded run reads what its folder has."""
     paths = [run_dir(run_id) / "sie_usage.jsonl"] + ([folder / "sie_usage.jsonl"] if folder else [])

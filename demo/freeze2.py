@@ -46,6 +46,8 @@ FINAL = {
                       "README finals row; deck cascade_sie_share/cascade_token_cut"),
     "sie_note": ("sie's note, with the SIE's advisor table", "sie", ["bench/results/sie-note-*/SIE-IN-MOLBHAV.md"],
                  "README SIE block; deck slide 7; Q&A Q5/Q6"),
+    "sie_ablation": ("Molbhav with and without SIE", "sie", ["bench/results/sie-ablation-*/TABLE.md"],
+                     "README SIE block and deck slide 7 link (newest dated folder)"),
     "advisor": ("Models, chosen with SIE", "sie", ["bench/results/sie-advisor-panel/models.json"],
                 "console Settings and SIE drawer"),
 }

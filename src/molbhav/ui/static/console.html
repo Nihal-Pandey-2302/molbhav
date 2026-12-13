@@ -46,6 +46,8 @@ main{flex:1;min-height:0}.screen{display:none}.screen.on{display:block}
 .mrow{display:grid;grid-template-columns:minmax(9rem,1fr) minmax(13rem,1.2fr) 2fr;gap:var(--s2) var(--s4);padding:var(--s3) 0;border-bottom:1px solid var(--line)}.mrow>*{min-width:0}
 .mrow .badge{margin-bottom:var(--s1)}.mrow .ev code{word-break:break-all}.alias{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;padding:0 4px;border-radius:4px;background:var(--wait-bg)}
 .models.compact h2{font-size:var(--t-m)}.models.compact .mrow{grid-template-columns:1fr;gap:var(--s1)}@media (max-width:760px){.mrow{grid-template-columns:1fr;gap:var(--s1)}}
+.feed header{order:-1}.feed ol{order:0}.siecard{order:1;border-top:1px solid var(--line);background:var(--sunk);padding:var(--s3) var(--s4);font-size:var(--t-xs);line-height:1.5;color:var(--ink-2)}.siecard:empty{display:none}.siecard b{color:var(--ink)}.siecard .fb{color:var(--saffron);font-weight:600}.siecard .err{color:var(--red)}
+@media (max-width:1100px){.siecard{order:-1;border-top:0;border-bottom:1px solid var(--line)}.feed header{order:-2}}
 .statusline{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4)}.stitle{flex:1 1 100%;display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;min-width:0}.statusline>.meters{margin-left:0;flex:0 0 auto}.statusline>.runpick{margin-left:auto;justify-content:flex-end}.statusline>.runpick select{order:9}.statusline .sentence-text{font-size:var(--t-m);font-weight:700}
 .meters{display:flex;gap:var(--s4);margin-left:auto;align-items:center}
 @media (max-width:520px){#purtab tr:first-child{display:none}#purtab tr{display:grid;grid-template-columns:1fr auto;gap:2px var(--s3);padding:var(--s2) var(--s3);border-bottom:1px solid var(--line)}#purtab td{border:0;padding:0}#purtab td:nth-child(1){grid-area:1/1}#purtab td:nth-child(6){grid-area:1/2;font-weight:700}#purtab td:nth-child(2){grid-area:2/1/3/3;font-weight:700}#purtab td:nth-child(3){grid-area:3/1/4/3}#purtab td:nth-child(4){grid-area:4/1}#purtab td:nth-child(5){grid-area:4/2;text-align:right}}
@@ -181,7 +183,7 @@ mark.ev{background:var(--indigo-bg,#e8e9fb);color:inherit;border-bottom:2px soli
    <div id="ownerbar" style="display:none;margin-top:var(--s2)"><div id="walkbar" style="display:none;gap:var(--s3);align-items:center;flex-wrap:wrap"></div><form id="ownerform" style="display:flex;gap:var(--s2)"><input class="input" id="ownertext" placeholder="Write to this supplier in your own words (checked like any message)"><button class="btn primary">Send</button><button type="button" class="btn danger" id="stopthread">Stop this supplier</button></form>
    <div class="small muted" id="ownermsg" style="margin-top:4px"></div></div></section>
  </div>
- <aside class="drawer feed" aria-label="SIE activity"><header><div class="eyebrow">Superlinked SIE at work</div><div class="small muted" id="siesrc">Every model call this run made, newest first.</div></header><ol id="sielist"></ol></aside>
+ <aside class="drawer feed" aria-label="SIE activity"><header><div class="eyebrow">Superlinked SIE at work</div><div class="small muted" id="siesrc">Every model call this run made, newest first.</div></header><ol id="sielist"></ol><div class="siecard" id="siecard" role="status" aria-live="polite"></div></aside>
 </div></section>
 
 <!-- Purchases -->
@@ -216,7 +218,7 @@ const STATIC=window.MOLBHAV_STATIC||null;
 function staticGet(p){const u=new URL(p,location.href),run=u.searchParams.get('run');
  if(p.startsWith('/api/console/config'))return 'data/config.json';if(p.startsWith('/api/runs'))return 'data/runs.json';
  if(p.startsWith('/api/view'))return 'data/view/'+encodeURIComponent(run)+'.json';
- if(p.startsWith('/api/console/session'))return {run_id:run,status:'recorded'};if(p.startsWith('/api/console/sie'))return 'data/sie/'+encodeURIComponent(run)+'.json';
+ if(p.startsWith('/api/console/session'))return {run_id:run,status:'recorded'};if(p.startsWith('/api/console/siecard'))return 'data/siecard/'+encodeURIComponent(run)+'.json';if(p.startsWith('/api/console/sie'))return 'data/sie/'+encodeURIComponent(run)+'.json';
  if(p.startsWith('/api/console/questions'))return {questions:[]};return {ok:false,error:'Not available in the recorded replay.'}}
 const api=(p,b)=>{if(b&&REPLAY)return Promise.resolve({ok:false,error:'This is the recorded replay: press → for the next step, or R to go back to live.'});if(STATIC){if(b)return Promise.resolve({ok:false,error:'This is a recorded replay: run Molbhav locally to approve or start a negotiation.'});const t=staticGet(p);
   return typeof t==='string'?fetch(t).then(r=>r.json()).catch(()=>({ok:false,error:'Could not load '+t})):Promise.resolve(t)}
@@ -655,7 +657,15 @@ function allSie(){const f=SIEF&&SIEF.frontier;if(!f||f.engine!=='all-sie')return
 // the model that actually served the read: Serverless may route a requested model to another (PaddleOCR-VL -> LightOnOCR)
 const READREQ={sie_whisper:'openai/whisper-large-v3-turbo',sie_ocr:'PaddlePaddle/PaddleOCR-VL-1.5:transformers'};
 function READBY(m){const r=m.read_by;if(!r)return '?';const q=READREQ[r]||r;const hit=((SIEF&&SIEF.feed)||[]).find(x=>x.model===q&&!x.cached&&x.served_model&&x.served_model!==q);return hit?MODELN(hit.served_model):(MODEL[r]||r)}
-async function sie(){const f=await api('/api/console/sie?run='+encodeURIComponent(RUN));SIEF=f;
+// FS38: one line per negotiation from sie's session card: SIE calls, share of steps, cost (every figure is sie's)
+async function siecard(inj){const box=$('#siecard');if(!box||!RUN)return;let r=inj;if(!r)try{r=await api('/api/console/siecard?run='+encodeURIComponent(RUN))}catch(e){r={error:'could not reach the console'}}  // inj: the review script's staged answer
+ const c=r&&r.card;if(r&&r.error&&!c){box.replaceChildren(el('span',{class:'err'},'SIE numbers unavailable: '+r.error+'.'));return}
+ if(!c||c.sie_calls==null){box.replaceChildren(el('span',{},'This negotiation’s SIE numbers appear after its first SIE call.'));return}
+ const usd=c.usd==null?null:'$'+(c.usd<0.01?Number(c.usd).toFixed(3):Number(c.usd).toFixed(2));
+ box.replaceChildren(el('b',{},'This negotiation: '),CALLS(c.sie_calls).replace('call','SIE call'),c.sie_share_pct!=null?' · '+Math.round(c.sie_share_pct)+'% of steps by SIE':'',
+  usd?' · '+usd+(c.credits!=null?' ('+c.credits+' credits)':''):'',c.frontier_steps?' · the frontier model did '+c.frontier_steps+(c.frontier_steps===1?' step':' steps'):'',
+  c.fallbacks?el('span',{class:'fb',title:'Calls that ran on a stand-in model because the first choice was slow or down'},' · '+c.fallbacks+' fell back'):null);box.title=c.line||''}
+async function sie(){const f=await api('/api/console/sie?run='+encodeURIComponent(RUN));SIEF=f;siecard();
  if(f.calls){$('#siesrc').replaceChildren(CALLS(f.calls)+' in this session, newest first. ',el('button',{class:'btn quiet',style:'min-height:auto;padding:2px 4px',onclick:()=>summaryPanel(f)},'Summary →'));
   (f.summary||[]).length&&$('#siesrc').append(el('div',{class:'sumlist'},...f.summary.slice(0,5).map(x=>el('div',{},el('b',{},MODELN(x.model)),el('div',{class:'small muted num'},CALLS(x.calls)+' · '+(x.serverless?(x.serverless===x.calls?'Serverless':x.serverless+' on Serverless'):'local')+(x.median_s!=null?' · '+Number(x.median_s).toFixed(1)+' s median':''))))));
   $('#sielist').replaceChildren(...f.feed.map(x=>sieRow(null,STEPN(x.step||x.call||'call'),/^frontier/i.test(x.served_model||x.model||'')?'Frontier model':MODELN(x.served_model||x.model),(x.where==='escalated'||/^frontier/i.test(x.served_model||x.model||''))?'escalated, not SIE':x.serverless?'Serverless':'Local',x.cached?'cache':(x.latency_s!=null?Number(x.latency_s).toFixed(1)+' s':''))));return}

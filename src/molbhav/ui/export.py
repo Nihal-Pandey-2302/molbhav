@@ -156,6 +156,9 @@ def export(out: Path, runs: list[Path] | None = None, root: Path = ROOT, banner:
                 if not _home_free(sie) or "~/" in sie:
                     raise SystemExit(f"{meta['run_id']}: an absolute home path survived in the SIE log")
                 (out / "data" / "sie" / f"{meta['run_id']}.json").write_text(sie)
+                card = json.dumps(_clean(console.sie_card(meta["run_id"], db.parent), root), ensure_ascii=False)
+                (out / "data" / "siecard").mkdir(parents=True, exist_ok=True)
+                (out / "data" / "siecard" / f"{meta['run_id']}.json").write_text(card)
                 listing.append({k: meta[k] for k in ("run_id", "scenario_id", "config")})
         finally:
             c.close()

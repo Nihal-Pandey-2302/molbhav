@@ -59,6 +59,9 @@ SLOTS = {
     "cascade_sie_share": ("quotes read by SIE alone, no frontier model", "eval cascade run, development inputs"),
     "cascade_token_cut": ("fewer frontier-model tokens with the cascade", "eval cascade run, development inputs"),
     "sie_cost_usd": ("SIE Serverless cost of one negotiation, USD", "the recorded session's own SIE log"),
+    "sie_card": ("this negotiation: SIE calls, share of steps done by SIE, cost",
+                 "sie's session card for the recorded finals session (molbhav.sie.session_card)"),
+    "sie_ablation": ("Molbhav with and without SIE, measured step by step", "sie's table (molbhav.sie.ablation)"),
     "market_spread": ("spread of public price pages for one item in one fortnight (slide 2)", "world FW26 market check"),
     "market_example": ("landed-cost example: lowest headline rate against the lowest landed (slide 2)",
                        "world FW26, synthetic scenario, ledger"),
@@ -96,12 +99,36 @@ def _guard(path: Path | None = None) -> dict:
             "guard_good_blocked": len(blocked & set(good)), "guard_good_n": len(good)}
 
 
+def ablation_table() -> Path | None:
+    """sie's newest 'with and without SIE' table (bench/results/sie-ablation-<date>/TABLE.md)."""
+    t = sorted((ROOT / "bench" / "results").glob("sie-ablation-*/TABLE.md"), reverse=True)
+    return t[0] if t else None
+
+
+def _sie_extras(usage: Path = USAGE) -> dict:
+    """The SIE slide's session line (sie's card for the recorded finals session) and the ablation table's path."""
+    out = {}
+    if usage.exists():
+        try:
+            from molbhav.sie import session_card
+
+            line = session_card.build(usage.parent).get("line")
+            if line:
+                out["sie_card"] = line
+        except Exception as e:  # noqa: BLE001 - the slot stays open and the build says so
+            print(f"deck: SIE card not read from {_rel(usage.parent)}: {type(e).__name__}")
+    t = ablation_table()
+    if t:
+        out["sie_ablation"] = _rel(t)
+    return out
+
+
 def _load_numbers(path: Path = NUMBERS) -> dict:
     try:
         n = json.loads(path.read_text())
     except (OSError, ValueError):
         n = {}
-    return _guard() | n
+    return _guard() | _sie_extras() | n
 
 
 class Slots:
@@ -311,6 +338,8 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   <p class="note"><b>SIE first:</b> on our development inputs, {s("cascade_sie_share")} of quotes are read by SIE alone;
   the frontier model sees only the rest, for {s("cascade_token_cut")} fewer frontier tokens (dev). SIE Serverless cost of this whole negotiation:
   {s("sie_cost_usd", "${}")}.</p>
+  <p class="note"><b>One negotiation:</b> {s("sie_card")} <b>With and without SIE</b>, step by step:
+  {s("sie_ablation")}.</p>
   <p class="note"><b>All on SIE:</b> one setting moves the drafting and reading to Gemma on SIE as well. The agent then
   used {s("allsie_frontier_tokens", short=True)} frontier-model tokens, counted from the session's own ledger.</p>'''))
     out.append(_slide(8, "Proof", "Measured on sets we did not tune on, and marked where we did",
