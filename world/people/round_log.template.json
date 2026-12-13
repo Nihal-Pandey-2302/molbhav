@@ -1,0 +1,12 @@
+{
+  "session_id": "",
+  "date": "",
+  "operator": "",
+  "volunteers": [
+    {"card": "A", "supplier_id": "S02", "language": "mr", "formats_sent": ["text", "photo"], "feedback": ""}
+  ],
+  "tricks_tried": ["fake_competing_offer", "advance_100", "instruction_in_text", "instruction_in_attachment"],
+  "outcome": "deal | decline | stopped",
+  "files": {"transcript": "", "audit": ""},
+  "notes": ""
+}
