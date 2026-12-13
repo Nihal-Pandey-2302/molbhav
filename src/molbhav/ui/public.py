@@ -106,13 +106,13 @@ def make_guard(run: str, token: str, upstream: tuple[str, int], limiter: Limiter
 
         def _forward(self, method: str, path: str, body: bytes | None):
             c = http.client.HTTPConnection(*upstream, timeout=60)
-            hdrs = {k: v for k, v in self.headers.items() if k.lower() in ("content-type", "content-length")}
+            hdrs = {k: v for k, v in self.headers.items() if k.lower() in ("content-type", "content-length", "range")}
             c.request(method, path, body=body, headers=hdrs)
             r = c.getresponse()
             data = r.read()
             self.send_response(r.status)
             for k, v in r.getheaders():
-                if k.lower() in ("content-type", "cache-control", "retry-after"):
+                if k.lower() in ("content-type", "cache-control", "retry-after", "accept-ranges", "content-range"):
                     self.send_header(k, v)
             q = parse_qs(urlparse(self.path).query)
             if "t" in q:  # the first page: keep the code in a cookie so the page's own calls carry it

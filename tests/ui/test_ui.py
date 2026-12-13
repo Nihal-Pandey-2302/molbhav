@@ -152,3 +152,18 @@ def test_media_from_a_removed_worktree_resolves_inside_the_repo(tmp_path):
     gone = f"/somewhere/repo/bench/cache/wt-{'a' * 40}/world/slip.jpg"
     assert data.media_path(gone, tmp_path) == (tmp_path / "world" / "slip.jpg").resolve()
     assert data.media_path(f"/somewhere/repo/bench/cache/wt-{'a' * 40}/../../etc/passwd", tmp_path) is None
+
+
+def test_media_serves_byte_ranges(tmp_path):
+    """Voice notes show their length before play: the browser reads the end of the file with a Range request."""
+    _db, _run, srv, base = _setup(tmp_path)
+    (tmp_path / "media").mkdir(exist_ok=True)
+    (tmp_path / "media" / "note.ogg").write_bytes(bytes(range(256)) * 4)
+    url = f"{base}/media?path={tmp_path}/media/note.ogg"
+    full = urllib.request.urlopen(url)
+    assert full.status == 200 and full.headers["accept-ranges"] == "bytes" and full.headers["content-length"] == "1024"
+    part = urllib.request.urlopen(urllib.request.Request(url, headers={"Range": "bytes=1000-"}))
+    assert part.status == 206 and part.headers["content-range"] == "bytes 1000-1023/1024" and len(part.read()) == 24
+    tail = urllib.request.urlopen(urllib.request.Request(url, headers={"Range": "bytes=-4"}))
+    assert tail.status == 206 and tail.read() == bytes([252, 253, 254, 255])
+    srv.shutdown()

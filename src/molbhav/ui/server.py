@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import mimetypes
 import os
+import re
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -141,11 +142,26 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                     if p is None:
                         self.send_error(404)
                         return
-                    self.send_response(200)
+                    body = p.read_bytes()
+                    # byte ranges: the browser reads a voice note's length from its end before it plays
+                    m = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range", "").strip())
+                    lo, hi = 0, len(body) - 1
+                    if m and (m[1] or m[2]):
+                        lo, hi = (int(m[1]), min(int(m[2] or hi), hi)) if m[1] else (max(0, len(body) - int(m[2])), hi)
+                        if lo > hi:
+                            self.send_response(416)
+                            self.send_header("content-range", f"bytes */{len(body)}")
+                            self.end_headers()
+                            return
+                    self.send_response(206 if m and (m[1] or m[2]) else 200)
                     self.send_header("content-type", mimetypes.guess_type(p.name)[0] or "application/octet-stream")
                     self.send_header("x-content-type-options", "nosniff")
+                    self.send_header("accept-ranges", "bytes")
+                    self.send_header("content-length", str(hi - lo + 1))
+                    if m and (m[1] or m[2]):
+                        self.send_header("content-range", f"bytes {lo}-{hi}/{len(body)}")
                     self.end_headers()
-                    self.wfile.write(p.read_bytes())
+                    self.wfile.write(body[lo:hi + 1])
                 else:
                     self.send_error(404)
             finally:
