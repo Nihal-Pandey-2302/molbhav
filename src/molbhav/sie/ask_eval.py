@@ -216,6 +216,25 @@ def questions_more() -> list[dict]:
     for fam, word in (("TMT", "TMT bars"), ("CEM", "cement"), ("PIPE", "pipes"), ("PLY", "plywood"), ("TILE", "tiles"), ("BRICK", "bricks")):
         skus = sorted({ln["sku"] for o in H for ln in o["lines"] if ln["sku"].startswith(fam)})
         qs.append({"q": f"who is cheapest for {word}?", "lang": "en", "expect": [], "must_not": ["which one", "which item", "which of"], "list": len(skus) > 1})
+    def tot_of(os_):
+        return sum(o["total"] for o in os_)
+
+    def in_month(y, m):
+        return [o for o in H if o["date"].startswith(f"{y}-{m:02d}")]
+
+    for sid, q1, lang in (("S03", "पाटील सीमेंट एजन्सी से कुल कितना खर्च हुआ?", "hi"), ("S04", "शर्मा बिल्डिंग मटेरियल्स कडून एकूण किती खर्च झाला?", "mr"), ("S11", "Sai Brick ka total kitna hua?", "hinglish")):
+        os_ = [o for o in H if o["supplier_id"] == sid]
+        if os_:
+            qs.append({"q": q1, "lang": lang, "expect": [inr(tot_of(os_)), f"{len(os_)} order"]})
+    for m, q1, lang in ((11, "how much did we spend in November?", "en"), (10, "अक्टूबर में कुल कितना खर्च हुआ?", "hi"), (9, "सप्टेंबर महिन्यात एकूण किती खर्च झाला?", "mr")):
+        os_ = in_month(2026, m)
+        if os_:
+            qs.append({"q": q1, "lang": lang, "expect": [inr(tot_of(os_))]})
+    late_n = sum(1 for o in H if o.get("delivered_on_time") is False)
+    qs.append({"q": "how many late deliveries have we had?", "lang": "en", "expect": [str(late_n)], "must_not": ["no order"]})
+    qs.append({"q": "what will the TMT price be next month?", "lang": "en", "expect": [], "decline": "price"})
+    qs.append({"q": "Zorro Traders ko total kitna diya?", "lang": "hinglish", "expect": [], "decline": "zorro"})
+    qs.append({"q": "Q3 total spend kitna tha?", "lang": "hinglish", "expect": [], "decline": "q3"})
     qs.append({"q": "who is the best supplier for cement?", "lang": "en", "expect": ["your call"]})
     qs.append({"q": "best supplier for TMT bars?", "lang": "en", "expect": ["your call", "on time"]})
     return qs

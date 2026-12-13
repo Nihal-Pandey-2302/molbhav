@@ -153,3 +153,19 @@ def test_new_intents_max_terms_items():
     items = af.compute("compare_items", rows, "s")
     assert [i["item"] for i in items["items"]] == ["Pipe 1", "Pipe 2"]
     assert af.compute("compare", rows, "s")["ranking"][0]["on_time"] == "1 of 2 on time"
+
+
+def test_guard_months_devanagari_supplier_future_and_unresolved_time():
+    from datetime import date
+
+    from molbhav.sie import ask_guard as g
+
+    t = date(2026, 12, 13)
+    assert g.parse_period("how much did we spend in November?", t)[0] == ("2026-11-01", "2026-11-30")
+    assert g.parse_period("अक्टूबर में कुल कितना", t)[0] == ("2026-10-01", "2026-10-31")
+    assert g.parse_period("Q3 total", t) == (None, "q3")
+    assert g.future_cue("what will the price be next month?") and not g.future_cue("what did we pay last time?")
+    orders = [{"supplier_id": "S3", "supplier": "Patil Cement Agency"}, {"supplier_id": "S11", "supplier": "Sai Brick & Block Works"}]
+    assert g.supplier_by_skeleton("पाटील से कुल कितना", orders) == "S3"
+    assert g.supplier_by_skeleton("Sai Brick ka total", orders) == "S11"
+    assert "brick" not in g.strip_supplier_words("Sai Brick ka total", orders, "S11").lower()

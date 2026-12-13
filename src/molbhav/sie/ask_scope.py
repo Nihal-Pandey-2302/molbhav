@@ -20,6 +20,21 @@ GENERIC = {"mm", "kg", "bag", "per", "inch", "the", "and", "length", "ft", "pcs"
 WORD = re.compile(r"[\wऀ-ॿ.']+")
 
 
+# Everyday Hindi/Marathi/Hinglish words for products, as the English word the catalogue's families use (resolved in code)
+TRANSLATE = {
+    "सीमेंट": "cement", "सिमेंट": "cement", "सीमेन्ट": "cement", "सरिया": "tmt", "सळई": "tmt", "सळया": "tmt", "स्टील": "tmt", "लोहा": "tmt",
+    "steel": "tmt", "saria": "tmt", "sariya": "tmt", "iron": "tmt", "ईंट": "brick", "ईंटें": "brick", "वीट": "brick", "विटा": "brick",
+    "int": "brick", "टाइल": "tile", "टाइल्स": "tile", "फरशी": "tile", "पाइप": "pipe", "पाईप": "pipe", "रेत": "sand", "वाळू": "sand",
+    "रेती": "sand", "पेंट": "paint", "रंग": "paint", "प्लाईवुड": "plywood", "प्लायवुड": "plywood", "गिट्टी": "aggregate", "खडी": "aggregate",
+}  # fmt: skip
+
+
+def translate(question: str) -> str:
+    """The question plus the English product word for any everyday Hindi/Marathi word in it."""
+    extra = [TRANSLATE[t] for t in toks(question) if t in TRANSLATE]
+    return question + (" " + " ".join(extra) if extra else "")
+
+
 def toks(text: str) -> list[str]:
     return [t.strip(".'").lower() for t in WORD.findall(text) if t.strip(".'")]
 

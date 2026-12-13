@@ -1,7 +1,7 @@
 {
- "n": 22,
+ "n": 32,
  "passed": {
-  "after": 22
+  "after": 32
  },
  "rows": [
   {
@@ -16,7 +16,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 2.9
+    "s": 3.4
    }
   },
   {
@@ -32,7 +32,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.5
+    "s": 3.6
    }
   },
   {
@@ -41,16 +41,16 @@
    "lang": "en",
    "expect": [
     "30% advance, balance on delivery",
-    "10 days credit",
     "7 days credit",
-    "15 days credit"
+    "15 days credit",
+    "10 days credit"
    ],
    "after": {
     "text": "Payment terms seen on past orders. Sai Brick & Block Works - advance: 30% advance, balance on delivery; credit: 15 days credit, 7 days credit, 10 days credit; otherwise: payment on delivery. (Scope: purchases from Sai Brick & Block Works: 9 orders.)",
     "pass": true,
     "via": "facts",
     "reader": "template (code-written list)",
-    "s": 1.7
+    "s": 1.6
    }
   },
   {
@@ -65,7 +65,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.0
+    "s": 3.1
    }
   },
   {
@@ -81,7 +81,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.5
+    "s": 3.7
    }
   },
   {
@@ -90,16 +90,16 @@
    "lang": "en",
    "expect": [
     "30% advance, balance on delivery",
-    "10 days credit",
     "7 days credit",
-    "15 days credit"
+    "15 days credit",
+    "10 days credit"
    ],
    "after": {
     "text": "Payment terms seen on past orders. Patil Cement Agency - advance: 30% advance, balance on delivery; credit: 15 days credit, 7 days credit, 10 days credit; otherwise: payment on delivery. (Scope: purchases from Patil Cement Agency: 11 orders.)",
     "pass": true,
     "via": "facts",
     "reader": "template (code-written list)",
-    "s": 1.6
+    "s": 1.7
    }
   },
   {
@@ -130,7 +130,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.6
+    "s": 3.5
    }
   },
   {
@@ -139,16 +139,16 @@
    "lang": "en",
    "expect": [
     "30% advance, balance on delivery",
-    "15 days credit",
     "7 days credit",
-    "10 days credit"
+    "10 days credit",
+    "15 days credit"
    ],
    "after": {
     "text": "Payment terms seen on past orders. Pune Pipe & Fittings Centre - advance: 30% advance, balance on delivery; credit: 7 days credit, 15 days credit, 10 days credit. (Scope: purchases from Pune Pipe & Fittings Centre: 10 orders.)",
     "pass": true,
     "via": "facts",
     "reader": "template (code-written list)",
-    "s": 1.7
+    "s": 1.6
    }
   },
   {
@@ -264,7 +264,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 2.8
+    "s": 2.9
    }
   },
   {
@@ -283,7 +283,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (code-written list)",
-    "s": 1.5
+    "s": 1.4
    }
   },
   {
@@ -302,7 +302,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (code-written list)",
-    "s": 1.4
+    "s": 1.6
    }
   },
   {
@@ -321,7 +321,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (code-written list)",
-    "s": 1.5
+    "s": 1.4
    }
   },
   {
@@ -345,6 +345,159 @@
   },
   {
    "n": 21,
+   "q": "पाटील सीमेंट एजन्सी से कुल कितना खर्च हुआ?",
+   "lang": "hi",
+   "expect": [
+    "₹15,48,912",
+    "11 order"
+   ],
+   "after": {
+    "text": "6 Aug 2026 से 20 Nov 2026 तक Patil Cement Agency से कुल ₹15,48,912 खर्च हुए । (दायरा: cement (9 items) from Patil Cement Agency: 11 orders)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.6
+   }
+  },
+  {
+   "n": 22,
+   "q": "शर्मा बिल्डिंग मटेरियल्स कडून एकूण किती खर्च झाला?",
+   "lang": "mr",
+   "expect": [
+    "₹7,74,744",
+    "7 order"
+   ],
+   "after": {
+    "text": "10 Jun 2026 ते 13 Nov 2026 या कालावधीत शर्मा बिल्डिंग मटेरियल्स कडून एकूण ₹7,74,744 खर्च झाले आहेत . (व्याप्ती: purchases from Sharma Building Materials: 7 orders)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.6
+   }
+  },
+  {
+   "n": 23,
+   "q": "Sai Brick ka total kitna hua?",
+   "lang": "hinglish",
+   "expect": [
+    "₹2,31,667",
+    "9 order"
+   ],
+   "after": {
+    "text": "18 Jun 2026 se 9 Nov 2026 tak Sai Brick & Block Works ka total ₹2,31,667 hua hai . (Scope: purchases from Sai Brick & Block Works: 9 orders)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.6
+   }
+  },
+  {
+   "n": 24,
+   "q": "how much did we spend in November?",
+   "lang": "en",
+   "expect": [
+    "₹7,61,488"
+   ],
+   "after": {
+    "text": "Purchases (2026-11-01 to 2026-11-30): ₹7,61,488 over 16 orders (1 Nov 2026 to 21 Nov 2026), GST and freight included. (Scope: purchases: 16 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 3.2
+   }
+  },
+  {
+   "n": 25,
+   "q": "अक्टूबर में कुल कितना खर्च हुआ?",
+   "lang": "hi",
+   "expect": [
+    "₹25,07,877"
+   ],
+   "after": {
+    "text": "purchases (2026-10-01 to 2026-10-31) पर कुल ₹25,07,877 (31 ऑर्डर, 1 Oct 2026 से 31 Oct 2026)। (दायरा: purchases: 31 orders)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 3.0
+   }
+  },
+  {
+   "n": 26,
+   "q": "सप्टेंबर महिन्यात एकूण किती खर्च झाला?",
+   "lang": "mr",
+   "expect": [
+    "₹12,73,559"
+   ],
+   "after": {
+    "text": "purchases (2026-09-01 to 2026-09-30) वर एकूण ₹12,73,559 (17 ऑर्डर, 4 Sep 2026 ते 30 Sep 2026). (व्याप्ती: purchases: 17 orders)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 3.3
+   }
+  },
+  {
+   "n": 27,
+   "q": "how many late deliveries have we had?",
+   "lang": "en",
+   "expect": [
+    "4"
+   ],
+   "must_not": [
+    "no order"
+   ],
+   "after": {
+    "text": "4 of 112 deliveries were late: H050 Om Sai Hardware & Wire 21 Nov 2026, H006 Shree Ganesh Steel Traders 10 Oct 2026, HW032 Shree Electricals 10 Aug 2026, HW051 Bhosale Steel Sections 21 Jul 2026. (Scope: all 112 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 4.3
+   }
+  },
+  {
+   "n": 28,
+   "q": "what will the TMT price be next month?",
+   "lang": "en",
+   "expect": [],
+   "decline": "price",
+   "after": {
+    "text": "I only have your past orders, so I can't say what a future price will be. I can tell you what you paid before.",
+    "pass": true,
+    "via": "facts",
+    "reader": "decline: a forecast, not a record",
+    "s": 1.4
+   }
+  },
+  {
+   "n": 29,
+   "q": "Zorro Traders ko total kitna diya?",
+   "lang": "hinglish",
+   "expect": [],
+   "decline": "zorro",
+   "after": {
+    "text": "'Zorro Traders' naam ka supplier mujhe record mein nahi mila. Aapke suppliers: Bharat Steel Corporation, Bhosale Steel Sections, Deccan Paints & Hardware, Gupta Tiles & Sanitary, Jagdamba Iron & Steel, Kale Aggregates & Sand.",
+    "pass": true,
+    "via": "facts",
+    "reader": "decline: supplier not matched",
+    "s": 1.6
+   }
+  },
+  {
+   "n": 30,
+   "q": "Q3 total spend kitna tha?",
+   "lang": "hinglish",
+   "expect": [],
+   "decline": "q3",
+   "after": {
+    "text": "Main 'q3' wali period tay nahi kar paya. Mahine ka naam ya date bataiye.",
+    "pass": true,
+    "via": "facts",
+    "reader": "decline: the period was not resolved",
+    "s": 1.6
+   }
+  },
+  {
+   "n": 31,
    "q": "who is the best supplier for cement?",
    "lang": "en",
    "expect": [
@@ -359,7 +512,7 @@
    }
   },
   {
-   "n": 22,
+   "n": 32,
    "q": "best supplier for TMT bars?",
    "lang": "en",
    "expect": [
@@ -371,7 +524,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (code-written list)",
-    "s": 1.6
+    "s": 1.7
    }
   }
  ]

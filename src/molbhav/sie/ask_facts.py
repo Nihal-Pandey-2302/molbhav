@@ -24,7 +24,7 @@ import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from molbhav.sie import ask_scope, llm
+from molbhav.sie import ask_guard, ask_scope, llm
 
 # item families: SKU prefix -> words that name it (lower case; Devanagari as written)
 FAMILIES: dict[str, list[str]] = {
@@ -223,17 +223,13 @@ def find_supplier(
             ]
             if any(t in words for t in toks):
                 return sid
-    return None
+    return ask_guard.supplier_by_skeleton(q, orders) or (
+        ask_guard.supplier_by_skeleton(phrase, orders) if phrase else None
+    )
 
 
 def _without_supplier(q: str, orders: list[dict], sup: str | None) -> str:
-    """The question without the supplier's name, so a product word inside the name ("Sai Brick & Block Works",
-    "Patil Cement Agency") is not taken as the item. When only a distinctive word was used, product words stay."""
-    if not sup:
-        return q
-    name = next((r["supplier"] for r in orders if r["supplier_id"] == sup), "")
-    out = re.sub(re.escape(name), " ", q, flags=re.IGNORECASE)
-    return out
+    return ask_guard.strip_supplier_words(q, orders, sup) if sup else q
 
 
 def keyword_intent(q: str) -> str:
@@ -631,6 +627,30 @@ def decline(kind: str, phrase: str, seen: list[str], lang: str) -> str:
             f"I don't see {phrase} in your purchases."
             + (f" You have bought: {have}. Did you mean one of these?" if have else ""),
         )
+    if kind == "future":
+        return {
+            "hi": "मेरे पास सिर्फ़ पुराने ऑर्डर का रिकॉर्ड है; आगे का भाव मैं नहीं बता सकता। पिछला भाव पूछिए तो बताता हूँ।",
+            "mr": "माझ्याकडे फक्त जुन्या ऑर्डरची नोंद आहे; पुढचा भाव मी सांगू शकत नाही. मागचा भाव विचारा.",
+            "hinglish": "Mere paas sirf purane orders ka record hai; aage ka bhav main nahi bata sakta. Pichla bhav puchhiye to bata deta hoon.",
+        }.get(lang, "I only have your past orders, so I can't say what a future price will be. I can tell you what you paid before.")
+    if kind == "period":
+        return {
+            "hi": f"मैं '{phrase}' वाली अवधि तय नहीं कर पाया। महीने का नाम या तारीख बताइए।",
+            "mr": f"मी '{phrase}' हा कालावधी ठरवू शकलो नाही. महिन्याचे नाव किंवा तारीख सांगा.",
+            "hinglish": f"Main '{phrase}' wali period tay nahi kar paya. Mahine ka naam ya date bataiye.",
+        }.get(lang, f"I couldn't pin down the period '{phrase}'. Name a month or give dates.")
+    if kind == "supplier":
+        return {
+            "hi": f"'{phrase}' नाम का सप्लायर मुझे रिकॉर्ड में नहीं मिला।" + (f" आपके सप्लायर: {have}।" if have else ""),
+            "mr": f"'{phrase}' नावाचा सप्लायर मला नोंदीत सापडला नाही." + (f" तुमचे सप्लायर: {have}." if have else ""),
+            "hinglish": f"'{phrase}' naam ka supplier mujhe record mein nahi mila." + (f" Aapke suppliers: {have}." if have else ""),
+        }.get(lang, f"I couldn't match the supplier '{phrase}' to your records." + (f" Your suppliers include: {have}." if have else ""))
+    if kind == "approx":
+        return {
+            "hi": "मैं इसे ठीक-ठीक नहीं निकाल सकता; सबसे नज़दीकी रिकॉर्ड ये हैं: " + have,
+            "mr": "मी हे अचूक काढू शकत नाही; सर्वात जवळचे रेकॉर्ड हे आहेत: " + have,
+            "hinglish": "Main ise exactly nahi nikal sakta; sabse paas ke records ye hain: " + have,
+        }.get(lang, "I can't compute that exactly; here are the closest records: " + have)
     if kind == "unbought":
         return {
             "hi": f"{phrase} का कोई ऑर्डर रिकॉर्ड में नहीं है।",
@@ -741,16 +761,20 @@ def answer_facts(
     intent, lang = cl["intent"], cl.get("lang") or _lang(q)
     if intent == "other":
         return None
+    if intent == "count" and re.search(INTENT_WORDS["late"], q.lower()):
+        intent = "late"  # "how many late deliveries": the late filter, not all orders
     items = catalogue_items(world)
     vocab = {
         t for it in items for t in ask_scope.toks(" ".join([it["name"], *it.get("aliases", [])]))
     } | {ask_scope.stem(t) for it in items for t in ask_scope.toks(it["name"])}
     sup = find_supplier(q, orders, vocab, cl.get("supplier"))
     phrase = (cl.get("item") or "").strip() or None
-    scope = ask_scope.resolve(_without_supplier(q, orders, sup), items) if items else None
+    scope = ask_scope.resolve(ask_scope.translate(_without_supplier(q, orders, sup)), items) if items else None
     if scope is None and sup and phrase and items:
         scope = ask_scope.resolve(phrase, items)
-    rng = period_range(cl.get("period") or _period_words(q), today)
+    rng, bad_period = ask_guard.parse_period(q, today)
+    if rng is None and bad_period is None:
+        rng = period_range(cl.get("period") or _period_words(q), today)
     bought = {r["sku"] for r in orders}
     seen = ask_scope.families_bought(items, bought) if items else []
     base = {
@@ -769,7 +793,24 @@ def answer_facts(
         return base | {"facts": {"intent": intent, "declined": kind, "scope": what}, "computed": None,
                        "sentences": [{"text": txt, "cites": []}], "reader": reader}  # fmt: skip
 
+    if ask_guard.future_cue(q):
+        return declined("future", "", "decline: a forecast, not a record")
+    if bad_period:
+        return declined("period", bad_period, "decline: the period was not resolved")
+    sup_phrase = (cl.get("supplier") or "").strip()
+    if (
+        sup is None
+        and len(sup_phrase) >= 3
+        and sup_phrase.lower() not in {"supplier", "suppliers", "vendor", "vendors", "none", "null", "any", "all", "the supplier"}
+        and not (phrase and sup_phrase.lower() in phrase.lower())
+        and not any(t in vocab for t in ask_scope.toks(sup_phrase))
+    ):  # a supplier was named and does not match any: never answer for all of them
+        names = sorted({r["supplier"] for r in orders})
+        return base | {"facts": {"intent": intent, "declined": "supplier", "scope": sup_phrase}, "computed": None,
+                       "sentences": [{"text": decline("supplier", sup_phrase, names[:6], lang), "cites": []}],
+                       "reader": "decline: supplier not matched"}  # fmt: skip
     near: list[str] = []
+    semantic_used = False
     if (
         scope is None
         and phrase
@@ -780,6 +821,7 @@ def answer_facts(
             phrase, world, items
         )  # "steel" -> the TMT bars; far from everything -> None
         seen = near or seen
+        semantic_used = scope is not None
     if scope is None and phrase and intent != "late" and not sup:
         return declined("unknown", phrase, "decline: the item is not in the catalogue")
     if scope is None and intent in ("latest", "price") and not sup:
@@ -801,6 +843,13 @@ def answer_facts(
     label = (scope.label if scope else "purchases") + (f" from {sup_name}" if sup_name else "")
     if scope is not None and not select_skus(orders, scope.skus, None, None):
         return declined("unbought", label, "decline: never bought")
+    if semantic_used and rows:  # the scope came from a model's guess, not the catalogue: records, no figure
+        close = sorted(rows, key=lambda r: (r["date"], r["order_id"]), reverse=True)[:3]
+        lines = [f"{dmy(r['date'])} {r['supplier']}: {r['qty']:g} {r['unit']} {r['item']}" for r in close]
+        return base | {"facts": {"intent": intent, "declined": "approx", "scope": label}, "computed": None,
+                       "sentences": [{"text": decline("approx", label, ["; ".join(lines)], lang), "cites": [r["rec_id"] for r in close]}],
+                       "hits": [{"rec_id": r["rec_id"], "text": f"Purchase {r['rec_id'][3:]} on {dmy(r['date'])} from {r['supplier']}: {r['qty']:g} {r['unit']} {r['item']}", "meta": {}} for r in close],
+                       "reader": "records only: scope came from the model fallback"}  # fmt: skip
     n_orders = len({r["order_id"] for r in rows})
     f = compute(intent, rows, label + (f" ({rng[0]} to {rng[1]})" if rng else ""))
     if f is None:

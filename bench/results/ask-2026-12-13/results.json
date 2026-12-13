@@ -17,7 +17,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.1
+    "s": 4.0
    }
   },
   {
@@ -29,11 +29,11 @@
     "Sharma Building Materials"
    ],
    "after": {
-    "text": "The last purchase of steel (TMT) was on 13 Nov 2026 for ₹1,03,658 from Sharma Building Materials . (Scope: steel (TMT): 25 orders.)",
+    "text": "The last purchase was on 13 Nov 2026 for ₹1,03,658 from Sharma Building Materials . (Scope: tmt (12 items): 25 orders.)",
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 4.2
+    "s": 3.2
    }
   },
   {
@@ -48,7 +48,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.1
+    "s": 3.4
    }
   },
   {
@@ -63,7 +63,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.1
+    "s": 3.2
    }
   },
   {
@@ -74,11 +74,11 @@
     "20 Nov 2026"
    ],
    "after": {
-    "text": "आपने आखिरी बार 20 Nov 2026 को Patil Cement Agency से ₹1,59,457 का सीमेंट खरीदा था । (दायरा: सीमेंट (CEM): 16 orders)",
+    "text": "आपने आखिरी बार 20 Nov 2026 को Patil Cement Agency से ₹1,59,457 का सीमेंट खरीदा था । (दायरा: cement (7 items): 16 orders)",
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 4.0
+    "s": 3.5
    }
   },
   {
@@ -89,11 +89,11 @@
     "20 Nov 2026"
    ],
    "after": {
-    "text": "तुम्ही 20 Nov 2026 रोजी Patil Cement Agency कडून ₹1,59,457 ची खरेदी केली . (व्याप्ती: cem (7 items): 16 orders)",
+    "text": "शेवटचे 20 Nov 2026 रोजी: 400 bag JK Lakshmi PPC cement 50 kg bag, Patil Cement Agency कडून, ₹1,59,457 (एकूण). (व्याप्ती: cement (7 items): 16 orders)",
     "pass": true,
     "via": "facts",
-    "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.0
+    "reader": "template (model sentence failed the check)",
+    "s": 3.2
    }
   },
   {
@@ -108,7 +108,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.0
+    "s": 3.1
    }
   },
   {
@@ -123,7 +123,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 2.8
+    "s": 3.7
    }
   },
   {
@@ -138,7 +138,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 2.9
+    "s": 3.4
    }
   },
   {
@@ -164,11 +164,11 @@
     "₹44,07,128"
    ],
    "after": {
-    "text": "Steel (tmt) (2026-01-01 to 2026-12-13): ₹44,07,128 over 25 orders (10 Jun 2026 to 13 Nov 2026), GST and freight included. (Scope: steel (TMT): 25 orders.)",
+    "text": "Tmt (12 items) (2026-01-01 to 2026-12-13): ₹44,07,128 over 25 orders (10 Jun 2026 to 13 Nov 2026), GST and freight included. (Scope: tmt (12 items): 25 orders.)",
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 4.3
+    "s": 3.3
    }
   },
   {
@@ -183,7 +183,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.9
+    "s": 4.3
    }
   },
   {
@@ -198,7 +198,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 3.0
+    "s": 3.4
    }
   },
   {
@@ -213,7 +213,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 3.2
+    "s": 3.4
    }
   },
   {
@@ -228,7 +228,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.4
+    "s": 4.1
    }
   },
   {
@@ -243,7 +243,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.2
+    "s": 3.5
    }
   },
   {
@@ -260,7 +260,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 3.2
+    "s": 3.6
    }
   },
   {
@@ -276,7 +276,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 3.3
+    "s": 3.8
    }
   },
   {
@@ -292,7 +292,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 3.1
+    "s": 3.2
    }
   },
   {
@@ -308,7 +308,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 3.2
+    "s": 3.9
    }
   },
   {
@@ -324,7 +324,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 3.0
+    "s": 3.6
    }
   },
   {
@@ -335,11 +335,11 @@
     "Patil Cement Agency"
    ],
    "after": {
-    "text": "Cheapest: Patil Cement Agency, average ₹371 per bag before GST; next: Sharma Building Materials ₹402. (Scope: cement (7 items): 16 orders.)",
+    "text": "Patil Cement Agency is the cheapest supplier with an average rate of ₹371 . (Scope: cement (7 items): 16 orders.)",
     "pass": true,
     "via": "facts",
-    "reader": "template (model sentence failed the check)",
-    "s": 3.0
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 2.9
    }
   },
   {
@@ -350,11 +350,11 @@
     "Patil Cement Agency"
    ],
    "after": {
-    "text": "Sabse sasta supplier Patil Cement Agency hai jinka avg_rate ₹371 hai . (Scope: cement (7 items): 16 orders)",
+    "text": "Sabse sasta supplier Patil Cement Agency hai jinka average rate ₹371 hai . (Scope: cement (7 items): 16 orders)",
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 2.9
+    "s": 3.2
    }
   },
   {
@@ -365,11 +365,11 @@
     "Shree Ganesh Steel Traders"
    ],
    "after": {
-    "text": "Cheapest: Shree Ganesh Steel Traders, average ₹56,940 per tonne before GST; next: Sharma Building Materials ₹57,265; Jagdamba Iron & Steel ₹57,743. (Scope: steel (TMT): 25 orders)",
+    "text": "Sabse sasta supplier Shree Ganesh Steel Traders hai jinka average rate ₹56,940 hai . (Scope: tmt (12 items): 25 orders)",
     "pass": true,
     "via": "facts",
-    "reader": "template (model sentence failed the check)",
-    "s": 3.9
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 2.9
    }
   },
   {
@@ -380,11 +380,11 @@
     "Patil Cement Agency"
    ],
    "after": {
-    "text": "सबसे सस्ता Patil Cement Agency, औसत ₹371/bag; बाकी: Sharma Building Materials ₹402। (दायरा: सीमेंट (CEM): 16 orders)",
+    "text": "सबसे सस्ता Patil Cement Agency, औसत ₹371/bag; बाकी: Sharma Building Materials ₹402। (दायरा: cement (7 items): 16 orders)",
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 3.9
+    "s": 2.8
    }
   },
   {
@@ -395,11 +395,11 @@
     "Patil Cement Agency"
    ],
    "after": {
-    "text": "सर्वात स्वस्त सिमेंट Patil Cement Agency कडे ₹371 दराने उपलब्ध आहे . (व्याप्ती: cem (7 items): 16 orders)",
+    "text": "सर्वात स्वस्त सिमेंट Patil Cement Agency कडे आहे, ज्यांचा सरासरी दर ₹371 आहे . (व्याप्ती: cement (7 items): 16 orders)",
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.0
+    "s": 3.2
    }
   },
   {
@@ -414,7 +414,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 2.7
+    "s": 3.2
    }
   },
   {
@@ -429,7 +429,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 2.7
+    "s": 3.1
    }
   },
   {
@@ -444,7 +444,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 2.8
+    "s": 3.3
    }
   },
   {
@@ -455,11 +455,11 @@
     "₹58,564"
    ],
    "after": {
-    "text": "Steel ka last bhav 13 Nov 2026 ko ₹58,564 tha, jo Sharma Building Materials se liya gaya tha . (Scope: steel (TMT): 25 orders)",
+    "text": "Steel ka last bhav 13 Nov 2026 ko ₹58,564 tha, jo Sharma Building Materials se liya gaya tha . (Scope: tmt (12 items): 25 orders)",
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 4.2
+    "s": 4.0
    }
   }
  ]
