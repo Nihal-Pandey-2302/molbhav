@@ -43,8 +43,8 @@ SLOTS = {
     "landed_saving": ("landed saving against the first quote, median", "eval hold-out run"),
     "spend_usd": ("LLM spend for the recorded session, USD", "bench/spend.jsonl"),
     "sie_models": ("models SIE served in the recording", "its sie_usage.jsonl"),
-    "routes": (("SIE does reading, understanding, matching, intent and checking; the frontier model only words the "
-                "message"), "confirmed at F3 from the recording's routes"),
+    "routes": (("which model does what: SIE reads, matches, classifies and checks; the frontier model writes the message "
+                "and reads the quotes SIE flags as unsure"), "confirmed at F3 from the recording's routes"),
     "supplier_link": ("link to the supplier page", "the user's decision (NEEDS-USER row 19)"),
     "msg_limits": ("message limits in force", "the recorded session's settings"),
     "allsie_frontier_tokens": ("frontier-model tokens the agent used with engine all-sie",
@@ -142,6 +142,11 @@ def _sie_rows(usage: Path | None = None) -> list[dict] | None:
     out = []
     for b in sorted(by.values(), key=lambda x: -x["calls"]):
         lat = b.pop("lat")
+        if not b["steps"]:  # only remembered reads: say what the model reads
+            m = b["model"].lower()
+            what = ("read a voice note" if "whisper" in m else "read a PDF" if "docling" in m else
+                    "read a photo" if "ocr" in m else "read a file")
+            b["steps"] = [what + (" (remembered from an earlier read)" if not lat else "")]
         out.append(b | {"median_s": round(statistics.median(lat), 1) if lat else None})
     return out
 
@@ -221,7 +226,7 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   <div class="qa"><div><div class="q">“What about bad inputs and injection?”</div><p>Limits, claims and the owner's approval
   are in code: no message can change them. An unclear reply is asked about, never guessed. Every outgoing message
   passes the claim check (each number must point at a record) and a guard: {s("guard_bad_blocked")} of
-  {s("guard_bad_n")} bad messages blocked, {s("guard_good_blocked")} of {s("guard_good_n")} good ones, on a held-back set.
+  {s("guard_bad_n")} bad messages blocked, {s("guard_good_blocked")} of {s("guard_good_n")} good ones wrongly blocked, on a held-back set.
   Odd judge inputs (rude, off-topic, injection, absurd prices): {s("judge_typed")} handled cleanly.</p></div>
   <div><div class="q">“How long does a conversation take?”</div><p>Median {s("turn_median_s", "{} s")} per supplier reply,
   slowest {s("turn_max_s", "{} s")}; request to deal in {s("session_s", "{} s")} in the recorded session.</p></div>
@@ -236,19 +241,19 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
                        f'<td>{html.escape(", ".join(r["steps"]))}</td><td class="r">{r["calls"]}</td>'
                        f'<td class="r">{r["calls"] - r["serverless"]}</td><td class="r">{r["serverless"]}</td>'
                        f'<td class="r">{r["median_s"] if r["median_s"] is not None else "–"}</td></tr>' for r in sie)
-        title = f"{len(sie)} models read and check every message"
+        title = f"{len(sie)} SIE models in one negotiation; every reply passes through SIE"
         src = _rel(usage or USAGE)
     else:
         rows = f'<tr><td colspan="6">{s("sie_models")}</td></tr>'
-        title = f'{s("sie_models", short=True)} models read and check every message'
+        title = f'{s("sie_models", short=True)} SIE models in one negotiation; every reply passes through SIE'
         src = _rel(USAGE) + " (not written yet)"
     out.append(_slide(7, "Superlinked SIE at the core", title,
                       f'''<table class="t"><thead><tr><th>Model</th><th>What it did</th><th class="r">Calls</th>
   <th class="r">Local</th><th class="r">Serverless</th><th class="r">Median s</th></tr></thead><tbody>{rows}</tbody></table>
   <p class="note">Every model the recorded session used, from its own SIE log ({html.escape(src)}). Light models run
   in the laptop's SIE container; the heavy ones run on SIE Serverless, because the laptop has no GPU.</p>
-  <p class="note"><b>SIE first:</b> {s("cascade_sie_share")} of quotes are read by SIE alone; the frontier model sees
-  only the rest, for {s("cascade_token_cut")} fewer frontier tokens. SIE Serverless cost of this whole negotiation:
+  <p class="note"><b>SIE first:</b> on our development inputs, {s("cascade_sie_share")} of quotes are read by SIE alone;
+  the frontier model sees only the rest, for {s("cascade_token_cut")} fewer frontier tokens (dev). SIE Serverless cost of this whole negotiation:
   {s("sie_cost_usd", "${}")}.</p>
   <p class="note"><b>All on SIE:</b> one setting moves the drafting and reading to Gemma on SIE as well. The agent then
   used {s("allsie_frontier_tokens", short=True)} frontier-model tokens, counted from the session's own ledger.</p>'''))
@@ -264,6 +269,8 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   <div class="k"><div class="v">{s("landed_saving", short=True)}</div><div class="l">landed saving against the first quote</div></div>
   <div class="k"><div class="v">{s("judge_typed", short=True)}</div><div class="l">odd judge inputs handled cleanly (held-back)</div></div>
   <div class="k"><div class="v">{s("ask_acc", short=True)}</div><div class="l">questions about past purchases answered right (held-back)</div></div>
+  <div class="k"><div class="v">{s("cascade_sie_share", short=True)} dev</div><div class="l">quotes read by SIE alone, no
+  frontier model</div></div>
   <div class="k"><div class="v">{s("load_sessions", short=True)}</div><div class="l">negotiations at once, all finished; median
   turn {s("load_turn_p50", "{} s")}</div></div></div>
   <div class="foot">Held-back and hold-out sets are written and read only by the eval role; “dev” marks development sets.
@@ -280,11 +287,11 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   approves here.</li></ul>'''))
     link = s.n.get("supplier_link")
     how = (f'<div class="link">{_qr(str(link))}{html.escape(str(link))}</div>' if link else
-           '<div class="link soft">We\'ll show you the code in the call.</div>')
+           '<div class="link soft">We\'ll share the link in the call.</div>')
     out.append(f'''<section class="slide end"><div class="split"><div><div class="kicker">Try it</div>
-  <h1>Be a supplier. Try to beat it.</h1><p class="lead">Scan the code, pick a supplier that is still free and read
-  your card: your first quote, your secret floor, your habits. Then bargain from your phone: type, send a voice note,
-  or a photo of a rate slip. Up to five of you at once. One of you gets the tricky supplier.</p>{how}
+  <h1>Be a supplier. Try to beat it.</h1><p class="lead">Open the link, pick a supplier that is still free and read
+  your card: your first quote, your secret floor, your habits. Then bargain from your phone: type, or send a photo of a
+  rate slip. Each of you plays a different supplier in the same negotiation, and the owner's screen shows you all.</p>{how}
   <p class="lead small">MIT licence. {html.escape(SUPERLINKED)}</p></div>
   <img class="phone" src="img/judge.png" alt="A judge's supplier card on the phone"></div><div class="pn">10 / 10</div></section>''')
     return out
@@ -335,9 +342,9 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
 .t th{text-align:left;font-size:19px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);padding:16px 24px;border-bottom:2px solid var(--line)}
 .t td{padding:14px 24px;border-bottom:1px solid var(--line)}.t .r{text-align:right;font-variant-numeric:tabular-nums}
 .t tr td:first-child{color:var(--indigo)}.note{font-size:22px;color:var(--ink-2);margin-top:26px;max-width:1500px}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.k{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);
- padding:22px 30px;box-shadow:var(--e1)}.k .v{font-size:48px;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:6px}
-.k .l{font-size:23px;color:var(--ink-2)}.k .v .ph{font-size:30px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}.k{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);
+ padding:22px 24px;box-shadow:var(--e1)}.k .v{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:6px}
+.k .l{font-size:20px;color:var(--ink-2)}.k .v .ph{font-size:30px}
 .lim{margin:0;padding-left:34px;display:grid;gap:24px;font-size:27px;color:var(--ink-2);max-width:1550px}.lim b{color:var(--ink)}
 .end .split{grid-template-columns:1fr 420px;align-items:center}.phone{width:420px;border-radius:36px;border:10px solid var(--ink);box-shadow:var(--e2)}"""
 

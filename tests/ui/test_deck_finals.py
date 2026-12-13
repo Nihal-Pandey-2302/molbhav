@@ -26,7 +26,7 @@ def test_sie_slide_lists_only_models_in_the_recording(tmp_path, monkeypatch):
     u.write_text("\n".join(json.dumps(r) for r in recs) + "\n")
     monkeypatch.setattr(D, "USAGE", u)
     page, open_slots = D.render({})
-    assert "3 models read and check every message" in page and "sie_models" not in open_slots
+    assert "3 SIE models in one negotiation" in page and "sie_models" not in open_slots
     assert "gemma-4-31B-it" in page and "stood in for gemma-4-31B-it (1)" in page
     assert "PaddleOCR" not in page and "docling" not in page  # nothing hand-listed
 
