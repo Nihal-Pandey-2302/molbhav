@@ -96,7 +96,7 @@ class ClaudeCLIBackend:
             convo += ("\n\nImage file(s) of the message, open them with the Read tool: "
                       + ", ".join(images))
             tools = ["--tools", "Read", "--allowedTools", "Read"]
-        cmd = ["claude", "-p", "--output-format", "json", *tools, "--system-prompt", system]
+        cmd = ["claude", "-p", "--output-format", "json", "--no-session-persistence", *tools, "--system-prompt", system]
         if self.model:
             cmd += ["--model", self.model]
         p = subprocess.run(cmd, input=convo, capture_output=True, text=True, timeout=600,
