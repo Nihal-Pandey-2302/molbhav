@@ -205,8 +205,12 @@ def run_source_text(out: Path | None = None, data: Path | None = None) -> Path:
     return out / "SUMMARY.md"
 
 
-def run_variants(data: Path = HELDBACK, out: Path | None = None, source_text: bool = False,
-                 local_model: bool = True) -> Path:
+def run_variants(
+    data: Path = HELDBACK,
+    out: Path | None = None,
+    source_text: bool = False,
+    local_model: bool = True,
+) -> Path:
     """The screen variants on one labelled set, through the media-read path.
 
     Reads: MOLBHAV_SIE_MODE=live, i.e. the path a live session takes (Whisper, docling and photo OCR on

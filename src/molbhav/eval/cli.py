@@ -287,6 +287,13 @@ def _cascade_measure(a) -> int:
     return 0
 
 
+def _guard_measure(a) -> int:
+    from molbhav.eval import guard_measure
+
+    print(guard_measure.run(local=a.local))
+    return 0
+
+
 def _intent_measure(a) -> int:
     from molbhav.eval import intent_measure
 
@@ -381,6 +388,11 @@ def register(sub) -> None:
     cm = s.add_parser("cascade-measure", help="FE3: SIE-first cascade vs today's extraction path")
     cm.add_argument("--limit", type=int)
     cm.set_defaults(func=_cascade_measure)
+    gm = s.add_parser("guard-measure", help="FE3: outgoing guard on eval's held-back set")
+    gm.add_argument(
+        "--local", action="store_true", help="also the local gliclass variant (needs the SIE lock)"
+    )
+    gm.set_defaults(func=_guard_measure)
     imm = s.add_parser("intent-measure", help="FE3: reply intent on eval's held-back set")
     imm.set_defaults(func=_intent_measure)
     sc = s.add_parser("score", help="regenerate SUMMARY.md for a run id")
