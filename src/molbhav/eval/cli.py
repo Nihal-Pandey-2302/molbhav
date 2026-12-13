@@ -453,6 +453,19 @@ def register(sub) -> None:
     jt.add_argument("--engine", choices=["real", "all-sie"])
     jt.add_argument("--voice", action="store_true")
     jt.set_defaults(func=_judge_typed)
+    h2p = s.add_parser("h2-run", help="FE2: second hold-out through a pinned worktree")
+    h2p.add_argument(
+        "--configs",
+        nargs="+",
+        required=True,
+        choices=["full", "baseline", "no_sie", "live", "all-sie"],
+    )
+    h2p.add_argument("--only", help="comma-separated scenario ids")
+    h2p.add_argument("--first", type=int, help="the first N scenarios")
+    h2p.add_argument("--repeats", type=int, default=1)
+    h2p.add_argument("--sha")
+    h2p.add_argument("--tag", default="")
+    h2p.set_defaults(func=_h2_run)
     ac = s.add_parser(
         "answer-card", help="FE11: turns, messages, seconds and limits from measured runs"
     )
