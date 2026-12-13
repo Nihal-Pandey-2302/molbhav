@@ -126,7 +126,7 @@ def _whole(v: float) -> str:
     """Whole rupees, Indian grouping, half up (the figure the console shows)."""
     from decimal import ROUND_HALF_UP, Decimal
 
-    return inr(Decimal(str(v)).quantize(Decimal("1"), ROUND_HALF_UP)).rsplit(".", 1)[0]
+    return inr(Decimal(str(v)).quantize(Decimal(1), ROUND_HALF_UP)).rsplit(".", 1)[0]
 
 
 def render(facts: dict, lang: str = "en", whole: bool = False) -> list[str]:

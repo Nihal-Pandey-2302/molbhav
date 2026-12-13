@@ -306,6 +306,8 @@ class LiveSession:
                     **asdict(ln), "landed_per_unit": lc.total if lc and lc.complete else None,
                     "landed_missing": lc.missing if lc else ["sku"],
                     "trail": lc.trail if lc else [],
+                    "read_by": ln.extracted_by,
+                    "cascade": (getattr(pl.intake, "report", {}).get(m.msg_id) or {}).get("cascade"),
                     "filled_by_rules": [f for f in (getattr(pl.intake, "report", {}).get(m.msg_id) or {})
                                         .get("filled_by_rules", []) if f.get("raw_item") == ln.raw_item]})
             th1 = self.state.threads.get(m.thread_id)

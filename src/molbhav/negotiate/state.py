@@ -40,6 +40,7 @@ class Thread:
     landed: LandedCost | None = None
     first_total: float | None = None  # first complete landed total, for savings accounting
     offer: Offer | None = None
+    theirs_at_offer: float | None = None  # their landed total when we last countered (strategy v2: did they move?)
     counters: int = 0
     asks: int = 0
     asked: dict = field(default_factory=dict)  # field -> times we asked about it

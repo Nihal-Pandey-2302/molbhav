@@ -99,3 +99,57 @@ class FrontierIntake:
 
     def match(self, raw_item: str, catalogue) -> MatchResult:  # already matched in the same call
         return MatchResult(raw_item, None, None, None, reason="frontier left it unmatched")
+
+
+class CascadeFrontier:
+    """F3: sie's SIE-first reader in front of the frontier model. Gemma on SIE reads the fields of a text or PDF
+    message and the frontier model answers only when the cascade doubts it (`trust_reasons`) or Serverless fails.
+    Photos and voice go straight to the frontier path, as before. `last[msg_id]` = {answered_by, reasons} and each
+    line's `extracted_by` says who read it, for the inspector."""
+
+    def __init__(self, frontier: FrontierIntake):
+        self.f = frontier
+        self.last: dict[str, dict] = {}
+        self._cur: dict = {}
+        self._reader = None
+
+    tokens_in = property(lambda self: self.f.tokens_in)
+    tokens_out = property(lambda self: self.f.tokens_out)
+    intents = property(lambda self: self.f.intents)
+    catalogue = property(lambda self: self.f.catalogue)
+    backend = property(lambda self: self.f.backend)
+
+    def _frontier_reader(self, msg):
+        self.f.extract_text(msg, self._cur["text"])
+        return list(self.f._cache.get(msg.msg_id, []))
+
+    def extract_text(self, m, text: str, images: list[str] | None = None):
+        if images or m.kind not in ("text", "pdf"):
+            self.last[m.msg_id] = {"answered_by": "frontier", "reasons": [f"path:{m.kind}"]}
+            lines = self.f.extract_text(m, text, images) if images else self.f.extract_text(m, text)
+            return lines
+        try:
+            if self._reader is None:
+                from molbhav.intake.cascade import make_cascade_reader
+
+                self._reader = make_cascade_reader(self._frontier_reader, catalogue=list(self.f.catalogue.values()))
+            self._cur = {"text": text}
+            out = self._reader(m)
+            info = dict(getattr(self._reader, "last", {}) or {})
+            self.last[m.msg_id] = {"answered_by": info.get("answered_by"), "reasons": info.get("reasons", [])}
+            if info.get("answered_by") == "gemma":
+                self.f._cache[m.msg_id] = out
+                self.f.intents.pop(m.msg_id, None)
+            lines = self.f.extract(m)
+        except Exception as exc:  # noqa: BLE001  # the cascade failing never blocks a turn: the frontier path answers
+            self.last[m.msg_id] = {"answered_by": "frontier", "reasons": [f"cascade_error:{type(exc).__name__}"[:60]]}
+            return self.f.extract_text(m, text)
+        for ln in lines:
+            ln.extracted_by = "gemma_cascade" if self.last[m.msg_id]["answered_by"] == "gemma" else "frontier"  # type: ignore[assignment]
+        return lines
+
+    def extract(self, m):
+        return self.f.extract(m)
+
+    def match(self, raw_item, catalogue):
+        return self.f.match(raw_item, catalogue)

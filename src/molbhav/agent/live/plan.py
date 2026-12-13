@@ -137,7 +137,12 @@ def build(request: dict, settings: dict, run_id: str) -> Plan:
 
     backend = _backend(settings, run_id)
     sie = SieIntake(lang_hints={s: sups[s].lang for s in modes})
-    plan.intake = GroundedIntake(sie, FrontierIntake(backend, world.catalogue))
+    frontier = FrontierIntake(backend, world.catalogue)
+    if settings.get("cascade", True):  # F3: SIE-first reading of text and PDFs, frontier model only when doubted
+        from molbhav.negotiate.frontier_intake import CascadeFrontier
+
+        frontier = CascadeFrontier(frontier)
+    plan.intake = GroundedIntake(sie, frontier)
     if settings.get("fill_missing"):
         plan.intake.fill_missing = world.catalogue
     plan.intake.parallel = True  # the live path overlaps sie's rules with the frontier call

@@ -79,7 +79,7 @@ def resolve_named(args) -> dict | None:
     for k, v in LIVE_ENV.items():
         os.environ.setdefault(k, v)
     settings = {"fill_missing": True, "whole_rupees": True, "inbound_screen": False,
-                "cascade": bool(getattr(args, "cascade", False)),
+                "cascade": not getattr(args, "no_cascade", False),  # F3: on for live and all-sie
                 "max_messages_thread": 8, "max_messages_run": 30, "run_s": 900, "turn_s": 20,
                 "engine": "all-sie" if args.config == "all-sie" else "real"}
     settings.update(parse_settings(getattr(args, "setting", None)))
@@ -136,8 +136,12 @@ def run(args) -> int:
         from molbhav.negotiate.frontier_intake import FrontierIntake
         from molbhav.negotiate.grounded_intake import GroundedIntake, PassthroughSie
 
-        intake = GroundedIntake(intake if use_real else PassthroughSie(),
-                                FrontierIntake(backend, world.catalogue))
+        frontier = FrontierIntake(backend, world.catalogue)
+        if resolved and resolved["settings"].get("cascade"):
+            from molbhav.negotiate.frontier_intake import CascadeFrontier
+
+            frontier = CascadeFrontier(frontier)
+        intake = GroundedIntake(intake if use_real else PassthroughSie(), frontier)
         if resolved and resolved["settings"]["fill_missing"]:
             intake.fill_missing = world.catalogue
     if args.config == "baseline":
@@ -210,7 +214,8 @@ def register(sub) -> None:
                    help="live: what a live session runs (Serverless heavy reads, Gemma intent and guard, "
                         "fill_missing, whole rupees); all-sie: live plus Gemma drafting and extraction, no "
                         "frontier tokens")
-    p.add_argument("--cascade", action="store_true", help="(live, all-sie) use sie's cascade reader")
+    p.add_argument("--cascade", action="store_true", help="(live, all-sie) sie's cascade reader (the default now)")
+    p.add_argument("--no-cascade", action="store_true", help="(live, all-sie) frontier model reads every message")
     p.add_argument("--setting", action="append", metavar="KEY=VALUE",
                    help="(live, all-sie) set an engine setting, e.g. price_band=on, candidate_ask=off; repeatable; "
                         "recorded in the resolved config in summary.json")

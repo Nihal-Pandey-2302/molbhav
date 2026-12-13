@@ -254,6 +254,9 @@ class GroundedIntake:
                                                   confusable=m.kind != "voice")]
             else:
                 rep["dropped"] += [f"{ln.quote_line_id}:{f}" for f in ground(ln, text)]
+        casc = getattr(self.frontier, "last", {}).get(m.msg_id)
+        if casc:
+            rep["cascade"] = casc  # which reader answered and why the frontier model was asked
         rep["mode"] = "lenient" if noisy else "strict"
         rep["image_read"] = bool(images)
         if not lines:

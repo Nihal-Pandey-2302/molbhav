@@ -44,6 +44,9 @@ from molbhav.policy.rules import (
 )
 
 MAX_COUNTERS = 3
+V2_COUNTERS = 4  # strategy v2 uses one more round and keeps pressing while the supplier is still moving
+V2_STEP = 0.4  # strategy v2: each counter moves 40% of the way from our last offer to their current landed
+V2_MOVING = 0.01  # a drop of at least 1% between their replies means they are still conceding
 MAX_ASKS = 2
 MAX_REDRAFTS = 3
 
@@ -79,9 +82,35 @@ def _ref_price(w: World, item: Item, limits: Limits) -> float:
     return min([limits.target, *past]) if past else limits.target
 
 
+def _v2(state: State) -> bool:
+    """Setting strategy=v2: slower, price-anchored concessions (FA25). Off by default; eval decides at F3."""
+    return (state.settings or {}).get("strategy") == "v2"
+
+
+def _still_moving(th: Thread, total: float) -> bool:
+    prev = th.theirs_at_offer
+    return prev is not None and total <= prev * (1 - V2_MOVING)
+
+
+def _v2_offer(state: State, th: Thread, svc: Services, limits: Limits, total: float) -> float:
+    """Landed price to offer. The first counter is 4% under target, or 1.5% under the best competing landed offer
+    if that is lower (never under 90% of target); later ones move 40% of the way from our last offer to their
+    current landed price. Never above walk-away, so offers rise only as far as they have come down to meet us."""
+    if th.offer is None:
+        base = limits.target * 0.96
+        best = _best_other(state, th, svc)
+        if best is not None:
+            bl = best.landed.total if best.landed and best.landed.complete else _floor_estimate(state, best, svc)
+            if bl is not None and bl < total:
+                base = min(base, max(bl * 0.985, limits.target * 0.9))
+        return round(min(base, limits.walk_away), 2)
+    prev = th.offer.landed
+    return round(min(prev + V2_STEP * (total - prev), limits.walk_away), 2)
+
+
 def _max_counters(state: State) -> int:
     """Rounds of counters per supplier: a setting (rule `max_rounds`); today's value by default."""
-    return int(state.settings.get("max_rounds", MAX_COUNTERS))
+    return int(state.settings.get("max_rounds", V2_COUNTERS if _v2(state) else MAX_COUNTERS))
 
 
 def _qty_iu(state: State, item: Item) -> float:
@@ -378,12 +407,17 @@ def _step(state: State, event: Event, svc: Services):
         qs = [_question(h) for h in asks]
         return _ask(state, th, svc, qs, ids, ql, fields)
     total = th.landed.total  # type: ignore[union-attr]
+    if _v2(state) and th.counters >= 1 and not _still_moving(th, total) and total <= limits.walk_away:
+        return _accept_or_standby(state, th, svc, f"landed {total:,.2f} did not move after our counter "
+                                  f"(within walk-away {limits.walk_away:,.2f}): they have reached their price")
     if total <= limits.target:
         if th.counters == 0:
             # already within target, but nobody has haggled yet: try once, 4% under their price,
             # and take their price if they will not move (the next reply is then accepted)
             return _counter(state, th, svc, item, limits, ids + ["open_below_quote"], ql,
                             offer_landed=round(total * 0.96, 2))
+        if _v2(state) and th.counters < _max_counters(state) and _still_moving(th, total):
+            return _counter(state, th, svc, item, limits, ids, ql)  # still conceding: keep pressing
         return _accept_or_standby(state, th, svc,
                                   f"landed {total:,.2f} is within target {limits.target:,.2f}")
     if th.counters >= _max_counters(state):
@@ -788,7 +822,7 @@ def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
     k = th.counters
     memory_note = None
     if offer_landed is None:
-        offer_landed = _ladder(limits, k)
+        offer_landed = _v2_offer(state, th, svc, limits, th.landed.total) if _v2(state) else _ladder(limits, k)
         shift, memory_note = (0.0, None)
         prof = (getattr(svc, "memory", None) or {}).get(th.supplier_id)
         if prof is not None and k == 0 and (state.settings or {}).get("supplier_memory") == "use":
@@ -798,7 +832,7 @@ def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
             if shift:  # open a little lower with a supplier who has conceded before; never under 90% of target
                 offer_landed = round(max(offer_landed * (1 - shift), limits.target * 0.9), 2)
     total = th.landed.total
-    if offer_landed >= total:
+    if offer_landed >= total * (0.995 if _v2(state) else 1.0):
         return _accept(state, th, svc, f"our next offer {offer_landed:,.2f} is not below their "
                        f"landed {total:,.2f}")
     rate = rate_for_landed(th.quote, w.buyer, item, offer_landed, state.today,
@@ -812,6 +846,7 @@ def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
         rate = float(math.floor(rate))  # our own offers are whole rupees, rounded in the buyer's favour
     th.counters += 1
     th.status = "countered"
+    th.theirs_at_offer = total
     th.offer = Offer(rate, unit, offer_landed, th.counters)
     basis = _basis_words(th.quote)  # our figure is on their terms: say so, so the two are comparable
     facts = {"item": item.name,
@@ -839,7 +874,10 @@ def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
     else:
         rule, calc = "halfway to walk-away", (f"{limits.target:,.0f} + {f * 100:g}% x ({limits.walk_away:,.0f} - "
                                                f"{limits.target:,.0f}) = {limits.target + gap * f:,.2f}")
-    if offer_landed != _ladder(limits, k) and not (memory_note and shift):
+    if _v2(state) and not (memory_note and shift):
+        rule, calc = ("opening below target" if k == 0 else "40% of the way to their price",
+                      f"landed offer {offer_landed:,.2f} against their {total:,.2f}")
+    elif offer_landed != _ladder(limits, k) and not (memory_note and shift):
         rule, calc = "open below their quote", f"4% under their landed {total:,.2f} = {offer_landed:,.2f}"
     cap = f"; their rate {_fmt_rate(th.quote.rate, th.quote.rate_unit)} -> ours {_fmt_rate(rate, unit)} on their terms"
     _why(state, th, svc, limits, "counter", rule,
@@ -848,7 +886,7 @@ def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
     out = [_out(state, th, "counter", facts, svc)]
     d = Decision(th.thread_id, "counter",
                  f"their landed {total:,.2f} > target {limits.target:,.2f}; offer {k + 1} of "
-                 f"{MAX_COUNTERS} at landed {offer_landed:,.2f} = {_fmt_rate(rate, unit)}"
+                 f"{_max_counters(state)} at landed {offer_landed:,.2f} = {_fmt_rate(rate, unit)}"
                  + (f"; {memory_note}: opening {shift * 100:.1f}% lower" if memory_note and shift else ""),
                  [*ids, "supplier_memory"] if memory_note and shift else ids, ql)
     return state, _record(state, th, d), out
