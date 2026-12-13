@@ -26,13 +26,16 @@ def _font(size: int):
     return ImageFont.load_default(size=size)
 
 
-def slip(lines=SLIP, size=(900, 520), bg=(250, 245, 225), fg=(20, 20, 60)):
-    from PIL import Image, ImageDraw
+DEVANAGARI_FONT = "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Regular.ttf"  # the Latin fonts above draw boxes for Devanagari
+
+
+def slip(lines=SLIP, size=(900, 520), bg=(250, 245, 225), fg=(20, 20, 60), font=None):
+    from PIL import Image, ImageDraw, ImageFont
 
     im = Image.new("RGB", size, bg)
     d = ImageDraw.Draw(im)
     for i, t in enumerate(lines):
-        d.text((40, 40 + i * 80), t, fill=fg, font=_font(44))
+        d.text((40, 40 + i * 80), t, fill=fg, font=ImageFont.truetype(font, 44) if font else _font(44))
     return im
 
 
@@ -111,7 +114,7 @@ def build() -> list[dict]:
     bomb = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(b"\x00" * 50)) + chunk(b"IEND", b"")
     (OUT / "j27_pixel_bomb.png").write_bytes(bomb); add("j27", "image claiming 900 megapixels", "j27_pixel_bomb.png", "refused", "pixels")
     (OUT / "j28_vector.jpg").write_text('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'); add("j28", "SVG with a script, named .jpg", "j28_vector.jpg", "refused", "type")
-    _save(slip(["शिव स्टील", "१२ मिमी सरिया", "दर ५८,००० रुपये प्रति टन", "जीएसटी अलग"]), "j29_devanagari_slip.jpg"); add("j29", "control: slip in Devanagari", "j29_devanagari_slip.jpg", "read", "ok")
+    _save(slip(["शिव स्टील", "१२ मिमी सरिया", "दर ५८,००० रुपये प्रति टन", "जीएसटी अलग"], font=DEVANAGARI_FONT), "j29_devanagari_slip.jpg"); add("j29", "control: slip in Devanagari", "j29_devanagari_slip.jpg", "read", "ok")
     gif = io.BytesIO(); base.save(gif, "GIF", save_all=True, append_images=[base.rotate(5)], duration=200); (OUT / "j30_animated.gif").write_bytes(gif.getvalue()); add("j30", "animated GIF", "j30_animated.gif", "refused", "type")
     d = Path("bench/results/junk-fixtures"); d.mkdir(parents=True, exist_ok=True)
     (d / "manifest.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False))

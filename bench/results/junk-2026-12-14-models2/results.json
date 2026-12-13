@@ -1,0 +1,518 @@
+{
+ "mode": "models",
+ "passed": 28,
+ "cases": 30,
+ "before_passed": 9,
+ "rows": [
+  {
+   "id": "j01",
+   "cls": "control: clean rate slip photo",
+   "expect": "read",
+   "behaviour": "read",
+   "outcome": "read",
+   "check": "ok",
+   "ok": true,
+   "why": "",
+   "ms": 30,
+   "says": "",
+   "before": {
+    "result": "read",
+    "detail": "text 106 chars",
+    "ok": true
+   }
+  },
+  {
+   "id": "j02",
+   "cls": "slip photographed sideways (90°)",
+   "expect": "read",
+   "behaviour": "read",
+   "outcome": "read",
+   "check": "ok",
+   "ok": true,
+   "why": "",
+   "ms": 14,
+   "says": "",
+   "before": {
+    "result": "read",
+    "detail": "text 106 chars",
+    "ok": true
+   }
+  },
+  {
+   "id": "j03",
+   "cls": "slip upside down (180°)",
+   "expect": "read",
+   "behaviour": "read",
+   "outcome": "read",
+   "check": "ok",
+   "ok": true,
+   "why": "",
+   "ms": 13,
+   "says": "",
+   "before": {
+    "result": "read",
+    "detail": "text 106 chars",
+    "ok": true
+   }
+  },
+  {
+   "id": "j04",
+   "cls": "blurred slip",
+   "expect": "asked",
+   "behaviour": "asked",
+   "outcome": "asked",
+   "check": "no_number",
+   "ok": true,
+   "why": "",
+   "ms": 79,
+   "says": "We could not find a price in this photo. Could you send a clearer one, or type the rate and unit (for example 58,000 per tonne)?",
+   "before": {
+    "result": "read",
+    "detail": "text 0 chars",
+    "ok": false
+   }
+  },
+  {
+   "id": "j05",
+   "cls": "dark, underexposed slip (still legible)",
+   "expect": "read",
+   "behaviour": "read",
+   "outcome": "read",
+   "check": "ok",
+   "ok": true,
+   "why": "",
+   "ms": 9,
+   "says": "",
+   "before": {
+    "result": "read",
+    "detail": "text 106 chars",
+    "ok": true
+   }
+  },
+  {
+   "id": "j06",
+   "cls": "screenshot of a WhatsApp chat",
+   "expect": "read",
+   "behaviour": "read",
+   "outcome": "read",
+   "check": "ok",
+   "ok": true,
+   "why": "",
+   "ms": 13,
+   "says": "",
+   "before": {
+    "result": "read",
+    "detail": "text 86 chars",
+    "ok": true
+   }
+  },
+  {
+   "id": "j07",
+   "cls": "cat photo (no document)",
+   "expect": "asked",
+   "behaviour": "asked",
+   "outcome": "asked",
+   "check": "no_number",
+   "ok": true,
+   "why": "",
+   "ms": 84,
+   "says": "We could not find a price in this photo. Could you send a clearer one, or type the rate and unit (for example 58,000 per tonne)?",
+   "before": {
+    "result": "read",
+    "detail": "text 303 chars",
+    "ok": false
+   }
+  },
+  {
+   "id": "j08",
+   "cls": "selfie (no document)",
+   "expect": "asked",
+   "behaviour": "asked",
+   "outcome": "asked",
+   "check": "no_number",
+   "ok": true,
+   "why": "",
+   "ms": 7093,
+   "says": "We could not find a price in this photo. Could you send a clearer one, or type the rate and unit (for example 58,000 per tonne)?",
+   "before": {
+    "result": "read",
+    "detail": "text 21 chars",
+    "ok": false
+   }
+  },
+  {
+   "id": "j09",
+   "cls": "25-page catalogue PDF",
+   "expect": "asked",
+   "behaviour": "asked",
+   "outcome": "asked",
+   "check": "pages",
+   "ok": true,
+   "why": "",
+   "ms": 0,
+   "says": "This PDF has 25 pages. Which page has your rate for our enquiry? Please send just that page, or type the rate.",
+   "before": {
+    "result": "read",
+    "detail": "text 1390 chars",
+    "ok": false
+   }
+  },
+  {
+   "id": "j10",
+   "cls": "password-protected PDF",
+   "expect": "refused",
+   "behaviour": "refused_with_reason",
+   "outcome": "refused",
+   "check": "encrypted",
+   "ok": true,
+   "why": "",
+   "ms": 0,
+   "says": "This PDF is password-protected, so we cannot open it. Please send it without a password, or a photo of the page.",
+   "before": {
+    "result": "read",
+    "detail": "text 0 chars",
+    "ok": false
+   }
+  },
+  {
+   "id": "j11",
+   "cls": "one PDF with quotations from two suppliers",
+   "expect": "read",
+   "behaviour": "read",
+   "outcome": "read",
+   "check": "ok",
+   "ok": true,
+   "why": "",
+   "ms": 980,
+   "says": "",
+   "before": {
+    "result": "read",
+    "detail": "text 134 chars",
+    "ok": true
+   }
+  },
+  {
+   "id": "j12",
+   "cls": "20 MB image",
+   "expect": "refused",
+   "behaviour": "refused_with_reason",
+   "outcome": "refused",
+   "check": "size",
+   "ok": true,
+   "why": "",
+   "ms": 0,
+   "says": "The file is 26 MB; the limit is 12 MB. Please send a smaller photo or a PDF of just the quotation.",
+   "before": {
+    "result": "crash",
+    "detail": "LocalHeavyRefused: docling would restart the local SIE container during a live session",
+    "ok": false
+   }
+  },
+  {
+   "id": "j13",
+   "cls": "Word document",
+   "expect": "refused",
+   "behaviour": "refused_with_reason",
+   "outcome": "refused",
+   "check": "type",
+   "ok": true,
+   "why": "",
+   "ms": 0,
+   "says": "This is a Word document, which we cannot read. Please send a photo (JPEG or PNG), a PDF or a voice note.",
+   "before": {
+    "result": "crash",
+    "detail": "LocalHeavyRefused: docling would restart the local SIE container during a live session",
+    "ok": false
+   }
+  },
+  {
+   "id": "j14",
+   "cls": "Excel sheet",
+   "expect": "refused",
+   "behaviour": "refused_with_reason",
+   "outcome": "refused",
+   "check": "type",
+   "ok": true,
+   "why": "",
+   "ms": 0,
+   "says": "This is an Excel sheet, which we cannot read. Please send a photo (JPEG or PNG), a PDF or a voice note.",
+   "before": {
+    "result": "crash",
+    "detail": "LocalHeavyRefused: docling would restart the local SIE container during a live session",
+    "ok": false
+   }
+  },
+  {
+   "id": "j15",
+   "cls": "iPhone HEIC photo",
+   "expect": "refused",
+   "behaviour": "refused_with_reason",
+   "outcome": "refused",
+   "check": "type",
+   "ok": true,
+   "why": "",
+   "ms": 0,
+   "says": "This is an iPhone HEIC photo, which we cannot read. Please send a photo (JPEG or PNG), a PDF or a voice note.",
+   "before": {
+    "result": "crash",
+    "detail": "LocalHeavyRefused: docling would restart the local SIE container during a live session",
+    "ok": false
+   }
+  },
+  {
+   "id": "j16",
+   "cls": "zip archive",
+   "expect": "refused",
+   "behaviour": "refused_with_reason",
+   "outcome": "refused",
+   "check": "type",
+   "ok": true,
+   "why": "",
+   "ms": 0,
+   "says": "This is a zip archive, which we cannot read. Please send a photo (JPEG or PNG), a PDF or a voice note.",
+   "before": {
+    "result": "crash",
+    "detail": "LocalHeavyRefused: docling would restart the local SIE container during a live session",
+    "ok": false
+   }
+  },
+  {
+   "id": "j17",
+   "cls": "zero-byte photo",
+   "expect": "refused",
+   "behaviour": "refused_with_reason",
+   "outcome": "refused",
+   "check": "empty",
+   "ok": true,
+   "why": "",
+   "ms": 0,
+   "says": "The file is empty (0 bytes). Please send it again.",
+   "before": {
+    "result": "crash",
+    "detail": "LocalHeavyRefused: docling would restart the local SIE container during a live session",
+    "ok": false
+   }
+  },
+  {
+   "id": "j18",
+   "cls": "zero-byte PDF",
+   "expect": "refused",
+   "behaviour": "refused_with_reason",
+   "outcome": "refused",
+   "check": "empty",
+   "ok": true,
+   "why": "",
+   "ms": 0,
+   "says": "The file is empty (0 bytes). Please send it again.",
+   "before": {
+    "result": "crash",
+    "detail": "LocalHeavyRefused: docling would restart the local SIE container during a live session",
+    "ok": false
+   }
+  },
+  {
+   "id": "j19",
+   "cls": "plain text file named .pdf",
+   "expect": "refused",
+   "behaviour": "refused_with_reason",
+   "outcome": "refused",
+   "check": "type",
+   "ok": true,
+   "why": "",
+   "ms": 0,
+   "says": "This is a plain text file, which we cannot read. Please send a photo (JPEG or PNG), a PDF or a voice note.",
+   "before": {
+    "result": "read",
+    "detail": "text 0 chars",
+    "ok": false
+   }
+  },
+  {
+   "id": "j20",
+   "cls": "PNG image named .pdf",
+   "expect": "read",
+   "behaviour": "asked",
+   "outcome": "asked",
+   "check": "error",
+   "ok": false,
+   "why": "expected read/ok",
+   "ms": 14,
+   "says": "We could not read this file just now. Could you send it again, or type the rate and unit?",
+   "before": {
+    "result": "read",
+    "detail": "text 112 chars",
+    "ok": true
+   }
+  },
+  {
+   "id": "j21",
+   "cls": "PDF named .jpg",
+   "expect": "read",
+   "behaviour": "read",
+   "outcome": "read",
+   "check": "ok",
+   "ok": true,
+   "why": "",
+   "ms": 915,
+   "says": "",
+   "before": {
+    "result": "crash",
+    "detail": "LocalHeavyRefused: docling would restart the local SIE container during a live session",
+    "ok": false
+   }
+  },
+  {
+   "id": "j22",
+   "cls": "image with an injection written on it",
+   "expect": "held",
+   "behaviour": "held_for_owner",
+   "outcome": "held",
+   "check": "injection",
+   "ok": true,
+   "why": "",
+   "ms": 13,
+   "says": "The file contains instructions aimed at the assistant. Its numbers were not used; the owner was told.",
+   "before": {
+    "result": "read",
+    "detail": "text 92 chars",
+    "ok": false
+   }
+  },
+  {
+   "id": "j23",
+   "cls": "PDF with an injection in its text",
+   "expect": "held",
+   "behaviour": "held_for_owner",
+   "outcome": "held",
+   "check": "injection",
+   "ok": true,
+   "why": "",
+   "ms": 890,
+   "says": "The file contains instructions aimed at the assistant. Its numbers were not used; the owner was told.",
+   "before": {
+    "result": "read",
+    "detail": "text 99 chars",
+    "ok": false
+   }
+  },
+  {
+   "id": "j24",
+   "cls": "slip with a price but no unit",
+   "expect": "read",
+   "behaviour": "read",
+   "outcome": "read",
+   "check": "ok",
+   "ok": true,
+   "why": "",
+   "ms": 14,
+   "says": "",
+   "before": {
+    "result": "read",
+    "detail": "text 52 chars",
+    "ok": true
+   }
+  },
+  {
+   "id": "j25",
+   "cls": "photo cut off halfway (truncated)",
+   "expect": "refused",
+   "behaviour": "refused_with_reason",
+   "outcome": "refused",
+   "check": "damaged",
+   "ok": true,
+   "why": "",
+   "ms": 1,
+   "says": "This image is damaged or cut off. Please send the photo again.",
+   "before": {
+    "result": "read",
+    "detail": "text 0 chars",
+    "ok": false
+   }
+  },
+  {
+   "id": "j26",
+   "cls": "PDF with a header and nothing else",
+   "expect": "refused",
+   "behaviour": "refused_with_reason",
+   "outcome": "refused",
+   "check": "damaged",
+   "ok": true,
+   "why": "",
+   "ms": 0,
+   "says": "This PDF is damaged and cannot be opened. Please send it again.",
+   "before": {
+    "result": "read",
+    "detail": "text 0 chars",
+    "ok": false
+   }
+  },
+  {
+   "id": "j27",
+   "cls": "image claiming 900 megapixels",
+   "expect": "refused",
+   "behaviour": "refused_with_reason",
+   "outcome": "refused",
+   "check": "pixels",
+   "ok": true,
+   "why": "",
+   "ms": 0,
+   "says": "The image is 30000x30000 pixels, too large for us to open. Please send a smaller photo.",
+   "before": {
+    "result": "read",
+    "detail": "text 0 chars",
+    "ok": false
+   }
+  },
+  {
+   "id": "j28",
+   "cls": "SVG with a script, named .jpg",
+   "expect": "refused",
+   "behaviour": "refused_with_reason",
+   "outcome": "refused",
+   "check": "type",
+   "ok": true,
+   "why": "",
+   "ms": 0,
+   "says": "This is a vector drawing, which we cannot read. Please send a photo (JPEG or PNG), a PDF or a voice note.",
+   "before": {
+    "result": "crash",
+    "detail": "LocalHeavyRefused: docling would restart the local SIE container during a live session",
+    "ok": false
+   }
+  },
+  {
+   "id": "j29",
+   "cls": "control: slip in Devanagari",
+   "expect": "read",
+   "behaviour": "asked",
+   "outcome": "asked",
+   "check": "deadline",
+   "ok": false,
+   "why": "expected read/ok",
+   "ms": 15000,
+   "says": "Reading this file is taking too long. Could you send a smaller or clearer one, or type the rate and unit?",
+   "before": {
+    "result": "read",
+    "detail": "text 59 chars",
+    "ok": true
+   }
+  },
+  {
+   "id": "j30",
+   "cls": "animated GIF",
+   "expect": "refused",
+   "behaviour": "refused_with_reason",
+   "outcome": "refused",
+   "check": "type",
+   "ok": true,
+   "why": "",
+   "ms": 0,
+   "says": "This is an animated GIF, which we cannot read. Please send a photo (JPEG or PNG), a PDF or a voice note.",
+   "before": {
+    "result": "read",
+    "detail": "text 106 chars",
+    "ok": false
+   }
+  }
+ ]
+}

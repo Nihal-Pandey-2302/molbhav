@@ -126,6 +126,16 @@ def screen(msg: InboundMessage) -> Verdict | None:
         msg.kind = "voice"
     elif real in IMAGE_TYPES:
         msg.kind = "photo"
+        want = {"jpeg": ".jpg", "png": ".png", "webp": ".webp", "gif": ".gif", "heic": ".heic"}.get(real)
+        if want and p.suffix.lower() not in (want, ".jpeg" if real == "jpeg" else want):
+            # the readers pick their route from the extension (a PNG named .pdf failed on Serverless and fell to the local
+            # docling): read a copy that carries the real extension
+            import shutil
+
+            fixed = Path(tempfile.mkdtemp(prefix="junk-ext-")) / f"{p.stem}{want}"
+            shutil.copyfile(p, fixed)
+            msg.raw_path = str(fixed)
+            p = fixed
     elif real == "pdf":
         msg.kind = "pdf"
     if msg.kind == "pdf":
