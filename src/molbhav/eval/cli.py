@@ -303,6 +303,17 @@ def _guard_measure(a) -> int:
     return 0
 
 
+def _langq(a) -> int:
+    from molbhav.eval import langq, run
+
+    runs = {}
+    for spec in a.runs:
+        label, _, rid = spec.partition("=")
+        runs[label] = run.RESULTS / (rid or label)
+    print(langq.run(runs, Path(a.out), a.limit))
+    return 0
+
+
 def _intent_measure(a) -> int:
     from molbhav.eval import intent_measure
 
@@ -404,6 +415,11 @@ def register(sub) -> None:
         "--local", action="store_true", help="also the local gliclass variant (needs the SIE lock)"
     )
     gm.set_defaults(func=_guard_measure)
+    lq = s.add_parser("langq", help="FE8: blind language-quality rating of outgoing messages")
+    lq.add_argument("--runs", nargs="+", required=True, help="label=run_id (results dir name)")
+    lq.add_argument("--out", required=True)
+    lq.add_argument("--limit", type=int)
+    lq.set_defaults(func=_langq)
     imm = s.add_parser("intent-measure", help="FE3: reply intent on eval's held-back set")
     imm.set_defaults(func=_intent_measure)
     sc = s.add_parser("score", help="regenerate SUMMARY.md for a run id")
