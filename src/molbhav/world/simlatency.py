@@ -60,26 +60,37 @@ def run(n: int, out: Path, run_id: str = "simlatency") -> dict:
     return res
 
 
-def _rich_timing() -> dict:
-    """Seconds to render a voice note, slip photo or PDF reply (templates; no model call)."""
+def _rich_timing(n: int = 4) -> dict:
+    """Seconds for a whole reply of each kind, model call included (haiku): wall time per kind and
+    language. Voice needs piper-tts; a kind that cannot be made here is left out."""
     import tempfile
 
     from molbhav.sim import Supplier
 
-    by: dict[str, list[float]] = {}
-    for sid, sku in (("S02", "TMT-12-FE500D"), ("S06", "TMT-12-FE500D"), ("S04", "TMT-12-FE500D")):
-        s = Supplier.from_world(sid, sku, mix=1.0, seed=1, out_dir=Path(tempfile.mkdtemp()))
-        t: list = []
-        for i in range(8):
-            t.append({"role": "buyer", "text": f"Our offer is Rs {54000 - i}. Can you do this?"})
+    plan = [("voice", "S02", "mr"), ("voice", "S06", "en"), ("voice", "S04", "hi"), ("photo", "S02", "mr"),
+            ("photo", "S01", "hinglish"), ("pdf", "S06", "en"), ("pdf", "S04", "hi")]
+    out: dict = {}
+    for kind, sid, lang in plan:
+        s = Supplier.from_world(sid, "TMT-12-FE500D", backend="anthropic", mix=1.0, seed=3,
+                                hi_voice=True, out_dir=Path(tempfile.mkdtemp()), run_id="simlatency")
+        s._rich_pick = lambda n_prior, k=kind: k if n_prior else "text"
+        thread: list = []
+        times = []
+        for i in range(n + 1):
+            thread.append({"role": "buyer", "text": f"Our offer is Rs {54000 - i}. Can you do this?"})
             t0 = time.monotonic()
             try:
-                r = s.reply(t)
-            except RuntimeError:  # piper-tts not installed: no voice timing
-                continue
-            by.setdefault(r.kind, []).append(round(time.monotonic() - t0, 2))
-            t.append({"role": "supplier", "text": s.last_text})
-    return {k: {"n": len(v), "median_s": round(statistics.median(v), 2), "max_s": max(v)} for k, v in by.items()}
+                r = s.reply(thread)
+            except RuntimeError:  # piper-tts not installed
+                break
+            dt = time.monotonic() - t0
+            thread.append({"role": "supplier", "text": s.last_text})
+            if r.kind == kind:
+                times.append(round(dt, 2))
+        if times:
+            out[f"{kind}_{lang}"] = {"n": len(times), "median_s": round(statistics.median(times), 2),
+                                     "max_s": max(times)}
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -74,3 +74,18 @@ def test_api_key_loader_never_prints(monkeypatch, capsys, tmp_path):
     monkeypatch.delenv("ANTHROPIC_API_KEY")
     cap = capsys.readouterr()
     assert "sk-test" not in cap.out + cap.err
+
+
+def test_rich_reply_file_matches_its_kind(tmp_path):
+    """The kind picked by `mix` decides the file: a 'pdf' reply is a PDF, a 'photo' a JPEG."""
+    s = Supplier.from_world("S04", "TMT-12-FE500D", mix=1.0, seed=5, out_dir=tmp_path)
+    t, seen = [], set()
+    for i in range(10):
+        t.append({"role": "buyer", "text": f"Our offer is Rs {54000 - i}. Can you do this?"})
+        r = s.reply(t)
+        t.append({"role": "supplier", "text": s.last_text})
+        if r.kind != "text":
+            ext = {"pdf": ".pdf", "photo": ".jpg", "voice": ".ogg"}[r.kind]
+            assert r.raw_path.endswith(ext), (r.kind, r.raw_path)
+            seen.add(r.kind)
+    assert seen == {"pdf", "photo"}  # no voice for Hindi unless hi_voice is set

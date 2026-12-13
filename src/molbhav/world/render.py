@@ -234,6 +234,9 @@ def render_slip(path: Path, lines: list[str], seed: int, ink: str = "blue",
 
 
 # ---------------------------------------------------------------- voice note
+_VOICES: dict = {}
+
+
 def synth_piper(text: str, lang: str, rnd: random.Random) -> tuple[np.ndarray, int, dict]:
     try:
         from piper import PiperVoice
@@ -242,7 +245,9 @@ def synth_piper(text: str, lang: str, rnd: random.Random) -> tuple[np.ndarray, i
         raise RuntimeError("voice synthesis needs piper-tts: uv sync --group world") from exc
 
     model = PIPER_MODELS[lang]
-    voice = PiperVoice.load(PIPER / f"{model}.onnx")
+    voice = _VOICES.get(model)
+    if voice is None:  # loading a voice takes about a second: keep it for the next reply
+        voice = _VOICES[model] = PiperVoice.load(PIPER / f"{model}.onnx")
     speaker = {"mr": rnd.randrange(9), "en": rnd.randrange(904)}.get(lang)
     cfg = SynthesisConfig(speaker_id=speaker) if speaker is not None else None
     tmp = Path(tempfile.mkstemp(suffix=".wav")[1])

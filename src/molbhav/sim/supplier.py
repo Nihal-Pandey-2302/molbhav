@@ -230,6 +230,7 @@ class Supplier:
     backend: str = "scripted"  # scripted | claude-cli | anthropic
     mix: float | None = None  # live use: chance a reply is a voice/slip/PDF instead of text; None = always `fmt`
     timeout_s: float = 12.0  # live use: model call limit, then the template answers
+    hi_voice: bool = False  # live use: also allow the Hindi voice (CC BY-NC-SA: dev/demo use only)
     last_latency_s: float = 0.0
     last_source: str = ""  # "model" | "template" | "bare": who worded the latest reply
     out_dir: Path | None = None
@@ -389,12 +390,13 @@ class Supplier:
                            extra=extra).strip()
 
     def _rich_pick(self, n_prior: int) -> str:
-        """Text most of the time; with probability `mix` a voice note (Marathi or English only:
-        the Hindi voice is dev-only licence), a slip photo or a PDF. Seeded per supplier and turn."""
+        """Text most of the time; with probability `mix` a voice note (Marathi or English; Hindi only with
+        `hi_voice`, its licence is non-commercial), a slip photo or a PDF. Seeded per supplier and turn."""
         rnd = random.Random(f"{self.seed}:{self.supplier_id}:{self.sku}:{n_prior}")
         if n_prior == 0 or rnd.random() >= (self.mix or 0.0):  # the first quote stays readable text
             return "text"
-        kinds = ["pdf", "photo"] + (["voice"] if self.lang in ("mr", "en") else [])
+        kinds = ["pdf", "photo"] + (
+            ["voice"] if self.lang in ("mr", "en") or (self.lang == "hi" and self.hi_voice) else [])
         if self.fmt in kinds:  # the supplier's own habit is the likeliest
             kinds += [self.fmt] * 2
         return rnd.choice(kinds)
@@ -494,24 +496,31 @@ class Supplier:
         if fmt in ("pdf", "photo", "voice") and f["outcome"] != "wait":
             out = Path(self.out_dir or tempfile.mkdtemp(prefix="molbhav-sim-"))
             out.mkdir(parents=True, exist_ok=True)
-            raw_path, raw_text = self._render(out, mid, f, text), None
+            raw_path, raw_text = self._render(out, mid, f, text, fmt), None
             kind = fmt
         return InboundMessage(msg_id=mid, thread_id=tid, supplier_id=self.supplier_id,
                               ts=ts.isoformat(), kind=kind, raw_path=raw_path,  # type: ignore[arg-type]
                               raw_text=raw_text, text=None if kind != "text" else text,
                               lang=self.lang)  # type: ignore[arg-type]
 
-    def _render(self, out: Path, mid: str, f: dict, text: str) -> str:
+    def _render(self, out: Path, mid: str, f: dict, text: str, fmt: str) -> str:
         from molbhav.world import render
 
-        if self.fmt == "voice":
+        if fmt == "voice":
             from molbhav.world.numwords import spoken
 
             p = out / f"{mid}.ogg"
-            render.render_voice(p, spoken(text, self.lang), self.lang,
-                                self.seed or zlib.crc32(mid.encode()) % 10000)
+            # a trader's voice note is short: the rate and the GST line (less to synthesise)
+            text = " ".join(re.split(r"(?<=[.!?।])\s+", text.strip())[:2])
+            if self.lang == "en":  # numbers in words, English
+                from molbhav.world.build_more import spoken_en
+
+                say, vlang = spoken_en(text), "en"
+            else:
+                say, vlang = spoken(text, self.lang), self.lang
+            render.render_voice(p, say, vlang, self.seed or zlib.crc32(mid.encode()) % 10000)
             return str(p)
-        if self.fmt == "pdf":
+        if fmt == "pdf":
             p = out / f"{mid}.pdf"
             terms = [text]
             if f["advance_pct"]:

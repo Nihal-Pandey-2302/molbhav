@@ -127,7 +127,7 @@ MODES = {"haiku": "anthropic", "scripted": "scripted", "cli": "claude-cli"}
 
 def live_sims(sku: str, modes: dict | None = None, backend: str = "haiku", mix: float = 0.25,
               seed: int = 0, run_id: str = "live", out_dir: Path | None = None,
-              supplier_ids: list[str] | None = None) -> dict:
+              supplier_ids: list[str] | None = None, hi_voice: bool = False) -> dict:
     """Simulated suppliers for a LIVE request (any catalogue SKU, no scenario file).
 
     Each supplier that quotes `sku` answers the first enquiry with its own opening quote, then
@@ -152,6 +152,6 @@ def live_sims(sku: str, modes: dict | None = None, backend: str = "haiku", mix: 
             humans.append(sid)
             continue
         sup = Supplier.from_world(sid, sku, backend=MODES[m], run_id=run_id, out_dir=out,
-                                  mix=mix, seed=seed)
+                                  mix=mix, seed=seed, hi_voice=hi_voice)
         sims[sid] = _make_sim([], sup)
     return {"supplier_ids": ids, "sims": sims, "humans": humans, "modes": modes}
