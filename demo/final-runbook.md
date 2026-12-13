@@ -90,10 +90,29 @@ the moment the driver opened the console.
 | Purchase order on screen, approved | `banner` / `approved at 140.8` (session clock) | 154.3 | |
 | Session finished | `final pill` "Finished · 139 s" | 162.0 | 148.4 s wall, Start to finish |
 
+The driver's "Took" column is measured from the driver's own clock: it includes the upload and the
+driver's own 1-2 s polling. The agent's own time comes from the session's `timings` events and its
+`human_inbound` table (`run.db` in the session folder):
+
+| Supplier turn | Posted by the supplier page | Agent's reply sent | Posted to reply | Agent's turn (`turn_s`) | Slowest steps in the turn |
+|---|---|---|---|---|---|
+| Voice note | 16:18:55.2 | 16:19:15.1 | 19.9 s | 16.1 s | intent 7.1 s, extract 6.9 s, match 5.9 s, guard 3.2 s |
+| Rate-slip photo | 16:19:23.3 | 16:19:42.7 | 19.4 s | 19.2 s | intent 10.1 s, extract 10.0 s, match 4.8 s |
+| Text (instruction-like) | 16:20:18.8 | 16:20:28.5 | 9.7 s | 9.5 s | extract 5.1 s, intent 3.2 s |
+
+Times are UTC from the session. The steps partly run in parallel, so they add up to more than the turn.
+Two caveats for reading these against the 4-6 s turns of the load runs:
+- The read itself was cached (0.02-0.04 s), because the same files had been read in earlier rehearsals.
+  A fresh photo or voice note on the day adds the OCR or speech-to-text time on top.
+- Intent, extraction and matching each took 5-10 s here, against about 1 s on an idle box. This run
+  (21:48 IST) fell in the same window as the slow Serverless bursts seen in the basket run that evening,
+  with another heavy job loading the laptop. That is why the runbook starts the burst warm-up at least
+  5 minutes early and keeps other jobs off the laptop during the slot.
+
 What this means for the 7-minute slot: the live part (Start to approval) took about 2.5 minutes when
 driven without talking, against the 3:30 the slot gives it (1:00-4:30). Spoken explanation fills the
-rest. A supplier's turn took about 21 s for a voice note or a photo and 12 s for a text, so after each
-send, keep talking for about 20 s rather than waiting in silence.
+rest. Plan on up to 20 s for the agent to answer a voice note or a photo and 10 s for a text, and keep
+talking through it rather than waiting in silence.
 
 Still to do on the day before: one run by a person, with speech, timed by a second person against
 the table above.
