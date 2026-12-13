@@ -599,9 +599,9 @@ class Sie:
 
     def _remote_call(self, op: str, model: str, remote_model: str, args: tuple, kw: dict):
         """The Serverless call. A light model that is also resident locally (bge-m3, GLiNER2) gets a deadline
-        (MOLBHAV_SERVERLESS_DEADLINE_S, default 8 s, 0 = off): past it the call is served locally instead. d2's basket run saw
+        (MOLBHAV_SERVERLESS_DEADLINE_S, default 3 s, 0 = off): past it the call is served locally instead. d2's basket run saw
         25-33 s medians on Serverless while the same models answered in 1 s locally and in other processes."""
-        limit = float(os.environ.get("MOLBHAV_SERVERLESS_DEADLINE_S", "8"))
+        limit = float(os.environ.get("MOLBHAV_SERVERLESS_DEADLINE_S", "3"))
         if not limit or model not in DEADLINE_MODELS or not is_resident(model):
             return getattr(self._remote, op)(remote_model, *args, **kw)
         import concurrent.futures as cf
