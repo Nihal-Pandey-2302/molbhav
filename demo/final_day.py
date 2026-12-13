@@ -30,7 +30,12 @@ PY = [sys.executable, "-m", "molbhav.cli"]
 # coord's provisional final launch config (DECISIONS 2026-12-14 04:30), updated after agent's
 # FA33 re-run at n=3 (p50 11.4 vs 6.7 s): combined_read off (coord, 2026-12-14).
 LAUNCH_SETTINGS = {"cascade": True, "combined_read": False, "guard_skip": False, "engine": "real"}
-LAUNCH_ENV = {"MOLBHAV_HEDGE_S": "6", "SIE_SERVERLESS_SUBSTITUTES": "rerank"}
+# The env block of sie's day sheet (bench/results/sie-sheet-2026-12-14/SIE-DAY-SHEET.md, section 3), line for line;
+# tests/ui/test_console.py checks the two agree. The live worker sets SIE mode live itself and the session's cascade
+# setting decides the cascade; both are set here as well so the printed config reads exactly like the sheet.
+LAUNCH_ENV = {"MOLBHAV_SIE_MODE": "live", "MOLBHAV_CASCADE": "on", "SIE_SERVERLESS_SUBSTITUTES": "rerank",
+              "MOLBHAV_HEDGE_S": "6", "MOLBHAV_SERVERLESS_DEADLINE_S": "3", "SIE_STOP_USD": "10"}
+DAY_SHEET = REPO / "bench/results/sie-sheet-2026-12-14/SIE-DAY-SHEET.md"
 
 
 def say(tag: str, text: str) -> None:

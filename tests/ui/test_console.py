@@ -84,6 +84,22 @@ def test_settings_validated_and_persisted(srv):
     assert "true or false" in _post(srv + "/api/console/settings", {"guard_skip": 1})["error"]
 
 
+def test_final_day_launch_env_matches_sies_day_sheet():
+    import importlib.util
+    import re
+
+    spec = importlib.util.spec_from_file_location("final_day", Path(__file__).resolve().parents[2] / "demo/final_day.py")
+    fd = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fd)
+    text = fd.DAY_SHEET.read_text()
+    block = text.split("## 3.", 1)[1].split("```", 2)[1]
+    sheet = dict(re.findall(r"^([A-Z_]+)=(\S+)", block, re.MULTILINE))
+    assert sheet == fd.LAUNCH_ENV
+    # the session settings line of the sheet: engine real, combined_read off, guard_skip off
+    assert fd.LAUNCH_SETTINGS == {"cascade": True, "combined_read": False, "guard_skip": False, "engine": "real"}
+    assert "engine real, combined_read off, guard_skip off" in block
+
+
 def test_frontier_use_counts_the_agents_tokens_not_the_simulated_suppliers(tmp_path):
     d = tmp_path / "run"
     d.mkdir()
