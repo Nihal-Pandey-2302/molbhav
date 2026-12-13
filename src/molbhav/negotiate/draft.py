@@ -136,6 +136,33 @@ class HybridDrafter:
     def __init__(self, llm: Drafter):
         self.llm = llm
         self.templated = 0
+        self.speculative = False   # live: wording is fetched ahead, off the turn's critical path
+        self._ahead: dict = {}     # (purpose, lang) -> Future of (greeting, closing)
+        self._pool = None
+
+    def prefetch(self, purpose: str, lang: str) -> None:
+        """Start the model's greeting/closing for a message we are likely to send. The wording
+        needs only the purpose and the language (no figures), so it can be had before the turn's
+        reading and matching are finished."""
+        if not (self.speculative and hasattr(self.llm, "wording")) or (purpose, lang) in self._ahead:
+            return
+        from concurrent.futures import ThreadPoolExecutor
+
+        self._pool = self._pool or ThreadPoolExecutor(max_workers=4, thread_name_prefix="wording")
+        self._ahead[(purpose, lang)] = self._pool.submit(self.llm.wording, purpose, lang, {})
+
+    def _wording(self, purpose, lang, facts):
+        fut = self._ahead.pop((purpose, lang), None) if facts.get("attempt", 1) == 1 else None
+        if fut is not None:
+            try:
+                out = fut.result(timeout=30)
+                self.prefetch(purpose, lang)  # the next message of this kind is fetched now
+                return out
+            except Exception:  # noqa: BLE001, S110  # a failed prefetch falls back to the direct call
+                pass
+        out = self.llm.wording(purpose, lang, facts)
+        self.prefetch(purpose, lang)
+        return out
 
     @property
     def tokens_in(self):
@@ -151,7 +178,7 @@ class HybridDrafter:
         if purpose in ("counter", "accept", "decline") and "item" in facts:
             greeting = closing = ""
             if facts.get("attempt", 1) < 3 and hasattr(self.llm, "wording"):
-                greeting, closing = self.llm.wording(purpose, lang, facts)
+                greeting, closing = self._wording(purpose, lang, facts)
                 if has_number(greeting) or has_number(closing):
                     raise ValueError("model wording contains a digit or number word")
             self.templated += 1

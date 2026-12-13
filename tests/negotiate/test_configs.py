@@ -114,3 +114,32 @@ def test_named_configs_resolve_to_what_a_live_session_sets(monkeypatch):
     b = argparse.Namespace(config="live", sie="stub", drafter="template", llm=None, cascade=False)
     assert resolve_named(b)["settings"]["engine"] == "real" and b.llm is None
     assert resolve_named(argparse.Namespace(config="full")) is None
+
+
+def test_speculative_wording_is_fetched_ahead_and_refilled():
+    import threading
+    import time
+
+    from molbhav.negotiate.draft import HybridDrafter
+
+    calls: list = []
+
+    class LLM:
+        def wording(self, purpose, lang, facts):
+            calls.append((purpose, lang, threading.current_thread().name))
+            time.sleep(0.05)
+            return "Namaste,", "Dhanyavaad."
+
+    d = HybridDrafter(LLM())
+    d.speculative = True
+    d.prefetch("counter", "hinglish")
+    time.sleep(0.2)  # the turn's reading and matching take longer than this
+    t0 = time.time()
+    text, _ = d.draft("counter", "hinglish", {"item": "TMT 12", "offer_text": "Rs 61,000 per tonne",
+                                                "offer_value": 61000, "offer_record": "limit:x", "attempt": 1})
+    assert time.time() - t0 < 0.04 and "Namaste" in text  # no wait for the model
+    time.sleep(0.2)
+    assert len(calls) == 2 and all(c[2].startswith("wording") for c in calls)  # refilled in the background
+    d.draft("counter", "hinglish", {"item": "TMT 12", "offer_text": "Rs 61,000 per tonne", "offer_value": 61000,
+                                    "offer_record": "limit:x", "attempt": 2})  # a redraft asks the model afresh
+    assert len(calls) == 3

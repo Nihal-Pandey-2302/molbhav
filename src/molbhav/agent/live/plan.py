@@ -122,6 +122,7 @@ def build(request: dict, settings: dict, run_id: str) -> Plan:
     plan.screen = screen_inbound
     plan.drafter = HybridDrafter(LLMDrafter(backend))
     plan.drafter.llm.live_wording = True  # live prompt: greeting words only, no item name
+    plan.drafter.speculative = bool(settings.get("speculative_wording"))
     sim_ids = [s for s, m in modes.items() if m != "human"]
     if sim_ids:
         from molbhav.world.runtime import live_sims  # the only place sims are built

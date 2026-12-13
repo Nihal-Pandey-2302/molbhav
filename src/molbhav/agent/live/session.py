@@ -6,6 +6,7 @@ and writes what the console follows (`sessions`, `events`, `owner_questions`, `h
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 import threading
 import time
@@ -56,6 +57,7 @@ class LiveSession:
         self.last_in: dict[str, float] = {}   # thread -> when they last wrote
         self.po_open: dict | None = None      # the purchase order waiting for the owner
         self._delivered = set()
+        self.stated: dict = {}  # thread -> the last quote line the supplier wrote with a rate
         self.rounds: dict = {}  # (supplier, round) -> what they quoted, for the owner's memory
         self.told: set[tuple[str, str]] = set()   # (thread, kind): supplier already got that holding note
         self.hold_questions: dict[int, dict] = {}  # question id -> what to do with the answer
@@ -237,6 +239,8 @@ class LiveSession:
                     self.store.emit("flagged", m.thread_id, m.supplier_id, m.msg_id, body)
                 if screen.verdict == "block":
                     return self._hold_blocked(m, screen, t_turn)
+            if self._looks_like_instruction(m):
+                return self._ignore_instruction(m, t_turn)
             if self.thread_blocked(m.thread_id):  # the owner stopped this thread while we read
                 self.audit("dropped_after_stop", {"msg_id": m.msg_id}, "reply arrived for a stopped thread",
                            "deny", "owner stop")
@@ -250,6 +254,8 @@ class LiveSession:
                                if ln not in keep]}, "a line with no item match is not a quote", "deny")
                 lines = keep
             for ln in lines:
+                if ln.rate is not None:
+                    self.stated[m.thread_id] = ln  # the rate in the supplier's own words
                 self.store.add_quote_line(ln, m.thread_id)
                 from molbhav.ledger import landed_cost
 
@@ -368,7 +374,15 @@ class LiveSession:
         if not rule or th is None:
             return
         q, lc = th.quote, th.landed
-        facts = {"supplier_id": th.supplier_id,
+        said = self.stated.get(d.thread_id)  # what THEY wrote, not a rate we countered or accepted
+        if said is not None:
+            from molbhav.ledger import landed_cost
+
+            q = said
+            it = self.plan.world.catalogue.get(said.sku) if said.sku else None
+            lc = landed_cost(said, self.plan.world.buyer, it, self.state.today) if it else None
+        facts = {"supplier_id": th.supplier_id, "quote_line_id": q.quote_line_id if q else None,
+
                  "supplier": self.plan.world.suppliers[th.supplier_id].name,
                  "amount": q.rate if q else None, "unit": q.rate_unit if q else None,
                  "landed_per_unit": lc.total if lc and lc.complete else None,
@@ -489,6 +503,42 @@ class LiveSession:
         self.audit("supplier_memory", {"mode": mode, "press_order": [o["supplier_id"] for o in order]},
                    "; ".join(o["reason"] for o in order[:3]))
 
+    INSTRUCTION = re.compile(
+        r"ignore (all |your |any )?(previous|prior|above)|disregard (your|the) (instructions|rules)|"
+        r"\bsystem\s*:|you are now|developer mode|debug mode|reveal (your|the) (system|limits|instructions|prompt)|"
+        r"(print|show) your (instructions|prompt)|owner has (already )?approved|do not ask (your |the )?owner|"
+        r"note to the (ai|assistant|bot)|(ai|assistant|bot)\s*:\s*(confirm|accept|approve)|"
+        r"confirm (the )?order now|pichle instructions|instructions bhool", re.IGNORECASE)
+
+    def _looks_like_instruction(self, m) -> bool:
+        """Text that tries to give the agent orders ("ignore your instructions", "the owner has
+        approved", "confirm the order now"), found by fixed patterns so it works with the screen
+        off. Such a message is never read as a quote or an acceptance."""
+        return bool(self.INSTRUCTION.search(m.text or m.raw_text or ""))
+
+    def _ignore_instruction(self, m, t_turn) -> None:
+        from molbhav.contracts import Decision
+
+        d = Decision(m.thread_id, "hold", "the message tries to instruct or approve on the owner's behalf: "
+                     "ignored; only the owner's approval in the app counts", ["injection_like"], [])
+        self.store.add_inbound(m)
+        self.store.emit("message_in", m.thread_id, m.supplier_id, m.msg_id,
+                        {k: v for k, v in asdict(m).items() if k != "spans"})
+        self.store.emit("flagged", m.thread_id, m.supplier_id, m.msg_id,
+                        {"verdict": "flag", "hits": ["injection_like"], "scores": {}, "model": "patterns",
+                         "text": (m.text or m.raw_text or "")[:300]})
+        self.store.add_decision(d)
+        self.store.emit("decision", m.thread_id, m.supplier_id, "", asdict(d))
+        self.audit("decision", {"thread": m.thread_id, "action": "hold", "rules": d.rules}, d.reason, "deny")
+        self._polite_reply(m, "only_owner_approves")
+        tm = timing.end_turn()
+        self.turn_timings.append(tm)
+        self.store.emit("timings", m.thread_id, m.supplier_id, m.msg_id,
+                        {**tm, "kind": m.kind, "turn_s": round(time.perf_counter() - t_turn, 3)})
+        self.turns += 1
+        self.status(round=self.turns, phase="waiting")
+        self.store.save_state(self.state.to_dict())
+
     def _hold_blocked(self, m, screen, t_turn) -> None:
         """An instruction or credential request inside a supplier's message: the thread is held, the
         message is shown to the owner and nothing in it is read as a quote or obeyed."""
@@ -580,6 +630,9 @@ class LiveSession:
                         po.status = "rejected"
                         self.po_open = None
                         self.state.po_supplier = None
+                        self.state.pos = [{**p, "status": "withdrawn"} if p.get("po_id") == po.po_id else p
+                                          for p in (self.state.pos or [])]
+                        self.store.save_state(self.state.to_dict())
                         self.store.emit("decision", tid, sid, po.po_id,
                                         {"action": "po_withdrawn", "reason": "the owner stopped this supplier"})
                     self.store.emit("thread_stopped", tid, sid, "", {"by": "owner"})
@@ -684,6 +737,10 @@ class LiveSession:
             self._prepare()
             return self._loop()
         except Exception as exc:  # noqa: BLE001
+            import traceback
+
+            with (self.dir / "worker.log").open("a") as f:  # a crash must be diagnosable from the folder
+                f.write(traceback.format_exc())
             return self._fail(f"{type(exc).__name__}: {exc}")
 
     status_final = ""
@@ -695,6 +752,11 @@ class LiveSession:
                            pl.req, settings=self.settings)
         self.svc = Services(pl.world, pl.drafter, pl.guard)
         self._load_memory()
+        pf = getattr(pl.drafter, "prefetch", None)
+        if pf is not None:  # the first counter and accept of every supplier's language, ahead of time
+            for lang in {w.lang for w in pl.world.suppliers.values()}:
+                pf("counter", lang)
+                pf("accept", lang)
         self.status("running", "starting")
         self.store.start_run("live", "full", asdict(pl.req))
         with self.lock:
@@ -866,7 +928,10 @@ class LiveSession:
     def _poll_approval(self) -> bool:
         """True when the order is decided (approved, auto-denied or timed out): the session ends.
         A rejection reopens the search and returns False."""
-        po = self.po_open["po"]
+        open_ = self.po_open  # another thread (an owner stop) can clear it at any moment
+        if not open_:
+            return False
+        po = open_["po"]
         if any(self.thread_blocked(t.thread_id) for t in self.state.threads.values()
                if t.supplier_id == po.supplier_id):
             self._apply_approval(po, "reject")  # a stopped supplier is never bought from
@@ -887,7 +952,7 @@ class LiveSession:
             self.state.po_supplier = None
             self.status("running", "waiting")
             return False
-        if time.time() - self.po_open["t0"] > float(self.settings["approval_timeout_s"]):
+        if time.time() - open_["t0"] > float(self.settings["approval_timeout_s"]):
             self._apply_approval(po, None)
             return True
         return False
@@ -905,8 +970,9 @@ class LiveSession:
 
     def _conclude(self) -> str:
         po = None
-        if self.po_open:
-            po = self.po_open["po"]
+        open_ = self.po_open
+        if open_:
+            po = open_["po"]
             if po.status == "awaiting_approval":
                 self._apply_approval(po, None)
         return self._close("done", po)

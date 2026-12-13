@@ -257,7 +257,7 @@ def _step(state: State, event: Event, svc: Services):
 
     line = _pick_line(event.lines, req.sku)
     if (line is not None and line.sku is None and (line.raw_item or "").strip()
-            and th.quote is not None and (state.settings or {}).get("drop_unmatched_lines")):
+            and th.quote is not None and m.intent != "quote" and (state.settings or {}).get("drop_unmatched_lines")):
         # a line that names something we did not ask for ("order", an instruction) is not a quote
         line = None
     unverified = list(line.spans.pop("_unverified", [])) if line is not None else []
@@ -641,7 +641,9 @@ def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
     th.counters += 1
     th.status = "countered"
     th.offer = Offer(rate, unit, offer_landed, th.counters)
-    facts = {"item": item.name, "offer_text": _fmt_rate(rate, unit), "offer_value": rate,
+    basis = _basis_words(th.quote)  # our figure is on their terms: say so, so the two are comparable
+    facts = {"item": item.name,
+             "offer_text": _fmt_rate(rate, unit) + (f", {basis}" if basis else ""), "offer_value": rate,
              "offer_record": f"limit:{item.sku}",
              "their_text": _fmt_rate(th.quote.rate, th.quote.rate_unit),
              "their_value": th.quote.rate, "their_record": th.quote.quote_line_id}

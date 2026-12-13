@@ -17,6 +17,7 @@ DEFAULTS: dict = {
     "supplier_memory": "show",    # off | show (profiles and reasons as events) | use (also shifts the opening counter)
     "memory_search": False,       # also fetch similar past deals through sie's memory index (bge-m3 + reranker)
     "basket": False,              # a request with `items` runs one child session per item (agent.live.basket)
+    "speculative_wording": True,  # fetch greeting/closing ahead of the turn (off the critical path)
     "whole_rupees": True,         # our offers are whole rupees; no paise in any message
     "defer_accept": True,         # pick the purchase order after every thread had its say
     "answer_wait_s": 120,         # how long approval waits for a supplier who owes us an answer
