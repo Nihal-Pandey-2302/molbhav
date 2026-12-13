@@ -1,0 +1,17 @@
+{"kind": "run", "start": 1797161052.2240646, "end": 1797162171.9602554, "argv": ["run", "demo1-hinglish-tmt-counter", "--config", "full", "--sie", "real", "--drafter", "llm", "--llm", "claude-cli", "--sim-backend", "claude-cli", "--approve", "auto-deny", "--run-id", "lat-demo1"]}
+{"kind": "llm", "who": "agent", "start": 1797161173.0826867, "dur": 6.177}
+{"kind": "llm", "who": "agent", "start": 1797161186.1504302, "dur": 4.053}
+{"kind": "llm", "who": "agent", "start": 1797161234.7684848, "dur": 6.572}
+{"kind": "llm", "who": "agent", "start": 1797161490.1165476, "dur": 6.536}
+{"kind": "llm", "who": "agent", "start": 1797162004.004628, "dur": 8.336}
+{"kind": "llm", "who": "agent", "start": 1797162018.8591409, "dur": 8.426}
+{"kind": "llm", "who": "agent", "start": 1797162056.9324267, "dur": 8.752}
+{"kind": "llm", "who": "agent", "start": 1797162071.631547, "dur": 3.873}
+{"kind": "llm", "who": "agent", "start": 1797162084.6046865, "dur": 7.262}
+{"kind": "llm", "who": "agent", "start": 1797162097.8239875, "dur": 7.798}
+{"kind": "llm", "who": "agent", "start": 1797162111.4241884, "dur": 3.106}
+{"kind": "llm", "who": "agent", "start": 1797162117.82804, "dur": 7.21}
+{"kind": "llm", "who": "agent", "start": 1797162129.5161526, "dur": 6.78}
+{"kind": "llm", "who": "agent", "start": 1797162141.7926433, "dur": 9.472}
+{"kind": "llm", "who": "agent", "start": 1797162155.4690375, "dur": 6.21}
+{"kind": "llm", "who": "agent", "start": 1797162165.8587916, "dur": 3.039}

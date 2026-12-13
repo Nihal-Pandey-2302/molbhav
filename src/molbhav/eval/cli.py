@@ -242,6 +242,16 @@ def _latency(a) -> int:
     return 0
 
 
+def _fe1(a) -> int:
+    from molbhav.eval import latency, run
+
+    out = run.RESULTS / "latency-2026-12-13"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "SUMMARY.md").write_text(latency.fe1_summary(a.run_id))
+    print(f"wrote {out / 'SUMMARY.md'}")
+    return 0
+
+
 def register(sub) -> None:
     p = sub.add_parser("eval", help="benchmark runs, scoring and spend")
     s = p.add_subparsers(dest="eval_cmd", required=True)
@@ -314,6 +324,9 @@ def register(sub) -> None:
     lt = s.add_parser("latency", help="phase table of a probed run")
     lt.add_argument("run_id")
     lt.set_defaults(func=_latency)
+    f1 = s.add_parser("latency-fe1", help="FE1 summary: old path by phase, new path beside it")
+    f1.add_argument("run_id", nargs="?", default="lat-demo1")
+    f1.set_defaults(func=_fe1)
     sc = s.add_parser("score", help="regenerate SUMMARY.md for a run id")
     sc.add_argument("run_id")
     sc.set_defaults(func=_score)
