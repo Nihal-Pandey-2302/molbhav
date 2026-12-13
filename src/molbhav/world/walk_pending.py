@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sqlite3
 import time
 from pathlib import Path
@@ -62,7 +63,21 @@ def one(api: Api, live: Path, engine: str, lang: str, sid: str = "S01") -> dict:
             return (r["ref"], json.loads(r["body"])) if r else None
         finally:
             c.close()
-    got = _wait(approval, 240)
+    seen = 1
+    got = None
+    for _ in range(5):  # the agent counters first: accept its counter at its own rate, until it asks the owner
+        got = _wait(lambda seen=seen: approval() or ("msg" if len([m for m in thread_msgs(api, run, sid) if m["dir"] == "agent"]) > seen else None), 150)
+        if got and got != "msg":
+            break
+        msgs = [m for m in thread_msgs(api, run, sid) if m["dir"] == "agent"]
+        seen = len(msgs)
+        nums = [int(x.replace(",", "")) for x in re.findall(r"\d[\d,]{3,6}", msgs[-1]["text"])] if msgs else []
+        if not nums:
+            break
+        api.call("POST", "/api/supplier/say", {"run": run, "supplier": sid,
+                                               "text": f"Okay sir, agreed at Rs {nums[0]:,} per tonne + 18% GST, delivery to site free, "
+                                                       "payment on delivery. Please confirm."})
+        got = None
     if not got:  # the agent may counter first: answer the counters with the same rate until it asks the owner
         out["error"] = "no approval_needed (the agent did not raise an order for this quote)"
         c = _db(live, run)
