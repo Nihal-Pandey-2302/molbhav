@@ -2,8 +2,8 @@
 
 Driver: `uv run python -m molbhav.world.judge_driver --n 5 --parallel 5 --engine <e> --out world/cache/fw30/<arm>` (MOLBHAV_WORLD=wide, nice -n 10, script world/cache/fw30 chain). Raw data: `world/cache/fw30/<arm>/` (findings.json, session-NN.json, live/*/audit.jsonl, run.db). All five arms exited 0 (world/cache/fw30-progress.log).
 
-- **Candidate** = `--settings '{"combined_read": true, "guard_skip": true}'`, MOLBHAV_CASCADE=on, MOLBHAV_HEDGE_S=6, SIE_SERVERLESS_SUBSTITUTES=rerank.
-- **Baseline** = all of those off (MOLBHAV_CASCADE=off, no substitute, no settings).
+- **Candidate** = `--settings '{"combined_read": true, "guard_skip": true}'`, MOLBHAV_HEDGE_S=6 (cascade on by default), SIE_SERVERLESS_SUBSTITUTES=rerank.
+- **Baseline** = combined_read, guard_skip and the rerank substitute off. The cascade was ON in the baseline arms too: live sessions take it from the `cascade` request setting (default on, plan.py:141), not from MOLBHAV_CASCADE, which I set to off and which had no effect. The baseline arms' `answered_by` counts (gemma and frontier) confirm it. So the candidate-vs-baseline gap measures combined_read + guard_skip + rerank, not the cascade.
 - **Concurrency is 5 sessions at once** for every arm. These are the n=5 numbers; n=1 and n=3 were not run in FW30 (agent's FA33 has those).
 - "Turn seconds" is the wait between a supplier message and the agent's reply, over all measured turns of the 5 sessions (findings.json `turn_s_p50`/`turn_s_p95`; max from the per-session `turn_s_all`).
 - Each arm started in turn on the commit shown (HEAD moved between arms because other sessions committed; all include the cascade fix 1e56355 and eval's spend-check cache 0375e4e). An earlier first attempt (started 02:52, old cascade code) was discarded: `world/cache/fw30-old/`, not used.
@@ -33,7 +33,7 @@ Driver: `uv run python -m molbhav.world.judge_driver --n 5 --parallel 5 --engine
 | sessions | 5 (5 finished) |
 | turn seconds p50 / p95 / max | 8.24 / 15.81 / 24.67 |
 | turns measured | 43 |
-| arm | baseline, engine real |
+| arm | baseline (cascade on; combined_read, guard_skip, rerank off), engine real |
 | start / commit | 02:59:45 IST / 3a43a70 |
 | deals (final status) | 5 waiting_owner, 0 done |
 | cascade_error | 0 (from grounding lines; persisted record not present for this run) |
@@ -63,7 +63,7 @@ Driver: `uv run python -m molbhav.world.judge_driver --n 5 --parallel 5 --engine
 | sessions | 5 (5 finished) |
 | turn seconds p50 / p95 / max | 8.74 / 15.91 / 28.79 |
 | turns measured | 41 |
-| arm | baseline, engine all-sie |
+| arm | baseline (cascade on; combined_read, guard_skip, rerank off), engine all-sie |
 | start / commit | 03:04:44 IST / 18b4131 |
 | deals (final status) | 4 waiting_owner, 1 done |
 | cascade_error | 0 (from grounding lines; persisted record not present for this run) |
