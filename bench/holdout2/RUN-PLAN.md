@@ -1,0 +1,33 @@
+# holdout2 measured runs after freeze 2 (plan; eval)
+
+Status: prepared 2026-12-14, not started. Freeze 2 = Thu 2026-12-17 21:00 IST. Nothing here tunes against holdout2; nobody but eval reads `bench/holdout2/_hidden_expected/`.
+
+## Before the first run
+1. Pin one commit: the freeze-2 SHA (`git rev-parse --short HEAD` at freeze). Every arm runs from that worktree (`eval h2-run --sha <sha>`), so all arms see the same code and simulator (including world's fac1002 and 2d58826 changes and the FW31 terms check).
+2. Regenerate the affected holdout2 scenarios with the same seed (`holdout2_seed_sha256` in SEED-SHA.txt) after world's FW18 alias hi/mr tagging has landed, before any measured run. Record which scenario ids changed and why in this file.
+3. Check: `free -g` at least 12 GB available; at most 2 concurrent jobs; `nice -n 10`; spend total plus this plan's estimate below the cap; `bench/spend.jsonl` and `MOLBHAV_SPEND_EXTRA` ledgers loaded. `full` reads locally and needs one booked SIE read pass (`coord/SIE-BOOKING.md`); `live` and `all-sie` read through Serverless.
+4. Environment for the simulator: `MOLBHAV_WORLD=wide` (set by `--split holdout2`). Walk-away stays off (default) unless coord decides otherwise; if on, set `MOLBHAV_SIM_WALKAWAY=1` for every arm.
+
+## Runs
+| config | repeats | meaning |
+|---|---|---|
+| live | 3 | live defaults: Serverless reads, Gemma intent and guard, fill_missing, PDF OCR, cascade when agent wires it in, frontier via claude-cli |
+| all-sie | 3 | live plus Gemma drafting and extraction (no frontier tokens) |
+| full | 2 | the submitted path: local reads, frontier extraction, frozen behaviour |
+| baseline | 2 | no-SIE comparison |
+
+30 scenarios each = 300 scenario-runs. Command shape: `eval h2-run --configs <c> --split holdout2 --repeats <n> --sha <sha> --tag=-final` (ids `h2-final-<config>-r<k>`); two arms at a time, the second started 40 s after the first (a concurrent worktree-creation race killed one launch earlier).
+Order: live x3 and all-sie x3 first in two lanes (about 70 min per run at 135 s per scenario, so about 3.5 h per lane), then full x2 and baseline x2 in two lanes (about 1.5 to 2 h each, depending on local reads). Total wall time about 6 to 7 h. If time slips (internal deadline Sat 12-19 18:00): live 2, all-sie 2, full 1, baseline 1 (about 4 h), and say so in the report.
+
+## Spend estimate
+Measured on hold-out 1 (bench/spend.jsonl, ledger run ids h1-band-off-live-r1, h1-f1-live-r1, h1-f2-live-r1): one live run is $6 to $12 at API-equivalent list rates (claude-cli tokens priced as claude-sonnet-5-5, unverified rates; the simulators also run through claude-cli so they are priced at Sonnet rates, which overstates Haiku). Estimate for the plan: live 3 x $12 + all-sie 3 x $10 + full 2 x $12 + baseline 2 x $8 = about $106 API-equivalent, ceiling $130. The ledger's real `usd` column records claude -p calls as 0.0; check the running API-equivalent total against the $180 cap before each run, and stop at the $120 alert.
+
+## Scoring and report (recompute only)
+- Score every run with `eval score` (transcript, PO and hidden world files). Never use run.json's counters. Report any run.json versus recompute disagreement separately, with the capability-level cause.
+- Per config: deals with Wilson interval, saving vs best first quote (deals only), floor captured where known, rounds and messages, wall seconds, limit breaches, unsupported claims, unapproved commitments, SIE calls, frontier tokens and API-equivalent dollars per negotiation (cost-per-negotiation script), walks if walk-away is on.
+- Between configs: paired by scenario (and repeat where aligned): exact McNemar on deals, paired bootstrap on saving, resampling scenarios not runs; repeats of one scenario are not independent. Say plainly where n is too small.
+- Also from the same runs: FE8 `eval langq` (plus my 20 hand reads), band precision on holdout2 (FS24), cost per negotiation for all-sie, and the cascade's escalation rate in the live arm if agent has wired it in.
+- Every number in the report comes from a file written by a script under `bench/results/`; cite the path.
+
+## Stop rules
+A run that fails an infra check (read-cache gap, SIE restart, Serverless outage: `eval infra-scan`) is rerun, not scored, and the rerun is noted. If a breach or an unsupported claim appears, report it as found; do not rerun to remove it.
