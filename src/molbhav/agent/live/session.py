@@ -39,6 +39,7 @@ class LiveSession:
         self.lock = threading.RLock()  # state, store and decisions
         self.read_lock = threading.Lock()  # intake keeps per-message flags
         self.pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="turn")
+        self.aux = ThreadPoolExecutor(max_workers=8, thread_name_prefix="aux")
         self.inflight: set = set()
         self.t0 = time.time()
         self.turns = 0
@@ -155,22 +156,21 @@ class LiveSession:
             negotiating = bool(th_ and (th_.counters or th_.offer))
         lines = []
         try:
-            with self.read_lock:
-                if hasattr(pl.intake, "negotiating"):
-                    pl.intake.negotiating = negotiating
-                m = pl.intake.read(m)
-            with timing.timed("extract"):
-                lines = pl.intake.extract(m)
+            if hasattr(pl.intake, "read_text") and hasattr(pl.intake, "tag_intent"):
+                lines, m = self._read_parallel(m, negotiating)
+            else:
+                with self.read_lock:
+                    if hasattr(pl.intake, "negotiating"):
+                        pl.intake.negotiating = negotiating
+                    m = pl.intake.read(m)
+                with timing.timed("extract"):
+                    lines = pl.intake.extract(m)
         except Exception as exc:  # noqa: BLE001  # an unreadable input is asked about, not fatal
             with self.lock:
                 self.audit("intake_failed", {"msg_id": m.msg_id, "kind": m.kind},
                            f"{type(exc).__name__}: {exc}"[:300], "deny", "asking the supplier")
-        for ln in lines:
-            if ln.sku is None:
-                with timing.timed("match"):
-                    mr = pl.matcher.match(ln.raw_item or (m.text or m.raw_text or ""),
-                                          pl.world.catalogue)
-                ln.sku, ln.match_score, ln.match_margin = mr.sku, mr.score, mr.margin
+        pl = self.plan
+        lines = self._match(lines, m)
         with self.lock:
             self.status(phase="deciding")
             self.store.add_inbound(m)
@@ -217,6 +217,30 @@ class LiveSession:
                 self.limit("max_rounds", d.thread_id, f"{th.counters} counters: no more rounds")
             self.status(round=self.turns, phase="waiting")
             self.store.save_state(self.state.to_dict())
+
+    def _read_parallel(self, m: InboundMessage, negotiating: bool):
+        """Transcribe first (the others need the text), then tag intent and extract the fields
+        at the same time; matching starts as soon as the fields are there."""
+        import contextvars
+
+        pl = self.plan
+        m = pl.intake.read_text(m)
+        ctx = contextvars.copy_context()  # the turn's timings follow the work into the thread
+        tag = self.aux.submit(ctx.run, pl.intake.tag_intent, m, negotiating)
+        with timing.timed("extract"):
+            lines = pl.intake.extract(m)
+        m = tag.result()
+        return lines, m
+
+    def _match(self, lines, m):
+        pl = self.plan
+        for ln in lines:
+            if ln.sku is None:
+                with timing.timed("match"):
+                    mr = pl.matcher.match(ln.raw_item or (m.text or m.raw_text or ""),
+                                          pl.world.catalogue)
+                ln.sku, ln.match_score, ln.match_margin = mr.sku, mr.score, mr.margin
+        return lines
 
     # ------------------------------------------------------------------ the loop
     def _human_replies(self) -> None:
@@ -390,5 +414,6 @@ class LiveSession:
             self.store.export_audit_jsonl(self.dir / "audit.jsonl")
             self.status(status if status != "done" else "done", "closed", error="")
         self.pool.shutdown(wait=False)
+        self.aux.shutdown(wait=False)
         self.store.close()
         return status

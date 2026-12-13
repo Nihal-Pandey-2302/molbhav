@@ -212,6 +212,12 @@ class GroundedIntake:
     def read(self, m: InboundMessage) -> InboundMessage:
         return self.sie.read(m)
 
+    def read_text(self, m: InboundMessage) -> InboundMessage:
+        return self.sie.read_text(m) if hasattr(self.sie, "read_text") else self.sie.read(m)
+
+    def tag_intent(self, m: InboundMessage, negotiating: bool | None) -> InboundMessage:
+        return self.sie.tag_intent(m, negotiating) if hasattr(self.sie, "tag_intent") else m
+
     def extract(self, m: InboundMessage) -> list[QuoteLine]:
         text = m.text or m.raw_text or ""
         rep: dict = {"dropped": [], "filled_from_sie": [], "disagreements": [], "errors": []}

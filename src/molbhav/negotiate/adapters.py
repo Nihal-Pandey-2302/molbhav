@@ -40,6 +40,24 @@ class SieIntake:
         with timed("intent"):
             return tag(m, self.client, negotiating=self.negotiating)
 
+    def read_text(self, m: InboundMessage) -> InboundMessage:
+        """Transcribe or OCR only (no intent): lets the live path tag intent and extract fields
+        at the same time."""
+        from molbhav.intake import read
+        from molbhav.negotiate.timing import timed
+
+        with timed("read"):
+            return read(m, self.client, lang_hint=self.lang_hints.get(m.supplier_id))
+
+    def tag_intent(self, m: InboundMessage, negotiating: bool | None) -> InboundMessage:
+        from molbhav.intake.intent import tag
+        from molbhav.negotiate.timing import timed
+
+        if m.intent is not None:
+            return m
+        with timed("intent"):
+            return tag(m, self.client, negotiating=negotiating)
+
     def extract(self, m: InboundMessage) -> list[QuoteLine]:
         from molbhav.intake.extract import extract
 

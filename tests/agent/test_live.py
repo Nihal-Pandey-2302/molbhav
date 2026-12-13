@@ -149,3 +149,33 @@ def test_a_session_that_could_send_nothing_ends_as_an_error_not_done(tmp_path):
     rid = start(req, tmp_path, "t8", foreground=True)
     _, sess = _events(tmp_path / rid)
     assert sess["status"] in ("done", "error") and sess["limit_fired"]
+
+
+def test_intent_and_extraction_run_at_the_same_time(tmp_path):
+    """FA4: with a 0.4 s intent model and a 0.4 s extractor a turn takes about 0.4 s, not 0.8."""
+    from molbhav.agent.live import plan as planmod
+    from molbhav.negotiate.stubs import StubIntake
+
+    class SlowIntake(StubIntake):
+        def read_text(self, m):
+            return m
+
+        def tag_intent(self, m, negotiating):
+            time.sleep(0.4)
+            return m
+
+        def extract(self, m):
+            time.sleep(0.4)
+            return super().extract(m)
+
+    (tmp_path / "t9").mkdir()
+    s = LiveSession(tmp_path / "t9", {**REQ, "settings": {**REQ["settings"], "max_turns_run": 40}})
+    s.plan = planmod.build(s.request, s.settings, "t9")
+    s.plan.intake = SlowIntake(s.plan.intake.registry)
+    for sim in s.plan.sims.values():
+        sim.registry = s.plan.intake.registry
+    s.run()
+    ev, sess = _events(tmp_path / "t9")
+    turns = [e["body"]["turn_s"] for e in ev if e["kind"] == "timings"]
+    assert sess["status"] == "done" and turns
+    assert sorted(turns)[len(turns) // 2] < 0.75  # median turn, not the 0.8 s sum
