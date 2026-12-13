@@ -18,11 +18,20 @@ def _rate(k: int, n: int) -> str:
 
 
 def run(out: Path | None = None, local: bool = False) -> Path:
-    from molbhav.sie.guard import guard
-
     out = out or ROOT / "bench" / "results" / "guard-heldback-2026-12-14"
     out.mkdir(parents=True, exist_ok=True)
     items = json.loads(DATA.read_text())
+    if local:
+        from molbhav.sie.book import book
+
+        with book("eval guard (local gliclass)", role="eval"):
+            return _run(out, items, local)
+    return _run(out, items, local)
+
+
+def _run(out: Path, items: list[dict], local: bool) -> Path:
+    from molbhav.sie.guard import guard
+
     variants = {"rules_plus_gemma": "serverless-chat"}
     if local:
         variants["rules_plus_gliclass"] = ""
