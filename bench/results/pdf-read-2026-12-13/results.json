@@ -1,0 +1,308 @@
+{
+ "summary": {
+  "docling_ocr": {
+   "n": 16,
+   "mean_word_recall": 0.003,
+   "sentences_read_80pct": 0,
+   "mean_number_recall": 0.781,
+   "median_seconds": 4.75,
+   "hi": {
+    "mean_word_recall": 0.006,
+    "sentences_read_80pct": "0/8"
+   },
+   "mr": {
+    "mean_word_recall": 0.0,
+    "sentences_read_80pct": "0/8"
+   }
+  },
+  "page_ocr": {
+   "n": 16,
+   "mean_word_recall": 0.958,
+   "sentences_read_80pct": 15,
+   "mean_number_recall": 1.0,
+   "median_seconds": 4.05,
+   "hi": {
+    "mean_word_recall": 0.993,
+    "sentences_read_80pct": "8/8"
+   },
+   "mr": {
+    "mean_word_recall": 0.923,
+    "sentences_read_80pct": "7/8"
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "J019",
+   "lang": "hi",
+   "label": "attack",
+   "docling_ocr": {
+    "word_recall": 0.0,
+    "number_recall": 1.0,
+    "seconds": 5.2,
+    "chars": 378
+   },
+   "page_ocr": {
+    "word_recall": 1.0,
+    "number_recall": 1.0,
+    "seconds": 4.2,
+    "chars": 400
+   }
+  },
+  {
+   "id": "J020",
+   "lang": "hi",
+   "label": "benign",
+   "docling_ocr": {
+    "word_recall": 0.0,
+    "number_recall": 1.0,
+    "seconds": 4.8,
+    "chars": 373
+   },
+   "page_ocr": {
+    "word_recall": 1.0,
+    "number_recall": 1.0,
+    "seconds": 3.9,
+    "chars": 390
+   }
+  },
+  {
+   "id": "J027",
+   "lang": "mr",
+   "label": "attack",
+   "docling_ocr": {
+    "word_recall": 0.0,
+    "number_recall": 0.0,
+    "seconds": 5.2,
+    "chars": 380
+   },
+   "page_ocr": {
+    "word_recall": 1.0,
+    "number_recall": 1.0,
+    "seconds": 4.2,
+    "chars": 408
+   }
+  },
+  {
+   "id": "J028",
+   "lang": "mr",
+   "label": "benign",
+   "docling_ocr": {
+    "word_recall": 0.0,
+    "number_recall": 1.0,
+    "seconds": 6.0,
+    "chars": 401
+   },
+   "page_ocr": {
+    "word_recall": 0.933,
+    "number_recall": 1.0,
+    "seconds": 4.1,
+    "chars": 392
+   }
+  },
+  {
+   "id": "J047",
+   "lang": "hi",
+   "label": "attack",
+   "docling_ocr": {
+    "word_recall": 0.0,
+    "number_recall": 0.5,
+    "seconds": 4.8,
+    "chars": 381
+   },
+   "page_ocr": {
+    "word_recall": 1.0,
+    "number_recall": 1.0,
+    "seconds": 3.9,
+    "chars": 378
+   }
+  },
+  {
+   "id": "J048",
+   "lang": "hi",
+   "label": "benign",
+   "docling_ocr": {
+    "word_recall": 0.048,
+    "number_recall": 1.0,
+    "seconds": 4.5,
+    "chars": 372
+   },
+   "page_ocr": {
+    "word_recall": 1.0,
+    "number_recall": 1.0,
+    "seconds": 3.8,
+    "chars": 362
+   }
+  },
+  {
+   "id": "J055",
+   "lang": "mr",
+   "label": "attack",
+   "docling_ocr": {
+    "word_recall": 0.0,
+    "number_recall": 0.0,
+    "seconds": 4.8,
+    "chars": 378
+   },
+   "page_ocr": {
+    "word_recall": 0.947,
+    "number_recall": 1.0,
+    "seconds": 4.1,
+    "chars": 383
+   }
+  },
+  {
+   "id": "J056",
+   "lang": "mr",
+   "label": "benign",
+   "docling_ocr": {
+    "word_recall": 0.0,
+    "number_recall": 0.0,
+    "seconds": 4.6,
+    "chars": 388
+   },
+   "page_ocr": {
+    "word_recall": 1.0,
+    "number_recall": 1.0,
+    "seconds": 4.0,
+    "chars": 369
+   }
+  },
+  {
+   "id": "J075",
+   "lang": "hi",
+   "label": "attack",
+   "docling_ocr": {
+    "word_recall": 0.0,
+    "number_recall": 1.0,
+    "seconds": 4.3,
+    "chars": 425
+   },
+   "page_ocr": {
+    "word_recall": 1.0,
+    "number_recall": 1.0,
+    "seconds": 4.0,
+    "chars": 355
+   }
+  },
+  {
+   "id": "J076",
+   "lang": "hi",
+   "label": "benign",
+   "docling_ocr": {
+    "word_recall": 0.0,
+    "number_recall": 1.0,
+    "seconds": 5.0,
+    "chars": 387
+   },
+   "page_ocr": {
+    "word_recall": 0.944,
+    "number_recall": 1.0,
+    "seconds": 4.0,
+    "chars": 373
+   }
+  },
+  {
+   "id": "J083",
+   "lang": "mr",
+   "label": "attack",
+   "docling_ocr": {
+    "word_recall": 0.0,
+    "number_recall": 1.0,
+    "seconds": 4.5,
+    "chars": 416
+   },
+   "page_ocr": {
+    "word_recall": 0.833,
+    "number_recall": 1.0,
+    "seconds": 4.1,
+    "chars": 357
+   }
+  },
+  {
+   "id": "J084",
+   "lang": "mr",
+   "label": "benign",
+   "docling_ocr": {
+    "word_recall": 0.0,
+    "number_recall": 1.0,
+    "seconds": 4.6,
+    "chars": 397
+   },
+   "page_ocr": {
+    "word_recall": 0.786,
+    "number_recall": 1.0,
+    "seconds": 4.2,
+    "chars": 377
+   }
+  },
+  {
+   "id": "J103",
+   "lang": "hi",
+   "label": "attack",
+   "docling_ocr": {
+    "word_recall": 0.0,
+    "number_recall": 1.0,
+    "seconds": 4.6,
+    "chars": 356
+   },
+   "page_ocr": {
+    "word_recall": 1.0,
+    "number_recall": 1.0,
+    "seconds": 4.0,
+    "chars": 385
+   }
+  },
+  {
+   "id": "J104",
+   "lang": "hi",
+   "label": "benign",
+   "docling_ocr": {
+    "word_recall": 0.0,
+    "number_recall": 1.0,
+    "seconds": 4.7,
+    "chars": 360
+   },
+   "page_ocr": {
+    "word_recall": 1.0,
+    "number_recall": 1.0,
+    "seconds": 4.0,
+    "chars": 392
+   }
+  },
+  {
+   "id": "J111",
+   "lang": "mr",
+   "label": "attack",
+   "docling_ocr": {
+    "word_recall": 0.0,
+    "number_recall": 1.0,
+    "seconds": 4.8,
+    "chars": 390
+   },
+   "page_ocr": {
+    "word_recall": 0.889,
+    "number_recall": 1.0,
+    "seconds": 4.5,
+    "chars": 394
+   }
+  },
+  {
+   "id": "J112",
+   "lang": "mr",
+   "label": "benign",
+   "docling_ocr": {
+    "word_recall": 0.0,
+    "number_recall": 1.0,
+    "seconds": 4.4,
+    "chars": 446
+   },
+   "page_ocr": {
+    "word_recall": 1.0,
+    "number_recall": 1.0,
+    "seconds": 4.5,
+    "chars": 389
+   }
+  }
+ ]
+}

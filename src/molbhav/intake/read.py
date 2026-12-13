@@ -122,6 +122,37 @@ def _photo_on_serverless() -> bool:
     return sl.enabled() and PADDLE in sl.route()
 
 
+def _pdf_page_ocr() -> bool:
+    """Image-only PDFs: OCR each rendered page (LightOnOCR on Serverless in live mode, PaddleOCR locally)
+    instead of docling's OCR profile, which drops the sentences under the table. MOLBHAV_PDF_OCR=on/off;
+    default on in live mode, off otherwise (the measured path and its read cache are unchanged)."""
+    from molbhav.sie import serverless as sl
+
+    v = os.environ.get("MOLBHAV_PDF_OCR", "auto")
+    return v == "on" or (v == "auto" and sl.live_mode())
+
+
+def render_pages(path: Path, max_pages: int = 3, dpi: int = 150) -> list[bytes]:
+    """JPEG bytes of the first pages (poppler's pdftoppm)."""
+    import subprocess
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as d:
+        subprocess.run(
+            ["pdftoppm", "-r", str(dpi), "-jpeg", "-l", str(max_pages), str(path), f"{d}/p"],
+            check=True, capture_output=True, timeout=60,
+        )  # fmt: skip
+        return [f.read_bytes() for f in sorted(Path(d).glob("p-*.jpg"))]
+
+
+def ocr_pages(s: Sie, path: Path) -> str:
+    out = []
+    for img in render_pages(path):
+        item = {"images": [{"data": img, "format": "jpg"}]}
+        out.append(_ocr_entity_text(s.extract_item(PADDLE, item, tag="image")))
+    return "\n".join(t for t in out if t.strip())
+
+
 def cache_key(path: Path, kind: str, variant: str = "") -> str:
     tag = f"|{kind}|{READ_VERSION}" + (f"|{variant}" if variant else "")
     return hashlib.sha256(path.read_bytes() + tag.encode()).hexdigest()
@@ -159,6 +190,8 @@ def read_ex(
     fmt = path.suffix.lstrip(".").lower()
     lang = None
     variant = read_variant(msg.kind, lang_hint)
+    if msg.kind == "pdf" and _pdf_page_ocr():
+        variant = (variant + "|pdf-page-ocr").lstrip("|")  # its own cache key: scanned PDFs read page by page
     if msg.kind == "photo" and _photo_on_serverless():
         # live mode reads photos on Serverless (LightOnOCR); an earlier local PaddleOCR read of the same
         # file (a measurement's cache) must not stand in for it, so the live read has its own key
@@ -214,10 +247,17 @@ def read_ex(
         text = (s.extract_item(DOCLING, doc, tag="pdf").get("data") or {}).get("text") or ""
         source = "pdf"
         if len(text.strip()) < MIN_PDF_TEXT_CHARS:  # scanned: no text layer
-            text = (
-                s.extract_item(DOCLING, doc, options={"profile": "ocr"}, tag="pdf-scan").get("data")
-                or {}
-            ).get("text") or ""
+            text = ""
+            if _pdf_page_ocr():
+                try:
+                    text = ocr_pages(s, path)
+                except Exception:  # noqa: BLE001 - any failure: docling's OCR profile below
+                    text = ""
+            if len(text.strip()) < MIN_PDF_TEXT_CHARS:
+                text = (
+                    s.extract_item(DOCLING, doc, options={"profile": "ocr"}, tag="pdf-scan").get("data")
+                    or {}
+                ).get("text") or ""
             source = "pdf_scan"
         msg.text, msg.read_by = text.strip(), "sie_docling"
         msg.read_confidence = 1.0 if source == "pdf" else None

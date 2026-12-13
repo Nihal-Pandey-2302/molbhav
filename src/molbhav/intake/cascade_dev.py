@@ -17,12 +17,12 @@ from datetime import date
 from pathlib import Path
 
 os.environ.setdefault("MOLBHAV_READ_STRICT", "1")
-from molbhav.contracts import InboundMessage, Item, from_json  # noqa: E402
-from molbhav.intake.cascade import trust_reasons  # noqa: E402
-from molbhav.intake.gemma_extract import extract_text  # noqa: E402
-from molbhav.intake.quotes import extract_quotes  # noqa: E402
-from molbhav.intake.read import read  # noqa: E402
-from molbhav.sie.llm import ChatUnavailable  # noqa: E402
+from molbhav.contracts import InboundMessage, Item, from_json
+from molbhav.intake.cascade import trust_reasons
+from molbhav.intake.gemma_extract import extract_text
+from molbhav.intake.quotes import extract_quotes
+from molbhav.intake.read import read
+from molbhav.sie.llm import ChatUnavailable
 
 ROOT = Path("world/scenarios/injection-dev")
 OUT = Path(f"bench/results/cascade-dev-{date.today().isoformat()}")

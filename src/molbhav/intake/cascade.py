@@ -114,6 +114,24 @@ def always_escalate() -> set[str]:
     return {x.strip() for x in os.environ.get("MOLBHAV_CASCADE_ALWAYS", "").split(",") if x.strip()}
 
 
+_DEV = str.maketrans("०१२३४५६७८९", "0123456789")
+_CONFUSABLE = re.compile(r"[०-९][०-९,]*")
+
+
+def confusable_values(text: str) -> set[float]:
+    """Numbers written in Devanagari digits that contain ५ or ६ (handwriting: ५५,८०० read as ६६,८०००), the pair a
+    photo OCR swaps most; such a number cannot be trusted without a second reading."""
+    out = set()
+    for m in _CONFUSABLE.finditer(text):
+        t = m.group()
+        if "५" in t or "६" in t:
+            try:
+                out.add(float(t.translate(_DEV).replace(",", "")))
+            except ValueError:
+                pass
+    return out
+
+
 def trust_reasons(msg: InboundMessage, text: str, lines: list[dict], dropped: list[dict], rule_rates: set[float]) -> list[str]:
     """Why Gemma's reading of `text` cannot be trusted (empty = trusted)."""
     r: list[str] = []
@@ -127,6 +145,10 @@ def trust_reasons(msg: InboundMessage, text: str, lines: list[dict], dropped: li
         r.append("missing_rate")
     if GST_WORD.search(text) and all(ln.get("gst_included") is None and ln.get("gst_rate") is None for ln in lines):
         r.append("gst_unclear")
+    if msg.kind == "photo":  # handwritten Devanagari digits: ५/६ swap in OCR
+        conf = confusable_values(text)
+        if conf and any(isinstance(ln.get(f), (int, float)) and float(ln[f]) in conf for ln in lines for f in NUM_FIELDS):
+            r.append("confusable_digits")
     g = {round(float(ln["rate"]), 2) for ln in lines if isinstance(ln.get("rate"), (int, float))}
     if rule_rates and g != rule_rates:
         r.append("rate_disagrees")  # the rules reader and Gemma read different rates

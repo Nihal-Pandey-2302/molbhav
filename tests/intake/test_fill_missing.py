@@ -36,3 +36,30 @@ def test_gst_extra_is_not_flipped_by_freight_included():
 
     q = extract_quotes(msg("12mm TMT 55,000 per tonne, GST extra, freight included", "en"), CAT)[0]
     assert q.gst_included is False and q.freight == "included"
+
+
+def test_photo_with_confusable_devanagari_digits_escalates():
+    from molbhav.intake.cascade import trust_reasons
+
+    m = InboundMessage("m", "t", "S", "2026-12-14", "photo", raw_path="x.jpg", lang="mr")
+    text = "१२ एमएम सळई ६६,८०० रुपये टन, जीएसटी वेगळा"
+    lines = [{"raw_item": "x", "rate": 66800, "rate_unit": "tonne", "gst_included": False}]
+    assert "confusable_digits" in trust_reasons(m, text, lines, [], {66800.0})
+    lines[0]["rate"] = 57200
+    assert "confusable_digits" in trust_reasons(m, "रेट ५७,२०० टन", [{**lines[0], "rate": 57200}], [], {57200.0})  # a 5 in the number is enough to doubt it
+    m.kind = "text"
+    assert "confusable_digits" not in trust_reasons(m, text, [{"rate": 66800, "rate_unit": "tonne", "gst_included": False}], [], {66800.0})
+
+
+def test_pdf_page_ocr_setting(monkeypatch):
+    import importlib
+
+    r = importlib.import_module("molbhav.intake.read")
+
+    monkeypatch.delenv("MOLBHAV_SIE_MODE", raising=False)
+    monkeypatch.delenv("MOLBHAV_PDF_OCR", raising=False)
+    assert not r._pdf_page_ocr()  # measured path unchanged
+    monkeypatch.setenv("MOLBHAV_SIE_MODE", "live")
+    assert r._pdf_page_ocr()
+    monkeypatch.setenv("MOLBHAV_PDF_OCR", "off")
+    assert not r._pdf_page_ocr()
