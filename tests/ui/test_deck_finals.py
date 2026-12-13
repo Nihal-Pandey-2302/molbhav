@@ -72,3 +72,19 @@ def test_sie_rows_skip_cascade_wrapper_and_label_untagged_gliclass(tmp_path):
     gl = next(r for r in rows if "gliclass" in r["model"])
     assert gl["steps"] == ["fallback classifier"]
     assert "2 SIE models in one negotiation" in D.render({}, usage=u)[0]
+
+
+def test_slide2_market_facts_are_read_from_worlds_file(tmp_path):
+    from molbhav.ui import deck_finals as D
+
+    m = D.market()
+    if m is None:  # world's file not in this checkout
+        return
+    page = D.render({})[0]
+    assert f"differ by {m['spread']} in one fortnight" in page and "Example" in page
+    assert f"{m['low_rate']} → {m['low_landed']}" in page and "Synthetic scenario" in page
+    assert "approximately 36% of the total construction cost" in page and "Urban Science 2024" in page
+    assert "sellers quote" not in page and "55" + "–65%" not in page
+    f = tmp_path / "d.json"
+    f.write_text("{}")
+    assert D.market(f) is None  # a missing or partial file drops the cards back to the evidence quotes

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import html
 import json
+from datetime import date
 from pathlib import Path
 
 from molbhav.ui.deck import SUPERLINKED, print_pdf
@@ -20,6 +21,7 @@ OUT = ROOT / "docs" / "deck-finals"
 NUMBERS = ROOT / "bench" / "results" / "finals" / "deck.json"  # written by eval at freeze 2
 USAGE = ROOT / "bench" / "results" / "finals" / "sie_usage.jsonl"  # the recorded finals session's SIE log
 EVIDENCE = ROOT / "world" / "PROBLEM-EVIDENCE.md"
+MARKET = ROOT / "world" / "market" / "dispersion-2026-12.json"  # world FW26: public price pages, script-written
 GUARD = ROOT / "bench" / "results" / "guard-heldback-2026-12-14" / "results.json"  # eval's held-back guard set
 CSS = ROOT / "src" / "molbhav" / "ui" / "static" / "molbhav.css"
 
@@ -57,6 +59,9 @@ SLOTS = {
     "cascade_sie_share": ("quotes read by SIE alone, no frontier model", "eval cascade run, development inputs"),
     "cascade_token_cut": ("fewer frontier-model tokens with the cascade", "eval cascade run, development inputs"),
     "sie_cost_usd": ("SIE Serverless cost of one negotiation, USD", "the recorded session's own SIE log"),
+    "market_spread": ("spread of public price pages for one item in one fortnight (slide 2)", "world FW26 market check"),
+    "market_example": ("landed-cost example: lowest headline rate against the lowest landed (slide 2)",
+                       "world FW26, synthetic scenario, ledger"),
 }
 
 
@@ -166,6 +171,33 @@ def _evidence() -> list[tuple[str, str]]:
     return [(h, q, s) for h, q, s in picks if q in text]  # only quotes that are in the evidence file
 
 
+def market(path: Path | None = None) -> dict | None:
+    """Slide 2's two facts, read from world's market file: how far public price pages for one item spread in one
+    fortnight, and the landed-cost example (a synthetic scenario, landed cost from the ledger). None if absent."""
+    from molbhav.ui.data import inr
+
+    path = MARKET if path is None else path
+    try:
+        d = json.loads(path.read_text())
+        t = d["summary"]["tmt_12mm_fe500d_per_tonne"]
+        spreads = [v["spread_pct_of_median"] for v in d["summary"].values()]
+        ex = d["landed_cost_example"]
+        hl = sorted(ex["suppliers"].items(), key=lambda kv: kv[1]["headline_rate"])
+        low, best = hl[0][1], min(ex["suppliers"].values(), key=lambda v: v["landed_per_tonne"])
+    except (OSError, KeyError, ValueError, IndexError):
+        return None
+    w0, w1 = (date.fromisoformat(x) for x in d["window"])
+    return {"spread": f"{int(min(spreads))}–{round(max(spreads))}%", "tmt_pct": f"{t['spread_pct_of_median']:.1f}%",
+            "tmt_min": inr(t["min"]), "tmt_median": inr(t["median"]), "tmt_max": inr(t["max"]),
+            "n": t["n_points"], "sites": t["n_sources"], "window": f"{w0.day} {w0:%b}–{w1.day} {w1:%b %Y}",
+            "low_rate": inr(low["headline_rate"]), "low_landed": inr(low["landed_per_tonne"]),
+            "low_gst": "GST included" if low["gst_included"] else "ex-GST",
+            "best_rate": inr(best["headline_rate"]), "best_landed": inr(best["landed_per_tonne"]),
+            "best_gst": "GST included" if best["gst_included"] else "ex-GST",
+            "best_credit": best.get("credit_days"), "scenario": ex["what"].split(",")[0].split()[-1],
+            "source": path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)}
+
+
 def _slide(n: int, kicker: str, title: str, body: str, cls: str = "") -> str:
     return (f'<section class="slide {cls}"><div class="kicker">{kicker}</div><h1>{title}</h1>{body}'
             f'<div class="pn">{n} / 10</div></section>')
@@ -187,13 +219,33 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   <div class="pn">1 / 10</div></section>''')
     cards = "".join(f'<div class="card ev"><div class="eh">{html.escape(h)}</div><blockquote>“{html.escape(q)}”</blockquote>'
                     f'<div class="src">{html.escape(src)}</div></div>' for h, q, src in ev)
+    m = market()
+    if m:  # world's market check and the landed example take the first two cards; the credit quote stays
+        e = html.escape
+        credit = f" with {m['best_credit']} days' credit" if m["best_credit"] else ""
+        q36 = "approximately 36% of the total construction cost"  # one study's figure, only if the evidence file has it
+        share = (f'<p class="evp share">Materials are “{q36}” of low-rise affordable housing, in one study.</p>'
+                 f'<div class="src">Bansal, Byahut and Bansal, Urban Science 2024, 8(3), 146.</div>'
+                 if q36 in (EVIDENCE.read_text() if EVIDENCE.exists() else "") else "")
+        cards = (f'<div class="card ev"><div class="eh">Prices move within weeks</div><div class="bigv">{e(m["spread"])}</div>'
+                 f'<p class="evp">Public price pages for the same item differ by {e(m["spread"])} in one fortnight.</p>'
+                 f'<div class="src">12 mm TMT in Pune, Nashik and Mumbai: {e(m["tmt_min"])} to {e(m["tmt_max"])} a tonne, '
+                 f'median {e(m["tmt_median"])}; {m["n"]} points, {m["sites"]} sites, {e(m["window"])}. Pages mix GST bases; '
+                 f'aggregate bands.</div>{share}</div>'
+                 f'<div class="card ev"><div class="eh">A rate is not what you pay <span class="extag">Example</span></div>'
+                 f'<div class="bigv sm">{e(m["low_rate"])} → {e(m["low_landed"])}</div>'
+                 f'<p class="evp">The lowest headline rate, {e(m["low_rate"])} {e(m["low_gst"])}, lands at {e(m["low_landed"])} '
+                 f'a tonne. {e(m["best_rate"])} {e(m["best_gst"])}{e(credit)} lands at {e(m["best_landed"])}.</p>'
+                 f'<div class="src">Synthetic scenario {e(m["scenario"])}; landed cost computed by our ledger.</div></div>'
+                 + "".join(f'<div class="card ev"><div class="eh">{e(h)}</div><blockquote>“{e(q)}”</blockquote>'
+                           f'<div class="src">{e(src)}</div></div>' for h, q, src in ev if h == "Credit terms cost money"))
     out.append(_slide(2, "Problem", "Buying steel today: WhatsApp chats, phone calls and a guess",
                       f'''<div class="cols3">{cards}</div>
   <div class="four"><div><b>Workflow</b>A contractor's owner buys steel and cement by phoning and messaging suppliers.</div>
   <div><b>Input</b>Text, voice notes, rate-slip photos and PDFs, in Hindi, Marathi, Hinglish and English.</div>
   <div><b>Action</b>A ranked set of comparable offers, a bargain, and an order waiting for approval.</div>
   <div><b>Proof</b>Every claim points at a record; numbers come from code; hold-out runs we never tuned on.</div></div>
-  <div class="foot">Sources in world/PROBLEM-EVIDENCE.md. No study measures how small contractors buy; we say so.</div>'''))
+  <div class="foot">Sources in world/PROBLEM-EVIDENCE.md and world/market/. No study measures how small contractors buy; we say so.</div>''', "s2"))
     out.append(_slide(3, "The product", "The owner types one sentence, in any language",
                       '''<div class="split"><img class="shot" src="img/request.png" alt="New request screen">
   <ol class="steps"><li><b>Ask.</b> “2 tonnes of 12 mm Fe500D TMT bars by Friday, delivered to the Hadapsar site.” The request is read into item,
@@ -327,8 +379,12 @@ code{font:500 21px/1.4 "Noto Sans Mono",ui-monospace,monospace;background:var(--
 .chip.g{background:var(--green-bg);color:var(--green-ink)}.chip.s{background:var(--saffron-bg);color:var(--saffron)}
 .chip.i{background:var(--indigo-bg);color:var(--indigo)}
 .tr{min-width:0}.tr img{width:100%;border-radius:18px;box-shadow:var(--e2);border:1px solid var(--line)}
-.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.ev .eh{font-weight:700;font-size:30px;margin-bottom:12px}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.ev .bigv{font-size:56px;font-weight:700;line-height:1;margin:4px 0 14px;color:var(--ink)}
+.ev .bigv.sm{font-size:44px;white-space:nowrap}.ev .extag{font-size:17px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--saffron);background:var(--saffron-bg);border-radius:999px;padding:3px 10px;vertical-align:middle;margin-left:6px}
+.ev .evp.share{border-top:1px solid var(--line-2);padding-top:14px;margin-top:16px;font-size:21px}.ev .evp{margin:0 0 16px;font-size:23px;line-height:1.35;color:var(--ink)}.ev .eh{font-weight:700;font-size:30px;margin-bottom:12px}
 blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19px;color:var(--ink-3)}
+.s2 .card.ev{padding:26px 32px}.s2 .four{margin-top:26px;font-size:21px}.s2 .ev .evp.share{margin-top:10px;padding-top:10px}
+.s2 .ev .bigv{margin-bottom:10px}.s2 .ev .evp{margin-bottom:10px}
 .four{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:44px;font-size:23px;color:var(--ink-2)}
 .four b{display:block;color:var(--ink);font-size:21px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
 .split{display:grid;grid-template-columns:1080px 1fr;gap:60px;align-items:start}

@@ -14,7 +14,6 @@ import json
 import re
 import shutil
 import sqlite3
-import statistics
 from datetime import date
 from pathlib import Path
 
@@ -36,7 +35,7 @@ def _rel(p: Path) -> str:
 
 def _grab(path: Path, pattern: str) -> re.Match | None:
     try:
-        return re.search(pattern, path.read_text(), re.M)
+        return re.search(pattern, path.read_text(), re.MULTILINE)
     except OSError:
         return None
 
@@ -74,7 +73,7 @@ def numbers(session: Path = SESSION) -> tuple[dict, dict]:
         pass
     # agent FA9 fuzz, development evidence
     p = R / "fa9-fuzz" / "SUMMARY.md"
-    rows = re.findall(r"^\| (\w+) \| (\d+) \| (\d+)/(\d+) \|$", p.read_text(), re.M) if p.exists() else []
+    rows = re.findall(r"^\| (\w+) \| (\d+) \| (\d+)/(\d+) \|$", p.read_text(), re.MULTILINE) if p.exists() else []
     if rows:
         put("fuzz_clean", f"{sum(int(r[2]) for r in rows)} of {sum(int(r[3]) for r in rows)} dev", p)
         inj = next((r for r in rows if r[0] == "injection"), None)
@@ -87,6 +86,13 @@ def numbers(session: Path = SESSION) -> tuple[dict, dict]:
     put("load_sessions", f"{m[2]} of {m[1]}" if m else None, p)
     m = _grab(p, r"^\| turn seconds p50 / p95 / max \| ([\d.]+) /")
     put("load_turn_p50", m[1] if m else None, p)
+    # world FW26: the problem slide's market check and landed example
+    m = D.market()
+    if m:
+        put("market_spread", f"{m['spread']} (12 mm TMT {m['tmt_pct']}: {m['tmt_min']} to {m['tmt_max']}, median "
+                             f"{m['tmt_median']}, {m['n']} points)", D.MARKET)
+        put("market_example", f"{m['low_rate']} {m['low_gst']} lands at {m['low_landed']}; {m['best_rate']} "
+                              f"{m['best_gst']} lands at {m['best_landed']} (example)", D.MARKET)
     # eval cascade (development inputs)
     p = R / "cascade-eval-2026-12-13" / "SUMMARY.md"
     m = _grab(p, r"handled by SIE alone: \d+ of \d+ \((\d+)%\)")
