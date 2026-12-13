@@ -72,7 +72,9 @@ main{flex:1;min-height:0}.screen{display:none}.screen.on{display:block}
 button.sie{border:0;cursor:pointer;font-family:inherit}button.sie:hover{box-shadow:0 0 0 2px var(--indigo) inset}.feed li[data-msg]{cursor:pointer}.feed li[data-msg]:hover{border-color:var(--indigo)}
 .sumlist{display:flex;flex-direction:column;gap:6px;margin-top:var(--s3)}.sumlist b{font-size:var(--t-xs)}.sumtab{width:100%;font-size:var(--t-xs);border-collapse:collapse;margin-top:var(--s2)}.sumtab td{padding:3px 0;border-bottom:1px solid #E6E6F5}.sumtab td.r{text-align:right;font-variant-numeric:tabular-nums}#navsel{display:none}
 /* purchases, settings */
-.ask{display:flex;gap:var(--s2)}.ask .input{font-size:var(--t-m)}.hits{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s3)}
+.ask{display:flex;gap:var(--s2)}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s3)}.kpis .card{padding:var(--s3) var(--s4)}.kpis .v{font-size:var(--t-xl);font-weight:800;font-variant-numeric:tabular-nums}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:var(--s3)}.sgrid .card{padding:var(--s3) var(--s4)}.ontime{height:6px;border-radius:3px;background:var(--sunk);margin-top:6px;overflow:hidden}.ontime i{display:block;height:100%;background:var(--green)}
+@media (max-width:700px){.kpis{grid-template-columns:1fr 1fr}}.ask .input{font-size:var(--t-m)}.hits{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s3)}
 .setgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s4) var(--s5)}
 .setgrid .help{font-size:var(--t-xs);color:var(--ink-2);margin-top:var(--s1)}
 @media (max-width:1100px){.req{grid-template-columns:1fr}.neg{grid-template-columns:1fr;height:auto}.drawer.feed{border-left:0;border-top:1px solid var(--line)}}
@@ -151,20 +153,24 @@ button.sie{border:0;cursor:pointer;font-family:inherit}button.sie:hover{box-shad
 
 <!-- Purchases -->
 <section class="screen" id="screen-pur"><div class="wrap">
- <div id="askbox" style="display:none;margin-bottom:var(--s6)"><div class="eyebrow">Ask about your purchases</div>
-  <div class="ask" style="margin-top:var(--s2)"><input class="input" id="askq" placeholder="e.g. when did we last buy cement, and from whom?"><button class="btn primary" id="askbtn">Ask</button></div>
+ <h1 style="font-size:var(--t-xl);margin-bottom:var(--s4)">Purchases</h1>
+ <div id="askbox" class="card" style="display:none;margin-bottom:var(--s5)"><div class="eyebrow">Ask about your purchases</div>
+  <div class="ask" style="margin-top:var(--s2)"><input class="input" id="askq" placeholder="Ask in your own words" aria-label="Ask about your purchases"><button class="btn primary" id="askbtn">Ask</button></div>
+  <div class="chips" id="askex" style="margin:var(--s2) 0 0"></div>
   <div class="small muted" id="askmeta" style="margin-top:var(--s2)"></div><div class="hits" id="askhits"></div></div>
- <div style="display:flex;align-items:baseline;gap:var(--s4);margin-bottom:var(--s3)"><h2>Past purchases</h2><span class="muted" id="pursum"></span></div>
- <div class="card" style="padding:0"><table class="table" id="purtab"></table></div>
- <h3 style="margin:var(--s5) 0 var(--s2)">By supplier</h3><div class="card" style="padding:0"><table class="table" id="purby"></table></div>
- <p class="small muted" id="pursrc"></p>
+ <div class="kpis" id="kpis"></div>
+ <div id="livebox"></div>
+ <h3 style="margin:var(--s5) 0 var(--s2)">Order history</h3>
+ <div class="card" style="padding:0;overflow-x:auto"><table class="table" id="purtab"></table></div>
+ <h3 style="margin:var(--s5) 0 var(--s2)">Suppliers</h3><div class="sgrid" id="purby"></div>
+ <p class="small muted" id="pursrc" style="margin-top:var(--s4)"></p>
 </div></section>
 
 <!-- Settings -->
-<section class="screen" id="screen-set"><div class="wrap" style="max-width:880px">
- <h2>Limits and approvals</h2><p class="muted">Each limit is a rule. When one stops a supplier, the screen and the audit log name the rule. Leave a box empty for no limit.</p>
- <div class="card"><div class="setgrid" id="setgrid"></div>
-  <div style="margin-top:var(--s5);display:flex;gap:var(--s3);align-items:center"><button class="btn primary" id="setsave">Save settings</button><span class="small muted" id="setmsg"></span></div></div>
+<section class="screen" id="screen-set"><div class="wrap" style="max-width:960px">
+ <h1 style="font-size:var(--t-xl)">Settings</h1><p class="muted" style="margin:var(--s2) 0 var(--s5)">Limits for every new negotiation. Each limit is a named rule: when one stops a supplier, the screen and the audit log say which. Leave a box empty for no limit.</p>
+ <div id="setgroups"></div>
+ <div class="actionbar" style="position:sticky;margin:var(--s5) calc(-1*var(--s5)) 0"><span class="small muted" id="setmsg"></span><button class="btn primary big" id="setsave">Save settings</button></div>
 </div></section>
 </main>
 <div id="toast" class="toast" style="display:none" role="status"></div>
@@ -413,10 +419,20 @@ function summaryPanel(f){panel('SIE in this session',el('h2',{style:'margin:var(
 function sieRow(m,step,model,where,secs){return el('li',m?{'data-msg':'1',tabindex:'0',onclick:()=>inspect(m),onkeydown:(e)=>{if(e.key==='Enter')inspect(m)}}:{},el('span',{class:'step'},step),el('span',{class:'secs'},secs),el('span',{class:'model'},model,' · ',el('span',{class:'where'},where)))}
 
 // ---------------------------------------------------------------- purchases and the Ask box
-async function loadPur(){const p=await api('/api/console/purchases');if(p.ok===false){$('#pursum').textContent=p.error;return}
- $('#pursum').textContent=p.orders.length+' orders · '+rup(p.total);$('#pursrc').textContent='Source: '+p.source;
- $('#purtab').replaceChildren(el('tr',{},...['Date','Supplier','Items','Terms','Delivery'].map(h=>el('th',{},h)),el('th',{class:'r'},'Total')),...p.orders.map(o=>el('tr',{},el('td',{class:'num'},day(o.date)),el('td',{},o.supplier),el('td',{},o.lines.map(x=>x.replace(/[A-Z][A-Z0-9-]{4,}/g,(k)=>ITEM(k))).join(', ')),el('td',{class:'small'},o.terms||''),el('td',{},o.source==='live'?el('span',{class:'badge '+(o.status==='approved'?'green':'wait')},(o.status==='approved'?'✓ ':'• ')+(o.status||'').replace(/_/g,' ')):o.on_time?el('span',{class:'badge green'},'✓ On time'):el('span',{class:'badge saffron'},'! Late')),el('td',{class:'r'},rup(o.total)))));
- $('#purby').replaceChildren(el('tr',{},el('th',{},'Supplier'),el('th',{class:'r'},'Orders'),el('th',{class:'r'},'Delivered on time'),el('th',{class:'r'},'Total')),...p.suppliers.map(s=>el('tr',{},el('td',{},s.supplier),el('td',{class:'r'},s.orders),el('td',{class:'r'},s.on_time+' of '+s.orders),el('td',{class:'r'},rup(s.total)))))}
+async function loadPur(){const p=await api('/api/console/purchases');if(p.ok===false){$('#kpis').replaceChildren(el('div',{class:'banner blocked'},'✕ '+p.error));return}const m=p.summary||{};
+ const kpi=(lab,v,sub)=>el('div',{class:'card'},el('div',{class:'eyebrow'},lab),el('div',{class:'v'},v),sub?el('div',{class:'small muted'},sub):null);
+ $('#kpis').replaceChildren(kpi('Spent',rup(p.total),'across '+(m.orders??p.orders.length)+' orders'),kpi('Suppliers',String(m.suppliers??p.suppliers.length)),
+  kpi('Delivered on time',m.delivered?(m.on_time+' of '+m.delivered):'—',m.delivered?'orders with a delivery record':''),kpi('Bought in Molbhav',String(m.live_orders??0),m.live_orders?'approved here':'none yet: start a request'));
+ const live=p.orders.filter(o=>o.source==='live');$('#livebox').replaceChildren(...(live.length?[el('h3',{style:'margin:var(--s5) 0 var(--s2)'},'Bought in Molbhav'),el('div',{class:'sgrid'},...live.map(o=>el('div',{class:'card'},
+  el('div',{style:'display:flex;justify-content:space-between;gap:var(--s2)'},el('b',{},o.supplier),el('span',{class:'badge '+(o.status==='approved'?'green':'wait')},(o.status==='approved'?'✓ ':'• ')+(o.status||'').replace(/_/g,' '))),
+  money(o.total),el('div',{class:'small muted'},day(o.date)+' · '+o.lines.map(x=>x.replace(/[A-Z][A-Z0-9-]{4,}/g,(k)=>ITEM(k))).join(', ')),o.run_id&&!STATIC?el('a',{href:'#',class:'small',onclick:(e)=>{e.preventDefault();RUN=o.run_id;show('neg')}},'Open the negotiation →'):null)))]:[]));
+ const hist=p.orders.filter(o=>o.source!=='live');
+ $('#purtab').replaceChildren(el('tr',{},...['Date','Supplier','Items','Terms','Delivery'].map(h=>el('th',{},h)),el('th',{class:'r'},'Total')),...(hist.length?hist.map(o=>el('tr',{},el('td',{class:'num'},day(o.date)),el('td',{},o.supplier),el('td',{},o.lines.map(x=>x.replace(/[A-Z][A-Z0-9-]{4,}/g,(k)=>ITEM(k))).join(', ')),el('td',{class:'small'},cap(o.terms||'')),
+  el('td',{},o.on_time?el('span',{class:'badge green'},'✓ On time'):el('span',{class:'badge saffron'},'! Late')),el('td',{class:'r'},rup(o.total)))):[el('tr',{},el('td',{colspan:'6',class:'empty'},'No orders on record yet.'))]));
+ $('#purby').replaceChildren(...p.suppliers.map(s=>el('div',{class:'card'},el('div',{style:'display:flex;justify-content:space-between;gap:var(--s2)'},el('b',{},s.supplier),el('span',{class:'num'},rup(s.total))),
+  el('div',{class:'small muted'},s.orders+' orders · '+s.on_time+' delivered on time'),el('div',{class:'ontime'},el('i',{style:'width:'+(s.orders?Math.round(100*s.on_time/s.orders):0)+'%'})))));
+ $('#pursrc').textContent='From '+p.source+'. Every figure is copied from the order records.';
+ if(CFG&&CFG.ask&&!$('#askex').childNodes.length)$('#askex').replaceChildren(...['When did we last buy cement?','Which supplier delivered late?','What did we pay for 12 mm TMT bars?'].map(q=>el('button',{class:'chip',onclick:()=>{$('#askq').value=q;ask_()}},q)))}
 $('#askbtn').onclick=ask_;$('#askq').onkeydown=(e)=>{if(e.key==='Enter')ask_()};
 async function ask_(){const q=$('#askq').value.trim();if(!q)return;$('#askmeta').replaceChildren(el('span',{class:'sie'},'Searching your records'));$('#askhits').replaceChildren(el('div',{class:'skel',style:'height:56px'}));
  const r=await api('/api/console/ask',{question:q});$('#askhits').replaceChildren();if(r.ok===false){$('#askmeta').textContent=r.error;return}
@@ -425,14 +441,19 @@ async function ask_(){const q=$('#askq').value.trim();if(!q)return;$('#askmeta')
  $('#askhits').replaceChildren(...r.hits.map(h=>el('div',{class:'card',style:'display:flex;justify-content:space-between;gap:var(--s4);align-items:center'},el('div',{},el('b',{},(h.meta.date||'')+' · '+(h.meta.supplier||'')),el('div',{class:'small muted'},(h.meta.lines||[]).join(', ')+(h.meta.terms?' · '+h.meta.terms:''))),money(h.meta.total))))}
 
 // ---------------------------------------------------------------- settings
-const SL={max_rounds:['Counter-offers per supplier','After this many counters the agent accepts within limits or walks away.'],max_messages_thread:['Messages per supplier','The most messages the agent sends one supplier.'],
- max_messages_run:['Messages per negotiation','The most messages sent in the whole run.'],max_turns_run:['Supplier replies handled','How many replies the agent reads before it stops.'],turn_s:['Seconds per reply','A reply that takes longer is marked slow.'],
- run_s:['Seconds per negotiation','The run stops when this time is used.'],approval_timeout_s:['Seconds to wait for your approval','After this, the purchase order is not sent.']};
-async function loadSet(){const s=await api('/api/console/settings');const g=$('#setgrid');g.replaceChildren();
- for(const[k,[n,h]]of Object.entries(SL)){if(!(k in s))continue;g.append(el('div',{class:'field'},el('label',{for:'s-'+k},n),el('input',{class:'input num',id:'s-'+k,type:'number',min:'1',value:s[k]??'',placeholder:'No limit'}),el('div',{class:'help'},h+' Rule: '+k)))}
+const SETG=[['Bargaining',[['max_rounds','Counter-offers per supplier','After this many counters the agent accepts within your limits or walks away.'],['max_messages_thread','Messages per supplier','The most messages the agent sends one supplier.'],
+  ['max_messages_run','Messages per negotiation','The most messages sent in the whole negotiation.'],['max_turns_run','Supplier replies handled','How many replies the agent reads before it stops.']]],
+ ['Time',[['turn_s','Seconds per reply','A reply that takes longer is marked slow.'],['run_s','Seconds per negotiation','The negotiation stops when this time is used.'],['approval_timeout_s','Seconds to wait for your approval','After this, nothing is sent and the order is not placed.']]]];
+const mins=(v)=>v?(v>=60?Math.floor(v/60)+' min'+(v%60?' '+v%60+' s':''):v+' s'):'';
+async function loadSet(){const s=await api('/api/console/settings');if(s.ok===false){$('#setgroups').replaceChildren(el('div',{class:'banner blocked'},'✕ '+s.error));return}
+ const groups=SETG.map(([g,fields])=>el('div',{class:'card',style:'margin-bottom:var(--s4)'},el('h3',{style:'margin-bottom:var(--s3)'},g),el('div',{class:'setgrid'},...fields.filter(([k])=>k in s).map(([k,n,h])=>{
+  const inp=el('input',{class:'input num',id:'s-'+k,type:'number',min:'1',value:s[k]??'',placeholder:'No limit'});const hint=el('span',{class:'small muted'},k.endsWith('_s')?mins(s[k]):'');
+  if(k.endsWith('_s'))inp.oninput=()=>hint.textContent=mins(+inp.value);
+  return el('div',{class:'field'},el('label',{for:'s-'+k},n),el('div',{style:'display:flex;gap:var(--s2);align-items:center'},inp,hint),el('div',{class:'help'},h+' ',el('code',{class:'small'},'rule: '+k)))}))));
  const sel=el('select',{class:'input',id:'s-approve'},el('option',{value:'ask'},'Ask me before anything is committed'),el('option',{value:'auto-deny'},'Never send acceptances (test runs)'));sel.value=s.approve;
- g.append(el('div',{class:'field'},el('label',{for:'s-approve'},'Approvals'),sel,el('div',{class:'help'},'Money is never committed without this.')))}
-$('#setsave').onclick=async()=>{const b={approve:$('#s-approve').value};for(const k of Object.keys(SL)){const e=$('#s-'+k);if(e)b[k]=e.value===''?null:+e.value}
- const r=await api('/api/console/settings',b);if(r.ok===false){$('#setmsg').textContent=r.error;return}$('#setmsg').textContent='';toast('Settings saved')};
+ groups.push(el('div',{class:'card'},el('h3',{style:'margin-bottom:var(--s3)'},'Approvals'),el('div',{class:'field'},el('label',{for:'s-approve'},'Before money is committed'),sel,el('div',{class:'help'},'Accepting a price or placing an order always waits for this.'))));
+ $('#setgroups').replaceChildren(...groups)}
+$('#setsave').onclick=async()=>{const b={approve:$('#s-approve').value};for(const[,fields]of SETG)for(const[k]of fields){const e=$('#s-'+k);if(e)b[k]=e.value===''?null:+e.value}
+ const r=await api('/api/console/settings',b);if(r.ok===false){$('#setmsg').textContent=r.error;return}$('#setmsg').textContent='';toast('Settings saved: they apply to the next negotiation.')};
 init();
 </script></body></html>

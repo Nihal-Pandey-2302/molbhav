@@ -248,8 +248,11 @@ def purchases(world: Path = ROOT / "world") -> dict:
         b["orders"] += 1
         b["total"] += float(r["total"] or 0)
         b["on_time"] += bool(r["on_time"])
+    known = [r for r in rows if r["on_time"] is not None]
     return {"source": " + ".join(sources), "orders": rows, "suppliers": list(by.values()),
-            "total": sum(float(r["total"] or 0) for r in rows)}
+            "total": sum(float(r["total"] or 0) for r in rows),
+            "summary": {"orders": len(rows), "suppliers": len(by), "live_orders": sum(r["source"] == "live" for r in rows),
+                        "on_time": sum(bool(r["on_time"]) for r in known), "delivered": len(known)}}
 
 
 # ------------------------------------------------------------------ the Ask box (FH4)
