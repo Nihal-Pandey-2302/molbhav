@@ -37,7 +37,9 @@ FLOORS = Path(__file__).resolve().parents[3] / "world" / "sim" / "suppliers_hidd
 WORLD_DIR = Path(__file__).resolve().parents[3] / "world"
 HOLDOUT = Path(__file__).resolve().parents[3] / "bench" / "holdout"
 EXPECTED = Path(__file__).resolve().parents[3] / "world" / "sim" / "expected"
-BUYER = Path(__file__).resolve().parents[3] / "world" / "buyer.json"
+BUYER = (
+    Path(__file__).resolve().parents[3] / "world" / "buyer.json"
+)  # base world; wide: judge.public_dir()
 USAGE = Path(__file__).resolve().parents[3] / "bench" / "sie_usage.jsonl"
 
 
@@ -370,8 +372,15 @@ def score_dir(
     exp_dir: Path | None = None,
     usage_path: Path | None = USAGE,
 ) -> dict:
+    if world_dir is not None and buyer_path == BUYER and floors_path == FLOORS:
+        # default files: follow MOLBHAV_WORLD (wide items and suppliers S11-S20 are not in the base files)
+        from molbhav.eval import judge
+
+        buyer_path = judge.public_dir(world_dir) / "buyer.json"
+        floors = judge.load_hidden(world_dir)
+    else:
+        floors = load_floors(floors_path)
     buyer = json.loads(buyer_path.read_text()) if buyer_path.exists() else {}
-    floors = load_floors(floors_path)
     usage = None
     if usage_path is not None and usage_path.exists():
         from molbhav.eval import sie_usage

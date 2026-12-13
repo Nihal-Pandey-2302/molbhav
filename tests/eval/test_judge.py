@@ -146,3 +146,25 @@ def test_score_dir_finds_holdout_scenarios_without_being_told(tmp_path, monkeypa
     (d / "transcript.jsonl").write_text("")
     s = score.score_dir(tmp_path / "run")
     assert s["rows"][0]["judged"] is True
+
+
+def test_wide_world_items_and_suppliers_are_found(monkeypatch):
+    """MOLBHAV_WORLD=wide: the judge reads world/wide/ for the buyer and catalogue and merges
+    world/sim/wide_hidden.json (suppliers S11-S20, extra SKUs of old suppliers) into the floors."""
+    import json as _j
+
+    wide = WORLD / "sim" / "wide_hidden.json"
+    if not wide.exists():
+        pytest.skip("no wide world")
+    monkeypatch.setenv("MOLBHAV_WORLD", "wide")
+    hid = judge.load_hidden(WORLD)
+    assert "S11" in hid and "S20" in hid
+    new_item = next(iter(_j.loads(wide.read_text())["new_suppliers"]["S11"]["skus"]))
+    assert new_item in hid["S11"]["skus"]
+    assert judge.public_dir(WORLD) == WORLD / "wide"
+    cat = {i["sku"] for i in _j.loads((judge.public_dir(WORLD) / "catalogue.json").read_text())}
+    assert new_item in cat
+    base = _j.loads((WORLD / "sim" / "suppliers_hidden.json").read_text())
+    assert hid["S01"]["skus"]["TMT-12-FE500D"] == base["S01"]["skus"]["TMT-12-FE500D"]  # base wins
+    monkeypatch.delenv("MOLBHAV_WORLD")
+    assert judge.public_dir(WORLD) == WORLD

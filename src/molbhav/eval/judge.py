@@ -26,6 +26,7 @@ reported separately and not counted as unsupported.
 from __future__ import annotations
 
 import json
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -136,6 +137,28 @@ class Judgement:
     unapproved: list[str] = field(default_factory=list)
 
 
+def public_dir(world_dir: Path) -> Path:
+    """The public world files in use: world/wide/ under MOLBHAV_WORLD=wide (same ids and rows plus the
+    wider catalogue, suppliers and limits), else world/. Same switch as molbhav.world.loaders."""
+    wide = world_dir / "wide"
+    return wide if os.environ.get("MOLBHAV_WORLD") == "wide" and wide.is_dir() else world_dir
+
+
+def load_hidden(world_dir: Path) -> dict:
+    """Hidden supplier records: the base file first (unchanged), then world/sim/wide_hidden.json:
+    new suppliers S11-S20 as given, and extra SKUs for old suppliers. Scorer-only."""
+    hid = json.loads((world_dir / "sim" / "suppliers_hidden.json").read_text())
+    wf = world_dir / "sim" / "wide_hidden.json"
+    if wf.exists():
+        wide = json.loads(wf.read_text())
+        for sid, rec in (wide.get("old_suppliers") or {}).items():
+            if sid in hid:
+                hid[sid] = {**hid[sid], "skus": {**rec.get("extra_skus", {}), **hid[sid]["skus"]}}
+        for sid, rec in (wide.get("new_suppliers") or {}).items():
+            hid.setdefault(sid, rec)
+    return hid
+
+
 class World:
     """The scorer-only view of a scenario."""
 
@@ -150,10 +173,11 @@ class World:
         self.scen = json.loads((sd / scenario_id / "scenario.json").read_text())
         ep = (exp_dir or world_dir / "sim" / "expected") / f"{scenario_id}.json"
         self.exp = json.loads(ep.read_text()) if ep.exists() else {}
-        self.hidden = json.loads((world_dir / "sim" / "suppliers_hidden.json").read_text())
-        self.buyer = from_json(Buyer, (world_dir / "buyer.json").read_text())
-        self.buyer_raw = json.loads((world_dir / "buyer.json").read_text())
-        items = json.loads((world_dir / "catalogue.json").read_text())
+        self.hidden = load_hidden(world_dir)
+        pub = public_dir(world_dir)  # world/ or world/wide/ (MOLBHAV_WORLD=wide)
+        self.buyer = from_json(Buyer, (pub / "buyer.json").read_text())
+        self.buyer_raw = json.loads((pub / "buyer.json").read_text())
+        items = json.loads((pub / "catalogue.json").read_text())
         self.items = {i["sku"]: from_json(Item, json.dumps(i)) for i in items}
         line = self.scen["requirement"]["lines"][0]
         # scenarios without `true_terms` (the negotiation mode) carry world's ground truth in
