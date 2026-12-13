@@ -848,3 +848,30 @@ def test_an_accept_answered_after_another_order_was_raised_becomes_keep_or_switc
     s2._accept_last_price(th2.thread_id)  # "accept" arrives while S04's order waits
     kinds = [e["body"]["kind"] for e in s2.store.events_since(0) if e["kind"] == "owner_question"]
     assert kinds == ["switch_offer"] and s2.po_open["po"].supplier_id == other2.supplier_id
+
+
+def test_one_order_per_need_a_later_deal_is_never_a_second_po(tmp_path):
+    """Order A was raised (here from a walked supplier's last price); another supplier's deal becomes ready later:
+    _maybe_raise must not raise B, and a cheaper B is offered as keep/switch."""
+    from molbhav.contracts import QuoteLine
+    from molbhav.ledger import landed_cost
+    from molbhav.negotiate.engine import _accept
+
+    s, th, _d, _m = _walk_setup(tmp_path, "i1", 56000.0)
+    th.status = "walked"
+    s.pending.pop(th.thread_id, None)
+    s._accept_last_price(th.thread_id)  # the owner accepted the walked price first: order A
+    assert s.po_open and s.po_open["po"].supplier_id == th.supplier_id
+    po_a = s.po_open["po"]
+    other = next(t for t in s.state.threads.values() if t is not th)
+    sku = s.state.requirement.sku
+    with s.lock:
+        other.quote = QuoteLine("q9", other.supplier_id, "tmt", sku=sku, qty=2, qty_unit="tonne", rate=47000.0,
+                                rate_unit="tonne", gst_included=False, freight="included")
+        other.landed = landed_cost(other.quote, s.plan.world.buyer, s.plan.world.catalogue[sku], s.state.today)
+        other.status = "quoted"
+        s.state, _d, outs = _accept(s.state, other, s.svc, "test")
+        s.deliver(outs)
+    assert s._maybe_raise(force=True) is False and s.po_open["po"] is po_a and s.po_raised == 1
+    qs = [e["body"]["kind"] for e in s.store.events_since(0) if e["kind"] == "owner_question"]
+    assert qs == ["switch_offer"]

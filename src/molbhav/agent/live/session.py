@@ -1342,6 +1342,10 @@ class LiveSession:
         from molbhav.negotiate.engine import _cheaper_elsewhere
 
         with self.lock:
+            if self.po_open and self.po_open["po"].status in ("awaiting_approval", "approved"):
+                # invariant: one open or approved order per need; a later deal is a keep/switch question, never a 2nd PO
+                self._offer_switch()
+                return False
             cands = self._candidates()
             if not cands:
                 return False
