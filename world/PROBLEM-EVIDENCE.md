@@ -111,3 +111,31 @@ Thin or missing, said plainly:
 3. Terms are money: 82.6% of MSME invoices carry 0-30 day credit terms yet the average payment takes 73 days
    (Recordent, 28 Jun 2026), and Rs 8.1 lakh crore is locked in delayed MSME payments (Economic Survey 2025-26,
    via KNN India, 29 Jan 2026): advances and credit days belong in the comparison.
+
+## 6. Sizing for slide 2 (FW27; read 2026-12-13)
+
+robots.txt was fetched for every host first. Skipped because they refuse automated fetches or name Claude agents:
+globalabc.org, msme.gov.in and pib.gov.in (HTTP 403 on robots.txt), civilinfo.net and indiamart.com (disallow Claude agents).
+
+- **Materials are about a third of the construction cost, in the one academic source read.** "The cost of construction
+  materials constitutes approximately 36% of the total construction cost;" with "labor cost constitutes 30%" and "the
+  contractors' profit constitutes 15%". Bansal, Byahut and Bansal, "Optimization of Embodied Energy and Construction Cost
+  of Low-Income Housing in Urban India", Urban Science 2024, 8(3), 146, 18 September 2024 (peer-reviewed). It covers
+  "load-bearing, low-rise, 3-story structures" of affordable housing, so it does not stand for every building.
+  https://www.mdpi.com/2413-8851/8/3/146
+  Search results also showed consultant and vendor blogs putting materials at 55-65% of the budget, and a Global ABC
+  market brief (Feb 2025) saying materials are "nearly two-third" of construction costs. I opened none of them (the Global ABC
+  site refuses automated fetches, the blogs were not read), so they are not evidence here. The range is wide because
+  sources differ on what "materials" includes; say "roughly a third to two-thirds, by source", not a single figure.
+- **Number of construction MSMEs or small contractors: no official count found.** The Udyam portal and the Ministry of MSME
+  refuse automated access (HTTP 403), so I could not read a construction (NIC 41-43) row. A Lok Sabha reply of 11 Dec 2025
+  (Unstarred Question 1883) is reported by a news source as "about 7.22 crore" Udyam registrations at 30 Nov 2025, but that is
+  all sectors, from a search snippet, not read in the primary document. Not used. The primary document to ask for: the
+  annexure to that reply, or Udyam open data on data.gov.in by NIC section F.
+- **How small contractors buy (credit days, phone or WhatsApp, quotes compared): no survey found.** After searching the
+  main platforms (Infra.Market, Moglix, Jumbotail) and trade bodies, the only descriptions are blogs and vendor pages (section 4).
+  Say plainly on the slide that no study measures it.
+
+What can be said on slide 2 from sourced numbers: materials are roughly a third of cost in an academic study of low-income
+housing (36%) and more in industry blogs; steel and cement list prices differ by 12-15% across public pages in one fortnight
+(`world/market/dispersion-2026-12.json`); the count of small buyers and their buying habits are not measured anywhere public.
