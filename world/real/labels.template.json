@@ -1,0 +1,26 @@
+[
+  {
+    "msg_id": "R001",
+    "kind": "photo",
+    "lang": "mr",
+    "file": "R001.jpg",
+    "synthetic": false,
+    "source": {"collected_by": "", "date": "2026-12-14", "consent": false, "redacted": true, "reviewed_by_a_person": false},
+    "tags": ["handwritten", "freight_extra_actual"],
+    "lines": [
+      {
+        "raw_item": "as written on the quote",
+        "sku": null,
+        "qty": null, "qty_unit": null,
+        "rate": null, "rate_unit": null,
+        "gst_included": null, "gst_rate": null,
+        "freight": null, "freight_amount": null, "freight_basis": null,
+        "loading_amount": null, "advance_pct": null, "credit_days": null,
+        "delivery_date": null, "valid_until": null, "brand": null, "grade": null
+      }
+    ],
+    "must_ask": [],
+    "transcript": "what a person reads off the quote, redacted the same way",
+    "notes": ""
+  }
+]

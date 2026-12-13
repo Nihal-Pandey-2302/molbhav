@@ -113,6 +113,15 @@ def _audio_licences(args) -> int:
     return main(args)
 
 
+def _redact(args) -> int:
+    from molbhav.world.redact import main as redact_main
+
+    argv = list(args.files) + ["--out", args.out] + (["--names", args.names] if args.names else [])
+    for b in args.box:
+        argv += ["--box", b]
+    return redact_main(argv)
+
+
 def register(sub) -> None:
     p = sub.add_parser("world", help="world commands").add_subparsers(dest="world_cmd")
     g = p.add_parser("generate", help="generate fresh scenarios from a seed")
@@ -132,6 +141,12 @@ def register(sub) -> None:
     r.add_argument("--backend", default="claude-cli", choices=["scripted", "claude-cli", "anthropic"])
     r.add_argument("--rounds", type=int, default=3)
     r.set_defaults(func=_simrun)
+    rd = p.add_parser("redact", help="redact real supplier quotes (see world/real/COLLECT.md)")
+    rd.add_argument("files", nargs="+")
+    rd.add_argument("--out", required=True)
+    rd.add_argument("--names")
+    rd.add_argument("--box", action="append", default=[])
+    rd.set_defaults(func=_redact)
     v = p.add_parser("voices", help="regenerate the voice inputs with a chosen TTS engine")
     v.add_argument("--engine", choices=["piper", "parler"], default="parler")
     v.add_argument("--lang", choices=["hi", "mr"], default="hi")
