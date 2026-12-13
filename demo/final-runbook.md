@@ -67,7 +67,7 @@ Slides 4 (Live) and 9 (Limits) are for questions; skip them in the talk.
 | The live session stalls or fails mid-demo | Press **R**: the console shows the recorded replay of the same step (Plan B below). R again goes back. |
 | Preflight NO-GO, no network, or SIE down | Present from the recorded replay, `docs/site/index.html`, which needs no network. Or play `demo/demo-final.mp4` (3:40). |
 | A session stops with "The session stopped with a problem" | Start a new request (about 30 s). If it happens again, switch to the replay. |
-| A supplier reply takes over 20 s | Keep talking over the SIE pane. Turns took 3–8 s in rehearsals 3 and 4, and a turn over 20 s is marked slow. |
+| A supplier reply takes over 20 s | Keep talking over the SIE pane. Turns took 3–8 s in rehearsals 3 and 4 (pre-cascade rehearsal, 13 Dec; the FH35 rehearsal replaces this), and a turn over 20 s is marked slow. |
 | The phone can't reach the laptop | Use "Play a supplier" in the console instead; it opens the same supplier page in a new tab. |
 | Anything else | Ctrl-C in the terminal, run `final_day.py` again (about 15 s), or go to the replay. |
 
@@ -142,6 +142,8 @@ request with a voice note. Run the day itself without `MOLBHAV_FAULT`.
 Press Ctrl-C in the `final_day.py` terminal. It writes warm's stop file and stops the console. Session folders stay under `~/.cache/molbhav/live-<date>/` for anyone who asks to see a run again.
 
 ## Timed dry run
+
+Pre-cascade rehearsal (13 Dec): the FH35 rehearsal on the final config replaces these timings.
 
 Rehearsal 6, 2026-12-13, run `live-20261213-161832-712b`, driven by a script through the console and the
 supplier page with the demo cast (simulated suppliers, one played by the driver). Every time below is

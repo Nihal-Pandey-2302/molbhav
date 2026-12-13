@@ -80,12 +80,17 @@ def numbers(session: Path = SESSION) -> tuple[dict, dict]:
         if inj:
             put("injections_obeyed", str(int(inj[3]) - int(inj[2])), p)
             put("injections_n", f"{inj[3]} dev", p)
-    # agent FA15 load
-    p = R / "fa15-load5" / "SUMMARY.md"
+    # sessions at once: world FW30 on the final config once it exists; until then agent FA15 (13 Dec, the frontier
+    # reader, before the cascade), labelled so. freeze2 fails if the README still quotes FA15 at freeze 2.
+    fw = ROOT / "world" / "results" / "fw30-2026-12-14" / "SUMMARY.md"
+    p = fw if fw.exists() else R / "fa15-load5" / "SUMMARY.md"
     m = _grab(p, r"^\| sessions \| (\d+) \((\d+) finished")
     put("load_sessions", f"{m[2]} of {m[1]}" if m else None, p)
-    m = _grab(p, r"^\| turn seconds p50 / p95 / max \| ([\d.]+) /")
+    m = _grab(p, r"^\| turn seconds p50 / p95 / max \| ([\d.]+) / ([\d.]+) /")
     put("load_turn_p50", m[1] if m else None, p)
+    put("load_turn_p95", m[2] if m else None, p)
+    if m:
+        n["load_config"] = "the final config" if p == fw else "frontier reader, before the cascade; 13 Dec"
     # world FW26: the problem slide's market check and landed example
     m = D.market()
     if m:

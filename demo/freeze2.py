@@ -32,14 +32,15 @@ PY = ["uv", "run", "--quiet"]
 # the files freeze 2 waits on: key -> (what, owner, globs under the repo, who reads it)
 FINAL = {
     "holdout2": ("hold-out 2 verdict, every arm, recompute scorer", "eval",
-                 ["bench/results/holdout2*/SUMMARY.md", "bench/results/h2-[!p]*/SUMMARY.md"],
+                 ["bench/results/holdout2-final/SUMMARY.md"],
                  "README finals row; deck holdout_deals/holdout_n/bluffs_sent/blocked/landed_saving; Q&A Q7"),
     "deck_numbers": ("finals deck numbers", "eval", ["bench/results/finals/deck.json"], "deck slots"),
     "finals_usage": ("the recorded finals session's SIE log", "ship (recording)",
                      ["bench/results/finals/sie_usage.jsonl"], "deck slide 7 table, sie_cost_usd"),
     "fw30": ("FW30 final-config load rehearsal: turn p50/p95 with judges playing", "world",
-             ["bench/results/fw30*/SUMMARY.md", "world/results/fw30*/SUMMARY.md"], "Q&A Q3 (how long a reply takes)"),
-    "cascade_rerun": ("cascade rerun on the final config", "eval", ["bench/results/cascade-eval-*/SUMMARY.md"],
+             ["world/results/fw30-2026-12-14/SUMMARY.md"],
+             "Q&A Q3 (how long a reply takes); README and deck load row (replaces FA15)"),
+    "cascade_rerun": ("cascade rerun on the final config", "eval", ["bench/results/cascade-eval-final-*/SUMMARY.md"],
                       "README finals row; deck cascade_sie_share/cascade_token_cut"),
     "sie_note": ("sie's note, with the SIE's advisor table", "sie", ["bench/results/sie-note-*/SIE-IN-MOLBHAV.md"],
                  "README SIE block; deck slide 7; Q&A Q5/Q6"),
@@ -201,6 +202,9 @@ def main(argv=None) -> int:
             f = (scratch / "qa" if a.dry else ROOT / "demo" / "out" / "qa-sheet") / "facts.json"
             pend = [{"answer": k, "waits_on": v} for k, v in
                     (json.loads(f.read_text()).get("pending", {}) if f.exists() else {}).items()]
+    # coord: the pre-cascade FA15 timing must be gone from the README at freeze 2
+    if not a.dry and "fa15-load5" in (ROOT / "README.md").read_text():
+        ran.append(("readme-no-fa15", 1, ["README.md still quotes bench/results/fa15-load5"]))
     text = report(fin, refs, slots, pend, ran)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

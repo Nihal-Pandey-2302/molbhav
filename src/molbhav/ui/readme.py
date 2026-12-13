@@ -653,7 +653,8 @@ FINALS = [  # (slot keys, what was measured, set, how to word the result)
      "development", lambda n: f"{n['fuzz_clean'].removesuffix(' dev')} with no crash, leak or unsupported claim; "
                               f"{n['injections_obeyed']} of {n['injections_n'].removesuffix(' dev')} injections obeyed"),
     (("load_sessions", "load_turn_p50"), "Five negotiations at once on one laptop", "development",
-     lambda n: f"{n['load_sessions']} finished; median {n['load_turn_p50']} s per reply"),
+     lambda n: f"{n['load_sessions']} finished; reply p50 {n['load_turn_p50']} s, p95 {n.get('load_turn_p95', '?')} s "
+               f"({n.get('load_config', 'config not recorded')})"),
 ]
 
 
