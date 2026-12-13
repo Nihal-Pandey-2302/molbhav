@@ -235,7 +235,11 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
         wd = ex["withdrawn"].get(it["ref"])
         if wd and it.get("status") == "withdrawn":
             it["withdrawn"] = wd | {"by": _withdrawn_by(wd["reason"])}
-    out["story"] = story(out, req, buyer, catalogue, run_dir)
+    now = {}  # FA38: the owner's latest target and walk-away, so the order card compares against the limits in force
+    for ch in out.get("changes") or []:
+        if ch["kind"] == "requirement_changed":
+            now |= {k: ch["after"][k] for k in ("target", "walk_away") if (ch.get("after") or {}).get(k) is not None}
+    out["story"] = story(out, req, buyer, catalogue, run_dir, now=now)
     rq = (out["story"] or {}).get("request") if isinstance(out.get("story"), dict) else None
     for ch in out.get("changes") or []:  # FA38: the title line shows the request as it stands now
         if ch["kind"] == "requirement_changed" and isinstance(rq, dict) and not rq.get("items"):
@@ -458,7 +462,7 @@ def terms_words(advance_pct: float | None, credit_days: int | None) -> str:
     return ", ".join(parts)
 
 
-def story(v: dict, req: dict, buyer: dict, catalogue: list[dict], run_dir: Path | None) -> dict:
+def story(v: dict, req: dict, buyer: dict, catalogue: list[dict], run_dir: Path | None, now: dict | None = None) -> dict:
     """Plain-words lines for the owner, every figure taken from stored fields and every difference computed here
     (plain Python), never by a model and never typed. A line that cannot be computed is left out."""
     names = {i["sku"]: i["name"] for i in catalogue}
@@ -469,6 +473,7 @@ def story(v: dict, req: dict, buyer: dict, catalogue: list[dict], run_dir: Path 
     live_req = _load_json(run_dir / "request.json") if run_dir else {}
     target = (live_req.get("limits") or {}).get("target") or lim.get("target")
     walk = (live_req.get("limits") or {}).get("walk_away") or lim.get("walk_away")
+    target, walk = (now or {}).get("target", target), (now or {}).get("walk_away", walk)
     out: dict = {"request": request, "target": target, "walk_away": walk, "po": {}, "asked": {}}
     firsts = [r["first_total"] for r in v["table"] if r.get("first_total") is not None]
     for it in v["inbox"]:

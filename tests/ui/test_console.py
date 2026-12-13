@@ -487,6 +487,15 @@ def test_change_events_reach_the_view(tmp_path):
     assert [n["code"] for n in x["notices"]] == ["serverless_down"]  # never grouped with the outage notices
 
 
+def test_the_order_card_uses_the_limits_the_owner_changed():
+    v = {"table": [], "threads": [], "inbox": [{"kind": "po", "ref": "P1", "po": {
+        "supplier_id": "S01", "lines": [{"landed_per_unit": 69500, "unit": "tonne", "sku": "X"}]}}]}
+    b = {"limits": [{"sku": "X", "target": 64200, "walk_away": 68800}]}
+    assert "walk-away" not in data.story(v, {"sku": "X"}, b, [], None)["po"]["P1"]["why"]
+    assert "inside your walk-away of ₹70,000" in data.story(v, {"sku": "X"}, b, [], None,
+                                                            now={"walk_away": 70000})["po"]["P1"]["why"]
+
+
 def test_a_cancelled_session_ends_as_cancelled(tmp_path, monkeypatch):
     """FA38: the session row stays "stopped"; summary.json (or the cancelled event) makes the final state Cancelled."""
     from molbhav.store import store as st

@@ -45,7 +45,7 @@ FW30 = ROOT / "world" / "results" / "fw30-2026-12-14" / "SUMMARY.md"  # world's 
 
 
 def final_arm() -> str:
-    return os.environ.get("MOLBHAV_FINAL_ARM", "cand-real")
+    return os.environ.get("MOLBHAV_FINAL_ARM", "final")  # freeze2.FINAL_ARM (DECISIONS 2026-12-14 04:30)
 
 
 def fw30_arm() -> str | None:
