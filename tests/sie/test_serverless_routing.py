@@ -154,3 +154,13 @@ def test_off_switch_wins_even_in_live_mode_and_no_key_means_no_remote(monkeypatc
     monkeypatch.setenv("SIE_SERVERLESS", "auto")
     monkeypatch.setattr(client, "_load_dotenv_key", lambda: None)
     assert client.Sie(timeout_s=1)._remote is None
+
+
+def test_chat_credits_come_from_usage_credits_charged():
+    assert (
+        serverless.chat_credits(
+            {"usage": {"credits_charged": 2, "credits_charged_decimal": "2.000000"}}
+        )
+        == 2
+    )
+    assert serverless.chat_credits({"usage": {}}) is None and serverless.chat_credits({}) is None

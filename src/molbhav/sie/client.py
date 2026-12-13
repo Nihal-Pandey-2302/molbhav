@@ -657,7 +657,7 @@ class Sie:
         out = r.json()
         usage = out.get("usage") or {}
         if remote:
-            cost = sl.usd(out.get("credits_debited") or (out.get("usage") or {}).get("credits"))
+            cost = sl.usd(sl.chat_credits(out))
             sl.record(os.environ.get("MOLBHAV_RUN_ID") or "dev", model, cost)
             self._served.info = {"serverless": True, "model": sl.route()[model]}
         self._meter(

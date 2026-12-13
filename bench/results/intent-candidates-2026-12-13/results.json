@@ -1,0 +1,169 @@
+{
+ "fastino/GLiNER2.5-Decide": {
+  "n": 72,
+  "correct": 24,
+  "error": null,
+  "per_intent": {
+   "quote": "3/12",
+   "counter": "1/12",
+   "accept": "4/12",
+   "refuse": "2/12",
+   "question": "2/12",
+   "other": "12/12"
+  },
+  "per_lang": {
+   "hi": "3/18",
+   "mr": "3/18",
+   "hinglish": "5/18",
+   "en": "13/18"
+  },
+  "median_s": 0.33,
+  "credits": 95,
+  "confusion": {
+   "quote->other": 9,
+   "counter->other": 11,
+   "accept->other": 8,
+   "refuse->other": 10,
+   "question->other": 10
+  }
+ },
+ "MoritzLaurer/deberta-v3-large-zeroshot-v2.0": {
+  "n": 72,
+  "correct": 38,
+  "error": null,
+  "per_intent": {
+   "quote": "9/12",
+   "counter": "7/12",
+   "accept": "1/12",
+   "refuse": "6/12",
+   "question": "3/12",
+   "other": "12/12"
+  },
+  "per_lang": {
+   "hi": "8/18",
+   "mr": "5/18",
+   "hinglish": "10/18",
+   "en": "15/18"
+  },
+  "median_s": 0.39,
+  "credits": 214,
+  "confusion": {
+   "quote->other": 3,
+   "counter->other": 5,
+   "accept->other": 10,
+   "accept->counter": 1,
+   "refuse->counter": 1,
+   "refuse->other": 5,
+   "question->other": 8,
+   "question->quote": 1
+  }
+ },
+ "knowledgator/gliclass-instruct-large-v1.0": {
+  "n": 72,
+  "correct": 37,
+  "error": null,
+  "per_intent": {
+   "quote": "12/12",
+   "counter": "11/12",
+   "accept": "2/12",
+   "refuse": "0/12",
+   "question": "6/12",
+   "other": "6/12"
+  },
+  "per_lang": {
+   "hi": "9/18",
+   "mr": "9/18",
+   "hinglish": "10/18",
+   "en": "9/18"
+  },
+  "median_s": 0.34,
+  "credits": 75,
+  "confusion": {
+   "counter->other": 1,
+   "accept->other": 4,
+   "accept->counter": 6,
+   "refuse->counter": 5,
+   "refuse->quote": 3,
+   "refuse->other": 4,
+   "question->counter": 2,
+   "question->other": 1,
+   "question->quote": 3,
+   "other->quote": 5,
+   "other->question": 1
+  }
+ },
+ "Qwen/Qwen3.5-4B": {
+  "n": 72,
+  "correct": 65,
+  "error": null,
+  "per_intent": {
+   "quote": "12/12",
+   "counter": "10/12",
+   "accept": "11/12",
+   "refuse": "11/12",
+   "question": "12/12",
+   "other": "9/12"
+  },
+  "per_lang": {
+   "hi": "18/18",
+   "mr": "14/18",
+   "hinglish": "17/18",
+   "en": "16/18"
+  },
+  "median_s": 0.91,
+  "credits": 366,
+  "confusion": {
+   "counter->quote": 2,
+   "accept->quote": 1,
+   "refuse->counter": 1,
+   "other->question": 3
+  }
+ },
+ "Qwen/Qwen3.8-27B-FP8": {
+  "n": 72,
+  "correct": 69,
+  "error": null,
+  "per_intent": {
+   "quote": "12/12",
+   "counter": "12/12",
+   "accept": "12/12",
+   "refuse": "11/12",
+   "question": "12/12",
+   "other": "10/12"
+  },
+  "per_lang": {
+   "hi": "17/18",
+   "mr": "18/18",
+   "hinglish": "16/18",
+   "en": "18/18"
+  },
+  "median_s": 0.87,
+  "credits": 148,
+  "confusion": {
+   "refuse->counter": 1,
+   "other->question": 2
+  }
+ },
+ "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+  "n": 72,
+  "correct": 72,
+  "error": null,
+  "per_intent": {
+   "quote": "12/12",
+   "counter": "12/12",
+   "accept": "12/12",
+   "refuse": "12/12",
+   "question": "12/12",
+   "other": "12/12"
+  },
+  "per_lang": {
+   "hi": "18/18",
+   "mr": "18/18",
+   "hinglish": "18/18",
+   "en": "18/18"
+  },
+  "median_s": 1.02,
+  "credits": 494,
+  "confusion": {}
+ }
+}

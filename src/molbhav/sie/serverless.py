@@ -112,6 +112,13 @@ def spent_usd() -> float:
         return 0.0
 
 
+def chat_credits(out: dict) -> int | None:
+    """Credits a chat completion cost: `usage.credits_charged` (also header x-sie-credits-debited)."""
+    u = out.get("usage") or {}
+    c = u.get("credits_charged")
+    return int(float(c)) if c is not None else None
+
+
 def budget_ok() -> bool:
     """False once Serverless spend reached the stop."""
     try:
