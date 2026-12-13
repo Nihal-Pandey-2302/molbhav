@@ -1,0 +1,45 @@
+"""Keep the text-turn models resident so a supplier text turn never restarts the container.
+
+Measured (bench/results/sie-latency-*): the models a text turn needs (gliclass-multilang-ultra for
+intent and the guard, bge-m3 and bge-reranker-v2-m3 for item matching) fit together under the 14 GB
+cap. Voice, photo and PDF reads (whisper ~10 GB, PaddleOCR-VL, docling) do not fit beside them:
+the client unloads everything (a restart, about 8 s) before one, and the text set must be warmed
+again afterwards. `keep_warm()` loads whatever is missing and returns the seconds each model took;
+the live session calls it after any heavy read and at start.
+"""
+
+from __future__ import annotations
+
+import time
+
+from molbhav.sie import Sie
+
+TEXT_TURN_MODELS = [
+    "knowledgator/gliclass-multilang-ultra",
+    "BAAI/bge-m3",
+    "BAAI/bge-reranker-v2-m3",
+]
+
+
+def _probe(s: Sie, model: str) -> None:
+    if "bge-m3" in model:
+        s.encode(model, ["warm"], output_types=["dense"])
+    elif "reranker" in model:
+        s.score(model, "warm", ["a", "b"])
+    else:
+        s.extract(model, "warm", labels=["quote", "counter"])
+
+
+def keep_warm(s: Sie | None = None, models: list[str] | None = None) -> dict[str, float]:
+    """Make each model resident (a tiny call; the client's admission check makes room first).
+    Returns {model: seconds}; a model already resident costs a few milliseconds."""
+    from molbhav.sie.client import is_resident
+
+    s = s or Sie()
+    out: dict[str, float] = {}
+    for m in models or TEXT_TURN_MODELS:
+        t = time.time()
+        if not is_resident(m):
+            _probe(s, m)
+        out[m] = time.time() - t
+    return out
