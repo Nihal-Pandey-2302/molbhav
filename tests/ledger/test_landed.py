@@ -118,3 +118,6 @@ def test_freight_at_actual_can_be_excluded_as_a_flagged_lower_bound():
     r = landed_cost(line, BUYER, TMT, allow_actual_freight=True)
     assert r.complete and r.freight == 0.0 and r.total == 68440.0
     assert any("lower bound" in t for t in r.trail)
+    assert r.lower_bound is True  # the flag, not the trail wording
+    assert landed_cost(ql(freight="included"), BUYER, TMT).lower_bound is False
+    assert landed_cost(ql(freight="extra_fixed", freight_amount=6000), BUYER, TMT).lower_bound is False

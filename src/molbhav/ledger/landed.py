@@ -100,6 +100,7 @@ def landed_cost(line: QuoteLine, buyer: Buyer, item: Item, today: str | None = N
 
     # ---- freight
     freight = D(0)
+    lower_bound = False
     if line.freight is None:
         missing.append("freight")
     elif line.freight in ("included", "buyer_pickup"):
@@ -109,6 +110,7 @@ def landed_cost(line: QuoteLine, buyer: Buyer, item: Item, today: str | None = N
         if line.freight_amount is None and allow_actual_freight and line.freight == "extra_actual":
             trail.append("freight extra at actual, amount not known: EXCLUDED, so this landed "
                          "cost is a lower bound")
+            lower_bound = True
         elif line.freight_amount is None:
             missing.append("freight_amount")
             trail.append(f"freight {line.freight}: amount not given")
@@ -158,7 +160,8 @@ def landed_cost(line: QuoteLine, buyer: Buyer, item: Item, today: str | None = N
     total = subtotal + terms
     trail.append(f"landed = {subtotal} + ({terms}) = {total}")
     return LandedCost(line.quote_line_id, item.sku, item.unit, float(base), float(gst),
-                      float(freight), float(loading), float(terms), float(total), True, [], trail)
+                      float(freight), float(loading), float(terms), float(total), True, [], trail,
+                      lower_bound)
 
 
 def rate_for_landed(line: QuoteLine, buyer: Buyer, item: Item, target_total: float,
