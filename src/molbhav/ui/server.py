@@ -53,7 +53,8 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 rdb = self._run_db(run)
                 self._json(console.sie_feed(run, None if console.live_db(run) else Path(rdb).resolve().parent))
             elif u.path == "/api/console/session":
-                self._json(console.live_status(run) or {"run_id": run, "status": "recorded"})
+                st = console.live_status(run)
+                self._json(st | {"working": console.working(run)} if st else {"run_id": run, "status": "recorded"})
             elif u.path == "/api/console/events":
                 self._json(console.events_since(run, int(q.get("since", ["0"])[0])))
             elif u.path == "/api/console/actions":

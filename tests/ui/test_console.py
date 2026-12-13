@@ -727,3 +727,63 @@ def test_evidence_section_marks_spans_plays_seconds_and_merges_boxes():
     assert "GST rate “GST 18%” → read as 18%" in out["p"]["text"]
     assert "→ ₹58 per kg" in out["v"]["text"]
     assert out["n"] is None  # no spans, no section
+
+
+def test_working_lists_only_the_finished_sie_steps_of_the_reply_in_hand(tmp_path, monkeypatch):
+    """FH22: the reply being handled and its finished steps come from the session's phase and its own usage log;
+    a turn that has ended (its timings event is written) shows nothing, and so does a session between turns."""
+    from molbhav.ui import data
+
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path))
+    run = "live-20261213-000000-abcd"
+    d = tmp_path / run
+    d.mkdir()
+    c = data.connect(d / "run.db")
+    data.ensure_live(c)
+    c.execute("insert into sessions(run_id, status, phase) values(?,?,?)", (run, "running", "reading"))
+    for k, ref in (("message_in", "S02-TMT-r1"), ("timings", "")):  # S02's turn ended before
+        c.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t',?,'t2','S02',?,'{}')", (k, ref))
+    c.commit()
+    mid = run + "-S01-h2"
+    rows = [{"msg_id": "S02-TMT-r1", "call": "guard", "step": "guard", "model": "google/gemma-4-31B-it:x",
+             "serverless": True, "latency_s": 0.9, "ts": "2026-12-13T23:08:20+0530"},
+            {"msg_id": mid, "call": "extract", "step": "read", "model": "PaddlePaddle/PaddleOCR-VL-1.5:transformers",
+             "serverless": True, "latency_s": 0.0, "cached": True, "ts": "2026-12-13T23:08:28+0530"},
+            {"msg_id": mid, "call": "intent", "step": "intent", "model": "google/gemma-4-31B-it:x",
+             "serverless": True, "latency_s": 1.01, "ts": "2026-12-13T23:08:31+0530"},
+            {"msg_id": mid, "call": "encode", "model": "BAAI/bge-m3", "serverless": True, "latency_s": 1.68,
+             "ts": "2026-12-13T23:08:32+0530"},
+            {"msg_id": mid, "call": "score", "model": "BAAI/bge-reranker-v2-m3", "serverless": True,
+             "latency_s": 0.23, "ts": "2026-12-13T23:08:33+0530"},
+            {"msg_id": mid, "call": "extract-cascade", "step": "extract", "model": "cascade",
+             "reader": "gemma-4-31B-it via SIE Serverless", "latency_s": 2.0, "ts": "2026-12-13T23:08:33+0530"},
+            {"msg_id": "S04-TMT-r4", "call": "intent", "step": "intent", "model": "google/gemma-4-31B-it:x",
+             "serverless": True, "latency_s": 0.93, "ts": "2026-12-13T23:08:34+0530"}]  # turns overlap
+    (d / "sie_usage.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    ws = console.working(run)
+    assert [(x["msg_id"], x["supplier_id"]) for x in ws] == [(mid, "S01"), ("S04-TMT-r4", "S04")]
+    w = ws[0]
+    assert (w["msg_id"], w["supplier_id"], w["kind"], w["phase"]) == (mid, "S01", "photo", "reading")
+    assert [(s["step"], s["models"]) for s in w["steps"]] == [
+        ("read", ["PaddleOCR on SIE Serverless"]), ("intent", ["Gemma on SIE Serverless"]),
+        ("match", ["bge-m3 on SIE Serverless", "bge-reranker on SIE Serverless"])]  # the cascade wrapper adds no step
+    assert w["steps"][0]["cached"] and w["steps"][2]["seconds"] == 1.91
+    assert console.working(run, "S02") == []  # the supplier page asks only about its own reply
+    c.execute("create table messages(id integer primary key, run_id, thread_id, direction, msg_id, ts, body)")
+    for col in ("kind", "raw_path"):  # the worker's Store adds these to the UI's table
+        c.execute(f"alter table human_inbound add column {col} text")
+    c.execute("insert into human_inbound(run_id, thread_id, text, ts, consumed, kind, raw_path) values(?,?,?,?,?,?,?)",
+              (run, run + "-S01", "", "t", 1, "photo", str(d / "uploads/slip.jpg")))
+    c.commit()
+    sup = console.supplier_thread(run, "S01")
+    assert sup["working"]["msg_id"] == mid and sup["messages"][-1]["in_hand"]  # the photo stays on their phone
+    c.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t','message_in','th','S01',?,'{}')",
+              (mid,))
+    c.commit()
+    assert console.working(run, "S01")[0]["thread_id"] == "th"  # read, now deciding: still the same turn
+    c.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t','timings','th','S01','','{}')")
+    c.commit()
+    assert [x["supplier_id"] for x in console.working(run)] == ["S04"]  # S01's turn ended; S04's goes on
+    c.execute("update sessions set phase='waiting'")
+    c.commit()
+    assert console.working(run) == []

@@ -30,7 +30,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "demo"))
 from record_all import Cdp
 
-SUFFIX = {"evid": "0e09", "swch": "0c07", "swdn": "0c08", "bask": "0b06", "live": "0a01", "hold": "0b02", "erro": "0e03", "done": "0d04", "appr": "0a05"}
+SUFFIX = {"work": "0f10", "evid": "0e09", "swch": "0c07", "swdn": "0c08", "bask": "0b06", "live": "0a01", "hold": "0b02", "erro": "0e03", "done": "0d04", "appr": "0a05"}
 SIZES = [(1920, 1080), (1280, 720), (390, 844)]
 MAX_H = 3  # a full-page shot is cut at this many viewport heights
 # the deepest visible elements whose right edge passes the viewport (not inside a scrolling box)
@@ -82,6 +82,8 @@ def _session(src: Path, live: Path, name: str, edit=None) -> str:
     return new
 
 
+CHATVIEW = ("setTimeout(()=>{const w=[...document.querySelectorAll('.workrow')].pop()||document.querySelector('#chat');"
+            "w&&w.scrollIntoView({block:'end'})},900)")  # every scrolling panel above it moves too
 EVSCROLL = ("setTimeout(()=>{const e=document.querySelector('.evtext');if(!e)return;const s=e.closest('section');"  # the drawer scrolls itself
             "let p=s.parentElement;while(p&&!(p.scrollHeight>p.clientHeight&&/auto|scroll/.test(getComputedStyle(p).overflowY)))p=p.parentElement;"
             "if(p)p.scrollTop+=s.getBoundingClientRect().top-p.getBoundingClientRect().top-8;else s.scrollIntoView({block:'start'})},2000)")
@@ -148,8 +150,60 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
             c.execute("update quote_lines set body=? where quote_line_id=?",
                       (json.dumps(q | {"spans": spans}, ensure_ascii=False), qid))
 
+    def mid_turn(c):  # FH22 staging: run 10 stopped inside Shree Ganesh's photo turn, after item match, before guard
+        dst = Path(c.execute("pragma database_list").fetchone()[2]).parent
+        old = re.sub(r"-[0-9a-f]{4}$", "", dst.name)  # the copy's id differs from the recorded one only in its tail
+        mid = f"{dst.name}-S01-h2"
+        cut, cts = c.execute("select id, ts from events where kind='message_in' and ref=?", (mid,)).fetchone()
+        c.execute("delete from events where id>=?", (cut,))
+        mcut = c.execute("select id from messages where msg_id=?", (mid,)).fetchone()[0]
+        c.execute("delete from messages where id>=?", (mcut,))
+        ev = [(k, json.loads(b)) for k, b in c.execute("select kind, body from events")]
+        qs = {b.get("quote_line_id") for k, b in ev if k == "quote"}
+        outs = {b.get("out_id") for k, b in ev if k == "message_out"}
+        n_dec = sum(k == "decision" for k, _ in ev)
+        for (q,) in c.execute("select quote_line_id from quote_lines").fetchall():
+            if q not in qs:
+                c.execute("delete from quote_lines where quote_line_id=?", (q,))
+        for (o,) in c.execute("select out_id from outbound").fetchall():
+            if o not in outs:
+                c.execute("delete from outbound where out_id=?", (o,))
+        c.execute("delete from decisions where id not in (select id from decisions order by id limit ?)", (n_dec,))
+        c.execute("delete from audit where ts>=?", (cts,))
+        c.execute("delete from human_inbound where ts>?", (cts,))  # replies the person sent later
+        for (hid, rp) in c.execute("select id, raw_path from human_inbound where raw_path is not null").fetchall():
+            c.execute("update human_inbound set raw_path=? where id=?", (str(dst / "uploads" / Path(rp).name), hid))
+        c.execute("update human_inbound set consumed=1")  # the photo is in the agent's hands
+        for (rid, stj) in c.execute("select run_id, state from runs").fetchall():  # no order yet at this point
+            c.execute("update runs set state=? where run_id=?", (json.dumps(json.loads(stj or "{}") | {"pos": []}), rid))
+        (dst / "po.json").unlink(missing_ok=True)
+        for t in ("approvals", "owner_questions", "owner_actions"):
+            c.execute(f"delete from {t}")
+        last = {}
+        for k, b in ev:  # each thread's status as it stood before the cut
+            if k == "decision":
+                last[b.get("thread_id")] = {"counter": "countered", "ask": "asked"}.get(b.get("action"), "countered")
+        for t, st in last.items():
+            c.execute("update threads set status=? where thread_id=?", (st, t))
+        c.execute("update sessions set status='running', phase='reading', since=?", (now,))
+        rows, keep = [], []
+        for line in (dst / "sie_usage.jsonl").read_text().splitlines():
+            r = json.loads(line)
+            if str(r.get("msg_id", "")).startswith(old):
+                r["msg_id"] = re.sub(r"^live-\d{8}-\d{6}-[0-9a-f]{4}", dst.name, r["msg_id"])
+            rows.append(r)
+        i = next(k for k, r in enumerate(rows) if r.get("msg_id") == mid and r.get("call") == "guard")
+        t0 = time.time() + 20  # a few seconds before the shot (the server and browser start after staging); rows keep their order
+        first = next(k for k, r in enumerate(rows) if r.get("msg_id") == mid)
+        for k, r in enumerate(rows[:i]):
+            if k >= first:
+                r["ts"] = time.strftime("%Y-%m-%dT%H:%M:%S+0000", time.gmtime(t0 + (k - first)))
+            keep.append(json.dumps(r))
+        (dst / "sie_usage.jsonl").write_text("\n".join(keep) + "\n")
+
     r10 = next(iter(sessions.glob("run10/live-*")), None)
     ev_run = _session(r10, live, "evid", evidence_spans) if r10 else None
+    work_run = _session(r10, live, "work", mid_turn) if r10 else None
     r8 = next(iter(sessions.glob("run8/live-*")), None)
     sw_run = _session(r8, live, "swch", switch(None)) if r8 else None
     swd_run = _session(r8, live, "swdn", switch("switch")) if r8 else None
@@ -181,6 +235,9 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         ("neg-live-flagged", neg + live_run, "show('neg');" + pick.format("Shree Ganesh")
          + ";setTimeout(()=>{const b=[...document.querySelectorAll('#chat .bubble')].find(b=>b.querySelector('.badge.red'));b&&b.scrollIntoView({block:'center'})},800)"),
         ("neg-hold", neg + hold_run, "show('neg')"),
+        *([("neg-working", neg + work_run, "show('neg');setTimeout(()=>{" + pick.format("Shree Ganesh") + ";" + CHATVIEW + "},1200)"),
+           ("neg-working-elsewhere", neg + work_run, "show('neg');setTimeout(()=>{" + pick.format("Jagdamba") + ";" + CHATVIEW + "},1200)"),
+           ("supplier-working", f"/supplier?run={work_run}&supplier=S01", "")] if work_run else []),
         *([("neg-switch", neg + sw_run, "show('neg')"), ("neg-switch-done", neg + swd_run, "show('neg')")] if sw_run else []),
         ("neg-error", neg + err_run, "show('neg')"),
         ("neg-done-withdrawn", neg + done_run, "show('neg')"),
@@ -287,7 +344,7 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"  overflow {name} {w}px:", wide)
                 full = c.ev("Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)") or h
                 ch_ = min(int(full), a.max_h * h)
-                r = c.call("Page.captureScreenshot", format="png", captureBeyondViewport=True,
+                r = c.call("Page.captureScreenshot", format="png", captureBeyondViewport=int(full) > h,  # else inner scrolls reset
                            clip={"x": 0, "y": 0, "width": w, "height": ch_, "scale": 1})
                 p = out / f"{name}-{w}x{h}.png"
                 p.write_bytes(base64.b64decode(r["data"]))

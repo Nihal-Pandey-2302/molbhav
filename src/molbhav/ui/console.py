@@ -575,6 +575,97 @@ def _cascade_row(rec: dict, row: dict) -> dict:
                   "serverless": "Serverless" in via, "cascade": True}
 
 
+ACTIVE_PHASES = ("reading", "deciding", "drafting", "sending")
+RECENT_ROWS = 40
+_SUP = re.compile(r"(?:^|-)(S\d+)-")
+
+
+def _step(r: dict) -> tuple[str, str] | None:
+    """(step, model in words) for one SIE usage row, or None for rows that are not a step of a turn."""
+    model, call, step = str(r.get("model") or ""), r.get("call"), r.get("step")
+    low = model.lower()
+    if model == "cascade":  # the wrapper says who answered; only an escalation adds anything the rows don't
+        return ("extract", "frontier model (Gemma's read was doubted)") if str(r.get("reader", "")).startswith(
+            "frontier") else None
+    if step == "read" or "whisper" in low or "ocr" in low or "docling" in low:
+        name = ("Whisper" if "whisper" in low else "PaddleOCR" if "paddle" in low else
+                "docling" if "docling" in low else model.split("/")[-1].split(":")[0])
+        return "read", name + (" on SIE Serverless" if r.get("serverless") else " on SIE")
+    where = " on SIE Serverless" if r.get("serverless") else " on SIE"
+    if "gemma" in low:
+        name = "Gemma" + where
+    elif "gliner2" in low:
+        name = "GLiNER2" + where
+    elif "gliclass" in low:
+        name = "GLiClass" + where
+    elif "reranker" in low:
+        name = "bge-reranker" + where
+    elif "bge-m3" in low:
+        name = "bge-m3" + where
+    else:
+        name = model.split("/")[-1].split(":")[0] + where
+    if call == "guard" or step == "guard":
+        return "guard", name
+    if call == "intent" or step == "intent" or "gliclass" in low:
+        return "intent", name
+    if call in ("encode", "score"):
+        return "match", name
+    if call == "extract" or step == "extract":
+        return "extract", name
+    return None
+
+
+def working(run_id: str, supplier_id: str | None = None) -> list[dict]:
+    """FH22: the replies the agent is handling right now (turns overlap, so there can be several) and the SIE steps
+    it has finished for each, from two things the agent already writes: the session's phase and the per-call usage
+    log (each row names the message it served and is appended when the call returns). Only finished calls appear;
+    nothing is predicted. A turn has ended once its timings event (or a read failure) is written."""
+    c = _connect_live(run_id)
+    if c is None:
+        return []
+    try:
+        s = c.execute("select status, phase from sessions where run_id=?", (run_id,)).fetchone()
+        if not s or s["status"] not in ("running", "waiting_supplier", "starting") or s["phase"] not in ACTIVE_PHASES:
+            return []
+        p = live_root() / run_id / "sie_usage.jsonl"
+        rows = []
+        for x in (p.read_text().splitlines() if p.exists() else []):
+            try:
+                rows.append(json.loads(x))
+            except json.JSONDecodeError:
+                continue
+        rows = [r for r in rows if r.get("msg_id")][-RECENT_ROWS:]  # a turn makes well under this many calls
+        out = []
+        for mid in dict.fromkeys(r["msg_id"] for r in rows):
+            got = c.execute("select id, supplier_id, thread_id from events where kind='message_in' and ref=? "
+                            "order by id desc limit 1", (mid,)).fetchone()
+            sup = got["supplier_id"] if got else (m.group(1) if (m := _SUP.search(mid)) else None)
+            if supplier_id and sup != supplier_id:
+                continue
+            if c.execute("select 1 from events where kind='read_failed' and ref=?", (mid,)).fetchone() or (
+                    got and c.execute("select 1 from events where kind='timings' and supplier_id=? and id>?",
+                                      (sup, got["id"])).fetchone()):
+                continue  # that turn has ended
+            steps: dict[str, dict] = {}
+            for r in rows:
+                if r["msg_id"] != mid or not (st := _step(r)):
+                    continue
+                k, name = st
+                d = steps.setdefault(k, {"step": k, "models": [], "seconds": 0.0, "cached": True})
+                if name not in d["models"]:
+                    d["models"].append(name)
+                d["seconds"] = round(d["seconds"] + float(r.get("latency_s") or 0), 2)
+                d["cached"] = d["cached"] and bool(r.get("cached") or not r.get("latency_s"))
+            kind = next((("voice" if "Whisper" in m else "pdf" if "docling" in m else "photo")
+                         for d in steps.values() if d["step"] == "read" for m in d["models"]), "text")
+            out.append({"msg_id": mid, "supplier_id": sup, "thread_id": got["thread_id"] if got else None,
+                        "kind": kind, "phase": s["phase"], "started": next(r["ts"] for r in rows if r["msg_id"] == mid),
+                        "steps": list(steps.values())})
+        return out
+    finally:
+        c.close()
+
+
 def _usage_summary(rows: list[dict]) -> list[dict]:
     """Calls by model: how many, how many on Serverless, median seconds (cache hits excluded from the median)."""
     import statistics
@@ -768,11 +859,22 @@ def supplier_thread(run_id: str, supplier_id: str) -> dict:
                  "raw_path": r["raw_path"]}
                 for r in c.execute("select * from human_inbound where run_id=? and thread_id like ? and consumed=0",
                                    (run_id, f"%{supplier_id}"))]
+        w = next(iter(working(run_id, supplier_id)), None)
+        if w and not w["thread_id"]:  # FH22: the reply the agent has taken but not yet stored stays on the phone
+            shown = {(m["raw_path"] or m["text"]) for m in msgs}
+            hand = [r for r in c.execute("select * from human_inbound where run_id=? and thread_id like ? and consumed=1 "
+                                         "order by id", (run_id, f"%{supplier_id}"))
+                    if (r["raw_path"] or r["text"] or "") not in shown]
+            if hand:
+                r = hand[-1]
+                pend.append({"dir": "you", "kind": r["kind"] or "text", "text": r["text"] or "", "ts": r["ts"],
+                             "in_hand": True, "raw_path": r["raw_path"]})
         st = c.execute("select status from sessions where run_id=?", (run_id,)).fetchone()
         names = {s["supplier_id"]: s["name"] for s in _load(world_dir() / "suppliers.json", [])}
         buyer = _load(world_dir() / "buyer.json", {}).get("name")
         return {"supplier_id": supplier_id, "supplier": names.get(supplier_id, supplier_id), "buyer": buyer,
-                "messages": msgs + pend, "session": st["status"] if st else None}
+                "messages": msgs + pend, "session": st["status"] if st else None,
+                "working": w}
     finally:
         c.close()
 

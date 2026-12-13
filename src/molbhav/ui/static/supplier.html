@@ -52,16 +52,24 @@ async function load(){if(!RUN||!SUP){say('This link is missing the session or th
  $('#who').textContent=d.supplier||SUP;$('#av').textContent=(d.supplier||SUP).split(/\s+/).map(w=>w[0]).slice(0,2).join('');
  $('#sub').textContent='Buyer\'s agent for '+(d.buyer||'the buyer').replace(/\s*\(fictional\)\s*/i,'')+(/fictional/i.test(d.buyer||'')?' · demo business':'');
  ended=['stopped','done','error'].includes(d.session);if(ended){$('#role').textContent='This negotiation has ended. You can read it, but new messages will not be answered.'}
- const k=JSON.stringify(d.messages);if(k===last)return;last=k;
+ const w=d.working,wk=w?[w.started,w.phase,w.steps.map(x=>x.step)]:null,k=JSON.stringify([d.messages,wk]);if(k===last){tick(w);return}last=k;
  const items=[];if(!d.messages.length)items.push(el('div',{class:'sysline'},'Waiting for the buyer\'s first message…'));
  for(const m of d.messages){const me=m.dir==='you';const b=el('div',{class:'bubble '+(me?'me':'agent')});if(!me)b.append(el('div',{class:'who'},'Buyer\'s agent'));
   if(m.raw_path){const u='/media?path='+encodeURIComponent(m.raw_path);
-   if(m.kind==='photo')b.append(el('div',{class:'attach'},el('img',{src:u,alt:'Your photo'})));
+   if(m.kind==='photo')b.append(el('div',{class:'attach'},el('img',{src:u,alt:'Your photo',onload:()=>{const f=$('#field');f.scrollTop=f.scrollHeight}})));  // a photo loads after the scroll
    else if(m.kind==='voice')b.append(el('div',{class:'attach'},el('audio',{controls:'',src:u,preload:'none'})));
    else if(m.kind==='pdf')b.append(el('div',{class:'attach'},el('a',{href:u,target:'_blank',class:'badge red'},'PDF')))}
   if(m.text&&!(m.raw_path&&/^\[.*\]$/.test(m.text)))b.append(el('div',{},m.text));
-  b.append(el('div',{class:'meta'},m.pending?'✓ Sent · the agent will read it on its next turn':(me&&m.kind!=='text'?'✓ Received · '+m.kind:'')));items.push(b)}
- $('#chat').replaceChildren(...items);const f=$('#field');f.scrollTop=f.scrollHeight}
+  b.append(el('div',{class:'meta'},m.pending?'✓ Sent · the agent will read it on its next turn':m.in_hand?'✓ Received · being read now':(me&&m.kind!=='text'?'✓ Received · '+m.kind:'')));items.push(b)}
+ if(w)items.push(workRow(w));$('#chat').replaceChildren(...items);const f=$('#field');f.scrollTop=f.scrollHeight}
+// FH22: what the buyer's agent has done with your reply so far: each step listed when its SIE call returns.
+const STEPW={read:{voice:'Listened to your voice note',photo:'Read your photo',pdf:'Read your PDF'},intent:'Understood your reply',extract:'Took out your price and terms',match:'Matched the item',guard:'Checked its answer before sending'};
+const NOWW={reading:'Reading your reply',deciding:'Deciding',drafting:'Writing its answer',sending:'Sending'};
+const secsOf=(w)=>Math.max(0,Math.round((Date.now()-new Date(String(w.started||'').replace(/([+-]\d\d)(\d\d)$/,'$1:$2')))/1000));
+function workRow(w){const n=secsOf(w);return el('div',{class:'work',role:'status','aria-live':'polite'},el('div',{class:'wh'},el('span',{class:'dot live'}),'The buyer’s agent is on it',el('span',{class:'small muted num',id:'worksecs'},isFinite(n)?n+' s':'')),
+ w.steps.length?el('ul',{},...w.steps.map(st=>el('li',{},el('span',{class:'ok'},'✓'),el('span',{},el('b',{},st.step==='read'?STEPW.read[w.kind]||'Read your file':STEPW[st.step]||st.step),el('span',{class:'m'},' · '+st.models.join(' + ')))))):null,
+ el('div',{class:'bar','aria-hidden':'true'}),el('div',{class:'now'},(NOWW[w.phase]||'Working')+'…'))}
+function tick(w){const e=document.getElementById('worksecs');if(w&&e){const n=secsOf(w);if(isFinite(n))e.textContent=n+' s'}}
 $('#f').onsubmit=async(e)=>{e.preventDefault();const t=$('#t').value.trim();if(!t)return;$('#t').value='';say('Sending…');const r=await j('/api/supplier/say',{run:RUN,supplier:SUP,text:t});say(r.ok===false?r.error:'',r.ok===false);load()};
 $('#t').onkeydown=(e)=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#f').requestSubmit()}};
 $('#plus').onclick=()=>{const m=$('#menu'),open=m.style.display==='none';m.style.display=open?'flex':'none';$('#plus').setAttribute('aria-expanded',String(open))};

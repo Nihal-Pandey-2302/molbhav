@@ -344,7 +344,7 @@ async function poll(){if(!RUN)return;
  const qs=live?(await api('/api/console/questions?run='+encodeURIComponent(RUN))).questions||[]:[];ACTIONS=live?((await api('/api/console/actions?run='+encodeURIComponent(RUN))).actions||[]):[];
  const key=JSON.stringify([v,qs,ACTIONS]);if(key!==LASTV){LASTV=key;VIEW=v;DONEQS=qs.filter(x=>x.answer!=null).slice(-2);render(v,qs.filter(x=>x.answer==null));
   const want=new URLSearchParams(location.search).get('inspect');if(want&&!INSPECTED){INSPECTED=1;for(const t of v.threads)for(const m of t.messages)if((m.msg_id||m.out_id)===want)inspect(m)}}
- sie()}
+ workStrip();sie()}
 const cap=(t)=>t?t[0].toUpperCase()+t.slice(1):t;
 // what the agent is doing, in words; 'negotiating' would repeat the badge, so it has none
 const LIMITW=(k,c)=>({run_time:'the time for the whole negotiation'+(c.run_s?' ('+Math.round(c.run_s/60)+' minutes)':''),turn_time:'the time for one reply'+(c.turn_s?' ('+c.turn_s+' s)':''),max_rounds:'counter-offers per supplier'+(c.max_rounds?' ('+c.max_rounds+')':''),max_messages_thread:'messages per supplier'+(c.max_messages_thread?' ('+c.max_messages_thread+')':''),max_messages_run:'messages in total'+(c.max_messages_run?' ('+c.max_messages_run+')':''),max_turns_run:'turns in total'+(c.max_turns_run?' ('+c.max_turns_run+')':'')}[k]||String(k).replace(/_/g,' '));
@@ -426,7 +426,23 @@ function render(v,openQs){OPENQS=openQs;
    const what=a.kind==='stop_thread'?'You stopped this supplier':a.kind==='resume_thread'?'You resumed this supplier':'You changed '+(LIMNAME[a.body.key]||a.body.key.replace(/_/g,' '))+' to '+(a.body.value??'no limit');
    return el('div',{class:'sysline'+(a.result_ok===false?' flag':'')},what+' · '+(res||'applying…'))})]:[el('div',{class:'empty'},'Pick a supplier above.')]));
  $('#stopthread').textContent=stoppedSel()?'Resume this supplier':'Stop this supplier';$('#stopthread').className='btn '+(stoppedSel()?'secondary':'danger');
- const box=$('#chat').parentElement;box.scrollTop=box.scrollHeight}
+ workStrip();const box=$('#chat').parentElement;box.scrollTop=box.scrollHeight}
+// FH22: while the agent works on a reply, the thread lists each SIE step as its call returns (from the session's
+// own usage log, via /api/console/session `working`), under a quiet progress line. Only finished steps are listed.
+const STEPW={read:{voice:'Listened to the voice note',photo:'Read the photo',pdf:'Read the PDF'},intent:'Understood the reply',extract:'Took out price and terms',match:'Matched the item to your catalogue',guard:'Checked our reply before sending'};
+const NOWW={reading:'Reading their reply',deciding:'Deciding in code, inside your limits',drafting:'Writing our reply',sending:'Sending'};
+const isoT=(t)=>new Date(String(t||'').replace(/([+-]\d\d)(\d\d)$/,'$1:$2'));
+function workRow(w){const secs=Math.max(0,Math.round((Date.now()-isoT(w.started))/1000));
+ return el('div',{class:'work',role:'status','aria-live':'polite'},el('div',{class:'wh'},el('span',{class:'dot live'}),'Working on '+SUPN(w.supplier_id)+'’s reply',isFinite(secs)?el('span',{class:'small muted num'},secs+' s'):null),
+  w.steps.length?el('ul',{},...w.steps.map(st=>{const lab=st.step==='read'?STEPW.read[w.kind]||'Read the file':STEPW[st.step]||st.step;
+   return el('li',{},el('span',{class:'ok'},'✓'),el('span',{},el('b',{},lab),el('span',{class:'m'},' · '+st.models.join(' + '))),el('span',{class:'num'},st.cached&&st.step==='read'?'already read':st.seconds.toFixed(1)+' s'))})):null,
+  el('div',{class:'bar','aria-hidden':'true'}),el('div',{class:'now'},(NOWW[w.phase]||'Working')+'…'))}
+function workStrip(){document.querySelectorAll('.workrow').forEach(e=>e.remove());const ws=(SESSION&&SESSION.working)||[];if(!ws.length||!VIEW||!$('#chat'))return;
+ const box=$('#chat').parentElement,atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+ const here=(w)=>w.supplier_id===SEL&&(!VIEW.basket||!w.thread_id||w.thread_id===SELT),also=ws.some(here)?'Also working on ':'Working on ';
+ for(const w of ws){if(here(w)){const r=workRow(w);r.classList.add('workrow');$('#chat').append(r)}
+  else $('#chat').append(el('button',{class:'sysline workrow',type:'button',style:'cursor:pointer;border:0',onclick:()=>{SEL=w.supplier_id;SELT=w.thread_id||SELT;LASTV='';poll()}},el('span',{class:'dot live'}),' '+also+SUPN(w.supplier_id)+'’s reply · show'))}
+ if(atEnd)box.scrollTop=box.scrollHeight}
 function offer(r,best,status,flagged){const l=r.landed||{};let[tone,w]=tstate(status,r.supplier_id,r.item);if(!l.complete&&!['held','declined','asked'].includes(status)){tone='saffron';w='? Quote incomplete'}const ask=VIEW.story&&VIEW.story.asked[r.supplier_id];
  const pick=()=>{SEL=r.supplier_id;SELT=r.thread_id;render(VIEW,OPENQS)};
  return el('div',{class:'offer'+(best?' best':'')+(isSel(r)?' sel':''),role:'button',tabindex:'0','aria-label':'Conversation with '+SUPN(r.supplier_id),onclick:pick,onkeydown:(e)=>{if(e.key==='Enter')pick()}},

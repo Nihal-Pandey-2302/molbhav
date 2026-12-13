@@ -81,4 +81,11 @@ textarea.input{resize:vertical}.input:focus{outline:none;border-color:var(--gree
 .toast{position:fixed;left:50%;bottom:var(--s5);transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:var(--r2);box-shadow:var(--e2);font-weight:600;z-index:50;animation:arrive var(--d) var(--ease)}
 .drawer{background:var(--surface);border-left:1px solid var(--line);overflow:auto}
 .zoom{position:fixed;inset:0;background:rgba(22,25,29,.82);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out}.zoom img{max-width:94vw;max-height:94vh;border-radius:var(--r1)}
+/* FH22: a reply being worked on. Only steps that finished (their SIE call is logged) are listed; the bar is the wait */
+.work{align-self:flex-start;max-width:min(560px,94%);background:var(--surface);border:1px dashed var(--line-2);border-radius:var(--r2);padding:10px 14px;font-size:var(--t-xs);color:var(--ink-2);animation:arrive var(--d) var(--ease)}
+.work .wh{display:flex;align-items:center;gap:var(--s2);font-weight:600;color:var(--ink);font-size:var(--t-s)}
+.work ul{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:4px}.work li{display:grid;grid-template-columns:18px 1fr auto;column-gap:6px}.work li .ok{color:var(--green);font-weight:700}
+.work li b{color:var(--ink);font-weight:600}.work li .m{color:var(--ink-3)}.work .wh .num{margin-left:auto}
+.work .bar{height:3px;border-radius:2px;margin-top:8px;background:linear-gradient(90deg,var(--sunk) 0,var(--indigo) 50%,var(--sunk) 100%);background-size:200% 100%;animation:shimmer 1.6s linear infinite}
+.work .now{margin-top:4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
