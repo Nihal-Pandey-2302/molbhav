@@ -228,7 +228,13 @@ def fill_missing(lines: list[dict], msg: InboundMessage, catalogue: list[Item] |
     `msg` must already be read (msg.text). Returns (lines, filled) with filled = [{field, value, raw_item}]
     so the inspector can show what the rules added. The frontier reader sometimes drops a unit or freight
     the text states ("58 रुपई किलो", "freight समाविष्ट"); this restores it deterministically."""
-    ruled = [q for q in extract_quotes(msg, catalogue) if q.rate is not None and not q.spans.get("_fuzzy")]
+    # a rate read from letters-for-digits on a photo ("SS,400" = 55,400) is flagged _fuzzy for confirmation, but it still pairs
+    # with the reader's line by value, and its unit, GST and freight words are as good as any: only voice fuzziness is skipped
+    ruled = [
+        q
+        for q in extract_quotes(msg, catalogue)
+        if q.rate is not None and (not q.spans.get("_fuzzy") or msg.kind == "photo")
+    ]
     filled: list[dict] = []
     for ln in lines:
         rate = ln.get("rate")

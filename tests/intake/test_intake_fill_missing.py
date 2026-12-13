@@ -82,3 +82,18 @@ def test_devanagari_rate_with_slash_dash_is_66700_per_tonne():
 
     q = extract_quotes(msg("रेट ६६७०० /- टन GST अलग", "hi"), CAT)[0]
     assert (q.rate, q.rate_unit) == (66700.0, "tonne")
+
+
+def test_photo_slip_with_confusable_rate_still_fills_unit_gst_freight():
+    import json
+
+    from molbhav.contracts import InboundMessage, Item, from_json
+    from molbhav.intake.cascade import fill_missing
+
+    c = json.load(open("world/catalogue.json"))
+    cat = [from_json(Item, json.dumps(i)) for i in (c["items"] if isinstance(c, dict) else c)]
+    txt = "Shree Ganesh Steel\nTMT 12mm Fe500D\nSS,400 / ton\nGST 18% extra\nfreight extra\n(Hadapsar site)"
+    m = InboundMessage("L15", "t", "S01", "2026-12-13T10:00:00", "photo", text=txt, lang="en")
+    out, filled = fill_missing([{"raw_item": "TMT 12mm Fe500D", "rate": 55400, "rate_unit": None, "gst_included": None, "gst_rate": None, "freight": None}], m, cat)
+    assert (out[0]["rate_unit"], out[0]["gst_included"], out[0]["gst_rate"], out[0]["freight"]) == ("tonne", False, 0.18, "extra_actual")
+    assert {f["field"] for f in filled} >= {"rate_unit", "gst_included", "freight"}
