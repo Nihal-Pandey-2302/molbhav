@@ -226,6 +226,22 @@ def _sie_usage(a) -> int:
     return 1 if bad else 0
 
 
+def _latency_run(a) -> int:
+    from molbhav.eval import latency
+
+    argv = [x for x in a.run_args if x != "--"]
+    return latency.run_probed(["run", *argv], latency.argv_run_id(argv))
+
+
+def _latency(a) -> int:
+    from molbhav.eval import latency, run
+
+    md = latency.report(a.run_id)
+    (run.RESULTS / a.run_id / "LATENCY.md").write_text(md)
+    print(md)
+    return 0
+
+
 def register(sub) -> None:
     p = sub.add_parser("eval", help="benchmark runs, scoring and spend")
     s = p.add_subparsers(dest="eval_cmd", required=True)
@@ -290,6 +306,14 @@ def register(sub) -> None:
         "(no re-judging; written only if nothing else changes)",
     )
     su.set_defaults(func=_sie_usage)
+    lr = s.add_parser("latency-run", help="run `molbhav run ...` with the claude -p calls timed")
+    lr.add_argument(
+        "run_args", nargs=__import__("argparse").REMAINDER, help="arguments of `molbhav run`"
+    )
+    lr.set_defaults(func=_latency_run)
+    lt = s.add_parser("latency", help="phase table of a probed run")
+    lt.add_argument("run_id")
+    lt.set_defaults(func=_latency)
     sc = s.add_parser("score", help="regenerate SUMMARY.md for a run id")
     sc.add_argument("run_id")
     sc.set_defaults(func=_score)

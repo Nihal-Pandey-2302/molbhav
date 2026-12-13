@@ -51,3 +51,22 @@ def test_usage_object(tmp_path):
 
     usd = spend.usage_record("r", "claude-sonnet-5-5", U(), ledger=led)
     assert usd == pytest.approx((1000 * 2 + 100 * 10 + 5000 * 0.1) / 1e6)
+
+
+def test_live_sessions_count_against_the_cap_without_touching_the_main_ledger(
+    tmp_path, monkeypatch
+):
+    main = tmp_path / "bench-spend.jsonl"
+    live = tmp_path / "live"
+    (live / "sess1").mkdir(parents=True)
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(live))
+    monkeypatch.setattr(spend, "LEDGER", main)
+    spend.record("measured", "claude-opus-5-5", 10_000_000, 0, ledger=main)  # $40
+    spend.record(
+        "live1", "claude-opus-5-5", 5_000_000, 1_000_000, ledger=live / "sess1" / "spend.jsonl"
+    )  # $20+$20
+    assert spend.total(stream="llm") == 80.0
+    assert main.read_text().count("\n") == 1  # live spend never written to the committed file
+    assert spend.alerts() == [60.0]
+    with pytest.raises(spend.BudgetExceeded):
+        spend.check_run(1, 101.0)

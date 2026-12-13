@@ -71,15 +71,42 @@ def cost_usd(
     return (tokens_in * ri + tokens_out * ro + cache_read * rr + cache_write * rw) / 1_000_000
 
 
+def live_root() -> Path:
+    """Where live sessions keep their files, outside the repo (coord decision 2026-12-13)."""
+    return Path(os.environ.get("MOLBHAV_LIVE_DIR") or Path.home() / ".cache" / "molbhav" / "live")
+
+
+def ledgers() -> list[Path]:
+    """Every ledger that counts against the cap: the committed measured-runs ledger plus one
+    `spend.jsonl` per live session. A live worker records to its own folder by setting
+    MOLBHAV_SPEND_LEDGER=<live root>/<run_id>/spend.jsonl, so no committed file is dirtied, and the
+    running total still sees it."""
+    out = [LEDGER]
+    root = live_root()
+    if root.is_dir():
+        out += sorted(p for p in root.glob("*/spend.jsonl") if p != LEDGER)
+    return out
+
+
 def entries(ledger: Path | None = None) -> list[dict]:
-    p = ledger or LEDGER
-    if not p.exists():
-        return []
-    return [json.loads(x) for x in p.read_text().splitlines() if x.strip()]
+    """One ledger if given, else all of `ledgers()`."""
+    rows: list[dict] = []
+    for p in [ledger] if ledger else ledgers():
+        if p.exists():
+            rows += [json.loads(x) for x in p.read_text().splitlines() if x.strip()]
+    return rows
 
 
 def total(ledger: Path | None = None, stream: str | None = None) -> float:
     return sum(e["usd"] for e in entries(ledger) if stream is None or e["stream"] == stream)
+
+
+ALERTS_USD = (60.0, 120.0)  # tell the coordinator when the API total passes these
+
+
+def alerts(ledger: Path | None = None) -> list[float]:
+    t = total(ledger, "llm")
+    return [a for a in ALERTS_USD if t >= a]
 
 
 def _append(line: dict, ledger: Path | None) -> None:
