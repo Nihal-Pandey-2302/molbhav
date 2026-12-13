@@ -80,6 +80,9 @@ class ServerMemoryError(RuntimeError):
     """The model cannot fit in the SIE container even when it is empty."""
 
 
+DEADLINE_MODELS = ("BAAI/bge-m3", "fastino/gliner2-large-v1")  # light, and resident in the local container
+
+
 class RestartThrash(ServerMemoryError):
     """The container was restarted less than RESTART_MIN_GAP_S ago and `model` needs room again: a second
     restart would unload what the last one loaded. The caller uses Serverless for this model if it has an
@@ -594,6 +597,24 @@ class Sie:
         # live mode: a local model that is not loaded is stood in for by Serverless instead of waiting for a load
         return sl.live_mode() and model in sl.LIVE_STANDIN and not is_resident(model)
 
+    def _remote_call(self, op: str, model: str, remote_model: str, args: tuple, kw: dict):
+        """The Serverless call. A light model that is also resident locally (bge-m3, GLiNER2) gets a deadline
+        (MOLBHAV_SERVERLESS_DEADLINE_S, default 8 s, 0 = off): past it the call is served locally instead. d2's basket run saw
+        25-33 s medians on Serverless while the same models answered in 1 s locally and in other processes."""
+        limit = float(os.environ.get("MOLBHAV_SERVERLESS_DEADLINE_S", "8"))
+        if not limit or model not in DEADLINE_MODELS or not is_resident(model):
+            return getattr(self._remote, op)(remote_model, *args, **kw)
+        import concurrent.futures as cf
+
+        ex = cf.ThreadPoolExecutor(1)
+        fut = ex.submit(getattr(self._remote, op), remote_model, *args, **kw)
+        try:
+            return fut.result(timeout=limit)
+        except cf.TimeoutError:
+            raise TimeoutError(f"Serverless {remote_model} took more than {limit:g}s; served locally") from None
+        finally:
+            ex.shutdown(wait=False)
+
     def _do(self, op: str, model: str, *args, **kw):
         """Run one SDK call: on Serverless when routed (no local lock or memory admission, metered,
         recorded in the spend ledger), else on the local container under the lock. A failed
@@ -602,7 +623,7 @@ class Sie:
         if self._remote_ok(model):
             remote_model = sl.route().get(model) or sl.LIVE_STANDIN[model]
             try:
-                res = getattr(self._remote, op)(remote_model, *args, **kw)
+                res = self._remote_call(op, model, remote_model, args, kw)
                 credits = _credits(res)
                 sl.record(os.environ.get("MOLBHAV_RUN_ID") or "dev", remote_model, sl.usd(credits))
                 self._served.info = {"serverless": True, "model": remote_model}
