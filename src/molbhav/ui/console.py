@@ -522,8 +522,8 @@ def sie_feed(run_id: str, run_dir: Path | None = None, limit: int = 60) -> dict:
                 lambda r: {"ts": r.get("ts"), "kind": r.get("call"), "model": r.get("model"), "step": r.get("call"),
                            "latency_s": r.get("latency_s"), "serverless": bool(r.get("serverless")),
                            "cached": bool(r.get("cached")), "served_model": r.get("model")})
-            feed = [shape(r) | {"call": r.get("call")} for r in rows][-limit:]
-            summary = _usage_summary(rows)
+            feed = [_cascade_row(r, shape(r) | {"call": r.get("call")}) for r in rows][-limit:]
+            summary = _usage_summary([r for r in rows if r.get("model") != "cascade"])
             return {"source": _short(p), "calls": len(rows), "feed": list(reversed(feed)), "summary": summary,
                     "frontier": frontier_use(p.parent)}
     return {"source": None, "calls": 0, "feed": []}
@@ -556,6 +556,23 @@ def frontier_use(folder: Path) -> dict:
         out["calls"] += 1
         out["tokens"] += int(r.get("tokens_in") or 0) + int(r.get("tokens_out") or 0)
     return out
+
+
+def _cascade_row(rec: dict, row: dict) -> dict:
+    """The cascade is not a model: its log row wraps one read. Name the step for what it is and show the model that
+    answered (`reader`: Gemma on SIE, or the frontier model when Gemma's read was doubted). Its own calls are logged
+    apart, so the by-model summary leaves the wrapper out."""
+    if rec.get("model") != "cascade":
+        return row
+    reader = str(rec.get("reader") or "")
+    if reader.startswith("frontier"):
+        return row | {"step": "Extract: Gemma first", "served_model": "frontier model", "serverless": False,
+                      "where": "escalated", "cascade": True}
+    model, _, via = reader.partition(" via ")
+    if model and "/" not in model and model.lower().startswith("gemma"):
+        model = "google/" + model  # the reader writes the bare name; the console names models by their full id
+    return row | {"step": "Extract: Gemma first", "served_model": model or "google/gemma-4-31B-it",
+                  "serverless": "Serverless" in via, "cascade": True}
 
 
 def _usage_summary(rows: list[dict]) -> list[dict]:

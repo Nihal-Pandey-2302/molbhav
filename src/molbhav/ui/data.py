@@ -382,6 +382,13 @@ def per_message(audit: list[dict]) -> dict:
     return out
 
 
+def landed_words(per: float | None, unit: str, line: dict) -> str:
+    """'₹66,375 a tonne delivered' only when the landed price holds everything; a lower bound (freight at actual, amount
+    not known) says so instead of 'delivered'."""
+    lb = bool(line.get("lower_bound")) or any("lower bound" in str(t) for t in line.get("trail") or [])
+    return f"{inr(per)} a {unit} + freight at actual" if lb else f"{inr(per)} a {unit} delivered"
+
+
 def inr(x: float | None) -> str:
     """Rupees in Indian grouping, whole rupees: 122658 -> ₹1,22,658."""
     if x is None:
@@ -433,7 +440,7 @@ def story(v: dict, req: dict, buyer: dict, catalogue: list[dict], run_dir: Path 
         ln = (po.get("lines") or [{}])[0]
         per = ln.get("landed_per_unit")
         unit = ln.get("unit") or request["unit"] or "unit"
-        why = f"{inr(per)} a {unit} delivered"
+        why = landed_words(per, unit, ln)
         if per is not None and target is not None:
             diff = round(float(target) - float(per))
             why += (f", {inr(diff)} under your target of {inr(target)}" if diff > 0 else
@@ -618,7 +625,7 @@ def basket_view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list
         lines = []
         for ln in po.get("lines") or []:
             per, sk = ln.get("landed_per_unit"), ln.get("sku")
-            w = f"{names.get(sk, sk)}: {inr(per)} a {ln.get('unit') or 'unit'} delivered"
+            w = f"{names.get(sk, sk)}: {landed_words(per, ln.get('unit') or 'unit', ln)}"
             tg = target.get(sk)
             if per is not None and tg is not None:
                 d = round(float(tg) - float(per))

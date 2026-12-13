@@ -148,7 +148,7 @@ def main() -> int:
         time.sleep(1.5)
         ev(con, "document.querySelector('#parsebtn').click()")
         wait(lambda: ev(con, "!!document.querySelector('#f-qty').value"), 45)
-        beat("SIE reads it into item, quantity, site and date. The owner checks it and the suppliers")
+        beat("SIE reads it into item, quantity, site and date; the owner checks it and picks the suppliers")
         note("parsed", ev(con, "JSON.stringify({item:document.querySelector('#f-item').value,qty:document.querySelector('#f-qty').value,need:document.querySelector('#f-need').value,site:document.querySelector('#f-site').value,conf:document.querySelector('#f-conf').textContent,qs:document.querySelector('#questions').textContent})"))
         time.sleep(3)
         me = ev(con, "(()=>{const s=document.querySelector('.sup.on select');s.value='human';s.dispatchEvent(new Event('change'));return s.dataset.id})()")

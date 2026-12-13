@@ -41,3 +41,12 @@ def test_captions_come_from_events_with_numbers_from_the_records(tmp_path):
     assert all(caps[i][1] <= caps[i + 1][0] + 1e-9 for i in range(len(caps) - 1)), caps  # one at a time
     s = V.srt(caps)
     assert s.startswith("1\n00:00:02,000 --> ") and "\n\n2\n" in s
+
+
+def test_close_short_captions_merge_and_each_stays_long_enough_to_read():
+    beats = [(100.0, "The supplier sends a voice note in Hindi"), (101.5, "Agent asks Sharma instead of guessing"),
+             (130.0, "Nothing is ordered until the owner approves")]
+    caps = V.captions([], {}, beats, 90.0)
+    assert [c[2] for c in caps] == ["The supplier sends a voice note in Hindi. Agent asks Sharma instead of guessing",
+                                    "Nothing is ordered until the owner approves"]
+    assert all(b - a >= V.READ_S - 1e-6 for a, b, _ in caps) and V.READ_S >= 4.5

@@ -26,7 +26,8 @@ KIND = {"text": "by text", "voice": "with a voice note", "photo": "with a photo 
         "document": "with a PDF quotation"}
 LANG = {"hinglish": "Hinglish", "hi": "Hindi", "mr": "Marathi", "en": "English"}
 HOLD_S = 6.0  # longest a caption stays up when nothing replaces it
-READ_S = 3.2  # shortest time on screen, so it can be read
+READ_S = 4.5  # shortest time on screen, so it can be read
+MERGE_S, MERGE_LEN = 3.0, 140  # captions this close together, and short enough for two lines, become one
 LATE_S = 8.0  # a minor caption that would show this late is dropped; the key ones are always shown
 
 
@@ -106,12 +107,19 @@ def captions(evs: list[dict], names: dict, beats: list[tuple[float, str]], t0: f
             last_in[sid] = (e["t"], len(items))
         items.append((e["t"], s))
     items.sort()
+    merged: list[tuple[float, str]] = []
+    for t, s in items:
+        if merged and t - merged[-1][0] <= MERGE_S and len(merged[-1][1]) + len(s) + 2 <= MERGE_LEN and s != merged[-1][1]:
+            merged[-1] = (merged[-1][0], f"{merged[-1][1].rstrip('.')}. {s}")
+        else:
+            merged.append((t, s))
+    items = merged
     out: list[tuple[float, float, str]] = []
     for t, s in items:
         if out and out[-1][2] == s:
             continue
         start = max(0.0, t - t0, out[-1][1] if out else 0.0)
-        if start - (t - t0) > LATE_S and not s.startswith(KEY):
+        if start - (t - t0) > LATE_S and not s.startswith(KEY) and not any(k in s for k in KEY[2:]):
             continue
         out.append((start, start + READ_S, s))
     for i in range(len(out) - 1):  # stay up until the next one, up to HOLD_S

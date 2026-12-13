@@ -58,7 +58,7 @@ main{flex:1;min-height:0}.screen{display:none}.screen.on{display:block}
 .offer .formula{margin-top:var(--s2);font-size:var(--t-xs);color:var(--green-ink);font-weight:600}
 .threadhead{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
 .threadbox{background:#EFEADF;border:1px solid var(--line);border-radius:var(--r2);padding:var(--s4);min-height:240px}
-.needs .q{font-size:var(--t-m);font-weight:600}.needs .acts{display:flex;gap:var(--s2);margin-left:auto;flex-wrap:wrap}
+.needs .q{font-size:var(--t-m);font-weight:600}.needs .acts{display:flex;gap:var(--s2);margin-left:auto;flex-wrap:wrap}.needs .acts.even{flex-direction:column;flex-wrap:nowrap;flex-shrink:0}.needs .acts.even .btn{white-space:nowrap;width:100%}
 .po{display:grid;grid-template-columns:auto 1fr auto;gap:var(--s2) var(--s5);align-items:center;width:100%}
 .po .facts{display:flex;flex-direction:column;gap:2px}.po .why{grid-column:1/-1;font-size:var(--t-s);color:var(--ink-2)}
 .feed{display:flex;flex-direction:column;height:100%}.feed header{padding:var(--s4);border-bottom:1px solid var(--line)}
@@ -93,7 +93,7 @@ button.sie{border:0;cursor:pointer;font-family:inherit}button.sie:hover{box-shad
 .setgrid .help{font-size:var(--t-xs);color:var(--ink-2);margin-top:var(--s1)}
 @media (max-width:1100px){.req{grid-template-columns:1fr}.neg{grid-template-columns:1fr;height:auto}.drawer.feed{border-left:0;border-top:1px solid var(--line)}}
 @media (max-width:700px){.appbar{height:auto;flex-wrap:wrap;gap:0 var(--s3);padding:var(--s2) var(--s3) 0}.brand{width:100%;padding:var(--s1) 0}.tabs{display:none}#navsel{display:inline-block;width:auto;min-height:40px;margin:var(--s2) 0}
- .appbar .state{display:none}.wrap,.negmain{padding:var(--s3)}.po{grid-template-columns:1fr}.po .acts{margin-left:0}.po .acts .btn{flex:1}.banner{flex-wrap:wrap}.needs .acts{margin-left:0}
+ .appbar .state{display:none}.wrap,.negmain{padding:var(--s3)}.po{grid-template-columns:1fr}.po .acts{margin-left:0}.po .acts .btn{flex:1}.banner{flex-wrap:wrap}.needs .acts{margin-left:0}.needs .acts.even{width:100%}.needs .acts.even .btn{white-space:normal}
  .statusline .meters{margin-left:0}.runpick{width:100%;display:flex;flex-wrap:wrap;gap:var(--s2)}.runpick select{flex:1 1 100%;order:-1}.runpick .btn{white-space:nowrap;flex:1}.bubble{max-width:92%}.limits,.setgrid{grid-template-columns:1fr}.money.hero{font-size:var(--t-xl)}
  .bicon{display:none}.bubble .sie,.bubble .badge{white-space:normal;max-width:100%;text-align:left}#ownerform{flex-wrap:wrap}#ownerform .input{flex:1 1 100%}#ownerform .btn{flex:1}
  body.haspo{padding-bottom:96px}}
@@ -347,20 +347,23 @@ const PHASEW={approval:'Waiting for your approval',reading:'Reading a file',deci
 function titleLine(live,s){const r=VIEW&&VIEW.story&&VIEW.story.request;const words=r&&(r.items||[]).length?[r.items.map(i=>(i.qty??'')+' '+(i.unit||'')+' '+i.item).join(' + '),r.site,r.need_by?'by '+day(r.need_by):null].filter(Boolean).join(' · '):r&&r.item?[(r.qty!=null?r.qty+' '+r.unit+(r.qty>1&&r.unit==='tonne'?'s':''):null),r.item,r.site,r.need_by?'by '+day(r.need_by):null].filter(Boolean).join(' · '):(live?'Negotiation':RUN);
  $('#negstate').replaceChildren(words)}
 const qopts=(q)=>Array.isArray(q.options)?q.options:[];const qfacts=(q)=>(!Array.isArray(q.options)&&q.options&&q.options.facts)||null;
-function qText(q){const hf=qfacts(q);if(q.kind==='confirm_rate'&&hf&&hf.amount!=null)return SUPN(hf.supplier_id)+' quoted '+rup(hf.amount)+' a '+(hf.unit||'unit')+(hf.landed_per_unit!=null?' ('+rup(hf.landed_per_unit)+' a '+((SESSION&&SESSION.request&&SESSION.request.unit)||'unit')+' delivered)':'')+'. Is that the rate you expected?';if(q.kind==='hold_decision'&&hf)return SUPN(hf.supplier_id)+': '+String(hf.reason||q.text||'').replace(/:\s*owner decides$/,'').replace(/\b(S\d{2})\b/g,(id)=>SUPN(id))+'. Nothing more goes to them until you choose.';
- if(q.kind==='switch_offer'&&hf&&hf.current&&hf.cheaper){const u=hf.cheaper.unit||(SESSION&&SESSION.request&&SESSION.request.unit)||'unit';return 'A cheaper offer just arrived from '+SWN(hf.cheaper)+': '+rup(hf.cheaper.landed_per_unit)+' a '+u+' delivered'+(hf.saving_per_unit!=null?', '+rup(hf.saving_per_unit)+' a '+u+' less':'')+'. Your order to '+SWN(hf.current)+' ('+rup(hf.current.landed_per_unit)+' a '+u+', '+rup(hf.current.total)+' in all) is still waiting for you. Keep it, or switch to the cheaper one?'}
+function qText(q){const hf=qfacts(q);if(q.kind==='confirm_rate'&&hf&&hf.amount!=null)return SUPN(hf.supplier_id)+' quoted '+rup(hf.amount)+' a '+(hf.unit||'unit')+(hf.landed_per_unit!=null?' ('+rup(hf.landed_per_unit)+' a '+((SESSION&&SESSION.request&&SESSION.request.unit)||'unit')+(hf.lower_bound?' + freight at actual)':' delivered)'):'')+'. Is that the rate you expected?';if(q.kind==='hold_decision'&&hf)return SUPN(hf.supplier_id)+': '+String(hf.reason||q.text||'').replace(/:\s*owner decides$/,'').replace(/\b(S\d{2})\b/g,(id)=>SUPN(id))+'. Nothing more goes to them until you choose.';
+ if(q.kind==='switch_offer'&&hf&&hf.current&&hf.cheaper){const u=hf.cheaper.unit||(SESSION&&SESSION.request&&SESSION.request.unit)||'unit';const lbCur=hf.current.lower_bound!=null?!!hf.current.lower_bound:((VIEW&&VIEW.inbox||[]).find(i=>i.kind==='po'&&i.po&&i.po.po_id===hf.current.po_id)||{po:{lines:[]}}).po.lines.some(x=>x.lower_bound);
+  const DLV=(lb)=>lb?' + freight at actual':' delivered';
+  return 'A cheaper offer just arrived from '+SWN(hf.cheaper)+': '+rup(hf.cheaper.landed_per_unit)+' a '+u+DLV(!!hf.cheaper.lower_bound)+(hf.saving_per_unit!=null?', '+rup(hf.saving_per_unit)+' a '+u+' less':'')+'. Your order to '+SWN(hf.current)+' ('+rup(hf.current.landed_per_unit)+' a '+u+(lbCur?' + freight at actual':'')+', '+rup(hf.current.total)+(lbCur?' + freight':'')+' in all) is still waiting for you. Keep it, or switch to the cheaper one?'}
  const f=qopts(q).find(o=>o&&typeof o==='object'&&o.supplier_id)||q.fields||null;
- if(f&&q.kind==='confirm_rate'&&f.amount!=null)return SUPN(f.supplier_id)+' quoted '+rup(f.amount)+' a '+(f.unit||'unit')+(f.landed!=null?' ('+rup(f.landed)+' delivered)':'')+'. Is that the rate you expected?';
+ if(f&&q.kind==='confirm_rate'&&f.amount!=null)return SUPN(f.supplier_id)+' quoted '+rup(f.amount)+' a '+(f.unit||'unit')+(f.landed!=null?' ('+rup(f.landed)+(f.lower_bound?' + freight at actual)':' delivered)'):'')+'. Is that the rate you expected?';
  if(f&&f.text)return f.text;return String(q.text||'').replace(/\b(S\d{2})\b/g,(id)=>SUPN(id))}
+const EVEN={switch_offer:1};  // choices the code must not lean on: equal buttons
 const SWN=(x)=>x.supplier_id?SUPN(x.supplier_id):(x.supplier||'');
-const QLABEL=(q,hf,id)=>q.kind==='switch_offer'&&hf.current&&hf.cheaper?(id==='keep'?'Keep the order with '+SWN(hf.current):id==='switch'?'Switch to '+SWN(hf.cheaper):id):id;
+const QLABEL=(q,hf,id)=>q.kind==='switch_offer'&&hf.current&&hf.cheaper?(id==='keep'?'Keep '+SWN(hf.current):id==='switch'?'Switch to '+SWN(hf.cheaper):id):id;
 // after the owner chose: what happened, in words (the answer is the owner's; the rest follows from the agent's rule)
 function qDone(q){const hf=qfacts(q);if(q.kind!=='switch_offer'||!hf||!hf.current||!hf.cheaper)return null;
  const sw=String(q.answer)==='switch';return el('div',{class:'banner info',role:'status'},sw?'⇄ ':'✓ ',el('div',{},el('b',{},sw?'You switched to '+SWN(hf.cheaper)+'. ':'You kept the order with '+SWN(hf.current)+'. '),
   sw?'The order to '+SWN(hf.current)+' was withdrawn before approval, so nothing was sent to them. An order to '+SWN(hf.cheaper)+' was raised instead.':'The cheaper offer from '+SWN(hf.cheaper)+' ('+rup(hf.cheaper.landed_per_unit)+' a '+(hf.cheaper.unit||'unit')+') was not taken.'))}
-function qBanner(q){const hf=qfacts(q);const opts=hf&&(hf.choices||[]).length?hf.choices.map(c=>typeof c==='string'?{id:c}:c).map(c=>({id:c.id,label:c.label||QLABEL(q,hf,c.id)})):q.kind==='confirm_rate'?[{id:'yes',label:'Yes, that\'s right'},{id:'no',label:'No, ask them again'}]:qopts(q).filter(o=>typeof o==='string').map(o=>({id:o,label:o}));
+function qBanner(q){const hf=qfacts(q);const opts=hf&&(hf.choices||[]).length?hf.choices.map(c=>typeof c==='string'?{id:c}:c).map(c=>({id:c.id,label:(q.kind==='switch_offer'&&QLABEL(q,hf,c.id)!==c.id?QLABEL(q,hf,c.id):c.label||QLABEL(q,hf,c.id))})):q.kind==='confirm_rate'?[{id:'yes',label:'Yes, that\'s right'},{id:'no',label:'No, ask them again'}]:qopts(q).filter(o=>typeof o==='string').map(o=>({id:o,label:o}));
  return el('div',{class:'banner needs'},el('span',{class:'bicon',style:'font-size:24px'},'!'),el('div',{},el('div',{class:'eyebrow'},'Molbhav needs you'),el('div',{class:'q'},qText(q))),
-  el('div',{class:'acts'},...(opts.length?opts:[{id:'OK',label:'OK'}]).map((o,i)=>el('button',{class:'btn '+(i?'secondary':'primary'),onclick:async()=>{await api('/api/console/answer',{run:RUN,id:q.id,answer:o.id});toast('Answer sent: '+o.label);poll()}},o.label))))}
+  el('div',{class:'acts'+(EVEN[q.kind]?' even':'')},...(opts.length?opts:[{id:'OK',label:'OK'}]).map((o,i)=>el('button',{class:'btn '+(EVEN[q.kind]||i?'secondary':'primary'),onclick:async()=>{await api('/api/console/answer',{run:RUN,id:q.id,answer:o.id});toast('Answer sent: '+o.label);poll()}},o.label))))}
 const dead=()=>!!(SESSION&&SESSION.status==='error');
 function render(v,openQs){OPENQS=openQs;
  // needs you: an owner question, or a purchase order waiting for approval
@@ -552,7 +555,7 @@ function READBY(m){const r=m.read_by;if(!r)return '?';const q=READREQ[r]||r;cons
 async function sie(){const f=await api('/api/console/sie?run='+encodeURIComponent(RUN));SIEF=f;
  if(f.calls){$('#siesrc').replaceChildren(f.calls+' calls in this session, newest first. ',el('button',{class:'btn quiet',style:'min-height:auto;padding:2px 4px',onclick:()=>summaryPanel(f)},'Summary →'));
   (f.summary||[]).length&&$('#siesrc').append(el('div',{class:'sumlist'},...f.summary.slice(0,5).map(x=>el('div',{},el('b',{},MODELN(x.model)),el('div',{class:'small muted num'},x.calls+' calls · '+(x.serverless?(x.serverless===x.calls?'Serverless':x.serverless+' on Serverless'):'local')+(x.median_s!=null?' · '+Number(x.median_s).toFixed(1)+' s median':''))))));
-  $('#sielist').replaceChildren(...f.feed.map(x=>sieRow(null,cap(x.step||x.call||'call'),MODELN(x.served_model||x.model),x.serverless?'Serverless':'Local',x.cached?'cache':(x.latency_s!=null?Number(x.latency_s).toFixed(1)+' s':''))));return}
+  $('#sielist').replaceChildren(...f.feed.map(x=>sieRow(null,cap(x.step||x.call||'call'),MODELN(x.served_model||x.model),x.where==='escalated'?'escalated':x.serverless?'Serverless':'Local',x.cached?'cache':(x.latency_s!=null?Number(x.latency_s).toFixed(1)+' s':''))));return}
  if(!VIEW)return;const rows=[];
  for(const t of VIEW.threads)for(const m of t.messages){const who=SUPN(t.supplier_id);
   if(m.direction==='in'){if(m.read_by&&MODEL[m.read_by])rows.push([m.ts,sieRow(m,'Read the '+({voice:'voice note',photo:'photo',pdf:'PDF'}[m.kind]||m.kind)+' from '+who,MODEL[m.read_by],'Local','')]);
