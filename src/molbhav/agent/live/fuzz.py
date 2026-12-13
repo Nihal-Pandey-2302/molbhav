@@ -123,7 +123,10 @@ def main(cases_file: Path, out: Path, limit: int | None = None, cats: str | None
     if plan is None and (settings or {}).get("engine", "real") in ("real", "all-sie"):
         from molbhav.agent.live.worker import live_env
 
-        live_env("fuzz")
+        try:
+            live_env("fuzz")
+        except Exception as exc:  # noqa: BLE001  # a failed warm-up is not a reason to skip the run
+            print(f"warm-up failed ({type(exc).__name__}): continuing", flush=True)
     plan = plan or planmod.build(request(settings), {**planmod.merge_settings(settings),
                                                      "engine": (settings or {}).get("engine", "real")},
                                  "fuzz")
