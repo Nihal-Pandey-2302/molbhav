@@ -80,19 +80,52 @@ class ServerMemoryError(RuntimeError):
     """The model cannot fit in the SIE container even when it is empty."""
 
 
+class RestartThrash(ServerMemoryError):
+    """The container was restarted less than RESTART_MIN_GAP_S ago and `model` needs room again: a second
+    restart would unload what the last one loaded. The caller uses Serverless for this model if it has an
+    equivalent, otherwise `_make_room` waits out the gap."""
+
+
+RESTART_MIN_GAP_S = float(os.environ.get("SIE_RESTART_MIN_GAP_S", "600"))
+RESTART_STAMP = LOCK_PATH.parent / "last-restart"
+
+
+def _since_restart() -> float:
+    """Seconds since this project last restarted the container to make room (any process), or inf."""
+    try:
+        return time.time() - float(RESTART_STAMP.read_text())
+    except (OSError, ValueError):
+        return float("inf")
+
+
 def is_heavy(model: str) -> bool:
     return model.startswith(HEAVY_PREFIXES)
 
 
+_resident_seen: dict[str, float] = {}
+RESIDENT_TTL_S = float(os.environ.get("SIE_RESIDENT_TTL_S", "30"))
+
+
 def is_resident(model: str) -> bool:
-    """Is `model` loaded in the server right now? Asked of the server itself (11 ms): another
+    """Is `model` loaded in the server right now? Asked of the server itself (11 ms when idle): another
     process may have restarted it, or its idle evictor may have unloaded the model, so no process
-    can know this from its own history. Unreachable server: not resident (the safe answer)."""
+    can know this from its own history. Unreachable server: not resident (the safe answer).
+    Live mode: a "loaded" answer is trusted for RESIDENT_TTL_S and a question gets 1 s, not 3. A busy
+    container (a PaddleOCR load, a restart) answers this GET slowly, and a live turn was seen waiting 7 s
+    on two of them; a model evicted inside the window fails its call and `_retry` handles it."""
+    live = sl.live_mode()
+    if live and time.time() - _resident_seen.get(model, -1e9) < RESIDENT_TTL_S:
+        return True
     try:
-        r = httpx.get(f"{base_url()}/v1/models/{model}", timeout=3)
-        return r.status_code == 200 and bool(r.json().get("loaded"))
+        r = httpx.get(f"{base_url()}/v1/models/{model}", timeout=1 if live else 3)
+        ok = r.status_code == 200 and bool(r.json().get("loaded"))
     except (httpx.HTTPError, ValueError, OSError):
         return False
+    if ok:
+        _resident_seen[model] = time.time()
+    else:
+        _resident_seen.pop(model, None)
+    return ok
 
 
 def need_bytes(model: str) -> float:
@@ -286,13 +319,31 @@ def _wait_for_live_sessions() -> None:
         book.checkpoint()
 
 
+def _serverless_equivalent(model: str) -> bool:
+    return sl.enabled() and sl.budget_ok() and (model in sl.route() or model in sl.LIVE_STANDIN)
+
+
 def _make_room(model: str) -> None:
     """Called with the lock held exclusively: if `model` does not fit, unload everything; if it
     still does not fit on an empty server, refuse."""
     if fits(model):
         return
     _wait_for_live_sessions()
+    gap = RESTART_MIN_GAP_S - _since_restart()
+    if gap > 0:
+        remote = _serverless_equivalent(model)
+        print(
+            f"[sie] {model} needs room but the container restarted {RESTART_MIN_GAP_S - gap:.0f}s ago: "
+            + ("using Serverless for it" if remote else f"waiting {gap:.0f}s instead of a second restart"),
+            flush=True,
+        )
+        if remote:
+            raise RestartThrash(f"{model}: restart refused ({gap:.0f}s left of the {RESTART_MIN_GAP_S:.0f}s gap)")
+        time.sleep(gap)
     restart_server()
+    with contextlib.suppress(OSError):
+        RESTART_STAMP.parent.mkdir(parents=True, exist_ok=True)
+        RESTART_STAMP.write_text(str(time.time()))
     if not fits(model):
         mem = server_memory()
         free = f"{(mem[1] - mem[0]) / GB:.1f} GB free after a restart" if mem else "no room"
@@ -560,11 +611,20 @@ class Sie:
                 fallback = f"{type(e).__name__}: {e}"[:160]
         _lockinfo.load = False
         t_lock = time.time()
-        with sie_lock(model):
-            lock_wait = time.time() - t_lock  # waiting for other jobs, loading, memory admission
-            t_call = time.time()
-            res = self._retry(getattr(self._c, op), model, *args, **kw)
-            model_s = time.time() - t_call
+        try:
+            with sie_lock(model):
+                lock_wait = time.time() - t_lock  # waiting for other jobs, loading, memory admission
+                t_call = time.time()
+                res = self._retry(getattr(self._c, op), model, *args, **kw)
+                model_s = time.time() - t_call
+        except RestartThrash as e:
+            if self._remote is None:
+                raise
+            remote_model = sl.route().get(model) or sl.LIVE_STANDIN[model]
+            res = getattr(self._remote, op)(remote_model, *args, **kw)
+            sl.record(os.environ.get("MOLBHAV_RUN_ID") or "dev", remote_model, sl.usd(_credits(res)))
+            self._served.info = {"serverless": True, "model": remote_model, "fallback": f"RestartThrash: {e}"[:160]}
+            return res
         info = {"serverless": False, "lock_wait_s": round(lock_wait, 3), "model_s": round(model_s, 3),
                 "load": bool(getattr(_lockinfo, "load", False))}  # fmt: skip
         if fallback:

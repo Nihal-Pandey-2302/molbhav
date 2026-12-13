@@ -10,6 +10,7 @@ def _no_real_server(monkeypatch, tmp_path):
     client.REAL_RESTART = getattr(client, "REAL_RESTART", client.restart_server)
     monkeypatch.setattr(client, "restart_server", lambda *a, **k: pytest.fail("unexpected restart"))
     monkeypatch.setattr(client, "LOCK_PATH", tmp_path / "lock")
+    monkeypatch.setattr(client, "RESTART_STAMP", tmp_path / "last-restart")  # never the real restart clock
     monkeypatch.setattr(client, "_watchdog_started", True)  # no background thread in tests
     monkeypatch.setattr(client, "is_resident", lambda model: True)  # tests choose when it is not
 
