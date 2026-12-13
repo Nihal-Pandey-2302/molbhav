@@ -43,7 +43,9 @@ def run(limit: int | None = None, out: Path = OUT) -> Path:
     from molbhav.intake.cascade import cascade
     from molbhav.sie.book import book, checkpoint
 
-    items = ex.load_labels()[:limit] if limit else ex.load_labels()
+    # only inputs with labelled lines carry scoreable cells (the line-less ones are 93 of the first 104)
+    labelled = [i for i in ex.load_labels() if i.lines]
+    items = labelled[:limit] if limit else labelled
     out.mkdir(parents=True, exist_ok=True)
     rp = out / "results.jsonl"
     done = (
