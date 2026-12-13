@@ -586,6 +586,10 @@ class Supplier:
         last_buyer = next((_text_of(m) for m in reversed(thread) if _role_of(m) == "buyer"), "")
         self._buyer_nums = set(_price_numbers(last_buyer))
         self.last_outcome = st.outcome
+        if st.outcome == "walk" and os.environ.get("MOLBHAV_SIM_WALK_DELAY_S"):  # test mode: the walk arrives late (while an order waits)
+            import time
+
+            time.sleep(float(os.environ["MOLBHAV_SIM_WALK_DELAY_S"]))
         text = None if st.outcome == "walk" else self._llm_text(f, thread)  # a walk is the fixed short message
         self.last_source = "model"
         if text is not None and self._valid(text, f):

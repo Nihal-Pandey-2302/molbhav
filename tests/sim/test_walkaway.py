@@ -98,3 +98,18 @@ def test_only_named_supplier_walks(monkeypatch):
     other = mk("chatty", supplier_id="S01")
     assert run(mine, [FLOOR - 100] * 4)[0].index("walk") == 2
     assert "walk" not in run(other, [FLOOR - 100] * 4)[0]
+
+
+def test_walk_delay_test_mode(monkeypatch):
+    import time
+
+    monkeypatch.setenv("MOLBHAV_SIM_WALKAWAY", "1")
+    monkeypatch.setenv("MOLBHAV_SIM_WALK_DELAY_S", "0.3")
+    s = mk("firm")
+    thread = [{"role": "buyer", "text": "rate please"}]
+    for o in (FLOOR - 100, FLOOR - 100, FLOOR - 100):
+        m = s.reply(thread)
+        thread += [{"role": "supplier", "text": m.text}, {"role": "buyer", "text": f"our offer is {o}"}]
+    t0 = time.time()
+    s.reply(thread)
+    assert s.last_outcome == "walk" and time.time() - t0 >= 0.3

@@ -165,6 +165,8 @@ def main() -> None:
     p.add_argument("--engine", default="real")
     p.add_argument("--port", type=int, default=8791)
     p.add_argument("--repeat", type=int, default=1)
+    p.add_argument("--s02", action="store_true", help="scenario B: the simulated S02 walks while S01's order waits (MOLBHAV_SIM_WALKAWAY=only:S02)")
+    p.add_argument("--s01-rate", type=int, default=57000)
     p.add_argument("--two", action="store_true", help="a second supplier (a scripted sim) is still negotiating")
     p.add_argument("--answer", default="none", help="answer to the walk_last_price question: accept | leave | none")
     a = p.parse_args()
@@ -176,11 +178,111 @@ def main() -> None:
     rows = []
     try:
         for i in range(a.repeat):
+            if a.s02:
+                rows.append(one_s02(api, live, a.engine, a.s01_rate, a.answer))
+                continue
             rows.append(one(api, live, a.engine, ["en", "hinglish"][i % 2], answer=a.answer, two=a.two))
     finally:
         proc.terminate()
     (out / "result.json").write_text(json.dumps(rows, indent=2, ensure_ascii=False))
     print(json.dumps([{k: r.get(k) for k in ("run_id", "engine", "lang", "ok", "checks", "error")} for r in rows], indent=1))
+
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Scenario B (after agent's double-buy fix): a SIMULATED supplier (S02) walks while the scripted human supplier's (S01) order waits.
+#   run with MOLBHAV_SIM_WALKAWAY=only:S02 MOLBHAV_SIM_WALK_DELAY_S=45 (the walk must arrive after S01's order is raised). `s01_rate` decides whether S02's last price is cheaper than the waiting order:
+#   57,000 ex-GST makes S01's order dearer than S02's last price (a cheaper walked price -> keep/switch question);
+#   52,000 makes it cheaper (not cheaper -> a notice only).
+def _count(api: Api, run: str, sid: str) -> int:
+    return len([m for m in thread_msgs(api, run, sid) if m["dir"] == "agent"])
+
+
+def one_s02(api: Api, live: Path, engine: str, s01_rate: int, answer: str) -> dict:
+    sid, other = "S01", "S02"
+    req = {"text": "2 tonne 12 mm TMT Fe500D by Friday", "item": {"sku": "TMT-12-FE500D", "name": "12 mm TMT Fe500D"}, "qty": 2,
+           "unit": "tonne", "need_by": "2026-12-24", "site": None, "suppliers": {sid: "human", other: "sim"},
+           "settings": {"approve": "ask", "approval_timeout_s": 900, "engine": engine, "sim": "scripted", "sim_mix": 0.0}}
+    run = api.call("POST", "/api/console/start", req).get("run_id")
+    out: dict = {"run_id": run, "engine": engine, "s01_rate": s01_rate, "answer": answer, "checks": {}}
+    if not run:
+        return out | {"error": "did not start"}
+    say = f"Sir 12 mm TMT Fe500D Rs {s01_rate:,} per tonne + 18% GST, delivery to site free, payment on delivery."
+    hold = f"Okay sir, my rate is Rs {s01_rate:,} per tonne + 18% GST, delivery to site free, payment on delivery. Please confirm."
+    if not _wait(lambda: _count(api, run, sid) > 0, 120):
+        return out | {"error": "no enquiry"}
+    api.call("POST", "/api/supplier/say", {"run": run, "supplier": sid, "text": say})
+
+    def events(kind=None):
+        c = _db(live, run)
+        try:
+            return [(r["kind"], r["supplier_id"], json.loads(r["body"] or "{}"), r["ref"])
+                    for r in c.execute("select kind, supplier_id, body, ref from events order by id") if kind in (None, r["kind"])]
+        finally:
+            c.close()
+
+    seen = 1
+    for _ in range(6):  # S01 holds its rate until the agent asks the owner
+        if any(k == "approval_needed" and s == sid for k, s, _, _ in events()):
+            break
+        _wait(lambda seen=seen: _count(api, run, sid) > seen or any(k == "approval_needed" and s == sid for k, s, _, _ in events()), 120)
+        if _count(api, run, sid) > seen:
+            seen = _count(api, run, sid)
+            api.call("POST", "/api/supplier/say", {"run": run, "supplier": sid, "text": hold})
+    po1 = next((ref for k, s, _, ref in events() if k == "approval_needed" and s == sid), None)
+    if not po1:
+        api.call("POST", "/api/console/stop", {"run": run})
+        return out | {"error": "no order for S01 was raised"}
+    out["po_s01"] = po1
+    n_s02_before = None
+
+    def walked():
+        return any(k == "supplier_walked" and s == other for k, s, _, _ in events())
+    if not _wait(walked, 180):
+        api.call("POST", "/api/console/stop", {"run": run})
+        return out | {"error": "S02 did not walk (sim never reached its limit): mode only:S02 needed"}
+    time.sleep(6)
+    ev = events()
+    n_s02_before = _count(api, run, other)
+    q = [(b.get("kind"), b) for k, s, b, _ in ev if k == "owner_question" and s == other]
+    notice = [b for k, s, b, ref in ev if k == "notice" and s == other and ref == "walked_not_cheaper"]
+    s01_withdrawn = any(k == "decision" and b.get("action") == "po_withdrawn" and ref == po1 for k, _, b, ref in ev)
+    out["owner_questions_for_walked"] = [k for k, _ in q]
+    out["checks"]["s01_order_not_withdrawn_by_the_walk"] = not s01_withdrawn
+    if s01_rate >= 56000:  # S02's last price is the cheaper one
+        out["checks"]["cheaper_walked_asks_keep_or_switch"] = [k for k, _ in q] == ["switch_offer"] and bool(q[0][1].get("facts", {}).get("cheaper", {}).get("walked"))
+        out["checks"]["no_second_order_before_the_answer"] = len([1 for k, s, _, _ in ev if k == "approval_needed"]) == 1
+    else:
+        out["checks"]["not_cheaper_is_told_only"] = bool(notice) and not q
+        out["checks"]["no_second_order"] = len([1 for k, s, _, _ in ev if k == "approval_needed"]) == 1
+    if answer != "none" and q:
+        c = _db(live, run)
+        qid = c.execute("select id from owner_questions order by id limit 1").fetchone()["id"]
+        c.close()
+        api.call("POST", "/api/console/answer", {"run": run, "id": qid, "answer": answer})
+        time.sleep(10)
+        ev = events()
+        approvals = [(s, ref) for k, s, _, ref in ev if k == "approval_needed"]
+        if answer == "switch":
+            new = [ref for s, ref in approvals if s == other]
+            out["checks"]["switch_raises_order_for_walked"] = bool(new)
+            out["checks"]["switch_withdraws_s01_order"] = any(k == "decision" and b.get("action") == "po_withdrawn" and ref == po1 for k, _, b, ref in ev)
+            n_before = _count(api, run, other)
+            if new:
+                api.call("POST", "/api/decide", {"run": run, "ref": new[-1], "kind": "po", "decision": "approve"})
+                time.sleep(8)
+                out["checks"]["acceptance_to_walked_only_on_approval"] = (_count(api, run, other) == n_before + 1) and n_before == n_s02_before
+        else:  # keep
+            out["checks"]["keep_changes_nothing"] = len(approvals) == 1 and not any(
+                k == "decision" and b.get("action") == "po_withdrawn" for k, _, b, _ in ev)
+            n1 = _count(api, run, sid)
+            api.call("POST", "/api/decide", {"run": run, "ref": po1, "kind": "po", "decision": "approve"})
+            time.sleep(8)
+            out["checks"]["approve_sends_s01_acceptance"] = _count(api, run, sid) == n1 + 1
+            out["checks"]["nothing_sent_to_walked_after_walk"] = _count(api, run, other) == n_s02_before
+    out["ok"] = all(out["checks"].values())
+    api.call("POST", "/api/console/stop", {"run": run})
+    return out
 
 
 if __name__ == "__main__":
