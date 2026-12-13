@@ -439,6 +439,7 @@ class LiveSession:
                  "landed_per_unit": lc.total if lc and lc.complete else None,
                  "currency": "INR", "field": "rate", "rule": rule, "thread_id": d.thread_id}
         qid = self.store.ask_owner("confirm_rate", d.reason, {"facts": facts})
+        self.hold_questions[qid] = {"thread": d.thread_id, "sid": th.supplier_id, "kind": "confirm_rate"}
         self.store.emit("owner_question", d.thread_id, th.supplier_id, str(qid),
                         {"id": qid, "text": d.reason, "kind": "confirm_rate", "facts": facts})
 
@@ -510,6 +511,10 @@ class LiveSession:
                 continue
             self.hold_questions.pop(qid)
             tid = info["thread"]
+            if info.get("kind") == "confirm_rate":
+                if str(ans).lower().startswith("no"):  # "No, ask them again": the rate stays out of pricing
+                    self._ask_rate_again(tid)
+                continue
             if str(ans).startswith("drop"):
                 self._submit(self._apply_owner_action, {"id": 0, "kind": "stop_thread",
                                                         "supplier_id": info["sid"], "body": {}})
@@ -521,6 +526,25 @@ class LiveSession:
                         th.status = "asked"
                         self.told.discard(("q", tid))
                         self.told.discard((tid, "waiting_owner"))
+
+    def _ask_rate_again(self, tid: str) -> None:
+        """The owner says the rate we read is wrong: ask that supplier for it in writing, and keep the line
+        out of pricing (rate_unconfirmed stays set) until they answer."""
+        from molbhav.negotiate.engine import _ask_written
+
+        with self.lock:
+            th = self.state.threads.get(tid)
+            if th is None or th.quote is None or self.thread_blocked(tid):
+                return
+            th.rate_unconfirmed = True
+            th.asked.pop("written", None)
+            th.status = "asked"
+            self.pending.pop(tid, None)
+            self.state, d, outs = _ask_written(self.state, th, self.svc, ["rate"], ["rate_unconfirmed"],
+                                               [th.quote.quote_line_id])
+            self.store.add_decision(d)
+            self.store.emit("decision", d.thread_id, th.supplier_id, "", asdict(d))
+            self.deliver(outs)
 
     def _load_memory(self) -> None:
         """FA14: what the owner's history says about each supplier, as events the console shows

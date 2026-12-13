@@ -513,6 +513,25 @@ def test_the_rate_question_names_what_the_supplier_wrote_not_our_counter(tmp_pat
     assert q["body"]["facts"]["amount"] == 58.0 and q["body"]["facts"]["quote_line_id"] == "r2-S01-q1"
 
 
+def test_answering_no_to_the_rate_question_asks_the_supplier_again_in_writing(tmp_path):
+    from molbhav.contracts import Decision, InboundMessage, QuoteLine
+
+    s = _bare_session(tmp_path, "r7")
+    tid = "r7-S01"
+    th = s.state.threads[tid]
+    th.quote = QuoteLine("r7-S01-q1", "S01", "TMT 12", "TMT-12-FE500D", rate=58.0, rate_unit="kg")
+    th.status = "deal_ready"
+    s._rate_question(Decision(tid, "ask", "rate unconfirmed", ["rate_unconfirmed"], []),
+                     InboundMessage("m", tid, "S01", "t", "text"))
+    qid = next(iter(s.hold_questions))
+    s.store.db.execute("update owner_questions set answer=? where id=?", ("no", qid))
+    s.store.db.commit()
+    s._hold_answers()
+    ev = s.store.events_since(0)
+    assert [e for e in ev if e["kind"] == "message_out" and e["thread_id"] == tid]
+    assert th.status != "deal_ready" and th.rate_unconfirmed and tid not in s.pending
+
+
 def test_an_instruction_gets_the_fixed_reply_even_with_the_screen_off(tmp_path):
     """Rehearsal 3 #4: no quote, no acceptance, one polite line."""
     from molbhav.contracts import InboundMessage

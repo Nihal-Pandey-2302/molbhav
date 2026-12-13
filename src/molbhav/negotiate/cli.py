@@ -58,6 +58,17 @@ LIVE_ENV = {"MOLBHAV_SIE_MODE": "live", "MOLBHAV_INTENT_MODEL": "serverless-chat
             "MOLBHAV_GUARD_MODEL": "serverless-chat", "MOLBHAV_PDF_OCR": "on"}
 
 
+def parse_settings(items) -> dict:
+    """`--setting price_band=on` (repeatable): a measured yes/no, a number or a word."""
+    out: dict = {}
+    for kv in items or []:
+        k, _, v = kv.partition("=")
+        low = v.strip().lower()
+        out[k.strip()] = (True if low in ("on", "true", "yes") else False if low in ("off", "false", "no")
+                          else int(low) if low.lstrip("-").isdigit() else v.strip())
+    return out
+
+
 def resolve_named(args) -> dict | None:
     """`--config live|all-sie`: set what a live session sets, run as `full` underneath, and return
     the resolved config (env and settings) for summary.json. None for the measured configs."""
@@ -71,11 +82,7 @@ def resolve_named(args) -> dict | None:
                 "cascade": bool(getattr(args, "cascade", False)),
                 "max_messages_thread": 8, "max_messages_run": 30, "run_s": 900, "turn_s": 20,
                 "engine": "all-sie" if args.config == "all-sie" else "real"}
-    for kv in getattr(args, "setting", None) or []:  # --setting price_band=on (repeatable): a measured yes/no
-        k, _, v = kv.partition("=")
-        low = v.strip().lower()
-        settings[k.strip()] = (True if low in ("on", "true", "yes") else False if low in ("off", "false", "no")
-                               else int(low) if low.lstrip("-").isdigit() else v.strip())
+    settings.update(parse_settings(getattr(args, "setting", None)))
     named = args.config
     args.config = "full"  # the engine path underneath is the measured one
     args.sie, args.drafter = "real", "llm"
@@ -164,7 +171,8 @@ def run(args) -> int:
     r = run_scenario(sid, world, req, sims, intake, matcher, drafter, out, run_id, args.config,
                      args.approve, guard=guard, owner_message=owner_msg,
                      approval_timeout_s=args.approval_timeout, step_fn=step_fn,
-                     read_only=read_only, settings=(resolved or {}).get("settings"))
+                     read_only=read_only,
+                     settings=(resolved or {}).get("settings") or parse_settings(args.setting) or None)
     tin = tout = 0
     for part in (drafter, intake):
         tin += getattr(part, "tokens_in", 0)
