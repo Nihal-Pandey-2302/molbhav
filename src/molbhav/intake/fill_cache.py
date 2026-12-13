@@ -57,7 +57,10 @@ def hinted_languages(path: Path, suppliers: dict[str, str]) -> set[str]:
     for name in ("labels.json",):
         f = scen / name
         if f.exists():
-            for lab in json.loads(f.read_text()):
+            raw = json.loads(f.read_text())
+            # world's labels.json is a list of dicts; eval's dry-run one is a dict keyed by file name
+            labs = [{"file": k, **v} for k, v in raw.items() if isinstance(v, dict)] if isinstance(raw, dict) else raw
+            for lab in labs:
                 if lab.get("file") == path.name or lab.get("msg_id") == path.stem:
                     langs.add(lab.get("lang", ""))
                     if lab.get("supplier_id") in suppliers:

@@ -33,3 +33,16 @@ def test_holdout_labels_are_never_read(tmp_path):
     (d.parent / "labels.json").write_text("not json: reading this would raise")
     assert hinted_languages(d / "hx-000-S02.ogg", SUPPLIERS) == {"mr"}
     assert hinted_languages(d / "hx-000.ogg", SUPPLIERS) == set()
+
+
+def test_hinted_languages_reads_a_labels_dict_keyed_by_file(tmp_path):
+    import json
+
+    from molbhav.intake.fill_cache import hinted_languages
+
+    scen = tmp_path / "scenarios" / "DRY"
+    (scen / "inputs").mkdir(parents=True)
+    f = scen / "inputs" / "voice_mr.wav"
+    f.write_bytes(b"x")
+    (scen / "labels.json").write_text(json.dumps({"voice_mr.wav": {"kind": "voice", "lang": "mr", "supplier_id": "S01"}}))
+    assert "mr" in hinted_languages(f, {"S01": "hi"})
