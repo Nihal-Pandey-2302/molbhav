@@ -104,10 +104,12 @@ Times are UTC from the session. The steps partly run in parallel, so they add up
 Two caveats for reading these against the 4-6 s turns of the load runs:
 - The read itself was cached (0.02-0.04 s), because the same files had been read in earlier rehearsals.
   A fresh photo or voice note on the day adds the OCR or speech-to-text time on top.
-- Intent, extraction and matching each took 5-10 s here, against about 1 s on an idle box. This run
-  (21:48 IST) fell in the same window as the slow Serverless bursts seen in the basket run that evening,
-  with another heavy job loading the laptop. That is why the runbook starts the burst warm-up at least
-  5 minutes early and keeps other jobs off the laptop during the slot.
+- Intent, extraction and matching each took 5-10 s per turn. The session's own SIE log
+  (`sie_usage.jsonl`) shows where SIE time went: GLiNER2 on Serverless had a median of 5.8 s per call
+  (11 calls, max 9.9 s), against 0.9 s for Gemma 4 31B (25 calls), 1.5 s for bge-m3 (12 calls) and
+  1.8 s for the local reranker (11 calls). Extraction also includes the frontier model's pass. Start
+  the warm-up (with its burst) at least 5 minutes before the slot, and keep other heavy jobs off the
+  laptop during it.
 
 What this means for the 7-minute slot: the live part (Start to approval) took about 2.5 minutes when
 driven without talking, against the 3:30 the slot gives it (1:00-4:30). Spoken explanation fills the
