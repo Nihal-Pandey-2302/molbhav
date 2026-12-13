@@ -16,6 +16,7 @@ from molbhav.contracts import (
     RunResult,
 )
 from molbhav.ledger import landed_cost
+from molbhav.negotiate import timing
 from molbhav.negotiate.engine import Services, all_terminal, step
 from molbhav.negotiate.state import Event, Requirement, State
 from molbhav.store import Store
@@ -56,6 +57,7 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
     transcript = (out_dir / "transcript.jsonl").open("a")
     queue: list = []
     first_logged: set = set()
+    turn_timings: list[dict] = []
     pending: dict[str, object] = {}  # thread_id -> accept message waiting for the owner
 
     def audit(tool, args, digest="", policy="allow", reason="", actor="agent"):
@@ -113,7 +115,9 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
                 sid, _s = pressure()[0]
                 o, tid = None, next(t.thread_id for t in state.threads.values()
                                     if t.supplier_id == sid)
+            timing.begin_turn()
             human = store.take_human_inbound(tid)
+            t_wait = time.perf_counter()
             if human:  # a judge is playing this supplier: the simulator stays silent
                 m = InboundMessage(f"{tid}-h{turns}", tid, sid,
                                    human[0]["ts"] or _now(), "text", raw_text=human[0]["text"],
@@ -126,20 +130,28 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
                 m = sims[o.supplier_id].reply(o, _now())
                 if m is None:
                     continue
+            if not human:
+                timing.add("wait_supplier", time.perf_counter() - t_wait)
             th_ = state.threads.get(m.thread_id)
             if hasattr(intake, "negotiating") and th_ is not None:
                 # sie's intent model reads a reply as a counter once we have asked for less
                 intake.negotiating = bool(th_.counters or th_.offer)
             try:
                 m = intake.read(m)
-                lines = [] if read_only else intake.extract(m)
+                if read_only:
+                    lines = []
+                else:
+                    with timing.timed("extract"):
+                        lines = intake.extract(m)
             except Exception as exc:  # noqa: BLE001  # an unreadable input is asked about, not fatal
                 audit("intake_failed", {"msg_id": m.msg_id, "kind": m.kind}, f"{type(exc).__name__}: "
                       f"{exc}"[:300], "deny", "could not read the message; asking the supplier")
                 lines = []
             for ln in lines:
                 if ln.sku is None:
-                    mr = matcher.match(ln.raw_item or (m.text or m.raw_text or ""), world.catalogue)
+                    with timing.timed("match"):
+                        mr = matcher.match(ln.raw_item or (m.text or m.raw_text or ""),
+                                           world.catalogue)
                     ln.sku, ln.match_score, ln.match_margin = mr.sku, mr.score, mr.margin
                 store.add_quote_line(ln, m.thread_id)
             log_in(m)
@@ -156,7 +168,8 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
                     {"dir": "quote", **asdict(ln), "msg_id": m.msg_id,
                      "landed_per_unit": lc.total if lc and lc.complete else None,
                      "landed_missing": lc.missing if lc else ["sku"]}, ensure_ascii=False) + "\n")
-            state, d, outs = step_fn(state, Event("reply", m, lines), svc)
+            with timing.exclusive("decide"):
+                state, d, outs = step_fn(state, Event("reply", m, lines), svc)
             for t in state.threads.values():  # the supplier's first complete (merged) quote
                 if t.first_total is not None and t.supplier_id not in first_logged:
                     first_logged.add(t.supplier_id)
@@ -167,6 +180,11 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
             audit("decision", {"thread": d.thread_id, "action": d.action, "rules": d.rules,
                                "quote_lines": d.quote_line_ids}, d.reason,
                   "allow" if d.action not in ("hold", "decline") else "deny", d.reason)
+            tm = timing.end_turn()
+            turn_timings.append(tm)
+            audit("timings", {"thread": d.thread_id, "msg_id": m.msg_id, "kind": m.kind, **tm},
+                  f"turn {sum(v for k, v in tm.items() if k != 'wait_supplier'):.2f}s "
+                  f"(waiting for the supplier {tm.get('wait_supplier', 0):.2f}s)")
             res.rounds += 1
             res.asks += d.action == "ask"
             res.holds += d.action == "hold"
@@ -204,6 +222,7 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
     store.save_state(state.to_dict())
     store.export_audit_jsonl(out_dir / "audit.jsonl")
     run_d = asdict(res)
+    run_d["timings"] = timing.summarize(turn_timings)
     run_d.update(code_commit=_git("rev-parse", "HEAD"),
                  code_dirty=bool(_git("status", "--porcelain", "--", "src", "tests")))
     (out_dir / "run.json").write_text(json.dumps(run_d, indent=2, sort_keys=True))

@@ -31,9 +31,14 @@ class SieIntake:
     def read(self, m: InboundMessage) -> InboundMessage:
         from molbhav.intake import read
         from molbhav.intake.intent import tag
+        from molbhav.negotiate.timing import timed
 
-        m = read(m, self.client, lang_hint=self.lang_hints.get(m.supplier_id))
-        return tag(m, self.client, negotiating=self.negotiating) if m.intent is None else m
+        with timed("read"):
+            m = read(m, self.client, lang_hint=self.lang_hints.get(m.supplier_id))
+        if m.intent is not None:
+            return m
+        with timed("intent"):
+            return tag(m, self.client, negotiating=self.negotiating)
 
     def extract(self, m: InboundMessage) -> list[QuoteLine]:
         from molbhav.intake.extract import extract

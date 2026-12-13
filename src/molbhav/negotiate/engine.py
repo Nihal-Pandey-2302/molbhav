@@ -32,6 +32,7 @@ from molbhav.ledger import landed_cost, rate_for_landed
 from molbhav.negotiate.claims import check
 from molbhav.negotiate.draft import Drafter
 from molbhav.negotiate.state import TERMINAL, Event, Offer, State, Thread
+from molbhav.negotiate.timing import timed
 from molbhav.policy.rules import (
     IMPLAUSIBLE_ABOVE,
     IMPLAUSIBLE_BELOW,
@@ -92,7 +93,8 @@ def _out(state: State, th: Thread, purpose: str, facts: dict,
     for attempt in range(1, MAX_REDRAFTS + 1):
         f = dict(facts, attempt=attempt, **({"fix": fix} if fix else {}))
         try:
-            text, claims = svc.drafter.draft(purpose, th.lang, f)  # type: ignore[arg-type]
+            with timed("draft"):
+                text, claims = svc.drafter.draft(purpose, th.lang, f)  # type: ignore[arg-type]
         except (ValueError, KeyError, TypeError) as exc:  # unparseable model output: redraft
             state.blocked.append({"step": state.step, "thread": th.thread_id, "attempt": attempt,
                                   "text": "", "failures": [f"draft unusable: {exc}"]})
@@ -103,11 +105,13 @@ def _out(state: State, th: Thread, purpose: str, facts: dict,
             supplier_id=th.supplier_id, lang=th.lang, text=text,  # type: ignore[arg-type]
             purpose=purpose,  # type: ignore[arg-type]
             claims=[c.__dict__ for c in claims], needs_approval=purpose == "accept")
-        rep = check(msg, th, state, svc.world)
+        with timed("claim_check"):
+            rep = check(msg, th, state, svc.world)
         msg.claim_check_ok = rep.ok
         failures = list(rep.failures)
         if rep.ok and svc.guard is not None:
-            model, verdict, score = svc.guard(text, th.lang)
+            with timed("guard"):
+                model, verdict, score = svc.guard(text, th.lang)
             msg.guard_model, msg.guard_verdict, msg.guard_score = model, verdict, score  # type: ignore[assignment]
             if verdict != "pass":
                 failures.append(f"guard model {model} blocked the message (score {score:.2f})")
