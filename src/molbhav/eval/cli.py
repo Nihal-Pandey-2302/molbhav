@@ -368,6 +368,15 @@ def _fa36_heldback(a) -> int:
     return 0
 
 
+def _holdout2_final(a) -> int:
+    from molbhav.eval import holdout2_final
+
+    arms = dict(x.split("=", 1) for x in a.arms)
+    reps = {k: int(v) for k, v in (x.split("=") for x in a.reps.split(","))} if a.reps else {}
+    print(holdout2_final.run(arms, reps, Path(a.out), Path(a.root), a.dry))
+    return 0
+
+
 def _ask_measure(a) -> int:
     from molbhav.eval import ask_measure
 
@@ -527,6 +536,16 @@ def register(sub) -> None:
     am.add_argument("--limit", type=int)
     am.add_argument("--set", choices=["first", "final", "last"], default="first")
     am.set_defaults(func=_ask_measure)
+    hf = s.add_parser(
+        "holdout2-final",
+        help="FE15: infra gate, recompute score, verdict SUMMARY for holdout2 arms",
+    )
+    hf.add_argument("--arms", nargs="+", required=True, help="name=<run id prefix>")
+    hf.add_argument("--reps", default="", help="name=N,name=N")
+    hf.add_argument("--out", required=True)
+    hf.add_argument("--root", default="bench/results")
+    hf.add_argument("--dry", action="store_true")
+    hf.set_defaults(func=_holdout2_final)
     fh = s.add_parser(
         "fa36-heldback", help="25 held-back supplier replies through agent's FA36 runner"
     )

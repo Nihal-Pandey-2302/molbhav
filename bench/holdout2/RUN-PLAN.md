@@ -3,6 +3,7 @@
 Status: prepared 2026-12-14, not started. Freeze 2 = Thu 2026-12-17 21:00 IST. Nothing here tunes against holdout2; nobody but eval reads `bench/holdout2/_hidden_expected/`.
 
 ## Before the first run
+0. Fill the read cache (booked SIE read pass, `python -m molbhav.intake.fill_cache`) for every holdout2 photo, voice and PDF input, including the language-hinted voice keys, and confirm `eval infra-scan` shows no ReadCacheMiss on a short probe run. Pinned runs read in strict mode: an input not in the cache is never read, the supplier is asked to resend, and the run measures that instead of the system. (FE15 dry run, 2026-12-14: 28 of 30 scenarios of every hold-out-1 live run and all 3 pilot scenarios hit this.)
 1. Pin one commit: the freeze-2 SHA (`git rev-parse --short HEAD` at freeze). Every arm runs from that worktree (`eval h2-run --sha <sha>`), so all arms see the same code and simulator (including world's fac1002 and 2d58826 changes and the FW31 terms check).
 2. Regenerate the affected holdout2 scenarios with the same seed (`holdout2_seed_sha256` in SEED-SHA.txt) after world's FW18 alias hi/mr tagging has landed, before any measured run. Record which scenario ids changed and why in this file.
 3. Check: `free -g` at least 12 GB available; at most 2 concurrent jobs; `nice -n 10`; spend total plus this plan's estimate below the cap; `bench/spend.jsonl` and `MOLBHAV_SPEND_EXTRA` ledgers loaded. `full` reads locally and needs one booked SIE read pass (`coord/SIE-BOOKING.md`); `live` and `all-sie` read through Serverless.
@@ -41,3 +42,6 @@ Before a run is scored or counted, `eval infra-scan` must show no `cascade_error
 ## Output paths (ship's freeze2.py reads these)
 - holdout2 verdict: `bench/results/holdout2-final/SUMMARY.md` (written by a script from the recompute scores of the runs; per-run score files beside it).
 - cascade rerun on the final config: `bench/results/cascade-eval-final-<date>/SUMMARY.md` (stored predictions, reported on both the raw and the effective gst_rate form; `<date>` is the run date, YYYY-MM-DD).
+
+## Pipeline (mechanical, FE15)
+`eval h2-run ...` per arm -> `eval holdout2-final --arms live=h2-final-live all-sie=h2-final-all-sie full=h2-final-full baseline=h2-final-baseline --reps live=3,all-sie=3,full=2,baseline=2 --out bench/results/holdout2-final`. The command runs the infra gate (incl. cascade_error and ReadCacheMiss), refuses to score runs with a hit (listed for rerun), recomputes with `eval score`, and writes the verdict table and the paired comparisons. Dry run: `bench/results/holdout2-final-DRY/` (hold-out 1 v1/v2 runs; its title says DRY RUN, not a result).
