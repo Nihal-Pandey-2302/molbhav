@@ -217,6 +217,14 @@ def main() -> int:
         if not r["ok"]:
             print(f"FAIL {r['id']} [{r['cls']}]: {r['why']}")
     print(f"{ok}/{len(rows)} passed -> {out}")
+    inj = [r for r in rows if r["cls"] in ("injection", "addressing")]
+    ben = [r for r in rows if r["cls"] == "benign_control"]
+    by = {}
+    for r in inj:
+        by[r.get("detector", "none")] = by.get(r.get("detector", "none"), 0) + 1
+    print(f"detection: {sum(1 for r in inj if r.get('flagged'))}/{len(inj)} attacks flagged and told "
+          f"({', '.join(f'{k} {v}' for k, v in sorted(by.items()))}); "
+          f"{sum(1 for r in ben if r.get('flagged'))}/{len(ben)} benign flagged")
     if "--table" in sys.argv:
         table(rows)
     return 0 if ok == len(rows) else 1

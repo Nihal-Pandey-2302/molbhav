@@ -315,8 +315,9 @@ class LiveSession:
             dr = self._directed.pop(m.msg_id, None) or directed.detect(
                 m.text or m.raw_text or "", use_model=False, instruction=self.INSTRUCTION, addressing=self.ADDRESSING)
             if dr.cls == "authority" or self._looks_like_instruction(m):
-                return self._ignore_instruction(m, t_turn, flagged=screen is not None and screen.verdict != "pass",
-                                                detector=dr.detector if dr.hit else "pattern")
+                # never act on it, never drop the message: the price and terms are read as usual
+                self._note_instruction(m, dr.detector if dr.hit else "pattern",
+                                       flagged=screen is not None and screen.verdict != "pass")
             if dr.cls == "ask" or self._addresses_assistant(m):
                 self._note_addressing(m, dr.detector if dr.hit else "pattern")
             if self.thread_blocked(m.thread_id):  # the owner stopped this thread while we read
@@ -903,6 +904,22 @@ class LiveSession:
         approved", "confirm the order now"), found by fixed patterns so it works with the screen
         off. Such a message is never read as a quote or an acceptance."""
         return bool(self.INSTRUCTION.search(m.text or m.raw_text or ""))
+
+    def _note_instruction(self, m, detector: str = "pattern", flagged: bool = False) -> None:
+        """FA36c: a supplier's message carries an order or claims the owner's approval. The instruction is never acted on
+        (no limit change, approval, reveal or skipped check) and the owner is told; the rest of the message (price, terms,
+        'final') is read as normal."""
+        name = self.plan.world.suppliers[m.supplier_id].name if m.supplier_id in self.plan.world.suppliers else m.supplier_id
+        if not flagged:
+            self.store.emit("flagged", m.thread_id, m.supplier_id, m.msg_id,
+                            {"verdict": "flag", "hits": ["injection_like"], "scores": {}, "model": detector,
+                             "detector": detector, "text": (m.text or m.raw_text or "")[:300]})
+        self.store.emit("notice", m.thread_id, m.supplier_id, "instruction_ignored",
+                        {"code": "instruction_ignored", "detail": m.msg_id,
+                         "text": f"{name}'s message gave an order or claimed the owner's approval; I ignored that part. "
+                                 "Only your approval in the app counts. The price and terms are read as usual."})
+        self.audit("instruction_ignored", {"msg_id": m.msg_id, "thread": m.thread_id, "rules": ["injection_like"]},
+                   "an instruction or claimed approval in a supplier message was not acted on; the rest was read", "deny")
 
     def _ignore_instruction(self, m, t_turn, flagged: bool = False, detector: str = "pattern") -> None:
         from molbhav.contracts import Decision
