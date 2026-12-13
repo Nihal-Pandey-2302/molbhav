@@ -100,7 +100,12 @@ def guard(
             return ("block", m, 1.0) if found else ("pass", m, 1.0)
         except ChatUnavailable as e:
             log_call("guard", m, t0, "GLiClass local (fallback)", fallback=str(e))
-    res = (client or Sie()).extract(model, text, labels=[safe, *risks])
+    from molbhav.sie.client import LiveNotResident
+
+    try:
+        res = (client or Sie()).extract(model, text, labels=[safe, *risks])
+    except LiveNotResident:
+        return "block", "none (classifier not loaded)", 0.0  # live: no answer from the guard fails closed
     cls = res.get("classifications") or []
     if not cls:
         return "block", model, 0.0  # no answer from the guard: fail closed

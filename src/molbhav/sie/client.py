@@ -158,6 +158,14 @@ def wait_ready(wait_s: float = READY_S) -> bool:
     return False
 
 
+def _refuse_if_live() -> None:
+    from molbhav.sie import book
+
+    live = book.live_active()
+    if live and os.environ.get("SIE_RESTART_DURING_LIVE", "off") != "on":
+        raise RestartRefused(f"{CONTAINER} is not restarted while live session(s) run: {[a['run_id'] for a in live]}")
+
+
 def restart_server(wait_s: float = READY_S, tries: int = RESTART_TRIES) -> None:
     """Unload everything by restarting the SIE container (the server has no unload call, and its
     own memory monitor measures the host's RAM, not the container's limit). Weights stay on the
@@ -165,6 +173,7 @@ def restart_server(wait_s: float = READY_S, tries: int = RESTART_TRIES) -> None:
     the server does not answer within `wait_s` (once seen: a first-load deadlock), restarts it
     again, up to `tries` times, then raises ServerNotReady. Hold the lock exclusively when calling
     this unless recovering a hung server."""
+    _refuse_if_live()
     for k in range(tries):
         print(f"[sie] restarting {CONTAINER} (attempt {k + 1}/{tries})", flush=True)
         subprocess.run(
@@ -212,7 +221,7 @@ def _watchdog(max_loops: int | None = None) -> None:
                 )
                 try:
                     restart_server()
-                except (ServerNotReady, subprocess.SubprocessError) as e:
+                except (ServerNotReady, RestartRefused, subprocess.SubprocessError) as e:
                     print(f"[sie] recovery failed: {e}", flush=True)
             fcntl.flock(f, fcntl.LOCK_UN)
         silent_since = None
@@ -223,6 +232,38 @@ def start_watchdog() -> None:
     if not _watchdog_started:
         _watchdog_started = True
         threading.Thread(target=_watchdog, daemon=True, name="sie-watchdog").start()
+
+
+class LiveNotResident(RuntimeError):
+    """Live mode: a light model is not loaded in the local container. The call does not wait for a load (or a
+    restart): a background warm-up starts and the caller falls back (Serverless chat model, stand-in, or asks)."""
+
+
+class RestartRefused(RuntimeError):
+    """A live session is registered: the container is not restarted (it would evict the warm models mid-turn).
+    Set SIE_RESTART_DURING_LIVE=on to override."""
+
+
+_warming = threading.local()
+_warm_started: dict[str, float] = {}
+
+
+def _kick_warm(model: str) -> None:
+    """Load `model` in the background (never a restart, never in the caller's thread)."""
+    if time.time() - _warm_started.get(model, 0) < 60:
+        return
+    _warm_started[model] = time.time()
+
+    def go() -> None:
+        _warming.on = True
+        try:
+            from molbhav.sie.warm import _probe
+
+            _probe(Sie(), model)
+        except Exception as e:  # noqa: BLE001 - a failed warm-up is retried by the next call
+            print(f"[sie] background warm-up of {model} failed: {type(e).__name__}", flush=True)
+
+    threading.Thread(target=go, daemon=True, name=f"sie-warm-{model.split('/')[-1]}").start()
 
 
 class LocalHeavyRefused(RuntimeError):
@@ -299,6 +340,9 @@ def sie_lock(model: str | None = None, *, exclusive: bool | None = None, timeout
         if not ex and is_resident(model):  # a resident light model: no lock, no queue behind anyone
             yield
             return
+        if not ex and not getattr(_warming, "on", False):  # not loaded: never wait for a load or a restart
+            _kick_warm(model)
+            raise LiveNotResident(f"{model} is not loaded in the local container; warming it in the background")
     if not sl.live_mode() and not getattr(_held, "ex", 0):
         from molbhav.sie import book
 
@@ -492,7 +536,12 @@ class Sie:
         )
 
     def _remote_ok(self, model: str) -> bool:
-        return self._remote is not None and model in sl.route() and sl.budget_ok()
+        if self._remote is None or not sl.budget_ok():
+            return False
+        if model in sl.route():
+            return True
+        # live mode: a local model that is not loaded is stood in for by Serverless instead of waiting for a load
+        return sl.live_mode() and model in sl.LIVE_STANDIN and not is_resident(model)
 
     def _do(self, op: str, model: str, *args, **kw):
         """Run one SDK call: on Serverless when routed (no local lock or memory admission, metered,
@@ -500,7 +549,7 @@ class Sie:
         Serverless call falls back to local for that call."""
         fallback = None
         if self._remote_ok(model):
-            remote_model = sl.route()[model]
+            remote_model = sl.route().get(model) or sl.LIVE_STANDIN[model]
             try:
                 res = getattr(self._remote, op)(remote_model, *args, **kw)
                 credits = _credits(res)
@@ -697,7 +746,7 @@ class Sie:
         if remote:
             cost = sl.usd(sl.chat_credits(out))
             sl.record(os.environ.get("MOLBHAV_RUN_ID") or "dev", model, cost)
-            self._served.info = {"serverless": True, "model": sl.route()[model]}
+            self._served.info = {"serverless": True, "model": sl.route().get(model, model)}
         self._meter(
             "chat",
             model,

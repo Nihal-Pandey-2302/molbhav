@@ -80,7 +80,16 @@ def classify_intent(
             why = str(e)  # any Serverless failure or 3 s timeout: local gliclass below
             log_call("intent", m, t0, "GLiClass local (fallback)", fallback=why)
     labels = labels or LABELS
-    res = (client or Sie()).extract(model, text, labels=list(labels))
+    from molbhav.sie.client import LiveNotResident
+
+    try:
+        res = (client or Sie()).extract(model, text, labels=list(labels))
+    except LiveNotResident as e:  # live: the local classifier is not loaded and nothing waits for it
+        if want:
+            from molbhav.sie.llm import log_call
+
+            log_call("intent", model, time.time(), "none (not loaded)", fallback=str(e)[:80])
+        return "other", 0.0  # the agent asks instead of guessing
     cls = res.get("classifications") or []
     if not cls:
         return "other", 0.0

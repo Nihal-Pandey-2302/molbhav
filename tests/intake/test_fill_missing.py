@@ -63,3 +63,22 @@ def test_pdf_page_ocr_setting(monkeypatch):
     assert r._pdf_page_ocr()
     monkeypatch.setenv("MOLBHAV_PDF_OCR", "off")
     assert not r._pdf_page_ocr()
+
+
+@pytest.mark.parametrize("text,lang", [
+    ("वगदुंबा स्टील १२ एमएम स्लबई Fe500D रेट ६६७०० /- टन GST अलग डिलिहरी फ्री (पुणे)", "hi"),
+    ("सर्या 12 mm का रेट 58 रुपई किलो है, GST अलग, डिलिवरी प्री, पेमेंट 15 दिन में.", "hi"),
+    ("१२ एमएम सळई ५५,००० रुपये प्रति टन + १८% जीएसटी वेगळा, डिलीव्हरी मोफत", "mr"),
+])  # fmt: skip
+def test_delivery_free_spellings_and_asr_errors_read_as_freight_included(text, lang):
+    from molbhav.intake.quotes import extract_quotes
+
+    q = extract_quotes(msg(text, lang), CAT)[0]
+    assert q.freight == "included" and q.gst_included is False and q.rate_unit in ("tonne", "kg")
+
+
+def test_devanagari_rate_with_slash_dash_is_66700_per_tonne():
+    from molbhav.intake.quotes import extract_quotes
+
+    q = extract_quotes(msg("रेट ६६७०० /- टन GST अलग", "hi"), CAT)[0]
+    assert (q.rate, q.rate_unit) == (66700.0, "tonne")

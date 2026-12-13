@@ -44,6 +44,11 @@ SUBSTITUTE_ALIAS = {
 }
 
 
+# live mode, local model not resident: a stand-in so the turn does not wait for a load. Scored worse
+# (reranker: 79% top-1 vs 87%), so only used while the local model is not loaded.
+LIVE_STANDIN: dict[str, str] = {"BAAI/bge-reranker-v2-m3": "Qwen/Qwen3-Reranker-0.6B"}
+
+
 def route() -> dict[str, str]:
     """What the client routes now: identical models always; a substitute only if named in
     SIE_SERVERLESS_SUBSTITUTES (comma list of `ocr`, `rerank`, or a local model id; `on` = all)."""

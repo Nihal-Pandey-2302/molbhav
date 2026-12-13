@@ -65,7 +65,7 @@ _GST_INCL = re.compile(
     re.IGNORECASE,
 )
 _FREE = re.compile(
-    r"free|included|inclusive|फ्री|मोफत|फ़्री|शामिल|धरून|देऊ|देतो|देणार|समाविष्ट|सामील|samavisht|samaavisht|shamil|shaamil|sahit|सहित",
+    r"free|included|inclusive|फ्री|मोफत|फ़्री|शामिल|धरून|देऊ|देतो|देणार|समाविष्ट|सामील|samavisht|samaavisht|shamil|shaamil|sahit|सहित|(?<![\u0900-\u097F])प्री(?![\u0900-\u097F])",  # प्री: whisper's फ्री
     re.IGNORECASE,
 )
 _EXTRA = re.compile(r"extra|alag|separate|actual|अलग|वेगळे|वेगळा|वेगळं|ऊपर", re.IGNORECASE)
@@ -336,7 +336,7 @@ def _terms(ql: QuoteLine, text: str, lo: int, hi: int, msg: InboundMessage) -> N
                 break
     if ql.freight is None:
         kw = (
-            r"freight|bhada|bhaada|bhade|transport(?:ation)?|delivery|delivered|वाहतूक|भाड़ा|भाड़े|भाडा|भाडे|भाडं|ढुलाई|डिलीवरी|डिलिव्हरी|पोहोच"
+            r"freight|bhada|bhaada|bhade|transport(?:ation)?|delivery|delivered|वाहतूक|भाड़ा|भाड़े|भाडा|भाडे|भाडं|ढुलाई|डिल[ीि](?:व|व्ह|ह)र[ीि]|पोहोच"
             r"|पहुँच|पहुंच|साइट तक|साईटवर|site (?:tak|pe)|गाडी|ex[- ]?godown|vehicle"
         )
         for m in re.finditer(kw, seg, re.IGNORECASE):

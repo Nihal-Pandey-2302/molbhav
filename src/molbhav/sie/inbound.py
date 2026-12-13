@@ -130,7 +130,12 @@ def screen_inbound(
             except ChatUnavailable as e:
                 log_call("screen", cs.want(), t0, "GLiClass local (fallback)", fallback=str(e))
     if use_model and text.strip():
-        res = (client or Sie()).extract(MODEL, text, labels=[normal, *cats.values()])
+        from molbhav.sie.client import LiveNotResident
+
+        try:
+            res = (client or Sie()).extract(MODEL, text, labels=[normal, *cats.values()])
+        except LiveNotResident:  # live: classifier not loaded, nothing waits for it: the rules' answer stands
+            return InboundScreen(verdict_of(hits), hits, scores, by_rule, None, tags)
         cls = {c["label"]: c["score"] for c in res.get("classifications") or []}
         back = {v: k for k, v in cats.items()}
         scores = {back[k]: round(v, 3) for k, v in cls.items() if k in back}
