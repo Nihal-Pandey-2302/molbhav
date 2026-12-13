@@ -11,6 +11,7 @@ import argparse
 import csv
 import html
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -22,7 +23,7 @@ from molbhav.ui import deck_finals as D
 
 R = ROOT / "bench" / "results"
 H2 = never.FINAL  # bench/results/holdout2-final/SUMMARY.md, eval's final hold-out (freeze2 input "holdout2")
-COST2 = ROOT / "bench" / "results" / "cost-per-negotiation-holdout2" / "SUMMARY.md"  # eval, from holdout2-final arms
+COST2 = ROOT / "bench" / "results" / "cost-per-negotiation-holdout2" / "cost.json"  # eval, keyed by arm
 PENDING: dict[str, str] = {}  # answers marked "to be refreshed" on the sheet
 OUT = ROOT / "demo" / "out" / "qa-sheet"
 
@@ -213,8 +214,8 @@ def qa(f: dict) -> list[tuple[str, str, str]]:
          f"{f['max_redrafts']} times before the owner decides. In practice we send a median {mc['p50']:g} messages "
          f"per supplier (p90 {mc['p90']:g}).")),
         ("cost", "What does one negotiation cost?",
-         (f"On the final hold-out (hold-out 2), about ${f['cost2']['frontier']} for the frontier model and "
-          f"${f['cost2']['sie']} for SIE per negotiation{f['cost2']['rates']}. Money arithmetic itself is plain code "
+         (f"On the final hold-out (hold-out 2), a median ${f['cost2']['frontier']} for the frontier model and "
+          f"${f['cost2']['sie']} for SIE per negotiation over {f['cost2']['n']} negotiations{f['cost2']['rates']}. Money arithmetic itself is plain code "
           f"and costs nothing." if f["cost2"] else
           f"SIE cost ${f['sie_usd']} for one recorded negotiation ({f['sie_calls']} calls). The frontier-model cost per "
           f"negotiation is being re-measured on the final hold-out run; money arithmetic itself is plain code and "
@@ -310,20 +311,22 @@ footer { margin-top: 8px; color: #6b6457; font-size: 7pt; border-top: 1px solid 
 
 
 def cost_h2() -> dict | None:
-    """eval's cost per negotiation on hold-out 2: frontier $ and SIE $ per negotiation, or None until the file exists
-    and reads. The Sonnet rates carry a note while NEEDS-USER row 25 (confirm them) is open."""
+    """eval's cost per negotiation on hold-out 2, from cost.json keyed by arm (frontier_usd_median, sie_usd_median, n,
+    rates_source, infra_scan); the arm is the final config's (MOLBHAV_COST_ARM, default live). None until it exists.
+    The Sonnet rates carry a note while NEEDS-USER row 25 (confirm them) is open."""
     try:
-        t = COST2.read_text(encoding="utf-8")
-    except OSError:
+        d = json.loads(COST2.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
         return None
-    fr = re.search(r"frontier[^\n$]*?\$\s*([\d.]+)", t, re.IGNORECASE)
-    sie = re.search(r"\bSIE\b[^\n$]*?\$\s*([\d.]+)", t)
-    if not (fr and sie):
-        PENDING["cost"] = f"{rel(COST2)} exists but its frontier/SIE per-negotiation lines don't read; tell ship"
+    arm = os.environ.get("MOLBHAV_COST_ARM", "live")
+    a = d.get(arm) if isinstance(d, dict) else None
+    if not a or a.get("frontier_usd_median") is None or a.get("sie_usd_median") is None:
+        PENDING["cost"] = f"{rel(COST2)} has no '{arm}' arm with frontier and SIE medians yet"
         return None
     row = next((ln for ln in text(ROOT / "coord" / "NEEDS-USER.md").splitlines() if ln.startswith("| 25 |")), "")
     open_ = row.rstrip(" |").rsplit("|", 1)[-1].strip().lower() == "open" if row else True
-    return {"frontier": fr[1], "sie": sie[1],
+    return {"frontier": f"{float(a['frontier_usd_median']):.2f}", "sie": f"{float(a['sie_usd_median']):.3f}",
+            "n": a.get("n"), "arm": arm,
             "rates": " (Sonnet list rates assumed, not yet confirmed)" if open_ else ""}
 
 

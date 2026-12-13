@@ -40,7 +40,7 @@ FINAL = {
     "finals_usage": ("the recorded finals session's SIE log", "ship (recording)",
                      ["bench/results/finals/sie_usage.jsonl"], "deck slide 7 table, sie_cost_usd"),
     "cost_h2": ("cost per negotiation on hold-out 2 (frontier $ and SIE $, live and all-sie arms)", "eval",
-                ["bench/results/cost-per-negotiation-holdout2/SUMMARY.md"],
+                ["bench/results/cost-per-negotiation-holdout2/cost.json"],
                 "Q&A Q5 (Sonnet rates noted while NEEDS-USER row 25 is open)"),
     "fw30": ("FW30 final-config load rehearsal: turn p50/p95 with judges playing", "world",
              ["world/results/fw30-2026-12-14/SUMMARY.md"],
