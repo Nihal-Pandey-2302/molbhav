@@ -309,12 +309,14 @@ async function poll(){if(!RUN)return;
 const cap=(t)=>t?t[0].toUpperCase()+t.slice(1):t;
 function titleLine(live,s){const r=VIEW&&VIEW.story&&VIEW.story.request;const words=r&&r.item?[(r.qty!=null?r.qty+' '+r.unit+(r.qty>1&&r.unit==='tonne'?'s':''):null),r.item,r.site,r.need_by?'by '+day(r.need_by):null].filter(Boolean).join(' · '):(live?'Negotiation':RUN);
  $('#negstate').replaceChildren(words)}
-function qText(q){const f=(q.options||[]).find(o=>o&&typeof o==='object'&&o.supplier_id)||q.fields||null;
+const qopts=(q)=>Array.isArray(q.options)?q.options:[];const qfacts=(q)=>(!Array.isArray(q.options)&&q.options&&q.options.facts)||null;
+function qText(q){const hf=qfacts(q);if(q.kind==='hold_decision'&&hf)return SUPN(hf.supplier_id)+': '+String(hf.reason||q.text||'').replace(/:\s*owner decides$/,'').replace(/\b(S\d{2})\b/g,(id)=>SUPN(id))+'. Nothing more goes to them until you choose.';
+ const f=qopts(q).find(o=>o&&typeof o==='object'&&o.supplier_id)||q.fields||null;
  if(f&&q.kind==='confirm_rate'&&f.amount!=null)return SUPN(f.supplier_id)+' quoted '+rup(f.amount)+' a '+(f.unit||'unit')+(f.landed!=null?' ('+rup(f.landed)+' delivered)':'')+'. Is that the rate you expected?';
  if(f&&f.text)return f.text;return String(q.text||'').replace(/\b(S\d{2})\b/g,(id)=>SUPN(id))}
-function qBanner(q){const opts=(q.options||[]).filter(o=>typeof o==='string');
+function qBanner(q){const hf=qfacts(q);const opts=hf&&(hf.choices||[]).length?hf.choices.map(c=>({id:c.id,label:c.label||c.id})):qopts(q).filter(o=>typeof o==='string').map(o=>({id:o,label:o}));
  return el('div',{class:'banner needs'},el('span',{style:'font-size:24px'},'!'),el('div',{},el('div',{class:'eyebrow'},'Molbhav needs you'),el('div',{class:'q'},qText(q))),
-  el('div',{class:'acts'},...(opts.length?opts:['OK']).map((o,i)=>el('button',{class:'btn '+(i?'secondary':'primary'),onclick:async()=>{await api('/api/console/answer',{run:RUN,id:q.id,answer:o});toast('Answer sent');poll()}},o))))}
+  el('div',{class:'acts'},...(opts.length?opts:[{id:'OK',label:'OK'}]).map((o,i)=>el('button',{class:'btn '+(i?'secondary':'primary'),onclick:async()=>{await api('/api/console/answer',{run:RUN,id:q.id,answer:o.id});toast('Answer sent: '+o.label);poll()}},o.label))))}
 function render(v,openQs){OPENQS=openQs;
  // needs you: an owner question, or a purchase order waiting for approval
  const po=v.inbox.find(i=>i.kind==='po'&&i.status==='awaiting_approval'&&!i.decision);const needs=[];
