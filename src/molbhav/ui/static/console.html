@@ -10,6 +10,13 @@ body{min-height:100vh;display:flex;flex-direction:column}
 .tabs{display:flex;gap:var(--s1);height:100%}.tabs button{background:none;border:0;border-bottom:3px solid transparent;font:600 var(--t-s)/1 var(--f);color:var(--ink-2);padding:0 var(--s4);cursor:pointer}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--green)}.tabs button:hover{color:var(--ink)}
 .appbar .state{margin-left:auto;display:flex;align-items:center;gap:var(--s2)}
+.guide{display:flex;align-items:stretch;gap:var(--s3);padding:var(--s2) var(--s5);background:var(--surface);border-bottom:1px solid var(--line)}
+.guide .step{flex:1;display:flex;gap:var(--s3);align-items:center;padding:6px var(--s3);border-radius:var(--r2)}.guide .step.on{background:var(--green-bg)}
+.guide .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.guide .step.on .n{background:var(--green)}.guide b{display:block}.guide small{color:var(--ink-2);font-size:var(--t-xs);line-height:1.4;display:block}
+.pop{position:absolute;z-index:40;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);box-shadow:var(--e2);padding:var(--s2);min-width:280px}
+.pop a{display:flex;justify-content:space-between;gap:var(--s3);padding:10px 12px;border-radius:var(--r1);text-decoration:none;color:var(--ink)}.pop a:hover{background:var(--sunk)}
+@media (max-width:900px){.guide{flex-direction:column;padding:var(--s2) var(--s3)}}
 main{flex:1;min-height:0}.screen{display:none}.screen.on{display:block}
 .wrap{max-width:1240px;margin:0 auto;padding:var(--s5)}
 /* new request */
@@ -63,7 +70,7 @@ main{flex:1;min-height:0}.screen{display:none}.screen.on{display:block}
 .insp pre{white-space:pre-wrap;background:#F7F7FE;border:1px solid #DFDFF7;border-radius:var(--r1);padding:var(--s3);font:400 var(--t-s)/1.6 var(--f);margin:0}
 .insp .bar{display:grid;grid-template-columns:1fr 64px;gap:4px var(--s3);align-items:center;font-size:var(--t-xs)}.insp .bar i{display:block;height:8px;border-radius:4px;background:var(--indigo)}
 button.sie{border:0;cursor:pointer;font-family:inherit}button.sie:hover{box-shadow:0 0 0 2px var(--indigo) inset}.feed li[data-msg]{cursor:pointer}.feed li[data-msg]:hover{border-color:var(--indigo)}
-.sumtab{width:100%;font-size:var(--t-xs);border-collapse:collapse;margin-top:var(--s2)}.sumtab td{padding:3px 0;border-bottom:1px solid #E6E6F5}.sumtab td.r{text-align:right;font-variant-numeric:tabular-nums}#navsel{display:none}
+.sumlist{display:flex;flex-direction:column;gap:6px;margin-top:var(--s3)}.sumlist b{font-size:var(--t-xs)}.sumtab{width:100%;font-size:var(--t-xs);border-collapse:collapse;margin-top:var(--s2)}.sumtab td{padding:3px 0;border-bottom:1px solid #E6E6F5}.sumtab td.r{text-align:right;font-variant-numeric:tabular-nums}#navsel{display:none}
 /* purchases, settings */
 .ask{display:flex;gap:var(--s2)}.ask .input{font-size:var(--t-m)}.hits{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s3)}
 .setgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s4) var(--s5)}
@@ -79,6 +86,12 @@ button.sie{border:0;cursor:pointer;font-family:inherit}button.sie:hover{box-shad
  <select class="input" id="navsel" aria-label="Screen"><option value="req">New request</option><option value="neg">Negotiation</option><option value="pur">Purchases</option><option value="set">Settings</option></select>
  <div class="state" id="pill"><span class="badge wait">○ No session running</span></div>
 </header>
+<div class="guide" id="guide" style="display:none" aria-label="How to use Molbhav">
+ <div class="step" data-g="req"><span class="n">1</span><div><b>Ask</b><small>Click an example or type your own, in any language.</small></div></div>
+ <div class="step" data-g="neg"><span class="n">2</span><div><b>Watch</b><small>SIE reads every reply; offers rank by landed cost. Click any SIE label.</small></div></div>
+ <div class="step" data-g="ok"><span class="n">3</span><div><b>Approve</b><small>Nothing is committed until you approve.</small></div></div>
+ <button class="btn quiet" id="guideclose" aria-label="Hide this guide" style="align-self:center">Got it ✕</button>
+</div>
 <main>
 <!-- New request -->
 <section class="screen on" id="screen-req"><div class="wrap req">
@@ -124,7 +137,7 @@ button.sie{border:0;cursor:pointer;font-family:inherit}button.sie:hover{box-shad
  <div class="negmain" id="negmain">
   <div class="statusline"><span class="sentence-text" id="negstate">No negotiation open</span><span id="negbadge"></span>
    <div class="meters" id="meters"></div>
-   <div class="runpick"><select class="input" id="runpick" aria-label="Open a run" style="width:auto;min-height:40px"></select><button class="btn danger" id="stopbtn" disabled>Stop</button></div></div>
+   <div class="runpick" style="position:relative"><button class="btn secondary" id="playbtn" style="display:none" aria-haspopup="true">🎭 Play a supplier</button><select class="input" id="runpick" aria-label="Open a run" style="width:auto;min-height:40px"></select><button class="btn danger" id="stopbtn" disabled>Stop</button></div></div>
   <div id="needs"></div>
   <div id="probs"></div>
   <section aria-label="Offers"><div class="eyebrow" style="margin-bottom:var(--s2)">Offers, ranked by landed cost per unit (GST, freight and terms included, computed in code)</div><div class="strip" id="strip"></div></section>
@@ -170,7 +183,7 @@ const mediaUrl=(m)=>STATIC?(m.media_url||null):'/media?path='+encodeURIComponent
 const rup=(x,d=0)=>x==null?'—':'₹'+Number(x).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
 function money(x,unit,cls='l'){return el('span',{class:'money '+cls},rup(x),unit?el('span',{class:'unit'},'/'+unit):null)}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
-let INSPECTED=0,CFG=null,RUN=null,timer=null,SINCE=0,CAST=false,VIEW=null,SEL=null,LASTV='',OPENQS=[];
+let SESSION=null,INSPECTED=0,CFG=null,RUN=null,timer=null,SINCE=0,CAST=false,VIEW=null,SEL=null,LASTV='',OPENQS=[];
 const LANGN={hi:'Hindi',mr:'Marathi',en:'English',hinglish:'Hinglish'};const lang=(c)=>LANGN[c]||c||'';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const day=(iso)=>{if(!iso)return'';const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso);return m?(+m[3])+' '+MON[+m[2]-1]:iso};
@@ -180,11 +193,13 @@ const MODEL={sie_whisper:'Whisper large-v3-turbo',sie_ocr:'PaddleOCR-VL',sie_doc
 const MODELN=(id)=>({'openai/whisper-large-v3-turbo':'Whisper large-v3-turbo','PaddlePaddle/PaddleOCR-VL-1.5:transformers':'PaddleOCR-VL 1.5','lightonai/LightOnOCR-3-4B':'LightOnOCR 3 (4B)','docling':'docling','fastino/gliner2-large-v1':'GLiNER2 large','BAAI/bge-m3':'bge-m3','BAAI/bge-reranker-v2-m3':'bge-reranker-v2-m3','Qwen/Qwen3-Reranker-0.6B':'Qwen3 Reranker 0.6B','knowledgator/gliclass-multilang-ultra':'GLiClass multilang ultra','knowledgator/gliclass-multilang-edge':'GLiClass multilang edge','Qwen/Qwen3Guard-Gen-4B':'Qwen3Guard 4B','Qwen/Qwen3Guard-Gen-0.6B':'Qwen3Guard 0.6B'})[id]||id;const SUPN=(id)=>((CFG&&CFG.suppliers.find(s=>s.supplier_id===id))||{name:id}).name;
 const SUPL=(id)=>((CFG&&CFG.suppliers.find(s=>s.supplier_id===id))||{}).lang||'';
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));$('#navsel').onchange=()=>show($('#navsel').value);
-function show(s){$('#navsel').value=s;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id==='screen-'+s));
+function show(s){guideStep(s);$('#navsel').value=s;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id==='screen-'+s));
  if(s==='neg')loadRuns();if(s==='pur')loadPur();if(s==='set')loadSet()}
 
 // ---------------------------------------------------------------- new request
-async function init(){if(STATIC){document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.s!=='neg')b.remove()});$('#navsel').replaceChildren(el('option',{value:'neg'},'Negotiation'));
+function guideStep(s){document.querySelectorAll('#guide .step').forEach(x=>x.classList.toggle('on',x.dataset.g===(s==='neg'?(document.querySelector('#needs .btn')?'ok':'neg'):s)))}
+function guide(){if(STATIC||localStorage.getItem('molbhav.guide')==='hidden')return;$('#guide').style.display='';$('#guideclose').onclick=()=>{localStorage.setItem('molbhav.guide','hidden');$('#guide').style.display='none'}}
+async function init(){guide();if(STATIC){document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.s!=='neg')b.remove()});$('#navsel').replaceChildren(el('option',{value:'neg'},'Negotiation'));
   document.querySelector('.appbar').after(el('div',{class:'banner info',style:'border-radius:0;border-width:0 0 1px;padding:10px 24px'},el('span',{class:'badge wait'},'Replay'),STATIC));}
 CFG=await api('/api/console/config');if(CFG.ok===false){$('#owner').replaceChildren(el('div',{class:'banner blocked'},'✕ ',CFG.error));return}
  const sel=$('#f-item');for(const i of CFG.catalogue)sel.append(el('option',{value:i.sku},i.name));
@@ -221,7 +236,7 @@ $('#startbtn').onclick=async()=>{const sups={};for(const s of CFG.suppliers)if($
  const sku=$('#f-item').value,item=CFG.catalogue.find(i=>i.sku===sku);$('#startbtn').disabled=true;$('#startmsg').textContent='Starting…';
  const req={text:$('#reqtext').value,item:{sku,name:item.name},qty:+$('#f-qty').value||null,unit:$('#f-unit').value,need_by:$('#f-need').value||null,site:$('#f-site').value,
   limits:{target:+$('#l-target').value||null,walk_away:+$('#l-walk').value||null},suppliers:sups,settings:{...(await api('/api/console/settings')),...(CAST?CFG.cast.request.settings:{})}};
- const r=await api('/api/console/start',req);$('#startbtn').disabled=false;if(r.ok===false){$('#startmsg').textContent=r.error;return}RUN=r.run_id;$('#startmsg').textContent='Started.';show('neg')};
+ const r=await api('/api/console/start',req);$('#startbtn').disabled=false;if(r.ok===false){$('#startmsg').textContent=r.error;return}RUN=r.run_id;$('#startmsg').textContent='Started.';show('neg');const hum=Object.keys(sups).filter(k=>sups[k]==='human');if(hum.length)toast('You play '+hum.map(SUPN).join(', ')+': use “Play a supplier” to open the phone page.')};
 let rec=null,chunks=[];
 $('#micbtn').onclick=async()=>{if(rec){rec.stop();return}
  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(st);chunks=[];rec.ondataavailable=(e)=>chunks.push(e.data);
@@ -248,8 +263,9 @@ function skeleton(){$('#strip').replaceChildren(...[1,2,3].map(()=>el('div',{cla
 const lim=(v,m)=>m?v+' of '+m:''+v;const mmss=(t)=>{t=Math.max(0,Math.round(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function meter(text,v,m){const pct=m?Math.min(100,100*v/m):0;return el('div',{class:'meter'+(m&&v/m>.8?' warn':'')},el('span',{class:'lab num'},text),m?el('div',{class:'bar'},el('i',{style:'width:'+pct+'%'})):null)}
 async function poll(){if(!RUN)return;
- const s=await api('/api/console/session?run='+encodeURIComponent(RUN));const live=s.status&&s.status!=='recorded';const cfg=s.settings||{};
- const [tone,word]=SSTATE[s.status]||['wait',s.status||''];$('#negbadge').replaceChildren(el('span',{class:'badge '+tone},(live&&['running','waiting_supplier','starting'].includes(s.status)?el('span',{class:'dot live'}):null),word));
+ const s=await api('/api/console/session?run='+encodeURIComponent(RUN));SESSION=s;const live=s.status&&s.status!=='recorded';$('#playbtn').style.display=live&&!['done','stopped','error'].includes(s.status)?'':'none';guideStep('neg');const cfg=s.settings||{};
+ const [tone,word]=SSTATE[s.status]||['wait',s.status||''];const working=live&&['running','waiting_supplier','starting'].includes(s.status);
+ $('#negbadge').replaceChildren(...[el('span',{class:'badge '+tone},working?el('span',{class:'dot live'}):null,word),working&&s.phase&&s.phase!=='waiting'?el('span',{class:'small muted',style:'margin-left:8px;font-weight:600'},cap(s.phase)+'…'):null].filter(Boolean));
  titleLine(live,s);
  const r0=s.round??0,m0=s.messages??0,t0=s.elapsed_s||0;$('#meters').replaceChildren(...(live?[meter('Turn '+lim(r0,cfg.max_turns_run),r0,cfg.max_turns_run),meter(lim(m0,cfg.max_messages_run)+' messages',m0,cfg.max_messages_run),meter(mmss(t0)+(cfg.run_s?' of '+mmss(cfg.run_s):''),t0,cfg.run_s)]:[]));
  $('#pill').replaceChildren(el('span',{class:'badge '+tone},live?el('span',{class:'dot'+(['running','waiting_supplier','starting'].includes(s.status)?' live':'')}):'○',' '+word+(live?' · '+Math.round(s.elapsed_s||0)+' s':'')));
@@ -264,7 +280,7 @@ async function poll(){if(!RUN)return;
  sie()}
 const cap=(t)=>t?t[0].toUpperCase()+t.slice(1):t;
 function titleLine(live,s){const r=VIEW&&VIEW.story&&VIEW.story.request;const words=r&&r.item?[(r.qty!=null?r.qty+' '+r.unit+(r.qty>1&&r.unit==='tonne'?'s':''):null),r.item,r.site,r.need_by?'by '+day(r.need_by):null].filter(Boolean).join(' · '):(live?'Negotiation':RUN);
- $('#negstate').replaceChildren(...[words,live&&s.phase&&s.phase!=='waiting'?el('span',{class:'small muted',style:'margin-left:12px;font-weight:600'},cap(s.phase)+'…'):null].filter(Boolean))}
+ $('#negstate').replaceChildren(words)}
 function qText(q){const f=(q.options||[]).find(o=>o&&typeof o==='object'&&o.supplier_id)||q.fields||null;
  if(f&&q.kind==='confirm_rate'&&f.amount!=null)return SUPN(f.supplier_id)+' quoted '+rup(f.amount)+' a '+(f.unit||'unit')+(f.landed!=null?' ('+rup(f.landed)+' delivered)':'')+'. Is that the rate you expected?';
  if(f&&f.text)return f.text;return String(q.text||'').replace(/\b(S\d{2})\b/g,(id)=>SUPN(id))}
@@ -357,10 +373,16 @@ function bubble(m){const us=m.direction==='out';const b=el('div',{class:'bubble 
   if(tf&&tf.rate!=null)meta.append(el('span',{class:'badge'},'Rate '+rup(tf.rate)+(tf.rate_unit?'/'+tf.rate_unit:'')));if((m.dropped_fields||[]).length)meta.append(el('span',{class:'badge saffron'},'? Not in the text: '+m.dropped_fields.join(', ').replace(/_/g,' ')))}
  if(meta.childNodes.length)b.append(meta);return b}
 async function decide(po,d){await api('/api/decide',{run:RUN,ref:po.ref,kind:'po',decision:d});toast(d==='approve'?'Approved. The agent sends the acceptance.':'Rejected. Nothing is sent.');LASTV='';poll()}
+$('#playbtn').onclick=(e)=>{e.stopPropagation();document.querySelector('.pop')?.remove();if(!VIEW)return;const modes=(SESSION&&SESSION.request&&SESSION.request.suppliers)||{};
+ const ids=VIEW.threads.map(t=>t.supplier_id).sort((a,b)=>(modes[b]==='human')-(modes[a]==='human'));
+ const pop=el('div',{class:'pop',role:'menu',style:'right:0;top:52px'},el('div',{class:'small muted',style:'padding:6px 12px'},'Opens a phone chat in a new tab. Answer as that supplier: text, a photo, a voice note or a PDF.'),
+  ...ids.map(id=>el('a',{role:'menuitem',href:'/supplier?run='+encodeURIComponent(RUN)+'&supplier='+encodeURIComponent(id),target:'_blank',rel:'noopener'},el('b',{},SUPN(id)),el('span',{class:'badge '+(modes[id]==='human'?'green':'wait')},modes[id]==='human'?'Waiting for you':'Simulated'))),
+  ids.some(id=>modes[id]!=='human')?el('div',{class:'small muted',style:'padding:6px 12px;max-width:320px'},'For a simulated supplier, your message is used in place of the simulator\'s next reply.'):null);
+ $('#playbtn').parentElement.append(pop);setTimeout(()=>document.addEventListener('click',()=>pop.remove(),{once:true}),0)};
 $('#stopbtn').onclick=async()=>{await api('/api/console/stop',{run:RUN});toast('Stopping after the current turn…');poll()};
 async function sie(){const f=await api('/api/console/sie?run='+encodeURIComponent(RUN));
  if(f.calls){$('#siesrc').replaceChildren(f.calls+' calls in this session, newest first. ',el('button',{class:'btn quiet',style:'min-height:auto;padding:2px 4px',onclick:()=>summaryPanel(f)},'Summary →'));
-  (f.summary||[]).length&&$('#siesrc').append(el('table',{class:'sumtab'},...f.summary.slice(0,5).map(x=>el('tr',{},el('td',{},MODELN(x.model)),el('td',{class:'r'},x.calls+' calls'),el('td',{class:'r'},(x.serverless?x.serverless+' Serverless':'local')),el('td',{class:'r'},x.median_s!=null?x.median_s+' s':'')))));
+  (f.summary||[]).length&&$('#siesrc').append(el('div',{class:'sumlist'},...f.summary.slice(0,5).map(x=>el('div',{},el('b',{},MODELN(x.model)),el('div',{class:'small muted num'},x.calls+' calls · '+(x.serverless?(x.serverless===x.calls?'Serverless':x.serverless+' on Serverless'):'local')+(x.median_s!=null?' · '+Number(x.median_s).toFixed(1)+' s median':''))))));
   $('#sielist').replaceChildren(...f.feed.map(x=>sieRow(null,cap(x.step||x.call||'call'),MODELN(x.served_model||x.model),x.serverless?'Serverless':'Local',x.cached?'cache':(x.latency_s!=null?Number(x.latency_s).toFixed(1)+' s':''))));return}
  if(!VIEW)return;const rows=[];
  for(const t of VIEW.threads)for(const m of t.messages){const who=SUPN(t.supplier_id);

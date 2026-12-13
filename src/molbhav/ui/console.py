@@ -12,6 +12,7 @@ import importlib
 import json
 import os
 import re
+import sqlite3
 import threading
 import time
 import uuid
@@ -396,8 +397,18 @@ def live_status(run_id: str) -> dict | None:
         r = c.execute("select * from sessions where run_id=?", (run_id,)).fetchone()
         out = dict(r) if r else None
         if out:
-            sr = c.execute("select body from session_settings where run_id=?", (run_id,)).fetchone()
-            out["settings"] = json.loads(sr[0]) if sr and sr[0] else {}
+            stored = out.get("settings")
+            if isinstance(stored, str) and stored:
+                stored = json.loads(stored)
+            if not stored:
+                try:
+                    sr = c.execute("select body from session_settings where run_id=?", (run_id,)).fetchone()
+                    stored = json.loads(sr[0]) if sr and sr[0] else {}
+                except sqlite3.OperationalError:
+                    stored = {}
+            req = _load(live_root() / run_id / "request.json", {})
+            # what the worker ran with: defaults, then the request's settings, then what the worker stored
+            out["settings"] = _defaults() | (req.get("settings") or {}) | (stored or {})
             out["request"] = _load(live_root() / run_id / "request.json", {})
         return out
     finally:
