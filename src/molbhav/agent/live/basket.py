@@ -45,10 +45,10 @@ class BasketSession:
 
     # ---------------------------------------------------------------- setup
     def _child_request(self, item: dict) -> dict:
-        from molbhav.sim.supplier import sellers_of
+        from molbhav.world.runtime import live_sims
 
-        r = self.request
-        sellers = set(sellers_of(item["sku"]))  # a supplier only answers for what it stocks
+        r = self.request  # a supplier only answers for what it stocks: the world runtime says who that is
+        sellers = set(live_sims(item["sku"], backend="scripted", run_id=self.run_id)["supplier_ids"])
         sups = {s: m for s, m in (r.get("suppliers") or {}).items() if s in sellers} or {s: "sim" for s in sorted(sellers)}
         child = {"item": {"sku": item["sku"]}, "qty": item["qty"], "unit": item["unit"],
                  "need_by": r.get("need_by"), "site": r.get("site"), "suppliers": sups,

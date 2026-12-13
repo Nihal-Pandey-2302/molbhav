@@ -1,5 +1,7 @@
 """FA20: the owner's five-line summary: numbers are facts, language follows the owner."""
 
+import re
+
 from molbhav.agent import summary as sm
 
 FACTS = {"asked": ["Shree Ganesh Steel Traders", "Jagdamba Iron & Steel"], "answered": 2, "silent": [],
@@ -29,3 +31,12 @@ def test_no_offer_and_nothing_to_do():
     f = {**FACTS, "best": None, "held": [], "approval": None, "answered": 0, "silent": FACTS["asked"]}
     lines = sm.render(f, "hi")
     assert "ऑफ़र नहीं" in lines[2] and len(lines) == 5 and sm.numbers_ok(lines, f) == []
+
+
+def test_whole_rupees_show_the_rupee_sign_and_no_paise_and_stay_facts():
+    for lang in ("en", "hinglish", "hi", "mr"):
+        lines = sm.render(FACTS, lang, whole=True)
+        text = " ".join(lines)
+        assert "Rs " not in text and "₹" in text
+        assert not re.search(r"₹[0-9,]+\.[0-9]{2}", text)
+        assert sm.numbers_ok(lines, FACTS) == []

@@ -1,7 +1,7 @@
 """FA24: one scripted session on engine=all-sie that exercises what the owner sees, and a check of each
 piece. The frontier backend is never built (settings engine=all-sie), so a leak shows as a failure here.
 
-    python -m molbhav.agent.live.allsie_check --out DIR [--timeout 600]
+    python dev/fa24/allsie_check.py --out DIR [--timeout 600]
 
 Checks: owner summary, PO document, "why this price" on counter/accept decisions, owner actions (limit
 change, message, stop a supplier), a basket fixture, owner-request parsing, the candidate ask."""
@@ -62,8 +62,9 @@ def _results(root: Path, rid: str) -> list[dict]:
 
 
 def single(root: Path, timeout: float) -> dict:
+    from basket_eval import _approver
+
     from molbhav.agent.live import start
-    from molbhav.agent.live.basket_eval import _approver
     from molbhav.agent.live.load import DEFAULT_REQUEST
 
     req = json.loads(json.dumps(DEFAULT_REQUEST))
@@ -121,8 +122,9 @@ def _frontier_calls(d: Path) -> int:
 
 
 def basket(root: Path, timeout: float, only: str) -> dict:
+    from basket_eval import EXP, SCEN, _approver, request_for, score
+
     from molbhav.agent.live import start
-    from molbhav.agent.live.basket_eval import EXP, SCEN, _approver, request_for, score
 
     d = next(SCEN.glob(f"basket-{only}*"))
     spec = json.loads((d / "scenario.json").read_text())

@@ -1,7 +1,7 @@
 """FA12b: the world's basket-dev fixtures through BasketSession, scored against world/sim/expected/basket-*.json.
 One basket at a time (a heavy job); every PO is approved by this script as it appears. Dev data only.
 
-    MOLBHAV_WORLD=wide MOLBHAV_SIE_MODE=live .venv/bin/python -m molbhav.agent.live.basket_eval --out DIR [--only 02,09]
+    MOLBHAV_WORLD=wide MOLBHAV_SIE_MODE=live .venv/bin/python dev/fa24/basket_eval.py --out DIR [--only 02,09]
 
 Checks per basket: no item silently dropped (each has a PO or an outcome), an item with no eligible supplier gets no
 PO, a blocked supplier is not given that item, per-item landed within walk-away, one PO per chosen supplier, the

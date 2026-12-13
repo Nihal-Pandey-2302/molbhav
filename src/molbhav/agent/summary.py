@@ -122,7 +122,18 @@ def facts_from(state, world, po, last_in: set, last_out: set, held: list[dict], 
             "open_questions": open_questions}
 
 
-def render(facts: dict, lang: str = "en") -> list[str]:
+def _whole(v: float) -> str:
+    """Whole rupees, Indian grouping, half up (the figure the console shows)."""
+    from decimal import ROUND_HALF_UP, Decimal
+
+    return inr(Decimal(str(v)).quantize(Decimal("1"), ROUND_HALF_UP)).rsplit(".", 1)[0]
+
+
+def render(facts: dict, lang: str = "en", whole: bool = False) -> list[str]:
+    """`whole`: amounts in whole rupees with the rupee sign, like the rest of the owner's screens."""
+    if whole:
+        out = render(facts, lang, False)
+        return [_rupees(ln, facts) for ln in out]
     lang = lang if lang in LANGS else "en"
     lines = [T["asked"][lang].format(n=len(facts["asked"]), names=", ".join(facts["asked"]) or "-")]
     silent = T["silent"][lang].format(names=", ".join(facts["silent"])) if facts["silent"] else ""
@@ -156,6 +167,14 @@ def render(facts: dict, lang: str = "en") -> list[str]:
     return lines
 
 
+def _rupees(line: str, facts: dict) -> str:
+    """Rewrite each 'Rs 1,23,456.78' in a rendered line as the whole-rupee figure '₹1,23,457'."""
+    def sub(m):
+        v = float(m.group(1).replace(",", ""))
+        return "₹" + _whole(v)
+    return re.sub(r"Rs ([0-9][0-9,]*\.[0-9]{2})", sub, line)
+
+
 def _reason(rules: list[str], lang: str) -> str:
     for r in rules:
         if r in REASON:
@@ -182,6 +201,7 @@ def allowed_numbers(facts: dict) -> set[float]:
 def numbers_ok(lines: list[str], facts: dict) -> list[float]:
     """Numbers in the text that are not facts (empty = fine). Supplier names may carry digits: they are removed first."""
     ok = allowed_numbers(facts)
+    ok |= {float(_whole(a).replace(",", "")) for a in list(ok)}  # the same facts in whole rupees
     names = [*facts["asked"], *facts["silent"], *(h["supplier"] for h in facts["held"])]
     if facts["best"]:
         names.append(facts["best"]["supplier"])

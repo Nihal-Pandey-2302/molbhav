@@ -1166,7 +1166,7 @@ class LiveSession:
             open_q = self.store.db.execute("select count(*) from owner_questions where answer is null or answer=''").fetchone()[0]
             facts = sm.facts_from(st, w, po, set(self.last_in), set(self.last_out), held, int(open_q),
                                   _qty_iu(st, item), w.limits(st.requirement.sku).target)
-            lines = sm.render(facts, lang)
+            lines = sm.render(facts, lang, whole=bool(self.settings.get("whole_rupees", True)))
             bad = sm.numbers_ok(lines, facts)
             if bad:
                 self.audit("summary_blocked", {"numbers": bad}, "a number in the summary is not a fact", "deny")
