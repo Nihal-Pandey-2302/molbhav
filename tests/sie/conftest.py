@@ -45,3 +45,10 @@ def _reset_sie_process_state():
     testing.reset()
     yield
     testing.reset()
+
+
+@pytest.fixture(autouse=True)
+def _skip_real_reads_during_live_sessions(monkeypatch):
+    from molbhav.sie import testing
+
+    testing.skip_instead_of_yielding(monkeypatch)

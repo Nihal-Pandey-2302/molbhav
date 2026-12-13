@@ -16,3 +16,21 @@ def reset() -> None:
     c._resident_seen.clear()
     for tl in (c._warming, c._held, c._lockinfo):
         tl.__dict__.clear()
+
+
+def skip_instead_of_yielding(monkeypatch) -> None:
+    """A test that does a real SIE read while live sessions are registered would wait in `book.checkpoint` (up to an hour).
+    Make it skip at once with the reason; with no live session registered nothing changes."""
+    import pytest
+
+    from molbhav.sie import book
+
+    real = book.checkpoint
+
+    def checkpoint(*a, **k):
+        live = book.live_active()
+        if live:
+            pytest.skip(f"real SIE read while live session(s) are registered: {[x['run_id'] for x in live]} (run after they end)")
+        return real(*a, **k)
+
+    monkeypatch.setattr(book, "checkpoint", checkpoint)
