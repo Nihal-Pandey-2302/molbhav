@@ -6,13 +6,14 @@ from __future__ import annotations
 
 DEFAULTS: dict = {
     "max_rounds": 3,            # rule max_rounds: counters per supplier before accept/decline
-    "max_messages_thread": None,  # rule max_messages_thread: messages we send in one thread
-    "max_messages_run": None,     # rule max_messages_run: messages we send in the run
+    "max_messages_thread": 8,     # rule max_messages_thread: messages we send in one thread
+    "max_messages_run": 30,       # rule max_messages_run: messages we send in the run
     "max_turns_run": 40,          # rule max_turns_run: supplier replies handled in the run (MAX_TURNS)
-    "turn_s": None,               # rule turn_time: seconds one turn may take (flagged, not killed)
-    "run_s": None,                # rule run_time: seconds the whole run may take
+    "turn_s": 20,                 # rule turn_time: seconds one turn may take (flagged, not killed)
+    "run_s": 900,                 # rule run_time: seconds the whole run may take
     "quote_valid_days": 7,        # a quote with no validity date counts as valid for this many days
     "fill_missing": True,         # restore unit/freight/GST the frontier dropped, from sie's rules reader
+    "drop_unmatched_lines": True,  # a line naming another item, with no catalogue match, is no quote
     "whole_rupees": True,         # our offers are whole rupees; no paise in any message
     "defer_accept": True,         # pick the purchase order after every thread had its say
     "answer_wait_s": 120,         # how long approval waits for a supplier who owes us an answer

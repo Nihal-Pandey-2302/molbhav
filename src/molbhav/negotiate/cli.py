@@ -69,6 +69,7 @@ def resolve_named(args) -> dict | None:
         os.environ.setdefault(k, v)
     settings = {"fill_missing": True, "whole_rupees": True, "inbound_screen": False,
                 "cascade": bool(getattr(args, "cascade", False)),
+                "max_messages_thread": 8, "max_messages_run": 30, "run_s": 900, "turn_s": 20,
                 "engine": "all-sie" if args.config == "all-sie" else "real"}
     named = args.config
     args.config = "full"  # the engine path underneath is the measured one

@@ -19,6 +19,8 @@ create table if not exists purchases(po_id text primary key, run_id text, ts tex
 create table if not exists quotes(id integer primary key autoincrement, run_id text, ts text,
   supplier_id text, sku text, rate real, rate_unit text, landed_per_unit real, advance_pct real,
   credit_days integer);
+create table if not exists rounds(id integer primary key autoincrement, run_id text, ts text,
+  supplier_id text, sku text, round integer, landed real, reply_s real);
 """
 
 
@@ -37,7 +39,7 @@ def _db(path: Path | None = None) -> sqlite3.Connection:
     return c
 
 
-def record_run(run_id: str, state, po, path: Path | None = None) -> None:
+def record_run(run_id: str, state, po, path: Path | None = None, rounds: list | None = None) -> None:
     """Store a finished session: each supplier's first complete quote and the purchase order."""
     ts = datetime.now(UTC).isoformat(timespec="seconds")
     c = _db(path)
@@ -50,6 +52,9 @@ def record_run(run_id: str, state, po, path: Path | None = None) -> None:
                       "landed_per_unit, advance_pct, credit_days) values(?,?,?,?,?,?,?,?,?)",
                       (run_id, ts, t.supplier_id, q.sku, q.rate, q.rate_unit, t.first_total,
                        q.advance_pct, q.credit_days))
+        for sid, sku, rnd, landed, reply_s in rounds or []:  # what each supplier conceded, round by round
+            c.execute("insert into rounds(run_id, ts, supplier_id, sku, round, landed, reply_s) "
+                      "values(?,?,?,?,?,?,?)", (run_id, ts, sid, sku, rnd, landed, reply_s))
         if po is not None and po.status == "approved":  # only bought orders are orders
             ln = po.lines[0]
             c.execute("insert or replace into purchases values(?,?,?,?,?,?,?,?,?,?,?,?,?)",

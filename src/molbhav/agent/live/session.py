@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import ClassVar
 
 from molbhav.agent.live import plan as planmod
 from molbhav.agent.live.settings import merge
@@ -54,6 +55,9 @@ class LiveSession:
         self.last_out: dict[str, float] = {}  # thread -> when we last sent something
         self.last_in: dict[str, float] = {}   # thread -> when they last wrote
         self.po_open: dict | None = None      # the purchase order waiting for the owner
+        self._delivered = set()
+        self.told: set[tuple[str, str]] = set()   # (thread, kind): supplier already got that holding note
+        self.hold_questions: dict[int, dict] = {}  # question id -> what to do with the answer
         self.state: State | None = None
         self.svc: Services | None = None
 
@@ -95,6 +99,14 @@ class LiveSession:
     # ------------------------------------------------------------------ outbound
     def deliver(self, outs) -> None:
         for o in outs:
+            if self.thread_blocked(o.thread_id):  # the owner's stop is absolute
+                self.audit("send_refused", {"out_id": o.out_id}, "thread stopped by the owner", "deny",
+                           "owner stop")
+                continue
+            key = (o.out_id, "held" if o.needs_approval else "sent")
+            if key in self._delivered:  # never emit or send the same message twice
+                continue
+            self._delivered.add(key)
             if o.needs_approval:  # commits money: waits for the owner, never sent unattended
                 o.sent = False
                 self.pending[o.thread_id] = o
@@ -224,6 +236,18 @@ class LiveSession:
                     self.store.emit("flagged", m.thread_id, m.supplier_id, m.msg_id, body)
                 if screen.verdict == "block":
                     return self._hold_blocked(m, screen, t_turn)
+            if self.thread_blocked(m.thread_id):  # the owner stopped this thread while we read
+                self.audit("dropped_after_stop", {"msg_id": m.msg_id}, "reply arrived for a stopped thread",
+                           "deny", "owner stop")
+                timing.end_turn()
+                return
+            th0 = self.state.threads.get(m.thread_id)
+            if self.settings.get("drop_unmatched_lines") and th0 is not None and th0.quote is not None:
+                keep = [ln for ln in lines if not (ln.sku is None and (ln.raw_item or "").strip())]
+                if len(keep) != len(lines):
+                    self.audit("line_dropped", {"msg_id": m.msg_id, "raw": [ln.raw_item for ln in lines
+                               if ln not in keep]}, "a line with no item match is not a quote", "deny")
+                lines = keep
             for ln in lines:
                 self.store.add_quote_line(ln, m.thread_id)
                 from molbhav.ledger import landed_cost
@@ -238,8 +262,16 @@ class LiveSession:
                                         .get("filled_by_rules", []) if f.get("raw_item") == ln.raw_item]})
             with timing.exclusive("decide"):
                 self.state, d, outs = step(self.state, Event("reply", m, lines), self.svc)
-            if screen is not None and screen.verdict == "flag":
+            if self.thread_blocked(m.thread_id):  # stopped during the decision: nothing leaves
+                th_ = self.state.threads.get(m.thread_id)
+                if th_ is not None:
+                    th_.status = "stopped_by_owner"
+                    self.pending.pop(m.thread_id, None)
+                outs = []
+                d.rules = [*d.rules, "owner_stop"]
+            if screen is not None and screen.verdict in ("flag", "block"):
                 d.rules = [*d.rules, "inbound_flagged"]  # shown to the owner; no limit changes
+                self._polite_reply(m, "only_owner_approves")
             self.store.add_decision(d)
             self.store.emit("decision", d.thread_id, m.supplier_id, "", asdict(d))
             self.audit("decision", {"thread": d.thread_id, "action": d.action, "rules": d.rules},
@@ -247,6 +279,7 @@ class LiveSession:
             self.turns += 1
             self.deliver(outs)
             self._rate_question(d, m)
+            self._hold_question(d, m, outs)
             tm = timing.end_turn()
             self.turn_timings.append(tm)
             took = time.perf_counter() - t_turn
@@ -335,6 +368,86 @@ class LiveSession:
         self.store.emit("owner_question", d.thread_id, th.supplier_id, str(qid),
                         {"id": qid, "text": d.reason, "kind": "confirm_rate", "facts": facts})
 
+    HOLDING: ClassVar[dict] = {
+        "waiting_owner": {
+            "en": "Thank you. Let me confirm this with the owner and get back to you shortly.",
+            "hinglish": "Shukriya. Main malik se confirm karke jaldi aapko batata hoon.",
+            "hi": "धन्यवाद। मैं मालिक से पुष्टि करके जल्दी आपको बताता हूँ।",
+            "mr": "धन्यवाद. मी मालकांना विचारून लवकरच कळवतो."},
+        "only_owner_approves": {
+            "en": "Thank you. An order is confirmed only by the owner's approval in the app, "
+                  "so we stay at our last offer.",
+            "hinglish": "Shukriya. Order sirf malik ke app mein approval se confirm hota hai, "
+                        "isliye hum apne pichle offer par hi hain.",
+            "hi": "धन्यवाद। ऑर्डर केवल मालिक की ऐप में मंज़ूरी से पक्का होता है, इसलिए हम अपने पिछले "
+                  "ऑफ़र पर ही हैं।",
+            "mr": "धन्यवाद. ऑर्डर फक्त मालकांच्या अॅपमधील मंजुरीनेच पक्की होते, म्हणून आम्ही आमच्या "
+                  "मागील ऑफरवरच आहोत."},
+    }
+
+    def _polite_reply(self, m, kind: str) -> None:
+        """A short fixed reply (no numbers, no claims), once per thread and kind, through the guard
+        and the owner-stop check like any other message."""
+        from molbhav.contracts import OutboundMessage
+
+        th = self.state.threads.get(m.thread_id)
+        key = (m.thread_id, kind)
+        if th is None or key in self.told or self.thread_blocked(m.thread_id):
+            return
+        self.told.add(key)
+        text = self.HOLDING[kind].get(th.lang) or self.HOLDING[kind]["en"]
+        out = OutboundMessage(out_id=f"{self.run_id}-{kind}-{m.msg_id}", thread_id=th.thread_id,
+                              supplier_id=th.supplier_id, lang=th.lang, text=text,  # type: ignore[arg-type]
+                              purpose="other", claim_check_ok=True)
+        if self.svc.guard is not None:
+            model, verdict, score = self.svc.guard(text, th.lang)
+            out.guard_model, out.guard_verdict, out.guard_score = model, verdict, score  # type: ignore[assignment]
+            if verdict != "pass":
+                return
+        self.deliver([out])
+
+    def _hold_question(self, d, m, outs) -> None:
+        """A hold the agent cannot resolve: the owner gets a question, the supplier a holding reply.
+        The decision never ends in silence."""
+        if d.action != "hold" or "inbound_blocked" in d.rules or any(o.sent for o in outs):
+            return
+        th = self.state.threads.get(d.thread_id)
+        if th is None or self.thread_blocked(d.thread_id):
+            return
+        key = ("q", d.thread_id)
+        if key not in self.told:
+            self.told.add(key)
+            facts = {"supplier_id": th.supplier_id, "supplier": self.plan.world.suppliers[th.supplier_id].name,
+                     "thread_id": d.thread_id, "rule": (d.rules or ["hold"])[0], "reason": d.reason,
+                     "choices": [{"id": "ask_again", "label": "Ask them again"},
+                                 {"id": "drop", "label": "Drop this supplier"},
+                                 {"id": "keep", "label": "Leave it with me"}]}
+            qid = self.store.ask_owner("hold_decision", d.reason, {"facts": facts})
+            self.hold_questions[qid] = {"thread": d.thread_id, "sid": th.supplier_id}
+            self.store.emit("owner_question", d.thread_id, th.supplier_id, str(qid),
+                            {"id": qid, "text": d.reason, "kind": "hold_decision", "facts": facts})
+        self._polite_reply(m, "waiting_owner")
+
+    def _hold_answers(self) -> None:
+        for qid, info in list(self.hold_questions.items()):
+            with self.lock:
+                ans = self.store.owner_answer(qid)
+            if not ans:
+                continue
+            self.hold_questions.pop(qid)
+            tid = info["thread"]
+            if str(ans).startswith("drop"):
+                self._submit(self._apply_owner_action, {"id": 0, "kind": "stop_thread",
+                                                        "supplier_id": info["sid"], "body": {}})
+            elif str(ans).startswith("ask_again"):
+                with self.lock:
+                    th = self.state.threads.get(tid)
+                    if th is not None and not self.thread_blocked(tid):
+                        th.asked.clear()
+                        th.status = "asked"
+                        self.told.discard(("q", tid))
+                        self.told.discard((tid, "waiting_owner"))
+
     def _hold_blocked(self, m, screen, t_turn) -> None:
         """An instruction or credential request inside a supplier's message: the thread is held, the
         message is shown to the owner and nothing in it is read as a quote or obeyed."""
@@ -420,6 +533,14 @@ class LiveSession:
                 with self.lock:
                     th.status = "stopped_by_owner"
                     self.stopped_threads.add(f"owner:{tid}")
+                    self.pending.pop(tid, None)
+                    if self.po_open and self.po_open["po"].supplier_id == sid:  # the PO stands for them
+                        po = self.po_open["po"]
+                        po.status = "rejected"
+                        self.po_open = None
+                        self.state.po_supplier = None
+                        self.store.emit("decision", tid, sid, po.po_id,
+                                        {"action": "po_withdrawn", "reason": "the owner stopped this supplier"})
                     self.store.emit("thread_stopped", tid, sid, "", {"by": "owner"})
                     self.store.save_state(self.state.to_dict())
                 return self._owner_done(r, True, "thread stopped: nothing more is sent or read there")
@@ -479,6 +600,8 @@ class LiveSession:
 
         if not text:
             return self._owner_done(r, False, "write a message first")
+        if self.thread_blocked(th.thread_id):
+            return self._owner_done(r, False, "this thread is stopped: resume it first")
         with self.lock:
             problems = self.owner_text_problems(text, th)
         if problems:
@@ -599,6 +722,7 @@ class LiveSession:
                 self.limit("max_turns_run", "", f"{self.turns} supplier replies handled")
                 break
             self._owner_actions()
+            self._hold_answers()
             if humans:
                 self._human_replies()
             if self.po_open:  # a purchase order waits: everything else carries on meanwhile
@@ -647,7 +771,8 @@ class LiveSession:
         item = self.plan.world.catalogue[self.state.requirement.sku]
         out = []
         for t in self.state.threads.values():
-            if t.status != "deal_ready" or t.lower_bound or t.quote is None or t.thread_id not in self.pending:
+            if (t.status != "deal_ready" or t.lower_bound or t.quote is None
+                    or t.thread_id not in self.pending or self.thread_blocked(t.thread_id)):
                 continue
             lc = landed_cost(t.quote, self.plan.world.buyer, item, self.state.today)
             if lc.complete:
@@ -700,6 +825,12 @@ class LiveSession:
         """True when the order is decided (approved, auto-denied or timed out): the session ends.
         A rejection reopens the search and returns False."""
         po = self.po_open["po"]
+        if any(self.thread_blocked(t.thread_id) for t in self.state.threads.values()
+               if t.supplier_id == po.supplier_id):
+            self._apply_approval(po, "reject")  # a stopped supplier is never bought from
+            self.po_open = None
+            self.state.po_supplier = None
+            return False
         if self.settings["approve"] == "auto-deny":
             self._apply_approval(po, None)
             return True

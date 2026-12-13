@@ -255,6 +255,10 @@ def _step(state: State, event: Event, svc: Services):
         return _accept_or_standby(state, th, svc, "supplier accepted our offer")
 
     line = _pick_line(event.lines, req.sku)
+    if (line is not None and line.sku is None and (line.raw_item or "").strip()
+            and th.quote is not None and (state.settings or {}).get("drop_unmatched_lines")):
+        # a line that names something we did not ask for ("order", an instruction) is not a quote
+        line = None
     unverified = list(line.spans.pop("_unverified", [])) if line is not None else []
     if line is not None:
         fz = line.spans.pop("_fuzzy", None)

@@ -133,7 +133,8 @@ def test_defaults_reproduce_the_measured_limits(tmp_path):
     from molbhav.agent.live.settings import merge
 
     s = merge({})
-    assert s["max_rounds"] == 3 and s["max_turns_run"] == 40 and s["max_messages_run"] is None
+    assert s["max_rounds"] == 3 and s["max_turns_run"] == 40  # the measured limits are unchanged
+    assert (s["max_messages_thread"], s["max_messages_run"], s["run_s"], s["turn_s"]) == (8, 30, 900, 20)
 
 
 def test_a_site_address_with_numbers_does_not_block_the_enquiry(tmp_path):
@@ -402,3 +403,62 @@ def test_message_in_names_the_intent_model_from_the_usage_log(tmp_path):
                                     "intent_fallback_reason": "timeout"}
     assert s._intent_info("M2")["intent_model"] == "google/gemma-4-31B-it"
     assert s._intent_info("M3") == {}
+
+
+def _bare_session(tmp_path, rid, settings=None):
+    """A prepared session with the stub engine and nothing running yet."""
+    s = LiveSession(tmp_path / rid, {**REQ, "settings": {**REQ["settings"], **(settings or {})}})
+    s.store.set_session(status="starting")
+    from molbhav.agent.live import plan as planmod
+
+    s.plan = planmod.build(s.request, s.settings, rid)
+    s._prepare()
+    return s
+
+
+def test_a_hold_asks_the_owner_and_tells_the_supplier(tmp_path):
+    """Rehearsal 2 #1: no silent hold."""
+    from molbhav.contracts import Decision, InboundMessage
+
+    s = _bare_session(tmp_path, "h1")
+    tid = f"h1-S01"
+    m = InboundMessage("h1-m1", tid, "S01", "t", "text", raw_text="x", text="x")
+    d = Decision(tid, "hold", "asked about freight twice without a usable answer: owner decides",
+                 ["unknown_field"], [])
+    s._hold_question(d, m, [])
+    s._hold_question(d, m, [])  # again: still one question, one holding reply
+    ev = s.store.events_since(0)
+    qs = [e for e in ev if e["kind"] == "owner_question" and e["body"]["kind"] == "hold_decision"]
+    out = [e for e in ev if e["kind"] == "message_out" and e["body"]["purpose"] == "other"]
+    assert len(qs) == 1 and {c["id"] for c in qs[0]["body"]["facts"]["choices"]} == {"ask_again", "drop", "keep"}
+    assert len(out) == 1 and out[0]["body"]["status"] == "sent" and not any(ch.isdigit() for ch in out[0]["body"]["text"])
+
+
+def test_an_owner_stop_is_absolute(tmp_path):
+    """Rehearsal 2 #3: nothing is sent to, or bought from, a stopped thread."""
+    s = _bare_session(tmp_path, "h2")
+    tid = "h2-S01"
+    s._apply_owner_action({"id": 1, "kind": "stop_thread", "supplier_id": "S01", "body": {}})
+    from molbhav.contracts import OutboundMessage
+
+    o = OutboundMessage("h2-late", tid, "S01", "en", "Rate chahiye", "ask")
+    before = len(s.store.events_since(0))
+    s.deliver([o])
+    assert not [e for e in s.store.events_since(before) if e["kind"] == "message_out" and e["supplier_id"] == "S01"]
+    s.state.threads[tid].status = "deal_ready"
+    s.pending[tid] = o
+    assert all(t.thread_id != tid for t in s._candidates())
+    s._owner_message({"id": 3, "kind": "message", "supplier_id": "S01"}, s.state.threads[tid], "hello")
+    assert not any(e["kind"] == "message_out" and e["body"].get("text") == "hello" for e in s.store.events_since(0))
+
+
+def test_the_same_message_is_never_sent_twice(tmp_path):
+    """Rehearsal 2 #4."""
+    from molbhav.contracts import OutboundMessage
+
+    s = _bare_session(tmp_path, "h3")
+    o = OutboundMessage("h3-o1", "h3-S04", "S04", "en", "Hello", "ask")
+    n0 = len(s.store.events_since(0))
+    s.deliver([o])
+    s.deliver([o])
+    assert len([e for e in s.store.events_since(n0) if e["kind"] == "message_out"]) == 1
