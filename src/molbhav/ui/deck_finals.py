@@ -342,6 +342,13 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   <li><b>No payment or delivery tracking</b> after the order: the purchase history is what the owner enters or
   approves here.</li></ul>'''))
     link = s.n.get("supplier_link")
+    if link:  # never a laptop or LAN address on a slide: phones can't reach it
+        from urllib.parse import urlsplit
+
+        from molbhav.ui.console import _local_host
+
+        if _local_host(urlsplit(str(link)).hostname or ""):
+            link = None
     how = (f'<div class="link">{_qr(str(link))}{html.escape(str(link))}</div>' if link else
            '<div class="link soft">We\'ll share the link in the call.</div>')
     out.append(f'''<section class="slide end"><div class="split"><div><div class="kicker">Try it</div>

@@ -465,7 +465,7 @@ def test_judge_mode_hands_out_free_personas_qr_and_reset(srv):
     assert next(x for x in _get(srv + f"/api/judge/personas?run={run}")["personas"] if x["id"] == "J2")["taken"]
     page = urllib.request.urlopen(srv + "/judge").read().decode()
     assert "Open the chat" in page and "never_below" in page
-    svg = urllib.request.urlopen(srv + "/api/qr?text=" + urllib.parse.quote(f"http://x/judge?run={run}")).read()
+    svg = urllib.request.urlopen(srv + "/api/qr?text=" + urllib.parse.quote(f"https://molbhav.example.com/judge?run={run}")).read()
     assert svg.startswith(b"<?xml") or b"<svg" in svg[:200]
     _post(srv + "/api/console/settings", {"max_rounds": 5})
     r = _post(srv + "/api/judge/reset", {})
@@ -641,7 +641,8 @@ def test_basket_items_carry_names_and_owner_limits(tmp_path, monkeypatch):
 
 def test_try_card_page_served_with_qr_to_the_judge_page(srv):
     page = urllib.request.urlopen(srv + "/try?run=r1").read().decode()
-    assert "Scan to play a supplier" in page and "/api/qr?text=" in page and "'/judge'" in page
+    assert "Scan to play a supplier" in page and "/api/qr?text=" in page and "/api/judge/link" in page
+    assert "share the link in the call" in page  # no public URL set: no QR, never a local address
     assert "/static/molbhav.css" in page  # one design system
 
 

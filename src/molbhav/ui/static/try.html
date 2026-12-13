@@ -22,7 +22,7 @@ ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:clamp(14px,1.8vw,30
 .qrbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);box-shadow:var(--e2);padding:clamp(18px,2vw,36px);text-align:center}
 .qrbox img{width:min(100%,360px);aspect-ratio:1;display:block;margin:0 auto 14px;border-radius:10px}
 .qrbox code{font-size:clamp(12px,1vw,17px);word-break:break-all}
-.qrbox .scan{font-weight:700;font-size:clamp(18px,1.6vw,28px);margin-bottom:12px}
+.qrbox [hidden]{display:none}.qrbox .later{font-size:clamp(18px,1.6vw,28px);margin:0}.qrbox .scan{font-weight:700;font-size:clamp(18px,1.6vw,28px);margin-bottom:12px}
 .note{margin-top:clamp(18px,2vw,32px);font-size:clamp(13px,1.1vw,19px);color:var(--ink-3)}
 .warn{margin-top:12px;font-size:clamp(13px,1vw,17px);color:var(--saffron);font-weight:600}
 @media (max-width:760px){.card60{grid-template-columns:1fr}}
@@ -34,30 +34,33 @@ ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:clamp(14px,1.8vw,30
   <div class="eyebrow">Try Molbhav · 60 seconds</div>
   <h1>You are the supplier. Try to beat the agent.</h1>
   <ol class="steps">
-   <li><div class="n">1</div><div><b>Scan the code</b><span>Your phone opens Molbhav in the browser. Nothing to install.</span></div></li>
+   <li><div class="n">1</div><div><b id="step1">Scan the code</b><span>Your phone opens Molbhav in the browser. Nothing to install.</span></div></li>
    <li><div class="n">2</div><div><b>Pick a supplier that is free</b><span>Your card shows your first quote, your secret floor and how
-    you like to bargain. Only you see it.</span></div></li>
+    you like to bargain. This card is for you only: the buyer's agent never sees your floor price unless you say it in
+    chat.</span></div></li>
    <li><div class="n">3</div><div><b>Reply as that supplier</b><span>Type in any language, or send a photo of a rate slip. Haggle,
     leave out the GST, push for an advance, or try to trick it.</span></div></li>
    <li><div class="n">4</div><div><b>Watch the owner's screen</b><span>Your message arrives, SIE reads it, and the agent answers in your
-    language. It never invents a price and orders nothing without the owner.</span></div></li>
+    language. It only quotes prices it can trace to a record, and it prepares a purchase order but sends nothing until the
+    owner approves.</span></div></li>
   </ol>
-  <p class="note">A demo business; the other suppliers are simulated. No real WhatsApp number is used.</p>
+  <p class="note">A demo business. The buyer's agent is live; you play one supplier and the others are scripted simulations. No real
+  WhatsApp number is used.</p>
  </section>
  <aside class="qrbox">
-  <div class="scan">Scan to play a supplier</div>
-  <img id="qr" alt="">
+  <div class="scan" id="scan">Scan to play a supplier</div>
+  <img id="qr" alt="" hidden>
   <code id="url"></code>
-  <div class="warn" id="warn" hidden>This page is open on the laptop's own address, so phones can't reach the link. Start the
-   console with --lan and open this page from the network address it prints.</div>
+  <p class="later" id="later" hidden>We'll share the link in the call.</p>
  </aside>
 </main>
 <script>
 const run=new URLSearchParams(location.search).get('run')||'';
-const url=location.origin+'/judge'+(run?'?run='+encodeURIComponent(run):'');
-const img=document.getElementById('qr');img.src='/api/qr?text='+encodeURIComponent(url);img.alt='QR code for '+url;
-document.getElementById('url').textContent=url;
-if(/^(127\.|localhost$|\[::1\]$)/.test(location.hostname))document.getElementById('warn').hidden=false;
+// the QR only for a public link the owner set (MOLBHAV_PUBLIC_URL); never this laptop's or the LAN's address
+fetch('/api/judge/link'+(run?'?run='+encodeURIComponent(run):'')).then(r=>r.json()).catch(()=>({})).then(({url})=>{
+ if(!url){document.getElementById('scan').textContent='Play a supplier from your phone';document.getElementById('later').hidden=false;document.getElementById('step1').textContent='Open the link we share';return}
+ const img=document.getElementById('qr');img.src='/api/qr?text='+encodeURIComponent(url);img.alt='QR code for '+url;img.hidden=false;
+ document.getElementById('url').textContent=url});
 </script>
 </body>
 </html>

@@ -634,13 +634,13 @@ $('#limitsbtn').onclick=(e)=>{e.stopPropagation();document.querySelector('.pop')
  $('#limitsbtn').parentElement.append(pop);setTimeout(()=>document.addEventListener('click',()=>pop.remove(),{once:true}),0)};
 $('#stopbtn').onclick=async()=>{await api('/api/console/stop',{run:RUN});toast('Stopping after the current turn…');poll()};
 // FH10: one QR for every judge; each picks a free supplier persona on their own phone
-function judgeQR(){const url=location.origin+'/judge?run='+encodeURIComponent(RUN);const loop=/^(127\.|localhost$|\[::1\]$)/.test(location.hostname);
- panel('Judges play the suppliers',el('h2',{style:'margin:var(--s2) 0'},'Scan to play a supplier'),
-  el('img',{src:'/api/qr?text='+encodeURIComponent(url),alt:'QR code for '+url,width:'260',height:'260',style:'display:block;margin:var(--s3) auto;border-radius:8px;border:1px solid var(--line)'}),
-  el('p',{class:'small',style:'word-break:break-all;text-align:center'},el('code',{},url)),
+async function judgeQR(){const url=(await api('/api/judge/link?run='+encodeURIComponent(RUN))).url||null;  // only a public link the owner set; never a local address
+ panel('Judges play the suppliers',el('h2',{style:'margin:var(--s2) 0'},url?'Scan to play a supplier':'Play a supplier from your phone'),
+  url?el('img',{src:'/api/qr?text='+encodeURIComponent(url),alt:'QR code for '+url,width:'260',height:'260',style:'display:block;margin:var(--s3) auto;border-radius:8px;border:1px solid var(--line)'}):el('p',{style:'font-size:var(--t-m);font-weight:700;text-align:center;margin:var(--s4) 0'},'We\'ll share the link in the call.'),
+  url?el('p',{class:'small',style:'word-break:break-all;text-align:center'},el('code',{},url)):null,
   el('p',{style:'text-align:center'},el('a',{href:'/try?run='+encodeURIComponent(RUN),target:'_blank'},'Show the 60-second card for the call ↗')),
   el('p',{class:'small muted'},'Each judge picks a supplier that is still free, reads that supplier\'s card (first quote, secret floor, habits) and chats with the agent from the phone. Up to five at once.'),
-  loop?el('div',{class:'banner needs',style:'margin-top:var(--s3)'},el('span',{},'? A phone cannot open 127.0.0.1. Start the console with ',el('code',{},'molbhav ui serve --host 0.0.0.0'),' on the same Wi-Fi and open it by this laptop\'s network address; the code then points there.')):null)}
+  url?null:el('details',{class:'small muted',style:'margin-top:var(--s3)'},el('summary',{},'For the host'),'The code appears once a public link is set (MOLBHAV_PUBLIC_URL). This laptop\'s own or Wi-Fi address is never shown.'))}
 let SIEF=null;
 // engine=all-sie: drafting, extraction and parsing on Gemma via SIE. The count is read from the session's own spend ledger
 // (simulated suppliers excluded: they are the test harness, not the agent), so a frontier call would show here, not hide.

@@ -1256,13 +1256,46 @@ def judge_reset() -> dict:
     return {"stopped": stopped, "cleared": cleared}
 
 
+def _local_host(host: str) -> bool:
+    """True for an address a judge's phone can't reach from outside: loopback, LAN, link-local or a bare name."""
+    import ipaddress
+
+    h = (host or "").strip("[]").lower()
+    if not h or h == "localhost" or h.endswith((".local", ".lan", ".home", ".internal")) or ("." not in h and ":" not in h):
+        return True
+    try:
+        ip = ipaddress.ip_address(h)
+    except ValueError:
+        return False
+    return ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_unspecified
+
+
+def judge_link(run: str | None, base: str | None = None) -> str | None:
+    """The judges' link, only from a public base URL the owner configured (MOLBHAV_PUBLIC_URL, e.g. the tunnel URL with
+    its ?t= token). None when it isn't set or points at this laptop or the LAN: the judge pages then say the link is
+    shared in the call, and never show a local address."""
+    from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+    base = (base if base is not None else os.environ.get("MOLBHAV_PUBLIC_URL", "")).strip()
+    if not base:
+        return None
+    u = urlsplit(base)
+    if u.scheme not in ("http", "https") or _local_host(u.hostname or ""):
+        return None
+    q = [(k, v) for k, v in parse_qsl(u.query) if k != "run"] + ([("run", run)] if run else [])
+    return urlunsplit((u.scheme, u.netloc, u.path.rstrip("/") + "/judge", urlencode(q), ""))
+
+
 def qr_svg(text: str) -> bytes:
     import io
+    from urllib.parse import urlsplit
 
     import segno
 
     if not text or len(text) > 500:
         raise ValueError("nothing to encode")
+    if "://" in text and _local_host(urlsplit(text).hostname or ""):
+        raise ValueError("no QR for a local address: phones can't reach it")
     b = io.BytesIO()
     segno.make(text, error="m").save(b, kind="svg", scale=6, border=2, dark="#1d1b16", light="#ffffff")
     return b.getvalue()

@@ -51,7 +51,7 @@ async function load(){clearTimeout(timer);
  put('#body',el('h1',{style:'font-size:var(--t-l);margin:0'},'Who do you want to be?'),
   el('p',{class:'muted',style:'margin:0'},'Tap one. You get a card with your prices, then you chat with the buyer\'s agent.'),
   ...(ps.length?ps.map(p=>pickRow(p,p.taken,false,p===ps.find(x=>!x.taken&&!x.tricky&&/^text/.test(x.sends||'')))):[el('div',{class:'banner needs'},'None of the judges\' suppliers is in this negotiation. Ask the owner to include them.')]),
-  ps.some(p=>p.taken)?el('p',{class:'small muted'},'Taken means another judge is playing that supplier.'):null);
+  ps.some(p=>p.taken)?el('p',{class:'small muted'},'Taken: another judge is playing this supplier right now. Pick a free one.'):null);
  put('#foot',ownerLink());timer=setTimeout(load,6000)}
 function pickRow(p,off,preview,easy){return el('button',{class:'pick',disabled:off,onclick:()=>claim(p.id),'aria-label':'Play '+p.firm},
   el('div',{},el('div',{class:'nm'},p.firm),el('div',{class:'sub'},p.name+' · '+p.town+' · writes in '+(LANG[p.language]||p.language)),el('div',{class:'sub'},'Usually sends: '+p.sends),
@@ -59,7 +59,7 @@ function pickRow(p,off,preview,easy){return el('button',{class:'pick',disabled:o
   preview?(p.tricky?el('span',{class:'badge red'},'Tricky'):null):el('span',{class:'badge '+(p.taken?'wait':p.tricky?'red':'green')},p.taken?'Taken':p.tricky?'Tricky':'Free'))}
 async function claim(id){clearTimeout(timer);put('#body',el('div',{class:'skel',style:'height:120px'}));
  const r=await api('/api/judge/claim',{run:RUN,persona:id});if(r.ok===false)return fail(r.error,true);localStorage.setItem(KEY,JSON.stringify(r));showCard(r)}
-function showCard(r){const c=r.card;$('#lede').textContent='Your card. Only you see it.';
+function showCard(r){const c=r.card;$('#lede').textContent='This card is for you only. The buyer\'s agent never sees your floor price. It only learns it if you say it in chat.';
  put('#body',
   el('div',{class:'who'},el('div',{class:'eyebrow'},'You are'),el('h1',{},c.name),el('div',{class:'sub'},c.firm+' · '+c.town),el('div',{class:'sub'},'You write in '+(LANG[c.language]||c.language))),
   el('div',{class:'sec'},el('h2',{},'You sell'),el('div',{style:'font-weight:700'},c.item),el('h2',{style:'margin-top:var(--s3)'},'Your first quote'),el('div',{class:'big'},rup(c.first_quote),el('span',{class:'small muted',style:'font-weight:400'},' per '+c.unit)),
