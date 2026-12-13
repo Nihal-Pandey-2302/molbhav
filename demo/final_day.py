@@ -76,6 +76,13 @@ def main(argv: list[str] | None = None) -> int:
     say("live", f"session folders in {live}")
 
     problems = headroom()
+    try:  # sie: was the read cache filled by the reader we run now? WARN for the demo: replies may be read afresh
+        from molbhav.sie.cache_audit import read_version_status
+
+        rv = read_version_status()
+        say("GO" if rv.get("level") == "OK" else "warn", "read cache   " + str(rv.get("line", "")))
+    except Exception as e:  # noqa: BLE001 - a check that can't run is reported, never fatal on the day
+        say("warn", f"read cache   version check could not run ({type(e).__name__})")
     rb = subprocess.run([*PY, "ui", "replay"], cwd=REPO, env=env, capture_output=True, text=True, check=False)
     try:  # plan B (FH25): the recorded beats the console switches to with R
         beats = json.loads(rb.stdout)["beats"]

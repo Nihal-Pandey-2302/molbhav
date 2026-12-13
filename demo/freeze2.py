@@ -39,6 +39,9 @@ FINAL = {
     "deck_numbers": ("finals deck numbers", "eval", ["bench/results/finals/deck.json"], "deck slots"),
     "finals_usage": ("the recorded finals session's SIE log", "ship (recording)",
                      ["bench/results/finals/sie_usage.jsonl"], "deck slide 7 table, sie_cost_usd"),
+    "cost_h2": ("cost per negotiation on hold-out 2 (frontier $ and SIE $, live and all-sie arms)", "eval",
+                ["bench/results/cost-per-negotiation-holdout2/SUMMARY.md"],
+                "Q&A Q5 (Sonnet rates noted while NEEDS-USER row 25 is open)"),
     "fw30": ("FW30 final-config load rehearsal: turn p50/p95 with judges playing", "world",
              ["world/results/fw30-2026-12-14/SUMMARY.md"],
              "Q&A Q3 (how long a reply takes); README and deck load row (replaces FA15)"),
@@ -223,6 +226,16 @@ def main(argv=None) -> int:
     # coord: the pre-cascade FA15 timing must be gone from the README at freeze 2
     if not a.dry and "fa15-load5" in (ROOT / "README.md").read_text():
         ran.append(("readme-no-fa15", 1, ["README.md still quotes bench/results/fa15-load5"]))
+    # sie: the read cache must come from the reader we run now; NO-GO for hold-out 2 when the reader changed since
+    try:
+        from molbhav.sie.cache_audit import read_version_status
+
+        rv = read_version_status()
+        bad = rv.get("h2_level") == "NO-GO" and not a.dry and not a.allow_open
+        ran.append(("read-cache-version", 1 if bad else 0, [f"{rv.get('level')}"
+                    + (f" (h2 {rv['h2_level']})" if rv.get("h2_level") else "") + f": {rv.get('line', '')}"]))
+    except Exception as e:  # noqa: BLE001 - reported as a failed step, with its reason
+        ran.append(("read-cache-version", 1, [f"check could not run: {type(e).__name__}: {e}"]))
     # FH41: every code check named on the never-do card still exists, and its counts come from hold-out 2's scorer row
     from molbhav.ui import never
 

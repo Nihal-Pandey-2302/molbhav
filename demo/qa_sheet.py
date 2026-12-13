@@ -22,6 +22,7 @@ from molbhav.ui import deck_finals as D
 
 R = ROOT / "bench" / "results"
 H2 = never.FINAL  # bench/results/holdout2-final/SUMMARY.md, eval's final hold-out (freeze2 input "holdout2")
+COST2 = ROOT / "bench" / "results" / "cost-per-negotiation-holdout2" / "SUMMARY.md"  # eval, from holdout2-final arms
 PENDING: dict[str, str] = {}  # answers marked "to be refreshed" on the sheet
 OUT = ROOT / "demo" / "out" / "qa-sheet"
 
@@ -124,7 +125,11 @@ def facts() -> tuple[dict, dict]:
     # frontier cost per negotiation and the simulated results wait for eval's hold-out 2
     h2 = never.scorer_row(H2)  # eval's hold-out 2 'live' row, or None until it is written
     src["cost"] = [rel(note)]
-    PENDING["cost"] = "the frontier-model cost per negotiation, from eval's hold-out 2 run"
+    f["cost2"] = cost_h2()
+    if f["cost2"]:
+        src["cost"] = [rel(COST2), rel(note)]
+    else:
+        PENDING["cost"] = f"the frontier-model cost per negotiation, from eval's {rel(COST2)}"
 
     # 6 why SIE
     f["sie_share"] = grab(note, r"SIE handled ([\d.]+%) of the pipeline steps")
@@ -208,7 +213,10 @@ def qa(f: dict) -> list[tuple[str, str, str]]:
          f"{f['max_redrafts']} times before the owner decides. In practice we send a median {mc['p50']:g} messages "
          f"per supplier (p90 {mc['p90']:g}).")),
         ("cost", "What does one negotiation cost?",
-         (f"SIE cost ${f['sie_usd']} for one recorded negotiation ({f['sie_calls']} calls). The frontier-model cost per "
+         (f"On the final hold-out (hold-out 2), about ${f['cost2']['frontier']} for the frontier model and "
+          f"${f['cost2']['sie']} for SIE per negotiation{f['cost2']['rates']}. Money arithmetic itself is plain code "
+          f"and costs nothing." if f["cost2"] else
+          f"SIE cost ${f['sie_usd']} for one recorded negotiation ({f['sie_calls']} calls). The frontier-model cost per "
           f"negotiation is being re-measured on the final hold-out run; money arithmetic itself is plain code and "
           f"costs nothing.")),
         ("sie", "Why SIE, and which models?",
@@ -299,6 +307,24 @@ header span { color: #6b6457; font-size: 8pt; }
 .rob h3 .hb { font-weight: 400; font-size: 7.4pt; color: #1d1b16; }
 footer { margin-top: 8px; color: #6b6457; font-size: 7pt; border-top: 1px solid #e3dccd; padding-top: 4px; }
 """
+
+
+def cost_h2() -> dict | None:
+    """eval's cost per negotiation on hold-out 2: frontier $ and SIE $ per negotiation, or None until the file exists
+    and reads. The Sonnet rates carry a note while NEEDS-USER row 25 (confirm them) is open."""
+    try:
+        t = COST2.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    fr = re.search(r"frontier[^\n$]*?\$\s*([\d.]+)", t, re.IGNORECASE)
+    sie = re.search(r"\bSIE\b[^\n$]*?\$\s*([\d.]+)", t)
+    if not (fr and sie):
+        PENDING["cost"] = f"{rel(COST2)} exists but its frontier/SIE per-negotiation lines don't read; tell ship"
+        return None
+    row = next((ln for ln in text(ROOT / "coord" / "NEEDS-USER.md").splitlines() if ln.startswith("| 25 |")), "")
+    open_ = row.rstrip(" |").rsplit("|", 1)[-1].strip().lower() == "open" if row else True
+    return {"frontier": fr[1], "sie": sie[1],
+            "rates": " (Sonnet list rates assumed, not yet confirmed)" if open_ else ""}
 
 
 def _short(check: str, n: int = 3) -> str:
