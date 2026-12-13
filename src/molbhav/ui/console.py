@@ -847,6 +847,31 @@ def live_start(request: dict) -> dict:
     return {"run_id": run_id, "worker": "mock (FA3 worker pending)"}
 
 
+def limits_info(settings: dict | None = None, started_at: float | None = None) -> dict | None:
+    """FH40: agent's limits as plain data ({limits: [{id, label, value, unit, scope, on_hit, editable}], hard_stop_at,
+    quiet_hours}) for these settings; None when agent's module isn't there."""
+    mod = _agent_module("molbhav.agent.live.settings")
+    if mod is None or not hasattr(mod, "limits_data"):
+        return None
+    return mod.limits_data(get_settings() if settings is None else settings, started_at)
+
+
+def _session_limits(c, settings: dict) -> dict:
+    """The running session's limits with its hard stop: the start time is read back from the `limits` event the
+    worker wrote at start (hard_stop_at minus the run_s it had then), so a run_s changed since moves the stop."""
+    start = None
+    try:
+        r = c.execute("select body from events where kind='limits' order by id desc limit 1").fetchone()
+        b = json.loads(r[0]) if r and r[0] else {}
+        rs = next((x["value"] for x in b.get("limits", []) if x.get("id") == "run_s"), None)
+        if b.get("hard_stop_at") and rs:
+            start = datetime.fromisoformat(b["hard_stop_at"]).timestamp() - float(rs)
+    except (sqlite3.OperationalError, ValueError, TypeError, KeyError):
+        start = None
+    d = limits_info(settings, start)
+    return {"limits": d["limits"], "hard_stop_at": d["hard_stop_at"], "quiet_hours": d["quiet_hours"]} if d else {}
+
+
 def live_status(run_id: str) -> dict | None:
     c = _connect_live(run_id)
     if c is None:
@@ -868,6 +893,7 @@ def live_status(run_id: str) -> dict | None:
             # what the worker ran with: defaults, then the request's settings, then what the worker stored
             out["settings"] = _defaults() | (req.get("settings") or {}) | (stored or {})
             out["request"] = _load(run_dir(run_id) / "request.json", {})
+            out |= _session_limits(c, out["settings"])
         return out
     finally:
         c.close()

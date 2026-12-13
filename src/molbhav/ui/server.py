@@ -47,6 +47,8 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 self._json(console.config(console.world_dir(repo_root)))
             elif u.path == "/api/console/settings":
                 self._json(console.get_settings())
+            elif u.path == "/api/console/limits":
+                self._json(console.limits_info() or {"limits": [], "hard_stop_at": None, "quiet_hours": None})
             elif u.path == "/api/console/money":
                 self._json(console.money(console.world_dir(repo_root)))
             elif u.path == "/api/console/purchases":

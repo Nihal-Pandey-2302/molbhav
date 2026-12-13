@@ -42,6 +42,8 @@ main{flex:1;min-height:0}.screen{display:none}.screen.on{display:block}
 /* negotiation */
 .neg{display:grid;grid-template-columns:1fr 330px;height:calc(100vh - 60px)}
 .negmain{overflow:auto;padding:var(--s4) var(--s5);display:flex;flex-direction:column;gap:var(--s4)}
+.lrows{border-top:1px solid var(--line);margin-top:var(--s3)}.lrow{display:grid;grid-template-columns:minmax(12rem,1.1fr) 11rem 2fr;gap:var(--s1) var(--s4);padding:var(--s3) 0;border-bottom:1px solid var(--line);align-items:start}.lrow>*{min-width:0}
+.lrow .v{font-weight:700;font-variant-numeric:tabular-nums}.lrow .badge{margin-top:var(--s1)}@media (max-width:760px){.lrow{grid-template-columns:1fr auto}.lrow .hit{grid-column:1/-1}}
 .never{margin-top:var(--s6)}.never h2{font-size:var(--t-l);margin:0 0 var(--s1)}.never>p{max-width:62rem}.nrows{border-top:1px solid var(--line);margin-top:var(--s3)}
 .nrow{display:grid;grid-template-columns:1.6fr 1fr;gap:var(--s2) var(--s4);padding:var(--s3) 0;border-bottom:1px solid var(--line)}.nrow>*{min-width:0}.nrow code{word-break:break-word;font-size:.9em}.nrow .count{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s1)}
 @media (max-width:760px){.nrow{grid-template-columns:1fr;gap:var(--s1)}}
@@ -209,6 +211,7 @@ mark.ev{background:var(--indigo-bg,#e8e9fb);color:inherit;border-bottom:2px soli
  <h1 style="font-size:var(--t-xl)">Settings</h1><p class="muted" style="margin:var(--s2) 0 var(--s5)">Limits for every new negotiation. Each limit is a named rule: when one stops a supplier, the screen and the audit log say which. Leave a box empty for no limit.</p>
  <div id="setgroups"></div>
  <div class="actionbar bleed"><span class="small muted" id="setmsg"></span><button class="btn primary big" id="setsave">Save settings</button></div>
+ <div id="limitsbox"></div>
  <div id="never"></div>
  <div id="models"></div>
 </div></section>
@@ -350,7 +353,7 @@ async function poll(){if(!RUN)return;
  const [tone,word]=SSTATE[s.status]||['wait',s.status||''];const working=live&&['running','waiting_supplier','starting'].includes(s.status);
  $('#negbadge').replaceChildren(...[el('span',{class:'badge '+tone},working?el('span',{class:'dot live'}):null,word),working&&PHASEW[s.phase]?el('span',{class:'small muted',style:'margin-left:8px;font-weight:600'},(s.phase==='approval'&&OPENQS.length?'Waiting for your answer':PHASEW[s.phase])+'…'):null,allSie()].filter(Boolean));
  titleLine(live,s);
- const r0=s.round??0,m0=s.messages??0,t0=s.elapsed_s||0;$('#meters').replaceChildren(...(live?[meter('Turn '+lim(r0,cfg.max_turns_run),r0,cfg.max_turns_run),meter(lim(m0,cfg.max_messages_run)+' messages',m0,cfg.max_messages_run),meter(mmss(t0)+(cfg.run_s?' of '+mmss(cfg.run_s):''),t0,cfg.run_s)]:[]));
+ const r0=s.round??0,m0=s.messages??0,t0=s.elapsed_s||0;$('#meters').replaceChildren(...(live?[meter('Turn '+lim(r0,cfg.max_turns_run),r0,cfg.max_turns_run),meter(lim(m0,cfg.max_messages_run)+' messages',m0,cfg.max_messages_run),meter(mmss(t0)+(cfg.run_s?' of '+mmss(cfg.run_s):'')+(s.hard_stop_at&&going?' · stops '+new Date(s.hard_stop_at).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):''),t0,cfg.run_s)]:[]));
  $('#pill').replaceChildren(el('span',{class:'badge '+tone},live?el('span',{class:'dot'+(['running','waiting_supplier','starting'].includes(s.status)?' live':'')}):'○',' '+word+(live?' · '+mmss(s.elapsed_s||0):'')));
  $('#stopbtn').style.display=live&&!REPLAY&&['starting','running','waiting_supplier','waiting_owner'].includes(s.status)?'':'none';$('#runpick').style.display=REPLAY?'none':'';$('#stopbtn').disabled=!(live&&['starting','running','waiting_supplier','waiting_owner'].includes(s.status));if(!live)$('#negbadge').replaceChildren();
  const probs=[];if(s.limit_fired)probs.push(el('div',{class:'banner info'},'■ ',el('div',{},el('b',{},'Stopped by a limit you set: '),LIMITW(s.limit_fired,cfg)+'.',el('span',{class:'small muted',style:'margin-left:8px'},'Change limits in Settings.'))));
@@ -638,10 +641,16 @@ $('#ownerform').onsubmit=async(e)=>{e.preventDefault();const t=$('#ownertext').v
 const LIMNAME={max_rounds:'counter-offers per supplier',max_messages_thread:'messages per supplier',max_messages_run:'messages in total',turn_s:'seconds per reply',run_s:'seconds in total'};
 const stoppedSel=()=>{const a=ACTIONS.filter(x=>x.supplier_id===SEL&&/_thread$/.test(x.kind)&&x.result_ok!==false).pop();return !!a&&a.kind==='stop_thread'};
 $('#stopthread').onclick=()=>{if(!SEL)return;if(stoppedSel())act('resume_thread',{},SEL);else if(confirm('Stop negotiating with '+SUPN(SEL)+'? The others carry on.'))act('stop_thread',{},SEL)};
-$('#limitsbtn').onclick=(e)=>{e.stopPropagation();document.querySelector('.pop')?.remove();const cfg=(SESSION&&SESSION.settings)||{};const keys={max_rounds:'Counter-offers per supplier',max_messages_thread:'Messages per supplier',max_messages_run:'Messages in total',run_s:'Seconds in total'};
- const pop=el('div',{class:'pop',style:'right:0;top:52px;padding:var(--s4)',onclick:(ev)=>ev.stopPropagation()},el('div',{class:'eyebrow',style:'margin-bottom:var(--s2)'},'Change a limit for this negotiation'),
-  ...Object.entries(keys).map(([k,n])=>el('div',{class:'field',style:'margin-bottom:var(--s2)'},el('label',{},n),el('div',{style:'display:flex;gap:6px'},el('input',{class:'input num',id:'lim-'+k,type:'number',min:'1',value:cfg[k]??'',placeholder:'No limit'}),
-   el('button',{class:'btn secondary',onclick:()=>{const v=$('#lim-'+k).value;act('set_limit',{key:k,value:v===''?null:+v});pop.remove()}},'Set')))),el('div',{class:'small muted'},'Takes effect from the next turn and is logged.'));
+$('#limitsbtn').onclick=(e)=>{e.stopPropagation();document.querySelector('.pop')?.remove();const cfg=(SESSION&&SESSION.settings)||{};
+ // FH40: the session's own limits (agent's limits_data); the editable ones can be changed here, the rest are listed
+ const L=(SESSION&&SESSION.limits)||[],ed=L.length?L.filter(l=>l.editable):[['max_rounds','Counter-offers per supplier'],['max_messages_thread','Messages per supplier'],['max_messages_run','Messages in total'],['run_s','Seconds in total']].map(([id,label])=>({id,label,value:cfg[id],unit:id==='run_s'?'seconds':''}));
+ const fixed=L.filter(l=>!l.editable),stop=SESSION&&SESSION.hard_stop_at?new Date(SESSION.hard_stop_at):null;
+ const pop=el('div',{class:'pop',style:'right:0;top:52px;padding:var(--s4);max-width:min(380px,92vw);max-height:calc(100vh - 240px);overflow:auto',onclick:(ev)=>ev.stopPropagation()},el('div',{class:'eyebrow',style:'margin-bottom:var(--s2)'},'Change a limit for this negotiation'),
+  stop?el('div',{class:'small',style:'margin-bottom:var(--s3)'},el('b',{},'Hard stop at '+stop.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})),' · nothing is sent after it'):null,
+  ...ed.map(l=>el('div',{class:'field',style:'margin-bottom:var(--s2)'},el('label',{for:'lim-'+l.id},l.label+(l.unit==='seconds'?' (seconds)':'')),el('div',{style:'display:flex;gap:6px'},el('input',{class:'input num',id:'lim-'+l.id,type:'number',min:'1',value:l.value??'',placeholder:'No limit'}),
+   el('button',{class:'btn secondary',onclick:()=>{const v=$('#lim-'+l.id).value;act('set_limit',{key:l.id,value:v===''?null:+v});pop.remove()}},'Set')),l.on_hit?el('div',{class:'small muted',style:'margin-top:4px;line-height:1.4'},l.on_hit):null)),
+  el('div',{class:'small muted'},'Takes effect from the next turn and is logged.'),
+  fixed.length?el('div',{class:'small muted',style:'margin-top:var(--s3);border-top:1px solid var(--line);padding-top:var(--s2)'},'Fixed for this run: ',fixed.map(l=>l.label.toLowerCase()+' '+LUNIT(l)).join(' · ')):null);
  $('#limitsbtn').parentElement.append(pop);setTimeout(()=>document.addEventListener('click',()=>pop.remove(),{once:true}),0)};
 $('#stopbtn').onclick=async()=>{await api('/api/console/stop',{run:RUN});toast('Stopping after the current turn…');poll()};
 // FH10: one QR for every judge; each picks a free supplier persona on their own phone
@@ -709,6 +718,15 @@ function neverBox(){const v=CFG&&CFG.never;if(!v)return null;
     el('div',{class:'count'},el('span',{class:'badge '+b[0]},b[1]),el('div',{class:'small muted'},'Check: ',...l.checks.map((c,i)=>[i?', ':'',el('code',{},c.replace(/^[^:]+:\s*/,''))])),
      l.column?el('div',{class:'small muted'},'Scorer column: '+l.column):el('div',{class:'small muted'},'Test: ',el('code',{},l.test.replace(/^.*::/,'')))))})),
   el('p',{class:'small muted'},v.open?'Counts come from '+v.source+' when eval writes it.':'Counts from '+v.source+' ('+v.config+' configuration).'))}
+// FH40: the session limits as agent defines them (limits_data): the value, its scope and what happens when it is hit
+const LUNIT=(l)=>l.value==null||l.value===''?'No limit':l.unit==='seconds'?(l.value>=120?Math.round(l.value/60)+' min':l.value+' s'):l.value+' '+(l.value===1?String(l.unit).replace(/s$/,''):l.unit);
+async function limitsBox(){const d=await api('/api/console/limits');if(!d||!(d.limits||[]).length)return null;
+ return el('section',{class:'never','aria-labelledby':'lim-h'},el('h2',{id:'lim-h'},'What happens when a limit is hit'),
+  el('p',{class:'small muted'},'Every limit a negotiation runs under, with the values saved above. Each one is checked in code; when one fires, the screen and the audit log name it.'),
+  el('div',{class:'lrows',role:'list'},...d.limits.map(l=>el('div',{class:'lrow',role:'listitem'},el('div',{},el('b',{},l.label),el('div',{class:'small muted'},cap(l.scope)+' · ',el('code',{},l.id))),
+   el('div',{},el('div',{class:'v'},LUNIT(l)),l.editable?el('span',{class:'badge indigo',title:'From Limits on the negotiation screen'},'Can change mid-run'):null),
+   el('div',{class:'small hit'},l.on_hit)))),
+  el('p',{class:'small muted'},(d.quiet_hours?'Quiet hours: '+d.quiet_hours+'. ':'No quiet hours are set: messages can go out at any time of day. ')+'Hard stop: each negotiation stops when its time limit runs out, and the negotiation screen shows the clock time.'))}
 // a photo, larger: Escape, a click or the button closes it and focus goes back where it was
 function zoom(u){const back=document.activeElement;const close=()=>{z.remove();document.removeEventListener('keydown',esc);back&&back.focus&&back.focus()};const esc=(e)=>{if(e.key==='Escape')close()};
  const z=el('div',{class:'zoom',role:'dialog','aria-label':'Photo from the supplier',onclick:close},el('img',{src:u,alt:'Photo from the supplier'}),el('button',{class:'btn secondary',style:'position:fixed;top:16px;right:16px',onclick:close},'Close ✕'));
@@ -778,7 +796,7 @@ async function moneyGroup(){const m=await api('/api/console/money');MONEY=m;for(
  return el('div',{class:'card',style:'margin-bottom:var(--s4)'},el('h3',{},'Money'),el('p',{class:'small muted',style:'margin:var(--s1) 0 var(--s3)'},'Prices are landed per unit with GST, freight and terms included, worked out in code. The agent never offers above the target first and never accepts above the walk-away. A new request starts from these.'),
   q,el('div',{style:'height:var(--s2)'}),tab,el('div',{class:'help small',style:'margin-top:var(--s2)'},'Target: where the agent opens and what it aims for. Walk-away: the most it will accept. ',el('code',{class:'small'},'rule: above_walk_away'),' · '+m.items.length+' items'),el('h4',{style:'margin:var(--s4) 0 var(--s2)'},'Every supplier'),rules,
   el('h4',{style:'margin:var(--s4) 0 var(--s2)'},'Always on'),el('ul',{class:'fixed'},...m.fixed.map(f=>el('li',{},f.text+' ',el('code',{class:'small'},'rule: '+f.rule)))))}
-async function loadSet(){$('#never').replaceChildren(...[neverBox()].filter(Boolean));const s=await api('/api/console/settings');SETS=s;if(s.ok===false){$('#setgroups').replaceChildren(el('div',{class:'banner blocked'},'✕ '+s.error));return}
+async function loadSet(){$('#never').replaceChildren(...[neverBox()].filter(Boolean));limitsBox().then(b=>$('#limitsbox').replaceChildren(...[b].filter(Boolean)));const s=await api('/api/console/settings');SETS=s;if(s.ok===false){$('#setgroups').replaceChildren(el('div',{class:'banner blocked'},'✕ '+s.error));return}
  const groups=SETG.map(([g,fields])=>el('div',{class:'card',style:'margin-bottom:var(--s4)'},el('h3',{style:'margin-bottom:var(--s3)'},g),el('div',{class:'setgrid'},...fields.filter(([k])=>k in s).map(([k,n,h])=>{
   const inp=el('input',{class:'input num',id:'s-'+k,type:'number',min:'1',value:s[k]??'',placeholder:'No limit'});const hint=el('span',{class:'small muted',style:'white-space:nowrap'},k.endsWith('_s')?mins(s[k]):'');
   if(k.endsWith('_s'))inp.oninput=()=>hint.textContent=mins(+inp.value);
