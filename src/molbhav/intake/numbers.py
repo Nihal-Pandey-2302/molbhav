@@ -461,6 +461,9 @@ def fuzzy_word(w: str) -> str | None:
     the raw spelling; a tie between different values is ambiguous and gives None."""
     if w.isascii() or not _STRIP.sub("", unicodedata.normalize("NFD", w)):
         return None
+    for stem in ("हजार", "लाख"):  # case endings on a multiplier: हजारापेक्षा, हजारान, हजारांचा, हजारों
+        if w.startswith(stem) and 1 <= len(w) - len(stem) <= 6:
+            return stem
     s = skeleton(w)
     if len(s) < 2:
         return None
@@ -494,14 +497,18 @@ def fuzzy_word(w: str) -> str | None:
 _CTX_AFTER = re.compile(
     r"^\s*(?:रुपये|रुपए|रुपई|रुपे|रूपे|उपे|वुपे|उपये|रुपय|रू\b|रु\b|टन|तन|किलो|केजी|बॅग|बैग|बाग|दिन|दिवस|प्रतिशत|टक्के|%|एमएम|मिमी|mm)"
 )
+_COMPARE = {"पेक्षा", "पिक्षा", "पिक्शा", "पेक्शा", "कमी", "कम"}  # "less than": never a number word, even misheard
+_CTX_LIMIT = re.compile(r"^\s*(?:पेक्षा|पिक्षा|से\s*कम|च्या\s*आत|के\s*अंदर|कमी|कम\b|under|below|less)")
 _CTX_BEFORE = re.compile(r"(?<![\u0900-\u097F])(?:सरेट|रेट|भाव|दर)\s*$")
 
 
 def _context_ok(text: str, start: int, end: int, value: float) -> bool:
     """A fuzzy parse is only trusted when it sits next to a price, unit or day word; otherwise
     ordinary words ("साहेब" is close to सहा) would turn into numbers."""
-    return bool(_CTX_AFTER.match(text[end : end + 14])) or bool(
-        _CTX_BEFORE.search(text[max(0, start - 8) : start])
+    return (
+        bool(_CTX_AFTER.match(text[end : end + 14]))
+        or bool(_CTX_BEFORE.search(text[max(0, start - 8) : start]))
+        or (value >= 1000 and bool(_CTX_LIMIT.match(text[end : end + 14])))  # "55 हजारांपेक्षा कमी": a budget
     )
 
 
@@ -585,7 +592,7 @@ def _words(toks, i: int, text: str, tolerant: bool = False):
     while j < len(toks) and toks[j].group("word") and _gap_ok(text, prev_end, toks[j].start()):
         w = toks[j].group("word")
         w = w.lower() if w.isascii() else w
-        if tolerant and not _is_numword(w):
+        if tolerant and not _is_numword(w) and w not in _COMPARE:
             canon = fuzzy_word(w)
             if canon:
                 w, used_fuzzy = canon, True
