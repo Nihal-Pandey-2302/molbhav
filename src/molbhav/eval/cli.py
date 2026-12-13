@@ -563,7 +563,7 @@ def register(sub) -> None:
     )
     fh.add_argument("action", choices=["build", "run"])
     fh.add_argument("--out", default="")
-    fh.add_argument("--set", choices=["1", "2"], default="1")
+    fh.add_argument("--set", choices=["1", "2", "3"], default="1")
     fh.set_defaults(func=_fa36_heldback)
     oh = s.add_parser("owner-heldback", help="owner New-request inputs, held-back set of 30")
     oh.add_argument("--out", required=True)
