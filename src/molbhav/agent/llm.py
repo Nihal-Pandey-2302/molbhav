@@ -12,6 +12,22 @@ from dataclasses import dataclass
 API_MODEL = "claude-sonnet-5-5"
 
 
+def api_key_available() -> bool:
+    """True when ANTHROPIC_API_KEY is in the environment or in ./.env. A key found in .env is loaded
+    into this process's environment (never printed) so the SDK sees it."""
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        return True
+    from pathlib import Path
+
+    env = Path(".env")
+    if env.exists():
+        for line in env.read_text().splitlines():
+            if line.startswith("ANTHROPIC_API_KEY=") and line.split("=", 1)[1].strip():
+                os.environ["ANTHROPIC_API_KEY"] = line.split("=", 1)[1].strip().strip("\"'")
+                return True
+    return False
+
+
 @dataclass
 class Reply:
     text: str
@@ -168,9 +184,9 @@ class SieChatBackend:
 
 def get_backend(name: str | None = None, model: str | None = None, **kw):
     name = name or os.environ.get("MOLBHAV_LLM") or (
-        "anthropic" if os.environ.get("ANTHROPIC_API_KEY") else "claude-cli")
+        "anthropic" if api_key_available() else "claude-cli")
     if name == "sie-chat":
         return SieChatBackend(model, **{k: v for k, v in kw.items() if k in ("run_id", "label")})
-    if name == "anthropic":
+    if name == "anthropic" and api_key_available():
         return AnthropicBackend(model or API_MODEL, **kw)
     return ClaudeCLIBackend(model or "sonnet", **kw)

@@ -37,7 +37,9 @@ def _backend(settings: dict, run_id: str):
     if settings.get("engine") == "all-sie":
         name = "sie-chat"  # zero frontier tokens: Gemma on SIE does drafting, extraction, parsing
     if name == "auto":
-        name = "anthropic" if os.environ.get("ANTHROPIC_API_KEY") else "claude-cli"
+        from molbhav.agent.llm import api_key_available
+
+        name = "anthropic" if api_key_available() else "claude-cli"
     kw = {"effort": settings.get("effort", "low")} if name == "anthropic" else {}
     return get_backend(name, settings.get("model"), run_id=run_id, label="live", **kw)
 
