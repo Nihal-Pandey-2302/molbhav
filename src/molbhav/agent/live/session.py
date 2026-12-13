@@ -156,10 +156,10 @@ class LiveSession:
         with self.lock:
             th_ = self.state.threads.get(m.thread_id)
             negotiating = bool(th_ and (th_.counters or th_.offer))
-        lines, screen = [], None
+        lines, screen, futs = [], None, None
         try:
             if hasattr(pl.intake, "read_text") and hasattr(pl.intake, "tag_intent"):
-                lines, m, screen = self._read_parallel(m, negotiating)
+                lines, m, futs = self._read_parallel(m, negotiating)
             else:
                 with self.read_lock:
                     if hasattr(pl.intake, "negotiating"):
@@ -180,7 +180,14 @@ class LiveSession:
                     "kind": m.kind, "reason": reason, "refused": refused,
                     "text": f"Could not read the {what}; asked the supplier to type it"})
         pl = self.plan
-        lines = self._match(lines, m)
+        lines = self._match(lines, m)  # matching overlaps intent and the screen, still running
+        if futs is not None:
+            try:
+                m, screen = futs[0].result(), futs[1].result()
+            except Exception as exc:  # noqa: BLE001
+                with self.lock:
+                    self.audit("intake_failed", {"msg_id": m.msg_id, "kind": m.kind},
+                               f"{type(exc).__name__}: {exc}"[:300], "deny", "asking the supplier")
         with self.lock:
             self.status(phase="deciding")
             self.store.add_inbound(m)
@@ -250,8 +257,7 @@ class LiveSession:
         scr = self.aux.submit(contextvars.copy_context().run, self._screen_call, m)
         with timing.timed("extract"):
             lines = pl.intake.extract(m)
-        m = tag.result()
-        return lines, m, scr.result()
+        return lines, m, (tag, scr)
 
     def _screen_call(self, m: InboundMessage):
         """SIE's inbound screen (FA8), if switched on: instruction, pressure, credential request
