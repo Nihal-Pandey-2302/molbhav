@@ -38,17 +38,21 @@
       "what": "item names matched to the catalogue",
       "from": "eval matching set"
     },
+    "msg_limits": {
+      "what": "message limits in force",
+      "from": "the recorded session's settings"
+    },
+    "routes": {
+      "what": "SIE does reading, understanding, matching, intent and checking; the frontier model only words the message",
+      "from": "confirmed at F3 from the recording's routes"
+    },
     "session_s": {
       "what": "seconds from request to deal",
       "from": "the recorded finals session"
     },
-    "sie_calls": {
-      "what": "SIE calls in the recorded session",
+    "sie_models": {
+      "what": "models SIE served in the recording",
       "from": "its sie_usage.jsonl"
-    },
-    "spend_usd": {
-      "what": "LLM spend for the recorded session, USD",
-      "from": "bench/spend.jsonl"
     },
     "turn_max_s": {
       "what": "slowest reply, seconds",

@@ -10,6 +10,22 @@ def test_every_number_is_a_slot_until_its_file_exists():
 
 def test_slots_fill_from_the_numbers_file_and_evidence_is_quoted_verbatim():
     _page, open_slots = D.render({k: 7 for k in D.SLOTS})
-    assert open_slots == [] or set(open_slots) == {"sie_calls"}  # the SIE table reads its own usage file
+    assert set(open_slots) <= {"sie_models"}  # the SIE table reads its own usage file, nothing else
     assert all(q in D.EVIDENCE.read_text() for _h, q, _s in D._evidence())
     assert len(D._evidence()) == 3
+
+
+def test_sie_slide_lists_only_models_in_the_recording(tmp_path, monkeypatch):
+    import json
+    recs = [{"model": "google/gemma-4-31B-it", "served_model": "google/gemma-4-31B-it", "call": "intent",
+             "serverless": True, "latency_s": 1.2},
+            {"model": "google/gemma-4-31B-it", "served_model": "knowledgator/gliclass-multilang-ultra", "call": "extract",
+             "serverless": False, "latency_s": 2.0, "fallback": "google/gemma-4-31B-it"},
+            {"model": "openai/whisper-large-v3-turbo", "call": "transcribe", "serverless": True, "latency_s": 3.0}]
+    u = tmp_path / "sie_usage.jsonl"
+    u.write_text("\n".join(json.dumps(r) for r in recs) + "\n")
+    monkeypatch.setattr(D, "USAGE", u)
+    page, open_slots = D.render({})
+    assert "3 models read and check every message" in page and "sie_models" not in open_slots
+    assert "gemma-4-31B-it" in page and "stood in for gemma-4-31B-it (1)" in page
+    assert "PaddleOCR" not in page and "docling" not in page  # nothing hand-listed

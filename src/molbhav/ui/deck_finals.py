@@ -13,7 +13,7 @@ import html
 import json
 from pathlib import Path
 
-from molbhav.ui.deck import SIE_SHORT, SUPERLINKED, print_pdf
+from molbhav.ui.deck import SUPERLINKED, print_pdf
 
 ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "docs" / "deck-finals"
@@ -36,9 +36,17 @@ SLOTS = {
     "intent_acc": ("reply-intent accuracy on the held-back set", "eval FE3 held-back intent set"),
     "match_acc": ("item names matched to the catalogue", "eval matching set"),
     "landed_saving": ("landed saving against the first quote, median", "eval hold-out run"),
-    "sie_calls": ("SIE calls in the recorded session", "its sie_usage.jsonl"),
     "spend_usd": ("LLM spend for the recorded session, USD", "bench/spend.jsonl"),
+    "sie_models": ("models SIE served in the recording", "its sie_usage.jsonl"),
+    "routes": (("SIE does reading, understanding, matching, intent and checking; the frontier model only words the "
+                "message"), "confirmed at F3 from the recording's routes"),
+    "supplier_link": ("link to the supplier page", "the user's decision (NEEDS-USER row 19)"),
+    "msg_limits": ("message limits in force", "the recorded session's settings"),
 }
+
+
+def _rel(p: Path) -> str:
+    return p.relative_to(ROOT).as_posix() if p.is_relative_to(ROOT) else p.name
 
 
 def _load_numbers(path: Path = NUMBERS) -> dict:
@@ -61,14 +69,38 @@ class Slots:
         return html.escape(fmt.format(v))
 
 
-def _sie_rows(usage: Path = USAGE) -> list[dict] | None:
+def _sie_rows(usage: Path | None = None) -> list[dict] | None:
+    """One row per model that served a call in the recording: the steps it did (sie.feed's names), calls, local,
+    Serverless, median seconds, and how many of its calls stood in for another model (a fallback)."""
+    usage = USAGE if usage is None else usage
     if not usage.exists():
         return None
-    from molbhav.sie.feed import row
-    from molbhav.ui.console import _usage_summary
+    import statistics
 
-    recs = [json.loads(x) for x in usage.read_text().splitlines() if x.strip()]
-    return _usage_summary([row(r) for r in recs])
+    from molbhav.sie.feed import row
+
+    by: dict[str, dict] = {}
+    for line in usage.read_text().splitlines():
+        if not line.strip():
+            continue
+        rec = json.loads(line)
+        r = row(rec)
+        b = by.setdefault(r["served_model"] or "?", {"model": r["served_model"] or "?", "steps": [], "calls": 0,
+                                                     "serverless": 0, "lat": [], "fallback_for": {}})
+        b["calls"] += 1
+        b["serverless"] += r["serverless"]
+        if r["step"] != "remembered read" and r["step"] and r["step"] not in b["steps"]:
+            b["steps"].append(r["step"])
+        if not r["cached"] and isinstance(r["latency_s"], (int, float)):
+            b["lat"].append(r["latency_s"])
+        if r["fallback"]:
+            f = r["fallback"] if isinstance(r["fallback"], str) else (rec.get("model") or "another model")
+            b["fallback_for"][f] = b["fallback_for"].get(f, 0) + 1
+    out = []
+    for b in sorted(by.values(), key=lambda x: -x["calls"]):
+        lat = b.pop("lat")
+        out.append(b | {"median_s": round(statistics.median(lat), 1) if lat else None})
+    return out
 
 
 def _evidence() -> list[tuple[str, str]]:
@@ -135,35 +167,41 @@ def slides(s: Slots) -> list[str]:
   confidence: it asks the supplier, in their language, and shows the owner why.</p></div>
   <div class="card"><h3>The owner can step in</h3><p>Write to one supplier in their own words (checked like any
   message), change a limit mid-negotiation, stop or resume a supplier. Every limit is a named rule.</p></div></div>'''))
-    out.append(_slide(6, "How it is built", "A worker per negotiation, rules in code, models only where they read",
+    out.append(_slide(6, "How it is built", "Models read; code decides; the owner approves",
                       f'''<div class="flow"><div class="st fs"><b>Read</b>voice, photo, PDF → text</div><div class="ar">→</div>
   <div class="st fs"><b>Understand</b>intent, fields, item match</div><div class="ar">→</div>
   <div class="st"><b>Decide</b>landed cost and owner rules, in Python</div><div class="ar">→</div>
   <div class="st llm"><b>Write</b>message in the supplier's language</div><div class="ar">→</div>
   <div class="st fs"><b>Check</b>claims against records, guard</div><div class="ar">→</div>
   <div class="st own"><b>Approve</b>owner</div></div>
-  <div class="grid3"><div><h3>One worker per session</h3><p>Turns, limits and owner actions are applied in order;
-  every step is an event in the session's own SQLite file, which the console reads live.</p></div>
-  <div><h3>Named rules</h3><p>max_advance, min_history_large_order, above_walk_away, quote_expired, need_by,
-  too_good_to_be_true… each hold names the rule that fired.</p></div>
-  <div><h3>Speed</h3><p>Median reply {s("turn_median_s", "{} s")}, slowest {s("turn_max_s", "{} s")}.
-  LLM spend for the session {s("spend_usd", "${}")}.</p></div></div>'''))
+  <div class="flowsplit">{s("routes")}</div>
+  <div class="qa"><div><div class="q">“What about bad inputs and injection?”</div><p>Every reply is screened before the
+  agent acts on it; every outgoing message passes the claim check (each number must point at a record) and a guard.
+  A failed check blocks the message. Rules, not prompts, hold the money.</p></div>
+  <div><div class="q">“How long does a conversation take?”</div><p>Median {s("turn_median_s", "{} s")} per supplier reply,
+  slowest {s("turn_max_s", "{} s")}; request to deal in {s("session_s", "{} s")} in the recorded session.</p></div>
+  <div><div class="q">“Is there a limit on messages?”</div><p>Yes, named limits the owner sets: counter-offers per
+  supplier, messages per supplier and per negotiation, replies handled, seconds per reply and per negotiation.
+  {s("msg_limits")}</p></div></div>'''))
     if sie:
-        name = {m: (stage, what) for m, stage, what in SIE_SHORT}
-        rows = "".join(f'<tr><td><b>{html.escape(r["model"].split("/")[-1])}</b></td>'
-                       f'<td>{html.escape(name.get(r["model"], ("", ""))[1])}</td><td class="r">{r["calls"]}</td>'
+        def fb(r):
+            return "".join(f'<div class="fb">stood in for {html.escape(k.split("/")[-1])} ({n})</div>'
+                           for k, n in r["fallback_for"].items())
+        rows = "".join(f'<tr><td><b>{html.escape(r["model"].split("/")[-1].split(":")[0])}</b>{fb(r)}</td>'
+                       f'<td>{html.escape(", ".join(r["steps"]))}</td><td class="r">{r["calls"]}</td>'
                        f'<td class="r">{r["calls"] - r["serverless"]}</td><td class="r">{r["serverless"]}</td>'
                        f'<td class="r">{r["median_s"] if r["median_s"] is not None else "–"}</td></tr>' for r in sie)
-        src = USAGE.relative_to(ROOT).as_posix()
+        title = f"{len(sie)} models read and check every message"
+        src = _rel(USAGE)
     else:
-        rows = "".join(f'<tr><td><b>{html.escape(m.split("/")[-1].split(":")[0])}</b></td><td>{html.escape(what)}</td>'
-                       f'<td class="r" colspan="4">{s("sie_calls")}</td></tr>' for m, _st, what in SIE_SHORT)
-        src = USAGE.relative_to(ROOT).as_posix() + " (not written yet)"
-    out.append(_slide(7, "Superlinked SIE at the core", f"{len(SIE_SHORT)} models read and check every message",
-                      f'''<table class="t"><thead><tr><th>Model</th><th>What it does</th><th class="r">Calls</th>
+        rows = f'<tr><td colspan="6">{s("sie_models")}</td></tr>'
+        title = f'{s("sie_models", short=True)} models read and check every message'
+        src = _rel(USAGE) + " (not written yet)"
+    out.append(_slide(7, "Superlinked SIE at the core", title,
+                      f'''<table class="t"><thead><tr><th>Model</th><th>What it did</th><th class="r">Calls</th>
   <th class="r">Local</th><th class="r">Serverless</th><th class="r">Median s</th></tr></thead><tbody>{rows}</tbody></table>
-  <p class="note">Light models run on the laptop's SIE container; heavy reads (speech, OCR) go to SIE Serverless so a
-  reply is read in seconds on a CPU-only machine. Counts from {html.escape(src)}.</p>'''))
+  <p class="note">Every model the recorded session used, from its own SIE log ({html.escape(src)}). Light models run
+  in the laptop's SIE container; the heavy ones run on SIE Serverless, because the laptop has no GPU.</p>'''))
     out.append(_slide(8, "Proof", "Measured on negotiations we never tuned on",
                       f'''<div class="kpis"><div class="k"><div class="v">{s("holdout_deals", short=True)} of {s("holdout_n", short=True)}</div>
   <div class="l">hold-out negotiations closed within the owner's limits</div></div>
@@ -183,10 +221,13 @@ def slides(s: Slots) -> list[str]:
   <li><b>The problem evidence is thin</b> on how contractors buy: there is no survey, and we say so.</li>
   <li><b>No payment or delivery tracking</b> after the order: the purchase history is what the owner enters or
   approves here.</li></ul>'''))
+    link = s.n.get("supplier_link")
+    how = (f'<div class="link">{html.escape(str(link))}</div>' if link else
+           '<div class="link soft">We\'ll hand you the link in the call.</div>')
     out.append(f'''<section class="slide end"><div class="split"><div><div class="kicker">Try it</div>
-  <h1>Play a supplier from your phone</h1><p class="lead">Start a negotiation in the console, open the supplier link
-  on a phone, and answer as the supplier: type, send a voice note, or a photo of a rate slip. SIE reads it and
-  the agent replies.</p><p class="lead small">MIT licence. {html.escape(SUPERLINKED)}</p></div>
+  <h1>Play a supplier from your phone</h1><p class="lead">We start a negotiation; you open the supplier page on your
+  phone and answer as the supplier: type, send a voice note, or a photo of a rate slip. SIE reads it and the agent
+  replies.</p>{how}<p class="lead small">MIT licence. {html.escape(SUPERLINKED)}</p></div>
   <img class="phone" src="img/supplier.png" alt="Supplier's phone page"></div><div class="pn">10 / 10</div></section>''')
     return out
 
@@ -230,7 +271,7 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
  border-radius:16px;padding:20px;font-size:21px;color:var(--ink-2)}.st b{display:block;font-size:27px;color:var(--ink);margin-bottom:4px}
 .st.fs{border-color:var(--indigo);background:var(--indigo-bg)}.st.llm{border-style:dashed}.st.own{border-color:var(--green);background:var(--green-bg)}
 .ar{align-self:center;text-align:center;font-size:34px;color:var(--ink-3)}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:44px}.grid3 h3{font-size:30px;margin-bottom:8px}.grid3 p{margin:0;font-size:24px;color:var(--ink-2)}
+.flowsplit{font-size:24px;margin:-30px 0 34px}.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}.qa .q{font-weight:700;font-size:28px;margin-bottom:10px}.qa p{margin:0;font-size:23px;color:var(--ink-2)}.fb{font-size:18px;color:var(--saffron);font-weight:600}.link{font:700 34px/1.3 var(--f);color:var(--green-ink);margin:10px 0 28px;word-break:break-all}.link.soft{color:var(--ink);font-weight:600}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:44px}.grid3 h3{font-size:30px;margin-bottom:8px}.grid3 p{margin:0;font-size:24px;color:var(--ink-2)}
 .t{width:100%;border-collapse:collapse;background:var(--surface);border-radius:var(--r3);overflow:hidden;box-shadow:var(--e1);font-size:25px}
 .t th{text-align:left;font-size:19px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);padding:16px 24px;border-bottom:2px solid var(--line)}
 .t td{padding:14px 24px;border-bottom:1px solid var(--line)}.t .r{text-align:right;font-variant-numeric:tabular-nums}
@@ -258,7 +299,7 @@ def build(out: Path = OUT, pdf: Path | None = None) -> tuple[Path, list[str]]:
     index = out / "index.html"
     index.write_text(page)
     (out / "placeholders.json").write_text(json.dumps(
-        {"numbers_file": NUMBERS.relative_to(ROOT).as_posix(), "usage_file": USAGE.relative_to(ROOT).as_posix(),
+        {"numbers_file": NUMBERS.relative_to(ROOT).as_posix(), "usage_file": _rel(USAGE),
          "open": {k: {"what": SLOTS[k][0], "from": SLOTS[k][1]} for k in open_slots}}, indent=2, ensure_ascii=False))
     if pdf:
         print_pdf(index, pdf)
