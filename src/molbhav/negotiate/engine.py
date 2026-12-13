@@ -31,7 +31,7 @@ from molbhav.contracts import (
     Supplier,
 )
 from molbhav.ledger import landed_cost, rate_for_landed
-from molbhav.negotiate.claims import check
+from molbhav.negotiate.claims import check, convert_rate
 from molbhav.negotiate.draft import Drafter
 from molbhav.negotiate.state import TERMINAL, Event, Offer, State, Thread
 from molbhav.negotiate.timing import timed
@@ -904,10 +904,18 @@ def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
     if best is not None:
         bl = best.landed.total if best.landed and best.landed.complete else (
             _floor_estimate(state, best, svc))
-        if bl is not None and bl < total and best.quote.rate_unit == th.quote.rate_unit:  # one unit per message
-            th.cited.append(best.quote.rate)
-            facts.update(competitor_text=_citable_quote(best), competitor_value=best.quote.rate,
-                         competitor_record=best.quote.quote_line_id)
+        if bl is not None and bl < total:
+            # one unit per message: their rate in the unit THIS supplier uses, converted in code from the catalogue's
+            # factors (the claim still points at the original quote record and is checked against the conversion)
+            same = best.quote.rate_unit == th.quote.rate_unit
+            conv = convert_rate(best.quote.rate, best.quote.rate_unit or "", th.quote.rate_unit or "", item)
+            if conv is not None:
+                basis_c = _basis_words(best.quote)
+                th.cited.append(best.quote.rate)
+                th.cited.append(conv)
+                facts.update(competitor_text=(_citable_quote(best) if same else
+                                              _fmt_rate(conv, th.quote.rate_unit) + (f", {basis_c}" if basis_c else "")),
+                             competitor_value=conv, competitor_record=best.quote.quote_line_id)
     f = LADDER[min(k, len(LADDER) - 1)]
     gap = limits.walk_away - limits.target
     if memory_note and shift:

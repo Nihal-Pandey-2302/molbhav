@@ -74,3 +74,20 @@ def test_a_supplier_still_conceding_inside_target_is_pressed_once_more():
     assert first <= lim.target
     st, d, _ = reply(st, svc, line=ql(rate=53000.0, n=2))  # a 1.9% drop: still moving
     assert d.action == "counter"
+
+
+def test_a_competitor_is_cited_in_the_unit_of_the_supplier_we_are_writing_to():
+    """One unit per message: 58,000 per tonne is cited to a per-kg supplier as Rs 58 per kg, claim-checked."""
+    world, req, _ = stub_world()
+    st = State("r", "s", "2026-12-02", req)
+    svc = Services(world, TemplateDrafter())
+    st, _, _ = start(st, svc)
+    m2 = InboundMessage("m-s2", "r-s2", "s2", "t", "text", raw_text="rate 58000 per tonne", text="rate 58000 per tonne",
+                        intent="quote")
+    st, _d, _o = step(st, Event("reply", m2, [ql(rate=58000.0, n=2, supplier_id="s2")]), svc)
+    m1 = InboundMessage("m-s1", "r-s1", "s1", "t", "text", raw_text="rate 70 per kg", text="rate 70 per kg",
+                        intent="quote")
+    line = ql(rate=70.0, rate_unit="kg", n=1)
+    st, d, outs = step(st, Event("reply", m1, [line]), svc)
+    assert d.action == "counter" and outs, d
+    assert "Rs 58 per kg" in outs[0].text and "per tonne" not in outs[0].text

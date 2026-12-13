@@ -39,6 +39,18 @@ class ClaimReport:
     failures: list[str] = field(default_factory=list)
 
 
+def convert_rate(rate: float, from_unit: str, to_unit: str, item) -> float | None:
+    """A rate per `from_unit` as a rate per `to_unit`, through the catalogue's own unit factors (never a guess):
+    57,600 per tonne is 57.60 per kg. None when either unit is not in the item's table."""
+    if from_unit == to_unit:
+        return rate
+    f_from = 1.0 if from_unit == item.unit else item.to_unit.get(from_unit)
+    f_to = 1.0 if to_unit == item.unit else item.to_unit.get(to_unit)
+    if not f_from or not f_to:
+        return None
+    return round(rate / f_from * f_to, 2)
+
+
 def check(out: OutboundMessage, th: Thread, state: State, world) -> ClaimReport:
     fails: list[str] = []
     req = state.requirement
@@ -68,8 +80,11 @@ def check(out: OutboundMessage, th: Thread, state: State, world) -> ClaimReport:
                           if t.quote and t.quote.quote_line_id == rec), None)
             if other is None or other is th or other.supplier_id == th.supplier_id:
                 fails.append(f"competing price cites no other supplier's quote ({rec})")
-            elif val is None or other.quote.rate is None or abs(float(_f(val) or -1)
-                                                                   - other.quote.rate) > EPS:
+            elif val is None or other.quote.rate is None or not any(
+                    abs(float(_f(val) or -1) - x) <= EPS for x in (
+                        other.quote.rate,
+                        convert_rate(other.quote.rate, other.quote.rate_unit or "", th.quote.rate_unit or "",
+                                     world.catalogue[req.sku]) if th.quote else None) if x is not None):
                 fails.append(f"competing price {val} is not the rate that supplier quoted "
                              f"({other.quote.rate}): only their own quoted rate may be cited")
             elif not any(abs(other.quote.rate - n) <= 0.005 for n in digit_stream(other.quote_text)):
