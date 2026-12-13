@@ -321,6 +321,9 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         *([("drawer-evidence-voice", neg + ev_run, "show('neg');setTimeout(()=>" + insp.format(
             "m.direction!=='out'&&m.kind==='voice'") + ",1500);" + EVSCROLL),
            ("drawer-evidence-photo", neg + ev_run, "show('neg');setTimeout(()=>" + insp.format(
+            "m.direction!=='out'&&m.kind==='photo'&&m.supplier_id===" + ("'S02'" if r11 else "'S01'")) + ",1500);" + EVSCROLL),
+           # the person's 'SS,400' slip: agent marks the rate confusable and gives it no span (run 11)
+           ("drawer-evidence-confusable", neg + ev_run, "show('neg');setTimeout(()=>" + insp.format(
             "m.direction!=='out'&&m.kind==='photo'&&m.supplier_id==='S01'") + ",1500);" + EVSCROLL)] if ev_run else []),
         ("drawer-inspect-media", neg + appr_run, "show('neg');setTimeout(()=>" + insp.format(
             "m.direction!=='out'&&['photo','pdf','voice'].includes(m.kind)") + ",1500)"),
