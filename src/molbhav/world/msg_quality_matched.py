@@ -37,7 +37,7 @@ def run_sessions(repeat: int) -> None:
     for i in range(repeat):
         for arm, engine in ARMS.items():  # alternate, so a load spike hits both arms
             rid = f"world-fw25-{arm}-{int(time.time()) % 100000}-{i}"
-            req = {**base, "settings": {**base["settings"], "engine": engine}}
+            req = {**base, "settings": {**base["settings"], "engine": engine, "approve": "auto-deny"}}  # ends the run, no waiting
             rf = OUT / f"{rid}.request.json"
             rf.write_text(json.dumps(req, indent=1))
             cmd = [sys.executable, "-m", "molbhav.sie.book", "run", f"world fw25 {arm}", "--role", "world", "--",
