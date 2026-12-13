@@ -45,8 +45,6 @@ def need_clarification(request: dict) -> str | None:
         return "Which item do you want to buy?"
     if not request.get("qty") or not request.get("unit"):
         return "How much do you need, and in what unit?"
-    if not request.get("suppliers"):
-        return "Which suppliers should I ask?"
     return None
 
 
@@ -67,7 +65,12 @@ def build(request: dict, settings: dict, run_id: str) -> Plan:
         new = Limits(**{**base, **{k: lim[k] for k in ("target", "walk_away") if k in lim}})
         buyer.limits = [x for x in buyer.limits if x["sku"] != sku] + [new.__dict__]
     sups = {s.supplier_id: s for s in load_suppliers()}
-    modes = dict(request["suppliers"])
+    modes = dict(request.get("suppliers") or {})
+    if not modes:  # "auto": everyone in the directory who sells this item, simulated
+        from molbhav.world.runtime import live_sims
+
+        ids = live_sims(sku, backend="scripted", supplier_ids=None, run_id=run_id)["supplier_ids"]
+        modes = {s: "sim" for s in ids}
     unknown = [s for s in modes if s not in sups]
     if unknown:
         raise ValueError(f"unknown suppliers {unknown}")
@@ -110,3 +113,14 @@ def build(request: dict, settings: dict, run_id: str) -> Plan:
         plan.sims.update(r["sims"])
     plan.sims.update({s: Human() for s, m in modes.items() if m == "human"})
     return plan
+
+
+def default_parser(settings: dict, run_id: str):
+    """`parser(text, today) -> Parsed` with SIE's matcher and the frontier model."""
+    from molbhav.agent.live.parse import parse_request
+    from molbhav.negotiate.adapters import SieMatcher
+    from molbhav.world.loaders import load_buyer, load_catalogue
+
+    cat = {i.sku: i for i in load_catalogue()}
+    backend, matcher, buyer = _backend(settings, run_id), SieMatcher(), load_buyer()
+    return lambda text, today: parse_request(text, today, backend, matcher, cat, buyer)

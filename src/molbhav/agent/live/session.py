@@ -28,12 +28,13 @@ def _now() -> str:
 
 class LiveSession:
     def __init__(self, run_dir: Path, request: dict, plan: planmod.Plan | None = None,
-                 poll_s: float = 0.25):
+                 poll_s: float = 0.25, parser=None):
         self.dir = Path(run_dir)
         self.run_id = self.dir.name
         self.request = request
         self.settings = merge(request.get("settings"))
         self.plan = plan
+        self.parser = parser
         self.poll_s = poll_s
         self.store = Store(self.dir / "run.db", self.run_id, live=True)
         self.lock = threading.RLock()  # state, store and decisions
@@ -274,13 +275,8 @@ class LiveSession:
         st = self.store
         st.set_session(status="starting", settings=json.dumps(self.settings), since=_now())
         try:
-            q = None if self.plan else planmod.need_clarification(self.request)
-            if q:  # FA6 turns free text into these fields; until then ask the owner and stop
-                self.status("waiting_owner", "clarify")
-                qid = st.ask_owner("request_clarify", q)
-                st.emit("owner_question", "", "", str(qid), {"id": qid, "text": q})
-                self.audit("owner_question", {"id": qid}, q)
-                return self._fail("the request is incomplete: " + q)
+            if self.plan is None and not self._resolve_request():
+                return self.status_final or "error"
             if self.plan is None:
                 self.plan = planmod.build(self.request, self.settings, self.run_id)
             pl = self.plan
@@ -297,6 +293,45 @@ class LiveSession:
             return self._loop()
         except Exception as exc:  # noqa: BLE001
             return self._fail(f"{type(exc).__name__}: {exc}")
+
+    status_final = ""
+
+    def _resolve_request(self) -> bool:
+        """Free text becomes a structured request; anything unclear is asked back to the owner."""
+        req = self.request
+        today = datetime.now(UTC).date().isoformat()
+        for _ in range(4):
+            q = planmod.need_clarification(req)
+            questions = [q] if q else []
+            if q and req.get("text"):
+                self.status("running", "parsing")
+                with timing.timed("parse"):
+                    parser = self.parser or planmod.default_parser(self.settings, self.run_id)
+                    got = parser(req["text"], today)
+                for k, v in got.request.items():
+                    req.setdefault(k, v) if k != "text" else None
+                (self.dir / "request.json").write_text(json.dumps(req, indent=2,
+                                                                  ensure_ascii=False))
+                for n in got.notes:
+                    self.audit("parse_note", {}, n)
+                self.store.emit("parsed", "", "", "", {"request": {
+                    k: v for k, v in req.items() if k != "text"}, "notes": got.notes})
+                questions = [x for x in got.questions if planmod.need_clarification(req)]
+            if not questions:
+                return True
+            qid = self.store.ask_owner("request_clarify", questions[0])
+            self.store.emit("owner_question", "", "", str(qid), {"id": qid, "text": questions[0]})
+            self.status("waiting_owner", "clarify")
+            ans = self._wait_owner(str(qid), lambda q=qid: self.store.owner_answer(q), 900)
+            if not ans:
+                self.status("stopped" if self.stop_requested() else "error",
+                            error="" if self.stop_requested() else "no answer to the question")
+                self.status_final = "stopped" if self.stop_requested() else "error"
+                return False
+            req["text"] = (req.get("text") or "") + f"\nOwner: {ans}"
+        self._fail("the request is still unclear after asking")
+        self.status_final = "error"
+        return False
 
     def _fail(self, msg: str) -> str:
         self.status("error", error=msg[:500])
