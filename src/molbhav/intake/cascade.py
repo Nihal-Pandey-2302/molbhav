@@ -8,6 +8,7 @@ checks that reading. It *escalates* (asks for the frontier model) when any check
   fuzzy           a value came from a misspelt number word (low confidence)
   unaccounted     the text holds a price-like number (a rupee mark, or a number with a unit) that no
                   extracted field explains: SIE may have missed a line or a term
+  voice           a voice note (ESCALATE_KINDS): transcripts carry too many misheard words and numbers
   long_text       more than MAX_CHARS: too much for the rules to have covered
 Behind a setting: `cascade_enabled()` is False unless MOLBHAV_CASCADE=on, so the measured path is
 unchanged. When it passes, the lines are SIE's; `escalate` says nothing about correctness, only that
@@ -26,6 +27,9 @@ from molbhav.intake.quotes import extract_quotes
 from molbhav.intake.rules import AliasIndex
 
 MAX_CHARS = 900
+ESCALATE_KINDS = (
+    "voice",
+)  # whisper garbles Hindi and Marathi words and numbers: let the frontier read them
 NUM_FIELDS = ("rate", "qty", "freight_amount", "loading_amount", "advance_pct", "credit_days")
 _SPEC = re.compile(
     r"(?:mm|एमएम|मिमी|gauge|गेज|fe\s?\d|opc|ppc|gstin|phone|ph:|\+91|%|percent|प्रतिशत)",
@@ -52,6 +56,8 @@ def _numbers(text: str, tolerant: bool) -> list:
 def check(msg: InboundMessage, lines: list[QuoteLine]) -> list[str]:
     text = msg.text or msg.raw_text or ""
     reasons: list[str] = []
+    if msg.kind in ESCALATE_KINDS:
+        reasons.append("voice")
     if not lines:
         return ["no_lines"]
     if len(text) > MAX_CHARS:

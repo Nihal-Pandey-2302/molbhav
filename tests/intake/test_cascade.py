@@ -36,7 +36,7 @@ def test_long_text_escalates():
 
 
 def test_fuzzy_number_word_in_a_voice_note_escalates():
-    r = run("सिमेंट सरेट चाशे वीस रुपई बैग आहे", kind="voice")
+    r = run("सिमेंट सरेट चाशे वीस रुपई बैग आहे", kind="voice")  # voice always escalates
     assert r.escalate and (
         "fuzzy" in r.reasons or "no_lines" in r.reasons or "missing_rate" in r.reasons
     )

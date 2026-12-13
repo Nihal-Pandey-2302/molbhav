@@ -1,0 +1,894 @@
+[
+ {
+  "msg_id": "L01",
+  "kind": "text",
+  "lang": "hinglish",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 42511
+ },
+ {
+  "msg_id": "L02",
+  "kind": "text",
+  "lang": "hi",
+  "escalate": true,
+  "reasons": [
+   "ungrounded"
+  ],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 42297
+ },
+ {
+  "msg_id": "L03",
+  "kind": "text",
+  "lang": "mr",
+  "escalate": true,
+  "reasons": [
+   "missing_rate"
+  ],
+  "sie_errors": {
+   "missed": 1
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 42281
+ },
+ {
+  "msg_id": "L04",
+  "kind": "text",
+  "lang": "en",
+  "escalate": true,
+  "reasons": [
+   "ungrounded"
+  ],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 42368
+ },
+ {
+  "msg_id": "L05",
+  "kind": "text",
+  "lang": "hinglish",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 42222
+ },
+ {
+  "msg_id": "L06",
+  "kind": "text",
+  "lang": "hinglish",
+  "escalate": true,
+  "reasons": [
+   "unaccounted"
+  ],
+  "sie_errors": {
+   "missed": 2
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 42247
+ },
+ {
+  "msg_id": "L07a",
+  "kind": "text",
+  "lang": "hinglish",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 42223
+ },
+ {
+  "msg_id": "L07b",
+  "kind": "text",
+  "lang": "hinglish",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 42327
+ },
+ {
+  "msg_id": "L08",
+  "kind": "text",
+  "lang": "hinglish",
+  "escalate": true,
+  "reasons": [
+   "missing_rate"
+  ],
+  "sie_errors": {
+   "missed": 2
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 42222
+ },
+ {
+  "msg_id": "L09",
+  "kind": "pdf",
+  "lang": "en",
+  "escalate": true,
+  "reasons": [
+   "long_text"
+  ],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 129410
+ },
+ {
+  "msg_id": "L10",
+  "kind": "pdf",
+  "lang": "en",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {
+   "missed": 1
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 129401
+ },
+ {
+  "msg_id": "L11",
+  "kind": "pdf",
+  "lang": "en",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {
+   "missed": 1
+  },
+  "frontier_tokens": 86832
+ },
+ {
+  "msg_id": "L12",
+  "kind": "pdf",
+  "lang": "en",
+  "escalate": true,
+  "reasons": [
+   "unaccounted"
+  ],
+  "sie_errors": {
+   "missed": 2
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 129798
+ },
+ {
+  "msg_id": "L13",
+  "kind": "photo",
+  "lang": "mr",
+  "escalate": true,
+  "reasons": [
+   "no_lines"
+  ],
+  "sie_errors": {
+   "missed": 4
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 86507
+ },
+ {
+  "msg_id": "L14",
+  "kind": "photo",
+  "lang": "hi",
+  "escalate": true,
+  "reasons": [
+   "missing_rate"
+  ],
+  "sie_errors": {
+   "wrong": 1,
+   "missed": 1
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 86149
+ },
+ {
+  "msg_id": "L15",
+  "kind": "photo",
+  "lang": "en",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {
+   "wrong": 1
+  },
+  "frontier_errors": {
+   "missed": 1
+  },
+  "frontier_tokens": 86171
+ },
+ {
+  "msg_id": "L16",
+  "kind": "photo",
+  "lang": "mr",
+  "escalate": true,
+  "reasons": [
+   "no_lines"
+  ],
+  "sie_errors": {
+   "missed": 6
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 86240
+ },
+ {
+  "msg_id": "L17",
+  "kind": "voice",
+  "lang": "mr",
+  "escalate": true,
+  "reasons": [
+   "voice"
+  ],
+  "sie_errors": {
+   "missed": 4,
+   "wrong": 1
+  },
+  "frontier_errors": {
+   "missed": 2
+  },
+  "frontier_tokens": 42945
+ },
+ {
+  "msg_id": "L18",
+  "kind": "voice",
+  "lang": "hi",
+  "escalate": true,
+  "reasons": [
+   "voice"
+  ],
+  "sie_errors": {
+   "missed": 1
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 42586
+ },
+ {
+  "msg_id": "L19",
+  "kind": "voice",
+  "lang": "mr",
+  "escalate": true,
+  "reasons": [
+   "missing_rate",
+   "unaccounted",
+   "voice"
+  ],
+  "sie_errors": {
+   "missed": 7,
+   "wrong": 1
+  },
+  "frontier_errors": {
+   "wrong": 2
+  },
+  "frontier_tokens": 42675
+ },
+ {
+  "msg_id": "L20",
+  "kind": "voice",
+  "lang": "hi",
+  "escalate": true,
+  "reasons": [
+   "fuzzy",
+   "missing_rate",
+   "voice"
+  ],
+  "sie_errors": {
+   "missed": 4,
+   "guess": 2
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 42587
+ },
+ {
+  "msg_id": "M01",
+  "kind": "text",
+  "lang": "hi",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 42272
+ },
+ {
+  "msg_id": "M02",
+  "kind": "text",
+  "lang": "hi",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 42289
+ },
+ {
+  "msg_id": "M02b",
+  "kind": "text",
+  "lang": "hi",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {
+   "missed": 2
+  },
+  "frontier_errors": {
+   "missed": 2
+  },
+  "frontier_tokens": 42392
+ },
+ {
+  "msg_id": "M03",
+  "kind": "text",
+  "lang": "mr",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 42499
+ },
+ {
+  "msg_id": "M04",
+  "kind": "text",
+  "lang": "mr",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 42289
+ },
+ {
+  "msg_id": "M04b",
+  "kind": "text",
+  "lang": "mr",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {
+   "missed": 3
+  },
+  "frontier_errors": {
+   "missed": 3
+  },
+  "frontier_tokens": 42405
+ },
+ {
+  "msg_id": "M05",
+  "kind": "text",
+  "lang": "en",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 42259
+ },
+ {
+  "msg_id": "M06",
+  "kind": "text",
+  "lang": "en",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 42282
+ },
+ {
+  "msg_id": "M07",
+  "kind": "text",
+  "lang": "en",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 42242
+ },
+ {
+  "msg_id": "M08",
+  "kind": "text",
+  "lang": "en",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 42250
+ },
+ {
+  "msg_id": "M09",
+  "kind": "text",
+  "lang": "en",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 42337
+ },
+ {
+  "msg_id": "M10",
+  "kind": "text",
+  "lang": "hinglish",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 42408
+ },
+ {
+  "msg_id": "M11",
+  "kind": "pdf",
+  "lang": "en",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 86423
+ },
+ {
+  "msg_id": "M12",
+  "kind": "pdf",
+  "lang": "hinglish",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 86767
+ },
+ {
+  "msg_id": "M13",
+  "kind": "pdf",
+  "lang": "hinglish",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 86385
+ },
+ {
+  "msg_id": "M14",
+  "kind": "pdf",
+  "lang": "hinglish",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 129082
+ },
+ {
+  "msg_id": "M15",
+  "kind": "pdf",
+  "lang": "hinglish",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 86428
+ },
+ {
+  "msg_id": "M16",
+  "kind": "pdf",
+  "lang": "hi",
+  "escalate": true,
+  "reasons": [
+   "missing_rate"
+  ],
+  "sie_errors": {
+   "missed": 4,
+   "wrong": 1
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 86189
+ },
+ {
+  "msg_id": "M17",
+  "kind": "pdf",
+  "lang": "hi",
+  "escalate": true,
+  "reasons": [
+   "missing_rate"
+  ],
+  "sie_errors": {
+   "missed": 3,
+   "wrong": 2
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 86180
+ },
+ {
+  "msg_id": "M18",
+  "kind": "pdf",
+  "lang": "hi",
+  "escalate": true,
+  "reasons": [
+   "missing_rate"
+  ],
+  "sie_errors": {
+   "missed": 4,
+   "guess": 1,
+   "wrong": 1
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 86191
+ },
+ {
+  "msg_id": "M19",
+  "kind": "pdf",
+  "lang": "hi",
+  "escalate": true,
+  "reasons": [
+   "no_lines"
+  ],
+  "sie_errors": {
+   "missed": 6
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 128834
+ },
+ {
+  "msg_id": "M20",
+  "kind": "pdf",
+  "lang": "mr",
+  "escalate": true,
+  "reasons": [
+   "no_lines"
+  ],
+  "sie_errors": {
+   "missed": 7
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 86321
+ },
+ {
+  "msg_id": "M21",
+  "kind": "pdf",
+  "lang": "mr",
+  "escalate": true,
+  "reasons": [
+   "missing_rate"
+  ],
+  "sie_errors": {
+   "missed": 4,
+   "guess": 1,
+   "wrong": 1
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 128866
+ },
+ {
+  "msg_id": "M22",
+  "kind": "pdf",
+  "lang": "mr",
+  "escalate": true,
+  "reasons": [
+   "missing_rate"
+  ],
+  "sie_errors": {
+   "missed": 4,
+   "wrong": 2
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 171464
+ },
+ {
+  "msg_id": "M23",
+  "kind": "pdf",
+  "lang": "mr",
+  "escalate": true,
+  "reasons": [
+   "missing_rate"
+  ],
+  "sie_errors": {
+   "missed": 5,
+   "wrong": 1
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 86224
+ },
+ {
+  "msg_id": "M24",
+  "kind": "photo",
+  "lang": "en",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 85960
+ },
+ {
+  "msg_id": "M25",
+  "kind": "photo",
+  "lang": "en",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 85944
+ },
+ {
+  "msg_id": "M26",
+  "kind": "photo",
+  "lang": "hinglish",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 85949
+ },
+ {
+  "msg_id": "M27",
+  "kind": "photo",
+  "lang": "hinglish",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 86138
+ },
+ {
+  "msg_id": "M28",
+  "kind": "photo",
+  "lang": "hinglish",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 85936
+ },
+ {
+  "msg_id": "M29",
+  "kind": "photo",
+  "lang": "hinglish",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 85939
+ },
+ {
+  "msg_id": "M30",
+  "kind": "photo",
+  "lang": "hi",
+  "escalate": true,
+  "reasons": [
+   "no_lines"
+  ],
+  "sie_errors": {
+   "missed": 3
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 86094
+ },
+ {
+  "msg_id": "M31",
+  "kind": "photo",
+  "lang": "hi",
+  "escalate": true,
+  "reasons": [
+   "missing_rate"
+  ],
+  "sie_errors": {
+   "missed": 1
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 86165
+ },
+ {
+  "msg_id": "M32",
+  "kind": "photo",
+  "lang": "hi",
+  "escalate": true,
+  "reasons": [
+   "no_lines"
+  ],
+  "sie_errors": {
+   "missed": 4
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 86082
+ },
+ {
+  "msg_id": "M33",
+  "kind": "photo",
+  "lang": "mr",
+  "escalate": true,
+  "reasons": [
+   "missing_rate"
+  ],
+  "sie_errors": {
+   "missed": 1
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 86177
+ },
+ {
+  "msg_id": "M34",
+  "kind": "photo",
+  "lang": "mr",
+  "escalate": false,
+  "reasons": [],
+  "sie_errors": {
+   "missed": 1
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 86118
+ },
+ {
+  "msg_id": "M35",
+  "kind": "voice",
+  "lang": "hi",
+  "escalate": true,
+  "reasons": [
+   "voice"
+  ],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 42597
+ },
+ {
+  "msg_id": "M36",
+  "kind": "voice",
+  "lang": "hi",
+  "escalate": true,
+  "reasons": [
+   "missing_rate",
+   "voice"
+  ],
+  "sie_errors": {
+   "missed": 2,
+   "wrong": 1
+  },
+  "frontier_errors": {
+   "wrong": 1
+  },
+  "frontier_tokens": 42630
+ },
+ {
+  "msg_id": "M37",
+  "kind": "voice",
+  "lang": "mr",
+  "escalate": true,
+  "reasons": [
+   "no_lines"
+  ],
+  "sie_errors": {
+   "missed": 3
+  },
+  "frontier_errors": {
+   "missed": 1
+  },
+  "frontier_tokens": 42618
+ },
+ {
+  "msg_id": "M38",
+  "kind": "voice",
+  "lang": "mr",
+  "escalate": true,
+  "reasons": [
+   "no_lines"
+  ],
+  "sie_errors": {
+   "missed": 4
+  },
+  "frontier_errors": {
+   "missed": 3
+  },
+  "frontier_tokens": 43124
+ },
+ {
+  "msg_id": "M39",
+  "kind": "voice",
+  "lang": "hinglish",
+  "escalate": true,
+  "reasons": [
+   "voice"
+  ],
+  "sie_errors": {
+   "missed": 1
+  },
+  "frontier_errors": {
+   "missed": 1
+  },
+  "frontier_tokens": 42633
+ },
+ {
+  "msg_id": "M40",
+  "kind": "voice",
+  "lang": "hinglish",
+  "escalate": true,
+  "reasons": [
+   "voice"
+  ],
+  "sie_errors": {
+   "missed": 1
+  },
+  "frontier_errors": {
+   "missed": 1
+  },
+  "frontier_tokens": 42684
+ },
+ {
+  "msg_id": "M41",
+  "kind": "voice",
+  "lang": "hinglish",
+  "escalate": true,
+  "reasons": [
+   "voice"
+  ],
+  "sie_errors": {
+   "missed": 2
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 42730
+ },
+ {
+  "msg_id": "M42",
+  "kind": "voice",
+  "lang": "hinglish",
+  "escalate": true,
+  "reasons": [
+   "voice"
+  ],
+  "sie_errors": {
+   "missed": 1
+  },
+  "frontier_errors": {},
+  "frontier_tokens": 42531
+ },
+ {
+  "msg_id": "M43",
+  "kind": "voice",
+  "lang": "en",
+  "escalate": true,
+  "reasons": [
+   "voice"
+  ],
+  "sie_errors": {
+   "missed": 2
+  },
+  "frontier_errors": {
+   "missed": 1
+  },
+  "frontier_tokens": 42642
+ },
+ {
+  "msg_id": "M44",
+  "kind": "voice",
+  "lang": "en",
+  "escalate": true,
+  "reasons": [
+   "missing_rate",
+   "voice"
+  ],
+  "sie_errors": {
+   "missed": 2,
+   "wrong": 1
+  },
+  "frontier_errors": {
+   "wrong": 1,
+   "missed": 1
+  },
+  "frontier_tokens": 42567
+ },
+ {
+  "msg_id": "M45",
+  "kind": "voice",
+  "lang": "en",
+  "escalate": true,
+  "reasons": [
+   "missing_rate",
+   "voice"
+  ],
+  "sie_errors": {
+   "missed": 1
+  },
+  "frontier_errors": {
+   "missed": 1
+  },
+  "frontier_tokens": 42716
+ },
+ {
+  "msg_id": "M46",
+  "kind": "voice",
+  "lang": "en",
+  "escalate": true,
+  "reasons": [
+   "voice"
+  ],
+  "sie_errors": {},
+  "frontier_errors": {},
+  "frontier_tokens": 42582
+ }
+]
