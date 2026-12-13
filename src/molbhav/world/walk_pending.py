@@ -42,9 +42,9 @@ def _wait(fn, secs: float, every: float = 2.0):
     return None
 
 
-def one(api: Api, live: Path, engine: str, lang: str, sid: str = "S01", answer: str = "none") -> dict:
+def one(api: Api, live: Path, engine: str, lang: str, sid: str = "S01", answer: str = "none", two: bool = False) -> dict:
     req = {"text": "2 tonne 12 mm TMT Fe500D by Friday", "item": {"sku": "TMT-12-FE500D", "name": "12 mm TMT Fe500D"}, "qty": 2,
-           "unit": "tonne", "need_by": "2026-12-24", "site": None, "suppliers": {sid: "human"},
+           "unit": "tonne", "need_by": "2026-12-24", "site": None, "suppliers": {sid: "human", **({"S02": "sim"} if two else {})},
            "settings": {"approve": "ask", "approval_timeout_s": 900, "engine": engine, "sim": "scripted", "sim_mix": 0.0}}
     run = api.call("POST", "/api/console/start", req).get("run_id")
     out: dict = {"run_id": run, "engine": engine, "lang": lang, "checks": {}}
@@ -128,7 +128,8 @@ def one(api: Api, live: Path, engine: str, lang: str, sid: str = "S01", answer: 
     out["owner_questions"] = [t[:160] for _, t in qs]
     if answer != "none":  # the owner answers the walk_last_price question
         c = _db(live, run)
-        q = c.execute("select id from owner_questions where kind='walk_last_price' order by id limit 1").fetchone()
+        q = next((r for r in c.execute("select id, options from owner_questions where kind='walk_last_price' order by id")
+                  if (json.loads(r["options"] or "{}").get("facts") or {}).get("supplier_id") == sid), None)  # the scripted supplier's own
         c.close()
         if q:
             api.call("POST", "/api/console/answer", {"run": run, "id": q["id"], "answer": answer})
@@ -164,6 +165,7 @@ def main() -> None:
     p.add_argument("--engine", default="real")
     p.add_argument("--port", type=int, default=8791)
     p.add_argument("--repeat", type=int, default=1)
+    p.add_argument("--two", action="store_true", help="a second supplier (a scripted sim) is still negotiating")
     p.add_argument("--answer", default="none", help="answer to the walk_last_price question: accept | leave | none")
     a = p.parse_args()
     out = ROOT / a.out
@@ -174,7 +176,7 @@ def main() -> None:
     rows = []
     try:
         for i in range(a.repeat):
-            rows.append(one(api, live, a.engine, ["en", "hinglish"][i % 2], answer=a.answer))
+            rows.append(one(api, live, a.engine, ["en", "hinglish"][i % 2], answer=a.answer, two=a.two))
     finally:
         proc.terminate()
     (out / "result.json").write_text(json.dumps(rows, indent=2, ensure_ascii=False))
