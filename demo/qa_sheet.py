@@ -214,8 +214,9 @@ def qa(f: dict) -> list[tuple[str, str, str]]:
          f"{f['max_redrafts']} times before the owner decides. In practice we send a median {mc['p50']:g} messages "
          f"per supplier (p90 {mc['p90']:g}).")),
         ("cost", "What does one negotiation cost?",
-         (f"On the final hold-out (hold-out 2), a median ${f['cost2']['frontier']} for the frontier model and "
-          f"${f['cost2']['sie']} for SIE per negotiation over {f['cost2']['n']} negotiations{f['cost2']['rates']}. Money arithmetic itself is plain code "
+         (f"On the final hold-out (hold-out 2), a median ${f['cost2']['frontier']} for the frontier model per "
+          f"negotiation over {f['cost2']['n']} negotiations, and about ${f['cost2']['sie']} of SIE per negotiation "
+          f"(a run's SIE bill over its negotiations){f['cost2']['rates']}. Money arithmetic itself is plain code "
           f"and costs nothing." if f["cost2"] else
           f"SIE cost ${f['sie_usd']} for one recorded negotiation ({f['sie_calls']} calls). The frontier-model cost per "
           f"negotiation is being re-measured on the final hold-out run; money arithmetic itself is plain code and "
@@ -311,8 +312,9 @@ footer { margin-top: 8px; color: #6b6457; font-size: 7pt; border-top: 1px solid 
 
 
 def cost_h2() -> dict | None:
-    """eval's cost per negotiation on hold-out 2, from cost.json keyed by arm (frontier_usd_median, sie_usd_median, n,
-    rates_source, infra_scan); the arm is the final config's (MOLBHAV_COST_ARM, default live). None until it exists.
+    """eval's cost per negotiation on hold-out 2, from cost.json keyed by arm (frontier_usd_median; SIE as
+    sie_usd_per_neg_run_avg, a run's SIE total over its negotiations; n, rates_source, infra_scan, both shown beside the
+    figure); the arm is the final config's (MOLBHAV_COST_ARM, default live). None until it exists.
     The Sonnet rates carry a note while NEEDS-USER row 25 (confirm them) is open."""
     try:
         d = json.loads(COST2.read_text(encoding="utf-8"))
@@ -320,14 +322,19 @@ def cost_h2() -> dict | None:
         return None
     arm = os.environ.get("MOLBHAV_COST_ARM", "live")
     a = d.get(arm) if isinstance(d, dict) else None
-    if not a or a.get("frontier_usd_median") is None or a.get("sie_usd_median") is None:
+    if not a or a.get("frontier_usd_median") is None or a.get("sie_usd_per_neg_run_avg") is None:
         PENDING["cost"] = f"{rel(COST2)} has no '{arm}' arm with frontier and SIE medians yet"
         return None
     row = next((ln for ln in text(ROOT / "coord" / "NEEDS-USER.md").splitlines() if ln.startswith("| 25 |")), "")
     open_ = row.rstrip(" |").rsplit("|", 1)[-1].strip().lower() == "open" if row else True
-    return {"frontier": f"{float(a['frontier_usd_median']):.2f}", "sie": f"{float(a['sie_usd_median']):.3f}",
-            "n": a.get("n"), "arm": arm,
-            "rates": " (Sonnet list rates assumed, not yet confirmed)" if open_ else ""}
+    def plain(v) -> str:  # eval's rates_source / infra_scan, as a short phrase whatever its shape
+        return "; ".join(f"{k} {x}" for k, x in v.items()) if isinstance(v, dict) else str(v)
+
+    notes = [f"rates: {plain(a['rates_source'])}" if a.get("rates_source") else None,
+             "Sonnet list rates not yet confirmed" if open_ else None,
+             f"infra scan: {plain(a['infra_scan'])}" if a.get("infra_scan") is not None else None]
+    return {"frontier": f"{float(a['frontier_usd_median']):.2f}", "sie": f"{float(a['sie_usd_per_neg_run_avg']):.3f}",
+            "n": a.get("n"), "arm": arm, "rates": " (" + "; ".join(x for x in notes if x) + ")" if any(notes) else ""}
 
 
 def _short(check: str, n: int = 3) -> str:
