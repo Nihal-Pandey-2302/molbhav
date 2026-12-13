@@ -30,7 +30,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "demo"))
 from record_all import Cdp
 
-SUFFIX = {"swch": "0c07", "swdn": "0c08", "bask": "0b06", "live": "0a01", "hold": "0b02", "erro": "0e03", "done": "0d04", "appr": "0a05"}
+SUFFIX = {"evid": "0e09", "swch": "0c07", "swdn": "0c08", "bask": "0b06", "live": "0a01", "hold": "0b02", "erro": "0e03", "done": "0d04", "appr": "0a05"}
 SIZES = [(1920, 1080), (1280, 720), (390, 844)]
 MAX_H = 3  # a full-page shot is cut at this many viewport heights
 # the deepest visible elements whose right edge passes the viewport (not inside a scrolling box)
@@ -82,6 +82,11 @@ def _session(src: Path, live: Path, name: str, edit=None) -> str:
     return new
 
 
+EVSCROLL = ("setTimeout(()=>{const e=document.querySelector('.evtext');if(!e)return;const s=e.closest('section');"  # the drawer scrolls itself
+            "let p=s.parentElement;while(p&&!(p.scrollHeight>p.clientHeight&&/auto|scroll/.test(getComputedStyle(p).overflowY)))p=p.parentElement;"
+            "if(p)p.scrollTop+=s.getBoundingClientRect().top-p.getBoundingClientRect().top-8;else s.scrollIntoView({block:'start'})},2000)")
+
+
 def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
     """(state, url path, js to run after load) for every screen and state we can stage without a live agent."""
     newest = next(sessions.glob("run6/live-*"))  # agent's latest wording; run 3 is the only one with an owner question
@@ -118,6 +123,33 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
                        now if answer else None))
         return edit
 
+    def evidence_spans(c):  # FH16 staging: run 10's voice and photo lines get spans the way FS16 shapes them.
+        from types import (
+            SimpleNamespace,  # values found in the read text here (staging only); evidence by sie
+        )
+
+        from molbhav.intake import evidence as ev
+        find = {"rate": ["58 रुपई", "SS,400 / ton"], "gst_rate": ["GST 18%"], "gst_included": ["GST अलग"],
+                "freight": ["डिलिवरी प्री", "freight extra"], "credit_days": ["15 दिन"]}
+        msgs = {mid: json.loads(b) for mid, b in c.execute("select msg_id, body from messages where direction='in'")}
+        for qid, b in c.execute("select quote_line_id, body from quote_lines").fetchall():
+            q, mid = json.loads(b), qid.rsplit("-q", 1)[0]
+            m = msgs.get(mid)
+            if not m or m.get("kind") not in ("voice", "photo") or not Path(m.get("raw_path") or "-").exists():
+                continue
+            text = m.get("text") or ""
+            lay = ev.layout(SimpleNamespace(kind=m["kind"], raw_path=m.get("raw_path"), msg_id=mid))
+            spans = {}
+            for f, cands in find.items():
+                i, v = next(((text.find(v), v) for v in cands if v in text), (-1, ""))
+                if i >= 0:
+                    spans[f] = {"msg_id": mid, "start": i, "end": i + len(v), "text": v,
+                                "evidence": ev.locate(text, lay, m["kind"], i, i + len(v))}
+            c.execute("update quote_lines set body=? where quote_line_id=?",
+                      (json.dumps(q | {"spans": spans}, ensure_ascii=False), qid))
+
+    r10 = next(iter(sessions.glob("run10/live-*")), None)
+    ev_run = _session(r10, live, "evid", evidence_spans) if r10 else None
     r8 = next(iter(sessions.glob("run8/live-*")), None)
     sw_run = _session(r8, live, "swch", switch(None)) if r8 else None
     swd_run = _session(r8, live, "swdn", switch("switch")) if r8 else None
@@ -162,6 +194,10 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         ("drawer-formula", neg + appr_run, "show('neg');setTimeout(()=>" + click.format("See the formula") + ",1500)"),
         ("drawer-why", neg + appr_run, "show('neg');setTimeout(()=>" + click.format("Why this price?") + ",1500)"),
         ("drawer-sie-summary", neg + appr_run, "show('neg');setTimeout(()=>" + click.format("Summary →") + ",1500)"),
+        *([("drawer-evidence-voice", neg + ev_run, "show('neg');setTimeout(()=>" + insp.format(
+            "m.direction!=='out'&&m.kind==='voice'") + ",1500);" + EVSCROLL),
+           ("drawer-evidence-photo", neg + ev_run, "show('neg');setTimeout(()=>" + insp.format(
+            "m.direction!=='out'&&m.kind==='photo'&&m.supplier_id==='S01'") + ",1500);" + EVSCROLL)] if ev_run else []),
         ("drawer-inspect-media", neg + appr_run, "show('neg');setTimeout(()=>" + insp.format(
             "m.direction!=='out'&&['photo','pdf','voice'].includes(m.kind)") + ",1500)"),
         ("drawer-inspect-text", neg + appr_run, "show('neg');setTimeout(()=>" + insp.format(
@@ -244,6 +280,8 @@ def main(argv: list[str] | None = None) -> int:
                     except RuntimeError as e:
                         print(name, "js:", e)
                     time.sleep(2.5)
+                    if name.startswith("drawer-evidence") and not c.ev("!!document.querySelector('.evtext')"):
+                        print(f"  {name} {w}px: no evidence section")
                 wide = c.ev(OVERFLOW_JS % w)  # anything wider than the screen is a finding
                 if wide:
                     print(f"  overflow {name} {w}px:", wide)
