@@ -183,3 +183,53 @@ def test_a_hold_question_of_an_item_session_is_asked_on_the_basket_and_the_answe
     cs = Store(cdir / "run.db", "bk-i1", live=True)
     assert cs.owner_answer(cq) == "drop"
     cs.close()
+
+
+def _mk(tmp_path, rid="live-20261214-000000-bk01"):
+    from molbhav.agent.live.basket import BasketSession
+
+    d = tmp_path / rid
+    d.mkdir(parents=True)
+    (d / "request.json").write_text(json.dumps(REQ))
+    return d, BasketSession(d, REQ, poll_s=0.05)
+
+
+def test_a_basket_checkpoint_round_trips(tmp_path, monkeypatch):
+    """FA31: the parent's mirror position, item orders, merged orders and decisions come back after a restart."""
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path))
+    d, b = _mk(tmp_path)
+    b._start_children()
+    for c in b.children:
+        c["session"].stop = True  # not run: only the structure is needed
+    po = {"po_id": "p1", "supplier_id": "S01", "lines": [], "total": 10.0}
+    b.children[0].update(seen=7, po=po)
+    b.merged["S01"] = {"po": {**po, "po_id": "m1", "items": ["a"]}, "children": [b.children[0]]}
+    b._checkpoint(True, {"S01": "approve"})
+    b.store.close()
+    from molbhav.agent.live.basket import BasketSession
+
+    b2 = BasketSession(d, REQ, poll_s=0.05)
+    assert b2.resumable()
+    b2._start_children(resume=True)
+    raised, decided = b2._restore()
+    assert raised and decided == {"S01": "approve"}
+    assert b2.children[0]["seen"] == 7 and b2.children[0]["po"]["po_id"] == "p1"
+    assert b2.merged["S01"]["po"]["po_id"] == "m1" and b2.merged["S01"]["children"][0] is b2.children[0]
+    assert b2.children[1]["seen"] == 0 and b2.children[1]["po"] is None
+
+
+def test_a_fresh_basket_is_not_resumable(tmp_path):
+    _d, b = _mk(tmp_path, "live-20261214-000000-bk02")
+    assert not b.resumable()
+
+
+def test_a_finished_item_is_not_restarted_on_resume(tmp_path, monkeypatch):
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path))
+    d, b = _mk(tmp_path, "live-20261214-000000-bk03")
+    cdir = d / "items" / f"{d.name}-i1"
+    cdir.mkdir(parents=True)
+    s = Store(cdir / "run.db", cdir.name, live=True)
+    s.set_session(status="done")
+    s.close()
+    b._start_children(resume=True)
+    assert b.children[0]["status"] == "done" and not b.children[0]["thread"].is_alive()

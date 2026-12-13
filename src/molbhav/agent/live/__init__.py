@@ -85,9 +85,19 @@ def _alive(d: Path) -> bool:
         return False
 
 
-def resume_all(root: str | Path | None = None) -> list[str]:
+def _started(name: str) -> datetime | None:
+    """The start time a run id carries: live-YYYYMMDD-HHMMSS-xxxx (UTC)."""
+    try:
+        p = name.split("-")
+        return datetime.strptime(p[1] + p[2], "%Y%m%d%H%M%S").replace(tzinfo=UTC)
+    except (IndexError, ValueError):
+        return None
+
+
+def resume_all(root: str | Path | None = None, max_age_s: float | None = None) -> list[str]:
     """FA28: restart the worker of every session whose process died while it was still going. Run at console start.
-    Returns the run ids resumed. A session that finished (done, stopped, error) is left alone."""
+    Returns the run ids resumed. A session that finished (done, stopped, error) is left alone. With `max_age_s`, a
+    session whose run id says it started longer ago than that is left alone too (an unreadable id counts as old)."""
     import sqlite3
 
     r = live_root(root)
@@ -95,6 +105,10 @@ def resume_all(root: str | Path | None = None) -> list[str]:
     for d in sorted(r.glob("live-*")) if r.is_dir() else []:
         if not (d / "run.db").exists() or _alive(d):
             continue
+        if max_age_s is not None:
+            t = _started(d.name)
+            if t is None or (datetime.now(UTC) - t).total_seconds() > max_age_s:
+                continue
         try:
             c = sqlite3.connect(str(d / "run.db"), timeout=2)
             row = c.execute("select status from sessions limit 1").fetchone()

@@ -71,7 +71,8 @@ def main(argv: list[str] | None = None) -> int:
         if (request.get("settings") or {}).get("basket") and len(request.get("items") or []) >= 2:
             from molbhav.agent.live.basket import BasketSession
 
-            status = BasketSession(d, request).run()
+            bs = BasketSession(d, request)
+            status = bs.resume() if resume and bs.resumable() else bs.run()
         else:
             sess = LiveSession(d, request)
             status = sess.resume() if resume and sess.resumable() else sess.run()

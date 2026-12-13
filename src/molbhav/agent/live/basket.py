@@ -61,21 +61,31 @@ class BasketSession:
                                if k in ("max_advance_pct", "large_order_rupees", "min_history_orders_for_large")}
         return child
 
-    def _start_children(self) -> None:
+    def _start_children(self, resume: bool = False) -> None:
         for n, item in enumerate(self.request["items"], 1):
             cdir = self.dir / "items" / f"{self.run_id}-i{n}"
             cdir.mkdir(parents=True, exist_ok=True)
-            req = self._child_request(item)
-            (cdir / "request.json").write_text(json.dumps(req, indent=2, ensure_ascii=False))
+            if resume and (cdir / "request.json").exists():  # the same request the item started with
+                req = json.loads((cdir / "request.json").read_text())
+            else:
+                req = self._child_request(item)
+                (cdir / "request.json").write_text(json.dumps(req, indent=2, ensure_ascii=False))
             sess = LiveSession(cdir, req)
             ch = {"n": n, "sku": item["sku"], "dir": cdir, "run_id": cdir.name, "session": sess,
                   "seen": 0, "po": None, "status": None, "error": ""}
 
             def go(c=ch) -> None:
                 try:
-                    c["status"] = c["session"].run()
+                    sess_ = c["session"]
+                    c["status"] = sess_.resume() if resume and sess_.resumable() else sess_.run()
                 except Exception as exc:  # noqa: BLE001  # one item failing never takes the others down
                     c["status"], c["error"] = "error", f"{type(exc).__name__}: {exc}"[:300]
+
+            if resume and self._child_status(ch) in ("done", "stopped", "error"):
+                ch["status"] = self._child_status(ch)  # it finished before the crash: nothing to restart
+
+                def go(c=ch) -> None:
+                    return None
 
             ch["thread"] = threading.Thread(target=go, name=f"item-{n}", daemon=True)
             self.children.append(ch)
@@ -197,6 +207,49 @@ class BasketSession:
                           (ch["run_id"], ch["po"]["po_id"], "po", decision, _now(), "human"))
             c.close()
 
+    # ---------------------------------------------------------------- FA31: resume after a crash
+    def _checkpoint(self, raised: bool, decided: dict) -> None:
+        """What the parent holds outside the item sessions: how far each item's events are mirrored, each item's
+        order, the merged orders, which of our questions go to which item question, what the owner decided."""
+        body = {"seen": {str(c["n"]): c["seen"] for c in self.children},
+                "po": {str(c["n"]): c["po"] for c in self.children if c["po"]},
+                "alternatives": {str(c["n"]): c.get("alternatives", []) for c in self.children if c["po"]},
+                "merged": {sid: e["po"] for sid, e in self.merged.items()},
+                "qmap": {str(pid): [ch["n"], cq] for pid, (ch, cq) in self.qmap.items()},
+                "raised": raised, "decided": decided}
+        if body != getattr(self, "_ckpt", None):
+            self._ckpt = body
+            self.store.put_checkpoint(body)
+
+    def resumable(self) -> bool:
+        return bool(self.store.get_checkpoint())
+
+    def _restore(self) -> tuple[bool, dict]:
+        ck = self.store.get_checkpoint() or {}
+        by_n = {str(c["n"]): c for c in self.children}
+        for n, ch in by_n.items():
+            ch["seen"] = int((ck.get("seen") or {}).get(n, 0))
+            ch["po"] = (ck.get("po") or {}).get(n)
+            ch["alternatives"] = (ck.get("alternatives") or {}).get(n, [])
+        for pid, (n, cq) in (ck.get("qmap") or {}).items():
+            if int(pid) not in self.qmap and self.store.owner_answer(int(pid)) is None and n in {str(k) for k in by_n} or str(n) in by_n and self.store.owner_answer(int(pid)):
+                self.qmap[int(pid)] = (by_n[str(n)], int(cq))
+        for sid, po in (ck.get("merged") or {}).items():
+            chs = [c for c in self.children if c["po"] and c["po"]["supplier_id"] == sid]
+            self.merged[sid] = {"po": po, "children": chs}
+        self._ckpt = ck
+        return bool(ck.get("raised")), dict(ck.get("decided") or {})
+
+    def resume(self) -> str:
+        """Pick the basket up again: each item session resumes from its own run.db, the parent from its checkpoint."""
+        if not self.resumable():
+            return self.run()
+        self._start_children(resume=True)
+        raised, decided = self._restore()
+        self.store.emit("resumed", "", "", "", {"items": len(self.children), "raised": raised})
+        self.store.set_session(status="running", phase="resumed")
+        return self._run_loop(raised, decided)
+
     # ---------------------------------------------------------------- run
     def run(self) -> str:
         if len(self.request.get("items") or []) < 2:
@@ -205,9 +258,12 @@ class BasketSession:
         self.store.set_session(status="running", phase="starting", settings=json.dumps(self.settings),
                                since=_now())
         self._start_children()
-        raised, decided = False, {}
+        return self._run_loop(False, {})
+
+    def _run_loop(self, raised: bool, decided: dict) -> str:
         try:
             while True:
+                self._checkpoint(raised, decided)
                 self._mirror()
                 self._forward_owner_actions()
                 self._forward_answers()

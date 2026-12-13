@@ -87,3 +87,24 @@ def test_the_runs_clock_keeps_counting_after_a_restart(tmp_path):
     import time
 
     assert 499 < time.time() - r.t0 < 510
+
+
+def test_resume_all_skips_sessions_older_than_max_age(tmp_path, monkeypatch):
+    """Ship/coord: old rehearsal sessions left 'running' must not wake up on the day."""
+    from datetime import UTC, datetime, timedelta
+
+    from molbhav.agent import live
+    from molbhav.store import Store
+
+    now = datetime.now(UTC)
+    names = {"new": f"live-{now - timedelta(minutes=30):%Y%m%d-%H%M%S}-aaaa",
+             "old": f"live-{now - timedelta(hours=5):%Y%m%d-%H%M%S}-bbbb", "odd": "live-garbage"}
+    for n in names.values():
+        s = Store(tmp_path / n / "run.db", n, live=True)
+        s.set_session(status="running")
+        s.close()
+    started = []
+    monkeypatch.setattr(live.subprocess, "Popen", lambda cmd, **kw: started.append(cmd))
+    assert live.resume_all(tmp_path, max_age_s=7200) == [names["new"]]
+    started.clear()
+    assert sorted(live.resume_all(tmp_path)) == sorted(names.values())  # no limit: as before
