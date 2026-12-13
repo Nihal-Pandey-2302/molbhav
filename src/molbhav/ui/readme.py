@@ -630,7 +630,7 @@ def sie(path: Path = SIE_USAGE, live: Path = SIE_LIVE) -> str:
     return "\n".join(out)
 
 
-SIE_NOTE = R / "sie-note-2026-12-13" / "SIE-IN-MOLBHAV.md"  # sie's note, written by molbhav.sie.sie_note
+SIE_NOTE = R / "sie-note-2026-12-14" / "SIE-IN-MOLBHAV.md"  # sie's note, written by molbhav.sie.sie_note
 # the finals results, each read by deck_draft.numbers() from one committed result file; the set says which kind
 FINALS = [  # (slot keys, what was measured, set, how to word the result)
     (("intent_acc",), "Reply intent, read by Gemma-4-31B on SIE Serverless (the live reader)", "held-back",

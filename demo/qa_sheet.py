@@ -115,7 +115,7 @@ def facts() -> tuple[dict, dict]:
     src["limits"] = [rel(card)]
 
     # 5 cost
-    note = R / "sie-note-2026-12-13" / "SIE-IN-MOLBHAV.md"
+    note = R / "sie-note-2026-12-14" / "SIE-IN-MOLBHAV.md"
     f["sie_calls"], f["sie_credits"], f["sie_usd"] = grab(
         note, r"made (\d+) SIE calls .*? cost (\d+) credits = \$([\d.]+)", 3)
     h1 = R / "band-holdout1-2026-12-14" / "off-SUMMARY.md"  # hold-out 1, live default config (price band off)
@@ -303,7 +303,7 @@ def main(argv=None) -> int:
     if long:
         raise SystemExit(f"qa_sheet: answers over two sentences: {long}")
     (out / "QA.md").write_text(render_md(items, src), encoding="utf-8")
-    (out / "facts.json").write_text(json.dumps({"facts": f, "sources": src}, indent=1, default=str), encoding="utf-8")
+    (out / "facts.json").write_text(json.dumps({"facts": f, "sources": src, "pending": PENDING}, indent=1, default=str), encoding="utf-8")
     index = out / "index.html"
     index.write_text(render_html(items, src), encoding="utf-8")
     if not a.no_pdf:
