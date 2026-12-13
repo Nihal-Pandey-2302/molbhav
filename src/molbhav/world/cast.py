@@ -21,10 +21,10 @@ CASTS: dict = {
         "floor_min_ex_gst": 54400,
         "members": {
             "S01": {"shows": "plain, gives ground",
-                    "what": "Hinglish text; opens high, concedes in very small steps (so its landed price stays above the "
-                            "owner's walk-away of Rs 68,800 for the first three counters), answers GST and freight when asked.",
+                    "what": "Hinglish text; opens high, concedes in very small steps (and never below Rs 69,100 landed for "
+                            "its first three counters, above the owner's walk-away of Rs 68,800), answers GST and freight when asked.",
                     "set": {"fmt": "text"},
-                    "params": {"concede_frac": 0.08, "max_rounds": 6}},
+                    "params": {"concede_frac": 0.08, "max_rounds": 6, "hold_landed": 69100, "hold_rounds": 3}},
             "S02": {"shows": "Marathi text",
                     "what": "Replies in Marathi text (Devanagari), with the rate and GST stated in the message.",
                     "set": {"fmt": "text"}},

@@ -11,6 +11,7 @@ Hidden data (floors, personas) is read only from world/sim/, never by agent-side
 from __future__ import annotations
 
 import json
+import math
 import os
 import random
 import re
@@ -433,6 +434,9 @@ class Supplier:
             frac /= 2
         step = 50 if self.unit == "tonne" else 1 if self.unit == "bag" else 0.5
         new = round((st.current - frac * (st.current - self.floor)) / step) * step
+        hold = self.params.get("hold_landed")  # a persona habit: does not drop below this landed rate in its first rounds
+        if hold and st.rounds <= self.params.get("hold_rounds", 3):
+            new = max(new, math.ceil(hold / (1 + self.gst_rate) / step) * step)
         st.current, st.outcome = max(self.floor, min(st.current, new)), "counter"
 
     def _state_from(self, thread: list) -> _State:

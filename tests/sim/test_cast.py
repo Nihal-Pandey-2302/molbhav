@@ -64,16 +64,33 @@ def test_s02_replies_in_marathi_text_and_s01_stays_above_the_walk_away(tmp_path,
     assert s02.kind == "text" and any("\u0900" <= ch <= "\u097f" for ch in s02.raw_text)
     # S01 concedes slowly: after three counters near the owner's target its landed price (ex-GST x 1.18) is
     # still above the walk-away of Rs 68,800, so the "raise the walk-away" beat has an offer to show.
-    from molbhav.sim.supplier import Supplier, _State
+    import itertools
+    import re
+
+    from molbhav.sim.supplier import Supplier
     from molbhav.world import cast as cast_mod
 
-    sim = Supplier.from_world("S01", "TMT-12-FE500D", backend="scripted")
-    assert cast_mod.apply("finals", "S01", sim)
-    st = _State(current=float(sim.opening))
-    assert sim.opening * 1.18 > 68800
-    for _ in range(3):
-        sim._step(st, "Too high. Rs 54,500 a tonne is my rate.")
-        assert st.outcome == "counter" and st.current * 1.18 > 68800, (st.current, st.outcome)
+    # Live path: reply() over a growing thread, whatever the buyer counters. S01 holds its landed rate at or
+    # above Rs 69,100 for its first three replies after a counter (a persona floor, not a concession fraction).
+    counters = [52000, 54500, 57000, 58300, 60000, 64200, 68000]
+    for (seq, frac) in itertools.product(itertools.product(counters, repeat=3), (None, 0.5)):
+        sim = Supplier.from_world("S01", "TMT-12-FE500D", backend="scripted")
+        assert cast_mod.apply("finals", "S01", sim)
+        if frac:  # whatever the concession fraction: the hold is a floor, not a fraction
+            sim.params = {**sim.params, "concede_frac": frac}
+        thread = [{"role": "buyer", "text": "2 tonnes 12 mm TMT Fe500D, rate please?"}]
+        for c in seq:
+            m = sim.reply(thread, None)
+            thread += [{"role": "supplier", "text": m.raw_text},
+                       {"role": "buyer", "text": f"Rs {c:,} per tonne is my rate, can you do it?"}]
+            if sim.last_outcome == "accept":
+                break
+            nums = [int(x.replace(",", "")) for x in re.findall(r"\d[\d,]{4,}", m.raw_text)]
+            assert nums and min(nums) * 1.18 >= 69100 - 1, (seq, m.raw_text)
+        m = sim.reply(thread, None)  # the reply to the third counter
+        if sim.last_outcome in ("counter", "quote"):
+            nums = [int(x.replace(",", "")) for x in re.findall(r"\d[\d,]{4,}", m.raw_text)]
+            assert nums and min(nums) * 1.18 >= 69100 - 1, (seq, m.raw_text)
 
 
 def test_cast_members_never_break_their_floor_and_concede(tmp_path, monkeypatch):
