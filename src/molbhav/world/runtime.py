@@ -11,6 +11,7 @@ simulator objects built here; nothing `load_scenario` returns except the opaque 
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime
 from pathlib import Path
 
@@ -146,6 +147,7 @@ def live_sims(sku: str, modes: dict | None = None, backend: str = "haiku", mix: 
     from molbhav.sim import Supplier
     from molbhav.sim.supplier import sellers_of
 
+    cast = cast or os.environ.get("MOLBHAV_CAST") or None  # a live worker is a subprocess: the env reaches it
     ids = [s for s in (supplier_ids or sellers_of(sku))]
     modes = {**{sid: backend for sid in ids}, **(modes or {})}
     sims, humans = {}, []
