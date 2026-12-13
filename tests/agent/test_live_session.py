@@ -463,3 +463,13 @@ def test_the_same_message_is_never_sent_twice(tmp_path):
     s.deliver([o])
     s.deliver([o])
     assert len([e for e in s.store.events_since(n0) if e["kind"] == "message_out" and e["ref"] == "h3-o1"]) == 1
+
+
+def test_five_stub_sessions_at_once_do_not_interfere(tmp_path):
+    from molbhav.agent.live import load
+
+    req = {**REQ, "suppliers": {"S01": "sim", "S04": "sim"}}
+    rep = load.run(5, tmp_path / "root", tmp_path / "rep.json", req, 120, {"engine": "stub"})
+    assert rep["finished"] == 5 and set(rep["statuses"].values()) == {"done"}
+    assert rep["interference"] == {"foreign_thread_events": 0, "usage_lines_from_other_runs": 0}
+    assert len({r["run_id"] for r in rep["sessions"]}) == 5 and all(r["turns"] >= 2 for r in rep["sessions"])

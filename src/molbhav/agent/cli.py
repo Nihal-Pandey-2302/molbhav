@@ -41,6 +41,19 @@ def _reset(a) -> int:
     return 0
 
 
+def _load(a) -> int:
+    import json as _j
+    from pathlib import Path as _P
+
+    from molbhav.agent.live import load
+
+    req = _j.loads(_P(a.request).read_text()) if a.request else None
+    rep = load.run(a.n, _P(a.root), _P(a.out), req, a.timeout, _j.loads(a.settings or "{}"))
+    print(_j.dumps({k: rep[k] for k in ("n", "finished", "wall_s", "turns", "turn_p50", "turn_p95", "turn_max",
+                                        "interference", "max_lock_wait_s", "statuses")}, indent=1))
+    return 0 if rep["finished"] == rep["n"] and not any(rep["interference"].values()) else 1
+
+
 def _stop(a) -> int:
     from molbhav.agent.live import stop
 
@@ -63,6 +76,14 @@ def register(sub) -> None:
     f.add_argument("--cats")
     f.add_argument("--settings", help="JSON of live settings, e.g. {\"inbound_screen\": false}")
     f.set_defaults(func=_fuzz)
+    ld = ls.add_parser("load", help="run N sessions at once and report interference and latency")
+    ld.add_argument("--n", type=int, default=5)
+    ld.add_argument("--root", required=True)
+    ld.add_argument("--out", required=True)
+    ld.add_argument("--request")
+    ld.add_argument("--timeout", type=float, default=600)
+    ld.add_argument("--settings", help="JSON merged into the request's settings")
+    ld.set_defaults(func=_load)
     x = ls.add_parser("reset", help="remove session folders and owner.db under a live root")
     x.add_argument("--root")
     x.add_argument("--yes", action="store_true", help="skip the confirmation")
