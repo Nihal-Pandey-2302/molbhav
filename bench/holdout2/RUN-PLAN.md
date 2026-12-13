@@ -31,3 +31,6 @@ Measured on hold-out 1 (bench/spend.jsonl, ledger run ids h1-band-off-live-r1, h
 
 ## Stop rules
 A run that fails an infra check (read-cache gap, SIE restart, Serverless outage: `eval infra-scan`) is rerun, not scored, and the rerun is noted. If a breach or an unsupported claim appears, report it as found; do not rerun to remove it.
+
+## Pre-registered scorer decision: gst_rate is scored as the effective rate (2026-12-14, before freeze 2)
+`gst_rate` is scored as the line's rate, else the catalogue's rate for the line's sku (`extraction.catalogue_gst`). A null `gst_rate` where the source says only "GST extra/included" (no percentage) therefore counts right when the label holds the catalogue rate, because that is what the ledger prices; a stated percentage that differs from the catalogue still has to be extracted (null falls back to the catalogue and scores wrong). The reader never fills the field from the catalogue, so a catalogue value is never passed off as the supplier's. Applied to every arm and every comparison that is re-reported; the raw verdict is kept beside it (`gst_rate_raw` in each scored input) and each SUMMARY says which form it uses. Prior results scored before this decision use the raw form and are labelled so; e3-gemma re-scored from its stored predictions: gst_rate 70/108 raw, 83/108 effective.

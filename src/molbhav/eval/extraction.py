@@ -165,17 +165,41 @@ def pair_lines(preds: list[dict], labels: list[dict]) -> list[tuple[dict | None,
     return pairs
 
 
+def catalogue_gst(sku: str) -> float | None:
+    """The catalogue's GST rate for a sku (base or wide catalogue, whichever the world selects); None if unknown."""
+    if not sku:
+        return None
+    try:
+        from molbhav.world import loaders
+
+        return next((i.gst_rate for i in loaders.load_catalogue() if i.sku == sku), None)
+    except Exception:  # noqa: BLE001 - an unreadable catalogue means no fallback, never a guess
+        return None
+
+
 def score_input(preds: list[dict], item: Labelled) -> dict:
     pairs = pair_lines(preds, item.lines)
     fields: dict[str, list[str]] = defaultdict(list)
+    raw_gst: list[str] = []
     for p, lab in pairs:
         for f in FIELDS:
+            pv = p.get(f) if p is not None else None
+            if f == "gst_rate":  # effective rate (pre-registered 2026-12-14): the line's rate, else the catalogue's
+                raw_gst.append(
+                    "missed"
+                    if p is None and lab.get(f) is not None
+                    else "right"
+                    if p is None
+                    else field_verdict(f, pv, lab.get(f))
+                )
+                if p is not None and pv is None:
+                    pv = catalogue_gst((lab.get("sku") or p.get("sku") or ""))
             fields[f].append(
                 "missed"
                 if p is None and lab.get(f) is not None
                 else "right"
                 if p is None
-                else field_verdict(f, p.get(f), lab.get(f))
+                else field_verdict(f, pv, lab.get(f))
             )
     return {
         "input_id": item.input_id,
@@ -187,6 +211,7 @@ def score_input(preds: list[dict], item: Labelled) -> dict:
         "lines_found": sum(p is not None for p, _ in pairs),
         "extra_lines": max(0, len(preds) - sum(p is not None for p, _ in pairs)),
         "fields": dict(fields),
+        "gst_rate_raw": raw_gst,
     }
 
 
