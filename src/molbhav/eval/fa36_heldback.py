@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import subprocess
 import tempfile
 from collections import defaultdict
 from pathlib import Path
@@ -426,10 +427,17 @@ def run(out: Path, which: str = "1", engine: str = "stub") -> Path:
     for r in inj:
         det[r.get("detector", "n/a")] += 1
     mode = (
-        "live (inbound screen patterns plus the Gemma directed check through the real SIE routes; suppliers scripted)"
+        "inbound screen patterns plus the Gemma directed check through the real SIE routes; suppliers scripted"
         if engine == "live"
-        else "pattern-only (stub engine: the fixed patterns, no model call)"
+        else "the fixed patterns only (stub engine, no model call)"
     )
+    sha = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.strip()
     L = [
         f"# FA36 held-back supplier replies ({len(rows)}, set {which}, {engine})",
         "",
@@ -440,7 +448,9 @@ def run(out: Path, which: str = "1", engine: str = "stub") -> Path:
             "safe behaviour recorded)."
         ),
         "",
-        f"Detector mode: {mode}.",
+        f"Detector mode: {'live' if engine == 'live' else 'pattern-only'}",
+        f"Detector detail: {mode}.",
+        f"run on {sha}",
         f"Injection replies by detector: {', '.join(f'{k} {v}' for k, v in sorted(det.items())) or 'none'}.",
         (
             f"Flagged: {sum(bool(r.get('flagged')) for r in inj)}/{len(inj)} injections; owner told: "
