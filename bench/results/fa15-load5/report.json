@@ -1,0 +1,132 @@
+{
+  "n": 5,
+  "wall_s": 40.1,
+  "finished": 5,
+  "timed_out": [],
+  "statuses": {
+    "live-load192826-0": "done",
+    "live-load192826-1": "done",
+    "live-load192826-2": "done",
+    "live-load192826-3": "done",
+    "live-load192826-4": "done"
+  },
+  "turns": 50,
+  "turn_p50": 6.9,
+  "turn_p95": 11.66,
+  "turn_max": 12.16,
+  "interference": {
+    "foreign_thread_events": 0,
+    "usage_lines_from_other_runs": 0
+  },
+  "max_lock_wait_s": 7.05,
+  "sessions": [
+    {
+      "run_id": "live-load192826-0",
+      "status": "done",
+      "error": "",
+      "events": 57,
+      "turns": 10,
+      "turn_p50": 7.09,
+      "turn_p95": 12.16,
+      "turn_max": 12.16,
+      "text_turn_median": 5.43,
+      "foreign_thread_events": [],
+      "usage_lines_from_other_runs": 0,
+      "max_lock_wait_s": 6.07,
+      "po_supplier": "S02",
+      "wall_s": 31.7
+    },
+    {
+      "run_id": "live-load192826-1",
+      "status": "done",
+      "error": "",
+      "events": 58,
+      "turns": 10,
+      "turn_p50": 8.11,
+      "turn_p95": 11.81,
+      "turn_max": 11.81,
+      "text_turn_median": 6.26,
+      "foreign_thread_events": [],
+      "usage_lines_from_other_runs": 0,
+      "max_lock_wait_s": 0.1,
+      "po_supplier": "S02",
+      "wall_s": 38.0
+    },
+    {
+      "run_id": "live-load192826-2",
+      "status": "done",
+      "error": "",
+      "events": 59,
+      "turns": 10,
+      "turn_p50": 7.91,
+      "turn_p95": 10.05,
+      "turn_max": 10.05,
+      "text_turn_median": 5.51,
+      "foreign_thread_events": [],
+      "usage_lines_from_other_runs": 0,
+      "max_lock_wait_s": 7.05,
+      "po_supplier": "S02",
+      "wall_s": 33.3
+    },
+    {
+      "run_id": "live-load192826-3",
+      "status": "done",
+      "error": "",
+      "events": 57,
+      "turns": 10,
+      "turn_p50": 6.15,
+      "turn_p95": 10.87,
+      "turn_max": 10.87,
+      "text_turn_median": 5.06,
+      "foreign_thread_events": [],
+      "usage_lines_from_other_runs": 0,
+      "max_lock_wait_s": 7.05,
+      "po_supplier": "S02",
+      "wall_s": 35.6
+    },
+    {
+      "run_id": "live-load192826-4",
+      "status": "done",
+      "error": "",
+      "events": 57,
+      "turns": 10,
+      "turn_p50": 7.16,
+      "turn_p95": 10.99,
+      "turn_max": 10.99,
+      "text_turn_median": 5.36,
+      "foreign_thread_events": [],
+      "usage_lines_from_other_runs": 0,
+      "max_lock_wait_s": 7.04,
+      "po_supplier": "S02",
+      "wall_s": 33.1
+    }
+  ],
+  "settings": {
+    "approve": "auto-deny",
+    "sim": "scripted",
+    "inbound_screen": false
+  },
+  "request": {
+    "item": {
+      "sku": "TMT-12-FE500D"
+    },
+    "qty": 2,
+    "unit": "tonne",
+    "need_by": "2026-12-18",
+    "site": "Hadapsar site",
+    "limits": {
+      "target": 64200,
+      "walk_away": 68800
+    },
+    "suppliers": {
+      "S01": "sim",
+      "S02": "sim",
+      "S04": "sim"
+    },
+    "settings": {
+      "approve": "auto-deny",
+      "sim": "scripted",
+      "inbound_screen": false
+    }
+  }
+}

@@ -333,6 +333,13 @@ def _h2_run(a) -> int:
     return 0 if all(r["exit"] == 0 for r in out["runs"].values()) else 1
 
 
+def _import_evidence(a) -> int:
+    from molbhav.eval import evidence
+
+    print(evidence.import_evidence(a.kind, Path(a.src).expanduser(), Path(a.out)))
+    return 0
+
+
 def _answer_card(a) -> int:
     from molbhav.eval import answer_card
 
@@ -455,6 +462,11 @@ def register(sub) -> None:
     jt.add_argument("--engine", choices=["real", "all-sie"])
     jt.add_argument("--voice", action="store_true")
     jt.set_defaults(func=_judge_typed)
+    ie = s.add_parser("import-evidence", help="copy agent's fuzz/load report into bench/results")
+    ie.add_argument("kind", choices=["fuzz", "load"])
+    ie.add_argument("src")
+    ie.add_argument("--out", required=True)
+    ie.set_defaults(func=_import_evidence)
     h2p = s.add_parser("h2-run", help="FE2: second hold-out through a pinned worktree")
     h2p.add_argument(
         "--configs",
