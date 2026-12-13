@@ -65,6 +65,13 @@ WRITTEN = {
 }
 
 
+WRITTEN_TEXT = {  # reading voice notes and photos is down: only typing will work
+    "en": "I could not read your last message. Please type the following as a text message: ",
+    "hinglish": "Aapka pichla message padh nahi paaya. Kripya ye text message mein type karke bhej dijiye: ",
+    "hi": "आपका पिछला संदेश मैं पढ़ नहीं पाया। कृपया यह टेक्स्ट मैसेज में टाइप करके भेज दीजिए: ",
+    "mr": "तुमचा मागील मेसेज मला वाचता आला नाही. कृपया हे टेक्स्ट मेसेजमध्ये टाइप करून पाठवा: ",
+}
+
 RATE_HEARD = {
     "en": "I read the rate as {rate}; is that per kg, tonne or bag?",
     "hinglish": "{rate} rate mila; ye kis unit pe hai (kg/tonne/bag)?",
@@ -122,7 +129,7 @@ def render(purpose: str, lang: str, facts: dict) -> tuple[str, list[Claim]] | No
         # one sentence per question: a question mark already ends its own
         qs = " ".join(q if q.endswith("?") else q + "?" for q in parts)
         if facts.get("written") and not heard:
-            return WRITTEN[lg] + "; ".join(p.rstrip("?") for p in parts) + "?", claims
+            return (WRITTEN_TEXT if facts.get("text_only") else WRITTEN)[lg] + "; ".join(p.rstrip("?") for p in parts) + "?", claims
         if facts.get("written"):
             return qs, claims
         return LEAD[lg].format(item=facts["item"]) + qs, claims

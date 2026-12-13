@@ -385,3 +385,16 @@ def test_every_counter_and_accept_carries_a_why_record():
     st, d2, _ = reply(st, svc, line=ql(rate=40000.0, n=2))
     if d2.action == "accept_pending_approval":
         assert th.why["action"] == "accept" and "target" in th.why["arithmetic"]
+
+
+def test_an_unreadable_photo_says_so_and_with_reading_down_only_typing_is_asked_for():
+    from molbhav.negotiate.templates import render
+
+    base = {"item": "TMT bar 12 mm Fe500D", "fields": ["reading"], "written": True}
+    t = render("ask", "hinglish", base)[0]
+    assert "samajh nahi aaya" in t and "photo bhej" in t  # normal: another photo is fine
+    t = render("ask", "hinglish", {**base, "text_only": True})[0]
+    assert "type" in t and "photo" not in t and "voice" not in t
+    for lang in ("en", "hi", "mr"):
+        t = render("ask", lang, {**base, "text_only": True})[0]
+        assert "photo" not in t.lower() and "फोटो" not in t and "व्हॉइस" not in t

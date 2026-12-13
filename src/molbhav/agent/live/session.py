@@ -175,6 +175,8 @@ class LiveSession:
             if code in self._noticed:
                 return
             self._noticed.add(code)
+            if code == "read_down":
+                self.settings["text_only"] = True  # voice notes and photos cannot be read now: ask for typing only
             lang = self.owner_lang()
             text = NOTICES.get(code, {}).get(lang) or NOTICES.get(code, {}).get("en") or code
             self.store.emit("notice", "", "", code, {"code": code, "text": text, "detail": detail})
@@ -1468,7 +1470,9 @@ class LiveSession:
             for e in self.store.events_since(0):
                 if e["kind"] == "decision" and e["thread_id"] and e["body"].get("action") in ("hold", "decline", "ask"):
                     rules[e["thread_id"]] = list(e["body"].get("rules") or [])
-            held = [{"supplier": t.supplier_id, "rules": rules.get(t.thread_id, [])} for t in st.threads.values()
+            held = [{"supplier": t.supplier_id,
+                     "rules": ["owner_stop"] if t.status == "stopped_by_owner" else rules.get(t.thread_id, [])}
+                    for t in st.threads.values()
                     if t.status in ("held", "handed_to_owner", "declined", "stopped_by_owner", "walked")]
             open_q = self.store.db.execute("select count(*) from owner_questions where answer is null or answer=''").fetchone()[0]
             facts = sm.facts_from(st, w, po, set(self.last_in), set(self.last_out), held, int(open_q),

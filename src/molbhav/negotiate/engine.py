@@ -367,7 +367,7 @@ def _step(state: State, event: Event, svc: Services):
                 th.thread_id, "hold", "could not read a quote from their messages after asking "
                 "twice: owner decides", ["unknown_field"])), []
         return _ask(state, th, svc, ["which item and rate you are quoting, per unit"],
-                    ["unknown_field"], [], ("reading",))
+                    ["unknown_field"], [], ("reading",), written=m.kind != "text")  # a photo/voice note we could not read says so
     new_rate_text = (m.text or m.raw_text or "") if line.rate is not None else None
     conf = line.spans.pop("_confusable", None)
     if line.rate is not None:  # a new rate: exact/typed confirms, an OCR confusable does not
@@ -794,7 +794,7 @@ def _ask(state, th, svc, questions, rules, ql, fields=(), written=False):
     th.status = "asked"
     item = svc.world.catalogue[state.requirement.sku]
     facts = {"item": item.name, "questions": questions, "fields": [f for f in fields if f != "written"],
-             "written": written}
+             "written": written, "text_only": bool((state.settings or {}).get("text_only"))}
     if "item" in fields and th.cands and (state.settings or {}).get("candidate_ask"):
         facts["candidates"] = [{"sku": k, "name": svc.world.catalogue[k].name} for k in th.cands
                                if k in svc.world.catalogue]
@@ -822,6 +822,7 @@ def _ladder(limits: Limits, k: int) -> float:
 
 WRITTEN = ("Aapka {how} samajh nahi aaya. Kripya {what} text message mein likh dijiye, ya voice "
            "note ya rate slip ki photo bhej dijiye.")
+WRITTEN_TEXT = "Aapka {how} padh nahi paaya. Kripya {what} text message mein type karke bhej dijiye."
 
 
 def _ask_written(state, th, svc, fields, rules, ql):
@@ -832,7 +833,7 @@ def _ask_written(state, th, svc, fields, rules, ql):
     fields, _h = _heard_rate(th, fields)
     what = ", ".join(dict.fromkeys(names.get(f, f) for f in fields))
     th.asked["written"] = th.asked.get("written", 0) + 1
-    return _ask(state, th, svc, [WRITTEN.format(how="message", what=what)], rules, ql,
+    return _ask(state, th, svc, [(WRITTEN_TEXT if (state.settings or {}).get("text_only") else WRITTEN).format(how="message", what=what)], rules, ql,
                 tuple(fields), written=True)
 
 
