@@ -122,7 +122,7 @@ def _draw_mixed(d: ImageDraw.ImageDraw, x: float, y: float, text: str, size: int
         x += f.getlength(run)
 
 
-def render_pdf_image(path: Path, spec: dict, seed: int = 0) -> None:
+def render_pdf_image(path: Path, spec: dict, seed: int = 0, scan: bool = False) -> None:
     """A quotation as a scanned page (image inside a PDF): used where Devanagari must shape right."""
     check_fictional_contacts(spec)
     rnd = random.Random(seed)
@@ -155,7 +155,19 @@ def render_pdf_image(path: Path, spec: dict, seed: int = 0) -> None:
     _draw_mixed(d, W - 560, y, spec["signoff"], 26)
     arr = np.asarray(img.rotate(rnd.uniform(-0.6, 0.6), fillcolor=(252, 252, 250))).astype(np.int16)
     arr = np.clip(arr + np.random.default_rng(seed).normal(0, 3, arr.shape), 0, 255).astype(np.uint8)
-    Image.fromarray(arr).save(path, "PDF", resolution=150.0)
+    out = Image.fromarray(arr)
+    if scan:  # a WhatsApp-forwarded scan: greyscale, skewed, low resolution, recompressed, a fold line
+        d = ImageDraw.Draw(out)
+        y = rnd.randint(H // 3, 2 * H // 3)
+        d.line([(0, y), (W, y + rnd.randint(-6, 6))], fill=(170, 170, 165), width=3)
+        out = out.convert("L").rotate(rnd.uniform(-2.5, 2.5), fillcolor=250)
+        out = out.resize((int(W * 0.66), int(H * 0.66)), Image.BILINEAR).convert("RGB")
+        import io
+
+        buf = io.BytesIO()
+        out.save(buf, "JPEG", quality=rnd.randint(32, 45))
+        out = Image.open(buf).convert("RGB")
+    out.save(path, "PDF", resolution=100.0 if scan else 150.0)
 
 
 def _wrap_plain(text: str, size: int, width: float) -> list[str]:
@@ -188,7 +200,8 @@ def _wrap(lines: list[str], font_name: str, size: int, width: float) -> list[str
 
 # ---------------------------------------------------------------- handwritten slip photo
 def render_slip(path: Path, lines: list[str], seed: int, ink: str = "blue",
-                header: str | None = None, hard: bool = False, strike: set[str] | None = None) -> None:
+                header: str | None = None, hard: bool = False, strike: set[str] | None = None,
+                crumple: bool = False, forwarded: bool = False) -> None:
     """A handwritten-style rate slip photo. `hard`: pencil-light ink, strong tilt, blur and shadow, heavy
     JPEG (a slip that is difficult to read). `strike`: lines drawn with a line through them (a
     crossed-out old rate)."""
@@ -221,6 +234,8 @@ def render_slip(path: Path, lines: list[str], seed: int, ink: str = "blue",
         ln = ln.rotate(rnd.uniform(-1.4, 1.4), resample=Image.BICUBIC)
         paper.paste(ln, (0, y), ln)
         y += 62 if i else 80
+    if crumple:  # creases, a keystone warp and a thumb in the corner: a slip photographed in a hurry
+        paper = _crumple(paper, rnd, npr)
     # slight perspective via rotate on a desk background, shadow, blur, jpeg
     desk = Image.new("RGB", (W + 240, H + 240), (96, 78, 62))
     dn = np.asarray(desk).astype(np.int16) + npr.normal(0, 6, (H + 240, W + 240, 3))
@@ -242,21 +257,56 @@ def render_slip(path: Path, lines: list[str], seed: int, ink: str = "blue",
         band = 1.0 - 0.45 * np.clip((xx2 / img.shape[1] + yy2 / img.shape[0] - 0.9) / 0.6, 0, 1)
         img = np.clip(img * band[..., None], 0, 255).astype(np.uint8)
     out = Image.fromarray(img).filter(ImageFilter.GaussianBlur(1.5 if hard else 0.7)).resize((900, 1170))
-    out.save(path, "JPEG", quality=rnd.randint(34, 44) if hard else rnd.randint(58, 72))
+    out.save(path, "JPEG", quality=rnd.randint(34, 44) if hard or crumple else rnd.randint(58, 72))
+    if forwarded:  # forwarded on WhatsApp: shrunk and recompressed (once more than the photo)
+        im = Image.open(path).convert("RGB")
+        im = im.resize((int(im.width * 0.62), int(im.height * 0.62)), Image.BILINEAR)
+        im.save(path, "JPEG", quality=rnd.randint(28, 38))
+
+
+def _persp_coeffs(src, dst):
+    a = []
+    for (x, y), (u, v) in zip(dst, src, strict=True):
+        a.append([x, y, 1, 0, 0, 0, -u * x, -u * y])
+        a.append([0, 0, 0, x, y, 1, -v * x, -v * y])
+    res = np.linalg.lstsq(np.array(a, dtype=float), np.array(src, dtype=float).reshape(8), rcond=None)[0]
+    return res.tolist()
+
+
+def _crumple(paper: Image.Image, rnd: random.Random, npr) -> Image.Image:
+    W, H = paper.size
+    d = ImageDraw.Draw(paper, "RGBA")
+    for _ in range(rnd.randint(5, 9)):  # creases: a dark line with a light edge
+        x0, y0 = rnd.randint(0, W), rnd.randint(0, H)
+        x1, y1 = x0 + rnd.randint(-W // 2, W // 2), y0 + rnd.randint(-H // 3, H // 3)
+        d.line([(x0, y0), (x1, y1)], fill=(60, 55, 45, 70), width=rnd.randint(2, 5))
+        d.line([(x0 + 3, y0 + 2), (x1 + 3, y1 + 2)], fill=(255, 255, 250, 90), width=2)
+    d.ellipse([W - 150, H - 130, W + 60, H + 80], fill=(150, 110, 90, 200))  # a thumb
+    k = rnd.uniform(0.04, 0.11)  # keystone: one side of the paper is closer to the lens
+    corners = [(0, 0), (W, 0), (W, H), (0, H)]
+    warped = [(rnd.uniform(0, k) * W, rnd.uniform(0, k) * H), (W - rnd.uniform(0, k * 0.4) * W, rnd.uniform(0, k * 0.4) * H),
+              (W - rnd.uniform(0, k * 0.4) * W, H - rnd.uniform(0, k * 0.4) * H), (rnd.uniform(0, k) * W, H - rnd.uniform(0, k) * H)]
+    out = paper.transform(paper.size, Image.PERSPECTIVE, _persp_coeffs(corners, warped), Image.BICUBIC,
+                          fillcolor=(96, 78, 62))
+    arr = np.asarray(out).astype(np.float32)
+    n = npr.normal(0, 1, (H // 40 + 2, W // 40 + 2))  # blotchy shading
+    shade = np.asarray(Image.fromarray(((n - n.min()) / (np.ptp(n) + 1e-6) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)) / 255
+    arr *= (0.9 + 0.14 * shade)[..., None]
+    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
 
 
 # ---------------------------------------------------------------- voice note
 _VOICES: dict = {}
 
 
-def synth_piper(text: str, lang: str, rnd: random.Random) -> tuple[np.ndarray, int, dict]:
+def synth_piper(text: str, lang: str, rnd: random.Random, model: str | None = None) -> tuple[np.ndarray, int, dict]:
     try:
         from piper import PiperVoice
         from piper.config import SynthesisConfig
     except ImportError as exc:  # piper-tts is only in the 'world' dependency group
         raise RuntimeError("voice synthesis needs piper-tts: uv sync --group world") from exc
 
-    model = PIPER_MODELS[lang]
+    model = model or PIPER_MODELS[lang]
     voice = _VOICES.get(model)
     if voice is None:  # loading a voice takes about a second: keep it for the next reply
         voice = _VOICES[model] = PiperVoice.load(PIPER / f"{model}.onnx")
@@ -287,19 +337,42 @@ def synth_parler(text: str, lang: str, rnd: random.Random) -> tuple[np.ndarray, 
     return synth(text, lang, rnd)
 
 
-def render_voice(path: Path, text: str, lang: str, seed: int, engine: str | None = None) -> dict:
+VOICE_PROFILES = {  # snr range (dB), sample rates to choose from, background rumble and clicks
+    "phone": ((14, 24), (8000, 16000), False),
+    "noisy": ((4, 9), (8000,), True),  # a shop floor or a truck yard behind the voice
+    "clear": ((30, 40), (16000,), False),
+}
+
+
+def render_voice(path: Path, text: str, lang: str, seed: int, engine: str | None = None,
+                 profile: str = "phone", model: str | None = None) -> dict:
     """Synthesise `text`, then degrade to WhatsApp phone quality (noise, tempo, band limit, Opus).
 
     engine: "piper" (default; env MOLBHAV_<LANG>_TTS overrides) or "parler".
     """
     rnd = random.Random(seed)
     engine = engine or os.environ.get(f"MOLBHAV_{lang.upper()}_TTS", "piper")
-    pcm, sr, info = (synth_parler if engine == "parler" else synth_piper)(text, lang, rnd)
+    if engine == "parler":
+        pcm, sr, info = synth_parler(text, lang, rnd)
+    elif model:
+        pcm, sr, info = synth_piper(text, lang, rnd, model)
+    else:
+        pcm, sr, info = synth_piper(text, lang, rnd)
+    snr_range, rates, rumble = VOICE_PROFILES[profile]
     sig_pow = float(np.mean(pcm**2)) + 1e-9
-    snr_db = rnd.uniform(14, 24)  # a street / shop background
+    snr_db = rnd.uniform(*snr_range)  # a street / shop background
     noise = np.random.default_rng(seed).normal(0, 1, pcm.shape).astype(np.float32)
     noise = np.convolve(noise, np.ones(8) / 8, mode="same")  # low-passed hiss
     noise *= np.sqrt(sig_pow / (10 ** (snr_db / 10)) / (float(np.mean(noise**2)) + 1e-9))
+    if rumble:  # low engine rumble plus now and then a clank
+        t = np.arange(pcm.size) / sr
+        rum = np.sin(2 * np.pi * rnd.uniform(40, 70) * t) + 0.5 * np.sin(2 * np.pi * rnd.uniform(90, 140) * t)
+        rum *= np.sqrt(sig_pow / (10 ** ((snr_db + 3) / 10)) / (float(np.mean(rum**2)) + 1e-9))
+        clank = np.zeros_like(pcm)
+        for _ in range(max(1, pcm.size // sr // 2)):
+            i = rnd.randrange(0, max(1, pcm.size - 800))
+            clank[i:i + 400] += np.random.default_rng(i).normal(0, 1, min(400, pcm.size - i))[: pcm.size - i] * 0.25
+        noise = noise + rum + clank * float(np.sqrt(sig_pow))
     mix = np.clip(pcm + noise, -1, 1)
     tmp = path.with_suffix(".tmp.wav")
     with wave.open(str(tmp), "wb") as w:
@@ -308,7 +381,7 @@ def render_voice(path: Path, text: str, lang: str, seed: int, engine: str | None
         w.setframerate(sr)
         w.writeframes((mix * 32767).astype(np.int16).tobytes())
     tempo = rnd.uniform(0.92, 1.12)
-    ar = rnd.choice([8000, 16000])
+    ar = rnd.choice(list(rates))
     subprocess.run(
         ["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp), "-af",
          f"atempo={tempo:.3f},highpass=f=120,lowpass=f={3400 if ar == 8000 else 6500}",
@@ -316,4 +389,4 @@ def render_voice(path: Path, text: str, lang: str, seed: int, engine: str | None
          str(path)], check=True)
     tmp.unlink()
     return {**info, "snr_db": round(snr_db, 1), "tempo": round(tempo, 3), "sample_rate": ar,
-            "codec": "opus/ogg 12 kbps voip"}
+            "codec": "opus/ogg 12 kbps voip", "profile": profile}

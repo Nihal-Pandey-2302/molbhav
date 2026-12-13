@@ -45,6 +45,7 @@ SITE = "docs/site"
 # Dataset licence of each Piper voice (sources in world/SOURCES.md).
 PIPER_LICENCE = {
     "hi_IN-pratham-medium": "CC BY-NC-SA 4.0",
+    "hi_IN-priyamvada-medium": "CC BY-NC-SA 4.0",
     "mr_IN-google-medium": "CC BY-SA 4.0",
     "en_US-libritts_r-medium": "CC BY 4.0",
 }

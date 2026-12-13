@@ -1,0 +1,7 @@
+{
+  "scenario_id": "media-dev",
+  "kind": "media_fixtures",
+  "dev_only": true,
+  "description": "Messy voice notes (clear, phone, noisy; hi, mr, hinglish, en), crumpled or faint slip photos and forwarded image-only PDF scans, with true QuoteLine labels. Hindi voice is dev-only licence.",
+  "labels": "labels.json"
+}
