@@ -34,6 +34,12 @@ def main(argv: list[str]) -> int:
     qs = cost.quotes()
     nbad = sum(1 for r in dec["rows"] if r["label"] == "bad")
     bt, bg = max(((t, v) for t, v in dec["sweep_bad_good_blocked"].items() if v[1] <= 1), key=lambda tv: tv[1][0])
+    from molbhav.sie import advisor
+
+    adv = J("bench/results/sie-advisor-2026-12-14/results.json")
+    gx, gq = J("bench/results/advisor-extract-2026-12-14/results.json"), J("bench/results/advisor-guard-2026-12-14/results.json")
+    lat, wq = J("bench/results/advisor-latency-2026-12-14/results.json"), J("bench/results/wide-match-2026-12-14-advisor-qwen4b/results.json")["summary"]
+    g5 = gq["bad_good_blocked_by_threshold"]["0.5"]
     steps = (sh.get("sie") or {}).get("by_step", {})
     L = [
         "# What SIE does in Molbhav, and how",
@@ -75,6 +81,16 @@ def main(argv: list[str]) -> int:
         f"- **bge-m3 sparse and multivector (ColBERT-style) outputs** next to the dense vector for item matching: top-1 on {hyb['mentions']} mentions with no rerank: dense {pct(hyb['top1']['dense'])}, multivector {pct(hyb['top1']['multivector'])}, sparse {pct(hyb['top1']['sparse'])}, dense+multivector {pct(hyb['top1']['dense+multivector'])}. The blend adds about one point over dense alone, within noise, so we kept dense (`bench/results/hybrid-2026-12-13`).",
         f"- **Price quote before running (`estimate`)**: SIE quotes a ceiling per request without billing it ({"; ".join(f"{k}: at most {v.get('ceiling_credits', '?')} credits" for k, v in qs.items())}). Our `molbhav sie cost` sets the quote next to the billed credits for a session.",
         "- **Serverless for what the local CPU image lacks** (Whisper, Docling, OCR, Gemma, GLiNER2, bge-m3), the local container for the resident light set, one metered client, a per-call deadline that falls back to local for light models, and a warm-up burst before the final.",
+        "",
+        "## We asked SIE which model to use, then measured it",
+        "",
+        "`molbhav sie advisor` asks SIE's own `recommend` (read-only, no credits) for each task family we use. Where it names a different model than ours we ran it on our dev data (`bench/results/sie-advisor-2026-12-14`):",
+        "",
+        advisor.table(adv),
+        "",
+        f"- **Reranker, SIE's pick `Qwen3-Reranker-4B`: adopted behind a setting** (`SIE_SERVERLESS_SUBSTITUTES=rerank`). Same quality on the wide catalogue ({pct(wq['top1'])} top-1, {wq['wrong_sku']} wrong picks, as with bge-reranker-v2-m3), and at 3 requests at once {lat['rerank_qwen3_4b_serverless']['three_at_once_s']['p50']} s vs {lat['rerank_bge_local']['three_at_once_s']['p50']} s for the local bge model (`bench/results/advisor-latency-2026-12-14`). The smaller 0.6B was measured earlier and was worse.",
+        f"- **Extraction, SIE's pick `Qwen3.8-27B-FP8`: not adopted.** On {gx['n']} labelled texts Gemma-4-31B-it got {pct(gx['gemma']['fields'])} of fields and {pct(gx['gemma']['rates'])} of rates right, Qwen3.8 {pct(gx['alt']['fields'])} and {pct(gx['alt']['rates'])}; and it was slower (solo p50 {lat['qwen3.8_extract']['solo_s']['p50']} s vs {lat['gemma_extract']['solo_s']['p50']} s) (`bench/results/advisor-extract-2026-12-14`).",
+        f"- **Guard, SIE's fast pick `gliguard-LLMGuardrails-300M`: not adopted.** Very fast (p50 {gq['p50_s']} s) but it caught {g5[0]} of {gq['n_bad']} bad messages and blocked {g5[1]} of {gq['n_good']} good ones, so it cannot sit in front of the Gemma guard (`bench/results/advisor-guard-2026-12-14`).",
         "",
         "## Cost of the session by model",
         "",
