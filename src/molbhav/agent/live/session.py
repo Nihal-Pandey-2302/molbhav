@@ -1075,10 +1075,45 @@ class LiveSession:
               "unusable" if "unusable" in f else "claim_check_or_guard"] += 1
         return n
 
+    def _owner_summary(self, po) -> dict | None:
+        """FA20: five lines for the owner in their language; every number is a computed fact (checked)."""
+        try:
+            from molbhav.agent import summary as sm
+            from molbhav.intake.lang import detect
+            from molbhav.negotiate.engine import _qty_iu
+
+            w, st = self.plan.world, self.state
+            item = w.catalogue[st.requirement.sku]
+            lang = self.settings.get("owner_lang")
+            if not lang:
+                d = detect(str(self.request.get("text") or ""))
+                lang = d if d in sm.LANGS else (w.buyer.langs[0] if w.buyer.langs else "en")
+            rules: dict[str, list] = {}
+            for e in self.store.events_since(0):
+                if e["kind"] == "decision" and e["thread_id"] and e["body"].get("action") in ("hold", "decline", "ask"):
+                    rules[e["thread_id"]] = list(e["body"].get("rules") or [])
+            held = [{"supplier": t.supplier_id, "rules": rules.get(t.thread_id, [])} for t in st.threads.values()
+                    if t.status in ("held", "handed_to_owner", "declined", "stopped_by_owner")]
+            open_q = self.store.db.execute("select count(*) from owner_questions where answer is null or answer=''").fetchone()[0]
+            facts = sm.facts_from(st, w, po, set(self.last_in), set(self.last_out), held, int(open_q),
+                                  _qty_iu(st, item), w.limits(st.requirement.sku).target)
+            lines = sm.render(facts, lang)
+            bad = sm.numbers_ok(lines, facts)
+            if bad:
+                self.audit("summary_blocked", {"numbers": bad}, "a number in the summary is not a fact", "deny")
+                return None
+            return {"lang": lang, "lines": lines, "facts": facts}
+        except Exception as exc:  # noqa: BLE001  (the summary is never worth failing a close)
+            self.audit("summary_error", {}, f"{type(exc).__name__}: {exc}"[:200], "deny")
+            return None
+
     def _close(self, status: str, po=None) -> str:
         with self.lock:
             self.store.save_state(self.state.to_dict())
-            summary = {"run_id": self.run_id, "status": status, "turns": self.turns,
+            owner_summary = self._owner_summary(po)
+            if owner_summary:
+                self.store.emit("session_summary", "", "", "", owner_summary)
+            summary = {"owner_summary": owner_summary, "run_id": self.run_id, "status": status, "turns": self.turns,
                        "messages": self.sent_total, "limit_fired": self.limit_fired,
                        "deal": bool(po and po.status in ("approved", "awaiting_approval")),
                        "po": asdict(po) if po else None,
