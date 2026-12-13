@@ -245,7 +245,7 @@ async function poll(){if(!RUN)return;
  const s=await api('/api/console/session?run='+encodeURIComponent(RUN));const live=s.status&&s.status!=='recorded';const cfg=s.settings||{};
  const [tone,word]=SSTATE[s.status]||['wait',s.status||''];$('#negbadge').replaceChildren(el('span',{class:'badge '+tone},(live&&['running','waiting_supplier','starting'].includes(s.status)?el('span',{class:'dot live'}):null),word));
  titleLine(live,s);
- const r0=s.round??0,m0=s.messages??0,t0=s.elapsed_s||0;$('#meters').replaceChildren(...(live?[meter('Round '+lim(r0,cfg.max_rounds),r0,cfg.max_rounds),meter(lim(m0,cfg.max_messages_run)+' messages',m0,cfg.max_messages_run),meter(mmss(t0)+(cfg.run_s?' of '+mmss(cfg.run_s):''),t0,cfg.run_s)]:[]));
+ const r0=s.round??0,m0=s.messages??0,t0=s.elapsed_s||0;$('#meters').replaceChildren(...(live?[meter('Turn '+lim(r0,cfg.max_turns_run),r0,cfg.max_turns_run),meter(lim(m0,cfg.max_messages_run)+' messages',m0,cfg.max_messages_run),meter(mmss(t0)+(cfg.run_s?' of '+mmss(cfg.run_s):''),t0,cfg.run_s)]:[]));
  $('#pill').replaceChildren(el('span',{class:'badge '+tone},live?el('span',{class:'dot'+(['running','waiting_supplier','starting'].includes(s.status)?' live':'')}):'○',' '+word+(live?' · '+Math.round(s.elapsed_s||0)+' s':'')));
  $('#stopbtn').style.display=live?'':'none';$('#stopbtn').disabled=!(live&&['starting','running','waiting_supplier','waiting_owner'].includes(s.status));if(!live)$('#negbadge').replaceChildren();
  const probs=[];if(s.limit_fired)probs.push(el('div',{class:'banner info'},'■ ',el('b',{},'Stopped by a limit: '),s.limit_fired));
