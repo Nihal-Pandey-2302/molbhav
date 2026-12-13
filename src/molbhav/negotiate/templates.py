@@ -217,4 +217,6 @@ def compose(purpose: str, lang: str, facts: dict, greeting: str = "",
     else:  # decline
         body = DECLINE[lg].format(item=item)
         tail = (closing or "").strip()
+    if lg == "en" and g.endswith(",") and body[:1].isupper() and not body[:2].isupper():
+        body = body[0].lower() + body[1:]  # "Hello, our offer ...": lower case after a comma
     return " ".join(x for x in (g, body, tail) if x), claims

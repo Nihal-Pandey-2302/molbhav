@@ -5,43 +5,43 @@
 
 1. their text: `rate 57600 per tonne plus gst, freight free`
    - before: Hello, Our offer for TMT bar 12 mm Fe500D is Rs 52,413 per tonne, plus GST, freight included. Another supplier has quoted Rs 56,500 per tonne, plus GST, freight included. Can you do this? Please confirm.
-   - after: Hello, Our offer for TMT bar 12 mm Fe500D: Rs 52,400 per tonne, plus GST, freight included, 2 tonne, delivery by 18 Dec. Another supplier has quoted Rs 56,500 per tonne, plus GST, freight included. Can you do this?
+   - after: Hello, our offer for TMT bar 12 mm Fe500D: Rs 52,400 per tonne, plus GST, freight included, 2 tonne, delivery by 18 Dec. Another supplier has quoted Rs 56,500 per tonne, plus GST, freight included. Can you do this?
 
 2. their text: `aaj ka rate 56,700 per tonne hai`
    - before: Hello, Our offer for TMT bar 12 mm Fe500D is Rs 52,319 per tonne, plus GST, freight included. Can you do this? Please confirm.
-   - after: Hello, Our offer for TMT bar 12 mm Fe500D: Rs 52,300 per tonne, plus GST, freight included, 2 tonne, delivery by 18 Dec. Can you do this?
+   - after: Hello, our offer for TMT bar 12 mm Fe500D: Rs 52,300 per tonne, plus GST, freight included, 2 tonne, delivery by 18 Dec. Can you do this?
 
 3. their text: `Dear sir, kindly find our best rate 58,200 per tonne GST included. Thank you.`
    - before: Hello, Our offer for TMT bar 12 mm Fe500D is Rs 54,817 per tonne, GST included, freight included. Another supplier has quoted Rs 56,500 per tonne, plus GST, freight included. Can you do this? Please confirm.
-   - after: Hello, Our offer for TMT bar 12 mm Fe500D: Rs 54,800 per tonne, GST included, freight included, 5 tonne, delivery by 20 Dec. Another supplier has quoted Rs 56,500 per tonne, plus GST, freight included. Can you do this? Please confirm.
+   - after: Hello, our offer for TMT bar 12 mm Fe500D: Rs 54,800 per tonne, GST included, freight included, 5 tonne, delivery by 20 Dec. Another supplier has quoted Rs 56,500 per tonne, plus GST, freight included. Can you do this? Please confirm.
 
 4. their text: `55400 + freight`
    - before: Hello, Our offer for TMT bar 12 mm Fe500D is Rs 51,234 per tonne, plus GST, plus freight. Can you do this? Please confirm.
-   - after: Hello, Our offer for TMT bar 12 mm Fe500D: Rs 51,200 per tonne, plus GST, plus freight, 3 tonne, delivery by 17 Dec. Can you do this?
+   - after: Hello, our offer for TMT bar 12 mm Fe500D: Rs 51,200 per tonne, plus GST, plus freight, 3 tonne, delivery by 17 Dec. Can you do this?
 
 5. their text: `402 per bag`
    - before: Hello, Our offer for UltraTech PPC cement 50 kg is Rs 371 per bag, plus GST, freight included. Another supplier has quoted Rs 395 per bag, plus GST, freight included. Can you do this? Please confirm.
-   - after: Hello, Our offer for UltraTech PPC cement 50 kg: Rs 370 per bag, plus GST, freight included, 100 bag, delivery by 16 Dec. Another supplier has quoted Rs 395 per bag, plus GST, freight included. Can you do this?
+   - after: Hello, our offer for UltraTech PPC cement 50 kg: Rs 370 per bag, plus GST, freight included, 100 bag, delivery by 16 Dec. Another supplier has quoted Rs 395 per bag, plus GST, freight included. Can you do this?
 
 6. their text: `Sir our rate for cement is 398 per bag including GST, regards`
    - before: Hello, Our offer for UltraTech PPC cement 50 kg is Rs 367 per bag, GST included, freight included. Can you do this? Please confirm.
-   - after: Hello, Our offer for UltraTech PPC cement 50 kg: Rs 365 per bag, GST included, freight included, 200 bag, delivery by 19 Dec. Can you do this? Please confirm.
+   - after: Hello, our offer for UltraTech PPC cement 50 kg: Rs 365 per bag, GST included, freight included, 200 bag, delivery by 19 Dec. Can you do this? Please confirm.
 
 7. their text: `410 bag godown se`
    - before: Hello, Our offer for UltraTech PPC cement 50 kg is Rs 380 per bag, plus GST, ex-godown. Can you do this? Please confirm.
-   - after: Hello, Our offer for UltraTech PPC cement 50 kg: Rs 380 per bag, plus GST, ex-godown, 50 bag, delivery by 15 Dec. Can you do this?
+   - after: Hello, our offer for UltraTech PPC cement 50 kg: Rs 380 per bag, plus GST, ex-godown, 50 bag, delivery by 15 Dec. Can you do this?
 
 8. their text: `61 kg`
    - before: Hello, Our offer for Binding wire 18 gauge is Rs 57.31 per kg, plus GST, freight included. Another supplier has quoted Rs 60 per kg, plus GST, freight included. Can you do this? Please confirm.
-   - after: Hello, Our offer for Binding wire 18 gauge: Rs 57.25 per kg, plus GST, freight included, 500 kg, delivery by 18 Dec. Another supplier has quoted Rs 59.50 per kg, plus GST, freight included. Can you do this?
+   - after: Hello, our offer for Binding wire 18 gauge: Rs 57.25 per kg, plus GST, freight included, 500 kg, delivery by 18 Dec. Another supplier has quoted Rs 59.50 per kg, plus GST, freight included. Can you do this?
 
 9. their text: `Please note our rate is 60 per kg with GST. Kindly confirm.`
    - before: Hello, Our offer for Binding wire 18 gauge is Rs 55.12 per kg, GST included, freight included. Can you do this? Please confirm.
-   - after: Hello, Our offer for Binding wire 18 gauge: Rs 55 per kg, GST included, freight included, 300 kg, delivery by 21 Dec. Can you do this? Please confirm.
+   - after: Hello, our offer for Binding wire 18 gauge: Rs 55 per kg, GST included, freight included, 300 kg, delivery by 21 Dec. Can you do this? Please confirm.
 
 10. their text: `57000 tonne`
    - before: Hello, Our offer for TMT bar 12 mm Fe500D is Rs 53,101 per tonne, plus GST, freight included. Another supplier has quoted Rs 55,900 per tonne, plus GST, freight included. Can you do this? Please confirm.
-   - after: Hello, Our offer for TMT bar 12 mm Fe500D: Rs 53,100 per tonne, plus GST, freight included, 4 tonne, delivery by 22 Dec. Another supplier has quoted Rs 55,900 per tonne, plus GST, freight included. Can you do this?
+   - after: Hello, our offer for TMT bar 12 mm Fe500D: Rs 53,100 per tonne, plus GST, freight included, 4 tonne, delivery by 22 Dec. Another supplier has quoted Rs 55,900 per tonne, plus GST, freight included. Can you do this?
 
 
 ## hinglish
