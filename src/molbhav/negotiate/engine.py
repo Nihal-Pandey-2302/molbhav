@@ -319,7 +319,8 @@ def _step(state: State, event: Event, svc: Services):
         th.first_total = th.landed.total
     hits = evaluate(line, th.landed, w.buyer, item, limits, sup, _qty_iu(state, item),
                     req.need_by, state.today, _ref_price(w, item, limits),
-                    _advance_requested(m.text or m.raw_text or ""))
+                    _advance_requested(m.text or m.raw_text or ""),
+                    (m.ts or "")[:10] or None, (state.settings or {}).get("quote_valid_days"))
     ids = notes + [h.id for h in hits]
     asks = [h for h in hits if h.effect == "ask"]
     holds = [h for h in hits if h.effect == "hold"]

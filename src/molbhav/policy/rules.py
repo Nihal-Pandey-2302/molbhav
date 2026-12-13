@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 
 from molbhav.contracts import Buyer, Item, LandedCost, Limits, QuoteLine, Supplier
 
@@ -33,7 +34,8 @@ def rate_in_item_unit(line: QuoteLine, item: Item) -> float | None:
 def evaluate(line: QuoteLine, landed: LandedCost | None, buyer: Buyer, item: Item, limits: Limits,
              supplier: Supplier, qty_item_units: float, need_by: str | None,
              today: str, ref_price: float | None = None,
-             advance_requested: bool = False) -> list[RuleHit]:
+             advance_requested: bool = False, quote_date: str | None = None,
+             quote_valid_days: int | None = None) -> list[RuleHit]:
     """`ref_price`: the owner's reference per item unit (the lower of target and what history says
     the item costs); `advance_requested`: the supplier's text asks for an advance."""
     hits: list[RuleHit] = []
@@ -64,6 +66,11 @@ def evaluate(line: QuoteLine, landed: LandedCost | None, buyer: Buyer, item: Ite
     if line.valid_until and line.valid_until < today:
         hits.append(RuleHit("quote_expired", "ask", f"quote was valid until {line.valid_until}",
                             ("valid_until",)))
+    elif (not line.valid_until and quote_date and quote_valid_days
+          and (date.fromisoformat(today) - date.fromisoformat(quote_date)).days > quote_valid_days):
+        hits.append(RuleHit("quote_expired", "ask",
+                            f"quote from {quote_date} gave no validity date and is older than "
+                            f"{quote_valid_days} days", ("valid_until",)))
     if line.advance_pct is not None and line.advance_pct > buyer.max_advance_pct:
         hits.append(RuleHit("max_advance", "hold",
                             f"advance {line.advance_pct:g}% exceeds the owner's "

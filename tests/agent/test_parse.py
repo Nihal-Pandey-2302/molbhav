@@ -157,3 +157,35 @@ def test_a_confirm_rate_question_has_the_facts_the_console_needs(tmp_path):
     assert f["field"] == "rate" and f["rule"] == "unverified_rate" and f["currency"] == "INR"
     row = s.store.db.execute("select kind, options from owner_questions").fetchone()
     assert row[0] == "confirm_rate" and json.loads(row[1])["facts"]["supplier_id"] == "S01"
+
+
+def test_buyer_wide_limits_apply_per_run_without_writing_the_world():
+    import json
+    from pathlib import Path
+
+    from molbhav.agent.live import plan as planmod
+
+    saved = Path("world/buyer.json").read_text()
+    req = {"item": {"sku": "TMT-12-FE500D"}, "qty": 2, "unit": "tonne", "suppliers": {"S01": "sim"},
+           "limits": {"target": 64200, "walk_away": 68800, "max_advance_pct": 10,
+                      "large_order_rupees": 150000, "min_history_orders_for_large": 4},
+           "settings": {"engine": "stub"}}
+    pl = planmod.build(req, planmod.merge_settings(req["settings"]) if hasattr(planmod, "merge_settings")
+                       else req["settings"], "r1")
+    b = pl.world.buyer
+    assert (b.max_advance_pct, b.large_order_rupees, b.min_history_orders_for_large) == (10, 150000, 4)
+    assert Path("world/buyer.json").read_text() == saved
+    assert json.loads(saved)["large_order_rupees"] == 200000.0
+
+
+def test_a_quote_without_a_date_expires_after_quote_valid_days():
+    from molbhav.contracts import Buyer, Item, Limits, QuoteLine, Supplier
+    from molbhav.policy import evaluate
+
+    b = Buyer("T", "Pune", ["mr"], "site")
+    ln = QuoteLine("q", "s", "x", "TMT", 5, "tonne", 58000, "tonne", gst_included=False, freight="included")
+    args = (ln, None, b, Item("TMT", "TMT 12", "tonne", 0.18), Limits("TMT", 66000, 72000),
+            Supplier("s", "S", "en", "Pune", past_orders=5), 5, None, "2026-12-13", None, False)
+    assert not [h for h in evaluate(*args, "2026-12-12", 7) if h.id == "quote_expired"]
+    assert [h for h in evaluate(*args, "2026-12-01", 7) if h.id == "quote_expired"]
+    assert not [h for h in evaluate(*args, "2026-12-01", None) if h.id == "quote_expired"]

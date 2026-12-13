@@ -60,6 +60,9 @@ def build(request: dict, settings: dict, run_id: str) -> Plan:
         raise ValueError(f"unknown item {sku!r}")
     buyer = load_buyer()
     lim = request.get("limits") or {}
+    for k in ("max_advance_pct", "large_order_rupees", "min_history_orders_for_large"):
+        if lim.get(k) is not None:  # this run only: `load_buyer()` is a fresh object, nothing is saved
+            setattr(buyer, k, type(getattr(buyer, k))(lim[k]))
     row = next((x for x in buyer.limits if x["sku"] == sku), None)
     if lim or row is None:
         base = row or {"sku": sku, "target": lim["target"], "walk_away": lim["walk_away"],
