@@ -100,9 +100,38 @@ def computed_total(index: MemoryIndex, question: str) -> dict | None:
             "formula": formula if len(parts) <= 12 else f"{len(parts)} orders summed", "from": [i for i, _ in parts]}  # fmt: skip
 
 
-def answer(question: str, index: MemoryIndex, k: int = 5, *, kind: str | None = None, model: str | None = None) -> dict:
+def _facts_first(q: str, index: MemoryIndex, world) -> dict | None:
+    """The structured answer (latest, total, late, price, cheapest, count) from the order history, or None."""
+    import os
+    from pathlib import Path
+
+    from molbhav.sie import ask_facts
+
+    if os.environ.get("MOLBHAV_ASK_FACTS", "on") == "off":
+        return None
+    if world is None:
+        try:
+            from molbhav.ui import console
+
+            world = console.world_dir()
+        except Exception:  # noqa: BLE001 - no world: retrieval answers
+            return None
+    by_rec = {r.rec_id: {"text": r.text, "meta": r.meta} for r in index.records}
+    try:
+        out = ask_facts.answer_facts(q, Path(world), extra_orders=ask_facts.live_rows(index.records, Path(world)), record_text=by_rec.get)
+    except Exception as e:  # noqa: BLE001 - never worse than the retrieval answer
+        print(f"[ask] facts-first failed ({type(e).__name__}: {e}); retrieval answers", flush=True)
+        return None
+    if out is not None:
+        out["hits"] = [h | {"dense": None, "rerank": None} for h in out["hits"]]
+    return out
+
+
+def answer(question: str, index: MemoryIndex, k: int = 5, *, kind: str | None = None, model: str | None = None, world=None) -> dict:
     q = question.strip()
     t0 = time.time()
+    if kind in (None, "purchase_order") and (done := _facts_first(q, index, world)) is not None:
+        return done
     hits = index.search(q, k, kind=kind)
     out: dict = {"question": q, "sentences": [], "dropped": [], "computed": None, "reader": None,
                  "hits": [{"rec_id": h.record.rec_id, "text": h.record.text, "meta": h.record.meta,

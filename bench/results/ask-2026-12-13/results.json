@@ -1,0 +1,466 @@
+{
+ "n": 30,
+ "passed": {
+  "after": 30
+ },
+ "rows": [
+  {
+   "n": 1,
+   "q": "When did we last buy cement?",
+   "lang": "en",
+   "expect": [
+    "20 Nov 2026",
+    "Patil Cement Agency"
+   ],
+   "after": {
+    "text": "The last cement purchase was made on 20 Nov 2026 for ₹1,59,456.88 from Patil Cement Agency .",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 2.8
+   }
+  },
+  {
+   "n": 2,
+   "q": "Last time we bought steel, when was it and from whom?",
+   "lang": "en",
+   "expect": [
+    "13 Nov 2026",
+    "Sharma Building Materials"
+   ],
+   "after": {
+    "text": "The last steel purchase was on 13 Nov 2026 for ₹1,03,658.23 from Sharma Building Materials .",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 2.8
+   }
+  },
+  {
+   "n": 3,
+   "q": "cement kab liya tha last time?",
+   "lang": "hinglish",
+   "expect": [
+    "20 Nov 2026"
+   ],
+   "after": {
+    "text": "Aapne last time 20 Nov 2026 ko Patil Cement Agency se ₹1,59,456.88 ka cement liya tha .",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 2.8
+   }
+  },
+  {
+   "n": 4,
+   "q": "sariya aakhri baar kab mangaya?",
+   "lang": "hinglish",
+   "expect": [
+    "13 Nov 2026"
+   ],
+   "after": {
+    "text": "Aapne aakhri baar 13 Nov 2026 ko Sharma Building Materials se ₹1,03,658.23 ka sariya mangaya tha .",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 2.7
+   }
+  },
+  {
+   "n": 5,
+   "q": "आखिरी बार सीमेंट कब खरीदा?",
+   "lang": "hi",
+   "expect": [
+    "20 Nov 2026"
+   ],
+   "after": {
+    "text": "आपने आखिरी बार 20 Nov 2026 को Patil Cement Agency से ₹1,59,456.88 का सीमेंट खरीदा था ।",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 2.8
+   }
+  },
+  {
+   "n": 6,
+   "q": "शेवटचे सिमेंट कधी घेतले?",
+   "lang": "mr",
+   "expect": [
+    "20 Nov 2026"
+   ],
+   "after": {
+    "text": "तुम्ही 20 Nov 2026 रोजी Patil Cement Agency कडून ₹1,59,456.88 ची खरेदी केली आहे .",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 2.6
+   }
+  },
+  {
+   "n": 7,
+   "q": "When did we last buy aggregate?",
+   "lang": "en",
+   "expect": [
+    "25 Sep 2026"
+   ],
+   "after": {
+    "text": "The last purchase was on 25 Sep 2026 for ₹28,557.35 from Kale Aggregates & Sand .",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 2.8
+   }
+  },
+  {
+   "n": 8,
+   "q": "last time we bought sand",
+   "lang": "en",
+   "expect": [
+    "25 Sep 2026"
+   ],
+   "after": {
+    "text": "The last purchase of sand was on 25 Sep 2026 for ₹89,779.41 from Kale Aggregates & Sand .",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 2.6
+   }
+  },
+  {
+   "n": 9,
+   "q": "binding wire last bought when",
+   "lang": "en",
+   "expect": [
+    "21 Nov 2026"
+   ],
+   "after": {
+    "text": "The binding wire was last bought on 21 Nov 2026 for ₹10,929.75 from Om Sai Hardware & Wire .",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 2.7
+   }
+  },
+  {
+   "n": 10,
+   "q": "How much cement have we bought in total?",
+   "lang": "en",
+   "expect": [
+    "₹19,51,842.39"
+   ],
+   "after": {
+    "text": "From 1 Jul 2026 to 20 Nov 2026, the total spent on cement was ₹19,51,842.39 . These purchases were made from Patil Cement Agency and Sharma Building Materials .",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.4
+   }
+  },
+  {
+   "n": 11,
+   "q": "how much steel this year?",
+   "lang": "en",
+   "expect": [
+    "₹44,07,128.01"
+   ],
+   "after": {
+    "text": "Steel (2026-01-01 to 2026-12-13): ₹44,07,128.01 over 25 orders (10 Jun 2026 to 13 Nov 2026), GST and freight included.",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 2.9
+   }
+  },
+  {
+   "n": 12,
+   "q": "total kitna kharch hua cement par?",
+   "lang": "hinglish",
+   "expect": [
+    "₹19,51,842.39"
+   ],
+   "after": {
+    "text": "Cement: ₹19,51,842.39 over 16 orders (1 Jul 2026 to 20 Nov 2026), GST and freight included.",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 3.6
+   }
+  },
+  {
+   "n": 13,
+   "q": "कुल कितना खर्च हुआ?",
+   "lang": "hi",
+   "expect": [
+    "₹66,68,335.72"
+   ],
+   "after": {
+    "text": "purchases पर कुल ₹66,68,335.72 (51 ऑर्डर, 10 Jun 2026 से 21 Nov 2026)।",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 2.9
+   }
+  },
+  {
+   "n": 14,
+   "q": "एकूण किती खर्च झाला?",
+   "lang": "mr",
+   "expect": [
+    "₹66,68,335.72"
+   ],
+   "after": {
+    "text": "purchases वर एकूण ₹66,68,335.72 (51 ऑर्डर, 10 Jun 2026 ते 21 Nov 2026).",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 2.8
+   }
+  },
+  {
+   "n": 15,
+   "q": "How much did we spend with Patil Cement Agency?",
+   "lang": "en",
+   "expect": [
+    "₹15,48,911.95"
+   ],
+   "after": {
+    "text": "From 6 Aug 2026 to 20 Nov 2026, you spent ₹15,48,911.95 with Patil Cement Agency .",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.0
+   }
+  },
+  {
+   "n": 16,
+   "q": "Sharma se kitna kharcha hua?",
+   "lang": "hinglish",
+   "expect": [
+    "₹7,74,744.23"
+   ],
+   "after": {
+    "text": "10 Jun 2026 se 13 Nov 2026 tak Sharma Building Materials se total ₹7,74,744.23 ka kharcha hua .",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.0
+   }
+  },
+  {
+   "n": 17,
+   "q": "Who was late?",
+   "lang": "en",
+   "expect": [
+    "10 Oct 2026",
+    "21 Nov 2026",
+    "Shree Ganesh Steel Traders"
+   ],
+   "after": {
+    "text": "Om Sai Hardware & Wire was late on 21 Nov 2026 for Rs 10929.75 . Shree Ganesh Steel Traders was late on 10 Oct 2026 for Rs 97258.31 .",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.1
+   }
+  },
+  {
+   "n": 18,
+   "q": "which deliveries were late",
+   "lang": "en",
+   "expect": [
+    "10 Oct 2026",
+    "Shree Ganesh Steel Traders"
+   ],
+   "after": {
+    "text": "The late deliveries were on 21 Nov 2026 for Rs 10929.75 from Om Sai Hardware & Wire and on 10 Oct 2026 for Rs 97258.31 from Shree Ganesh Steel Traders .",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.0
+   }
+  },
+  {
+   "n": 19,
+   "q": "kaun sa supplier late hua?",
+   "lang": "hinglish",
+   "expect": [
+    "10 Oct 2026",
+    "Shree Ganesh Steel Traders"
+   ],
+   "after": {
+    "text": "21 Nov 2026 ko Om Sai Hardware & Wire ne Rs 10929.75 ka order late kiya . 10 Oct 2026 ko Shree Ganesh Steel Traders ne Rs 97258.31 ka order late kiya .",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.0
+   }
+  },
+  {
+   "n": 20,
+   "q": "कौन सी डिलीवरी देर से आई?",
+   "lang": "hi",
+   "expect": [
+    "10 Oct 2026",
+    "Shree Ganesh Steel Traders"
+   ],
+   "after": {
+    "text": "21 Nov 2026 को Om Sai Hardware & Wire से Rs 10929.75 की डिलीवरी देर से आई । 10 Oct 2026 को Shree Ganesh Steel Traders से Rs 97258.31 की डिलीवरी भी देर से आई ।",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.0
+   }
+  },
+  {
+   "n": 21,
+   "q": "कोणती डिलिव्हरी उशिरा आली?",
+   "lang": "mr",
+   "expect": [
+    "10 Oct 2026",
+    "Shree Ganesh Steel Traders"
+   ],
+   "after": {
+    "text": "2 ऑर्डर उशिरा: H050 Om Sai Hardware & Wire 21 Nov 2026, H006 Shree Ganesh Steel Traders 10 Oct 2026.",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 2.9
+   }
+  },
+  {
+   "n": 22,
+   "q": "Which cement supplier is cheapest?",
+   "lang": "en",
+   "expect": [
+    "Patil Cement Agency"
+   ],
+   "after": {
+    "text": "Patil Cement Agency is the cheapest supplier with an average rate of ₹371.06 . This is lower than Sharma Building Materials, which has an average rate of ₹401.63 .",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 2.8
+   }
+  },
+  {
+   "n": 23,
+   "q": "sabse sasta supplier kaun? cement",
+   "lang": "hinglish",
+   "expect": [
+    "Patil Cement Agency"
+   ],
+   "after": {
+    "text": "Sabse sasta supplier Patil Cement Agency hai jiska average rate ₹371.06 hai .",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 2.5
+   }
+  },
+  {
+   "n": 24,
+   "q": "steel ke liye sabse sasta kaun hai?",
+   "lang": "hinglish",
+   "expect": [
+    "Shree Ganesh Steel Traders"
+   ],
+   "after": {
+    "text": "Cheapest: Shree Ganesh Steel Traders, average ₹56,940.27 per tonne before GST; next: Sharma Building Materials ₹57,264.57; Jagdamba Iron & Steel ₹57,743.15.",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 2.6
+   }
+  },
+  {
+   "n": 25,
+   "q": "सबसे सस्ता सीमेंट सप्लायर कौन सा है?",
+   "lang": "hi",
+   "expect": [
+    "Patil Cement Agency"
+   ],
+   "after": {
+    "text": "सबसे सस्ता Patil Cement Agency, औसत ₹371.06/bag; बाकी: Sharma Building Materials ₹401.63।",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 2.7
+   }
+  },
+  {
+   "n": 26,
+   "q": "सर्वात स्वस्त सिमेंट कोणाकडे?",
+   "lang": "mr",
+   "expect": [
+    "Patil Cement Agency"
+   ],
+   "after": {
+    "text": "सर्वात स्वस्त Patil Cement Agency, सरासरी ₹371.06/bag; इतर: Sharma Building Materials ₹401.63.",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 2.7
+   }
+  },
+  {
+   "n": 27,
+   "q": "How many cement orders have we placed?",
+   "lang": "en",
+   "expect": [
+    "16"
+   ],
+   "after": {
+    "text": "16 orders for cement.",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 2.4
+   }
+  },
+  {
+   "n": 28,
+   "q": "How many orders in total?",
+   "lang": "en",
+   "expect": [
+    "51"
+   ],
+   "after": {
+    "text": "51 orders for purchases.",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 2.6
+   }
+  },
+  {
+   "n": 29,
+   "q": "What price did we last pay for cement?",
+   "lang": "en",
+   "expect": [
+    "₹335.29"
+   ],
+   "after": {
+    "text": "The last price paid for cement was ₹335.29 on 20 Nov 2026 to Patil Cement Agency .",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 2.6
+   }
+  },
+  {
+   "n": 30,
+   "q": "steel ka last bhav kya tha?",
+   "lang": "hinglish",
+   "expect": [
+    "₹58,563.97"
+   ],
+   "after": {
+    "text": "Steel ka last bhav 13 Nov 2026 ko ₹58,563.97 tha, jo Sharma Building Materials se liya gaya tha .",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 2.7
+   }
+  }
+ ]
+}

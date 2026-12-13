@@ -47,3 +47,14 @@ def test_setting(monkeypatch):
     monkeypatch.setenv("MOLBHAV_DISCOVERY", "on")
     assert d.enabled()
     assert np.isclose(1, 1)
+
+
+def test_a_supplier_at_the_site_beats_one_in_another_city(tmp_path, monkeypatch):
+    monkeypatch.setenv("MOLBHAV_DISCOVER_CACHE", str(tmp_path / "cache"))
+    w = world(tmp_path)
+    (w / "suppliers.json").write_text(json.dumps([
+        {"supplier_id": "S1", "name": "A Steel", "city": "Mumbai (Vashi)", "lang": "hi", "on_time_rate": 1.0},
+        {"supplier_id": "S2", "name": "B Steel", "city": "Pune (Hadapsar)", "lang": "mr", "on_time_rate": 0.9}]))  # fmt: skip
+    out = d.discover("2 tonne TMT bars to the Hadapsar site", w, stock={"TMT-12": ["S1", "S2"]}, skus=["TMT-12"], client=Fake())
+    assert [r["supplier_id"] for r in out] == ["S2", "S1"]
+    assert out[0]["reason"].startswith("Hadapsar, same area as the site") and out[1]["distance_km"] > 100

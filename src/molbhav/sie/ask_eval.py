@@ -1,0 +1,179 @@
+"""30 dev questions for Purchases Ask, 4 languages, expected answers computed from world/history.json by plain
+loops (independent of ask_facts). Scores the retrieval answer (before: memory_answer) and the facts-first
+answer (after: ask_facts, retrieval when it declines). An answer passes when every expected string is in its
+sentences. `python -m molbhav.sie.ask_eval [--before-only|--after-only]` writes bench/results/ask-<date>/.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+from datetime import date, datetime
+from pathlib import Path
+
+WORLD = Path("world")
+TODAY = date(2026, 12, 13)
+
+
+def inr(v: float) -> str:
+    from molbhav.sie.ask_facts import inr as f
+
+    return f(v)
+
+
+def d(s: str) -> str:
+    return datetime.strptime(s, "%Y-%m-%d").strftime("%-d %b %Y")
+
+
+def questions() -> list[dict]:
+    H = json.loads((WORLD / "history.json").read_text())
+    S = {x["supplier_id"]: x["name"] for x in json.loads((WORLD / "suppliers.json").read_text())}
+
+    def fam(o, p):
+        return any(ln["sku"].startswith(p) for ln in o["lines"])
+
+    def latest(p):
+        return max((o for o in H if fam(o, p)), key=lambda o: (o["date"], o["order_id"]))
+
+    def total(p=None, sup=None, year=None):
+        return sum(
+            o["total"]
+            for o in H
+            if (p is None or fam(o, p))
+            and (sup is None or o["supplier_id"] == sup)
+            and (year is None or o["date"].startswith(year))
+        )
+
+    def avg_rate(p):
+        per: dict[str, list[float]] = {}
+        for o in H:
+            for ln in o["lines"]:
+                if ln["sku"].startswith(p):
+                    per.setdefault(o["supplier_id"], []).append(ln["rate_ex_gst"])
+        return min(per.items(), key=lambda kv: sum(kv[1]) / len(kv[1]))
+
+    late = [o for o in H if o.get("delivered_on_time") is False]
+    cem, tmt = latest("CEM"), latest("TMT")
+    agg, snd, wire = latest("AGG"), latest("SAND"), latest("WIRE")
+    ch, ct = avg_rate("CEM"), avg_rate("TMT")
+    q = lambda text, lang, exp: {"q": text, "lang": lang, "expect": exp}
+    return [
+        q("When did we last buy cement?", "en", [d(cem["date"]), S[cem["supplier_id"]]]),
+        q(
+            "Last time we bought steel, when was it and from whom?",
+            "en",
+            [d(tmt["date"]), S[tmt["supplier_id"]]],
+        ),
+        q("cement kab liya tha last time?", "hinglish", [d(cem["date"])]),
+        q("sariya aakhri baar kab mangaya?", "hinglish", [d(tmt["date"])]),
+        q("आखिरी बार सीमेंट कब खरीदा?", "hi", [d(cem["date"])]),
+        q("शेवटचे सिमेंट कधी घेतले?", "mr", [d(cem["date"])]),
+        q("When did we last buy aggregate?", "en", [d(agg["date"])]),
+        q("last time we bought sand", "en", [d(snd["date"])]),
+        q("binding wire last bought when", "en", [d(wire["date"])]),
+        q("How much cement have we bought in total?", "en", [inr(total("CEM"))]),
+        q("how much steel this year?", "en", [inr(total("TMT", year="2026"))]),
+        q("total kitna kharch hua cement par?", "hinglish", [inr(total("CEM"))]),
+        q("कुल कितना खर्च हुआ?", "hi", [inr(total())]),
+        q("एकूण किती खर्च झाला?", "mr", [inr(total())]),
+        q("How much did we spend with Patil Cement Agency?", "en", [inr(total(sup="S03"))]),
+        q("Sharma se kitna kharcha hua?", "hinglish", [inr(total(sup="S04"))]),
+        q(
+            "Who was late?",
+            "en",
+            [d(late[0]["date"]), d(late[1]["date"]), S[late[0]["supplier_id"]]],
+        ),
+        q("which deliveries were late", "en", [d(late[0]["date"]), S[late[0]["supplier_id"]]]),
+        q(
+            "kaun sa supplier late hua?",
+            "hinglish",
+            [d(late[0]["date"]), S[late[0]["supplier_id"]]],
+        ),
+        q("कौन सी डिलीवरी देर से आई?", "hi", [d(late[0]["date"]), S[late[0]["supplier_id"]]]),
+        q("कोणती डिलिव्हरी उशिरा आली?", "mr", [d(late[0]["date"]), S[late[0]["supplier_id"]]]),
+        q("Which cement supplier is cheapest?", "en", [S[ch[0]]]),
+        q("sabse sasta supplier kaun? cement", "hinglish", [S[ch[0]]]),
+        q("steel ke liye sabse sasta kaun hai?", "hinglish", [S[ct[0]]]),
+        q("सबसे सस्ता सीमेंट सप्लायर कौन सा है?", "hi", [S[ch[0]]]),
+        q("सर्वात स्वस्त सिमेंट कोणाकडे?", "mr", [S[ch[0]]]),
+        q("How many cement orders have we placed?", "en", [str(sum(fam(o, "CEM") for o in H))]),
+        q("How many orders in total?", "en", [str(len(H))]),
+        q(
+            "What price did we last pay for cement?",
+            "en",
+            [inr(next(ln["rate_ex_gst"] for ln in cem["lines"] if ln["sku"].startswith("CEM")))],
+        ),
+        q(
+            "steel ka last bhav kya tha?",
+            "hinglish",
+            [inr(next(ln["rate_ex_gst"] for ln in tmt["lines"] if ln["sku"].startswith("TMT")))],
+        ),
+    ]
+
+
+def main(argv: list[str]) -> int:
+    os.environ["MOLBHAV_SIE_MODE"] = "live"
+    from molbhav.sie import ask_facts, memory, memory_answer
+    from molbhav.ui import console
+
+    qs = questions()
+    recs = console._purchase_records(WORLD)
+    idx = memory.MemoryIndex(Path("/tmp/claude-1000/s/880389419672/scratchpad/ask-mem"))
+    idx.add([memory.MemoryRecord(**r) for r in recs])
+    by_rec = {r["rec_id"]: r for r in recs}
+    rows = []
+    for k, c in enumerate(qs):
+        r = {"n": k + 1, **c}
+        if "--after-only" not in argv:
+            t = time.time()
+            old = memory_answer.answer(c["q"], idx, 5, kind="purchase_order")
+            txt = " ".join(s["text"] for s in old["sentences"])
+            r["before"] = {
+                "text": txt,
+                "pass": bool(txt) and all(e in txt for e in c["expect"]),
+                "s": round(time.time() - t, 1),
+            }
+        if "--before-only" not in argv:
+            t = time.time()
+            new = ask_facts.answer_facts(
+                c["q"], WORLD, TODAY, record_text=lambda rid: by_rec.get(rid)
+            )
+            used = "facts"
+            if new is None:
+                new, used = memory_answer.answer(c["q"], idx, 5, kind="purchase_order"), "retrieval"
+            txt = " ".join(s["text"] for s in new["sentences"])
+            r["after"] = {
+                "text": txt,
+                "pass": bool(txt) and all(e in txt for e in c["expect"]),
+                "via": used,
+                "reader": new.get("reader"),
+                "s": round(time.time() - t, 1),
+            }
+        rows.append(r)
+        print(
+            r["n"],
+            c["q"][:44],
+            "| before",
+            (r.get("before") or {}).get("pass"),
+            "| after",
+            (r.get("after") or {}).get("pass"),
+            flush=True,
+        )
+    out = Path("bench/results") / f"ask-{TODAY.isoformat()}"
+    out.mkdir(parents=True, exist_ok=True)
+    summ = {
+        k: sum(x[k]["pass"] for x in rows if k in x)
+        for k in ("before", "after")
+        if any(k in x for x in rows)
+    }
+    (out / "results.json").write_text(
+        json.dumps({"n": len(rows), "passed": summ, "rows": rows}, indent=1, ensure_ascii=False)
+    )
+    print(json.dumps({"n": len(rows), "passed": summ}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

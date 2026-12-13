@@ -1,0 +1,32 @@
+1 When did we last buy cement? | before False | after None
+2 Last time we bought steel, when was it and f | before False | after None
+3 cement kab liya tha last time? | before False | after None
+4 sariya aakhri baar kab mangaya? | before False | after None
+5 आखिरी बार सीमेंट कब खरीदा? | before False | after None
+6 शेवटचे सिमेंट कधी घेतले? | before False | after None
+7 When did we last buy aggregate? | before False | after None
+8 last time we bought sand | before False | after None
+9 binding wire last bought when | before False | after None
+10 How much cement have we bought in total? | before False | after None
+11 how much steel this year? | before False | after None
+12 total kitna kharch hua cement par? | before False | after None
+13 कुल कितना खर्च हुआ? | before False | after None
+14 एकूण किती खर्च झाला? | before False | after None
+15 How much did we spend with Patil Cement Agen | before False | after None
+16 Sharma se kitna kharcha hua? | before False | after None
+17 Who was late? | before False | after None
+18 which deliveries were late | before False | after None
+19 kaun sa supplier late hua? | before False | after None
+20 कौन सी डिलीवरी देर से आई? | before False | after None
+21 कोणती डिलिव्हरी उशिरा आली? | before False | after None
+22 Which cement supplier is cheapest? | before False | after None
+23 sabse sasta supplier kaun? cement | before False | after None
+24 steel ke liye sabse sasta kaun hai? | before True | after None
+25 सबसे सस्ता सीमेंट सप्लायर कौन सा है? | before False | after None
+26 सर्वात स्वस्त सिमेंट कोणाकडे? | before False | after None
+27 How many cement orders have we placed? | before False | after None
+28 How many orders in total? | before False | after None
+29 What price did we last pay for cement? | before False | after None
+30 steel ka last bhav kya tha? | before False | after None
+{"n": 30, "passed": {"before": 1}}
+done

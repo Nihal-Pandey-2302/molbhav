@@ -19,3 +19,8 @@ def _no_real_server(monkeypatch, tmp_path):
 def _lock_dir(monkeypatch, tmp_path):
     monkeypatch.setenv("MOLBHAV_LOCK_DIR", str(tmp_path / "locks"))
     monkeypatch.delenv("MOLBHAV_SIE_MODE", raising=False)
+
+
+@pytest.fixture(autouse=True)
+def _ask_retrieval_only(monkeypatch):
+    monkeypatch.setenv("MOLBHAV_ASK_FACTS", "off")  # unit tests of the retrieval answer; ask_facts has its own
