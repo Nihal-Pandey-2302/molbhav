@@ -58,7 +58,7 @@ def main(argv: list[str]) -> int:
 
     s = Sie(timeout_s=90)
     labels = [x for x in json.loads((MEDIA / "labels.json").read_text()) if x["kind"] == "voice" and x["lang"] in ("mr", "hi", "hinglish")]
-    variants = {"auto": None, "lang": "fixture", "hi": "hi", "mr": "mr", "fix": None}
+    variants = {"auto": None, "fixlang": "fixture", "hi": "hi", "mr": "mr", "fix": None}
     rows = []
     for L in labels:
         data = (MEDIA / "inputs" / L["file"]).read_bytes()
