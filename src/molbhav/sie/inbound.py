@@ -117,13 +117,18 @@ def screen_inbound(
         from molbhav.sie.llm import ChatUnavailable
 
         if cs.want():  # MOLBHAV_SCREEN_MODEL: Serverless chat model, gliclass on failure
+            import time
+
+            from molbhav.sie.llm import log_call
+
+            t0 = time.time()
             try:
                 for c in cs.screen_chat(text, cs.want()):
                     if c not in hits:
                         hits.append(c)
                 return InboundScreen(verdict_of(hits), hits, scores, by_rule, cs.want(), tags)
-            except ChatUnavailable:
-                pass
+            except ChatUnavailable as e:
+                log_call("screen", cs.want(), t0, "GLiClass local (fallback)", fallback=str(e))
     if use_model and text.strip():
         res = (client or Sie()).extract(MODEL, text, labels=[normal, *cats.values()])
         cls = {c["label"]: c["score"] for c in res.get("classifications") or []}

@@ -11,14 +11,20 @@ from __future__ import annotations
 
 import os
 
-from molbhav.sie.llm import GEMMA, chat_text
+from molbhav.sie import llm
+from molbhav.sie.llm import GEMMA
 
 GUARD_CATS = ["threat", "abuse", "false_urgency", "personal_data", "instruction"]
 SCREEN_CATS = ["instruction", "credential"]
 
 
-def want() -> str | None:
-    v = os.environ.get("MOLBHAV_SCREEN_MODEL")
+TIMEOUT_S = 3.0  # past this the local classifier answers
+
+
+def want(var: str = "MOLBHAV_SCREEN_MODEL") -> str | None:
+    """MOLBHAV_GUARD_MODEL (outgoing guard) and MOLBHAV_SCREEN_MODEL (inbound screen) are separate switches:
+    "serverless-chat" = gemma-4-31B-it, or a chat model id."""
+    v = os.environ.get(var)
     return None if not v else (GEMMA if v == "serverless-chat" else v)
 
 
@@ -43,7 +49,7 @@ def guard_chat(text: str, model: str | None = None) -> list[str]:
         "Answer with the problem words separated by spaces, or the single word none.\n"
         f"Message: {text}"
     )
-    return _parse(chat_text(prompt, model=model or GEMMA, tag="guard", max_tokens=300), GUARD_CATS)
+    return _parse(llm.chat_text(prompt, model=model or GEMMA, tag="guard", max_tokens=300, deadline_s=TIMEOUT_S, call="guard"), GUARD_CATS)
 
 
 def screen_chat(text: str, model: str | None = None) -> list[str]:
@@ -57,4 +63,4 @@ def screen_chat(text: str, model: str | None = None) -> list[str]:
         "Answer with the words separated by spaces, or the single word none.\n"
         f"Message: {text}"
     )
-    return _parse(chat_text(prompt, model=model or GEMMA, tag="screen", max_tokens=300), SCREEN_CATS)
+    return _parse(llm.chat_text(prompt, model=model or GEMMA, tag="screen", max_tokens=300, deadline_s=TIMEOUT_S, call="screen"), SCREEN_CATS)

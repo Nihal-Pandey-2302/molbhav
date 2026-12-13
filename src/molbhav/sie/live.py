@@ -48,7 +48,10 @@ def start(background: bool = False, client: Sie | None = None, run_id: str | Non
         book.live_start(run_id)
     if sl.live_mode() and (os.environ.get("SIE_API_KEY") or _key()):
         os.environ.setdefault("MOLBHAV_INTENT_MODEL", "serverless-chat")  # eval held-back: Gemma 59/60 vs GLiClass 48/60
+        os.environ.setdefault("MOLBHAV_GUARD_MODEL", "serverless-chat")  # eval held-back: 40/40 bad blocked, 0/40 good blocked
+        # the inbound screen (MOLBHAV_SCREEN_MODEL) stays off until eval's F3 passes
     info = plan()
+    info["guard_model"] = os.environ.get("MOLBHAV_GUARD_MODEL") or "gliclass (local)"
     info["intent_model"] = os.environ.get("MOLBHAV_INTENT_MODEL") or "gliclass (local)"
     info["warm_up_s"] = None
     s = client or Sie()

@@ -67,3 +67,42 @@ def test_live_start_defaults_intent_to_gemma(monkeypatch):
     assert info["intent_model"] == "serverless-chat"
     monkeypatch.setenv("MOLBHAV_INTENT_MODEL", "x/y")
     assert live.start()["intent_model"] == "x/y"
+
+
+def test_guard_switch_is_separate_and_falls_back(monkeypatch, usage):
+    from molbhav.sie import guard as g
+
+    monkeypatch.delenv("MOLBHAV_GUARD_MODEL", raising=False)
+    monkeypatch.setenv("MOLBHAV_SCREEN_MODEL", "serverless-chat")  # the screen switch must not turn the guard on
+    monkeypatch.setattr(llm, "chat_text", lambda *a, **k: pytest.fail("chat must not be called"))
+    assert g.guard("Rate 55 per kg, delivery Friday", client=FakeSie())[1] == g.LOCAL_MODEL
+
+    monkeypatch.setenv("MOLBHAV_GUARD_MODEL", "serverless-chat")
+    monkeypatch.setattr(llm, "chat_text", lambda *a, **k: "threat")
+    assert g.guard("pay or else", client=FakeSie())[0] == "block"
+    monkeypatch.setattr(llm, "chat_text", lambda *a, **k: "none")
+    assert g.guard("Rate 55 per kg", client=FakeSie())[0] == "pass"
+
+    def boom(*a, **k):
+        raise llm.ChatUnavailable("timeout 3s")
+
+    monkeypatch.setattr(llm, "chat_text", boom)
+    assert g.guard("Rate 55 per kg", client=FakeSie())[1] == g.LOCAL_MODEL
+    rec = lines(usage)[-1]
+    assert rec["reader"] == "GLiClass local (fallback)" and rec["fallback"] == "timeout 3s"
+
+
+def test_live_start_sets_guard_not_screen(monkeypatch):
+    from molbhav.sie import live
+
+    for v in ("MOLBHAV_INTENT_MODEL", "MOLBHAV_GUARD_MODEL", "MOLBHAV_SCREEN_MODEL"):
+        monkeypatch.delenv(v, raising=False)
+    monkeypatch.setenv("MOLBHAV_SIE_MODE", "live")
+    monkeypatch.setenv("SIE_API_KEY", "x")
+    monkeypatch.setattr(live, "keep_warm", lambda s: {})
+    monkeypatch.setattr(live, "Sie", lambda *a, **k: object())
+    info = live.start()
+    assert info["guard_model"] == "serverless-chat"
+    import os
+
+    assert "MOLBHAV_SCREEN_MODEL" not in os.environ

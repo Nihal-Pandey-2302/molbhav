@@ -89,12 +89,17 @@ def guard(
     from molbhav.sie import chat_screen as cs
     from molbhav.sie.llm import ChatUnavailable
 
-    if cs.want() and labels is None:  # MOLBHAV_SCREEN_MODEL: Serverless chat model, gliclass on failure
+    if cs.want("MOLBHAV_GUARD_MODEL") and labels is None:  # Serverless chat model; gliclass on error or 3 s
+        import time
+
+        from molbhav.sie.llm import log_call
+
+        m, t0 = cs.want("MOLBHAV_GUARD_MODEL"), time.time()
         try:
-            found = cs.guard_chat(text, cs.want())
-            return ("block", cs.want(), 1.0) if found else ("pass", cs.want(), 1.0)
-        except ChatUnavailable:
-            pass
+            found = cs.guard_chat(text, m)
+            return ("block", m, 1.0) if found else ("pass", m, 1.0)
+        except ChatUnavailable as e:
+            log_call("guard", m, t0, "GLiClass local (fallback)", fallback=str(e))
     res = (client or Sie()).extract(model, text, labels=[safe, *risks])
     cls = res.get("classifications") or []
     if not cls:
