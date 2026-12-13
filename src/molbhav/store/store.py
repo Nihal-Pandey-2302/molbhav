@@ -41,17 +41,35 @@ create table if not exists audit(id integer primary key, run_id text, step integ
 """
 
 
+LIVE_SCHEMA = """
+create table if not exists sessions(run_id text primary key, status text, phase text, since text,
+  round integer default 0, messages integer default 0, elapsed_s real default 0, limit_fired text,
+  error text, stop_requested integer default 0, settings text);
+create table if not exists session_settings(run_id text primary key, body text);
+create table if not exists events(id integer primary key autoincrement, ts text, kind text,
+  thread_id text, supplier_id text, ref text, body text);
+create table if not exists owner_questions(id integer primary key autoincrement, ts text,
+  kind text, text text, options text, answer text, answered_ts text);
+"""
+
+
 def default_path() -> Path:
     return Path(os.environ.get("MOLBHAV_DB") or ROOT / "bench/molbhav.db")
 
 
 class Store:
-    def __init__(self, path: str | Path | None = None, run_id: str = "run"):
+    def __init__(self, path: str | Path | None = None, run_id: str = "run", live: bool = False):
         self.path = Path(path) if path else default_path()
         if str(self.path) != ":memory:":
             self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.db = sqlite3.connect(str(self.path))
-        self.db.executescript(SCHEMA)
+        self.db = sqlite3.connect(str(self.path), check_same_thread=False, timeout=30)
+        if str(self.path) != ":memory:":
+            self.db.execute("pragma journal_mode=wal")  # the screen reads while the worker writes
+        self.db.executescript(SCHEMA + (LIVE_SCHEMA if live else ""))
+        cols = {r[1] for r in self.db.execute("pragma table_info(human_inbound)")}
+        for c in ("kind", "raw_path") if live else ():  # a person may send a photo, voice, PDF
+            if c not in cols:
+                self.db.execute(f"alter table human_inbound add column {c} text")
         self.run_id = run_id
 
     def close(self) -> None:
@@ -140,9 +158,13 @@ class Store:
 
     # ---- a judge playing a supplier through the UI
     def take_human_inbound(self, thread_id: str) -> list[dict]:
-        cur = self.db.execute("select id, text, ts from human_inbound where run_id=? and "
-                              "thread_id=? and consumed=0 order by id", (self.run_id, thread_id))
-        rows = [{"id": i, "text": t, "ts": ts} for i, t, ts in cur.fetchall()]
+        cols = {r[1] for r in self.db.execute("pragma table_info(human_inbound)")}
+        extra = "kind, raw_path" if "kind" in cols else "null, null"
+        cur = self.db.execute(f"select id, text, ts, {extra} from human_inbound where "
+                              "run_id=? and thread_id=? and consumed=0 order by id",
+                              (self.run_id, thread_id))
+        rows = [{"id": i, "text": t, "ts": ts, "kind": k or "text", "raw_path": rp}
+                for i, t, ts, k, rp in cur.fetchall()]
         for r in rows:
             self.db.execute("update human_inbound set consumed=1 where id=?", (r["id"],))
         self.db.commit()
@@ -167,3 +189,55 @@ class Store:
         with path.open("w") as f:
             for r in self.rows("audit"):
                 f.write(r["body"] + "\n")
+
+
+    # ---- live sessions: what the screen follows
+    def emit(self, kind: str, thread_id: str = "", supplier_id: str = "", ref: str = "",
+             body: dict | None = None) -> int:
+        from datetime import UTC, datetime
+
+        cur = self.db.execute(
+            "insert into events(ts, kind, thread_id, supplier_id, ref, body) values(?,?,?,?,?,?)",
+            (datetime.now(UTC).isoformat(timespec="milliseconds"), kind, thread_id, supplier_id,
+             ref, json.dumps(body or {}, ensure_ascii=False, default=str)))
+        self.db.commit()
+        return int(cur.lastrowid)
+
+    def events_since(self, since: int = 0) -> list[dict]:
+        cur = self.db.execute("select id, ts, kind, thread_id, supplier_id, ref, body from events "
+                              "where id > ? order by id", (since,))
+        return [{"id": i, "ts": ts, "kind": k, "thread_id": t, "supplier_id": s, "ref": r,
+                 "body": json.loads(b)} for i, ts, k, t, s, r, b in cur.fetchall()]
+
+    def set_session(self, **fields) -> None:
+        self.db.execute("insert or ignore into sessions(run_id, status) values(?, 'starting')",
+                        (self.run_id,))
+        if fields:
+            sets = ", ".join(f"{k}=?" for k in fields)
+            self.db.execute(f"update sessions set {sets} where run_id=?",
+                            (*fields.values(), self.run_id))
+        self.db.commit()
+
+    def session(self) -> dict:
+        cur = self.db.execute("select * from sessions where run_id=?", (self.run_id,))
+        row = cur.fetchone()
+        return dict(zip([c[0] for c in cur.description], row, strict=True)) if row else {}
+
+    def stop_requested(self) -> bool:
+        r = self.db.execute("select stop_requested from sessions where run_id=?",
+                            (self.run_id,)).fetchone()
+        return bool(r and r[0])
+
+    def ask_owner(self, kind: str, text: str, options: list | None = None) -> int:
+        from datetime import UTC, datetime
+
+        cur = self.db.execute(
+            "insert into owner_questions(ts, kind, text, options) values(?,?,?,?)",
+            (datetime.now(UTC).isoformat(timespec="seconds"), kind, text,
+             json.dumps(options or [], ensure_ascii=False)))
+        self.db.commit()
+        return int(cur.lastrowid)
+
+    def owner_answer(self, qid: int) -> str | None:
+        r = self.db.execute("select answer from owner_questions where id=?", (qid,)).fetchone()
+        return r[0] if r and r[0] not in (None, "") else None
