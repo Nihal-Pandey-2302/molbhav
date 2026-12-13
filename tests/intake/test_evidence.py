@@ -68,3 +68,18 @@ def test_slip_header_merges_and_pack_size_is_not_qty():
     m2 = InboundMessage("y", "t", "S13", "2026-12-14T10:00:00", "photo", text="Rate: Rs 224/pc (GST extra) Freight: Included (Hadapsar)", lang="en")
     (q2,) = extract_quotes(m2, cat)
     assert (q2.rate, q2.gst_included, q2.freight) == (224.0, False, "included")
+
+
+def test_scanned_pdf_with_one_cell_per_line_is_read_as_a_table():
+    import json
+
+    from molbhav.contracts import InboundMessage, Item, from_json
+    from molbhav.intake.quotes import extract_quotes
+
+    c = json.load(open("world/catalogue.json"))
+    cat = [from_json(Item, json.dumps(i)) for i in (c["items"] if isinstance(c, dict) else c)]
+    cells = ["क्र.", "विवरण", "HSN", "मात्रा", "एकक", "दर (रु.)", "GST", "1", "बीस एमएम सरिया", "7214", "5", "tonne", "53,450", "18 extra"]
+    txt = "# Sharma\n---\n" + "\n".join(cells) + "\n## शर्तें\n1. जीएसटी 18% अलग।"
+    (q,) = extract_quotes(InboundMessage("m", "t", "S1", "2026-12-02T10:00:00", "pdf", text=txt, lang=None), cat)
+    assert (q.rate, q.rate_unit, q.qty, q.gst_included) == (53450.0, "tonne", 5.0, False)
+    assert txt[q.spans["rate"]["start"] : q.spans["rate"]["end"]] == "53,450"

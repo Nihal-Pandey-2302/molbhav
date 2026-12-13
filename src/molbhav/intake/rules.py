@@ -121,7 +121,8 @@ def _cells(line: str) -> list[tuple[str, int, int]]:
 
 def extract_table(msg: InboundMessage, text: str) -> tuple[list[QuoteLine], int]:
     """Quote lines from a markdown table (docling's PDF output). Returns (lines, offset where the
-    table ends) so the caller can read the terms below it; ([], 0) when there is no table."""
+    table ends) so the caller can read the terms below it; ([], 0) when there is no table. A scan whose cells docling
+    lists one per line (header words, then one value per line) is read the same way (`_vertical_table`)."""
     lines_ = text.split("\n")
     offs, o = [], 0
     for ln in lines_:
@@ -129,8 +130,50 @@ def extract_table(msg: InboundMessage, text: str) -> tuple[list[QuoteLine], int]
         o += len(ln) + 1
     rows = [i for i, ln in enumerate(lines_) if _TABLE_ROW.match(ln)]
     if len(rows) < 3:
-        return [], 0
+        return _vertical_table(msg, text, lines_, offs)
     header = [c[0] for c in _cells(lines_[rows[0]])]
+    body = []
+    for i in rows[1:]:
+        if re.match(r"^\s*\|[\s:|-]+\|\s*$", lines_[i]):
+            continue
+        body.append([(t, offs[i] + a, offs[i] + b) for t, a, b in _cells(lines_[i])])
+    end = offs[rows[-1]] + len(lines_[rows[-1]])
+    return _table_lines(msg, text, header, body, end)
+
+
+def _vertical_table(msg: InboundMessage, text: str, lines_: list[str], offs: list[int]) -> tuple[list[QuoteLine], int]:
+    """Docling sometimes lists a scanned table's cells one per line: the column names, then each row's values in order.
+    Find a run of at least 5 header lines (with an item column and a rate column), then group the lines after it into rows
+    of the same width until a heading or rule line."""
+    heads = [i for i, ln in enumerate(lines_) if ln.strip() and any(re.fullmatch(rx, ln.strip().rstrip(".:"), re.IGNORECASE) or re.fullmatch(rf"(?:{rx})(?:\s*\(.*\))?", ln.strip(), re.IGNORECASE) for rx in _HEAD_CELL)]
+    runs: list[list[int]] = []
+    for i in heads:
+        if runs and i == runs[-1][-1] + 1:
+            runs[-1].append(i)
+        else:
+            runs.append([i])
+    run = max(runs, key=len, default=[])
+    if len(run) < 5:
+        return [], 0
+    header = [lines_[i].strip() for i in run]
+    n = len(header)
+    body, k, last = [], run[-1] + 1, run[-1]
+    while k + n <= len(lines_):
+        chunk = [lines_[j] for j in range(k, k + n)]
+        if any(c.lstrip().startswith(("#", "---")) or not c.strip() for c in chunk) or not re.fullmatch(r"\s*\d{1,2}\s*", chunk[0]):
+            break
+        body.append([(c.strip(), offs[k + j] + len(c) - len(c.lstrip()), offs[k + j] + len(c.rstrip())) for j, c in enumerate(chunk)])
+        last = k + n - 1
+        k += n
+    if not body:
+        return [], 0
+    return _table_lines(msg, text, header, body, offs[last] + len(lines_[last]))
+
+
+_HEAD_CELL = [r"sr\.?(?:\s*no\.?)?", r"क्र\.?|अ\.क्र\.?|क्रमांक", _COLS["item"], r"hsn", _COLS["qty"], _COLS["unit"], _COLS["rate"], r"gst%?"]
+
+
+def _table_lines(msg: InboundMessage, text: str, header: list[str], body: list[list[tuple[str, int, int]]], end: int) -> tuple[list[QuoteLine], int]:
     col = {}
     for k, rx in _COLS.items():
         for j, h in enumerate(header):
@@ -139,16 +182,13 @@ def extract_table(msg: InboundMessage, text: str) -> tuple[list[QuoteLine], int]
     if "item" not in col or "rate" not in col:
         return [], 0
     out: list[QuoteLine] = []
-    for i in rows[1:]:
-        if re.match(r"^\s*\|[\s:|-]+\|\s*$", lines_[i]):
-            continue
-        cells = _cells(lines_[i])
+    for cells in body:
         if len(cells) <= max(col.values()):
             continue
 
-        def at(k, cells=cells, base=offs[i]):
+        def at(k, cells=cells):
             c = cells[col[k]] if k in col else None
-            return (c[0], base + c[1], base + c[2]) if c else ("", 0, 0)
+            return (c[0], c[1], c[2]) if c else ("", 0, 0)
 
         name, ns, ne = at("item")
         rate_t, rs, _re = at("rate")
@@ -187,7 +227,6 @@ def extract_table(msg: InboundMessage, text: str) -> tuple[list[QuoteLine], int]
         if gm:
             ql.grade = re.sub(r"\s+", "", gm.group()).upper()
         out.append(ql)
-    end = offs[rows[-1]] + len(lines_[rows[-1]])
     return out, end
 
 
