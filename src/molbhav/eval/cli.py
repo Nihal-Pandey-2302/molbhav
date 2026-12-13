@@ -377,6 +377,13 @@ def _holdout2_final(a) -> int:
     return 0
 
 
+def _cost_per_neg(a) -> int:
+    from molbhav.eval import cost_per_neg
+
+    print(cost_per_neg.run(dict(x.split("=", 1) for x in a.arms), Path(a.out)))
+    return 0
+
+
 def _fa38_heldback(a) -> int:
     from molbhav.eval import fa38_heldback
 
@@ -558,6 +565,12 @@ def register(sub) -> None:
     hf.add_argument("--root", default="bench/results")
     hf.add_argument("--dry", action="store_true")
     hf.set_defaults(func=_holdout2_final)
+    cp = s.add_parser(
+        "cost-per-neg", help="frontier and SIE USD per negotiation, cost.json + SUMMARY.md"
+    )
+    cp.add_argument("--arms", nargs="+", required=True, help="name=<run id prefix>")
+    cp.add_argument("--out", required=True)
+    cp.set_defaults(func=_cost_per_neg)
     fh = s.add_parser(
         "fa36-heldback", help="25 held-back supplier replies through agent's FA36 runner"
     )
