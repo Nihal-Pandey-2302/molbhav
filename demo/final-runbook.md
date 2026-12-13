@@ -73,4 +73,27 @@ Press Ctrl-C in the `final_day.py` terminal. It writes warm's stop file and stop
 
 ## Timed dry run
 
-To be filled in from the timed run (`demo/out/dry-run-<date>/`).
+Rehearsal 6, 2026-12-13, run `live-20261213-161832-712b`, driven by a script through the console and the
+supplier page with the demo cast (simulated suppliers, one played by the driver). Every time below is
+copied from the driver's log, `demo/rehearsals/2026-12-13-rehearsal6.log`, in seconds from
+the moment the driver opened the console.
+
+| Beat | Log line | At (s) | Took |
+|---|---|---|---|
+| Start pressed | `start clicked` | 13.5 | |
+| Enquiries on screen | `enquiries visible` | 32.7 | 19 s after Start |
+| Voice note sent, answered | `voice sent` / `agent answered voice` | 36.0 / 57.1 | 21.1 s |
+| Rate-slip photo sent, answered | `photo sent` / `agent answered photo` | 64.1 / 85.1 | 21.0 s |
+| Claims panel opened | `claims drawer` | 118.5 | |
+| Instruction-like message sent, flagged | `injection sent` / `injection bubble` | 121.5 / 138.0 | 12.0 s to the agent's turn |
+| Owner message, then stop one supplier | `owner message result` / `stop result` | 142.7 / 145.2 | |
+| Purchase order on screen, approved | `banner` / `approved at 140.8` (session clock) | 154.3 | |
+| Session finished | `final pill` "Finished · 139 s" | 162.0 | 148.4 s wall, Start to finish |
+
+What this means for the 7-minute slot: the live part (Start to approval) took about 2.5 minutes when
+driven without talking, against the 3:30 the slot gives it (1:00-4:30). Spoken explanation fills the
+rest. A supplier's turn took about 21 s for a voice note or a photo and 12 s for a text, so after each
+send, keep talking for about 20 s rather than waiting in silence.
+
+Still to do on the day before: one run by a person, with speech, timed by a second person against
+the table above.
