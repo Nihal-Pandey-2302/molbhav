@@ -22,8 +22,10 @@ ROOT = Path(__file__).resolve().parents[3]
 STATIC = Path(__file__).parent / "static" / "console.html"
 CSS = Path(__file__).parent / "static" / "molbhav.css"
 RUNS = [ROOT / "bench" / "results" / f"final-demo{n}" for n in range(1, 6)]
-BANNER = ("Recorded runs on the frozen commit d1aac41; simulated suppliers; the live agent runs locally "
-          "(see README)")
+# a live rehearsal of the console (13 Dec 2026), shown first when its copy is on this machine
+REHEARSAL = ROOT / "demo" / "out" / "rehearsal-2026-12-13" / "run6"
+BANNER = ("Recorded runs: a live rehearsal of the console (13 Dec 2026) and five demo runs on the frozen commit "
+          "d1aac41; simulated suppliers; the live agent runs locally (see README)")
 PHONE = re.compile(r"\+91[ \d]{10,14}\d")
 GSTIN = re.compile(r"\b\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]\b")
 HIDDEN = "[hidden in replay]"
@@ -62,9 +64,14 @@ def _home_free(text: str) -> bool:
     return "/home/" not in text and "/Users/" not in text
 
 
-def export(out: Path, runs: list[Path] = RUNS, root: Path = ROOT, banner: str = BANNER,
+def default_runs() -> list[Path]:
+    return ([REHEARSAL] if any(REHEARSAL.glob("*/run.db")) else []) + RUNS
+
+
+def export(out: Path, runs: list[Path] | None = None, root: Path = ROOT, banner: str = BANNER,
            buyer: dict | None = None, catalogue: list[dict] | None = None) -> list[str]:
-    """Write the replay into `out`; returns the run ids exported."""
+    """Write the replay into `out`; returns the run ids exported. The first run given opens by default."""
+    runs = default_runs() if runs is None else runs
     if buyer is None:
         buyer = json.loads((root / "world" / "buyer.json").read_text())
     cat = catalogue
@@ -74,6 +81,7 @@ def export(out: Path, runs: list[Path] = RUNS, root: Path = ROOT, banner: str = 
     if out.exists():
         shutil.rmtree(out)
     (out / "data" / "view").mkdir(parents=True)
+    (out / "data" / "sie").mkdir()
     (out / "media").mkdir()
     listing = []
     for r in runs:
@@ -101,12 +109,22 @@ def export(out: Path, runs: list[Path] = RUNS, root: Path = ROOT, banner: str = 
                 if not _home_free(body):
                     raise SystemExit(f"{meta['run_id']}: an absolute home path survived the export")
                 (out / "data" / "view" / f"{meta['run_id']}.json").write_text(body)
+                from molbhav.ui import console  # the run's own SIE call log, as /api/console/sie serves it
+
+                feed = console.sie_feed(meta["run_id"], db.parent, limit=200)
+                for d in (feed, feed.get("frontier") or {}):  # the run's own logs; no machine path in the replay
+                    if d.get("source"):
+                        d["source"] = Path(d["source"]).name
+                sie = json.dumps(_clean(feed, root), ensure_ascii=False)
+                if not _home_free(sie) or "~/" in sie:
+                    raise SystemExit(f"{meta['run_id']}: an absolute home path survived in the SIE log")
+                (out / "data" / "sie" / f"{meta['run_id']}.json").write_text(sie)
                 listing.append({k: meta[k] for k in ("run_id", "scenario_id", "config")})
         finally:
             c.close()
+    first = listing[0]["run_id"] if listing else None
     listing.sort(key=lambda x: x["run_id"])
-    (out / "data" / "runs.json").write_text(json.dumps(
-        {"runs": listing, "default": listing[0]["run_id"] if listing else None}, ensure_ascii=False))
+    (out / "data" / "runs.json").write_text(json.dumps({"runs": listing, "default": first}, ensure_ascii=False))
     from molbhav.ui import console
 
     cfg = console.config(root / "world") if (root / "world" / "buyer.json").exists() else {

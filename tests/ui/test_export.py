@@ -21,6 +21,24 @@ def test_export_writes_static_replay(tmp_path):
     page = (out / "index.html").read_text()
     assert "window.MOLBHAV_STATIC=" in page and "data/runs.json" in page and (out / "molbhav.css").exists()
     assert json.loads((out / "data" / "config.json").read_text())["catalogue"]
+    sie = json.loads((out / "data" / "sie" / f"{run_id}.json").read_text())  # the run's own SIE log, or empty
+    assert "calls" in sie and "feed" in sie
+
+
+def test_export_sie_log_names_no_machine_path(tmp_path):
+    runs = tmp_path / "results" / "run-a" / "scn"
+    runs.mkdir(parents=True)
+    run_id = fixture.build(runs / "run.db")
+    (runs / "sie_usage.jsonl").write_text(json.dumps(
+        {"ts": "2026-12-13T10:00:00Z", "call": "extract", "model": "fastino/gliner2-large-v1", "latency_s": 1.2,
+         "serverless": True}) + "\n")
+    out = tmp_path / "site"
+    export.export(out, runs=[tmp_path / "results" / "run-a"], root=tmp_path,
+                  buyer=fixture.BUYER, catalogue=fixture.CATALOGUE)
+    body = (out / "data" / "sie" / f"{run_id}.json").read_text()
+    sie = json.loads(body)
+    assert sie["calls"] == 1 and sie["source"] == "sie_usage.jsonl"
+    assert str(tmp_path) not in body and "~/" not in body
 
 
 def test_clean_hides_phone_and_gstin_and_paths(tmp_path):
