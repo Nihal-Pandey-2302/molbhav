@@ -1,10 +1,10 @@
 """Routing of Molbhav's SIE models to SIE Serverless when a key is present.
 
-With `SIE_API_KEY` set (in `.env`), the client sends the models in ROUTE to
+With `SIE_API_KEY` set (in `.env`) and routing on (`MOLBHAV_SIE_MODE=live`, or SIE_SERVERLESS=on), the client sends the models in ROUTE to
 https://api.superlinked.com under the Serverless model id given here, meters every call (credits ->
 dollars at $0.00001 per credit, recorded with `eval.spend.record_sie`), stops sending at the $15 stop
 (`spend.sie_stop_reached`), and falls back to the local container when a Serverless call fails. A model
-not in ROUTE always runs locally. `SIE_SERVERLESS=off` turns routing off even when a key exists.
+not in ROUTE always runs locally. `SIE_SERVERLESS=off` turns routing off even in live mode; without live mode a key alone changes nothing.
 
 ROUTE comes from the public model catalogue (https://superlinked.com/models, "On Serverless", read
 2026-12-13; regenerate with `python -m molbhav.sie.serverless_models`). Serverless serves bge-m3,
@@ -47,9 +47,11 @@ SUBSTITUTE_ALIAS = {
 def route() -> dict[str, str]:
     """What the client routes now: identical models always; a substitute only if named in
     SIE_SERVERLESS_SUBSTITUTES (comma list of `ocr`, `rerank`, or a local model id; `on` = all)."""
-    want = {
-        x.strip() for x in os.environ.get("SIE_SERVERLESS_SUBSTITUTES", "").split(",") if x.strip()
-    }
+    default = (
+        "ocr" if live_mode() else ""
+    )  # live mode: photo OCR on LightOnOCR (reads more numbers)
+    raw = os.environ.get("SIE_SERVERLESS_SUBSTITUTES", default)
+    want = {x.strip() for x in raw.split(",") if x.strip()}
     chosen = {
         SUBSTITUTE_ALIAS.get(w, w): SUBSTITUTE[SUBSTITUTE_ALIAS.get(w, w)]
         for w in want
@@ -68,8 +70,17 @@ LOCAL_ONLY = [
 ]
 
 
+def live_mode() -> bool:
+    """One setting for a live session: MOLBHAV_SIE_MODE=live. It turns Serverless routing on (whisper,
+    docling, photo OCR) and tells the worker to keep the local text set warm (`sie.live.start`)."""
+    return os.environ.get("MOLBHAV_SIE_MODE", "") == "live"
+
+
 def enabled() -> bool:
-    return os.environ.get("SIE_SERVERLESS", "auto") != "off"
+    """SIE_SERVERLESS=on routes, off never routes; the default (auto) routes only in live mode, so a
+    key in .env cannot change a measured run."""
+    mode = os.environ.get("SIE_SERVERLESS", "auto")
+    return mode == "on" or (mode == "auto" and live_mode())
 
 
 def usd(credits: int | None) -> float | None:

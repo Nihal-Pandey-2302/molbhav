@@ -1,0 +1,104 @@
+{
+ "models": [
+  {
+   "model": "openai/whisper-large-v3-turbo",
+   "input": "voice note (about 5 s)",
+   "restart_to_ready_s": 18.4,
+   "cold_s": 99.5,
+   "warm_n": 3,
+   "warm_median_s": 69.93,
+   "warm_max_s": 76.94,
+   "container_gb_after": 3.6
+  },
+  {
+   "model": "PaddlePaddle/PaddleOCR-VL-1.5:transformers",
+   "input": "rate-slip photo",
+   "restart_to_ready_s": 17.4,
+   "cold_s": 92.2,
+   "warm_n": 3,
+   "warm_median_s": 76.95,
+   "warm_max_s": 89.33,
+   "container_gb_after": 4.4
+  },
+  {
+   "model": "docling",
+   "input": "PDF quotation",
+   "restart_to_ready_s": 13.6,
+   "cold_s": 30.2,
+   "warm_n": 3,
+   "warm_median_s": 5.66,
+   "warm_max_s": 6.42,
+   "container_gb_after": 1.2
+  },
+  {
+   "model": "fastino/gliner2-large-v1",
+   "input": "Hinglish message, 12 labels",
+   "restart_to_ready_s": 14.0,
+   "cold_s": 25.7,
+   "warm_n": 5,
+   "warm_median_s": 0.71,
+   "warm_max_s": 0.77,
+   "container_gb_after": 2.4
+  },
+  {
+   "model": "BAAI/bge-m3",
+   "input": "1 text",
+   "restart_to_ready_s": 10.4,
+   "cold_s": 15.2,
+   "warm_n": 5,
+   "warm_median_s": 0.19,
+   "warm_max_s": 0.2,
+   "container_gb_after": 1.8
+  },
+  {
+   "model": "BAAI/bge-reranker-v2-m3",
+   "input": "1 query x 8 candidates",
+   "restart_to_ready_s": 10.2,
+   "cold_s": 16.0,
+   "warm_n": 5,
+   "warm_median_s": 0.59,
+   "warm_max_s": 1.2,
+   "container_gb_after": 0.7
+  },
+  {
+   "model": "knowledgator/gliclass-multilang-ultra",
+   "input": "intent, 6 labels",
+   "restart_to_ready_s": 9.4,
+   "cold_s": 16.8,
+   "warm_n": 5,
+   "warm_median_s": 2.28,
+   "warm_max_s": 3.17,
+   "container_gb_after": 7.0
+  }
+ ],
+ "text_turn": {
+  "warm_up_s": 25.8,
+  "warm_up_per_model_s": {
+   "knowledgator/gliclass-multilang-ultra": 15.4,
+   "BAAI/bge-m3": 5.2,
+   "BAAI/bge-reranker-v2-m3": 5.2
+  },
+  "models": [
+   "knowledgator/gliclass-multilang-ultra",
+   "BAAI/bge-m3",
+   "BAAI/bge-reranker-v2-m3"
+  ],
+  "turns": 10,
+  "times_s": [
+   5.54,
+   6.18,
+   6.52,
+   8.6,
+   14.2,
+   15.18,
+   10.93,
+   13.92,
+   16.89,
+   13.99
+  ],
+  "median_s": 12.43,
+  "p90_s": 15.18,
+  "container_restarted": false,
+  "container_gb": 8.7
+ }
+}

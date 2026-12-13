@@ -128,8 +128,27 @@ def test_no_remote_client_means_everything_is_local(tmp_path, monkeypatch):
     assert len(local.calls) == 1
 
 
-def test_off_switch_and_missing_key_create_no_remote(monkeypatch):
+def test_a_key_alone_changes_nothing_without_live_mode(monkeypatch):
     monkeypatch.setattr(client, "_load_dotenv_key", lambda: "k")
+    monkeypatch.delenv("MOLBHAV_SIE_MODE", raising=False)
+    monkeypatch.delenv("SIE_SERVERLESS", raising=False)
+    assert client.Sie(timeout_s=1)._remote is None  # the measured path stays local
+
+
+def test_live_mode_turns_routing_on_and_picks_ocr_substitute(monkeypatch):
+    monkeypatch.setattr(client, "_load_dotenv_key", lambda: "k")
+    monkeypatch.setenv("MOLBHAV_SIE_MODE", "live")
+    monkeypatch.delenv("SIE_SERVERLESS", raising=False)
+    monkeypatch.delenv("SIE_SERVERLESS_SUBSTITUTES", raising=False)
+    assert client.Sie(timeout_s=1)._remote is not None
+    r = serverless.route()
+    assert r["PaddlePaddle/PaddleOCR-VL-1.5:transformers"] == "lightonai/LightOnOCR-3-4B"
+    assert "BAAI/bge-reranker-v2-m3" not in r and "knowledgator/gliclass-multilang-ultra" not in r
+
+
+def test_off_switch_wins_even_in_live_mode_and_no_key_means_no_remote(monkeypatch):
+    monkeypatch.setattr(client, "_load_dotenv_key", lambda: "k")
+    monkeypatch.setenv("MOLBHAV_SIE_MODE", "live")
     monkeypatch.setenv("SIE_SERVERLESS", "off")
     assert client.Sie(timeout_s=1)._remote is None
     monkeypatch.setenv("SIE_SERVERLESS", "auto")

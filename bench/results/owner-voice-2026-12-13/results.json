@@ -1,0 +1,83 @@
+[
+ {
+  "lang": "hi",
+  "first_s": 2.74,
+  "warm_s": [
+   2.76,
+   2.7,
+   2.65
+  ],
+  "warm_median_s": 2.7,
+  "text": "मुझे शुक्रवार तक हडपसर साइट पर 2 टन 12 mm सरिया चाहिए, रेट 55,000 से कम में.",
+  "label": "hi",
+  "numbers_read": [
+   2.0,
+   12.0,
+   55000.0
+  ],
+  "expected_found": [
+   2.0,
+   12.0,
+   55000.0
+  ],
+  "expected_missing": [],
+  "fuzzy": [],
+  "auto_label": "hi",
+  "auto_latency_s": 2.74,
+  "auto_text": "मुझे शुक्रवार तक हडपसर साइट पर 2 टन 12 mm सरिया चाहिए, रेट 55,000 से कम में."
+ },
+ {
+  "lang": "mr",
+  "first_s": 2.82,
+  "warm_s": [
+   2.93,
+   2.84,
+   2.79
+  ],
+  "warm_median_s": 2.84,
+  "text": "मला शुक्रवार परियंत हडपसर साइटवर दोन तन 12 mm सड़ई हवी आहे, भाव 55,000 पेक्षा कमी.",
+  "label": "mr",
+  "numbers_read": [
+   2.0,
+   12.0,
+   55000.0
+  ],
+  "expected_found": [
+   2.0,
+   12.0,
+   55000.0
+  ],
+  "expected_missing": [],
+  "fuzzy": [],
+  "auto_label": "mr",
+  "auto_latency_s": 2.9,
+  "auto_text": "मला शुक्रवार परियंत हडपसर साइटवर दोन तन 12 mm सड़ई हवी आहे, भाव 55,000 पेक्षा कमी."
+ },
+ {
+  "lang": "en",
+  "first_s": 2.06,
+  "warm_s": [
+   2.09,
+   2.05,
+   2.06
+  ],
+  "warm_median_s": 2.06,
+  "text": "I need 2 tons of 12mm TMT bars at the Hadapsar site by Friday, under 55,000 a ton.",
+  "label": "en",
+  "numbers_read": [
+   2.0,
+   12.0,
+   55000.0
+  ],
+  "expected_found": [
+   2.0,
+   12.0,
+   55000.0
+  ],
+  "expected_missing": [],
+  "fuzzy": [],
+  "auto_label": "en",
+  "auto_latency_s": 2.26,
+  "auto_text": "I need 2 tons of 12mm TMT bars at the Hadapsar site by Friday, under 55,000 a ton."
+ }
+]

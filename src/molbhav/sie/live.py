@@ -1,0 +1,55 @@
+"""Start SIE for a live session with one setting.
+
+    MOLBHAV_SIE_MODE=live        (the live worker sets this before its first SIE call)
+    from molbhav.sie.live import start; info = start()
+
+Live mode routes whisper, docling and photo OCR (LightOnOCR-3-4B) to SIE Serverless when SIE_API_KEY is
+in .env (metered, $10 stop, local fallback) and keeps the text-turn models (gliclass-ultra, bge-m3,
+bge-reranker) warm on the local container, so a supplier text turn never restarts it. `start()` warms
+that set once and reports what runs where; call `warm()` again after anything that restarted the
+container. The measured path is unchanged unless MOLBHAV_SIE_MODE=live.
+"""
+
+from __future__ import annotations
+
+import os
+import threading
+
+from molbhav.sie import Sie
+from molbhav.sie import serverless as sl
+from molbhav.sie.warm import TEXT_TURN_MODELS, keep_warm
+
+
+def plan() -> dict:
+    """What runs where in this process (no call is made)."""
+    route = sl.route() if sl.enabled() else {}
+    return {
+        "mode": "live" if sl.live_mode() else "measured",
+        "serverless": route,
+        "local_warm": TEXT_TURN_MODELS,
+        "stop_usd": sl.stop_usd(),
+        "key_present": bool(os.environ.get("SIE_API_KEY") or _key()),
+    }
+
+
+def _key() -> str | None:
+    from molbhav.sie.client import _load_dotenv_key
+
+    return _load_dotenv_key()
+
+
+def start(background: bool = False, client: Sie | None = None) -> dict:
+    """Warm the local text set and return `plan()` plus the warm-up seconds per model. With
+    background=True the warm-up runs in a thread and `warm_up_s` is filled in when it is done."""
+    info = plan()
+    info["warm_up_s"] = None
+    s = client or Sie()
+
+    def go() -> None:
+        info["warm_up_s"] = {k: round(v, 1) for k, v in keep_warm(s).items()}
+
+    if background:
+        threading.Thread(target=go, daemon=True, name="sie-warm").start()
+    else:
+        go()
+    return info
