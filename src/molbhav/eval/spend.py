@@ -78,24 +78,62 @@ def live_root() -> Path:
     return Path(os.environ.get("MOLBHAV_LIVE_DIR") or Path.home() / ".cache" / "molbhav" / "live")
 
 
+def _extra_roots() -> list[Path]:
+    """Other places a session may have put its own ledger: the repo's gitignored caches (world/cache holds
+    simulated judge sessions), bench/cache (pinned worktrees), the sessions' scratch directories, and any
+    path in MOLBHAV_SPEND_EXTRA_ROOTS (colon separated)."""
+    if os.environ.get("MOLBHAV_SPEND_EXTRA", "on") == "off":  # tests
+        return []
+    extra = [_ROOT / "world" / "cache", _ROOT / "bench" / "cache", Path("/tmp/claude-1000")]
+    extra += [Path(x) for x in os.environ.get("MOLBHAV_SPEND_EXTRA_ROOTS", "").split(":") if x]
+    return [p for p in extra if p.is_dir()]
+
+
 def ledgers() -> list[Path]:
-    """Every ledger that counts against the cap: the committed measured-runs ledger plus one
-    `spend.jsonl` per live session. A live worker records to its own folder by setting
-    MOLBHAV_SPEND_LEDGER=<live root>/<run_id>/spend.jsonl, so no committed file is dirtied, and the
-    running total still sees it."""
-    out = [LEDGER]
+    """Every ledger that counts against the cap: the committed measured-runs ledger, one `spend.jsonl` per
+    live session under the live root, and any other `spend.jsonl` found under `_extra_roots()`. Files are
+    de-duplicated by resolved path; identical lines found in two files are counted once (`entries`)."""
+    seen: set[Path] = set()
+    out: list[Path] = []
+
+    def add(p: Path) -> None:
+        r = p.resolve()
+        if r not in seen:
+            seen.add(r)
+            out.append(p)
+
+    add(LEDGER)
     root = live_root()
     if root.is_dir():
-        out += sorted(p for p in root.glob("*/spend.jsonl") if p != LEDGER)
+        for p in sorted(root.glob("*/spend.jsonl")):
+            add(p)
+    for r in _extra_roots():
+        for p in sorted(r.rglob("spend.jsonl")):
+            add(p)
     return out
 
 
 def entries(ledger: Path | None = None) -> list[dict]:
-    """One ledger if given, else all of `ledgers()`."""
+    """One ledger if given, else all of `ledgers()`, identical lines counted once."""
     rows: list[dict] = []
+    seen: set[str] = set()
     for p in [ledger] if ledger else ledgers():
         if p.exists():
-            rows += [json.loads(x) for x in p.read_text().splitlines() if x.strip()]
+            for x in p.read_text().splitlines():
+                if not x.strip():
+                    continue
+                k = x.strip()
+                if ledger is None and k in seen:
+                    continue
+                seen.add(k)
+                try:
+                    row = json.loads(k)
+                except ValueError:
+                    continue
+                if (
+                    isinstance(row, dict) and {"usd", "stream"} <= row.keys()
+                ):  # a spend line, not a stray file
+                    rows.append(row)
     return rows
 
 

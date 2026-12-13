@@ -70,3 +70,16 @@ def test_live_sessions_count_against_the_cap_without_touching_the_main_ledger(
     assert spend.alerts() == [60.0]
     with pytest.raises(spend.BudgetExceeded):
         spend.check_run(1, 101.0)
+
+
+def test_extra_roots_are_found_and_identical_lines_counted_once(tmp_path, monkeypatch):
+    from molbhav.eval import spend
+
+    line = '{"model": "claude-sonnet-5-5", "run_id": "r", "stream": "llm", "ts": "t", "usd": 1.5}\n'
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    (tmp_path / "a" / "spend.jsonl").write_text(line)
+    (tmp_path / "b" / "spend.jsonl").write_text(line + '{"not": "a spend line"}\n')
+    monkeypatch.setattr(spend, "_extra_roots", lambda: [tmp_path])
+    monkeypatch.setattr(spend, "LEDGER", tmp_path / "none.jsonl")
+    assert spend.total(None, "llm") == 1.5
