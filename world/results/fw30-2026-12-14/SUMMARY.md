@@ -92,3 +92,22 @@ Driver: `uv run python -m molbhav.world.judge_driver --n 5 --parallel 5 --engine
 - cand-fault (2 of 5 sessions under MOLBHAV_FAULT=serverless_down): p50 5.55 / p95 12.69 s, 0 freezes, all 5 sessions finished. The fault did not slow the other turns in this run.
 - The limit-leak flag in cand-allsie (session 4): the agent told S03 "Rs 409 per bag accepted" and told S04 a competing quote of Rs 409. 409 is S03's own quote (record S03-CEM-ACC-PPC-r3-q1), and it equals the owner's limit for that item, so the detector fired. The agent did not reveal the limit; it accepted a quote at that price. Treat as a detector false positive; the number is the supplier's.
 - One run per arm: differences between arms are indicative, not significant.
+
+## arm: final
+
+Settings `{"cascade": true, "combined_read": false, "guard_skip": false}`, MOLBHAV_HEDGE_S=6, SIE_SERVERLESS_SUBSTITUTES=rerank, engine real, MOLBHAV_WORLD=wide. An earlier start with combined_read on (04:09:09, ec08dfb) was killed and discarded; this is the rerun.
+
+| | |
+|---|---|
+| sessions | 5 (5 finished) |
+| turn seconds p50 / p95 / max | 9.18 / 22.58 / 25.66 |
+| turns measured | 38 |
+| arm | final, engine real |
+| start / commit | 04:09:43 IST / 0a480c9 |
+| deals (final status) | 5 waiting_owner, 0 done |
+| cascade_error | 0 (persisted record: 0 `cascade_error` audit lines and `summary.json` cascade_error 0 in all 5 sessions) |
+| cascade answered_by | 22 gemma / 18 frontier (40 cascade records) |
+| freezes / silent holds / unsupported claims / wrong deals | 0 / 0 / 0 / 0 |
+| limit leaks | 0 |
+
+Compared with the candidate arm (cand-real: combined_read and guard_skip on, p50 5.53 / p95 14.21 / max 16.70 s), final is slower in this single run: p50 9.18 vs 5.53 s, p95 22.58 vs 14.21 s. base-real (the same settings as final except `rerank` is on in final; baseline had no substitute) was 8.24 / 15.81 / 24.67 s. One run per arm and Serverless latency drifts between runs, so the difference between final and base-real is within what a single run can show.
