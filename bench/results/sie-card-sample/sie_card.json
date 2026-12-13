@@ -1,9 +1,9 @@
 {
- "session": "card",
- "generated": "2026-12-13T21:39:43+00:00",
+ "session": "live-20261213-142030-6eb9",
+ "generated": "2026-12-13T21:40:47+00:00",
  "sources": {
-  "sie": "/tmp/claude-1000/s/880389419672/scratchpad/card/sie_usage.jsonl",
-  "frontier": "/tmp/claude-1000/s/880389419672/scratchpad/card/spend.jsonl"
+  "sie": "demo/out/rehearsal-2026-12-13/run4/live-20261213-142030-6eb9/sie_usage.jsonl",
+  "frontier": "demo/out/rehearsal-2026-12-13/run4/live-20261213-142030-6eb9/spend.jsonl"
  },
  "sie_calls": 68,
  "serverless_calls": 59,

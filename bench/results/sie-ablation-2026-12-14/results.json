@@ -1,0 +1,49 @@
+{
+ "generated": "2026-12-14",
+ "matching": {
+  "lexical": {
+   "mentions": 198,
+   "top1": 0.8838383838383839,
+   "wrong": 23,
+   "asks": 0
+  },
+  "sie": {
+   "mentions": 198,
+   "top1": 0.9696969696969697,
+   "wrong": 0,
+   "asked": 6,
+   "ambiguous_asked_right": "21/22"
+  },
+  "source_sie": "bench/results/wide-match-2026-12-13-after3/results.json"
+ },
+ "extraction": {
+  "source": "bench/results/cascade-eval-2026-12-13",
+  "is_final": false,
+  "fields_total": 2457,
+  "frontier_only_right": 2048,
+  "cascade_right": 2111,
+  "sie_alone_right": 2081,
+  "tokens_frontier_only": 2208890,
+  "tokens_cascade": 789327,
+  "handled_by_sie": "107 of 184 (58%)"
+ },
+ "guard": {
+  "good_pass": "30/30",
+  "bad_block_text_decidable": "11/11",
+  "bad_block_needs_record": "2/5",
+  "rules_only_bad_block": "4/11",
+  "median_s": 1.02,
+  "errors": 0,
+  "wrongly_blocked_good": [],
+  "missed_bad": [],
+  "source": "bench/results/chat-screen-2026-12-13/SUMMARY.md"
+ },
+ "session": {
+  "session": "live-20261213-142030-6eb9",
+  "sie_calls": 68,
+  "credits": 500,
+  "usd": 0.005,
+  "sie_share_pct": 73.9,
+  "frontier_tokens": 8629
+ }
+}
