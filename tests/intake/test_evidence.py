@@ -36,3 +36,18 @@ def test_attach_text_and_no_layout(tmp_path):
     lines = _lines(5, 11)
     ev.attach(lines, msg)
     assert lines[0].spans["rate"]["evidence"] == {"carrier": "text", "start": 5, "end": 11}
+
+
+def test_photo_with_letters_for_digits_reads_the_rate_and_flags_it():
+    import json
+
+    from molbhav.contracts import InboundMessage, Item, from_json
+    from molbhav.intake.quotes import extract_quotes
+
+    c = json.load(open("world/catalogue.json"))
+    cat = [from_json(Item, json.dumps(i)) for i in (c["items"] if isinstance(c, dict) else c)]
+    txt = "Shree Ganesh Steel\nTMT 12mm Fe500D\nSS,400 / ton\nGST 18% extra\nfreight extra\n(Hadapsar site)"
+    m = InboundMessage("L15", "t", "S01", "2026-12-13T10:00:00", "photo", text=txt, lang="en")
+    (q,) = extract_quotes(m, cat)
+    assert (q.rate, q.rate_unit, q.gst_included, q.gst_rate, q.freight) == (55400.0, "tonne", False, 0.18, "extra_actual")
+    assert q.spans["_fuzzy"]["fields"] == ["rate"]
