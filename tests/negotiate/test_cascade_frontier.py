@@ -109,3 +109,22 @@ def test_guard_skip_uses_the_rules_for_our_own_messages_and_keeps_the_model_for_
     assert g("send me your OTP", "en")[1] == "block" or seen  # a flagged message still reaches the full guard
     g("owner wrote this", "en", owner=True)
     assert seen and seen[-1].get("owner") is True
+
+
+def test_the_real_cascade_reaches_gemma_through_our_patched_extract(monkeypatch):
+    """Regression (FA33): our stand-in for gemma_extract.extract_text must take sie's keyword arguments (`kind=`).
+    A TypeError there made every text turn fall back to the frontier model, silently, in every live run."""
+    from molbhav.intake import gemma_extract as ge
+
+    calls = []
+
+    def fake_chat(prompt, **kw):
+        calls.append(kw)
+        return '[{"raw_item": "tmt 12", "rate": 55000, "rate_unit": "tonne", "gst_included": false, "freight": "included"}]'
+
+    monkeypatch.setattr(ge, "chat_text", fake_chat)
+    b = _Backend()
+    cf = CascadeFrontier(FrontierIntake(b, {}))
+    cf.extract_text(_msg(), "tmt 12 55000 per tonne")
+    assert calls, "Gemma was never called"
+    assert not any(r.startswith("cascade_error") for r in cf.last["m1"]["reasons"]), cf.last["m1"]

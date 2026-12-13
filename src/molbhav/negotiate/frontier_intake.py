@@ -136,11 +136,11 @@ class CascadeFrontier:
         self._event(msg_id).wait(timeout)
         return self._intent.get(msg_id)
 
-    def _gemma_extract(self, text: str):
+    def _gemma_extract(self, text: str, **kw):
         """Stands in for gemma_extract.extract_text inside the cascade reader: with `combined`, one call gives
         the intent too; a failure raises ChatUnavailable like the separate call (the cascade then asks the frontier)."""
         if not self.combined:
-            return self._orig_extract(text)
+            return self._orig_extract(text, **kw)
         from molbhav.intake.turn_combined import read_combined
 
         mid = self._text_msg.get(text)
