@@ -19,6 +19,8 @@ def build(session_dir: str | Path) -> dict:
 
     d = Path(session_dir)
     usage = d / "sie_usage.jsonl"
+    if not usage.exists():  # a session that is only starting: an empty card, not an error
+        return {"session": d.name, "generated": datetime.now(UTC).isoformat(timespec="seconds"), "sources": {}, "sie_calls": 0, "serverless_calls": 0, "local_calls": 0, "credits": 0, "usd": 0.0, "fallbacks": 0, "seconds": None, "sie_steps": None, "frontier_steps": None, "frontier_tokens": None, "frontier_usd": None, "sie_share": None, "sie_share_pct": None, "by_step": [], "by_model": [], "line": ""}
     c = cost.summarize(usage)
     sh = share.build(d)
     sie, fr = sh.get("sie") or {}, sh.get("frontier") or {}
