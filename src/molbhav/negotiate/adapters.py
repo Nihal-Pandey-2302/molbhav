@@ -79,7 +79,7 @@ class SieMatcher:
 def sie_guard(client=None):
     from molbhav.sie.guard import screen
 
-    return lambda text, lang: screen(text, lang, client)
+    return lambda text, lang, owner=False: screen(text, lang, client, owner=owner)
 
 
 @dataclass

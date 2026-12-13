@@ -541,3 +541,18 @@ def test_a_freight_at_actual_offer_is_raised_when_nothing_complete_is_left(tmp_p
         s.po_open = None
         s._maybe_raise(force=True)
         assert s.po_open["po"].po_id.endswith("-po2")  # a second order never reuses the first one's id
+
+
+def test_the_owners_message_is_guarded_as_the_owner_not_as_our_draft(tmp_path):
+    """FS18: the language rule is for our drafts; the owner's Hinglish line to a Marathi supplier goes."""
+    s = _bare_session(tmp_path, "r5")
+    seen = []
+
+    def guard(text, lang, owner=False):
+        seen.append((lang, owner))
+        return "stub", "pass", 0.0
+
+    s.svc.guard = guard
+    th = next(iter(s.state.threads.values()))
+    s._owner_message({"id": 1, "kind": "message", "supplier_id": th.supplier_id}, th, "Bhaiya, delivery Friday tak pakka ho to batao.")
+    assert seen and seen[-1][1] is True

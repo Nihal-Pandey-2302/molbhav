@@ -712,10 +712,10 @@ class LiveSession:
                               supplier_id=th.supplier_id, lang=th.lang, text=text,  # type: ignore[arg-type]
                               purpose="other", claim_check_ok=True)
         if self.svc.guard is not None:
-            from molbhav.intake.lang import detect
-
-            own = detect(text, th.lang if th.lang in ("hi", "mr") else None)  # the owner writes in their own language: the guard's language rule is for our drafts
-            model, verdict, score = self.svc.guard(text, own if own in ("en", "hinglish", "hi", "mr") else th.lang)
+            try:  # the language rule is for our drafts: the owner writes in their own words
+                model, verdict, score = self.svc.guard(text, th.lang, owner=True)
+            except TypeError:  # a guard without the owner switch
+                model, verdict, score = self.svc.guard(text, th.lang)
             msg.guard_model, msg.guard_verdict, msg.guard_score = model, verdict, score  # type: ignore[assignment]
             if verdict != "pass":
                 return self._owner_done(r, False, f"not sent: the guard model {model} blocked it "
