@@ -1,0 +1,44 @@
+{
+ "n": 24,
+ "variants": {
+  "hedge_6s": {
+   "solo_s": {
+    "p50": 3.68,
+    "p95": 9.28,
+    "max": 9.4
+   },
+   "three_at_once_s": {
+    "p50": 5.57,
+    "p95": 9.6,
+    "max": 11.16
+   },
+   "answered": {
+    "gemma": 36,
+    "frontier": 12,
+    "hedged": 4,
+    "hedged_gemma_won": 3
+   },
+   "frontier_usage_samples": [
+    {
+     "tokens_in": 2,
+     "tokens_out": 151,
+     "cache_read": 26500,
+     "cache_write": 19408
+    },
+    {
+     "tokens_in": 2,
+     "tokens_out": 281,
+     "cache_read": 26500,
+     "cache_write": 19391
+    },
+    {
+     "tokens_in": 2,
+     "tokens_out": 394,
+     "cache_read": 26500,
+     "cache_write": 19612
+    }
+   ],
+   "n_frontier_usage": 12
+  }
+ }
+}

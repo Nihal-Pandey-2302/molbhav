@@ -224,7 +224,7 @@ def make_cascade_reader(frontier_reader, catalogue=None):
     return reader
 
 
-HEDGE_S = float(os.environ.get("MOLBHAV_HEDGE_S", "4"))  # Gemma alone p50 is ~3.2 s; past this the frontier read starts in parallel
+HEDGE_S = float(os.environ.get("MOLBHAV_HEDGE_S", "6"))  # Gemma alone p50 is ~3.2 s; Gemma solo p95 is ~5-6 s: the hedge fires only on stragglers
 
 
 def _finish(reader, pool, msg, t0, out, by, dropped, reasons, hedged, frontier_reader):
