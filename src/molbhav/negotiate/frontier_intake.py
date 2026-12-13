@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import re
+import threading
 
 from molbhav.contracts import InboundMessage, Item, MatchResult, QuoteLine
 
@@ -101,6 +102,9 @@ class FrontierIntake:
         return MatchResult(raw_item, None, None, None, reason="frontier left it unmatched")
 
 
+_PATCH = threading.Lock()
+
+
 class CascadeFrontier:
     """F3: sie's SIE-first reader in front of the frontier model. Gemma on SIE reads the fields of a text or PDF
     message and the frontier model answers only when the cascade doubts it (`trust_reasons`) or Serverless fails.
@@ -114,6 +118,51 @@ class CascadeFrontier:
         self.last: dict[str, dict] = {}
         self._cur: dict = {}
         self._reader = None
+        self.combined = False  # FS23: Gemma's one call answers intent and fields together (setting combined_read)
+        self._intent: dict[str, str] = {}
+        self._events: dict[str, threading.Event] = {}
+        self._neg: dict[str, bool] = {}
+        self._text_msg: dict[str, str] = {}
+        self._orig_extract = None
+
+    def note_turn(self, msg_id: str, negotiating: bool) -> None:
+        self._neg[msg_id] = bool(negotiating)
+
+    def _event(self, msg_id: str) -> threading.Event:
+        return self._events.setdefault(msg_id, threading.Event())
+
+    def wait_intent(self, msg_id: str, timeout: float = 25.0) -> str | None:
+        """The intent the combined call returned for this message, or None (the separate intent call then runs)."""
+        self._event(msg_id).wait(timeout)
+        return self._intent.get(msg_id)
+
+    def _gemma_extract(self, text: str):
+        """Stands in for gemma_extract.extract_text inside the cascade reader: with `combined`, one call gives
+        the intent too; a failure raises ChatUnavailable like the separate call (the cascade then asks the frontier)."""
+        if not self.combined:
+            return self._orig_extract(text)
+        from molbhav.intake.turn_combined import read_combined
+
+        mid = self._text_msg.get(text)
+        intent, lines, dropped = read_combined(text, bool(self._neg.get(mid, False)))
+        if mid:
+            self._intent[mid] = intent
+            self._event(mid).set()
+        return lines, dropped
+
+    def _make_reader(self):
+        """sie's make_cascade_reader binds gemma_extract.extract_text once, at construction: it is bound to ours here
+        (briefly, under a lock) so the combined call can answer inside the cascade without changing sie's code."""
+        from molbhav.intake import cascade
+        from molbhav.intake import gemma_extract as ge
+
+        with _PATCH:
+            self._orig_extract = ge.extract_text
+            ge.extract_text = self._gemma_extract
+            try:
+                return cascade.make_cascade_reader(self._frontier_reader, catalogue=list(self.f.catalogue.values()))
+            finally:
+                ge.extract_text = self._orig_extract
 
     tokens_in = property(lambda self: self.f.tokens_in)
     tokens_out = property(lambda self: self.f.tokens_out)
@@ -132,10 +181,9 @@ class CascadeFrontier:
             return lines
         try:
             if self._reader is None:
-                from molbhav.intake.cascade import make_cascade_reader
-
-                self._reader = make_cascade_reader(self._frontier_reader, catalogue=list(self.f.catalogue.values()))
+                self._reader = self._make_reader()
             self._cur = {"text": text}
+            self._text_msg[m.text or m.raw_text or text] = m.msg_id
             out = self._reader(m)
             info = dict(getattr(self._reader, "last", {}) or {})
             self.last[m.msg_id] = {"answered_by": info.get("answered_by"), "reasons": info.get("reasons", [])}
@@ -146,6 +194,8 @@ class CascadeFrontier:
         except Exception as exc:  # noqa: BLE001  # the cascade failing never blocks a turn: the frontier path answers
             self.last[m.msg_id] = {"answered_by": "frontier", "reasons": [f"cascade_error:{type(exc).__name__}"[:60]]}
             return self.f.extract_text(m, text)
+        done = self._event(m.msg_id)
+        done.set()  # whoever waits for the combined intent is released even when the call failed
         for ln in lines:
             ln.extracted_by = "gemma_cascade" if self.last[m.msg_id]["answered_by"] == "gemma" else "frontier"  # type: ignore[assignment]
         return lines

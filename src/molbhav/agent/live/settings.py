@@ -22,6 +22,8 @@ DEFAULTS: dict = {
     "basket": False,              # a request with `items` runs one child session per item (agent.live.basket)
     "speculative_wording": True,  # fetch greeting/closing ahead of the turn (off the critical path)
     "whole_rupees": True,         # our offers are whole rupees; no paise in any message
+    "combined_read": False,       # FS23: one Gemma call answers intent and fields (off until eval checks intent held-back)
+    "guard_skip": False,          # FS23: skip the model guard on our own composed messages when the rules find nothing
     "human_step": True,           # FA30: a counter is rounded down to a human step (Rs 100 a tonne, 25 paise a kg ...)
     "defer_accept": True,         # pick the purchase order after every thread had its say
     "answer_wait_s": 120,         # how long approval waits for a supplier who owes us an answer

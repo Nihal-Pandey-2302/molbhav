@@ -1,0 +1,19 @@
+{
+ "state": "replies",
+ "engine": "stub",
+ "killed_pid": 867183,
+ "resumed": [
+  "live-k-replies"
+ ],
+ "final_status": "done",
+ "sent_before_kill": 9,
+ "sent_total": 10,
+ "duplicate_sends": 0,
+ "accepts_sent": 1,
+ "resumed_event": {
+  "open": 4,
+  "po_open": true,
+  "questions": 0
+ },
+ "deal": true
+}

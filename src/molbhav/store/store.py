@@ -50,6 +50,7 @@ create table if not exists events(id integer primary key autoincrement, ts text,
   thread_id text, supplier_id text, ref text, body text);
 create table if not exists owner_questions(id integer primary key autoincrement, ts text,
   kind text, text text, options text, answer text, answered_ts text);
+create table if not exists checkpoint(run_id text primary key, body text);
 create table if not exists owner_actions(id integer primary key autoincrement, ts text, kind text,
   supplier_id text, body text, consumed integer default 0, result text);
 """
@@ -114,6 +115,31 @@ class Store:
                             (self.run_id, m.thread_id, "out", m.out_id, ts,
                              json.dumps(asdict(m), ensure_ascii=False)))
         self.db.commit()
+
+    def put_checkpoint(self, body: dict) -> None:
+        self.db.execute("insert or replace into checkpoint values(?,?)",
+                        (self.run_id, json.dumps(body, ensure_ascii=False, default=str)))
+        self.db.commit()
+
+    def get_checkpoint(self) -> dict | None:
+        r = self.db.execute("select body from checkpoint where run_id=?", (self.run_id,)).fetchone()
+        return json.loads(r[0]) if r else None
+
+    def outbound_status(self, out_id: str) -> str | None:
+        r = self.db.execute("select status from outbound where run_id=? and out_id=?",
+                            (self.run_id, out_id)).fetchone()
+        return r[0] if r else None
+
+    def outbound_rows(self, status: str) -> list[dict]:
+        cur = self.db.execute("select body from outbound where run_id=? and status=? order by rowid",
+                              (self.run_id, status))
+        return [json.loads(b) for (b,) in cur.fetchall()]
+
+    def messages_in_order(self) -> list[dict]:
+        cur = self.db.execute("select direction, thread_id, msg_id, ts, body from messages where run_id=? order by id",
+                              (self.run_id,))
+        return [{"direction": d, "thread_id": t, "msg_id": m, "ts": ts, "body": json.loads(b)}
+                for d, t, m, ts, b in cur.fetchall()]
 
     def add_outbound_blocked(self, b: dict) -> None:
         self.db.execute("insert or replace into outbound values(?,?,?,?,?)",

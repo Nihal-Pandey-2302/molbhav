@@ -1,0 +1,74 @@
+[
+ {
+  "run": "r1",
+  "arm": "before",
+  "n": 1,
+  "wall_s": 56.0,
+  "turn_p50": 12.36,
+  "turn_p95": 17.19,
+  "serverless_calls": 46
+ },
+ {
+  "run": "r1",
+  "arm": "before",
+  "n": 3,
+  "wall_s": 106.3,
+  "turn_p50": 19.45,
+  "turn_p95": 26.57,
+  "serverless_calls": 152
+ },
+ {
+  "run": "r1",
+  "arm": "after",
+  "n": 1,
+  "wall_s": 56.1,
+  "turn_p50": 15.47,
+  "turn_p95": 22.57,
+  "serverless_calls": 25
+ },
+ {
+  "run": "r1",
+  "arm": "after",
+  "n": 3,
+  "wall_s": 80.2,
+  "turn_p50": 22.12,
+  "turn_p95": 25.43,
+  "serverless_calls": 82
+ },
+ {
+  "run": "r2",
+  "arm": "before",
+  "n": 1,
+  "wall_s": 168.1,
+  "turn_p50": 25.38,
+  "turn_p95": 41.15,
+  "serverless_calls": 54
+ },
+ {
+  "run": "r2",
+  "arm": "before",
+  "n": 3,
+  "wall_s": 102.2,
+  "turn_p50": 20.87,
+  "turn_p95": 30.56,
+  "serverless_calls": 156
+ },
+ {
+  "run": "r2",
+  "arm": "after",
+  "n": 1,
+  "wall_s": 54.1,
+  "turn_p50": 13.75,
+  "turn_p95": 20.81,
+  "serverless_calls": 27
+ },
+ {
+  "run": "r2",
+  "arm": "after",
+  "n": 3,
+  "wall_s": 84.4,
+  "turn_p50": 19.56,
+  "turn_p95": 41.78,
+  "serverless_calls": 80
+ }
+]

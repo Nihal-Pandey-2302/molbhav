@@ -45,7 +45,10 @@ def main(argv: list[str] | None = None) -> int:
     os.environ["MOLBHAV_SIE_MODE"] = "live"
     os.environ.setdefault("SIE_STOP_USD", "10")
 
-    d = Path((argv or sys.argv[1:])[0])
+    args = [a for a in (argv or sys.argv[1:]) if not a.startswith("--")]
+    resume = "--resume" in (argv or sys.argv[1:])
+    d = Path(args[0])
+    (d / "worker.pid").write_text(str(os.getpid()))
     request = json.loads((d / "request.json").read_text())
     if (request.get("settings") or {}).get("sie_local"):
         os.environ["SIE_SERVERLESS"] = "off"  # the request says local
@@ -70,7 +73,8 @@ def main(argv: list[str] | None = None) -> int:
 
             status = BasketSession(d, request).run()
         else:
-            status = LiveSession(d, request).run()
+            sess = LiveSession(d, request)
+            status = sess.resume() if resume and sess.resumable() else sess.run()
     finally:
         if not stub:
             sie_live.stop(d.name)

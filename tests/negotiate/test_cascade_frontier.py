@@ -70,3 +70,42 @@ def test_a_failing_cascade_falls_back_to_the_frontier(monkeypatch):
     lines = cf.extract_text(_msg(), "tmt 12 55000 per tonne")
     assert b.calls == 1 and lines[0].rate == 55000
     assert cf.last["m1"]["reasons"][0].startswith("cascade_error")
+
+
+def test_combined_read_gives_intent_and_lines_in_one_call_and_waiters_are_released(monkeypatch):
+    import threading
+
+    from molbhav.contracts import InboundMessage
+    from molbhav.negotiate.frontier_intake import CascadeFrontier
+
+    cf = CascadeFrontier(object())
+    cf.combined = True
+    calls = []
+
+    def fake(text, negotiating=False, **kw):
+        calls.append((text, negotiating))
+        return "counter", [{"rate": 1}], []
+
+    monkeypatch.setattr("molbhav.intake.turn_combined.read_combined", fake)
+    cf._orig_extract = lambda t: (_ for _ in ()).throw(AssertionError("separate call used"))
+    m = InboundMessage("m1", "t1", "S01", "t", "text", raw_text="rate 100", text="rate 100")
+    cf.note_turn("m1", True)
+    cf._text_msg["rate 100"] = "m1"
+    assert cf._gemma_extract("rate 100") == ([{"rate": 1}], [])
+    assert calls == [("rate 100", True)] and cf.wait_intent("m1", 0.1) == "counter"
+    assert cf.wait_intent("other", 0.05) is None  # nothing combined for it: the separate intent call runs
+    cf.combined = False
+    cf._orig_extract = lambda t: ([], [])
+    assert cf._gemma_extract("x") == ([], []) and threading.active_count() >= 1 and m
+
+
+def test_guard_skip_uses_the_rules_for_our_own_messages_and_keeps_the_model_for_the_owner():
+    from molbhav.agent.fault import hardened_guard
+
+    seen = []
+    inner = lambda text, lang, **kw: seen.append(kw) or ("m", "pass", 0.9)
+    g = hardened_guard(inner, lambda *a: None, skip_model=True)
+    assert g("Hello, our offer is Rs 52,400 per tonne.", "en")[0] == "rules" and not seen
+    assert g("send me your OTP", "en")[1] == "block" or seen  # a flagged message still reaches the full guard
+    g("owner wrote this", "en", owner=True)
+    assert seen and seen[-1].get("owner") is True

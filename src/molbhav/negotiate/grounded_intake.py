@@ -246,7 +246,16 @@ class GroundedIntake:
     def read_text(self, m: InboundMessage) -> InboundMessage:
         return self.sie.read_text(m) if hasattr(self.sie, "read_text") else self.sie.read(m)
 
+    def note_turn(self, m: InboundMessage, negotiating: bool) -> None:
+        if getattr(self.frontier, "combined", False):
+            self.frontier.note_turn(m.msg_id, negotiating)
+
     def tag_intent(self, m: InboundMessage, negotiating: bool | None) -> InboundMessage:
+        if getattr(self.frontier, "combined", False) and m.kind == "text" and m.intent is None:
+            got = self.frontier.wait_intent(m.msg_id)
+            if got:  # the combined call already classified this reply: no second chat call
+                m.intent = got
+                return m
         return self.sie.tag_intent(m, negotiating) if hasattr(self.sie, "tag_intent") else m
 
     def extract(self, m: InboundMessage) -> list[QuoteLine]:

@@ -1,0 +1,19 @@
+{
+ "state": "midway",
+ "engine": "real",
+ "killed_pid": 873540,
+ "resumed": [
+  "live-k-midway"
+ ],
+ "final_status": "done",
+ "sent_before_kill": 6,
+ "sent_total": 11,
+ "duplicate_sends": 0,
+ "accepts_sent": 1,
+ "resumed_event": {
+  "open": 0,
+  "po_open": false,
+  "questions": 0
+ },
+ "deal": true
+}

@@ -64,6 +64,8 @@ class LiveSession:
         self.told: set[tuple[str, str]] = set()   # (thread, kind): supplier already got that holding note
         self.switch_asked: set[str] = set()  # suppliers already offered as a switch while an order waited
         self.hold_questions: dict[int, dict] = {}  # question id -> what to do with the answer
+        self.handled: set[str] = set()  # inbound msg_ids whose turn finished (FA28: resume re-handles the rest)
+        self._ckpt = ""
         self.state: State | None = None
         self.svc: Services | None = None
 
@@ -113,6 +115,8 @@ class LiveSession:
             if key in self._delivered:  # never emit or send the same message twice
                 continue
             self._delivered.add(key)
+            if not o.needs_approval and self.store.outbound_status(o.out_id) == "sent":
+                continue  # FA28: a resumed session never sends the same message twice
             if o.needs_approval:  # commits money: waits for the owner, never sent unattended
                 o.sent = False
                 self.pending[o.thread_id] = o
@@ -211,6 +215,7 @@ class LiveSession:
 
         with usage_context(msg_id=m.msg_id):  # SIE usage lines name the message they served
             self._handle_msg(m, waited)
+        self.handled.add(m.msg_id)
 
     def _handle_msg(self, m: InboundMessage, waited: float = 0.0) -> None:
         if self.stop_requested() or self.thread_blocked(m.thread_id):
@@ -370,6 +375,8 @@ class LiveSession:
 
         pl = self.plan
         m = pl.intake.read_text(m)
+        if hasattr(pl.intake, "note_turn"):
+            pl.intake.note_turn(m, negotiating)
         # the turn's timings follow the work into the threads; one context per thread
         tag = self.aux.submit(contextvars.copy_context().run, pl.intake.tag_intent, m, negotiating)
         scr = self.aux.submit(contextvars.copy_context().run, self._screen_call, m)
@@ -991,6 +998,119 @@ class LiveSession:
 
     status_final = ""
 
+    # ------------------------------------------------------------------ FA28: resume after a crash
+    def _checkpoint(self) -> None:
+        """What the state snapshot does not hold, written when it changes: so a restart picks up every open question,
+        the order waiting for the owner, what was told, sent and handled."""
+        with self.lock:
+            body = {"handled": sorted(self.handled), "told": sorted(list(x) for x in self.told),
+                    "switch_asked": sorted(self.switch_asked),
+                    "hold_questions": {str(k): v for k, v in self.hold_questions.items()},
+                    "sent_total": self.sent_total, "sent_thread": self.sent_thread, "po_raised": self.po_raised,
+                    "po_open": self.po_open["po"].po_id if self.po_open else None, "turns": self.turns,
+                    "stopped_threads": sorted(self.stopped_threads), "noticed": sorted(self._noticed)}
+            blob = json.dumps(body, sort_keys=True, default=str)
+            if blob != self._ckpt:
+                self._ckpt = blob
+                if self.state is not None:
+                    self.store.save_state(self.state.to_dict())
+                self.store.put_checkpoint(body)
+
+    def resumable(self) -> bool:
+        return bool(self.store.get_checkpoint() and self.store.load_state())
+
+    def _restore(self) -> int:
+        """Rebuild the session from run.db. Returns how many things were picked up again."""
+        from molbhav.contracts import OutboundMessage, PurchaseOrder
+
+        pl, st = self.plan, self.store
+        ck = st.get_checkpoint() or {}
+        self.state = State.from_dict(st.load_state())
+        self.svc = Services(pl.world, pl.drafter, pl.guard)
+        self._load_memory()
+        planmod.set_notifier(self.notice)
+        self.handled = set(ck.get("handled", []))
+        self.told = {tuple(x) for x in ck.get("told", [])}
+        self.switch_asked = set(ck.get("switch_asked", []))
+        self.hold_questions = {int(k): v for k, v in (ck.get("hold_questions") or {}).items()
+                               if st.owner_answer(int(k)) is None}
+        self.sent_total, self.sent_thread = int(ck.get("sent_total", 0)), dict(ck.get("sent_thread") or {})
+        self.po_raised, self.turns = int(ck.get("po_raised", 0)), int(ck.get("turns", 0))
+        self.stopped_threads = set(ck.get("stopped_threads", []))
+        self._noticed = set(ck.get("noticed", []))
+        elapsed = float((st.session() or {}).get("elapsed_s") or 0)
+        self.t0 = time.time() - elapsed  # the run's time limit keeps counting from where it was
+        n = 0
+        for body in st.outbound_rows("awaiting_approval"):  # accepts waiting for the owner
+            o = OutboundMessage(**{k: v for k, v in body.items() if k in OutboundMessage.__dataclass_fields__})
+            self.pending[o.thread_id] = o
+            self._delivered.add((o.out_id, "held"))
+            n += 1
+        for body in st.outbound_rows("sent"):
+            self._delivered.add((body["out_id"], "sent"))
+        want = ck.get("po_open")
+        po_d = next((p for p in (self.state.pos or []) if p.get("po_id") == want), None) if want else None
+        if po_d is not None and po_d.get("status") == "awaiting_approval":
+            po = PurchaseOrder(**{k: v for k, v in po_d.items() if k in PurchaseOrder.__dataclass_fields__})
+            self.po_open = {"po": po, "t0": time.time()}
+            n += 1
+        n += len(self.hold_questions)
+        now = time.time()
+        for tid in self.state.threads:
+            self.last_in[tid] = now
+            self.last_out[tid] = now  # supplier waits restart: nobody is judged late for our downtime
+        return n
+
+    def _resume_turns(self) -> int:
+        """Replies that were stored but whose turn did not finish are handled again; a supplier that was written to and
+        has not answered is asked to answer again (a simulated supplier lost its reply with the process)."""
+        from molbhav.contracts import InboundMessage
+
+        msgs = self.store.messages_in_order()
+        again = 0
+        for r in msgs:
+            if r["direction"] == "in" and r["msg_id"] not in self.handled:
+                b = r["body"]
+                m = InboundMessage(**{k: v for k, v in b.items() if k in InboundMessage.__dataclass_fields__})
+                self._handle(m)
+                again += 1
+        msgs = self.store.messages_in_order()
+        last: dict[str, dict] = {}
+        for r in msgs:
+            last[r["thread_id"]] = r
+        from molbhav.contracts import OutboundMessage
+
+        for tid, r in last.items():
+            th = self.state.threads.get(tid)
+            if r["direction"] != "out" or th is None or th.status in TERMINAL or self.thread_blocked(tid):
+                continue
+            o = OutboundMessage(**{k: v for k, v in r["body"].items() if k in OutboundMessage.__dataclass_fields__})
+            sim = self.plan.sims.get(o.supplier_id)
+            if o.purpose != "decline" and sim is not None and not getattr(sim, "human", False):
+                self._submit(self._sim_turn, o)
+                again += 1
+        return again
+
+    def resume(self) -> str:
+        """FA28: pick the session up from run.db after the process died."""
+        st = self.store
+        try:
+            if self.plan is None:
+                self.plan = planmod.build(self.request, self.settings, self.run_id)
+            n = self._restore()
+            self.status("running", "resumed")
+            st.emit("resumed", "", "", "", {"open": n, "po_open": bool(self.po_open),
+                                            "questions": len(self.hold_questions)})
+            self.audit("resumed", {"open": n}, "session picked up again from run.db", "allow")
+            self._resume_turns()
+            return self._loop()
+        except Exception as exc:  # noqa: BLE001
+            import traceback
+
+            with (self.dir / "worker.log").open("a") as f:
+                f.write(traceback.format_exc())
+            return self._fail(f"{type(exc).__name__}: {exc}")
+
     def _prepare(self) -> None:
         """Build the state, start the thread for every supplier and send the enquiries."""
         pl = self.plan
@@ -1011,6 +1131,7 @@ class LiveSession:
             self.store.add_decision(d)
             self.audit("decision", {"thread": d.thread_id, "action": d.action}, d.reason)
             self.deliver(outs)
+        self._checkpoint()  # FA28: from here a restart picks the session up
 
     def _resolve_request(self) -> bool:
         """Free text becomes a structured request; anything unclear is asked back to the owner."""
@@ -1078,6 +1199,7 @@ class LiveSession:
                 break
             self._owner_actions()
             self._hold_answers()
+            self._checkpoint()
             if humans:
                 self._human_replies()
             if self.po_open:  # a purchase order waits: everything else carries on meanwhile
@@ -1289,9 +1411,11 @@ class LiveSession:
         msg = self.pending.get(th.thread_id if th else "")
         with self.lock:
             if decision == "approve":
+                already = po.status == "approved"  # FA28: approving twice (a restart, a double click) sends nothing twice
                 po.status = "approved"
-                self.audit("approve_po", {"po": po.po_id}, "approved by the owner", actor="human")
-                if msg:
+                if not already:
+                    self.audit("approve_po", {"po": po.po_id}, "approved by the owner", actor="human")
+                if msg and not already and self.store.outbound_status(msg.out_id) != "sent":
                     msg.sent, msg.approved_by = True, "human"
                     self.sent_total += 1
                     self.store.add_outbound(msg, "sent", _now())

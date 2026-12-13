@@ -142,6 +142,7 @@ def build(request: dict, settings: dict, run_id: str) -> Plan:
         from molbhav.negotiate.frontier_intake import CascadeFrontier
 
         frontier = CascadeFrontier(frontier)
+        frontier.combined = bool(settings.get("combined_read"))
     plan.intake = GroundedIntake(sie, frontier)
     if settings.get("fill_missing"):
         plan.intake.fill_missing = world.catalogue
@@ -153,7 +154,7 @@ def build(request: dict, settings: dict, run_id: str) -> Plan:
         _NOTIFY[0](code, detail)
 
     plan.intake = HardenedIntake(plan.intake, down)
-    plan.matcher, plan.guard = HardenedMatcher(SieMatcher(), down), hardened_guard(sie_guard(), down)
+    plan.matcher, plan.guard = HardenedMatcher(SieMatcher(), down), hardened_guard(sie_guard(), down, skip_model=bool(settings.get("guard_skip")))
     from molbhav.sie.inbound import screen_inbound
 
     plan.screen = screen_inbound

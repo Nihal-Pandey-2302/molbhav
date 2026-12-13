@@ -109,13 +109,19 @@ def _rules_only(text, lang, owner):
     return ("rules-only", "pass", 1.0)
 
 
-def hardened_guard(guard, on_down):
+def hardened_guard(guard, on_down, skip_model: bool = False):
     """A guard that never raises: if the model screen cannot answer, the deterministic rules decide (a flagged
     message is held for the owner), and the owner sees a notice."""
     if guard is None:
         return None
 
     def g(text, lang, **kw):
+        if skip_model and not kw.get("owner"):
+            # FS23: our own messages are composed by code (templates, claim-checked); when the deterministic rules
+            # (injection, credentials, language) find nothing, the model screen is not asked
+            r = _rules_only(text, lang, False)
+            if r[1] == "pass":
+                return ("rules", "pass", 1.0)
         try:
             check("serverless_down")
             return guard(text, lang, **kw)
