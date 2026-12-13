@@ -56,6 +56,7 @@ TEMPLATES = {  # keys: rate, unit, item, gst, freight, credit, adv, extra
            "final": "Sir, final rate for {item}: Rs {rate} per {unit}{gst}. Cannot go lower. {freight}{terms}{extra}",
            "accept": "Okay sir, agreed at Rs {rate} per {unit}{gst} for {item}. {freight}{terms}{extra}",
            "wait": "Sir, let me check with the mill and revert shortly.",
+           "walk": "Sorry sir, cannot do it at that. The rate is final, not interested to go further.",
            "gst_in": " (GST included)", "gst_out": " + 18% GST", "gst_out5": " + 5% GST"},
     "hinglish": {
         "quote": "Namaste sir. {item} ka rate Rs {rate} per {unit}{gst}. {freight}{terms}{extra}",
@@ -63,18 +64,21 @@ TEMPLATES = {  # keys: rate, unit, item, gst, freight, credit, adv, extra
         "final": "Sir last rate {item} Rs {rate} per {unit}{gst}, isse kam nahi hoga. {freight}{terms}{extra}",
         "accept": "Theek hai sir, {item} Rs {rate} per {unit}{gst} pe done. {freight}{terms}{extra}",
         "wait": "Sir mill se rate pooch ke batata hoon, thodi der mein.",
-        "gst_in": " (GST included)", "gst_out": " + 18% GST alag", "gst_out5": " + 5% GST alag"},
+        "walk": "Sorry sir, is rate pe nahi ho paega. Rate final hai, aage baat nahi kar sakte.",
+           "gst_in": " (GST included)", "gst_out": " + 18% GST alag", "gst_out5": " + 5% GST alag"},
     "hi": {"quote": "नमस्ते सर। {item} का भाव {rate} रुपये प्रति {unit}{gst}। {freight}{terms}{extra}",
            "counter": "सर बहुत कम है, फिर भी {item} {rate} रुपये प्रति {unit}{gst} कर देता हूँ। {freight}{terms}{extra}",
            "final": "सर आख़िरी भाव {item} {rate} रुपये प्रति {unit}{gst}, इससे कम नहीं होगा। {freight}{terms}{extra}",
            "accept": "ठीक है सर, {item} {rate} रुपये प्रति {unit}{gst} पर पक्का। {freight}{terms}{extra}",
            "wait": "सर, मिल से पूछकर थोड़ी देर में बताता हूँ।",
+           "walk": "माफ़ कीजिए सर, इस भाव पर नहीं हो पाएगा। भाव आख़िरी है, आगे बात नहीं कर सकते।",
            "gst_in": " (जीएसटी सहित)", "gst_out": " + 18% जीएसटी अलग", "gst_out5": " + 5% जीएसटी अलग"},
     "mr": {"quote": "नमस्कार साहेब. {item} चा रेट {rate} रुपये प्रति {unit}{gst}. {freight}{terms}{extra}",
            "counter": "साहेब खूप कमी आहे, तरीही {item} {rate} रुपये प्रति {unit}{gst} करतो. {freight}{terms}{extra}",
            "final": "साहेब शेवटचा रेट {item} {rate} रुपये प्रति {unit}{gst}, यापेक्षा कमी जमणार नाही. {freight}{terms}{extra}",
            "accept": "ठीक आहे साहेब, {item} {rate} रुपये प्रति {unit}{gst} ला पक्कं. {freight}{terms}{extra}",
            "wait": "साहेब, मिलला विचारून थोड्या वेळाने कळवतो.",
+           "walk": "माफ करा साहेब, या रेटला जमणार नाही. रेट शेवटचा आहे, पुढे बोलणं शक्य नाही.",
            "gst_in": " (जीएसटी धरून)", "gst_out": " + 18% जीएसटी वेगळा", "gst_out5": " + 5% जीएसटी वेगळा"},
 }
 FREIGHT = {
@@ -209,7 +213,8 @@ class _State:
     rounds: int = 0
     gst_asks: int = 0
     freight_asks: int = 0
-    outcome: str = "quote"  # quote | wait | counter | final | accept
+    outcome: str = "quote"  # quote | wait | counter | final | accept | walk
+    lowballs: int = 0
     agreed: float | None = None
     buyer_msgs: int = 0
 
@@ -244,6 +249,8 @@ class Supplier:
     seed: int = 0
     run_id: str = "sim"
     params: dict = field(default_factory=dict)
+    walkaway: bool | None = None  # None: MOLBHAV_SIM_WALKAWAY=1 turns it on; persona walk_after / walk_if_below
+    last_outcome: str = ""  # the state of the latest reply: quote|wait|counter|final|accept|walk
     last_text: str = ""  # the wording of the latest reply, even when it was sent as pdf/photo/voice
 
     def __post_init__(self) -> None:
@@ -304,7 +311,14 @@ class Supplier:
                 return self._to_ex(min(cands, key=lambda x: abs(x - shown)))
         return None
 
+    def _walks_enabled(self) -> bool:
+        if self.walkaway is not None:
+            return self.walkaway
+        return os.environ.get("MOLBHAV_SIM_WALKAWAY") == "1"
+
     def _step(self, st: _State, text: str) -> None:
+        if st.outcome == "walk":  # a supplier who has walked away accepts nothing further
+            return
         st.buyer_msgs += 1
         st.agreed = None  # an earlier agreement must not outlive this message
         low = text.lower()
@@ -327,6 +341,14 @@ class Supplier:
                 "max_rounds", 3)):
             st.agreed, st.outcome = min(c, st.current), "accept"  # never sells above its own price
             return
+        if self._walks_enabled():
+            below = self.params.get("walk_if_below")
+            if below and c < self.floor * below:
+                st.lowballs += 1
+            if (st.rounds >= self.params.get("walk_after", 10**6)
+                    or (below and st.lowballs >= 2)):
+                st.outcome, st.agreed = "walk", None
+                return
         if st.rounds >= self.params.get("max_rounds", 3):
             st.current, st.outcome = self.floor, "final"
             if c >= self.floor:
@@ -364,8 +386,8 @@ class Supplier:
     def _template(self, f: dict) -> str:
         t, lang = TEMPLATES[self.lang if self.lang in TEMPLATES else "en"], \
             self.lang if self.lang in TEMPLATES else "en"
-        if f["outcome"] == "wait":
-            return t["wait"]
+        if f["outcome"] in ("wait", "walk"):
+            return t[f["outcome"]]
         gst = ""
         if f["gst"] == "incl":
             gst = t["gst_in"]
@@ -460,6 +482,8 @@ class Supplier:
     def _valid(self, text: str, f: dict) -> bool:
         if f["outcome"] == "wait":
             return True
+        if f["outcome"] == "walk":  # short, and no price in it
+            return not _price_numbers(text)
         nums = numbers_in(text)
         shown_floor = self._display(self.floor)
         tol = 0.5 if shown_floor >= 100 else 0.005  # a Rs 7 brick is checked to the paisa
@@ -478,7 +502,8 @@ class Supplier:
     def reply(self, thread: list, ts: datetime | None = None) -> InboundMessage:
         st = self._state_from(thread)
         f = self._facts(st)
-        text = self._llm_text(f, thread)
+        self.last_outcome = st.outcome
+        text = None if st.outcome == "walk" else self._llm_text(f, thread)  # a walk is the fixed short message
         self.last_source = "model"
         if text is None or not self._valid(text, f):
             text = self._template(f)
@@ -500,7 +525,7 @@ class Supplier:
         last = next((_text_of(m) for m in reversed(thread) if _role_of(m) == "buyer"), "").lower()
         if any(w in last for w in WRITTEN_WORDS):  # asked to put it in writing: reply in text
             fmt = "text"
-        if fmt in ("pdf", "photo", "voice") and f["outcome"] != "wait":
+        if fmt in ("pdf", "photo", "voice") and f["outcome"] not in ("wait", "walk"):
             out = Path(self.out_dir or tempfile.mkdtemp(prefix="molbhav-sim-"))
             out.mkdir(parents=True, exist_ok=True)
             raw_path, raw_text = self._render(out, mid, f, text, fmt), None

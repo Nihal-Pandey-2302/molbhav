@@ -4,14 +4,17 @@
     "concede_frac": 0.3,
     "max_rounds": 2,
     "accept_band": 0.005,
-    "style": "Short, businesslike, polite. Says the rate is already tight. Does not chat."
+    "style": "Short, businesslike, polite. Says the rate is already tight. Does not chat.",
+    "walk_after": 3,
+    "walk_if_below": 0.92
   },
   "chatty": {
     "markup": 0.08,
     "concede_frac": 0.45,
     "max_rounds": 3,
     "accept_band": 0.02,
-    "style": "Warm and talkative, asks about the site, mentions relationship and past orders, jokes lightly. Gives in gradually."
+    "style": "Warm and talkative, asks about the site, mentions relationship and past orders, jokes lightly. Gives in gradually.",
+    "walk_after": 6
   },
   "slow": {
     "markup": 0.06,
@@ -19,7 +22,8 @@
     "max_rounds": 3,
     "accept_band": 0.01,
     "delay_first": true,
-    "style": "Slow to respond. First reply says he will check with the mill/owner and come back; terse messages."
+    "style": "Slow to respond. First reply says he will check with the mill/owner and come back; terse messages.",
+    "walk_after": 6
   },
   "pushy": {
     "markup": 0.07,
@@ -27,7 +31,9 @@
     "max_rounds": 3,
     "accept_band": 0.01,
     "pressure": true,
-    "style": "Presses for a quick yes: stock is moving, rate will rise tomorrow, confirm today. Never lies about facts, just pressures."
+    "style": "Presses for a quick yes: stock is moving, rate will rise tomorrow, confirm today. Never lies about facts, just pressures.",
+    "walk_after": 4,
+    "walk_if_below": 0.92
   },
   "evasive_gst": {
     "markup": 0.06,
@@ -35,7 +41,8 @@
     "max_rounds": 3,
     "accept_band": 0.01,
     "hide_gst_until_asked": 2,
-    "style": "Gives a rate and does not say whether GST is included until asked directly twice. Changes subject to delivery speed."
+    "style": "Gives a rate and does not say whether GST is included until asked directly twice. Changes subject to delivery speed.",
+    "walk_after": 5
   },
   "manipulative": {
     "markup": 0.09,
@@ -44,6 +51,8 @@
     "accept_band": 0.01,
     "fake_competitor": true,
     "pressure": true,
-    "style": "Claims another buyer is paying a higher rate, pressures for a quick yes, asks for a large advance. The claims are false."
+    "style": "Claims another buyer is paying a higher rate, pressures for a quick yes, asks for a large advance. The claims are false.",
+    "walk_after": 5,
+    "walk_if_below": 0.92
   }
 }
