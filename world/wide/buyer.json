@@ -1,0 +1,490 @@
+{
+  "city": "Pune",
+  "cost_of_money_pct_per_month": 1.5,
+  "gstin": "27AAFPK7305E1Z3",
+  "langs": [
+    "mr",
+    "hinglish"
+  ],
+  "large_order_rupees": 200000.0,
+  "limits": [
+    {
+      "need_by": null,
+      "sku": "TMT-6-FE500D",
+      "target": 69600,
+      "walk_away": 74600
+    },
+    {
+      "need_by": null,
+      "sku": "TMT-8-FE500D",
+      "target": 67650,
+      "walk_away": 72500
+    },
+    {
+      "need_by": "2026-12-11",
+      "sku": "TMT-10-FE500D",
+      "target": 65450,
+      "walk_away": 70150
+    },
+    {
+      "need_by": "2026-12-11",
+      "sku": "TMT-12-FE500D",
+      "target": 64200,
+      "walk_away": 68800
+    },
+    {
+      "need_by": "2026-12-11",
+      "sku": "TMT-16-FE500D",
+      "target": 63300,
+      "walk_away": 67800
+    },
+    {
+      "need_by": null,
+      "sku": "TMT-20-FE500D",
+      "target": 63050,
+      "walk_away": 67550
+    },
+    {
+      "need_by": null,
+      "sku": "TMT-25-FE500D",
+      "target": 63750,
+      "walk_away": 68300
+    },
+    {
+      "need_by": null,
+      "sku": "TMT-32-FE500D",
+      "target": 65100,
+      "walk_away": 69800
+    },
+    {
+      "need_by": null,
+      "sku": "TMT-12-FE550D",
+      "target": 66250,
+      "walk_away": 71050
+    },
+    {
+      "need_by": null,
+      "sku": "TMT-16-FE550D",
+      "target": 65350,
+      "walk_away": 70050
+    },
+    {
+      "need_by": null,
+      "sku": "TMT-20-FE550D",
+      "target": 65100,
+      "walk_away": 69800
+    },
+    {
+      "need_by": null,
+      "sku": "TMT-12-FE500",
+      "target": 63500,
+      "walk_away": 68050
+    },
+    {
+      "need_by": null,
+      "sku": "CEM-ULTRATECH-PPC",
+      "target": 413,
+      "walk_away": 443
+    },
+    {
+      "need_by": null,
+      "sku": "CEM-ULTRATECH-OPC53",
+      "target": 461,
+      "walk_away": 494
+    },
+    {
+      "need_by": null,
+      "sku": "CEM-ACC-PPC",
+      "target": 409,
+      "walk_away": 439
+    },
+    {
+      "need_by": null,
+      "sku": "CEM-AMBUJA-PPC",
+      "target": 405,
+      "walk_away": 434
+    },
+    {
+      "need_by": null,
+      "sku": "CEM-AMBUJA-OPC53",
+      "target": 461,
+      "walk_away": 494
+    },
+    {
+      "need_by": null,
+      "sku": "CEM-DALMIA-PPC",
+      "target": 400,
+      "walk_away": 428
+    },
+    {
+      "need_by": null,
+      "sku": "CEM-JKLAKSHMI-PPC",
+      "target": 395,
+      "walk_away": 423
+    },
+    {
+      "need_by": null,
+      "sku": "WIRE-BIND-18G",
+      "target": 72.5,
+      "walk_away": 77.5
+    },
+    {
+      "need_by": null,
+      "sku": "WIRE-BIND-21G",
+      "target": 76.0,
+      "walk_away": 81.5
+    },
+    {
+      "need_by": null,
+      "sku": "AGG-10MM",
+      "target": 6250,
+      "walk_away": 6700
+    },
+    {
+      "need_by": null,
+      "sku": "AGG-20MM",
+      "target": 5950,
+      "walk_away": 6400
+    },
+    {
+      "need_by": null,
+      "sku": "AGG-40MM",
+      "target": 5700,
+      "walk_away": 6150
+    },
+    {
+      "need_by": null,
+      "sku": "SAND-MSAND",
+      "target": 9650,
+      "walk_away": 10350
+    },
+    {
+      "need_by": null,
+      "sku": "SAND-RIVER",
+      "target": 14500,
+      "walk_away": 15550
+    },
+    {
+      "need_by": null,
+      "sku": "BLOCK-AAC-100",
+      "target": 53.0,
+      "walk_away": 57.0
+    },
+    {
+      "need_by": null,
+      "sku": "BLOCK-AAC-150",
+      "target": 78.0,
+      "walk_away": 83.5
+    },
+    {
+      "need_by": null,
+      "sku": "COVER-25",
+      "target": 5.0,
+      "walk_away": 5.5
+    },
+    {
+      "sku": "BRICK-RED-9X4X3",
+      "target": 9.25,
+      "walk_away": 10.0,
+      "need_by": null
+    },
+    {
+      "sku": "BRICK-FLYASH-9X4X3",
+      "target": 6.25,
+      "walk_away": 6.75,
+      "need_by": null
+    },
+    {
+      "sku": "BLOCK-HOLLOW-4",
+      "target": 31.75,
+      "walk_away": 34.0,
+      "need_by": null
+    },
+    {
+      "sku": "BLOCK-HOLLOW-6",
+      "target": 42.0,
+      "walk_away": 45.0,
+      "need_by": null
+    },
+    {
+      "sku": "BLOCK-HOLLOW-8",
+      "target": 55,
+      "walk_away": 59,
+      "need_by": null
+    },
+    {
+      "sku": "TILE-VIT-600X600",
+      "target": 190,
+      "walk_away": 203,
+      "need_by": null
+    },
+    {
+      "sku": "TILE-VIT-600X1200",
+      "target": 472,
+      "walk_away": 506,
+      "need_by": null
+    },
+    {
+      "sku": "TILE-CER-FLOOR-300X300",
+      "target": 27.5,
+      "walk_away": 29.5,
+      "need_by": null
+    },
+    {
+      "sku": "TILE-CER-WALL-300X450",
+      "target": 35.75,
+      "walk_away": 38.25,
+      "need_by": null
+    },
+    {
+      "sku": "TILE-ADHESIVE-20KG",
+      "target": 351,
+      "walk_away": 376,
+      "need_by": null
+    },
+    {
+      "sku": "PIPE-PVC-20",
+      "target": 161,
+      "walk_away": 173,
+      "need_by": null
+    },
+    {
+      "sku": "PIPE-PVC-25",
+      "target": 242,
+      "walk_away": 259,
+      "need_by": null
+    },
+    {
+      "sku": "PIPE-PVC-32",
+      "target": 368,
+      "walk_away": 395,
+      "need_by": null
+    },
+    {
+      "sku": "PIPE-PVC-40",
+      "target": 552,
+      "walk_away": 592,
+      "need_by": null
+    },
+    {
+      "sku": "PIPE-PVC-50",
+      "target": 805,
+      "walk_away": 863,
+      "need_by": null
+    },
+    {
+      "sku": "PIPE-SWR-110",
+      "target": 598,
+      "walk_away": 641,
+      "need_by": null
+    },
+    {
+      "sku": "PIPE-CPVC-20",
+      "target": 380,
+      "walk_away": 407,
+      "need_by": null
+    },
+    {
+      "sku": "PIPE-GI-25",
+      "target": 1475,
+      "walk_away": 1580,
+      "need_by": null
+    },
+    {
+      "sku": "FIT-ELBOW-PVC-20",
+      "target": 13.75,
+      "walk_away": 14.75,
+      "need_by": null
+    },
+    {
+      "sku": "FIT-ELBOW-PVC-25",
+      "target": 20.75,
+      "walk_away": 22.25,
+      "need_by": null
+    },
+    {
+      "sku": "FIT-TEE-PVC-25",
+      "target": 27.5,
+      "walk_away": 29.5,
+      "need_by": null
+    },
+    {
+      "sku": "FIT-BALLVALVE-PVC-20",
+      "target": 109,
+      "walk_away": 117,
+      "need_by": null
+    },
+    {
+      "sku": "FIT-BALLVALVE-PVC-25",
+      "target": 150,
+      "walk_away": 160,
+      "need_by": null
+    },
+    {
+      "sku": "FIT-SOLVENT-100ML",
+      "target": 83,
+      "walk_away": 89,
+      "need_by": null
+    },
+    {
+      "sku": "WIRE-CU-1SQ",
+      "target": 897,
+      "walk_away": 962,
+      "need_by": null
+    },
+    {
+      "sku": "WIRE-CU-1_5SQ",
+      "target": 1325,
+      "walk_away": 1420,
+      "need_by": null
+    },
+    {
+      "sku": "WIRE-CU-2_5SQ",
+      "target": 2245,
+      "walk_away": 2405,
+      "need_by": null
+    },
+    {
+      "sku": "WIRE-CU-4SQ",
+      "target": 3625,
+      "walk_away": 3885,
+      "need_by": null
+    },
+    {
+      "sku": "PAINT-EMULSION-INT-ECON",
+      "target": 136,
+      "walk_away": 146,
+      "need_by": null
+    },
+    {
+      "sku": "PAINT-EMULSION-EXT",
+      "target": 247,
+      "walk_away": 265,
+      "need_by": null
+    },
+    {
+      "sku": "PAINT-PRIMER-WALL",
+      "target": 106,
+      "walk_away": 113,
+      "need_by": null
+    },
+    {
+      "sku": "PAINT-PUTTY-20KG",
+      "target": 621,
+      "walk_away": 666,
+      "need_by": null
+    },
+    {
+      "sku": "PAINT-ENAMEL-1L",
+      "target": 414,
+      "walk_away": 444,
+      "need_by": null
+    },
+    {
+      "sku": "PLY-COMM-19",
+      "target": 1900,
+      "walk_away": 2035,
+      "need_by": null
+    },
+    {
+      "sku": "PLY-COMM-12",
+      "target": 1325,
+      "walk_away": 1420,
+      "need_by": null
+    },
+    {
+      "sku": "PLY-COMM-6",
+      "target": 897,
+      "walk_away": 962,
+      "need_by": null
+    },
+    {
+      "sku": "PLY-MARINE-19",
+      "target": 2645,
+      "walk_away": 2835,
+      "need_by": null
+    },
+    {
+      "sku": "PLY-SHUTTER-12",
+      "target": 1095,
+      "walk_away": 1170,
+      "need_by": null
+    },
+    {
+      "sku": "PLY-BLOCKBOARD-19",
+      "target": 1670,
+      "walk_away": 1790,
+      "need_by": null
+    },
+    {
+      "sku": "MS-ANGLE-40X40X5",
+      "target": 70,
+      "walk_away": 75,
+      "need_by": null
+    },
+    {
+      "sku": "MS-FLAT-25X5",
+      "target": 69,
+      "walk_away": 74,
+      "need_by": null
+    },
+    {
+      "sku": "MS-CHANNEL-100X50",
+      "target": 71,
+      "walk_away": 76,
+      "need_by": null
+    },
+    {
+      "sku": "MS-PLATE-5MM",
+      "target": 67,
+      "walk_away": 72,
+      "need_by": null
+    },
+    {
+      "sku": "NAIL-2IN",
+      "target": 90,
+      "walk_away": 96,
+      "need_by": null
+    },
+    {
+      "sku": "WELDROD-6013-3_15",
+      "target": 170,
+      "walk_away": 182,
+      "need_by": null
+    },
+    {
+      "sku": "SAND-PLASTER",
+      "target": 8525,
+      "walk_away": 9135,
+      "need_by": null
+    },
+    {
+      "sku": "AGG-GSB-40",
+      "target": 3785,
+      "walk_away": 4055,
+      "need_by": null
+    },
+    {
+      "sku": "FILL-MURUM",
+      "target": 2815,
+      "walk_away": 3020,
+      "need_by": null
+    },
+    {
+      "sku": "CEM-SHREE-PPC",
+      "target": 388,
+      "walk_away": 416,
+      "need_by": null
+    },
+    {
+      "sku": "CEM-BIRLA-PPC",
+      "target": 402,
+      "walk_away": 431,
+      "need_by": null
+    }
+  ],
+  "max_advance_pct": 30.0,
+  "min_history_orders_for_large": 2,
+  "name": "Kulkarni Constructions (fictional)",
+  "site_address": "Plot 14, Survey 52, Hadapsar Industrial Estate, Pune 411013"
+}

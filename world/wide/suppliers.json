@@ -1,0 +1,182 @@
+[
+  {
+    "city": "Pune (Hadapsar)",
+    "gstin": "27AAXFS4417M1Z7",
+    "lang": "hinglish",
+    "name": "Shree Ganesh Steel Traders",
+    "on_time_rate": 0.92,
+    "past_orders": 12,
+    "supplier_id": "S01"
+  },
+  {
+    "city": "Pimpri-Chinchwad",
+    "gstin": "27AAQPJ8821K1ZB",
+    "lang": "mr",
+    "name": "Jagdamba Iron & Steel",
+    "on_time_rate": 1.0,
+    "past_orders": 8,
+    "supplier_id": "S02"
+  },
+  {
+    "city": "Pune (Wanowrie)",
+    "gstin": "27ABCPP3390R1Z4",
+    "lang": "mr",
+    "name": "Patil Cement Agency",
+    "on_time_rate": 1.0,
+    "past_orders": 11,
+    "supplier_id": "S03"
+  },
+  {
+    "city": "Pune (Bhosari)",
+    "gstin": "27AFWPS6602D1ZN",
+    "lang": "hi",
+    "name": "Sharma Building Materials",
+    "on_time_rate": 1.0,
+    "past_orders": 7,
+    "supplier_id": "S04"
+  },
+  {
+    "city": "Pune (Katraj)",
+    "gstin": "27AAHFM1054L1Z2",
+    "lang": "hinglish",
+    "name": "Mahalaxmi Traders",
+    "on_time_rate": null,
+    "past_orders": 0,
+    "supplier_id": "S05"
+  },
+  {
+    "city": "Mumbai (Vashi)",
+    "gstin": "27AAACB7716Q1ZX",
+    "lang": "en",
+    "name": "Bharat Steel Corporation",
+    "on_time_rate": 1.0,
+    "past_orders": 3,
+    "supplier_id": "S06"
+  },
+  {
+    "city": "Pune (Phursungi)",
+    "gstin": "27AEJPK2288G1Z9",
+    "lang": "mr",
+    "name": "Kale Aggregates & Sand",
+    "on_time_rate": 1.0,
+    "past_orders": 6,
+    "supplier_id": "S07"
+  },
+  {
+    "city": "Pune (Hadapsar)",
+    "gstin": "27AAMFO9935B1ZC",
+    "lang": "hinglish",
+    "name": "Om Sai Hardware & Wire",
+    "on_time_rate": 0.75,
+    "past_orders": 4,
+    "supplier_id": "S08"
+  },
+  {
+    "city": "Pune (Chakan)",
+    "gstin": "27AAJPV4043H1Z6",
+    "lang": "hi",
+    "name": "Verma Steel Link",
+    "on_time_rate": null,
+    "past_orders": 0,
+    "supplier_id": "S09"
+  },
+  {
+    "city": "Navi Mumbai (Turbhe)",
+    "gstin": "27ABEFR5509C1ZP",
+    "lang": "en",
+    "name": "Raj Infra Supplies",
+    "on_time_rate": null,
+    "past_orders": 0,
+    "supplier_id": "S10"
+  },
+  {
+    "city": "Pune (Wagholi)",
+    "gstin": "27AAGFS2210N1Z8",
+    "lang": "mr",
+    "name": "Sai Brick & Block Works",
+    "on_time_rate": 1.0,
+    "past_orders": 9,
+    "supplier_id": "S11"
+  },
+  {
+    "city": "Pune (Camp)",
+    "gstin": "27AAEPG5531J1ZK",
+    "lang": "hi",
+    "name": "Gupta Tiles & Sanitary",
+    "on_time_rate": 1.0,
+    "past_orders": 7,
+    "supplier_id": "S12"
+  },
+  {
+    "city": "Pune (Bhosari)",
+    "gstin": "27AAKFP8844L1Z3",
+    "lang": "hinglish",
+    "name": "Pune Pipe & Fittings Centre",
+    "on_time_rate": 1.0,
+    "past_orders": 10,
+    "supplier_id": "S13"
+  },
+  {
+    "city": "Pune (Hadapsar)",
+    "gstin": "27AAMFS1198R1ZD",
+    "lang": "mr",
+    "name": "Shree Electricals",
+    "on_time_rate": 0.83,
+    "past_orders": 6,
+    "supplier_id": "S14"
+  },
+  {
+    "city": "Pune (Wanowrie)",
+    "gstin": "27AAHPD7752B1Z5",
+    "lang": "hinglish",
+    "name": "Deccan Paints & Hardware",
+    "on_time_rate": 1.0,
+    "past_orders": 8,
+    "supplier_id": "S15"
+  },
+  {
+    "city": "Pune (Market Yard)",
+    "gstin": "27AAKCM3306Q1ZT",
+    "lang": "en",
+    "name": "Maharashtra Ply & Timber",
+    "on_time_rate": 1.0,
+    "past_orders": 5,
+    "supplier_id": "S16"
+  },
+  {
+    "city": "Pimpri-Chinchwad",
+    "gstin": "27AFYPB6620H1Z2",
+    "lang": "mr",
+    "name": "Bhosale Steel Sections",
+    "on_time_rate": 0.86,
+    "past_orders": 7,
+    "supplier_id": "S17"
+  },
+  {
+    "city": "Pune (Hinjewadi)",
+    "gstin": "27AAJPN9917F1ZY",
+    "lang": "hi",
+    "name": "Natraj Aggregates & Fill",
+    "on_time_rate": 1.0,
+    "past_orders": 4,
+    "supplier_id": "S18"
+  },
+  {
+    "city": "Pune (Baner)",
+    "gstin": "27AACFA4408M1ZW",
+    "lang": "en",
+    "name": "Apex Building Supplies",
+    "on_time_rate": null,
+    "past_orders": 0,
+    "supplier_id": "S19"
+  },
+  {
+    "city": "Pune (Katraj)",
+    "gstin": "27AAWPR2285K1ZH",
+    "lang": "hinglish",
+    "name": "Ratan Cement Depot",
+    "on_time_rate": 1.0,
+    "past_orders": 5,
+    "supplier_id": "S20"
+  }
+]

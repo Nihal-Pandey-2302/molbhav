@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 from molbhav.contracts import Buyer, Item, Supplier, from_json
@@ -10,12 +11,18 @@ from molbhav.contracts import Buyer, Item, Supplier, from_json
 WORLD = Path(__file__).resolve().parents[3] / "world"
 
 
+def world_dir() -> Path:
+    """world/ (the measured base world, default) or world/wide/ when MOLBHAV_WORLD=wide: the same
+    ids and rows plus the wider catalogue, suppliers and history (build_wide.py)."""
+    return WORLD / "wide" if os.environ.get("MOLBHAV_WORLD") == "wide" else WORLD
+
+
 def _j(name: str):
-    return json.loads((WORLD / name).read_text())
+    return json.loads((world_dir() / name).read_text())
 
 
 def load_buyer() -> Buyer:
-    return from_json(Buyer, (WORLD / "buyer.json").read_text())
+    return from_json(Buyer, (world_dir() / "buyer.json").read_text())
 
 
 def load_catalogue() -> list[Item]:

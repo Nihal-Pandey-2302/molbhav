@@ -1,0 +1,425 @@
+{
+  "TMT-6-FE500D": {
+    "mid_ex_gst": 60500,
+    "unit": "tonne",
+    "source": "S1",
+    "_kg_per_rod": 2.664
+  },
+  "TMT-8-FE500D": {
+    "mid_ex_gst": 58800,
+    "unit": "tonne",
+    "source": "S1",
+    "_kg_per_rod": 4.74
+  },
+  "TMT-10-FE500D": {
+    "mid_ex_gst": 56900,
+    "unit": "tonne",
+    "source": "S1",
+    "_kg_per_rod": 7.404
+  },
+  "TMT-12-FE500D": {
+    "mid_ex_gst": 55800,
+    "unit": "tonne",
+    "source": "S1",
+    "_kg_per_rod": 10.656
+  },
+  "TMT-16-FE500D": {
+    "mid_ex_gst": 55000,
+    "unit": "tonne",
+    "source": "S1",
+    "_kg_per_rod": 18.936
+  },
+  "TMT-20-FE500D": {
+    "mid_ex_gst": 54800,
+    "unit": "tonne",
+    "source": "S1",
+    "_kg_per_rod": 29.592
+  },
+  "TMT-25-FE500D": {
+    "mid_ex_gst": 55400,
+    "unit": "tonne",
+    "source": "S1",
+    "_kg_per_rod": 46.236
+  },
+  "TMT-32-FE500D": {
+    "mid_ex_gst": 56600,
+    "unit": "tonne",
+    "source": "S1",
+    "_kg_per_rod": 75.756
+  },
+  "TMT-12-FE550D": {
+    "mid_ex_gst": 57600,
+    "unit": "tonne",
+    "source": "A1",
+    "_kg_per_rod": 10.656
+  },
+  "TMT-16-FE550D": {
+    "mid_ex_gst": 56800,
+    "unit": "tonne",
+    "source": "A1",
+    "_kg_per_rod": 18.936
+  },
+  "TMT-20-FE550D": {
+    "mid_ex_gst": 56600,
+    "unit": "tonne",
+    "source": "A1",
+    "_kg_per_rod": 29.592
+  },
+  "TMT-12-FE500": {
+    "mid_ex_gst": 55200,
+    "unit": "tonne",
+    "source": "A1",
+    "_kg_per_rod": 10.656
+  },
+  "CEM-ULTRATECH-PPC": {
+    "mid_ex_gst": 359.32,
+    "unit": "bag",
+    "source": "S3"
+  },
+  "CEM-ULTRATECH-OPC53": {
+    "mid_ex_gst": 400.85,
+    "unit": "bag",
+    "source": "S3"
+  },
+  "CEM-ACC-PPC": {
+    "mid_ex_gst": 355.93,
+    "unit": "bag",
+    "source": "S3"
+  },
+  "CEM-AMBUJA-PPC": {
+    "mid_ex_gst": 351.69,
+    "unit": "bag",
+    "source": "A2"
+  },
+  "CEM-AMBUJA-OPC53": {
+    "mid_ex_gst": 400.85,
+    "unit": "bag",
+    "source": "S3"
+  },
+  "CEM-DALMIA-PPC": {
+    "mid_ex_gst": 347.46,
+    "unit": "bag",
+    "source": "A2"
+  },
+  "CEM-JKLAKSHMI-PPC": {
+    "mid_ex_gst": 343.22,
+    "unit": "bag",
+    "source": "A2"
+  },
+  "WIRE-BIND-18G": {
+    "mid_ex_gst": 63,
+    "unit": "kg",
+    "source": "S4"
+  },
+  "WIRE-BIND-21G": {
+    "mid_ex_gst": 66,
+    "unit": "kg",
+    "source": "A2"
+  },
+  "AGG-10MM": {
+    "mid_ex_gst": 6090.0,
+    "unit": "brass",
+    "source": "A2",
+    "_per_tonne": 1450,
+    "_tonne_per_brass": 4.2
+  },
+  "AGG-20MM": {
+    "mid_ex_gst": 5829.6,
+    "unit": "brass",
+    "source": "S4",
+    "_per_tonne": 1388,
+    "_tonne_per_brass": 4.2
+  },
+  "AGG-40MM": {
+    "mid_ex_gst": 5586.0,
+    "unit": "brass",
+    "source": "A2",
+    "_per_tonne": 1330,
+    "_tonne_per_brass": 4.2
+  },
+  "SAND-MSAND": {
+    "mid_ex_gst": 9450.0,
+    "unit": "brass",
+    "source": "S4",
+    "_per_tonne": 2100,
+    "_tonne_per_brass": 4.5
+  },
+  "SAND-RIVER": {
+    "mid_ex_gst": 14175.0,
+    "unit": "brass",
+    "source": "S4",
+    "_per_tonne": 3150,
+    "_tonne_per_brass": 4.5
+  },
+  "BLOCK-AAC-100": {
+    "mid_ex_gst": 52,
+    "unit": "piece",
+    "source": "A2"
+  },
+  "BLOCK-AAC-150": {
+    "mid_ex_gst": 76,
+    "unit": "piece",
+    "source": "A2"
+  },
+  "COVER-25": {
+    "mid_ex_gst": 4.5,
+    "unit": "piece",
+    "source": "A2"
+  },
+  "BRICK-RED-9X4X3": {
+    "mid_ex_gst": 9.0,
+    "unit": "piece",
+    "source": "S"
+  },
+  "BRICK-FLYASH-9X4X3": {
+    "mid_ex_gst": 6.2,
+    "unit": "piece",
+    "source": "S"
+  },
+  "BLOCK-HOLLOW-4": {
+    "mid_ex_gst": 31.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "BLOCK-HOLLOW-6": {
+    "mid_ex_gst": 41.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "BLOCK-HOLLOW-8": {
+    "mid_ex_gst": 54.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "TILE-VIT-600X600": {
+    "mid_ex_gst": 165.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "TILE-VIT-600X1200": {
+    "mid_ex_gst": 410.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "TILE-CER-FLOOR-300X300": {
+    "mid_ex_gst": 24.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "TILE-CER-WALL-300X450": {
+    "mid_ex_gst": 31.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "TILE-ADHESIVE-20KG": {
+    "mid_ex_gst": 305.0,
+    "unit": "bag",
+    "source": "A"
+  },
+  "PIPE-PVC-20": {
+    "mid_ex_gst": 140.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "PIPE-PVC-25": {
+    "mid_ex_gst": 210.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "PIPE-PVC-32": {
+    "mid_ex_gst": 320.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "PIPE-PVC-40": {
+    "mid_ex_gst": 480.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "PIPE-PVC-50": {
+    "mid_ex_gst": 700.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "PIPE-SWR-110": {
+    "mid_ex_gst": 520.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "PIPE-CPVC-20": {
+    "mid_ex_gst": 330.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "PIPE-GI-25": {
+    "mid_ex_gst": 1280.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "FIT-ELBOW-PVC-20": {
+    "mid_ex_gst": 12.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "FIT-ELBOW-PVC-25": {
+    "mid_ex_gst": 18.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "FIT-TEE-PVC-25": {
+    "mid_ex_gst": 24.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "FIT-BALLVALVE-PVC-20": {
+    "mid_ex_gst": 95.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "FIT-BALLVALVE-PVC-25": {
+    "mid_ex_gst": 130.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "FIT-SOLVENT-100ML": {
+    "mid_ex_gst": 72.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "WIRE-CU-1SQ": {
+    "mid_ex_gst": 780.0,
+    "unit": "bundle",
+    "source": "A"
+  },
+  "WIRE-CU-1_5SQ": {
+    "mid_ex_gst": 1150.0,
+    "unit": "bundle",
+    "source": "S"
+  },
+  "WIRE-CU-2_5SQ": {
+    "mid_ex_gst": 1950.0,
+    "unit": "bundle",
+    "source": "A"
+  },
+  "WIRE-CU-4SQ": {
+    "mid_ex_gst": 3150.0,
+    "unit": "bundle",
+    "source": "A"
+  },
+  "PAINT-EMULSION-INT-ECON": {
+    "mid_ex_gst": 118.0,
+    "unit": "litre",
+    "source": "S"
+  },
+  "PAINT-EMULSION-EXT": {
+    "mid_ex_gst": 215.0,
+    "unit": "litre",
+    "source": "A"
+  },
+  "PAINT-PRIMER-WALL": {
+    "mid_ex_gst": 92.0,
+    "unit": "litre",
+    "source": "A"
+  },
+  "PAINT-PUTTY-20KG": {
+    "mid_ex_gst": 540.0,
+    "unit": "bag",
+    "source": "A"
+  },
+  "PAINT-ENAMEL-1L": {
+    "mid_ex_gst": 360.0,
+    "unit": "litre",
+    "source": "A"
+  },
+  "PLY-COMM-19": {
+    "mid_ex_gst": 1650.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "PLY-COMM-12": {
+    "mid_ex_gst": 1150.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "PLY-COMM-6": {
+    "mid_ex_gst": 780.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "PLY-MARINE-19": {
+    "mid_ex_gst": 2300.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "PLY-SHUTTER-12": {
+    "mid_ex_gst": 950.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "PLY-BLOCKBOARD-19": {
+    "mid_ex_gst": 1450.0,
+    "unit": "piece",
+    "source": "A"
+  },
+  "MS-ANGLE-40X40X5": {
+    "mid_ex_gst": 61.0,
+    "unit": "kg",
+    "source": "A"
+  },
+  "MS-FLAT-25X5": {
+    "mid_ex_gst": 60.0,
+    "unit": "kg",
+    "source": "A"
+  },
+  "MS-CHANNEL-100X50": {
+    "mid_ex_gst": 62.0,
+    "unit": "kg",
+    "source": "A"
+  },
+  "MS-PLATE-5MM": {
+    "mid_ex_gst": 58.0,
+    "unit": "kg",
+    "source": "A"
+  },
+  "NAIL-2IN": {
+    "mid_ex_gst": 78.0,
+    "unit": "kg",
+    "source": "A"
+  },
+  "WELDROD-6013-3_15": {
+    "mid_ex_gst": 148.0,
+    "unit": "kg",
+    "source": "A"
+  },
+  "SAND-PLASTER": {
+    "mid_ex_gst": 8325.0,
+    "unit": "brass",
+    "source": "A",
+    "_per_tonne": 1850.0,
+    "_tonne_per_brass": 4.5
+  },
+  "AGG-GSB-40": {
+    "mid_ex_gst": 3696.0,
+    "unit": "brass",
+    "source": "A",
+    "_per_tonne": 880.0,
+    "_tonne_per_brass": 4.2
+  },
+  "FILL-MURUM": {
+    "mid_ex_gst": 2752.0,
+    "unit": "brass",
+    "source": "A",
+    "_per_tonne": 640.0,
+    "_tonne_per_brass": 4.3
+  },
+  "CEM-SHREE-PPC": {
+    "mid_ex_gst": 337.29,
+    "unit": "bag",
+    "source": "A"
+  },
+  "CEM-BIRLA-PPC": {
+    "mid_ex_gst": 349.15,
+    "unit": "bag",
+    "source": "A"
+  }
+}

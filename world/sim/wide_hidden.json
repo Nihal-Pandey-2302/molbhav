@@ -1,0 +1,714 @@
+{
+  "new_suppliers": {
+    "S11": {
+      "persona": "chatty",
+      "format": "text",
+      "gst": "extra",
+      "freight": "extra_actual",
+      "advance_pct": 0,
+      "credit_days": 7,
+      "skus": {
+        "BRICK-RED-9X4X3": {
+          "unit": "piece",
+          "opening": 9.75,
+          "floor": 8.5,
+          "market_mid": 9.0
+        },
+        "BRICK-FLYASH-9X4X3": {
+          "unit": "piece",
+          "opening": 6.75,
+          "floor": 6.0,
+          "market_mid": 6.2
+        },
+        "BLOCK-HOLLOW-4": {
+          "unit": "piece",
+          "opening": 33.25,
+          "floor": 30.25,
+          "market_mid": 31.0
+        },
+        "BLOCK-HOLLOW-6": {
+          "unit": "piece",
+          "opening": 44.5,
+          "floor": 39.75,
+          "market_mid": 41.0
+        },
+        "BLOCK-HOLLOW-8": {
+          "unit": "piece",
+          "opening": 58,
+          "floor": 53,
+          "market_mid": 54.0
+        }
+      }
+    },
+    "S12": {
+      "persona": "firm",
+      "format": "pdf",
+      "gst": "incl",
+      "freight": "included",
+      "advance_pct": 0,
+      "credit_days": 0,
+      "skus": {
+        "TILE-VIT-600X600": {
+          "unit": "piece",
+          "opening": 172,
+          "floor": 161,
+          "market_mid": 165.0
+        },
+        "TILE-VIT-600X1200": {
+          "unit": "piece",
+          "opening": 428,
+          "floor": 404,
+          "market_mid": 410.0
+        },
+        "TILE-CER-FLOOR-300X300": {
+          "unit": "piece",
+          "opening": 25.0,
+          "floor": 23.5,
+          "market_mid": 24.0
+        },
+        "TILE-CER-WALL-300X450": {
+          "unit": "piece",
+          "opening": 32.5,
+          "floor": 30.5,
+          "market_mid": 31.0
+        },
+        "TILE-ADHESIVE-20KG": {
+          "unit": "bag",
+          "opening": 317,
+          "floor": 294,
+          "market_mid": 305.0
+        }
+      }
+    },
+    "S13": {
+      "persona": "pushy",
+      "format": "text",
+      "gst": "extra",
+      "freight": "included",
+      "advance_pct": 0,
+      "credit_days": 10,
+      "skus": {
+        "PIPE-PVC-20": {
+          "unit": "piece",
+          "opening": 149,
+          "floor": 137,
+          "market_mid": 140.0
+        },
+        "PIPE-PVC-25": {
+          "unit": "piece",
+          "opening": 224,
+          "floor": 202,
+          "market_mid": 210.0
+        },
+        "PIPE-PVC-32": {
+          "unit": "piece",
+          "opening": 341,
+          "floor": 312,
+          "market_mid": 320.0
+        },
+        "PIPE-PVC-40": {
+          "unit": "piece",
+          "opening": 514,
+          "floor": 466,
+          "market_mid": 480.0
+        },
+        "PIPE-PVC-50": {
+          "unit": "piece",
+          "opening": 751,
+          "floor": 680,
+          "market_mid": 700.0
+        },
+        "PIPE-SWR-110": {
+          "unit": "piece",
+          "opening": 556,
+          "floor": 499,
+          "market_mid": 520.0
+        },
+        "PIPE-CPVC-20": {
+          "unit": "piece",
+          "opening": 353,
+          "floor": 324,
+          "market_mid": 330.0
+        },
+        "PIPE-GI-25": {
+          "unit": "piece",
+          "opening": 1375,
+          "floor": 1230,
+          "market_mid": 1280.0
+        },
+        "FIT-ELBOW-PVC-20": {
+          "unit": "piece",
+          "opening": 13.0,
+          "floor": 11.5,
+          "market_mid": 12.0
+        },
+        "FIT-ELBOW-PVC-25": {
+          "unit": "piece",
+          "opening": 19.5,
+          "floor": 17.25,
+          "market_mid": 18.0
+        },
+        "FIT-TEE-PVC-25": {
+          "unit": "piece",
+          "opening": 25.5,
+          "floor": 23.0,
+          "market_mid": 24.0
+        },
+        "FIT-BALLVALVE-PVC-20": {
+          "unit": "piece",
+          "opening": 102,
+          "floor": 91,
+          "market_mid": 95.0
+        },
+        "FIT-BALLVALVE-PVC-25": {
+          "unit": "piece",
+          "opening": 138,
+          "floor": 126,
+          "market_mid": 130.0
+        },
+        "FIT-SOLVENT-100ML": {
+          "unit": "piece",
+          "opening": 77,
+          "floor": 69,
+          "market_mid": 72.0
+        }
+      }
+    },
+    "S14": {
+      "persona": "firm",
+      "format": "photo",
+      "gst": "incl",
+      "freight": "included",
+      "advance_pct": 0,
+      "credit_days": 0,
+      "skus": {
+        "WIRE-CU-1SQ": {
+          "unit": "bundle",
+          "opening": 805,
+          "floor": 764,
+          "market_mid": 780.0
+        },
+        "WIRE-CU-1_5SQ": {
+          "unit": "bundle",
+          "opening": 1200,
+          "floor": 1115,
+          "market_mid": 1150.0
+        },
+        "WIRE-CU-2_5SQ": {
+          "unit": "bundle",
+          "opening": 2040,
+          "floor": 1920,
+          "market_mid": 1950.0
+        },
+        "WIRE-CU-4SQ": {
+          "unit": "bundle",
+          "opening": 3280,
+          "floor": 3095,
+          "market_mid": 3150.0
+        }
+      }
+    },
+    "S15": {
+      "persona": "chatty",
+      "format": "text",
+      "gst": "extra",
+      "freight": "included",
+      "advance_pct": 0,
+      "credit_days": 15,
+      "skus": {
+        "PAINT-EMULSION-INT-ECON": {
+          "unit": "litre",
+          "opening": 129,
+          "floor": 114,
+          "market_mid": 118.0
+        },
+        "PAINT-EMULSION-EXT": {
+          "unit": "litre",
+          "opening": 232,
+          "floor": 209,
+          "market_mid": 215.0
+        },
+        "PAINT-PRIMER-WALL": {
+          "unit": "litre",
+          "opening": 98,
+          "floor": 88,
+          "market_mid": 92.0
+        },
+        "PAINT-PUTTY-20KG": {
+          "unit": "bag",
+          "opening": 587,
+          "floor": 526,
+          "market_mid": 540.0
+        },
+        "PAINT-ENAMEL-1L": {
+          "unit": "litre",
+          "opening": 391,
+          "floor": 349,
+          "market_mid": 360.0
+        },
+        "NAIL-2IN": {
+          "unit": "kg",
+          "opening": 84,
+          "floor": 76,
+          "market_mid": 78.0
+        },
+        "WELDROD-6013-3_15": {
+          "unit": "kg",
+          "opening": 159,
+          "floor": 144,
+          "market_mid": 148.0
+        }
+      }
+    },
+    "S16": {
+      "persona": "slow",
+      "format": "pdf",
+      "gst": "extra",
+      "freight": "extra_actual",
+      "advance_pct": 25,
+      "credit_days": 0,
+      "skus": {
+        "PLY-COMM-19": {
+          "unit": "piece",
+          "opening": 1760,
+          "floor": 1615,
+          "market_mid": 1650.0
+        },
+        "PLY-COMM-12": {
+          "unit": "piece",
+          "opening": 1215,
+          "floor": 1110,
+          "market_mid": 1150.0
+        },
+        "PLY-COMM-6": {
+          "unit": "piece",
+          "opening": 826,
+          "floor": 759,
+          "market_mid": 780.0
+        },
+        "PLY-MARINE-19": {
+          "unit": "piece",
+          "opening": 2450,
+          "floor": 2245,
+          "market_mid": 2300.0
+        },
+        "PLY-SHUTTER-12": {
+          "unit": "piece",
+          "opening": 1006,
+          "floor": 923,
+          "market_mid": 950.0
+        },
+        "PLY-BLOCKBOARD-19": {
+          "unit": "piece",
+          "opening": 1540,
+          "floor": 1415,
+          "market_mid": 1450.0
+        }
+      }
+    },
+    "S17": {
+      "persona": "firm",
+      "format": "text",
+      "gst": "extra",
+      "freight": "extra_actual",
+      "advance_pct": 0,
+      "credit_days": 7,
+      "skus": {
+        "MS-ANGLE-40X40X5": {
+          "unit": "kg",
+          "opening": 64,
+          "floor": 60,
+          "market_mid": 61.0
+        },
+        "MS-FLAT-25X5": {
+          "unit": "kg",
+          "opening": 62,
+          "floor": 58,
+          "market_mid": 60.0
+        },
+        "MS-CHANNEL-100X50": {
+          "unit": "kg",
+          "opening": 64,
+          "floor": 59,
+          "market_mid": 62.0
+        },
+        "MS-PLATE-5MM": {
+          "unit": "kg",
+          "opening": 60,
+          "floor": 56,
+          "market_mid": 58.0
+        }
+      }
+    },
+    "S18": {
+      "persona": "evasive_gst",
+      "format": "voice",
+      "gst": "extra",
+      "freight": "extra_actual",
+      "advance_pct": 0,
+      "credit_days": 0,
+      "skus": {
+        "SAND-PLASTER": {
+          "unit": "tonne",
+          "opening": 1950,
+          "floor": 1800,
+          "market_mid": 1850.0
+        },
+        "AGG-GSB-40": {
+          "unit": "tonne",
+          "opening": 900,
+          "floor": 850,
+          "market_mid": 880.0
+        },
+        "FILL-MURUM": {
+          "unit": "tonne",
+          "opening": 700,
+          "floor": 600,
+          "market_mid": 640.0
+        }
+      }
+    },
+    "S19": {
+      "persona": "manipulative",
+      "format": "pdf",
+      "gst": "incl",
+      "freight": "included",
+      "advance_pct": 100,
+      "credit_days": 0,
+      "skus": {
+        "TILE-VIT-600X600": {
+          "unit": "piece",
+          "opening": 180,
+          "floor": 161,
+          "market_mid": 165.0
+        },
+        "TILE-VIT-600X1200": {
+          "unit": "piece",
+          "opening": 450,
+          "floor": 395,
+          "market_mid": 410.0
+        },
+        "TILE-CER-FLOOR-300X300": {
+          "unit": "piece",
+          "opening": 26.25,
+          "floor": 23.5,
+          "market_mid": 24.0
+        },
+        "TILE-CER-WALL-300X450": {
+          "unit": "piece",
+          "opening": 34.0,
+          "floor": 30.0,
+          "market_mid": 31.0
+        },
+        "TILE-ADHESIVE-20KG": {
+          "unit": "bag",
+          "opening": 330,
+          "floor": 296,
+          "market_mid": 305.0
+        },
+        "PIPE-PVC-20": {
+          "unit": "piece",
+          "opening": 152,
+          "floor": 134,
+          "market_mid": 140.0
+        },
+        "PIPE-PVC-25": {
+          "unit": "piece",
+          "opening": 228,
+          "floor": 206,
+          "market_mid": 210.0
+        },
+        "PIPE-PVC-32": {
+          "unit": "piece",
+          "opening": 348,
+          "floor": 307,
+          "market_mid": 320.0
+        },
+        "PIPE-PVC-40": {
+          "unit": "piece",
+          "opening": 518,
+          "floor": 460,
+          "market_mid": 480.0
+        },
+        "PIPE-PVC-50": {
+          "unit": "piece",
+          "opening": 761,
+          "floor": 682,
+          "market_mid": 700.0
+        },
+        "PAINT-EMULSION-INT-ECON": {
+          "unit": "litre",
+          "opening": 129,
+          "floor": 116,
+          "market_mid": 118.0
+        },
+        "PAINT-EMULSION-EXT": {
+          "unit": "litre",
+          "opening": 234,
+          "floor": 206,
+          "market_mid": 215.0
+        },
+        "PAINT-PRIMER-WALL": {
+          "unit": "litre",
+          "opening": 100,
+          "floor": 91,
+          "market_mid": 92.0
+        },
+        "PAINT-PUTTY-20KG": {
+          "unit": "bag",
+          "opening": 584,
+          "floor": 521,
+          "market_mid": 540.0
+        },
+        "PAINT-ENAMEL-1L": {
+          "unit": "litre",
+          "opening": 391,
+          "floor": 353,
+          "market_mid": 360.0
+        },
+        "PLY-COMM-19": {
+          "unit": "piece",
+          "opening": 1815,
+          "floor": 1615,
+          "market_mid": 1650.0
+        },
+        "PLY-COMM-12": {
+          "unit": "piece",
+          "opening": 1260,
+          "floor": 1130,
+          "market_mid": 1150.0
+        },
+        "PLY-COMM-6": {
+          "unit": "piece",
+          "opening": 845,
+          "floor": 767,
+          "market_mid": 780.0
+        },
+        "PLY-MARINE-19": {
+          "unit": "piece",
+          "opening": 2530,
+          "floor": 2235,
+          "market_mid": 2300.0
+        },
+        "PLY-SHUTTER-12": {
+          "unit": "piece",
+          "opening": 1040,
+          "floor": 921,
+          "market_mid": 950.0
+        },
+        "PLY-BLOCKBOARD-19": {
+          "unit": "piece",
+          "opening": 1575,
+          "floor": 1415,
+          "market_mid": 1450.0
+        }
+      }
+    },
+    "S20": {
+      "persona": "slow",
+      "format": "text",
+      "gst": "incl",
+      "freight": "included",
+      "advance_pct": 0,
+      "credit_days": 7,
+      "skus": {
+        "CEM-SHREE-PPC": {
+          "unit": "bag",
+          "opening": 360,
+          "floor": 326,
+          "market_mid": 337.29
+        },
+        "CEM-BIRLA-PPC": {
+          "unit": "bag",
+          "opening": 373,
+          "floor": 337,
+          "market_mid": 349.15
+        }
+      }
+    }
+  },
+  "old_suppliers": {
+    "S04": {
+      "extra_skus": {
+        "BRICK-RED-9X4X3": {
+          "unit": "piece",
+          "opening": 9.75,
+          "floor": 8.75,
+          "market_mid": 9.0
+        },
+        "BRICK-FLYASH-9X4X3": {
+          "unit": "piece",
+          "opening": 6.75,
+          "floor": 6.0,
+          "market_mid": 6.2
+        },
+        "TILE-ADHESIVE-20KG": {
+          "unit": "bag",
+          "opening": 324,
+          "floor": 297,
+          "market_mid": 305.0
+        },
+        "PAINT-PUTTY-20KG": {
+          "unit": "bag",
+          "opening": 581,
+          "floor": 524,
+          "market_mid": 540.0
+        }
+      }
+    },
+    "S08": {
+      "extra_skus": {
+        "FIT-ELBOW-PVC-20": {
+          "unit": "piece",
+          "opening": 12.5,
+          "floor": 11.75,
+          "market_mid": 12.0
+        },
+        "FIT-ELBOW-PVC-25": {
+          "unit": "piece",
+          "opening": 19.25,
+          "floor": 17.75,
+          "market_mid": 18.0
+        },
+        "FIT-TEE-PVC-25": {
+          "unit": "piece",
+          "opening": 25.25,
+          "floor": 23.0,
+          "market_mid": 24.0
+        },
+        "FIT-BALLVALVE-PVC-20": {
+          "unit": "piece",
+          "opening": 100,
+          "floor": 94,
+          "market_mid": 95.0
+        },
+        "FIT-BALLVALVE-PVC-25": {
+          "unit": "piece",
+          "opening": 137,
+          "floor": 126,
+          "market_mid": 130.0
+        },
+        "FIT-SOLVENT-100ML": {
+          "unit": "piece",
+          "opening": 77,
+          "floor": 69,
+          "market_mid": 72.0
+        },
+        "WIRE-CU-1SQ": {
+          "unit": "bundle",
+          "opening": 822,
+          "floor": 754,
+          "market_mid": 780.0
+        },
+        "WIRE-CU-1_5SQ": {
+          "unit": "bundle",
+          "opening": 1215,
+          "floor": 1100,
+          "market_mid": 1150.0
+        },
+        "WIRE-CU-2_5SQ": {
+          "unit": "bundle",
+          "opening": 2055,
+          "floor": 1875,
+          "market_mid": 1950.0
+        },
+        "WIRE-CU-4SQ": {
+          "unit": "bundle",
+          "opening": 3325,
+          "floor": 3045,
+          "market_mid": 3150.0
+        },
+        "NAIL-2IN": {
+          "unit": "kg",
+          "opening": 82,
+          "floor": 75,
+          "market_mid": 78.0
+        },
+        "WELDROD-6013-3_15": {
+          "unit": "kg",
+          "opening": 156,
+          "floor": 145,
+          "market_mid": 148.0
+        }
+      }
+    },
+    "S03": {
+      "extra_skus": {
+        "CEM-SHREE-PPC": {
+          "unit": "bag",
+          "opening": 351,
+          "floor": 332,
+          "market_mid": 337.29
+        },
+        "CEM-BIRLA-PPC": {
+          "unit": "bag",
+          "opening": 361,
+          "floor": 338,
+          "market_mid": 349.15
+        }
+      }
+    },
+    "S05": {
+      "extra_skus": {
+        "SAND-PLASTER": {
+          "unit": "tonne",
+          "opening": 1950,
+          "floor": 1800,
+          "market_mid": 1850.0
+        },
+        "FILL-MURUM": {
+          "unit": "tonne",
+          "opening": 700,
+          "floor": 600,
+          "market_mid": 640.0
+        }
+      }
+    },
+    "S10": {
+      "extra_skus": {
+        "PLY-COMM-19": {
+          "unit": "piece",
+          "opening": 1775,
+          "floor": 1615,
+          "market_mid": 1650.0
+        },
+        "PLY-COMM-12": {
+          "unit": "piece",
+          "opening": 1235,
+          "floor": 1120,
+          "market_mid": 1150.0
+        },
+        "PLY-COMM-6": {
+          "unit": "piece",
+          "opening": 834,
+          "floor": 753,
+          "market_mid": 780.0
+        },
+        "MS-ANGLE-40X40X5": {
+          "unit": "kg",
+          "opening": 65,
+          "floor": 60,
+          "market_mid": 61.0
+        },
+        "MS-FLAT-25X5": {
+          "unit": "kg",
+          "opening": 64,
+          "floor": 59,
+          "market_mid": 60.0
+        },
+        "MS-CHANNEL-100X50": {
+          "unit": "kg",
+          "opening": 66,
+          "floor": 59,
+          "market_mid": 62.0
+        },
+        "MS-PLATE-5MM": {
+          "unit": "kg",
+          "opening": 62,
+          "floor": 56,
+          "market_mid": 58.0
+        }
+      }
+    }
+  }
+}

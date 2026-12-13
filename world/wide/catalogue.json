@@ -1,0 +1,1749 @@
+[
+  {
+    "sku": "TMT-6-FE500D",
+    "name": "TMT bar 6 mm Fe500D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe500D",
+    "aliases": [
+      "6 sutta saria",
+      "6 number saria",
+      "6mm saria",
+      "saria 6",
+      "6 mm TMT Fe500D",
+      "TMT 6",
+      "6 no rod",
+      "6mm bar",
+      "6 ka saria",
+      "6 mm sariya",
+      "छह एमएम सरिया",
+      "सहा एमएम सरिया",
+      "सहा एमएम सळई",
+      "6 एमएम सरिया",
+      "६ एमएम सळई",
+      "6mm TMT bar Fe500D",
+      "Fe500D 6mm",
+      "6 mm Fe500D",
+      "6mm Fe 500D TMT",
+      "6 MM Fe500D rebar"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.002664
+    }
+  },
+  {
+    "sku": "TMT-8-FE500D",
+    "name": "TMT bar 8 mm Fe500D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe500D",
+    "aliases": [
+      "8 sutta saria",
+      "8 number saria",
+      "8mm saria",
+      "saria 8",
+      "8 mm TMT Fe500D",
+      "TMT 8",
+      "8 no rod",
+      "8mm bar",
+      "8 ka saria",
+      "8 mm sariya",
+      "आठ एमएम सरिया",
+      "आठ एमएम सरिया",
+      "आठ एमएम सळई",
+      "8 एमएम सरिया",
+      "८ एमएम सळई",
+      "8mm TMT bar Fe500D",
+      "Fe500D 8mm",
+      "8 mm Fe500D",
+      "8mm Fe 500D TMT",
+      "8 MM Fe500D rebar"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.00474
+    }
+  },
+  {
+    "sku": "TMT-10-FE500D",
+    "name": "TMT bar 10 mm Fe500D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe500D",
+    "aliases": [
+      "10 sutta saria",
+      "10 number saria",
+      "10mm saria",
+      "saria 10",
+      "10 mm TMT Fe500D",
+      "TMT 10",
+      "10 no rod",
+      "10mm bar",
+      "10 ka saria",
+      "10 mm sariya",
+      "दस एमएम सरिया",
+      "दहा एमएम सरिया",
+      "दहा एमएम सळई",
+      "10 एमएम सरिया",
+      "१० एमएम सळई",
+      "10mm TMT bar Fe500D",
+      "Fe500D 10mm",
+      "10 mm Fe500D",
+      "10mm Fe 500D TMT",
+      "10 MM Fe500D rebar"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.007404
+    }
+  },
+  {
+    "sku": "TMT-12-FE500D",
+    "name": "TMT bar 12 mm Fe500D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe500D",
+    "aliases": [
+      "12 sutta saria",
+      "12 number saria",
+      "12mm saria",
+      "saria 12",
+      "12 mm TMT Fe500D",
+      "TMT 12",
+      "12 no rod",
+      "12mm bar",
+      "12 ka saria",
+      "12 mm sariya",
+      "बारह एमएम सरिया",
+      "बारा एमएम सरिया",
+      "बारा एमएम सळई",
+      "12 एमएम सरिया",
+      "१२ एमएम सळई",
+      "12mm TMT bar Fe500D",
+      "Fe500D 12mm",
+      "12 mm Fe500D",
+      "12mm Fe 500D TMT",
+      "12 MM Fe500D rebar"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.010656
+    }
+  },
+  {
+    "sku": "TMT-16-FE500D",
+    "name": "TMT bar 16 mm Fe500D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe500D",
+    "aliases": [
+      "16 sutta saria",
+      "16 number saria",
+      "16mm saria",
+      "saria 16",
+      "16 mm TMT Fe500D",
+      "TMT 16",
+      "16 no rod",
+      "16mm bar",
+      "16 ka saria",
+      "16 mm sariya",
+      "सोलह एमएम सरिया",
+      "सोळा एमएम सरिया",
+      "सोळा एमएम सळई",
+      "16 एमएम सरिया",
+      "१६ एमएम सळई",
+      "16mm TMT bar Fe500D",
+      "Fe500D 16mm",
+      "16 mm Fe500D",
+      "16mm Fe 500D TMT",
+      "16 MM Fe500D rebar"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.018936
+    }
+  },
+  {
+    "sku": "TMT-20-FE500D",
+    "name": "TMT bar 20 mm Fe500D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe500D",
+    "aliases": [
+      "20 sutta saria",
+      "20 number saria",
+      "20mm saria",
+      "saria 20",
+      "20 mm TMT Fe500D",
+      "TMT 20",
+      "20 no rod",
+      "20mm bar",
+      "20 ka saria",
+      "20 mm sariya",
+      "बीस एमएम सरिया",
+      "वीस एमएम सरिया",
+      "वीस एमएम सळई",
+      "20 एमएम सरिया",
+      "२० एमएम सळई",
+      "20mm TMT bar Fe500D",
+      "Fe500D 20mm",
+      "20 mm Fe500D",
+      "20mm Fe 500D TMT",
+      "20 MM Fe500D rebar"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.029592
+    }
+  },
+  {
+    "sku": "TMT-25-FE500D",
+    "name": "TMT bar 25 mm Fe500D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe500D",
+    "aliases": [
+      "25 sutta saria",
+      "25 number saria",
+      "25mm saria",
+      "saria 25",
+      "25 mm TMT Fe500D",
+      "TMT 25",
+      "25 no rod",
+      "25mm bar",
+      "25 ka saria",
+      "25 mm sariya",
+      "पच्चीस एमएम सरिया",
+      "पंचवीस एमएम सरिया",
+      "पंचवीस एमएम सळई",
+      "25 एमएम सरिया",
+      "२५ एमएम सळई",
+      "25mm TMT bar Fe500D",
+      "Fe500D 25mm",
+      "25 mm Fe500D",
+      "25mm Fe 500D TMT",
+      "25 MM Fe500D rebar"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.046236
+    }
+  },
+  {
+    "sku": "TMT-32-FE500D",
+    "name": "TMT bar 32 mm Fe500D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe500D",
+    "aliases": [
+      "32 sutta saria",
+      "32 number saria",
+      "32mm saria",
+      "saria 32",
+      "32 mm TMT Fe500D",
+      "TMT 32",
+      "32 no rod",
+      "32mm bar",
+      "32 ka saria",
+      "32 mm sariya",
+      "बत्तीस एमएम सरिया",
+      "बत्तीस एमएम सरिया",
+      "बत्तीस एमएम सळई",
+      "32 एमएम सरिया",
+      "३२ एमएम सळई",
+      "32mm TMT bar Fe500D",
+      "Fe500D 32mm",
+      "32 mm Fe500D",
+      "32mm Fe 500D TMT",
+      "32 MM Fe500D rebar"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.075756
+    }
+  },
+  {
+    "sku": "TMT-12-FE550D",
+    "name": "TMT bar 12 mm Fe550D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe550D",
+    "aliases": [
+      "12 sutta saria",
+      "12 number saria",
+      "12mm saria",
+      "saria 12",
+      "12 mm TMT Fe550D",
+      "TMT 12",
+      "12 no rod",
+      "12mm bar",
+      "12 ka saria",
+      "12 mm sariya",
+      "बारह एमएम सरिया",
+      "बारा एमएम सरिया",
+      "बारा एमएम सळई",
+      "12 एमएम सरिया",
+      "१२ एमएम सळई",
+      "12mm TMT bar Fe550D",
+      "Fe550D 12mm"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.010656
+    }
+  },
+  {
+    "sku": "TMT-16-FE550D",
+    "name": "TMT bar 16 mm Fe550D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe550D",
+    "aliases": [
+      "16 sutta saria",
+      "16 number saria",
+      "16mm saria",
+      "saria 16",
+      "16 mm TMT Fe550D",
+      "TMT 16",
+      "16 no rod",
+      "16mm bar",
+      "16 ka saria",
+      "16 mm sariya",
+      "सोलह एमएम सरिया",
+      "सोळा एमएम सरिया",
+      "सोळा एमएम सळई",
+      "16 एमएम सरिया",
+      "१६ एमएम सळई",
+      "16mm TMT bar Fe550D",
+      "Fe550D 16mm"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.018936
+    }
+  },
+  {
+    "sku": "TMT-20-FE550D",
+    "name": "TMT bar 20 mm Fe550D",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe550D",
+    "aliases": [
+      "20 sutta saria",
+      "20 number saria",
+      "20mm saria",
+      "saria 20",
+      "20 mm TMT Fe550D",
+      "TMT 20",
+      "20 no rod",
+      "20mm bar",
+      "20 ka saria",
+      "20 mm sariya",
+      "बीस एमएम सरिया",
+      "वीस एमएम सरिया",
+      "वीस एमएम सळई",
+      "20 एमएम सरिया",
+      "२० एमएम सळई",
+      "20mm TMT bar Fe550D",
+      "Fe550D 20mm"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.029592
+    }
+  },
+  {
+    "sku": "TMT-12-FE500",
+    "name": "TMT bar 12 mm Fe500",
+    "unit": "tonne",
+    "gst_rate": 0.18,
+    "hsn": "7214",
+    "grade": "Fe500",
+    "aliases": [
+      "12 sutta saria",
+      "12 number saria",
+      "12mm saria",
+      "saria 12",
+      "12 mm TMT Fe500",
+      "TMT 12",
+      "12 no rod",
+      "12mm bar",
+      "12 ka saria",
+      "12 mm sariya",
+      "बारह एमएम सरिया",
+      "बारा एमएम सरिया",
+      "बारा एमएम सळई",
+      "12 एमएम सरिया",
+      "१२ एमएम सळई",
+      "12mm TMT bar Fe500",
+      "Fe500 12mm"
+    ],
+    "to_unit": {
+      "kg": 0.001,
+      "quintal": 0.1,
+      "rod": 0.010656
+    }
+  },
+  {
+    "sku": "CEM-ULTRATECH-PPC",
+    "name": "UltraTech PPC cement 50 kg bag",
+    "unit": "bag",
+    "gst_rate": 0.18,
+    "hsn": "2523",
+    "brand": "UltraTech",
+    "grade": "PPC",
+    "aliases": [
+      "ultratech ppc",
+      "ultratech cement",
+      "ultra tech ppc",
+      "UTCL ppc",
+      "अल्ट्राटेक पीपीसी",
+      "अल्ट्राटेक सिमेंट",
+      "अल्ट्राटेक",
+      "ultratech ppc bag",
+      "ultratech ppc bag"
+    ],
+    "to_unit": {
+      "kg": 0.02,
+      "quintal": 2.0,
+      "tonne": 20.0
+    }
+  },
+  {
+    "sku": "CEM-ULTRATECH-OPC53",
+    "name": "UltraTech OPC 53 grade cement 50 kg bag",
+    "unit": "bag",
+    "gst_rate": 0.18,
+    "hsn": "2523",
+    "brand": "UltraTech",
+    "grade": "OPC53",
+    "aliases": [
+      "ultratech opc 53",
+      "ultratech 53 grade",
+      "ultratech opc",
+      "अल्ट्राटेक ५३ ग्रेड",
+      "अल्ट्राटेक ओपीसी",
+      "ultratech opc53 bag"
+    ],
+    "to_unit": {
+      "kg": 0.02,
+      "quintal": 2.0,
+      "tonne": 20.0
+    }
+  },
+  {
+    "sku": "CEM-ACC-PPC",
+    "name": "ACC PPC cement 50 kg bag",
+    "unit": "bag",
+    "gst_rate": 0.18,
+    "hsn": "2523",
+    "brand": "ACC",
+    "grade": "PPC",
+    "aliases": [
+      "acc ppc",
+      "acc cement",
+      "ACC F2R",
+      "ए सी सी सिमेंट",
+      "एसीसी पीपीसी",
+      "एसीसी सिमेंट",
+      "acc ppc bag"
+    ],
+    "to_unit": {
+      "kg": 0.02,
+      "quintal": 2.0,
+      "tonne": 20.0
+    }
+  },
+  {
+    "sku": "CEM-AMBUJA-PPC",
+    "name": "Ambuja PPC cement 50 kg bag",
+    "unit": "bag",
+    "gst_rate": 0.18,
+    "hsn": "2523",
+    "brand": "Ambuja",
+    "grade": "PPC",
+    "aliases": [
+      "ambuja ppc",
+      "ambuja cement",
+      "अंबुजा पीपीसी",
+      "ॲम्बुजा सिमेंट",
+      "अंबुजा सिमेंट",
+      "ambuja plus",
+      "ambuja ppc bag"
+    ],
+    "to_unit": {
+      "kg": 0.02,
+      "quintal": 2.0,
+      "tonne": 20.0
+    }
+  },
+  {
+    "sku": "CEM-AMBUJA-OPC53",
+    "name": "Ambuja OPC 53 grade cement 50 kg bag",
+    "unit": "bag",
+    "gst_rate": 0.18,
+    "hsn": "2523",
+    "brand": "Ambuja",
+    "grade": "OPC53",
+    "aliases": [
+      "ambuja opc 53",
+      "ambuja 53 grade",
+      "ambuja opc",
+      "अंबुजा ५३ ग्रेड",
+      "ambuja opc53 bag"
+    ],
+    "to_unit": {
+      "kg": 0.02,
+      "quintal": 2.0,
+      "tonne": 20.0
+    }
+  },
+  {
+    "sku": "CEM-DALMIA-PPC",
+    "name": "Dalmia PPC cement 50 kg bag",
+    "unit": "bag",
+    "gst_rate": 0.18,
+    "hsn": "2523",
+    "brand": "Dalmia",
+    "grade": "PPC",
+    "aliases": [
+      "dalmia ppc",
+      "dalmia cement",
+      "डालमिया सिमेंट",
+      "डालमिया पीपीसी",
+      "dalmia ppc bag"
+    ],
+    "to_unit": {
+      "kg": 0.02,
+      "quintal": 2.0,
+      "tonne": 20.0
+    }
+  },
+  {
+    "sku": "CEM-JKLAKSHMI-PPC",
+    "name": "JK Lakshmi PPC cement 50 kg bag",
+    "unit": "bag",
+    "gst_rate": 0.18,
+    "hsn": "2523",
+    "brand": "JK Lakshmi",
+    "grade": "PPC",
+    "aliases": [
+      "jk lakshmi ppc",
+      "jk lakshmi cement",
+      "jk cement",
+      "जे के लक्ष्मी सिमेंट",
+      "jk lakshmi ppc bag"
+    ],
+    "to_unit": {
+      "kg": 0.02,
+      "quintal": 2.0,
+      "tonne": 20.0
+    }
+  },
+  {
+    "sku": "WIRE-BIND-18G",
+    "name": "Binding wire 18 gauge (annealed MS)",
+    "unit": "kg",
+    "gst_rate": 0.18,
+    "hsn": "7217",
+    "aliases": [
+      "binding wire 18",
+      "18 gauge wire",
+      "18g wire",
+      "bandhan taar 18",
+      "binding wire",
+      "tar",
+      "kali tar",
+      "बाइंडिंग वायर",
+      "बाईंडिंग वायर",
+      "बांधकाम तार",
+      "18 गेज वायर",
+      "bindin wire"
+    ],
+    "to_unit": {
+      "quintal": 100,
+      "tonne": 1000
+    }
+  },
+  {
+    "sku": "WIRE-BIND-21G",
+    "name": "Binding wire 21 gauge (annealed MS)",
+    "unit": "kg",
+    "gst_rate": 0.18,
+    "hsn": "7217",
+    "aliases": [
+      "binding wire 21",
+      "21 gauge wire",
+      "21g wire",
+      "bandhan taar 21",
+      "binding wire",
+      "tar",
+      "kali tar",
+      "बाइंडिंग वायर",
+      "बाईंडिंग वायर",
+      "बांधकाम तार",
+      "21 गेज वायर",
+      "bindin wire"
+    ],
+    "to_unit": {
+      "quintal": 100,
+      "tonne": 1000
+    }
+  },
+  {
+    "sku": "AGG-10MM",
+    "name": "Crushed stone aggregate 10 mm (metal)",
+    "unit": "brass",
+    "gst_rate": 0.05,
+    "hsn": "2517",
+    "aliases": [
+      "10mm metal",
+      "10 mm gitti",
+      "metal 10",
+      "10mm aggregate",
+      "१० एमएम मेटल",
+      "दहा एमएम खडी",
+      "10 mm khadi"
+    ],
+    "to_unit": {
+      "tonne": 0.238095,
+      "cft": 0.01,
+      "kg": 0.000238095
+    }
+  },
+  {
+    "sku": "AGG-20MM",
+    "name": "Crushed stone aggregate 20 mm (metal)",
+    "unit": "brass",
+    "gst_rate": 0.05,
+    "hsn": "2517",
+    "aliases": [
+      "20mm metal",
+      "20 mm gitti",
+      "metal 20",
+      "20mm aggregate",
+      "२० एमएम मेटल",
+      "वीस एमएम खडी",
+      "20 mm khadi",
+      "बीस एमएम गिट्टी",
+      "20 mm kapchi"
+    ],
+    "to_unit": {
+      "tonne": 0.238095,
+      "cft": 0.01,
+      "kg": 0.000238095
+    }
+  },
+  {
+    "sku": "AGG-40MM",
+    "name": "Crushed stone aggregate 40 mm (metal)",
+    "unit": "brass",
+    "gst_rate": 0.05,
+    "hsn": "2517",
+    "aliases": [
+      "40mm metal",
+      "40 mm gitti",
+      "metal 40",
+      "४० एमएम मेटल",
+      "चाळीस एमएम खडी"
+    ],
+    "to_unit": {
+      "tonne": 0.238095,
+      "cft": 0.01,
+      "kg": 0.000238095
+    }
+  },
+  {
+    "sku": "SAND-MSAND",
+    "name": "Manufactured sand (M-sand)",
+    "unit": "brass",
+    "gst_rate": 0.05,
+    "hsn": "2505",
+    "aliases": [
+      "m sand",
+      "msand",
+      "m-sand",
+      "crush sand",
+      "crushed sand",
+      "एम सँड",
+      "एम-सँड",
+      "एमसँड",
+      "क्रश सँड",
+      "एम सॅंड",
+      "एम सैंड"
+    ],
+    "to_unit": {
+      "tonne": 0.222222,
+      "cft": 0.01,
+      "kg": 0.000222222
+    }
+  },
+  {
+    "sku": "SAND-RIVER",
+    "name": "River sand",
+    "unit": "brass",
+    "gst_rate": 0.05,
+    "hsn": "2505",
+    "aliases": [
+      "river sand",
+      "nadi ret",
+      "ret",
+      "रेती",
+      "नदीची वाळू",
+      "नदी की रेत",
+      "बारीक वाळू"
+    ],
+    "to_unit": {
+      "tonne": 0.222222,
+      "cft": 0.01,
+      "kg": 0.000222222
+    }
+  },
+  {
+    "sku": "BLOCK-AAC-100",
+    "name": "AAC block 600x200x100 mm",
+    "unit": "piece",
+    "gst_rate": 0.05,
+    "hsn": "6810",
+    "aliases": [
+      "aac block 100",
+      "aac 100mm",
+      "siporex 100",
+      "100 mm block",
+      "AAC ब्लॉक",
+      "सिपोरेक्स",
+      "4 inch aac"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "BLOCK-AAC-150",
+    "name": "AAC block 600x200x150 mm",
+    "unit": "piece",
+    "gst_rate": 0.05,
+    "hsn": "6810",
+    "aliases": [
+      "aac block 150",
+      "aac 150mm",
+      "siporex 150",
+      "150 mm block",
+      "AAC ब्लॉक",
+      "सिपोरेक्स",
+      "6 inch aac"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "COVER-25",
+    "name": "Concrete cover block 25 mm",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "6810",
+    "aliases": [
+      "cover block 25",
+      "cover block",
+      "spacer 25mm",
+      "कवर ब्लॉक"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "BRICK-RED-9X4X3",
+    "name": "Red clay brick 9x4x3 in, first class",
+    "unit": "piece",
+    "gst_rate": 0.05,
+    "hsn": "6901",
+    "aliases": [
+      "red brick",
+      "lal eent",
+      "eent",
+      "clay brick",
+      "first class brick",
+      "9x4x3 brick",
+      "red bricks 9 inch",
+      "लाल ईंट",
+      "ईंट",
+      "मातीची वीट",
+      "लाल वीट",
+      "वीट",
+      "भट्टीची वीट"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "BRICK-FLYASH-9X4X3",
+    "name": "Fly ash brick 230x110x75 mm",
+    "unit": "piece",
+    "gst_rate": 0.05,
+    "hsn": "6815",
+    "aliases": [
+      "fly ash brick",
+      "flyash eent",
+      "fly ash bricks",
+      "flyash brick",
+      "fa brick",
+      "230x110x75 brick",
+      "फ्लाई ऐश ईंट",
+      "फ्लाय ऍश वीट",
+      "फ्लायअॅश वीट",
+      "फ्लाई ऐश ब्रिक"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "BLOCK-HOLLOW-4",
+    "name": "Concrete hollow block 4 inch (400x200x100 mm)",
+    "unit": "piece",
+    "gst_rate": 0.05,
+    "hsn": "6810",
+    "aliases": [
+      "hollow block 4 inch",
+      "4 inch hollow block",
+      "4'' hollow block",
+      "concrete block 4 inch",
+      "solid hollow block 4",
+      "4 inch concrete block",
+      "चार इंच हॉलो ब्लॉक",
+      "4 इंच होलो ब्लॉक",
+      "चार इंच पोकळ ब्लॉक",
+      "4 इंच काँक्रीट ब्लॉक"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "BLOCK-HOLLOW-6",
+    "name": "Concrete hollow block 6 inch (400x200x150 mm)",
+    "unit": "piece",
+    "gst_rate": 0.05,
+    "hsn": "6810",
+    "aliases": [
+      "hollow block 6 inch",
+      "6 inch hollow block",
+      "6'' hollow block",
+      "concrete block 6 inch",
+      "solid hollow block 6",
+      "6 inch concrete block",
+      "छह इंच हॉलो ब्लॉक",
+      "6 इंच होलो ब्लॉक",
+      "सहा इंच पोकळ ब्लॉक",
+      "6 इंच काँक्रीट ब्लॉक"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "BLOCK-HOLLOW-8",
+    "name": "Concrete hollow block 8 inch (400x200x200 mm)",
+    "unit": "piece",
+    "gst_rate": 0.05,
+    "hsn": "6810",
+    "aliases": [
+      "hollow block 8 inch",
+      "8 inch hollow block",
+      "8'' hollow block",
+      "concrete block 8 inch",
+      "solid hollow block 8",
+      "8 inch concrete block",
+      "आठ इंच हॉलो ब्लॉक",
+      "8 इंच होलो ब्लॉक",
+      "आठ इंच पोकळ ब्लॉक",
+      "8 इंच काँक्रीट ब्लॉक"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "TILE-VIT-600X600",
+    "name": "Vitrified floor tile 600x600 mm (2x2 ft), glossy",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "6907",
+    "aliases": [
+      "vitrified tile 2x2",
+      "2x2 tile",
+      "600x600 tile",
+      "2 by 2 tile",
+      "2x2 vitrified",
+      "floor tile 2x2",
+      "2x2 फ्लोर टाइल",
+      "२x२ टाईल",
+      "2x2 विट्रिफाइड टाइल",
+      "2x2 व्हिट्रिफाईड टाईल"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "TILE-VIT-600X1200",
+    "name": "Vitrified floor tile 600x1200 mm (2x4 ft)",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "6907",
+    "aliases": [
+      "vitrified tile 2x4",
+      "2x4 tile",
+      "600x1200 tile",
+      "2 by 4 tile",
+      "2x4 vitrified",
+      "2x4 फ्लोर टाइल",
+      "2x4 टाईल",
+      "2x4 विट्रिफाइड टाइल"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "TILE-CER-FLOOR-300X300",
+    "name": "Ceramic floor tile 300x300 mm (1x1 ft)",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "6907",
+    "aliases": [
+      "ceramic floor tile 1x1",
+      "1x1 floor tile",
+      "1x1 tile",
+      "12x12 tile",
+      "300x300 tile",
+      "ceramic tile 1x1",
+      "1x1 फ्लोर टाइल",
+      "१x१ टाईल",
+      "सिरेमिक टाइल 1x1"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "TILE-CER-WALL-300X450",
+    "name": "Ceramic wall tile 300x450 mm (1x1.5 ft)",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "6907",
+    "aliases": [
+      "wall tile 1x1.5",
+      "1x1.5 wall tile",
+      "300x450 tile",
+      "12x18 wall tile",
+      "bathroom wall tile",
+      "वॉल टाइल 1x1.5",
+      "भिंतीची टाईल",
+      "दीवार की टाइल 12x18",
+      "वॉल टाईल 12x18"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "TILE-ADHESIVE-20KG",
+    "name": "Tile adhesive (polymer cement) 20 kg bag",
+    "unit": "bag",
+    "gst_rate": 0.18,
+    "hsn": "3214",
+    "aliases": [
+      "tile adhesive",
+      "tile fixing cement",
+      "tile cement 20kg",
+      "tile gum",
+      "adhesive 20 kg bag",
+      "टाइल एडहेसिव",
+      "टाईल फिक्स",
+      "टाइल चिपकाने का सीमेंट",
+      "टाईल अॅडेसिव्ह"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "PIPE-PVC-20",
+    "name": "PVC pressure pipe 20 mm, 3 m length",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "3917",
+    "aliases": [
+      "pvc pipe 20mm",
+      "20 mm pvc pipe",
+      "20mm pipe",
+      "pipe 20 mm",
+      "upvc pipe 20",
+      "20 no pipe 3 meter",
+      "20 number pipe",
+      "बीस एमएम पीवीसी पाइप",
+      "20 एमएम पीवीसी पाइप",
+      "वीस एमएम पीव्हीसी पाईप",
+      "20 एमएम पाईप",
+      "२० एमएम पीव्हीसी पाईप"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "PIPE-PVC-25",
+    "name": "PVC pressure pipe 25 mm, 3 m length",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "3917",
+    "aliases": [
+      "pvc pipe 25mm",
+      "25 mm pvc pipe",
+      "25mm pipe",
+      "pipe 25 mm",
+      "upvc pipe 25",
+      "25 no pipe 3 meter",
+      "25 number pipe",
+      "पच्चीस एमएम पीवीसी पाइप",
+      "25 एमएम पीवीसी पाइप",
+      "पंचवीस एमएम पीव्हीसी पाईप",
+      "25 एमएम पाईप",
+      "२५ एमएम पीव्हीसी पाईप"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "PIPE-PVC-32",
+    "name": "PVC pressure pipe 32 mm, 3 m length",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "3917",
+    "aliases": [
+      "pvc pipe 32mm",
+      "32 mm pvc pipe",
+      "32mm pipe",
+      "pipe 32 mm",
+      "upvc pipe 32",
+      "32 no pipe 3 meter",
+      "32 number pipe",
+      "बत्तीस एमएम पीवीसी पाइप",
+      "32 एमएम पीवीसी पाइप",
+      "बत्तीस एमएम पीव्हीसी पाईप",
+      "32 एमएम पाईप",
+      "३२ एमएम पीव्हीसी पाईप"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "PIPE-PVC-40",
+    "name": "PVC pressure pipe 40 mm, 3 m length",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "3917",
+    "aliases": [
+      "pvc pipe 40mm",
+      "40 mm pvc pipe",
+      "40mm pipe",
+      "pipe 40 mm",
+      "upvc pipe 40",
+      "40 no pipe 3 meter",
+      "40 number pipe",
+      "चालीस एमएम पीवीसी पाइप",
+      "40 एमएम पीवीसी पाइप",
+      "चाळीस एमएम पीव्हीसी पाईप",
+      "40 एमएम पाईप",
+      "४० एमएम पीव्हीसी पाईप"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "PIPE-PVC-50",
+    "name": "PVC pressure pipe 50 mm, 3 m length",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "3917",
+    "aliases": [
+      "pvc pipe 50mm",
+      "50 mm pvc pipe",
+      "50mm pipe",
+      "pipe 50 mm",
+      "upvc pipe 50",
+      "50 no pipe 3 meter",
+      "50 number pipe",
+      "पचास एमएम पीवीसी पाइप",
+      "50 एमएम पीवीसी पाइप",
+      "पन्नास एमएम पीव्हीसी पाईप",
+      "50 एमएम पाईप",
+      "५० एमएम पीव्हीसी पाईप"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "PIPE-SWR-110",
+    "name": "PVC SWR drainage pipe 110 mm, 3 m length",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "3917",
+    "aliases": [
+      "swr pipe 110",
+      "110 mm drainage pipe",
+      "110mm swr pipe",
+      "soil pipe 110",
+      "4 inch drain pipe",
+      "110 एमएम एसडब्ल्यूआर पाइप",
+      "110 एमएम ड्रेनेज पाईप",
+      "४ इंच सांडपाणी पाईप"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "PIPE-CPVC-20",
+    "name": "CPVC hot-water pipe 20 mm (3/4 in), 3 m length",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "3917",
+    "aliases": [
+      "cpvc pipe 20mm",
+      "cpvc 3/4 inch",
+      "hot water pipe 20mm",
+      "cpvc pipe 3/4",
+      "सीपीवीसी पाइप 20 एमएम",
+      "सीपीव्हीसी पाईप 20 एमएम",
+      "गरम पानी का पाइप 20 एमएम"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "PIPE-GI-25",
+    "name": "GI pipe 25 mm (1 in) medium class, 6 m length",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "7306",
+    "aliases": [
+      "gi pipe 1 inch",
+      "gi pipe 25mm",
+      "galvanised pipe 1 inch",
+      "1 inch gi pipe",
+      "gi 25 mm 6 meter",
+      "जीआई पाइप 1 इंच",
+      "जीआय पाईप 1 इंच",
+      "1 इंच जीआई पाइप",
+      "गॅल्वनाइज्ड पाईप 25 एमएम"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "FIT-ELBOW-PVC-20",
+    "name": "PVC elbow 20 mm",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "3917",
+    "aliases": [
+      "elbow 20mm",
+      "pvc elbow 20",
+      "20 mm elbow",
+      "20mm bend",
+      "एल्बो 20 एमएम",
+      "कोपरा 20 एमएम",
+      "20 एमएम एल्बो"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "FIT-ELBOW-PVC-25",
+    "name": "PVC elbow 25 mm",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "3917",
+    "aliases": [
+      "elbow 25mm",
+      "pvc elbow 25",
+      "25 mm elbow",
+      "25mm bend",
+      "एल्बो 25 एमएम",
+      "कोपरा 25 एमएम",
+      "25 एमएम एल्बो"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "FIT-TEE-PVC-25",
+    "name": "PVC tee 25 mm",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "3917",
+    "aliases": [
+      "tee 25mm",
+      "pvc tee 25",
+      "25 mm tee",
+      "tee piece 25",
+      "टी 25 एमएम",
+      "टी जॉइंट 25 एमएम",
+      "25 एमएम टी"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "FIT-BALLVALVE-PVC-20",
+    "name": "PVC ball valve 20 mm",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "3917",
+    "aliases": [
+      "ball valve 20mm",
+      "pvc ball valve 20",
+      "20 mm ball valve",
+      "bib cock 20mm",
+      "बॉल वाल्व 20 एमएम",
+      "बॉलवॉल्व्ह 20 एमएम",
+      "20 एमएम बॉल वाल्व"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "FIT-BALLVALVE-PVC-25",
+    "name": "PVC ball valve 25 mm",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "3917",
+    "aliases": [
+      "ball valve 25mm",
+      "pvc ball valve 25",
+      "25 mm ball valve",
+      "bib cock 25mm",
+      "बॉल वाल्व 25 एमएम",
+      "बॉलवॉल्व्ह 25 एमएम",
+      "25 एमएम बॉल वाल्व"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "FIT-SOLVENT-100ML",
+    "name": "PVC solvent cement 100 ml tin",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "3917",
+    "aliases": [
+      "solvent cement 100ml",
+      "pvc solvent",
+      "pvc glue 100ml",
+      "pipe solvent tin",
+      "सॉल्व्हेंट सीमेंट",
+      "पीवीसी गोंद",
+      "पीव्हीसी सॉल्व्हेंट"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "WIRE-CU-1SQ",
+    "name": "Copper house wire FRLS 1 sq mm, 90 m coil",
+    "unit": "bundle",
+    "gst_rate": 0.18,
+    "hsn": "8544",
+    "aliases": [
+      "1 sqmm wire",
+      "1 sq mm copper wire",
+      "1 mm wire coil",
+      "house wire 1",
+      "finolex 1 wire",
+      "1 number wire",
+      "copper wire 1mm 90m",
+      "1 स्क्वेअर एमएम वायर",
+      "1 एसक्यू एमएम तार",
+      "1 स्क्वेअर मिमी कॉपर वायर",
+      "कॉपर वायर 1 एमएम",
+      "1 नंबर तार बंडल"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "WIRE-CU-1_5SQ",
+    "name": "Copper house wire FRLS 1.5 sq mm, 90 m coil",
+    "unit": "bundle",
+    "gst_rate": 0.18,
+    "hsn": "8544",
+    "aliases": [
+      "1.5 sqmm wire",
+      "1.5 sq mm copper wire",
+      "1.5 mm wire coil",
+      "house wire 1.5",
+      "finolex 1.5 wire",
+      "1.5 number wire",
+      "copper wire 1.5mm 90m",
+      "1.5 स्क्वेअर एमएम वायर",
+      "1.5 एसक्यू एमएम तार",
+      "1.5 स्क्वेअर मिमी कॉपर वायर",
+      "कॉपर वायर 1.5 एमएम",
+      "1.5 नंबर तार बंडल"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "WIRE-CU-2_5SQ",
+    "name": "Copper house wire FRLS 2.5 sq mm, 90 m coil",
+    "unit": "bundle",
+    "gst_rate": 0.18,
+    "hsn": "8544",
+    "aliases": [
+      "2.5 sqmm wire",
+      "2.5 sq mm copper wire",
+      "2.5 mm wire coil",
+      "house wire 2.5",
+      "finolex 2.5 wire",
+      "2.5 number wire",
+      "copper wire 2.5mm 90m",
+      "2.5 स्क्वेअर एमएम वायर",
+      "2.5 एसक्यू एमएम तार",
+      "2.5 स्क्वेअर मिमी कॉपर वायर",
+      "कॉपर वायर 2.5 एमएम",
+      "2.5 नंबर तार बंडल"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "WIRE-CU-4SQ",
+    "name": "Copper house wire FRLS 4 sq mm, 90 m coil",
+    "unit": "bundle",
+    "gst_rate": 0.18,
+    "hsn": "8544",
+    "aliases": [
+      "4 sqmm wire",
+      "4 sq mm copper wire",
+      "4 mm wire coil",
+      "house wire 4",
+      "finolex 4 wire",
+      "4 number wire",
+      "copper wire 4mm 90m",
+      "4 स्क्वेअर एमएम वायर",
+      "4 एसक्यू एमएम तार",
+      "4 स्क्वेअर मिमी कॉपर वायर",
+      "कॉपर वायर 4 एमएम",
+      "4 नंबर तार बंडल"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "PAINT-EMULSION-INT-ECON",
+    "name": "Interior emulsion paint, economy (per litre, 20 L pail)",
+    "unit": "litre",
+    "gst_rate": 0.18,
+    "hsn": "3209",
+    "aliases": [
+      "emulsion paint",
+      "interior emulsion",
+      "tractor emulsion",
+      "wall paint 20 litre",
+      "emulsion 20 ltr",
+      "इमल्शन पेंट",
+      "इमल्शन रंग",
+      "आतील भिंतीचा रंग",
+      "ट्रॅक्टर इमल्शन"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "PAINT-EMULSION-EXT",
+    "name": "Exterior emulsion paint (per litre, 20 L pail)",
+    "unit": "litre",
+    "gst_rate": 0.18,
+    "hsn": "3209",
+    "aliases": [
+      "exterior emulsion",
+      "outside wall paint",
+      "weather paint 20 litre",
+      "apex emulsion",
+      "बाहरी इमल्शन पेंट",
+      "बाहेरील इमल्शन रंग",
+      "एक्सटीरियर पेंट"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "PAINT-PRIMER-WALL",
+    "name": "Wall primer, water based (per litre, 20 L pail)",
+    "unit": "litre",
+    "gst_rate": 0.18,
+    "hsn": "3209",
+    "aliases": [
+      "wall primer",
+      "primer 20 litre",
+      "water primer",
+      "cement primer",
+      "दीवार का प्राइमर",
+      "भिंतीचा प्राइमर",
+      "प्राइमर 20 लिटर"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "PAINT-PUTTY-20KG",
+    "name": "Wall putty (white cement based) 20 kg bag",
+    "unit": "bag",
+    "gst_rate": 0.18,
+    "hsn": "3214",
+    "aliases": [
+      "wall putty",
+      "putty 20 kg",
+      "white putty",
+      "putty bag",
+      "birla putty",
+      "वॉल पुट्टी",
+      "पुट्टी 20 किलो",
+      "भिंतीची पुट्टी",
+      "पुट्टी बॅग"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "PAINT-ENAMEL-1L",
+    "name": "Synthetic enamel paint 1 litre",
+    "unit": "litre",
+    "gst_rate": 0.18,
+    "hsn": "3208",
+    "aliases": [
+      "enamel paint",
+      "oil paint 1 litre",
+      "synthetic enamel",
+      "gloss enamel 1 ltr",
+      "इनेमल पेंट",
+      "ऑइल पेंट",
+      "एनॅमल रंग"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "PLY-COMM-19",
+    "name": "Commercial plywood 19 mm, 8x4 ft",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "4412",
+    "aliases": [
+      "plywood 19mm",
+      "19 mm ply",
+      "commercial ply 19",
+      "ply 19mm 8x4",
+      "19 एमएम प्लायवुड",
+      "19 एमएम प्लाय",
+      "१९ एमएम प्लायवूड"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "PLY-COMM-12",
+    "name": "Commercial plywood 12 mm, 8x4 ft",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "4412",
+    "aliases": [
+      "plywood 12mm",
+      "12 mm ply",
+      "commercial ply 12",
+      "ply 12mm 8x4",
+      "12 एमएम प्लायवुड",
+      "12 एमएम प्लाय",
+      "१२ एमएम प्लायवूड"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "PLY-COMM-6",
+    "name": "Commercial plywood 6 mm, 8x4 ft",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "4412",
+    "aliases": [
+      "plywood 6mm",
+      "6 mm ply",
+      "commercial ply 6",
+      "ply 6mm 8x4",
+      "6 एमएम प्लायवुड",
+      "6 एमएम प्लाय",
+      "६ एमएम प्लायवूड"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "PLY-MARINE-19",
+    "name": "Marine plywood 19 mm, 8x4 ft",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "4412",
+    "aliases": [
+      "marine ply 19mm",
+      "marine plywood 19",
+      "bwp ply 19",
+      "waterproof ply 19mm",
+      "मरीन प्लायवुड 19 एमएम",
+      "मरीन प्लाय 19",
+      "वॉटरप्रूफ प्लाय 19"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "PLY-SHUTTER-12",
+    "name": "Shuttering (film-faced) plywood 12 mm, 8x4 ft",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "4412",
+    "aliases": [
+      "shuttering ply 12mm",
+      "centering ply",
+      "shuttering plywood",
+      "film face ply 12",
+      "शटरिंग प्लाय",
+      "सेंटरिंग प्लाय",
+      "शटरिंग प्लायवुड 12 एमएम"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "PLY-BLOCKBOARD-19",
+    "name": "Block board 19 mm, 8x4 ft",
+    "unit": "piece",
+    "gst_rate": 0.18,
+    "hsn": "4412",
+    "aliases": [
+      "block board 19mm",
+      "blockboard 19",
+      "block board 8x4",
+      "ब्लॉक बोर्ड 19 एमएम",
+      "ब्लॉकबोर्ड 19",
+      "ब्लॉक बोर्ड"
+    ],
+    "to_unit": {}
+  },
+  {
+    "sku": "MS-ANGLE-40X40X5",
+    "name": "MS angle 40x40x5 mm, 6 m length (2.97 kg/m)",
+    "unit": "kg",
+    "gst_rate": 0.18,
+    "hsn": "7216",
+    "aliases": [
+      "ms angle 40x40",
+      "angle 40x40x5",
+      "angle iron 40",
+      "40x40 angle",
+      "40 no angle",
+      "एमएस अँगल 40x40",
+      "एंगल 40x40x5",
+      "अँगल 40x40"
+    ],
+    "to_unit": {
+      "quintal": 100,
+      "tonne": 1000,
+      "piece": 17.82
+    }
+  },
+  {
+    "sku": "MS-FLAT-25X5",
+    "name": "MS flat 25x5 mm, 6 m length (0.98 kg/m)",
+    "unit": "kg",
+    "gst_rate": 0.18,
+    "hsn": "7211",
+    "aliases": [
+      "ms flat 25x5",
+      "flat iron 25x5",
+      "25x5 flat",
+      "patti 25x5",
+      "एमएस फ्लॅट 25x5",
+      "फ्लॅट 25x5",
+      "पट्टी 25x5"
+    ],
+    "to_unit": {
+      "quintal": 100,
+      "tonne": 1000,
+      "piece": 5.88
+    }
+  },
+  {
+    "sku": "MS-CHANNEL-100X50",
+    "name": "MS channel 100x50 mm (ISMC 100), 6 m length (9.56 kg/m)",
+    "unit": "kg",
+    "gst_rate": 0.18,
+    "hsn": "7216",
+    "aliases": [
+      "ms channel 100x50",
+      "channel 100x50",
+      "ismc 100",
+      "channel iron 100",
+      "4 inch channel",
+      "एमएस चॅनल 100x50",
+      "चैनल 100x50",
+      "चॅनल 4 इंच"
+    ],
+    "to_unit": {
+      "quintal": 100,
+      "tonne": 1000,
+      "piece": 57.36
+    }
+  },
+  {
+    "sku": "MS-PLATE-5MM",
+    "name": "MS plate 5 mm thick (per kg)",
+    "unit": "kg",
+    "gst_rate": 0.18,
+    "hsn": "7208",
+    "aliases": [
+      "ms plate 5mm",
+      "5 mm plate",
+      "iron plate 5mm",
+      "steel plate 5mm",
+      "एमएस प्लेट 5 एमएम",
+      "प्लेट 5 एमएम",
+      "लोखंडी पत्रा 5 एमएम"
+    ],
+    "to_unit": {
+      "quintal": 100,
+      "tonne": 1000
+    }
+  },
+  {
+    "sku": "NAIL-2IN",
+    "name": "Wire nails 2 inch (per kg)",
+    "unit": "kg",
+    "gst_rate": 0.18,
+    "hsn": "7317",
+    "aliases": [
+      "wire nails 2 inch",
+      "nails 2 inch",
+      "2 inch nail",
+      "khil 2 inch",
+      "कील 2 इंच",
+      "खिळे 2 इंच",
+      "लोखंडी खिळे 2 इंच"
+    ],
+    "to_unit": {
+      "quintal": 100
+    }
+  },
+  {
+    "sku": "WELDROD-6013-3_15",
+    "name": "Welding electrode 6013, 3.15 mm (per kg)",
+    "unit": "kg",
+    "gst_rate": 0.18,
+    "hsn": "8311",
+    "aliases": [
+      "welding rod 3.15",
+      "welding electrode 6013",
+      "6013 rod",
+      "welding rod 3.15mm",
+      "वेल्डिंग रॉड 3.15",
+      "वेल्डिंग रॉड",
+      "वेल्डिंग इलेक्ट्रोड 6013"
+    ],
+    "to_unit": {
+      "quintal": 100
+    }
+  },
+  {
+    "sku": "SAND-PLASTER",
+    "name": "Plaster sand (screened, natural)",
+    "unit": "brass",
+    "gst_rate": 0.05,
+    "hsn": "2505",
+    "aliases": [
+      "plaster sand",
+      "plaster ret",
+      "chhani ret",
+      "screened sand",
+      "fine sand",
+      "प्लास्टर रेत",
+      "प्लास्टरची वाळू",
+      "बारीक रेती",
+      "छानी हुई रेत"
+    ],
+    "to_unit": {
+      "tonne": 0.222222,
+      "cft": 0.01,
+      "kg": 0.000222222
+    }
+  },
+  {
+    "sku": "AGG-GSB-40",
+    "name": "GSB / wet mix aggregate 40 mm down",
+    "unit": "brass",
+    "gst_rate": 0.05,
+    "hsn": "2517",
+    "aliases": [
+      "gsb",
+      "gsb material",
+      "wet mix",
+      "sub base aggregate",
+      "जीएसबी",
+      "जीएसबी मटेरियल",
+      "वेट मिक्स"
+    ],
+    "to_unit": {
+      "tonne": 0.238095,
+      "cft": 0.01,
+      "kg": 0.000238095
+    }
+  },
+  {
+    "sku": "FILL-MURUM",
+    "name": "Murum (red soil fill)",
+    "unit": "brass",
+    "gst_rate": 0.05,
+    "hsn": "2517",
+    "aliases": [
+      "murum",
+      "murrum",
+      "red murum",
+      "filling soil",
+      "मुरूम",
+      "मुरुम",
+      "लाल मुरूम",
+      "भराव माती"
+    ],
+    "to_unit": {
+      "tonne": 0.232558,
+      "cft": 0.01,
+      "kg": 0.000232558
+    }
+  },
+  {
+    "sku": "CEM-SHREE-PPC",
+    "name": "Shree PPC cement 50 kg bag",
+    "unit": "bag",
+    "gst_rate": 0.18,
+    "hsn": "2523",
+    "aliases": [
+      "shree ppc",
+      "shree cement",
+      "shree cement ppc",
+      "श्री सीमेंट",
+      "श्री सिमेंट",
+      "श्री पीपीसी"
+    ],
+    "brand": "Shree",
+    "grade": "PPC",
+    "to_unit": {
+      "kg": 0.02,
+      "quintal": 2.0,
+      "tonne": 20.0
+    }
+  },
+  {
+    "sku": "CEM-BIRLA-PPC",
+    "name": "Birla A1 PPC cement 50 kg bag",
+    "unit": "bag",
+    "gst_rate": 0.18,
+    "hsn": "2523",
+    "aliases": [
+      "birla a1 ppc",
+      "birla a1 cement",
+      "birla ppc",
+      "birla cement",
+      "बिरला ए1 सीमेंट",
+      "बिर्ला ए1 सिमेंट",
+      "बिरला सीमेंट"
+    ],
+    "brand": "Birla A1",
+    "grade": "PPC",
+    "to_unit": {
+      "kg": 0.02,
+      "quintal": 2.0,
+      "tonne": 20.0
+    }
+  }
+]

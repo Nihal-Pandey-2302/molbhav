@@ -162,3 +162,33 @@ appears nowhere in output. Measured on dev seed 45 (not tuned on): dev seed 45, 
 Limits: quotes are drawn around the reference price with simple multipliers, so they are more
 regular than real quotes; the simulator's freight answers are fixed per-tonne amounts; voice is not
 generated for Hindi.
+
+## FW1: the wide world (2026-12-13)
+
+`uv run python -m molbhav.world.build_wide` writes `world/wide/` (catalogue, suppliers, history, buyer limits,
+reference prices) and `world/sim/wide_hidden.json`. Nothing in the base world changes: wide files start with the
+base rows unchanged and add to them (tests/world/test_wide.py). Select with `MOLBHAV_WORLD=wide`
+(`molbhav.world.loaders.world_dir()`); the default stays the base world, so measured behaviour is unchanged.
+
+Added: 50 catalogue items (79 in all): red and fly ash bricks, 4/6/8 inch hollow blocks, vitrified (2x2, 2x4) and
+ceramic (floor, wall) tiles and tile adhesive, PVC 20-50 mm, SWR 110, CPVC and GI pipe, PVC fittings and solvent,
+copper house wire 1-4 sq mm (90 m coil = 1 bundle), interior/exterior emulsion, primer, putty, enamel,
+commercial, marine, shuttering and block board plywood (8x4 sheet = 1 piece), MS angle, flat, channel and
+plate, nails, welding rod, plaster sand, GSB, murum, Shree and Birla A1 cement; each with Latin trade aliases and
+Devanagari Hindi and Marathi aliases. Ten new suppliers S11-S20 (hi, mr, hinglish, en; S19 a manipulative stranger,
+S18 a voice-first supplier that dodges GST), 61 new history orders HW001+ to them (Jun-Dec 2026, seeded), and five
+old suppliers (S03, S04, S05, S08, S10) also quote some new items on the hidden side (extra SKUs, base hidden
+file untouched).
+
+Public figures found (searched 2026-12-13; none is a dated Pune quote): red clay brick Rs 9-12 and fly ash Rs 6-8
+per piece, Pune, 22 May 2026 (https://infralens.in/prices/pune); Finolex 1.5 sq mm 90 m copper coil Rs 972-1,700
+(IndiaMART/Moglix listings, https://www.moglix.com/finolex-15-sqmm-single-core-red-fr-copper-pvc-insulated-house-wire-length-90-m/mp/msnr50ng1yo251);
+Asian Paints Tractor Emulsion 20 L: MRP Rs 4,180 incl taxes, dealer/aggregator prices Rs 1,500-2,144
+(https://www.asianpaints.com/paint-products/interior-wall-paints/plain-finishes/tractor-emulsion); GST rates as in S5
+(5% bricks, blocks, sand, aggregate; 18% the rest). Every other price (source tag "A" in prices_reference.json:
+blocks, tiles, pipes, fittings, plywood, MS sections, nails, rods, GSB, murum, putty, enamel, the two cement
+brands) is an assumption set to be plausible for Pune in late 2026, not a quoted rate. Weights: MS angle 40x40x5
+2.97 kg/m, flat 25x5 0.98 kg/m, ISMC 100 9.56 kg/m (standard section tables, 6 m length). Bulk fills use the same
+4.2-4.5 t per brass rule of thumb as A3. Limits use A5 (target 0.975, walk-away 1.045 of mid incl GST).
+Simulator: `Supplier.from_world` reads the base hidden file first, then wide_hidden.json; rates under Rs 100 are
+shown and checked to the paisa.

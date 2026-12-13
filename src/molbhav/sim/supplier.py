@@ -145,6 +145,32 @@ def _role_of(m: Any) -> str:
     return "buyer"  # OutboundMessage and plain strings come from the agent
 
 
+def _world_json(name: str) -> list:
+    """Public world rows: the base file, then the wide file for ids the base does not have."""
+    rows = json.loads((ROOT / "world" / name).read_text())
+    wide = ROOT / "world/wide" / name
+    if wide.exists():
+        key = "supplier_id" if "supplier" in name else "sku"
+        seen = {r[key] for r in rows}
+        rows += [r for r in json.loads(wide.read_text()) if r[key] not in seen]
+    return rows
+
+
+def _hidden_for(supplier_id: str, sku: str) -> dict:
+    """Hidden persona and quotes. The base file wins; world/sim/wide_hidden.json adds new
+    suppliers and, for old suppliers, extra SKUs (the base file is never changed)."""
+    base = json.loads((SIM / "suppliers_hidden.json").read_text())
+    wide_f = SIM / "wide_hidden.json"
+    wide = json.loads(wide_f.read_text()) if wide_f.exists() else {}
+    if supplier_id in base:
+        h = dict(base[supplier_id])
+        if sku not in h["skus"]:
+            extra = wide.get("old_suppliers", {}).get(supplier_id, {}).get("extra_skus", {})
+            h["skus"] = {**h["skus"], **extra}
+        return h
+    return wide["new_suppliers"][supplier_id]
+
+
 @dataclass
 class _State:
     current: float  # ex-GST, per quote unit
@@ -194,9 +220,9 @@ class Supplier:
 
     @classmethod
     def from_world(cls, supplier_id: str, sku: str, **kw) -> Supplier:
-        hid = json.loads((SIM / "suppliers_hidden.json").read_text())[supplier_id]
-        sup = {s["supplier_id"]: s for s in json.loads((ROOT / "world/suppliers.json").read_text())}
-        cat = {i["sku"]: i for i in json.loads((ROOT / "world/catalogue.json").read_text())}[sku]
+        hid = _hidden_for(supplier_id, sku)
+        sup = {s["supplier_id"]: s for s in _world_json("suppliers.json")}
+        cat = {i["sku"]: i for i in _world_json("catalogue.json")}[sku]
         q = hid["skus"][sku]
         base = {
             "persona": hid["persona"], "floor": q["floor"], "lang": sup[supplier_id]["lang"],
@@ -209,7 +235,10 @@ class Supplier:
 
     # ------------------------------------------------------------------ price logic (code)
     def _display(self, ex: float) -> float:
-        return round(ex * (1 + self.gst_rate)) if self.gst == "incl" else round(ex, 2)
+        if self.gst != "incl":
+            return round(ex, 2)
+        shown = ex * (1 + self.gst_rate)
+        return round(shown) if shown >= 100 else round(shown, 2)  # a Rs 7 brick is not Rs 7.00 +-0.5
 
     def _to_ex(self, shown: float) -> float:
         return shown / (1 + self.gst_rate) if self.gst == "incl" else shown
@@ -376,12 +405,15 @@ class Supplier:
             return True
         nums = numbers_in(text)
         shown_floor = self._display(self.floor)
-        if not any(abs(n - f["rate"]) < 0.51 for n in nums):
+        tol = 0.5 if shown_floor >= 100 else 0.005  # a Rs 7 brick is checked to the paisa
+        if not any(abs(n - f["rate"]) < tol + 0.01 for n in nums):
             return False
         allowed = {f["rate"], f.get("fake_competing_rate"), f.get("freight_amount"),
                    self.advance_pct, self.credit_days, self.gst_rate * 100}
-        for n in nums:  # no price-like number under the floor
-            if 0.5 * shown_floor <= n < shown_floor - 0.5 and n not in allowed:
+        # no price-like number under the floor; sizes in the item's own name and 'mm', 'kg', 'm'
+        # quantities are not prices
+        for n in _price_numbers(text.replace(self.item_name, " ")):
+            if 0.5 * shown_floor <= n < shown_floor - tol and n not in allowed:
                 return False
         return True
 
