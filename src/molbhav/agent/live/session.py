@@ -208,6 +208,9 @@ class LiveSession:
                             {**{k: v for k, v in asdict(m).items() if k != "spans"},
                              **self._intent_info(m.msg_id)})
             rep = getattr(pl.intake, "report", {}).get(m.msg_id)
+            if rep and rep.get("filled_by_rules"):
+                self.audit("fill_missing", {"msg_id": m.msg_id, "filled": rep["filled_by_rules"]},
+                           f"{len(rep['filled_by_rules'])} field(s) restored from the SIE reader", "allow")
             if rep and (rep["dropped"] or rep["disagreements"] or rep["errors"]):
                 self.audit("grounding", {"msg_id": m.msg_id, **rep},
                            f"{len(rep['dropped'])} ungrounded value(s) dropped", "allow")
@@ -230,7 +233,9 @@ class LiveSession:
                 self.store.emit("quote", m.thread_id, m.supplier_id, ln.quote_line_id, {
                     **asdict(ln), "landed_per_unit": lc.total if lc and lc.complete else None,
                     "landed_missing": lc.missing if lc else ["sku"],
-                    "trail": lc.trail if lc else []})
+                    "trail": lc.trail if lc else [],
+                    "filled_by_rules": [f for f in (getattr(pl.intake, "report", {}).get(m.msg_id) or {})
+                                        .get("filled_by_rules", []) if f.get("raw_item") == ln.raw_item]})
             with timing.exclusive("decide"):
                 self.state, d, outs = step(self.state, Event("reply", m, lines), self.svc)
             if screen is not None and screen.verdict == "flag":

@@ -12,6 +12,7 @@ DEFAULTS: dict = {
     "turn_s": None,               # rule turn_time: seconds one turn may take (flagged, not killed)
     "run_s": None,                # rule run_time: seconds the whole run may take
     "quote_valid_days": 7,        # a quote with no validity date counts as valid for this many days
+    "fill_missing": True,         # restore unit/freight/GST the frontier dropped, from sie's rules reader
     "whole_rupees": True,         # our offers are whole rupees; no paise in any message
     "defer_accept": True,         # pick the purchase order after every thread had its say
     "answer_wait_s": 120,         # how long approval waits for a supplier who owes us an answer

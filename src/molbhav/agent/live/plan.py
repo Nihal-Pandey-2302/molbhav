@@ -111,6 +111,8 @@ def build(request: dict, settings: dict, run_id: str) -> Plan:
     backend = _backend(settings, run_id)
     sie = SieIntake(lang_hints={s: sups[s].lang for s in modes})
     plan.intake = GroundedIntake(sie, FrontierIntake(backend, world.catalogue))
+    if settings.get("fill_missing"):
+        plan.intake.fill_missing = world.catalogue
     plan.intake.parallel = True  # the live path overlaps sie's rules with the frontier call
     plan.matcher, plan.guard = SieMatcher(), sie_guard()
     from molbhav.sie.inbound import screen_inbound

@@ -193,6 +193,7 @@ class GroundedIntake:
     def __init__(self, sie_intake, frontier):
         self.sie, self.frontier, self.report = sie_intake, frontier, {}
         self.parallel = False  # live sessions switch this on
+        self.fill_missing = None  # live sessions set the catalogue: restore dropped fields from the rules reader
 
     @property
     def tokens_in(self):
@@ -276,8 +277,27 @@ class GroundedIntake:
                         cur["fields"] = [*cur.get("fields", []), f.name]  # unconfirmed number
                 elif a is not None and b is not None and a != b:
                     rep["disagreements"].append(f"{f.name}: frontier {a!r} vs sie {b!r}")
+        if self.fill_missing is not None and lines:
+            rep["filled_by_rules"] = self._fill_missing(lines, m)
         self.report[m.msg_id] = rep
         return lines
+
+    def _fill_missing(self, lines, m) -> list[dict]:
+        """sie's `fill_missing`: unit, freight, GST, credit the frontier dropped but the text
+        states, restored by the rules reader (grounded in words, never overwriting)."""
+        from molbhav.intake.cascade import FILL_FIELDS, fill_missing
+
+        try:
+            rows = [{"rate": ln.rate, "raw_item": ln.raw_item, **{f: getattr(ln, f, None) for f in FILL_FIELDS}}
+                    for ln in lines]
+            rows, filled = fill_missing(rows, m, self.fill_missing)
+        except Exception as exc:  # noqa: BLE001  # the rules reader failing never blocks a turn
+            return [{"error": f"{type(exc).__name__}: {exc}"[:160]}]
+        for ln, row in zip(lines, rows, strict=True):
+            for f in FILL_FIELDS:
+                if getattr(ln, f, None) is None and row.get(f) is not None:
+                    setattr(ln, f, row[f])
+        return filled
 
 
 class PassthroughSie:
