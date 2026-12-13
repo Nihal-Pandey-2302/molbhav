@@ -84,6 +84,7 @@ textarea.input{resize:vertical}.input:focus{outline:none;border-color:var(--gree
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 @page{size:1920px 1080px;margin:0}
+.qr svg{width:240px;height:240px;display:block;margin:0 0 16px}
 body{margin:0;background:#d9d4c8;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .slide{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--paper);padding:80px 110px 70px;
  font-size:28px;line-height:1.4;break-after:page;page-break-after:always}
@@ -189,7 +190,9 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
 <section class="slide "><div class="kicker">Superlinked SIE at the core</div><h1><span class="ph" title="models SIE served in the recording: its sie_usage.jsonl">⟨sie_models⟩</span> models read and check every message</h1><table class="t"><thead><tr><th>Model</th><th>What it did</th><th class="r">Calls</th>
   <th class="r">Local</th><th class="r">Serverless</th><th class="r">Median s</th></tr></thead><tbody><tr><td colspan="6"><span class="ph" title="models SIE served in the recording: its sie_usage.jsonl">⟨models SIE served in the recording⟩</span></td></tr></tbody></table>
   <p class="note">Every model the recorded session used, from its own SIE log (bench/results/finals/sie_usage.jsonl (not written yet)). Light models run
-  in the laptop's SIE container; the heavy ones run on SIE Serverless, because the laptop has no GPU.</p><div class="pn">7 / 10</div></section>
+  in the laptop's SIE container; the heavy ones run on SIE Serverless, because the laptop has no GPU.</p>
+  <p class="note"><b>All on SIE:</b> one setting moves the drafting and reading to Gemma on SIE as well. The agent then
+  used <span class="ph" title="frontier-model tokens the agent used with engine all-sie: eval&#x27;s all-SIE run, the session&#x27;s own spend.jsonl">⟨allsie_frontier_tokens⟩</span> frontier-model tokens, counted from the session's own ledger.</p><div class="pn">7 / 10</div></section>
 <section class="slide "><div class="kicker">Proof</div><h1>Measured on negotiations we never tuned on</h1><div class="kpis"><div class="k"><div class="v"><span class="ph" title="hold-out negotiations closed within the owner&#x27;s limits: eval hold-out run">⟨holdout_deals⟩</span> of <span class="ph" title="hold-out negotiations run: eval hold-out run">⟨holdout_n⟩</span></div>
   <div class="l">hold-out negotiations closed within the owner's limits</div></div>
   <div class="k"><div class="v"><span class="ph" title="messages sent with an unsupported claim: eval hold-out run, claim check log">⟨bluffs_sent⟩</span></div><div class="l">messages sent with an unsupported claim
@@ -208,7 +211,8 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
   <li><b>No payment or delivery tracking</b> after the order: the purchase history is what the owner enters or
   approves here.</li></ul><div class="pn">9 / 10</div></section>
 <section class="slide end"><div class="split"><div><div class="kicker">Try it</div>
-  <h1>Play a supplier from your phone</h1><p class="lead">We start a negotiation; you open the supplier page on your
-  phone and answer as the supplier: type, send a voice note, or a photo of a rate slip. SIE reads it and the agent
-  replies.</p><div class="link soft">We'll hand you the link in the call.</div><p class="lead small">MIT licence. Superlinked has permission to republish this project as an example.</p></div>
-  <img class="phone" src="img/supplier.png" alt="Supplier's phone page"></div><div class="pn">10 / 10</div></section></body></html>
+  <h1>Be a supplier. Try to beat it.</h1><p class="lead">Scan the code, pick a supplier that is still free and read
+  your card: your first quote, your secret floor, your habits. Then bargain from your phone: type, send a voice note,
+  or a photo of a rate slip. Up to five of you at once. One of you gets the tricky supplier.</p><div class="link soft">We'll show you the code in the call.</div>
+  <p class="lead small">MIT licence. Superlinked has permission to republish this project as an example.</p></div>
+  <img class="phone" src="img/judge.png" alt="A judge's supplier card on the phone"></div><div class="pn">10 / 10</div></section></body></html>

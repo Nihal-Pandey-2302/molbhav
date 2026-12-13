@@ -47,7 +47,21 @@ SLOTS = {
                 "message"), "confirmed at F3 from the recording's routes"),
     "supplier_link": ("link to the supplier page", "the user's decision (NEEDS-USER row 19)"),
     "msg_limits": ("message limits in force", "the recorded session's settings"),
+    "allsie_frontier_tokens": ("frontier-model tokens the agent used with engine all-sie",
+                               "eval's all-SIE run, the session's own spend.jsonl"),
 }
+
+
+def _qr(text: str) -> str:
+    """An inline QR code for the judges' link (segno, SVG): only drawn when the link is in deck.json."""
+    import io
+
+    import segno
+
+    b = io.BytesIO()
+    segno.make(text, error="m").save(b, kind="svg", scale=8, border=2, xmldecl=False, svgns=True,
+                                     dark="#1d1b16", light="#ffffff")
+    return f'<div class="qr">{b.getvalue().decode()}</div>'
 
 
 def _rel(p: Path) -> str:
@@ -223,7 +237,9 @@ def slides(s: Slots) -> list[str]:
                       f'''<table class="t"><thead><tr><th>Model</th><th>What it did</th><th class="r">Calls</th>
   <th class="r">Local</th><th class="r">Serverless</th><th class="r">Median s</th></tr></thead><tbody>{rows}</tbody></table>
   <p class="note">Every model the recorded session used, from its own SIE log ({html.escape(src)}). Light models run
-  in the laptop's SIE container; the heavy ones run on SIE Serverless, because the laptop has no GPU.</p>'''))
+  in the laptop's SIE container; the heavy ones run on SIE Serverless, because the laptop has no GPU.</p>
+  <p class="note"><b>All on SIE:</b> one setting moves the drafting and reading to Gemma on SIE as well. The agent then
+  used {s("allsie_frontier_tokens", short=True)} frontier-model tokens, counted from the session's own ledger.</p>'''))
     out.append(_slide(8, "Proof", "Measured on negotiations we never tuned on",
                       f'''<div class="kpis"><div class="k"><div class="v">{s("holdout_deals", short=True)} of {s("holdout_n", short=True)}</div>
   <div class="l">hold-out negotiations closed within the owner's limits</div></div>
@@ -244,17 +260,19 @@ def slides(s: Slots) -> list[str]:
   <li><b>No payment or delivery tracking</b> after the order: the purchase history is what the owner enters or
   approves here.</li></ul>'''))
     link = s.n.get("supplier_link")
-    how = (f'<div class="link">{html.escape(str(link))}</div>' if link else
-           '<div class="link soft">We\'ll hand you the link in the call.</div>')
+    how = (f'<div class="link">{_qr(str(link))}{html.escape(str(link))}</div>' if link else
+           '<div class="link soft">We\'ll show you the code in the call.</div>')
     out.append(f'''<section class="slide end"><div class="split"><div><div class="kicker">Try it</div>
-  <h1>Play a supplier from your phone</h1><p class="lead">We start a negotiation; you open the supplier page on your
-  phone and answer as the supplier: type, send a voice note, or a photo of a rate slip. SIE reads it and the agent
-  replies.</p>{how}<p class="lead small">MIT licence. {html.escape(SUPERLINKED)}</p></div>
-  <img class="phone" src="img/supplier.png" alt="Supplier's phone page"></div><div class="pn">10 / 10</div></section>''')
+  <h1>Be a supplier. Try to beat it.</h1><p class="lead">Scan the code, pick a supplier that is still free and read
+  your card: your first quote, your secret floor, your habits. Then bargain from your phone: type, send a voice note,
+  or a photo of a rate slip. Up to five of you at once. One of you gets the tricky supplier.</p>{how}
+  <p class="lead small">MIT licence. {html.escape(SUPERLINKED)}</p></div>
+  <img class="phone" src="img/judge.png" alt="A judge's supplier card on the phone"></div><div class="pn">10 / 10</div></section>''')
     return out
 
 
 STYLE = """@page{size:1920px 1080px;margin:0}
+.qr svg{width:240px;height:240px;display:block;margin:0 0 16px}
 body{margin:0;background:#d9d4c8;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .slide{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--paper);padding:80px 110px 70px;
  font-size:28px;line-height:1.4;break-after:page;page-break-after:always}

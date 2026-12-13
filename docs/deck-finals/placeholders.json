@@ -2,6 +2,10 @@
   "numbers_file": "bench/results/finals/deck.json",
   "usage_file": "bench/results/finals/sie_usage.jsonl",
   "open": {
+    "allsie_frontier_tokens": {
+      "what": "frontier-model tokens the agent used with engine all-sie",
+      "from": "eval's all-SIE run, the session's own spend.jsonl"
+    },
     "blocked": {
       "what": "messages the claim check or guard stopped",
       "from": "eval hold-out run"
