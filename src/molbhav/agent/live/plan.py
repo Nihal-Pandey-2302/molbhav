@@ -102,11 +102,11 @@ def build(request: dict, settings: dict, run_id: str) -> Plan:
     plan.drafter = HybridDrafter(LLMDrafter(backend))
     sim_ids = [s for s, m in modes.items() if m != "human"]
     if sim_ids:
-        import importlib
+        from molbhav.world.runtime import live_sims  # the only place sims are built
 
-        rt = importlib.import_module("molbhav.world.runtime")  # the only place sims are built
-        made = rt.make_sims(sku, sim_ids, backend="claude-cli" if settings.get("llm") ==
-                            "claude-cli" else "anthropic", run_id=run_id)
-        plan.sims.update(made)
+        r = live_sims(sku, modes={s: ("human" if m == "human" else settings.get("sim", "haiku"))
+                                  for s, m in modes.items()}, backend=settings.get("sim", "haiku"),
+                      mix=float(settings.get("sim_mix", 0.25)), run_id=run_id, supplier_ids=list(modes))
+        plan.sims.update(r["sims"])
     plan.sims.update({s: Human() for s, m in modes.items() if m == "human"})
     return plan

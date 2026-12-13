@@ -16,6 +16,8 @@ DEFAULTS: dict = {
     "engine": "real",             # real: SIE + frontier model; stub: in-memory stand-ins (tests)
     "llm": "auto",                # anthropic | claude-cli | auto (API if a key exists)
     "model": None,
+    "sim": "haiku",               # simulated suppliers: haiku (API), cli (claude -p), scripted (free)
+    "sim_mix": 0.25,              # share of simulated replies that are voice/photo/PDF
 }
 
 

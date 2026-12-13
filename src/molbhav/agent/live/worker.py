@@ -7,8 +7,24 @@ import sys
 from pathlib import Path
 
 
+def _load_env(root: Path) -> None:
+    """Read KEY=VALUE lines of the repo's .env into the environment (never printed)."""
+    import os
+
+    f = root / ".env"
+    if not f.exists():
+        return
+    for ln in f.read_text().splitlines():
+        if "=" in ln and not ln.lstrip().startswith("#"):
+            k, v = ln.split("=", 1)
+            if v.strip():
+                os.environ.setdefault(k.strip(), v.strip().strip("\"'"))
+
+
 def main(argv: list[str] | None = None) -> int:
     from molbhav.agent.live.session import LiveSession
+
+    _load_env(Path(__file__).resolve().parents[4])
 
     d = Path((argv or sys.argv[1:])[0])
     request = json.loads((d / "request.json").read_text())
