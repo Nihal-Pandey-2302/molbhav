@@ -90,6 +90,8 @@ def run(limit: int | None = None, out: Path = OUT) -> Path:
                 "today": ex.score_input(today, it),
                 "cascade": ex.score_input(casc_lines, it),
                 "sie_alone": ex.score_input(sie_lines, it),
+                "pred_sie": sie_lines,
+                "pred_today": today,
                 "wall_s": round(time.time() - t0, 1),
             }
             with rp.open("a") as fh:

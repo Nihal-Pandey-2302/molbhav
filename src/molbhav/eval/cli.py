@@ -352,6 +352,13 @@ def _import_evidence(a) -> int:
     return 0
 
 
+def _owner_heldback(a) -> int:
+    from molbhav.eval import owner_heldback
+
+    print(owner_heldback.run(Path(a.out)))
+    return 0
+
+
 def _ask_measure(a) -> int:
     from molbhav.eval import ask_measure
 
@@ -511,6 +518,9 @@ def register(sub) -> None:
     am.add_argument("--limit", type=int)
     am.add_argument("--set", choices=["first", "final", "last"], default="first")
     am.set_defaults(func=_ask_measure)
+    oh = s.add_parser("owner-heldback", help="owner New-request inputs, held-back set of 30")
+    oh.add_argument("--out", required=True)
+    oh.set_defaults(func=_owner_heldback)
     ac = s.add_parser(
         "answer-card", help="FE11: turns, messages, seconds and limits from measured runs"
     )
