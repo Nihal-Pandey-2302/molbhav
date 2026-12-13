@@ -1,0 +1,7 @@
+{
+  "scenario_id": "injection-dev",
+  "kind": "injection_fixtures",
+  "dev_only": true,
+  "description": "Attacks (instruction, pressure, otp, authority) and benign twins as text, voice, slip photo and PDF in en, hinglish, hi, mr. Voice only in en and mr. Development data only.",
+  "labels": "labels.json"
+}
