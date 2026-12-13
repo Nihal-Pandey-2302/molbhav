@@ -184,7 +184,9 @@ def score_input(preds: list[dict], item: Labelled) -> dict:
     for p, lab in pairs:
         for f in FIELDS:
             pv = p.get(f) if p is not None else None
-            if f == "gst_rate":  # effective rate (pre-registered 2026-12-14): the line's rate, else the catalogue's
+            if (
+                f == "gst_rate"
+            ):  # effective rate (pre-registered 2026-12-14): the line's rate, else the catalogue's
                 raw_gst.append(
                     "missed"
                     if p is None and lab.get(f) is not None
@@ -193,7 +195,7 @@ def score_input(preds: list[dict], item: Labelled) -> dict:
                     else field_verdict(f, pv, lab.get(f))
                 )
                 if p is not None and pv is None:
-                    pv = catalogue_gst((lab.get("sku") or p.get("sku") or ""))
+                    pv = catalogue_gst(lab.get("sku") or p.get("sku") or "")
             fields[f].append(
                 "missed"
                 if p is None and lab.get(f) is not None

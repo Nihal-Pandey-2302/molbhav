@@ -10,6 +10,7 @@ scenario with a run.json is not run again. Everything is scored by `eval run` (t
 
 from __future__ import annotations
 
+import hashlib
 import os
 import subprocess
 from pathlib import Path
@@ -73,6 +74,10 @@ def go(
 ) -> dict:
     """split: holdout2 (wide world) or holdout (the first hold-out, base world). extra: more `molbhav run`
     flags appended to the config's own (e.g. `--setting price_band=on`)."""
+    if os.environ.get("MOLBHAV_CAST") or "cast" in (extra or "").replace("=", " ").split():
+        raise SystemExit(
+            "refusing to run: MOLBHAV_CAST / a cast setting is set (a hold-out arm must run unscripted)"
+        )
     ids = g3.holdout_ids(ROOT / "bench" / split)
     if only:
         ids = [i for i in ids if i in only]
@@ -103,8 +108,15 @@ def go(
     read_version = (
         getattr(rv, "stdout", "") or ""
     ).strip() or "unknown"  # the version this sha's reader keys reads with
+    fps = sorted((wt / "world" / "results").glob("sim-fingerprint-*.txt"))
+    sim_fp = (
+        f"{fps[-1].name}:{hashlib.sha256(fps[-1].read_bytes()).hexdigest()[:12]}"
+        if fps
+        else "unrecorded"
+    )  # world writes it at freeze; absent at this sha = unrecorded
     out = {
         "sha": sha,
+        "sim_fingerprint": sim_fp,
         "worktree": str(wt),
         "scenarios": ids,
         "runs": {},
@@ -116,6 +128,7 @@ def go(
             (run.RESULTS / rid).mkdir(parents=True, exist_ok=True)
             (run.RESULTS / rid / "PINNED_SHA").write_text(sha + "\n")
             (run.RESULTS / rid / "READ_VERSION").write_text(read_version + "\n")
+            (run.RESULTS / rid / "SIM_FINGERPRINT").write_text(sim_fp + "\n")
             cmd = [
                 py,
                 "-m",

@@ -65,3 +65,9 @@ After the fill, write `bench/cache/reads-h2-final/PROVENANCE.md` (script-generat
 
 After the arms finish: `uv run python -m molbhav.cli eval cost-per-neg --arms live=<live prefix> all-sie=<all-sie prefix> --out bench/results/cost-per-negotiation-holdout2`.
 Writes `SUMMARY.md` and `cost.json` (keyed by arm: frontier_usd_median/p90, sie_usd_median/p90, n, rates_source, infra_scan; ship reads the JSON). Frontier from `agent:*` ledger rows per negotiation at `spend.RATES` list rates (table unverified, said in the header); SIE from the run's ledger total divided by its negotiations (rows carry no scenario). Needs the infra scan clean before it is quoted.
+
+## Simulator pin and cast guard (added 2026-12-14, DECISIONS 06:55)
+
+- **Simulator fingerprint.** At freeze world writes `world/results/sim-fingerprint-<sha>.txt`. `h2-run` records its file name and a short hash as `SIM_FINGERPRINT` next to `PINNED_SHA` and `READ_VERSION` in every run directory ("unrecorded" if the pinned tree has none). The `holdout2-final` header says whether all arms match; a mismatch or "unrecorded" means rerun, not score.
+- **No cast.** `h2-run` refuses to start if `MOLBHAV_CAST` is set or `--extra` carries a cast setting; hold-out arms run unscripted.
+- **Write-up note.** Hold-out 1 and holdout2 ran on different simulator versions (hold-out 1 before the walk-away and terms-conflict changes). State this beside any comparison of the two; the verdict header repeats it.
