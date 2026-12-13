@@ -27,6 +27,20 @@ DIRECT = {"wav", "ogg", "mp3", "flac", "opus"}  # formats the read path has alre
 LANGS = {"hi", "mr", "en"}
 
 
+_EN_NUM = {w: str(i) for i, w in enumerate("one two three four five six seven eight nine ten eleven twelve fifteen twenty".split(), 1)}
+_EN_NUM.update({"fifteen": "15", "twenty": "20", "twelve": "12", "eleven": "11"})
+_EN_UNIT = r"(?:tons?|tonnes?|kg|kilos?|quintals?|bags?|brass|rods?|pieces?|bundles?)"
+
+
+def clean_en(text: str) -> str:
+    """Whisper's usual English slips for a buying request: "TM, T-bars" for TMT bars, and a spoken quantity ("two tons") that the
+    parser's digit grounding would drop. Only a number word directly before a unit becomes a digit; nothing else is rewritten."""
+    import re
+
+    text = re.sub(r"\bT\.?M\.?,?\s*T\b", "TMT", text)
+    return re.sub(rf"\b({'|'.join(_EN_NUM)})\b(?=\s+{_EN_UNIT}\b)", lambda m: _EN_NUM[m.group(1).lower()], text, flags=re.I)
+
+
 @dataclass
 class OwnerVoice:
     text: str
@@ -69,6 +83,7 @@ def transcribe(
     )
     latency = time.time() - t
     text = ((res.get("data") or {}).get("text") or "").strip()
+    text = clean_en(text) if lang != "hi" and lang != "mr" else text
     with tolerant_numbers():
         nums = [{"value": n.value, "text": n.text, "start": n.start, "end": n.end, "fuzzy": n.fuzzy}
                 for n in parse_numbers(text)]  # fmt: skip

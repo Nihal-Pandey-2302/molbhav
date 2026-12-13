@@ -1,0 +1,225 @@
+{
+ "en": {
+  "text": "I need two tons of 12mm TM, T-bars at the HADAPSAR site by Friday, under 55,000 a ton,",
+  "lang": "en",
+  "latency_s": 2.34,
+  "model": "openai/whisper-large-v3-turbo",
+  "numbers": [
+   {
+    "text": "two",
+    "value": 2.0
+   },
+   {
+    "text": "12",
+    "value": 12.0
+   },
+   {
+    "text": "55,000",
+    "value": 55000.0
+   }
+  ],
+  "confirm": "Figures read from speech: please check them before starting.",
+  "parsed": {
+   "parser": "mock (FA6 parser pending)",
+   "text": "I need two tons of 12mm TM, T-bars at the HADAPSAR site by Friday, under 55,000 a ton,",
+   "questions": [
+    "How much do you need, and in what unit (tonne, kg, bags)?",
+    "Which one: TMT bar 12 mm Fe500D or TMT bar 12 mm Fe550D or TMT bar 12 mm Fe500?"
+   ],
+   "fields": {
+    "item": {
+     "sku": "TMT-12-FE500D",
+     "name": "TMT bar 12 mm Fe500D",
+     "confidence": 0.35,
+     "alternatives": [
+      {
+       "sku": "TMT-12-FE550D",
+       "name": "TMT bar 12 mm Fe550D"
+      },
+      {
+       "sku": "TMT-12-FE500",
+       "name": "TMT bar 12 mm Fe500"
+      }
+     ]
+    },
+    "qty": null,
+    "unit": null,
+    "need_by": "2026-12-18",
+    "site": "HADAPSAR site"
+   }
+  },
+  "understood": {
+   "parser": "SIE matcher + model, numbers checked in code",
+   "fields": {
+    "item": null,
+    "qty": null,
+    "unit": null,
+    "need_by": "2026-12-18",
+    "site": "HADAPSAR site",
+    "limits": {
+     "walk_away": 55000.0
+    },
+    "items": null
+   },
+   "questions": [
+    "Which item do you mean by \"12mm TM\"? TMT bar 12 mm Fe500 or TMT bar 12 mm Fe500D or TMT bar 12 mm Fe550D?",
+    "How much of TMT bar 12 mm Fe550D do you need, and in what unit (for example 2 tonne)?"
+   ],
+   "notes": [],
+   "seconds": 12.3,
+   "fallback": null
+  }
+ },
+ "hi": {
+  "text": "मुझे शुक्रवार तक हरपसर साइक पर दो टन बारा एमिम सरिया चाहिए, रेट पचपन हजार से कम में।",
+  "lang": "hi",
+  "latency_s": 3.03,
+  "model": "openai/whisper-large-v3-turbo",
+  "numbers": [
+   {
+    "text": "दो",
+    "value": 2.0
+   },
+   {
+    "text": "बारा",
+    "value": 12.0
+   },
+   {
+    "text": "पचपन हजार",
+    "value": 55000.0
+   }
+  ],
+  "confirm": "Figures read from speech: please check them before starting.",
+  "parsed": {
+   "parser": "mock (FA6 parser pending)",
+   "text": "मुझे शुक्रवार तक हरपसर साइक पर दो टन बारा एमिम सरिया चाहिए, रेट पचपन हजार से कम में।",
+   "questions": [
+    "How much do you need, and in what unit (tonne, kg, bags)?",
+    "Which item do you need? I could not match it to your catalogue."
+   ],
+   "fields": {
+    "item": null,
+    "qty": null,
+    "unit": null,
+    "need_by": "2026-12-18",
+    "site": "Hadapsar"
+   }
+  },
+  "understood": {
+   "parser": "SIE matcher + model, numbers checked in code",
+   "fields": {
+    "item": null,
+    "qty": 2.0,
+    "unit": "tonne",
+    "need_by": "2026-12-18",
+    "site": "हरपसर साइक",
+    "limits": {
+     "walk_away": 55000.0
+    },
+    "items": null
+   },
+   "questions": [
+    "Which item do you mean? TMT bar 12 mm Fe500D or TMT bar 12 mm Fe550D or TMT bar 12 mm Fe500?"
+   ],
+   "notes": [
+    "site 'हरपसर साइक' is not a saved address: kept as the owner's words"
+   ],
+   "seconds": 7.1,
+   "fallback": null
+  }
+ },
+ "mr": {
+  "text": "मला शुक्रवार परेंत हडपसर साइटवर दोन तन बारा एमेन सवी हवी आहे भा पंचावनन हजारान पिक्षा कमी",
+  "lang": "mr",
+  "latency_s": 3.2,
+  "model": "openai/whisper-large-v3-turbo",
+  "numbers": [
+   {
+    "text": "दोन",
+    "value": 2.0
+   },
+   {
+    "text": "बारा",
+    "value": 12.0
+   },
+   {
+    "text": "पंचावनन हजारान",
+    "value": 55000.0
+   }
+  ],
+  "confirm": "Figures read from speech: please check them before starting.",
+  "parsed": {
+   "parser": "mock (FA6 parser pending)",
+   "text": "मला शुक्रवार परेंत हडपसर साइटवर दोन तन बारा एमेन सवी हवी आहे भा पंचावनन हजारान पिक्षा कमी",
+   "questions": [
+    "How much do you need, and in what unit (tonne, kg, bags)?",
+    "Which item do you need? I could not match it to your catalogue."
+   ],
+   "fields": {
+    "item": null,
+    "qty": null,
+    "unit": null,
+    "need_by": "2026-12-18",
+    "site": "Hadapsar"
+   }
+  },
+  "understood": {
+   "parser": "SIE matcher + model, numbers checked in code",
+   "fields": {
+    "item": null,
+    "qty": null,
+    "unit": null,
+    "need_by": "2026-12-18",
+    "site": "हडपसर साइट",
+    "limits": null,
+    "items": null
+   },
+   "questions": [
+    "Which item do you mean? TMT bar 12 mm Fe500D or TMT bar 12 mm Fe550D or TMT bar 12 mm Fe500?",
+    "How much do you need, and in what unit (for example 2 tonne)?"
+   ],
+   "notes": [
+    "unit tonne is not in the owner's words: dropped",
+    "site 'हडपसर साइट' is not a saved address: kept as the owner's words",
+    "55000 is not in the owner's words: dropped"
+   ],
+   "seconds": 8.2,
+   "fallback": null
+  }
+ },
+ "en_after_clean": {
+  "text": "I need 2 tons of 12mm TMT-bars at the HADAPSAR site by Friday, under 55,000 a ton,",
+  "lang": "en",
+  "latency_s": 2.45,
+  "model": "openai/whisper-large-v3-turbo",
+  "numbers": [
+   {
+    "text": "2",
+    "value": 2.0
+   },
+   {
+    "text": "12",
+    "value": 12.0
+   },
+   {
+    "text": "55,000",
+    "value": 55000.0
+   }
+  ],
+  "confirm": "Figures read from speech: please check them before starting.",
+  "fields": {
+   "item": null,
+   "qty": 2.0,
+   "unit": "tonne",
+   "need_by": "2026-12-18",
+   "site": "HADAPSAR site",
+   "limits": {
+    "walk_away": 55000.0
+   },
+   "items": null
+  },
+  "questions": [
+   "Which item do you mean? TMT bar 12 mm Fe500D or TMT bar 12 mm Fe550D or TMT bar 12 mm Fe500?"
+  ]
+ }
+}
