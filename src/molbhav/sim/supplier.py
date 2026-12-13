@@ -101,6 +101,66 @@ UNIT_NAME = {"en": {"tonne": "tonne", "bag": "bag", "kg": "kg"},
              "mr": {"tonne": "टन", "bag": "बॅग", "kg": "किलो"}}
 
 
+# ---- terms the reply states, checked against the persona's hidden terms (FW31)
+_GST_NEG = re.compile(r"gst\s*(?:is\s*)?(?:not|nahi)\s*(?:included|incl)|\bexcl(?:uding|usive|\.)?\s*(?:of\s*)?gst|gst\s*excluded", re.IGNORECASE)
+_GST_INCL = re.compile(
+    r"gst\s*(?:is\s*)?(?:included|inclusive|incl\b)|incl(?:uding|usive|\.)?\s*(?:of\s*)?gst|\bwith\s*gst\b|\bgst\s*(?:me|mein)\s*(?:included|shamil)"
+    r"|जीएसटी\s*(?:सहित|धरून|समाविष्ट|शामिल)|जीएसटी\s*(?:में|मध्ये)\s*(?:शामिल|समाविष्ट)", re.IGNORECASE)
+_GST_EXTRA = re.compile(
+    r"\+\s*(?:\d+\s*%\s*)?(?:gst|जीएसटी)|\bplus\s*(?:\d+\s*%\s*)?gst|gst\s*(?:extra|alag|separate|additional)|extra\s*gst"
+    r"|(?:gst|जीएसटी)\s*(?:अलग|वेगळा|वेगळे|अतिरिक्त)", re.IGNORECASE)
+_FREIGHT_FREE = re.compile(
+    r"free\s*delivery|delivery\s*(?:to\s*(?:your\s*)?site\s*)?(?:is\s*)?(?:free|included)|freight\s*(?:is\s*)?(?:included|free)"
+    r"|site\s*tak\s*delivery\s*(?:free|included)|delivery\s*free|डिलीवरी\s*(?:फ्री|फ्री\s*है|शामिल)|पोहोच\s*फ्री|साईटवर\s*पोहोच"
+    r"|भाड़ा\s*(?:शामिल|फ्री)|भाडं\s*(?:धरून|फ्री)", re.IGNORECASE)
+_FREIGHT_EXTRA = re.compile(
+    r"freight\s*(?:is\s*)?(?:extra|additional|separate|at\s*actual|alag)|(?:bhada|bhaada)\s*(?:alag|extra)|extra\s*freight"
+    r"|transport\s*(?:is\s*)?extra|भाड़ा\s*अलग|भाडं\s*वेगळं|भाडे\s*वेगळे", re.IGNORECASE)
+_FREIGHT_PICKUP = re.compile(r"ex-?\s*godown|godown\s*se\s*uthana|you\s*arrange\s*(?:the\s*)?vehicle|गोदाम\s*से|गोडाउनमधून", re.IGNORECASE)
+_UNIT_WORDS = {"tonne": r"tonnes?|tons?|mt|टन", "bag": r"bags?|बैग|बॅग", "kg": r"kgs?|kilos?|किलो", "brass": r"brass|ब्रास",
+               "piece": r"pieces?|pcs|nos?|नग"}
+_CREDIT_RE = re.compile(
+    r"(\d+)\s*(?:days?|din|दिन|दिवस)\s*(?:ka\s*)?(?:credit|udhar|उधार|क्रेडिट)|credit\s*(?:of\s*)?(\d+)\s*days?", re.IGNORECASE)
+_ADVANCE_RE = re.compile(r"(\d+)\s*%\s*(?:advance|एडवांस|अडव्हान्स)|advance\s*(?:of\s*)?(\d+)\s*%", re.IGNORECASE)
+_NO_ADVANCE = re.compile(r"no\s*advance|advance\s*nahi|बिना\s*एडवांस|एडवांस\s*नहीं|अडव्हान्स\s*नाही", re.IGNORECASE)
+
+
+def terms_conflicts(text: str, facts: dict, unit: str) -> list[str]:
+    """What the reply says about GST, freight, unit, credit and advance that differs from the supplier's hidden terms
+    (`facts` as built by Supplier._facts). Empty list = consistent. A term the persona has not revealed yet (GST under
+    `hide_gst_until_asked`) must not be stated either."""
+    out: list[str] = []
+    neg = _GST_NEG.search(text)
+    says_incl = bool(_GST_INCL.search(text)) and not neg
+    says_extra = bool(_GST_EXTRA.search(text)) or bool(neg)
+    g = facts.get("gst")
+    if g is None and (says_incl or says_extra):
+        out.append("gst_not_yet_revealed")
+    elif g == "extra" and says_incl:
+        out.append("gst_says_included")
+    elif g == "incl" and says_extra:
+        out.append("gst_says_extra")
+    fr = facts.get("freight")
+    free, extra, pick = bool(_FREIGHT_FREE.search(text)), bool(_FREIGHT_EXTRA.search(text)), bool(_FREIGHT_PICKUP.search(text))
+    if fr == "included" and (extra or pick):
+        out.append("freight_says_extra")
+    elif fr in ("extra_actual", "extra_fixed") and (free or pick):
+        out.append("freight_says_included")
+    elif fr == "buyer_pickup" and (free or extra):
+        out.append("freight_says_delivered")
+    for u, words in _UNIT_WORDS.items():
+        if u != unit and re.search(rf"(?:\bper|/|प्रति)\s*(?:{words})(?![a-zA-Z])", text, re.IGNORECASE):
+            out.append(f"unit_says_{u}")
+    m = _CREDIT_RE.search(text)
+    if m and int(m.group(1) or m.group(2)) != int(facts.get("credit_days") or 0):
+        out.append("credit_days_differ")
+    m = _ADVANCE_RE.search(text)
+    adv = float(facts.get("advance_pct") or 0)
+    if (m and float(m.group(1) or m.group(2)) != adv) or (adv > 0 and _NO_ADVANCE.search(text)):
+        out.append("advance_differs")
+    return out
+
+
 _QTY_AFTER = re.compile(
     r"^\s*(?:bags?|बैग|बॅग|brass|ब्रास|tonnes?|tons?|ton|mt|टन|kg|किलो|mm|एमएम|मिमी|%|percent|"
     r"days?|din|दिन|दिवस|pcs|pieces?|nos?)(?![a-zA-Z])", re.IGNORECASE)
@@ -250,6 +310,8 @@ class Supplier:
     run_id: str = "sim"
     params: dict = field(default_factory=dict)
     walkaway: bool | None = None  # None: MOLBHAV_SIM_WALKAWAY=1 turns it on; persona walk_after / walk_if_below
+    stats: dict = field(default_factory=lambda: {"model": 0, "terms_conflict": 0, "regenerated_ok": 0, "template": 0})
+    last_conflicts: list = field(default_factory=list)  # what the latest model wording got wrong (FW31), for the dev batch
     last_outcome: str = ""  # the state of the latest reply: quote|wait|counter|final|accept|walk
     last_text: str = ""  # the wording of the latest reply, even when it was sent as pdf/photo/voice
 
@@ -514,9 +576,22 @@ class Supplier:
         self.last_outcome = st.outcome
         text = None if st.outcome == "walk" else self._llm_text(f, thread)  # a walk is the fixed short message
         self.last_source = "model"
+        if text is not None and self._valid(text, f):
+            self.stats["model"] += 1
+            bad = terms_conflicts(text, f, self.unit)
+            if bad:  # FW31: it restated terms that differ from the hidden ones: one more try, then the template
+                self.stats["terms_conflict"] += 1
+                self.last_conflicts = bad
+                again = self._llm_text(f, thread)
+                if again is not None and self._valid(again, f) and not terms_conflicts(again, f, self.unit):
+                    text = again
+                    self.stats["regenerated_ok"] += 1
+                else:
+                    text = None
         if text is None or not self._valid(text, f):
             text = self._template(f)
             self.last_source = "template"
+            self.stats["template"] += 1
         if not self._valid(text, f):  # clamp: never fail a run, and never state a price under floor
             text = self._bare(f)
             self.last_source = "bare"
