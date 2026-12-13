@@ -12,7 +12,12 @@ import os
 import time
 from pathlib import Path
 
+from concurrent.futures import ThreadPoolExecutor
+
 from molbhav.sie.preflight import warm_calls
+
+BURST = 6  # a basket fires about this many extraction and embedding calls at once (d2's basket run: 33 s medians on a cold replica)
+BURST_MODELS = ("bge-m3 embed", "gliner2 extract")
 
 
 def main(every: float = 240.0, once: bool = False, stop_file: str | None = None) -> int:
@@ -37,10 +42,15 @@ def main(every: float = 240.0, once: bool = False, stop_file: str | None = None)
             for name, fn in warm_calls(key):
                 if name in ("whisper", "photo OCR") and n % 5:
                     continue
+                burst = BURST if name in BURST_MODELS and n == 0 else 1  # at start: several at once, so several replicas are up
                 try:
                     t1 = time.time()
-                    fn()
-                    remote.append(f"{name} {time.time() - t1:.1f}s")
+                    if burst > 1:
+                        with ThreadPoolExecutor(burst) as ex:
+                            list(ex.map(lambda _f: fn(), range(burst)))
+                    else:
+                        fn()
+                    remote.append(f"{name} {time.time() - t1:.1f}s" + (f" (x{burst} at once)" if burst > 1 else ""))
                 except Exception as e:  # noqa: BLE001
                     remote.append(f"{name} FAILED {type(e).__name__}")
         print(

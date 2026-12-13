@@ -25,3 +25,17 @@ def _lock_dir(monkeypatch, tmp_path):
 def _ask_retrieval_only(monkeypatch):
     monkeypatch.setenv("MOLBHAV_ASK_FACTS", "off")
     monkeypatch.setenv("MOLBHAV_ASK_SEMANTIC", "off")  # unit tests of the retrieval answer; ask_facts has its own
+
+
+@pytest.fixture(autouse=True)
+def _restore_live_env():
+    """live.start() sets MOLBHAV_INTENT_MODEL / MOLBHAV_GUARD_MODEL with setdefault and leaves them; put the environment back."""
+    import os
+
+    keep = {k: os.environ.get(k) for k in ("MOLBHAV_INTENT_MODEL", "MOLBHAV_GUARD_MODEL", "MOLBHAV_SIE_MODE")}
+    yield
+    for k, v in keep.items():
+        if v is None:
+            os.environ.pop(k, None)
+        else:
+            os.environ[k] = v
