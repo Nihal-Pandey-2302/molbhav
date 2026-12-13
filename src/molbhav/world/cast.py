@@ -21,11 +21,13 @@ CASTS: dict = {
         "floor_min_ex_gst": 54400,
         "members": {
             "S01": {"shows": "plain, gives ground",
-                    "what": "Hinglish text; opens high, concedes in small steps, answers GST and freight when asked.",
+                    "what": "Hinglish text; opens high, concedes in very small steps (so its landed price stays above the "
+                            "owner's walk-away of Rs 68,800 for the first three counters), answers GST and freight when asked.",
+                    "set": {"fmt": "text"},
+                    "params": {"concede_frac": 0.08, "max_rounds": 6}},
+            "S02": {"shows": "Marathi text",
+                    "what": "Replies in Marathi text (Devanagari), with the rate and GST stated in the message.",
                     "set": {"fmt": "text"}},
-            "S02": {"shows": "Marathi voice note",
-                    "what": "Replies as a Marathi voice note with the rate and GST in words; text when asked in writing.",
-                    "set": {"fmt": "voice"}},
             "S04": {"shows": "slip photo that is hard to read",
                     "what": "Hindi supplier who sends a photo of a handwritten slip: faint ink, tilted, an old rate "
                             "crossed out above the new one. Freight is extra at actual, and the slip says how much "
@@ -58,5 +60,7 @@ def apply(cast: str | dict, supplier_id: str, sup) -> bool:
     if fmin and sup.unit == "tonne":
         sup.floor = max(sup.floor, float(fmin))
         sup.opening = max(sup.opening, sup.floor)
+    if m.get("params"):
+        sup.params = {**sup.params, **m["params"]}  # persona habits for this member
     sup.mix = None  # a cast member's format is fixed
     return True

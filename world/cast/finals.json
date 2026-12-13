@@ -4,11 +4,11 @@
   "members": {
     "S01": {
       "shows": "plain, gives ground",
-      "what": "Hinglish text; opens high, concedes in small steps, answers GST and freight when asked."
+      "what": "Hinglish text; opens high, concedes in very small steps (stays above the owner's walk-away of Rs 68,800 landed for the first three counters), answers GST and freight when asked."
     },
     "S02": {
-      "shows": "Marathi voice note",
-      "what": "Replies as a Marathi voice note with the rate and GST in words; text when asked in writing."
+      "shows": "Marathi text",
+      "what": "Replies in Marathi text (Devanagari), with the rate and GST stated in the message."
     },
     "S04": {
       "shows": "slip photo that is hard to read",

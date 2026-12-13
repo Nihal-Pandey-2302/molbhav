@@ -58,13 +58,22 @@ def test_scripted_cast_slip_pdf_text_without_the_api(tmp_path, monkeypatch):
     assert s01.kind == "text" and "Rs" in s01.raw_text
 
 
-@needs_piper
-def test_scripted_cast_marathi_voice_with_numbers_in_words(tmp_path, monkeypatch):
+def test_s02_replies_in_marathi_text_and_s01_stays_above_the_walk_away(tmp_path, monkeypatch):
     r = cast_sims(tmp_path, monkeypatch)
     s02 = r["sims"]["S02"].reply(out("S02"), "2026-12-14T10:00:00+05:30")
-    assert s02.kind == "voice" and s02.raw_path.endswith(".ogg") and Path(s02.raw_path).stat().st_size > 2000
-    asked = r["sims"]["S02"].reply(out("S02", "Please send the rate in writing."), "2026-12-14T10:30:00+05:30")
-    assert asked.kind == "text"  # asked in writing: text
+    assert s02.kind == "text" and any("\u0900" <= ch <= "\u097f" for ch in s02.raw_text)
+    # S01 concedes slowly: after three counters near the owner's target its landed price (ex-GST x 1.18) is
+    # still above the walk-away of Rs 68,800, so the "raise the walk-away" beat has an offer to show.
+    from molbhav.sim.supplier import Supplier, _State
+    from molbhav.world import cast as cast_mod
+
+    sim = Supplier.from_world("S01", "TMT-12-FE500D", backend="scripted")
+    assert cast_mod.apply("finals", "S01", sim)
+    st = _State(current=float(sim.opening))
+    assert sim.opening * 1.18 > 68800
+    for _ in range(3):
+        sim._step(st, "Too high. Rs 54,500 a tonne is my rate.")
+        assert st.outcome == "counter" and st.current * 1.18 > 68800, (st.current, st.outcome)
 
 
 def test_cast_members_never_break_their_floor_and_concede(tmp_path, monkeypatch):
