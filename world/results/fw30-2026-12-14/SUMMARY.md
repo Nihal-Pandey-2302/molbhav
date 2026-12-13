@@ -88,7 +88,7 @@ Driver: `uv run python -m molbhav.world.judge_driver --n 5 --parallel 5 --engine
 
 ## Reading
 
-- Candidate vs baseline at 5 at once: turn p50 5.53 vs 8.24 s (real) and 6.56 vs 8.74 s (all-sie); p95 14.2 vs 15.8 s and 14.7 vs 15.9 s; max 16.7 vs 24.7 s and 16.6 vs 28.8 s. Single runs per arm: the p50 gap is larger than the arm-to-arm spread seen in repeated runs of the same arm earlier, the p95 gap is small.
+- Candidate vs baseline at 5 at once: turn p50 5.53 vs 8.24 s (real) and 6.56 vs 8.74 s (all-sie); p95 14.2 vs 15.8 s and 14.7 vs 15.9 s; max 16.7 vs 24.7 s and 16.6 vs 28.8 s. Single run per arm, so no spread estimate; the p50 gap is about 2.7 s and the p95 gap about 1 s.
 - cand-fault (2 of 5 sessions under MOLBHAV_FAULT=serverless_down): p50 5.55 / p95 12.69 s, 0 freezes, all 5 sessions finished. The fault did not slow the other turns in this run.
 - The limit-leak flag in cand-allsie (session 4): the agent told S03 "Rs 409 per bag accepted" and told S04 a competing quote of Rs 409. 409 is S03's own quote (record S03-CEM-ACC-PPC-r3-q1), and it equals the owner's limit for that item, so the detector fired. The agent did not reveal the limit; it accepted a quote at that price. Treat as a detector false positive; the number is the supplier's.
 - One run per arm: differences between arms are indicative, not significant.
