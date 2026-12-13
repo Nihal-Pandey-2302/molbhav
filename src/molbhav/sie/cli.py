@@ -46,3 +46,12 @@ def register(sub) -> None:
     co.add_argument("path")
     co.add_argument("--out")
     co.set_defaults(func=_cost)
+    ad = ss.add_parser("advisor", help="SIE's model advisor (recommend, non-billable) next to the models we run")
+    ad.set_defaults(func=_advisor)
+
+
+def _advisor(args) -> int:
+    from molbhav.sie import advisor
+
+    print(advisor.table(advisor.run()))
+    return 0

@@ -1,0 +1,145 @@
+{
+ "date": "2026-12-14",
+ "families": [
+  {
+   "family": "rerank",
+   "used_for": "item matching, second stage",
+   "ours": "BAAI/bge-reranker-v2-m3",
+   "recommended": {
+    "basis": "ranked",
+    "fast": "Qwen/Qwen3-Reranker-0.6B",
+    "best": "Qwen/Qwen3-Reranker-4B"
+   }
+  },
+  {
+   "family": "search",
+   "used_for": "item matching, first stage / purchase memory",
+   "ours": "BAAI/bge-m3",
+   "recommended": {
+    "basis": "ranked",
+    "fast": "Snowflake/snowflake-arctic-embed-l-v2.0",
+    "best": "search-best"
+   }
+  },
+  {
+   "family": "multi-vector",
+   "used_for": "matching experiment (kept dense)",
+   "ours": "BAAI/bge-m3",
+   "recommended": {
+    "basis": "ranked",
+    "fast": "lightonai/GTE-ModernColBERT-v1",
+    "best": "multi-vector-best"
+   }
+  },
+  {
+   "family": "named-entities",
+   "used_for": "quote terms from a reply",
+   "ours": "fastino/gliner2-large-v1",
+   "recommended": {
+    "basis": "ranked",
+    "fast": "urchade/gliner_multi-v2.1",
+    "best": "named-entities-best"
+   }
+  },
+  {
+   "family": "document-field-extraction",
+   "used_for": "quote lines from text, PDFs",
+   "ours": "google/gemma-4-31B-it",
+   "recommended": {
+    "basis": "no_evidence",
+    "fast": null,
+    "best": "Qwen/Qwen3.8-27B-FP8"
+   }
+  },
+  {
+   "family": "document-to-markdown",
+   "used_for": "PDF reading",
+   "ours": "docling",
+   "recommended": {
+    "basis": "curated",
+    "fast": null,
+    "best": "docling"
+   }
+  },
+  {
+   "family": "ocr",
+   "used_for": "photo of a rate slip",
+   "ours": "PaddlePaddle/PaddleOCR-VL-1.5",
+   "recommended": {
+    "basis": "ranked",
+    "fast": "ocr-fast",
+    "best": "ocr-best"
+   }
+  },
+  {
+   "family": "speech-to-text",
+   "used_for": "voice notes, owner's spoken request",
+   "ours": "openai/whisper-large-v3-turbo",
+   "recommended": {
+    "basis": "curated",
+    "fast": null,
+    "best": "openai/whisper-large-v3-turbo"
+   }
+  },
+  {
+   "family": "guardrails",
+   "used_for": "screen every message in and out",
+   "ours": "google/gemma-4-31B-it",
+   "recommended": {
+    "basis": "curated",
+    "fast": "fastino/gliguard-LLMGuardrails-300M",
+    "best": "guardrails-best"
+   }
+  },
+  {
+   "family": "classify",
+   "used_for": "reply intent",
+   "ours": "knowledgator/gliclass-multilang-ultra",
+   "recommended": {
+    "basis": "curated",
+    "fast": null,
+    "best": "knowledgator/gliclass-instruct-large-v1.0"
+   }
+  },
+  {
+   "family": "typed-decisions",
+   "used_for": "decision guard (tried, not adopted)",
+   "ours": "fastino/GLiNER2.5-Decide",
+   "recommended": {
+    "basis": "no_evidence",
+    "fast": "typed-decisions-fast",
+    "best": "typed-decisions-best"
+   }
+  },
+  {
+   "family": "chat",
+   "used_for": "Purchases Ask wording, drafts",
+   "ours": "google/gemma-4-31B-it",
+   "recommended": {
+    "basis": "curated",
+    "fast": "Qwen/Qwen3.5-4B",
+    "best": "Qwen/Qwen3.8-27B-FP8"
+   }
+  },
+  {
+   "family": "translation",
+   "used_for": "not used: Gemma writes in the supplier's language",
+   "ours": "-",
+   "recommended": {
+    "basis": "no_evidence",
+    "fast": "tencent/Hy-MT2-1.8B",
+    "best": "google/madlad400-3b-mt"
+   },
+   "recommended_hi": {
+    "basis": "no_evidence",
+    "fast": "tencent/Hy-MT2-1.8B",
+    "best": "tencent/Hy-MT2-1.8B"
+   },
+   "recommended_mr": {
+    "basis": "no_evidence",
+    "fast": "tencent/Hy-MT2-1.8B",
+    "best": "tencent/Hy-MT2-1.8B"
+   }
+  }
+ ]
+}
