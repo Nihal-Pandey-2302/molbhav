@@ -1000,6 +1000,25 @@ class LiveSession:
             self.audit(tool, args, digest, policy, reason, actor)
         return audit
 
+    def _write_po_document(self, po, msg=None) -> None:
+        """FA19: po.html (print-ready) and po-doc.json beside po.json, built from the ledger in code."""
+        try:
+            from molbhav.agent import podoc
+
+            w = self.plan.world
+            req = self.state.requirement
+            doc = podoc.build_doc(asdict(po), w.buyer, asdict(w.suppliers[po.supplier_id]), w.catalogue,
+                                  agreed_on=datetime.now(UTC).date().isoformat(), today=self.state.today,
+                                  message_ids=[msg.out_id] if msg is not None else [], site=req.site,
+                                  need_by=req.need_by)
+            (self.dir / "po-doc.json").write_text(json.dumps(doc, indent=2, ensure_ascii=False))
+            (self.dir / "po.html").write_text(podoc.render_html(doc))
+            self.store.emit("po_document", "", po.supplier_id, po.po_id,
+                            {"html": "po.html", "json": "po-doc.json", "total": doc["total"],
+                             "total_words": doc["total_words"]})
+        except Exception as exc:  # noqa: BLE001  (a document is never worth failing an approved order)
+            self.audit("po_document_error", {"po": po.po_id}, f"{type(exc).__name__}: {exc}"[:200], "deny")
+
     def _record_history(self, po) -> None:
         try:
             from molbhav.agent import history
@@ -1032,6 +1051,7 @@ class LiveSession:
                         self.store.add_outbound(other, "withdrawn", _now())
                         self.pending.pop(tid, None)
                 (self.dir / "po.json").write_text(json.dumps(asdict(po), indent=2, ensure_ascii=False))
+                self._write_po_document(po, msg)
                 self._record_history(po)
             elif decision:
                 po.status = "rejected"

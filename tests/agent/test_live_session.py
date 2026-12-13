@@ -60,6 +60,9 @@ def test_the_owner_approval_releases_the_accept(tmp_path):
     out = [e for e in ev if e["kind"] == "message_out" and e["body"]["purpose"] == "accept"]
     assert sess["status"] == "done" and out[-1]["body"]["status"] == "sent"
     assert out[-1]["body"]["approved_by"] == "human"
+    doc = json.loads((tmp_path / rid / "po-doc.json").read_text())  # FA19: the order document, from the ledger
+    assert (tmp_path / rid / "po.html").exists() and doc["total"] > 0 and doc["total_words"].endswith("only")
+    assert any(e["kind"] == "po_document" for e in ev)
 
 
 def test_auto_deny_never_sends_the_accept(tmp_path):
