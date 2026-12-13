@@ -90,6 +90,13 @@ def _readme(a: argparse.Namespace) -> int:
     return code
 
 
+def _public(a: argparse.Namespace) -> int:
+    from molbhav.ui.public import serve
+
+    serve(a.run, a.upstream, a.port, a.rate, a.posts)
+    return 0
+
+
 def register(sub: argparse._SubParsersAction) -> None:
     p = sub.add_parser("ui", help="the owner's screen")
     s = p.add_subparsers(dest="ui_cmd", required=True)
@@ -102,6 +109,13 @@ def register(sub: argparse._SubParsersAction) -> None:
     v.add_argument("--host", default="127.0.0.1",
                    help="127.0.0.1 (default) or 0.0.0.0 so judges' phones on the same Wi-Fi can open /judge")
     v.set_defaults(func=_serve)
+    g = s.add_parser("public", help="guard that passes only one negotiation's supplier side (no tunnel is started)")
+    g.add_argument("--run", required=True)
+    g.add_argument("--upstream", type=int, default=8765, help="port of `molbhav ui serve`")
+    g.add_argument("--port", type=int, default=8780)
+    g.add_argument("--rate", type=int, default=40, help="requests per 10 s per client")
+    g.add_argument("--posts", type=int, default=12, help="messages and uploads per minute per client")
+    g.set_defaults(func=_public)
     f = s.add_parser("fixture", help="write a fake run for trying the screen")
     f.add_argument("--db", default=str(Path(tempfile.gettempdir()) / "molbhav-ui-fixture" / "fixture.db"))
     f.set_defaults(func=_fixture)
