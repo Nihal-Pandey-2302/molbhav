@@ -71,10 +71,12 @@ Slides 4 (Live) and 9 (Limits) are for questions; skip them in the talk.
 
 ## If the console or a worker dies: restart the console
 
-Restart it with the same command you used to start it. At start, the console calls agent's `resume_all()` (FA28).
+**Start the day with a fresh live dir** (a new, empty `MOLBHAV_LIVE_DIR`), so no old rehearsal session can wake
+up. Restart the console with the same command you used to start it. At start, the console calls agent's `resume_all()` (FA28).
 Every live negotiation whose worker died mid-session is restarted from its own run folder, and nothing already
 sent goes out twice. The terminal prints `resumed N negotiation(s) after a restart`. The browser shows "↻ Resumed N
-negotiations after a restart", and each resumed session carries a "Picked up again after a restart" line. Reload
+negotiations after a restart", and each resumed session carries a "Picked up again after a restart" line. Only sessions started in the last 2 hours are resumed. If an older session is still marked as
+going, the console resumes nothing and says so in the terminal. Reload
 the page if it does not reconnect by itself. If the restart takes longer than about 20 seconds, go to plan B below.
 
 ## Plan B: the recorded replay of the same step (one key)

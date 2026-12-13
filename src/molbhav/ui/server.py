@@ -254,6 +254,7 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
     return H
 
 
+RESUME_MAX_AGE_S = 2 * 3600  # only sessions started this recently are resumed (coord, 2026-12-14)
 RESUMED: list[str] = []  # live sessions this console restarted at start (agent FA28), shown once to the owner
 
 
@@ -263,14 +264,50 @@ def resume_sessions() -> list[str]:
     if os.environ.get("MOLBHAV_NO_RESUME"):  # review and demo drivers serve copied sessions: never restart those
         RESUMED.clear()
         return RESUMED
+    import calendar
+    import inspect
+    import re as _re
+    import sqlite3
+    import time as _time
+    root = console.live_root()
     try:
-        RESUMED[:] = resume_all(console.live_root())
+        if "max_age_s" in inspect.signature(resume_all).parameters:
+            RESUMED[:] = resume_all(root, max_age_s=RESUME_MAX_AGE_S)
+            return _said(RESUMED)
+        # until agent's resume_all takes an age limit: resume nothing if an old session is still marked as going,
+        # so a rehearsal left 'running' days ago never wakes up on the day
+        stale = []
+        for d in sorted(root.glob("live-*")) if root.is_dir() else []:
+            m = _re.match(r"live-(\d{8}-\d{6})", d.name)
+            if not m or not (d / "run.db").exists():
+                continue
+            age = _time.time() - calendar.timegm(_time.strptime(m.group(1), "%Y%m%d-%H%M%S"))  # run ids are UTC
+            if age <= RESUME_MAX_AGE_S:
+                continue
+            try:
+                c = sqlite3.connect(f"file:{d / 'run.db'}?mode=ro", uri=True, timeout=2)
+                row = c.execute("select status from sessions limit 1").fetchone()
+                c.close()
+            except sqlite3.Error:
+                continue
+            if row and row[0] in ("starting", "running", "waiting_owner", "warming models"):
+                stale.append(d.name)
+        if stale:
+            print(f"note: not resuming: {len(stale)} session(s) older than {RESUME_MAX_AGE_S // 3600} h are still "
+                  f"marked as going ({', '.join(stale[:3])}); start the day with a fresh MOLBHAV_LIVE_DIR")
+            RESUMED.clear()
+            return RESUMED
+        RESUMED[:] = resume_all(root)
     except Exception as e:  # noqa: BLE001  (a failed resume must not stop the console from starting)
         print(f"note: could not resume live sessions: {type(e).__name__}")
         RESUMED.clear()
-    if RESUMED:
-        print(f"resumed {len(RESUMED)} negotiation(s) after a restart: {', '.join(RESUMED)}")
-    return RESUMED
+    return _said(RESUMED)
+
+
+def _said(runs: list[str]) -> list[str]:
+    if runs:
+        print(f"resumed {len(runs)} negotiation(s) after a restart: {', '.join(runs)}")
+    return runs
 
 
 def serve(db, buyer, catalogue, repo_root: Path, run: str | None, port: int = 8765,
