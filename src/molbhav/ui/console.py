@@ -198,6 +198,15 @@ def put_settings(new: dict) -> dict:
         if k == "approve":
             if v not in ("ask", "auto-deny"):
                 raise ValueError("approve must be ask or auto-deny")
+        elif k == "sim_mix":
+            if not isinstance(v, (int, float)) or not 0 <= v <= 1:
+                raise ValueError("sim_mix must be between 0 and 1")
+        elif k in ("inbound_screen", "use_history"):
+            if not isinstance(v, bool):
+                raise ValueError(f"{k} must be true or false")
+        elif k in ("sim", "effort"):
+            if not isinstance(v, str):
+                raise ValueError(f"{k} must be text")
         elif k in ("engine", "llm", "model"):
             if k == "engine" and v not in ("real", "stub"):
                 raise ValueError("engine must be real or stub")
