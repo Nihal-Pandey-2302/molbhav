@@ -219,19 +219,18 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   <div class="pn">1 / 10</div></section>''')
     cards = "".join(f'<div class="card ev"><div class="eh">{html.escape(h)}</div><blockquote>“{html.escape(q)}”</blockquote>'
                     f'<div class="src">{html.escape(src)}</div></div>' for h, q, src in ev)
+    q36 = "approximately 36% of the total construction cost"  # one study's figure, only if the evidence file has it
+    share = (f' In one study, materials are “{q36}” of low-rise affordable housing (Bansal, Byahut and Bansal, '
+             f'Urban Science 2024).' if q36 in (EVIDENCE.read_text() if EVIDENCE.exists() else "") else "")
     m = market()
     if m:  # world's market check and the landed example take the first two cards; the credit quote stays
         e = html.escape
         credit = f" with {m['best_credit']} days' credit" if m["best_credit"] else ""
-        q36 = "approximately 36% of the total construction cost"  # one study's figure, only if the evidence file has it
-        share = (f'<p class="evp share">Materials are “{q36}” of low-rise affordable housing, in one study.</p>'
-                 f'<div class="src">Bansal, Byahut and Bansal, Urban Science 2024, 8(3), 146.</div>'
-                 if q36 in (EVIDENCE.read_text() if EVIDENCE.exists() else "") else "")
-        cards = (f'<div class="card ev"><div class="eh">Prices move within weeks</div><div class="bigv">{e(m["spread"])}</div>'
+        cards = (f'<div class="card ev"><div class="eh">Same steel, different prices</div><div class="bigv">{e(m["spread"])}</div>'
                  f'<p class="evp">Public price pages for the same item differ by {e(m["spread"])} in one fortnight.</p>'
                  f'<div class="src">12 mm TMT in Pune, Nashik and Mumbai: {e(m["tmt_min"])} to {e(m["tmt_max"])} a tonne, '
                  f'median {e(m["tmt_median"])}; {m["n"]} points, {m["sites"]} sites, {e(m["window"])}. Pages mix GST bases; '
-                 f'aggregate bands.</div>{share}</div>'
+                 f'aggregate bands.</div></div>'
                  f'<div class="card ev"><div class="eh">A rate is not what you pay <span class="extag">Example</span></div>'
                  f'<div class="bigv sm">{e(m["low_rate"])} → {e(m["low_landed"])}</div>'
                  f'<p class="evp">The lowest headline rate, {e(m["low_rate"])} {e(m["low_gst"])}, lands at {e(m["low_landed"])} '
@@ -241,7 +240,7 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
                            f'<div class="src">{e(src)}</div></div>' for h, q, src in ev if h == "Credit terms cost money"))
     out.append(_slide(2, "Problem", "Buying steel today: WhatsApp chats, phone calls and a guess",
                       f'''<div class="cols3">{cards}</div>
-  <div class="four"><div><b>Workflow</b>A contractor's owner buys steel and cement by phoning and messaging suppliers.</div>
+  <div class="four"><div><b>Workflow</b>A contractor's owner buys steel and cement by phoning and messaging suppliers.{html.escape(share)}</div>
   <div><b>Input</b>Text, voice notes, rate-slip photos and PDFs, in Hindi, Marathi, Hinglish and English.</div>
   <div><b>Action</b>A ranked set of comparable offers, a bargain, and an order waiting for approval.</div>
   <div><b>Proof</b>Every claim points at a record; numbers come from code; hold-out runs we never tuned on.</div></div>
@@ -383,8 +382,7 @@ code{font:500 21px/1.4 "Noto Sans Mono",ui-monospace,monospace;background:var(--
 .ev .bigv.sm{font-size:44px;white-space:nowrap}.ev .extag{font-size:17px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--saffron);background:var(--saffron-bg);border-radius:999px;padding:3px 10px;vertical-align:middle;margin-left:6px}
 .ev .evp.share{border-top:1px solid var(--line-2);padding-top:14px;margin-top:16px;font-size:21px}.ev .evp{margin:0 0 16px;font-size:23px;line-height:1.35;color:var(--ink)}.ev .eh{font-weight:700;font-size:30px;margin-bottom:12px}
 blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19px;color:var(--ink-3)}
-.s2 .card.ev{padding:26px 32px}.s2 .four{margin-top:26px;font-size:21px}.s2 .ev .evp.share{margin-top:10px;padding-top:10px}
-.s2 .ev .bigv{margin-bottom:10px}.s2 .ev .evp{margin-bottom:10px}
+.s2 .card.ev{padding:26px 32px}.s2 .four{margin-top:26px;font-size:21px}.s2 .ev .bigv{margin-bottom:10px}.s2 .ev .evp{margin-bottom:10px}
 .four{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:44px;font-size:23px;color:var(--ink-2)}
 .four b{display:block;color:var(--ink);font-size:21px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
 .split{display:grid;grid-template-columns:1080px 1fr;gap:60px;align-items:start}

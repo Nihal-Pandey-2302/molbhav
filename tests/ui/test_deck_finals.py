@@ -84,6 +84,7 @@ def test_slide2_market_facts_are_read_from_worlds_file(tmp_path):
     assert f"differ by {m['spread']} in one fortnight" in page and "Example" in page
     assert f"{m['low_rate']} → {m['low_landed']}" in page and "Synthetic scenario" in page
     assert "approximately 36% of the total construction cost" in page and "Urban Science 2024" in page
+    assert "Same steel, different prices" in page and "Prices move within weeks" not in page
     assert "sellers quote" not in page and "55" + "–65%" not in page
     f = tmp_path / "d.json"
     f.write_text("{}")
