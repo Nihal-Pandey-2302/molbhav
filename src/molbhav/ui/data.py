@@ -230,7 +230,7 @@ def story(v: dict, req: dict, buyer: dict, catalogue: list[dict], run_dir: Path 
     """Plain-words lines for the owner, every figure taken from stored fields and every difference computed here
     (plain Python), never by a model and never typed. A line that cannot be computed is left out."""
     names = {i["sku"]: i["name"] for i in catalogue}
-    sku = req.get("sku")
+    sku = req.get("sku") or (req.get("item") or {}).get("sku")  # a recorded Requirement, or a live request
     request = {"item": names.get(sku, sku), "qty": req.get("qty"), "unit": req.get("unit"),
                "site": req.get("site"), "need_by": req.get("need_by")}
     lim = next((x for x in buyer.get("limits", []) if x.get("sku") == sku), {})

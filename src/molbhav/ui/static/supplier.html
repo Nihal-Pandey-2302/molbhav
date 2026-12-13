@@ -50,7 +50,7 @@ async function load(){if(!RUN||!SUP){say('This link is missing the session or th
  const d=await j('/api/supplier/thread?run='+encodeURIComponent(RUN)+'&supplier='+encodeURIComponent(SUP));
  if(d.error||d.ok===false){say(d.error,true);$('#chat').replaceChildren();return}
  $('#who').textContent=d.supplier||SUP;$('#av').textContent=(d.supplier||SUP).split(/\s+/).map(w=>w[0]).slice(0,2).join('');
- $('#sub').textContent='Buyer\'s agent for '+(d.buyer||'the buyer');
+ $('#sub').textContent='Buyer\'s agent for '+(d.buyer||'the buyer').replace(/\s*\(fictional\)\s*/i,'')+(/fictional/i.test(d.buyer||'')?' · demo business':'');
  ended=['stopped','done','error'].includes(d.session);if(ended){$('#role').textContent='This negotiation has ended. You can read it, but new messages will not be answered.'}
  const k=JSON.stringify(d.messages);if(k===last)return;last=k;
  const items=[];if(!d.messages.length)items.push(el('div',{class:'sysline'},'Waiting for the buyer\'s first message…'));

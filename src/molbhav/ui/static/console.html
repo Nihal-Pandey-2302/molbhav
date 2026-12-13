@@ -296,7 +296,7 @@ function bubble(m){const us=m.direction==='out';const b=el('div',{class:'bubble 
   b.append(r)}
  const tf=(m.typed_fields||[])[0];
  const meta=el('div',{class:'meta'});
- if(us)meta.append(el('span',{},cap(m.purpose||'')+(m.lang?' · '+lang(m.lang):'')),el('span',{class:'badge '+(m.claim_check_ok?'green':'red')},m.claim_check_ok?'✓ Claims checked':'✕ Claims failed'),m.guard_verdict?el('span',{class:'sie',title:m.guard_model||''},'Guard · '+(m.guard_verdict==='pass'?'passed':m.guard_verdict)):null);
+ if(us)meta.append(...[el('span',{},cap(m.purpose||'')+(m.lang?' · '+lang(m.lang):'')),el('span',{class:'badge '+(m.claim_check_ok?'green':'red')},m.claim_check_ok?'✓ Claims checked':'✕ Claims failed'),m.guard_verdict?el('span',{class:'sie',title:m.guard_model||''},'Guard · '+(m.guard_verdict==='pass'?'passed':m.guard_verdict)):null].filter(Boolean));
  else{if(m.intent)meta.append(el('span',{class:'sie',title:'GLiClass multilang ultra'},'Intent · '+m.intent));if(tf&&tf.sku)meta.append(el('span',{class:'sie',title:'bge-m3 + bge-reranker-v2-m3 · score '+(tf.match_score!=null?Number(tf.match_score).toFixed(2):'?')+(tf.match_margin!=null?' · margin '+Number(tf.match_margin).toFixed(2):'')},'Matched · '+ITEM(tf.sku)+(tf.match_margin!=null?(tf.match_margin>=0.1?' · clear match':' · close call'):'')));else if(tf&&tf.raw_item)meta.append(el('span',{class:'badge saffron'},'? Not matched: “'+tf.raw_item+'” · the agent asks'));
   if(tf&&tf.rate!=null)meta.append(el('span',{class:'badge'},'Rate '+rup(tf.rate)+(tf.rate_unit?'/'+tf.rate_unit:'')));if((m.dropped_fields||[]).length)meta.append(el('span',{class:'badge saffron'},'? Not in the text: '+m.dropped_fields.join(', ').replace(/_/g,' ')))}
  if(meta.childNodes.length)b.append(meta);return b}
@@ -312,7 +312,7 @@ async function sie(){const f=await api('/api/console/sie?run='+encodeURIComponen
    if((m.typed_fields||[]).some(x=>x.sku))rows.push([m.ts,sieRow('Matched '+who+'\'s item to the catalogue','bge-m3 + bge-reranker-v2-m3','Local','')])}
   else if(m.guard_verdict)rows.push([m.ts,sieRow('Checked our message to '+who,MODELN(m.guard_model)||'guard','Local','')])}
  rows.sort((a,b)=>(b[0]||'').localeCompare(a[0]||''));
- $('#siesrc').textContent='This recorded run kept no call log; each line is what an SIE model did to a message in it, newest first.';
+ $('#siesrc').textContent=(f.source===null&&RUN.startsWith('live')?'No SIE call log for this session yet. ':'This run kept no call log. ')+'Each line is what an SIE model did to a message, newest first.';
  $('#sielist').replaceChildren(...rows.map(r=>r[1]))}
 function sieRow(step,model,where,secs){return el('li',{},el('span',{class:'step'},step),el('span',{class:'secs'},secs),el('span',{class:'model'},model,' · ',el('span',{class:'where'},where)))}
 
