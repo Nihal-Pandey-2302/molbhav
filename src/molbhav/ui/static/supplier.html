@@ -99,7 +99,7 @@ async function load(){if(!RUN||!SUP){say('This link is missing the session or th
  for(const m of d.messages){const me=m.dir==='you';const b=el('div',{class:'bubble '+(me?'me':'agent')});if(!me)b.append(el('div',{class:'who'},'Buyer\'s agent'));
   if(m.raw_path){const u='/media?path='+encodeURIComponent(m.raw_path);
    if(m.kind==='photo')b.append(el('div',{class:'attach'},el('img',{src:u,alt:'Your photo',onload:()=>{const f=$('#field');f.scrollTop=f.scrollHeight}})));  // a photo loads after the scroll
-   else if(m.kind==='voice')b.append(el('div',{class:'attach'},el('audio',{controls:'',src:u,preload:'metadata'})));
+   else if(m.kind==='voice')b.append(el('div',{class:'attach'},el('audio',{'aria-label':'Voice note',controls:'',src:u,preload:'metadata'})));
    else if(m.kind==='pdf')b.append(el('div',{class:'attach'},el('a',{href:u,target:'_blank',class:'badge red'},'PDF')))}
   if(m.text&&!(m.raw_path&&/^\[.*\]$/.test(m.text)))b.append(el('div',{},m.text));
   b.append(el('div',{class:'meta'},m.pending?'✓ Sent · waiting for the agent to read it':m.in_hand?'✓ Received · being read now':(me&&m.kind!=='text'?'✓ Received · '+m.kind:'')));items.push(b)}

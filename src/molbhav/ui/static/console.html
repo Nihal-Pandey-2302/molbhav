@@ -31,7 +31,7 @@ main{flex:1;min-height:0}.screen{display:none}.screen.on{display:block}
 .owner h3{font-size:var(--t-m)}.owner p{margin:var(--s1) 0 0}
 .sups{display:flex;flex-direction:column;gap:var(--s2)}
 .sup{display:grid;grid-template-columns:auto 1fr auto;gap:var(--s1) var(--s3);align-items:center;padding:var(--s3);border:1px solid var(--line);border-radius:var(--r2);background:var(--surface)}
-.sup.on{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}.sup.off{opacity:.55}
+.sup.on{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}.sup.off{background:var(--sunk);border-style:dashed}.sup.off .nm{color:var(--ink-2)}.sup.off input[type=checkbox]{opacity:.5}
 .sup input[type=checkbox]{width:20px;height:20px;accent-color:var(--green)}
 .sup .nm{font-weight:700}.sup .sub{grid-column:2/4;font-size:var(--t-xs);color:var(--ink-2)}
 .sup select{grid-column:2/4;font:400 var(--t-xs)/1.2 var(--f);padding:6px 8px;border:1px solid var(--line-2);border-radius:var(--r1);background:var(--surface)}
@@ -91,7 +91,7 @@ button.sie{border:0;cursor:pointer;font-family:inherit}button.sie:hover{box-shad
 .hits{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s3)}
 .answer{border-color:var(--ink);padding:var(--s4) var(--s5)}.answer .ans{font-size:var(--t-m);line-height:1.5;margin:var(--s2) 0}
 .cite,.citeno{display:inline-flex;align-items:center;justify-content:center;min-width:1.5rem;height:1.5rem;padding:0 6px;border-radius:var(--pill);font:700 var(--t-xs)/1 var(--f);font-variant-numeric:tabular-nums;background:var(--sunk);color:var(--ink);border:1px solid var(--line)}
-.cite{cursor:pointer;vertical-align:2px;margin-left:2px}.cite:hover,.cite:focus-visible{border-color:var(--ink);outline:none}
+.cite{cursor:pointer;vertical-align:2px;margin-left:2px}.cite:hover,.cite:focus-visible{border-color:var(--ink)}
 .computed{margin-top:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--r2);background:var(--green-bg);display:flex;flex-direction:column;gap:2px}
 .hit.flash{animation:flash 1.4s ease}@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--ink)}100%{box-shadow:var(--e1)}}
 @media (prefers-reduced-motion:reduce){.hit.flash{animation:none;box-shadow:0 0 0 3px var(--ink)}}
@@ -471,7 +471,7 @@ function workRow(w){const secs=Math.max(0,Math.round((Date.now()-isoT(w.started)
    return el('li',{},el('span',{class:'ok'},'✓'),el('span',{},el('b',{},lab),el('span',{class:'m'},' · '+st.models.join(' + '))),el('span',{class:'num'},st.cached&&st.step==='read'?'already read':st.seconds.toFixed(1)+' s'))})):null,
   el('div',{class:'bar','aria-hidden':'true'}),el('div',{class:'now'},(NOWW[w.phase]||'Working')+'…'))}
 function arrivalRow(x){const u=x.raw_path&&mediaUrl(x);return el('div',{class:'bubble them workrow arrival',style:'border-style:dashed'},
- x.kind==='photo'&&u?el('img',{src:u,alt:'Photo from the supplier',style:'max-width:220px;border-radius:8px;display:block'}):x.kind==='voice'&&u?el('audio',{controls:'',src:u,preload:'metadata'}):x.kind==='pdf'?el('div',{},'PDF quotation'):null,
+ x.kind==='photo'&&u?el('img',{src:u,alt:'Photo from the supplier',style:'max-width:220px;border-radius:8px;display:block'}):x.kind==='voice'&&u?el('audio',{'aria-label':'Voice note',controls:'',src:u,preload:'metadata'}):x.kind==='pdf'?el('div',{},'PDF quotation'):null,
  x.text&&!(x.raw_path&&/^\[.*\]$/.test(x.text))?el('div',{},x.text):null,
  el('div',{class:'meta'},el('span',{class:'badge wait'},x.state==='reading'?'Just arrived · being read now':'Just arrived · the agent reads it next')))}
 function workStrip(){document.querySelectorAll('.workrow').forEach(e=>e.remove());const ws=(SESSION&&SESSION.working)||[],arr=(SESSION&&SESSION.arrivals)||[];if((!ws.length&&!arr.length)||!VIEW||!$('#chat'))return;
@@ -554,7 +554,7 @@ function inspect(m){const us=m.direction==='out';const pm=(VIEW.per_msg||{})[m.m
  if(us){return panel('What SIE did to our message',el('h2',{style:'margin:var(--s2) 0'},'To '+who),el('pre',{},m.text||''),
   el('section',{},el('h3',{},el('span',{class:'sie'},'Guard'),MODELN(m.guard_model)||'guard model'),kv([['Verdict',m.guard_verdict==='pass'?'✓ passed: safe to send':m.guard_verdict?'✕ '+m.guard_verdict:'not checked'],['Score',m.guard_score!=null?Number(m.guard_score).toFixed(3):null]])),
   el('section',{},el('h3',{},'Claims in the message (checked in code, not by a model)'),(m.claims||[]).length?el('ul',{},...m.claims.map(c=>el('li',{},(c.supported?'✓ ':'✕ ')+DT(c.text)+(c.kind?' · '+c.kind.replace(/_/g,' '):'')))):el('p',{class:'small muted'},'No figures or claims to check.')))}
- if(m.raw_path&&mediaUrl(m)){const u=mediaUrl(m);secs.push(el('section',{},el('h3',{},'What the supplier sent'),m.kind==='photo'?el('img',{src:u,alt:'',style:'max-width:100%;border-radius:8px'}):m.kind==='voice'?el('audio',{controls:'',src:u,preload:'metadata'}):el('a',{href:u,target:'_blank'},'Open the PDF')))}
+ if(m.raw_path&&mediaUrl(m)){const u=mediaUrl(m);secs.push(el('section',{},el('h3',{},'What the supplier sent'),m.kind==='photo'?el('img',{src:u,alt:'',style:'max-width:100%;border-radius:8px'}):m.kind==='voice'?el('audio',{'aria-label':'Voice note',controls:'',src:u,preload:'metadata'}):el('a',{href:u,target:'_blank'},'Open the PDF')))}
  if(m.kind!=='text')secs.push(el('section',{},el('h3',{},el('span',{class:'sie'},'Read'),READBY(m)),m.read_error?el('div',{class:'banner blocked'},'✕ ',el('div',{},'Could not be read: '+READERR(m.read_error)+'. Nothing was guessed; the agent asks for it in writing.',el('div',{class:'small muted',style:'margin-top:4px'},'Technical detail: '+String(m.read_error).slice(0,200)))):el('pre',{lang:{hi:'hi',mr:'mr'}[m.lang]||null},m.text||'(nothing read)'),
   kv([['Language',lang(m.lang)],['Confidence',m.read_confidence!=null?Number(m.read_confidence).toFixed(2):null],['Seconds',pm.timings&&pm.timings.read!=null?(pm.timings.read<0.05?'under 0.1 s · remembered from an earlier read of the same file':pm.timings.read.toFixed(1)+' s'):null]])));
  if(m.intent)secs.push(el('section',{},el('h3',{},el('span',{class:'sie'},'Intent'),m.intent_model?MODELN(m.intent_model):(((SIEF&&SIEF.summary)||[]).map(x=>x.model).filter(x=>/gemma|gliclass/i.test(x||'')).map(MODELN).join(' or ')||'GLiClass multilang ultra')),(pm.sie&&pm.sie.intent_scores)?bars(Object.entries(pm.sie.intent_scores).sort((a,b)=>b[1]-a[1])):bars([[m.intent,m.intent_score??0]]),
@@ -585,7 +585,7 @@ function evSection(m){const sps=[];for(const t of (m.typed_fields||[]))for(const
  marks.push(text.slice(pos));kids.push(el('pre',{class:'evtext',lang:{hi:'hi',mr:'mr'}[m.lang]||null},...marks));
  const u=mediaUrl(m),said=m.kind==='voice'&&u?sps.filter(([,s])=>s.evidence&&s.evidence.start_s!=null):[];
  if(!said.length)kids.push(el('ul',{class:'evlist read'},...sps.map(([f,s,t])=>el('li',{},el('b',{},nm(f)),' “'+(s.text||text.slice(s.start,s.end))+'”',el('span',{class:'arrow'},' → read as '),el('b',{},readAs(f,t)),seenToo(f,s,t)))));
- if(said.length){const au=el('audio',{controls:'',src:u,preload:'metadata'});
+ if(said.length){const au=el('audio',{'aria-label':'Voice note',controls:'',src:u,preload:'metadata'});
   kids.push(au,el('ul',{class:'evlist'},...said.map(([f,s,t])=>{const e=s.evidence;return el('li',{},el('button',{class:'btn quiet',type:'button',onclick:()=>{au.currentTime=Math.max(0,e.start_s-0.2);au.play();const stop=()=>{if(au.currentTime>=e.end_s+0.3){au.pause();au.removeEventListener('timeupdate',stop)}};au.addEventListener('timeupdate',stop)}},'▶ '+nm(f)),' said at '+e.start_s.toFixed(1)+'–'+e.end_s.toFixed(1)+' s',(e.words||[]).length?el('span',{class:'muted'},' · “'+e.words.join(' ')+'”'):null,el('span',{class:'arrow'},' → '),el('b',{},readAs(f,t)))})))}
  const boxed=sps.filter(([,s])=>s.evidence&&Array.isArray(s.evidence.box));
  if(m.kind==='photo'&&u&&boxed.length){const fig=el('div',{class:'evfig'},el('img',{src:u,alt:'The photo the supplier sent'}));
@@ -602,8 +602,8 @@ function sp(text,m,title){return el('button',{class:'sie',type:'button',title:(t
 function bubble(m){const us=m.direction==='out';const b=el('div',{class:'bubble '+(us?'us':'them'),lang:{hi:'hi',mr:'mr'}[m.lang]||null});
  if(STATIC&&m.media_withheld)b.append(el('div',{class:'small muted',style:'margin-bottom:4px'},'🎤 Voice note. The audio is not in this replay: its synthetic voice is licensed for development only. The text below is what SIE heard.'));
  if(m.raw_path&&mediaUrl(m)){const u=mediaUrl(m);
-  if(m.kind==='photo')b.append(el('div',{class:'attach'},el('img',{src:u,alt:'Photo from the supplier',onclick:()=>{const z=el('div',{class:'zoom',onclick:()=>z.remove()},el('img',{src:u,alt:''}));document.body.append(z)}})));
-  if(m.kind==='voice')b.append(el('div',{class:'attach'},el('audio',{controls:'',src:u,preload:'metadata'})));
+  if(m.kind==='photo')b.append(el('div',{class:'attach'},el('img',{src:u,alt:'Photo from the supplier: open it larger',role:'button',tabindex:'0',onclick:()=>zoom(u),onkeydown:(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom(u)}}})));
+  if(m.kind==='voice')b.append(el('div',{class:'attach'},el('audio',{'aria-label':'Voice note',controls:'',src:u,preload:'metadata'})));
   if(m.kind==='pdf')b.append(el('div',{class:'attach'},el('a',{href:u,target:'_blank',class:'badge red'},'PDF quotation')))}
  const showText=!(m.raw_path&&m.kind!=='text');if(showText||us)b.append(el('div',{},m.text||m.raw_text||''));
  if(!us&&m.kind!=='text'){const r=el('div',{class:'reading'});
@@ -684,6 +684,10 @@ function modelsBox(compact){const m=CFG&&CFG.models;if(!m||!(m.rows||[]).length)
      el('div',{class:'muted'},MBASIS[r.basis]||String(r.basis||'')),el('div',{},el('span',{class:'muted'},'We run '),OURS(r.ours))),
     el('div',{},el('span',{class:'badge '+st[0]},st[1]),el('div',{class:'small'},r.status==='not_tested'?cap(String(r.measured||'').replace(/^Not measured:\s*/,'')):(r.measured||'')),(r.evidence||[]).length?el('div',{class:'small muted ev'},'Evidence: ',...r.evidence.map((p,i)=>[i?', ':'',el('code',{},String(p).replace(/^bench\/results\//,''))])):null))})),
   el('p',{class:'small muted'},'From '+m.file+(m.generated?', written '+day(m.generated):'')+'. Evidence folders are under bench/results/.'))}
+// a photo, larger: Escape, a click or the button closes it and focus goes back where it was
+function zoom(u){const back=document.activeElement;const close=()=>{z.remove();document.removeEventListener('keydown',esc);back&&back.focus&&back.focus()};const esc=(e)=>{if(e.key==='Escape')close()};
+ const z=el('div',{class:'zoom',role:'dialog','aria-label':'Photo from the supplier',onclick:close},el('img',{src:u,alt:'Photo from the supplier'}),el('button',{class:'btn secondary',style:'position:fixed;top:16px;right:16px',onclick:close},'Close ✕'));
+ document.body.append(z);document.addEventListener('keydown',esc);z.querySelector('button').focus()}
 function summaryPanel(f){panel('SIE in this session',el('h2',{style:'margin:var(--s2) 0'},CALLS(f.calls)),el('p',{class:'small muted'},'From this session\'s own usage log'+(f.source?' ('+String(f.source).split('/').pop()+')':'')),
  el('table',{class:'sumtab'},el('tr',{},el('td',{},el('b',{},'Model')),el('td',{class:'r'},el('b',{},'Calls')),el('td',{class:'r'},el('b',{},'Serverless')),el('td',{class:'r'},el('b',{},'Median'))),
   ...(f.summary||[]).map(x=>el('tr',{},el('td',{},MODELN(x.model)),el('td',{class:'r'},x.calls),el('td',{class:'r'},x.serverless),el('td',{class:'r'},x.median_s!=null?x.median_s+' s':'—')))),modelsBox(true))}

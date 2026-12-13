@@ -34,6 +34,29 @@ SUFFIX = {"wq": "0w14", "wacc": "0w15", "wlv": "0w16", "plnb": "0p13", "hero": "
 SIZES = [(1920, 1080), (1280, 720), (390, 844)]
 MAX_H = 3  # a full-page shot is cut at this many viewport heights
 # the deepest visible elements whose right edge passes the viewport (not inside a scrolling box)
+# FH34: WCAG AA contrast of every visible text node against its composited background (ancestor opacity and
+# translucent backgrounds included; disabled controls are exempt), and controls with no accessible name
+A11Y_JS = r"""(()=>{const L=c=>{const v=c/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};
+const rgb=s=>{const m=String(s).match(/[\d.]+/g)||[0,0,0,0];return [+m[0],+m[1],+m[2],m[3]==null?1:+m[3]]};
+const lum=c=>.2126*L(c[0])+.7152*L(c[1])+.0722*L(c[2]);const blend=(f,b)=>[0,1,2].map(i=>f[i]*f[3]+b[i]*(1-f[3])).concat(1);
+const bgOf=e=>{const st=[];for(let x=e;x;x=x.parentElement){const c=rgb(getComputedStyle(x).backgroundColor);if(c[3]>0)st.push(c);if(c[3]>=1)break}
+ let b=[255,255,255,1];for(let i=st.length-1;i>=0;i--)b=blend(st[i],b);return b};
+const out=[],seen=new Set();
+for(const e of document.querySelectorAll('body *')){const t=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent.trim()).join(' ').trim();if(!t)continue;
+ const cs=getComputedStyle(e);if(cs.visibility==='hidden')continue;const r=e.getBoundingClientRect();if(!r.width||!r.height)continue;if(e.closest(':disabled,[aria-disabled=true]'))continue;
+ let op=1;for(let x=e;x;x=x.parentElement)op*=+getComputedStyle(x).opacity;if(op<.05)continue;
+ const bg=bgOf(e),f=rgb(cs.color),fg=blend([f[0],f[1],f[2],f[3]*op],bg);const a=lum(fg),b=lum(bg),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+ const px=parseFloat(cs.fontSize),large=px>=24||(+cs.fontWeight>=700&&px>=18.66),need=large?3:4.5;
+ if(ratio<need){const key=cs.color+'|'+bg.map(Math.round).join(',')+'|'+op.toFixed(2);if(seen.has(key))continue;seen.add(key);
+  out.push({text:t.slice(0,60),sel:e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\s+/).join('.'):''),
+   color:cs.color,bg:'rgb('+bg.slice(0,3).map(Math.round).join(',')+')',opacity:+op.toFixed(2),ratio:+ratio.toFixed(2),need})}}
+const unnamed=[...document.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea,audio[controls],[role=button],[tabindex]')].filter(e=>{
+ const r=e.getBoundingClientRect();if(!r.width)return false;if(e.matches('input[type=file]')&&getComputedStyle(e).display==='none')return false;
+ return !((e.getAttribute('aria-label')||'').trim()||e.getAttribute('aria-labelledby')||(e.title||'').trim()||(e.alt||'').trim()||(e.matches('input,select,textarea')?(e.labels&&e.labels.length)||(e.placeholder||'').trim():(e.textContent||'').trim()||e.querySelector('img[alt]:not([alt=""])')))
+ }).map(e=>e.outerHTML.slice(0,140));
+const order=[...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,audio[controls],[tabindex]:not([tabindex="-1"])')].filter(e=>{const r=e.getBoundingClientRect(),cs=getComputedStyle(e);return r.width&&r.height&&cs.visibility!=='hidden'&&!e.disabled&&!e.closest('[hidden],[inert]')})
+ .map(e=>(e.getAttribute('aria-label')||e.textContent||e.placeholder||e.id||e.tagName).trim().replace(/\s+/g,' ').slice(0,40)).slice(0,40);
+return JSON.stringify({contrast:out,unnamed,order})})()"""
 OVERFLOW_JS = """(()=>{const W=%d,out=[];for(const e of document.querySelectorAll('body *')){const r=e.getBoundingClientRect();
  if(!r.width||r.right<=W+1||getComputedStyle(e).position==='fixed')continue;let p=e.parentElement,clip=false;
  while(p){const o=getComputedStyle(p).overflowX;if(o==='auto'||o==='hidden'||o==='scroll'){clip=true;break}p=p.parentElement}
@@ -363,6 +386,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--port", type=int, default=8859)
     ap.add_argument("--max-h", type=int, default=MAX_H, help="cut a full-page shot at this many viewport heights")
     ap.add_argument("--only", default="", help="comma-separated state names")
+    ap.add_argument("--a11y", default="", help="also write a contrast and accessible-name audit per state to this JSON file")
     a = ap.parse_args(argv)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -396,6 +420,7 @@ def main(argv: list[str] | None = None) -> int:
                 time.sleep(0.5)
         c = Cdp(page["webSocketDebuggerUrl"])
         c.call("Page.enable")
+        audit: dict = {}
         for name, path, js in states:
             shots = []
             for w, h in SIZES:
@@ -410,6 +435,8 @@ def main(argv: list[str] | None = None) -> int:
                     time.sleep(2.5 + 3 * name.startswith("replay-"))  # replay states press keys over ~3 s
                     if name.startswith("drawer-evidence") and not c.ev("!!document.querySelector('.evtext')"):
                         print(f"  {name} {w}px: no evidence section")
+                if a.a11y:
+                    audit.setdefault(name, {})[w] = json.loads(c.ev(A11Y_JS) or "{}")
                 wide = c.ev(OVERFLOW_JS % w)  # anything wider than the screen is a finding
                 if wide:
                     print(f"  overflow {name} {w}px:", wide)
@@ -422,6 +449,8 @@ def main(argv: list[str] | None = None) -> int:
                 shots.append(p)
             _sheet(shots, out / f"sheet-{name}.png", name)
             print("ok", name)
+            if a.a11y:
+                Path(a.a11y).write_text(json.dumps(audit, indent=1, ensure_ascii=False))
     finally:
         ui.terminate()
         ch.terminate()

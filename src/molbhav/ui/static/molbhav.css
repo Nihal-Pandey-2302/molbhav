@@ -2,8 +2,8 @@
    Direction: light "paper and ink". Green = our side / go. Saffron = needs you. Red = blocked or flagged.
    Indigo = SIE did this. Money is the hero: tabular figures, Indian grouping. */
 :root{
-  --paper:#F6F3EC;--surface:#FFFFFF;--sunk:#EFEBE2;--ink:#16191D;--ink-2:#4A525B;--ink-3:#6B737C;--line:#DDD7CB;--line-2:#C9C2B3;
-  --green:#0B7A55;--green-ink:#075E41;--green-bg:#DCF2E4;--saffron:#B86E00;--saffron-bg:#FFF1D6;--red:#B42318;--red-bg:#FDE7E4;
+  --paper:#F6F3EC;--surface:#FFFFFF;--sunk:#EFEBE2;--ink:#16191D;--ink-2:#4A525B;--ink-3:#5F676F;--line:#DDD7CB;--line-2:#C9C2B3;
+  --green:#0B7A55;--green-ink:#075E41;--green-bg:#DCF2E4;--saffron:#965A00;--saffron-bg:#FFF1D6;--red:#B42318;--red-bg:#FDE7E4;
   --indigo:#3F3FB8;--indigo-bg:#ECECFB;--wait:#55667A;--wait-bg:#E8EDF2;
   --f:"Noto Sans","Noto Sans Devanagari",system-ui,sans-serif;
   --t-xs:14px;--t-s:16px;--t-m:18px;--t-l:22px;--t-xl:28px;--t-hero:40px;
@@ -33,7 +33,7 @@ a{color:var(--green-ink)}
 .btn.big{font-size:var(--t-m);padding:16px 26px;min-height:54px;border-radius:var(--r2)}
 /* inputs */
 .input,textarea.input,select.input{width:100%;font:400 var(--t-s)/1.4 var(--f);color:var(--ink);background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r1);padding:11px 13px;min-height:44px}
-textarea.input{resize:vertical}.input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--green-bg)}
+textarea.input{resize:vertical}.input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--green-bg)}.input:focus-visible{box-shadow:0 0 0 1px var(--green),0 0 0 4px var(--green-bg)}
 .field>label{display:block;font-size:var(--t-xs);font-weight:600;color:var(--ink-2);margin-bottom:var(--s1)}
 /* chips, badges, pills */
 .chip{display:inline-flex;align-items:baseline;gap:var(--s2);background:var(--surface);border:1px solid var(--line);border-radius:var(--pill);padding:9px 16px;font:400 var(--t-s)/1.35 var(--f);color:var(--ink);cursor:pointer;text-align:left;transition:border-color var(--d),box-shadow var(--d)}
