@@ -270,6 +270,20 @@ class BasketSession:
             return ""
         return f"{ds[-1].get('action')}: {ds[-1].get('reason')}" if ds else "no decision"
 
+    def _owner_summary(self) -> dict | None:
+        """Each item's own checked summary (written by its session) and its order document, in one place."""
+        items = []
+        for c in self.children:
+            try:
+                sm = json.loads((c["dir"] / "summary.json").read_text()).get("owner_summary")
+            except (OSError, ValueError):
+                sm = None
+            doc = "po.html" if (c["dir"] / "po.html").exists() else None
+            if sm or doc:
+                items.append({"sku": c["sku"], "lang": (sm or {}).get("lang"), "lines": (sm or {}).get("lines", []),
+                              "document": f"items/{c['dir'].name}/{doc}" if doc else None})
+        return {"items": items} if items else None
+
     def _close(self, decided: dict) -> str:
         results = [{"sku": c["sku"], "status": c["status"], "error": c["error"],
                     "supplier": (c["po"] or {}).get("supplier_id"), "po": (c["po"] or {}).get("po_id"),
@@ -278,6 +292,7 @@ class BasketSession:
                    "orders": [{**e["po"], "decision": decided.get(s)} for s, e in self.merged.items()],
                    "split": len(self.merged) > 1,
                    "total": round(sum(e["po"]["total"] for e in self.merged.values()), 2),
+                   "owner_summary": self._owner_summary(),
                    "wall_s": round(time.time() - self.t0, 2)}
         (self.dir / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False))
         errs = [r for r in results if r["status"] == "error"]
