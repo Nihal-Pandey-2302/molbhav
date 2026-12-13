@@ -12,7 +12,7 @@ GOOD = [{"item_text": "TMT 12mm", "qty": 2, "qty_unit": "tonne", "rate": 58000, 
 
 
 def _patch(monkeypatch, gemma_delay, reasons):
-    def fake_extract(text):
+    def fake_extract(text, **_kw):
         time.sleep(gemma_delay)
         return GOOD, []
 
