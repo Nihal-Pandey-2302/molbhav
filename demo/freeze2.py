@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 R = ROOT / "bench" / "results"
 OUT = ROOT / "demo" / "out" / "freeze2"
 PY = ["uv", "run", "--quiet"]
-FINAL_ARM = "cand-real"  # FW30's arm for the final config: coord names it with the launch config
+FINAL_ARM = "final"  # FW30 arm of the launch config (DECISIONS 2026-12-14 04:30)
 
 # the files freeze 2 waits on: key -> (what, owner, globs under the repo, who reads it)
 FINAL = {

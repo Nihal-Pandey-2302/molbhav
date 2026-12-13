@@ -363,7 +363,7 @@ def put_settings(new: dict) -> dict:
         elif k == "sim_mix":
             if not isinstance(v, (int, float)) or not 0 <= v <= 1:
                 raise ValueError("sim_mix must be between 0 and 1")
-        elif k in ("inbound_screen", "use_history"):
+        elif k in ("inbound_screen", "use_history") or isinstance(_defaults()[k], bool):
             if not isinstance(v, bool):
                 raise ValueError(f"{k} must be true or false")
         elif k in ("sim", "effort"):

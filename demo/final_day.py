@@ -27,6 +27,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 PY = [sys.executable, "-m", "molbhav.cli"]
+# coord's provisional final launch config (DECISIONS 2026-12-14 04:30). combined_read stays on only if eval's
+# held-back combined_read check passes; coord says if it changes.
+LAUNCH_SETTINGS = {"cascade": True, "combined_read": True, "guard_skip": False, "engine": "real"}
+LAUNCH_ENV = {"MOLBHAV_HEDGE_S": "6", "SIE_SERVERLESS_SUBSTITUTES": "rerank"}
 
 
 def say(tag: str, text: str) -> None:
@@ -74,6 +78,15 @@ def main(argv: list[str] | None = None) -> int:
     env["MOLBHAV_LIVE_DIR"] = str(live)
     live.mkdir(parents=True, exist_ok=True)
     say("live", f"session folders in {live}")
+    for k, v in LAUNCH_ENV.items():  # coord's launch config (DECISIONS 04:30); an env already set by hand wins
+        env.setdefault(k, v)
+        say("config", f"{k}={env[k]}")
+    os.environ["MOLBHAV_LIVE_DIR"] = str(live)
+    from molbhav.ui import console
+
+    cur = console.put_settings(LAUNCH_SETTINGS)
+    say("config", "settings " + ", ".join(f"{k} {'on' if cur[k] is True else 'off' if cur[k] is False else cur[k]}"
+                                          for k in LAUNCH_SETTINGS))
 
     problems = headroom()
     try:  # sie: was the read cache filled by the reader we run now? WARN for the demo: replies may be read afresh

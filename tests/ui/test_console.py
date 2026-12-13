@@ -78,6 +78,10 @@ def test_settings_validated_and_persisted(srv):
     r = _post(srv + "/api/console/settings", {"engine": "all-sie", "llm": "sie-chat"})
     assert r["engine"] == "all-sie" and r["llm"] == "sie-chat"
     assert _post(srv + "/api/console/settings", {"engine": "gpt"})["ok"] is False
+    # the launch config turns booleans off as well as on (final_day sets guard_skip off)
+    r = _post(srv + "/api/console/settings", {"guard_skip": False, "cascade": True, "combined_read": True})
+    assert r["guard_skip"] is False and r["cascade"] is True and r["combined_read"] is True
+    assert "true or false" in _post(srv + "/api/console/settings", {"guard_skip": 1})["error"]
 
 
 def test_frontier_use_counts_the_agents_tokens_not_the_simulated_suppliers(tmp_path):
