@@ -169,9 +169,13 @@ def test_intent_and_extraction_run_at_the_same_time(tmp_path):
             return super().extract(m)
 
     (tmp_path / "t9").mkdir()
-    s = LiveSession(tmp_path / "t9", {**REQ, "settings": {**REQ["settings"], "max_turns_run": 40}})
+    s = LiveSession(tmp_path / "t9", {**REQ, "settings": {**REQ["settings"], "max_turns_run": 40,
+                                                          "inbound_screen": True}})
     s.plan = planmod.build(s.request, s.settings, "t9")
     s.plan.intake = SlowIntake(s.plan.intake.registry)
+    from molbhav.sie.inbound import InboundScreen
+
+    s.plan.screen = lambda text, lang: InboundScreen("pass", [], {}, [], None)
     for sim in s.plan.sims.values():
         sim.registry = s.plan.intake.registry
     s.run()
@@ -179,3 +183,6 @@ def test_intent_and_extraction_run_at_the_same_time(tmp_path):
     turns = [e["body"]["turn_s"] for e in ev if e["kind"] == "timings"]
     assert sess["status"] == "done" and turns
     assert sorted(turns)[len(turns) // 2] < 0.75  # median turn, not the 0.8 s sum
+    assert not [e for e in ev if e["kind"] == "limit"]
+    audit = (tmp_path / "t9" / "audit.jsonl").read_text()
+    assert "intake_failed" not in audit  # both helpers ran in their own thread contexts

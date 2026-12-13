@@ -237,9 +237,9 @@ class LiveSession:
 
         pl = self.plan
         m = pl.intake.read_text(m)
-        ctx = contextvars.copy_context()  # the turn's timings follow the work into the thread
-        tag = self.aux.submit(ctx.run, pl.intake.tag_intent, m, negotiating)
-        scr = self.aux.submit(ctx.run, self._screen_call, m)
+        # the turn's timings follow the work into the threads; one context per thread
+        tag = self.aux.submit(contextvars.copy_context().run, pl.intake.tag_intent, m, negotiating)
+        scr = self.aux.submit(contextvars.copy_context().run, self._screen_call, m)
         with timing.timed("extract"):
             lines = pl.intake.extract(m)
         m = tag.result()

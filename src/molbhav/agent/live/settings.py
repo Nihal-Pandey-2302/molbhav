@@ -16,6 +16,7 @@ DEFAULTS: dict = {
     "engine": "real",             # real: SIE + frontier model; stub: in-memory stand-ins (tests)
     "llm": "auto",                # anthropic | claude-cli | auto (API if a key exists)
     "model": None,
+    "effort": "low",              # frontier thinking effort in live turns (extraction, wording)
     "inbound_screen": False,      # SIE screens every incoming message (off until eval has numbers)
     "use_history": True,          # past purchases feed the history rules and the reference price
     "sim": "haiku",               # simulated suppliers: haiku (API), cli (claude -p), scripted (free)

@@ -36,7 +36,8 @@ def _backend(settings: dict, run_id: str):
     name = settings.get("llm", "auto")
     if name == "auto":
         name = "anthropic" if os.environ.get("ANTHROPIC_API_KEY") else "claude-cli"
-    return get_backend(name, settings.get("model"), run_id=run_id, label="live")
+    kw = {"effort": settings.get("effort", "low")} if name == "anthropic" else {}
+    return get_backend(name, settings.get("model"), run_id=run_id, label="live", **kw)
 
 
 def need_clarification(request: dict) -> str | None:
