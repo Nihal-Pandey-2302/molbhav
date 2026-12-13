@@ -64,6 +64,7 @@ def test_a_measurement_waits_before_restarting_during_a_live_session(monkeypatch
     )
     monkeypatch.setattr(client, "is_resident", lambda m: False)
     book.live_start("live1")
+    book._SELF.discard("live1")  # the live session belongs to another process; this one is a measurement
     t0 = time.time()
     import threading
 
