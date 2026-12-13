@@ -54,6 +54,16 @@ def _load(p: Path, default):
 
 
 # ------------------------------------------------------------------ config for the New request screen
+def sellers_by_sku(skus: list[str]) -> dict[str, list[str]]:
+    """Which suppliers stock each item (the simulators only answer for items they sell; a live request to a
+    supplier that does not stock the item fails). Only the list of sellers is read, never a price or floor."""
+    try:
+        from molbhav.sim.supplier import sellers_of
+    except ModuleNotFoundError:
+        return {}
+    return {k: list(sellers_of(k)) for k in skus}
+
+
 def config(world: Path = ROOT / "world") -> dict:
     buyer = _load(world / "buyer.json", {})
     cat = _load(world / "catalogue.json", [])
@@ -65,6 +75,7 @@ def config(world: Path = ROOT / "world") -> dict:
             "catalogue": [{"sku": i["sku"], "name": i["name"], "unit": i["unit"]} for i in cat],
             "suppliers": [{k: s.get(k) for k in ("supplier_id", "name", "lang", "city", "past_orders",
                                                  "on_time_rate")} for s in sup],
+            "sellers": sellers_by_sku([i["sku"] for i in cat]),
             "settings": get_settings(), "examples": EXAMPLES, "voice": voice_available(),
             "recent": [{"date": o["date"], "supplier": o["supplier"], "lines": o["lines"], "total": o["total"]}
                        for o in purchases(world)["orders"][:3]]}

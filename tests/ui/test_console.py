@@ -220,3 +220,10 @@ def test_voice_request_goes_through_sies_transcribe(srv, monkeypatch):
     monkeypatch.setattr(console, "_voice_module", lambda: None)
     assert _get(srv + "/api/console/config")["voice"] is False
     assert "not available" in _post(srv + "/api/console/transcribe?fmt=webm", {})["error"]
+
+
+def test_config_lists_which_suppliers_stock_each_item(srv):
+    c = _get(srv + "/api/console/config")
+    sellers = c["sellers"]["TMT-12-FE500D"]
+    assert sellers and "S03" not in sellers  # a cement supplier: asking it for TMT bars fails in the worker
+    assert set(sellers) <= {s["supplier_id"] for s in c["suppliers"]}

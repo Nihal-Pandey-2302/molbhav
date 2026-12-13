@@ -21,7 +21,7 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--li
 .mock{display:inline-block;font-size:14px;background:#3a2f12;color:var(--warn);border-radius:.3rem;padding:0 .4rem}
 .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0}.chip{background:var(--in);border:1px solid var(--line);color:var(--tx);border-radius:2rem;padding:.4rem .9rem;cursor:pointer;font-size:16px;text-align:left;max-width:100%}.chip b{color:var(--ok);margin-right:.4rem;font-size:14px}.chip:hover{border-color:var(--ok)}
 .owner{display:flex;flex-wrap:wrap;gap:.4rem 2rem;align-items:baseline}.owner h3{margin:0;font-size:20px}.owner a{color:var(--ok);cursor:pointer}
-.scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.7rem}.scard{background:var(--panel);border:2px solid var(--line);border-radius:.6rem;padding:.7rem .9rem}.scard.on{border-color:var(--ok)}.scard h4{margin:0 0 .2rem;font-size:18px}.scard .badge{display:inline-block;font-size:14px;border-radius:.3rem;padding:0 .4rem;background:var(--in)}.scard .badge.new{background:#3a2f12;color:var(--warn)}.scard select{width:100%;margin-top:.5rem;font-size:16px}
+.scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.7rem}.scard{background:var(--panel);border:2px solid var(--line);border-radius:.6rem;padding:.7rem .9rem}.scard.on{border-color:var(--ok)}.scard.off{opacity:.5}.scard h4{margin:0 0 .2rem;font-size:18px}.scard .badge{display:inline-block;font-size:14px;border-radius:.3rem;padding:0 .4rem;background:var(--in)}.scard .badge.new{background:#3a2f12;color:var(--warn)}.scard select{width:100%;margin-top:.5rem;font-size:16px}
 </style></head><body>
 <header><b>Molbhav · मोल-भाव</b>
 <nav id="nav"><button data-s="req" class="on">New request</button><button data-s="neg">Negotiation</button><button data-s="pur">Purchases</button><button data-s="set">Settings</button></nav>
@@ -84,9 +84,13 @@ async function parse(){const t=$('#reqtext').value.trim();if(!t)return;PARSED=aw
 function fill(p){$('#parsed').style.display='block';const f=p.fields;$('#parser').replaceChildren(el('span',{class:'mock'},p.parser));
  if(f.item){$('#f-item').value=f.item.sku;$('#f-conf').textContent='match confidence '+f.item.confidence}else{$('#f-conf').textContent='not matched: choose the item'}
  $('#f-qty').value=f.qty??'';if(f.unit)$('#f-unit').value=f.unit;$('#f-need').value=f.need_by||'';$('#f-site').value=f.site||'';
- $('#questions').replaceChildren(...p.questions.map(x=>el('div',{class:'q'},'? '+x)));limits();$('#startbtn').disabled=false;$('#startmsg').textContent=p.questions.length?'Answer the questions above, then start.':'';}
-$('#f-item').onchange=limits;
+ $('#questions').replaceChildren(...p.questions.map(x=>el('div',{class:'q'},'? '+x)));limits();stock();$('#startbtn').disabled=false;$('#startmsg').textContent=p.questions.length?'Answer the questions above, then start.':'';}
+$('#f-item').onchange=()=>{limits();stock()};
 function limits(){const sku=$('#f-item').value;const l=CFG.limits.find(x=>x.sku===sku)||{};$('#l-target').value=l.target??'';$('#l-walk').value=l.walk_away??'';$('#l-adv').value=CFG.buyer.max_advance_pct??''}
+function stock(){const sku=$('#f-item').value,sellers=(CFG.sellers||{})[sku];if(!sellers)return;let n=0;
+ for(const s of CFG.suppliers){const ck=$('#c-'+s.supplier_id),card=$('#card-'+s.supplier_id),ok=sellers.includes(s.supplier_id);
+  ck.disabled=!ok;ck.checked=ok&&n<3;if(ok&&n<3)n++;card.classList.toggle('on',ck.checked);card.classList.toggle('off',!ok);
+  let note=card.querySelector('.stock');if(!note){note=el('div',{class:'meta stock'});card.append(note)}note.textContent=ok?'':'Does not stock this item'}}
 function suppliers(){const box=$('#sups');box.replaceChildren();CFG.suppliers.forEach((s,i)=>{const on=i<3;const card=el('div',{class:'scard'+(on?' on':''),id:'card-'+s.supplier_id});
  const ck=el('input',{type:'checkbox',id:'c-'+s.supplier_id});ck.checked=on;ck.onchange=()=>card.classList.toggle('on',ck.checked);
  const sel=el('select',{'data-id':s.supplier_id},el('option',{value:'sim'},'Simulated supplier answers'),el('option',{value:'human'},'A person answers (you or a judge)'));
@@ -115,6 +119,7 @@ const lim=(v,m)=>m?v+' of '+m:''+v;
 async function poll(){if(!RUN)return;const s=await api('/api/console/session?run='+encodeURIComponent(RUN));const live=s.status&&s.status!=='recorded';const cfg=(s.settings||{});
  const parts=live?[s.status.replace('_',' '),s.phase||'','round '+lim(s.round??0,cfg.max_rounds),lim(s.messages??0,cfg.max_messages_run)+' messages',lim(Math.round(s.elapsed_s||0),cfg.run_s)+' s']:['recorded run (replay)'];
  if(s.limit_fired)parts.push('limit: '+s.limit_fired);
+ if(s.error)parts.push('problem: '+s.error);
  const txt=parts.filter(Boolean).join(' · ');$('#negstate').textContent=txt;$('#pill').replaceChildren(el('b',{},live?'● ':'○ '),txt);
  $('#stopbtn').disabled=!(live&&['starting','running','waiting_supplier','waiting_owner'].includes(s.status));
  const sup=(s.request&&s.request.suppliers)||{};$('#suplinks').replaceChildren(...Object.entries(sup).filter(([k,v])=>v==='human').map(([k])=>el('div',{},el('a',{href:'/supplier?run='+encodeURIComponent(RUN)+'&supplier='+k,target:'_blank'},'Open supplier page for '+k))));
