@@ -71,7 +71,7 @@ def test_a_basket_gets_one_order_per_supplier_with_every_item_priced(tmp_path, m
 
 
 def test_rejecting_a_basket_order_buys_nothing(tmp_path, monkeypatch):
-    ev, sess, seen, summ = _run(tmp_path, monkeypatch, "reject", "b2")
+    ev, sess, _seen, summ = _run(tmp_path, monkeypatch, "reject", "b2")
     assert sess["status"] == "done" and history.list_purchases(10) == []
     assert not [e for e in ev if e["kind"] == "message_out" and e["body"]["purpose"] == "accept"
                 and e["body"]["status"] == "sent"]
