@@ -118,7 +118,9 @@ def facts() -> tuple[dict, dict]:
     row = by_config(h1)
     f["h1_scen"], f["h1_tokens"], f["h1_usd"] = int(row["scenarios"]), int(row["tokens"]), row["USD"]
     f["tok_per"] = round(f["h1_tokens"] / f["h1_scen"])
-    src["cost"] = [rel(note), rel(h1)]
+    cpn = R / "cost-per-negotiation-2026-12-14" / "SUMMARY.md"
+    f["llm_usd_median"] = grab(cpn, r"Per negotiation: mean \$[\d.]+, median \$([\d.]+)")
+    src["cost"] = [rel(cpn), rel(note)]
 
     # 6 why SIE
     f["sie_share"] = grab(note, r"SIE handled ([\d.]+%) of the pipeline steps")
@@ -199,9 +201,10 @@ def qa(f: dict) -> list[tuple[str, str, str]]:
          f"{f['max_redrafts']} times before the owner decides. In practice we send a median {mc['p50']:g} messages "
          f"per supplier (p90 {mc['p90']:g}).")),
         ("cost", "What does one negotiation cost?",
-         (f"One recorded negotiation made {f['sie_calls']} SIE calls for {f['sie_credits']} credits, which is "
-         f"${f['sie_usd']}. The agent's frontier model used {f['tok_per']:,} tokens per negotiation on average on hold-out 1 with default settings "
-         f"(our development runs use the CLI backend, so they bill $0 and we don't quote a dollar figure for it).")),
+         (f"About ${f['llm_usd_median']} for the frontier model (median over hold-out 1 with default settings, at API "
+          f"list rates) plus ${f['sie_usd']} of SIE ({f['sie_calls']} calls in one recorded negotiation). The frontier "
+          f"figure is API-equivalent and mostly cache writes from the CLI backend we ran on, so a direct SDK call likely "
+          f"costs less.")),
         ("sie", "Why SIE, and which models?",
          (f"SIE does {f['sie_share']} of the pipeline steps: Whisper, Docling and PaddleOCR-VL read voice, PDFs and "
          f"photos, bge-m3 with bge-reranker matches item names, and Gemma-4-31B with GLiClass reads intent and guards "
