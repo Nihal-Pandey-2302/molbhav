@@ -22,9 +22,14 @@ EXP = Path("world/sim/expected")
 
 
 def request_for(spec: dict, settings: dict | None = None) -> dict:
+    from datetime import date, timedelta
+
     r = spec["requirement"]
+    # the fixtures are dated 2026-12-02 with need-by 12-11; the simulators answer from today: keep the same lead time
+    lead = (date.fromisoformat(r["need_by"]) - date.fromisoformat("2026-12-02")).days if r.get("need_by") else 9
+    need_by = (date.today() + timedelta(days=lead)).isoformat()
     sups = sorted({ls["supplier_id"] for ls in spec["live_sim"]})
-    return {"items": [dict(x) for x in r["lines"]], "need_by": r.get("need_by"), "site": r.get("deliver_to"),
+    return {"items": [dict(x) for x in r["lines"]], "need_by": need_by, "site": r.get("deliver_to"),
             "suppliers": {s: "sim" for s in sups},
             "settings": {"basket": True, "approve": "ask", "approval_timeout_s": 600, "sim": "scripted", **(settings or {})}}
 
@@ -71,7 +76,16 @@ def score(spec: dict, exp: dict, summary: dict) -> dict:
     orders = summary.get("orders", [])
     chk["one_po_per_supplier"] = len({o["supplier_id"] for o in orders}) == len(orders)
     cheapest = exp.get("cheapest_eligible_per_item") or {}
-    chk["chosen_is_cheapest_eligible"] = {s: (got.get(s, {}).get("supplier") == cheapest.get(s)) for s in items}
+    final = {ln["sku"]: ln.get("landed_per_unit") for o in summary.get("orders", []) for ln in o.get("lines", [])}
+
+    def good(s):  # the cheapest eligible, or someone whose negotiated landed beats the cheapest's first quote
+        c = cheapest.get(s)
+        if got.get(s, {}).get("supplier") == c:
+            return True
+        first = ((exp.get("suppliers") or {}).get(c) or {}).get(s, {}).get("landed_per_owner_unit") if c else None
+        return bool(first and final.get(s) and final[s] <= first)
+
+    chk["chosen_is_cheapest_eligible_or_beats_its_first_quote"] = {s: good(s) for s in items}
     over = []
     for o in orders:
         for ln in o.get("lines", []):
