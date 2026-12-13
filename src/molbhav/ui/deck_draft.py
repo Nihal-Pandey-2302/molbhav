@@ -22,9 +22,11 @@ from molbhav.ui import deck_finals as D
 
 ROOT = D.ROOT
 R = ROOT / "bench" / "results"
-SESSION = ROOT / "demo" / "out" / "rehearsal-2026-12-13" / "run6" / "live-20261213-161832-712b"
-REVIEW = ROOT / "demo" / "out" / "ui-review" / "2026-12-13" / "fh14c"  # demo/review_states.py screenshots
-SHOTS = {"negotiation.png": REVIEW / "neg-approved-1920x1080.png", "request.png": REVIEW / "request-parsed-1920x1080.png",
+SESSION = ROOT / "demo" / "out" / "rehearsal-2026-12-13" / "run8" / "live-20261213-170958-fd8e"  # live mode, English request
+SHOTS_DIR = ROOT / "demo" / "out" / "ui-review" / "2026-12-13"
+REVIEW = SHOTS_DIR / "fh14c"  # demo/review_states.py screenshots
+SHOTS = {"negotiation.png": SHOTS_DIR / "hero8-neg-top.png",  # rehearsal 8, finished, thread scrolled to the summary
+         "request.png": SHOTS_DIR / "rehearsal8-b2-request.png",  # rehearsal 8, parsed live (Gemma on SIE, clean match)
          "judge.png": REVIEW / "judge-pick-390x844.png"}
 
 

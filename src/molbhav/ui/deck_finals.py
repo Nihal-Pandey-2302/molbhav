@@ -191,7 +191,7 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   <div class="foot">Sources in world/PROBLEM-EVIDENCE.md. No study measures how small contractors buy; we say so.</div>'''))
     out.append(_slide(3, "The product", "The owner types one sentence, in any language",
                       '''<div class="split"><img class="shot" src="img/request.png" alt="New request screen">
-  <ol class="steps"><li><b>Ask.</b> “2 tonne 12 mm TMT, Hadapsar site, Friday tak.” The request is read into item,
+  <ol class="steps"><li><b>Ask.</b> “2 tonnes of 12 mm Fe500D TMT bars by Friday, delivered to the Hadapsar site.” The request is read into item,
   quantity, site and date; the owner checks it.</li><li><b>Watch.</b> Enquiries go out in each supplier's language.
   Replies are read as they arrive, and offers rank by landed cost.</li><li><b>Approve.</b> Nothing is accepted or ordered
   until the owner presses Approve.</li></ol></div>'''))
