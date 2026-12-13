@@ -59,6 +59,8 @@ def test_live_start_defaults_intent_to_gemma(monkeypatch):
     from molbhav.sie import live
 
     monkeypatch.delenv("MOLBHAV_INTENT_MODEL")
+    monkeypatch.setenv("MOLBHAV_GUARD_MODEL", "x")  # so monkeypatch restores it to unset after live.start() setdefaults it
+    monkeypatch.delenv("MOLBHAV_GUARD_MODEL")
     monkeypatch.setenv("MOLBHAV_SIE_MODE", "live")
     monkeypatch.setenv("SIE_API_KEY", "x")
     monkeypatch.setattr(live, "keep_warm", lambda s: {})
@@ -96,7 +98,8 @@ def test_live_start_sets_guard_not_screen(monkeypatch):
     from molbhav.sie import live
 
     for v in ("MOLBHAV_INTENT_MODEL", "MOLBHAV_GUARD_MODEL", "MOLBHAV_SCREEN_MODEL"):
-        monkeypatch.delenv(v, raising=False)
+        monkeypatch.setenv(v, "x")  # so monkeypatch restores each to unset after live.start() setdefaults them
+        monkeypatch.delenv(v)
     monkeypatch.setenv("MOLBHAV_SIE_MODE", "live")
     monkeypatch.setenv("SIE_API_KEY", "x")
     monkeypatch.setattr(live, "keep_warm", lambda s: {})
