@@ -105,7 +105,7 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
 
     FIELDS = ("raw_item", "sku", "match_score", "rate", "rate_unit", "qty", "qty_unit", "gst_included",
               "gst_rate", "freight", "freight_amount", "loading_amount", "advance_pct", "credit_days",
-              "delivery_date", "valid_until", "extracted_by")
+              "delivery_date", "valid_until", "extracted_by", "match_margin")
     fields_by_msg: dict[str, list[dict]] = {}
     for q, _tid in quotes:
         mid = next((sp["msg_id"] for sp in _spans(q)), None)
@@ -133,6 +133,9 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
                                                 "supplier_id": m.get("supplier_id"),
                                                 "status": None, "messages": []})
         m["direction"] = r["direction"]
+        m.setdefault("ts", r["ts"])
+        if not m.get("ts"):
+            m["ts"] = r["ts"]
         mid = m.get("msg_id") or m.get("out_id")
         m["quote_lines"] = lines_by_msg.get(mid, [])
         m["typed_fields"] = fields_by_msg.get(mid, [])
@@ -183,10 +186,99 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
         blocked.append({"text": b_.get("text") or "(draft discarded before sending)", "thread_id": b_.get("thread"),
                         "claims": [{"text": f, "supported": False} for f in b_.get("failures", [])]})
     table = _latest(table, pos)
-    return {"run": {k: run[k] for k in ("run_id", "scenario_id", "config")},
-            "threads": list(threads.values()), "table": table, "inbox": inbox,
-            "audit": audit, "blocked": blocked, "decisions": decisions,
-            "sie": sie_activity(msgs, quotes, run_dir)}
+    req = json.loads(run["requirement"]) if run["requirement"] else {}
+    out = {"run": {k: run[k] for k in ("run_id", "scenario_id", "config")},
+           "threads": list(threads.values()), "table": table, "inbox": inbox,
+           "audit": audit, "blocked": blocked, "decisions": decisions,
+           "sie": sie_activity(msgs, quotes, run_dir)}
+    out["story"] = story(out, req, buyer, catalogue, run_dir)
+    return out
+
+
+def inr(x: float | None) -> str:
+    """Rupees in Indian grouping, whole rupees: 122658 -> ₹1,22,658."""
+    if x is None:
+        return "—"
+    n = round(float(x))
+    sign, n = ("-" if n < 0 else ""), abs(n)
+    s = str(n)
+    if len(s) > 3:
+        head, tail = s[:-3], s[-3:]
+        parts = []
+        while len(head) > 2:
+            parts.insert(0, head[-2:])
+            head = head[:-2]
+        if head:
+            parts.insert(0, head)
+        s = ",".join(parts) + "," + tail
+    return f"{sign}₹{s}"
+
+
+def terms_words(advance_pct: float | None, credit_days: int | None) -> str:
+    adv, cr = float(advance_pct or 0), int(credit_days or 0)
+    if adv <= 0 and cr <= 0:
+        return "Pay on delivery"
+    parts = []
+    if adv > 0:
+        parts.append(f"{adv:g}% advance")
+    if cr > 0:
+        parts.append(f"{cr} days credit")
+    return ", ".join(parts)
+
+
+def story(v: dict, req: dict, buyer: dict, catalogue: list[dict], run_dir: Path | None) -> dict:
+    """Plain-words lines for the owner, every figure taken from stored fields and every difference computed here
+    (plain Python), never by a model and never typed. A line that cannot be computed is left out."""
+    names = {i["sku"]: i["name"] for i in catalogue}
+    sku = req.get("sku")
+    request = {"item": names.get(sku, sku), "qty": req.get("qty"), "unit": req.get("unit"),
+               "site": req.get("site"), "need_by": req.get("need_by")}
+    lim = next((x for x in buyer.get("limits", []) if x.get("sku") == sku), {})
+    live_req = _load_json(run_dir / "request.json") if run_dir else {}
+    target = (live_req.get("limits") or {}).get("target") or lim.get("target")
+    walk = (live_req.get("limits") or {}).get("walk_away") or lim.get("walk_away")
+    out: dict = {"request": request, "target": target, "walk_away": walk, "po": {}, "asked": {}}
+    firsts = [r["first_total"] for r in v["table"] if r.get("first_total") is not None]
+    for it in v["inbox"]:
+        if it["kind"] != "po":
+            continue
+        po = it["po"]
+        ln = (po.get("lines") or [{}])[0]
+        per = ln.get("landed_per_unit")
+        unit = ln.get("unit") or request["unit"] or "unit"
+        why = f"{inr(per)} a {unit} delivered"
+        if per is not None and target is not None:
+            diff = round(float(target) - float(per))
+            why += (f", {inr(diff)} under your target of {inr(target)}" if diff > 0 else
+                    f", exactly your target of {inr(target)}" if diff == 0 else
+                    f", {inr(-diff)} over your target of {inr(target)} but inside your walk-away of {inr(walk)}"
+                    if walk is not None and per <= walk else f", {inr(-diff)} over your target of {inr(target)}")
+        line = None
+        th = next((t for t in v["threads"] if t["supplier_id"] == po.get("supplier_id")), None)
+        if firsts and per is not None:
+            lo, hi = min(firsts), max(firsts)
+            span = inr(lo) if round(lo) == round(hi) else f"{inr(lo)} to {inr(hi)}"
+            line = f"First quotes {span} a {unit}; agreed {inr(per)}"
+            if th:
+                line += f" after {len(th['messages'])} messages with this supplier"
+            line += "."
+        out["po"][it["ref"]] = {"why": why + ".", "terms": terms_words(po.get("advance_pct"), po.get("credit_days")),
+                                "bargain": line, "per_unit": per, "unit": unit}
+    for t in v["threads"]:
+        ask = next((d for d in reversed(t.get("decisions") or []) if d.get("action") == "ask"), None)
+        if ask:
+            what = re.sub(r"^needed before pricing:\s*", "", ask.get("reason") or "").strip()
+            when = next((m.get("ts") for m in reversed(t["messages"]) if m.get("direction") == "out"
+                         and m.get("purpose") == "ask"), None)
+            out["asked"][t["supplier_id"]] = {"what": what, "ts": when}
+    return out
+
+
+def _load_json(p: Path) -> dict:
+    try:
+        return json.loads(p.read_text()) if p.exists() else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
 
 
 def sie_activity(msgs: list[dict], quotes: list[tuple[dict, str]], run_dir: Path | None) -> dict:

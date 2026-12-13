@@ -267,3 +267,24 @@ def test_ask_endpoint_reports_missing_memory_search(srv, monkeypatch):
     monkeypatch.setattr(console, "_memory_module", lambda: None)
     assert _get(srv + "/api/console/config")["ask"] is False
     assert "not available" in _post(srv + "/api/console/ask", {"question": "x"})["error"]
+
+
+def test_story_lines_are_computed_from_stored_fields():
+    from molbhav.ui import data
+
+    assert data.inr(122658) == "₹1,22,658" and data.inr(1234567.4) == "₹12,34,567" and data.inr(999) == "₹999"
+    assert data.terms_words(0, 0) == "Pay on delivery"
+    assert data.terms_words(30, 15) == "30% advance, 15 days credit"
+    v = {"table": [{"first_total": 65350.17}, {"first_total": None}],
+         "inbox": [{"kind": "po", "ref": "p1", "po": {"supplier_id": "S04", "advance_pct": 0, "credit_days": 0,
+                                                       "lines": [{"landed_per_unit": 61329.0, "unit": "tonne"}]}}],
+         "threads": [{"supplier_id": "S04", "messages": [{}, {}, {}], "decisions": []},
+                     {"supplier_id": "S02", "messages": [{"direction": "out", "purpose": "ask", "ts": "t"}],
+                      "decisions": [{"action": "ask", "reason": "needed before pricing: rate kya hai?"}]}]}
+    st = data.story(v, {"sku": "A", "qty": 2, "unit": "tonne"}, {"limits": [{"sku": "A", "target": 64200}]},
+                    [{"sku": "A", "name": "Bar A"}], None)
+    assert st["request"]["item"] == "Bar A"
+    assert st["po"]["p1"]["why"] == "₹61,329 a tonne delivered, ₹2,871 under your target of ₹64,200."
+    assert st["po"]["p1"]["terms"] == "Pay on delivery"
+    assert st["po"]["p1"]["bargain"] == "First quotes ₹65,350 a tonne; agreed ₹61,329 after 3 messages with this supplier."
+    assert st["asked"]["S02"] == {"what": "rate kya hai?", "ts": "t"}
