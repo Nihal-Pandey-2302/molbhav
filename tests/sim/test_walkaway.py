@@ -90,3 +90,11 @@ def test_impatient_mode_walks_everyone_after_two(monkeypatch):
     monkeypatch.setenv("MOLBHAV_SIM_WALKAWAY", "impatient")
     out, _ = run(mk("chatty"), [FLOOR - 100] * 4)
     assert out.index("walk") == 2
+
+
+def test_only_named_supplier_walks(monkeypatch):
+    monkeypatch.setenv("MOLBHAV_SIM_WALKAWAY", "only:S02")
+    mine = mk("chatty", supplier_id="S02")
+    other = mk("chatty", supplier_id="S01")
+    assert run(mine, [FLOOR - 100] * 4)[0].index("walk") == 2
+    assert "walk" not in run(other, [FLOOR - 100] * 4)[0]

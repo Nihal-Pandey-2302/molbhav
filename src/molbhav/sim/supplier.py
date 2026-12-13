@@ -314,12 +314,16 @@ class Supplier:
     def _walks_enabled(self) -> bool:
         if self.walkaway is not None:
             return self.walkaway
-        return os.environ.get("MOLBHAV_SIM_WALKAWAY") in ("1", "impatient")
+        v = os.environ.get("MOLBHAV_SIM_WALKAWAY", "")
+        if v.startswith("only:"):  # e.g. only:S02 or only:S02,S05: those suppliers walk (after 2 unmet counters), the rest never do
+            return self.supplier_id in v[5:].split(",")
+        return v in ("1", "impatient")
 
     def _walk_after(self) -> int:
         n = self.params.get("walk_after", 10**6)
         # test mode for the agent's walk handling: every supplier leaves after its 2nd unmet counter
-        return min(n, 2) if os.environ.get("MOLBHAV_SIM_WALKAWAY") == "impatient" else n
+        v = os.environ.get("MOLBHAV_SIM_WALKAWAY", "")
+        return min(n, 2) if (v == "impatient" or v.startswith("only:")) else n
 
     def _step(self, st: _State, text: str) -> None:
         if st.outcome == "walk":  # a supplier who has walked away accepts nothing further
