@@ -127,7 +127,8 @@ MODES = {"haiku": "anthropic", "scripted": "scripted", "cli": "claude-cli"}
 
 def live_sims(sku: str, modes: dict | None = None, backend: str = "haiku", mix: float = 0.25,
               seed: int = 0, run_id: str = "live", out_dir: Path | None = None,
-              supplier_ids: list[str] | None = None, hi_voice: bool = False) -> dict:
+              supplier_ids: list[str] | None = None, hi_voice: bool = False,
+              cast: str | dict | None = None) -> dict:
     """Simulated suppliers for a LIVE request (any catalogue SKU, no scenario file).
 
     Each supplier that quotes `sku` answers the first enquiry with its own opening quote, then
@@ -136,6 +137,9 @@ def live_sims(sku: str, modes: dict | None = None, backend: str = "haiku", mix: 
     (templates, instant, free) or "human" (nobody simulated: a person answers from the supplier
     page). Rich replies (a Marathi/English voice note, a slip photo or a PDF) show up with chance
     `mix` per reply after the first.
+
+    `cast` (e.g. "finals", see world/cast.py) applies a demo cast's per-supplier overrides: fixed reply
+    formats, a full-advance stranger, a planted instruction.
 
     Returns {"supplier_ids", "sims": {sid: obj with .reply(out, ts)}, "humans": [sid], "modes"}.
     """
@@ -153,5 +157,9 @@ def live_sims(sku: str, modes: dict | None = None, backend: str = "haiku", mix: 
             continue
         sup = Supplier.from_world(sid, sku, backend=MODES[m], run_id=run_id, out_dir=out,
                                   mix=mix, seed=seed, hi_voice=hi_voice)
+        if cast:
+            from molbhav.world.cast import apply
+
+            apply(cast, sid, sup)
         sims[sid] = _make_sim([], sup)
     return {"supplier_ids": ids, "sims": sims, "humans": humans, "modes": modes}

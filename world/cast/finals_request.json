@@ -1,0 +1,21 @@
+{
+  "item": {
+    "sku": "TMT-12-FE500D"
+  },
+  "qty": 2,
+  "unit": "tonne",
+  "need_by": "2026-12-24",
+  "site": null,
+  "suppliers": {
+    "S01": "sim",
+    "S02": "sim",
+    "S04": "sim",
+    "S10": "sim",
+    "S09": "sim"
+  },
+  "settings": {
+    "cast": "finals",
+    "sim": "haiku",
+    "sim_mix": 0.0
+  }
+}

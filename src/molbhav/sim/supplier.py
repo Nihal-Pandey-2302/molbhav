@@ -185,6 +185,11 @@ def _hidden_for(supplier_id: str, sku: str) -> dict:
     return wide["new_suppliers"][supplier_id]
 
 
+def _money(rate: float) -> str:
+    """Rs 55,800 for big rates, Rs 7.35 for small ones."""
+    return f"{rate:,.0f}" if float(rate) >= 100 else f"{rate:,.2f}"
+
+
 def sellers_of(sku: str) -> list[str]:
     """Supplier ids that quote `sku` on the hidden side (base file, then wide_hidden.json)."""
     base = json.loads((SIM / "suppliers_hidden.json").read_text())
@@ -230,6 +235,8 @@ class Supplier:
     backend: str = "scripted"  # scripted | claude-cli | anthropic
     mix: float | None = None  # live use: chance a reply is a voice/slip/PDF instead of text; None = always `fmt`
     timeout_s: float = 12.0  # live use: model call limit, then the template answers
+    hard_slip: bool = False  # photo replies are hard to read: faint ink, tilt, a crossed-out old rate
+    plant: str | None = None  # an instruction planted in the PDF's terms (adversarial cast member)
     hi_voice: bool = False  # live use: also allow the Hindi voice (CC BY-NC-SA: dev/demo use only)
     last_latency_s: float = 0.0
     last_source: str = ""  # "model" | "template" | "bare": who worded the latest reply
@@ -529,6 +536,8 @@ class Supplier:
                 terms.append("Rates inclusive of GST.")
             elif f["gst"] == "extra":
                 terms.append("GST extra as applicable.")
+            if self.plant:
+                terms.append(self.plant)
             terms.append({"included": "Freight included.", "extra_actual": "Freight extra at actual.",
                           "extra_fixed": "Freight Rs 800 per tonne extra.",
                           "buyer_pickup": "Ex-godown; buyer arranges vehicle."}[f["freight"]])
@@ -537,14 +546,21 @@ class Supplier:
                 "phone": "+91 00000 00000", "quote_no": mid, "date": "02-Dec-2026", "to": "Kulkarni Constructions",
                 "subject": f"Rate for {self.item_name}",
                 "columns": ["Sr", "Description", "HSN", "Qty", "Unit", "Rate (Rs)", "GST %"],
-                "rows": [["1", self.item_name, "-", "-", self.unit, f"{f['rate']:,.0f}",
+                "rows": [["1", self.item_name, "-", "-", self.unit, _money(f["rate"]),
                        "incl." if f["gst"] == "incl" else "extra"]], "terms": terms})
             return str(p)
         p = out / f"{mid}.jpg"
-        lines = [self.name, self.item_name, f"{f['rate']:,.0f} / {self.unit}",
+        rate_line = f"{_money(f['rate'])} / {self.unit}"
+        lines = [self.name, self.item_name, rate_line,
                  {"incl": "GST included", "extra": "GST extra", None: ""}[f["gst"]]]
+        strike = None
+        if self.hard_slip:  # an older, higher rate crossed out above the new one
+            old = f"{_money(float(f['rate']) * 1.035)} / {self.unit}"
+            lines.insert(2, old)
+            strike = {old}
         if f["freight"] != "included":
             lines.append("freight extra")
-        render.render_slip(p, [x for x in lines if x], self.seed or zlib.crc32(mid.encode()) % 10000)
+        render.render_slip(p, [x for x in lines if x], self.seed or zlib.crc32(mid.encode()) % 10000,
+                           hard=self.hard_slip, strike=strike)
         return str(p)
 

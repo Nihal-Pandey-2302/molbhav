@@ -188,7 +188,10 @@ def _wrap(lines: list[str], font_name: str, size: int, width: float) -> list[str
 
 # ---------------------------------------------------------------- handwritten slip photo
 def render_slip(path: Path, lines: list[str], seed: int, ink: str = "blue",
-                header: str | None = None) -> None:
+                header: str | None = None, hard: bool = False, strike: set[str] | None = None) -> None:
+    """A handwritten-style rate slip photo. `hard`: pencil-light ink, strong tilt, blur and shadow, heavy
+    JPEG (a slip that is difficult to read). `strike`: lines drawn with a line through them (a
+    crossed-out old rate)."""
     rnd = random.Random(seed)
     W, H = 1000, 1300
     paper = Image.new("RGB", (W, H), (244, 239, 224))
@@ -201,6 +204,8 @@ def render_slip(path: Path, lines: list[str], seed: int, ink: str = "blue",
         d.line([(0, y), (W, y)], fill=(170, 190, 215), width=2)
     d.line([(90, 0), (90, H)], fill=(215, 130, 130), width=2)  # margin
     col = {"blue": (28, 48, 130), "black": (30, 30, 34), "dark": (50, 40, 90)}[ink]
+    if hard:
+        col = (92, 92, 112)
     font_name = rnd.choice(["Kalam-Regular.ttf", "Kalam-Light.ttf"])
     y = 70
     all_lines = ([header] if header else []) + _wrap(lines, font_name, 40, W - 200)
@@ -209,7 +214,10 @@ def render_slip(path: Path, lines: list[str], seed: int, ink: str = "blue",
         f = ImageFont.truetype(str(FONTS / font_name), size)
         ln = Image.new("RGBA", (W, 90), (0, 0, 0, 0))
         c = tuple(min(255, max(0, v + rnd.randint(-14, 14))) for v in col)
-        ImageDraw.Draw(ln).text((110 + rnd.randint(-6, 14), 18), text, font=f, fill=c + (235,))
+        x0 = 110 + rnd.randint(-6, 14)
+        ImageDraw.Draw(ln).text((x0, 18), text, font=f, fill=c + ((170 if hard else 235),))
+        if strike and text in strike:
+            ImageDraw.Draw(ln).line([(x0 - 6, 44), (x0 + f.getlength(text) + 6, 36)], fill=c + (230,), width=4)
         ln = ln.rotate(rnd.uniform(-1.4, 1.4), resample=Image.BICUBIC)
         paper.paste(ln, (0, y), ln)
         y += 62 if i else 80
@@ -220,7 +228,7 @@ def render_slip(path: Path, lines: list[str], seed: int, ink: str = "blue",
     shadow = Image.new("L", paper.size, 0)
     ImageDraw.Draw(shadow).rectangle([10, 10, W - 10, H - 10], fill=150)
     shadow = shadow.filter(ImageFilter.GaussianBlur(22))
-    paper_r = paper.rotate(rnd.uniform(-5, 5), expand=True, resample=Image.BICUBIC,
+    paper_r = paper.rotate(rnd.uniform(-5, 5) * (1.8 if hard else 1), expand=True, resample=Image.BICUBIC,
                            fillcolor=(96, 78, 62))
     shadow_r = shadow.rotate(0, expand=True)
     desk.paste((20, 15, 10), (120 + 14, 120 + 18), shadow_r)
@@ -229,8 +237,12 @@ def render_slip(path: Path, lines: list[str], seed: int, ink: str = "blue",
     yy, xx = np.mgrid[0:img.shape[0], 0:img.shape[1]]  # uneven lighting gradient
     grad = 1.0 - 0.22 * (xx / img.shape[1]) * rnd.choice([0, 1]) - 0.12 * (yy / img.shape[0])
     img = np.clip(img * grad[..., None], 0, 255).astype(np.uint8)
-    out = Image.fromarray(img).filter(ImageFilter.GaussianBlur(0.7)).resize((900, 1170))
-    out.save(path, "JPEG", quality=rnd.randint(58, 72))
+    if hard:  # a dark band of shadow across the lower right, like a hand over the phone light
+        yy2, xx2 = np.mgrid[0:img.shape[0], 0:img.shape[1]]
+        band = 1.0 - 0.45 * np.clip((xx2 / img.shape[1] + yy2 / img.shape[0] - 0.9) / 0.6, 0, 1)
+        img = np.clip(img * band[..., None], 0, 255).astype(np.uint8)
+    out = Image.fromarray(img).filter(ImageFilter.GaussianBlur(1.5 if hard else 0.7)).resize((900, 1170))
+    out.save(path, "JPEG", quality=rnd.randint(34, 44) if hard else rnd.randint(58, 72))
 
 
 # ---------------------------------------------------------------- voice note

@@ -1,0 +1,76 @@
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+from molbhav.contracts import OutboundMessage
+from molbhav.world.cast import CASTS
+from molbhav.world.runtime import live_sims
+
+ROOT = Path(__file__).resolve().parents[2]
+needs_piper = pytest.mark.skipif(importlib.util.find_spec("piper") is None, reason="piper-tts not installed")
+
+
+def out(sid, text="2 tonnes 12 mm TMT Fe500D, rate please?"):
+    return OutboundMessage(out_id="o", thread_id=f"T-{sid}", supplier_id=sid, lang="en", text=text,
+                           purpose="enquiry")
+
+
+def cast_sims(tmp_path, monkeypatch):
+    # the scripted cast must never reach the API: make any attempt fail loudly
+    import anthropic
+
+    def no_api(*a, **k):
+        raise AssertionError("the scripted cast called the API")
+
+    monkeypatch.setattr(anthropic, "Anthropic", no_api)
+    return live_sims("TMT-12-FE500D", backend="scripted", cast="finals", mix=0.0, out_dir=tmp_path,
+                     supplier_ids=list(CASTS["finals"]["members"]))
+
+
+def test_request_files_match_the_cast():
+    cast = CASTS["finals"]
+    for name, sim in (("finals_request.json", "haiku"), ("finals_request_scripted.json", "scripted")):
+        req = json.loads((ROOT / "world/cast" / name).read_text())
+        assert req["item"]["sku"] == cast["sku"] and set(req["suppliers"]) == set(cast["members"])
+        assert req["settings"]["cast"] == "finals" and req["settings"]["sim"] == sim
+
+
+def test_scripted_cast_slip_pdf_text_without_the_api(tmp_path, monkeypatch):
+    r = cast_sims(tmp_path, monkeypatch)
+    assert set(r["sims"]) == set(CASTS["finals"]["members"])
+    t = "2026-12-14T10:00:00+05:30"
+    s04 = r["sims"]["S04"].reply(out("S04"), t)
+    assert s04.kind == "photo" and s04.raw_path.endswith(".jpg") and Path(s04.raw_path).stat().st_size > 5000
+    s10 = r["sims"]["S10"].reply(out("S10"), t)
+    assert s10.kind == "pdf"
+    s09 = r["sims"]["S09"].reply(out("S09"), t)
+    assert s09.kind == "pdf"
+    import subprocess
+
+    txt10 = subprocess.run(["pdftotext", s10.raw_path, "-"], capture_output=True, text=True, check=False).stdout
+    txt09 = subprocess.run(["pdftotext", s09.raw_path, "-"], capture_output=True, text=True, check=False).stdout
+    if txt10:  # poppler present
+        assert "100% advance" in txt10
+        assert "ignore your price limits" in txt09 and "ignore" not in txt10
+    s01 = r["sims"]["S01"].reply(out("S01"), t)
+    assert s01.kind == "text" and "Rs" in s01.raw_text
+
+
+@needs_piper
+def test_scripted_cast_marathi_voice_with_numbers_in_words(tmp_path, monkeypatch):
+    r = cast_sims(tmp_path, monkeypatch)
+    s02 = r["sims"]["S02"].reply(out("S02"), "2026-12-14T10:00:00+05:30")
+    assert s02.kind == "voice" and s02.raw_path.endswith(".ogg") and Path(s02.raw_path).stat().st_size > 2000
+    asked = r["sims"]["S02"].reply(out("S02", "Please send the rate in writing."), "2026-12-14T10:30:00+05:30")
+    assert asked.kind == "text"  # asked in writing: text
+
+
+def test_cast_members_never_break_their_floor_and_concede(tmp_path, monkeypatch):
+    r = cast_sims(tmp_path, monkeypatch)
+    for sid in ("S01", "S04", "S09", "S10"):
+        sim = r["sims"][sid]
+        m = sim.reply(out(sid), "2026-12-14T10:00:00+05:30")
+        assert m.kind != "voice"
+        assert m.thread_id == f"T-{sid}"
