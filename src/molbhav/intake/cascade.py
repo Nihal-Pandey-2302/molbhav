@@ -177,6 +177,9 @@ def make_cascade_reader(frontier_reader, catalogue=None):
             lines, dropped = extract_text(text, kind=msg.kind) if text.strip() else ([], [])
         except ChatUnavailable as e:
             return [], [], [f"gemma_error:{e}"[:80]]
+        except Exception as e:  # noqa: BLE001 - a bug (TypeError from a changed signature...) is not an escalation: name it
+            _warn_error_once(e)
+            return [], [], [f"error:{type(e).__name__}"]
         rule_rates: set[float] = set()
         if text.strip():
             if catalogue is None:
@@ -222,6 +225,19 @@ def make_cascade_reader(frontier_reader, catalogue=None):
         return _finish(reader, pool, msg, t0, out, by, dropped, reasons, hedged, frontier_reader)
 
     return reader
+
+
+_WARNED: set[str] = set()
+
+
+def _warn_error_once(e: Exception) -> None:
+    """An unexpected exception in the Gemma read is counted as `error:<Type>` (not as a doubt) and logged once per process and type."""
+    name = type(e).__name__
+    if name not in _WARNED:
+        _WARNED.add(name)
+        import logging
+
+        logging.getLogger(__name__).warning("cascade: Gemma read raised %s: %s (answered by the frontier reader; this is a bug, not an escalation)", name, str(e)[:160])
 
 
 HEDGE_S = float(os.environ.get("MOLBHAV_HEDGE_S", "6"))  # Gemma alone p50 is ~3.2 s; Gemma solo p95 is ~5-6 s: the hedge fires only on stragglers
