@@ -34,7 +34,7 @@ def test_check_refuses_over_cap(tmp_path):
 
 def test_sie_stop(tmp_path):
     led = tmp_path / "s.jsonl"
-    spend.record_sie("r", "m", 14.99, ledger=led)
+    spend.record_sie("r", "m", 9.99, ledger=led)
     assert not spend.sie_stop_reached(led)
     spend.record_sie("r", "m", 0.01, ledger=led)
     assert spend.sie_stop_reached(led)
