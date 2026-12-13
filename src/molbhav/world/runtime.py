@@ -36,21 +36,43 @@ class _Sim:
         self.reply = reply
 
 
-def _make_sim(scripted: list[tuple[InboundMessage, str]], live):
+def _make_sim(scripted: list[tuple[InboundMessage, str]], live, state: Path | None = None):
+    """`state`: a json file that keeps the thread between process lifetimes (a resumed session continues the same
+    conversation). The supplier's whole position (price, rounds, walk) is a function of the thread, so the thread is
+    all that is stored; written after every reply, atomically. Missing file = a fresh supplier."""
     thread: list[dict] = []
     queue = list(scripted)
+    if state is not None and state.exists():
+        try:
+            saved = json.loads(state.read_text())
+            thread.extend(saved["thread"])
+            del queue[:saved.get("scripted_used", 0)]
+        except (ValueError, KeyError, OSError):
+            pass  # a damaged file starts the supplier fresh rather than failing the session
+    used = [len(scripted) - len(queue)]
+
+    def save() -> None:
+        if state is None:
+            return
+        state.parent.mkdir(parents=True, exist_ok=True)
+        tmp = state.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"thread": thread, "scripted_used": used[0]}, ensure_ascii=False))
+        tmp.replace(state)
 
     def reply(out, ts: str):
         thread.append({"role": "buyer", "text": out.text})
         if queue:
             msg, said = queue.pop(0)
+            used[0] += 1
             msg = InboundMessage(**{**msg.__dict__, "thread_id": out.thread_id})
             thread.append({"role": "supplier", "text": said})
+            save()
             return msg
         if live is None:
             return None
         m = live.reply(thread, ts=datetime.fromisoformat(ts) if ts else None)
         thread.append({"role": "supplier", "text": live.last_text})
+        save()
         return InboundMessage(**{**m.__dict__, "thread_id": out.thread_id})
 
     return _Sim(reply)
@@ -132,7 +154,7 @@ MODES = {"haiku": "anthropic", "scripted": "scripted", "cli": "claude-cli"}
 def live_sims(sku: str, modes: dict | None = None, backend: str = "haiku", mix: float = 0.25,
               seed: int = 0, run_id: str = "live", out_dir: Path | None = None,
               supplier_ids: list[str] | None = None, hi_voice: bool = False,
-              cast: str | dict | None = None) -> dict:
+              cast: str | dict | None = None, persist_dir: Path | None = None) -> dict:
     """Simulated suppliers for a LIVE request (any catalogue SKU, no scenario file).
 
     Each supplier that quotes `sku` answers the first enquiry with its own opening quote, then
@@ -144,6 +166,9 @@ def live_sims(sku: str, modes: dict | None = None, backend: str = "haiku", mix: 
 
     `cast` (e.g. "finals", see world/cast.py) applies a demo cast's per-supplier overrides: fixed reply
     formats, a full-advance stranger, a planted instruction.
+
+    `persist_dir` (crash resume): each simulator keeps its thread in `<persist_dir>/sim-<sid>-<sku>.json` and picks it up
+    again when the same directory is passed after a restart. None (the default) keeps nothing, as before.
 
     Returns {"supplier_ids", "sims": {sid: obj with .reply(out, ts)}, "humans": [sid], "modes"}.
     """
@@ -166,7 +191,7 @@ def live_sims(sku: str, modes: dict | None = None, backend: str = "haiku", mix: 
             from molbhav.world.cast import apply
 
             apply(cast, sid, sup)
-        sims[sid] = _make_sim([], sup)
+        sims[sid] = _make_sim([], sup, Path(persist_dir) / f"sim-{sid}-{sku}.json" if persist_dir else None)
     return {"supplier_ids": ids, "sims": sims, "humans": humans, "modes": modes}
 
 
