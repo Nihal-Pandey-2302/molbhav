@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass, field
 from molbhav.contracts import InboundMessage, LandedCost, OutboundMessage, QuoteLine
 
 TERMINAL = {"declined", "held", "dead", "deal_ready", "handed_to_owner",
-            "stopped_by_owner"}
+            "stopped_by_owner", "walked"}
 
 
 @dataclass

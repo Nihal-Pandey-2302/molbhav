@@ -19,6 +19,8 @@ REASON = {  # rule id -> short plain reason, per language
                     "hi": "आपकी सीमा से ज़्यादा एडवांस माँगा", "mr": "तुमच्या मर्यादेपेक्षा जास्त अॅडव्हान्स मागितला"},
     "unmatched_item": {"en": "item could not be matched", "hinglish": "item match nahi hua",
                        "hi": "आइटम मैच नहीं हुआ", "mr": "आयटम जुळला नाही"},
+    "supplier_walked": {"en": "they walked away", "hinglish": "unhone baat band kar di", "hi": "उन्होंने बात बंद कर दी",
+                        "mr": "त्यांनी बोलणं थांबवलं"},
     "unknown_field": {"en": "the quote stayed unclear", "hinglish": "quote clear nahi hua",
                       "hi": "कोटेशन साफ़ नहीं हुआ", "mr": "कोटेशन स्पष्ट झाले नाही"},
     "above_walk_away": {"en": "price stayed above your walk-away", "hinglish": "price aapke walk-away se upar raha",

@@ -35,6 +35,7 @@ from molbhav.negotiate.claims import check
 from molbhav.negotiate.draft import Drafter
 from molbhav.negotiate.state import TERMINAL, Event, Offer, State, Thread
 from molbhav.negotiate.timing import timed
+from molbhav.negotiate.walk import walk_signal
 from molbhav.policy.rules import (
     IMPLAUSIBLE_ABOVE,
     IMPLAUSIBLE_BELOW,
@@ -90,6 +91,34 @@ def _v2(state: State) -> bool:
 def _still_moving(th: Thread, total: float) -> bool:
     prev = th.theirs_at_offer
     return prev is not None and total <= prev * (1 - V2_MOVING)
+
+
+def _supplier_final(state, th, svc, item, limits, ids, ql, total):
+    """Strategy v2, they say the rate is final. One recorded rule, no pressing on:
+    over walk-away: decline. At or under target, or within 1% of the best competing landed offer, or we have
+    already made our last counter or used every round: accept (pending the owner). Otherwise one last counter
+    3% under their price, once; if they still say final after it, accept."""
+    best = _best_other(state, th, svc)
+    bl = None
+    if best is not None:
+        bl = best.landed.total if best.landed and best.landed.complete else _floor_estimate(state, best, svc)
+    th.asked["supplier_final"] = th.asked.get("supplier_final", 0) + 1
+    if total > limits.walk_away:
+        th.status = "declined"
+        return state, _record(state, th, Decision(
+            th.thread_id, "decline", f"rule final-rate: they say final at landed {total:,.2f}, above walk-away "
+            f"{limits.walk_away:,.2f}", ids + ["supplier_final", "above_walk_away"], ql)), []
+    why = (f"rule final-rate: they say final at landed {total:,.2f}; "
+           f"{'within target ' + format(limits.target, ',.2f') if total <= limits.target else 'within walk-away ' + format(limits.walk_away, ',.2f')}")
+    if (total <= limits.target or (bl is not None and total <= bl * 1.01) or th.asked.get("last_counter")
+            or th.counters >= _max_counters(state)):
+        reason = ("at or under target" if total <= limits.target else
+                  "within 1% of the best competing offer" if bl is not None and total <= bl * 1.01 else
+                  "our last counter is already made" if th.asked.get("last_counter") else "every round is used")
+        return _accept_or_standby(state, th, svc, f"{why}; accept ({reason})")
+    th.asked["last_counter"] = 1
+    return _counter(state, th, svc, item, limits, ids + ["supplier_final", "last_counter"], ql,
+                    offer_landed=round(max(total * 0.97, 0.0), 2))
 
 
 def _v2_offer(state: State, th: Thread, svc: Services, limits: Limits, total: float) -> float:
@@ -235,7 +264,7 @@ def _best_other(state: State, th: Thread, svc: Services | None = None) -> Thread
     verbatim. Cheapest by landed cost, or by what is known of it so far."""
     best, best_v = None, None
     for t in state.threads.values():
-        if t is th or t.status in {"declined", "held", "handed_to_owner"} or not _citable_quote(t):
+        if t is th or t.status in {"declined", "held", "handed_to_owner", "walked"} or not _citable_quote(t):
             continue
         if t.landed and t.landed.complete:
             v = t.landed.total
@@ -276,10 +305,19 @@ def _step(state: State, event: Event, svc: Services):
     limits = w.limits(req.sku)
     sup = w.suppliers[th.supplier_id]
 
-    if m.intent == "refuse":
-        th.status = "declined"
-        return state, _record(state, th, Decision(th.thread_id, "decline",
-                              "supplier refused", ["supplier_refused"])), []
+    if th.status == "walked":  # they ended it: nothing is read into later messages and nothing is sent
+        return state, _record(state, th, Decision(th.thread_id, "wait", "this supplier walked away; ignored "
+                              "until the owner reopens the thread", ["supplier_walked"])), []
+    text_in = m.text or m.raw_text or ""
+    line0 = _pick_line(event.lines, req.sku)
+    sig = walk_signal(text_in, bool(line0 is not None and line0.rate))
+    if sig == "walked" or m.intent == "refuse":
+        th.status = "walked"
+        kind = "walked" if sig == "walked" else "refuse"
+        last = f"; their last rate was {_fmt_rate(th.quote.rate, th.quote.rate_unit)}" if th.quote and th.quote.rate else ""
+        return state, _record(state, th, Decision(
+            th.thread_id, "decline", f"supplier walked away ({kind}){last}: stopped, no further messages to "
+            "them unless the owner reopens the thread", ["supplier_walked", f"walk_{kind}"])), []
 
     # supplier accepted our standing offer: price it as our offer
     if m.intent == "accept" and th.offer and th.quote:
@@ -410,6 +448,8 @@ def _step(state: State, event: Event, svc: Services):
         qs = [_question(h) for h in asks]
         return _ask(state, th, svc, qs, ids, ql, fields)
     total = th.landed.total  # type: ignore[union-attr]
+    if _v2(state) and walk_signal(m.text or m.raw_text or "", True) == "final":
+        return _supplier_final(state, th, svc, item, limits, ids, ql, total)
     if _v2(state) and th.counters >= 1 and not _still_moving(th, total) and total <= limits.walk_away:
         return _accept_or_standby(state, th, svc, f"landed {total:,.2f} did not move after our counter "
                                   f"(within walk-away {limits.walk_away:,.2f}): they have reached their price")
@@ -920,7 +960,7 @@ def _cheaper_elsewhere(state: State, th: Thread, svc: Services) -> Thread | None
     best, best_v = None, None
     for t in state.threads.values():
         if t is th or t.lower_bound or t.status in {"declined", "held", "handed_to_owner",
-                                                    "standby", "deal_ready"}:
+                                                    "standby", "deal_ready", "walked"}:
             continue  # (a lower-bound quote can never be accepted, so it cannot be the better one)
         if t.landed and t.landed.complete and not t.lower_bound:
             v = t.landed.total
@@ -970,7 +1010,7 @@ def alternatives(state: State, winner: Thread | None = None) -> list[dict]:
     for t in state.threads.values():
         if t is winner or not t.lower_bound or not t.landed or not t.quote:
             continue
-        if t.status in {"declined", "held", "handed_to_owner"}:
+        if t.status in {"declined", "held", "handed_to_owner", "walked"}:
             continue
         out.append({"supplier_id": t.supplier_id, "landed_per_unit_lower_bound": t.landed.total,
                     "missing": "freight amount (extra at actual)", "trail": t.landed.trail})

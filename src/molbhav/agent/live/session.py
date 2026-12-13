@@ -345,6 +345,7 @@ class LiveSession:
             self.deliver(outs)
             self._rate_question(d, m)
             self._hold_question(d, m, outs)
+            self._walked(d, m)
             tm = timing.end_turn()
             self.turn_timings.append(tm)
             took = time.perf_counter() - t_turn
@@ -533,6 +534,25 @@ class LiveSession:
                         th.status = "asked"
                         self.told.discard(("q", tid))
                         self.told.discard((tid, "waiting_owner"))
+
+    def _walked(self, d, m) -> None:
+        """FA26: a supplier ended the thread. One line for the owner (once per supplier), the pending acceptance for
+        them is dropped, and nothing more is sent there unless the owner reopens the thread."""
+        if "supplier_walked" not in d.rules or d.action != "decline":
+            return
+        key = ("walked", d.thread_id)
+        if key in self.told:
+            return
+        self.told.add(key)
+        from molbhav.negotiate.walk import owner_line
+
+        self.pending.pop(d.thread_id, None)
+        name = self.plan.world.suppliers[m.supplier_id].name
+        kind = "refuse" if "walk_refuse" in d.rules else "walked"
+        text = owner_line(name, kind, self.owner_lang())
+        self.store.emit("supplier_walked", d.thread_id, m.supplier_id, "", {
+            "text": text, "supplier": name, "reason": d.reason, "kind": kind})
+        self.audit("supplier_walked", {"thread": d.thread_id}, d.reason)
 
     def _offer_switch(self) -> None:
         """A late answer that lands cheaper than the order waiting for approval is never ignored: the owner is asked,
@@ -994,7 +1014,7 @@ class LiveSession:
                 waiting = [t for t in self.state.threads.values()
                            if self.plan.modes.get(t.supplier_id) == "human"
                            and self._awaiting(t)  # a silent person is late after answer_wait_s
-                           and t.status not in ("declined", "held", "handed_to_owner",
+                           and t.status not in ("declined", "held", "handed_to_owner", "walked",
                                                 "stopped_by_owner")]
                 if not waiting:
                     idle_since = idle_since or time.time()
@@ -1239,7 +1259,7 @@ class LiveSession:
                 if e["kind"] == "decision" and e["thread_id"] and e["body"].get("action") in ("hold", "decline", "ask"):
                     rules[e["thread_id"]] = list(e["body"].get("rules") or [])
             held = [{"supplier": t.supplier_id, "rules": rules.get(t.thread_id, [])} for t in st.threads.values()
-                    if t.status in ("held", "handed_to_owner", "declined", "stopped_by_owner")]
+                    if t.status in ("held", "handed_to_owner", "declined", "stopped_by_owner", "walked")]
             open_q = self.store.db.execute("select count(*) from owner_questions where answer is null or answer=''").fetchone()[0]
             facts = sm.facts_from(st, w, po, set(self.last_in), set(self.last_out), held, int(open_q),
                                   _qty_iu(st, item), w.limits(st.requirement.sku).target)

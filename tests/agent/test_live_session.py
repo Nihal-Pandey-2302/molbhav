@@ -667,3 +667,20 @@ def test_the_owner_language_is_the_requests_never_a_default_from_the_buyer_file(
     assert s.owner_lang() == "hinglish"
     s.settings["owner_lang"] = "hi"
     assert s.owner_lang() == "hi"
+
+
+def test_a_walk_tells_the_owner_once_and_drops_the_pending_acceptance(tmp_path):
+    from molbhav.contracts import Decision
+
+    s = _bare_session(tmp_path, "r11")
+    th = next(iter(s.state.threads.values()))
+    s.pending[th.thread_id] = object()
+    d = Decision(th.thread_id, "decline", "supplier walked away (walked)", ["supplier_walked", "walk_walked"])
+
+    class M:
+        supplier_id = th.supplier_id
+
+    s._walked(d, M())
+    s._walked(d, M())
+    ev = [e for e in s.store.events_since(0) if e["kind"] == "supplier_walked"]
+    assert len(ev) == 1 and "walked away" in ev[0]["body"]["text"] and th.thread_id not in s.pending
