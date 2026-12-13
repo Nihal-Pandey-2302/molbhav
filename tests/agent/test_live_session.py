@@ -554,6 +554,29 @@ def test_a_freight_at_actual_offer_is_raised_when_nothing_complete_is_left(tmp_p
         assert s.po_open["po"].po_id.endswith("-po2")  # a second order never reuses the first one's id
 
 
+def test_the_next_order_is_raised_at_once_after_a_withdrawal_despite_a_silent_thread(tmp_path):
+    """Rehearsal 5: po2 waited 107 s (answer_wait_s) on a silent person after the owner stopped po1's supplier."""
+    import time
+
+    from molbhav.contracts import QuoteLine
+
+    s = _bare_session(tmp_path, "r6")
+    sku = s.state.requirement.sku
+    with s.lock:
+        threads = list(s.state.threads.values())
+        th, other = threads[0], threads[1]
+        th.quote = QuoteLine("q1", th.supplier_id, "tmt", sku=sku, qty=2, qty_unit="tonne", rate=60000.0,
+                             rate_unit="tonne", gst_included=False, freight="included")
+        th.status = "deal_ready"
+        s.pending[th.thread_id] = object()
+        s.last_out[other.thread_id] = time.time()  # a silent person who owes us an answer
+        assert s._awaiting(other)
+        assert not s._maybe_raise(force=False)  # the first order does wait for them
+        s.po_raised = 1  # an order was already raised and withdrawn
+        assert s._maybe_raise(force=False)
+        assert s.po_open["po"].po_id.endswith("-po2")
+
+
 def test_the_owners_message_is_guarded_as_the_owner_not_as_our_draft(tmp_path):
     """FS18: the language rule is for our drafts; the owner's Hinglish line to a Marathi supplier goes."""
     s = _bare_session(tmp_path, "r5")

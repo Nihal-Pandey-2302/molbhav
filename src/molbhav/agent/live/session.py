@@ -957,6 +957,8 @@ class LiveSession:
             cheaper = _cheaper_elsewhere(self.state, best, self.svc)
             if cheaper is not None and self._awaiting(cheaper):
                 owing.append(cheaper)
+            if self.po_raised and not self.inflight:
+                owing = []  # a second order after a withdrawal or rejection: do not wait out a silent person again
             if not force and owing:
                 return False
             if not force and cheaper is not None and self.inflight:
