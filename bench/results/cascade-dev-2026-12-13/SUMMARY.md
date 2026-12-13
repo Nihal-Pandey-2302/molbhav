@@ -23,13 +23,13 @@
   "photo": {
    "n": 32,
    "right": 27,
-   "escalated": 1,
-   "wrong_not_escalated": 5
+   "escalated": 9,
+   "wrong_not_escalated": 0
   },
   "pdf": {
    "n": 32,
    "right": 32,
-   "escalated": 0,
+   "escalated": 1,
    "wrong_not_escalated": 0
   }
  },
@@ -49,70 +49,25 @@
   "hi": {
    "n": 24,
    "right": 24,
-   "escalated": 0,
+   "escalated": 1,
    "wrong_not_escalated": 0
   },
   "mr": {
    "n": 32,
    "right": 21,
-   "escalated": 8,
-   "wrong_not_escalated": 5
+   "escalated": 16,
+   "wrong_not_escalated": 0
   }
  },
  "reasons": {
   "missing_rate": 12,
+  "rate_disagrees": 4,
   "no_lines": 2,
   "ungrounded": 3,
-  "rate_disagrees": 3
+  "confusable_digits": 8
  },
- "escalated": "15/112",
- "wrong_and_not_escalated": [
-  [
-   "J025",
-   "photo",
-   "mr",
-   [
-    66800.0
-   ],
-   55800.0
-  ],
-  [
-   "J026",
-   "photo",
-   "mr",
-   [
-    66800.0
-   ],
-   55800.0
-  ],
-  [
-   "J081",
-   "photo",
-   "mr",
-   [
-    66800.0
-   ],
-   55800.0
-  ],
-  [
-   "J109",
-   "photo",
-   "mr",
-   [
-    66800.0
-   ],
-   55800.0
-  ],
-  [
-   "J110",
-   "photo",
-   "mr",
-   [
-    66800.0
-   ],
-   55800.0
-  ]
- ],
- "escalated_but_right": 9
+ "escalated": "24/112",
+ "wrong_and_not_escalated": [],
+ "escalated_but_right": 13
 }
 ```
