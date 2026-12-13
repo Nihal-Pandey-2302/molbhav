@@ -1,0 +1,76 @@
+"""Gemma-4-31B-it (SIE Serverless) as the field extractor over SIE-read text.
+
+Entry point for eval's harness: `gemma_reader(msg) -> list[dict]`, the same `Reader` shape as
+`molbhav.eval.extraction.full_reader`, so `molbhav eval extract` can run it like any config. The
+input is read to text by the SIE read step first (voice: whisper, photo: OCR, pdf: docling, through the
+hash-keyed read cache); Gemma then fills the typed fields with the same prompt the frontier reader
+gets (`bench/prompts/baseline_extract.txt`). Grounding rule: a numeric field whose value does not
+appear in the source text (digits, Devanagari digits, or a spoken number word) is set to null and
+listed in `dropped`, so the model can never invent a number. Raises `ChatUnavailable` on a Serverless
+failure; the caller decides the fallback (the cascade falls back to the frontier reader).
+
+    from molbhav.intake.gemma_extract import gemma_reader
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from molbhav.contracts import InboundMessage
+from molbhav.intake.digits import grounds
+from molbhav.intake.numbers import parse_numbers
+from molbhav.sie.llm import GEMMA, chat_text
+
+PROMPT = Path(__file__).resolve().parents[3] / "bench" / "prompts" / "baseline_extract.txt"
+NUMERIC = ("qty", "rate", "freight_amount", "loading_amount", "advance_pct", "credit_days")
+
+
+def _grounded(value: float, text: str, words: list[float]) -> bool:
+    return grounds(value, text)[0] or any(abs(w - value) <= 0.01 for w in words)
+
+
+def ground_lines(lines: list[dict], text: str) -> tuple[list[dict], list[dict]]:
+    """Null every numeric field the source text does not contain. Returns (lines, dropped)."""
+    words = [n.value for n in parse_numbers(text)]
+    dropped: list[dict] = []
+    for ln in lines:
+        for f in NUMERIC:
+            v = ln.get(f)
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and not _grounded(float(v), text, words):
+                dropped.append({"field": f, "value": v, "raw_item": ln.get("raw_item")})
+                ln[f] = None
+        g = ln.get("gst_rate")  # 0.18 is grounded by "18" or "18%" in the text
+        if isinstance(g, (int, float)) and not _grounded(round(float(g) * 100, 4), text, words):
+            dropped.append({"field": "gst_rate", "value": g, "raw_item": ln.get("raw_item")})
+            ln["gst_rate"] = None
+    return lines, dropped
+
+
+def parse_lines(out: str) -> list[dict]:
+    m = re.search(r"\[.*\]", out, re.DOTALL)
+    try:
+        return [d for d in json.loads(m.group(0)) if isinstance(d, dict)] if m else []
+    except json.JSONDecodeError:
+        return []
+
+
+def extract_text(text: str, *, model: str = GEMMA) -> tuple[list[dict], list[dict]]:
+    """(grounded lines, dropped fields) from already-read text."""
+    prompt = f"{PROMPT.read_text()}\n\nSupplier message (read to text):\n{text}\n\nReturn the JSON array only."
+    out = chat_text(prompt, model=model, max_tokens=1500, timeout=60, tag="extract", call="extract")
+    return ground_lines(parse_lines(out), text)
+
+
+def gemma_reader(msg: InboundMessage) -> list[dict]:
+    """eval Reader: SIE read (cached) -> Gemma fields -> grounding. `gemma_reader.last_dropped`
+    holds the fields the grounding rule nulled for the last message."""
+    from molbhav.intake.read import read
+
+    text = read(msg, lang_hint=msg.lang).text or ""
+    if not text.strip():
+        return []
+    lines, dropped = extract_text(text)
+    gemma_reader.last_dropped = dropped  # type: ignore[attr-defined]
+    return lines
