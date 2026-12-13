@@ -68,6 +68,6 @@ Writes `SUMMARY.md` and `cost.json` (keyed by arm: frontier_usd_median/p90, sie_
 
 ## Simulator pin and cast guard (added 2026-12-14, DECISIONS 06:55)
 
-- **Simulator fingerprint.** At freeze world writes `world/results/sim-fingerprint-<sha>.txt`. `h2-run` records its file name and a short hash as `SIM_FINGERPRINT` next to `PINNED_SHA` and `READ_VERSION` in every run directory ("unrecorded" if the pinned tree has none). The `holdout2-final` header says whether all arms match; a mismatch or "unrecorded" means rerun, not score.
+- **Simulator fingerprint.** At freeze world writes `world/results/sim-fingerprint-<freeze-2 sha, 7 chars>.txt` (a sha256 per frozen sim path). `h2-run` recomputes those hashes from the pinned tree itself and compares; it records `<file>:<hash>:verified` as `SIM_FINGERPRINT` next to `PINNED_SHA` and `READ_VERSION`, and refuses to start a holdout2 arm otherwise (`MOLBHAV_ALLOW_NO_FINGERPRINT=1` for pilots, whose runs are not scored). A stale or missing file cannot pass. The `holdout2-final` header says whether all arms are verified and identical; otherwise rerun, not score.
 - **No cast.** `h2-run` refuses to start if `MOLBHAV_CAST` is set or `--extra` carries a cast setting; hold-out arms run unscripted.
 - **Write-up note.** Hold-out 1 and holdout2 ran on different simulator versions (hold-out 1 before the walk-away and terms-conflict changes). State this beside any comparison of the two; the verdict header repeats it.

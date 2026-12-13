@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -61,6 +62,30 @@ def worktree(sha: str, ids: list[str], split: str = "holdout2") -> Path:
     return wt
 
 
+def verify_fingerprint(wt: Path) -> str:
+    """Recompute sha256 of every path world's `world/results/sim-fingerprint-<sha>.txt` lists (lines `<sha256>  <path>`),
+    from the pinned tree, and compare. Returns `<file>:<hash12>:verified`, `unrecorded` (no file) or `MISMATCH ...`."""
+    files = sorted((wt / "world" / "results").glob("sim-fingerprint-*.txt"))
+    if not files:
+        return "unrecorded"
+    last = "unrecorded"
+    for f in reversed(files):  # newest name first; the first file that fully verifies wins
+        listed = re.findall(r"^\s*([0-9a-f]{64})\s+\*?(\S+)\s*$", f.read_text(), re.MULTILINE)
+        if not listed:
+            last = f"MISMATCH {f.name}: no `<sha256>  <path>` lines"
+            continue
+        bad = []
+        for want, rel in listed:
+            q = wt / rel
+            got = hashlib.sha256(q.read_bytes()).hexdigest() if q.is_file() else "missing"
+            if got != want:
+                bad.append(rel)
+        if not bad:
+            return f"{f.name}:{hashlib.sha256(f.read_bytes()).hexdigest()[:12]}:verified"
+        last = f"MISMATCH {f.name}: {', '.join(bad[:5])}"
+    return last
+
+
 def go(
     configs: list[str],
     only: list[str] | None,
@@ -108,12 +133,16 @@ def go(
     read_version = (
         getattr(rv, "stdout", "") or ""
     ).strip() or "unknown"  # the version this sha's reader keys reads with
-    fps = sorted((wt / "world" / "results").glob("sim-fingerprint-*.txt"))
-    sim_fp = (
-        f"{fps[-1].name}:{hashlib.sha256(fps[-1].read_bytes()).hexdigest()[:12]}"
-        if fps
-        else "unrecorded"
-    )  # world writes it at freeze; absent at this sha = unrecorded
+    sim_fp = verify_fingerprint(wt)
+    if (
+        split == "holdout2"
+        and not sim_fp.endswith(":verified")
+        and not os.environ.get("MOLBHAV_ALLOW_NO_FINGERPRINT")
+    ):
+        raise SystemExit(
+            f"refusing to run: simulator fingerprint {sim_fp}. A hold-out 2 arm needs world's file for the pinned tree "
+            "(set MOLBHAV_ALLOW_NO_FINGERPRINT=1 for a pilot or dry run; its runs are then not scored)"
+        )
     out = {
         "sha": sha,
         "sim_fingerprint": sim_fp,

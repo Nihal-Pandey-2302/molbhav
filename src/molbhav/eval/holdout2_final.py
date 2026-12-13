@@ -92,7 +92,7 @@ def run(
         and (fill_version is None or fill_version == versions[0])
     )
     fps = sorted(set(sim_fingerprints(root, all_runs).values()))
-    fp_ok = len(fps) == 1 and fps[0] != "unrecorded"
+    fp_ok = len(fps) == 1 and fps[0].endswith(":verified")
     L = [
         "# holdout2 verdict"
         + (" (DRY RUN on existing hold-out 1 runs: not a result)" if dry else ""),
@@ -109,7 +109,7 @@ def run(
         "",
         (
             f"Simulator fingerprint: {', '.join(fps)}; "
-            f"{'all arms match' if fp_ok else 'NOT ALL ARMS MATCH or unrecorded: the arms did not run on one simulator version'}. "
+            f"{'all arms match' if fp_ok else 'NOT VERIFIED OR NOT ALL ARMS MATCH: the arms did not all run on one verified simulator version, rerun'}. "
             "Hold-out 1 ran on an earlier simulator version than this set, so compare the two only as separate measurements."
         ),
         "",
