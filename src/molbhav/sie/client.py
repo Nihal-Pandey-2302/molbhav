@@ -224,11 +224,32 @@ def start_watchdog() -> None:
         threading.Thread(target=_watchdog, daemon=True, name="sie-watchdog").start()
 
 
+class LocalHeavyRefused(RuntimeError):
+    """Live mode: a heavy model (whisper, OCR, docling) was asked for on the local container, which
+    would restart it and evict the warm light set mid-session. Read the input another way (Serverless,
+    or ask the supplier to type it); set SIE_LIVE_LOCAL_HEAVY=on to allow it anyway."""
+
+
+def _wait_for_live_sessions() -> None:
+    """A non-live process is about to restart the container (unload everything): wait until no live
+    session runs, so a measurement can never take the warm models away from a live turn."""
+    if sl.live_mode():
+        return
+    from molbhav.sie import book
+
+    if book.live_active():
+        print(
+            "[sie] a live session is running: waiting before restarting the container", flush=True
+        )
+        book.checkpoint()
+
+
 def _make_room(model: str) -> None:
     """Called with the lock held exclusively: if `model` does not fit, unload everything; if it
     still does not fit on an empty server, refuse."""
     if fits(model):
         return
+    _wait_for_live_sessions()
     restart_server()
     if not fits(model):
         mem = server_memory()
@@ -269,6 +290,14 @@ def sie_lock(model: str | None = None, *, exclusive: bool | None = None, timeout
     already holds the lock exclusively (see `exclusive()`).
     """
     ex = is_heavy(model or "") if exclusive is None else exclusive
+    if sl.live_mode() and model and exclusive is None:
+        if ex and os.environ.get("SIE_LIVE_LOCAL_HEAVY", "off") != "on":
+            raise LocalHeavyRefused(
+                f"{model} would restart the local SIE container during a live session"
+            )
+        if not ex and is_resident(model):  # a resident light model: no lock, no queue behind anyone
+            yield
+            return
     if getattr(_held, "ex", 0):  # already exclusive (a batch hold): still make room for this model
         if model:
             _make_room(model)

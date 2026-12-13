@@ -12,3 +12,9 @@ def _no_real_server(monkeypatch, tmp_path):
     monkeypatch.setattr(client, "LOCK_PATH", tmp_path / "lock")
     monkeypatch.setattr(client, "_watchdog_started", True)  # no background thread in tests
     monkeypatch.setattr(client, "is_resident", lambda model: True)  # tests choose when it is not
+
+
+@pytest.fixture(autouse=True)
+def _lock_dir(monkeypatch, tmp_path):
+    monkeypatch.setenv("MOLBHAV_LOCK_DIR", str(tmp_path / "locks"))
+    monkeypatch.delenv("MOLBHAV_SIE_MODE", raising=False)
