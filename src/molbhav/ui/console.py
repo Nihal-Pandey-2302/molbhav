@@ -179,11 +179,26 @@ def understand(text: str, catalogue: list[dict], site: str, today: date | None =
     qs = list(p["questions"])
     if not req.get("need_by"):
         qs.append("By when do you need it?")
+    items = basket_items(req.get("items"), catalogue)
+    if items and not item:
+        item = {"sku": items[0]["sku"], "name": items[0]["name"], "confidence": None, "alternatives": []}
     return {"parser": "SIE matcher + model, numbers checked in code", "text": text, "questions": qs,
             "notes": p.get("notes", []), "discovery": p.get("discovery"),
             "memory": supplier_memory(item["sku"] if item else None),
             "fields": {"item": item, "qty": req.get("qty"), "unit": req.get("unit"), "need_by": req.get("need_by"),
-                       "site": req.get("site") or site, "limits": req.get("limits")}}
+                       "site": req.get("site") or site, "limits": req.get("limits"), "items": items}}
+
+
+def basket_items(rows: list | None, catalogue: list[dict], world: Path | None = None) -> list[dict] | None:
+    """The parser's basket (two or more items) with names and the owner's limits for each, or None."""
+    rows = [r for r in (rows or []) if isinstance(r, dict) and r.get("sku")]
+    if len(rows) < 2:
+        return None
+    names = {i["sku"]: i["name"] for i in catalogue}
+    lim = {i["sku"]: i for i in money(world)["items"]}
+    return [{"sku": r["sku"], "name": names.get(r["sku"], r["sku"]), "qty": r.get("qty"), "unit": r.get("unit"),
+             "target": (lim.get(r["sku"]) or {}).get("target"), "walk_away": (lim.get(r["sku"]) or {}).get("walk_away")}
+            for r in rows]
 
 
 

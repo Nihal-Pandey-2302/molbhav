@@ -606,3 +606,17 @@ def test_buy_again_starts_from_history(monkeypatch):
     assert console.buy_again("nope")["ok"] is False
     r = console.buy_again("p1")
     assert r["ok"] and r["notes"] == ["n1"] and "notes" not in started["r"]
+
+
+def test_basket_items_carry_names_and_owner_limits(tmp_path, monkeypatch):
+    from molbhav.ui import console
+
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path))
+    cat = console.config()["catalogue"]
+    a, b = cat[0]["sku"], cat[1]["sku"]
+    assert console.basket_items([{"sku": a, "qty": 2, "unit": "tonne"}], cat) is None  # one item is not a basket
+    rows = console.basket_items([{"sku": a, "qty": 2, "unit": "tonne"}, {"sku": b, "qty": None, "unit": None}], cat)
+    lim = {i["sku"]: i for i in console.money()["items"]}
+    assert [r["sku"] for r in rows] == [a, b] and rows[0]["name"] == cat[0]["name"]
+    assert rows[0]["target"] == lim[a]["target"] and rows[1]["walk_away"] == lim[b]["walk_away"]
+    assert rows[1]["qty"] is None  # a missing quantity stays missing; the form asks for it

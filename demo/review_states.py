@@ -33,6 +33,13 @@ from record_all import Cdp
 SUFFIX = {"bask": "0b06", "live": "0a01", "hold": "0b02", "erro": "0e03", "done": "0d04", "appr": "0a05"}
 SIZES = [(1920, 1080), (1280, 720), (390, 844)]
 MAX_H = 3  # a full-page shot is cut at this many viewport heights
+# the deepest visible elements whose right edge passes the viewport (not inside a scrolling box)
+OVERFLOW_JS = """(()=>{const W=%d,out=[];for(const e of document.querySelectorAll('body *')){const r=e.getBoundingClientRect();
+ if(!r.width||r.right<=W+1||getComputedStyle(e).position==='fixed')continue;let p=e.parentElement,clip=false;
+ while(p){const o=getComputedStyle(p).overflowX;if(o==='auto'||o==='hidden'||o==='scroll'){clip=true;break}p=p.parentElement}
+ if(clip)continue;if([...e.children].some(k=>k.getBoundingClientRect().right>W+1))continue;
+ out.push((e.id?'#'+e.id:e.tagName.toLowerCase()+(e.className&&typeof e.className==='string'?'.'+e.className.split(' ')[0]:''))+':'+Math.round(r.right))}
+ return out.slice(0,6).join(' ')})()"""
 
 
 def _session(src: Path, live: Path, name: str, edit=None) -> str:
@@ -103,6 +110,13 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         ("request-parsed", "/console?guide=0",
          ("show('req');document.querySelector('#reqtext').value='2 tonne 12 mm TMT bar chahiye Friday tak, Hadapsar site pe';"
           "document.querySelector('#parsebtn').click()")),
+        ("request-basket", "/console?guide=0",  # the parse result the model path returns for a basket
+         ("(async()=>{while(typeof CFG==='undefined'||!CFG||!CFG.catalogue)await new Promise(r=>setTimeout(r,100));"
+          "show('req');document.querySelector('#reqtext').value='2 tonne 12mm TMT aur 100 bag UltraTech cement, "
+          "Friday tak Hadapsar site';fill({parser:'SIE matcher + model, numbers checked in code',questions:[],notes:[],"
+          "memory:{},fields:{item:null,need_by:'2026-12-18',site:'Hadapsar site',items:["
+          "{sku:'TMT-12-FE500D',name:'TMT bar 12 mm Fe500D',qty:2,unit:'tonne',target:64200,walk_away:68800},"
+          "{sku:'CEM-ULTRATECH-OPC53',name:'UltraTech OPC 53 grade cement 50 kg bag',qty:100,unit:'bag',target:461,walk_away:494}]}})})()")),
         ("neg-live", neg + live_run, "show('neg')"),
         ("neg-live-flagged", neg + live_run, "show('neg');" + pick.format("Shree Ganesh")
          + ";setTimeout(()=>{const b=[...document.querySelectorAll('#chat .bubble')].find(b=>b.querySelector('.badge.red'));b&&b.scrollIntoView({block:'center'})},800)"),
@@ -187,6 +201,9 @@ def main(argv: list[str] | None = None) -> int:
                     except RuntimeError as e:
                         print(name, "js:", e)
                     time.sleep(2.5)
+                wide = c.ev(OVERFLOW_JS % w)  # anything wider than the screen is a finding
+                if wide:
+                    print(f"  overflow {name} {w}px:", wide)
                 full = c.ev("Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)") or h
                 ch_ = min(int(full), MAX_H * h)
                 r = c.call("Page.captureScreenshot", format="png", captureBeyondViewport=True,

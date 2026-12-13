@@ -20,7 +20,7 @@ body{min-height:100vh;display:flex;flex-direction:column}
 main{flex:1;min-height:0}.screen{display:none}.screen.on{display:block}
 .wrap{max-width:1240px;margin:0 auto;padding:var(--s5)}
 /* new request */
-.req{display:grid;grid-template-columns:1.7fr 1fr;gap:var(--s5);align-items:start}
+.req{display:grid;grid-template-columns:1.7fr 1fr;gap:var(--s5);align-items:start}.req>*{min-width:0}#parser .badge{white-space:normal;height:auto;line-height:1.3;padding-top:3px;padding-bottom:3px}
 .req h1{font-size:var(--t-xl);margin-bottom:var(--s3)}
 .chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin-bottom:var(--s3)}
 #reqtext{font-size:var(--t-m);min-height:84px}
@@ -35,6 +35,8 @@ main{flex:1;min-height:0}.screen{display:none}.screen.on{display:block}
 .sup input[type=checkbox]{width:20px;height:20px;accent-color:var(--green)}
 .sup .nm{font-weight:700}.sup .sub{grid-column:2/4;font-size:var(--t-xs);color:var(--ink-2)}
 .sup select{grid-column:2/4;font:400 var(--t-xs)/1.2 var(--f);padding:6px 8px;border:1px solid var(--line-2);border-radius:var(--r1);background:var(--surface)}
+.basket .bhead{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s2)}.basket .table td{padding:8px 10px}.basket td .input{min-height:36px;font-size:var(--t-s)}.basket td:first-child{width:100%}.basket td:first-child select.input{width:100%;min-width:12rem}.basket .q{display:flex;gap:6px;align-items:center}.basket .q .input.sm{width:4.5rem}.basket .q select.input{width:auto;min-width:5.6rem}.basket .input.sm{width:6rem}#screen-req.isbasket .limits .field{max-width:16rem}#screen-req.isbasket .one,#screen-req.isbasket #f-qty,#screen-req.isbasket #f-unit,#screen-req.isbasket #f-of,#screen-req.isbasket #f-item{display:none}#screen-req.isbasket .limits{grid-template-columns:1fr}
+@media(max-width:600px){.basket .table,.basket .table tbody{display:block;width:100%}.basket .table thead{display:none}.basket td:first-child{width:auto}.basket td:first-child select.input{min-width:0}.basket .input.sm{width:100%}.basket .q .input.sm{width:4.5rem}.basket .table td.r{text-align:left}.basket .table tr{display:grid;grid-template-columns:1fr 1fr;gap:6px var(--s2);padding:var(--s2) 0;border-bottom:1px solid var(--line)}.basket .table td{border:0;padding:0}.basket .table td:first-child{grid-column:1/3}.basket .table td:last-child{grid-column:1/3}.basket .table td::before{content:attr(data-l);display:block;font-size:var(--t-xs);color:var(--ink-2)}.basket select.input{max-width:none;width:100%}}
 .limits{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3);margin-top:var(--s3)}
 .actionbar{position:sticky;bottom:0;background:rgba(246,243,236,.94);backdrop-filter:blur(4px);border-top:1px solid var(--line);padding:var(--s3) var(--s5);display:flex;align-items:center;gap:var(--s4);justify-content:flex-end}
 /* negotiation */
@@ -127,15 +129,16 @@ button.sie{border:0;cursor:pointer;font-family:inherit}button.sie:hover{box-shad
    <div class="sentence" aria-label="What Molbhav understood">
     <input class="input num" id="f-qty" type="number" step="any" style="width:90px" aria-label="Quantity">
     <select class="input" id="f-unit" aria-label="Unit"><option>tonne</option><option>kg</option><option>quintal</option><option>bag</option><option>brass</option><option>rod</option></select>
-    <span>of</span><select class="input" id="f-item" aria-label="Item"></select>
+    <span id="f-of">of</span><select class="input" id="f-item" aria-label="Item"></select>
     <span>by</span><input class="input" id="f-need" type="date" aria-label="Needed by">
     <span>to</span><input class="input" id="f-site" style="width:220px" aria-label="Delivery site">
    </div>
    <div class="small muted" id="f-conf" style="margin-top:var(--s1)"></div>
+   <div id="basket" style="display:none;margin-top:var(--s3)"></div>
    <div class="qs" id="questions"></div>
    <div class="limits">
-    <div class="field"><label for="l-target">Target price (₹ per unit, GST in)</label><input class="input num" id="l-target" type="number" step="any"></div>
-    <div class="field"><label for="l-walk">Walk-away price</label><input class="input num" id="l-walk" type="number" step="any"></div>
+    <div class="field one"><label for="l-target">Target price (₹ per unit, GST in)</label><input class="input num" id="l-target" type="number" step="any"></div>
+    <div class="field one"><label for="l-walk">Walk-away price</label><input class="input num" id="l-walk" type="number" step="any"></div>
     <div class="field"><label for="l-adv">Most advance you pay (%)</label><input class="input num" id="l-adv" type="number" step="any"></div>
    </div>
   </div>
@@ -242,12 +245,29 @@ function examples(){$('#examples').replaceChildren(...CFG.examples.map(e=>el('bu
 $('#parsebtn').onclick=()=>parse();$('#reqtext').onkeydown=(e)=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))parse()};
 async function parse(){const t=$('#reqtext').value.trim();if(!t){$('#reqtext').focus();return}$('#parsebtn').disabled=true;$('#parser').textContent='Reading your request…';
  const p=await api('/api/console/parse',{text:t});$('#parsebtn').disabled=false;if(p.ok===false){$('#parser').textContent=p.error;return}fill(p)}
-function fill(p){$('#parsed').style.display='block';const f=p.fields;$('#parser').replaceChildren(el('span',{class:'badge',title:p.fallback_reason||''},'Understood by: '+p.parser));
- if(f.item){$('#f-item').value=f.item.sku;$('#f-conf').textContent='Item matched to your catalogue'+(f.item.confidence!=null?' (match score '+f.item.confidence+')':'')+(p.notes&&p.notes.length?'. Left out, not in your words: '+p.notes.join('; '):'')+'.'}else $('#f-conf').textContent='Choose the item: it did not match your catalogue.';
+function fill(p){$('#parsed').style.display='block';const f=p.fields;BASKET=(f.items||[]).length>=2?f.items.map(i=>({...i})):null;basket();$('#parser').replaceChildren(el('span',{class:'badge',title:p.fallback_reason||''},'Understood by: '+p.parser));
+ if(f.item){$('#f-item').value=f.item.sku;$('#f-conf').textContent='Item matched to your catalogue'+(f.item.confidence!=null?' (match score '+f.item.confidence+')':'')+(p.notes&&p.notes.length?'. Left out, not in your words: '+p.notes.join('; '):'')+'.'}else $('#f-conf').textContent=BASKET?'Every item matched to your catalogue. Check the quantities below.':'Choose the item: it did not match your catalogue.';
  $('#f-qty').value=f.qty??'';if(f.unit)$('#f-unit').value=f.unit;$('#f-need').value=f.need_by||'';$('#f-site').value=f.site||'';
  $('#questions').replaceChildren(...p.questions.map(x=>el('div',{class:'banner needs',style:'padding:var(--s2) var(--s4)'},'? ',x)));
  limits();if(f.limits){$('#l-target').value=f.limits.target;$('#l-walk').value=f.limits.walk_away}stock();why(p);$('#startbtn').disabled=false;startLabel();$('#startmsg').textContent=p.questions.length?'Answer the questions above, then start.':'Check the sentence and the suppliers, then start.'}
 $('#f-item').onchange=()=>{limits();stock()};
+// a basket: two or more items in one request (agent FA12 runs one child negotiation per item, then merges the orders)
+let BASKET=null;const UNITS=['tonne','kg','quintal','bag','brass','rod'];
+function basket(){const on=!!BASKET;$('#screen-req').classList.toggle('isbasket',on);$('#basket').style.display=on?'':'none';if(!on){$('#basket').replaceChildren();return}
+ const lim=(sku)=>CFG.limits.find(x=>x.sku===sku)||{};
+ const row=(it,n)=>{const sel=el('select',{class:'input','aria-label':'Item '+(n+1)},...CFG.catalogue.map(c=>el('option',{value:c.sku},c.name)));sel.value=it.sku;
+  sel.onchange=()=>{const l=lim(sel.value);Object.assign(it,{sku:sel.value,name:sel.selectedOptions[0].textContent,target:l.target??null,walk_away:l.walk_away??null});basket();stock()};
+  const q=el('input',{class:'input num sm',type:'number',step:'any',min:'0',value:it.qty??'','aria-label':'Quantity of '+it.name});q.oninput=()=>{it.qty=+q.value||null;bcheck()};
+  const u=el('select',{class:'input','aria-label':'Unit for '+it.name},...UNITS.map(x=>el('option',{},x)));if(it.unit)u.value=it.unit;else it.unit=u.value;u.onchange=()=>{it.unit=u.value};
+  const t=el('input',{class:'input num sm',type:'number',step:'any',value:it.target??'','aria-label':'Target for '+it.name});t.oninput=()=>{it.target=+t.value||null};
+  const w=el('input',{class:'input num sm',type:'number',step:'any',value:it.walk_away??'','aria-label':'Walk-away for '+it.name});w.oninput=()=>{it.walk_away=+w.value||null};
+  const rm=BASKET.length>2?el('button',{class:'linkbtn small',onclick:()=>{BASKET.splice(n,1);basket();stock()}},'Remove'):el('span',{class:'small muted'},'');
+  return el('tr',{},el('td',{'data-l':'Item'},sel),el('td',{'data-l':'Quantity'},el('div',{class:'q'},q,u)),el('td',{'data-l':'Target ₹/unit','class':'r'},t),el('td',{'data-l':'Walk-away ₹/unit','class':'r'},w),el('td',{},rm))};
+ const add=el('button',{class:'btn quiet',style:'min-height:auto;padding:6px 8px',onclick:()=>{const used=new Set(BASKET.map(i=>i.sku)),c=CFG.catalogue.find(x=>!used.has(x.sku));if(!c)return;const l=lim(c.sku);BASKET.push({sku:c.sku,name:c.name,qty:null,unit:c.unit||null,target:l.target??null,walk_away:l.walk_away??null});basket();stock()}},'+ Add an item');
+ const one=el('button',{class:'linkbtn small',onclick:()=>{const f=BASKET[0];BASKET=null;basket();$('#f-item').value=f.sku;$('#f-qty').value=f.qty??'';if(f.unit)$('#f-unit').value=f.unit;limits();stock()}},'Buy only the first item');
+ $('#basket').replaceChildren(el('div',{class:'basket'},el('div',{class:'bhead'},el('div',{},el('b',{},BASKET.length+' items in one request'),el('div',{class:'small muted'},'Each item is negotiated on its own, then orders to the same supplier are merged. Prices per unit, GST in.')),el('div',{style:'display:flex;gap:var(--s3);align-items:center'},add,one)),
+  el('div',{class:'tablewrap'},el('table',{class:'table'},el('thead',{},el('tr',{},el('th',{},'Item'),el('th',{},'Quantity'),el('th',{class:'r'},'Target'),el('th',{class:'r'},'Walk-away'),el('th',{}))),el('tbody',{},...BASKET.map(row)))),el('div',{class:'small',id:'bmsg',style:'margin-top:var(--s2)'})));bcheck()}
+function bcheck(){const m=$('#bmsg');if(!m||!BASKET)return;const miss=BASKET.filter(i=>!i.qty).map(i=>i.name);m.textContent=miss.length?'? How much '+miss.join(' and ')+' do you need?':''}
 function limits(){const sku=$('#f-item').value,l=CFG.limits.find(x=>x.sku===sku)||{};$('#l-target').value=l.target??'';$('#l-walk').value=l.walk_away??'';$('#l-adv').value=CFG.buyer.max_advance_pct??''}
 function suppliers(){$('#sups').replaceChildren(...CFG.suppliers.map((s,i)=>{const ck=el('input',{type:'checkbox',id:'c-'+s.supplier_id,'aria-label':'Ask '+s.name});ck.checked=i<3;
  const card=el('div',{class:'sup'+(i<3?' on':''),id:'card-'+s.supplier_id});ck.onchange=()=>{card.classList.toggle('on',ck.checked);startLabel()};
@@ -260,17 +280,20 @@ function why(p){const d=(p.discovery&&p.discovery.rows)||[],by=Object.fromEntrie
   card.append(el('div',{class:'why'},r?el('div',{class:r.stocks_request===false?'muted':''},el('span',{class:'sie',title:'Ranked '+r.rank+' of '+d.length+' by '+p.discovery.models.embed+' → '+p.discovery.models.rerank},'#'+r.rank),' ',r.reason):null,
    m?el('div',{class:'small'},el('b',{},'From past deals: '),m):null))}
  if(d.length&&!CAST){const box=$('#sups'),rank=(id)=>by[id]?by[id].rank:99;const cards=[...box.children].sort((a,b)=>rank(a.id.slice(5))-rank(b.id.slice(5)));box.append(...cards);
-  let n=0;for(const c of cards){const ck=c.querySelector('input[type=checkbox]'),on=!ck.disabled&&n<3;ck.checked=on;c.classList.toggle('on',on);if(on)n++}startLabel()}}
+  let n=0;for(const c of cards){const ck=c.querySelector('input[type=checkbox]'),on=!ck.disabled&&n<(BASKET?4:3);ck.checked=on;c.classList.toggle('on',on);if(on)n++}startLabel()}}
 function startLabel(){const n=CFG.suppliers.filter(s=>$('#c-'+s.supplier_id).checked).length;$('#startbtn').textContent=n?'Ask '+n+' supplier'+(n>1?'s':''):'Start negotiating'}
 function useCast(){CAST=true;const m=CFG.cast.members;for(const s of CFG.suppliers){const ck=$('#c-'+s.supplier_id),card=$('#card-'+s.supplier_id),on=s.supplier_id in m;ck.checked=on;ck.disabled=false;card.classList.toggle('on',on);card.classList.remove('off');card.querySelector('.shows').textContent=on?' · shows: '+m[s.supplier_id]:''}
  if(CFG.cast.request.need_by)$('#f-need').value=CFG.cast.request.need_by;startLabel();toast('Demo cast selected: each supplier shows one behaviour.')}
-function stock(){if(CAST)return;const sku=$('#f-item').value,sellers=(CFG.sellers||{})[sku];if(!sellers)return;let n=0;
- for(const s of CFG.suppliers){const ck=$('#c-'+s.supplier_id),card=$('#card-'+s.supplier_id),ok=sellers.includes(s.supplier_id);ck.disabled=!ok;ck.checked=ok&&n<3;if(ok&&n<3)n++;card.classList.toggle('on',ck.checked);card.classList.toggle('off',!ok);card.querySelector('.shows').textContent=ok?'':' · does not stock this item'}startLabel()}
+function stock(){if(CAST)return;const sku=$('#f-item').value,sellers=BASKET?[...new Set(BASKET.flatMap(i=>(CFG.sellers||{})[i.sku]||[]))]:(CFG.sellers||{})[sku];if(!sellers)return;let n=0;const cap=BASKET?4:3;
+ for(const s of CFG.suppliers){const ck=$('#c-'+s.supplier_id),card=$('#card-'+s.supplier_id),ok=sellers.includes(s.supplier_id);ck.disabled=!ok;ck.checked=ok&&n<cap;if(ok&&n<cap)n++;card.classList.toggle('on',ck.checked);card.classList.toggle('off',!ok);
+  const has=BASKET?BASKET.filter(i=>((CFG.sellers||{})[i.sku]||[]).includes(s.supplier_id)).map(i=>i.name):null;card.querySelector('.shows').textContent=!ok?(BASKET?' · stocks none of these items':' · does not stock this item'):(has&&has.length<BASKET.length?' · stocks '+has.join(', '):'')}startLabel()}
 $('#startbtn').onclick=async()=>{const sups={};for(const s of CFG.suppliers)if($('#c-'+s.supplier_id).checked)sups[s.supplier_id]=document.querySelector(`select[data-id=${s.supplier_id}]`).value;
  if(!Object.keys(sups).length){$('#startmsg').textContent='Tick at least one supplier.';return}
+ if(BASKET&&BASKET.some(i=>!i.qty||!i.unit)){$('#startmsg').textContent='Fill in the quantity of every item.';return}
  const sku=$('#f-item').value,item=CFG.catalogue.find(i=>i.sku===sku);$('#startbtn').disabled=true;$('#startmsg').textContent='Starting…';
  const req={text:$('#reqtext').value,item:{sku,name:item.name},qty:+$('#f-qty').value||null,unit:$('#f-unit').value,need_by:$('#f-need').value||null,site:$('#f-site').value,
   limits:{target:+$('#l-target').value||null,walk_away:+$('#l-walk').value||null,max_advance_pct:$('#l-adv').value===''?null:+$('#l-adv').value},suppliers:sups,settings:{...(await api('/api/console/settings')),...(CAST?CFG.cast.request.settings:{})}};
+ if(BASKET){delete req.item;delete req.qty;delete req.unit;req.limits={max_advance_pct:req.limits.max_advance_pct};req.items=BASKET.map(i=>({sku:i.sku,qty:i.qty,unit:i.unit,...(i.target&&i.walk_away?{limits:{target:i.target,walk_away:i.walk_away}}:{})}));req.settings.basket=true}
  const r=await api('/api/console/start',req);$('#startbtn').disabled=false;if(r.ok===false){$('#startmsg').textContent=r.error;return}RUN=r.run_id;$('#startmsg').textContent='Started.';show('neg');const hum=Object.keys(sups).filter(k=>sups[k]==='human');if(hum.length)toast('You play '+hum.map(SUPN).join(', ')+': use “Play a supplier” to open the phone page.')};
 let rec=null,chunks=[];
 $('#micbtn').onclick=async()=>{if(rec){rec.stop();return}
