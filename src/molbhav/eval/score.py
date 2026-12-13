@@ -292,7 +292,7 @@ def score_run(
     disagree = {k: [run.get(k, 0), v] for k, v in mine.items() if run.get(k, 0) != v}
     return {
         "scenario_id": run["scenario_id"],
-        "config": run["config"],
+        "config": (run.get("resolved_config") or {}).get("name") or run["config"],
         "deal": deal,
         "supplier_id": po["supplier_id"] if po else None,
         "final_landed_total": final_total,
