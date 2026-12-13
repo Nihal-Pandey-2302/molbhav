@@ -171,7 +171,7 @@ function show(s){$('#navsel').value=s;document.querySelectorAll('#nav button').f
 async function init(){CFG=await api('/api/console/config');if(CFG.ok===false){$('#owner').replaceChildren(el('div',{class:'banner blocked'},'✕ ',CFG.error));return}
  const sel=$('#f-item');for(const i of CFG.catalogue)sel.append(el('option',{value:i.sku},i.name));
  owner();examples();suppliers();if(CFG.voice)$('#micbtn').style.display='';if(CFG.cast){$('#castbtn').style.display='';$('#castbtn').onclick=useCast}if(CFG.ask)$('#askbox').style.display='';
- const q=new URLSearchParams(location.search);if(q.get('run')){RUN=q.get('run');show('neg')}}
+ const q=new URLSearchParams(location.search);if(q.get('run')){RUN=q.get('run');show('neg')}else if(['pur','set','neg'].includes(q.get('tab')))show(q.get('tab'))}
 function owner(){const b=CFG.buyer,n=CFG.limits.length;
  $('#owner').replaceChildren(el('div',{class:'eyebrow'},'Buying for'),el('h3',{},b.name.replace(/\s*\(fictional\)\s*/i,''),/fictional/i.test(b.name)?el('span',{class:'badge',style:'margin-left:8px;vertical-align:middle'},'Demo business'):null),el('p',{class:'small muted'},b.site_address||b.city),
   el('p',{class:'small'},n+' items with price limits · advance up to '+b.max_advance_pct+'% · orders above '+rup(b.large_order_rupees)+' need '+b.min_history_orders_for_large+'+ past orders with the supplier. ',el('a',{href:'#',onclick:(e)=>{e.preventDefault();show('set')}},'Settings')),
