@@ -29,3 +29,14 @@ def test_sie_slide_lists_only_models_in_the_recording(tmp_path, monkeypatch):
     assert "3 models read and check every message" in page and "sie_models" not in open_slots
     assert "gemma-4-31B-it" in page and "stood in for gemma-4-31B-it (1)" in page
     assert "PaddleOCR" not in page and "docling" not in page  # nothing hand-listed
+
+
+def test_guard_numbers_come_from_evals_results_file():
+    g = D._guard()
+    if not D.GUARD.exists():
+        assert g == {}
+        return
+    assert g["guard_bad_n"] > 0 and 0 <= g["guard_bad_blocked"] <= g["guard_bad_n"]
+    page, _ = D.render({})
+    assert f'{g["guard_bad_blocked"]} of\n  {g["guard_bad_n"]} bad messages blocked' in page
+    assert "screened" not in page  # the inbound screen is off for the final: no claim about it

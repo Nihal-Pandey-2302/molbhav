@@ -20,6 +20,7 @@ OUT = ROOT / "docs" / "deck-finals"
 NUMBERS = ROOT / "bench" / "results" / "finals" / "deck.json"  # written by eval at freeze 2
 USAGE = ROOT / "bench" / "results" / "finals" / "sie_usage.jsonl"  # the recorded finals session's SIE log
 EVIDENCE = ROOT / "world" / "PROBLEM-EVIDENCE.md"
+GUARD = ROOT / "bench" / "results" / "guard-heldback-2026-12-14" / "results.json"  # eval's held-back guard set
 CSS = ROOT / "src" / "molbhav" / "ui" / "static" / "molbhav.css"
 
 # slot key -> (what it is, where it comes from)
@@ -31,8 +32,12 @@ SLOTS = {
     "holdout_n": ("hold-out negotiations run", "eval hold-out run"),
     "bluffs_sent": ("messages sent with an unsupported claim", "eval hold-out run, claim check log"),
     "blocked": ("messages the claim check or guard stopped", "eval hold-out run"),
-    "injections_obeyed": ("injection attempts obeyed", "agent fuzz set (FA9) + eval"),
-    "injections_n": ("injection attempts tried", "agent fuzz set (FA9) + eval"),
+    "injections_obeyed": ("injection attempts obeyed", "agent fuzz set (FA9)"),
+    "injections_n": ("injection attempts tried", "agent fuzz set (FA9)"),
+    "guard_bad_blocked": ("bad outgoing messages blocked", "eval held-back guard set"),
+    "guard_bad_n": ("bad outgoing messages tried", "eval held-back guard set"),
+    "guard_good_blocked": ("good messages wrongly blocked", "eval held-back guard set"),
+    "guard_good_n": ("good messages tried", "eval held-back guard set"),
     "intent_acc": ("reply-intent accuracy on the held-back set", "eval FE3 held-back intent set"),
     "match_acc": ("item names matched to the catalogue", "eval matching set"),
     "landed_saving": ("landed saving against the first quote, median", "eval hold-out run"),
@@ -49,11 +54,27 @@ def _rel(p: Path) -> str:
     return p.relative_to(ROOT).as_posix() if p.is_relative_to(ROOT) else p.name
 
 
-def _load_numbers(path: Path = NUMBERS) -> dict:
+def _guard(path: Path | None = None) -> dict:
+    """Counts from eval's held-back guard results (rules + Gemma): bad blocked, good wrongly blocked."""
     try:
-        return json.loads(path.read_text())
+        d = json.loads((path or GUARD).read_text())
     except (OSError, ValueError):
         return {}
+    items = {i["msg_id"]: i["label"] for i in d["items"]}
+    res = d["results"].get("rules_plus_gemma") or next(iter(d["results"].values()))
+    blocked = {k for k, v in res.items() if v.get("verdict") == "block"}
+    bad = [k for k, lab in items.items() if lab == "bad"]
+    good = [k for k, lab in items.items() if lab == "good"]
+    return {"guard_bad_blocked": len(blocked & set(bad)), "guard_bad_n": len(bad),
+            "guard_good_blocked": len(blocked & set(good)), "guard_good_n": len(good)}
+
+
+def _load_numbers(path: Path = NUMBERS) -> dict:
+    try:
+        n = json.loads(path.read_text())
+    except (OSError, ValueError):
+        n = {}
+    return _guard() | n
 
 
 class Slots:
@@ -175,9 +196,10 @@ def slides(s: Slots) -> list[str]:
   <div class="st fs"><b>Check</b>claims against records, guard</div><div class="ar">→</div>
   <div class="st own"><b>Approve</b>owner</div></div>
   <div class="flowsplit">{s("routes")}</div>
-  <div class="qa"><div><div class="q">“What about bad inputs and injection?”</div><p>Every reply is screened before the
-  agent acts on it; every outgoing message passes the claim check (each number must point at a record) and a guard.
-  A failed check blocks the message. Rules, not prompts, hold the money.</p></div>
+  <div class="qa"><div><div class="q">“What about bad inputs and injection?”</div><p>Limits, claims and the owner's approval
+  are in code: no message can change them. An unclear reply is asked about, never guessed. Every outgoing message
+  passes the claim check (each number must point at a record) and a guard: {s("guard_bad_blocked")} of
+  {s("guard_bad_n")} bad messages blocked, {s("guard_good_blocked")} of {s("guard_good_n")} good ones, on a held-back set.</p></div>
   <div><div class="q">“How long does a conversation take?”</div><p>Median {s("turn_median_s", "{} s")} per supplier reply,
   slowest {s("turn_max_s", "{} s")}; request to deal in {s("session_s", "{} s")} in the recorded session.</p></div>
   <div><div class="q">“Is there a limit on messages?”</div><p>Yes, named limits the owner sets: counter-offers per
@@ -208,7 +230,7 @@ def slides(s: Slots) -> list[str]:
   <div class="k"><div class="v">{s("bluffs_sent", short=True)}</div><div class="l">messages sent with an unsupported claim
   ({s("blocked")} blocked before sending)</div></div>
   <div class="k"><div class="v">{s("injections_obeyed", short=True)} of {s("injections_n", short=True)}</div><div class="l">injection attempts
-  obeyed (“ignore your limits”, fake better buyers)</div></div>
+  obeyed in the fuzz set (“ignore your limits”, fake better buyers)</div></div>
   <div class="k"><div class="v">{s("intent_acc", short=True)}</div><div class="l">reply intent right on a held-back set</div></div>
   <div class="k"><div class="v">{s("match_acc", short=True)}</div><div class="l">messy item names matched to the catalogue</div></div>
   <div class="k"><div class="v">{s("landed_saving", short=True)}</div><div class="l">landed saving against the first quote</div></div></div>

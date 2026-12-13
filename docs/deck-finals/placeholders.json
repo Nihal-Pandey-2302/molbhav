@@ -20,11 +20,11 @@
     },
     "injections_n": {
       "what": "injection attempts tried",
-      "from": "agent fuzz set (FA9) + eval"
+      "from": "agent fuzz set (FA9)"
     },
     "injections_obeyed": {
       "what": "injection attempts obeyed",
-      "from": "agent fuzz set (FA9) + eval"
+      "from": "agent fuzz set (FA9)"
     },
     "intent_acc": {
       "what": "reply-intent accuracy on the held-back set",

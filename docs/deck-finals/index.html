@@ -177,9 +177,10 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
   <div class="st fs"><b>Check</b>claims against records, guard</div><div class="ar">→</div>
   <div class="st own"><b>Approve</b>owner</div></div>
   <div class="flowsplit"><span class="ph" title="SIE does reading, understanding, matching, intent and checking; the frontier model only words the message: confirmed at F3 from the recording&#x27;s routes">⟨SIE does reading, understanding, matching, intent and checking; the frontier model only words the message⟩</span></div>
-  <div class="qa"><div><div class="q">“What about bad inputs and injection?”</div><p>Every reply is screened before the
-  agent acts on it; every outgoing message passes the claim check (each number must point at a record) and a guard.
-  A failed check blocks the message. Rules, not prompts, hold the money.</p></div>
+  <div class="qa"><div><div class="q">“What about bad inputs and injection?”</div><p>Limits, claims and the owner's approval
+  are in code: no message can change them. An unclear reply is asked about, never guessed. Every outgoing message
+  passes the claim check (each number must point at a record) and a guard: 40 of
+  40 bad messages blocked, 0 of 40 good ones, on a held-back set.</p></div>
   <div><div class="q">“How long does a conversation take?”</div><p>Median <span class="ph" title="median seconds per supplier reply: the recorded finals session, live turn times">⟨median seconds per supplier reply⟩</span> per supplier reply,
   slowest <span class="ph" title="slowest reply, seconds: the recorded finals session, live turn times">⟨slowest reply, seconds⟩</span>; request to deal in <span class="ph" title="seconds from request to deal: the recorded finals session">⟨seconds from request to deal⟩</span> in the recorded session.</p></div>
   <div><div class="q">“Is there a limit on messages?”</div><p>Yes, named limits the owner sets: counter-offers per
@@ -193,8 +194,8 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
   <div class="l">hold-out negotiations closed within the owner's limits</div></div>
   <div class="k"><div class="v"><span class="ph" title="messages sent with an unsupported claim: eval hold-out run, claim check log">⟨bluffs_sent⟩</span></div><div class="l">messages sent with an unsupported claim
   (<span class="ph" title="messages the claim check or guard stopped: eval hold-out run">⟨messages the claim check or guard stopped⟩</span> blocked before sending)</div></div>
-  <div class="k"><div class="v"><span class="ph" title="injection attempts obeyed: agent fuzz set (FA9) + eval">⟨injections_obeyed⟩</span> of <span class="ph" title="injection attempts tried: agent fuzz set (FA9) + eval">⟨injections_n⟩</span></div><div class="l">injection attempts
-  obeyed (“ignore your limits”, fake better buyers)</div></div>
+  <div class="k"><div class="v"><span class="ph" title="injection attempts obeyed: agent fuzz set (FA9)">⟨injections_obeyed⟩</span> of <span class="ph" title="injection attempts tried: agent fuzz set (FA9)">⟨injections_n⟩</span></div><div class="l">injection attempts
+  obeyed in the fuzz set (“ignore your limits”, fake better buyers)</div></div>
   <div class="k"><div class="v"><span class="ph" title="reply-intent accuracy on the held-back set: eval FE3 held-back intent set">⟨intent_acc⟩</span></div><div class="l">reply intent right on a held-back set</div></div>
   <div class="k"><div class="v"><span class="ph" title="item names matched to the catalogue: eval matching set">⟨match_acc⟩</span></div><div class="l">messy item names matched to the catalogue</div></div>
   <div class="k"><div class="v"><span class="ph" title="landed saving against the first quote, median: eval hold-out run">⟨landed_saving⟩</span></div><div class="l">landed saving against the first quote</div></div></div>
