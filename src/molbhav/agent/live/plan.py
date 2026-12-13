@@ -126,7 +126,7 @@ def build(request: dict, settings: dict, run_id: str, run_dir=None) -> Plan:
             if m == "human":
                 plan.sims[s] = Human()
             else:  # an in-memory supplier with a hidden floor, for tests and dry runs
-                plan.sims[s] = StubSupplier(s, floor=float(request.get("stub_floor", 52000)) + 1500 * i,
+                plan.sims[s] = StubSupplier(s, floor=float(request.get("stub_floor", 52000)) + 1500 * i, qty=float(request["qty"]),
                                             markup=1.12 + 0.03 * i, registry=reg)
         plan.note = "stub engine"
         return plan

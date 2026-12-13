@@ -8,6 +8,7 @@ DEFAULTS: dict = {
     "max_rounds": 3,            # rule max_rounds: counters per supplier before accept/decline
     "max_messages_thread": 8,     # rule max_messages_thread: messages we send in one thread
     "max_messages_run": 30,       # rule max_messages_run: messages we send in the run
+    "max_messages_hour": 40,      # rule max_messages_hour: messages we send in any rolling hour (a burst cannot flood suppliers)
     "max_turns_run": 40,          # rule max_turns_run: supplier replies handled in the run (MAX_TURNS)
     "turn_s": 20,                 # rule turn_time: seconds one turn may take (flagged, not killed)
     "run_s": 900,                 # rule run_time: seconds the whole run may take
@@ -24,6 +25,7 @@ DEFAULTS: dict = {
     "whole_rupees": True,         # our offers are whole rupees; no paise in any message
     "combined_read": False,       # FS23: one Gemma call answers intent and fields (off until eval checks intent held-back)
     "guard_skip": False,          # FS23: skip the model guard on our own composed messages when the rules find nothing
+    "safe_uploads": True,         # FS37: a supplier's file is checked before it is read (type, size, pages, injection ...)
     "human_step": True,           # FA30: a counter is rounded down to a human step (Rs 100 a tonne, 25 paise a kg ...)
     "defer_accept": True,         # pick the purchase order after every thread had its say
     "answer_wait_s": 120,         # how long approval waits for a supplier who owes us an answer
@@ -46,3 +48,40 @@ def merge(user: dict | None) -> dict:
     out = dict(DEFAULTS)
     out.update({k: v for k, v in (user or {}).items() if k in DEFAULTS})
     return out
+
+
+# FA37: the session's limits as plain data, for the console's Settings page and summary.json. One row per limit; the same
+# ids the audit log and the `limit` events use. `on_hit` says what happens, in words a judge can read.
+_LIMITS: list[tuple[str, str, str, str, str]] = [
+    ("max_rounds", "Counter-offers per supplier", "counters", "per supplier",
+     "After this many counters the agent accepts an offer inside your limits or declines; it never offers past walk-away."),
+    ("max_messages_thread", "Messages we send to one supplier", "messages", "per supplier",
+     "Sending to that supplier stops and the owner sees which limit fired; other suppliers carry on."),
+    ("max_messages_run", "Messages we send in the whole session", "messages", "per session",
+     "No more messages are sent; the owner sees which limit fired."),
+    ("max_messages_hour", "Messages we send in any one hour", "messages", "per rolling hour",
+     "The message is not sent and the owner sees the limit fire; sending resumes when the hour has room."),
+    ("max_turns_run", "Supplier replies handled", "replies", "per session",
+     "The session ends and whatever deal is open goes to the owner."),
+    ("turn_s", "Time one reply may take", "seconds", "per reply",
+     "The slow turn is flagged for the owner; it is not killed."),
+    ("run_s", "Hard stop: how long the session may run", "seconds", "per session",
+     "The session stops at the hard-stop time; an open deal goes to the owner and nothing more is sent."),
+    ("approval_timeout_s", "How long an order waits for the owner's approval", "seconds", "per order",
+     "The order lapses unapproved: nothing is bought and nothing is sent to the supplier."),
+]
+
+
+def limits_data(settings: dict | None = None, started_at: float | None = None) -> dict:
+    """{"limits": [{id, label, value, unit, scope, on_hit, editable}], "hard_stop_at": ISO time or None}.
+    `started_at` is the session's start (epoch seconds); the hard stop is that plus run_s. There are no quiet hours."""
+    from datetime import UTC, datetime
+
+    s = merge(settings)
+    editable = {"max_rounds", "max_messages_thread", "max_messages_run", "turn_s", "run_s"}  # LiveSession.OWNER_SETTINGS
+    rows = [{"id": i, "label": lab, "value": s.get(i), "unit": unit, "scope": scope, "on_hit": hit,
+             "editable": i in editable} for i, lab, unit, scope, hit in _LIMITS]
+    stop = None
+    if started_at is not None and s.get("run_s"):
+        stop = datetime.fromtimestamp(started_at + float(s["run_s"]), UTC).isoformat(timespec="seconds")
+    return {"limits": rows, "hard_stop_at": stop, "quiet_hours": None}

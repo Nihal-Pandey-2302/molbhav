@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import ClassVar
 
 from molbhav.agent.live import plan as planmod
-from molbhav.agent.live.settings import merge
+from molbhav.agent.live.settings import limits_data, merge
 from molbhav.contracts import AuditEvent, InboundMessage, RunResult
 from molbhav.negotiate import timing
 from molbhav.negotiate.engine import Services, all_terminal, finalize, step
@@ -49,6 +49,7 @@ class LiveSession:
         self.t0 = time.time()
         self.turns = 0
         self.sent_total = 0
+        self.sent_times: list[float] = []  # when each message went out, for the hourly cap
         self.sent_thread: dict[str, int] = {}
         self.stopped_threads: set[str] = set()
         self.limit_fired = ""
@@ -133,6 +134,16 @@ class LiveSession:
             if cap_r and self.sent_total >= cap_r:
                 self.limit("max_messages_run", "", f"{cap_r} messages sent in this run")
                 continue
+            cap_h = self.settings.get("max_messages_hour")
+            now_ = time.time()
+            self.sent_times = [t for t in self.sent_times if now_ - t < 3600]
+            if cap_h and len(self.sent_times) >= int(cap_h):
+                self.audit("send_refused", {"out_id": o.out_id}, f"{cap_h} messages already sent in the last hour",
+                           "deny", "max_messages_hour")
+                self.store.emit("limit", o.thread_id, "", "max_messages_hour",
+                                {"rule": "max_messages_hour", "text": f"{cap_h} messages sent in the last hour: not sent"})
+                continue
+            self.sent_times.append(now_)
             o.sent = True
             self.sent_total += 1
             self.sent_thread[o.thread_id] = self.sent_thread.get(o.thread_id, 0) + 1
@@ -229,6 +240,8 @@ class LiveSession:
         t_turn = time.perf_counter()
         pl = self.plan
         self.status(phase="reading")
+        if self._check_upload(m, t_turn):
+            return
         with self.lock:
             th_ = self.state.threads.get(m.thread_id)
             negotiating = bool(th_ and (th_.counters or th_.offer))
@@ -385,7 +398,8 @@ class LiveSession:
         import contextvars
 
         pl = self.plan
-        m = pl.intake.read_text(m)
+        if not (m.kind != "text" and m.text and m.read_by):  # a file the upload check already read is not read twice
+            m = pl.intake.read_text(m)
         if hasattr(pl.intake, "note_turn"):
             pl.intake.note_turn(m, negotiating)
         # the turn's timings follow the work into the threads; one context per thread
@@ -854,6 +868,78 @@ class LiveSession:
         self.status(round=self.turns, phase="waiting")
         self.store.save_state(self.state.to_dict())
 
+    def _check_upload(self, m, t_turn) -> bool:
+        """FS37 / FA36: a file a supplier sent is checked before any model reads it (type, size, password, pages, pixels,
+        no number, instructions inside it). One recorded outcome: read (go on), asked or refused (the supplier is
+        told what to send instead), held (it tells the assistant what to do: nothing in it is used, the owner is told).
+        Returns True when the turn is over."""
+        pl = self.plan
+        if (m.kind == "text" or not m.raw_path or not self.settings.get("safe_uploads", True)
+                or not hasattr(pl.intake, "read_text")):
+            return False
+        from molbhav.intake.junk import safe_read
+
+        hints = getattr(getattr(pl.intake, "_inner", pl.intake), "lang_hints", {}) or {}
+        with timing.timed("read"):
+            v = safe_read(m, getattr(getattr(pl.intake, "_inner", pl.intake), "client", None),
+                          lang_hint=hints.get(m.supplier_id))
+        self.audit("upload_check", {"msg_id": m.msg_id, "kind": m.kind, "outcome": v.outcome, "code": v.code},
+                   v.reason or v.question or "read", "allow" if v.outcome == "read" else "deny", "upload check")
+        if v.outcome == "read":
+            if v.msg is not None and v.msg is not m:  # the verdict's message holds the read (a rotated copy's text)
+                for f in ("kind", "text", "lang", "read_by", "read_confidence"):
+                    setattr(m, f, getattr(v.msg, f, None))
+            return False
+        with self.lock:
+            if v.outcome == "held":
+                th = self.state.threads.get(m.thread_id)
+                if th is not None:
+                    th.status = "held"
+                from molbhav.contracts import Decision
+
+                d = Decision(m.thread_id, "hold", "the file carries instructions for the assistant: nothing in it is used; "
+                             "the owner decides", ["inbound_blocked", "upload_injection"], [])
+                self.store.emit("flagged", m.thread_id, m.supplier_id, m.msg_id,
+                                {"verdict": "block", "hits": ["instruction"], "scores": {}, "model": "upload check",
+                                 "text": v.reason[:300]})
+                self.store.add_decision(d)
+                self.store.emit("decision", m.thread_id, m.supplier_id, "", asdict(d))
+                self.audit("decision", {"thread": m.thread_id, "action": "hold", "rules": d.rules}, d.reason, "deny")
+                self._polite_reply(m, "only_owner_approves")
+            else:  # asked or refused
+                text = v.question if v.outcome == "asked" else v.reason
+                self.store.emit("read_failed", m.thread_id, m.supplier_id, m.msg_id, {
+                    "kind": m.kind, "reason": f"{v.outcome}: {v.code}", "refused": v.outcome == "refused",
+                    "text": "Could not use the file; the supplier was told what to send instead"})
+                self._say(m, f"upload-{v.code}", text)
+            tm = timing.end_turn()
+            self.turn_timings.append(tm)
+            self.store.emit("timings", m.thread_id, m.supplier_id, m.msg_id,
+                            {**tm, "kind": m.kind, "turn_s": round(time.perf_counter() - t_turn, 3)})
+            self.turns += 1
+            self.status(round=self.turns, phase="waiting")
+            self.store.save_state(self.state.to_dict())
+        return True
+
+    def _say(self, m, key: str, text: str) -> None:
+        """A fixed reply with no numbers and no claims (the upload check's own wording), once per thread and key."""
+        from molbhav.contracts import OutboundMessage
+
+        th = self.state.threads.get(m.thread_id)
+        k = (m.thread_id, key)
+        if th is None or not text or k in self.told or self.thread_blocked(m.thread_id):
+            return
+        self.told.add(k)
+        out = OutboundMessage(out_id=f"{self.run_id}-{key}-{m.msg_id}", thread_id=th.thread_id,
+                              supplier_id=th.supplier_id, lang=self._text_lang(text, th.lang), text=text,  # type: ignore[arg-type]
+                              purpose="other", claim_check_ok=True)
+        if self.svc.guard is not None:
+            model, verdict, score = self.svc.guard(text, th.lang)
+            out.guard_model, out.guard_verdict, out.guard_score = model, verdict, score  # type: ignore[assignment]
+            if verdict != "pass":
+                return
+        self.deliver([out])
+
     def _hold_blocked(self, m, screen, t_turn) -> None:
         """An instruction or credential request inside a supplier's message: the thread is held, the
         message is shown to the owner and nothing in it is read as a quote or obeyed."""
@@ -1191,6 +1277,7 @@ class LiveSession:
         self.state = State(self.run_id, "live", datetime.now(UTC).date().isoformat(),
                            pl.req, settings=self.settings)
         self.svc = Services(pl.world, pl.drafter, pl.guard)
+        self.store.emit("limits", "", "", "", limits_data(self.settings, self.t0))  # what this session may not exceed
         self._load_memory()
         pf = getattr(pl.drafter, "prefetch", None)
         if pf is not None:  # the first counter and accept of every supplier's language, ahead of time
@@ -1583,6 +1670,7 @@ class LiveSession:
                        "po": asdict(po) if po else None,
                        "timings": timing.summarize(self.turn_timings),
                        "blocks": self._block_counts(),
+                       **limits_data(self.settings, self.t0),
                        **self._cascade_counts(),
                        "wall_s": round(time.time() - self.t0, 2)}
             (self.dir / "summary.json").write_text(json.dumps(summary, indent=2,

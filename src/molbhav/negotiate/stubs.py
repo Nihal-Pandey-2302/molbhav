@@ -45,6 +45,7 @@ class StubSupplier:
     floor: float
     markup: float = 1.15
     evasive: bool = False
+    qty: float = 2.0  # what they quote for: the enquiry's quantity (a changed quantity is asked about)
     asked_gst: bool = False
     current: float = 0.0
     n: int = 0
@@ -84,7 +85,7 @@ class StubSupplier:
                               text=text, lang="hinglish", intent=intent, intent_score=0.9)  # type: ignore[arg-type]
 
     def _line(self, mid: str, gst: bool | None) -> QuoteLine:
-        return QuoteLine(f"{mid}-q", self.supplier_id, "12 sutta saria", qty=2, qty_unit="tonne",
+        return QuoteLine(f"{mid}-q", self.supplier_id, "12 sutta saria", qty=self.qty, qty_unit="tonne",
                          rate=self.current, rate_unit="tonne", gst_included=gst,
                          freight="included" if gst is not None else None,
                          extracted_by="regex")
