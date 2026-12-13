@@ -1,0 +1,137 @@
+"""FW29: a supplier walks away while their acceptance waits for the owner's approval (live, scripted human supplier).
+
+  uv run python -m molbhav.world.walk_pending --out world/cache/walk-pending --engine real --repeat 1
+
+One human-mode supplier (the script) quotes a rate that lands under the owner's target, so the agent raises an order for approval
+(approve=ask: it waits). The script then sends a walk message. Checks, from the session's own run.db:
+  1. the approval card shows the withdrawal (the PO is in the withdrawn set / po_withdrawn decision, not Approve-able)
+  2. Approve on that order sends nothing to the supplier afterwards
+  3. the owner is told (supplier_walked event with a line)
+  4. FA26c, reported not asserted: whether the owner is offered the walked supplier's last in-limit price
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sqlite3
+import time
+from pathlib import Path
+
+from molbhav.world.judge_driver import ROOT, Api, serve, thread_msgs
+
+QUOTE = {"en": "Sir, 12 mm TMT Fe500D Rs 54,000 per tonne + 18% GST, delivery to your site free, payment on delivery.",
+         "hinglish": "Sir 12 mm TMT Fe500D ka rate Rs 54,000 per tonne + 18% GST alag, delivery site tak free, payment delivery pe."}
+WALK = {"en": "Sorry sir, I cannot do it now. Rate is final, not interested to go further.",
+        "hinglish": "Sorry sir, ab nahi ho paega. Rate final hai, aage baat nahi kar sakte."}
+
+
+def _db(live: Path, run: str) -> sqlite3.Connection:
+    c = sqlite3.connect(f"file:{live / run / 'run.db'}?mode=ro", uri=True)
+    c.row_factory = sqlite3.Row
+    return c
+
+
+def _wait(fn, secs: float, every: float = 2.0):
+    t0 = time.time()
+    while time.time() - t0 < secs:
+        v = fn()
+        if v:
+            return v
+        time.sleep(every)
+    return None
+
+
+def one(api: Api, live: Path, engine: str, lang: str, sid: str = "S01") -> dict:
+    req = {"text": "2 tonne 12 mm TMT Fe500D by Friday", "item": {"sku": "TMT-12-FE500D", "name": "12 mm TMT Fe500D"}, "qty": 2,
+           "unit": "tonne", "need_by": "2026-12-24", "site": None, "suppliers": {sid: "human"},
+           "settings": {"approve": "ask", "approval_timeout_s": 900, "engine": engine, "sim": "scripted", "sim_mix": 0.0}}
+    run = api.call("POST", "/api/console/start", req).get("run_id")
+    out: dict = {"run_id": run, "engine": engine, "lang": lang, "checks": {}}
+    if not run:
+        return out | {"error": "did not start"}
+    # 1. wait for the enquiry, answer with a good quote
+    if not _wait(lambda: any(m["dir"] == "agent" for m in thread_msgs(api, run, sid)), 120):
+        return out | {"error": "no enquiry"}
+    api.call("POST", "/api/supplier/say", {"run": run, "supplier": sid, "text": QUOTE[lang]})
+
+    # 2. the agent raises an order and waits for the owner
+    def approval():
+        c = _db(live, run)
+        try:
+            r = c.execute("select ref, body from events where kind='approval_needed' order by id limit 1").fetchone()
+            return (r["ref"], json.loads(r["body"])) if r else None
+        finally:
+            c.close()
+    got = _wait(approval, 240)
+    if not got:  # the agent may counter first: answer the counters with the same rate until it asks the owner
+        out["error"] = "no approval_needed (the agent did not raise an order for this quote)"
+        c = _db(live, run)
+        out["decisions"] = [json.loads(r["body"]).get("action") for r in c.execute("select body from events where kind='decision'")]
+        c.close()
+        api.call("POST", "/api/console/stop", {"run": run})
+        return out
+    ref = got[0]
+    out["po"] = ref
+    n_out_before = len([m for m in thread_msgs(api, run, sid) if m["dir"] == "agent"])
+    # 3. the supplier walks while the order waits
+    api.call("POST", "/api/supplier/say", {"run": run, "supplier": sid, "text": WALK[lang]})
+
+    def walked():
+        c = _db(live, run)
+        try:
+            return c.execute("select 1 from events where kind='supplier_walked'").fetchone() or None
+        finally:
+            c.close()
+    _wait(walked, 120)
+    time.sleep(5)
+    c = _db(live, run)
+    ev = [(r["kind"], json.loads(r["body"] or "{}")) for r in c.execute("select kind, body from events order by id")]
+    c.close()
+    wl = [b for k, b in ev if k == "supplier_walked"]
+    wd = [b for k, b in ev if k == "decision" and b.get("action") == "po_withdrawn"]
+    from molbhav.ui import data
+
+    c = _db(live, run)
+    out["checks"]["owner_told"] = bool(wl) and bool(wl[0].get("text"))
+    out["owner_line"] = (wl[0].get("text") if wl else None)
+    out["checks"]["card_shows_withdrawal"] = ref in data._withdrawn_pos(c) or bool(wd)
+    c.close()
+    # 4. the owner presses Approve on the stale card
+    api.call("POST", "/api/decide", {"run": run, "ref": ref, "kind": "po", "decision": "approve"})
+    time.sleep(8)
+    n_after = len([m for m in thread_msgs(api, run, sid) if m["dir"] == "agent"])
+    out["checks"]["approve_sends_nothing"] = n_after == n_out_before
+    out["checks"]["no_po_approved"] = not any(b.get("action") == "po_approved" for k, b in ev if k == "decision")
+    out["messages_to_supplier_before_walk"] = n_out_before
+    out["messages_to_supplier_after_approve"] = n_after
+    # FA26c, reported only: an offer to the owner of the walked supplier's last in-limit price
+    out["fa26c_offer_events"] = [k for k, _ in ev if "offer" in k or "walked" in k or "owner_question" in k]
+    out["ok"] = all(out["checks"].values())
+    api.call("POST", "/api/console/stop", {"run": run})
+    return out
+
+
+def main() -> None:
+    p = argparse.ArgumentParser()
+    p.add_argument("--out", default="world/cache/walk-pending")
+    p.add_argument("--engine", default="real")
+    p.add_argument("--port", type=int, default=8791)
+    p.add_argument("--repeat", type=int, default=1)
+    a = p.parse_args()
+    out = ROOT / a.out
+    live = out / "live"
+    live.mkdir(parents=True, exist_ok=True)
+    proc = serve(a.port, live)
+    api = Api(a.port)
+    rows = []
+    try:
+        for i in range(a.repeat):
+            rows.append(one(api, live, a.engine, ["en", "hinglish"][i % 2]))
+    finally:
+        proc.terminate()
+    (out / "result.json").write_text(json.dumps(rows, indent=2, ensure_ascii=False))
+    print(json.dumps([{k: r.get(k) for k in ("run_id", "engine", "lang", "ok", "checks", "error")} for r in rows], indent=1))
+
+
+if __name__ == "__main__":
+    main()
