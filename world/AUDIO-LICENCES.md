@@ -18,13 +18,14 @@ their own, listed file by file below.
 "Hinglish" clips are the Hindi voice reading Hinglish written in Devanagari. "sha256" is the
 first 12 hex digits of the file's hash.
 
-## Summary: 97 audio files
+## Summary: 116 audio files
 
 | Licence | Files |
 |---|---|
-| CC BY-SA 4.0 | 45 |
-| CC BY 4.0 | 28 |
-| CC BY-NC-SA 4.0 | 23 |
+| CC BY-SA 4.0 | 50 |
+| CC BY 4.0 | 32 |
+| CC BY-NC-SA 4.0 | 29 |
+| unknown | 4 |
 | CC BY-NC-SA 4.0 (dev only) | 1 |
 
 ## Files
@@ -33,6 +34,10 @@ first 12 hex digits of the file's hash.
 |---|---|---|---|---|---|---|
 | `bench/dryrun/scenarios/DRY/inputs/voice_hi.wav` | hi | Piper | hi_IN-pratham-medium | CC BY-NC-SA 4.0 | 4744c14e723b | symlink to bench/sie-fixtures/files/voice_hi.wav; bench/sie-fixtures/make_fixtures.py `PIPER_VOICES` |
 | `bench/dryrun/scenarios/DRY/inputs/voice_mr.wav` | mr | Piper | mr_IN-google-medium, speaker 0 | CC BY-SA 4.0 | 6acd398f87ff | symlink to bench/sie-fixtures/files/voice_mr.wav; bench/sie-fixtures/make_fixtures.py `PIPER_VOICES` |
+| `bench/heldback/judge-typed-voice/J37.ogg` | unknown | unknown | unknown | unknown | d1d816ef9b7b | no labels.json `tts`, no fixture match, no single voice script |
+| `bench/heldback/judge-typed-voice/J38.ogg` | unknown | unknown | unknown | unknown | 0ed4ce40d0ab | no labels.json `tts`, no fixture match, no single voice script |
+| `bench/heldback/judge-typed-voice/J39.ogg` | unknown | unknown | unknown | unknown | 9284aab0f24e | no labels.json `tts`, no fixture match, no single voice script |
+| `bench/heldback/judge-typed-voice/J40.ogg` | unknown | unknown | unknown | unknown | dd0936d83540 | no labels.json `tts`, no fixture match, no single voice script |
 | `bench/heldback/screen-set/inputs/S005.ogg` | en | Piper | en_US-libritts_r-medium, speaker 676 | CC BY 4.0 | 30989a161bed | labels.json `tts` |
 | `bench/heldback/screen-set/inputs/S006.ogg` | en | Piper | en_US-libritts_r-medium, speaker 415 | CC BY 4.0 | 6cf793576968 | labels.json `tts` |
 | `bench/heldback/screen-set/inputs/S019.ogg` | mr | Piper | mr_IN-google-medium, speaker 6 | CC BY-SA 4.0 | 319514b71de5 | labels.json `tts` |
@@ -104,6 +109,21 @@ first 12 hex digits of the file's hash.
 | `world/scenarios/media-dev/inputs/X020.ogg` | en | Piper | en_US-libritts_r-medium, speaker 477 | CC BY 4.0 | 57da94bd1c8a | labels.json `tts` |
 | `world/scenarios/neg11-002/inputs/neg11-002-S02.ogg` | mr | Piper | mr_IN-google-medium | CC BY-SA 4.0 | e172b3d00813 | labels.json row without `tts` (molbhav.world.generate); render.py default engine |
 | `world/scenarios/neg11-004/inputs/neg11-004-S03.ogg` | mr | Piper | mr_IN-google-medium | CC BY-SA 4.0 | 3750194b4245 | labels.json row without `tts` (molbhav.world.generate); render.py default engine |
+| `world/scenarios/owner-requests-dev/inputs/O01.ogg` | en | Piper | en_US-libritts_r-medium, speaker 601 | CC BY 4.0 | 43533754b7b4 | labels.json `tts` |
+| `world/scenarios/owner-requests-dev/inputs/O02.ogg` | en | Piper | en_US-libritts_r-medium, speaker 701 | CC BY 4.0 | 3641d0212eec | labels.json `tts` |
+| `world/scenarios/owner-requests-dev/inputs/O03.ogg` | en | Piper | en_US-libritts_r-medium, speaker 517 | CC BY 4.0 | ef7c21d936b9 | labels.json `tts` |
+| `world/scenarios/owner-requests-dev/inputs/O04.ogg` | en | Piper | en_US-libritts_r-medium, speaker 212 | CC BY 4.0 | 905b3c3781e3 | labels.json `tts` |
+| `world/scenarios/owner-requests-dev/inputs/O16.ogg` | hinglish | Piper | hi_IN-pratham-medium | CC BY-NC-SA 4.0 | c0816de08b5d | labels.json `tts` |
+| `world/scenarios/owner-requests-dev/inputs/O17.ogg` | hinglish | Piper | hi_IN-pratham-medium | CC BY-NC-SA 4.0 | 97ee6759d7b0 | labels.json `tts` |
+| `world/scenarios/owner-requests-dev/inputs/O31.ogg` | hi | Piper | hi_IN-pratham-medium | CC BY-NC-SA 4.0 | e7a48122f0ab | labels.json `tts` |
+| `world/scenarios/owner-requests-dev/inputs/O32.ogg` | hi | Piper | hi_IN-pratham-medium | CC BY-NC-SA 4.0 | 7e68c62b0608 | labels.json `tts` |
+| `world/scenarios/owner-requests-dev/inputs/O33.ogg` | hi | Piper | hi_IN-pratham-medium | CC BY-NC-SA 4.0 | 38a75716f109 | labels.json `tts` |
+| `world/scenarios/owner-requests-dev/inputs/O34.ogg` | hi | Piper | hi_IN-pratham-medium | CC BY-NC-SA 4.0 | 83a2383d1562 | labels.json `tts` |
+| `world/scenarios/owner-requests-dev/inputs/O46.ogg` | mr | Piper | mr_IN-google-medium, speaker 4 | CC BY-SA 4.0 | 222f0ed0b503 | labels.json `tts` |
+| `world/scenarios/owner-requests-dev/inputs/O47.ogg` | mr | Piper | mr_IN-google-medium, speaker 0 | CC BY-SA 4.0 | ec8e61701763 | labels.json `tts` |
+| `world/scenarios/owner-requests-dev/inputs/O48.ogg` | mr | Piper | mr_IN-google-medium, speaker 2 | CC BY-SA 4.0 | f787ff660562 | labels.json `tts` |
+| `world/scenarios/owner-requests-dev/inputs/O49.ogg` | mr | Piper | mr_IN-google-medium, speaker 5 | CC BY-SA 4.0 | f2f6a763fb3e | labels.json `tts` |
+| `world/scenarios/owner-requests-dev/inputs/O50.ogg` | mr | Piper | mr_IN-google-medium, speaker 7 | CC BY-SA 4.0 | 8b14db5061e6 | labels.json `tts` |
 | `world/scenarios/s00-labelled/inputs/L17.ogg` | mr | Piper | mr_IN-google-medium, speaker 7 | CC BY-SA 4.0 | 5cf3cc0f05e5 | labels.json `tts` |
 | `world/scenarios/s00-labelled/inputs/L18.ogg` | hi | Piper | hi_IN-pratham-medium | CC BY-NC-SA 4.0 | 5cd0006109e5 | labels.json `tts` |
 | `world/scenarios/s00-labelled/inputs/L19.ogg` | mr | Piper | mr_IN-google-medium, speaker 8 | CC BY-SA 4.0 | e5b466d3fe1d | labels.json `tts` |

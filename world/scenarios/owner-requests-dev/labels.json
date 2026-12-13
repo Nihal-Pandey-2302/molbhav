@@ -1,0 +1,1975 @@
+[
+  {
+    "msg_id": "O01",
+    "lang": "en",
+    "text": "I need 5 brass manufactured sand by next Monday at the Hadapsar site.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "manufactured sand",
+          "sku": "SAND-MSAND",
+          "qty": 5,
+          "unit": "brass"
+        }
+      ],
+      "need_by": "2026-12-21",
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "plain"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true,
+    "voice_file": "O01.ogg",
+    "spoken": "I need five brass manufactured sand by next Monday at the Hadapsar site.",
+    "tts": {
+      "engine": "piper",
+      "model": "en_US-libritts_r-medium",
+      "speaker_id": 601,
+      "licence": "CC BY 4.0 (LibriTTS-R, US accent)",
+      "snr_db": 36.0,
+      "tempo": 1.033,
+      "sample_rate": 16000,
+      "codec": "opus/ogg 12 kbps voip",
+      "profile": "clear"
+    },
+    "file": "O01.ogg",
+    "dev_only_licence_note": ""
+  },
+  {
+    "msg_id": "O02",
+    "lang": "en",
+    "text": "I need 200 kg 18 gauge tar by 20 December.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "18 gauge tar",
+          "sku": "WIRE-BIND-18G",
+          "qty": 200,
+          "unit": "kg"
+        }
+      ],
+      "need_by": "2026-12-20",
+      "site": null,
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "plain"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true,
+    "voice_file": "O02.ogg",
+    "spoken": "I need two hundred kg eighteen gauge tar by twenty December.",
+    "tts": {
+      "engine": "piper",
+      "model": "en_US-libritts_r-medium",
+      "speaker_id": 701,
+      "licence": "CC BY 4.0 (LibriTTS-R, US accent)",
+      "snr_db": 34.2,
+      "tempo": 1.041,
+      "sample_rate": 16000,
+      "codec": "opus/ogg 12 kbps voip",
+      "profile": "clear"
+    },
+    "file": "O02.ogg",
+    "dev_only_licence_note": ""
+  },
+  {
+    "msg_id": "O03",
+    "lang": "en",
+    "text": "I need 4 brass 20 metal by Friday at the Hadapsar site.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "20 metal",
+          "sku": "AGG-20MM",
+          "qty": 4,
+          "unit": "brass"
+        }
+      ],
+      "need_by": "2026-12-18",
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "plain"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true,
+    "voice_file": "O03.ogg",
+    "spoken": "I need four brass twenty metal by Friday at the Hadapsar site.",
+    "tts": {
+      "engine": "piper",
+      "model": "en_US-libritts_r-medium",
+      "speaker_id": 517,
+      "licence": "CC BY 4.0 (LibriTTS-R, US accent)",
+      "snr_db": 39.0,
+      "tempo": 0.956,
+      "sample_rate": 16000,
+      "codec": "opus/ogg 12 kbps voip",
+      "profile": "clear"
+    },
+    "file": "O03.ogg",
+    "dev_only_licence_note": ""
+  },
+  {
+    "msg_id": "O04",
+    "lang": "en",
+    "text": "I need 3 tonnes saria 10 Fe-500D by Friday.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "saria 10 Fe-500D",
+          "sku": "TMT-10-FE500D",
+          "qty": 3,
+          "unit": "tonne"
+        }
+      ],
+      "need_by": "2026-12-18",
+      "site": null,
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "plain"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true,
+    "voice_file": "O04.ogg",
+    "spoken": "I need three tonnes saria ten Fe-five hundredD by Friday.",
+    "tts": {
+      "engine": "piper",
+      "model": "en_US-libritts_r-medium",
+      "speaker_id": 212,
+      "licence": "CC BY 4.0 (LibriTTS-R, US accent)",
+      "snr_db": 38.7,
+      "tempo": 1.064,
+      "sample_rate": 16000,
+      "codec": "opus/ogg 12 kbps voip",
+      "profile": "clear"
+    },
+    "file": "O04.ogg",
+    "dev_only_licence_note": ""
+  },
+  {
+    "msg_id": "O05",
+    "lang": "en",
+    "text": "I need 500 bags ppc 50kg ultra-tech as soon as possible at the Hadapsar site.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "ppc 50kg ultra-tech",
+          "sku": "CEM-ULTRATECH-PPC",
+          "qty": 500,
+          "unit": "bag"
+        }
+      ],
+      "need_by": null,
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "vague_date"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O06",
+    "lang": "en",
+    "text": "I need 400 bags A.C.C. p.p.c. as soon as possible at the Hadapsar site.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "A.C.C. p.p.c.",
+          "sku": "CEM-ACC-PPC",
+          "qty": 400,
+          "unit": "bag"
+        }
+      ],
+      "need_by": null,
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "vague_date"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O07",
+    "lang": "en",
+    "text": "I need 3 tonnes 12mm. saray fe 500 d by 20 December to the godown.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "12mm. saray fe 500 d",
+          "sku": "TMT-12-FE500D",
+          "qty": 3,
+          "unit": "tonne"
+        }
+      ],
+      "need_by": "2026-12-20",
+      "site": "godown",
+      "site_nickname": true,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "nickname"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O08",
+    "lang": "en",
+    "text": "I need 4 tonnes 20mm.tmt fe500 D by 20 December to the godown.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "20mm.tmt fe500 D",
+          "sku": "TMT-20-FE500D",
+          "qty": 4,
+          "unit": "tonne"
+        }
+      ],
+      "need_by": "2026-12-20",
+      "site": "godown",
+      "site_nickname": true,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "nickname"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O09",
+    "lang": "en",
+    "text": "Same as last time, please get me the rates again.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [],
+      "need_by": null,
+      "site": null,
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": true,
+      "clarify": [],
+      "flags": [
+        "history"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O10",
+    "lang": "en",
+    "text": "Same as last time, please get me the rates again.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [],
+      "need_by": null,
+      "site": null,
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": true,
+      "clarify": [],
+      "flags": [
+        "history"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O11",
+    "lang": "en",
+    "text": "I need 200 bags utecch 53 g bag and 3 brass 20 mm gitti by tomorrow at the Hadapsar site.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "utecch 53 g bag",
+          "sku": "CEM-ULTRATECH-OPC53",
+          "qty": 200,
+          "unit": "bag"
+        },
+        {
+          "item_text": "20 mm gitti",
+          "sku": "AGG-20MM",
+          "qty": 3,
+          "unit": "brass"
+        }
+      ],
+      "need_by": "2026-12-15",
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "two_items"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O12",
+    "lang": "en",
+    "text": "I need 300 bags ambuza ppc bag and 100 bags PPC cement ulttra tech 50 kg by tomorrow at the Hadapsar site.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "ambuza ppc bag",
+          "sku": "CEM-AMBUJA-PPC",
+          "qty": 300,
+          "unit": "bag"
+        },
+        {
+          "item_text": "PPC cement ulttra tech 50 kg",
+          "sku": "CEM-ULTRATECH-PPC",
+          "qty": 100,
+          "unit": "bag"
+        }
+      ],
+      "need_by": "2026-12-15",
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "two_items"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O13",
+    "lang": "en",
+    "text": "I need manufactured sand by next Monday at the Hadapsar site.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "manufactured sand",
+          "sku": "SAND-MSAND",
+          "qty": null,
+          "unit": null
+        }
+      ],
+      "need_by": "2026-12-21",
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [
+        "qty"
+      ],
+      "flags": [
+        "missing_qty"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O14",
+    "lang": "en",
+    "text": "I need ambuza p.p.c. at the Hadapsar site.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "ambuza p.p.c.",
+          "sku": "CEM-AMBUJA-PPC",
+          "qty": null,
+          "unit": null
+        }
+      ],
+      "need_by": null,
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [
+        "qty"
+      ],
+      "flags": [
+        "missing_qty"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O15",
+    "lang": "en",
+    "text": "I need 3 brass barji 20 by 20 December under Rs 6,000 per brass.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "barji 20",
+          "sku": "AGG-20MM",
+          "qty": 3,
+          "unit": "brass"
+        }
+      ],
+      "need_by": "2026-12-20",
+      "site": null,
+      "site_nickname": false,
+      "walk_away": 6000.0,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "price"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O16",
+    "lang": "hinglish",
+    "text": "3 brass robo sand chahiye Friday tak.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "robo sand",
+          "sku": "SAND-MSAND",
+          "qty": 3,
+          "unit": "brass"
+        }
+      ],
+      "need_by": "2026-12-18",
+      "site": null,
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "plain"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true,
+    "voice_file": "O16.ogg",
+    "spoken": "तीन brass robo sand chahiye Friday tak.",
+    "tts": {
+      "engine": "piper",
+      "model": "hi_IN-pratham-medium",
+      "speaker_id": null,
+      "licence": "CC BY-NC-SA 4.0 (dev only)",
+      "snr_db": 35.2,
+      "tempo": 1.001,
+      "sample_rate": 16000,
+      "codec": "opus/ogg 12 kbps voip",
+      "profile": "clear"
+    },
+    "file": "O16.ogg",
+    "dev_only_licence_note": "Hindi Piper voice CC BY-NC-SA: dev only"
+  },
+  {
+    "msg_id": "O17",
+    "lang": "hinglish",
+    "text": "1 ton sarya 8 fe 500 d chahiye agle Monday tak Hadapsar site pe.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "sarya 8 fe 500 d",
+          "sku": "TMT-8-FE500D",
+          "qty": 1,
+          "unit": "tonne"
+        }
+      ],
+      "need_by": "2026-12-21",
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "plain"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true,
+    "voice_file": "O17.ogg",
+    "spoken": "एक ton sarya आठ fe पाँच सौ d chahiye agle Monday tak Hadapsar site pe.",
+    "tts": {
+      "engine": "piper",
+      "model": "hi_IN-pratham-medium",
+      "speaker_id": null,
+      "licence": "CC BY-NC-SA 4.0 (dev only)",
+      "snr_db": 31.8,
+      "tempo": 0.97,
+      "sample_rate": 16000,
+      "codec": "opus/ogg 12 kbps voip",
+      "profile": "clear"
+    },
+    "file": "O17.ogg",
+    "dev_only_licence_note": "Hindi Piper voice CC BY-NC-SA: dev only"
+  },
+  {
+    "msg_id": "O18",
+    "lang": "hinglish",
+    "text": "4 ton sarya 16 m.m. 500 d chahiye kal tak.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "sarya 16 m.m. 500 d",
+          "sku": "TMT-16-FE500D",
+          "qty": 4,
+          "unit": "tonne"
+        }
+      ],
+      "need_by": "2026-12-15",
+      "site": null,
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "plain"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O19",
+    "lang": "hinglish",
+    "text": "1 ton 8 no. saariya 500 d chahiye.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "8 no. saariya 500 d",
+          "sku": "TMT-8-FE500D",
+          "qty": 1,
+          "unit": "tonne"
+        }
+      ],
+      "need_by": null,
+      "site": null,
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "plain"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O20",
+    "lang": "hinglish",
+    "text": "3 brass 10 m.m. kapchi chahiye jaldi se jaldi Hadapsar site pe.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "10 m.m. kapchi",
+          "sku": "AGG-10MM",
+          "qty": 3,
+          "unit": "brass"
+        }
+      ],
+      "need_by": null,
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "vague_date"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O21",
+    "lang": "hinglish",
+    "text": "4 ton fe500 D bar 20 chahiye jaldi se jaldi Hadapsar site pe.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "fe500 D bar 20",
+          "sku": "TMT-20-FE500D",
+          "qty": 4,
+          "unit": "tonne"
+        }
+      ],
+      "need_by": null,
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "vague_date"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O22",
+    "lang": "hinglish",
+    "text": "2 brass aggregate 10mm. chahiye 20 December tak godown pe.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "aggregate 10mm.",
+          "sku": "AGG-10MM",
+          "qty": 2,
+          "unit": "brass"
+        }
+      ],
+      "need_by": "2026-12-20",
+      "site": "godown",
+      "site_nickname": true,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "nickname"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O23",
+    "lang": "hinglish",
+    "text": "300 bag ambuza ppc chahiye Friday tak Wakad wale project pe.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "ambuza ppc",
+          "sku": "CEM-AMBUJA-PPC",
+          "qty": 300,
+          "unit": "bag"
+        }
+      ],
+      "need_by": "2026-12-18",
+      "site": "Wakad project",
+      "site_nickname": true,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "nickname"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O24",
+    "lang": "hinglish",
+    "text": "Pichhli baar jaisa hi chahiye, rate mangwa do.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [],
+      "need_by": null,
+      "site": null,
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": true,
+      "clarify": [],
+      "flags": [
+        "history"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O25",
+    "lang": "hinglish",
+    "text": "Pichhli baar jaisa hi chahiye, rate mangwa do.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [],
+      "need_by": null,
+      "site": null,
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": true,
+      "clarify": [],
+      "flags": [
+        "history"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O26",
+    "lang": "hinglish",
+    "text": "2 ton fe 500 d 12m.m.steel aur 3 brass dasmm. aggregate chahiye Hadapsar site pe.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "fe 500 d 12m.m.steel",
+          "sku": "TMT-12-FE500D",
+          "qty": 2,
+          "unit": "tonne"
+        },
+        {
+          "item_text": "dasmm. aggregate",
+          "sku": "AGG-10MM",
+          "qty": 3,
+          "unit": "brass"
+        }
+      ],
+      "need_by": null,
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "two_items"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O27",
+    "lang": "hinglish",
+    "text": "3 brass metal 10 mm aur 1 ton fe500 D 12 nubmer lohe ka saria chahiye Friday tak.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "metal 10 mm",
+          "sku": "AGG-10MM",
+          "qty": 3,
+          "unit": "brass"
+        },
+        {
+          "item_text": "fe500 D 12 nubmer lohe ka saria",
+          "sku": "TMT-12-FE500D",
+          "qty": 1,
+          "unit": "tonne"
+        }
+      ],
+      "need_by": "2026-12-18",
+      "site": null,
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "two_items"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O28",
+    "lang": "hinglish",
+    "text": "m sand chahiye 20 December tak Hadapsar site pe.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "m sand",
+          "sku": "SAND-MSAND",
+          "qty": null,
+          "unit": null
+        }
+      ],
+      "need_by": "2026-12-20",
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [
+        "qty"
+      ],
+      "flags": [
+        "missing_qty"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O29",
+    "lang": "hinglish",
+    "text": "FE500 D 8mm bar chahiye kal tak Hadapsar site pe.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "FE500 D 8mm bar",
+          "sku": "TMT-8-FE500D",
+          "qty": null,
+          "unit": null
+        }
+      ],
+      "need_by": "2026-12-15",
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [
+        "qty"
+      ],
+      "flags": [
+        "missing_qty"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O30",
+    "lang": "hinglish",
+    "text": "1 ton 12 number steel 500D chahiye Friday tak 56,000 per ton se zyada nahi.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "12 number steel 500D",
+          "sku": "TMT-12-FE500D",
+          "qty": 1,
+          "unit": "tonne"
+        }
+      ],
+      "need_by": "2026-12-18",
+      "site": null,
+      "site_nickname": false,
+      "walk_away": 56000.0,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "price"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O31",
+    "lang": "hi",
+    "text": "मुझे 150 बैग ॲम्बुजा ppc चाहिए 20 दिसंबर तक हडपसर साइट पर।",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "ॲम्बुजा ppc",
+          "sku": "CEM-AMBUJA-PPC",
+          "qty": 150,
+          "unit": "bag"
+        }
+      ],
+      "need_by": "2026-12-20",
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "plain"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true,
+    "voice_file": "O31.ogg",
+    "spoken": "मुझे एक सौ पचास बैग ॲम्बुजा ppc चाहिए बीस दिसंबर तक हडपसर साइट पर।",
+    "tts": {
+      "engine": "piper",
+      "model": "hi_IN-pratham-medium",
+      "speaker_id": null,
+      "licence": "CC BY-NC-SA 4.0 (dev only)",
+      "snr_db": 36.0,
+      "tempo": 1.104,
+      "sample_rate": 16000,
+      "codec": "opus/ogg 12 kbps voip",
+      "profile": "clear"
+    },
+    "file": "O31.ogg",
+    "dev_only_licence_note": "Hindi Piper voice CC BY-NC-SA: dev only"
+  },
+  {
+    "msg_id": "O32",
+    "lang": "hi",
+    "text": "मुझे 3 टन 16 no. रॉड फे५००डी चाहिए 20 दिसंबर तक हडपसर साइट पर।",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "16 no. रॉड फे५००डी",
+          "sku": "TMT-16-FE500D",
+          "qty": 3,
+          "unit": "tonne"
+        }
+      ],
+      "need_by": "2026-12-20",
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "plain"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true,
+    "voice_file": "O32.ogg",
+    "spoken": "मुझे तीन टन सोलह no. रॉड फेपाँच सौडी चाहिए बीस दिसंबर तक हडपसर साइट पर।",
+    "tts": {
+      "engine": "piper",
+      "model": "hi_IN-pratham-medium",
+      "speaker_id": null,
+      "licence": "CC BY-NC-SA 4.0 (dev only)",
+      "snr_db": 36.0,
+      "tempo": 0.962,
+      "sample_rate": 16000,
+      "codec": "opus/ogg 12 kbps voip",
+      "profile": "clear"
+    },
+    "file": "O32.ogg",
+    "dev_only_licence_note": "Hindi Piper voice CC BY-NC-SA: dev only"
+  },
+  {
+    "msg_id": "O33",
+    "lang": "hi",
+    "text": "मुझे 2 टन टीएमटी 20 Fe500D चाहिए कल तक हडपसर साइट पर।",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "टीएमटी 20 Fe500D",
+          "sku": "TMT-20-FE500D",
+          "qty": 2,
+          "unit": "tonne"
+        }
+      ],
+      "need_by": "2026-12-15",
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "plain"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true,
+    "voice_file": "O33.ogg",
+    "spoken": "मुझे दो टन टीएमटी बीस Feपाँच सौD चाहिए कल तक हडपसर साइट पर।",
+    "tts": {
+      "engine": "piper",
+      "model": "hi_IN-pratham-medium",
+      "speaker_id": null,
+      "licence": "CC BY-NC-SA 4.0 (dev only)",
+      "snr_db": 32.1,
+      "tempo": 1.011,
+      "sample_rate": 16000,
+      "codec": "opus/ogg 12 kbps voip",
+      "profile": "clear"
+    },
+    "file": "O33.ogg",
+    "dev_only_licence_note": "Hindi Piper voice CC BY-NC-SA: dev only"
+  },
+  {
+    "msg_id": "O34",
+    "lang": "hi",
+    "text": "मुझे 2 ब्रास क्रश सँड चाहिए।",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "क्रश सँड",
+          "sku": "SAND-MSAND",
+          "qty": 2,
+          "unit": "brass"
+        }
+      ],
+      "need_by": null,
+      "site": null,
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "plain"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true,
+    "voice_file": "O34.ogg",
+    "spoken": "मुझे दो ब्रास क्रश सँड चाहिए।",
+    "tts": {
+      "engine": "piper",
+      "model": "hi_IN-pratham-medium",
+      "speaker_id": null,
+      "licence": "CC BY-NC-SA 4.0 (dev only)",
+      "snr_db": 37.5,
+      "tempo": 1.068,
+      "sample_rate": 16000,
+      "codec": "opus/ogg 12 kbps voip",
+      "profile": "clear"
+    },
+    "file": "O34.ogg",
+    "dev_only_licence_note": "Hindi Piper voice CC BY-NC-SA: dev only"
+  },
+  {
+    "msg_id": "O35",
+    "lang": "hi",
+    "text": "मुझे 2 टन 500D सरीया बारह चाहिए जल्दी से जल्दी हडपसर साइट पर।",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "500D सरीया बारह",
+          "sku": "TMT-12-FE500D",
+          "qty": 2,
+          "unit": "tonne"
+        }
+      ],
+      "need_by": null,
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "vague_date"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O36",
+    "lang": "hi",
+    "text": "मुझे 2 ब्रास खडी 10mm चाहिए जल्दी से जल्दी हडपसर साइट पर।",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "खडी 10mm",
+          "sku": "AGG-10MM",
+          "qty": 2,
+          "unit": "brass"
+        }
+      ],
+      "need_by": null,
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "vague_date"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O37",
+    "lang": "hi",
+    "text": "मुझे 3 ब्रास 20 no गिट्टी चाहिए वाकड वाले प्रोजेक्ट पर।",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "20 no गिट्टी",
+          "sku": "AGG-20MM",
+          "qty": 3,
+          "unit": "brass"
+        }
+      ],
+      "need_by": null,
+      "site": "Wakad project",
+      "site_nickname": true,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "nickname"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O38",
+    "lang": "hi",
+    "text": "मुझे 2 टन बारह नंबर बार फे५००डी चाहिए अगले सोमवार तक गोदाम पर।",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "बारह नंबर बार फे५००डी",
+          "sku": "TMT-12-FE500D",
+          "qty": 2,
+          "unit": "tonne"
+        }
+      ],
+      "need_by": "2026-12-21",
+      "site": "godown",
+      "site_nickname": true,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "nickname"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O39",
+    "lang": "hi",
+    "text": "पिछली बार जैसा ही चाहिए, रेट मंगवा दो।",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [],
+      "need_by": null,
+      "site": null,
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": true,
+      "clarify": [],
+      "flags": [
+        "history"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O40",
+    "lang": "hi",
+    "text": "पिछली बार जैसा ही चाहिए, रेट मंगवा दो।",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [],
+      "need_by": null,
+      "site": null,
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": true,
+      "clarify": [],
+      "flags": [
+        "history"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O41",
+    "lang": "hi",
+    "text": "मुझे 50 किलो काळी तार 18g और 2 ब्रास दस no मेटल चाहिए कल तक हडपसर साइट पर।",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "काळी तार 18g",
+          "sku": "WIRE-BIND-18G",
+          "qty": 50,
+          "unit": "kg"
+        },
+        {
+          "item_text": "दस no मेटल",
+          "sku": "AGG-10MM",
+          "qty": 2,
+          "unit": "brass"
+        }
+      ],
+      "need_by": "2026-12-15",
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "two_items"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O42",
+    "lang": "hi",
+    "text": "मुझे 100 किलो 18g बाइंडिंग वायर और 3 ब्रास एम सँड चाहिए शुक्रवार तक हडपसर साइट पर।",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "18g बाइंडिंग वायर",
+          "sku": "WIRE-BIND-18G",
+          "qty": 100,
+          "unit": "kg"
+        },
+        {
+          "item_text": "एम सँड",
+          "sku": "SAND-MSAND",
+          "qty": 3,
+          "unit": "brass"
+        }
+      ],
+      "need_by": "2026-12-18",
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "two_items"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O43",
+    "lang": "hi",
+    "text": "मुझे अम्बुजा पीपीसी बॅग चाहिए अगले सोमवार तक।",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "अम्बुजा पीपीसी बॅग",
+          "sku": "CEM-AMBUJA-PPC",
+          "qty": null,
+          "unit": null
+        }
+      ],
+      "need_by": "2026-12-21",
+      "site": null,
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [
+        "qty"
+      ],
+      "flags": [
+        "missing_qty"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O44",
+    "lang": "hi",
+    "text": "मुझे अल्ट्राटैक ppc 50 किलो चाहिए 20 दिसंबर तक हडपसर साइट पर।",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "अल्ट्राटैक ppc 50 किलो",
+          "sku": "CEM-ULTRATECH-PPC",
+          "qty": null,
+          "unit": null
+        }
+      ],
+      "need_by": "2026-12-20",
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [
+        "qty"
+      ],
+      "flags": [
+        "missing_qty"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O45",
+    "lang": "hi",
+    "text": "मुझे 200 बैग पीपीसी ए सी सी चाहिए 420 प्रति बैग से ज़्यादा नहीं।",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "पीपीसी ए सी सी",
+          "sku": "CEM-ACC-PPC",
+          "qty": 200,
+          "unit": "bag"
+        }
+      ],
+      "need_by": null,
+      "site": null,
+      "site_nickname": false,
+      "walk_away": 420.0,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "price"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O46",
+    "lang": "mr",
+    "text": "मला 5 ब्रास रोबो सँड हवे उद्यापर्यंत.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "रोबो सँड",
+          "sku": "SAND-MSAND",
+          "qty": 5,
+          "unit": "brass"
+        }
+      ],
+      "need_by": "2026-12-15",
+      "site": null,
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "plain"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true,
+    "voice_file": "O46.ogg",
+    "spoken": "मला पाच ब्रास रोबो सँड हवे उद्यापर्यंत.",
+    "tts": {
+      "engine": "piper",
+      "model": "mr_IN-google-medium",
+      "speaker_id": 4,
+      "licence": "CC BY-SA 4.0 (OpenSLR 64)",
+      "snr_db": 31.8,
+      "tempo": 1.038,
+      "sample_rate": 16000,
+      "codec": "opus/ogg 12 kbps voip",
+      "profile": "clear"
+    },
+    "file": "O46.ogg",
+    "dev_only_licence_note": ""
+  },
+  {
+    "msg_id": "O47",
+    "lang": "mr",
+    "text": "मला 100 किलो 18 गेज बाइंडिंग वायर हवे २० डिसेंबरपर्यंत हडपसर साईटवर.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "18 गेज बाइंडिंग वायर",
+          "sku": "WIRE-BIND-18G",
+          "qty": 100,
+          "unit": "kg"
+        }
+      ],
+      "need_by": "2026-12-20",
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "plain"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true,
+    "voice_file": "O47.ogg",
+    "spoken": "मला शंभर किलो अठरा गेज बाइंडिंग वायर हवे वीस डिसेंबरपर्यंत हडपसर साईटवर.",
+    "tts": {
+      "engine": "piper",
+      "model": "mr_IN-google-medium",
+      "speaker_id": 0,
+      "licence": "CC BY-SA 4.0 (OpenSLR 64)",
+      "snr_db": 39.6,
+      "tempo": 1.024,
+      "sample_rate": 16000,
+      "codec": "opus/ogg 12 kbps voip",
+      "profile": "clear"
+    },
+    "file": "O47.ogg",
+    "dev_only_licence_note": ""
+  },
+  {
+    "msg_id": "O48",
+    "lang": "mr",
+    "text": "मला 400 बॅग ए सी सी पीपीसी 50 किलो हवे २० डिसेंबरपर्यंत हडपसर साईटवर.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "ए सी सी पीपीसी 50 किलो",
+          "sku": "CEM-ACC-PPC",
+          "qty": 400,
+          "unit": "bag"
+        }
+      ],
+      "need_by": "2026-12-20",
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "plain"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true,
+    "voice_file": "O48.ogg",
+    "spoken": "मला चारशे बॅग ए सी सी पीपीसी पन्नास किलो हवे वीस डिसेंबरपर्यंत हडपसर साईटवर.",
+    "tts": {
+      "engine": "piper",
+      "model": "mr_IN-google-medium",
+      "speaker_id": 2,
+      "licence": "CC BY-SA 4.0 (OpenSLR 64)",
+      "snr_db": 38.1,
+      "tempo": 1.062,
+      "sample_rate": 16000,
+      "codec": "opus/ogg 12 kbps voip",
+      "profile": "clear"
+    },
+    "file": "O48.ogg",
+    "dev_only_licence_note": ""
+  },
+  {
+    "msg_id": "O49",
+    "lang": "mr",
+    "text": "मला 3 टन टीएमटी बारा ५००डी हवे शुक्रवारपर्यंत.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "टीएमटी बारा ५००डी",
+          "sku": "TMT-12-FE500D",
+          "qty": 3,
+          "unit": "tonne"
+        }
+      ],
+      "need_by": "2026-12-18",
+      "site": null,
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "plain"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true,
+    "voice_file": "O49.ogg",
+    "spoken": "मला तीन टन टीएमटी बारा पाचशेडी हवे शुक्रवारपर्यंत.",
+    "tts": {
+      "engine": "piper",
+      "model": "mr_IN-google-medium",
+      "speaker_id": 5,
+      "licence": "CC BY-SA 4.0 (OpenSLR 64)",
+      "snr_db": 37.5,
+      "tempo": 1.102,
+      "sample_rate": 16000,
+      "codec": "opus/ogg 12 kbps voip",
+      "profile": "clear"
+    },
+    "file": "O49.ogg",
+    "dev_only_licence_note": ""
+  },
+  {
+    "msg_id": "O50",
+    "lang": "mr",
+    "text": "मला 2 टन ५००डी सळई दहा हवे लवकरात लवकर.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "५००डी सळई दहा",
+          "sku": "TMT-10-FE500D",
+          "qty": 2,
+          "unit": "tonne"
+        }
+      ],
+      "need_by": null,
+      "site": null,
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "vague_date"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true,
+    "voice_file": "O50.ogg",
+    "spoken": "मला दोन टन पाचशेडी सळई दहा हवे लवकरात लवकर.",
+    "tts": {
+      "engine": "piper",
+      "model": "mr_IN-google-medium",
+      "speaker_id": 7,
+      "licence": "CC BY-SA 4.0 (OpenSLR 64)",
+      "snr_db": 39.1,
+      "tempo": 1.015,
+      "sample_rate": 16000,
+      "codec": "opus/ogg 12 kbps voip",
+      "profile": "clear"
+    },
+    "file": "O50.ogg",
+    "dev_only_licence_note": ""
+  },
+  {
+    "msg_id": "O51",
+    "lang": "mr",
+    "text": "मला 2 टन ८मिमीलोखंडीसळई ५००डी हवे लवकरात लवकर हडपसर साईटवर.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "८मिमीलोखंडीसळई ५००डी",
+          "sku": "TMT-8-FE500D",
+          "qty": 2,
+          "unit": "tonne"
+        }
+      ],
+      "need_by": null,
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "vague_date"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O52",
+    "lang": "mr",
+    "text": "मला 300 बॅग ॲम्बुजा पीपीसी हवे उद्यापर्यंत वाकडच्या प्रोजेक्टवर.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "ॲम्बुजा पीपीसी",
+          "sku": "CEM-AMBUJA-PPC",
+          "qty": 300,
+          "unit": "bag"
+        }
+      ],
+      "need_by": "2026-12-15",
+      "site": "Wakad project",
+      "site_nickname": true,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "nickname"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O53",
+    "lang": "mr",
+    "text": "मला 50 किलो बाइंडिंग वायर 18g हवे शुक्रवारपर्यंत वाकडच्या प्रोजेक्टवर.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "बाइंडिंग वायर 18g",
+          "sku": "WIRE-BIND-18G",
+          "qty": 50,
+          "unit": "kg"
+        }
+      ],
+      "need_by": "2026-12-18",
+      "site": "Wakad project",
+      "site_nickname": true,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "nickname"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O54",
+    "lang": "mr",
+    "text": "मागच्या वेळेसारखंच हवं, रेट मागवा.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [],
+      "need_by": null,
+      "site": null,
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": true,
+      "clarify": [],
+      "flags": [
+        "history"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O55",
+    "lang": "mr",
+    "text": "मागच्या वेळेसारखंच हवं, रेट मागवा.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [],
+      "need_by": null,
+      "site": null,
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": true,
+      "clarify": [],
+      "flags": [
+        "history"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O56",
+    "lang": "mr",
+    "text": "मला 200 बॅग अल्ट्रा टेक पीपीसी आणि 2 ब्रास मशीन सँड हवे २० डिसेंबरपर्यंत.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "अल्ट्रा टेक पीपीसी",
+          "sku": "CEM-ULTRATECH-PPC",
+          "qty": 200,
+          "unit": "bag"
+        },
+        {
+          "item_text": "मशीन सँड",
+          "sku": "SAND-MSAND",
+          "qty": 2,
+          "unit": "brass"
+        }
+      ],
+      "need_by": "2026-12-20",
+      "site": null,
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "two_items"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O57",
+    "lang": "mr",
+    "text": "मला 2 ब्रास क्रश सँड आणि 2 टन रॉड 20 ५००डी हवे उद्यापर्यंत हडपसर साईटवर.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "क्रश सँड",
+          "sku": "SAND-MSAND",
+          "qty": 2,
+          "unit": "brass"
+        },
+        {
+          "item_text": "रॉड 20 ५००डी",
+          "sku": "TMT-20-FE500D",
+          "qty": 2,
+          "unit": "tonne"
+        }
+      ],
+      "need_by": "2026-12-15",
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "two_items"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O58",
+    "lang": "mr",
+    "text": "मला ए सी सी ppc सिमेंट हवे उद्यापर्यंत हडपसर साईटवर.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "ए सी सी ppc सिमेंट",
+          "sku": "CEM-ACC-PPC",
+          "qty": null,
+          "unit": null
+        }
+      ],
+      "need_by": "2026-12-15",
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [
+        "qty"
+      ],
+      "flags": [
+        "missing_qty"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O59",
+    "lang": "mr",
+    "text": "मला सळई १०mm फे५००डी हवे उद्यापर्यंत हडपसर साईटवर.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "सळई १०mm फे५००डी",
+          "sku": "TMT-10-FE500D",
+          "qty": null,
+          "unit": null
+        }
+      ],
+      "need_by": "2026-12-15",
+      "site": "Hadapsar site",
+      "site_nickname": false,
+      "walk_away": null,
+      "needs_history": false,
+      "clarify": [
+        "qty"
+      ],
+      "flags": [
+        "missing_qty"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  },
+  {
+    "msg_id": "O60",
+    "lang": "mr",
+    "text": "मला 5 ब्रास एम सँड हवे 6,000 प्रति ब्रास पेक्षा जास्त नाही.",
+    "kind": "text",
+    "today": "2026-12-14",
+    "expected": {
+      "items": [
+        {
+          "item_text": "एम सँड",
+          "sku": "SAND-MSAND",
+          "qty": 5,
+          "unit": "brass"
+        }
+      ],
+      "need_by": null,
+      "site": null,
+      "site_nickname": false,
+      "walk_away": 6000.0,
+      "needs_history": false,
+      "clarify": [],
+      "flags": [
+        "price"
+      ]
+    },
+    "world": "base",
+    "synthetic": true,
+    "dev_only": true
+  }
+]

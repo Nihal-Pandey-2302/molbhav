@@ -1,0 +1,8 @@
+{
+  "scenario_id": "owner-requests-dev",
+  "kind": "owner_requests",
+  "dev_only": true,
+  "today": "2026-12-14",
+  "description": "60 owner requests with expected parses; 15 also as voice notes.",
+  "labels": "labels.json"
+}
