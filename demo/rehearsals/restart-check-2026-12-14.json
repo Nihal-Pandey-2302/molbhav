@@ -1,0 +1,61 @@
+{
+ "request": "request.json",
+ "live_dir": "throwaway, under /tmp",
+ "steps": [
+  [
+   0.5,
+   "started",
+   "live-20261213-201752-719b"
+  ],
+  [
+   16.6,
+   "worker killed (SIGKILL)",
+   {
+    "pid": 1017314,
+    "status": "running",
+    "phase": "deciding",
+    "outbound": 4,
+    "sent_msgs": 4,
+    "dup_out_ids": 0,
+    "dup_texts": [],
+    "events": 11,
+    "resumed_events": 0
+   }
+  ],
+  [
+   16.6,
+   "console stopped",
+   null
+  ],
+  [
+   19.1,
+   "console restarted",
+   {
+    "resumed": [
+     "live-20261213-201752-719b"
+    ],
+    "printed": false
+   }
+  ],
+  [
+   141.2,
+   "after restart",
+   {
+    "status": "waiting_owner",
+    "phase": "approval",
+    "outbound": 11,
+    "sent_msgs": 8,
+    "dup_out_ids": 0,
+    "dup_texts": [],
+    "events": 53,
+    "resumed_events": 1
+   }
+  ],
+  [
+   141.2,
+   "result",
+   "PASS"
+  ]
+ ],
+ "ok": true
+}

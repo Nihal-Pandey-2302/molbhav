@@ -294,19 +294,19 @@ def resume_sessions() -> list[str]:
                 stale.append(d.name)
         if stale:
             print(f"note: not resuming: {len(stale)} session(s) older than {RESUME_MAX_AGE_S // 3600} h are still "
-                  f"marked as going ({', '.join(stale[:3])}); start the day with a fresh MOLBHAV_LIVE_DIR")
+                  f"marked as going ({', '.join(stale[:3])}); start the day with a fresh MOLBHAV_LIVE_DIR", flush=True)
             RESUMED.clear()
             return RESUMED
         RESUMED[:] = resume_all(root)
     except Exception as e:  # noqa: BLE001  (a failed resume must not stop the console from starting)
-        print(f"note: could not resume live sessions: {type(e).__name__}")
+        print(f"note: could not resume live sessions: {type(e).__name__}", flush=True)
         RESUMED.clear()
     return _said(RESUMED)
 
 
 def _said(runs: list[str]) -> list[str]:
     if runs:
-        print(f"resumed {len(runs)} negotiation(s) after a restart: {', '.join(runs)}")
+        print(f"resumed {len(runs)} negotiation(s) after a restart: {', '.join(runs)}", flush=True)
     return runs
 
 

@@ -106,7 +106,10 @@ def _cut_at(folder: Path, key: str, edit) -> None:
 
 def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
     """(state, url path, js to run after load) for every screen and state we can stage without a live agent."""
-    newest = next(sessions.glob("run6/live-*"))  # agent's latest wording; run 3 is the only one with an owner question
+    # run 11 (2026-12-14, current tree, English request, default config) stages every state it can; older runs only
+    # for what it can't produce: run 3 (owner question), run 8 (switch), the basket and the walk runs
+    r11 = next(iter(sessions.glob("run11/live-*")), None)
+    newest = r11 or next(sessions.glob("run6/live-*"))
     r2 = r4 = newest
     r3 = next(sessions.glob("run3/live-*"))
     now = time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime())
@@ -151,6 +154,8 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         msgs = {mid: json.loads(b) for mid, b in c.execute("select msg_id, body from messages where direction='in'")}
         for qid, b in c.execute("select quote_line_id, body from quote_lines").fetchall():
             q, mid = json.loads(b), qid.rsplit("-q", 1)[0]
+            if q.get("spans"):  # agent's own spans (4c82c6e on): show those, stage nothing
+                continue
             m = msgs.get(mid)
             if not m or m.get("kind") not in ("voice", "photo") or not Path(m.get("raw_path") or "-").exists():
                 continue
@@ -216,7 +221,7 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
             keep.append(json.dumps(r))
         (dst / "sie_usage.jsonl").write_text("\n".join(keep) + "\n")
 
-    r10 = next(iter(sessions.glob("run10/live-*")), None)
+    r10 = r11 or next(iter(sessions.glob("run10/live-*")), None)
     ev_run = _session(r10, live, "evid", evidence_spans) if r10 else None
     work_run = _session(r10, live, "work", mid_turn) if r10 else None
     plnb_run = None
@@ -249,11 +254,11 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
     wacc_run = _session(walks["accept"], live, "wacc", walk_open(True)) if walks["accept"] else None
     wlv_run = _session(walks["leave"], live, "wlv", walk_open(True)) if walks["leave"] else None
     r9 = next(iter(sessions.glob("run9/live-*")), None)  # the deck's and the README's run
-    hero_run = _session(r9, live, "hero") if r9 else None
+    hero_run = _session(r11 or r9, live, "hero") if (r11 or r9) else None
     r8 = next(iter(sessions.glob("run8/live-*")), None)
     sw_run = _session(r8, live, "swch", switch(None)) if r8 else None
     swd_run = _session(r8, live, "swdn", switch("switch")) if r8 else None
-    r10 = next(iter(sessions.glob("run10/live-*")), None)  # the replay's run: cut right after the injection beat
+    r10 = r11 or next(iter(sessions.glob("run10/live-*")), None)  # cut right after the injection beat
     live_run = _session(r10 or r4, live, "live", running)
     if r10:
         _cut_at(live / live_run, "flagged", running)
