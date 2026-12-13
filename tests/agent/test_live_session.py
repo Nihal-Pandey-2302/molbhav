@@ -528,15 +528,16 @@ def test_a_freight_at_actual_offer_is_raised_when_nothing_complete_is_left(tmp_p
 
     s = _bare_session(tmp_path, "r4")
     sku = s.state.requirement.sku
-    th = next(iter(s.state.threads.values()))
-    th.quote = QuoteLine("q1", th.supplier_id, "tmt", sku=sku, qty=2, qty_unit="tonne", rate=60000.0,
-                         rate_unit="tonne", gst_included=False, freight="extra_actual")
-    th.lower_bound, th.status = True, "deal_ready"
-    s.pending[th.thread_id] = object()
-    assert s._candidates() == [th]
-    s.state.po_supplier = th.supplier_id
-    assert s._maybe_raise(force=True)
-    assert s.po_open["po"].po_id.endswith("-po1") and s.po_open["po"].lines[0]["lower_bound"] is True
-    s.po_open = None
-    s._maybe_raise(force=True)
-    assert s.po_open["po"].po_id.endswith("-po2")  # a second order never reuses the first one's id
+    with s.lock:  # nothing else touches the threads meanwhile
+        th = next(iter(s.state.threads.values()))
+        th.quote = QuoteLine("q1", th.supplier_id, "tmt", sku=sku, qty=2, qty_unit="tonne", rate=60000.0,
+                             rate_unit="tonne", gst_included=False, freight="extra_actual")
+        th.lower_bound, th.status = True, "deal_ready"
+        s.pending[th.thread_id] = object()
+        assert s._candidates() == [th]
+        s.state.po_supplier = th.supplier_id
+        assert s._maybe_raise(force=True)
+        assert s.po_open["po"].po_id.endswith("-po1") and s.po_open["po"].lines[0]["lower_bound"] is True
+        s.po_open = None
+        s._maybe_raise(force=True)
+        assert s.po_open["po"].po_id.endswith("-po2")  # a second order never reuses the first one's id

@@ -73,6 +73,14 @@ RATE_HEARD = {
 }
 
 
+CAND = {
+    "en": "Which one are you quoting: {names}?",
+    "hinglish": "Aap inme se kaun sa quote kar rahe hain: {names}?",
+    "hi": "आप इनमें से कौन सा कोट कर रहे हैं: {names}?",
+    "mr": "तुम्ही यापैकी कोणता कोट करत आहात: {names}?",
+}
+
+
 def _lang(lang: str) -> str:
     return lang if lang in ENQUIRY else "en"
 
@@ -91,6 +99,11 @@ def render(purpose: str, lang: str, facts: dict) -> tuple[str, list[Claim]] | No
         fields = [f for f in facts["fields"] if f in Q]
         if not fields or len(fields) != len(facts["fields"]):
             return None  # a field we have no wording for: let the model phrase it
+        cands = facts.get("candidates")
+        if cands and list(facts["fields"]) == ["item"]:
+            names = " / ".join(c["name"] for c in cands)
+            return (LEAD[lg].format(item=facts["item"]) + CAND[lg].format(names=names),
+                    [Claim(c["name"], "catalogue_item", c["sku"]) for c in cands])
         heard = facts.get("heard_rate")
         parts = [(RATE_HEARD[lg].format(rate=heard) if (heard and f == "rate_unit") else Q[f][lg])
                  for f in dict.fromkeys(fields)]

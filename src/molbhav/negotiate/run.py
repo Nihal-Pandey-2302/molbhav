@@ -17,7 +17,7 @@ from molbhav.contracts import (
 )
 from molbhav.ledger import landed_cost
 from molbhav.negotiate import timing
-from molbhav.negotiate.engine import Services, all_terminal, step
+from molbhav.negotiate.engine import Services, all_terminal, attach_candidates, step
 from molbhav.negotiate.state import Event, Requirement, State
 from molbhav.store import Store
 
@@ -153,6 +153,8 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
                         mr = matcher.match(ln.raw_item or (m.text or m.raw_text or ""),
                                            world.catalogue)
                     ln.sku, ln.match_score, ln.match_margin = mr.sku, mr.score, mr.margin
+                    if (settings or {}).get("candidate_ask"):
+                        attach_candidates(ln, mr, world)
                 store.add_quote_line(ln, m.thread_id)
             log_in(m)
             rep = getattr(intake, "report", {}).get(m.msg_id)

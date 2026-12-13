@@ -361,6 +361,8 @@ class LiveSession:
         return {}
 
     def _match(self, lines, m):
+        from molbhav.negotiate.engine import attach_candidates
+
         pl = self.plan
         for ln in lines:
             if ln.sku is None:
@@ -368,6 +370,8 @@ class LiveSession:
                     mr = pl.matcher.match(ln.raw_item or (m.text or m.raw_text or ""),
                                           pl.world.catalogue)
                 ln.sku, ln.match_score, ln.match_margin = mr.sku, mr.score, mr.margin
+                if self.settings.get("candidate_ask"):
+                    attach_candidates(ln, mr, pl.world)
         return lines
 
     def _rate_question(self, d, m) -> None:

@@ -265,6 +265,10 @@ def _step(state: State, event: Event, svc: Services):
             and th.quote is not None and m.intent != "quote" and (state.settings or {}).get("drop_unmatched_lines")):
         # a line that names something we did not ask for ("order", an instruction) is not a quote
         line = None
+    if line is not None:
+        cands = line.spans.pop("_candidates", None)
+        if cands:
+            th.cands = cands
     unverified = list(line.spans.pop("_unverified", [])) if line is not None else []
     if line is not None:
         fz = line.spans.pop("_fuzzy", None)
@@ -576,6 +580,15 @@ _Q = {
 }
 
 
+def attach_candidates(ln, mr, world) -> None:
+    """When the matcher abstains, keep its closest catalogue items on the line (spans["_candidates"]) so the
+    ask can name them. Code only: the names come from the catalogue."""
+    if mr.sku is None and mr.alternatives:
+        c = [a["sku"] for a in mr.alternatives[:3] if a.get("sku") in world.catalogue]
+        if len(c) >= 2:
+            ln.spans["_candidates"] = c
+
+
 _NUM_TOKENS = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
 
@@ -671,6 +684,9 @@ def _ask(state, th, svc, questions, rules, ql, fields=(), written=False):
     item = svc.world.catalogue[state.requirement.sku]
     facts = {"item": item.name, "questions": questions, "fields": [f for f in fields if f != "written"],
              "written": written}
+    if "item" in fields and th.cands and (state.settings or {}).get("candidate_ask"):
+        facts["candidates"] = [{"sku": k, "name": svc.world.catalogue[k].name} for k in th.cands
+                               if k in svc.world.catalogue]
     if heard:
         facts.update(heard_rate=heard, heard_record=th.quote.quote_line_id, heard_value=th.quote.rate)
     out = [_out(state, th, "ask", facts, svc)]

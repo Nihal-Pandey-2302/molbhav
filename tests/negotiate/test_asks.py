@@ -310,3 +310,28 @@ def test_a_rate_that_was_read_is_not_asked_for_again():
                                      "heard_rate": "Rs 55,400", "heard_value": 55400.0,
                                      "heard_record": "q1"})[0]
     assert "Rs 55,400 rate mila" in txt and "rate kya hai" not in txt and "?;" not in txt
+
+
+def test_an_unsure_item_match_is_asked_with_the_closest_items_named():
+    from molbhav.contracts import MatchResult
+    from molbhav.negotiate.engine import attach_candidates
+
+    st, svc = _setup()
+    st.settings = {"candidate_ask": True}
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    base = next(iter(svc.world.catalogue.values()))
+    cat = {"A-12": replace(base, sku="A-12", name="Bar 12 mm"), "A-16": replace(base, sku="A-16", name="Bar 16 mm")}
+    w = SimpleNamespace(catalogue=cat)
+    skus = list(cat)
+    ln = ql(sku=None, raw_item="tmt bar")
+    attach_candidates(ln, MatchResult("tmt bar", None, 0.3, 0.0, [{"sku": k, "score": 0.3} for k in skus]), w)
+    assert ln.spans["_candidates"] == skus
+    names = [w.catalogue[k].name for k in skus]
+    # the stub drafter writes its own words; the templated ask names both items and passes the claim check
+    from molbhav.negotiate.templates import render
+
+    txt, claims = render("ask", "hinglish", {"item": "x", "fields": ["item"], "written": False,
+                                             "candidates": [{"sku": k, "name": n} for k, n in zip(skus, names, strict=True)]})
+    assert all(n in txt for n in names) and len(claims) == 2

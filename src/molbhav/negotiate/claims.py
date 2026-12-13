@@ -79,6 +79,10 @@ def check(out: OutboundMessage, th: Thread, state: State, world) -> ClaimReport:
         elif kind == "quantity":
             if _f(val) is None or abs(_f(val) - req.qty) > EPS:
                 fails.append(f"quantity {val} is not the requirement {req.qty}")
+        elif kind == "catalogue_item":
+            ci = world.catalogue.get(str(val))
+            if ci is None or ci.name != text:
+                fails.append(f"candidate {text!r} is not a catalogue item")
         elif kind == "price_band":
             known = (th.band or {}).get("numbers", [])
             if _f(val) is None or not any(abs(_f(val) - n) <= 0.5 for n in known):

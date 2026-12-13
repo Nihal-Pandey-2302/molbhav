@@ -12,6 +12,7 @@ DEFAULTS: dict = {
     "turn_s": 20,                 # rule turn_time: seconds one turn may take (flagged, not killed)
     "run_s": 900,                 # rule run_time: seconds the whole run may take
     "quote_valid_days": 7,        # a quote with no validity date counts as valid for this many days
+    "candidate_ask": True,        # an unsure item match is asked with the closest catalogue items named
     "price_band": False,          # FS11 fair-price check before negotiating (live default after eval measures it)
     "fill_missing": True,         # restore unit/freight/GST the frontier dropped, from sie's rules reader
     "drop_unmatched_lines": True,  # a line naming another item, with no catalogue match, is no quote
