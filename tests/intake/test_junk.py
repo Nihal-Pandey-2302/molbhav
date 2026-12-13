@@ -128,3 +128,14 @@ def test_photo_deadline_is_capped_below_the_default():
 
     assert junk.READ_DEADLINE_BY_KIND["photo"] < junk.READ_DEADLINE_S
     assert junk.READ_DEADLINE_BY_KIND["photo"] >= 4.1 * 3  # at least 3x the measured p99 (bench/results/junk-photo-deadline)
+
+
+def test_an_ocr_image_placeholder_is_not_a_price():
+    from molbhav.contracts import InboundMessage
+    from molbhav.intake import junk
+
+    m = InboundMessage("x", "t", "S01", "2026-12-14T10:00:00+05:30", "photo", text="![image](image_1.png)")
+    v = junk.after_read(m)
+    assert v is not None and v.code == "no_number"
+    m.text = "Rate 58,000 ![image](image_1.png)"
+    assert junk.after_read(m) is None

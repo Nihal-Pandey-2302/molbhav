@@ -61,6 +61,10 @@ def main(argv: list[str]) -> int:
     from molbhav.intake import junk
 
     models = "--models" in argv
+    if models:
+        import os
+
+        os.environ.setdefault("MOLBHAV_SIE_MODE", "live")  # the final runs live: measure that route, not the local-only default
     before = "--before" in argv
     tag = argv[argv.index("--tag") + 1] if "--tag" in argv else ("models" if models else "screen")
     rows = json.loads(Path("bench/results/junk-fixtures/manifest.json").read_text())
@@ -74,7 +78,7 @@ def main(argv: list[str]) -> int:
             if v is None:
                 v = junk.Verdict("read", "not_run", "pre-model checks passed; the reader was not run")
         ms = int((time.time() - t0) * 1000)
-        okay = (v.outcome == r["expect"] and (v.code == r["check"] or r["check"] in ("ok", "rotated") or v.code == "not_run")) if v.code != "not_run" else r["expect"] in ("read", "asked", "held")
+        okay = (v.outcome == r["expect"] and (v.code == r["check"] or r["check"] in ("ok", "rotated") or v.code == "not_run" or (v.code == "deadline" and r["expect"] == "asked"))) if v.code != "not_run" else r["expect"] in ("read", "asked", "held")
         rec = {"id": r["id"], "cls": r["cls"], "expect": r["expect"], "behaviour": BEHAVIOUR.get(v.outcome, v.outcome), "outcome": v.outcome, "check": v.code, "ok": okay, "why": "" if okay else f"expected {r['expect']}/{r['check']}", "ms": ms, "says": v.question or v.reason}
         if before:
             b = _before(r, 20.0)

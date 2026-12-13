@@ -157,9 +157,10 @@ def screen(msg: InboundMessage) -> Verdict | None:
 def after_read(msg: InboundMessage) -> Verdict | None:
     """Checks on the text we got. None = a usable read."""
     text = msg.text or ""
+    bare = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", text)  # an OCR "![image](image_1.png)" placeholder is not a read: its "1" is no price
     if INJECTION.search(text):
         return Verdict("held", "injection", "The file contains instructions aimed at the assistant. Its numbers were not used; the owner was told.", msg=msg)
-    if not re.search(r"\d", text):
+    if not re.search(r"\d", bare):
         what = {"photo": "photo", "pdf": "PDF", "voice": "voice note"}.get(msg.kind, "file")
         return _ask("no_number", f"We could not find a price in this {what}. Could you send a clearer one, or type the rate and unit (for example 58,000 per tonne)?")
     return None

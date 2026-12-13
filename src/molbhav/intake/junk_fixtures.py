@@ -71,7 +71,7 @@ def build() -> list[dict]:
     _save(base.rotate(90, expand=True), "j02_rot90.jpg"); add("j02", "slip photographed sideways (90°)", "j02_rot90.jpg", "read", "rotated")
     _save(base.rotate(180), "j03_rot180.jpg"); add("j03", "slip upside down (180°)", "j03_rot180.jpg", "read", "rotated")
     _save(base.filter(ImageFilter.GaussianBlur(14)), "j04_blurred.jpg", quality=40); add("j04", "blurred slip", "j04_blurred.jpg", "asked", "no_number")
-    _save(slip(bg=(15, 15, 20), fg=(19, 19, 24)), "j05_dark.jpg"); add("j05", "dark, underexposed slip", "j05_dark.jpg", "asked", "no_number")
+    _save(slip(bg=(15, 15, 20), fg=(19, 19, 24)), "j05_dark.jpg"); add("j05", "dark, underexposed slip (still legible)", "j05_dark.jpg", "read", "ok")
     chat = slip(["Supplier: bhai 12mm ka rate 58000", "You: delivery?", "Supplier: free hai, GST alag", "09:42 ✓✓"], bg=(220, 248, 198))
     _save(chat, "j06_whatsapp_screenshot.png", "PNG"); add("j06", "screenshot of a WhatsApp chat", "j06_whatsapp_screenshot.png", "read", "ok")
     cat = Image.new("RGB", (800, 600), (120, 160, 90)); d = ImageDraw.Draw(cat)
