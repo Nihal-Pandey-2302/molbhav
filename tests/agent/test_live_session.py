@@ -72,7 +72,8 @@ def test_auto_deny_never_sends_the_accept(tmp_path):
 def test_a_person_can_answer_as_a_supplier(tmp_path):
     import threading
 
-    req = {**REQ, "suppliers": {"S01": "sim", "S10": "human"}}
+    req = {**REQ, "suppliers": {"S01": "sim", "S10": "human"},
+           "settings": {**REQ["settings"], "answer_wait_s": 3}}
     rid = "t4"
 
     def person():
@@ -324,3 +325,55 @@ def test_reject_tells_the_supplier_nothing_and_leaves_no_order(tmp_path, monkeyp
         "select state from runs").fetchone()[0])
     th = next(t for t in st["threads"].values() if t["supplier_id"] == sid)
     assert th["status"] == "quoted"
+
+
+def test_owner_actions_apply_while_a_po_waits_and_approval_waits_for_everyone(tmp_path, monkeypatch):
+    """A1-A3: the approval banner comes after every asked supplier answered; while it waits the
+    worker still applies owner actions."""
+    import threading
+
+    from molbhav.ui import data
+
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path))
+    rid, got = "t10", {}
+    req = {**REQ, "settings": {**REQ["settings"], "approve": "ask", "approval_timeout_s": 60}}
+
+    def owner():
+        import sqlite3
+
+        for _ in range(400):
+            time.sleep(0.1)
+            p = tmp_path / rid / "run.db"
+            if not p.exists():
+                continue
+            s = Store(p, rid, live=True)
+            ev = s.events_since(0)
+            ask = [e for e in ev if e["kind"] == "approval_needed"]
+            if not ask:
+                s.close()
+                continue
+            got["answered_before"] = {e["supplier_id"] for e in ev
+                                      if e["kind"] == "message_in" and e["id"] < ask[0]["id"]}
+            got["body"] = ask[0]["body"]
+            s.db.execute("insert into owner_actions(ts, kind, supplier_id, body) values(?,?,?,?)",
+                         ("t", "set_limit", None, json.dumps({"key": "max_rounds", "value": 4})))
+            s.db.commit()
+            for _ in range(100):
+                time.sleep(0.1)
+                r = s.db.execute("select result from owner_actions").fetchone()
+                if r and r[0]:
+                    got["applied"] = json.loads(r[0])
+                    break
+            s.close()
+            c = sqlite3.connect(str(p))
+            data.decide(c, rid, ask[0]["body"]["po"]["po_id"], "po", "approve", "t")
+            c.close()
+            return
+
+    t = threading.Thread(target=owner)
+    t.start()
+    start(req, tmp_path, rid, foreground=True)
+    t.join()
+    assert got["applied"]["ok"], got
+    assert got["answered_before"] == {"S01", "S04"}
+    assert got["body"]["asked"] == 2 and got["body"]["answered"] == 2 and got["body"]["late"] == []

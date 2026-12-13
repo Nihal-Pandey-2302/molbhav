@@ -762,7 +762,10 @@ def _accept(state, th, svc, why):
                      "on record", ["implausible_rate"], [q.quote_line_id] if q else [])
         return state, _record(state, th, d), []
     th.status = "deal_ready"
-    state.done, state.po_supplier = True, th.supplier_id
+    if not (state.settings or {}).get("defer_accept"):
+        # (live sessions defer: the session picks the purchase order once every thread has had
+        # its say, and keeps reading replies meanwhile)
+        state.done, state.po_supplier = True, th.supplier_id
     rate, unit = th.quote.rate, th.quote.rate_unit
     # accepting commits us to their price: it becomes our offer on record (claim check verifies)
     th.offer = Offer(rate, unit, th.landed.total, th.counters + 1)

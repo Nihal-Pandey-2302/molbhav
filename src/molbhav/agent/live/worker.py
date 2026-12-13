@@ -51,7 +51,10 @@ def main(argv: list[str] | None = None) -> int:
         os.environ["SIE_SERVERLESS"] = "off"  # the request says local
     from molbhav.sie import live as sie_live
 
+    stub = (request.get("settings") or {}).get("engine") == "stub"  # no SIE: nothing to warm
     try:
+        if stub:
+            raise RuntimeError("stub engine: no SIE warm-up")
         from molbhav.store import Store
 
         st = Store(d / "run.db", d.name, live=True)
@@ -59,11 +62,13 @@ def main(argv: list[str] | None = None) -> int:
         st.close()
         sie_live.start(run_id=d.name, background=False)  # warm the light set, register the session
     except Exception as exc:  # noqa: BLE001  # a session still runs without the warm-up
-        (d / "worker.log").open("a").write(f"sie live.start failed: {exc}\n")
+        if not stub:
+            (d / "worker.log").open("a").write(f"sie live.start failed: {exc}\n")
     try:
         status = LiveSession(d, request).run()
     finally:
-        sie_live.stop(d.name)
+        if not stub:
+            sie_live.stop(d.name)
     return 0 if status in ("done", "stopped") else 1
 
 

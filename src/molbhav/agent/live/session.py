@@ -19,7 +19,7 @@ from molbhav.agent.live.settings import merge
 from molbhav.contracts import AuditEvent, InboundMessage, RunResult
 from molbhav.negotiate import timing
 from molbhav.negotiate.engine import Services, all_terminal, finalize, step
-from molbhav.negotiate.state import Event, State
+from molbhav.negotiate.state import TERMINAL, Event, State
 from molbhav.store import Store
 
 
@@ -51,6 +51,9 @@ class LiveSession:
         self.limit_fired = ""
         self.turn_timings: list[dict] = []
         self.pending: dict[str, object] = {}  # thread -> accept message waiting for the owner
+        self.last_out: dict[str, float] = {}  # thread -> when we last sent something
+        self.last_in: dict[str, float] = {}   # thread -> when they last wrote
+        self.po_open: dict | None = None      # the purchase order waiting for the owner
         self.state: State | None = None
         self.svc: Services | None = None
 
@@ -110,6 +113,7 @@ class LiveSession:
             o.sent = True
             self.sent_total += 1
             self.sent_thread[o.thread_id] = self.sent_thread.get(o.thread_id, 0) + 1
+            self.last_out[o.thread_id] = time.time()
             self.store.add_outbound(o, "sent", _now())
             self.store.emit("message_out", o.thread_id, o.supplier_id, o.out_id,
                             {**asdict(o), "status": "sent"})
@@ -148,8 +152,15 @@ class LiveSession:
         self._handle(m, waited=time.perf_counter() - t)
 
     def _handle(self, m: InboundMessage, waited: float = 0.0) -> None:
+        from molbhav.sie.client import usage_context
+
+        with usage_context(msg_id=m.msg_id):  # SIE usage lines name the message they served
+            self._handle_msg(m, waited)
+
+    def _handle_msg(self, m: InboundMessage, waited: float = 0.0) -> None:
         if self.stop_requested() or self.thread_blocked(m.thread_id):
             return
+        self.last_in[m.thread_id] = time.time()
         timing.begin_turn()
         timing.add("wait_supplier", waited)
         t_turn = time.perf_counter()
@@ -564,19 +575,23 @@ class LiveSession:
             self._owner_actions()
             if humans:
                 self._human_replies()
-            with self.lock:
-                done = self.state.done
+            if self.po_open:  # a purchase order waits: everything else carries on meanwhile
+                if self._poll_approval():
+                    break
+            elif self._maybe_raise(force=False):
+                idle_since = None
             busy = bool(self.inflight)
-            if done and not busy:
-                break
-            if not busy and not done:
+            if not busy and not self.po_open:
                 waiting = [t for t in self.state.threads.values()
                            if self.plan.modes.get(t.supplier_id) == "human"
-                           and t.status not in ("declined", "held", "handed_to_owner")]
+                           and t.status not in ("declined", "held", "handed_to_owner",
+                                                "stopped_by_owner")]
                 if not waiting:
                     idle_since = idle_since or time.time()
                     if time.time() - idle_since > 1.0 or all_terminal(self.state):
-                        break
+                        if not self._settle():
+                            break
+                        idle_since = None
                 else:
                     self.status("running", "waiting_supplier")
                     idle_since = None
@@ -585,39 +600,116 @@ class LiveSession:
             time.sleep(self.poll_s)
         for f in list(self.inflight):
             f.result(timeout=300)
-        with self.lock:
-            if not self.state.done:
-                self.state, d, outs = finalize(self.state, self.svc)
-                if d is not None:
-                    self.store.add_decision(d)
-                    self.store.emit("decision", d.thread_id, "", "", asdict(d))
-                    self.deliver(outs)
-        if self.sent_total == 0 and self.turns == 0:
+        if self.sent_total == 0 and self.turns == 0 and not self.po_open:
             return self._fail("no message could be sent (blocked by the claim check, the guard "
                               "or a limit): see the blocked events")
         return self._conclude()
 
     # ------------------------------------------------------------------ approval and close
-    def _conclude(self) -> str:
+    def _awaiting(self, th) -> bool:
+        """We wrote last and they owe us an answer (and have not run out of time)."""
+        if th.status in TERMINAL or self.thread_blocked(th.thread_id):
+            return False
+        out = self.last_out.get(th.thread_id)
+        if out is None or out < self.last_in.get(th.thread_id, 0):
+            return False
+        return time.time() - out < float(self.settings["answer_wait_s"])
+
+    def _candidates(self):
+        from molbhav.ledger import landed_cost
+
+        item = self.plan.world.catalogue[self.state.requirement.sku]
+        out = []
+        for t in self.state.threads.values():
+            if t.status != "deal_ready" or t.lower_bound or t.quote is None or t.thread_id not in self.pending:
+                continue
+            lc = landed_cost(t.quote, self.plan.world.buyer, item, self.state.today)
+            if lc.complete:
+                out.append((lc.total, t))
+        return [t for _, t in sorted(out, key=lambda x: x[0])]
+
+    def _maybe_raise(self, force: bool) -> bool:
+        """Raise the approval banner once every asked supplier has answered, been stopped or run
+        out of time, and no cheaper quote is still incomplete."""
+        from molbhav.negotiate.engine import _cheaper_elsewhere
+
+        with self.lock:
+            cands = self._candidates()
+            if not cands:
+                return False
+            best = cands[0]
+            threads = list(self.state.threads.values())
+            owing = [t for t in threads if self._awaiting(t)]
+            cheaper = _cheaper_elsewhere(self.state, best, self.svc)
+            if cheaper is not None and self._awaiting(cheaper):
+                owing.append(cheaper)
+            if not force and owing:
+                return False
+            if not force and cheaper is not None and self.inflight:
+                return False
+            asked = [t for t in threads if t.thread_id in self.last_out]
+            late = [t.supplier_id for t in asked if t.thread_id not in self.last_in
+                    and t.status not in TERMINAL and not self.thread_blocked(t.thread_id)]
+            answered = len(asked) - len(late)
+            self.state.po_supplier = best.supplier_id
+            self._raise(best, answered, len(asked), late)
+        return True
+
+    def _raise(self, th, answered: int, asked: int, late: list[str]) -> None:
         from molbhav.negotiate.run import _finish
 
         res = RunResult(self.run_id, "live", "full")  # type: ignore[arg-type]
+        self.status("waiting_owner", "approval")
+        po = _finish(self.state, self.plan.world, self.plan.req, res, "auto-deny", self.store,
+                     self.pending, self.dir, self.audit_adapter(), self.state.today, 0)
+        if po is None:
+            self.state.po_supplier = None
+            return
+        self.po_open = {"po": po, "t0": time.time()}
+        self.store.emit("approval_needed", "", po.supplier_id, po.po_id, {
+            "po": asdict(po), "alternatives": self.state.pos[0].get("alternatives", [])
+            if self.state.pos else [], "answered": answered, "asked": asked, "late": late})
+
+    def _poll_approval(self) -> bool:
+        """True when the order is decided (approved, auto-denied or timed out): the session ends.
+        A rejection reopens the search and returns False."""
+        po = self.po_open["po"]
+        if self.settings["approve"] == "auto-deny":
+            self._apply_approval(po, None)
+            return True
+        d = self.store.approval(po.po_id)
+        if d in ("approve", "reject"):
+            self._apply_approval(po, d)
+            if d == "approve":
+                with self.lock:
+                    self.state.done = True
+                return True
+            self.po_open = None
+            self.state.po_supplier = None
+            self.status("running", "waiting")
+            return False
+        if time.time() - self.po_open["t0"] > float(self.settings["approval_timeout_s"]):
+            self._apply_approval(po, None)
+            return True
+        return False
+
+    def _settle(self) -> bool:
+        """Nothing is running: park what is left, then raise the best deal. True = keep looping."""
+        with self.lock:
+            if not self._candidates():
+                self.state, d, outs = finalize(self.state, self.svc)
+                if d is not None:
+                    self.store.add_decision(d)
+                    self.store.emit("decision", d.thread_id, "", "", asdict(d))
+                    self.deliver(outs)
+        return self._maybe_raise(force=True)
+
+    def _conclude(self) -> str:
         po = None
-        if self.state.po_supplier:
-            self.status("waiting_owner", "approval")
-            with self.lock:
-                po = _finish(self.state, self.plan.world, self.plan.req, res, "auto-deny",
-                             self.store, self.pending, self.dir, self.audit_adapter(),
-                             self.state.today, 0)
-            if po:
-                self.store.emit("approval_needed", "", po.supplier_id, po.po_id,
-                                {"po": asdict(po), "alternatives": self.state.pos[0].get(
-                                    "alternatives", []) if self.state.pos else []})
-                decision = None if self.settings["approve"] == "auto-deny" else self._wait_owner(
-                    po.po_id, lambda: self.store.approval(po.po_id) if self.store.approval(
-                        po.po_id) in ("approve", "reject") else None,
-                    float(self.settings["approval_timeout_s"]))
-                self._apply_approval(po, decision)
+        if self.po_open:
+            po = self.po_open["po"]
+            if po.status == "awaiting_approval":
+                self._apply_approval(po, None)
         return self._close("done", po)
 
     def audit_adapter(self):
@@ -652,6 +744,10 @@ class LiveSession:
                     self.store.emit("message_out", msg.thread_id, msg.supplier_id, msg.out_id,
                                     {**asdict(msg), "status": "sent"})
                     self.status(messages=self.sent_total)
+                for tid, other in list(self.pending.items()):  # holds on the threads not chosen
+                    if other is not msg:
+                        self.store.add_outbound(other, "withdrawn", _now())
+                        self.pending.pop(tid, None)
                 (self.dir / "po.json").write_text(json.dumps(asdict(po), indent=2, ensure_ascii=False))
                 self._record_history(po)
             elif decision:

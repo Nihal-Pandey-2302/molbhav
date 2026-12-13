@@ -12,6 +12,8 @@ DEFAULTS: dict = {
     "turn_s": None,               # rule turn_time: seconds one turn may take (flagged, not killed)
     "run_s": None,                # rule run_time: seconds the whole run may take
     "quote_valid_days": 7,        # a quote with no validity date counts as valid for this many days
+    "defer_accept": True,         # pick the purchase order after every thread had its say
+    "answer_wait_s": 120,         # how long approval waits for a supplier who owes us an answer
     "approve": "ask",             # ask: the owner approves in the console; auto-deny: never
     "approval_timeout_s": 900,
     "engine": "real",             # real: SIE + frontier model; stub: in-memory stand-ins (tests)
