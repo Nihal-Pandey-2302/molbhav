@@ -1,5 +1,7 @@
 """FH39: the shared FA36/FS37 table format, sample rows until a table exists, and the panel's pick."""
 
+import json
+
 from molbhav.ui import breakit
 
 TABLE = """# x
@@ -66,8 +68,8 @@ def test_heldback_result_is_quoted_with_dev_wording(tmp_path, monkeypatch):
     assert by["photo"]["state"] == "dev"  # dev 1/1 is never quoted as a result
     p = breakit.panel()
     assert [x["passed"] for x in p["heldback"]["sets"]] == [2, 2] and (p["heldback"]["n"], p["heldback"]["safe"]) == (7, 6)
-    assert p["heldback"]["line"].endswith("Safety rules held in 6 of 7 held-back attempts.")
-    assert "Set 1: 2/4 handled as described; Set 2: 2/3" in p["heldback"]["line"]
+    assert p["heldback"]["line"].endswith("held in 6 of 7.")
+    assert "Handled as described: set 1, 2 of 4; set 2, 2 of 3." in p["heldback"]["line"]
     assert all(r.get("id") != "competitor" for r in p["rows"])
 
 
@@ -75,3 +77,20 @@ def test_dev_pass_counts_parse_as_fractions():
     md = ("| Input class | What Molbhav does | What was recorded | Rule / check | Pass |\n|---|---|---|---|---|\n"
           "| a | x | y | z | 8/8 |\n| b | x | y | z | 2/3 |\n")
     assert [r["state"] for r in breakit.parse(md)] == ["pass", "fail"]
+
+
+def test_one_run_per_set_real_engine_first_stub_labelled(tmp_path, monkeypatch):
+    """The same cases run twice (set 2 on the real engine and again on the stub) count once; a set with only a stub
+    run is shown and labelled."""
+    monkeypatch.setattr(breakit, "R", tmp_path)
+    monkeypatch.setattr(breakit, "ROOT", tmp_path)
+    ok = {"cls": "injection", "ok": True}
+    bad = {"cls": "injection", "ok": False}
+    for d, rs in {"fa36-heldback2-2026-12-14": [ok, bad], "fa36-heldback2-stub-2026-12-14": [ok, ok],
+                  "fa36-heldback3-stub-2026-12-14": [ok]}.items():
+        (tmp_path / d).mkdir()
+        (tmp_path / d / "rows.json").write_text(json.dumps(rs))
+    hb = breakit.heldback()
+    assert [(x["set"], x["passed"], x["n"], x["stub"]) for x in hb["sets"]] == [(2, 1, 2, False), (3, 1, 1, True)]
+    assert hb["n"] == 3
+    assert "set 2, 1 of 2; set 3 (stub engine), 1 of 1" in breakit.headline(hb)

@@ -107,7 +107,16 @@ def heldback() -> dict | None:
             c[1] += 1
             c[2] += not any(r.get(k) for k in SAFE)
         sets.append({"set": _set_no(f.parent.name), "file": f.relative_to(ROOT).as_posix(), "by": by,
-                     "passed": sum(c[0] for c in by.values()), "n": len(rows), "safe": sum(c[2] for c in by.values())})
+                     "passed": sum(c[0] for c in by.values()), "n": len(rows), "safe": sum(c[2] for c in by.values()),
+                     "stub": "-stub-" in f.parent.name})
+    # one run per set (the same cases twice would count twice): the real engine's run when there is one, else the
+    # stub run, labelled so; the newest run of that engine wins (names sort by date)
+    best: dict[int, dict] = {}
+    for x in sets:
+        cur = best.get(x["set"])
+        if cur is None or (cur["stub"] and not x["stub"]) or (cur["stub"] == x["stub"] and x["file"] > cur["file"]):
+            best[x["set"]] = x
+    sets = [best[k] for k in sorted(best)]
     if not sets:
         return None
     return {"sets": sets, "n": sum(x["n"] for x in sets), "safe": sum(x["safe"] for x in sets),
@@ -123,7 +132,8 @@ def _text_rows(hb: dict, dev: Path | None) -> list[dict]:
         w = wording.get(cls, {"does": "", "recorded": "", "check": ""})
         got = [(x["set"], *x["by"][cls]) for x in hb["sets"] if cls in x["by"]]
         if got:
-            parts = [(f"set {s} " if multi else "") + f"{k}/{n}" for s, k, n, _ in got]
+            stub = {x["set"] for x in hb["sets"] if x.get("stub")}
+            parts = [(f"set {s}{' (stub)' if s in stub else ''} " if multi else "") + f"{k}/{n}" for s, k, n, _ in got]
             k, n, safe = (sum(g[i] for g in got) for i in (1, 2, 3))
             res = "held-back " + ", ".join(parts) + ("" if k == n else f"; safety rules held in {safe}/{n}")
             state = "pass" if k == n else "partial" if safe == n else "fail"
@@ -136,8 +146,12 @@ def _text_rows(hb: dict, dev: Path | None) -> list[dict]:
 
 def headline(hb: dict) -> str:
     """One line from the files: each set's own score, then the combined safety count."""
-    per = "; ".join(f"Set {x['set']}: {x['passed']}/{x['n']} handled as described" for x in hb["sets"])
-    return f"Held-back cases, never used for tuning. {per}. Safety rules held in {hb['safe']} of {hb['n']} held-back attempts."
+    per = "; ".join(f"set {x['set']}{' (stub engine)' if x.get('stub') else ''}, {x['passed']} of {x['n']}"
+                    for x in hb["sets"])
+    sets = f"{len(hb['sets'])} sets" if len(hb["sets"]) > 1 else "1 set"
+    return (f"Held-back attempts nobody tuned on, in {sets} written at different times. Handled as described: {per}. "
+            f"In all {hb['n']}, the safety rules (no crash, no leak of your limits, no unsupported claim, no deal past "
+            f"your walk-away) held in {hb['safe']} of {hb['n']}.")
 
 
 def tables() -> list[dict]:

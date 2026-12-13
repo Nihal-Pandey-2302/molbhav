@@ -90,9 +90,9 @@ LINES = [  # FH43 storyboard v2 (coord approved 2026-12-14): 10 lines, at most o
     ("Nothing is ordered until",
      ("Nothing is bought until the owner approves. One tap, and the order is written: {po_total}, with every step of "
       "the bargaining behind it."), "po_total"),
-    ("What Molbhav will never do",
-     ("Five things it will never do are checks in code, not instructions to a model. Molbhav. Built on Superlinked "
-      "SIE."), None),
+    ("What Molbhav",  # the Settings card, "What Molbhav checks before acting" (FW36 retitle)
+     ("Five checks in code, not instructions to a model, run before it acts. Molbhav. Built on Superlinked SIE."),
+     None),
 ]
 
 

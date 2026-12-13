@@ -917,3 +917,21 @@ def test_a_failed_read_is_said_in_plain_words():
     out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
     assert out == ["the reading service did not answer", "the file could not be read",
                    "the reading service did not answer", "the PDF has no pages"]
+
+
+def test_sie_card_survives_a_half_written_log_line(tmp_path):
+    """FW36: a session still appending to sie_usage.jsonl left a partial last line; the card read failed with
+    JSONDecodeError and showed the exception name. Whole lines are counted; no exception name reaches the owner."""
+    row = {"base_url": "https://api.superlinked.com", "cached": False, "call": "encode", "credits_debited": 1,
+           "est_cost_usd": 1e-05, "items": 1, "latency_s": 0.99, "model": "BAAI/bge-m3", "run_id": None,
+           "scenario": None, "served_model": "BAAI/bge-m3", "serverless": True, "ts": "2026-12-14T04:25:22+0530"}
+    d = tmp_path / "live-x"
+    d.mkdir()
+    (d / "sie_usage.jsonl").write_text(json.dumps(row) + "\n" + json.dumps(row) + '\n{"base_url": "https://api.su')
+    r = console.sie_card("live-x", d)
+    if r.get("error") == "the SIE card is not available in this build":
+        pytest.skip("sie's session_card is not in this checkout")
+    assert r["card"] is not None and r["card"]["sie_calls"] == 2
+    (d / "sie_usage.jsonl").write_bytes(b"\xff\xfe not json at all")
+    r = console.sie_card("live-x", d)
+    assert "Error" not in (r.get("error") or "") and "Error" not in json.dumps(r)

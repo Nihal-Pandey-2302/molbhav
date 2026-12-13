@@ -74,9 +74,10 @@ NEVER_SET = ("(async()=>{{while(typeof CFG==='undefined'||!CFG||!CFG.catalogue)a
 
 
 def _never_sample():
+    """The checks card filled from eval's real hold-out 2 summary; no filled state until it exists. Never a hold-out 1
+    file (DECISIONS 2026-12-14 04:15: hold-out 1's media replies went unread)."""
     from molbhav.ui import never
-    f = REPO / "bench/results/band-holdout1-2026-12-14/off-SUMMARY.md"
-    return never.card(f) if f.exists() else None
+    return never.card(never.FINAL) if never.FINAL.exists() else None
 
 
 def _session(src: Path, live: Path, name: str, edit=None) -> str:
@@ -356,7 +357,7 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         ("drawer-why", neg + appr_run, "show('neg');setTimeout(()=>" + click.format("Why this price?") + ",1500)"),
         ("siecard-none", neg + appr_run, "show('neg');setTimeout(()=>siecard({card:null}),2500)"),
         ("siecard-error", neg + appr_run,
-         "show('neg');setTimeout(()=>siecard({card:null,error:'could not read this session\\'s SIE log (JSONDecodeError)'}),2500)"),
+         "show('neg');setTimeout(()=>siecard({card:null,error:'the SIE numbers for this session can\\'t be read right now'}),1200)"),
         ("drawer-sie-summary", neg + appr_run, "show('neg');setTimeout(()=>" + click.format("Summary →") + ",1500)"),
         *([("drawer-evidence-voice", neg + ev_run, "show('neg');setTimeout(()=>" + insp.format(
             "m.direction!=='out'&&m.kind==='voice'") + ",1500);" + EVSCROLL),

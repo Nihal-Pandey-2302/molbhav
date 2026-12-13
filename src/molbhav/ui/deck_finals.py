@@ -394,8 +394,8 @@ def never_slide(card: dict | None = None, n: int | None = None) -> str:
     src = (f'Counts: {html.escape(c["source"])} ({html.escape(c["config"])} configuration), written by the eval '
            'role\'s scorer.' if not c.get("open") else 'Counts fill in from the final hold-out run (hold-out 2).')
     return (f'<section class="slide never"><div class="kicker">{"Trust" if n else "Backup · trust"}</div>'
-            f'<h1>What Molbhav will never do</h1>'
-            f'<table class="t nev"><tbody>{"".join(rows)}</tbody></table><p class="note">Each promise is a check in '
+            f'<h1>{html.escape(c.get("title") or "What Molbhav checks before acting")}</h1>'
+            f'<table class="t nev"><tbody>{"".join(rows)}</tbody></table><p class="note">Each line is a check in '
             f'code that blocks the action, not an instruction to a model. {src}</p>'
             f'<div class="pn">{f"{n} / {N_SLIDES}" if n else "Backup"}</div></section>')
 

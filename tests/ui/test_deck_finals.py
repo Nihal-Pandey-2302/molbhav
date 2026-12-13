@@ -6,7 +6,7 @@ from molbhav.ui import deck_finals as D
 def test_every_number_is_a_slot_until_its_file_exists():
     page, open_slots = D.render({})
     assert page.count('<section class="slide') == 9  # FH43: nine, never-do is slide 7
-    assert "7 / 9" in page and "What Molbhav will never do" in page and "One screen: who offered" not in page
+    assert "7 / 9" in page and "What Molbhav checks before acting" in page and "One screen: who offered" not in page
     assert set(open_slots) <= set(D.SLOTS) and "holdout_deals" in open_slots
     assert 'class="ph"' in page
 

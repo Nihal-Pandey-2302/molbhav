@@ -582,6 +582,29 @@ def _ask_process(q: str, world: Path, k: int) -> dict:
 
 
 # ------------------------------------------------------------------ SIE feed
+def _card_from_clean_copy(mod, d: Path) -> dict | None:
+    """sie's card built again from a copy of the session's logs without the lines that are not whole JSON (the last line
+    of a log the session is still appending to). Only complete records count; nothing is guessed."""
+    import sys
+    import tempfile
+
+    try:
+        with tempfile.TemporaryDirectory(prefix="siecard-") as tmp:
+            for f in d.glob("*.jsonl"):
+                ok = []
+                for ln in f.read_text(errors="replace").splitlines():
+                    try:
+                        json.loads(ln)
+                    except ValueError:
+                        continue
+                    ok.append(ln)
+                (Path(tmp) / f.name).write_text("\n".join(ok) + ("\n" if ok else ""))
+            return mod.build(tmp)
+    except Exception as e:  # noqa: BLE001
+        print(f"sie card: {d.name}: {type(e).__name__}: {e}", file=sys.stderr)
+        return None
+
+
 def sie_card(run_id: str, folder: Path | None = None) -> dict:
     """sie's per-session card (FS38): calls, share of steps done by SIE, credits and dollars, from the session's own
     usage logs (molbhav.sie.session_card, a pure read). {"card": None} before the first SIE call."""
@@ -593,8 +616,10 @@ def sie_card(run_id: str, folder: Path | None = None) -> dict:
         return {"card": None, "error": "the SIE card is not available in this build"}
     try:
         card = mod.build(d)
-    except Exception as e:  # noqa: BLE001 - a half-written log must not break the console
-        return {"card": None, "error": f"could not read this session's SIE log ({type(e).__name__})"}
+    except Exception:  # noqa: BLE001 - a log line half-written by the running session (cost.summarize reads strictly)
+        card = _card_from_clean_copy(mod, d)
+        if card is None:  # the reason stays in the console log; the owner sees plain words, never an exception name
+            return {"card": None, "error": "the SIE numbers for this session can't be read right now"}
     return {"card": {k: card.get(k) for k in ("sie_calls", "serverless_calls", "local_calls", "credits", "usd",
                                                "fallbacks", "sie_steps", "frontier_steps", "frontier_tokens",
                                                "sie_share_pct", "line")} if isinstance(card, dict) else None}

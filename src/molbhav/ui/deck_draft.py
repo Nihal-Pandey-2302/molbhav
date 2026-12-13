@@ -186,8 +186,8 @@ def notes(n: dict, src: dict) -> list[dict]:
                 f"{v('match_acc')}. {v('load_sessions')} negotiations ran at once. Hold-out negotiation figures arrive at "
                 f"freeze 2.", "sources": files("ask_acc", "intent_acc", "match_acc", "load_sessions", "judge_typed"),
          "time": "40 s"},
-        {"say": "What it will never do. Each line is a check in code that blocks the action, pinned by a test, with "
-                "its count from the hold-out run we never tuned on.", "click": "Only if asked after the try-to-break panel; "
+        {"say": "What it checks before acting. Each line is a check in code that blocks the action, pinned by a test, "
+                "with the number of misses from the hold-out run we never tuned on.", "click": "Only if asked after the try-to-break panel; "
                 "the same card is in Settings.", "sources": [never.FINAL.relative_to(ROOT).as_posix()], "time": "30 s"},
         {"say": "What it does not do yet: suppliers are simulated, mixed orders are negotiated item by item, it needs SIE "
                 "Serverless for speed on a laptop, and Marathi voice notes are not read reliably, so it asks for text.",

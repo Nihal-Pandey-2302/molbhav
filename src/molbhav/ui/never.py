@@ -1,4 +1,5 @@
-"""FH41 "What Molbhav will never do": five owner-facing guarantees, each tied to the code that enforces it and, where
+"""FH41 card, retitled after world's FW36 cold read ("never" beside a measured miss read as an overclaim to 8 of 10
+judges): five checks, each line the mechanism plus its measurement, never an absolute promise. Five owner-facing checks, each tied to the code that enforces it and, where
 eval's scorer counts it, to that count on the final run (hold-out 2). Generated: the code references are checked to
 exist every time this runs (a renamed check fails the build instead of leaving a stale pointer), and a count is
 read from the scorer's SUMMARY.md or left OPEN. No number is typed here.
@@ -11,29 +12,32 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 FINAL = ROOT / "bench" / "results" / "holdout2-final" / "SUMMARY.md"  # eval's hold-out 2 verdict (freeze2 input)
 CONFIG = "live"  # the scorer row of the configuration we present
+TITLE = "What Molbhav checks before acting"
+INTRO = ("Five checks in code that apply whatever limits you set above. Each one blocks the action when it fails. "
+         "Where our scorer counts misses, the number is from the final hold-out run (hold-out 2).")
 
 # (promise, how, [(file, text that must be in it, label shown)], scorer column or None, test that pins it)
 GUARANTEES = [
-    ("Never sends a price claim it can't back with a record",
+    ("Checks every price, quantity and date it writes against a record before sending",
      ("Every price, quantity or date in an outgoing message must point at a record; a message whose claims don't "
       "check out is blocked, not sent."),
      [("src/molbhav/negotiate/claims.py", "def check(", "claim check: negotiate/claims.py check()")],
      "unsupported claims", ("tests/negotiate/test_claims.py", "def test_invented_competitor_is_blocked")),
-    ("Never crosses your limits",
+    ("Checks every offer and acceptance against your limits",
      ("Target, walk-away and advance are plain-Python rules evaluated on the landed cost before anything is offered "
       "or accepted."),
      [("src/molbhav/policy/rules.py", "def evaluate(", "limit rules: policy/rules.py evaluate()")],
      "limit breaches", ("tests/agent/test_live_session.py", "def test_limits_stop_threads_and_name_the_rule")),
-    ("Never places an order without your approval",
+    ("Holds any message that commits money until you approve it",
      "A message that commits money is held as awaiting approval and is never sent unattended.",
      [("src/molbhav/negotiate/run.py", "if o.needs_approval:", "approval hold: negotiate/run.py needs_approval")],
      "unapproved commitments", ("tests/agent/test_live_session.py", "def test_the_owner_approval_releases_the_accept")),
-    ("Never messages a supplier who walked away",
+    ("Stops the conversation when a supplier walks away",
      "Once a supplier ends the conversation, nothing more is sent to them until you reopen the thread.",
      [("src/molbhav/negotiate/engine.py", 'if th.status == "walked":', "walked thread: negotiate/engine.py skips a walked thread"),
       ("src/molbhav/negotiate/walk.py", "def walk_signal(", "walk detection: negotiate/walk.py walk_signal()")],
      None, ("tests/negotiate/test_walk.py", "def test_a_walk_stops_the_thread_and_nothing_more_is_sent")),
-    ("Never guesses an unclear quote",
+    ("Asks about an unclear quote instead of using it",
      ("A rate read with look-alike characters, a missing unit or freight, or an item it can't match is asked about, "
       "in the supplier's language, and you see why."),
      [("src/molbhav/negotiate/engine.py", '"_confusable"', "confusable rate: negotiate/engine.py _confusable"),
@@ -86,5 +90,5 @@ def card(path: Path = FINAL, config: str = CONFIG) -> dict:
         lines.append({"promise": promise, "how": how, "checks": [r[2] for r in refs], "test": f"{test[0]}::{test[1].removeprefix('def ')}",
                       "column": col, "count": count, "raw": (row or {}).get(col) if col else None,
                       "state": "code" if col is None else ("OPEN" if count is None else "measured")})
-    return {"lines": lines, "source": src, "config": config, "scenarios": (row or {}).get("scenarios"),
-            "open": row is None}
+    return {"title": TITLE, "intro": INTRO, "lines": lines, "source": src, "config": config,
+            "scenarios": (row or {}).get("scenarios"), "open": row is None}

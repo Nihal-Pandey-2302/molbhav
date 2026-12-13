@@ -236,7 +236,7 @@ def main() -> int:
             beat("The owner changes the limit")
             ev(con, "document.querySelector('#chgbtn').click()"); time.sleep(1.5)
             ev(con, f"document.querySelector('#c-walk').value='{new_walk}'"); shot(con, "v2-7-change")
-            ev(con, "[...document.querySelectorAll('.pop.chg button')].find(b=>/Apply/.test(b.textContent)).click()")
+            ev(con, "[...document.querySelectorAll('.pop.chg button')].find(b=>/^Apply/.test(b.textContent)).click()")
             note("limit change", {"supplier": sid, "landed": tot, "walk_before": cur.get("walk_away"), "walk_after": new_walk})
             q = wait(lambda: ev(con, "(()=>{const b=[...document.querySelectorAll('#needs .banner')].find(x=>/now fits/.test(x.textContent));return b?b.textContent.slice(0,300):null})()"), 120, 2)
             note("limit fired", {"question": bool(q), "s": round(time.time() - t_chg, 1), "text": q,
@@ -248,7 +248,7 @@ def main() -> int:
             beat("The owner changes the limit")
             ev(con, "document.querySelector('#chgbtn').click()"); time.sleep(1.5)
             ev(con, f"document.querySelector('#c-target').value='{int(cur.get('target') or 0) - 500}'")
-            ev(con, "[...document.querySelectorAll('.pop.chg button')].find(b=>/Apply/.test(b.textContent)).click()")
+            ev(con, "[...document.querySelectorAll('.pop.chg button')].find(b=>/^Apply/.test(b.textContent)).click()")
             note("limit fired", {"question": False, "reason": "no complete offer above the walk-away", "fallback": "target -500",
                                  "table": ev(con, "JSON.stringify((VIEW.table||[]).map(r=>[r.supplier_id,r.landed&&r.landed.total]))")})
             time.sleep(4); shot(con, "v2-7-change-fallback")
@@ -310,7 +310,7 @@ def main() -> int:
         if a.record:
             ev(con, "show('pur')"); top(con); time.sleep(5)
         # 9. the never-do card in Settings
-        beat("What Molbhav will never do")
+        beat("What Molbhav checks before acting")
         ev(con, "show('set');document.querySelector('#never')?.scrollIntoView({block:'start'})"); time.sleep(3)
         note("never card", ev(con, "document.querySelector('#never')?.textContent?.slice(0,300)||'missing'"))
         shot(con, "v2-9-never")
