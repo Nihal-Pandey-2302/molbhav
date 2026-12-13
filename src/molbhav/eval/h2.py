@@ -27,8 +27,9 @@ EXTRA = {  # per config: extra `molbhav run` flags; the simulator is claude -p (
 }
 
 
-def worktree(sha: str, ids: list[str]) -> Path:
-    wt = ROOT / "bench" / "cache" / f"wt-h2-{sha}"
+def worktree(sha: str, ids: list[str], split: str = "holdout2") -> Path:
+    ho = ROOT / "bench" / split
+    wt = ROOT / "bench" / "cache" / f"wt-{'h2' if split == 'holdout2' else 'h1'}-{sha}"
     if not wt.exists():
         r = subprocess.run(
             ["git", "worktree", "add", "--detach", str(wt), sha],
@@ -42,7 +43,7 @@ def worktree(sha: str, ids: list[str]) -> Path:
     for link, target in (
         (wt / "bench" / "results", ROOT / "bench" / "results"),
         (wt / "bench" / "cache", ROOT / "bench" / "cache"),
-        (wt / "bench" / "holdout2", HO2),
+        (wt / "bench" / split, ho),
     ):
         if link.is_symlink():
             link.unlink()
@@ -55,7 +56,7 @@ def worktree(sha: str, ids: list[str]) -> Path:
     for i in ids:
         link = wt / "world" / "scenarios" / i
         if not (link.is_symlink() or link.exists()):
-            link.symlink_to(HO2 / i)
+            link.symlink_to(ho / i)
     return wt
 
 
@@ -67,26 +68,33 @@ def go(
     sha: str | None,
     tag: str = "",
     runner=subprocess.run,
+    split: str = "holdout2",
+    extra: str = "",
 ) -> dict:
-    ids = g3.holdout_ids(HO2)
+    """split: holdout2 (wide world) or holdout (the first hold-out, base world). extra: more `molbhav run`
+    flags appended to the config's own (e.g. `--setting price_band=on`)."""
+    ids = g3.holdout_ids(ROOT / "bench" / split)
     if only:
         ids = [i for i in ids if i in only]
     if first:
         ids = ids[:first]
     sha = sha or g3._git(ROOT, "rev-parse", "--short", "HEAD")
-    wt = worktree(sha, ids)
+    wt = worktree(sha, ids, split)
     env = {
         **os.environ,
         "PYTHONPATH": str(wt / "src"),
-        "MOLBHAV_WORLD": "wide",
         "MOLBHAV_READ_CACHE": str(ROOT / "bench" / "cache" / "reads"),
         "MOLBHAV_SPEND_LEDGER": str(ROOT / "bench" / "spend.jsonl"),
     }
+    if split == "holdout2":
+        env["MOLBHAV_WORLD"] = "wide"
+    else:
+        env.pop("MOLBHAV_WORLD", None)
     py = str(ROOT / ".venv" / "bin" / "python")
     out = {"sha": sha, "worktree": str(wt), "scenarios": ids, "runs": {}}
     for c in configs:
         for k in range(1, repeats + 1):
-            rid = f"h2{tag}-{c}-r{k}"
+            rid = f"{'h2' if split == 'holdout2' else 'h1'}{tag}-{c}-r{k}"
             (run.RESULTS / rid).mkdir(parents=True, exist_ok=True)
             (run.RESULTS / rid / "PINNED_SHA").write_text(sha + "\n")
             cmd = [
@@ -98,7 +106,7 @@ def go(
                 "--config",
                 c,
                 "--split",
-                "holdout2",
+                split,
                 "--run-id",
                 rid,
                 "--est-per-scenario",
@@ -106,7 +114,7 @@ def go(
                 "--only",
                 ",".join(ids),
                 "--extra",
-                EXTRA[c],
+                (EXTRA[c] + " " + extra).strip(),
             ]
             r = runner(cmd, cwd=wt, env=env, check=False)
             out["runs"][rid] = {

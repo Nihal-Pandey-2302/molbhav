@@ -331,7 +331,16 @@ def _judge_typed(a) -> int:
 def _h2_run(a) -> int:
     from molbhav.eval import h2
 
-    out = h2.go(a.configs, a.only.split(",") if a.only else None, a.first, a.repeats, a.sha, a.tag)
+    out = h2.go(
+        a.configs,
+        a.only.split(",") if a.only else None,
+        a.first,
+        a.repeats,
+        a.sha,
+        a.tag,
+        split=a.split,
+        extra=a.extra,
+    )
     print(json.dumps(out, indent=1))
     return 0 if all(r["exit"] == 0 for r in out["runs"].values()) else 1
 
@@ -492,6 +501,10 @@ def register(sub) -> None:
     h2p.add_argument("--repeats", type=int, default=1)
     h2p.add_argument("--sha")
     h2p.add_argument("--tag", default="")
+    h2p.add_argument("--split", choices=["holdout", "holdout2"], default="holdout2")
+    h2p.add_argument(
+        "--extra", default="", help="more `molbhav run` flags, e.g. --setting price_band=on"
+    )
     h2p.set_defaults(func=_h2_run)
     am = s.add_parser("ask-measure", help="FE12: Purchases Ask on eval's held-back questions")
     am.add_argument("--out", required=True)
