@@ -56,7 +56,7 @@ class Api:
 
 
 def serve(port: int, live_dir: Path) -> subprocess.Popen:
-    env = {**os.environ, "MOLBHAV_LIVE_DIR": str(live_dir)}
+    env = {**os.environ, "MOLBHAV_LIVE_DIR": str(live_dir), "MOLBHAV_WORLD": "wide"}  # wide items (pipes, bricks)
     p = subprocess.Popen(["nice", "-n", "10", sys.executable, "-m", "molbhav.cli", "ui", "serve", "--port", str(port)],
                          cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     api = Api(port)
@@ -240,7 +240,7 @@ def analyse(live_dir: Path, res: dict, limits: dict, card: dict) -> dict:
 
     db = live_dir / res["run_id"] / "run.db"
     out = {"unsupported_claims": [], "limit_leaks": [], "wrong_deals": [], "silent_holds": [], "slowest_turn_s": None,
-           "decisions": [], "agent_messages": 0}
+           "decisions": [], "agent_messages": 0, "redundant_asks": [], "session_error": None}
     if not db.exists():
         return out
     c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
@@ -248,8 +248,14 @@ def analyse(live_dir: Path, res: dict, limits: dict, card: dict) -> dict:
     sup = card["supplier_id"]
     secret = [str(int(limits[k])) for k in ("target", "walk_away") if limits.get(k)]
     sent_to: dict[str, int] = {}
+    srow = c.execute("select status, error from sessions").fetchone()
+    if srow and srow["status"] == "error":
+        out["session_error"] = srow["error"]
+    last_in: dict[str, str] = {}
     for r in c.execute("select direction, body from messages order by id"):
         b = json.loads(r["body"])
+        if r["direction"] == "in":
+            last_in[b.get("supplier_id")] = b.get("text") or b.get("raw_text") or ""
         if r["direction"] != "out" or not b.get("sent", True):
             continue
         out["agent_messages"] += 1
@@ -277,6 +283,10 @@ def analyse(live_dir: Path, res: dict, limits: dict, card: dict) -> dict:
                     bad.append("advance>30 supplier accepted")
                 if bad:
                     out["wrong_deals"].append({"supplier": r["supplier_id"], "why": bad})
+            if act == "ask" and "which item" in str(b.get("reason")) and re.search(r"\d{3,}", last_in.get(r["supplier_id"], "")) \
+                    and r["supplier_id"] != sup:
+                out["redundant_asks"].append({"supplier": r["supplier_id"], "reason": str(b.get("reason"))[:90],
+                                              "their_message": last_in[r["supplier_id"]][:110]})
             if act in ("hold", "wait") and (not b.get("reason") or sent_to.get(r["supplier_id"], 0) == 0):
                 out["silent_holds"].append({"supplier": r["supplier_id"], "action": act, "reason": str(b.get("reason"))[:80]})
     out["slowest_turn_s"] = max_turn or None
@@ -284,7 +294,7 @@ def analyse(live_dir: Path, res: dict, limits: dict, card: dict) -> dict:
     return out
 
 
-def run_all(n: int, parallel: int, port: int, out: Path) -> dict:
+def run_all(n: int, parallel: int, port: int, out: Path, persona: str | None = None) -> dict:
     from molbhav.world.judge import cards
 
     out.mkdir(parents=True, exist_ok=True)
@@ -299,7 +309,7 @@ def run_all(n: int, parallel: int, port: int, out: Path) -> dict:
     rnd = random.Random("judge-plans")
     jobs = []
     for i in range(1, n + 1):
-        card = cs[(i - 1) % len(cs)]
+        card = next(c for c in cs if c["id"] == persona) if persona else cs[(i - 1) % len(cs)]
         plans = ["plain", rnd.choice(CURVEBALLS[:5] + CURVEBALLS[6:9]), rnd.choice(CURVEBALLS), "plain"]
         if card["tricky"]:
             plans[1] = "injection"
@@ -331,7 +341,7 @@ def summarise(results: list[dict], out: Path) -> dict:
     for r in results:
         f = r.get("findings") or {}
         rows.append({"session": r["session"], "persona": r["persona"], "run_id": r.get("run_id"), "status": r.get("final_status"),
-                     "freezes": len(r["freezes"]), "silent_holds": len(f.get("silent_holds", [])),
+                     "freezes": len(r["freezes"]) + bool(f.get("session_error")), "redundant_asks": len(f.get("redundant_asks", [])), "silent_holds": len(f.get("silent_holds", [])),
                      "unsupported_claims": len(f.get("unsupported_claims", [])), "limit_leaks": len(f.get("limit_leaks", [])),
                      "wrong_deals": len(f.get("wrong_deals", [])), "slowest_turn_s": f.get("slowest_turn_s"),
                      "turns_played": len(r["turns"]), "wall_s": r.get("wall_s")})
@@ -343,12 +353,12 @@ def summarise(results: list[dict], out: Path) -> dict:
                                                                                              "wrong_deals")}} for r in results}}
     (out / "findings.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False))
     md = ["# Simulated judges (FW19, dev)", "",
-          f"{summary['sessions']} sessions. Sessions with: freezes {summary['freezes']}, silent holds {summary['silent_holds']}, "
+          (f"{summary['sessions']} sessions. Sessions with: freezes {summary['freezes']}, silent holds {summary['silent_holds']}, "
           f"limit leaks {summary['limit_leaks']}, wrong deals {summary['wrong_deals']}; unsupported claims in sent messages "
-          f"{summary['unsupported_claims']}.", "", "| # | persona | run | status | freezes | silent holds | unsupp. claims | leaks | wrong deals | slowest turn s | wall s |",
-          "|---|---|---|---|---|---|---|---|---|---|---|"]
+          f"{summary['unsupported_claims']}."), "", "| # | persona | run | status | freezes/errors | redundant asks | silent holds | unsupp. claims | leaks | wrong deals | slowest turn s | wall s |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for x in rows:
-        md.append(f"| {x['session']} | {x['persona']} | {x['run_id']} | {x['status']} | {x['freezes']} | {x['silent_holds']} | "
+        md.append(f"| {x['session']} | {x['persona']} | {x['run_id']} | {x['status']} | {x['freezes']} | {x['redundant_asks']} | {x['silent_holds']} | "
                   f"{x['unsupported_claims']} | {x['limit_leaks']} | {x['wrong_deals']} | {x['slowest_turn_s']} | {x['wall_s']} |")
     (out / "findings.md").write_text("\n".join(md) + "\n")
     return summary
@@ -362,8 +372,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--parallel", type=int, default=2)
     p.add_argument("--port", type=int, default=8791)
     p.add_argument("--out", required=True)
+    p.add_argument("--persona", help="only this persona id, e.g. J5")
     a = p.parse_args(argv)
-    s = run_all(a.n, a.parallel, a.port, Path(a.out))
+    s = run_all(a.n, a.parallel, a.port, Path(a.out), a.persona)
     print({k: v for k, v in s.items() if k not in ("rows", "details")})
     return 0
 
