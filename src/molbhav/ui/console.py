@@ -85,6 +85,7 @@ def config(world: Path = ROOT / "world") -> dict:
             "suppliers": [{k: s.get(k) for k in ("supplier_id", "name", "lang", "city", "past_orders",
                                                  "on_time_rate")} for s in sup],
             "sellers": sellers_by_sku([i["sku"] for i in cat]),
+            "ask": bool(_memory_module() is not None and hasattr(_memory_module(), "MemoryIndex")),
             "cast": demo_cast(world),
             "settings": get_settings(), "examples": EXAMPLES, "voice": voice_available(),
             "recent": [{"date": o["date"], "supplier": o["supplier"], "lines": o["lines"], "total": o["total"]}
@@ -239,6 +240,55 @@ def purchases(world: Path = ROOT / "world") -> dict:
         b["on_time"] += bool(r["on_time"])
     return {"source": "world/history.json (agent.history not available yet)", "orders": rows,
             "suppliers": list(by.values()), "total": sum(r["total"] for r in rows)}
+
+
+# ------------------------------------------------------------------ the Ask box (FH4)
+def _memory_module():
+    return _agent_module("molbhav.sie.memory")
+
+
+def _purchase_records(world: Path) -> list[dict]:
+    """One readable line per past order, with the figures it was made from in `meta` (quoted, never recomputed)."""
+    names = {i["sku"]: i["name"] for i in config_catalogue(world)}
+    out = []
+    for o in purchases(world)["orders"]:
+        items = "; ".join(o["lines"]) if o.get("lines") else ""
+        skus = [w for ln in (o.get("lines") or []) for w in ln.split() if w in names]
+        named = ", ".join(names[k] for k in skus)
+        text = (f"Purchase {o.get('order_id', '')} on {o.get('date', '')} from {o.get('supplier', '')}: {items}"
+                + (f" ({named})" if named else "") + f", total Rs {o.get('total')}"
+                + (f", {o['terms']}" if o.get("terms") else "")
+                + (", delivered on time" if o.get("on_time") else ", delivered late" if o.get("on_time") is False else ""))
+        out.append({"rec_id": f"po:{o.get('order_id')}", "kind": "purchase_order", "text": text,
+                    "supplier_id": o.get("supplier_id"), "sku": skus[0] if skus else None, "ts": o.get("date"),
+                    "meta": {k: o.get(k) for k in ("order_id", "date", "supplier", "lines", "total", "terms", "on_time")}})
+    return out
+
+
+def config_catalogue(world: Path) -> list[dict]:
+    cat = _load(world / "catalogue.json", [])
+    return cat.get("items", cat) if isinstance(cat, dict) else cat
+
+
+def ask(question: str, world: Path = ROOT / "world", k: int = 5, index=None) -> dict:
+    """The owner asks about past purchases in plain words. The answer is the matching records themselves, found by
+    sie's memory search (bge-m3 embeddings, then the reranker); every figure shown is copied from a record."""
+    q = (question or "").strip()
+    if not q:
+        raise ValueError("ask a question first")
+    mod = _memory_module()
+    if mod is None or not hasattr(mod, "MemoryIndex"):
+        raise ValueError("memory search is not available")
+    recs = _purchase_records(world)
+    if not recs:
+        return {"question": q, "hits": [], "note": "No purchases on record yet."}
+    idx = index if index is not None else mod.MemoryIndex(live_root() / "memory" / "purchases")
+    embedded = idx.add([mod.MemoryRecord(**r) for r in recs])
+    hits = idx.search(q, k, kind="purchase_order")
+    return {"question": q, "searched": len(recs), "embedded_now": embedded,
+            "models": {"embed": getattr(mod, "EMBED", ""), "rerank": getattr(mod, "RERANK", "")},
+            "hits": [{"text": h.record.text, "meta": h.record.meta, "dense": round(float(h.dense), 3),
+                      "rerank": None if h.rerank is None else round(float(h.rerank), 3)} for h in hits]}
 
 
 # ------------------------------------------------------------------ SIE feed

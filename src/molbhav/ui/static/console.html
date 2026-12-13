@@ -56,7 +56,10 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--li
 <section class="screen" id="screen-neg"><div id="negbar"><span id="negstate" class="meta">Start a request, or open a recorded run.</span>
  <select id="runpick"></select><button class="sec" id="stopbtn" disabled>Stop</button></div>
  <div id="qbox"></div><div id="negwrap"><iframe id="negframe" title="negotiation"></iframe><aside id="siepane"><b>Supplier pages</b><div id="suplinks" class="meta"></div><b style="display:block;margin-top:.6rem">Activity</b><div id="evlist"></div><b style="display:block;margin-top:.6rem">SIE at work</b><div class="meta" id="siesrc"></div><div id="sielist"></div></aside></div></section>
-<section class="screen" id="screen-pur"><h2>Past purchases</h2><div class="meta" id="pursrc"></div><div id="pursum" style="margin:.5rem 0"></div><table id="purtab"></table>
+<section class="screen" id="screen-pur"><div id="askbox" style="display:none"><h2>Ask about your past purchases</h2>
+ <div style="display:flex;gap:.6rem"><input id="askq" style="flex:1;font-size:18px" placeholder="e.g. when did we last buy cement, and from whom?"><button class="pri" id="askbtn">Ask</button></div>
+ <div class="meta" id="askmeta" style="margin:.4rem 0"></div><div id="askhits"></div></div>
+ <h2>Past purchases</h2><div class="meta" id="pursrc"></div><div id="pursum" style="margin:.5rem 0"></div><table id="purtab"></table>
  <h2>By supplier</h2><table id="purby"></table></section>
 <section class="screen" id="screen-set"><h2>Limits and approvals</h2><div class="card"><div class="grid" id="setgrid"></div>
  <div style="margin-top:.8rem"><button class="pri" id="setsave">Save</button> <span class="meta" id="setmsg"></span></div>
@@ -72,7 +75,7 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset
 function show(s){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id==='screen-'+s));
  if(s==='neg')loadRuns();if(s==='pur')loadPur();if(s==='set')loadSet()}
 async function init(){CFG=await api('/api/console/config');const sel=$('#f-item');for(const i of CFG.catalogue)sel.append(el('option',{value:i.sku},i.name));
- owner();examples();suppliers();if(CFG.cast){$('#castbar').style.display='';$('#castbtn').onclick=useCast}if(CFG.voice)$('#micbtn').style.display='';
+ owner();examples();suppliers();if(CFG.ask)$('#askbox').style.display='';if(CFG.cast){$('#castbar').style.display='';$('#castbtn').onclick=useCast}if(CFG.voice)$('#micbtn').style.display='';
  const q=new URLSearchParams(location.search);if(q.get('run')){RUN=q.get('run');show('neg')}}
 function owner(){const b=CFG.buyer,o=$('#owner');const n=CFG.limits.length;
  const rec=CFG.recent.length?CFG.recent.map(r=>r.date+' · '+r.supplier+' · '+inr(r.total)).join('   |   '):'No purchases yet';
@@ -140,6 +143,13 @@ $('#stopbtn').onclick=async()=>{await api('/api/console/stop',{run:RUN});poll()}
 async function loadPur(){const p=await api('/api/console/purchases');$('#pursrc').textContent='Source: '+p.source;$('#pursum').textContent=p.orders.length+' orders, total '+inr(p.total);
  const t=$('#purtab');t.replaceChildren(el('tr',{},...['Date','Supplier','Items','Terms','On time'].map(h=>el('th',{},h)),el('th',{class:'n'},'Total')),...p.orders.map(o=>el('tr',{},el('td',{},o.date),el('td',{},o.supplier),el('td',{},o.lines.join(', ')),el('td',{},o.terms||''),el('td',{},o.on_time?'yes':'no'),el('td',{class:'n'},inr(o.total)))));
  $('#purby').replaceChildren(el('tr',{},el('th',{},'Supplier'),el('th',{class:'n'},'Orders'),el('th',{class:'n'},'Total'),el('th',{class:'n'},'Delivered on time')),...p.suppliers.map(s=>el('tr',{},el('td',{},s.supplier),el('td',{class:'n'},s.orders),el('td',{class:'n'},inr(s.total)),el('td',{class:'n'},s.on_time+' of '+s.orders))))}
+// ---- ask box: the answer is the matching records, found by SIE's memory search
+$('#askbtn').onclick=ask_;$('#askq').onkeydown=(e)=>{if(e.key==='Enter')ask_()};
+async function ask_(){const q=$('#askq').value.trim();if(!q)return;$('#askmeta').textContent='Searching your records with SIE…';$('#askhits').replaceChildren();
+ const r=await api('/api/console/ask',{question:q});if(r.ok===false){$('#askmeta').textContent=r.error;return}
+ if(!r.hits.length){$('#askmeta').textContent=r.note||'Nothing in your records matches.';return}
+ $('#askmeta').textContent='Closest records out of '+r.searched+', found by SIE: '+r.models.embed+' then '+r.models.rerank+'. Figures are copied from the records.';
+ $('#askhits').replaceChildren(...r.hits.map(h=>el('div',{class:'card'},el('b',{},(h.meta.date||'')+' · '+(h.meta.supplier||'')+' · '+inr(h.meta.total)),el('div',{},(h.meta.lines||[]).join(', ')+(h.meta.terms?' · '+h.meta.terms:'')+(h.meta.on_time===true?' · delivered on time':h.meta.on_time===false?' · delivered late':'')),el('div',{class:'meta'},'match score '+(h.rerank??h.dense)))))}
 // ---- settings
 const SL={max_rounds:'Counter-offers per supplier',max_messages_thread:'Messages per supplier thread',max_messages_run:'Messages sent per run',max_turns_run:'Supplier replies handled per run',turn_s:'Seconds per turn',run_s:'Seconds per run',approval_timeout_s:'Seconds to wait for your approval'};
 async function loadSet(){const s=await api('/api/console/settings');const g=$('#setgrid');g.replaceChildren();

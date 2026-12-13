@@ -227,3 +227,43 @@ def test_config_lists_which_suppliers_stock_each_item(srv):
     sellers = c["sellers"]["TMT-12-FE500D"]
     assert sellers and "S03" not in sellers  # a cement supplier: asking it for TMT bars fails in the worker
     assert set(sellers) <= {s["supplier_id"] for s in c["suppliers"]}
+
+
+class _FakeIndex:
+    """Stands in for sie's MemoryIndex: records kept in memory, 'search' ranks by shared words. No SIE call."""
+
+    def __init__(self):
+        self.records, self.added = [], 0
+
+    def add(self, records):
+        self.records = list(records)
+        self.added += 1
+        return len(records)
+
+    def search(self, query, k=5, **kw):
+        import types
+
+        words = set(query.lower().split())
+        scored = sorted(self.records, key=lambda r: -len(words & set(r.text.lower().replace(",", " ").split())))
+        return [types.SimpleNamespace(record=r, dense=0.5, rerank=0.9) for r in scored[:k]]
+
+
+def test_ask_quotes_records_and_copies_figures():
+    idx = _FakeIndex()
+    r = console.ask("cement from Patil", ROOT / "world", k=3, index=idx)
+    assert len(r["hits"]) == 3 and r["searched"] == len(idx.records) > 3
+    assert r["models"]["embed"] and r["models"]["rerank"]
+    top = r["hits"][0]
+    assert "Patil" in top["text"] and top["meta"]["supplier"].startswith("Patil")
+    orders = {o["order_id"]: o for o in console.purchases(ROOT / "world")["orders"]}
+    for h in r["hits"]:  # every figure shown is the record's own
+        assert h["meta"]["total"] == orders[h["meta"]["order_id"]]["total"]
+        assert f"total Rs {h['meta']['total']}" in h["text"]
+    with pytest.raises(ValueError, match="ask a question"):
+        console.ask("  ", ROOT / "world", index=idx)
+
+
+def test_ask_endpoint_reports_missing_memory_search(srv, monkeypatch):
+    monkeypatch.setattr(console, "_memory_module", lambda: None)
+    assert _get(srv + "/api/console/config")["ask"] is False
+    assert "not available" in _post(srv + "/api/console/ask", {"question": "x"})["error"]

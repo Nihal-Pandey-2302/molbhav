@@ -111,6 +111,8 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 return console.live_start(body)
             if path == "/api/console/stop":
                 return {"ok": console.live_stop(body["run"])}
+            if path == "/api/console/ask":
+                return console.ask(body.get("question", ""), repo_root / "world")
             if path == "/api/console/answer":
                 return {"ok": console.answer_question(body["run"], int(body["id"]), body["answer"])}
             if path == "/api/supplier/say":
@@ -157,6 +159,8 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                     self._json(self._console_post(self.path, body))
                 except (KeyError, ValueError) as exc:
                     self._json({"ok": False, "error": str(exc)}, 400)
+                except Exception as exc:  # noqa: BLE001  (SIE down or busy: say so on the page, keep the console up)
+                    self._json({"ok": False, "error": f"{type(exc).__name__}: {exc}"[:300]}, 503)
                 return
             c = data.connect(self._run_db(body.get("run", "")))
             try:
