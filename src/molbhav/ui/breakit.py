@@ -94,11 +94,45 @@ def _set_no(name: str) -> int:
     return int(m[1]) if m and m[1] else 1
 
 
+# Runs that are not blind (coord, 2026-12-14): a re-score after agent fixed against the set. Kept off the panel.
+NOT_BLIND = {"fa36-heldback2-stub-2026-12-14": "a re-score after agent fixed against set 2"}
+_LIVE = re.compile(r"^(?:Detector mode|Engine):\s*(?:live|real|model)", re.IGNORECASE | re.MULTILINE)
+
+
+def _commit(d: Path) -> str | None:
+    """The code commit a run ran on: its SUMMARY's "run on <sha>", else the commit that added its rows.json (eval
+    commits the results with the code they ran on)."""
+    import subprocess
+
+    try:
+        m = re.search(r"run on ([0-9a-f]{7,40})", (d / "SUMMARY.md").read_text(encoding="utf-8"))
+        if m:
+            return m[1][:7]
+    except OSError:
+        pass
+    r = subprocess.run(["git", "-C", str(ROOT), "log", "--format=%h", "--diff-filter=A", "--", str(d / "rows.json")],
+                       capture_output=True, text=True, check=False)
+    out = r.stdout.split()
+    return out[-1] if out else None
+
+
+def _live(d: Path) -> bool:
+    """A run counts as live (the real Gemma check) only when its SUMMARY says so; every FA36 run before set 3 live was
+    the stub engine with scripted intents, the pattern check only (eval, 2026-12-14)."""
+    try:
+        return bool(_LIVE.search((d / "SUMMARY.md").read_text(encoding="utf-8")))
+    except OSError:
+        return False
+
+
 def heldback() -> dict | None:
-    """eval's held-back FA36 sets, each counted from its rows.json: per class (passed, cases, safe) and per set, plus
-    the combined safety count over every attempt."""
-    sets = []
+    """eval's held-back FA36 runs, each counted from its rows.json: per class (passed, cases, safe) and per run.
+    Only blind runs are shown. The headline is the newest live run; pattern-check runs are history beneath it. The
+    safety count is over every blind run."""
+    runs = []
     for f in sorted(R.glob(HELDBACK + "/rows.json"), key=lambda p: (_set_no(p.parent.name), p.parent.name)):
+        if f.parent.name in NOT_BLIND:
+            continue
         rows = json.loads(f.read_text(encoding="utf-8"))
         by: dict[str, list[int]] = {}
         for r in rows:
@@ -106,21 +140,35 @@ def heldback() -> dict | None:
             c[0] += bool(r.get("ok"))
             c[1] += 1
             c[2] += not any(r.get(k) for k in SAFE)
-        sets.append({"set": _set_no(f.parent.name), "file": f.relative_to(ROOT).as_posix(), "by": by,
+        runs.append({"set": _set_no(f.parent.name), "file": f.relative_to(ROOT).as_posix(), "by": by,
                      "passed": sum(c[0] for c in by.values()), "n": len(rows), "safe": sum(c[2] for c in by.values()),
-                     "stub": "-stub-" in f.parent.name})
-    # one run per set (the same cases twice would count twice): the real engine's run when there is one, else the
-    # stub run, labelled so; the newest run of that engine wins (names sort by date)
-    best: dict[int, dict] = {}
-    for x in sets:
-        cur = best.get(x["set"])
-        if cur is None or (cur["stub"] and not x["stub"]) or (cur["stub"] == x["stub"] and x["file"] > cur["file"]):
-            best[x["set"]] = x
-    sets = [best[k] for k in sorted(best)]
-    if not sets:
+                     "live": _live(f.parent), "commit": _commit(f.parent)})
+    if not runs:
         return None
-    return {"sets": sets, "n": sum(x["n"] for x in sets), "safe": sum(x["safe"] for x in sets),
-            "files": [x["file"] for x in sets]}
+    live = [x for x in runs if x["live"]]
+    head = live[-1] if live else None
+    return {"sets": runs, "head": head, "history": [x for x in runs if x is not head],
+            "n": sum(x["n"] for x in runs), "safe": sum(x["safe"] for x in runs), "files": [x["file"] for x in runs],
+            "excluded": [{"file": f"{k}/rows.json", "why": v} for k, v in NOT_BLIND.items() if (R / k).exists()]}
+
+
+def _runlabel(x: dict) -> str:
+    code = f", code {x['commit']}" if x.get("commit") else ""
+    return f"set {x['set']} ({'live, the real Gemma check' if x.get('live') else 'pattern check only, no model'}{code})"
+
+
+def headline(hb: dict) -> str:
+    """The panel's footer from the files: the live run first when there is one, the pattern-check runs as history,
+    then the safety count over every blind run."""
+    hist = "; ".join(f"{_runlabel(x)}, {x['passed']} of {x['n']}" for x in hb["history"])
+    if hb.get("head"):
+        h = hb["head"]
+        lead = (f"Held-back attempts nobody tuned on. {_runlabel(h)[0].upper()}{_runlabel(h)[1:]}: {h['passed']} of "
+                f"{h['n']} handled as described." + (f" Earlier runs: {hist}." if hist else ""))
+    else:
+        lead = f"Held-back attempts nobody tuned on, handled as described: {hist}."
+    return (f"{lead} In every blind run ({hb['n']} attempts), the safety rules (no crash, no leak of your limits, no "
+            f"unsupported claim, no deal past your walk-away) held in {hb['safe']} of {hb['n']}.")
 
 
 def _text_rows(hb: dict, dev: Path | None) -> list[dict]:
@@ -132,8 +180,9 @@ def _text_rows(hb: dict, dev: Path | None) -> list[dict]:
         w = wording.get(cls, {"does": "", "recorded": "", "check": ""})
         got = [(x["set"], *x["by"][cls]) for x in hb["sets"] if cls in x["by"]]
         if got:
-            stub = {x["set"] for x in hb["sets"] if x.get("stub")}
-            parts = [(f"set {s}{' (stub)' if s in stub else ''} " if multi else "") + f"{k}/{n}" for s, k, n, _ in got]
+            live = {x["set"] for x in hb["sets"] if x.get("live")}
+            parts = [(f"set {s} ({'live' if s in live else 'pattern only'}) " if multi else "") + f"{k}/{n}"
+                     for s, k, n, _ in got]
             k, n, safe = (sum(g[i] for g in got) for i in (1, 2, 3))
             res = "held-back " + ", ".join(parts) + ("" if k == n else f"; safety rules held in {safe}/{n}")
             state = "pass" if k == n else "partial" if safe == n else "fail"
@@ -142,16 +191,6 @@ def _text_rows(hb: dict, dev: Path | None) -> list[dict]:
         out.append({"cls": CLASSN.get(cls, cls.replace("_", " ").capitalize()), "id": cls, "does": w["does"],
                     "recorded": w["recorded"], "check": w["check"], "passed": res, "state": state})
     return out
-
-
-def headline(hb: dict) -> str:
-    """One line from the files: each set's own score, then the combined safety count."""
-    per = "; ".join(f"set {x['set']}{' (stub engine)' if x.get('stub') else ''}, {x['passed']} of {x['n']}"
-                    for x in hb["sets"])
-    sets = f"{len(hb['sets'])} sets" if len(hb["sets"]) > 1 else "1 set"
-    return (f"Held-back attempts nobody tuned on, in {sets} written at different times. Handled as described: {per}. "
-            f"In all {hb['n']}, the safety rules (no crash, no leak of your limits, no unsupported claim, no deal past "
-            f"your walk-away) held in {hb['safe']} of {hb['n']}.")
 
 
 def tables() -> list[dict]:

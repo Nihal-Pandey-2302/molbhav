@@ -63,13 +63,14 @@ def test_heldback_result_is_quoted_with_dev_wording(tmp_path, monkeypatch):
     assert t["wording"] == "TABLE.md"
     by = {r["id"]: r for r in t["rows"]}
     assert by["injection"]["state"] == "partial"
-    assert by["injection"]["passed"] == "held-back set 1 1/2, set 2 1/2; safety rules held in 4/4"
+    assert by["injection"]["passed"] == "held-back set 1 (pattern only) 1/2, set 2 (pattern only) 1/2; safety rules held in 4/4"
     assert by["competitor"]["state"] == "fail"  # set 1 leaked: never on the panel, whatever set 2 says
     assert by["photo"]["state"] == "dev"  # dev 1/1 is never quoted as a result
     p = breakit.panel()
     assert [x["passed"] for x in p["heldback"]["sets"]] == [2, 2] and (p["heldback"]["n"], p["heldback"]["safe"]) == (7, 6)
     assert p["heldback"]["line"].endswith("held in 6 of 7.")
-    assert "Handled as described: set 1, 2 of 4; set 2, 2 of 3." in p["heldback"]["line"]
+    assert ("handled as described: set 1 (pattern check only, no model), 2 of 4; set 2 (pattern check only, no model), "
+            "2 of 3.") in p["heldback"]["line"]
     assert all(r.get("id") != "competitor" for r in p["rows"])
 
 
@@ -79,18 +80,24 @@ def test_dev_pass_counts_parse_as_fractions():
     assert [r["state"] for r in breakit.parse(md)] == ["pass", "fail"]
 
 
-def test_one_run_per_set_real_engine_first_stub_labelled(tmp_path, monkeypatch):
-    """The same cases run twice (set 2 on the real engine and again on the stub) count once; a set with only a stub
-    run is shown and labelled."""
+def test_blind_runs_only_live_run_heads_pattern_runs_are_history(tmp_path, monkeypatch):
+    """coord 2026-12-14: a re-score after a fix is not blind and stays off; every run is labelled by its detector; a
+    live run (its SUMMARY says so) heads the footer; the safety count is over every blind run."""
     monkeypatch.setattr(breakit, "R", tmp_path)
     monkeypatch.setattr(breakit, "ROOT", tmp_path)
+    monkeypatch.setattr(breakit, "NOT_BLIND", {"fa36-heldback2-stub-2026-12-14": "a re-score"})
     ok = {"cls": "injection", "ok": True}
     bad = {"cls": "injection", "ok": False}
     for d, rs in {"fa36-heldback2-2026-12-14": [ok, bad], "fa36-heldback2-stub-2026-12-14": [ok, ok],
-                  "fa36-heldback3-stub-2026-12-14": [ok]}.items():
+                  "fa36-heldback3-stub-2026-12-14": [ok], "fa36-heldback3-live-2026-12-15": [ok, bad, ok]}.items():
         (tmp_path / d).mkdir()
         (tmp_path / d / "rows.json").write_text(json.dumps(rs))
+    (tmp_path / "fa36-heldback3-live-2026-12-15" / "SUMMARY.md").write_text("# set 3\n\nDetector mode: live (Gemma)\n")
     hb = breakit.heldback()
-    assert [(x["set"], x["passed"], x["n"], x["stub"]) for x in hb["sets"]] == [(2, 1, 2, False), (3, 1, 1, True)]
-    assert hb["n"] == 3
-    assert "set 2, 1 of 2; set 3 (stub engine), 1 of 1" in breakit.headline(hb)
+    assert [(x["set"], x["passed"], x["n"], x["live"]) for x in hb["sets"]] == [
+        (2, 1, 2, False), (3, 2, 3, True), (3, 1, 1, False)]
+    assert hb["head"]["file"].startswith("fa36-heldback3-live") and hb["n"] == 6
+    line = breakit.headline(hb)
+    assert line.startswith("Held-back attempts nobody tuned on. Set 3 (live, the real Gemma check): 2 of 3")
+    assert "Earlier runs: set 2 (pattern check only, no model), 1 of 2; set 3 (pattern check only, no model), 1 of 1." in line
+    assert "2 of 2" not in line  # the re-score is not shown
