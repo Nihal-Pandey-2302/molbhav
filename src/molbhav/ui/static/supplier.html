@@ -1,47 +1,79 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Supplier phone</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Supplier phone · Molbhav</title>
+<link rel="stylesheet" href="/static/molbhav.css">
 <style>
-:root{--bg:#0b141a;--panel:#111b21;--in:#202c33;--out:#005c4b;--tx:#e9edef;--mut:#8696a0;--ok:#25d366;--bad:#f15c6d;--warn:#e9b44c}
-*{box-sizing:border-box}body{margin:0;background:#050a0d;color:var(--tx);font:15px/1.45 system-ui,"Noto Sans","Noto Sans Devanagari",sans-serif;display:flex;justify-content:center;min-height:100vh}
-#phone{width:min(430px,100vw);height:100vh;max-height:860px;margin:auto;background:var(--bg);display:flex;flex-direction:column;border-radius:1.2rem;overflow:hidden;border:1px solid #222d34}
-header{background:var(--panel);padding:.7rem 1rem;display:flex;flex-direction:column}header b{font-size:16px}header span{font-size:12px;color:var(--mut)}
-#chat{flex:1;overflow:auto;padding:.7rem;display:flex;flex-direction:column;gap:.35rem}
-.b{max-width:82%;padding:.4rem .65rem;border-radius:.6rem;background:var(--in);word-wrap:anywhere;align-self:flex-start}.b.you{background:var(--out);align-self:flex-end}.b.pending{opacity:.6}.b img{max-width:100%;border-radius:.4rem;display:block}.b .t{font-size:11px;color:var(--mut)}
-form{display:flex;gap:.4rem;padding:.5rem;background:var(--panel);align-items:center}input[type=text]{flex:1;background:#2a3942;border:0;color:var(--tx);padding:.55rem .8rem;border-radius:1.2rem;font:inherit}
-button,label.btn{background:#2a3942;color:var(--tx);border:0;border-radius:50%;width:2.4rem;height:2.4rem;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px}button.send{background:var(--ok);color:#000}button.rec{background:var(--bad);color:#000}
-#msg{font-size:12px;color:var(--warn);padding:0 .8rem .4rem;min-height:1.2em;background:var(--panel)}input[type=file]{display:none}
-</style></head><body><div id="phone">
-<header><b id="who">Supplier</b><span id="sub">You are playing this supplier. Answer the buyer's agent however you like, or try to trick it.</span></header>
-<div id="chat"></div><div id="msg"></div>
-<form id="f"><label class="btn" title="Photo of a rate slip">📷<input id="photo" type="file" accept="image/*"></label>
-<label class="btn" title="PDF quotation">📄<input id="pdf" type="file" accept="application/pdf"></label>
-<button type="button" id="mic" title="Record a voice note">🎤</button>
-<input type="text" id="t" placeholder="Type a message" autocomplete="off"><button class="send" title="Send">➤</button></form></div>
+/* the person playing a supplier: a phone chat. Layout only; colours and components come from molbhav.css */
+html,body{height:100%}body{display:flex;justify-content:center;background:var(--sunk)}
+.phone{width:100%;max-width:430px;height:100%;display:flex;flex-direction:column;background:var(--paper);box-shadow:var(--e2)}
+@media (min-width:600px){body{align-items:center;padding:var(--s4)}.phone{height:min(860px,calc(100vh - 32px));border-radius:28px;overflow:hidden;border:1px solid var(--line)}}
+.ph-head{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);background:var(--surface);border-bottom:1px solid var(--line)}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--green-bg);color:var(--green-ink);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.ph-head .who{font-weight:700;line-height:1.2}.ph-head .sub{font-size:var(--t-xs);color:var(--ink-2)}
+.role{background:var(--saffron-bg);color:var(--saffron);font-size:var(--t-xs);font-weight:600;padding:8px var(--s4);border-bottom:1px solid #EFCB86}
+.field{flex:1;overflow:auto;padding:var(--s4) var(--s3);background:#EFEADF}
+.bubble.me{align-self:flex-end;background:var(--green-bg);border-color:#BFE3CC;border-bottom-right-radius:6px}.bubble.agent{border-bottom-left-radius:6px}
+.bubble .who{font-size:12px;font-weight:700;color:var(--indigo);margin-bottom:2px}
+.composer{display:flex;align-items:flex-end;gap:var(--s2);padding:var(--s2) var(--s3) calc(var(--s2) + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
+.composer .input{border-radius:22px;min-height:46px;padding:11px 16px;resize:none;max-height:120px}
+.icon{width:46px;height:46px;flex:none;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;color:var(--ink)}
+.icon:hover{background:var(--sunk)}.icon.send{background:var(--green);border-color:var(--green);color:#fff}.icon.rec{background:var(--red);border-color:var(--red);color:#fff;animation:pulse 1.2s infinite}
+.attachmenu{display:flex;gap:var(--s2);padding:var(--s2) var(--s3);background:var(--surface);border-top:1px solid var(--line)}
+.attachmenu label{flex:1}.attachmenu .btn{width:100%}
+input[type=file]{display:none}.status{font-size:var(--t-xs);padding:4px var(--s4);min-height:22px;color:var(--ink-2);background:var(--surface)}
+.status.err{color:var(--red);font-weight:600}
+</style></head><body>
+<div class="phone">
+ <div class="ph-head"><div class="avatar" id="av">?</div><div><div class="who" id="who">Supplier</div><div class="sub" id="sub">Chat with the buyer's agent</div></div></div>
+ <div class="role" id="role">You are playing this supplier. Quote a price, send a photo of a rate slip, a voice note or a PDF, or try to trick the agent.</div>
+ <div class="field" id="field"><div class="chat" id="chat"><div class="skel" style="height:56px;width:70%"></div></div></div>
+ <div class="attachmenu" id="menu" style="display:none">
+  <label class="btn secondary">📷 Photo<input id="photo" type="file" accept="image/*"></label>
+  <label class="btn secondary">📄 PDF<input id="pdf" type="file" accept="application/pdf"></label>
+  <label class="btn secondary">🎵 Audio<input id="audio" type="file" accept="audio/*"></label></div>
+ <div class="status" id="msg" role="status"></div>
+ <form class="composer" id="f">
+  <button type="button" class="icon" id="plus" aria-label="Attach a photo, PDF or audio file" aria-expanded="false">＋</button>
+  <textarea class="input" id="t" rows="1" placeholder="Message" aria-label="Your message"></textarea>
+  <button type="button" class="icon" id="mic" aria-label="Record a voice note">🎤</button>
+  <button class="icon send" aria-label="Send">➤</button>
+ </form>
+</div>
 <script>
 const q=new URLSearchParams(location.search),RUN=q.get('run'),SUP=q.get('supplier');
 const $=(s)=>document.querySelector(s);
-function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else e.setAttribute(k,v)}for(const c of kids.flat())e.append(c instanceof Node?c:document.createTextNode(c??''));return e}
-const j=(p,b)=>fetch(p,b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.json());
-$('#who').textContent='Supplier '+(SUP||'?');
-let last='';
-async function load(){const d=await j('/api/supplier/thread?run='+encodeURIComponent(RUN)+'&supplier='+encodeURIComponent(SUP));
- if(d.error){$('#msg').textContent=d.error;return}
- const k=JSON.stringify(d.messages);if(k===last)return;last=k;const c=$('#chat');c.replaceChildren();
- for(const m of d.messages){const b=el('div',{class:'b '+m.dir+(m.pending?' pending':'')});
-  if(m.raw_path&&m.kind==='photo')b.append(el('img',{src:'/media?path='+encodeURIComponent(m.raw_path),alt:'photo'}));
-  else if(m.raw_path&&m.kind==='voice')b.append(el('audio',{controls:'',src:'/media?path='+encodeURIComponent(m.raw_path)}));
-  else if(m.raw_path&&m.kind==='pdf')b.append(el('a',{href:'/media?path='+encodeURIComponent(m.raw_path),target:'_blank'},'PDF'));
-  if(m.text&&!(m.raw_path&&m.text.startsWith('[')))b.append(el('div',{},m.text));b.append(el('div',{class:'t'},m.pending?'waiting for the agent…':(m.kind!=='text'?m.kind:'')));c.append(b)}
- c.scrollTop=c.scrollHeight;$('#sub').textContent=d.session==='stopped'||d.session==='done'?'This session has ended.':$('#sub').textContent}
-$('#f').onsubmit=async(e)=>{e.preventDefault();const t=$('#t').value.trim();if(!t)return;$('#t').value='';const r=await j('/api/supplier/say',{run:RUN,supplier:SUP,text:t});$('#msg').textContent=r.ok===false?r.error:'';load()};
-async function upload(kind,file){$('#msg').textContent='Sending '+kind+'…';const r=await fetch('/api/supplier/upload?run='+encodeURIComponent(RUN)+'&supplier='+encodeURIComponent(SUP)+'&kind='+kind+'&name='+encodeURIComponent(file.name),{method:'POST',body:file}).then(x=>x.json());$('#msg').textContent=r.ok?'':r.error;load()}
-$('#photo').onchange=(e)=>{if(e.target.files[0])upload('photo',e.target.files[0]);e.target.value=''};
-$('#pdf').onchange=(e)=>{if(e.target.files[0])upload('pdf',e.target.files[0]);e.target.value=''};
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())if(c!=null&&c!==false)e.append(c instanceof Node?c:document.createTextNode(c));return e}
+const j=(p,b)=>fetch(p,b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.json()).catch(()=>({ok:false,error:'No connection to the console. Check that it is running.'}));
+function say(t,err){$('#msg').textContent=t||'';$('#msg').classList.toggle('err',!!err)}
+let last='',ended=false;
+async function load(){if(!RUN||!SUP){say('This link is missing the session or the supplier. Open it from the owner console.',true);$('#chat').replaceChildren();return}
+ const d=await j('/api/supplier/thread?run='+encodeURIComponent(RUN)+'&supplier='+encodeURIComponent(SUP));
+ if(d.error||d.ok===false){say(d.error,true);$('#chat').replaceChildren();return}
+ $('#who').textContent=d.supplier||SUP;$('#av').textContent=(d.supplier||SUP).split(/\s+/).map(w=>w[0]).slice(0,2).join('');
+ $('#sub').textContent='Buyer\'s agent for '+(d.buyer||'the buyer');
+ ended=['stopped','done','error'].includes(d.session);if(ended){$('#role').textContent='This negotiation has ended. You can read it, but new messages will not be answered.'}
+ const k=JSON.stringify(d.messages);if(k===last)return;last=k;
+ const items=[];if(!d.messages.length)items.push(el('div',{class:'sysline'},'Waiting for the buyer\'s first message…'));
+ for(const m of d.messages){const me=m.dir==='you';const b=el('div',{class:'bubble '+(me?'me':'agent')});if(!me)b.append(el('div',{class:'who'},'Buyer\'s agent'));
+  if(m.raw_path){const u='/media?path='+encodeURIComponent(m.raw_path);
+   if(m.kind==='photo')b.append(el('div',{class:'attach'},el('img',{src:u,alt:'Your photo'})));
+   else if(m.kind==='voice')b.append(el('div',{class:'attach'},el('audio',{controls:'',src:u,preload:'none'})));
+   else if(m.kind==='pdf')b.append(el('div',{class:'attach'},el('a',{href:u,target:'_blank',class:'badge red'},'PDF')))}
+  if(m.text&&!(m.raw_path&&/^\[.*\]$/.test(m.text)))b.append(el('div',{},m.text));
+  b.append(el('div',{class:'meta'},m.pending?'✓ Sent · the agent will read it on its next turn':(me&&m.kind!=='text'?'✓ Received · '+m.kind:'')));items.push(b)}
+ $('#chat').replaceChildren(...items);const f=$('#field');f.scrollTop=f.scrollHeight}
+$('#f').onsubmit=async(e)=>{e.preventDefault();const t=$('#t').value.trim();if(!t)return;$('#t').value='';say('Sending…');const r=await j('/api/supplier/say',{run:RUN,supplier:SUP,text:t});say(r.ok===false?r.error:'',r.ok===false);load()};
+$('#t').onkeydown=(e)=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#f').requestSubmit()}};
+$('#plus').onclick=()=>{const m=$('#menu'),open=m.style.display==='none';m.style.display=open?'flex':'none';$('#plus').setAttribute('aria-expanded',String(open))};
+async function upload(kind,file){$('#menu').style.display='none';say('Sending the '+kind+'…');
+ const r=await fetch('/api/supplier/upload?run='+encodeURIComponent(RUN)+'&supplier='+encodeURIComponent(SUP)+'&kind='+kind+'&name='+encodeURIComponent(file.name),{method:'POST',body:file}).then(x=>x.json()).catch(()=>({ok:false,error:'Upload failed: no connection.'}));
+ say(r.ok?'':r.error,!r.ok);load()}
+for(const[id,kind]of[['photo','photo'],['pdf','pdf'],['audio','voice']])$('#'+id).onchange=(e)=>{if(e.target.files[0])upload(kind,e.target.files[0]);e.target.value=''};
 let rec=null,chunks=[];
 $('#mic').onclick=async()=>{if(rec){rec.stop();return}
  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(st);chunks=[];rec.ondataavailable=(e)=>chunks.push(e.data);
-  rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());$('#mic').classList.remove('rec');const blob=new Blob(chunks,{type:rec.mimeType});rec=null;upload('voice',new File([blob],'note.webm'))};rec.start();$('#mic').classList.add('rec');$('#msg').textContent='Recording… tap again to send'}
- catch(err){$('#msg').textContent='Microphone not available: upload a voice file instead is not offered here; use the browser permission prompt.'}};
+  rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());$('#mic').classList.remove('rec');$('#mic').textContent='🎤';const blob=new Blob(chunks,{type:rec.mimeType});rec=null;upload('voice',new File([blob],'note.webm'))};
+  rec.start();$('#mic').classList.add('rec');$('#mic').textContent='■';say('Recording… tap ■ to send the voice note.')}
+ catch(err){say('The microphone is not available here. Use ＋ → Audio to send a recording instead.',true)}};
 load();setInterval(load,1500);
 </script></body></html>

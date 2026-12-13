@@ -446,7 +446,10 @@ def supplier_thread(run_id: str, supplier_id: str) -> dict:
                 for r in c.execute("select * from human_inbound where run_id=? and thread_id like ? and consumed=0",
                                    (run_id, f"%{supplier_id}"))]
         st = c.execute("select status from sessions where run_id=?", (run_id,)).fetchone()
-        return {"supplier_id": supplier_id, "messages": msgs + pend, "session": st["status"] if st else None}
+        names = {s["supplier_id"]: s["name"] for s in _load(ROOT / "world" / "suppliers.json", [])}
+        buyer = _load(ROOT / "world" / "buyer.json", {}).get("name")
+        return {"supplier_id": supplier_id, "supplier": names.get(supplier_id, supplier_id), "buyer": buyer,
+                "messages": msgs + pend, "session": st["status"] if st else None}
     finally:
         c.close()
 
