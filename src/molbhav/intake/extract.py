@@ -64,7 +64,10 @@ _GST_INCL = re.compile(
     r"include|inclusive|incl\b|with gst|सहित|समेत|धरून|धरुन|मिलाकर|शामिल|इन्क्लू|इंक्लू|इन्क्लुड|इंक्लुड",
     re.IGNORECASE,
 )
-_FREE = re.compile(r"free|included|inclusive|फ्री|मोफत|फ़्री|शामिल|धरून|देऊ|देतो|देणार", re.IGNORECASE)
+_FREE = re.compile(
+    r"free|included|inclusive|फ्री|मोफत|फ़्री|शामिल|धरून|देऊ|देतो|देणार|समाविष्ट|सामील|samavisht|samaavisht|shamil|shaamil|sahit|सहित",
+    re.IGNORECASE,
+)
 _EXTRA = re.compile(r"extra|alag|separate|actual|अलग|वेगळे|वेगळा|वेगळं|ऊपर", re.IGNORECASE)
 _PICKUP = re.compile(
     r"pick ?up|ex[- ]?works|ex[- ]?godown|buyer arranges|arrange (?:your |own )?vehicle|aap uthao|आप उठा|तुम्ही उचला|खुद उठा",
@@ -317,17 +320,23 @@ def _terms(ql: QuoteLine, text: str, lo: int, hi: int, msg: InboundMessage) -> N
             ql.spans["gst_rate"] = _span(msg.msg_id, text, lo + m.start(g), lo + m.end(g))
     if ql.gst_included is None:
         for m in re.finditer(r"gst|जीएसटी", seg, re.IGNORECASE):
-            win = seg[max(0, m.start() - 20) : m.end() + 25]
-            if _GST_INCL.search(win):
-                ql.gst_included = True
-            elif _GST_EXTRA.search(win):
-                ql.gst_included = False
+            # the words after GST in its own clause decide ("GST extra, freight included" is extra);
+            # when nothing follows, the words just before it in the same clause ("+ GST", "with GST")
+            after = re.split(r"[,;|\n।.]", seg[m.end() : m.end() + 40])[0]
+            before = re.split(r"[,;|\n।.]", seg[max(0, m.start() - 20) : m.start()])[-1]
+            for win in (after, before):
+                if _GST_INCL.search(win):
+                    ql.gst_included = True
+                elif _GST_EXTRA.search(win):
+                    ql.gst_included = False
+                if ql.gst_included is not None:
+                    break
             if ql.gst_included is not None:
                 ql.spans["gst_included"] = _span(msg.msg_id, text, lo + m.start(), lo + m.end())
                 break
     if ql.freight is None:
         kw = (
-            r"freight|bhada|bhaada|delivery|delivered|वाहतूक|भाड़ा|भाडा|भाडं|डिलीवरी|डिलिव्हरी|पोहोच"
+            r"freight|bhada|bhaada|bhade|transport(?:ation)?|delivery|delivered|वाहतूक|भाड़ा|भाड़े|भाडा|भाडे|भाडं|ढुलाई|डिलीवरी|डिलिव्हरी|पोहोच"
             r"|पहुँच|पहुंच|साइट तक|साईटवर|site (?:tak|pe)|गाडी|ex[- ]?godown|vehicle"
         )
         for m in re.finditer(kw, seg, re.IGNORECASE):

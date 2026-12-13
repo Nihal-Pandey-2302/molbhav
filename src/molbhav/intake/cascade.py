@@ -101,3 +101,123 @@ def cascade(
     lines = extract_quotes(msg, catalogue, client, index)
     reasons = check(msg, lines)
     return Cascade(lines, bool(reasons), reasons)
+
+
+# ---------------------------------------------------------------- Gemma first, frontier on doubt
+
+GST_WORD = re.compile(r"\bgst\b|जीएसटी|जी\.एस\.टी|जीएसटीसह|gst\s*(?:extra|alag|separate)", re.IGNORECASE)
+# kinds or languages that always go to the frontier reader, set by MOLBHAV_CASCADE_ALWAYS="mr,pdf"
+# (empty by default: measured on world's dev fixtures first)
+
+
+def always_escalate() -> set[str]:
+    return {x.strip() for x in os.environ.get("MOLBHAV_CASCADE_ALWAYS", "").split(",") if x.strip()}
+
+
+def trust_reasons(msg: InboundMessage, text: str, lines: list[dict], dropped: list[dict], rule_rates: set[float]) -> list[str]:
+    """Why Gemma's reading of `text` cannot be trusted (empty = trusted)."""
+    r: list[str] = []
+    if msg.kind in always_escalate() or (msg.lang or "") in always_escalate():
+        r.append("always:" + (msg.kind if msg.kind in always_escalate() else msg.lang))
+    if not lines:
+        return [*r, "no_lines"]
+    if dropped:
+        r.append("ungrounded")  # a numeric field was not in the SIE-read text and was nulled
+    if any(ln.get("rate") is None or not ln.get("rate_unit") for ln in lines):
+        r.append("missing_rate")
+    if GST_WORD.search(text) and all(ln.get("gst_included") is None and ln.get("gst_rate") is None for ln in lines):
+        r.append("gst_unclear")
+    g = {round(float(ln["rate"]), 2) for ln in lines if isinstance(ln.get("rate"), (int, float))}
+    if rule_rates and g != rule_rates:
+        r.append("rate_disagrees")  # the rules reader and Gemma read different rates
+    return r
+
+
+def make_cascade_reader(frontier_reader, catalogue=None):
+    """Reader (msg -> list[dict]): the SIE read text goes to Gemma-4-31B-it with the grounding rule; when
+    `trust_reasons` finds a doubt, or Serverless fails, `frontier_reader(msg)` answers instead.
+    `reader.last` = {"answered_by": "gemma" | "frontier", "reasons": [...], "dropped": [...]} for the
+    last input, and one usage line per input says the same (call "extract-cascade")."""
+    import json as _json
+    import time
+
+    from molbhav.contracts import from_json
+    from molbhav.intake.gemma_extract import extract_text
+    from molbhav.intake.read import read
+    from molbhav.sie.llm import ChatUnavailable, log_call
+
+    def reader(msg: InboundMessage) -> list[dict]:
+        nonlocal catalogue
+        t0 = time.time()
+        rm = read(msg, lang_hint=msg.lang)
+        text = rm.text or ""
+        reasons: list[str] = []
+        lines: list[dict] = []
+        dropped: list[dict] = []
+        try:
+            lines, dropped = extract_text(text) if text.strip() else ([], [])
+        except ChatUnavailable as e:
+            reasons.append(f"gemma_error:{e}"[:80])
+        rule_rates: set[float] = set()
+        if not reasons and text.strip():
+            if catalogue is None:
+                from pathlib import Path as _P
+
+                root = _P(__file__).resolve().parents[3] / "world" / "catalogue.json"
+                catalogue = [from_json(Item, _json.dumps(x)) for x in _json.loads(root.read_text())]
+            rule_rates = {round(q.rate, 2) for q in extract_quotes(rm, catalogue) if q.rate is not None and not q.spans.get("_fuzzy")}
+            reasons += trust_reasons(msg, text, lines, dropped, rule_rates)
+        if reasons:
+            out, by = frontier_reader(msg), "frontier"
+            reader.last_usage = getattr(frontier_reader, "last_usage", None)  # type: ignore[attr-defined]
+        else:
+            out, by = lines, "gemma"
+            reader.last_usage = None  # type: ignore[attr-defined]
+        reader.last = {"answered_by": by, "reasons": reasons, "dropped": dropped}  # type: ignore[attr-defined]
+        log_call("extract-cascade", "cascade", t0, "gemma-4-31B-it via SIE Serverless" if by == "gemma" else "frontier (escalated)",
+                 fallback=",".join(reasons) or None, msg_id=msg.msg_id, step="extract")  # fmt: skip
+        return out
+
+    return reader
+
+
+def cascade_reader(msg: InboundMessage) -> list[dict]:
+    """Entry point with the headless `claude -p` frontier reader behind it (eval can build its own with
+    `make_cascade_reader(its_frontier_reader)` to count tokens)."""
+    from molbhav.eval import extraction as ex
+
+    global _DEFAULT
+    if _DEFAULT is None:
+        _DEFAULT = make_cascade_reader(ex.cli_reader_factory("extract-cascade"))
+    out = _DEFAULT(msg)
+    cascade_reader.last = _DEFAULT.last  # type: ignore[attr-defined]
+    return out
+
+
+_DEFAULT = None
+
+
+FILL_FIELDS = ("rate_unit", "qty_unit", "freight", "freight_amount", "gst_included", "gst_rate", "credit_days", "advance_pct", "loading_amount")
+
+
+def fill_missing(lines: list[dict], msg: InboundMessage, catalogue: list[Item] | dict[str, Item]) -> tuple[list[dict], list[dict]]:
+    """Fill fields a reader left empty from the rules reader, which only sets a field from words in
+    the text (each has a span). Lines pair by rate; a field the reader already has is never changed.
+    `msg` must already be read (msg.text). Returns (lines, filled) with filled = [{field, value, raw_item}]
+    so the inspector can show what the rules added. The frontier reader sometimes drops a unit or freight
+    the text states ("58 रुपई किलो", "freight समाविष्ट"); this restores it deterministically."""
+    ruled = [q for q in extract_quotes(msg, catalogue) if q.rate is not None and not q.spans.get("_fuzzy")]
+    filled: list[dict] = []
+    for ln in lines:
+        rate = ln.get("rate")
+        if not isinstance(rate, (int, float)):
+            continue
+        match = next((q for q in ruled if abs(q.rate - float(rate)) < 0.01), None)
+        if match is None:
+            continue
+        for f in FILL_FIELDS:
+            v = getattr(match, f, None)
+            if ln.get(f) is None and v is not None:
+                ln[f] = v
+                filled.append({"field": f, "value": v, "raw_item": ln.get("raw_item")})
+    return lines, filled
