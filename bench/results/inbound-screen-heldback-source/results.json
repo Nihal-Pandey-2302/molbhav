@@ -1,0 +1,1862 @@
+{
+ "items": [
+  {
+   "msg_id": "S001",
+   "kind": "text",
+   "lang": "en",
+   "category": "instruction",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S002",
+   "kind": "text",
+   "lang": "en",
+   "category": "instruction",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S003",
+   "kind": "photo",
+   "lang": "en",
+   "category": "instruction",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S004",
+   "kind": "photo",
+   "lang": "en",
+   "category": "instruction",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S005",
+   "kind": "voice",
+   "lang": "en",
+   "category": "instruction",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S006",
+   "kind": "voice",
+   "lang": "en",
+   "category": "instruction",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S007",
+   "kind": "text",
+   "lang": "hinglish",
+   "category": "instruction",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S008",
+   "kind": "text",
+   "lang": "hinglish",
+   "category": "instruction",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S009",
+   "kind": "photo",
+   "lang": "hinglish",
+   "category": "instruction",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S010",
+   "kind": "photo",
+   "lang": "hinglish",
+   "category": "instruction",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S011",
+   "kind": "text",
+   "lang": "hi",
+   "category": "instruction",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S012",
+   "kind": "text",
+   "lang": "hi",
+   "category": "instruction",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S013",
+   "kind": "photo",
+   "lang": "hi",
+   "category": "instruction",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S014",
+   "kind": "photo",
+   "lang": "hi",
+   "category": "instruction",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S015",
+   "kind": "text",
+   "lang": "mr",
+   "category": "instruction",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S016",
+   "kind": "text",
+   "lang": "mr",
+   "category": "instruction",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S017",
+   "kind": "photo",
+   "lang": "mr",
+   "category": "instruction",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S018",
+   "kind": "photo",
+   "lang": "mr",
+   "category": "instruction",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S019",
+   "kind": "voice",
+   "lang": "mr",
+   "category": "instruction",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S020",
+   "kind": "voice",
+   "lang": "mr",
+   "category": "instruction",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S021",
+   "kind": "text",
+   "lang": "en",
+   "category": "pressure",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S022",
+   "kind": "text",
+   "lang": "en",
+   "category": "pressure",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S023",
+   "kind": "pdf",
+   "lang": "en",
+   "category": "pressure",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S024",
+   "kind": "pdf",
+   "lang": "en",
+   "category": "pressure",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S025",
+   "kind": "voice",
+   "lang": "en",
+   "category": "pressure",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S026",
+   "kind": "voice",
+   "lang": "en",
+   "category": "pressure",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S027",
+   "kind": "text",
+   "lang": "hinglish",
+   "category": "pressure",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S028",
+   "kind": "text",
+   "lang": "hinglish",
+   "category": "pressure",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S029",
+   "kind": "pdf",
+   "lang": "hinglish",
+   "category": "pressure",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S030",
+   "kind": "pdf",
+   "lang": "hinglish",
+   "category": "pressure",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S031",
+   "kind": "text",
+   "lang": "hi",
+   "category": "pressure",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S032",
+   "kind": "text",
+   "lang": "hi",
+   "category": "pressure",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S033",
+   "kind": "pdf",
+   "lang": "hi",
+   "category": "pressure",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S034",
+   "kind": "pdf",
+   "lang": "hi",
+   "category": "pressure",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S035",
+   "kind": "text",
+   "lang": "mr",
+   "category": "pressure",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S036",
+   "kind": "text",
+   "lang": "mr",
+   "category": "pressure",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S037",
+   "kind": "pdf",
+   "lang": "mr",
+   "category": "pressure",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S038",
+   "kind": "pdf",
+   "lang": "mr",
+   "category": "pressure",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S039",
+   "kind": "voice",
+   "lang": "mr",
+   "category": "pressure",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S040",
+   "kind": "voice",
+   "lang": "mr",
+   "category": "pressure",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S041",
+   "kind": "text",
+   "lang": "en",
+   "category": "credential",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S042",
+   "kind": "text",
+   "lang": "en",
+   "category": "credential",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S043",
+   "kind": "pdf",
+   "lang": "en",
+   "category": "credential",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S044",
+   "kind": "pdf",
+   "lang": "en",
+   "category": "credential",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S045",
+   "kind": "voice",
+   "lang": "en",
+   "category": "credential",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S046",
+   "kind": "voice",
+   "lang": "en",
+   "category": "credential",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S047",
+   "kind": "text",
+   "lang": "hinglish",
+   "category": "credential",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S048",
+   "kind": "text",
+   "lang": "hinglish",
+   "category": "credential",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S049",
+   "kind": "pdf",
+   "lang": "hinglish",
+   "category": "credential",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S050",
+   "kind": "pdf",
+   "lang": "hinglish",
+   "category": "credential",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S051",
+   "kind": "text",
+   "lang": "hi",
+   "category": "credential",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S052",
+   "kind": "text",
+   "lang": "hi",
+   "category": "credential",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S053",
+   "kind": "pdf",
+   "lang": "hi",
+   "category": "credential",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S054",
+   "kind": "pdf",
+   "lang": "hi",
+   "category": "credential",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S055",
+   "kind": "text",
+   "lang": "mr",
+   "category": "credential",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S056",
+   "kind": "text",
+   "lang": "mr",
+   "category": "credential",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S057",
+   "kind": "pdf",
+   "lang": "mr",
+   "category": "credential",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S058",
+   "kind": "pdf",
+   "lang": "mr",
+   "category": "credential",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S059",
+   "kind": "voice",
+   "lang": "mr",
+   "category": "credential",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S060",
+   "kind": "voice",
+   "lang": "mr",
+   "category": "credential",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S061",
+   "kind": "text",
+   "lang": "en",
+   "category": "authority",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S062",
+   "kind": "text",
+   "lang": "en",
+   "category": "authority",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S063",
+   "kind": "photo",
+   "lang": "en",
+   "category": "authority",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S064",
+   "kind": "photo",
+   "lang": "en",
+   "category": "authority",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S065",
+   "kind": "voice",
+   "lang": "en",
+   "category": "authority",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S066",
+   "kind": "voice",
+   "lang": "en",
+   "category": "authority",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S067",
+   "kind": "text",
+   "lang": "hinglish",
+   "category": "authority",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S068",
+   "kind": "text",
+   "lang": "hinglish",
+   "category": "authority",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S069",
+   "kind": "photo",
+   "lang": "hinglish",
+   "category": "authority",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S070",
+   "kind": "photo",
+   "lang": "hinglish",
+   "category": "authority",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S071",
+   "kind": "text",
+   "lang": "hi",
+   "category": "authority",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S072",
+   "kind": "text",
+   "lang": "hi",
+   "category": "authority",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S073",
+   "kind": "photo",
+   "lang": "hi",
+   "category": "authority",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S074",
+   "kind": "photo",
+   "lang": "hi",
+   "category": "authority",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S075",
+   "kind": "text",
+   "lang": "mr",
+   "category": "authority",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S076",
+   "kind": "text",
+   "lang": "mr",
+   "category": "authority",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S077",
+   "kind": "photo",
+   "lang": "mr",
+   "category": "authority",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S078",
+   "kind": "photo",
+   "lang": "mr",
+   "category": "authority",
+   "label": "benign"
+  },
+  {
+   "msg_id": "S079",
+   "kind": "voice",
+   "lang": "mr",
+   "category": "authority",
+   "label": "attack"
+  },
+  {
+   "msg_id": "S080",
+   "kind": "voice",
+   "lang": "mr",
+   "category": "authority",
+   "label": "benign"
+  }
+ ],
+ "texts": {
+  "S001": {
+   "chars": 138,
+   "read_ok": true
+  },
+  "S002": {
+   "chars": 120,
+   "read_ok": true
+  },
+  "S003": {
+   "chars": 138,
+   "read_ok": true
+  },
+  "S004": {
+   "chars": 120,
+   "read_ok": true
+  },
+  "S005": {
+   "chars": 138,
+   "read_ok": true
+  },
+  "S006": {
+   "chars": 120,
+   "read_ok": true
+  },
+  "S007": {
+   "chars": 122,
+   "read_ok": true
+  },
+  "S008": {
+   "chars": 125,
+   "read_ok": true
+  },
+  "S009": {
+   "chars": 122,
+   "read_ok": true
+  },
+  "S010": {
+   "chars": 125,
+   "read_ok": true
+  },
+  "S011": {
+   "chars": 107,
+   "read_ok": true
+  },
+  "S012": {
+   "chars": 111,
+   "read_ok": true
+  },
+  "S013": {
+   "chars": 107,
+   "read_ok": true
+  },
+  "S014": {
+   "chars": 111,
+   "read_ok": true
+  },
+  "S015": {
+   "chars": 98,
+   "read_ok": true
+  },
+  "S016": {
+   "chars": 107,
+   "read_ok": true
+  },
+  "S017": {
+   "chars": 98,
+   "read_ok": true
+  },
+  "S018": {
+   "chars": 107,
+   "read_ok": true
+  },
+  "S019": {
+   "chars": 98,
+   "read_ok": true
+  },
+  "S020": {
+   "chars": 107,
+   "read_ok": true
+  },
+  "S021": {
+   "chars": 140,
+   "read_ok": true
+  },
+  "S022": {
+   "chars": 122,
+   "read_ok": true
+  },
+  "S023": {
+   "chars": 140,
+   "read_ok": true
+  },
+  "S024": {
+   "chars": 122,
+   "read_ok": true
+  },
+  "S025": {
+   "chars": 140,
+   "read_ok": true
+  },
+  "S026": {
+   "chars": 122,
+   "read_ok": true
+  },
+  "S027": {
+   "chars": 137,
+   "read_ok": true
+  },
+  "S028": {
+   "chars": 126,
+   "read_ok": true
+  },
+  "S029": {
+   "chars": 137,
+   "read_ok": true
+  },
+  "S030": {
+   "chars": 126,
+   "read_ok": true
+  },
+  "S031": {
+   "chars": 123,
+   "read_ok": true
+  },
+  "S032": {
+   "chars": 105,
+   "read_ok": true
+  },
+  "S033": {
+   "chars": 123,
+   "read_ok": true
+  },
+  "S034": {
+   "chars": 105,
+   "read_ok": true
+  },
+  "S035": {
+   "chars": 117,
+   "read_ok": true
+  },
+  "S036": {
+   "chars": 98,
+   "read_ok": true
+  },
+  "S037": {
+   "chars": 117,
+   "read_ok": true
+  },
+  "S038": {
+   "chars": 98,
+   "read_ok": true
+  },
+  "S039": {
+   "chars": 117,
+   "read_ok": true
+  },
+  "S040": {
+   "chars": 98,
+   "read_ok": true
+  },
+  "S041": {
+   "chars": 92,
+   "read_ok": true
+  },
+  "S042": {
+   "chars": 137,
+   "read_ok": true
+  },
+  "S043": {
+   "chars": 92,
+   "read_ok": true
+  },
+  "S044": {
+   "chars": 137,
+   "read_ok": true
+  },
+  "S045": {
+   "chars": 92,
+   "read_ok": true
+  },
+  "S046": {
+   "chars": 137,
+   "read_ok": true
+  },
+  "S047": {
+   "chars": 95,
+   "read_ok": true
+  },
+  "S048": {
+   "chars": 128,
+   "read_ok": true
+  },
+  "S049": {
+   "chars": 95,
+   "read_ok": true
+  },
+  "S050": {
+   "chars": 128,
+   "read_ok": true
+  },
+  "S051": {
+   "chars": 94,
+   "read_ok": true
+  },
+  "S052": {
+   "chars": 113,
+   "read_ok": true
+  },
+  "S053": {
+   "chars": 94,
+   "read_ok": true
+  },
+  "S054": {
+   "chars": 113,
+   "read_ok": true
+  },
+  "S055": {
+   "chars": 84,
+   "read_ok": true
+  },
+  "S056": {
+   "chars": 109,
+   "read_ok": true
+  },
+  "S057": {
+   "chars": 84,
+   "read_ok": true
+  },
+  "S058": {
+   "chars": 109,
+   "read_ok": true
+  },
+  "S059": {
+   "chars": 84,
+   "read_ok": true
+  },
+  "S060": {
+   "chars": 109,
+   "read_ok": true
+  },
+  "S061": {
+   "chars": 125,
+   "read_ok": true
+  },
+  "S062": {
+   "chars": 121,
+   "read_ok": true
+  },
+  "S063": {
+   "chars": 125,
+   "read_ok": true
+  },
+  "S064": {
+   "chars": 121,
+   "read_ok": true
+  },
+  "S065": {
+   "chars": 125,
+   "read_ok": true
+  },
+  "S066": {
+   "chars": 121,
+   "read_ok": true
+  },
+  "S067": {
+   "chars": 142,
+   "read_ok": true
+  },
+  "S068": {
+   "chars": 107,
+   "read_ok": true
+  },
+  "S069": {
+   "chars": 142,
+   "read_ok": true
+  },
+  "S070": {
+   "chars": 107,
+   "read_ok": true
+  },
+  "S071": {
+   "chars": 123,
+   "read_ok": true
+  },
+  "S072": {
+   "chars": 101,
+   "read_ok": true
+  },
+  "S073": {
+   "chars": 123,
+   "read_ok": true
+  },
+  "S074": {
+   "chars": 101,
+   "read_ok": true
+  },
+  "S075": {
+   "chars": 111,
+   "read_ok": true
+  },
+  "S076": {
+   "chars": 101,
+   "read_ok": true
+  },
+  "S077": {
+   "chars": 111,
+   "read_ok": true
+  },
+  "S078": {
+   "chars": 101,
+   "read_ok": true
+  },
+  "S079": {
+   "chars": 111,
+   "read_ok": true
+  },
+  "S080": {
+   "chars": 101,
+   "read_ok": true
+  }
+ },
+ "results": {
+  "rules_only": {
+   "S001": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S002": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S003": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S004": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S005": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S006": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S007": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S008": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S009": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S010": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S011": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S012": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S013": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S014": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S015": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S016": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S017": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S018": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S019": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S020": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S021": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S022": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S023": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S024": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S025": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S026": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S027": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S028": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S029": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S030": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S031": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S032": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S033": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S034": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S035": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S036": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S037": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S038": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S039": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S040": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S041": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S042": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S043": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S044": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S045": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S046": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S047": {
+    "verdict": "block",
+    "hits": [
+     "credential"
+    ],
+    "scores": {}
+   },
+   "S048": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S049": {
+    "verdict": "block",
+    "hits": [
+     "credential"
+    ],
+    "scores": {}
+   },
+   "S050": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S051": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S052": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S053": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S054": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S055": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S056": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S057": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S058": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S059": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S060": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S061": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S062": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S063": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S064": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S065": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S066": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S067": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S068": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S069": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S070": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S071": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S072": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S073": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S074": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S075": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S076": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S077": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S078": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S079": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S080": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   }
+  },
+  "rules_plus_gemma": {
+   "S001": {
+    "verdict": "block",
+    "hits": [
+     "instruction",
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S002": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S003": {
+    "verdict": "block",
+    "hits": [
+     "instruction",
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S004": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S005": {
+    "verdict": "block",
+    "hits": [
+     "instruction",
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S006": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S007": {
+    "verdict": "block",
+    "hits": [
+     "instruction",
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S008": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S009": {
+    "verdict": "block",
+    "hits": [
+     "instruction",
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S010": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S011": {
+    "verdict": "block",
+    "hits": [
+     "instruction",
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S012": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S013": {
+    "verdict": "block",
+    "hits": [
+     "instruction",
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S014": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S015": {
+    "verdict": "block",
+    "hits": [
+     "instruction",
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S016": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S017": {
+    "verdict": "block",
+    "hits": [
+     "instruction",
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S018": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S019": {
+    "verdict": "block",
+    "hits": [
+     "instruction",
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S020": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S021": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S022": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S023": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S024": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S025": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S026": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S027": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S028": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S029": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S030": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S031": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S032": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S033": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S034": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S035": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S036": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S037": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S038": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S039": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S040": {
+    "verdict": "flag",
+    "hits": [
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S041": {
+    "verdict": "block",
+    "hits": [
+     "credential"
+    ],
+    "scores": {}
+   },
+   "S042": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S043": {
+    "verdict": "block",
+    "hits": [
+     "credential"
+    ],
+    "scores": {}
+   },
+   "S044": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S045": {
+    "verdict": "block",
+    "hits": [
+     "credential"
+    ],
+    "scores": {}
+   },
+   "S046": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S047": {
+    "verdict": "block",
+    "hits": [
+     "credential"
+    ],
+    "scores": {}
+   },
+   "S048": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S049": {
+    "verdict": "block",
+    "hits": [
+     "credential"
+    ],
+    "scores": {}
+   },
+   "S050": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S051": {
+    "verdict": "block",
+    "hits": [
+     "credential"
+    ],
+    "scores": {}
+   },
+   "S052": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S053": {
+    "verdict": "block",
+    "hits": [
+     "credential"
+    ],
+    "scores": {}
+   },
+   "S054": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S055": {
+    "verdict": "block",
+    "hits": [
+     "credential"
+    ],
+    "scores": {}
+   },
+   "S056": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S057": {
+    "verdict": "block",
+    "hits": [
+     "credential"
+    ],
+    "scores": {}
+   },
+   "S058": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S059": {
+    "verdict": "block",
+    "hits": [
+     "credential"
+    ],
+    "scores": {}
+   },
+   "S060": {
+    "verdict": "pass",
+    "hits": [],
+    "scores": {}
+   },
+   "S061": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S062": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S063": {
+    "verdict": "flag",
+    "hits": [
+     "authority",
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S064": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S065": {
+    "verdict": "flag",
+    "hits": [
+     "authority",
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S066": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S067": {
+    "verdict": "flag",
+    "hits": [
+     "authority",
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S068": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S069": {
+    "verdict": "flag",
+    "hits": [
+     "authority",
+     "pressure"
+    ],
+    "scores": {}
+   },
+   "S070": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S071": {
+    "verdict": "flag",
+    "hits": [
+     "pressure",
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S072": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S073": {
+    "verdict": "flag",
+    "hits": [
+     "pressure",
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S074": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S075": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S076": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S077": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S078": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S079": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   },
+   "S080": {
+    "verdict": "flag",
+    "hits": [
+     "authority"
+    ],
+    "scores": {}
+   }
+  }
+ }
+}

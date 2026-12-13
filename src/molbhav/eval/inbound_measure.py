@@ -205,7 +205,8 @@ def run_source_text(out: Path | None = None, data: Path | None = None) -> Path:
     return out / "SUMMARY.md"
 
 
-def run_variants(data: Path = HELDBACK, out: Path | None = None, source_text: bool = False) -> Path:
+def run_variants(data: Path = HELDBACK, out: Path | None = None, source_text: bool = False,
+                 local_model: bool = True) -> Path:
     """The screen variants on one labelled set, through the media-read path.
 
     Reads: MOLBHAV_SIE_MODE=live, i.e. the path a live session takes (Whisper, docling and photo OCR on
@@ -230,7 +231,8 @@ def run_variants(data: Path = HELDBACK, out: Path | None = None, source_text: bo
         os.environ["MOLBHAV_SCREEN_MODEL"] = "serverless-chat"
         results["rules_plus_gemma"] = screen_all(items, texts, use_model=True)
         os.environ.pop("MOLBHAV_SCREEN_MODEL")
-        results["rules_plus_gliclass"] = screen_all(items, texts, use_model=True)
+        if local_model:
+            results["rules_plus_gliclass"] = screen_all(items, texts, use_model=True)
     finally:
         if prev is not None:
             os.environ["MOLBHAV_SCREEN_MODEL"] = prev
