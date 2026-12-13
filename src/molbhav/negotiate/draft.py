@@ -181,6 +181,10 @@ class HybridDrafter:
                 greeting, closing = self._wording(purpose, lang, facts)
                 if has_number(greeting) or has_number(closing):
                     raise ValueError("model wording contains a digit or number word")
+            from molbhav.negotiate.human import script_ok
+
+            if not (script_ok(greeting, lang) and script_ok(closing, lang)):
+                greeting = closing = ""  # one script per message: the model's words are dropped, the template's stand
             self.templated += 1
             return compose(purpose, lang, facts, greeting, closing)
         r = render(purpose, lang, facts)

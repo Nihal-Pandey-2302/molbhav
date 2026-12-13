@@ -246,7 +246,8 @@ def test_within_target_still_gets_one_try_below_their_price_then_accepts():
     st, svc = _setup()
     st, d1, _outs = reply(st, svc, line=ql(rate=50000.0))  # landed 59,000 < target 66,000
     assert d1.action == "counter" and "open_below_quote" in d1.rules
-    assert st.threads["r-s1"].offer.landed == round(st.threads["r-s1"].landed.total * 0.96, 2)
+    want = st.threads["r-s1"].landed.total * 0.96  # rounded down to the human step (Rs 100 a tonne, GST 18%)
+    assert want - 118 <= st.threads["r-s1"].offer.landed <= want and st.threads["r-s1"].offer.rate % 100 == 0
     st, d2, _ = reply(st, svc, line=ql(rate=50000.0, n=2))  # they hold their price
     assert d2.action == "accept_pending_approval" and st.done
 
@@ -296,7 +297,7 @@ def test_a_line_naming_another_thing_is_no_quote_when_the_setting_is_on():
 def test_our_counter_states_its_own_basis_and_a_quote_line_is_not_dropped():
     st, svc = _setup()
     st, d, outs = reply(st, svc, line=ql(rate=64000.0, gst_included=False, freight="included"))
-    assert d.action == "counter" and "plus GST" in outs[0].text and "freight included" in outs[0].text
+    assert d.action == "counter" and "GST alag" in outs[0].text and "freight included" in outs[0].text
     st.settings = {"drop_unmatched_lines": True}
     odd = ql(n=2, raw_item="UltraTech PPC bag", sku=None, rate=62000.0)
     st, _d2, _ = reply(st, svc, text="rate 62000 per tonne", line=odd, intent="quote")

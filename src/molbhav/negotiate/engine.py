@@ -890,15 +890,33 @@ def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
         return state, _record(state, th, Decision(th.thread_id, "hold", "cannot invert price",
                               ["unknown_field"], ql)), []
     unit = th.quote.rate_unit
-    if (state.settings or {}).get("whole_rupees"):
+    step_note = ""
+    raw_rate = rate
+    if (state.settings or {}).get("human_step", True):
+        from molbhav.negotiate.human import round_down
+
+        r2, st = round_down(rate, unit)
+        if st and 0 < r2 < th.quote.rate:  # FA30: a person says 52,400 a tonne; down, so no limit can be passed
+            rate = r2
+            offer_landed = round(landed_cost(replace(th.quote, rate=rate), w.buyer, item, state.today,
+                                             allow_actual_freight=th.lower_bound).total, 2)
+            step_note = f"; rounded down to the {st:g} step ({raw_rate:,.2f} -> {rate:,.2f})"
+    if not step_note and (state.settings or {}).get("whole_rupees"):
         rate = float(math.floor(rate))  # our own offers are whole rupees, rounded in the buyer's favour
     th.counters += 1
     th.status = "countered"
     th.theirs_at_offer = total
     th.offer = Offer(rate, unit, offer_landed, th.counters)
-    basis = _basis_words(th.quote)  # our figure is on their terms: say so, so the two are comparable
+    from molbhav.negotiate import human
+
+    basis = human.basis_text(th.quote, th.lang)  # our figure is on their terms: say so, so the two are comparable
+    req = state.requirement
+    qt = human.qty_text(req.qty, req.unit, th.lang)
+    dt = human.date_text(req.need_by, th.lang) if req.need_by else None
     facts = {"item": item.name,
-             "offer_text": _fmt_rate(rate, unit) + (f", {basis}" if basis else ""), "offer_value": rate,
+             "offer_text": human.rate_text(rate, unit, th.lang) + (f", {basis}" if basis else ""), "offer_value": rate,
+             "terms_text": human.terms_line(qt, dt, th.lang), "terms_qty": qt, "terms_qty_value": req.qty,
+             "terms_date": dt, "terms_date_iso": req.need_by, "register": human.register(th.quote_text),
              "offer_record": f"limit:{item.sku}",
              "their_text": _fmt_rate(th.quote.rate, th.quote.rate_unit),
              "their_value": th.quote.rate, "their_record": th.quote.quote_line_id}
@@ -916,7 +934,8 @@ def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
                 th.cited.append(best.quote.rate)
                 th.cited.append(conv)
                 facts.update(competitor_text=(_citable_quote(best) if same else
-                                              _fmt_rate(conv, th.quote.rate_unit) + (f", {basis_c}" if basis_c else "")),
+                                              human.rate_text(conv, th.quote.rate_unit, th.lang)
+                                              + (f", {human.basis_text(best.quote, th.lang)}" if basis_c else "")),
                              competitor_value=conv, competitor_record=best.quote.quote_line_id)
     f = LADDER[min(k, len(LADDER) - 1)]
     gap = limits.walk_away - limits.target
@@ -935,7 +954,8 @@ def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
                       f"landed offer {offer_landed:,.2f} against their {total:,.2f}")
     elif offer_landed != _ladder(limits, k) and not (memory_note and shift):
         rule, calc = "open below their quote", f"4% under their landed {total:,.2f} = {offer_landed:,.2f}"
-    cap = f"; their rate {_fmt_rate(th.quote.rate, th.quote.rate_unit)} -> ours {_fmt_rate(rate, unit)} on their terms"
+    cap = (f"; their rate {_fmt_rate(th.quote.rate, th.quote.rate_unit)} -> ours {_fmt_rate(rate, unit)} on their terms"
+           + step_note)
     _why(state, th, svc, limits, "counter", rule,
          f"landed {total:,.2f} (theirs) -> {offer_landed:,.2f} (ours): {calc}{cap}",
          our_landed=offer_landed, our_rate=_fmt_rate(rate, unit))

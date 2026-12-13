@@ -138,6 +138,13 @@ COUNTER = {
     "hi": "{item} के लिए हमारा ऑफर {offer} है।",
     "mr": "{item} साठी आमचा प्रस्ताव {offer} आहे.",
 }
+COUNTER_TERMS = {  # one terms line: rate and basis, quantity, date
+    "en": "For {item}, our offer is {offer}, for {terms}.",
+    "hinglish": "{item} ke liye hamara offer {offer} hai, {terms}.",
+    "hi": "{item} के लिए हमारा ऑफर {offer} है, {terms}।",
+    "mr": "{item} साठी आमचा प्रस्ताव {offer} आहे, {terms}.",
+}
+CLOSING_SHORT = {"en": "Can you do this?", "hinglish": "Ho jayega?", "hi": "क्या हो पाएगा?", "mr": "होईल का?"}
 COMPETITOR = {
     "en": "Another supplier has quoted {comp}.",
     "hinglish": "Ek aur supplier ne {comp} quote kiya hai.",
@@ -188,14 +195,20 @@ def compose(purpose: str, lang: str, facts: dict, greeting: str = "",
     if purpose == "counter":
         # their own quote is deliberately not repeated: a restated number is a claim about them
         # that adds nothing (and simple readers take it for our offer)
-        body = COUNTER[lg].format(item=item, offer=facts["offer_text"])
+        if facts.get("terms_text"):
+            body = COUNTER_TERMS[lg].format(item=item, offer=facts["offer_text"], terms=facts["terms_text"])
+            claims.append(Claim(facts["terms_qty"], "quantity", facts.get("terms_qty_value")))
+            if facts.get("terms_date"):
+                claims.append(Claim(facts["terms_date"], "date", facts.get("terms_date_iso")))
+        else:
+            body = COUNTER[lg].format(item=item, offer=facts["offer_text"])
         claims.append(Claim(facts["offer_text"], "own_offer", facts["offer_value"],
                             facts.get("offer_record")))
         if "competitor_text" in facts:
             body += " " + COMPETITOR[lg].format(comp=facts["competitor_text"])
             claims.append(Claim(facts["competitor_text"], "competing_price",
                                 facts["competitor_value"], facts["competitor_record"]))
-        tail = (closing or CLOSING[lg]).strip()
+        tail = (closing or (CLOSING_SHORT if facts.get("register") == "short" else CLOSING)[lg]).strip()
     elif purpose == "accept":
         body = ACCEPT[lg].format(item=item, offer=facts["offer_text"])
         claims.append(Claim(facts["offer_text"], "own_offer", facts["offer_value"],

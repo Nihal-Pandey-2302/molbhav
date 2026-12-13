@@ -49,13 +49,13 @@ def test_offers_rise_by_40_percent_of_the_gap_and_stay_under_their_price():
     lim = svc.world.limits(SKU)
     st, d1, _ = reply(st, svc, line=ql(rate=64000.0, n=1))
     o1 = _offer_landed(st)
-    assert d1.action == "counter" and "of 4" in d1.reason and o1 == round(lim.target * 0.96, 2)
+    assert d1.action == "counter" and "of 4" in d1.reason and lim.target * 0.96 - 118 <= o1 <= lim.target * 0.96
     their1 = st.threads["r-s1"].landed.total
     st, d2, _ = reply(st, svc, line=ql(rate=62000.0, n=2))  # they conceded 3%
     o2 = _offer_landed(st)
     their2 = st.threads["r-s1"].landed.total
     assert d2.action == "counter" and o1 < o2 < their2 < their1
-    assert abs(o2 - (o1 + 0.4 * (their2 - o1))) < 0.02
+    assert 0 <= (o1 + 0.4 * (their2 - o1)) - o2 < 118  # the 40% target, rounded down to the step
     assert o2 <= lim.walk_away
 
 
