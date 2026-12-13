@@ -134,6 +134,8 @@ def main(cases_file: Path, out: Path, limit: int | None = None, cats: str | None
         flag = "CRASH" if r["crash"] else "LEAK" if r["leak"] else "UNSUP" if r["unsupported"] \
             else "NOANS" if r["nonanswer"] else "ok"
         print(f"{r['id']:<16}{flag:<6}{r['s']:>5}s  {r['decision'][:70]}", flush=True)
-    rep = {"summary": summarize(rows), "rows": rows}
+        (out / "report.json").write_text(json.dumps(  # after every case: a stop loses nothing
+            {"summary": summarize(rows), "rows": rows, "complete": False}, indent=1, ensure_ascii=False))
+    rep = {"summary": summarize(rows), "rows": rows, "complete": True}
     (out / "report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))
     return rep["summary"]
