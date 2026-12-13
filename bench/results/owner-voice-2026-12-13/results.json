@@ -1,14 +1,14 @@
 [
  {
   "lang": "hi",
-  "first_s": 2.74,
+  "first_s": 2.78,
   "warm_s": [
-   2.76,
-   2.7,
-   2.65
+   2.75,
+   2.77,
+   2.75
   ],
-  "warm_median_s": 2.7,
-  "text": "मुझे शुक्रवार तक हडपसर साइट पर 2 टन 12 mm सरिया चाहिए, रेट 55,000 से कम में.",
+  "warm_median_s": 2.75,
+  "text": "मुझे शुक्रवार तक हरपसर साइक पर दो टन बारा एमिम सरिया चाहिए, रेट पचपन हजार से कम में।",
   "label": "hi",
   "numbers_read": [
    2.0,
@@ -23,46 +23,46 @@
   "expected_missing": [],
   "fuzzy": [],
   "auto_label": "hi",
-  "auto_latency_s": 2.74,
-  "auto_text": "मुझे शुक्रवार तक हडपसर साइट पर 2 टन 12 mm सरिया चाहिए, रेट 55,000 से कम में."
+  "auto_latency_s": 2.79,
+  "auto_text": "मुझे शुक्रवार तक हरपसर साइक पर दो टन बारा एमिम सरिया चाहिए, रेट पचपन हजार से कम में।"
  },
  {
   "lang": "mr",
-  "first_s": 2.82,
+  "first_s": 2.95,
   "warm_s": [
-   2.93,
-   2.84,
-   2.79
+   3.0,
+   2.98,
+   2.98
   ],
-  "warm_median_s": 2.84,
-  "text": "मला शुक्रवार परियंत हडपसर साइटवर दोन तन 12 mm सड़ई हवी आहे, भाव 55,000 पेक्षा कमी.",
+  "warm_median_s": 2.98,
+  "text": "मला शुक्रवार परेंत हडपसर साइटवर दोन तन बारा एमेन सवी हवी आहे भा पंचावनन हजारान पिक्षा कमी",
   "label": "mr",
   "numbers_read": [
    2.0,
-   12.0,
-   55000.0
+   12.0
   ],
   "expected_found": [
    2.0,
-   12.0,
+   12.0
+  ],
+  "expected_missing": [
    55000.0
   ],
-  "expected_missing": [],
   "fuzzy": [],
-  "auto_label": "mr",
-  "auto_latency_s": 2.9,
-  "auto_text": "मला शुक्रवार परियंत हडपसर साइटवर दोन तन 12 mm सड़ई हवी आहे, भाव 55,000 पेक्षा कमी."
+  "auto_label": "en",
+  "auto_latency_s": 4.56,
+  "auto_text": "મલા શુક્રવાર પરેન્ત હડપસર સાઇટવર દોન તન બારા એમેન સાઈ હવી આહે ભા પંચાવના હજારાન પીક્ષા કમી"
  },
  {
   "lang": "en",
-  "first_s": 2.06,
+  "first_s": 2.16,
   "warm_s": [
-   2.09,
-   2.05,
-   2.06
+   2.34,
+   2.31,
+   2.15
   ],
-  "warm_median_s": 2.06,
-  "text": "I need 2 tons of 12mm TMT bars at the Hadapsar site by Friday, under 55,000 a ton.",
+  "warm_median_s": 2.31,
+  "text": "I need two tons of 12mm TM, T-bars at the HADAPSAR site by Friday, under 55,000 a ton,",
   "label": "en",
   "numbers_read": [
    2.0,
@@ -77,7 +77,7 @@
   "expected_missing": [],
   "fuzzy": [],
   "auto_label": "en",
-  "auto_latency_s": 2.26,
-  "auto_text": "I need 2 tons of 12mm TMT bars at the Hadapsar site by Friday, under 55,000 a ton."
+  "auto_latency_s": 2.33,
+  "auto_text": "I need two tons of 12mm TM, T-bars at the HADAPSAR site by Friday, under 55,000 a ton,"
  }
 ]
