@@ -363,7 +363,9 @@ def _fa36_heldback(a) -> int:
     from molbhav.eval import fa36_heldback
 
     print(
-        fa36_heldback.build(a.set) if a.action == "build" else fa36_heldback.run(Path(a.out), a.set)
+        fa36_heldback.build(a.set)
+        if a.action == "build"
+        else fa36_heldback.run(Path(a.out), a.set, a.engine)
     )
     return 0
 
@@ -577,6 +579,7 @@ def register(sub) -> None:
     fh.add_argument("action", choices=["build", "run"])
     fh.add_argument("--out", default="")
     fh.add_argument("--set", choices=["1", "2", "3"], default="1")
+    fh.add_argument("--engine", choices=["stub", "live"], default="stub")
     fh.set_defaults(func=_fa36_heldback)
     oh = s.add_parser("owner-heldback", help="owner New-request inputs, held-back set of 30")
     oh.add_argument("--out", required=True)
