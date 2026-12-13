@@ -370,9 +370,9 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         ("purchases", "/console?guide=0", "show('pur')"),
         ("settings", "/console?guide=0", "show('set')"),
         # FH40: the limits popover on a live run, with the session's limits and a hard stop 10 minutes out
-        ("neg-limits", neg + live_run, "show('neg');setTimeout(async()=>{const d=await api('/api/console/limits');"
-         "SESSION.limits=d.limits;SESSION.hard_stop_at=new Date(Date.now()+6e5).toISOString();"
-         "$('#limitsbtn').style.display='';$('#limitsbtn').click()},2500)"),
+        ("neg-limits", neg + live_run, ("show('neg');setTimeout(async()=>{const d=await api('/api/console/limits');"
+                                        "SESSION.limits=d.limits;SESSION.hard_stop_at=new Date(Date.now()+6e5).toISOString();"
+                                        "$('#limitsbtn').style.display='';$('#limitsbtn').click()},2500)")),
         # FH41 card, filled from a real scorer summary (hold-out 1, band off: one breach, one unsupported claim) and broken
         *([("settings-never-filled", "/console?guide=0", NEVER_SET.format(json.dumps(_never_sample())))]
           if _never_sample() else []),

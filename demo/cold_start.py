@@ -51,7 +51,7 @@ def fresh(c) -> None:
     for (o,) in c.execute("select out_id from outbound").fetchall():
         if o not in outs:
             c.execute("delete from outbound where out_id=?", (o,))
-    c.execute("delete from messages where direction='out' and msg_id not in (%s)" % ",".join("?" * len(outs)), tuple(outs))
+    c.execute(f"delete from messages where direction='out' and msg_id not in ({','.join('?' * len(outs))})", tuple(outs))
     for t in ("quote_lines", "decisions", "approvals", "owner_questions", "owner_actions", "human_inbound", "audit"):
         c.execute(f"delete from {t}")
     c.execute("update threads set status='enquired'")
