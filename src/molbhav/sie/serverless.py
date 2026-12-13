@@ -27,6 +27,7 @@ SAME: dict[str, str] = {
     "docling": "docling",
     "fastino/gliner2-large-v1": "fastino/gliner2-large-v1",
     "BAAI/bge-m3": "BAAI/bge-m3",
+    "Qwen/Qwen3Guard-Gen-4B": "Qwen/Qwen3Guard-Gen-4B",  # chat guard; not in the local catalogue
 }
 # local model id -> a different model: the local one is not on Serverless. Unscored, so routed only
 # with SIE_SERVERLESS_SUBSTITUTES=on (eval measures them first).
@@ -37,10 +38,26 @@ SUBSTITUTE: dict[str, str] = {
 ROUTE: dict[str, str] = {**SAME, **SUBSTITUTE}  # everything the probe tries
 
 
+SUBSTITUTE_ALIAS = {
+    "ocr": "PaddlePaddle/PaddleOCR-VL-1.5:transformers",  # LightOnOCR-3-4B read more numbers on dev slips
+    "rerank": "BAAI/bge-reranker-v2-m3",  # Qwen3-Reranker-0.6B matched worse (79% top-1, 21% ask vs 87%, 13%)
+}
+
+
 def route() -> dict[str, str]:
-    """What the client routes now: identical models always, substitutes only when switched on."""
-    on = os.environ.get("SIE_SERVERLESS_SUBSTITUTES", "off") == "on"
-    return {**SAME, **(SUBSTITUTE if on else {})}
+    """What the client routes now: identical models always; a substitute only if named in
+    SIE_SERVERLESS_SUBSTITUTES (comma list of `ocr`, `rerank`, or a local model id; `on` = all)."""
+    want = {
+        x.strip() for x in os.environ.get("SIE_SERVERLESS_SUBSTITUTES", "").split(",") if x.strip()
+    }
+    chosen = {
+        SUBSTITUTE_ALIAS.get(w, w): SUBSTITUTE[SUBSTITUTE_ALIAS.get(w, w)]
+        for w in want
+        if SUBSTITUTE_ALIAS.get(w, w) in SUBSTITUTE
+    }
+    if "on" in want:
+        chosen = dict(SUBSTITUTE)
+    return {**SAME, **chosen}
 
 
 # local models with no Serverless equivalent that keeps the measured behaviour; they stay local
@@ -63,12 +80,31 @@ def usd(credits: int | None) -> float | None:
     )
 
 
-def budget_ok() -> bool:
-    """False once Serverless spend reached the stop (CLAUDE.md rule 9: $15)."""
+def stop_usd() -> float:
+    """The Serverless stop: SIE_STOP_USD if set (the coordinator lowered it to $10 on the $20 starter
+    credit), else the ledger's default ($15, CLAUDE.md rule 9)."""
     try:
         from molbhav.eval import spend
 
-        return not spend.sie_stop_reached()
+        default = spend.SIE_STOP_USD
+    except ImportError:
+        default = 15.0
+    return float(os.environ.get("SIE_STOP_USD", default))
+
+
+def spent_usd() -> float:
+    try:
+        from molbhav.eval import spend
+
+        return spend.total(stream="sie")
+    except ImportError:
+        return 0.0
+
+
+def budget_ok() -> bool:
+    """False once Serverless spend reached the stop."""
+    try:
+        return spent_usd() < stop_usd()
     except ImportError:  # eval not present: no ledger to read, allow
         return True
 

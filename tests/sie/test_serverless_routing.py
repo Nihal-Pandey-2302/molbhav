@@ -74,6 +74,17 @@ def test_substitutes_stay_local_until_switched_on(tmp_path, monkeypatch):
     assert remote.calls == [] and local.calls == [("score", "BAAI/bge-reranker-v2-m3")]
 
 
+def test_substitutes_are_chosen_one_by_one(monkeypatch):
+    monkeypatch.setenv("SIE_SERVERLESS_SUBSTITUTES", "ocr")
+    r = serverless.route()
+    assert r["PaddlePaddle/PaddleOCR-VL-1.5:transformers"] == "lightonai/LightOnOCR-3-4B"
+    assert "BAAI/bge-reranker-v2-m3" not in r and "BAAI/bge-m3" in r
+    monkeypatch.setenv("SIE_SERVERLESS_SUBSTITUTES", "ocr,rerank")
+    assert "BAAI/bge-reranker-v2-m3" in serverless.route()
+    monkeypatch.delenv("SIE_SERVERLESS_SUBSTITUTES")
+    assert "PaddlePaddle/PaddleOCR-VL-1.5:transformers" not in serverless.route()
+
+
 def test_substitute_model_id_is_used_on_serverless(tmp_path, monkeypatch):
     monkeypatch.setenv("SIE_SERVERLESS_SUBSTITUTES", "on")
     remote = FakeSDK()

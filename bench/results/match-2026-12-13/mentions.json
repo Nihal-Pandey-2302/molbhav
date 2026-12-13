@@ -1,0 +1,1466 @@
+[
+ {
+  "msg_id": "L01",
+  "lang": "hinglish",
+  "script": "latin",
+  "raw_item": "12 sutta saria (Fe500D)",
+  "gold": "TMT-12-FE500D",
+  "top": "TMT-12-FE500D",
+  "score": 0.7309,
+  "margin": 0.5118,
+  "alts": [
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.7309
+   },
+   {
+    "sku": "TMT-16-FE500D",
+    "score": 0.2191
+   },
+   {
+    "sku": "TMT-12-FE500",
+    "score": 0.2191
+   }
+  ]
+ },
+ {
+  "msg_id": "L02",
+  "lang": "hi",
+  "script": "devanagari",
+  "raw_item": "12 एमएम सरिया फे 500डी",
+  "gold": "TMT-12-FE500D",
+  "top": "TMT-12-FE500D",
+  "score": 0.731,
+  "margin": 0.5117,
+  "alts": [
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-12-FE550D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-12-FE500",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "L03",
+  "lang": "mr",
+  "script": "devanagari",
+  "raw_item": "अल्ट्राटेक पीपीसी सिमेंट",
+  "gold": "CEM-ULTRATECH-PPC",
+  "top": "CEM-ULTRATECH-PPC",
+  "score": 0.731,
+  "margin": 0.5132,
+  "alts": [
+   {
+    "sku": "CEM-ULTRATECH-PPC",
+    "score": 0.731
+   },
+   {
+    "sku": "CEM-ULTRATECH-OPC53",
+    "score": 0.2178
+   },
+   {
+    "sku": "CEM-ACC-PPC",
+    "score": 0.1839
+   }
+  ]
+ },
+ {
+  "msg_id": "L04",
+  "lang": "en",
+  "script": "latin",
+  "raw_item": "TMT Fe500D 16 mm",
+  "gold": "TMT-16-FE500D",
+  "top": "TMT-16-FE500D",
+  "score": 0.7311,
+  "margin": 0.5118,
+  "alts": [
+   {
+    "sku": "TMT-16-FE500D",
+    "score": 0.7311
+   },
+   {
+    "sku": "TMT-16-FE550D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-32-FE500D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "L05",
+  "lang": "hinglish",
+  "script": "latin",
+  "raw_item": "20mm metal",
+  "gold": "AGG-20MM",
+  "top": "AGG-20MM",
+  "score": 0.7309,
+  "margin": 0.513,
+  "alts": [
+   {
+    "sku": "AGG-20MM",
+    "score": 0.7309
+   },
+   {
+    "sku": "AGG-40MM",
+    "score": 0.2179
+   },
+   {
+    "sku": "AGG-10MM",
+    "score": 0.2173
+   }
+  ]
+ },
+ {
+  "msg_id": "L06",
+  "lang": "hinglish",
+  "script": "latin",
+  "raw_item": "10mm saria Fe500D",
+  "gold": "TMT-10-FE500D",
+  "top": "TMT-10-FE500D",
+  "score": 0.731,
+  "margin": 0.5117,
+  "alts": [
+   {
+    "sku": "TMT-10-FE500D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-20-FE500D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-16-FE500D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "L07a",
+  "lang": "hinglish",
+  "script": "latin",
+  "raw_item": "12mm Fe500D",
+  "gold": "TMT-12-FE500D",
+  "top": "TMT-12-FE500D",
+  "score": 0.731,
+  "margin": 0.5117,
+  "alts": [
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-12-FE550D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-12-FE500",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "L08",
+  "lang": "hinglish",
+  "script": "latin",
+  "raw_item": "Saria 12 wala",
+  "gold": null,
+  "top": "TMT-12-FE500D",
+  "score": 0.731,
+  "margin": 0.0,
+  "alts": [
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-12-FE500",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-12-FE550D",
+    "score": 0.731
+   }
+  ]
+ },
+ {
+  "msg_id": "L09",
+  "lang": "en",
+  "script": "latin",
+  "raw_item": "TMT Bar Fe500D 12 mm",
+  "gold": "TMT-12-FE500D",
+  "top": "TMT-12-FE500D",
+  "score": 0.7311,
+  "margin": 0.5118,
+  "alts": [
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.7311
+   },
+   {
+    "sku": "TMT-12-FE500",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-10-FE500D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "L09",
+  "lang": "en",
+  "script": "latin",
+  "raw_item": "TMT Bar Fe500D 16 mm",
+  "gold": "TMT-16-FE500D",
+  "top": "TMT-16-FE500D",
+  "score": 0.7311,
+  "margin": 0.5118,
+  "alts": [
+   {
+    "sku": "TMT-16-FE500D",
+    "score": 0.7311
+   },
+   {
+    "sku": "TMT-16-FE550D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-10-FE500D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "L10",
+  "lang": "en",
+  "script": "latin",
+  "raw_item": "TMT Bar Fe500D 20 mm (Mill: Prime Gold)",
+  "gold": "TMT-20-FE500D",
+  "top": "TMT-20-FE500D",
+  "score": 0.731,
+  "margin": 0.5117,
+  "alts": [
+   {
+    "sku": "TMT-20-FE500D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-20-FE550D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-16-FE500D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "L11",
+  "lang": "en",
+  "script": "latin",
+  "raw_item": "ACC PPC Cement 50 kg bag",
+  "gold": "CEM-ACC-PPC",
+  "top": "CEM-ACC-PPC",
+  "score": 0.731,
+  "margin": 0.5117,
+  "alts": [
+   {
+    "sku": "CEM-ACC-PPC",
+    "score": 0.731
+   },
+   {
+    "sku": "CEM-ULTRATECH-PPC",
+    "score": 0.2193
+   },
+   {
+    "sku": "CEM-JKLAKSHMI-PPC",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "L12",
+  "lang": "en",
+  "script": "latin",
+  "raw_item": "TMT 10 mm Fe500D",
+  "gold": "TMT-10-FE500D",
+  "top": "TMT-10-FE500D",
+  "score": 0.731,
+  "margin": 0.5117,
+  "alts": [
+   {
+    "sku": "TMT-10-FE500D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-16-FE500D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "L13",
+  "lang": "mr",
+  "script": "devanagari",
+  "raw_item": "१२ एमएम सळई Fe500D",
+  "gold": "TMT-12-FE500D",
+  "top": "TMT-12-FE500D",
+  "score": 0.731,
+  "margin": 0.5117,
+  "alts": [
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-16-FE500D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-12-FE500",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "L14",
+  "lang": "hi",
+  "script": "devanagari",
+  "raw_item": "अंबुजा पीपीसी सीमेंट",
+  "gold": "CEM-AMBUJA-PPC",
+  "top": "CEM-AMBUJA-PPC",
+  "score": 0.7308,
+  "margin": 0.5147,
+  "alts": [
+   {
+    "sku": "CEM-AMBUJA-PPC",
+    "score": 0.7308
+   },
+   {
+    "sku": "CEM-ULTRATECH-PPC",
+    "score": 0.2161
+   },
+   {
+    "sku": "CEM-AMBUJA-OPC53",
+    "score": 0.2144
+   }
+  ]
+ },
+ {
+  "msg_id": "L15",
+  "lang": "en",
+  "script": "latin",
+  "raw_item": "TMT 12mm Fe500D",
+  "gold": "TMT-12-FE500D",
+  "top": "TMT-12-FE500D",
+  "score": 0.7311,
+  "margin": 0.5118,
+  "alts": [
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.7311
+   },
+   {
+    "sku": "TMT-12-FE550D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-12-FE500",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "L16",
+  "lang": "mr",
+  "script": "devanagari",
+  "raw_item": "२० एमएम मेटल",
+  "gold": "AGG-20MM",
+  "top": "AGG-20MM",
+  "score": 0.731,
+  "margin": 0.5121,
+  "alts": [
+   {
+    "sku": "AGG-20MM",
+    "score": 0.731
+   },
+   {
+    "sku": "AGG-10MM",
+    "score": 0.2189
+   },
+   {
+    "sku": "TMT-20-FE500D",
+    "score": 0.2189
+   }
+  ]
+ },
+ {
+  "msg_id": "L16",
+  "lang": "mr",
+  "script": "devanagari",
+  "raw_item": "एम सँड",
+  "gold": "SAND-MSAND",
+  "top": "SAND-MSAND",
+  "score": 0.731,
+  "margin": 0.21960000000000002,
+  "alts": [
+   {
+    "sku": "SAND-MSAND",
+    "score": 0.731
+   },
+   {
+    "sku": "SAND-RIVER",
+    "score": 0.5114
+   },
+   {
+    "sku": "TMT-16-FE500D",
+    "score": 0.1884
+   }
+  ]
+ },
+ {
+  "msg_id": "L17",
+  "lang": "mr",
+  "script": "devanagari",
+  "raw_item": "अंबुजा पीपीसी",
+  "gold": "CEM-AMBUJA-PPC",
+  "top": "CEM-AMBUJA-PPC",
+  "score": 0.731,
+  "margin": 0.2309,
+  "alts": [
+   {
+    "sku": "CEM-AMBUJA-PPC",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-25-FE500D",
+    "score": 0.5001
+   },
+   {
+    "sku": "CEM-AMBUJA-OPC53",
+    "score": 0.2152
+   }
+  ]
+ },
+ {
+  "msg_id": "L18",
+  "lang": "hi",
+  "script": "devanagari",
+  "raw_item": "बारह एमएम सरिया फे पाँच सौ डी",
+  "gold": "TMT-12-FE500D",
+  "top": "TMT-12-FE500D",
+  "score": 0.7309,
+  "margin": 0.5116,
+  "alts": [
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.7309
+   },
+   {
+    "sku": "TMT-12-FE500",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-12-FE550D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "L19",
+  "lang": "mr",
+  "script": "devanagari",
+  "raw_item": "वीस एमएम मेटल",
+  "gold": "AGG-20MM",
+  "top": "AGG-20MM",
+  "score": 0.7302,
+  "margin": 0.5113,
+  "alts": [
+   {
+    "sku": "AGG-20MM",
+    "score": 0.7302
+   },
+   {
+    "sku": "AGG-10MM",
+    "score": 0.2189
+   },
+   {
+    "sku": "AGG-40MM",
+    "score": 0.2189
+   }
+  ]
+ },
+ {
+  "msg_id": "L20",
+  "lang": "hi",
+  "script": "devanagari",
+  "raw_item": "अठारह गेज बाइंडिंग वायर",
+  "gold": "WIRE-BIND-18G",
+  "top": "WIRE-BIND-18G",
+  "score": 0.7306,
+  "margin": 0.5113000000000001,
+  "alts": [
+   {
+    "sku": "WIRE-BIND-18G",
+    "score": 0.7306
+   },
+   {
+    "sku": "WIRE-BIND-21G",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-16-FE550D",
+    "score": 0.1504
+   }
+  ]
+ },
+ {
+  "msg_id": "M01",
+  "lang": "hi",
+  "script": "devanagari",
+  "raw_item": "अल्ट्राटेक सिमेंट",
+  "gold": "CEM-ULTRATECH-PPC",
+  "top": "CEM-ULTRATECH-PPC",
+  "score": 0.731,
+  "margin": 0.0022999999999999687,
+  "alts": [
+   {
+    "sku": "CEM-ULTRATECH-PPC",
+    "score": 0.731
+   },
+   {
+    "sku": "CEM-ULTRATECH-OPC53",
+    "score": 0.7287
+   },
+   {
+    "sku": "CEM-JKLAKSHMI-PPC",
+    "score": 0.2063
+   }
+  ]
+ },
+ {
+  "msg_id": "M02",
+  "lang": "hi",
+  "script": "devanagari",
+  "raw_item": "सोळा एमएम सरिया Fe500D",
+  "gold": "TMT-16-FE500D",
+  "top": "TMT-16-FE500D",
+  "score": 0.7309,
+  "margin": 0.5116,
+  "alts": [
+   {
+    "sku": "TMT-16-FE500D",
+    "score": 0.7309
+   },
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-6-FE500D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "M04",
+  "lang": "mr",
+  "script": "devanagari",
+  "raw_item": "ए सी सी सिमेंट",
+  "gold": "CEM-ACC-PPC",
+  "top": "CEM-ACC-PPC",
+  "score": 0.731,
+  "margin": 0.03259999999999996,
+  "alts": [
+   {
+    "sku": "CEM-ACC-PPC",
+    "score": 0.731
+   },
+   {
+    "sku": "CEM-JKLAKSHMI-PPC",
+    "score": 0.6984
+   },
+   {
+    "sku": "CEM-ULTRATECH-PPC",
+    "score": 0.6723
+   }
+  ]
+ },
+ {
+  "msg_id": "M05",
+  "lang": "en",
+  "script": "latin",
+  "raw_item": "Fe500D 10mm",
+  "gold": "TMT-10-FE500D",
+  "top": "TMT-10-FE500D",
+  "score": 0.731,
+  "margin": 0.5117,
+  "alts": [
+   {
+    "sku": "TMT-10-FE500D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-16-FE500D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "M06",
+  "lang": "en",
+  "script": "latin",
+  "raw_item": "crushed sand",
+  "gold": "SAND-MSAND",
+  "top": "SAND-MSAND",
+  "score": 0.7306,
+  "margin": 0.2037,
+  "alts": [
+   {
+    "sku": "SAND-MSAND",
+    "score": 0.7306
+   },
+   {
+    "sku": "SAND-RIVER",
+    "score": 0.5269
+   },
+   {
+    "sku": "AGG-40MM",
+    "score": 0.219
+   }
+  ]
+ },
+ {
+  "msg_id": "M07",
+  "lang": "en",
+  "script": "latin",
+  "raw_item": "binding wire 18",
+  "gold": "WIRE-BIND-18G",
+  "top": "WIRE-BIND-18G",
+  "score": 0.731,
+  "margin": 0.5119,
+  "alts": [
+   {
+    "sku": "WIRE-BIND-18G",
+    "score": 0.731
+   },
+   {
+    "sku": "WIRE-BIND-21G",
+    "score": 0.2191
+   },
+   {
+    "sku": "TMT-16-FE550D",
+    "score": 0.1501
+   }
+  ]
+ },
+ {
+  "msg_id": "M08",
+  "lang": "en",
+  "script": "latin",
+  "raw_item": "10 mm Fe500D",
+  "gold": "TMT-10-FE500D",
+  "top": "TMT-10-FE500D",
+  "score": 0.731,
+  "margin": 0.5117,
+  "alts": [
+   {
+    "sku": "TMT-10-FE500D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-32-FE500D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "M09",
+  "lang": "en",
+  "script": "latin",
+  "raw_item": "20 mm TMT bar",
+  "gold": null,
+  "top": "TMT-20-FE500D",
+  "score": 0.7304,
+  "margin": 0.0,
+  "alts": [
+   {
+    "sku": "TMT-20-FE500D",
+    "score": 0.7304
+   },
+   {
+    "sku": "TMT-20-FE550D",
+    "score": 0.7304
+   },
+   {
+    "sku": "TMT-16-FE500D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "M10",
+  "lang": "hinglish",
+  "script": "latin",
+  "raw_item": "8mm TMT bar Fe500D",
+  "gold": "TMT-8-FE500D",
+  "top": "TMT-8-FE500D",
+  "score": 0.7311,
+  "margin": 0.5118,
+  "alts": [
+   {
+    "sku": "TMT-8-FE500D",
+    "score": 0.7311
+   },
+   {
+    "sku": "TMT-32-FE500D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "M11",
+  "lang": "en",
+  "script": "latin",
+  "raw_item": "ultratech opc 53",
+  "gold": "CEM-ULTRATECH-OPC53",
+  "top": "CEM-ULTRATECH-OPC53",
+  "score": 0.731,
+  "margin": 0.5126,
+  "alts": [
+   {
+    "sku": "CEM-ULTRATECH-OPC53",
+    "score": 0.731
+   },
+   {
+    "sku": "CEM-AMBUJA-OPC53",
+    "score": 0.2184
+   },
+   {
+    "sku": "CEM-ULTRATECH-PPC",
+    "score": 0.218
+   }
+  ]
+ },
+ {
+  "msg_id": "M12",
+  "lang": "hinglish",
+  "script": "latin",
+  "raw_item": "25 MM Fe500D rebar",
+  "gold": "TMT-25-FE500D",
+  "top": "TMT-25-FE500D",
+  "score": 0.7311,
+  "margin": 0.5118,
+  "alts": [
+   {
+    "sku": "TMT-25-FE500D",
+    "score": 0.7311
+   },
+   {
+    "sku": "TMT-20-FE500D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "M13",
+  "lang": "hinglish",
+  "script": "latin",
+  "raw_item": "10 mm khadi",
+  "gold": "AGG-10MM",
+  "top": "AGG-10MM",
+  "score": 0.731,
+  "margin": 0.0040000000000000036,
+  "alts": [
+   {
+    "sku": "AGG-10MM",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-10-FE500D",
+    "score": 0.727
+   },
+   {
+    "sku": "AGG-20MM",
+    "score": 0.2192
+   }
+  ]
+ },
+ {
+  "msg_id": "M14",
+  "lang": "hinglish",
+  "script": "latin",
+  "raw_item": "16 MM Fe500D rebar",
+  "gold": "TMT-16-FE500D",
+  "top": "TMT-16-FE500D",
+  "score": 0.7311,
+  "margin": 0.5118,
+  "alts": [
+   {
+    "sku": "TMT-16-FE500D",
+    "score": 0.7311
+   },
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-32-FE500D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "M15",
+  "lang": "hinglish",
+  "script": "latin",
+  "raw_item": "ultra tech ppc",
+  "gold": "CEM-ULTRATECH-PPC",
+  "top": "CEM-ULTRATECH-PPC",
+  "score": 0.731,
+  "margin": 0.23099999999999998,
+  "alts": [
+   {
+    "sku": "CEM-ULTRATECH-PPC",
+    "score": 0.731
+   },
+   {
+    "sku": "WIRE-BIND-18G",
+    "score": 0.5
+   },
+   {
+    "sku": "CEM-ULTRATECH-OPC53",
+    "score": 0.2136
+   }
+  ]
+ },
+ {
+  "msg_id": "M16",
+  "lang": "hi",
+  "script": "devanagari",
+  "raw_item": "बीस एमएम सरिया",
+  "gold": null,
+  "top": "TMT-20-FE550D",
+  "score": 0.731,
+  "margin": 0.0,
+  "alts": [
+   {
+    "sku": "TMT-20-FE550D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-20-FE500D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-25-FE500D",
+    "score": 0.2192
+   }
+  ]
+ },
+ {
+  "msg_id": "M19",
+  "lang": "hi",
+  "script": "devanagari",
+  "raw_item": "दहा एमएम सळई Fe500D",
+  "gold": "TMT-10-FE500D",
+  "top": "TMT-10-FE500D",
+  "score": 0.731,
+  "margin": 0.5117,
+  "alts": [
+   {
+    "sku": "TMT-10-FE500D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-16-FE500D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "M20",
+  "lang": "mr",
+  "script": "devanagari",
+  "raw_item": "16 एमएम सरिया Fe500D",
+  "gold": "TMT-16-FE500D",
+  "top": "TMT-16-FE500D",
+  "score": 0.731,
+  "margin": 0.5117,
+  "alts": [
+   {
+    "sku": "TMT-16-FE500D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-6-FE500D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-16-FE550D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "M21",
+  "lang": "mr",
+  "script": "devanagari",
+  "raw_item": "बारा एमएम सरिया",
+  "gold": null,
+  "top": "TMT-12-FE500",
+  "score": 0.731,
+  "margin": 0.0,
+  "alts": [
+   {
+    "sku": "TMT-12-FE500",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-12-FE550D",
+    "score": 0.731
+   }
+  ]
+ },
+ {
+  "msg_id": "M22",
+  "lang": "mr",
+  "script": "devanagari",
+  "raw_item": "20 एमएम सरिया Fe500D",
+  "gold": "TMT-20-FE500D",
+  "top": "TMT-20-FE500D",
+  "score": 0.731,
+  "margin": 0.5117,
+  "alts": [
+   {
+    "sku": "TMT-20-FE500D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-16-FE500D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-25-FE500D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "M23",
+  "lang": "mr",
+  "script": "devanagari",
+  "raw_item": "ॲम्बुजा सिमेंट",
+  "gold": "CEM-AMBUJA-PPC",
+  "top": "CEM-AMBUJA-PPC",
+  "score": 0.731,
+  "margin": 0.0004999999999999449,
+  "alts": [
+   {
+    "sku": "CEM-AMBUJA-PPC",
+    "score": 0.731
+   },
+   {
+    "sku": "CEM-AMBUJA-OPC53",
+    "score": 0.7305
+   },
+   {
+    "sku": "CEM-JKLAKSHMI-PPC",
+    "score": 0.2034
+   }
+  ]
+ },
+ {
+  "msg_id": "M25",
+  "lang": "en",
+  "script": "latin",
+  "raw_item": "ultratech opc53 bag",
+  "gold": "CEM-ULTRATECH-OPC53",
+  "top": "CEM-ULTRATECH-OPC53",
+  "score": 0.731,
+  "margin": 0.5117,
+  "alts": [
+   {
+    "sku": "CEM-ULTRATECH-OPC53",
+    "score": 0.731
+   },
+   {
+    "sku": "CEM-ULTRATECH-PPC",
+    "score": 0.2193
+   },
+   {
+    "sku": "CEM-AMBUJA-OPC53",
+    "score": 0.2192
+   }
+  ]
+ },
+ {
+  "msg_id": "M26",
+  "lang": "hinglish",
+  "script": "latin",
+  "raw_item": "8 mm TMT Fe500D",
+  "gold": "TMT-8-FE500D",
+  "top": "TMT-8-FE500D",
+  "score": 0.7311,
+  "margin": 0.5118,
+  "alts": [
+   {
+    "sku": "TMT-8-FE500D",
+    "score": 0.7311
+   },
+   {
+    "sku": "TMT-32-FE500D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "M27",
+  "lang": "hinglish",
+  "script": "latin",
+  "raw_item": "10mm metal",
+  "gold": "AGG-10MM",
+  "top": "AGG-10MM",
+  "score": 0.7309,
+  "margin": 0.5137,
+  "alts": [
+   {
+    "sku": "AGG-10MM",
+    "score": 0.7309
+   },
+   {
+    "sku": "AGG-40MM",
+    "score": 0.2172
+   },
+   {
+    "sku": "AGG-20MM",
+    "score": 0.2159
+   }
+  ]
+ },
+ {
+  "msg_id": "M28",
+  "lang": "hinglish",
+  "script": "latin",
+  "raw_item": "12mm saria",
+  "gold": null,
+  "top": "TMT-12-FE500",
+  "score": 0.731,
+  "margin": 0.0,
+  "alts": [
+   {
+    "sku": "TMT-12-FE500",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-12-FE550D",
+    "score": 0.731
+   }
+  ]
+ },
+ {
+  "msg_id": "M29",
+  "lang": "hinglish",
+  "script": "latin",
+  "raw_item": "ultratech cement",
+  "gold": "CEM-ULTRATECH-PPC",
+  "top": "CEM-ULTRATECH-PPC",
+  "score": 0.731,
+  "margin": 0.006099999999999994,
+  "alts": [
+   {
+    "sku": "CEM-ULTRATECH-PPC",
+    "score": 0.731
+   },
+   {
+    "sku": "CEM-ULTRATECH-OPC53",
+    "score": 0.7249
+   },
+   {
+    "sku": "CEM-AMBUJA-OPC53",
+    "score": 0.1522
+   }
+  ]
+ },
+ {
+  "msg_id": "M30",
+  "lang": "hi",
+  "script": "devanagari",
+  "raw_item": "१६ एमएम सळई Fe500D",
+  "gold": "TMT-16-FE500D",
+  "top": "TMT-16-FE500D",
+  "score": 0.731,
+  "margin": 0.5117,
+  "alts": [
+   {
+    "sku": "TMT-16-FE500D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-20-FE500D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "M32",
+  "lang": "hi",
+  "script": "devanagari",
+  "raw_item": "पच्चीस एमएम सरिया Fe500D",
+  "gold": "TMT-25-FE500D",
+  "top": "TMT-25-FE500D",
+  "score": 0.731,
+  "margin": 0.5117,
+  "alts": [
+   {
+    "sku": "TMT-25-FE500D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-6-FE500D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "M33",
+  "lang": "mr",
+  "script": "devanagari",
+  "raw_item": "सोळा एमएम सरिया",
+  "gold": null,
+  "top": "TMT-16-FE550D",
+  "score": 0.731,
+  "margin": 0.0,
+  "alts": [
+   {
+    "sku": "TMT-16-FE550D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-16-FE500D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-20-FE550D",
+    "score": 0.2189
+   }
+  ]
+ },
+ {
+  "msg_id": "M34",
+  "lang": "mr",
+  "script": "devanagari",
+  "raw_item": "एम सैंड",
+  "gold": "SAND-MSAND",
+  "top": "SAND-MSAND",
+  "score": 0.7309,
+  "margin": 0.2249,
+  "alts": [
+   {
+    "sku": "SAND-MSAND",
+    "score": 0.7309
+   },
+   {
+    "sku": "SAND-RIVER",
+    "score": 0.506
+   },
+   {
+    "sku": "TMT-10-FE500D",
+    "score": 0.1515
+   }
+  ]
+ },
+ {
+  "msg_id": "M35",
+  "lang": "hi",
+  "script": "devanagari",
+  "raw_item": "18 गेज वायर",
+  "gold": "WIRE-BIND-18G",
+  "top": "WIRE-BIND-18G",
+  "score": 0.731,
+  "margin": 0.5121,
+  "alts": [
+   {
+    "sku": "WIRE-BIND-18G",
+    "score": 0.731
+   },
+   {
+    "sku": "WIRE-BIND-21G",
+    "score": 0.2189
+   },
+   {
+    "sku": "TMT-12-FE550D",
+    "score": 0.15
+   }
+  ]
+ },
+ {
+  "msg_id": "M36",
+  "lang": "hi",
+  "script": "devanagari",
+  "raw_item": "वीस एमएम सळई Fe500D",
+  "gold": "TMT-20-FE500D",
+  "top": "TMT-20-FE500D",
+  "score": 0.731,
+  "margin": 0.5117,
+  "alts": [
+   {
+    "sku": "TMT-20-FE500D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-16-FE500D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-6-FE500D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "M37",
+  "lang": "mr",
+  "script": "devanagari",
+  "raw_item": "अंबुजा सिमेंट",
+  "gold": "CEM-AMBUJA-PPC",
+  "top": "CEM-AMBUJA-PPC",
+  "score": 0.731,
+  "margin": 0.0042999999999999705,
+  "alts": [
+   {
+    "sku": "CEM-AMBUJA-PPC",
+    "score": 0.731
+   },
+   {
+    "sku": "CEM-AMBUJA-OPC53",
+    "score": 0.7267
+   },
+   {
+    "sku": "CEM-JKLAKSHMI-PPC",
+    "score": 0.2133
+   }
+  ]
+ },
+ {
+  "msg_id": "M38",
+  "lang": "mr",
+  "script": "devanagari",
+  "raw_item": "२० एमएम सळई Fe500D",
+  "gold": "TMT-20-FE500D",
+  "top": "TMT-20-FE500D",
+  "score": 0.731,
+  "margin": 0.5117,
+  "alts": [
+   {
+    "sku": "TMT-20-FE500D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-25-FE500D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "M39",
+  "lang": "hinglish",
+  "script": "devanagari",
+  "raw_item": "अल्ट्राटेक ५३ ग्रेड",
+  "gold": "CEM-ULTRATECH-OPC53",
+  "top": "CEM-ULTRATECH-OPC53",
+  "score": 0.731,
+  "margin": 0.5119,
+  "alts": [
+   {
+    "sku": "CEM-ULTRATECH-OPC53",
+    "score": 0.731
+   },
+   {
+    "sku": "CEM-ULTRATECH-PPC",
+    "score": 0.2191
+   },
+   {
+    "sku": "CEM-AMBUJA-OPC53",
+    "score": 0.2121
+   }
+  ]
+ },
+ {
+  "msg_id": "M41",
+  "lang": "hinglish",
+  "script": "devanagari",
+  "raw_item": "१० एमएम मेटल",
+  "gold": "AGG-10MM",
+  "top": "AGG-10MM",
+  "score": 0.731,
+  "margin": 0.5119,
+  "alts": [
+   {
+    "sku": "AGG-10MM",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-10-FE500D",
+    "score": 0.2191
+   },
+   {
+    "sku": "AGG-20MM",
+    "score": 0.2191
+   }
+  ]
+ },
+ {
+  "msg_id": "M42",
+  "lang": "hinglish",
+  "script": "devanagari",
+  "raw_item": "बारा एमएम सळई Fe500D",
+  "gold": "TMT-12-FE500D",
+  "top": "TMT-12-FE500D",
+  "score": 0.731,
+  "margin": 0.5117,
+  "alts": [
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.731
+   },
+   {
+    "sku": "TMT-12-FE550D",
+    "score": 0.2193
+   },
+   {
+    "sku": "TMT-12-FE500",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "M43",
+  "lang": "en",
+  "script": "latin",
+  "raw_item": "ultratech ppc bag",
+  "gold": "CEM-ULTRATECH-PPC",
+  "top": "CEM-ULTRATECH-PPC",
+  "score": 0.731,
+  "margin": 0.23099999999999998,
+  "alts": [
+   {
+    "sku": "CEM-ULTRATECH-PPC",
+    "score": 0.731
+   },
+   {
+    "sku": "COVER-25",
+    "score": 0.5
+   },
+   {
+    "sku": "CEM-ULTRATECH-OPC53",
+    "score": 0.2193
+   }
+  ]
+ },
+ {
+  "msg_id": "M45",
+  "lang": "en",
+  "script": "latin",
+  "raw_item": "16 mm TMT bar",
+  "gold": null,
+  "top": "TMT-16-FE550D",
+  "score": 0.7304,
+  "margin": 0.0,
+  "alts": [
+   {
+    "sku": "TMT-16-FE550D",
+    "score": 0.7304
+   },
+   {
+    "sku": "TMT-16-FE500D",
+    "score": 0.7304
+   },
+   {
+    "sku": "TMT-12-FE500D",
+    "score": 0.1736
+   }
+  ]
+ },
+ {
+  "msg_id": "M46",
+  "lang": "en",
+  "script": "latin",
+  "raw_item": "acc ppc bag",
+  "gold": "CEM-ACC-PPC",
+  "top": "CEM-ACC-PPC",
+  "score": 0.731,
+  "margin": 0.23060000000000003,
+  "alts": [
+   {
+    "sku": "CEM-ACC-PPC",
+    "score": 0.731
+   },
+   {
+    "sku": "BLOCK-AAC-100",
+    "score": 0.5004
+   },
+   {
+    "sku": "CEM-ULTRATECH-PPC",
+    "score": 0.2183
+   }
+  ]
+ }
+]

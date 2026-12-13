@@ -593,9 +593,11 @@ class Sie:
     ) -> dict:
         """OpenAI-compatible /v1/chat/completions. Needs a generation-capable server."""
         t0 = time.time()
-        headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
+        remote = self._remote_ok(model)
+        key = _load_dotenv_key() if remote else self.api_key
+        headers = {"Authorization": f"Bearer {key}"} if key else {}
         r = httpx.post(
-            f"{self.url}/v1/chat/completions",
+            f"{sl.SERVERLESS_URL if remote else self.url}/v1/chat/completions",
             headers=headers,
             timeout=self.timeout_s,
             json={
@@ -609,6 +611,10 @@ class Sie:
         r.raise_for_status()
         out = r.json()
         usage = out.get("usage") or {}
+        if remote:
+            cost = sl.usd(out.get("credits_debited") or (out.get("usage") or {}).get("credits"))
+            sl.record(os.environ.get("MOLBHAV_RUN_ID") or "dev", model, cost)
+            self._served.info = {"serverless": True, "model": sl.route()[model]}
         self._meter(
             "chat",
             model,

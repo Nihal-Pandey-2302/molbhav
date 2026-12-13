@@ -28,7 +28,7 @@ def test_probe_reports_which_models_answered(monkeypatch):
     rows = serverless_probe.run(
         sdk, chat=lambda m, msgs: {"choices": [{"message": {"content": "Safety: Unsafe"}}]}
     )
-    assert len(rows) == len(serverless.ROUTE) + 1
+    assert len(rows) == len(serverless_probe.calls(sdk)) + 1
     bad = [r for r in rows if not r["ok"]]
     assert [r["model"] for r in bad] == ["PaddlePaddle/PaddleOCR-VL-1.5:transformers"]
     assert "404" in bad[0]["error"]

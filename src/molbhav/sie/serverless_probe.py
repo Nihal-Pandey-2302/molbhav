@@ -12,6 +12,7 @@ spend ledger; the probe stops if the $15 stop is reached.
 from __future__ import annotations
 
 import json
+import statistics
 import sys
 import time
 from datetime import date
@@ -50,30 +51,40 @@ def calls(sdk) -> list[tuple[str, str, callable]]:
     ]  # fmt: skip
 
 
-def run(sdk, chat=None, now=time.time) -> list[dict]:
+def run(sdk, chat=None, now=time.time, repeats: int = 1) -> list[dict]:
+    """One row per routed model: first call (may include a cold start) and, with repeats > 1, the
+    median of the later calls (warm). Every call is recorded in the spend ledger; stops at the budget."""
     rows = []
     for local, what, fn in calls(sdk):
-        if not sl.budget_ok():
+        base = {"model": local, "served_as": sl.ROUTE[local], "input": what}
+        times, credits, err = [], 0, None
+        for _ in range(repeats):
+            if not sl.budget_ok():
+                err = f"stopped: ${sl.stop_usd():g} reached"
+                break
+            t = now()
+            try:
+                res = fn()
+                cr = _credits(res) or 0
+                credits += cr
+                times.append(round(now() - t, 2))
+                sl.record("serverless-probe", sl.ROUTE[local], sl.usd(cr))
+            except Exception as e:  # noqa: BLE001 - the point is to see which models fail
+                err = f"{type(e).__name__}: {e}"[:200]
+                break
+        if times and err is None:
+            rows.append({**base, "ok": True, "latency_s": times[0], "first_s": times[0],
+                         "warm_median_s": statistics.median(times[1:]) if len(times) > 1 else None,
+                         "credits": credits, "usd": sl.usd(credits)})  # fmt: skip
+        else:
             rows.append(
                 {
-                    "model": local,
-                    "served_as": sl.ROUTE[local],
-                    "input": what,
+                    **base,
                     "ok": False,
-                    "error": "stopped: $15 reached",
+                    "error": err or "no call",
+                    "first_s": times[0] if times else None,
                 }
             )
-            continue
-        t = now()
-        try:
-            res = fn()
-            cr = _credits(res)
-            rows.append({"model": local, "served_as": sl.ROUTE[local], "input": what, "ok": True,
-                         "latency_s": round(now() - t, 2), "credits": cr, "usd": sl.usd(cr)})  # fmt: skip
-            sl.record("serverless-probe", sl.ROUTE[local], sl.usd(cr))
-        except Exception as e:  # noqa: BLE001 - the point is to see which models fail
-            rows.append({"model": local, "served_as": sl.ROUTE[local], "input": what, "ok": False,
-                         "latency_s": round(now() - t, 2), "error": f"{type(e).__name__}: {e}"[:200]})  # fmt: skip
     if chat is not None:
         t = now()
         try:
@@ -87,7 +98,8 @@ def run(sdk, chat=None, now=time.time) -> list[dict]:
                 ],
             )
             rows.append({"model": GUARD, "served_as": GUARD, "input": "guard, injection text", "ok": True,
-                         "latency_s": round(now() - t, 2), "answer": out["choices"][0]["message"]["content"][:80]})  # fmt: skip
+                         "latency_s": round(now() - t, 2), "first_s": round(now() - t, 2),
+                         "answer": out["choices"][0]["message"]["content"][:80]})  # fmt: skip
         except Exception as e:  # noqa: BLE001
             rows.append({"model": GUARD, "served_as": GUARD, "input": "guard, injection text", "ok": False,
                          "latency_s": round(now() - t, 2), "error": f"{type(e).__name__}: {e}"[:200]})  # fmt: skip
@@ -96,11 +108,11 @@ def run(sdk, chat=None, now=time.time) -> list[dict]:
 
 def summary(rows: list[dict]) -> str:
     L = [f"# SIE Serverless probe ({date.today().isoformat()})", "",
-         "| local model | served as | input | answered | latency | credits | USD |", "|---|---|---|---|---|---|---|"]  # fmt: skip
+         "| local model | served as | input | answered | first call | warm median | credits | USD |", "|---|---|---|---|---|---|---|---|"]  # fmt: skip
     for r in rows:
         ok = "yes" if r["ok"] else "NO: " + r.get("error", "")
-        L.append(f"| `{r['model']}` | `{r['served_as']}` | {r['input']} | {ok} | {r.get('latency_s', '-')} s | "
-                 f"{r.get('credits', '-')} | {r.get('usd', '-')} |")  # fmt: skip
+        L.append(f"| `{r['model']}` | `{r['served_as']}` | {r['input']} | {ok} | {r.get('first_s', '-')} s | "
+                 f"{r.get('warm_median_s') or '-'} s | {r.get('credits', '-')} | {r.get('usd', '-')} |")  # fmt: skip
     L.append("")
     L.append(f"{sum(r['ok'] for r in rows)} of {len(rows)} answered.")
     return "\n".join(L) + "\n"
@@ -130,9 +142,21 @@ def main(argv: list[str]) -> int:
         r.raise_for_status()
         return r.json()
 
-    rows = run(sdk, chat)
+    served = {
+        m["name"] if isinstance(m, dict) else getattr(m, "name", str(m)) for m in sdk.list_models()
+    }
+    repeats = int(argv[argv.index("--repeats") + 1]) if "--repeats" in argv else 3
+    print(
+        f"Serverless lists {len(served)} models; stop at ${sl.stop_usd():g}; {repeats} calls per model",
+        flush=True,
+    )
+    rows = run(sdk, chat, repeats=repeats)
+    for r in rows:
+        r["listed_on_serverless"] = r["served_as"] in served
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "results.json").write_text(json.dumps(rows, indent=1))
+    (OUT / "results.json").write_text(
+        json.dumps({"listed": sorted(served), "spent_usd": sl.spent_usd(), "rows": rows}, indent=1)
+    )
     (OUT / "SUMMARY.md").write_text(summary(rows))
     print(summary(rows), f"-> {OUT}")
     return 0 if all(r["ok"] for r in rows) else 1
