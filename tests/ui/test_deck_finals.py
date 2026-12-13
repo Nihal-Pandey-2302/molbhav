@@ -5,7 +5,8 @@ from molbhav.ui import deck_finals as D
 
 def test_every_number_is_a_slot_until_its_file_exists():
     page, open_slots = D.render({})
-    assert page.count('<section class="slide') == 11  # ten and the FH41 backup
+    assert page.count('<section class="slide') == 9  # FH43: nine, never-do is slide 7
+    assert "7 / 9" in page and "What Molbhav will never do" in page and "One screen: who offered" not in page
     assert set(open_slots) <= set(D.SLOTS) and "holdout_deals" in open_slots
     assert 'class="ph"' in page
 
@@ -49,10 +50,10 @@ def test_draft_render_marks_every_slide_and_lists_sources():
 
     nums = {"ask_acc": "24 of 25", "judge_typed": "40 of 40"}
     src = {"ask_acc": "bench/results/ask/SUMMARY.md", "judge_typed": "bench/results/jt/SUMMARY.md"}
-    notes = [{"say": f"slide {i}", "click": "x" if i == 3 else None} for i in range(1, 12)]
+    notes = [{"say": f"slide {i}", "click": "x" if i == 3 else None} for i in range(1, 11)]
     page, open_slots = D.render(nums, draft="DRAFT · test", notes=notes, sources=src)
-    assert page.count('data-draft="DRAFT · test"') == 12  # ten slides, the appendix and the FH41 backup
-    assert page.count('<aside class="notes">') == 11 and "Click: x" in page
+    assert page.count('data-draft="DRAFT · test"') == 10  # nine slides and the appendix
+    assert page.count('<aside class="notes">') == 10 and "Click: x" in page
     assert "bench/results/ask/SUMMARY.md" in page and "24 of 25" in page
     assert "ask_acc" not in open_slots and "holdout_n" in open_slots
     plain, _ = D.render(nums)

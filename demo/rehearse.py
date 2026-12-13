@@ -136,8 +136,8 @@ def main() -> int:
             time.sleep(step)
         return None
 
-    def card(c, sid):
-        ev(c, f"(()=>{{const c=[...document.querySelectorAll('.offer,.card')].find(x=>x.textContent.includes(SUPN('{sid}')));c&&c.click()}})()")
+    def card(c, sid):  # open that supplier's conversation, as a click on its offer card does
+        ev(c, f"(()=>{{const t=(VIEW.threads||[]).find(x=>x.supplier_id==='{sid}');if(!t)return;SEL=t.supplier_id;SELT=t.thread_id;render(VIEW,OPENQS)}})()")
 
     run = None
     names: dict = {}

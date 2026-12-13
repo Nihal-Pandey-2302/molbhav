@@ -225,9 +225,12 @@ def market(path: Path | None = None) -> dict | None:
             "source": path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)}
 
 
+N_SLIDES = 9  # FH43: "Live" and "What is new" cut (the live flow shows both); never-do promoted from backup
+
+
 def _slide(n: int, kicker: str, title: str, body: str, cls: str = "") -> str:
     return (f'<section class="slide {cls}"><div class="kicker">{kicker}</div><h1>{title}</h1>{body}'
-            f'<div class="pn">{n} / 10</div></section>')
+            f'<div class="pn">{n} / {N_SLIDES}</div></section>')
 
 
 def slides(s: Slots, usage: Path | None = None) -> list[str]:
@@ -243,7 +246,7 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   <div class="chips"><span class="chip g">✓ Never bluffs</span><span class="chip s">? Asks when unsure</span>
   <span class="chip i">SIE reads every reply</span></div></div>
   <div class="tr"><img src="img/negotiation.png" alt="The owner's console during a negotiation"></div>
-  <div class="pn">1 / 10</div></section>''')
+  <div class="pn">1 / {N_SLIDES}</div></section>'''.replace("{N_SLIDES}", str(N_SLIDES)))
     cards = "".join(f'<div class="card ev"><div class="eh">{html.escape(h)}</div><blockquote>“{html.escape(q)}”</blockquote>'
                     f'<div class="src">{html.escape(src)}</div></div>' for h, q, src in ev)
     q36 = "approximately 36% of the total construction cost"  # one study's figure, only if the evidence file has it
@@ -278,27 +281,7 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   quantity, site and date; the owner checks it.</li><li><b>Watch.</b> Enquiries go out in each supplier's language.
   Replies are read as they arrive, and offers rank by landed cost.</li><li><b>Approve.</b> Nothing is accepted or ordered
   until the owner presses Approve.</li></ol></div>'''))
-    out.append(_slide(4, "Live", "One screen: who offered what, landed, and why",
-                      f'''<div class="hero"><img class="shot" src="img/negotiation.png" alt="Negotiation screen">
-  <div class="callouts"><div><span class="dot g"></span><b>Money first.</b> Offers ranked by landed cost per tonne: GST,
-  freight, loading and credit days, computed in Python with a formula you can open.</div>
-  <div><span class="dot i"></span><b>Every SIE step is visible.</b> Each message carries what read it, which model, local or
-  Serverless, and how long it took.</div><div><span class="dot s"></span><b>Unclear means ask.</b> A quote missing freight
-  reads “Quote incomplete” and the agent asks for it.</div>
-  <div><span class="dot g"></span><b>Fast enough to watch.</b> Median {s("turn_median_s", "{} s")} per reply;
-  request to deal in {s("session_s", "{} s")}.</div></div></div>'''))
-    out.append(_slide(5, "What is new", "An agent that bargains, but can't make things up",
-                      '''<div class="grid2">
-  <div class="card"><h3>It never bluffs</h3><p>Every price, quantity or date in an outgoing message is a claim tied to
-  a record: our own offer, the owner's limit, another supplier's real quote. A message whose claims don't check out
-  is blocked, not sent.</p><code>claim: “Rs 54,000 per tonne, plus GST” → competing_quote, record S02 r3 ✓</code></div>
-  <div class="card"><h3>Money is computed, never generated</h3><p>The model may read “54k + GST, freight incl.” from a
-  voice note. Landed cost, savings and limits are plain Python with a formula trail.</p></div>
-  <div class="card"><h3>It asks instead of guessing</h3><p>Missing freight, an unclear unit, an item it can't match with
-  confidence: it asks the supplier, in their language, and shows the owner why.</p></div>
-  <div class="card"><h3>The owner can step in</h3><p>Write to one supplier in their own words (checked like any
-  message), change a limit mid-negotiation, stop or resume a supplier. Every limit is a named rule.</p></div></div>'''))
-    out.append(_slide(6, "How it is built", "Models read; code decides; the owner approves",
+    out.append(_slide(4, "How it is built", "Models read; code decides; the owner approves",
                       f'''<div class="flow"><div class="st fs"><b>Read</b>voice, photo, PDF → text</div><div class="ar">→</div>
   <div class="st fs"><b>Understand</b>intent, fields, item match</div><div class="ar">→</div>
   <div class="st"><b>Decide</b>landed cost and owner rules, in Python</div><div class="ar">→</div>
@@ -330,7 +313,7 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
         rows = f'<tr><td colspan="6">{s("sie_models")}</td></tr>'
         title = f'{s("sie_models", short=True)} SIE models in one negotiation; every reply passes through SIE'
         src = _rel(USAGE) + " (not written yet)"
-    out.append(_slide(7, "Superlinked SIE at the core", title,
+    out.append(_slide(5, "Superlinked SIE at the core", title,
                       f'''<table class="t"><thead><tr><th>Model</th><th>What it did</th><th class="r">Calls</th>
   <th class="r">Local</th><th class="r">Serverless</th><th class="r">Median s</th></tr></thead><tbody>{rows}</tbody></table>
   <p class="note">Every model the recorded session used, from its own SIE log ({html.escape(src)}). Light models run
@@ -342,7 +325,7 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   {s("sie_ablation")}.</p>
   <p class="note"><b>All on SIE:</b> one setting moves the drafting and reading to Gemma on SIE as well. The agent then
   used {s("allsie_frontier_tokens", short=True)} frontier-model tokens, counted from the session's own ledger.</p>'''))
-    out.append(_slide(8, "Proof", "Measured on sets we did not tune on, and marked where we did",
+    out.append(_slide(6, "Proof", "Measured on sets we did not tune on, and marked where we did",
                       f'''<div class="kpis"><div class="k"><div class="v">{s("holdout_deals", short=True)} of {s("holdout_n", short=True)}</div>
   <div class="l">hold-out negotiations closed within the owner's limits</div></div>
   <div class="k"><div class="v">{s("bluffs_sent", short=True)}</div><div class="l">messages sent with an unsupported claim
@@ -360,7 +343,8 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   turn {s("load_turn_p50", "{} s")}</div></div></div>
   <div class="foot">Held-back and hold-out sets are written and read only by the eval role; “dev” marks development sets.
   Every figure is in bench/results/.</div>'''))
-    out.append(_slide(9, "Limits", "What it does not do yet",
+    out.append(never_slide(n=7))
+    out.append(_slide(8, "Limits", "What it does not do yet",
                       '''<ul class="lim"><li><b>Suppliers are simulated</b> by default (a language model plays each one, with
   its own price floor and habits). A person can play any supplier from a phone page; no real WhatsApp number is used.</li>
   <li><b>A mixed order is negotiated item by item.</b> Steel and cement run side by side and orders to the same
@@ -385,12 +369,12 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   your card: your first quote, your secret floor, your habits. Then bargain from your phone: type, or send a photo of a
   rate slip. Each of you plays a different supplier in the same negotiation, and the owner's screen shows you all.</p>{how}
   <p class="lead small">MIT licence. {html.escape(SUPERLINKED)}</p></div>
-  <img class="phone" src="img/judge.png" alt="A judge's supplier card on the phone"></div><div class="pn">10 / 10</div></section>''')
+  <img class="phone" src="img/judge.png" alt="A judge's supplier card on the phone"></div><div class="pn">{N_SLIDES} / {N_SLIDES}</div></section>''')
     return out
 
 
-def never_slide(card: dict | None = None) -> str:
-    """FH41 backup slide: the five guarantees, the check in code behind each, and the scorer's count on hold-out 2
+def never_slide(card: dict | None = None, n: int | None = None) -> str:
+    """FH41 slide 7 (FH43 promoted it from backup; `n` None keeps the backup label): the five guarantees, the check in code behind each, and the scorer's count on hold-out 2
     (molbhav.ui.never; a dashed placeholder until eval writes the final run)."""
     from molbhav.ui import never
 
@@ -409,9 +393,11 @@ def never_slide(card: dict | None = None) -> str:
         rows.append(f'<tr><td><b>{html.escape(ln["promise"])}</b>{checks}</td><td class="r">{cnt}</td></tr>')
     src = (f'Counts: {html.escape(c["source"])} ({html.escape(c["config"])} configuration), written by the eval '
            'role\'s scorer.' if not c.get("open") else 'Counts fill in from the final hold-out run (hold-out 2).')
-    return (f'<section class="slide never"><div class="kicker">Backup · trust</div><h1>What Molbhav will never do</h1>'
+    return (f'<section class="slide never"><div class="kicker">{"Trust" if n else "Backup · trust"}</div>'
+            f'<h1>What Molbhav will never do</h1>'
             f'<table class="t nev"><tbody>{"".join(rows)}</tbody></table><p class="note">Each promise is a check in '
-            f'code that blocks the action, not an instruction to a model. {src}</p><div class="pn">Backup</div></section>')
+            f'code that blocks the action, not an instruction to a model. {src}</p>'
+            f'<div class="pn">{f"{n} / {N_SLIDES}" if n else "Backup"}</div></section>')
 
 
 STYLE = """@page{size:1920px 1080px;margin:0}
@@ -499,15 +485,12 @@ def render(numbers: dict | None = None, *, usage: Path | None = None, draft: str
                     by.setdefault(v, []).append(f"{SLOTS[k][0]}: <b>{html.escape(str(s.n.get(k)))}</b>")
             rows = "".join(f'<tr><td>{"<br>".join(vals)}</td><td><code>{html.escape(f)}</code></td></tr>'
                            for f, vals in by.items())
-            parts.append(_slide(11, "Appendix", "Where every number comes from",
+            parts.append(_slide(N_SLIDES + 1, "Appendix", "Where every number comes from",
                                 f'<table class="t srctab"><thead><tr><th>Numbers</th><th>File</th></tr></thead>'
                                 f'<tbody>{rows}</tbody></table>').replace(
-                '<section class="slide', f'<section data-draft="{html.escape(draft)}" class="slide', 1).replace("11 / 10", "A"))
-    parts.append(never_slide())  # backup, after the appendix: speaker notes stay one per main slide
-    if draft:
-        parts[-1] = parts[-1].replace('<section class="slide', f'<section data-draft="{html.escape(draft)}" class="slide', 1)
-        if notes:
-            parts = [p + (_notes(notes[i]) if i < len(notes) else "") for i, p in enumerate(parts)]
+                '<section class="slide', f'<section data-draft="{html.escape(draft)}" class="slide', 1).replace(f"{N_SLIDES + 1} / {N_SLIDES}", "A"))
+    if draft and notes:
+        parts = [p + (_notes(notes[i]) if i < len(notes) else "") for i, p in enumerate(parts)]
     body = "\n".join(parts)
     css = CSS.read_text() if CSS.exists() else ""
     page = (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,'

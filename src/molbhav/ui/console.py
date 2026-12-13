@@ -250,12 +250,15 @@ def understand(text: str, catalogue: list[dict], site: str, today: date | None =
                                  for a in (m.get("alternatives") or [])[:3]
                                  if a.get("sku") in names and a["sku"] != sku]}
     qs = list(p["questions"])
+    # no single match (the words fit more than one item): the matcher's top candidates, for the owner to pick
+    cands = [] if item else [{"sku": a["sku"], "name": names[a["sku"]]} for a in (m.get("alternatives") or [])
+                             if a.get("sku") in names][:3]
     if not req.get("need_by"):
         qs.append("By when do you need it?")
     items = basket_items(req.get("items"), catalogue)
     if items and not item:
         item = {"sku": items[0]["sku"], "name": items[0]["name"], "confidence": None, "alternatives": []}
-    return {"parser": "SIE matcher + model, numbers checked in code", "text": text, "questions": qs,
+    return {"parser": "SIE matcher + model, numbers checked in code", "text": text, "questions": qs, "candidates": cands,
             "notes": p.get("notes", []), "discovery": p.get("discovery"),
             "memory": supplier_memory(item["sku"] if item else None),
             "fields": {"item": item, "qty": req.get("qty"), "unit": req.get("unit"), "need_by": req.get("need_by"),

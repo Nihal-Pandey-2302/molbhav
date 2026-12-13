@@ -19,6 +19,7 @@ from datetime import date
 from pathlib import Path
 
 from molbhav.ui import deck_finals as D
+from molbhav.ui import never
 
 ROOT = D.ROOT
 R = ROOT / "bench" / "results"
@@ -170,16 +171,8 @@ def notes(n: dict, src: dict) -> list[dict]:
                 "credit terms change it, and quotes move within weeks. We found no study of how small contractors buy, "
                 "and we say so.", "time": "30 s"},
         {"say": "The owner types one sentence, in any language. Molbhav shows what it understood, so the owner can fix "
-                "it before anything goes out.", "click": "Switch to the console: New request, pick the Hinglish example, "
-                "Understand, then Ask 3 suppliers.", "time": "30 s"},
-        {"say": f"Offers rank by landed cost: GST, freight, loading and credit days, computed in Python with a formula "
-                f"you can open. In the recorded session the median reply took {v('turn_median_s')} s and the whole deal "
-                f"{v('session_s')} s.", "click": "Live demo: open the formula on the top offer; send the typed reply and "
-                "the rate-slip photo from the phone.", "sources": files("turn_median_s", "session_s"), "time": "live"},
-        {"say": "It never bluffs: every number it writes points at a record, or the message is blocked. Money is computed, "
-                "never generated. When something is unclear it asks the supplier instead of guessing.",
-         "click": "In the live run: open 'Why this price?' on our counter; show the claims on one of our messages.",
-         "time": "35 s"},
+                "it before anything goes out.", "click": "Switch to the console for the live flow (demo/storyboard-finals.md): "
+                "request, three replies, landed ranking, a counter, the flagged line, Change, approve.", "time": "30 s"},
         {"say": f"Models read, code decides, the owner approves. On a held-back set the guard blocked "
                 f"{v('guard_bad_blocked')} of {v('guard_bad_n')} bad messages and wrongly stopped {v('guard_good_blocked')} "
                 f"of {v('guard_good_n')} good ones; odd judge inputs were handled cleanly in {v('judge_typed')}.",
@@ -193,6 +186,9 @@ def notes(n: dict, src: dict) -> list[dict]:
                 f"{v('match_acc')}. {v('load_sessions')} negotiations ran at once. Hold-out negotiation figures arrive at "
                 f"freeze 2.", "sources": files("ask_acc", "intent_acc", "match_acc", "load_sessions", "judge_typed"),
          "time": "40 s"},
+        {"say": "What it will never do. Each line is a check in code that blocks the action, pinned by a test, with "
+                "its count from the hold-out run we never tuned on.", "click": "Only if asked after the try-to-break panel; "
+                "the same card is in Settings.", "sources": [never.FINAL.relative_to(ROOT).as_posix()], "time": "30 s"},
         {"say": "What it does not do yet: suppliers are simulated, mixed orders are negotiated item by item, it needs SIE "
                 "Serverless for speed on a laptop, and Marathi voice notes are not read reliably, so it asks for text.",
          "time": "30 s"},
