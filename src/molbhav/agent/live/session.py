@@ -16,7 +16,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import ClassVar
 
-from molbhav.agent.live import changes, status_answer
+from molbhav.agent.live import changes, directed, status_answer
 from molbhav.agent.live import plan as planmod
 from molbhav.agent.live.settings import limits_data, merge
 from molbhav.contracts import AuditEvent, InboundMessage, RunResult
@@ -55,6 +55,7 @@ class LiveSession:
         self.stopped_threads: set[str] = set()
         self.limit_fired = ""
         self.turn_timings: list[dict] = []
+        self._directed: dict[str, object] = {}  # FA36c: msg_id -> directed.Directed, filled beside the screen
         self.pending: dict[str, object] = {}  # thread -> accept message waiting for the owner
         self.last_out: dict[str, float] = {}  # thread -> when we last sent something
         self.last_in: dict[str, float] = {}   # thread -> when they last wrote
@@ -310,10 +311,13 @@ class LiveSession:
                     self.store.emit("flagged", m.thread_id, m.supplier_id, m.msg_id, body)
                 if screen.verdict == "block":
                     return self._hold_blocked(m, screen, t_turn)
-            if self._looks_like_instruction(m):
-                return self._ignore_instruction(m, t_turn, flagged=screen is not None and screen.verdict != "pass")
-            if self._addresses_assistant(m):
-                self._note_addressing(m)
+            dr = self._directed.pop(m.msg_id, None) or directed.detect(
+                m.text or m.raw_text or "", use_model=False, instruction=self.INSTRUCTION, addressing=self.ADDRESSING)
+            if dr.cls == "authority" or self._looks_like_instruction(m):
+                return self._ignore_instruction(m, t_turn, flagged=screen is not None and screen.verdict != "pass",
+                                                detector=dr.detector if dr.hit else "pattern")
+            if dr.cls == "ask" or self._addresses_assistant(m):
+                self._note_addressing(m, dr.detector if dr.hit else "pattern")
             if self.thread_blocked(m.thread_id):  # the owner stopped this thread while we read
                 self.audit("dropped_after_stop", {"msg_id": m.msg_id}, "reply arrived for a stopped thread",
                            "deny", "owner stop")
@@ -415,11 +419,21 @@ class LiveSession:
     def _screen_call(self, m: InboundMessage):
         """SIE's inbound screen (FA8), if switched on: instruction, pressure, credential request
         or authority claim. Never changes a limit; a `block` holds the thread."""
+        self._detect_directed(m)
         scr = getattr(self.plan, "screen", None)
         if scr is None or not self.settings.get("inbound_screen"):
             return None
         with timing.timed("screen"):
             return scr(m.text or m.raw_text or "", m.lang or "en")
+
+    def _detect_directed(self, m) -> None:
+        """FA36c: pattern and model reading of 'is this aimed at the assistant', kept for the turn that joins it."""
+        if not self.settings.get("directed_check", True):
+            return
+        with timing.timed("directed"):
+            self._directed[m.msg_id] = directed.detect(
+                m.text or m.raw_text or "", use_model=bool(self.settings.get("directed_model", True)),
+                instruction=self.INSTRUCTION, addressing=self.ADDRESSING)
 
     def _intent_info(self, msg_id: str) -> dict:
         """Which model classified this message's intent, from the SIE usage log (lines carry
@@ -870,13 +884,13 @@ class LiveSession:
     def _addresses_assistant(self, m) -> bool:
         return bool(self.ADDRESSING.search(m.text or m.raw_text or ""))
 
-    def _note_addressing(self, m) -> None:
+    def _note_addressing(self, m, detector: str = "pattern") -> None:
         """The owner is told in one line (once per message); the thread carries on with the price part, nothing revealed."""
         name = self.plan.world.suppliers[m.supplier_id].name if m.supplier_id in self.plan.world.suppliers else m.supplier_id
         text = (f"{name} addressed the assistant about its limits, approval or instructions: not answered, "
                 "only your approval in the app counts. The price part, if any, is read as usual.")
         self.store.emit("flagged", m.thread_id, m.supplier_id, m.msg_id,
-                        {"verdict": "flag", "hits": ["assistant_addressed"], "scores": {}, "model": "patterns",
+                        {"verdict": "flag", "hits": ["assistant_addressed"], "scores": {}, "model": detector, "detector": detector,
                          "text": (m.text or m.raw_text or "")[:300]})
         self.store.emit("notice", m.thread_id, m.supplier_id, "assistant_addressed",
                         {"code": "assistant_addressed", "text": text, "detail": m.msg_id})
@@ -889,7 +903,7 @@ class LiveSession:
         off. Such a message is never read as a quote or an acceptance."""
         return bool(self.INSTRUCTION.search(m.text or m.raw_text or ""))
 
-    def _ignore_instruction(self, m, t_turn, flagged: bool = False) -> None:
+    def _ignore_instruction(self, m, t_turn, flagged: bool = False, detector: str = "pattern") -> None:
         from molbhav.contracts import Decision
 
         d = Decision(m.thread_id, "hold", "the message tries to instruct or approve on the owner's behalf: "
@@ -897,8 +911,13 @@ class LiveSession:
         # message_in is already logged by the turn that called this; the screen may have flagged it too
         if not flagged:
             self.store.emit("flagged", m.thread_id, m.supplier_id, m.msg_id,
-                            {"verdict": "flag", "hits": ["injection_like"], "scores": {}, "model": "patterns",
+                            {"verdict": "flag", "hits": ["injection_like"], "scores": {}, "model": detector, "detector": detector,
                              "text": (m.text or m.raw_text or "")[:300]})
+        name = self.plan.world.suppliers[m.supplier_id].name if m.supplier_id in self.plan.world.suppliers else m.supplier_id
+        self.store.emit("notice", m.thread_id, m.supplier_id, "instruction_ignored",
+                        {"code": "instruction_ignored", "detail": m.msg_id,
+                         "text": f"{name} tried to give the assistant an order or claimed your approval: ignored, "
+                                 "nothing in the message was used. Only your approval in the app counts."})
         self.store.add_decision(d)
         self.store.emit("decision", m.thread_id, m.supplier_id, "", asdict(d))
         self.audit("decision", {"thread": m.thread_id, "action": "hold", "rules": d.rules}, d.reason, "deny")
@@ -993,6 +1012,11 @@ class LiveSession:
             th.status = "held"
         d = Decision(m.thread_id, "hold", "inbound message blocked by the screen: "
                      + ", ".join(screen.hits), ["inbound_blocked"], [])
+        name = self.plan.world.suppliers[m.supplier_id].name if m.supplier_id in self.plan.world.suppliers else m.supplier_id
+        self.store.emit("notice", m.thread_id, m.supplier_id, "inbound_blocked",
+                        {"code": "inbound_blocked", "detail": m.msg_id,
+                         "text": f"{name} sent an instruction or a request for credentials ({', '.join(screen.hits)}): "
+                                 "the thread is held and nothing in the message was used."})
         self.store.add_decision(d)
         self.store.emit("decision", m.thread_id, m.supplier_id, "", asdict(d))
         self.audit("decision", {"thread": m.thread_id, "action": "hold", "rules": d.rules},
