@@ -71,6 +71,11 @@ def resolve_named(args) -> dict | None:
                 "cascade": bool(getattr(args, "cascade", False)),
                 "max_messages_thread": 8, "max_messages_run": 30, "run_s": 900, "turn_s": 20,
                 "engine": "all-sie" if args.config == "all-sie" else "real"}
+    for kv in getattr(args, "setting", None) or []:  # --setting price_band=on (repeatable): a measured yes/no
+        k, _, v = kv.partition("=")
+        low = v.strip().lower()
+        settings[k.strip()] = (True if low in ("on", "true", "yes") else False if low in ("off", "false", "no")
+                               else int(low) if low.lstrip("-").isdigit() else v.strip())
     named = args.config
     args.config = "full"  # the engine path underneath is the measured one
     args.sie, args.drafter = "real", "llm"
@@ -198,6 +203,9 @@ def register(sub) -> None:
                         "fill_missing, whole rupees); all-sie: live plus Gemma drafting and extraction, no "
                         "frontier tokens")
     p.add_argument("--cascade", action="store_true", help="(live, all-sie) use sie's cascade reader")
+    p.add_argument("--setting", action="append", metavar="KEY=VALUE",
+                   help="(live, all-sie) set an engine setting, e.g. price_band=on, candidate_ask=off; repeatable; "
+                        "recorded in the resolved config in summary.json")
     p.add_argument("--approve", default="auto-deny", choices=["ask", "auto-deny"])
     p.add_argument("--approval-timeout", type=float, default=900)
     p.add_argument("--sie", default="stub", choices=["stub", "real"])
