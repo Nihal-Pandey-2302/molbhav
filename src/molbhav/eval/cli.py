@@ -325,6 +325,13 @@ def _judge_typed(a) -> int:
     return 0
 
 
+def _answer_card(a) -> int:
+    from molbhav.eval import answer_card
+
+    print(answer_card.run_card(Path(a.out), a.batch))
+    return 0
+
+
 def _intent_measure(a) -> int:
     from molbhav.eval import intent_measure
 
@@ -438,6 +445,12 @@ def register(sub) -> None:
     jt.add_argument("--engine", choices=["real", "all-sie"])
     jt.add_argument("--voice", action="store_true")
     jt.set_defaults(func=_judge_typed)
+    ac = s.add_parser(
+        "answer-card", help="FE11: turns, messages, seconds and limits from measured runs"
+    )
+    ac.add_argument("--out", required=True)
+    ac.add_argument("--batch", nargs="*", default=["g3-full"])
+    ac.set_defaults(func=_answer_card)
     imm = s.add_parser("intent-measure", help="FE3: reply intent on eval's held-back set")
     imm.set_defaults(func=_intent_measure)
     sc = s.add_parser("score", help="regenerate SUMMARY.md for a run id")
