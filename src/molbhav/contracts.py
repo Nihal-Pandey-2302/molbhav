@@ -184,6 +184,7 @@ class LandedCost:
     complete: bool  # False when a needed field is missing (then `missing` says which)
     missing: list[str] = field(default_factory=list)
     trail: list[str] = field(default_factory=list)  # human-readable formula steps
+    lower_bound: bool = False  # True when a cost (e.g. freight at actual) is excluded: the total is a floor
 
 
 @dataclass
