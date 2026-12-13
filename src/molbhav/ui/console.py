@@ -397,7 +397,7 @@ OWNER_RULES = {
                                      "orders", 0, 50),
 }
 FIXED_RULES = [  # rules the owner can't change here, shown so every limit that can stop a deal is on one screen
-    ("quote_expired", "A quote past the date the supplier gave is asked about again, never accepted."),
+    ("quote_expired", "A quote past the date the supplier gave is asked about again before it can be accepted."),
     ("above_walk_away", "Nothing above the item's walk-away price is accepted."),
     ("need_by", "A delivery date later than the request's need-by date holds the deal for you."),
     ("too_good_to_be_true", "A stranger's price under 75% of your usual price is held for you to check."),

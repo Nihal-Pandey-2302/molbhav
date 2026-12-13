@@ -29,7 +29,7 @@ GUARANTEES = [
      [("src/molbhav/policy/rules.py", "def evaluate(", "limit rules: policy/rules.py evaluate()")],
      "limit breaches", ("tests/agent/test_live_session.py", "def test_limits_stop_threads_and_name_the_rule")),
     ("Holds any message that commits money until you approve it",
-     "A message that commits money is held as awaiting approval and is never sent unattended.",
+     "A message that commits money is held as awaiting approval and is not sent until you approve it.",
      [("src/molbhav/negotiate/run.py", "if o.needs_approval:", "approval hold: negotiate/run.py needs_approval")],
      "unapproved commitments", ("tests/agent/test_live_session.py", "def test_the_owner_approval_releases_the_accept")),
     ("Stops the conversation when a supplier walks away",

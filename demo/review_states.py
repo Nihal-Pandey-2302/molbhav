@@ -406,6 +406,8 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         # FH41 card, filled from a real scorer summary (hold-out 1, band off: one breach, one unsupported claim) and broken
         *([("settings-never-filled", "/console?guide=0", NEVER_SET.format(json.dumps(_never_sample())))]
           if _never_sample() else []),
+        ("settings-never-open", "/console?guide=0",  # the card as the server builds it today (hold-out 2 not run yet)
+         "show('set');setTimeout(()=>document.querySelector('#never')?.scrollIntoView({block:'start'}),900)"),
         ("settings-never-error", "/console?guide=0", NEVER_SET.format(
             "{error:'a code check named on the card is gone: src/molbhav/negotiate/walk.py: def walk_signal('}")),
         ("judge-pick", f"/judge?run={live_run}", ""),
