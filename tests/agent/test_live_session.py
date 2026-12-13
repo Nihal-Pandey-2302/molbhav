@@ -211,7 +211,7 @@ def test_a_refused_local_read_is_shown_as_could_not_read_and_the_supplier_is_ask
             raise LocalHeavyRefused("a local heavy model would evict the live set")
 
     (tmp_path / "t10").mkdir()
-    s = LiveSession(tmp_path / "t10", REQ)
+    s = LiveSession(tmp_path / "t10", {**REQ, "settings": {**REQ["settings"], "run_s": 4}})
     s.plan = planmod.build(s.request, s.settings, "t10")
     s.plan.intake = Refusing(s.plan.intake.registry)
     s.run()  # starts, sends enquiries; sim replies are text, so reads fail for each of them
