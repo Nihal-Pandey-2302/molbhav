@@ -1097,6 +1097,47 @@ def finalize(state: State, svc: Services):
     return state, _record(state, th, d), []
 
 
+def freight_allowance(world, item, supplier_id: str, qty_unit_ok: bool = True) -> tuple[float | None, str]:
+    """FA35: what freight "at actual" is likely to add per item unit, from the owner's own past orders: the 75th
+    percentile of freight / quantity over orders of this unit (this supplier's when it has two or more, else everyone's).
+    Computed in code; (None, why) when the history gives nothing."""
+    rows = []
+    for o in world.history:
+        ln = (o.get("lines") or [{}])[0]
+        if o.get("freight") and ln.get("unit") == item.unit and ln.get("qty"):
+            rows.append((o.get("supplier_id"), float(o["freight"]) / float(ln["qty"])))
+    mine = [v for sid, v in rows if sid == supplier_id]
+    pool, whose = (mine, f"{supplier_id}'s past orders") if len(mine) >= 2 else (
+        [v for _s, v in rows], "all past orders")
+    if not pool:
+        return None, f"no past freight on record per {item.unit}"
+    pool = sorted(pool)
+    p75 = pool[min(len(pool) - 1, round(0.75 * (len(pool) - 1)))]
+    return round(p75, 2), f"75th percentile of freight per {item.unit} over {len(pool)} of {whose}"
+
+
+def _lower_bound_check(state, th, svc, item, lim):
+    """FA35: a landed price that leaves out freight at actual is accepted only if it stays inside walk-away once a
+    freight allowance (from history, recorded) is added; otherwise the owner decides, with the numbers. None = ok."""
+    allow, basis = freight_allowance(svc.world, item, th.supplier_id)
+    total = th.landed.total
+    if allow is not None and total + allow <= lim.walk_away:
+        th.freight_allowance = allow
+        state.log.append({"step": state.step, "thread": th.thread_id, "supplier": th.supplier_id,
+                          "action": "freight_allowance", "rules": ["freight_allowance_checked"],
+                          "reason": f"lower bound {total:,.2f} + freight allowance {allow:,.2f} ({basis}) = "
+                                    f"{total + allow:,.2f} <= walk-away {lim.walk_away:,.2f}"})
+        return None
+    th.status = "handed_to_owner"
+    why = (f"landed {total:,.2f} leaves out freight at actual; with a freight allowance of {allow:,.2f} ({basis}) it is "
+           f"{total + allow:,.2f}, over walk-away {lim.walk_away:,.2f}" if allow is not None else
+           f"landed {total:,.2f} leaves out freight at actual and the history gives no freight to add ({basis})")
+    return state, _record(state, th, Decision(
+        th.thread_id, "hold", f"{why}: not accepted; ask them for the freight figure or the owner decides",
+        ["lower_bound_over_walk_away" if allow is not None else "lower_bound_no_freight_history"],
+        [th.quote.quote_line_id])), []
+
+
 def _accept(state, th, svc, why):
     item = svc.world.catalogue[state.requirement.sku]
     if th.rate_unconfirmed:  # every route to an accept passes here: only a confirmed rate counts
@@ -1120,6 +1161,10 @@ def _accept(state, th, svc, why):
         d = Decision(th.thread_id, "hold", "cannot accept: no matched, complete, plausible rate "
                      "on record", ["implausible_rate"], [q.quote_line_id] if q else [])
         return state, _record(state, th, d), []
+    if th.lower_bound:
+        held = _lower_bound_check(state, th, svc, item, lim)
+        if held is not None:
+            return held
     th.status = "deal_ready"
     _why(state, th, svc, svc.world.limits(state.requirement.sku), "accept", why,
          f"landed {th.landed.total:,.2f} vs target {lim.target:,.2f} / walk-away {lim.walk_away:,.2f}: {why}",

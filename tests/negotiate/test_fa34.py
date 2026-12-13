@@ -78,3 +78,53 @@ def test_a_basis_that_changes_is_asked_once_then_carried_as_not_firm_and_never_w
     assert not th.basis_firm
     if d.action == "counter":
         assert "GST" not in outs[0].text and "freight" not in outs[0].text
+
+
+def _world_v2():
+    world, req, _ = stub_world()
+    st = State("r", "s", "2026-12-02", req, settings={"strategy": "v2"})
+    svc = Services(world, TemplateDrafter())
+    st, _, _ = start(st, svc)
+    return st, svc
+
+
+def _assert_priced_at_their_written_number(st, outs, stated):
+    th = st.threads["r-s1"]
+    assert abs(th.quote.rate - stated) < 0.01 and abs(th.offer.rate - stated) < 0.01
+    assert outs and outs[0].purpose == "accept" and outs[0].claim_check_ok and f"{stated:,.0f}" in outs[0].text
+    assert any(c["kind"] == "own_offer" and abs(c["value"] - stated) < 0.01 for c in outs[0].claims)
+
+
+def test_v2_a_reply_naming_a_lower_price_is_accepted_at_that_price():
+    st, svc = _world_v2()
+    st, _d1, _ = _reply(st, svc, "rate 60000 per tonne", rate=60000.0)
+    ours = st.threads["r-s1"].offer.rate
+    lower = ours - 1500.0
+    st, d, outs = _reply(st, svc, f"ok done, {lower:.0f} per tonne final", rate=lower, n=2, intent="accept")
+    assert d.action == "accept_pending_approval" and not st.threads["r-s1"].accepted_ours
+    _assert_priced_at_their_written_number(st, outs, lower)
+
+
+def test_v2_every_accept_on_a_conceding_run_is_at_a_number_the_supplier_wrote():
+    """Their price falls between our offers round by round; whenever v2 accepts, it is at their last written number
+    (never ours, never a figure between the offers) and the message passes the claim check."""
+    st, svc = _world_v2()
+    st, _d, _ = _reply(st, svc, "rate 60000 per tonne", rate=60000.0)
+    accepted = None
+    for i, r in enumerate([58500, 57800, 57200, 56900, 56000, 55500]):
+        st, d, outs = _reply(st, svc, f"{r} per tonne", rate=float(r), n=2 + i, intent="counter")
+        if d.action == "accept_pending_approval":
+            accepted = r
+            _assert_priced_at_their_written_number(st, outs, float(r))
+            break
+    assert accepted is not None
+
+
+def test_v2_the_close_to_their_price_accept_is_at_their_number():
+    """v2 accepts when our next offer is within 0.5% of their landed: priced at their quote, not ours."""
+    st, svc = _world_v2()
+    st, _d, _ = _reply(st, svc, "rate 60000 per tonne", rate=60000.0)
+    near = round(st.threads["r-s1"].offer.rate * 1.001)
+    st, d, outs = _reply(st, svc, f"{near} per tonne, final", rate=float(near), n=2, intent="counter")
+    assert d.action == "accept_pending_approval"
+    _assert_priced_at_their_written_number(st, outs, float(near))

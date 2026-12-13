@@ -51,6 +51,7 @@ class Thread:
     lower_bound: bool = False  # landed excludes "freight at actual" (amount never given)
     basis_firm: bool = True  # FA34: False when their GST/freight basis changed between messages and was not settled
     basis_from_doc: bool = False  # FA34: their GST/freight basis was stated in a document, photo or voice note
+    freight_allowance: float | None = None  # FA35: per item unit, added to a lower-bound price before accepting
     accepted_ours: bool = False  # FA34: they said yes to OUR standing number (no other price named)
     why: dict | None = None  # FA22: the decision record of the latest counter/accept (inputs, rule, arithmetic)
     cands: list = field(default_factory=list)  # the matcher's closest catalogue skus for an unmatched line
