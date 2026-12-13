@@ -1,0 +1,63 @@
+{
+ "free_gb": null,
+ "gemma_extract": {
+  "n_solo": 36,
+  "solo_s": {
+   "p50": 3.16,
+   "p95": 4.62
+  },
+  "n_three": 36,
+  "three_at_once_s": {
+   "p50": 4.19,
+   "p95": 5.69
+  }
+ },
+ "qwen3.8_extract": {
+  "n_solo": 18,
+  "solo_s": {
+   "p50": 4.61,
+   "p95": 8.84
+  },
+  "n_three": 18,
+  "three_at_once_s": {
+   "p50": 5.7,
+   "p95": 9.9
+  }
+ },
+ "gliguard": {
+  "n_solo": 36,
+  "solo_s": {
+   "p50": 0.35,
+   "p95": 1.64
+  },
+  "n_three": 36,
+  "three_at_once_s": {
+   "p50": 0.36,
+   "p95": 0.75
+  }
+ },
+ "rerank_bge_local": {
+  "n_solo": 24,
+  "solo_s": {
+   "p50": 0.72,
+   "p95": 0.81
+  },
+  "n_three": 24,
+  "three_at_once_s": {
+   "p50": 2.46,
+   "p95": 2.74
+  }
+ },
+ "rerank_qwen3_4b_serverless": {
+  "n_solo": 24,
+  "solo_s": {
+   "p50": 0.31,
+   "p95": 0.39
+  },
+  "n_three": 24,
+  "three_at_once_s": {
+   "p50": 0.34,
+   "p95": 0.77
+  }
+ }
+}

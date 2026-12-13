@@ -23,6 +23,27 @@ def main(argv: list[str]) -> int:
     raw = json.loads(Path("world/wide/catalogue.json").read_text())
     cat = [from_json(Item, json.dumps(x)) for x in (raw.get("items", raw) if isinstance(raw, dict) else raw)]
     m = Matcher(cat)
+    if "--rerank" in argv:  # an advisor alternative served on Serverless only (FS20): swap the reranker, keep everything else
+        from sie_sdk import Item as SItem
+        from sie_sdk import SIEClient
+
+        import molbhav.match.match as mm
+        from molbhav.sie import client as c
+
+        model = argv[argv.index("--rerank") + 1]
+        sdk = SIEClient("https://api.superlinked.com", api_key=c._load_dotenv_key(), timeout_s=60)
+        base = m.s
+
+        class _Alt:
+            def score(self, _m, q, texts):
+                r = sdk.score(model, SItem(text=q), [SItem(text=t) for t in texts])
+                return {"scores": [{"item_id": str(int(str(e["item_id"]).split("-")[-1])), "score": e["score"]} for e in r["scores"]]}
+
+            def __getattr__(self, k):
+                return getattr(base, k)
+
+        m.s = _Alt()
+        mm.RERANK = model
     tag = argv[argv.index("--tag") + 1] if "--tag" in argv else "run"
     res = []
     for r in rows():

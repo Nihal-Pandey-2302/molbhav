@@ -1,0 +1,39 @@
+{
+ "model": "Qwen/Qwen3.8-27B-FP8",
+ "n": 107,
+ "errors": 0,
+ "gemma": {
+  "fields": 0.8742,
+  "rates": 0.8991,
+  "n_fields": 596,
+  "n_rates": 109,
+  "wrong_by_field": {
+   "rate": 11,
+   "gst_rate": 34,
+   "loading_amount": 1,
+   "qty": 6,
+   "gst_included": 5,
+   "advance_pct": 7,
+   "freight": 6,
+   "credit_days": 4,
+   "rate_unit": 1
+  }
+ },
+ "alt": {
+  "fields": 0.8087,
+  "rates": 0.7982,
+  "n_fields": 596,
+  "n_rates": 109,
+  "wrong_by_field": {
+   "rate": 22,
+   "gst_rate": 34,
+   "loading_amount": 2,
+   "rate_unit": 13,
+   "qty": 10,
+   "freight": 14,
+   "gst_included": 6,
+   "credit_days": 6,
+   "advance_pct": 7
+  }
+ }
+}
