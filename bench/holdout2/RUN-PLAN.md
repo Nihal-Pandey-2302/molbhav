@@ -54,3 +54,9 @@ The holdout2 fill uses the Serverless routes of the final launch config, not the
 | photo | LightOnOCR-3-4B on Serverless (`SIE_SERVERLESS_SUBSTITUTES=ocr`, the live-mode default); the local container would use PaddleOCR-VL |
 | voice | openai/whisper-large-v3-turbo on Serverless, with the `language=mr` hint for Marathi (the hinted key is a separate cache key) |
 After the fill, write `bench/cache/reads-h2-final/PROVENANCE.md` (script-generated: per kind, count, route, model, READ_VERSION, SHA) and quote it in the verdict header, so a reader of the result knows which models produced the reads.
+
+## Reader freeze, read version and the publish gate (coord 2026-12-14 04:45)
+- Reader freeze until holdout2 is done: no change to the read step, rendering, OCR assembly, variants, routes or reading models. The read cache version is derived from them (sie 293b87d), so any change re-keys every read.
+- The dev refill (473 dev reads, SIE-BOOKING slot 7, Serverless final routes, command and cost from sie) must end with `cache_audit` showing 0 missing before the cascade rerun or the FS22 re-measure.
+- Publish gate: a strict-mode run with read errors > 0 (ReadCacheMiss or intake_failed in infra-scan) is not published. It is reported as an infra failure and rerun after a refill. `eval holdout2-final` enforces it (lists the run, does not score it) and every `eval score` header states the infra outcome.
+- holdout2 fill goes into a fresh directory at the frozen SHA. `h2-run` writes `READ_VERSION` next to `PINNED_SHA` in each run (the version the arm's reader derives at that commit); `holdout2_final.fill_provenance` records the version at fill time in `bench/cache/reads-h2-final/READ_VERSION` and PROVENANCE.md; the verdict header says whether every arm's version equals the fill's and refuses to call the result consistent otherwise.

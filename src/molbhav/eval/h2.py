@@ -92,12 +92,30 @@ def go(
     else:
         env.pop("MOLBHAV_WORLD", None)
     py = str(ROOT / ".venv" / "bin" / "python")
-    out = {"sha": sha, "worktree": str(wt), "scenarios": ids, "runs": {}}
+    rv = runner(
+        [py, "-c", "from molbhav.intake.read import read_version; print(read_version())"],
+        cwd=wt,
+        env=env,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    read_version = (
+        getattr(rv, "stdout", "") or ""
+    ).strip() or "unknown"  # the version this sha's reader keys reads with
+    out = {
+        "sha": sha,
+        "worktree": str(wt),
+        "scenarios": ids,
+        "runs": {},
+        "read_version": read_version,
+    }
     for c in configs:
         for k in range(1, repeats + 1):
             rid = f"{'h2' if split == 'holdout2' else 'h1'}{tag}-{c}-r{k}"
             (run.RESULTS / rid).mkdir(parents=True, exist_ok=True)
             (run.RESULTS / rid / "PINNED_SHA").write_text(sha + "\n")
+            (run.RESULTS / rid / "READ_VERSION").write_text(read_version + "\n")
             cmd = [
                 py,
                 "-m",
