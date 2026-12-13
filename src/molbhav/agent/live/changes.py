@@ -252,6 +252,13 @@ def _cancel(s, r: dict) -> None:
         for th in list(s.state.threads.values()):
             if _live(s, th):
                 _close(s, th)
+        s.cancelled = True
+        rows = s.store.db.execute("select id from owner_questions where answer is null or answer=''").fetchall()
+        s.store.db.execute("update owner_questions set answer='cancelled_by_owner' where answer is null or answer=''")
+        s.store.db.commit()
+        s.hold_questions.clear()
+        for (qid,) in rows:  # an open question must not outlive the request
+            s.store.emit("owner_question_closed", "", "", str(qid), {"id": qid, "reason": "cancelled by you"})
         s.store.emit("cancelled", "", "", "", {"by": "owner", "at": datetime.now(UTC).isoformat(timespec="seconds")})
         s.audit("cancelled", {}, "the owner cancelled the request: every open supplier was closed politely", "allow", "owner", "owner")
         s.store.set_session(stop_requested=1)

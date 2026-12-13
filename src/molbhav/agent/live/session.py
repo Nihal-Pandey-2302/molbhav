@@ -55,6 +55,7 @@ class LiveSession:
         self.stopped_threads: set[str] = set()
         self.limit_fired = ""
         self.turn_timings: list[dict] = []
+        self.cancelled = False  # FA38: the owner cancelled the request (summary status "cancelled")
         self._directed: dict[str, object] = {}  # FA36c: msg_id -> directed.Directed, filled beside the screen
         self.pending: dict[str, object] = {}  # thread -> accept message waiting for the owner
         self.last_out: dict[str, float] = {}  # thread -> when we last sent something
@@ -1442,7 +1443,7 @@ class LiveSession:
         while True:
             if self.stop_requested():
                 self.status("stopped", "stopped")
-                return self._close("stopped")
+                return self._close("cancelled" if self.cancelled else "stopped")
             run_s = self.settings["run_s"]
             if run_s and time.time() - self.t0 > run_s:
                 self.limit("run_time", "", f"{run_s}s elapsed")
