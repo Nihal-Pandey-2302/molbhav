@@ -626,3 +626,32 @@ def test_try_card_page_served_with_qr_to_the_judge_page(srv):
     page = urllib.request.urlopen(srv + "/try?run=r1").read().decode()
     assert "Scan to play a supplier" in page and "/api/qr?text=" in page and "'/judge'" in page
     assert "/static/molbhav.css" in page  # one design system
+
+
+def test_switch_offer_card_words_the_events_numbers_and_says_what_happened():
+    """agent's switch_offer question: both landed prices and the saving come from the event's facts, not the UI."""
+    import shutil
+    import subprocess
+
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    html = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    code = html[html.index("const qopts="):html.index("function qBanner(")]
+    facts = {"current": {"supplier_id": "S02", "supplier": "Jagdamba", "landed_per_unit": 63496.98, "total": 126993.96},
+             "cheaper": {"supplier_id": "S04", "supplier": "Sharma", "landed_per_unit": 62150.0, "unit": "tonne"},
+             "saving_per_unit": 1346.98, "choices": [{"id": "keep"}, {"id": "switch"}]}
+    q = {"kind": "switch_offer", "options": {"facts": facts}}
+    js = ("const SESSION=null;const SUPN=(id)=>({S02:'Jagdamba Iron & Steel',S04:'Sharma Building Materials'})[id];"
+          "const rup=(x)=>'₹'+Math.round(x).toLocaleString('en-IN');"
+          "const el=(t,a,...k)=>({t,a,k:k.flat().filter(x=>x!=null).map(x=>typeof x==='string'?x:JSON.stringify(x))});"
+          + code + f";const q={json.dumps(q)};const f=qfacts(q);"
+          "console.log(JSON.stringify([qText(q),QLABEL(q,f,'keep'),QLABEL(q,f,'switch'),"
+          "JSON.stringify(qDone({...q,answer:'switch'})),JSON.stringify(qDone({...q,answer:'keep'}))]))")
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    text, keep, switch, done_sw, done_keep = out
+    assert text == ("A cheaper offer just arrived from Sharma Building Materials: ₹62,150 a tonne delivered, ₹1,347 a tonne"
+                    " less. Your order to Jagdamba Iron & Steel (₹63,497 a tonne, ₹1,26,994 in all) is still waiting for you."
+                    " Keep it, or switch to the cheaper one?")
+    assert (keep, switch) == ("Keep the order with Jagdamba Iron & Steel", "Switch to Sharma Building Materials")
+    assert "You switched to Sharma Building Materials" in done_sw and "nothing was sent to them" in done_sw
+    assert "You kept the order with Jagdamba Iron & Steel" in done_keep

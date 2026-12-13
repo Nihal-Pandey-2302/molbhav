@@ -30,7 +30,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "demo"))
 from record_all import Cdp
 
-SUFFIX = {"bask": "0b06", "live": "0a01", "hold": "0b02", "erro": "0e03", "done": "0d04", "appr": "0a05"}
+SUFFIX = {"swch": "0c07", "swdn": "0c08", "bask": "0b06", "live": "0a01", "hold": "0b02", "erro": "0e03", "done": "0d04", "appr": "0a05"}
 SIZES = [(1920, 1080), (1280, 720), (390, 844)]
 MAX_H = 3  # a full-page shot is cut at this many viewport heights
 # the deepest visible elements whose right edge passes the viewport (not inside a scrolling box)
@@ -96,6 +96,31 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         c.execute("update sessions set status='running', phase='approval', since=?, error=null", (now,))
         c.execute("update owner_questions set answer=null, answered_ts=null")
 
+    def switch(answer):  # run 8 back to its order with Sharma waiting; agent's switch_offer staged from run 8's records
+        def edit(c):
+            c.execute("update sessions set status='running', phase='approval', since=?, error=null", (now,))
+            c.execute("delete from approvals")
+            c.execute("delete from owner_questions")
+            run = c.execute("select run_id from sessions").fetchone()[0]
+            pos = {json.loads(b)["po"]["supplier_id"]: json.loads(b)["po"]
+                   for (b,) in c.execute("select body from events where kind='approval_needed'")}
+            cur, chp = pos["S04"], pos["S02"]  # Sharma's order waits; Jagdamba's complete offer is cheaper landed
+            cur_l, chp_l = cur["lines"][0]["landed_per_unit"], chp["lines"][0]["landed_per_unit"]
+            facts = {"current": {"supplier_id": "S04", "supplier": "Sharma Building Materials", "po_id": cur["po_id"],
+                                 "landed_per_unit": cur_l, "total": cur["total"]},
+                     "cheaper": {"supplier_id": "S02", "supplier": "Jagdamba Iron & Steel", "landed_per_unit": chp_l,
+                                 "unit": chp["lines"][0]["unit"], "trail": []},
+                     "saving_per_unit": round(cur_l - chp_l, 2),
+                     "choices": [{"id": "keep", "label": "Keep the order with Sharma Building Materials"},
+                                 {"id": "switch", "label": "Switch to Jagdamba Iron & Steel"}]}
+            c.execute("insert into owner_questions(ts, kind, text, options, answer, answered_ts) values(?,?,?,?,?,?)",
+                      (now, "switch_offer", f"A cheaper offer just arrived ({run})", json.dumps({"facts": facts}), answer,
+                       now if answer else None))
+        return edit
+
+    r8 = next(iter(sessions.glob("run8/live-*")), None)
+    sw_run = _session(r8, live, "swch", switch(None)) if r8 else None
+    swd_run = _session(r8, live, "swdn", switch("switch")) if r8 else None
     live_run = _session(r4, live, "live", running)
     basket = next(iter(sessions.glob("basket/live-*")), None)
     bask_run = _session(basket, live, "bask") if basket else None
@@ -124,6 +149,7 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         ("neg-live-flagged", neg + live_run, "show('neg');" + pick.format("Shree Ganesh")
          + ";setTimeout(()=>{const b=[...document.querySelectorAll('#chat .bubble')].find(b=>b.querySelector('.badge.red'));b&&b.scrollIntoView({block:'center'})},800)"),
         ("neg-hold", neg + hold_run, "show('neg')"),
+        *([("neg-switch", neg + sw_run, "show('neg')"), ("neg-switch-done", neg + swd_run, "show('neg')")] if sw_run else []),
         ("neg-error", neg + err_run, "show('neg')"),
         ("neg-done-withdrawn", neg + done_run, "show('neg')"),
         ("neg-done-stopped-thread", neg + done_run, "show('neg');" + pick.format("Jagdamba")),

@@ -212,7 +212,7 @@ const rup=(x,d=0)=>x==null?'—':'₹'+Number(x).toLocaleString('en-IN',{maximum
 function money(x,unit,cls='l'){return el('span',{class:'money '+cls},rup(x),unit?el('span',{class:'unit'},'/'+unit):null)}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 let SELT=null;const isSel=(x)=>VIEW&&VIEW.basket?x.thread_id===SELT:x.supplier_id===SEL;
-let ACTIONS=[],SESSION=null,INSPECTED=0,CFG=null,RUN=null,timer=null,SINCE=0,CAST=false,VIEW=null,SEL=null,LASTV='',OPENQS=[];
+let ACTIONS=[],SESSION=null,INSPECTED=0,CFG=null,RUN=null,timer=null,SINCE=0,CAST=false,VIEW=null,SEL=null,LASTV='',OPENQS=[],DONEQS=[];
 const LANGN={hi:'Hindi',mr:'Marathi',en:'English',hinglish:'Hinglish'};const lang=(c)=>LANGN[c]||c||'';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const day=(iso)=>{if(!iso)return'';const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso);return m?(+m[3])+' '+MON[+m[2]-1]:iso};
@@ -337,7 +337,7 @@ async function poll(){if(!RUN)return;
  if(s.status==='stopped')probs.push(el('div',{class:'banner info'},'■ Stopped by the owner.'));$('#probs').replaceChildren(...probs);
  const v=await api('/api/view?run='+encodeURIComponent(RUN));if(v.error){if(!live)$('#strip').replaceChildren(el('div',{class:'banner blocked'},'✕ ',v.error));return}
  const qs=live?(await api('/api/console/questions?run='+encodeURIComponent(RUN))).questions||[]:[];ACTIONS=live?((await api('/api/console/actions?run='+encodeURIComponent(RUN))).actions||[]):[];
- const key=JSON.stringify([v,qs,ACTIONS]);if(key!==LASTV){LASTV=key;VIEW=v;render(v,qs.filter(x=>x.answer==null));
+ const key=JSON.stringify([v,qs,ACTIONS]);if(key!==LASTV){LASTV=key;VIEW=v;DONEQS=qs.filter(x=>x.answer!=null).slice(-2);render(v,qs.filter(x=>x.answer==null));
   const want=new URLSearchParams(location.search).get('inspect');if(want&&!INSPECTED){INSPECTED=1;for(const t of v.threads)for(const m of t.messages)if((m.msg_id||m.out_id)===want)inspect(m)}}
  sie()}
 const cap=(t)=>t?t[0].toUpperCase()+t.slice(1):t;
@@ -348,10 +348,17 @@ function titleLine(live,s){const r=VIEW&&VIEW.story&&VIEW.story.request;const wo
  $('#negstate').replaceChildren(words)}
 const qopts=(q)=>Array.isArray(q.options)?q.options:[];const qfacts=(q)=>(!Array.isArray(q.options)&&q.options&&q.options.facts)||null;
 function qText(q){const hf=qfacts(q);if(q.kind==='confirm_rate'&&hf&&hf.amount!=null)return SUPN(hf.supplier_id)+' quoted '+rup(hf.amount)+' a '+(hf.unit||'unit')+(hf.landed_per_unit!=null?' ('+rup(hf.landed_per_unit)+' a '+((SESSION&&SESSION.request&&SESSION.request.unit)||'unit')+' delivered)':'')+'. Is that the rate you expected?';if(q.kind==='hold_decision'&&hf)return SUPN(hf.supplier_id)+': '+String(hf.reason||q.text||'').replace(/:\s*owner decides$/,'').replace(/\b(S\d{2})\b/g,(id)=>SUPN(id))+'. Nothing more goes to them until you choose.';
+ if(q.kind==='switch_offer'&&hf&&hf.current&&hf.cheaper){const u=hf.cheaper.unit||(SESSION&&SESSION.request&&SESSION.request.unit)||'unit';return 'A cheaper offer just arrived from '+SWN(hf.cheaper)+': '+rup(hf.cheaper.landed_per_unit)+' a '+u+' delivered'+(hf.saving_per_unit!=null?', '+rup(hf.saving_per_unit)+' a '+u+' less':'')+'. Your order to '+SWN(hf.current)+' ('+rup(hf.current.landed_per_unit)+' a '+u+', '+rup(hf.current.total)+' in all) is still waiting for you. Keep it, or switch to the cheaper one?'}
  const f=qopts(q).find(o=>o&&typeof o==='object'&&o.supplier_id)||q.fields||null;
  if(f&&q.kind==='confirm_rate'&&f.amount!=null)return SUPN(f.supplier_id)+' quoted '+rup(f.amount)+' a '+(f.unit||'unit')+(f.landed!=null?' ('+rup(f.landed)+' delivered)':'')+'. Is that the rate you expected?';
  if(f&&f.text)return f.text;return String(q.text||'').replace(/\b(S\d{2})\b/g,(id)=>SUPN(id))}
-function qBanner(q){const hf=qfacts(q);const opts=hf&&(hf.choices||[]).length?hf.choices.map(c=>({id:c.id,label:c.label||c.id})):q.kind==='confirm_rate'?[{id:'yes',label:'Yes, that\'s right'},{id:'no',label:'No, ask them again'}]:qopts(q).filter(o=>typeof o==='string').map(o=>({id:o,label:o}));
+const SWN=(x)=>x.supplier_id?SUPN(x.supplier_id):(x.supplier||'');
+const QLABEL=(q,hf,id)=>q.kind==='switch_offer'&&hf.current&&hf.cheaper?(id==='keep'?'Keep the order with '+SWN(hf.current):id==='switch'?'Switch to '+SWN(hf.cheaper):id):id;
+// after the owner chose: what happened, in words (the answer is the owner's; the rest follows from the agent's rule)
+function qDone(q){const hf=qfacts(q);if(q.kind!=='switch_offer'||!hf||!hf.current||!hf.cheaper)return null;
+ const sw=String(q.answer)==='switch';return el('div',{class:'banner info',role:'status'},sw?'⇄ ':'✓ ',el('div',{},el('b',{},sw?'You switched to '+SWN(hf.cheaper)+'. ':'You kept the order with '+SWN(hf.current)+'. '),
+  sw?'The order to '+SWN(hf.current)+' was withdrawn before approval, so nothing was sent to them. An order to '+SWN(hf.cheaper)+' was raised instead.':'The cheaper offer from '+SWN(hf.cheaper)+' ('+rup(hf.cheaper.landed_per_unit)+' a '+(hf.cheaper.unit||'unit')+') was not taken.'))}
+function qBanner(q){const hf=qfacts(q);const opts=hf&&(hf.choices||[]).length?hf.choices.map(c=>typeof c==='string'?{id:c}:c).map(c=>({id:c.id,label:c.label||QLABEL(q,hf,c.id)})):q.kind==='confirm_rate'?[{id:'yes',label:'Yes, that\'s right'},{id:'no',label:'No, ask them again'}]:qopts(q).filter(o=>typeof o==='string').map(o=>({id:o,label:o}));
  return el('div',{class:'banner needs'},el('span',{class:'bicon',style:'font-size:24px'},'!'),el('div',{},el('div',{class:'eyebrow'},'Molbhav needs you'),el('div',{class:'q'},qText(q))),
   el('div',{class:'acts'},...(opts.length?opts:[{id:'OK',label:'OK'}]).map((o,i)=>el('button',{class:'btn '+(i?'secondary':'primary'),onclick:async()=>{await api('/api/console/answer',{run:RUN,id:q.id,answer:o.id});toast('Answer sent: '+o.label);poll()}},o.label))))}
 const dead=()=>!!(SESSION&&SESSION.status==='error');
@@ -359,6 +366,7 @@ function render(v,openQs){OPENQS=openQs;
  // needs you: an owner question, or a purchase order waiting for approval
  const pend=v.inbox.filter(i=>i.kind==='po'&&i.status==='awaiting_approval'&&!i.decision);const po=pend[0];const needs=[];
  for(const q of openQs)needs.push(qBanner(q));
+ for(const q of DONEQS){const d=qDone(q);if(d)needs.push(d)}
  for(const po of pend){const st=(v.story&&v.story.po[po.ref])||{};needs.push(el('div',{class:'banner needs'},el('div',{class:'po'},
   el('div',{},el('div',{class:'eyebrow'},'Approve this purchase?'),money(po.po.total,null,'hero'),(po.po.lines||[]).some(x=>x.lower_bound)?el('div',{class:'badge saffron',style:'margin-top:4px',title:'The supplier charges freight at actual; the amount is not known yet, so this total leaves it out.'},'+ freight at actual, not in this total'):null),
   el('div',{class:'facts'},el('b',{},SUPN(po.po.supplier_id)),...(po.po.lines||[]).map(ln=>el('span',{class:'small'},(ln.qty??'')+' '+(ln.unit||'')+' of '+ITEM(ln.sku))),el('span',{class:'small muted'},st.terms||'')),
