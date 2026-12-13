@@ -37,3 +37,7 @@ A run that fails an infra check (read-cache gap, SIE restart, Serverless outage:
 
 ## Cascade health check (added 2026-12-14, coord request)
 Before a run is scored or counted, `eval infra-scan` must show no `cascade_error` signature in its audit, transcript, decisions or run.json files (`molbhav.eval.infra.SIGNATURES["cascade_error"]`). A hit means the Gemma cascade fell back to the frontier reader on a failure, so the run's timings and token counts are not the configuration's; the run is rerun, not scored. Caveat: the check sees the string only where agent writes it to a run file; `FrontierIntake.last[msg_id].reasons` is in memory, so if `cascade_error` is not persisted the scan cannot see it (asked agent to persist it in the audit log).
+
+## Output paths (ship's freeze2.py reads these)
+- holdout2 verdict: `bench/results/holdout2-final/SUMMARY.md` (written by a script from the recompute scores of the runs; per-run score files beside it).
+- cascade rerun on the final config: `bench/results/cascade-eval-final-<date>/SUMMARY.md` (stored predictions, reported on both the raw and the effective gst_rate form; `<date>` is the run date, YYYY-MM-DD).
