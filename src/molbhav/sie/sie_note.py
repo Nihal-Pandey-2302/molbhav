@@ -42,7 +42,7 @@ def main(argv: list[str]) -> int:
         "",
         "## Where SIE sits in one negotiation",
         "",
-        f"A full negotiation session made {c['calls']} SIE calls ({c['serverless_calls']} on SIE Serverless, the rest on our local SIE container) and cost {c['credits']} credits = ${c['usd']} (`molbhav sie cost`). "
+        f"A full negotiation session made {c['calls']} SIE calls ({c['serverless_calls']} on SIE Serverless, the rest on our local SIE container) and cost {c['credits']} credits = ${c['usd']} (`molbhav sie cost`; session `{sess.name}`, billed credits from `{c['usage_file']}`). "
         + (f"SIE handled {pct(sh['sie_share_of_steps'])} of the pipeline steps; the frontier model handled the rest (`molbhav sie share`)." if sh.get("sie_share_of_steps") else ""),
         "",
         "| step | what SIE does | models | steps in session | credits |",
