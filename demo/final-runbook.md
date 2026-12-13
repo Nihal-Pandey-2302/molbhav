@@ -27,7 +27,7 @@ uv run python demo/final_day.py          # add --lan if judges' phones are on th
 
 If any line says **NO-GO**, it stops and prints the fallback. Fix the line and run it again, or present from the replay (see Fallbacks). `--force` starts the console despite a NO-GO; use it only when the NO-GO line is something you can live without (for example a slow Serverless model).
 
-Logs: `~/.cache/molbhav/live/console.log` and `warm.log`.
+Logs: `~/.cache/molbhav/live-<date>/console.log` and `warm.log` (`final_day.py` uses one live dir per day: empty at the first start, the same one if you restart it that day).
 
 ## The 7 minutes
 
@@ -137,7 +137,7 @@ request with a voice note. Run the day itself without `MOLBHAV_FAULT`.
 
 ## After the slot
 
-Press Ctrl-C in the `final_day.py` terminal. It writes warm's stop file and stops the console. Session folders stay under `~/.cache/molbhav/live/` for anyone who asks to see a run again.
+Press Ctrl-C in the `final_day.py` terminal. It writes warm's stop file and stops the console. Session folders stay under `~/.cache/molbhav/live-<date>/` for anyone who asks to see a run again.
 
 ## Timed dry run
 

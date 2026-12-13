@@ -22,6 +22,7 @@ import sys
 import tempfile
 import time
 import urllib.request
+from datetime import date
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -68,7 +69,9 @@ def main(argv: list[str] | None = None) -> int:
     env = dict(os.environ)
     if a.dry:
         env["MOLBHAV_LIVE_DIR"] = tempfile.mkdtemp(prefix="molbhav-dry-")
-    live = Path(env.get("MOLBHAV_LIVE_DIR") or Path.home() / ".cache/molbhav/live")
+    # one live dir per day: empty at the first start, the same one on a restart that day, never an old rehearsal's
+    live = Path(env.get("MOLBHAV_LIVE_DIR") or Path.home() / f".cache/molbhav/live-{date.today().isoformat()}")
+    env["MOLBHAV_LIVE_DIR"] = str(live)
     live.mkdir(parents=True, exist_ok=True)
     say("live", f"session folders in {live}")
 
