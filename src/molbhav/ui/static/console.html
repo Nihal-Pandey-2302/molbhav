@@ -2,49 +2,55 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Molbhav · owner console</title>
 <style>
-:root{--bg:#0b141a;--panel:#111b21;--in:#202c33;--tx:#e9edef;--mut:#8696a0;--ok:#25d366;--bad:#f15c6d;--warn:#e9b44c;--line:#2a3942}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,"Noto Sans","Noto Sans Devanagari",sans-serif;height:100vh;display:flex;flex-direction:column}
+:root{--bg:#0b141a;--panel:#111b21;--in:#202c33;--tx:#e9edef;--mut:#c3cfd6;--ok:#25d366;--bad:#f15c6d;--warn:#e9b44c;--line:#3b4d57}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:18px/1.5 system-ui,"Noto Sans","Noto Sans Devanagari",sans-serif;height:100vh;display:flex;flex-direction:column}
 header{display:flex;align-items:center;gap:1rem;padding:.55rem 1rem;background:var(--panel);border-bottom:1px solid var(--line)}
-header b{font-size:16px}nav{display:flex;gap:.3rem}nav button{background:none;border:0;color:var(--mut);padding:.4rem .9rem;border-radius:.4rem;cursor:pointer;font-size:14px}nav button.on{background:var(--in);color:var(--tx)}
-#pill{margin-left:auto;font-size:13px;color:var(--mut)}#pill b{color:var(--ok)}.meter{margin-left:.8rem}
+header b{font-size:16px}nav{display:flex;gap:.3rem}nav button{background:none;border:0;color:var(--mut);padding:.45rem 1rem;border-radius:.4rem;cursor:pointer;font-size:17px}nav button.on{background:var(--in);color:var(--tx)}
+#pill{margin-left:auto;font-size:16px;color:var(--mut)}#pill b{color:var(--ok)}.meter{margin-left:.8rem}
 main{flex:1;overflow:auto;padding:1rem 1.2rem}.screen{display:none;max-width:1100px;margin:0 auto}.screen.on{display:block}
 #screen-neg.on{display:flex;flex-direction:column;height:100%;max-width:none}
-h2{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:1.2rem 0 .5rem}
-textarea,input,select{background:#2a3942;border:0;color:var(--tx);padding:.5rem .6rem;border-radius:.4rem;font:inherit}textarea{width:100%;min-height:84px;font-size:17px}
-button.pri{background:var(--ok);color:#000;border:0;border-radius:.4rem;padding:.55rem 1.2rem;font-weight:600;cursor:pointer;font-size:15px}button.sec{background:var(--line);color:var(--tx);border:0;border-radius:.4rem;padding:.45rem .9rem;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+h2{font-size:15px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:1.2rem 0 .5rem}
+textarea,input,select{background:#2a3942;border:0;color:var(--tx);padding:.5rem .6rem;border-radius:.4rem;font:inherit}textarea{width:100%;min-height:96px;font-size:20px}
+button.pri{background:var(--ok);color:#000;border:0;border-radius:.4rem;padding:.65rem 1.4rem;font-weight:700;cursor:pointer;font-size:18px}button.sec{background:var(--line);color:var(--tx);border:0;border-radius:.4rem;padding:.5rem 1rem;cursor:pointer;font-size:16px}button:disabled{opacity:.45;cursor:not-allowed}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:.6rem;padding:.8rem 1rem;margin:.6rem 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.7rem}
-label{display:block;font-size:12px;color:var(--mut);margin-bottom:.15rem}.q{color:var(--warn)}.meta{font-size:12px;color:var(--mut)}.ok{color:var(--ok)}
+label{display:block;font-size:15px;color:var(--mut);margin-bottom:.15rem}.q{color:var(--warn)}.meta{font-size:15px;color:var(--mut)}.ok{color:var(--ok)}
 table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:.4rem .5rem;text-align:left}th{font-size:12px;color:var(--mut);font-weight:500}td.n,th.n{text-align:right}
 .sup{display:flex;align-items:center;gap:.8rem;padding:.4rem 0;border-bottom:1px solid var(--line)}.sup .nm{flex:1}
 #negbar{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center;margin-bottom:.6rem}#negwrap{flex:1;display:flex;gap:.8rem;min-height:0}#negframe{flex:1;border:1px solid var(--line);border-radius:.5rem;background:var(--bg);min-width:0}
-#siepane{width:300px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:.6rem;font-size:12px}#siepane .row{border-bottom:1px solid var(--line);padding:.25rem 0}#siepane .m{color:var(--ok)}#siepane .flag{color:var(--bad)}#siepane a{color:var(--ok)}#qbox .card{border-color:var(--warn)}
-.mock{display:inline-block;font-size:11px;background:#3a2f12;color:var(--warn);border-radius:.3rem;padding:0 .4rem}
+#siepane{width:340px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:.6rem;font-size:15px}#siepane .row{border-bottom:1px solid var(--line);padding:.25rem 0}#siepane .m{color:var(--ok)}#siepane .flag{color:var(--bad)}#siepane a{color:var(--ok)}#qbox .card{border-color:var(--warn)}
+.mock{display:inline-block;font-size:14px;background:#3a2f12;color:var(--warn);border-radius:.3rem;padding:0 .4rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0}.chip{background:var(--in);border:1px solid var(--line);color:var(--tx);border-radius:2rem;padding:.4rem .9rem;cursor:pointer;font-size:16px;text-align:left;max-width:100%}.chip b{color:var(--ok);margin-right:.4rem;font-size:14px}.chip:hover{border-color:var(--ok)}
+.owner{display:flex;flex-wrap:wrap;gap:.4rem 2rem;align-items:baseline}.owner h3{margin:0;font-size:20px}.owner a{color:var(--ok);cursor:pointer}
+.scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.7rem}.scard{background:var(--panel);border:2px solid var(--line);border-radius:.6rem;padding:.7rem .9rem}.scard.on{border-color:var(--ok)}.scard h4{margin:0 0 .2rem;font-size:18px}.scard .badge{display:inline-block;font-size:14px;border-radius:.3rem;padding:0 .4rem;background:var(--in)}.scard .badge.new{background:#3a2f12;color:var(--warn)}.scard select{width:100%;margin-top:.5rem;font-size:16px}
 </style></head><body>
 <header><b>Molbhav · मोल-भाव</b>
 <nav id="nav"><button data-s="req" class="on">New request</button><button data-s="neg">Negotiation</button><button data-s="pur">Purchases</button><button data-s="set">Settings</button></nav>
 <span id="pill">No session running</span></header>
 <main>
 <section class="screen on" id="screen-req">
- <h2>What do you need?</h2>
+ <div class="card owner" id="owner"></div>
+ <h2>What do you need? Click an example or write your own</h2>
+ <div class="chips" id="examples"></div>
  <textarea id="reqtext" placeholder="e.g. 2 tonnes of 12 mm Fe500D TMT bars by Friday, delivered to the Hadapsar site"></textarea>
- <div style="margin-top:.5rem;display:flex;gap:.6rem;align-items:center"><button class="sec" id="parsebtn">Understand request</button>
-  <button class="sec" id="micbtn" disabled title="Voice requests arrive with the SIE Whisper hook">Speak (coming)</button><span class="meta" id="parser"></span></div>
+ <div style="margin-top:.6rem;display:flex;gap:.7rem;align-items:center;flex-wrap:wrap"><button class="pri" id="parsebtn">Understand request</button>
+  <button class="sec" id="micbtn" style="display:none">🎤 Speak your request</button><span class="meta" id="parser"></span><span class="meta" id="micmsg"></span></div>
  <div id="parsed" style="display:none">
   <h2>What Molbhav understood</h2>
   <div class="card"><div class="grid">
-   <div><label>Item</label><select id="f-item"></select><div class="meta" id="f-conf"></div></div>
+   <div><label>Item</label><select id="f-item" style="width:100%"></select><div class="meta" id="f-conf"></div></div>
    <div><label>Quantity</label><input id="f-qty" type="number" step="any" style="width:100%"></div>
-   <div><label>Unit</label><select id="f-unit"><option>tonne</option><option>kg</option><option>quintal</option><option>bag</option><option>brass</option><option>rod</option></select></div>
+   <div><label>Unit</label><select id="f-unit" style="width:100%"><option>tonne</option><option>kg</option><option>quintal</option><option>bag</option><option>brass</option><option>rod</option></select></div>
    <div><label>Needed by</label><input id="f-need" type="date" style="width:100%"></div>
    <div style="grid-column:1/-1"><label>Delivery site</label><input id="f-site" style="width:100%"></div></div>
    <div id="questions"></div></div>
-  <h2>Your limits for this item (₹ per unit, GST included)</h2>
+  <h2>Your price limits for this item (₹ per unit, GST included)</h2>
   <div class="card"><div class="grid"><div><label>Target price</label><input id="l-target" type="number" step="any" style="width:100%"></div>
    <div><label>Walk-away price</label><input id="l-walk" type="number" step="any" style="width:100%"></div>
    <div><label>Maximum advance %</label><input id="l-adv" type="number" step="any" style="width:100%"></div></div></div>
-  <h2>Suppliers</h2><div class="card" id="sups"></div>
-  <div style="margin:1rem 0"><button class="pri" id="startbtn">Start negotiating</button> <span class="meta" id="startmsg"></span></div>
  </div>
+ <h2>Suppliers Molbhav will ask <span class="meta">(tick who to ask; choose who answers: the simulator or you)</span></h2>
+ <div class="scards" id="sups"></div>
+ <div style="margin:1.2rem 0"><button class="pri" id="startbtn" disabled>Start negotiating</button> <span class="meta" id="startmsg">Understand your request first.</span></div>
 </section>
 <section class="screen" id="screen-neg"><div id="negbar"><span id="negstate" class="meta">Start a request, or open a recorded run.</span>
  <select id="runpick"></select><button class="sec" id="stopbtn" disabled>Stop</button></div>
@@ -65,23 +71,41 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset
 function show(s){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id==='screen-'+s));
  if(s==='neg')loadRuns();if(s==='pur')loadPur();if(s==='set')loadSet()}
 async function init(){CFG=await api('/api/console/config');const sel=$('#f-item');for(const i of CFG.catalogue)sel.append(el('option',{value:i.sku},i.name));
+ owner();examples();suppliers();if(CFG.voice)$('#micbtn').style.display='';
  const q=new URLSearchParams(location.search);if(q.get('run')){RUN=q.get('run');show('neg')}}
-// ---- new request
-$('#parsebtn').onclick=async()=>{const t=$('#reqtext').value.trim();if(!t)return;PARSED=await api('/api/console/parse',{text:t});fill(PARSED)};
+function owner(){const b=CFG.buyer,o=$('#owner');const n=CFG.limits.length;
+ const rec=CFG.recent.length?CFG.recent.map(r=>r.date+' · '+r.supplier+' · '+inr(r.total)).join('   |   '):'No purchases yet';
+ o.replaceChildren(el('h3',{},b.name),el('span',{class:'meta'},b.site_address||b.city),
+  el('div',{style:'flex-basis:100%'},el('b',{},'Your limits: '),n+' items with price limits, advance up to '+b.max_advance_pct+'%, orders above '+inr(b.large_order_rupees)+' need a supplier with '+b.min_history_orders_for_large+'+ past orders. ',el('a',{onclick:()=>show('set')},'Change in Settings')),
+  el('div',{style:'flex-basis:100%'},el('b',{},'Recent purchases: '),rec))}
+function examples(){$('#examples').replaceChildren(...CFG.examples.map(e=>el('button',{class:'chip',onclick:()=>{$('#reqtext').value=e.text;parse()}},el('b',{},e.lang),e.text)))}
+$('#parsebtn').onclick=()=>parse();
+async function parse(){const t=$('#reqtext').value.trim();if(!t)return;PARSED=await api('/api/console/parse',{text:t});fill(PARSED)}
 function fill(p){$('#parsed').style.display='block';const f=p.fields;$('#parser').replaceChildren(el('span',{class:'mock'},p.parser));
  if(f.item){$('#f-item').value=f.item.sku;$('#f-conf').textContent='match confidence '+f.item.confidence}else{$('#f-conf').textContent='not matched: choose the item'}
  $('#f-qty').value=f.qty??'';if(f.unit)$('#f-unit').value=f.unit;$('#f-need').value=f.need_by||'';$('#f-site').value=f.site||'';
- const qs=$('#questions');qs.replaceChildren(...p.questions.map(x=>el('div',{class:'q'},'? '+x)));limits();suppliers()}
+ $('#questions').replaceChildren(...p.questions.map(x=>el('div',{class:'q'},'? '+x)));limits();$('#startbtn').disabled=false;$('#startmsg').textContent=p.questions.length?'Answer the questions above, then start.':'';}
 $('#f-item').onchange=limits;
 function limits(){const sku=$('#f-item').value;const l=CFG.limits.find(x=>x.sku===sku)||{};$('#l-target').value=l.target??'';$('#l-walk').value=l.walk_away??'';$('#l-adv').value=CFG.buyer.max_advance_pct??''}
-function suppliers(){const box=$('#sups');box.replaceChildren();for(const s of CFG.suppliers){const sel=el('select',{'data-id':s.supplier_id},el('option',{value:'sim'},'Simulated'),el('option',{value:'human'},'A person answers'));
- box.append(el('div',{class:'sup'},el('input',{type:'checkbox',checked:'',id:'c-'+s.supplier_id}),el('span',{class:'nm'},s.name,el('span',{class:'meta'},' · '+s.lang+' · '+s.past_orders+' past orders')),sel))}}
+function suppliers(){const box=$('#sups');box.replaceChildren();CFG.suppliers.forEach((s,i)=>{const on=i<3;const card=el('div',{class:'scard'+(on?' on':''),id:'card-'+s.supplier_id});
+ const ck=el('input',{type:'checkbox',id:'c-'+s.supplier_id});ck.checked=on;ck.onchange=()=>card.classList.toggle('on',ck.checked);
+ const sel=el('select',{'data-id':s.supplier_id},el('option',{value:'sim'},'Simulated supplier answers'),el('option',{value:'human'},'A person answers (you or a judge)'));
+ const hist=s.past_orders>0?el('span',{class:'badge'},s.past_orders+' past orders'+(s.on_time_rate!=null?' · '+Math.round(s.on_time_rate*100)+'% on time':'')):el('span',{class:'badge new'},'new supplier');
+ card.append(el('h4',{},ck,' ',s.name),el('div',{class:'meta'},s.city+' · replies in '+s.lang),hist,sel);box.append(card)})}
 $('#startbtn').onclick=async()=>{const sups={};for(const s of CFG.suppliers)if($('#c-'+s.supplier_id).checked)sups[s.supplier_id]=document.querySelector(`select[data-id=${s.supplier_id}]`).value;
- if(!Object.keys(sups).length){$('#startmsg').textContent='Choose at least one supplier.';return}
+ if(!Object.keys(sups).length){$('#startmsg').textContent='Tick at least one supplier.';return}
  const sku=$('#f-item').value,item=CFG.catalogue.find(i=>i.sku===sku);
  const req={text:$('#reqtext').value,item:{sku,name:item.name},qty:+$('#f-qty').value||null,unit:$('#f-unit').value,need_by:$('#f-need').value||null,site:$('#f-site').value,
   limits:{target:+$('#l-target').value||null,walk_away:+$('#l-walk').value||null},suppliers:sups,settings:await api('/api/console/settings')};
  const r=await api('/api/console/start',req);$('#startmsg').textContent='Started '+r.run_id+' · worker: '+r.worker;RUN=r.run_id;show('neg')};
+// ---- voice request (button is shown only when sie's owner_voice.transcribe is importable)
+let rec=null,chunks=[];
+$('#micbtn').onclick=async()=>{if(rec){rec.stop();return}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(st);chunks=[];rec.ondataavailable=(e)=>chunks.push(e.data);
+  rec.onstop=async()=>{st.getTracks().forEach(t=>t.stop());$('#micbtn').textContent='🎤 Speak your request';const blob=new Blob(chunks,{type:rec.mimeType});rec=null;$('#micmsg').textContent='Reading your voice…';
+   const r=await fetch('/api/console/transcribe?fmt=webm',{method:'POST',body:blob}).then(x=>x.json());
+   if(r.ok===false){$('#micmsg').textContent=r.error;return}$('#reqtext').value=r.text;$('#micmsg').textContent='Heard ('+r.lang+', '+r.latency_s+' s, '+r.model+'). '+(r.confirm||'');parse()};
+  rec.start();$('#micbtn').textContent='⏹ Stop and send'}catch(err){$('#micmsg').textContent='Microphone not available in this browser.'}};
 // ---- negotiation
 async function loadRuns(){const r=await api('/api/runs');const p=$('#runpick');p.replaceChildren(...r.runs.map(x=>el('option',{value:x.run_id},x.run_id+(x.config==='live'?' (live)':''))));
  if(RUN&&r.runs.some(x=>x.run_id===RUN))p.value=RUN;else if(r.runs.length)RUN=r.runs[0].run_id;p.value=RUN||'';open_();}

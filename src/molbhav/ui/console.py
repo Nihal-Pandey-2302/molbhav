@@ -21,8 +21,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 UNITS = {"tonne": "tonne", "tonnes": "tonne", "ton": "tonne", "tons": "tonne", "t": "tonne", "kg": "kg",
          "quintal": "quintal", "quintals": "quintal", "bag": "bag", "bags": "bag", "brass": "brass",
-         "rod": "rod", "rods": "rod"}
-WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+         "rod": "rod", "rods": "rod", "टन": "tonne", "किलो": "kg", "क्विंटल": "quintal"}
+WEEKDAYS = [("monday", "सोमवार"), ("tuesday", "मंगळवार", "मंगलवार"), ("wednesday", "बुधवार"),
+            ("thursday", "गुरुवार"), ("friday", "शुक्रवार"), ("saturday", "शनिवार"), ("sunday", "रविवार")]
+EXAMPLES = [
+    {"lang": "English", "text": "2 tonnes of 12 mm Fe500D TMT bars by Friday, delivered to the Hadapsar site"},
+    {"lang": "Hinglish", "text": "12 mm Fe500D saria 2 tonne chahiye, Friday tak Hadapsar site par"},
+    {"lang": "हिन्दी", "text": "मुझे 12 एमएम Fe500D सरिया 2 टन चाहिए, शुक्रवार तक हडपसर साइट पर"},
+    {"lang": "मराठी", "text": "मला 12 एमएम Fe500D सळई 2 टन हवी आहे, शुक्रवारपर्यंत हडपसर साइटवर"},
+]
 DEFAULT_SETTINGS = {
     # the agent's names (FA2). Unset keeps today's behaviour; only the run-level message cap (MAX_TURNS = 40) is on
     "max_rounds": None, "max_messages_thread": None, "max_messages_run": 40, "turn_s": None, "run_s": None,
@@ -58,7 +65,31 @@ def config(world: Path = ROOT / "world") -> dict:
             "catalogue": [{"sku": i["sku"], "name": i["name"], "unit": i["unit"]} for i in cat],
             "suppliers": [{k: s.get(k) for k in ("supplier_id", "name", "lang", "city", "past_orders",
                                                  "on_time_rate")} for s in sup],
-            "settings": get_settings()}
+            "settings": get_settings(), "examples": EXAMPLES, "voice": voice_available(),
+            "recent": [{"date": o["date"], "supplier": o["supplier"], "lines": o["lines"], "total": o["total"]}
+                       for o in purchases(world)["orders"][:3]]}
+
+
+def _voice_module():
+    return _agent_module("molbhav.sie.owner_voice")
+
+
+def voice_available() -> bool:
+    mod = _voice_module()
+    return bool(mod is not None and hasattr(mod, "transcribe"))
+
+
+def transcribe(data: bytes, fmt: str, lang: str | None) -> dict:
+    """The owner's spoken request to text through sie's owner_voice.transcribe (Whisper on SIE)."""
+    mod = _voice_module()
+    if mod is None or not hasattr(mod, "transcribe"):
+        raise ValueError("voice requests are not available")
+    if not data or len(data) > MAX_UPLOAD:
+        raise ValueError("recording is empty or larger than 12 MB")
+    r = mod.transcribe(data, fmt or "webm", lang)
+    return {"text": r.text, "lang": r.lang, "latency_s": r.latency_s, "model": r.read_by,
+            "numbers": [{"text": n["text"], "value": n["value"]} for n in r.numbers],
+            "confirm": "Figures read from speech: please check them before starting." if r.numbers else ""}
 
 
 # ------------------------------------------------------------------ request parser (mock until FA6 lands)
@@ -72,8 +103,8 @@ def _need_by(text: str, today: date) -> str | None:
     m = re.search(r"\bin (\d+) days?\b", t)
     if m:
         return (today + timedelta(days=int(m[1]))).isoformat()
-    for i, d in enumerate(WEEKDAYS):
-        if re.search(rf"\b(by|before|on)? ?{d}\b", t):
+    for i, names in enumerate(WEEKDAYS):
+        if any(n in t for n in names):
             return (today + timedelta(days=(i - today.weekday()) % 7 or 7)).isoformat()
     return None
 
@@ -84,12 +115,12 @@ def parse_request(text: str, catalogue: list[dict], site: str, today: date | Non
     today = today or date.today()
     out: dict = {"parser": "mock (FA6 parser pending)", "text": text, "questions": []}
     qty = unit = None
-    m = re.search(r"(\d+(?:\.\d+)?)\s*(tonnes?|tons?|kg|quintals?|bags?|brass|rods?|t)\b", text, re.IGNORECASE)
+    m = re.search(r"(\d+(?:\.\d+)?)\s*(tonnes?|tons?|kg|quintals?|bags?|brass|rods?|t|टन|किलो|क्विंटल)(?![A-Za-z])", text, re.IGNORECASE)
     if m:
         qty, unit = float(m[1]), UNITS[m[2].lower()]
     else:
         out["questions"].append("How much do you need, and in what unit (tonne, kg, bags)?")
-    size = re.search(r"(\d{1,2})\s*(?:mm|number|no\b)", text, re.IGNORECASE)
+    size = re.search(r"(\d{1,2})\s*(?:mm|एमएम|number|no\b)", text, re.IGNORECASE)
     grade = re.search(r"fe\s?(\d{3})(d?)", text, re.IGNORECASE)
     cands = []
     for it in catalogue:

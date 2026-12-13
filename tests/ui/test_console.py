@@ -181,3 +181,42 @@ def test_uploads_are_checked(srv):
     assert "kind must be" in _upload(srv, run, "S10", "video", "x.mp4", b"x")["error"]
     assert not any(f.suffix == ".exe" for f in (console.live_root() / run / "uploads").iterdir())
     assert "innerHTML" not in (ROOT / "src/molbhav/ui/static/supplier.html").read_text()
+
+
+def test_every_example_request_is_understood_without_questions():
+    cfg = console.config(ROOT / "world")
+    assert [e["lang"] for e in cfg["examples"]] == ["English", "Hinglish", "हिन्दी", "मराठी"]
+    for e in cfg["examples"]:
+        p = console.parse_request(e["text"], cfg["catalogue"], "Plot 14", today=date(2026, 12, 14))
+        f = p["fields"]
+        assert (f["qty"], f["unit"], f["item"]["sku"], f["need_by"]) == (2.0, "tonne", "TMT-12-FE500D", "2026-12-18")
+        assert not p["questions"], e["lang"]
+
+
+def test_config_shows_the_owner_suppliers_and_recent_purchases(srv):
+    c = _get(srv + "/api/console/config")
+    assert c["buyer"]["name"] and c["buyer"]["site_address"] and c["limits"]
+    assert c["suppliers"] and {"supplier_id", "name", "lang", "past_orders"} <= set(c["suppliers"][0])
+    assert 0 < len(c["recent"]) <= 3 and c["recent"][0]["date"] >= c["recent"][-1]["date"]
+
+
+def test_voice_request_goes_through_sies_transcribe(srv, monkeypatch):
+    import types
+
+    seen = {}
+
+    def fake(data, fmt="wav", lang=None, client=None):
+        seen.update(n=len(data), fmt=fmt, lang=lang)
+        return types.SimpleNamespace(text="2 टन 12 एमएम", lang="hi", latency_s=1.2, read_by="openai/whisper-large-v3-turbo",
+                                     numbers=[{"text": "2", "value": 2}])
+
+    mod = types.SimpleNamespace(transcribe=fake)
+    monkeypatch.setattr(console, "_voice_module", lambda: mod)
+    assert _get(srv + "/api/console/config")["voice"] is True
+    r = json.loads(urllib.request.urlopen(urllib.request.Request(
+        srv + "/api/console/transcribe?fmt=webm&lang=hi", b"audio", method="POST")).read())
+    assert r["text"] == "2 टन 12 एमएम" and r["numbers"][0]["value"] == 2 and "check" in r["confirm"]
+    assert seen == {"n": 5, "fmt": "webm", "lang": "hi"}
+    monkeypatch.setattr(console, "_voice_module", lambda: None)
+    assert _get(srv + "/api/console/config")["voice"] is False
+    assert "not available" in _post(srv + "/api/console/transcribe?fmt=webm", {})["error"]

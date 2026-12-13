@@ -136,6 +136,15 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
             if u.path == "/api/supplier/upload":
                 self._upload(u, parse_qs(u.query))
                 return
+            if u.path == "/api/console/transcribe":
+                n = int(self.headers.get("content-length", 0))
+                q = parse_qs(u.query)
+                try:
+                    self._json(console.transcribe(self.rfile.read(min(n, console.MAX_UPLOAD + 1)),
+                                                  q.get("fmt", ["webm"])[0], q.get("lang", [""])[0] or None))
+                except (ValueError, RuntimeError) as exc:
+                    self._json({"ok": False, "error": str(exc)}, 400)
+                return
             n = int(self.headers.get("content-length", 0))
             try:
                 body = json.loads(self.rfile.read(n) or b"{}")
