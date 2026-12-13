@@ -1,0 +1,150 @@
+{
+  "scenario_id": "basket-05-metal-sand",
+  "qty": {
+    "AGG-20MM": 3,
+    "SAND-MSAND": 3
+  },
+  "owner_unit": {
+    "AGG-20MM": "brass",
+    "SAND-MSAND": "brass"
+  },
+  "targets": {
+    "AGG-20MM": 5950,
+    "SAND-MSAND": 9650
+  },
+  "walk_away": {
+    "AGG-20MM": 6400,
+    "SAND-MSAND": 10350
+  },
+  "today": "2026-12-02",
+  "delivery_date": "2026-12-11",
+  "suppliers": {
+    "S05": {
+      "AGG-20MM": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 6401.7,
+        "order_total": 19205.1,
+        "headline_rate_per_tonne_or_unit": 1450,
+        "true_terms": {
+          "rate": 1450,
+          "rate_unit": "tonne",
+          "gst_included": false,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": 25,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 1450 per tonne / 0.238095 = 6090.01 per brass",
+          "GST 5% extra: gst = 6090.01 x 0.05 = 304.50",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 6090.01 + 304.50 + 0 + 0 = 6394.51",
+          "advance 25% paid 9 days early: 6394.51 x 0.25 x 0.015 x 9/30 = 7.19",
+          "landed = 6394.51 + (7.19) = 6401.70"
+        ],
+        "floor_landed_per_owner_unit": 5953.51
+      },
+      "SAND-MSAND": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 10643.22,
+        "order_total": 31929.66,
+        "headline_rate_per_tonne_or_unit": 2250,
+        "true_terms": {
+          "rate": 2250,
+          "rate_unit": "tonne",
+          "gst_included": false,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": 25,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 2250 per tonne / 0.222222 = 10125.01 per brass",
+          "GST 5% extra: gst = 10125.01 x 0.05 = 506.25",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 10125.01 + 506.25 + 0 + 0 = 10631.26",
+          "advance 25% paid 9 days early: 10631.26 x 0.25 x 0.015 x 9/30 = 11.96",
+          "landed = 10631.26 + (11.96) = 10643.22"
+        ],
+        "floor_landed_per_owner_unit": 9686.26
+      }
+    },
+    "S07": {
+      "AGG-20MM": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 7417.73,
+        "order_total": 22253.19,
+        "headline_rate_per_tonne_or_unit": 1500,
+        "true_terms": {
+          "rate": 1500,
+          "rate_unit": "tonne",
+          "gst_included": false,
+          "freight": "extra_actual",
+          "freight_amount": 2520.0025200025198,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": 10
+        },
+        "ledger_trail": [
+          "rate 1500 per tonne / 0.238095 = 6300.01 per brass",
+          "GST 5% extra: gst = 6300.01 x 0.05 = 315.00",
+          "freight (extra_actual) 2520.0025200025198 / 3 brass = 840.00 per brass",
+          "loading: none quoted, taken as 0",
+          "before terms: 6300.01 + 315.00 + 840.00 + 0 = 7455.01",
+          "credit 10 days on balance: -(7455.01 x 1 x 0.015 x 10/30) = -37.28",
+          "landed = 7455.01 + (-37.28) = 7417.73"
+        ],
+        "floor_landed_per_owner_unit": 5953.51
+      },
+      "SAND-MSAND": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 11473.6,
+        "order_total": 34420.8,
+        "headline_rate_per_tonne_or_unit": 2250,
+        "true_terms": {
+          "rate": 2250,
+          "rate_unit": "tonne",
+          "gst_included": false,
+          "freight": "extra_actual",
+          "freight_amount": 2700.0027000027,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": 10
+        },
+        "ledger_trail": [
+          "rate 2250 per tonne / 0.222222 = 10125.01 per brass",
+          "GST 5% extra: gst = 10125.01 x 0.05 = 506.25",
+          "freight (extra_actual) 2700.0027000027 / 3 brass = 900.00 per brass",
+          "loading: none quoted, taken as 0",
+          "before terms: 10125.01 + 506.25 + 900.00 + 0 = 11531.26",
+          "credit 10 days on balance: -(11531.26 x 1 x 0.015 x 10/30) = -57.66",
+          "landed = 11531.26 + (-57.66) = 11473.60"
+        ],
+        "floor_landed_per_owner_unit": 9686.26
+      }
+    }
+  },
+  "blocked": {},
+  "cheapest_eligible_per_item": {
+    "AGG-20MM": "S05",
+    "SAND-MSAND": "S05"
+  },
+  "split_basket_total": 51134.76,
+  "best_single_supplier": "S05",
+  "best_single_total": 51134.76,
+  "split_saves": 0.0,
+  "suppliers_stocking_both": [
+    "S05",
+    "S07"
+  ],
+  "items_without_eligible_supplier": [],
+  "note": "landed per unit and totals are molbhav.ledger.landed_cost on each supplier's first-quote terms; freight at actual uses the simulator's per-tonne answer"
+}

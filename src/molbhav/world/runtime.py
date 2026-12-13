@@ -111,6 +111,8 @@ def load_scenario(scenario_id: str, backend: str = "scripted", run_id: str = "de
             # per tonne: steel 1000 (median S01 freight in history, see demo3 facts); bulk aggregate
             # and sand are cheap per tonne
             sup.freight_amount = 1000.0 if ls["sku"].startswith("TMT") else 200.0
+        elif sup.freight == "extra_actual":  # per bag, piece or kg quoted: a small amount per unit
+            sup.freight_amount = FREIGHT_PER_UNIT.get(sup.unit, 1.0)
         live[ls["supplier_id"]] = sup
     ids = sorted(set(scripted) | set(live))
     return {
@@ -123,6 +125,7 @@ def load_scenario(scenario_id: str, backend: str = "scripted", run_id: str = "de
     }
 
 
+FREIGHT_PER_UNIT = {"bag": 3.0, "piece": 1.0, "kg": 1.0, "brass": 600.0}  # what a simulator answers per quote unit
 MODES = {"haiku": "anthropic", "scripted": "scripted", "cli": "claude-cli"}
 
 
@@ -165,3 +168,34 @@ def live_sims(sku: str, modes: dict | None = None, backend: str = "haiku", mix: 
             apply(cast, sid, sup)
         sims[sid] = _make_sim([], sup)
     return {"supplier_ids": ids, "sims": sims, "humans": humans, "modes": modes}
+
+
+def load_basket(scenario_id: str, backend: str = "scripted", run_id: str = "dev") -> dict:
+    """A basket scenario (world/scenarios/basket-dev/<id>): buyer-visible parts and one simulator per (supplier, item).
+
+    {"buyer", "catalogue", "suppliers", "requirement": {"lines": [{"sku","qty","unit"}...], "need_by", "site", "supplier_ids"},
+     "first_replies": {supplier_id: InboundMessage}   # the supplier's scripted opening reply (one text, one line per item it stocks)
+     "sims": {(supplier_id, sku): obj with .reply(out, ts)}   # live simulators, per item, hidden floors inside}
+    Wide-world items: run with MOLBHAV_WORLD=wide so the loaders return the wide catalogue and limits."""
+    from molbhav.sim import Supplier
+
+    d = SCEN / "basket-dev" / scenario_id
+    spec = json.loads((d / "scenario.json").read_text())
+    req = spec["requirement"]
+    first = {}
+    for r in spec["scripted_replies"]:
+        first[r["supplier_id"]] = InboundMessage(
+            msg_id=r["msg_id"], thread_id=f"T-{scenario_id}-{r['supplier_id']}", supplier_id=r["supplier_id"], ts=r["ts"],
+            kind="text", raw_text=(d / r["file"]).read_text().strip())
+    sims = {}
+    for ls in spec["live_sim"]:
+        sup = Supplier.from_world(ls["supplier_id"], ls["sku"], backend=MODES.get(backend, backend), run_id=run_id,
+                                  out_dir=Path(ROOT / "bench/sim_out" / scenario_id))
+        if sup.freight == "extra_actual":
+            sup.freight_amount = (1000.0 if ls["sku"].startswith("TMT") else 200.0) if sup.unit == "tonne" \
+                else FREIGHT_PER_UNIT.get(sup.unit, 1.0)
+        sims[(ls["supplier_id"], ls["sku"])] = _make_sim([], sup)
+    return {"buyer": load_buyer(), "catalogue": load_catalogue(), "suppliers": load_suppliers(),
+            "requirement": {"lines": req["lines"], "need_by": req.get("need_by"), "site": req.get("deliver_to"),
+                            "supplier_ids": sorted(first)},
+            "first_replies": first, "sims": sims}

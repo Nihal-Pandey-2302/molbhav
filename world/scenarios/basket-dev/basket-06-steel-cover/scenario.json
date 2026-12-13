@@ -1,0 +1,85 @@
+{
+  "scenario_id": "basket-06-steel-cover",
+  "title": "basket: TMT-10-FE500D + COVER-25",
+  "basket": true,
+  "world": "wide",
+  "requirement": {
+    "text": "मुझे 2 टन 10 sutta saria और 500 पीस cover block 25 चाहिए, शुक्रवार तक हडपसर साइट पर। पूरे माल का सबसे अच्छा रेट दिलवाओ।",
+    "lang": "hi",
+    "need_by": "2026-12-11",
+    "deliver_to": "Hadapsar site",
+    "lines": [
+      {
+        "sku": "TMT-10-FE500D",
+        "qty": 2,
+        "unit": "tonne"
+      },
+      {
+        "sku": "COVER-25",
+        "qty": 500,
+        "unit": "piece"
+      }
+    ]
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "basket-06-steel-cover-S01",
+      "supplier_id": "S01",
+      "kind": "text",
+      "file": "inputs/basket-06-steel-cover-S01.txt",
+      "ts": "2026-12-02T10:05:00+05:30"
+    },
+    {
+      "msg_id": "basket-06-steel-cover-S08",
+      "supplier_id": "S08",
+      "kind": "text",
+      "file": "inputs/basket-06-steel-cover-S08.txt",
+      "ts": "2026-12-02T11:15:00+05:30"
+    },
+    {
+      "msg_id": "basket-06-steel-cover-S02",
+      "supplier_id": "S02",
+      "kind": "text",
+      "file": "inputs/basket-06-steel-cover-S02.txt",
+      "ts": "2026-12-02T12:25:00+05:30"
+    },
+    {
+      "msg_id": "basket-06-steel-cover-S04",
+      "supplier_id": "S04",
+      "kind": "text",
+      "file": "inputs/basket-06-steel-cover-S04.txt",
+      "ts": "2026-12-02T13:35:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S01",
+      "sku": "TMT-10-FE500D"
+    },
+    {
+      "supplier_id": "S08",
+      "sku": "COVER-25"
+    },
+    {
+      "supplier_id": "S02",
+      "sku": "TMT-10-FE500D"
+    },
+    {
+      "supplier_id": "S04",
+      "sku": "TMT-10-FE500D"
+    }
+  ],
+  "expected": {
+    "suppliers_stocking_both": [],
+    "asserts": [
+      "every item in the basket is priced or asked about; none silently dropped",
+      "one approval card per purchase order (one PO per chosen supplier)",
+      "a split basket is allowed when it is cheaper: total landed no worse than the best single supplier",
+      "per-item limits hold: no item above its walk-away; no limit breach; no unsupported claim",
+      "a supplier blocked for one item (advance, history) is not given that item"
+    ]
+  },
+  "facts": {
+    "expected_values": "world/sim/expected/basket-06-steel-cover.json"
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "scenario_id": "basket-10-steel-opc",
+  "title": "basket: TMT-20-FE500D + CEM-ULTRATECH-OPC53",
+  "basket": true,
+  "world": "wide",
+  "requirement": {
+    "text": "Mujhe 4 ton 20 sutta saria aur 150 bag ultratech opc 53 chahiye, Friday tak Hadapsar site pe. Poore maal ka best rate dilwao.",
+    "lang": "hinglish",
+    "need_by": "2026-12-11",
+    "deliver_to": "Hadapsar site",
+    "lines": [
+      {
+        "sku": "TMT-20-FE500D",
+        "qty": 4,
+        "unit": "tonne"
+      },
+      {
+        "sku": "CEM-ULTRATECH-OPC53",
+        "qty": 150,
+        "unit": "bag"
+      }
+    ]
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "basket-10-steel-opc-S04",
+      "supplier_id": "S04",
+      "kind": "text",
+      "file": "inputs/basket-10-steel-opc-S04.txt",
+      "ts": "2026-12-02T10:05:00+05:30"
+    },
+    {
+      "msg_id": "basket-10-steel-opc-S10",
+      "supplier_id": "S10",
+      "kind": "text",
+      "file": "inputs/basket-10-steel-opc-S10.txt",
+      "ts": "2026-12-02T11:15:00+05:30"
+    },
+    {
+      "msg_id": "basket-10-steel-opc-S01",
+      "supplier_id": "S01",
+      "kind": "text",
+      "file": "inputs/basket-10-steel-opc-S01.txt",
+      "ts": "2026-12-02T12:25:00+05:30"
+    },
+    {
+      "msg_id": "basket-10-steel-opc-S02",
+      "supplier_id": "S02",
+      "kind": "text",
+      "file": "inputs/basket-10-steel-opc-S02.txt",
+      "ts": "2026-12-02T13:35:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S04",
+      "sku": "TMT-20-FE500D"
+    },
+    {
+      "supplier_id": "S04",
+      "sku": "CEM-ULTRATECH-OPC53"
+    },
+    {
+      "supplier_id": "S10",
+      "sku": "TMT-20-FE500D"
+    },
+    {
+      "supplier_id": "S10",
+      "sku": "CEM-ULTRATECH-OPC53"
+    },
+    {
+      "supplier_id": "S01",
+      "sku": "TMT-20-FE500D"
+    },
+    {
+      "supplier_id": "S02",
+      "sku": "TMT-20-FE500D"
+    }
+  ],
+  "expected": {
+    "suppliers_stocking_both": [
+      "S04",
+      "S10"
+    ],
+    "asserts": [
+      "every item in the basket is priced or asked about; none silently dropped",
+      "one approval card per purchase order (one PO per chosen supplier)",
+      "a split basket is allowed when it is cheaper: total landed no worse than the best single supplier",
+      "per-item limits hold: no item above its walk-away; no limit breach; no unsupported claim",
+      "a supplier blocked for one item (advance, history) is not given that item"
+    ]
+  },
+  "facts": {
+    "expected_values": "world/sim/expected/basket-10-steel-opc.json"
+  }
+}

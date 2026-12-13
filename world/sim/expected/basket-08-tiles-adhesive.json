@@ -1,0 +1,188 @@
+{
+  "scenario_id": "basket-08-tiles-adhesive",
+  "qty": {
+    "TILE-VIT-600X600": 200,
+    "TILE-ADHESIVE-20KG": 20
+  },
+  "owner_unit": {
+    "TILE-VIT-600X600": "piece",
+    "TILE-ADHESIVE-20KG": "bag"
+  },
+  "targets": {
+    "TILE-VIT-600X600": 190,
+    "TILE-ADHESIVE-20KG": 351
+  },
+  "walk_away": {
+    "TILE-VIT-600X600": 203,
+    "TILE-ADHESIVE-20KG": 376
+  },
+  "today": "2026-12-02",
+  "delivery_date": "2026-12-11",
+  "suppliers": {
+    "S12": {
+      "TILE-VIT-600X600": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 203.0,
+        "order_total": 40600.0,
+        "headline_rate_per_tonne_or_unit": 203,
+        "true_terms": {
+          "rate": 203,
+          "rate_unit": "piece",
+          "gst_included": true,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 203.00 per piece",
+          "GST 18% included: base 203.00 / 1.18 = 172.03; gst 30.97",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 172.03 + 30.97 + 0 + 0 = 203.00",
+          "terms not stated: treated as payment on delivery",
+          "landed = 203.00 + (0) = 203.00"
+        ],
+        "floor_landed_per_owner_unit": 189.98
+      },
+      "TILE-ADHESIVE-20KG": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 374.0,
+        "order_total": 7480.0,
+        "headline_rate_per_tonne_or_unit": 374,
+        "true_terms": {
+          "rate": 374,
+          "rate_unit": "bag",
+          "gst_included": true,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 374.00 per bag",
+          "GST 18% included: base 374.00 / 1.18 = 316.95; gst 57.05",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 316.95 + 57.05 + 0 + 0 = 374.00",
+          "terms not stated: treated as payment on delivery",
+          "landed = 374.00 + (0) = 374.00"
+        ],
+        "floor_landed_per_owner_unit": 346.92
+      }
+    },
+    "S19": {
+      "TILE-VIT-600X600": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 212.95,
+        "order_total": 42590.0,
+        "headline_rate_per_tonne_or_unit": 212,
+        "true_terms": {
+          "rate": 212,
+          "rate_unit": "piece",
+          "gst_included": true,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": 100,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 212.00 per piece",
+          "GST 18% included: base 212.00 / 1.18 = 179.66; gst 32.34",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 179.66 + 32.34 + 0 + 0 = 212.00",
+          "advance 100% paid 9 days early: 212.00 x 1 x 0.015 x 9/30 = 0.95",
+          "landed = 212.00 + (0.95) = 212.95"
+        ],
+        "floor_landed_per_owner_unit": 189.98
+      },
+      "TILE-ADHESIVE-20KG": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 390.75,
+        "order_total": 7815.0,
+        "headline_rate_per_tonne_or_unit": 389,
+        "true_terms": {
+          "rate": 389,
+          "rate_unit": "bag",
+          "gst_included": true,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": 100,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 389.00 per bag",
+          "GST 18% included: base 389.00 / 1.18 = 329.66; gst 59.34",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 329.66 + 59.34 + 0 + 0 = 389.00",
+          "advance 100% paid 9 days early: 389.00 x 1 x 0.015 x 9/30 = 1.75",
+          "landed = 389.00 + (1.75) = 390.75"
+        ],
+        "floor_landed_per_owner_unit": 349.28
+      }
+    },
+    "S04": {
+      "TILE-ADHESIVE-20KG": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 385.0,
+        "order_total": 7700.0,
+        "headline_rate_per_tonne_or_unit": 382,
+        "true_terms": {
+          "rate": 382,
+          "rate_unit": "bag",
+          "gst_included": true,
+          "freight": "extra_actual",
+          "freight_amount": 60.0,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 382.00 per bag",
+          "GST 18% included: base 382.00 / 1.18 = 323.73; gst 58.27",
+          "freight (extra_actual) 60.0 / 2E+1 bag = 3.00 per bag",
+          "loading: none quoted, taken as 0",
+          "before terms: 323.73 + 58.27 + 3.00 + 0 = 385.00",
+          "terms not stated: treated as payment on delivery",
+          "landed = 385.00 + (0) = 385.00"
+        ],
+        "floor_landed_per_owner_unit": 350.46
+      }
+    }
+  },
+  "blocked": {
+    "S19": {
+      "TILE-VIT-600X600": [
+        "max_advance"
+      ],
+      "TILE-ADHESIVE-20KG": [
+        "max_advance"
+      ]
+    }
+  },
+  "cheapest_eligible_per_item": {
+    "TILE-VIT-600X600": "S12",
+    "TILE-ADHESIVE-20KG": "S12"
+  },
+  "split_basket_total": 48080.0,
+  "best_single_supplier": "S12",
+  "best_single_total": 48080.0,
+  "split_saves": 0.0,
+  "suppliers_stocking_both": [
+    "S12",
+    "S19"
+  ],
+  "items_without_eligible_supplier": [],
+  "note": "landed per unit and totals are molbhav.ledger.landed_cost on each supplier's first-quote terms; freight at actual uses the simulator's per-tonne answer"
+}

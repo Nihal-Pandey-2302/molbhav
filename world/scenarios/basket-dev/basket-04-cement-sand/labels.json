@@ -1,0 +1,170 @@
+[
+  {
+    "msg_id": "basket-04-cement-sand-S03",
+    "kind": "text",
+    "supplier_id": "S03",
+    "lang": "mr",
+    "file": "basket-04-cement-sand-S03.txt",
+    "synthetic": true,
+    "tags": [
+      "basket",
+      "one_item"
+    ],
+    "lines": [
+      {
+        "raw_item": "acc ppc",
+        "sku": "CEM-ACC-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 440,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "basket-04-cement-sand-S03-CEM-ACC-PPC",
+        "supplier_id": "S03"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्कार साहेब. acc ppc चा रेट 440 रुपये प्रति बॅग. जीएसटी धरून. साईटवर पोहोच फ्री.",
+    "spans": {}
+  },
+  {
+    "msg_id": "basket-04-cement-sand-S05",
+    "kind": "text",
+    "supplier_id": "S05",
+    "lang": "hinglish",
+    "file": "basket-04-cement-sand-S05.txt",
+    "synthetic": true,
+    "tags": [
+      "basket",
+      "one_item"
+    ],
+    "lines": [
+      {
+        "raw_item": "m sand",
+        "sku": "SAND-MSAND",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 2250,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.05,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "basket-04-cement-sand-S05-SAND-MSAND",
+        "supplier_id": "S05"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya m sand ka rate 2,250 per ton. GST 5% alag se. Site tak delivery free. 25% advance, baaki delivery pe.",
+    "spans": {}
+  },
+  {
+    "msg_id": "basket-04-cement-sand-S04",
+    "kind": "text",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "basket-04-cement-sand-S04.txt",
+    "synthetic": true,
+    "tags": [
+      "basket",
+      "one_item"
+    ],
+    "lines": [
+      {
+        "raw_item": "acc ppc",
+        "sku": "CEM-ACC-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 446,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "basket-04-cement-sand-S04-CEM-ACC-PPC",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्ते सर। acc ppc का भाव 446 रुपये प्रति बैग। जीएसटी सहित। भाड़ा अलग से, जो लगेगा।",
+    "spans": {}
+  },
+  {
+    "msg_id": "basket-04-cement-sand-S07",
+    "kind": "text",
+    "supplier_id": "S07",
+    "lang": "mr",
+    "file": "basket-04-cement-sand-S07.txt",
+    "synthetic": true,
+    "tags": [
+      "basket",
+      "one_item"
+    ],
+    "lines": [
+      {
+        "raw_item": "m sand",
+        "sku": "SAND-MSAND",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 2250,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.05,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "basket-04-cement-sand-S07-SAND-MSAND",
+        "supplier_id": "S07"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्कार साहेब. m sand चा रेट 2,250 रुपये प्रति टन. जीएसटी 5% वेगळा. भाडं वेगळं, जसं लागेल तसं. 10 दिवस उधार.",
+    "spans": {}
+  }
+]

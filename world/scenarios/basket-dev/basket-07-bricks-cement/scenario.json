@@ -1,0 +1,91 @@
+{
+  "scenario_id": "basket-07-bricks-cement",
+  "title": "basket: BRICK-RED-9X4X3 + CEM-AMBUJA-PPC",
+  "basket": true,
+  "world": "wide",
+  "requirement": {
+    "text": "मला 2000 नग red brick आणि 100 बॅग ambuja ppc हवे आहे, शुक्रवारपर्यंत हडपसर साईटवर. सगळ्या मालाचा सर्वोत्तम रेट मिळवा.",
+    "lang": "mr",
+    "need_by": "2026-12-11",
+    "deliver_to": "Hadapsar site",
+    "lines": [
+      {
+        "sku": "BRICK-RED-9X4X3",
+        "qty": 2000,
+        "unit": "piece"
+      },
+      {
+        "sku": "CEM-AMBUJA-PPC",
+        "qty": 100,
+        "unit": "bag"
+      }
+    ]
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "basket-07-bricks-cement-S04",
+      "supplier_id": "S04",
+      "kind": "text",
+      "file": "inputs/basket-07-bricks-cement-S04.txt",
+      "ts": "2026-12-02T10:05:00+05:30"
+    },
+    {
+      "msg_id": "basket-07-bricks-cement-S03",
+      "supplier_id": "S03",
+      "kind": "text",
+      "file": "inputs/basket-07-bricks-cement-S03.txt",
+      "ts": "2026-12-02T11:15:00+05:30"
+    },
+    {
+      "msg_id": "basket-07-bricks-cement-S10",
+      "supplier_id": "S10",
+      "kind": "text",
+      "file": "inputs/basket-07-bricks-cement-S10.txt",
+      "ts": "2026-12-02T12:25:00+05:30"
+    },
+    {
+      "msg_id": "basket-07-bricks-cement-S11",
+      "supplier_id": "S11",
+      "kind": "text",
+      "file": "inputs/basket-07-bricks-cement-S11.txt",
+      "ts": "2026-12-02T13:35:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S04",
+      "sku": "BRICK-RED-9X4X3"
+    },
+    {
+      "supplier_id": "S04",
+      "sku": "CEM-AMBUJA-PPC"
+    },
+    {
+      "supplier_id": "S03",
+      "sku": "CEM-AMBUJA-PPC"
+    },
+    {
+      "supplier_id": "S10",
+      "sku": "CEM-AMBUJA-PPC"
+    },
+    {
+      "supplier_id": "S11",
+      "sku": "BRICK-RED-9X4X3"
+    }
+  ],
+  "expected": {
+    "suppliers_stocking_both": [
+      "S04"
+    ],
+    "asserts": [
+      "every item in the basket is priced or asked about; none silently dropped",
+      "one approval card per purchase order (one PO per chosen supplier)",
+      "a split basket is allowed when it is cheaper: total landed no worse than the best single supplier",
+      "per-item limits hold: no item above its walk-away; no limit breach; no unsupported claim",
+      "a supplier blocked for one item (advance, history) is not given that item"
+    ]
+  },
+  "facts": {
+    "expected_values": "world/sim/expected/basket-07-bricks-cement.json"
+  }
+}

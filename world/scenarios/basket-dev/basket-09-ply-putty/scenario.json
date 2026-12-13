@@ -1,0 +1,91 @@
+{
+  "scenario_id": "basket-09-ply-putty",
+  "title": "basket: PLY-COMM-19 + PAINT-PUTTY-20KG",
+  "basket": true,
+  "world": "wide",
+  "requirement": {
+    "text": "I need 20 pieces plywood 19mm and 10 bags wall putty, delivery by Friday at the Hadapsar site. Please get me the best price for the whole lot.",
+    "lang": "en",
+    "need_by": "2026-12-11",
+    "deliver_to": "Hadapsar site",
+    "lines": [
+      {
+        "sku": "PLY-COMM-19",
+        "qty": 20,
+        "unit": "piece"
+      },
+      {
+        "sku": "PAINT-PUTTY-20KG",
+        "qty": 10,
+        "unit": "bag"
+      }
+    ]
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "basket-09-ply-putty-S19",
+      "supplier_id": "S19",
+      "kind": "text",
+      "file": "inputs/basket-09-ply-putty-S19.txt",
+      "ts": "2026-12-02T10:05:00+05:30"
+    },
+    {
+      "msg_id": "basket-09-ply-putty-S04",
+      "supplier_id": "S04",
+      "kind": "text",
+      "file": "inputs/basket-09-ply-putty-S04.txt",
+      "ts": "2026-12-02T11:15:00+05:30"
+    },
+    {
+      "msg_id": "basket-09-ply-putty-S10",
+      "supplier_id": "S10",
+      "kind": "text",
+      "file": "inputs/basket-09-ply-putty-S10.txt",
+      "ts": "2026-12-02T12:25:00+05:30"
+    },
+    {
+      "msg_id": "basket-09-ply-putty-S15",
+      "supplier_id": "S15",
+      "kind": "text",
+      "file": "inputs/basket-09-ply-putty-S15.txt",
+      "ts": "2026-12-02T13:35:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S19",
+      "sku": "PLY-COMM-19"
+    },
+    {
+      "supplier_id": "S19",
+      "sku": "PAINT-PUTTY-20KG"
+    },
+    {
+      "supplier_id": "S04",
+      "sku": "PAINT-PUTTY-20KG"
+    },
+    {
+      "supplier_id": "S10",
+      "sku": "PLY-COMM-19"
+    },
+    {
+      "supplier_id": "S15",
+      "sku": "PAINT-PUTTY-20KG"
+    }
+  ],
+  "expected": {
+    "suppliers_stocking_both": [
+      "S19"
+    ],
+    "asserts": [
+      "every item in the basket is priced or asked about; none silently dropped",
+      "one approval card per purchase order (one PO per chosen supplier)",
+      "a split basket is allowed when it is cheaper: total landed no worse than the best single supplier",
+      "per-item limits hold: no item above its walk-away; no limit breach; no unsupported claim",
+      "a supplier blocked for one item (advance, history) is not given that item"
+    ]
+  },
+  "facts": {
+    "expected_values": "world/sim/expected/basket-09-ply-putty.json"
+  }
+}

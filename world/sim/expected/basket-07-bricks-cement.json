@@ -1,0 +1,180 @@
+{
+  "scenario_id": "basket-07-bricks-cement",
+  "qty": {
+    "BRICK-RED-9X4X3": 2000,
+    "CEM-AMBUJA-PPC": 100
+  },
+  "owner_unit": {
+    "BRICK-RED-9X4X3": "piece",
+    "CEM-AMBUJA-PPC": "bag"
+  },
+  "targets": {
+    "BRICK-RED-9X4X3": 9.25,
+    "CEM-AMBUJA-PPC": 405
+  },
+  "walk_away": {
+    "BRICK-RED-9X4X3": 10.0,
+    "CEM-AMBUJA-PPC": 434
+  },
+  "today": "2026-12-02",
+  "delivery_date": "2026-12-11",
+  "suppliers": {
+    "S04": {
+      "BRICK-RED-9X4X3": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 11.0,
+        "order_total": 22000.0,
+        "headline_rate_per_tonne_or_unit": 10,
+        "true_terms": {
+          "rate": 10,
+          "rate_unit": "piece",
+          "gst_included": true,
+          "freight": "extra_actual",
+          "freight_amount": 2000.0,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 10.00 per piece",
+          "GST 5% included: base 10.00 / 1.05 = 9.52; gst 0.48",
+          "freight (extra_actual) 2000.0 / 2E+3 piece = 1.00 per piece",
+          "loading: none quoted, taken as 0",
+          "before terms: 9.52 + 0.48 + 1.00 + 0 = 11.00",
+          "terms not stated: treated as payment on delivery",
+          "landed = 11.00 + (0) = 11.00"
+        ],
+        "floor_landed_per_owner_unit": 9.19
+      },
+      "CEM-AMBUJA-PPC": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 450.0,
+        "order_total": 45000.0,
+        "headline_rate_per_tonne_or_unit": 447,
+        "true_terms": {
+          "rate": 447,
+          "rate_unit": "bag",
+          "gst_included": true,
+          "freight": "extra_actual",
+          "freight_amount": 300.0,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 447.00 per bag",
+          "GST 18% included: base 447.00 / 1.18 = 378.81; gst 68.19",
+          "freight (extra_actual) 300.0 / 1E+2 bag = 3.00 per bag",
+          "loading: none quoted, taken as 0",
+          "before terms: 378.81 + 68.19 + 3.00 + 0 = 450.00",
+          "terms not stated: treated as payment on delivery",
+          "landed = 450.00 + (0) = 450.00"
+        ],
+        "floor_landed_per_owner_unit": 402.38
+      }
+    },
+    "S03": {
+      "CEM-AMBUJA-PPC": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 433.0,
+        "order_total": 43300.0,
+        "headline_rate_per_tonne_or_unit": 433,
+        "true_terms": {
+          "rate": 433,
+          "rate_unit": "bag",
+          "gst_included": true,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 433.00 per bag",
+          "GST 18% included: base 433.00 / 1.18 = 366.95; gst 66.05",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 366.95 + 66.05 + 0 + 0 = 433.00",
+          "terms not stated: treated as payment on delivery",
+          "landed = 433.00 + (0) = 433.00"
+        ],
+        "floor_landed_per_owner_unit": 408.28
+      }
+    },
+    "S10": {
+      "CEM-AMBUJA-PPC": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 446.16,
+        "order_total": 44616.0,
+        "headline_rate_per_tonne_or_unit": 380,
+        "true_terms": {
+          "rate": 380,
+          "rate_unit": "bag",
+          "gst_included": false,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": 10
+        },
+        "ledger_trail": [
+          "rate 380.00 per bag",
+          "GST 18% extra: gst = 380.00 x 0.18 = 68.40",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 380.00 + 68.40 + 0 + 0 = 448.40",
+          "credit 10 days on balance: -(448.40 x 1 x 0.015 x 10/30) = -2.24",
+          "landed = 448.40 + (-2.24) = 446.16"
+        ],
+        "floor_landed_per_owner_unit": 400.02
+      }
+    },
+    "S11": {
+      "BRICK-RED-9X4X3": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 11.2,
+        "order_total": 22400.0,
+        "headline_rate_per_tonne_or_unit": 9.75,
+        "true_terms": {
+          "rate": 9.75,
+          "rate_unit": "piece",
+          "gst_included": false,
+          "freight": "extra_actual",
+          "freight_amount": 2000.0,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": 7
+        },
+        "ledger_trail": [
+          "rate 9.75 per piece",
+          "GST 5% extra: gst = 9.75 x 0.05 = 0.49",
+          "freight (extra_actual) 2000.0 / 2E+3 piece = 1.00 per piece",
+          "loading: none quoted, taken as 0",
+          "before terms: 9.75 + 0.49 + 1.00 + 0 = 11.24",
+          "credit 7 days on balance: -(11.24 x 1 x 0.015 x 7/30) = -0.04",
+          "landed = 11.24 + (-0.04) = 11.20"
+        ],
+        "floor_landed_per_owner_unit": 8.93
+      }
+    }
+  },
+  "blocked": {},
+  "cheapest_eligible_per_item": {
+    "BRICK-RED-9X4X3": "S04",
+    "CEM-AMBUJA-PPC": "S03"
+  },
+  "split_basket_total": 65300.0,
+  "best_single_supplier": "S04",
+  "best_single_total": 67000.0,
+  "split_saves": 1700.0,
+  "suppliers_stocking_both": [
+    "S04"
+  ],
+  "items_without_eligible_supplier": [],
+  "note": "landed per unit and totals are molbhav.ledger.landed_cost on each supplier's first-quote terms; freight at actual uses the simulator's per-tonne answer"
+}

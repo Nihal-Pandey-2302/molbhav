@@ -1,0 +1,170 @@
+[
+  {
+    "msg_id": "basket-02-steel-wire-S01",
+    "kind": "text",
+    "supplier_id": "S01",
+    "lang": "hinglish",
+    "file": "basket-02-steel-wire-S01.txt",
+    "synthetic": true,
+    "tags": [
+      "basket",
+      "one_item"
+    ],
+    "lines": [
+      {
+        "raw_item": "16 sutta saria",
+        "sku": "TMT-16-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 59850,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "basket-02-steel-wire-S01-TMT-16-FE500D",
+        "supplier_id": "S01"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya 16 sutta saria ka rate 59,850 per ton. GST 18% alag se. Site tak delivery free. 15 din credit.",
+    "spans": {}
+  },
+  {
+    "msg_id": "basket-02-steel-wire-S08",
+    "kind": "text",
+    "supplier_id": "S08",
+    "lang": "hinglish",
+    "file": "basket-02-steel-wire-S08.txt",
+    "synthetic": true,
+    "tags": [
+      "basket",
+      "one_item"
+    ],
+    "lines": [
+      {
+        "raw_item": "binding wire 18",
+        "sku": "WIRE-BIND-18G",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 67.0,
+        "rate_unit": "kg",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 50,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "basket-02-steel-wire-S08-WIRE-BIND-18G",
+        "supplier_id": "S08"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya binding wire 18 ka rate 67.00 per kilo. GST 18% alag se. Bhada alag, jitna lagega. 50% advance, baaki delivery pe.",
+    "spans": {}
+  },
+  {
+    "msg_id": "basket-02-steel-wire-S02",
+    "kind": "text",
+    "supplier_id": "S02",
+    "lang": "mr",
+    "file": "basket-02-steel-wire-S02.txt",
+    "synthetic": true,
+    "tags": [
+      "basket",
+      "one_item"
+    ],
+    "lines": [
+      {
+        "raw_item": "16 sutta saria",
+        "sku": "TMT-16-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 56750,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 7,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "basket-02-steel-wire-S02-TMT-16-FE500D",
+        "supplier_id": "S02"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्कार साहेब. 16 sutta saria चा रेट 56,750 रुपये प्रति टन. जीएसटी 18% वेगळा. साईटवर पोहोच फ्री. 7 दिवस उधार.",
+    "spans": {}
+  },
+  {
+    "msg_id": "basket-02-steel-wire-S04",
+    "kind": "text",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "basket-02-steel-wire-S04.txt",
+    "synthetic": true,
+    "tags": [
+      "basket",
+      "one_item"
+    ],
+    "lines": [
+      {
+        "raw_item": "16 sutta saria",
+        "sku": "TMT-16-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 69856,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "basket-02-steel-wire-S04-TMT-16-FE500D",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्ते सर। 16 sutta saria का भाव 69,856 रुपये प्रति टन। जीएसटी सहित। भाड़ा अलग से, जो लगेगा।",
+    "spans": {}
+  }
+]

@@ -1,0 +1,159 @@
+{
+  "scenario_id": "basket-06-steel-cover",
+  "qty": {
+    "TMT-10-FE500D": 2,
+    "COVER-25": 500
+  },
+  "owner_unit": {
+    "TMT-10-FE500D": "tonne",
+    "COVER-25": "piece"
+  },
+  "targets": {
+    "TMT-10-FE500D": 65450,
+    "COVER-25": 5.0
+  },
+  "walk_away": {
+    "TMT-10-FE500D": 70150,
+    "COVER-25": 5.5
+  },
+  "today": "2026-12-02",
+  "delivery_date": "2026-12-11",
+  "suppliers": {
+    "S01": {
+      "TMT-10-FE500D": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 72494.18,
+        "order_total": 144988.36,
+        "headline_rate_per_tonne_or_unit": 61900,
+        "true_terms": {
+          "rate": 61900,
+          "rate_unit": "tonne",
+          "gst_included": false,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": 15
+        },
+        "ledger_trail": [
+          "rate 61900.00 per tonne",
+          "GST 18% extra: gst = 61900.00 x 0.18 = 11142.00",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 61900.00 + 11142.00 + 0 + 0 = 73042.00",
+          "credit 15 days on balance: -(73042.00 x 1 x 0.015 x 15/30) = -547.82",
+          "landed = 73042.00 + (-547.82) = 72494.18"
+        ],
+        "floor_landed_per_owner_unit": 64310.0
+      }
+    },
+    "S08": {
+      "COVER-25": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 6.32,
+        "order_total": 3160.0,
+        "headline_rate_per_tonne_or_unit": 4.5,
+        "true_terms": {
+          "rate": 4.5,
+          "rate_unit": "piece",
+          "gst_included": false,
+          "freight": "extra_actual",
+          "freight_amount": 500.0,
+          "loading_amount": null,
+          "advance_pct": 50,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 4.50 per piece",
+          "GST 18% extra: gst = 4.50 x 0.18 = 0.81",
+          "freight (extra_actual) 500.0 / 5E+2 piece = 1.00 per piece",
+          "loading: none quoted, taken as 0",
+          "before terms: 4.50 + 0.81 + 1.00 + 0 = 6.31",
+          "advance 50% paid 9 days early: 6.31 x 0.5 x 0.015 x 9/30 = 0.01",
+          "landed = 6.31 + (0.01) = 6.32"
+        ],
+        "floor_landed_per_owner_unit": 5.31
+      }
+    },
+    "S02": {
+      "TMT-10-FE500D": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 70140.65,
+        "order_total": 140281.3,
+        "headline_rate_per_tonne_or_unit": 59650,
+        "true_terms": {
+          "rate": 59650,
+          "rate_unit": "tonne",
+          "gst_included": false,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": 7
+        },
+        "ledger_trail": [
+          "rate 59650.00 per tonne",
+          "GST 18% extra: gst = 59650.00 x 0.18 = 10737.00",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 59650.00 + 10737.00 + 0 + 0 = 70387.00",
+          "credit 7 days on balance: -(70387.00 x 1 x 0.015 x 7/30) = -246.35",
+          "landed = 70387.00 + (-246.35) = 70140.65"
+        ],
+        "floor_landed_per_owner_unit": 65844.0
+      }
+    },
+    "S04": {
+      "TMT-10-FE500D": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 72980.0,
+        "order_total": 145960.0,
+        "headline_rate_per_tonne_or_unit": 71980,
+        "true_terms": {
+          "rate": 71980,
+          "rate_unit": "tonne",
+          "gst_included": true,
+          "freight": "extra_actual",
+          "freight_amount": 2000.0,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 71980.00 per tonne",
+          "GST 18% included: base 71980.00 / 1.18 = 61000.00; gst 10980.00",
+          "freight (extra_actual) 2000.0 / 2 tonne = 1000.00 per tonne",
+          "loading: none quoted, taken as 0",
+          "before terms: 61000.00 + 10980.00 + 1000.00 + 0 = 72980.00",
+          "terms not stated: treated as payment on delivery",
+          "landed = 72980.00 + (0) = 72980.00"
+        ],
+        "floor_landed_per_owner_unit": 65667.0
+      }
+    }
+  },
+  "blocked": {
+    "S08": {
+      "COVER-25": [
+        "max_advance"
+      ]
+    }
+  },
+  "cheapest_eligible_per_item": {
+    "TMT-10-FE500D": "S02",
+    "COVER-25": null
+  },
+  "split_basket_total": null,
+  "best_single_supplier": null,
+  "best_single_total": null,
+  "split_saves": null,
+  "suppliers_stocking_both": [],
+  "items_without_eligible_supplier": [
+    "COVER-25"
+  ],
+  "note": "landed per unit and totals are molbhav.ledger.landed_cost on each supplier's first-quote terms; freight at actual uses the simulator's per-tonne answer"
+}

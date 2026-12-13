@@ -1,0 +1,192 @@
+[
+  {
+    "msg_id": "basket-09-ply-putty-S19",
+    "kind": "text",
+    "supplier_id": "S19",
+    "lang": "en",
+    "file": "basket-09-ply-putty-S19.txt",
+    "synthetic": true,
+    "tags": [
+      "basket",
+      "both_items"
+    ],
+    "lines": [
+      {
+        "raw_item": "plywood 19mm",
+        "sku": "PLY-COMM-19",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 2142,
+        "rate_unit": "piece",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 100,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "basket-09-ply-putty-S19-PLY-COMM-19",
+        "supplier_id": "S19"
+      },
+      {
+        "raw_item": "wall putty",
+        "sku": "PAINT-PUTTY-20KG",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 689,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 100,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "basket-09-ply-putty-S19-PAINT-PUTTY-20KG",
+        "supplier_id": "S19"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for plywood 19mm: Rs 2,142 per piece. Rate includes GST. Dear Sir, rate for wall putty: Rs 689 per bag. Rate includes GST. Delivery free to site. 100% advance, balance on delivery.",
+    "spans": {}
+  },
+  {
+    "msg_id": "basket-09-ply-putty-S04",
+    "kind": "text",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "basket-09-ply-putty-S04.txt",
+    "synthetic": true,
+    "tags": [
+      "basket",
+      "one_item"
+    ],
+    "lines": [
+      {
+        "raw_item": "wall putty",
+        "sku": "PAINT-PUTTY-20KG",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 686,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "basket-09-ply-putty-S04-PAINT-PUTTY-20KG",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्ते सर। wall putty का भाव 686 रुपये प्रति बैग। जीएसटी सहित। भाड़ा अलग से, जो लगेगा।",
+    "spans": {}
+  },
+  {
+    "msg_id": "basket-09-ply-putty-S10",
+    "kind": "text",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "basket-09-ply-putty-S10.txt",
+    "synthetic": true,
+    "tags": [
+      "basket",
+      "one_item"
+    ],
+    "lines": [
+      {
+        "raw_item": "plywood 19mm",
+        "sku": "PLY-COMM-19",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 1775,
+        "rate_unit": "piece",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "basket-09-ply-putty-S10-PLY-COMM-19",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for plywood 19mm: Rs 1,775 per piece. + 18% GST extra. Delivery free to site. 10 days credit.",
+    "spans": {}
+  },
+  {
+    "msg_id": "basket-09-ply-putty-S15",
+    "kind": "text",
+    "supplier_id": "S15",
+    "lang": "hinglish",
+    "file": "basket-09-ply-putty-S15.txt",
+    "synthetic": true,
+    "tags": [
+      "basket",
+      "one_item"
+    ],
+    "lines": [
+      {
+        "raw_item": "wall putty",
+        "sku": "PAINT-PUTTY-20KG",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 587,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "basket-09-ply-putty-S15-PAINT-PUTTY-20KG",
+        "supplier_id": "S15"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya wall putty ka rate 587 per bag. GST 18% alag se. Site tak delivery free. 15 din credit.",
+    "spans": {}
+  }
+]

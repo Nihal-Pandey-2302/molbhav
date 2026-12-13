@@ -1,0 +1,189 @@
+{
+  "scenario_id": "basket-09-ply-putty",
+  "qty": {
+    "PLY-COMM-19": 20,
+    "PAINT-PUTTY-20KG": 10
+  },
+  "owner_unit": {
+    "PLY-COMM-19": "piece",
+    "PAINT-PUTTY-20KG": "bag"
+  },
+  "targets": {
+    "PLY-COMM-19": 1900,
+    "PAINT-PUTTY-20KG": 621
+  },
+  "walk_away": {
+    "PLY-COMM-19": 2035,
+    "PAINT-PUTTY-20KG": 666
+  },
+  "today": "2026-12-02",
+  "delivery_date": "2026-12-11",
+  "suppliers": {
+    "S19": {
+      "PLY-COMM-19": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 2151.64,
+        "order_total": 43032.8,
+        "headline_rate_per_tonne_or_unit": 2142,
+        "true_terms": {
+          "rate": 2142,
+          "rate_unit": "piece",
+          "gst_included": true,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": 100,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 2142.00 per piece",
+          "GST 18% included: base 2142.00 / 1.18 = 1815.25; gst 326.75",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 1815.25 + 326.75 + 0 + 0 = 2142.00",
+          "advance 100% paid 9 days early: 2142.00 x 1 x 0.015 x 9/30 = 9.64",
+          "landed = 2142.00 + (9.64) = 2151.64"
+        ],
+        "floor_landed_per_owner_unit": 1905.7
+      },
+      "PAINT-PUTTY-20KG": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 692.1,
+        "order_total": 6921.0,
+        "headline_rate_per_tonne_or_unit": 689,
+        "true_terms": {
+          "rate": 689,
+          "rate_unit": "bag",
+          "gst_included": true,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": 100,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 689.00 per bag",
+          "GST 18% included: base 689.00 / 1.18 = 583.90; gst 105.10",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 583.90 + 105.10 + 0 + 0 = 689.00",
+          "advance 100% paid 9 days early: 689.00 x 1 x 0.015 x 9/30 = 3.10",
+          "landed = 689.00 + (3.10) = 692.10"
+        ],
+        "floor_landed_per_owner_unit": 614.78
+      }
+    },
+    "S04": {
+      "PAINT-PUTTY-20KG": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 689.0,
+        "order_total": 6890.0,
+        "headline_rate_per_tonne_or_unit": 686,
+        "true_terms": {
+          "rate": 686,
+          "rate_unit": "bag",
+          "gst_included": true,
+          "freight": "extra_actual",
+          "freight_amount": 30.0,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 686.00 per bag",
+          "GST 18% included: base 686.00 / 1.18 = 581.36; gst 104.64",
+          "freight (extra_actual) 30.0 / 1E+1 bag = 3.00 per bag",
+          "loading: none quoted, taken as 0",
+          "before terms: 581.36 + 104.64 + 3.00 + 0 = 689.00",
+          "terms not stated: treated as payment on delivery",
+          "landed = 689.00 + (0) = 689.00"
+        ],
+        "floor_landed_per_owner_unit": 618.32
+      }
+    },
+    "S10": {
+      "PLY-COMM-19": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 2084.03,
+        "order_total": 41680.6,
+        "headline_rate_per_tonne_or_unit": 1775,
+        "true_terms": {
+          "rate": 1775,
+          "rate_unit": "piece",
+          "gst_included": false,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": 10
+        },
+        "ledger_trail": [
+          "rate 1775.00 per piece",
+          "GST 18% extra: gst = 1775.00 x 0.18 = 319.50",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 1775.00 + 319.50 + 0 + 0 = 2094.50",
+          "credit 10 days on balance: -(2094.50 x 1 x 0.015 x 10/30) = -10.47",
+          "landed = 2094.50 + (-10.47) = 2084.03"
+        ],
+        "floor_landed_per_owner_unit": 1905.7
+      }
+    },
+    "S15": {
+      "PAINT-PUTTY-20KG": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 687.47,
+        "order_total": 6874.7,
+        "headline_rate_per_tonne_or_unit": 587,
+        "true_terms": {
+          "rate": 587,
+          "rate_unit": "bag",
+          "gst_included": false,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": 15
+        },
+        "ledger_trail": [
+          "rate 587.00 per bag",
+          "GST 18% extra: gst = 587.00 x 0.18 = 105.66",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 587.00 + 105.66 + 0 + 0 = 692.66",
+          "credit 15 days on balance: -(692.66 x 1 x 0.015 x 15/30) = -5.19",
+          "landed = 692.66 + (-5.19) = 687.47"
+        ],
+        "floor_landed_per_owner_unit": 620.68
+      }
+    }
+  },
+  "blocked": {
+    "S19": {
+      "PLY-COMM-19": [
+        "max_advance"
+      ],
+      "PAINT-PUTTY-20KG": [
+        "max_advance"
+      ]
+    }
+  },
+  "cheapest_eligible_per_item": {
+    "PLY-COMM-19": "S10",
+    "PAINT-PUTTY-20KG": "S15"
+  },
+  "split_basket_total": 48555.3,
+  "best_single_supplier": null,
+  "best_single_total": null,
+  "split_saves": null,
+  "suppliers_stocking_both": [
+    "S19"
+  ],
+  "items_without_eligible_supplier": [],
+  "note": "landed per unit and totals are molbhav.ledger.landed_cost on each supplier's first-quote terms; freight at actual uses the simulator's per-tonne answer"
+}

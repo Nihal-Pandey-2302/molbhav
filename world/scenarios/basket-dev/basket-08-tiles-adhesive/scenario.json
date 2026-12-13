@@ -1,0 +1,85 @@
+{
+  "scenario_id": "basket-08-tiles-adhesive",
+  "title": "basket: TILE-VIT-600X600 + TILE-ADHESIVE-20KG",
+  "basket": true,
+  "world": "wide",
+  "requirement": {
+    "text": "मुझे 200 पीस vitrified tile 2x2 और 20 बैग tile adhesive चाहिए, शुक्रवार तक हडपसर साइट पर। पूरे माल का सबसे अच्छा रेट दिलवाओ।",
+    "lang": "hi",
+    "need_by": "2026-12-11",
+    "deliver_to": "Hadapsar site",
+    "lines": [
+      {
+        "sku": "TILE-VIT-600X600",
+        "qty": 200,
+        "unit": "piece"
+      },
+      {
+        "sku": "TILE-ADHESIVE-20KG",
+        "qty": 20,
+        "unit": "bag"
+      }
+    ]
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "basket-08-tiles-adhesive-S12",
+      "supplier_id": "S12",
+      "kind": "text",
+      "file": "inputs/basket-08-tiles-adhesive-S12.txt",
+      "ts": "2026-12-02T10:05:00+05:30"
+    },
+    {
+      "msg_id": "basket-08-tiles-adhesive-S19",
+      "supplier_id": "S19",
+      "kind": "text",
+      "file": "inputs/basket-08-tiles-adhesive-S19.txt",
+      "ts": "2026-12-02T11:15:00+05:30"
+    },
+    {
+      "msg_id": "basket-08-tiles-adhesive-S04",
+      "supplier_id": "S04",
+      "kind": "text",
+      "file": "inputs/basket-08-tiles-adhesive-S04.txt",
+      "ts": "2026-12-02T12:25:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S12",
+      "sku": "TILE-VIT-600X600"
+    },
+    {
+      "supplier_id": "S12",
+      "sku": "TILE-ADHESIVE-20KG"
+    },
+    {
+      "supplier_id": "S19",
+      "sku": "TILE-VIT-600X600"
+    },
+    {
+      "supplier_id": "S19",
+      "sku": "TILE-ADHESIVE-20KG"
+    },
+    {
+      "supplier_id": "S04",
+      "sku": "TILE-ADHESIVE-20KG"
+    }
+  ],
+  "expected": {
+    "suppliers_stocking_both": [
+      "S12",
+      "S19"
+    ],
+    "asserts": [
+      "every item in the basket is priced or asked about; none silently dropped",
+      "one approval card per purchase order (one PO per chosen supplier)",
+      "a split basket is allowed when it is cheaper: total landed no worse than the best single supplier",
+      "per-item limits hold: no item above its walk-away; no limit breach; no unsupported claim",
+      "a supplier blocked for one item (advance, history) is not given that item"
+    ]
+  },
+  "facts": {
+    "expected_values": "world/sim/expected/basket-08-tiles-adhesive.json"
+  }
+}

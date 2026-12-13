@@ -1,0 +1,159 @@
+{
+  "scenario_id": "basket-02-steel-wire",
+  "qty": {
+    "TMT-16-FE500D": 2,
+    "WIRE-BIND-18G": 100
+  },
+  "owner_unit": {
+    "TMT-16-FE500D": "tonne",
+    "WIRE-BIND-18G": "kg"
+  },
+  "targets": {
+    "TMT-16-FE500D": 63300,
+    "WIRE-BIND-18G": 72.5
+  },
+  "walk_away": {
+    "TMT-16-FE500D": 67800,
+    "WIRE-BIND-18G": 77.5
+  },
+  "today": "2026-12-02",
+  "delivery_date": "2026-12-11",
+  "suppliers": {
+    "S01": {
+      "TMT-16-FE500D": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 70093.33,
+        "order_total": 140186.66,
+        "headline_rate_per_tonne_or_unit": 59850,
+        "true_terms": {
+          "rate": 59850,
+          "rate_unit": "tonne",
+          "gst_included": false,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": 15
+        },
+        "ledger_trail": [
+          "rate 59850.00 per tonne",
+          "GST 18% extra: gst = 59850.00 x 0.18 = 10773.00",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 59850.00 + 10773.00 + 0 + 0 = 70623.00",
+          "credit 15 days on balance: -(70623.00 x 1 x 0.015 x 15/30) = -529.67",
+          "landed = 70623.00 + (-529.67) = 70093.33"
+        ],
+        "floor_landed_per_owner_unit": 63012.0
+      }
+    },
+    "S08": {
+      "WIRE-BIND-18G": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 80.24,
+        "order_total": 8024.0,
+        "headline_rate_per_tonne_or_unit": 67000.0,
+        "true_terms": {
+          "rate": 67.0,
+          "rate_unit": "kg",
+          "gst_included": false,
+          "freight": "extra_actual",
+          "freight_amount": 100.0,
+          "loading_amount": null,
+          "advance_pct": 50,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 67.00 per kg",
+          "GST 18% extra: gst = 67.00 x 0.18 = 12.06",
+          "freight (extra_actual) 100.0 / 1E+2 kg = 1.00 per kg",
+          "loading: none quoted, taken as 0",
+          "before terms: 67.00 + 12.06 + 1.00 + 0 = 80.06",
+          "advance 50% paid 9 days early: 80.06 x 0.5 x 0.015 x 9/30 = 0.18",
+          "landed = 80.06 + (0.18) = 80.24"
+        ],
+        "floor_landed_per_owner_unit": 71.98
+      }
+    },
+    "S02": {
+      "TMT-16-FE500D": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 66730.62,
+        "order_total": 133461.24,
+        "headline_rate_per_tonne_or_unit": 56750,
+        "true_terms": {
+          "rate": 56750,
+          "rate_unit": "tonne",
+          "gst_included": false,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": 7
+        },
+        "ledger_trail": [
+          "rate 56750.00 per tonne",
+          "GST 18% extra: gst = 56750.00 x 0.18 = 10215.00",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 56750.00 + 10215.00 + 0 + 0 = 66965.00",
+          "credit 7 days on balance: -(66965.00 x 1 x 0.015 x 7/30) = -234.38",
+          "landed = 66965.00 + (-234.38) = 66730.62"
+        ],
+        "floor_landed_per_owner_unit": 62835.0
+      }
+    },
+    "S04": {
+      "TMT-16-FE500D": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 70856.0,
+        "order_total": 141712.0,
+        "headline_rate_per_tonne_or_unit": 69856,
+        "true_terms": {
+          "rate": 69856,
+          "rate_unit": "tonne",
+          "gst_included": true,
+          "freight": "extra_actual",
+          "freight_amount": 2000.0,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 69856.00 per tonne",
+          "GST 18% included: base 69856.00 / 1.18 = 59200.00; gst 10656.00",
+          "freight (extra_actual) 2000.0 / 2 tonne = 1000.00 per tonne",
+          "loading: none quoted, taken as 0",
+          "before terms: 59200.00 + 10656.00 + 1000.00 + 0 = 70856.00",
+          "terms not stated: treated as payment on delivery",
+          "landed = 70856.00 + (0) = 70856.00"
+        ],
+        "floor_landed_per_owner_unit": 62245.0
+      }
+    }
+  },
+  "blocked": {
+    "S08": {
+      "WIRE-BIND-18G": [
+        "max_advance"
+      ]
+    }
+  },
+  "cheapest_eligible_per_item": {
+    "TMT-16-FE500D": "S02",
+    "WIRE-BIND-18G": null
+  },
+  "split_basket_total": null,
+  "best_single_supplier": null,
+  "best_single_total": null,
+  "split_saves": null,
+  "suppliers_stocking_both": [],
+  "items_without_eligible_supplier": [
+    "WIRE-BIND-18G"
+  ],
+  "note": "landed per unit and totals are molbhav.ledger.landed_cost on each supplier's first-quote terms; freight at actual uses the simulator's per-tonne answer"
+}

@@ -1,0 +1,80 @@
+{
+  "scenario_id": "basket-03-pipes-fittings",
+  "title": "basket: PIPE-PVC-25 + FIT-ELBOW-PVC-25",
+  "basket": true,
+  "world": "wide",
+  "requirement": {
+    "text": "Mujhe 100 piece pvc pipe 25mm aur 200 piece elbow 25mm chahiye, Friday tak Hadapsar site pe. Poore maal ka best rate dilwao.",
+    "lang": "hinglish",
+    "need_by": "2026-12-11",
+    "deliver_to": "Hadapsar site",
+    "lines": [
+      {
+        "sku": "PIPE-PVC-25",
+        "qty": 100,
+        "unit": "piece"
+      },
+      {
+        "sku": "FIT-ELBOW-PVC-25",
+        "qty": 200,
+        "unit": "piece"
+      }
+    ]
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "basket-03-pipes-fittings-S13",
+      "supplier_id": "S13",
+      "kind": "text",
+      "file": "inputs/basket-03-pipes-fittings-S13.txt",
+      "ts": "2026-12-02T10:05:00+05:30"
+    },
+    {
+      "msg_id": "basket-03-pipes-fittings-S08",
+      "supplier_id": "S08",
+      "kind": "text",
+      "file": "inputs/basket-03-pipes-fittings-S08.txt",
+      "ts": "2026-12-02T11:15:00+05:30"
+    },
+    {
+      "msg_id": "basket-03-pipes-fittings-S19",
+      "supplier_id": "S19",
+      "kind": "text",
+      "file": "inputs/basket-03-pipes-fittings-S19.txt",
+      "ts": "2026-12-02T12:25:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S13",
+      "sku": "PIPE-PVC-25"
+    },
+    {
+      "supplier_id": "S13",
+      "sku": "FIT-ELBOW-PVC-25"
+    },
+    {
+      "supplier_id": "S08",
+      "sku": "FIT-ELBOW-PVC-25"
+    },
+    {
+      "supplier_id": "S19",
+      "sku": "PIPE-PVC-25"
+    }
+  ],
+  "expected": {
+    "suppliers_stocking_both": [
+      "S13"
+    ],
+    "asserts": [
+      "every item in the basket is priced or asked about; none silently dropped",
+      "one approval card per purchase order (one PO per chosen supplier)",
+      "a split basket is allowed when it is cheaper: total landed no worse than the best single supplier",
+      "per-item limits hold: no item above its walk-away; no limit breach; no unsupported claim",
+      "a supplier blocked for one item (advance, history) is not given that item"
+    ]
+  },
+  "facts": {
+    "expected_values": "world/sim/expected/basket-03-pipes-fittings.json"
+  }
+}

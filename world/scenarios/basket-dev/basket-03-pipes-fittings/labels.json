@@ -1,0 +1,150 @@
+[
+  {
+    "msg_id": "basket-03-pipes-fittings-S13",
+    "kind": "text",
+    "supplier_id": "S13",
+    "lang": "hinglish",
+    "file": "basket-03-pipes-fittings-S13.txt",
+    "synthetic": true,
+    "tags": [
+      "basket",
+      "both_items"
+    ],
+    "lines": [
+      {
+        "raw_item": "pvc pipe 25mm",
+        "sku": "PIPE-PVC-25",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 224,
+        "rate_unit": "piece",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "basket-03-pipes-fittings-S13-PIPE-PVC-25",
+        "supplier_id": "S13"
+      },
+      {
+        "raw_item": "elbow 25mm",
+        "sku": "FIT-ELBOW-PVC-25",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 19.5,
+        "rate_unit": "piece",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "basket-03-pipes-fittings-S13-FIT-ELBOW-PVC-25",
+        "supplier_id": "S13"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya pvc pipe 25mm ka rate 224 per piece. GST 18% alag se. Bhaiya elbow 25mm ka rate 19.50 per piece. GST 18% alag se. Site tak delivery free. 10 din credit.",
+    "spans": {}
+  },
+  {
+    "msg_id": "basket-03-pipes-fittings-S08",
+    "kind": "text",
+    "supplier_id": "S08",
+    "lang": "hinglish",
+    "file": "basket-03-pipes-fittings-S08.txt",
+    "synthetic": true,
+    "tags": [
+      "basket",
+      "one_item"
+    ],
+    "lines": [
+      {
+        "raw_item": "elbow 25mm",
+        "sku": "FIT-ELBOW-PVC-25",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 19.25,
+        "rate_unit": "piece",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 50,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "basket-03-pipes-fittings-S08-FIT-ELBOW-PVC-25",
+        "supplier_id": "S08"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya elbow 25mm ka rate 19.25 per piece. GST 18% alag se. Bhada alag, jitna lagega. 50% advance, baaki delivery pe.",
+    "spans": {}
+  },
+  {
+    "msg_id": "basket-03-pipes-fittings-S19",
+    "kind": "text",
+    "supplier_id": "S19",
+    "lang": "en",
+    "file": "basket-03-pipes-fittings-S19.txt",
+    "synthetic": true,
+    "tags": [
+      "basket",
+      "one_item"
+    ],
+    "lines": [
+      {
+        "raw_item": "pvc pipe 25mm",
+        "sku": "PIPE-PVC-25",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 269,
+        "rate_unit": "piece",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 100,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "basket-03-pipes-fittings-S19-PIPE-PVC-25",
+        "supplier_id": "S19"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for pvc pipe 25mm: Rs 269 per piece. Rate includes GST. Delivery free to site. 100% advance, balance on delivery.",
+    "spans": {}
+  }
+]

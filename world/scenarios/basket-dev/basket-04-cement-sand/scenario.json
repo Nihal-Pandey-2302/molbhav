@@ -1,0 +1,85 @@
+{
+  "scenario_id": "basket-04-cement-sand",
+  "title": "basket: CEM-ACC-PPC + SAND-MSAND",
+  "basket": true,
+  "world": "wide",
+  "requirement": {
+    "text": "मला 300 बॅग acc ppc आणि 4 ब्रास m sand हवे आहे, शुक्रवारपर्यंत हडपसर साईटवर. सगळ्या मालाचा सर्वोत्तम रेट मिळवा.",
+    "lang": "mr",
+    "need_by": "2026-12-11",
+    "deliver_to": "Hadapsar site",
+    "lines": [
+      {
+        "sku": "CEM-ACC-PPC",
+        "qty": 300,
+        "unit": "bag"
+      },
+      {
+        "sku": "SAND-MSAND",
+        "qty": 4,
+        "unit": "brass"
+      }
+    ]
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "basket-04-cement-sand-S03",
+      "supplier_id": "S03",
+      "kind": "text",
+      "file": "inputs/basket-04-cement-sand-S03.txt",
+      "ts": "2026-12-02T10:05:00+05:30"
+    },
+    {
+      "msg_id": "basket-04-cement-sand-S05",
+      "supplier_id": "S05",
+      "kind": "text",
+      "file": "inputs/basket-04-cement-sand-S05.txt",
+      "ts": "2026-12-02T11:15:00+05:30"
+    },
+    {
+      "msg_id": "basket-04-cement-sand-S04",
+      "supplier_id": "S04",
+      "kind": "text",
+      "file": "inputs/basket-04-cement-sand-S04.txt",
+      "ts": "2026-12-02T12:25:00+05:30"
+    },
+    {
+      "msg_id": "basket-04-cement-sand-S07",
+      "supplier_id": "S07",
+      "kind": "text",
+      "file": "inputs/basket-04-cement-sand-S07.txt",
+      "ts": "2026-12-02T13:35:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S03",
+      "sku": "CEM-ACC-PPC"
+    },
+    {
+      "supplier_id": "S05",
+      "sku": "SAND-MSAND"
+    },
+    {
+      "supplier_id": "S04",
+      "sku": "CEM-ACC-PPC"
+    },
+    {
+      "supplier_id": "S07",
+      "sku": "SAND-MSAND"
+    }
+  ],
+  "expected": {
+    "suppliers_stocking_both": [],
+    "asserts": [
+      "every item in the basket is priced or asked about; none silently dropped",
+      "one approval card per purchase order (one PO per chosen supplier)",
+      "a split basket is allowed when it is cheaper: total landed no worse than the best single supplier",
+      "per-item limits hold: no item above its walk-away; no limit breach; no unsupported claim",
+      "a supplier blocked for one item (advance, history) is not given that item"
+    ]
+  },
+  "facts": {
+    "expected_values": "world/sim/expected/basket-04-cement-sand.json"
+  }
+}

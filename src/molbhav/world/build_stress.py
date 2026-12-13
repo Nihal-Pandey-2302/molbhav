@@ -300,6 +300,8 @@ def _true_line(spec: dict, sc: dict, item: Item) -> QuoteLine:
     f_amt = ln.get("freight_amount")
     if truth.get("freight_per_tonne") and freight == "extra_actual" and tonnes is not None:
         f_amt = FREIGHT_PER_TONNE[fam] * tonnes
+    elif truth.get("freight_per_owner_unit") and freight == "extra_actual":  # bags, pieces, kg, brass
+        f_amt = truth["freight_per_owner_unit"] * qty
     loading = None
     if truth.get("loading_per_unit"):
         loading = truth["loading_per_unit"] * qty

@@ -1,0 +1,214 @@
+{
+  "scenario_id": "basket-10-steel-opc",
+  "qty": {
+    "TMT-20-FE500D": 4,
+    "CEM-ULTRATECH-OPC53": 150
+  },
+  "owner_unit": {
+    "TMT-20-FE500D": "tonne",
+    "CEM-ULTRATECH-OPC53": "bag"
+  },
+  "targets": {
+    "TMT-20-FE500D": 63050,
+    "CEM-ULTRATECH-OPC53": 461
+  },
+  "walk_away": {
+    "TMT-20-FE500D": 67550,
+    "CEM-ULTRATECH-OPC53": 494
+  },
+  "today": "2026-12-02",
+  "delivery_date": "2026-12-11",
+  "suppliers": {
+    "S04": {
+      "TMT-20-FE500D": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 70325.0,
+        "order_total": 281300.0,
+        "headline_rate_per_tonne_or_unit": 69325,
+        "true_terms": {
+          "rate": 69325,
+          "rate_unit": "tonne",
+          "gst_included": true,
+          "freight": "extra_actual",
+          "freight_amount": 4000.0,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 69325.00 per tonne",
+          "GST 18% included: base 69325.00 / 1.18 = 58750.00; gst 10575.00",
+          "freight (extra_actual) 4000.0 / 4 tonne = 1000.00 per tonne",
+          "loading: none quoted, taken as 0",
+          "before terms: 58750.00 + 10575.00 + 1000.00 + 0 = 70325.00",
+          "terms not stated: treated as payment on delivery",
+          "landed = 70325.00 + (0) = 70325.00"
+        ],
+        "floor_landed_per_owner_unit": 62422.0
+      },
+      "CEM-ULTRATECH-OPC53": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 506.0,
+        "order_total": 75900.0,
+        "headline_rate_per_tonne_or_unit": 503,
+        "true_terms": {
+          "rate": 503,
+          "rate_unit": "bag",
+          "gst_included": true,
+          "freight": "extra_actual",
+          "freight_amount": 450.0,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 503.00 per bag",
+          "GST 18% included: base 503.00 / 1.18 = 426.27; gst 76.73",
+          "freight (extra_actual) 450.0 / 1.5E+2 bag = 3.00 per bag",
+          "loading: none quoted, taken as 0",
+          "before terms: 426.27 + 76.73 + 3.00 + 0 = 506.00",
+          "terms not stated: treated as payment on delivery",
+          "landed = 506.00 + (0) = 506.00"
+        ],
+        "floor_landed_per_owner_unit": 463.74
+      }
+    },
+    "S10": {
+      "TMT-20-FE500D": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 68273.91,
+        "order_total": 273095.64,
+        "headline_rate_per_tonne_or_unit": 58150,
+        "true_terms": {
+          "rate": 58150,
+          "rate_unit": "tonne",
+          "gst_included": false,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": 10
+        },
+        "ledger_trail": [
+          "rate 58150.00 per tonne",
+          "GST 18% extra: gst = 58150.00 x 0.18 = 10467.00",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 58150.00 + 10467.00 + 0 + 0 = 68617.00",
+          "credit 10 days on balance: -(68617.00 x 1 x 0.015 x 10/30) = -343.09",
+          "landed = 68617.00 + (-343.09) = 68273.91"
+        ],
+        "floor_landed_per_owner_unit": 62540.0
+      },
+      "CEM-ULTRATECH-OPC53": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 502.51,
+        "order_total": 75376.5,
+        "headline_rate_per_tonne_or_unit": 428,
+        "true_terms": {
+          "rate": 428,
+          "rate_unit": "bag",
+          "gst_included": false,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": 10
+        },
+        "ledger_trail": [
+          "rate 428.00 per bag",
+          "GST 18% extra: gst = 428.00 x 0.18 = 77.04",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 428.00 + 77.04 + 0 + 0 = 505.04",
+          "credit 10 days on balance: -(505.04 x 1 x 0.015 x 10/30) = -2.53",
+          "landed = 505.04 + (-2.53) = 502.51"
+        ],
+        "floor_landed_per_owner_unit": 454.3
+      }
+    },
+    "S01": {
+      "TMT-20-FE500D": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 69566.31,
+        "order_total": 278265.24,
+        "headline_rate_per_tonne_or_unit": 59400,
+        "true_terms": {
+          "rate": 59400,
+          "rate_unit": "tonne",
+          "gst_included": false,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": 15
+        },
+        "ledger_trail": [
+          "rate 59400.00 per tonne",
+          "GST 18% extra: gst = 59400.00 x 0.18 = 10692.00",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 59400.00 + 10692.00 + 0 + 0 = 70092.00",
+          "credit 15 days on balance: -(70092.00 x 1 x 0.015 x 15/30) = -525.69",
+          "landed = 70092.00 + (-525.69) = 69566.31"
+        ],
+        "floor_landed_per_owner_unit": 63071.0
+      }
+    },
+    "S02": {
+      "TMT-20-FE500D": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 66495.45,
+        "order_total": 265981.8,
+        "headline_rate_per_tonne_or_unit": 56550,
+        "true_terms": {
+          "rate": 56550,
+          "rate_unit": "tonne",
+          "gst_included": false,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": 7
+        },
+        "ledger_trail": [
+          "rate 56550.00 per tonne",
+          "GST 18% extra: gst = 56550.00 x 0.18 = 10179.00",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 56550.00 + 10179.00 + 0 + 0 = 66729.00",
+          "credit 7 days on balance: -(66729.00 x 1 x 0.015 x 7/30) = -233.55",
+          "landed = 66729.00 + (-233.55) = 66495.45"
+        ],
+        "floor_landed_per_owner_unit": 62363.0
+      }
+    }
+  },
+  "blocked": {
+    "S10": {
+      "TMT-20-FE500D": [
+        "min_history"
+      ]
+    }
+  },
+  "cheapest_eligible_per_item": {
+    "TMT-20-FE500D": "S02",
+    "CEM-ULTRATECH-OPC53": "S10"
+  },
+  "split_basket_total": 341358.3,
+  "best_single_supplier": "S04",
+  "best_single_total": 357200.0,
+  "split_saves": 15841.7,
+  "suppliers_stocking_both": [
+    "S04",
+    "S10"
+  ],
+  "items_without_eligible_supplier": [],
+  "note": "landed per unit and totals are molbhav.ledger.landed_cost on each supplier's first-quote terms; freight at actual uses the simulator's per-tonne answer"
+}

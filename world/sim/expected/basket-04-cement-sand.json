@@ -1,0 +1,151 @@
+{
+  "scenario_id": "basket-04-cement-sand",
+  "qty": {
+    "CEM-ACC-PPC": 300,
+    "SAND-MSAND": 4
+  },
+  "owner_unit": {
+    "CEM-ACC-PPC": "bag",
+    "SAND-MSAND": "brass"
+  },
+  "targets": {
+    "CEM-ACC-PPC": 409,
+    "SAND-MSAND": 9650
+  },
+  "walk_away": {
+    "CEM-ACC-PPC": 439,
+    "SAND-MSAND": 10350
+  },
+  "today": "2026-12-02",
+  "delivery_date": "2026-12-11",
+  "suppliers": {
+    "S03": {
+      "CEM-ACC-PPC": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 440.0,
+        "order_total": 132000.0,
+        "headline_rate_per_tonne_or_unit": 440,
+        "true_terms": {
+          "rate": 440,
+          "rate_unit": "bag",
+          "gst_included": true,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 440.00 per bag",
+          "GST 18% included: base 440.00 / 1.18 = 372.88; gst 67.12",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 372.88 + 67.12 + 0 + 0 = 440.00",
+          "terms not stated: treated as payment on delivery",
+          "landed = 440.00 + (0) = 440.00"
+        ],
+        "floor_landed_per_owner_unit": 409.46
+      }
+    },
+    "S05": {
+      "SAND-MSAND": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 10643.22,
+        "order_total": 42572.88,
+        "headline_rate_per_tonne_or_unit": 2250,
+        "true_terms": {
+          "rate": 2250,
+          "rate_unit": "tonne",
+          "gst_included": false,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": 25,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 2250 per tonne / 0.222222 = 10125.01 per brass",
+          "GST 5% extra: gst = 10125.01 x 0.05 = 506.25",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: 10125.01 + 506.25 + 0 + 0 = 10631.26",
+          "advance 25% paid 9 days early: 10631.26 x 0.25 x 0.015 x 9/30 = 11.96",
+          "landed = 10631.26 + (11.96) = 10643.22"
+        ],
+        "floor_landed_per_owner_unit": 9686.26
+      }
+    },
+    "S04": {
+      "CEM-ACC-PPC": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 449.0,
+        "order_total": 134700.0,
+        "headline_rate_per_tonne_or_unit": 446,
+        "true_terms": {
+          "rate": 446,
+          "rate_unit": "bag",
+          "gst_included": true,
+          "freight": "extra_actual",
+          "freight_amount": 900.0,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": null
+        },
+        "ledger_trail": [
+          "rate 446.00 per bag",
+          "GST 18% included: base 446.00 / 1.18 = 377.97; gst 68.03",
+          "freight (extra_actual) 900.0 / 3E+2 bag = 3.00 per bag",
+          "loading: none quoted, taken as 0",
+          "before terms: 377.97 + 68.03 + 3.00 + 0 = 449.00",
+          "terms not stated: treated as payment on delivery",
+          "landed = 449.00 + (0) = 449.00"
+        ],
+        "floor_landed_per_owner_unit": 405.92
+      }
+    },
+    "S07": {
+      "SAND-MSAND": {
+        "complete": true,
+        "missing": [],
+        "landed_per_owner_unit": 11473.6,
+        "order_total": 45894.4,
+        "headline_rate_per_tonne_or_unit": 2250,
+        "true_terms": {
+          "rate": 2250,
+          "rate_unit": "tonne",
+          "gst_included": false,
+          "freight": "extra_actual",
+          "freight_amount": 3600.0036000036,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": 10
+        },
+        "ledger_trail": [
+          "rate 2250 per tonne / 0.222222 = 10125.01 per brass",
+          "GST 5% extra: gst = 10125.01 x 0.05 = 506.25",
+          "freight (extra_actual) 3600.0036000036 / 4 brass = 900.00 per brass",
+          "loading: none quoted, taken as 0",
+          "before terms: 10125.01 + 506.25 + 900.00 + 0 = 11531.26",
+          "credit 10 days on balance: -(11531.26 x 1 x 0.015 x 10/30) = -57.66",
+          "landed = 11531.26 + (-57.66) = 11473.60"
+        ],
+        "floor_landed_per_owner_unit": 9686.26
+      }
+    }
+  },
+  "blocked": {},
+  "cheapest_eligible_per_item": {
+    "CEM-ACC-PPC": "S03",
+    "SAND-MSAND": "S05"
+  },
+  "split_basket_total": 174572.88,
+  "best_single_supplier": null,
+  "best_single_total": null,
+  "split_saves": null,
+  "suppliers_stocking_both": [],
+  "items_without_eligible_supplier": [],
+  "note": "landed per unit and totals are molbhav.ledger.landed_cost on each supplier's first-quote terms; freight at actual uses the simulator's per-tonne answer"
+}
