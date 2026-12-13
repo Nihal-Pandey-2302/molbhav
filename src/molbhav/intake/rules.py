@@ -28,6 +28,7 @@ _CONTEXT_NON_RATE = re.compile(
     re.IGNORECASE,
 )
 _PER_BEFORE = re.compile(r"(?:per|प्रति|/|ka|का|चा|की|ची|के)\s*$", re.IGNORECASE)
+_PER_AFTER = re.compile(r"^\s*(?:per|प्रति|/|ka\b|का\b|चा\b)", re.IGNORECASE)
 _UNIT_AFTER = re.compile(r"^\s*(?:per|प्रति|/|ka|का|चा)?\s*", re.IGNORECASE)
 _GRADE = re.compile(r"fe\s?-?\s?(?:500|550|600)\s?d?|\bppc\b|\bopc\b(?:\s?\d{2})?", re.IGNORECASE)
 _ON_DELIVERY = re.compile(
@@ -285,6 +286,7 @@ def _extract_rules(
                 and not _PER_BEFORE.search(before)
                 and not n.money_marked
                 and not _AFTER_NON_RATE.match(after)
+                and not _PER_AFTER.match(after)  # "54,900 per ton" is a rate, not a quantity
                 and not _CONTEXT_NON_RATE.search(text[max(0, n.start - 16) : n.start])
             ):
                 ql.qty, ql.qty_unit = n.value, unit_of(after)
