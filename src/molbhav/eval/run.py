@@ -13,6 +13,7 @@ from molbhav.eval import score, spend
 ROOT = Path(__file__).resolve().parents[3]
 DEV = ROOT / "world" / "scenarios"
 HOLDOUT = ROOT / "bench" / "holdout"
+HOLDOUT2 = ROOT / "bench" / "holdout2"  # FE2: second hold-out, wide world (MOLBHAV_WORLD=wide)
 RESULTS = ROOT / "bench" / "results"
 
 
@@ -23,7 +24,7 @@ def scenario_ids(
     dev: Path = DEV,
     holdout: Path = HOLDOUT,
 ) -> list[str]:
-    base = dev if split == "dev" else holdout
+    base = dev if split == "dev" else (HOLDOUT2 if split == "holdout2" else holdout)
     ids = (
         sorted(p.name for p in base.iterdir() if (p / "scenario.json").exists())
         if base.exists()
@@ -51,6 +52,15 @@ def run(
     **score_kw,
 ) -> Path:
     run_id = run_id or f"{config}-{split}"
+    env = None
+    if (
+        split == "holdout2"
+    ):  # the wide world: runner subprocess and scorer both see MOLBHAV_WORLD=wide
+        import os
+
+        os.environ["MOLBHAV_WORLD"] = "wide"
+        holdout = HOLDOUT2
+        env = dict(os.environ)
     run_dir = results / run_id
     ids = scenario_ids(split, limit, only, dev, holdout)
     todo = [i for i in ids if force or not (run_dir / i / "run.json").exists()]
@@ -72,9 +82,9 @@ def run(
             run_id,
         ]
         cmd += extra or []
-        if split == "holdout":
+        if split in ("holdout", "holdout2"):
             cmd += ["--scenarios-dir", str(holdout)]
-        r = runner(cmd, check=False)
+        r = runner(cmd, check=False, **({"env": env} if env else {}))
         rj = run_dir / sid / "run.json"
         if not rj.exists():  # crashed without a result: an error row, never dropped
             rj.parent.mkdir(parents=True, exist_ok=True)
@@ -90,7 +100,10 @@ def run(
                     }
                 )
             )
-    if split == "holdout":  # hold-out scenarios and their hidden expectations live in bench/holdout
+    if split in (
+        "holdout",
+        "holdout2",
+    ):  # hold-out scenarios and their hidden expectations live in bench/holdout
         score_kw.setdefault("scen_dir", holdout)
         score_kw.setdefault("exp_dir", holdout / "_hidden_expected")
     score.score_dir(run_dir, **score_kw)
