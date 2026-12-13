@@ -233,6 +233,7 @@ def cli_reader_factory(
         cmd = [
             claude,
             "-p",
+            "--no-session-persistence",
             "--output-format",
             "json",
             "--model",
