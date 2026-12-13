@@ -10,7 +10,6 @@ import os
 import re
 import statistics
 import sys
-import time
 from datetime import date
 from pathlib import Path
 
@@ -19,29 +18,45 @@ def main(argv: list[str]) -> int:
     os.environ["MOLBHAV_SIE_MODE"] = "live"
     from molbhav.intake import extract_latency as E
     from molbhav.sie import translate as T
-    from molbhav.sie.llm import GEMMA, chat_text
+    from molbhav.sie.llm import GEMMA
 
     n = int(argv[argv.index("--limit") + 1]) if "--limit" in argv else 30
-    texts = [r["text"] for r in E.dataset(None) if re.search(r"[ऀ-ॿ]", r["text"])][:n]
-    res = {"n": len(texts), "models": {}}
-
-    def gemma(t):
-        t0 = time.time()
-        out = chat_text(f"Translate this supplier message into English. Keep every number exactly. Reply with the translation only.\n\n{t}", model=GEMMA, max_tokens=300, timeout=60, tag="translate")
-        ok, why = T.check(t, out)
-        return T.Translation(out, ok, why, GEMMA, round(time.time() - t0, 2), None)
-
-    for name, fn in (("madlad400-3b-mt", lambda t: T.translate(t, "en", T.MADLAD)), ("Hy-MT2-1.8B", lambda t: T.translate(t, "en", T.HY)), ("gemma-4-31B-it", gemma)):
+    names = {}
+    for f in ("world/catalogue.json", "world/wide/catalogue.json"):
+        raw = json.loads(Path(f).read_text())
+        for x in (raw.get("items", raw) if isinstance(raw, dict) else raw):
+            names[x["sku"]] = x["name"]
+    cases = []
+    for r in E.dataset(None):
+        if not re.search(r"[\u0900-\u097f]", r["text"]):
+            continue
+        items = [(ln["raw_item"], names[ln["sku"]]) for ln in r["label"] if ln.get("raw_item") and ln.get("sku") in names and ln["raw_item"] in r["text"]]
+        cases.append({"id": r["id"], "text": r["text"], "items": items, "facts": r["label"]})
+    cases = cases[:n]
+    res = {"n": len(cases), "models": {}}
+    out_rows: dict[str, list] = {}
+    for name, model in (("madlad400-3b-mt", T.MADLAD), ("Hy-MT2-1.8B", T.HY), ("gemma-4-31B-it", GEMMA)):
         rows = []
-        for t in texts:
-            tr = fn(t)
-            rows.append({"ok": tr.ok, "why": tr.why, "s": tr.seconds, "credits": tr.credits, "text": tr.text[:160]})
-        s = sorted(r["s"] for r in rows)
-        res["models"][name] = {"pass": sum(r["ok"] for r in rows), "of": len(rows), "p50_s": round(statistics.median(s), 2), "p95_s": s[min(len(s) - 1, int(0.95 * len(s)))], "credits": sum(r["credits"] or 0 for r in rows), "failures": [r for r in rows if not r["ok"]][:6]}
+        for c in cases:
+            tr = T.translate(c["text"], "en", model, items=c["items"], facts=c["facts"])
+            rows.append({"id": c["id"], "ok": tr.ok, "why": tr.why, "s": tr.seconds, "credits": tr.credits, "text": tr.text})
+        out_rows[name] = rows
+        s_ = sorted(r["s"] for r in rows)
+        res["models"][name] = {"pass_all_checks": sum(r["ok"] for r in rows), "of": len(rows), "p50_s": round(statistics.median(s_), 2), "p95_s": s_[min(len(s_) - 1, int(0.95 * len(s_)))], "credits": sum(r["credits"] or 0 for r in rows), "failures": [{k: r[k] for k in ("id", "why")} for r in rows if not r["ok"]][:8]}
         print(name, {k: v for k, v in res["models"][name].items() if k != "failures"}, flush=True)
+    # blind meaning grade: 20 messages, the translations that PASSED the code checks, model names hidden (shuffled labels A/B/C)
+    import random
+
+    rng = random.Random(7)
+    labels = dict(zip(rng.sample(["A", "B", "C"], 3), out_rows, strict=True))
+    blind = []
+    for i, c in enumerate(cases[:20]):
+        blind.append({"id": c["id"], "source": c["text"], "translations": {lab: next(r["text"] for r in out_rows[m] if r["id"] == c["id"] and r["ok"]) if any(r["id"] == c["id"] and r["ok"] for r in out_rows[m]) else None for lab, m in labels.items()}})
+    res["blind_key"] = labels
     d = Path(f"bench/results/translate-{date.today().isoformat()}")
     d.mkdir(parents=True, exist_ok=True)
     (d / "results.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    (d / "blind-20.json").write_text(json.dumps(blind, indent=1, ensure_ascii=False))  # the key stays in results.json: graders read only this file
     return 0
 
 
