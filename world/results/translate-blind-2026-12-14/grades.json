@@ -1,0 +1,145 @@
+[
+ {
+  "id": "L13.jpg",
+  "grades": {}
+ },
+ {
+  "id": "L14.jpg",
+  "grades": {
+   "C": {
+    "meaning": 4,
+    "item_error": false,
+    "terms_error": false,
+    "note": "Source says 'अंखुला' (Ankhula, likely a brand or 'unbroken/open' qualifier) which is kept as transliteration; 'Ru.' and 'Bag' are unit/price shorthand, but 'loading ₹6 per bag extra' is correctly kept"
+   }
+  }
+ },
+ {
+  "id": "L16.jpg",
+  "grades": {
+   "C": {
+    "meaning": 3,
+    "item_error": false,
+    "terms_error": false,
+    "note": "Prices and GST-extra kept, but '२० एमएम मेटल' is rendered without the 20 mm size being clearly tied to the metal; also the source's 'काळे खडी व वाळू' (black stone chips and sand) is fine, but the pric"
+   }
+  }
+ },
+ {
+  "id": "M16.pdf",
+  "grades": {}
+ },
+ {
+  "id": "M17.pdf",
+  "grades": {
+   "C": {
+    "meaning": 5,
+    "item_error": false,
+    "terms_error": false,
+    "note": "Faithful. 20 mm metal rendered as 'crushed stone aggregate 20 mm (metal)', which is a reasonable and accurate gloss; quantity, rate, HSN, GST extra and free site delivery all preserved."
+   }
+  }
+ },
+ {
+  "id": "M18.pdf",
+  "grades": {
+   "C": {
+    "meaning": 4,
+    "item_error": false,
+    "terms_error": false,
+    "note": "Translation is faithful, but 'ACC PPC cement 50 kg bag' adds a '50 kg' weight not present in the source, which only says 'ACC सिमेंट' (the bag weight is an unsupported addition)."
+   }
+  }
+ },
+ {
+  "id": "M19.pdf",
+  "grades": {}
+ },
+ {
+  "id": "M20.pdf",
+  "grades": {
+   "C": {
+    "meaning": 5,
+    "item_error": false,
+    "terms_error": false,
+    "note": ""
+   }
+  }
+ },
+ {
+  "id": "M21.pdf",
+  "grades": {}
+ },
+ {
+  "id": "M22.pdf",
+  "grades": {
+   "C": {
+    "meaning": 5,
+    "item_error": false,
+    "terms_error": false,
+    "note": "Faithful translation. Item (20 mm Fe500D TMT bar), HSN 7214, qty 5 tonne, rate 56,050, GST 18% extra, free site delivery and 15 days credit are all preserved. The Devanagari rate figure is left unconv"
+   }
+  }
+ },
+ {
+  "id": "M23.pdf",
+  "grades": {
+   "C": {
+    "meaning": 5,
+    "item_error": false,
+    "terms_error": false,
+    "note": ""
+   }
+  }
+ },
+ {
+  "id": "M30.jpg",
+  "grades": {}
+ },
+ {
+  "id": "M31.jpg",
+  "grades": {
+   "C": {
+    "meaning": 3,
+    "item_error": true,
+    "terms_error": true,
+    "note": "Item is 20 mm metal (crushed stone aggregate, which is a reasonable reading), but 'वीएसटी' is rendered as 'VST' rather than GST, so the tax is misnamed; buyer may be confused about whether GST is incl"
+   }
+  }
+ },
+ {
+  "id": "M32.jpg",
+  "grades": {}
+ },
+ {
+  "id": "M33.jpg",
+  "grades": {}
+ },
+ {
+  "id": "M34.jpg",
+  "grades": {
+   "C": {
+    "meaning": 4,
+    "item_error": false,
+    "terms_error": false,
+    "note": "'लीट्सटी धर्न' is a garbled Marathi/Hindi phrase, likely 'लीस्ट रेट'/'लास्ट रेट' or 'best rate'; 'Least rate' is a plausible reading but uncertain. Price, free delivery to site and 10 days credit are "
+   }
+  }
+ },
+ {
+  "id": "stress08-S02.jpg",
+  "grades": {}
+ },
+ {
+  "id": "stress10-S04.jpg",
+  "grades": {}
+ },
+ {
+  "id": "X021",
+  "grades": {}
+ },
+ {
+  "id": "X022",
+  "grades": {}
+ }
+]
