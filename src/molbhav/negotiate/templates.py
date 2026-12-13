@@ -81,6 +81,14 @@ CAND = {
 }
 
 
+CAND_ATTR = {
+    "en": "Which one are you quoting: {names}?",
+    "hinglish": "Aap kaun sa quote kar rahe hain: {names}?",
+    "hi": "आप कौन सा कोट कर रहे हैं: {names}?",
+    "mr": "तुम्ही कोणता कोट करत आहात: {names}?",
+}
+
+
 def _lang(lang: str) -> str:
     return lang if lang in ENQUIRY else "en"
 
@@ -101,6 +109,9 @@ def render(purpose: str, lang: str, facts: dict) -> tuple[str, list[Claim]] | No
             return None  # a field we have no wording for: let the model phrase it
         cands = facts.get("candidates")
         if cands and list(facts["fields"]) == ["item"]:
+            if all(c.get("label") for c in cands):
+                return (CAND_ATTR[lg].format(names=" / ".join(c["label"] for c in cands)),
+                        [Claim(c["label"], "catalogue_attr", c["sku"]) for c in cands])
             names = " / ".join(c["name"] for c in cands)
             return (LEAD[lg].format(item=facts["item"]) + CAND[lg].format(names=names),
                     [Claim(c["name"], "catalogue_item", c["sku"]) for c in cands])

@@ -589,6 +589,28 @@ def _follow_language(th: Thread, m: InboundMessage, readable: bool) -> None:
         th.lang = m.lang  # type: ignore[assignment]
 
 
+_UNIT_TOKENS = {"mm", "cm", "m", "ft", "inch", "kg", "g", "ltr", "l", "ml", "sqmm"}
+
+
+def distinguish(names: list[str]) -> list[str] | None:
+    """What tells the candidates apart, from their own names: the words each has that not all have, a number
+    keeping its unit ("12 mm" / "16 mm"). None when they are not told apart by distinct short labels."""
+    toks = [n.split() for n in names]
+    common = set.intersection(*(set(t) for t in toks))
+    labels = []
+    for t in toks:
+        out, i = [], 0
+        while i < len(t):
+            if t[i] not in common:
+                out.append(t[i])
+                if t[i][:1].isdigit() and i + 1 < len(t) and t[i + 1].lower() in _UNIT_TOKENS:
+                    out.append(t[i + 1])
+                    i += 1
+            i += 1
+        labels.append(" ".join(out))
+    return labels if all(labels) and len(set(labels)) == len(labels) and all(len(x) <= 24 for x in labels) else None
+
+
 def attach_candidates(ln, mr, world) -> None:
     """When the matcher abstains, keep its closest catalogue items on the line (spans["_candidates"]) so the
     ask can name them. Code only: the names come from the catalogue."""
@@ -696,6 +718,10 @@ def _ask(state, th, svc, questions, rules, ql, fields=(), written=False):
     if "item" in fields and th.cands and (state.settings or {}).get("candidate_ask"):
         facts["candidates"] = [{"sku": k, "name": svc.world.catalogue[k].name} for k in th.cands
                                if k in svc.world.catalogue]
+        labels = distinguish([c["name"] for c in facts["candidates"]])
+        if labels:  # name the attribute that differs ("12 mm / 16 mm"), not three long item names
+            for c, lab in zip(facts["candidates"], labels, strict=True):
+                c["label"] = lab
     if heard:
         facts.update(heard_rate=heard, heard_record=th.quote.quote_line_id, heard_value=th.quote.rate)
     out = [_out(state, th, "ask", facts, svc)]

@@ -348,3 +348,16 @@ def test_the_thread_follows_the_language_the_supplier_writes_in_but_not_a_garble
     v = InboundMessage("m2", "r-s1", "s1", "t", "voice", text="blah blah", intent="other", lang="hi")
     st, _d, outs = step(st, Event("reply", v, []), svc)
     assert th.lang == "mr" and outs and outs[0].lang == "mr"  # the ask is in Marathi, not the garbled "hi"
+
+
+def test_the_candidate_ask_names_the_attribute_that_differs():
+    from molbhav.negotiate.engine import distinguish
+    from molbhav.negotiate.templates import render
+
+    assert distinguish(["TMT bar 12 mm Fe500D", "TMT bar 16 mm Fe500D"]) == ["12 mm", "16 mm"]
+    assert distinguish(["PVC pipe 20 mm", "CPVC pipe 20 mm"]) == ["PVC", "CPVC"]
+    assert distinguish(["Same name", "Same name"]) is None
+    txt, claims = render("ask", "hi", {"item": "x", "fields": ["item"], "written": False, "candidates": [
+        {"sku": "A", "name": "TMT bar 12 mm Fe500D", "label": "12 mm"},
+        {"sku": "B", "name": "TMT bar 16 mm Fe500D", "label": "16 mm"}]})
+    assert "12 mm / 16 mm" in txt and [c.kind for c in claims] == ["catalogue_attr"] * 2
