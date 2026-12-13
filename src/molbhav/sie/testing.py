@@ -9,6 +9,9 @@ def reset() -> None:
     from molbhav.sie import book
     from molbhav.sie import client as c
 
+    from molbhav.sie import serverless as sl
+
+    sl._spent_cache.update(t=0.0, usd=0.0, since=0.0)
     book._SELF.clear()
     c._resident_seen.clear()
     for tl in (c._warming, c._held, c._lockinfo):

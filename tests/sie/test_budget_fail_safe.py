@@ -44,3 +44,15 @@ def test_record_swallows_a_ledger_error(monkeypatch):
 
     monkeypatch.setattr(spend, "record_sie", lambda *a, **k: (_ for _ in ()).throw(ValueError("bad row")))
     sl.record("run", "m", 0.1)  # must not raise
+
+
+def test_spent_total_is_cached_between_calls_and_counts_what_this_process_recorded(monkeypatch):
+    from molbhav.eval import spend
+    from molbhav.sie import serverless as sl
+
+    reads = []
+    monkeypatch.setattr(spend, "total", lambda stream=None, **k: reads.append(1) or 1.0)
+    monkeypatch.setattr(spend, "record_sie", lambda *a, **k: None)
+    assert sl.spent_usd() == 1.0 and sl.spent_usd() == 1.0 and len(reads) == 1
+    sl.record("r", "m", 0.25)
+    assert sl.spent_usd() == 1.25 and len(reads) == 1

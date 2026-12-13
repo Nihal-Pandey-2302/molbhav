@@ -113,13 +113,25 @@ def stop_usd() -> float:
     return float(os.environ.get("SIE_STOP_USD", default))
 
 
+_SPENT_TTL_S = 5.0  # re-reading the ledger (33k lines) took ~0.9 s and ran before EVERY Serverless call: FS23 latency finding
+_spent_cache: dict = {"t": 0.0, "usd": 0.0, "since": 0.0}
+
+
 def spent_usd() -> float:
+    """Serverless spend so far: the ledger total, re-read at most every few seconds, plus what this process recorded since."""
+    import time
+
+    now = time.time()
+    if _spent_cache["t"] and now - _spent_cache["t"] < _SPENT_TTL_S:
+        return _spent_cache["usd"] + _spent_cache["since"]
     try:
         from molbhav.eval import spend
 
-        return spend.total(stream="sie")
+        usd = spend.total(stream="sie")
     except ImportError:
         return 0.0
+    _spent_cache.update(t=now, usd=usd, since=0.0)
+    return usd
 
 
 def chat_credits(out: dict) -> int | None:
@@ -155,3 +167,4 @@ def record(run_id: str, model: str, cost: float | None) -> None:
         from molbhav.eval import spend
 
         spend.record_sie(run_id, model, cost, calls=1, label="serverless")
+        _spent_cache["since"] += cost
