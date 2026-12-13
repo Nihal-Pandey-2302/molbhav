@@ -306,7 +306,7 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
 
 
 def render(numbers: dict | None = None) -> tuple[str, list[str]]:
-    s = Slots(_load_numbers() if numbers is None else numbers)
+    s = Slots(_load_numbers() if numbers is None else _guard() | numbers)
     body = "\n".join(slides(s))
     css = CSS.read_text() if CSS.exists() else ""
     page = (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,'
