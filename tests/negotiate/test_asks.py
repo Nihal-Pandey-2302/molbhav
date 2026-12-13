@@ -335,3 +335,16 @@ def test_an_unsure_item_match_is_asked_with_the_closest_items_named():
     txt, claims = render("ask", "hinglish", {"item": "x", "fields": ["item"], "written": False,
                                              "candidates": [{"sku": k, "name": n} for k, n in zip(skus, names, strict=True)]})
     assert all(n in txt for n in names) and len(claims) == 2
+
+
+def test_the_thread_follows_the_language_the_supplier_writes_in_but_not_a_garbled_voice_note():
+    st, svc = _setup()
+    th = st.threads["r-s1"]
+    th.lang = "en"
+    m = InboundMessage("m1", "r-s1", "s1", "t", "text", raw_text="दर ६०००० आहे", text="दर ६०००० आहे",
+                       intent="quote", lang="mr")
+    st, _d, _o = step(st, Event("reply", m, [ql()]), svc)
+    assert th.lang == "mr"
+    v = InboundMessage("m2", "r-s1", "s1", "t", "voice", text="blah blah", intent="other", lang="hi")
+    st, _d, outs = step(st, Event("reply", v, []), svc)
+    assert th.lang == "mr" and outs and outs[0].lang == "mr"  # the ask is in Marathi, not the garbled "hi"

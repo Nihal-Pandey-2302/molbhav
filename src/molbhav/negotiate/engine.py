@@ -270,6 +270,7 @@ def _step(state: State, event: Event, svc: Services):
         if cands:
             th.cands = cands
     unverified = list(line.spans.pop("_unverified", [])) if line is not None else []
+    _follow_language(th, m, readable=line is not None and "rate" not in unverified and line.rate is not None)
     if line is not None:
         fz = line.spans.pop("_fuzzy", None)
         fuzzy = [f for f in (fz.get("fields", []) if isinstance(fz, dict) else [])]
@@ -578,6 +579,14 @@ _Q = {
     "valid_until": "ye rate abhi bhi valid hai? kab tak?",
     "advance_pct": "kitna advance chahiye (kitne percent)?",
 }
+
+
+def _follow_language(th: Thread, m: InboundMessage, readable: bool) -> None:
+    """Write back in the language this supplier actually writes. Only a message we could read counts (a text,
+    or a voice note/photo that gave a rate): the language of a garbled transcript never changes the thread.
+    English is never a reason to switch (a Marathi supplier may write 'Rs 55000 ok')."""
+    if m.lang in ("mr", "hi", "hinglish") and m.lang != th.lang and (m.kind == "text" or readable):
+        th.lang = m.lang  # type: ignore[assignment]
 
 
 def attach_candidates(ln, mr, world) -> None:
