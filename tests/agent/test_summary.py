@@ -40,3 +40,12 @@ def test_whole_rupees_show_the_rupee_sign_and_no_paise_and_stay_facts():
         assert "Rs " not in text and "₹" in text
         assert not re.search(r"₹[0-9,]+\.[0-9]{2}", text)
         assert sm.numbers_ok(lines, FACTS) == []
+
+
+def test_lower_bound_says_freight_at_actual():
+    f = {**FACTS, "best": {**FACTS["best"], "lower_bound": True},
+         "approval": None, "open_questions": 0, "ordered": {"supplier": "S04", "total": 132750.0, "lower_bound": True}}
+    for lang in ("en", "hinglish", "hi", "mr"):
+        lines = sm.render(f, lang)
+        assert sum(sm.LB[lang] in ln for ln in lines) == 2, lines
+    assert not any("freight at actual" in ln for ln in sm.render(FACTS, "en"))

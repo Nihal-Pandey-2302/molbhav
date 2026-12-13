@@ -847,6 +847,7 @@ def _why(state, th, svc, limits, action: str, rule: str, line: str, **extra) -> 
         if bl is not None:
             comp = {"supplier_id": best.supplier_id, "quote_line_id": best.quote.quote_line_id,
                     "landed": round(bl, 2), "complete": bool(best.landed and best.landed.complete),
+                    "lower_bound": bool(best.lower_bound),
                     "rate_text": _fmt_rate(best.quote.rate, best.quote.rate_unit),
                     "cited": best.quote.rate in th.cited}
     prof = (getattr(svc, "memory", None) or {}).get(th.supplier_id)
@@ -857,6 +858,7 @@ def _why(state, th, svc, limits, action: str, rule: str, line: str, **extra) -> 
         past = reason_line(prof)
     why = {"action": action, "round": th.counters, "of": _max_counters(state), "target": limits.target,
            "walk_away": limits.walk_away, "their_landed": round(th.landed.total, 2) if th.landed else None,
+           "lower_bound": bool(th.lower_bound),  # their landed leaves out freight at actual
            "their_rate": _fmt_rate(th.quote.rate, th.quote.rate_unit) if th.quote and th.quote.rate is not None else None,
            "best_other": comp, "past_concession": past, "rule": rule, "arithmetic": line, **extra}
     th.why = why

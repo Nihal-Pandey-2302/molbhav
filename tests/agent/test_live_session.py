@@ -696,3 +696,66 @@ def test_a_rate_with_no_item_words_is_the_item_of_the_thread_not_a_question(tmp_
     m = InboundMessage("m1", th.thread_id, th.supplier_id, "t", "text", raw_text="aaj ka rate 56,700 per tonne hai")
     out = s._match([ln], m)
     assert out[0].sku == s.plan.req.sku and out[0].spans.get("_item_from_thread")
+
+
+def _walk_setup(tmp_path, rid, rate):
+    from molbhav.contracts import Decision, QuoteLine
+
+    s = _bare_session(tmp_path, rid)
+    sku = s.state.requirement.sku
+    th = next(iter(s.state.threads.values()))
+    with s.lock:
+        th.quote = QuoteLine("q1", th.supplier_id, "tmt", sku=sku, qty=2, qty_unit="tonne", rate=rate,
+                             rate_unit="tonne", gst_included=False, freight="included")
+        th.status = "deal_ready"
+        s.pending[th.thread_id] = object()
+        s.state.po_supplier = th.supplier_id
+    d = Decision(th.thread_id, "decline", "supplier walked away (walked)", ["supplier_walked", "walk_walked"])
+
+    class M:
+        supplier_id = th.supplier_id
+
+    return s, th, d, M()
+
+
+def test_a_walk_while_the_order_waits_withdraws_it_and_approve_sends_nothing(tmp_path):
+    s, th, d, m = _walk_setup(tmp_path, "w1", 50000.0)
+    with s.lock:
+        assert s._maybe_raise(force=True)
+    po = s.po_open["po"]
+    th.status = "walked"
+    s._walked(d, m)
+    assert s.po_open is None and po.status == "rejected"
+    ev = s.store.events_since(0)
+    assert any(e["kind"] == "decision" and e["body"].get("action") == "po_withdrawn"
+               and "withdrew" in e["body"]["reason"] for e in ev)
+    s.store.db.execute("insert into approvals(run_id,ref,decision) values(?,?,?)", (s.store.run_id, po.po_id, "approve"))
+    s.store.db.commit()
+    assert s._poll_approval() is False and s.po_open is None
+    assert not [e for e in s.store.events_since(0) if e["kind"] == "message_out" and e["body"].get("purpose") == "accept"
+                and e["body"].get("sent")]
+
+
+def test_a_walk_with_a_price_inside_the_limits_asks_the_owner_and_sends_only_on_approval(tmp_path):
+    s, th, d, m = _walk_setup(tmp_path, "w2", 50000.0)
+    th.status = "walked"
+    s.pending.pop(th.thread_id, None)
+    s._walked(d, m)
+    qs = [e for e in s.store.events_since(0) if e["kind"] == "owner_question" and e["body"]["kind"] == "walk_last_price"]
+    assert len(qs) == 1 and qs[0]["body"]["facts"]["landed_per_unit"] > 0
+    s._walked(d, m)  # once
+    assert len([e for e in s.store.events_since(0) if e["body"].get("kind") == "walk_last_price"]) == 1
+    qid = next(iter(s.hold_questions))
+    assert s.hold_questions[qid]["kind"] == "walk_last_price"
+    s._accept_last_price(th.thread_id)
+    out = [e for e in s.store.events_since(0) if e["kind"] == "message_out" and e["thread_id"] == th.thread_id
+           and e["body"].get("purpose") == "accept"]
+    assert out and not any(e["body"].get("sent") for e in out)  # held for the approval
+    assert s.po_open is not None
+
+
+def test_a_walk_with_a_price_over_the_limit_is_not_offered(tmp_path):
+    s, th, d, m = _walk_setup(tmp_path, "w3", 90000.0)
+    th.status = "walked"
+    s._walked(d, m)
+    assert not [e for e in s.store.events_since(0) if e["body"].get("kind") == "walk_last_price"]

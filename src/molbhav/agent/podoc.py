@@ -159,6 +159,7 @@ def render_html(doc: dict) -> str:
                     f"<td>{ln['gst_pct']:g}%<br>{inr(ln['gst'])}</td><td>{fr}</td><td>{inr(ln['loading'])}</td>"
                     f"<td><b>{inr(ln['total'])}</b></td></tr>")
     b, s = doc["buyer"], doc["supplier"]
+    lb = " + freight at actual" if any(ln["freight_at_actual"] for ln in doc["lines"]) else ""
     return f"""<!doctype html><html lang="{e(doc['lang'])}"><head><meta charset="utf-8"><title>{e(doc['po_id'])}</title>
 <style>{CSS}</style></head><body><div class="po">
 <h1>{e(doc['title'])}</h1><div class="sub">PO {e(doc['po_id'])} &middot; {e(doc['date'])}</div>
@@ -166,7 +167,7 @@ def render_html(doc: dict) -> str:
 <div class="box"><b>Supplier</b>{e(str(s['name']))}<br>GSTIN {e(str(s['gstin']))}<br>{e(str(s['city']))}</div></div>
 <table><thead><tr><th>#</th><th class="l">Item</th><th>Qty</th><th>Rate</th><th>Amount (ex GST)</th><th>GST</th>
 <th>Freight</th><th>Loading</th><th>Line total (Rs)</th></tr></thead><tbody>{''.join(rows)}</tbody>
-<tfoot><tr><td colspan="8" class="l">Total (Rs)</td><td>{inr(doc['total'])}</td></tr></tfoot></table>
+<tfoot><tr><td colspan="8" class="l">Total (Rs)</td><td>{inr(doc['total'])}{lb}</td></tr></tfoot></table>
 <div class="words">{e(doc['total_words'])}</div>
 <div class="row"><div class="box"><b>Deliver to</b>{e(str(doc['delivery_site']))}<br>By {e(str(doc['delivery_date'] or 'as agreed'))}</div>
 <div class="box"><b>Payment terms</b>{e(doc['payment_terms'])}</div></div>

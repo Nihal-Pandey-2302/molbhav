@@ -445,7 +445,7 @@ class LiveSession:
 
                  "supplier": self.plan.world.suppliers[th.supplier_id].name,
                  "amount": q.rate if q else None, "unit": q.rate_unit if q else None,
-                 "landed_per_unit": lc.total if lc and lc.complete else None,
+                 "landed_per_unit": lc.total if lc and lc.complete else None, "lower_bound": bool(th.lower_bound),
                  "currency": "INR", "field": "rate", "rule": rule, "thread_id": d.thread_id}
         qid = self.store.ask_owner("confirm_rate", d.reason, {"facts": facts})
         self.hold_questions[qid] = {"thread": d.thread_id, "sid": th.supplier_id, "kind": "confirm_rate"}
@@ -524,6 +524,10 @@ class LiveSession:
                 if str(ans).lower().startswith("switch"):
                     self._switch_to(info)
                 continue
+            if info.get("kind") == "walk_last_price":
+                if str(ans).lower().startswith("accept"):
+                    self._accept_last_price(tid)
+                continue
             if info.get("kind") == "confirm_rate":
                 if str(ans).lower().startswith("no"):  # "No, ask them again": the rate stays out of pricing
                     self._ask_rate_again(tid)
@@ -558,6 +562,69 @@ class LiveSession:
         self.store.emit("supplier_walked", d.thread_id, m.supplier_id, "", {
             "text": text, "supplier": name, "reason": d.reason, "kind": kind})
         self.audit("supplier_walked", {"thread": d.thread_id}, d.reason)
+        self._withdraw_po_for(m.supplier_id, "the supplier withdrew")
+        self._offer_last_price(d.thread_id, name)
+
+    def _withdraw_po_for(self, sid: str, why: str) -> None:
+        """An order waiting for approval whose supplier just walked is withdrawn: Approve then has nothing to send."""
+        with self.lock:
+            open_ = self.po_open
+            if not open_ or open_["po"].supplier_id != sid or open_["po"].status != "awaiting_approval":
+                return
+            po = open_["po"]
+            po.status = "rejected"
+            self.po_open = None
+            self.state.po_supplier = None
+            self.state.pos = [{**p, "status": "withdrawn"} if p.get("po_id") == po.po_id else p
+                              for p in (self.state.pos or [])]
+            self.store.save_state(self.state.to_dict())
+            self.store.emit("decision", "", sid, po.po_id, {"action": "po_withdrawn", "reason": why})
+
+    def _offer_last_price(self, tid: str, name: str) -> None:
+        """FA26c: a supplier walked but their last complete price is inside the owner's limits: not lost. The owner is
+        asked, with the numbers from the ledger; the acceptance goes out only when the order is approved."""
+        from molbhav.ledger import landed_cost
+
+        with self.lock:
+            th = self.state.threads.get(tid)
+            if th is None or th.quote is None or th.lower_bound or ("last", tid) in self.told:
+                return
+            lim = self.plan.world.limits(self.state.requirement.sku)
+            lc = landed_cost(th.quote, self.plan.world.buyer, self.plan.world.catalogue[self.state.requirement.sku],
+                             self.state.today)
+            if not lc.complete or lc.total > lim.walk_away + 1e-9:
+                return
+            self.told.add(("last", tid))
+            facts = {"supplier_id": th.supplier_id, "supplier": name, "thread_id": tid,
+                     "landed_per_unit": round(lc.total, 2), "unit": lc.unit, "walk_away": lim.walk_away,
+                     "target": lim.target, "quote_line_id": th.quote.quote_line_id, "trail": lc.trail,
+                     "lower_bound": False,
+                     "choices": [{"id": "accept", "label": f"Accept {name}'s last price"},
+                                 {"id": "leave", "label": "Leave it"}]}
+            text = (f"{name} walked away, but their last price, ₹{round(lc.total):,} per {lc.unit} landed, is within "
+                    f"your limit (₹{round(lim.walk_away):,}). Accept it anyway?")
+            qid = self.store.ask_owner("walk_last_price", text, {"facts": facts})
+            self.hold_questions[qid] = {"kind": "walk_last_price", "sid": th.supplier_id, "thread": tid}
+            self.store.emit("owner_question", tid, th.supplier_id, str(qid),
+                            {"id": qid, "text": text, "kind": "walk_last_price", "facts": facts})
+
+    def _accept_last_price(self, tid: str) -> None:
+        from molbhav.negotiate.engine import _accept
+
+        with self.lock:
+            th = self.state.threads.get(tid)
+            if th is None or th.status != "walked" or th.quote is None or self.thread_blocked(tid):
+                return
+            from molbhav.ledger import landed_cost
+
+            th.landed = landed_cost(th.quote, self.plan.world.buyer,
+                                    self.plan.world.catalogue[self.state.requirement.sku], self.state.today)
+            th.status = "quoted"
+            self.state, d, outs = _accept(self.state, th, self.svc, "owner accepted their last price after a walk")
+            self.store.add_decision(d)
+            self.store.emit("decision", d.thread_id, th.supplier_id, "", asdict(d))
+            self.deliver(outs)
+        self._maybe_raise(force=True)
 
     def _offer_switch(self) -> None:
         """A late answer that lands cheaper than the order waiting for approval is never ignored: the owner is asked,
@@ -583,10 +650,11 @@ class LiveSession:
                 names = self.plan.world.suppliers
                 facts = {
                     "current": {"supplier_id": po.supplier_id, "supplier": names[po.supplier_id].name,
-                                "po_id": po.po_id, "landed_per_unit": cur, "total": po.total},
+                                "po_id": po.po_id, "landed_per_unit": cur, "total": po.total,
+                                "lower_bound": any((ln or {}).get("lower_bound") for ln in po.lines)},
                     "cheaper": {"supplier_id": t.supplier_id, "supplier": names[t.supplier_id].name,
                                 "landed_per_unit": round(lc.total, 2), "unit": lc.unit,
-                                "quote_line_id": t.quote.quote_line_id, "trail": lc.trail},
+                                "quote_line_id": t.quote.quote_line_id, "trail": lc.trail, "lower_bound": False},
                     "saving_per_unit": round(cur - lc.total, 2),
                     "choices": [{"id": "keep", "label": f"Keep the order with {names[po.supplier_id].name}"},
                                 {"id": "switch", "label": f"Switch to {names[t.supplier_id].name}"}]}
@@ -964,7 +1032,11 @@ class LiveSession:
                     self.audit("parse_note", {}, n)
                 self.store.emit("parsed", "", "", "", {"request": {
                     k: v for k, v in req.items() if k != "text"}, "notes": got.notes})
-                questions = [x for x in got.questions if planmod.need_clarification(req)]
+                for r in got.refusals:
+                    self.audit("request_refused", {}, r)
+                    self.store.emit("notice", "", "", "request_refused",
+                                    {"code": "request_refused", "text": r, "detail": ""})
+                questions = [x for x in got.questions if planmod.need_clarification(req) or x in got.hard]
             if not questions:
                 return True
             facts = (got.facts[0] if q and req.get("text") and got.facts else
@@ -1126,6 +1198,9 @@ class LiveSession:
             self._apply_approval(po, "reject")  # a stopped supplier is never bought from
             self.po_open = None
             self.state.po_supplier = None
+            return False
+        if any(t.status == "walked" for t in self.state.threads.values() if t.supplier_id == po.supplier_id):
+            self._withdraw_po_for(po.supplier_id, "the supplier withdrew")
             return False
         if self.settings["approve"] == "auto-deny":
             self._apply_approval(po, None)

@@ -43,6 +43,8 @@ class Parsed:
     questions: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)  # what was dropped as ungrounded
     facts: list[dict] = field(default_factory=list)  # structured facts for each question
+    refusals: list[str] = field(default_factory=list)  # lines for the owner: something typed cannot be done (FA27)
+    hard: list[str] = field(default_factory=list)  # questions asked even when the request is otherwise complete
 
 
 def _numbers(text: str) -> list[float]:
@@ -107,6 +109,9 @@ def parse_request(text: str, today: str, backend, matcher, catalogue: dict,
         if item_text:
             mr = matcher.match(item_text, catalogue)
             sku, alts = mr.sku, mr.alternatives
+            if sku and (mr.score or 0) < 0.65 and not _shares_word(item_text, catalogue[sku]):
+                out.notes.append(f"'{item_text}' matched {sku} on a weak score with no word in common: asked")
+                sku = None  # FA27: a catalogue item the owner's words do not name is a question, not a guess
             if not sku and len(alts) >= 2:
                 sku = _pick(backend, text, item_text, alts[:5], catalogue, unit_raw)
         if not sku:
@@ -186,9 +191,18 @@ def parse_request(text: str, today: str, backend, matcher, catalogue: dict,
         req["limits"] = {"walk_away": lim["walk_away"]}  # their ceiling; the saved target is kept (capped by it)
     elif lim["target"]:
         out.notes.append("only a target given: the owner's saved walk-away is used")
+    from molbhav.agent.live import sanity
+
+    sanity.apply(req, text, today, out)
     out.request = req
     out.questions = [q for q in out.questions if q]
     return out
+
+
+def _shares_word(text: str, item) -> bool:
+    toks = lambda t: {w for w in re.findall(r"\w+", t.lower()) if len(w) > 2 or w.isdigit()}
+    have = toks(item.name) | toks(item.sku.replace("-", " ")) | {w for a in item.aliases for w in toks(a)}
+    return bool(toks(text) & have)
 
 
 def _pick(backend, text: str, item_text: str, alts: list[dict], catalogue: dict, unit: str | None) -> str | None:

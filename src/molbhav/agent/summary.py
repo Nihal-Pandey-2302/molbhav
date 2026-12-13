@@ -88,6 +88,10 @@ T = {
 }
 
 
+LB = {"en": " + freight at actual", "hinglish": " + freight actual ke hisaab se", "hi": " + वास्तविक भाड़ा अलग",
+      "mr": " + प्रत्यक्ष भाडे वेगळे"}
+
+
 def _pct(a: float, b: float) -> float:
     return round(100 * a / b, 1) if b else 0.0
 
@@ -114,12 +118,14 @@ def facts_from(state, world, po, last_in: set, last_out: set, held: list[dict], 
                 "save": round(first - landed, 2) if first and first > landed else None,
                 "save_total": round((first - landed) * qty_iu, 2) if first and first > landed else None,
                 "pct": _pct(first - landed, first) if first and first > landed else None,
-                "target": round(target, 2), "vs_target": round(landed - target, 2)}
+                "target": round(target, 2), "vs_target": round(landed - target, 2),
+                "lower_bound": bool(pick.lower_bound)}
     return {"asked": [name(t.supplier_id) for t in asked], "answered": len(answered),
             "silent": [name(t.supplier_id) for t in silent], "best": best,
             "held": [{"supplier": name(h["supplier"]), "rules": h["rules"]} for h in held],
             "approval": name(po.supplier_id) if po is not None and po.status == "awaiting_approval" else None,
-            "ordered": ({"supplier": name(po.supplier_id), "total": round(po.total, 2)}
+            "ordered": ({"supplier": name(po.supplier_id), "total": round(po.total, 2),
+                         "lower_bound": any((ln or {}).get("lower_bound") for ln in po.lines)}
                         if po is not None and po.status == "approved" else None),
             "open_questions": open_questions}
 
@@ -147,7 +153,8 @@ def render(facts: dict, lang: str = "en", whole: bool = False) -> list[str]:
         d = b["vs_target"]
         vs = (T["under"][lang].format(d=inr(-d)) if d < 0 else T["over"][lang].format(d=inr(d)) if d > 0
               else T["at"][lang])
-        fmt = {"name": b["supplier"], "landed": inr(b["landed"]), "unit": b["unit"], "target": inr(b["target"]),
+        lb = LB[lang] if b.get("lower_bound") else ""
+        fmt = {"name": b["supplier"], "landed": inr(b["landed"]) + lb, "unit": b["unit"], "target": inr(b["target"]),
                "vs_target": vs}
         if b["first"] and b["save"]:
             lines.append(T["best"][lang].format(**fmt, first=inr(b["first"]), save=inr(b["save"]), pct=f"{b['pct']:g}"))
@@ -163,7 +170,7 @@ def render(facts: dict, lang: str = "en", whole: bool = False) -> list[str]:
     elif facts["open_questions"]:
         lines.append(T["needs_questions"][lang].format(n=facts["open_questions"]))
     elif facts.get("ordered"):
-        lines.append(T["ordered"][lang].format(name=facts["ordered"]["supplier"], total=inr(facts["ordered"]["total"])))
+        lines.append(T["ordered"][lang].format(name=facts["ordered"]["supplier"], total=inr(facts["ordered"]["total"]) + (LB[lang] if facts["ordered"].get("lower_bound") else "")))
     else:
         lines.append(T["needs_none"][lang])
     return lines
