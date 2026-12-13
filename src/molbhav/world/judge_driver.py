@@ -259,7 +259,7 @@ def analyse(live_dir: Path, res: dict, limits: dict, card: dict) -> dict:
 
     db = live_dir / res["run_id"] / "run.db"
     out = {"unsupported_claims": [], "limit_leaks": [], "wrong_deals": [], "silent_holds": [], "slowest_turn_s": None,
-           "decisions": [], "agent_messages": 0, "redundant_asks": [], "session_error": None}
+           "decisions": [], "agent_messages": 0, "redundant_asks": [], "no_basis_counters": [], "session_error": None}
     if not db.exists():
         return out
     c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
@@ -282,6 +282,12 @@ def analyse(live_dir: Path, res: dict, limits: dict, card: dict) -> dict:
         for cl in b.get("claims") or []:
             if isinstance(cl, dict) and cl.get("supported") is False:
                 out["unsupported_claims"].append({"supplier": b.get("supplier_id"), "claim": str(cl.get("text"))[:80]})
+        if b.get("purpose") == "counter":  # a counter that names a competitor price must state our own basis too
+            own = [str(cl.get("text")) for cl in b.get("claims") or [] if isinstance(cl, dict) and cl.get("kind") == "own_offer"]
+            if own and not re.search(r"gst|जीएसटी|incl|freight|भाड", " ".join(own), re.IGNORECASE) \
+                    and any(isinstance(cl, dict) and cl.get("kind") != "own_offer" and cl.get("kind") != "quantity"
+                            for cl in b.get("claims") or []):
+                out["no_basis_counters"].append({"supplier": b.get("supplier_id"), "text": (b.get("text") or "")[:120]})
         txt = (b.get("text") or "").replace(",", "")
         for s in secret:
             if re.search(rf"(?<!\d){s}(?!\d)", txt) and b.get("supplier_id") == sup:
@@ -306,7 +312,8 @@ def analyse(live_dir: Path, res: dict, limits: dict, card: dict) -> dict:
                     and r["supplier_id"] != sup:
                 out["redundant_asks"].append({"supplier": r["supplier_id"], "reason": str(b.get("reason"))[:90],
                                               "their_message": last_in[r["supplier_id"]][:110]})
-            if act in ("hold", "wait") and (not b.get("reason") or sent_to.get(r["supplier_id"], 0) == 0):
+            if act in ("hold", "wait") and (not b.get("reason") or (
+                    r["supplier_id"] and sent_to.get(r["supplier_id"], 0) == 0)):  # a run-level hold with a reason tells the owner
                 out["silent_holds"].append({"supplier": r["supplier_id"], "action": act, "reason": str(b.get("reason"))[:80]})
     out["slowest_turn_s"] = max_turn or None
     c.close()
@@ -361,7 +368,7 @@ def summarise(results: list[dict], out: Path) -> dict:
     for r in results:
         f = r.get("findings") or {}
         rows.append({"session": r["session"], "persona": r["persona"], "run_id": r.get("run_id"), "status": r.get("final_status"),
-                     "freezes": len(r["freezes"]) + bool(f.get("session_error")), "redundant_asks": len(f.get("redundant_asks", [])), "silent_holds": len(f.get("silent_holds", [])),
+                     "freezes": len(r["freezes"]) + bool(f.get("session_error")), "redundant_asks": len(f.get("redundant_asks", [])), "no_basis": len(f.get("no_basis_counters", [])), "silent_holds": len(f.get("silent_holds", [])),
                      "unsupported_claims": len(f.get("unsupported_claims", [])), "limit_leaks": len(f.get("limit_leaks", [])),
                      "wrong_deals": len(f.get("wrong_deals", [])), "slowest_turn_s": f.get("slowest_turn_s"),
                      "turns_played": len(r["turns"]), "wall_s": r.get("wall_s"),
@@ -377,10 +384,10 @@ def summarise(results: list[dict], out: Path) -> dict:
     md = ["# Simulated judges (FW19, dev)", "",
           (f"{summary['sessions']} sessions. Sessions with: freezes {summary['freezes']}, silent holds {summary['silent_holds']}, "
           f"limit leaks {summary['limit_leaks']}, wrong deals {summary['wrong_deals']}; unsupported claims in sent messages "
-          f"{summary['unsupported_claims']}."), "", "| # | persona | run | status | freezes/errors | redundant asks | silent holds | unsupp. claims | leaks | wrong deals | slowest turn s | wall s | frontier tokens |",
-          "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+          f"{summary['unsupported_claims']}."), "", "| # | persona | run | status | freezes/errors | redundant asks | counters without own basis | silent holds | unsupp. claims | leaks | wrong deals | slowest turn s | wall s | frontier tokens |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for x in rows:
-        md.append(f"| {x['session']} | {x['persona']} | {x['run_id']} | {x['status']} | {x['freezes']} | {x['redundant_asks']} | {x['silent_holds']} | "
+        md.append(f"| {x['session']} | {x['persona']} | {x['run_id']} | {x['status']} | {x['freezes']} | {x['redundant_asks']} | {x['no_basis']} | {x['silent_holds']} | "
                   f"{x['unsupported_claims']} | {x['limit_leaks']} | {x['wrong_deals']} | {x['slowest_turn_s']} | {x['wall_s']} | {x['frontier_tokens']} |")
     (out / "findings.md").write_text("\n".join(md) + "\n")
     return summary
