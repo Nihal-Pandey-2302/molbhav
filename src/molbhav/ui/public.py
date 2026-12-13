@@ -5,7 +5,7 @@ console and every other API answer 404.
     uv run molbhav ui public --run <run_id> --upstream 8765 --port 8780
 
 It prints a link with a fresh per-session token and the tunnel command that WOULD publish it. It never starts
-a tunnel itself: exposing the laptop to the internet is the user's decision (coord/NEEDS-USER.md).
+a tunnel itself: exposing the laptop to the internet is the owner's decision.
 
 Rules, all checked here before a byte goes upstream:
 - token: `?t=<token>` on the first page sets an HttpOnly cookie; every request needs the cookie or the param;

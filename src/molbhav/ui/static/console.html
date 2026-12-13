@@ -310,7 +310,7 @@ const cap=(t)=>t?t[0].toUpperCase()+t.slice(1):t;
 function titleLine(live,s){const r=VIEW&&VIEW.story&&VIEW.story.request;const words=r&&r.item?[(r.qty!=null?r.qty+' '+r.unit+(r.qty>1&&r.unit==='tonne'?'s':''):null),r.item,r.site,r.need_by?'by '+day(r.need_by):null].filter(Boolean).join(' · '):(live?'Negotiation':RUN);
  $('#negstate').replaceChildren(words)}
 const qopts=(q)=>Array.isArray(q.options)?q.options:[];const qfacts=(q)=>(!Array.isArray(q.options)&&q.options&&q.options.facts)||null;
-function qText(q){const hf=qfacts(q);if(q.kind==='hold_decision'&&hf)return SUPN(hf.supplier_id)+': '+String(hf.reason||q.text||'').replace(/:\s*owner decides$/,'').replace(/\b(S\d{2})\b/g,(id)=>SUPN(id))+'. Nothing more goes to them until you choose.';
+function qText(q){const hf=qfacts(q);if(q.kind==='confirm_rate'&&hf&&hf.amount!=null)return SUPN(hf.supplier_id)+' quoted '+rup(hf.amount)+' a '+(hf.unit||'unit')+(hf.landed_per_unit!=null?' ('+rup(hf.landed_per_unit)+' a '+((SESSION&&SESSION.request&&SESSION.request.unit)||'unit')+' delivered)':'')+'. Is that the rate you expected?';if(q.kind==='hold_decision'&&hf)return SUPN(hf.supplier_id)+': '+String(hf.reason||q.text||'').replace(/:\s*owner decides$/,'').replace(/\b(S\d{2})\b/g,(id)=>SUPN(id))+'. Nothing more goes to them until you choose.';
  const f=qopts(q).find(o=>o&&typeof o==='object'&&o.supplier_id)||q.fields||null;
  if(f&&q.kind==='confirm_rate'&&f.amount!=null)return SUPN(f.supplier_id)+' quoted '+rup(f.amount)+' a '+(f.unit||'unit')+(f.landed!=null?' ('+rup(f.landed)+' delivered)':'')+'. Is that the rate you expected?';
  if(f&&f.text)return f.text;return String(q.text||'').replace(/\b(S\d{2})\b/g,(id)=>SUPN(id))}

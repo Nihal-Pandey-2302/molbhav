@@ -454,3 +454,24 @@ def test_judge_mode_hands_out_free_personas_qr_and_reset(srv):
     assert run in r["stopped"] and "settings.json" in r["cleared"] and "judge_claims.json" in r["cleared"]
     assert _get(srv + "/api/console/settings")["max_rounds"] != 5
     assert not any(x["taken"] for x in _get(srv + f"/api/judge/personas?run={run}")["personas"])
+
+
+def test_a_withdrawn_po_never_shows_approve(tmp_path):
+    from molbhav.ui import data
+
+    db = tmp_path / "f.db"
+    fixture.build(db)
+    c = data.connect(db)
+    data.ensure_live(c)
+    c.execute("create table if not exists events(id integer primary key, ts text, kind text, thread_id text, "
+              "supplier_id text, ref text, body text)")
+    run = c.execute("select run_id from runs").fetchone()[0]
+    v = data.view(c, run, fixture.BUYER, fixture.CATALOGUE)
+    pos = [i for i in v["inbox"] if i["kind"] == "po"]
+    if not pos:
+        pytest.skip("the fixture has no PO")
+    c.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t','decision','x','S02',?,?)",
+              (pos[0]["ref"], json.dumps({"action": "po_withdrawn", "reason": "the owner stopped this supplier"})))
+    c.commit()
+    v = data.view(c, run, fixture.BUYER, fixture.CATALOGUE)
+    assert next(i for i in v["inbox"] if i["kind"] == "po")["status"] == "withdrawn"

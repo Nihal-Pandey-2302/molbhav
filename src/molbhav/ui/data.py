@@ -161,12 +161,14 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
     # owner sees one card per PO (with the message that will go out), and message cards only
     # appear, read-only, when no PO exists.
     inbox = []
+    withdrawn = _withdrawn_pos(c)
     for po in pos:
         why = next((d["reason"] for d in reversed(decisions) if d.get("action") == "accept_pending_approval"
                     and str(d.get("thread_id", "")).endswith(str(po.get("supplier_id")))), None)
         msg = next((o for o in pending if o.get("supplier_id") == po.get("supplier_id")
                     and o.get("purpose") == "accept"), None)
-        inbox.append({"kind": "po", "ref": po["po_id"], "po": po, "status": po.get("status"),
+        status = "withdrawn" if po["po_id"] in withdrawn else po.get("status")
+        inbox.append({"kind": "po", "ref": po["po_id"], "po": po, "status": status,
                       "message": msg["text"] if msg else None, "why": why,
                       "decision": approvals.get(po["po_id"], {}).get("decision")})
     if not pos:
@@ -197,6 +199,23 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
            "audit": audit, "blocked": blocked, "decisions": decisions,
            "sie": sie_activity(msgs, quotes, run_dir), "per_msg": per_message(audit)}
     out["story"] = story(out, req, buyer, catalogue, run_dir)
+    return out
+
+
+def _withdrawn_pos(c: sqlite3.Connection) -> set[str]:
+    """POs the agent withdrew (the owner stopped that supplier while its PO waited): the event is the record,
+    even if the worker's saved state still says awaiting_approval. A withdrawn PO never shows Approve."""
+    try:
+        rows = c.execute("select ref, body from events where kind='decision'").fetchall()
+    except sqlite3.OperationalError:
+        return set()
+    out = set()
+    for ref, b in rows:
+        try:
+            if json.loads(b).get("action") == "po_withdrawn" and ref:
+                out.add(ref)
+        except (TypeError, json.JSONDecodeError):
+            continue
     return out
 
 
