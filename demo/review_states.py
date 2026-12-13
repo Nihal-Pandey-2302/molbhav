@@ -1,0 +1,192 @@
+"""FH14 design review: every console screen and state at three sizes, plus one contact sheet per state.
+
+    uv run python demo/review_states.py [--out demo/out/ui-review/<date>/fh14] [--sessions demo/out/rehearsal-2026-12-13]
+
+Serves the console on a throwaway MOLBHAV_LIVE_DIR filled with copies of recorded live sessions (rehearsals 2-4),
+some edited into the states a run passes through (live, waiting on the owner, error). Nothing reaches SIE or a
+model: the request parser runs on its offline rules (MOLBHAV_PARSER=rules) and no agent worker is started.
+Output: <out>/<state>-<WxH>.png (full page, capped) and <out>/sheet-<state>.png. Everything under demo/out is
+git-ignored.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import json
+import os
+import re
+import shutil
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+from datetime import date
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "demo"))
+from record_all import Cdp
+
+SUFFIX = {"live": "0a01", "hold": "0b02", "erro": "0e03", "done": "0d04", "appr": "0a05"}
+SIZES = [(1920, 1080), (1280, 720), (390, 844)]
+MAX_H = 3  # a full-page shot is cut at this many viewport heights
+
+
+def _session(src: Path, live: Path, name: str, edit=None) -> str:
+    """Copy one recorded session folder under a new run id and optionally edit its run.db."""
+    run = src.name
+    new = f"{run[:-4]}{SUFFIX[name]}"  # same shape as a real id: live-YYYYMMDD-HHMMSS-xxxx
+    dst = live / new
+    shutil.copytree(src, dst)
+    c = sqlite3.connect(dst / "run.db")
+    # media paths were absolute in the rehearsal's own live dir: point them at the copy
+    pat = re.compile(r'[^"]*/' + re.escape(run) + "/")
+    c.create_function("repath", 1, lambda s: pat.sub(str(dst) + "/", s) if isinstance(s, str) else s)
+    for t, col in (("messages", "body"), ("events", "body"), ("human_inbound", "body")):
+        if col in [r[1] for r in c.execute(f"pragma table_info({t})")]:
+            c.execute(f"update {t} set {col} = repath({col})")
+    for (t,) in c.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%'").fetchall():
+        for _cid, col, typ, *_ in c.execute(f"pragma table_info({t})").fetchall():
+            if typ.upper() in ("TEXT", ""):  # the run id is inside ids, refs, JSON bodies and paths
+                c.execute(f"update {t} set {col} = replace({col}, ?, ?) where {col} like ?", (run, new, f"%{run}%"))
+    if edit:
+        edit(c)
+    c.commit()
+    c.close()
+    for p in dst.glob("*.json"):
+        p.write_text(p.read_text().replace(run, new))
+    return new
+
+
+def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
+    """(state, url path, js to run after load) for every screen and state we can stage without a live agent."""
+    r2 = next(sessions.glob("run2/live-*"))
+    r3 = next(sessions.glob("run3/live-*"))
+    r4 = next(sessions.glob("run4/live-*"))
+    now = time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime())
+
+    def running(c):
+        c.execute("update sessions set status='running', phase='negotiating', since=?, limit_fired=null, error=null", (now,))
+
+    def owner_wait(c):
+        c.execute("update sessions set status='running', phase='approval', since=?, error=null", (now,))
+        c.execute("update owner_questions set answer=null, answered_ts=null")
+
+    live_run = _session(r4, live, "live", running)
+    hold_run = _session(r3, live, "hold", owner_wait)
+    err_run = _session(r3, live, "erro")
+    done_run = _session(r4, live, "done")
+    appr_run = _session(r2, live, "appr")
+    neg = "/console?guide=0&run="
+    pick = "(()=>{{const c=[...document.querySelectorAll('.offer')].find(x=>x.textContent.includes({!r}));c&&c.click()}})()"
+    return [
+        ("request-empty", "/console?guide=0", "show('req')"),
+        ("request-parsed", "/console?guide=0",
+         ("show('req');document.querySelector('#reqtext').value='2 tonne 12 mm TMT bar chahiye Friday tak, Hadapsar site pe';"
+          "document.querySelector('#parsebtn').click()")),
+        ("neg-live", neg + live_run, "show('neg')"),
+        ("neg-live-flagged", neg + live_run, "show('neg');" + pick.format("Shree Ganesh")
+         + ";setTimeout(()=>{const b=[...document.querySelectorAll('#chat .bubble')].find(b=>b.querySelector('.badge.red'));b&&b.scrollIntoView({block:'center'})},800)"),
+        ("neg-hold", neg + hold_run, "show('neg')"),
+        ("neg-error", neg + err_run, "show('neg')"),
+        ("neg-done-withdrawn", neg + done_run, "show('neg')"),
+        ("neg-done-stopped-thread", neg + done_run, "show('neg');" + pick.format("Jagdamba")),
+        ("neg-approved", neg + appr_run, "show('neg')"),
+        ("purchases", "/console?guide=0", "show('pur')"),
+        ("settings", "/console?guide=0", "show('set')"),
+        ("judge-pick", f"/judge?run={live_run}", ""),
+        ("supplier-phone", f"/supplier?run={live_run}&supplier=S01", ""),
+    ]
+
+
+def _sheet(paths: list[Path], out: Path, title: str) -> None:
+    from PIL import Image, ImageDraw
+
+    ims = [Image.open(p) for p in paths]
+    h = 1400
+    scaled = [im.resize((max(1, int(im.width * h / im.height)), h)) if im.height > h else im for im in ims]
+    w = sum(im.width for im in scaled) + 40 * (len(scaled) + 1)
+    sheet = Image.new("RGB", (w, h + 100), "#F6F3EC")
+    d = ImageDraw.Draw(sheet)
+    d.text((40, 30), title, fill="#16191D")
+    x = 40
+    for p, im in zip(paths, scaled):
+        sheet.paste(im, (x, 80))
+        d.text((x, 60), p.stem.rsplit("-", 1)[-1], fill="#4A525B")
+        x += im.width + 40
+    sheet.save(out)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=str(REPO / "demo/out/ui-review" / date.today().isoformat() / "fh14"))
+    ap.add_argument("--sessions", default=str(REPO / "demo/out/rehearsal-2026-12-13"))
+    ap.add_argument("--port", type=int, default=8859)
+    ap.add_argument("--only", default="", help="comma-separated state names")
+    a = ap.parse_args(argv)
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(prefix="molbhav-fh14-"))
+    live = tmp / "live"
+    live.mkdir()
+    states = _states(Path(a.sessions), live)
+    if a.only:
+        keep = set(a.only.split(","))
+        states = [s for s in states if s[0] in keep]
+    env = dict(os.environ, MOLBHAV_LIVE_DIR=str(live), MOLBHAV_PARSER="rules", MOLBHAV_SIE_MODE="off")
+    fx = tmp / "f.db"
+    subprocess.run([sys.executable, "-c", f"from molbhav.ui import fixture; fixture.build({str(fx)!r})"], cwd=REPO, check=True, env=env)
+    log = open(tmp / "ui.log", "w")  # noqa: SIM115  # held for the server's lifetime, closed in finally
+    ui = subprocess.Popen([sys.executable, "-m", "molbhav.cli", "ui", "serve", "--db", str(fx), "--run", "fixture-run",
+                           "--port", str(a.port)], cwd=REPO, env=env, stdout=log, stderr=subprocess.STDOUT)
+    cport = a.port + 600
+    ch = subprocess.Popen(["nice", "google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
+                           f"--remote-debugging-port={cport}", f"--user-data-dir={tmp}/prof", "about:blank"],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    base = f"http://127.0.0.1:{a.port}"
+    try:
+        for _ in range(80):
+            try:
+                tabs = json.load(urllib.request.urlopen(f"http://127.0.0.1:{cport}/json"))
+                page = next(t for t in tabs if t["type"] == "page")
+                urllib.request.urlopen(base + "/api/console/config")
+                break
+            except Exception:  # noqa: BLE001
+                time.sleep(0.5)
+        c = Cdp(page["webSocketDebuggerUrl"])
+        c.call("Page.enable")
+        for name, path, js in states:
+            shots = []
+            for w, h in SIZES:
+                c.call("Emulation.setDeviceMetricsOverride", width=w, height=h, deviceScaleFactor=1, mobile=w < 500)
+                c.call("Page.navigate", url=base + path)
+                time.sleep(3)
+                if js:
+                    try:
+                        c.ev(js)
+                    except RuntimeError as e:
+                        print(name, "js:", e)
+                    time.sleep(2.5)
+                full = c.ev("Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)") or h
+                ch_ = min(int(full), MAX_H * h)
+                r = c.call("Page.captureScreenshot", format="png", captureBeyondViewport=True,
+                           clip={"x": 0, "y": 0, "width": w, "height": ch_, "scale": 1})
+                p = out / f"{name}-{w}x{h}.png"
+                p.write_bytes(base64.b64decode(r["data"]))
+                shots.append(p)
+            _sheet(shots, out / f"sheet-{name}.png", name)
+            print("ok", name)
+    finally:
+        ui.terminate()
+        ch.terminate()
+        log.close()
+        time.sleep(0.5)
+        shutil.rmtree(tmp, ignore_errors=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

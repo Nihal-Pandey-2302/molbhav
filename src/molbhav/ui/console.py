@@ -696,10 +696,16 @@ def supplier_thread(run_id: str, supplier_id: str) -> dict:
         return {"error": f"no live session {run_id}"}
     try:
         msgs = []
+        seen: set[str] = set()
         for r in c.execute("select direction, body, ts from messages where run_id=? order by id", (run_id,)):
             b = json.loads(r["body"])
             if b.get("supplier_id") != supplier_id:
                 continue
+            mid = b.get("msg_id") or b.get("out_id")
+            if mid and mid in seen:
+                continue  # one inbound logged twice (rehearsal 4) shows once on the phone too
+            if mid:
+                seen.add(mid)
             msgs.append({"dir": "agent" if r["direction"] == "out" else "you", "kind": b.get("kind", "text"),
                          "text": b.get("text") or b.get("raw_text") or "", "ts": r["ts"] or b.get("ts"),
                          "raw_path": b.get("raw_path")})
