@@ -548,6 +548,52 @@ def say_as_supplier(run_id: str, supplier_id: str, text: str) -> dict:
         c.close()
 
 
+OWNER_LIMITS = ("max_rounds", "max_messages_thread", "max_messages_run", "turn_s", "run_s")
+
+
+def owner_action(run_id: str, kind: str, supplier_id: str | None, body: dict) -> dict:
+    """The owner steps in (FA10 shape proposed to agent): a message in their own words, a limit change, or stopping
+    one supplier. Written to `owner_actions`; the worker applies it and fills `result`."""
+    if kind not in ("message", "set_limit", "stop_thread"):
+        raise ValueError("kind must be message, set_limit or stop_thread")
+    if kind == "message" and not str(body.get("text", "")).strip():
+        raise ValueError("write a message first")
+    if kind == "set_limit":
+        if body.get("key") not in OWNER_LIMITS:
+            raise ValueError("that limit cannot be changed here")
+        v = body.get("value")
+        if v is not None and (not isinstance(v, (int, float)) or v <= 0):
+            raise ValueError("a limit must be a positive number or empty")
+    st = live_status(run_id)
+    if st is None:
+        raise ValueError(f"no live session {run_id}")
+    if st.get("status") in ("done", "stopped", "error"):
+        raise ValueError("this negotiation has ended")
+    if kind != "set_limit" and supplier_id not in ((st.get("request") or {}).get("suppliers") or {}):
+        raise ValueError(f"{supplier_id} is not a supplier in this session")
+    c = _connect_live(run_id)
+    try:
+        cur = c.execute("insert into owner_actions(ts, kind, supplier_id, body) values(?,?,?,?)",
+                        (datetime.now(UTC).isoformat(), kind, supplier_id, json.dumps(body, ensure_ascii=False)))
+        c.commit()
+        return {"ok": True, "id": cur.lastrowid}
+    finally:
+        c.close()
+
+
+def owner_actions(run_id: str) -> list[dict]:
+    c = _connect_live(run_id)
+    if c is None:
+        return []
+    try:
+        rows = [dict(r) for r in c.execute("select * from owner_actions order by id")]
+        for r in rows:
+            r["body"] = json.loads(r["body"]) if r.get("body") else {}
+        return rows
+    finally:
+        c.close()
+
+
 def live_runs() -> list[dict]:
     root = live_root()
     if not root.exists():

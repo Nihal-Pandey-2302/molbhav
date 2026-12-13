@@ -51,6 +51,8 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 self._json(console.live_status(run) or {"run_id": run, "status": "recorded"})
             elif u.path == "/api/console/events":
                 self._json(console.events_since(run, int(q.get("since", ["0"])[0])))
+            elif u.path == "/api/console/actions":
+                self._json({"actions": console.owner_actions(run)})
             elif u.path == "/api/console/questions":
                 self._json({"questions": console.owner_questions(run)})
             elif u.path == "/static/molbhav.css":
@@ -117,6 +119,8 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 return console.live_start(body)
             if path == "/api/console/stop":
                 return {"ok": console.live_stop(body["run"])}
+            if path == "/api/console/owner_action":
+                return console.owner_action(body["run"], body["kind"], body.get("supplier"), body.get("body") or {})
             if path == "/api/console/ask":
                 return console.ask(body.get("question", ""), repo_root / "world")
             if path == "/api/console/answer":

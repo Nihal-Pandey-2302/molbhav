@@ -325,3 +325,25 @@ def test_per_message_detail_and_usage_summary(tmp_path, monkeypatch):
     (d / "sie_usage.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
     s = {x["model"]: x for x in console.sie_feed("r")["summary"]}
     assert s["a"] == {"model": "a", "calls": 3, "serverless": 1, "cached": 1, "median_s": 2.0}
+
+
+def test_owner_steps_in_writes_actions_for_the_worker(srv):
+    run = _post(srv + "/api/console/start", {"item": {"sku": "TMT-12-FE500D"}, "qty": 2, "unit": "tonne",
+                                             "suppliers": {"S01": "sim", "S10": "human"}})["run_id"]
+    _wait(lambda: console.live_status(run))
+    ok = _post(srv + "/api/console/owner_action", {"run": run, "kind": "message", "supplier": "S01",
+                                                   "body": {"text": "Bhai 54,000 last, deal karo"}})
+    assert ok["ok"] and ok["id"]
+    assert _post(srv + "/api/console/owner_action", {"run": run, "kind": "set_limit",
+                                                     "body": {"key": "max_rounds", "value": 5}})["ok"]
+    assert _post(srv + "/api/console/owner_action", {"run": run, "kind": "stop_thread", "supplier": "S10"})["ok"]
+    bad = [({"kind": "message", "supplier": "S01", "body": {"text": " "}}, "write a message"),
+           ({"kind": "set_limit", "body": {"key": "approve", "value": 1}}, "cannot be changed"),
+           ({"kind": "set_limit", "body": {"key": "max_rounds", "value": -2}}, "positive"),
+           ({"kind": "stop_thread", "supplier": "S99"}, "not a supplier"),
+           ({"kind": "delete_everything"}, "kind must be")]
+    for b, err in bad:
+        assert err in _post(srv + "/api/console/owner_action", {"run": run, **b})["error"]
+    acts = _get(srv + f"/api/console/actions?run={run}")["actions"]
+    assert [a["kind"] for a in acts] == ["message", "set_limit", "stop_thread"] and acts[0]["consumed"] == 0
+    assert acts[0]["body"]["text"].startswith("Bhai")

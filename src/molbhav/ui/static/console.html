@@ -137,12 +137,14 @@ button.sie{border:0;cursor:pointer;font-family:inherit}button.sie:hover{box-shad
  <div class="negmain" id="negmain">
   <div class="statusline"><span class="sentence-text" id="negstate">No negotiation open</span><span id="negbadge"></span>
    <div class="meters" id="meters"></div>
-   <div class="runpick" style="position:relative"><button class="btn secondary" id="playbtn" style="display:none" aria-haspopup="true">🎭 Play a supplier</button><select class="input" id="runpick" aria-label="Open a run" style="width:auto;min-height:40px"></select><button class="btn danger" id="stopbtn" disabled>Stop</button></div></div>
+   <div class="runpick" style="position:relative"><button class="btn secondary" id="playbtn" style="display:none" aria-haspopup="true">🎭 Play a supplier</button><select class="input" id="runpick" aria-label="Open a run" style="width:auto;min-height:40px"></select><button class="btn secondary" id="limitsbtn" style="display:none">Limits</button><button class="btn danger" id="stopbtn" disabled>Stop</button></div></div>
   <div id="needs"></div>
   <div id="probs"></div>
   <section aria-label="Offers"><div class="eyebrow" style="margin-bottom:var(--s2)">Offers, ranked by landed cost per unit (GST, freight and terms included, computed in code)</div><div class="strip" id="strip"></div></section>
   <section aria-label="Conversation"><div class="threadhead" style="margin-bottom:var(--s2)"><h3 id="threadtitle">Conversation</h3><span class="small muted">Click a supplier card above to switch.</span></div>
-   <div class="threadbox"><div class="chat" id="chat"></div></div></section>
+   <div class="threadbox"><div class="chat" id="chat"></div></div>
+   <div id="ownerbar" style="display:none;margin-top:var(--s2)"><form id="ownerform" style="display:flex;gap:var(--s2)"><input class="input" id="ownertext" placeholder="Write to this supplier in your own words (checked like any message)"><button class="btn primary">Send</button><button type="button" class="btn danger" id="stopthread">Stop this supplier</button></form>
+   <div class="small muted" id="ownermsg" style="margin-top:4px"></div></div></section>
  </div>
  <aside class="drawer feed" aria-label="SIE activity"><header><div class="eyebrow">Superlinked SIE at work</div><div class="small muted" id="siesrc">Every model call this run made, newest first.</div></header><ol id="sielist"></ol></aside>
 </div></section>
@@ -183,7 +185,7 @@ const mediaUrl=(m)=>STATIC?(m.media_url||null):'/media?path='+encodeURIComponent
 const rup=(x,d=0)=>x==null?'—':'₹'+Number(x).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
 function money(x,unit,cls='l'){return el('span',{class:'money '+cls},rup(x),unit?el('span',{class:'unit'},'/'+unit):null)}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
-let SESSION=null,INSPECTED=0,CFG=null,RUN=null,timer=null,SINCE=0,CAST=false,VIEW=null,SEL=null,LASTV='',OPENQS=[];
+let ACTIONS=[],SESSION=null,INSPECTED=0,CFG=null,RUN=null,timer=null,SINCE=0,CAST=false,VIEW=null,SEL=null,LASTV='',OPENQS=[];
 const LANGN={hi:'Hindi',mr:'Marathi',en:'English',hinglish:'Hinglish'};const lang=(c)=>LANGN[c]||c||'';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const day=(iso)=>{if(!iso)return'';const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso);return m?(+m[3])+' '+MON[+m[2]-1]:iso};
@@ -197,7 +199,9 @@ function show(s){guideStep(s);$('#navsel').value=s;document.querySelectorAll('#n
  if(s==='neg')loadRuns();if(s==='pur')loadPur();if(s==='set')loadSet()}
 
 // ---------------------------------------------------------------- new request
-function guideStep(s){document.querySelectorAll('#guide .step').forEach(x=>x.classList.toggle('on',x.dataset.g===(s==='neg'?(document.querySelector('#needs .btn')?'ok':'neg'):s)))}
+function guideStep(s){const done=SESSION&&(['done','stopped'].includes(SESSION.status)||(VIEW&&VIEW.inbox.some(i=>i.kind==='po'&&i.decision)));
+ const g=s==='neg'?((done||document.querySelector('#needs .btn'))?'ok':'neg'):s;
+ document.querySelectorAll('#guide .step').forEach(x=>{x.classList.toggle('on',x.dataset.g===g);x.querySelector('.n').textContent=(done&&s==='neg'&&x.dataset.g!=='ok')||(done&&x.dataset.g==='ok')?'✓':{req:1,neg:2,ok:3}[x.dataset.g]})}
 function guide(){if(STATIC||localStorage.getItem('molbhav.guide')==='hidden')return;$('#guide').style.display='';$('#guideclose').onclick=()=>{localStorage.setItem('molbhav.guide','hidden');$('#guide').style.display='none'}}
 async function init(){guide();if(STATIC){document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.s!=='neg')b.remove()});$('#navsel').replaceChildren(el('option',{value:'neg'},'Negotiation'));
   document.querySelector('.appbar').after(el('div',{class:'banner info',style:'border-radius:0;border-width:0 0 1px;padding:10px 24px'},el('span',{class:'badge wait'},'Replay'),STATIC));}
@@ -263,7 +267,7 @@ function skeleton(){$('#strip').replaceChildren(...[1,2,3].map(()=>el('div',{cla
 const lim=(v,m)=>m?v+' of '+m:''+v;const mmss=(t)=>{t=Math.max(0,Math.round(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function meter(text,v,m){const pct=m?Math.min(100,100*v/m):0;return el('div',{class:'meter'+(m&&v/m>.8?' warn':'')},el('span',{class:'lab num'},text),m?el('div',{class:'bar'},el('i',{style:'width:'+pct+'%'})):null)}
 async function poll(){if(!RUN)return;
- const s=await api('/api/console/session?run='+encodeURIComponent(RUN));SESSION=s;const live=s.status&&s.status!=='recorded';$('#playbtn').style.display=live&&!['done','stopped','error'].includes(s.status)?'':'none';guideStep('neg');const cfg=s.settings||{};
+ const s=await api('/api/console/session?run='+encodeURIComponent(RUN));SESSION=s;const live=s.status&&s.status!=='recorded';const going=live&&!['done','stopped','error'].includes(s.status);$('#playbtn').style.display=going?'':'none';$('#limitsbtn').style.display=going?'':'none';$('#ownerbar').style.display=going?'':'none';guideStep('neg');const cfg=s.settings||{};
  const [tone,word]=SSTATE[s.status]||['wait',s.status||''];const working=live&&['running','waiting_supplier','starting'].includes(s.status);
  $('#negbadge').replaceChildren(...[el('span',{class:'badge '+tone},working?el('span',{class:'dot live'}):null,word),working&&s.phase&&s.phase!=='waiting'?el('span',{class:'small muted',style:'margin-left:8px;font-weight:600'},cap(s.phase)+'…'):null].filter(Boolean));
  titleLine(live,s);
@@ -274,8 +278,8 @@ async function poll(){if(!RUN)return;
  if(s.error)probs.push(el('div',{class:'banner blocked'},'✕ ',el('b',{},'The session stopped with a problem. '),String(s.error).slice(0,200)));
  if(s.status==='stopped')probs.push(el('div',{class:'banner info'},'■ Stopped by the owner.'));$('#probs').replaceChildren(...probs);
  const v=await api('/api/view?run='+encodeURIComponent(RUN));if(v.error){if(!live)$('#strip').replaceChildren(el('div',{class:'banner blocked'},'✕ ',v.error));return}
- const qs=live?(await api('/api/console/questions?run='+encodeURIComponent(RUN))).questions||[]:[];
- const key=JSON.stringify([v,qs]);if(key!==LASTV){LASTV=key;VIEW=v;render(v,qs.filter(x=>x.answer==null));
+ const qs=live?(await api('/api/console/questions?run='+encodeURIComponent(RUN))).questions||[]:[];ACTIONS=live?((await api('/api/console/actions?run='+encodeURIComponent(RUN))).actions||[]):[];
+ const key=JSON.stringify([v,qs,ACTIONS]);if(key!==LASTV){LASTV=key;VIEW=v;render(v,qs.filter(x=>x.answer==null));
   const want=new URLSearchParams(location.search).get('inspect');if(want&&!INSPECTED){INSPECTED=1;for(const t of v.threads)for(const m of t.messages)if((m.msg_id||m.out_id)===want)inspect(m)}}
  sie()}
 const cap=(t)=>t?t[0].toUpperCase()+t.slice(1):t;
@@ -307,11 +311,13 @@ function render(v,openQs){OPENQS=openQs;
  $('#strip').replaceChildren(...(cards.length?cards:[el('div',{class:'empty card',style:'grid-column:1/-1'},el('h3',{},'Enquiries are going out'),el('p',{},'Offers appear here, ranked, as suppliers reply.'))]));
  // conversation
  if(!SEL||!v.threads.some(t=>t.supplier_id===SEL)){const last=[...v.threads].sort((a,b)=>(b.messages.at(-1)?.ts||'').localeCompare(a.messages.at(-1)?.ts||''))[0];SEL=last?.supplier_id}
- const th=v.threads.find(t=>t.supplier_id===SEL);$('#threadtitle').textContent=th?'Conversation with '+SUPN(SEL):'Conversation';if(th){const[tone,w]=tstate(th.status);$('#threadtitle').append(' ',el('span',{class:'badge '+tone,style:'vertical-align:middle'},w))}
+ const th=v.threads.find(t=>t.supplier_id===SEL);$('#threadtitle').textContent=th?'Conversation with '+SUPN(SEL):'Conversation';if(th)$('#ownertext').placeholder='Write to '+SUPN(SEL)+' in your own words (checked like any message)';if(th){const[tone,w]=tstate(th.status);$('#threadtitle').append(' ',el('span',{class:'badge '+tone,style:'vertical-align:middle'},w))}
  const blocked=(v.blocked||[]).filter(b=>th&&(b.thread_id===th.thread_id));
- $('#chat').replaceChildren(...(th?[...th.messages.map(bubble),...blocked.map(b=>el('div',{class:'bubble blocked'},el('div',{},'✕ Draft stopped before sending'),el('div',{class:'small'},(b.claims||[]).map(c=>c.text).join('; ')))),...(th.decisions||[]).slice(-1).map(d=>el('div',{class:'sysline'},'Decision: '+d.action.replace(/_/g,' ')+' — '+d.reason))]:[el('div',{class:'empty'},'Pick a supplier above.')]));
+ $('#chat').replaceChildren(...(th?[...th.messages.map(bubble),...blocked.map(b=>el('div',{class:'bubble blocked'},el('div',{},'✕ Draft stopped before sending'),el('div',{class:'small'},(b.claims||[]).map(c=>c.text).join('; ')))),...(th.decisions||[]).slice(-1).map(d=>el('div',{class:'sysline'},'Decision: '+d.action.replace(/_/g,' ')+' — '+d.reason)),
+  ...ACTIONS.filter(a=>a.supplier_id===SEL||a.kind==='set_limit').map(a=>a.kind==='message'?el('div',{class:'bubble us',style:'border-style:dashed'},el('div',{class:'small',style:'font-weight:700;color:var(--green-ink)'},'You, in your own words'),el('div',{},a.body.text),el('div',{class:'meta'},a.result?(a.result.startsWith('blocked')?el('span',{class:'badge red'},'✕ '+a.result):el('span',{class:'badge green'},'✓ '+a.result)):el('span',{class:'badge wait'},'⏳ The agent checks it before sending'))):
+   el('div',{class:'sysline'},a.kind==='stop_thread'?'You stopped this supplier'+(a.result?' · '+a.result:' · applying…'):'You changed '+a.body.key.replace(/_/g,' ')+' to '+(a.body.value??'no limit')+(a.result?' · '+a.result:' · from the next turn')))]:[el('div',{class:'empty'},'Pick a supplier above.')]));
  const box=$('#chat').parentElement;box.scrollTop=box.scrollHeight}
-function offer(r,best,status,flagged){const l=r.landed||{};const[tone,w]=tstate(status);const ask=VIEW.story&&VIEW.story.asked[r.supplier_id];
+function offer(r,best,status,flagged){const l=r.landed||{};let[tone,w]=tstate(status);if(!l.complete&&!['held','declined','asked'].includes(status)){tone='saffron';w='? Quote incomplete'}const ask=VIEW.story&&VIEW.story.asked[r.supplier_id];
  const pick=()=>{SEL=r.supplier_id;render(VIEW,OPENQS)};
  return el('div',{class:'offer'+(best?' best':'')+(r.supplier_id===SEL?' sel':''),role:'button',tabindex:'0','aria-label':'Conversation with '+SUPN(r.supplier_id),onclick:pick,onkeydown:(e)=>{if(e.key==='Enter')pick()}},
   best?el('span',{class:'rank badge green'},'✓ Lowest landed cost'):null,
@@ -379,6 +385,14 @@ $('#playbtn').onclick=(e)=>{e.stopPropagation();document.querySelector('.pop')?.
   ...ids.map(id=>el('a',{role:'menuitem',href:'/supplier?run='+encodeURIComponent(RUN)+'&supplier='+encodeURIComponent(id),target:'_blank',rel:'noopener'},el('b',{},SUPN(id)),el('span',{class:'badge '+(modes[id]==='human'?'green':'wait')},modes[id]==='human'?'Waiting for you':'Simulated'))),
   ids.some(id=>modes[id]!=='human')?el('div',{class:'small muted',style:'padding:6px 12px;max-width:320px'},'For a simulated supplier, your message is used in place of the simulator\'s next reply.'):null);
  $('#playbtn').parentElement.append(pop);setTimeout(()=>document.addEventListener('click',()=>pop.remove(),{once:true}),0)};
+async function act(kind,body,sup){const r=await api('/api/console/owner_action',{run:RUN,kind,supplier:sup,body});$('#ownermsg').textContent=r.ok===false?r.error:'';if(r.ok!==false){toast(kind==='message'?'Sent to the agent: it checks and sends your words.':kind==='stop_thread'?'Stopping '+SUPN(sup)+'.':'Limit changed from the next turn.');LASTV='';poll()}return r}
+$('#ownerform').onsubmit=async(e)=>{e.preventDefault();const t=$('#ownertext').value.trim();if(!t||!SEL)return;const r=await act('message',{text:t},SEL);if(r.ok!==false)$('#ownertext').value=''};
+$('#stopthread').onclick=()=>{if(SEL&&confirm('Stop negotiating with '+SUPN(SEL)+'? The others carry on.'))act('stop_thread',{},SEL)};
+$('#limitsbtn').onclick=(e)=>{e.stopPropagation();document.querySelector('.pop')?.remove();const cfg=(SESSION&&SESSION.settings)||{};const keys={max_rounds:'Counter-offers per supplier',max_messages_thread:'Messages per supplier',max_messages_run:'Messages in total',run_s:'Seconds in total'};
+ const pop=el('div',{class:'pop',style:'right:0;top:52px;padding:var(--s4)',onclick:(ev)=>ev.stopPropagation()},el('div',{class:'eyebrow',style:'margin-bottom:var(--s2)'},'Change a limit for this negotiation'),
+  ...Object.entries(keys).map(([k,n])=>el('div',{class:'field',style:'margin-bottom:var(--s2)'},el('label',{},n),el('div',{style:'display:flex;gap:6px'},el('input',{class:'input num',id:'lim-'+k,type:'number',min:'1',value:cfg[k]??'',placeholder:'No limit'}),
+   el('button',{class:'btn secondary',onclick:()=>{const v=$('#lim-'+k).value;act('set_limit',{key:k,value:v===''?null:+v});pop.remove()}},'Set')))),el('div',{class:'small muted'},'Takes effect from the next turn and is logged.'));
+ $('#limitsbtn').parentElement.append(pop);setTimeout(()=>document.addEventListener('click',()=>pop.remove(),{once:true}),0)};
 $('#stopbtn').onclick=async()=>{await api('/api/console/stop',{run:RUN});toast('Stopping after the current turn…');poll()};
 async function sie(){const f=await api('/api/console/sie?run='+encodeURIComponent(RUN));
  if(f.calls){$('#siesrc').replaceChildren(f.calls+' calls in this session, newest first. ',el('button',{class:'btn quiet',style:'min-height:auto;padding:2px 4px',onclick:()=>summaryPanel(f)},'Summary →'));

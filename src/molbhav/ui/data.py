@@ -28,6 +28,8 @@ create table if not exists events(id integer primary key autoincrement, ts text,
   supplier_id text, ref text, body text);
 create table if not exists owner_questions(id integer primary key, ts text, kind text, text text, options text,
   answer text, answered_ts text);
+create table if not exists owner_actions(id integer primary key autoincrement, ts text, kind text, supplier_id text,
+  body text, consumed integer default 0, result text);
 """
 MEDIA_ROOTS = ("world", "bench")
 
