@@ -90,6 +90,20 @@ EVSCROLL = ("setTimeout(()=>{const e=document.querySelector('.evtext');if(!e)ret
             "if(p)p.scrollTop+=s.getBoundingClientRect().top-p.getBoundingClientRect().top-8;else s.scrollIntoView({block:'start'})},2000)")
 
 
+def _cut_at(folder: Path, key: str, edit) -> None:
+    """Cut a copied session back to the end of one replay beat, so a 'live' state shows no later order or approval."""
+    from molbhav.ui import replay
+    c = sqlite3.connect(folder / "run.db")
+    evs = replay._events(c)
+    c.close()
+    j = next(j for k, j in replay.cuts(evs) if replay.BEATS[k][0] == key)
+    replay.cut(folder, evs[j][0], last=False)
+    c = sqlite3.connect(folder / "run.db")
+    edit(c)
+    c.commit()
+    c.close()
+
+
 def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
     """(state, url path, js to run after load) for every screen and state we can stage without a live agent."""
     newest = next(sessions.glob("run6/live-*"))  # agent's latest wording; run 3 is the only one with an owner question
@@ -239,7 +253,10 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
     r8 = next(iter(sessions.glob("run8/live-*")), None)
     sw_run = _session(r8, live, "swch", switch(None)) if r8 else None
     swd_run = _session(r8, live, "swdn", switch("switch")) if r8 else None
-    live_run = _session(r4, live, "live", running)
+    r10 = next(iter(sessions.glob("run10/live-*")), None)  # the replay's run: cut right after the injection beat
+    live_run = _session(r10 or r4, live, "live", running)
+    if r10:
+        _cut_at(live / live_run, "flagged", running)
     basket = next(iter(sessions.glob("basket/live-*")), None)
     bask_run = _session(basket, live, "bask") if basket else None
     hold_run = _session(r3, live, "hold", owner_wait)
