@@ -684,3 +684,15 @@ def test_a_walk_tells_the_owner_once_and_drops_the_pending_acceptance(tmp_path):
     s._walked(d, M())
     ev = [e for e in s.store.events_since(0) if e["kind"] == "supplier_walked"]
     assert len(ev) == 1 and "walked away" in ev[0]["body"]["text"] and th.thread_id not in s.pending
+
+
+def test_a_rate_with_no_item_words_is_the_item_of_the_thread_not_a_question(tmp_path):
+    """FA26b: 4 redundant "which item?" asks in the judge run, each after a reply that stated the rate."""
+    from molbhav.contracts import InboundMessage, QuoteLine
+
+    s = _bare_session(tmp_path, "r12")
+    th = next(iter(s.state.threads.values()))
+    ln = QuoteLine("q1", th.supplier_id, "", rate=56700.0, rate_unit="tonne")
+    m = InboundMessage("m1", th.thread_id, th.supplier_id, "t", "text", raw_text="aaj ka rate 56,700 per tonne hai")
+    out = s._match([ln], m)
+    assert out[0].sku == s.plan.req.sku and out[0].spans.get("_item_from_thread")

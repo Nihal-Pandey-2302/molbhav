@@ -1,0 +1,46 @@
+"""FA26b: a reply that states a rate without naming the item is read again with the enquired item in front."""
+
+from molbhav.contracts import InboundMessage, QuoteLine
+from molbhav.negotiate.grounded_intake import GroundedIntake
+
+
+class _Sie:
+    def extract(self, m):
+        return []
+
+
+class _Frontier:
+    intents: dict = {}
+    tokens_in = tokens_out = 0
+
+    def __init__(self):
+        self.seen = []
+
+    def extract_text(self, m, text, images=None):
+        self.seen.append(text)
+        if text.startswith("12 mm TMT"):  # only with the item in front does the reader produce a line
+            return [QuoteLine("q1", m.supplier_id, "", rate=56700.0, rate_unit="tonne")]
+        return []
+
+
+def _msg(text):
+    return InboundMessage("m1", "t1", "S01", "t", "text", raw_text=text, text=text)
+
+
+def test_a_rate_reply_with_no_item_gets_a_second_read_with_the_item_in_front():
+    f = _Frontier()
+    gi = GroundedIntake(_Sie(), f)
+    gi.context_item = "12 mm TMT"
+    lines = gi.extract(_msg("Sir, aaj ka rate 56,700 per tonne hai"))
+    assert len(lines) == 1 and lines[0].rate == 56700.0 and lines[0].raw_item == "12 mm TMT"
+    assert gi.report["m1"]["context_item"] == "12 mm TMT" and len(f.seen) == 2
+
+
+def test_no_second_read_without_a_number_or_a_context_item():
+    f = _Frontier()
+    gi = GroundedIntake(_Sie(), f)
+    gi.context_item = "12 mm TMT"
+    assert gi.extract(_msg("ok sir will check and tell you")) == [] and len(f.seen) == 1
+    f2 = _Frontier()
+    gi2 = GroundedIntake(_Sie(), f2)
+    assert gi2.extract(_msg("rate 56,700 per tonne")) == [] and len(f2.seen) == 1

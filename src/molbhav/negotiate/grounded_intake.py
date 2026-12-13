@@ -194,6 +194,7 @@ class GroundedIntake:
         self.sie, self.frontier, self.report = sie_intake, frontier, {}
         self.parallel = False  # live sessions switch this on
         self.fill_missing = None  # live sessions set the catalogue: restore dropped fields from the rules reader
+        self.context_item = None  # live sessions set the enquired item's name: a rate reply that omits it is read with it
 
     @property
     def tokens_in(self):
@@ -269,7 +270,22 @@ class GroundedIntake:
         if not lines:
             lines = sie_lines
             rep["filled_from_sie"].append("all (frontier gave no line)")
-        elif sie_lines:
+        if not lines and self.context_item and m.kind == "text" and re.search(r"\d{3}", text):
+            # a reply in a one-item thread that states a rate without naming the item ("aaj ka rate 56,700 per
+            # tonne"): read it again with the enquired item in front, grounded against the supplier's own words
+            try:
+                ctx = self.frontier.extract_text(m, f"{self.context_item}: {text}")
+            except Exception as exc:  # noqa: BLE001
+                ctx = []
+                rep["errors"].append(f"context read: {type(exc).__name__}: {exc}"[:160])
+            for ln in ctx:
+                ln.sku = None
+                rep["dropped"] += [f"{ln.quote_line_id}:{f}" for f in ground(ln, text)]
+                ln.raw_item = ln.raw_item or self.context_item  # the item is the thread's, not the supplier's words
+            if ctx:
+                lines = ctx
+                rep["context_item"] = self.context_item
+        if lines and sie_lines and lines is not sie_lines:
             s0, f0 = sie_lines[0], lines[0]
             for f in fields(QuoteLine):
                 if f.name in ("quote_line_id", "supplier_id", "spans", "extracted_by", "sku",

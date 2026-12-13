@@ -411,6 +411,11 @@ class LiveSession:
 
         pl = self.plan
         for ln in lines:
+            if ln.sku is None and ln.rate is not None and not (ln.raw_item or "").strip():
+                # a one-item thread: a rate with no item words in it is about the item we asked for
+                ln.sku, ln.match_score, ln.match_margin = self.plan.req.sku, 0.9, 0.5
+                ln.spans["_item_from_thread"] = True
+                continue
             if ln.sku is None:
                 with timing.timed("match"):
                     mr = pl.matcher.match(ln.raw_item or (m.text or m.raw_text or ""),

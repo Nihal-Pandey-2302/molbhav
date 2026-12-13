@@ -51,7 +51,7 @@ def log_call(
     _log(rec)
 
 
-def chat_text(
+def _chat_text(
     prompt: str,
     *,
     model: str = GEMMA,
@@ -112,3 +112,14 @@ def chat_text(
             )
         return (out["choices"][0]["message"]["content"] or "").strip()
     raise ChatUnavailable(f"HTTP {last}")
+
+
+def chat_text(*args, **kw) -> str:
+    """`_chat_text`, with one promise: it raises `ChatUnavailable` or nothing. Any other error (a ledger or accounting
+    failure, a malformed reply) becomes `ChatUnavailable`, so every caller takes its fallback and no session dies of it."""
+    try:
+        return _chat_text(*args, **kw)
+    except ChatUnavailable:
+        raise
+    except Exception as e:
+        raise ChatUnavailable(f"{type(e).__name__}: {e}"[:160]) from e

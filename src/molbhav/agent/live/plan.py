@@ -146,6 +146,7 @@ def build(request: dict, settings: dict, run_id: str) -> Plan:
     if settings.get("fill_missing"):
         plan.intake.fill_missing = world.catalogue
     plan.intake.parallel = True  # the live path overlaps sie's rules with the frontier call
+    plan.intake.context_item = world.catalogue[sku].name if sku in world.catalogue else None
     from molbhav.agent.fault import HardenedIntake, HardenedMatcher, hardened_guard
 
     def down(code, detail):

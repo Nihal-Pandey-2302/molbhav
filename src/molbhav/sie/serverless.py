@@ -16,6 +16,7 @@ unchanged and the substitutes have not been scored (eval does that before they a
 
 from __future__ import annotations
 
+import contextlib
 import os
 
 SERVERLESS_URL = "https://api.superlinked.com"
@@ -134,14 +135,23 @@ def budget_ok() -> bool:
         return spent_usd() < stop_usd()
     except ImportError:  # eval not present: no ledger to read, allow
         return True
+    except Exception as e:  # noqa: BLE001 - an accounting error must never end a live session
+        global _budget_warned
+        if not _budget_warned:
+            _budget_warned = True
+            import logging
+
+            logging.getLogger(__name__).warning("Serverless budget unknown (%s: %s): not spending on Serverless", type(e).__name__, e)
+        return False  # the total could not be read: do not spend; callers take their local or fallback path
+
+
+_budget_warned = False
 
 
 def record(run_id: str, model: str, cost: float | None) -> None:
     if cost is None:
         return
-    try:
+    with contextlib.suppress(Exception):  # the ledger must never break a call that already succeeded (no eval module: nothing to record)
         from molbhav.eval import spend
 
         spend.record_sie(run_id, model, cost, calls=1, label="serverless")
-    except ImportError:
-        pass
