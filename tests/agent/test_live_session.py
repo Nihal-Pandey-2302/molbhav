@@ -420,6 +420,9 @@ def _bare_session(tmp_path, rid, settings=None):
     from molbhav.agent.live import plan as planmod
 
     s.plan = planmod.build(s.request, s.settings, rid)
+    # nothing runs in the background: deliver() would start simulator turns on the pool that change the state
+    # while the test asserts on it. Tests call the handlers themselves, in order.
+    s._submit = lambda *a, **k: None  # type: ignore[method-assign]
     s._prepare()
     return s
 
