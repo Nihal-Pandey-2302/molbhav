@@ -145,6 +145,15 @@ def advisor_models(path: Path | None = None) -> dict | None:
                                             "measured", "evidence")} for r in rows]}
 
 
+def never_card() -> dict:
+    """FH41: the five guarantees with their code checks and the hold-out 2 scorer counts (OPEN until it exists)."""
+    from molbhav.ui import never
+    try:
+        return never.card()
+    except SystemExit as e:  # a named check was renamed: show that, never a stale pointer
+        return {"error": str(e)}
+
+
 def config(world: Path | None = None) -> dict:
     world = world_dir() if world is None else world
     buyer = _load(world / "buyer.json", {})
@@ -162,6 +171,7 @@ def config(world: Path | None = None) -> dict:
             "ask": bool(_memory_module() is not None and hasattr(_memory_module(), "MemoryIndex")),
             "cast": demo_cast(world),
             "settings": get_settings(), "examples": EXAMPLES, "voice": voice_available(), "models": advisor_models(),
+            "never": never_card(),
             "recent": [{"date": o["date"], "supplier": o["supplier"], "lines": o["lines"], "total": o["total"]}
                        for o in purchases(world)["orders"][:3]]}
 

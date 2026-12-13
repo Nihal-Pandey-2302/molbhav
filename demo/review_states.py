@@ -65,6 +65,16 @@ OVERFLOW_JS = """(()=>{const W=%d,out=[];for(const e of document.querySelectorAl
  return out.slice(0,6).join(' ')})()"""
 
 
+NEVER_SET = ("(async()=>{{while(typeof CFG==='undefined'||!CFG||!CFG.catalogue)await new Promise(r=>setTimeout(r,100));"
+             "CFG.never={};show('set');setTimeout(()=>$('#never').replaceChildren(...[neverBox()].filter(Boolean)),800)}})()")
+
+
+def _never_sample():
+    from molbhav.ui import never
+    f = REPO / "bench/results/band-holdout1-2026-12-14/off-SUMMARY.md"
+    return never.card(f) if f.exists() else None
+
+
 def _session(src: Path, live: Path, name: str, edit=None) -> str:
     """Copy one recorded session folder under a new run id and optionally edit its run.db."""
     run = src.name
@@ -359,6 +369,11 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
             "m.direction==='out'&&m.claims") + ",1500)"),
         ("purchases", "/console?guide=0", "show('pur')"),
         ("settings", "/console?guide=0", "show('set')"),
+        # FH41 card, filled from a real scorer summary (hold-out 1, band off: one breach, one unsupported claim) and broken
+        *([("settings-never-filled", "/console?guide=0", NEVER_SET.format(json.dumps(_never_sample())))]
+          if _never_sample() else []),
+        ("settings-never-error", "/console?guide=0", NEVER_SET.format(
+            "{error:'a code check named on the card is gone: src/molbhav/negotiate/walk.py: def walk_signal('}")),
         ("judge-pick", f"/judge?run={live_run}", ""),
         ("supplier-phone", f"/supplier?run={live_run}&supplier=S01", ""),
         ("supplier-breakit", f"/supplier?run={live_run}&supplier=S01",

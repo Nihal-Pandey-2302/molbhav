@@ -389,6 +389,31 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
     return out
 
 
+def never_slide(card: dict | None = None) -> str:
+    """FH41 backup slide: the five guarantees, the check in code behind each, and the scorer's count on hold-out 2
+    (molbhav.ui.never; a dashed placeholder until eval writes the final run)."""
+    from molbhav.ui import never
+
+    c = never.card() if card is None else card
+    rows = []
+    for ln in c["lines"]:
+        if ln["state"] == "code":
+            cnt = '<span class="nv code">not scored; pinned by a test</span>'
+        elif ln["state"] == "OPEN":
+            cnt = (f'<span class="ph" title="{html.escape(ln["column"])}: {html.escape(c["source"])}">'
+                   f'⟨{html.escape(ln["column"])}, hold-out 2⟩</span>')
+        else:
+            cnt = (f'<span class="nv {"ok" if ln["count"] == 0 else "bad"}">{ln["count"]}</span>'
+                   f'<span class="nvl"> · {html.escape(ln["column"])} in {html.escape(str(c["scenarios"]))} hold-out runs</span>')
+        checks = "".join(f"<code>{html.escape(x.split(': ', 1)[-1])}</code>" for x in ln["checks"])
+        rows.append(f'<tr><td><b>{html.escape(ln["promise"])}</b>{checks}</td><td class="r">{cnt}</td></tr>')
+    src = (f'Counts: {html.escape(c["source"])} ({html.escape(c["config"])} configuration), written by the eval '
+           'role\'s scorer.' if not c.get("open") else 'Counts fill in from the final hold-out run (hold-out 2).')
+    return (f'<section class="slide never"><div class="kicker">Backup · trust</div><h1>What Molbhav will never do</h1>'
+            f'<table class="t nev"><tbody>{"".join(rows)}</tbody></table><p class="note">Each promise is a check in '
+            f'code that blocks the action, not an instruction to a model. {src}</p><div class="pn">Backup</div></section>')
+
+
 STYLE = """@page{size:1920px 1080px;margin:0}
 .qr svg{width:240px;height:240px;display:block;margin:0 0 16px}
 body{margin:0;background:#d9d4c8;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -441,6 +466,9 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
  padding:22px 24px;box-shadow:var(--e1)}.k .v{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:6px}
 .k .l{font-size:20px;color:var(--ink-2)}.k .v .ph{font-size:30px}
 .lim{margin:0;padding-left:34px;display:grid;gap:24px;font-size:27px;color:var(--ink-2);max-width:1550px}.lim b{color:var(--ink)}
+.nev td{vertical-align:top;padding:18px 24px}.t.nev tr td:first-child{color:var(--ink)}.nev b{display:block;font-size:30px}
+.nev code{font-size:18px;margin:8px 10px 0 0;padding:4px 8px}.nev .r{width:600px;white-space:nowrap}.nv{font-size:44px;font-weight:700}.nv.ok{color:var(--green)}
+.nv.bad{color:var(--red)}.nv.code{font-size:22px;font-weight:600;color:var(--ink-2)}.nvl{font-size:21px;color:var(--ink-2)}
 .end .split{grid-template-columns:1fr 420px;align-items:center}.phone{width:420px;border-radius:36px;border:10px solid var(--ink);box-shadow:var(--e2)}"""
 
 
@@ -475,6 +503,9 @@ def render(numbers: dict | None = None, *, usage: Path | None = None, draft: str
                                 f'<table class="t srctab"><thead><tr><th>Numbers</th><th>File</th></tr></thead>'
                                 f'<tbody>{rows}</tbody></table>').replace(
                 '<section class="slide', f'<section data-draft="{html.escape(draft)}" class="slide', 1).replace("11 / 10", "A"))
+    parts.append(never_slide())  # backup, after the appendix: speaker notes stay one per main slide
+    if draft:
+        parts[-1] = parts[-1].replace('<section class="slide', f'<section data-draft="{html.escape(draft)}" class="slide', 1)
         if notes:
             parts = [p + (_notes(notes[i]) if i < len(notes) else "") for i, p in enumerate(parts)]
     body = "\n".join(parts)

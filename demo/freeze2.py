@@ -220,6 +220,17 @@ def main(argv=None) -> int:
     # coord: the pre-cascade FA15 timing must be gone from the README at freeze 2
     if not a.dry and "fa15-load5" in (ROOT / "README.md").read_text():
         ran.append(("readme-no-fa15", 1, ["README.md still quotes bench/results/fa15-load5"]))
+    # FH41: every code check named on the never-do card still exists, and its counts come from hold-out 2's scorer row
+    from molbhav.ui import never
+
+    try:
+        nc = never.card()
+        if nc["open"] and not a.dry and not a.allow_open:
+            ran.append(("never-card", 1, [f"{nc['source']}: no '{nc['config']}' row in its By config table"]))
+        else:
+            ran.append(("never-card", 0, [f"{nc['source']} ({'OPEN' if nc['open'] else nc['config']})"]))
+    except SystemExit as e:
+        ran.append(("never-card", 1, [str(e)]))
     text = report(fin, refs, slots, pend, ran)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

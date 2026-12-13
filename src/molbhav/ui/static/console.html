@@ -42,6 +42,9 @@ main{flex:1;min-height:0}.screen{display:none}.screen.on{display:block}
 /* negotiation */
 .neg{display:grid;grid-template-columns:1fr 330px;height:calc(100vh - 60px)}
 .negmain{overflow:auto;padding:var(--s4) var(--s5);display:flex;flex-direction:column;gap:var(--s4)}
+.never{margin-top:var(--s6)}.never h2{font-size:var(--t-l);margin:0 0 var(--s1)}.never>p{max-width:62rem}.nrows{border-top:1px solid var(--line);margin-top:var(--s3)}
+.nrow{display:grid;grid-template-columns:1.6fr 1fr;gap:var(--s2) var(--s4);padding:var(--s3) 0;border-bottom:1px solid var(--line)}.nrow>*{min-width:0}.nrow code{word-break:break-word;font-size:.9em}.nrow .count{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s1)}
+@media (max-width:760px){.nrow{grid-template-columns:1fr;gap:var(--s1)}}
 .models{margin-top:var(--s6)}.models h2{font-size:var(--t-l);margin:0 0 var(--s1)}.models>p{max-width:62rem}.mrows{border-top:1px solid var(--line);margin-top:var(--s3)}
 .mrow{display:grid;grid-template-columns:minmax(9rem,1fr) minmax(13rem,1.2fr) 2fr;gap:var(--s2) var(--s4);padding:var(--s3) 0;border-bottom:1px solid var(--line)}.mrow>*{min-width:0}
 .mrow .badge{margin-bottom:var(--s1)}.mrow .ev code{word-break:break-all}.alias{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;padding:0 4px;border-radius:4px;background:var(--wait-bg)}
@@ -206,6 +209,7 @@ mark.ev{background:var(--indigo-bg,#e8e9fb);color:inherit;border-bottom:2px soli
  <h1 style="font-size:var(--t-xl)">Settings</h1><p class="muted" style="margin:var(--s2) 0 var(--s5)">Limits for every new negotiation. Each limit is a named rule: when one stops a supplier, the screen and the audit log say which. Leave a box empty for no limit.</p>
  <div id="setgroups"></div>
  <div class="actionbar bleed"><span class="small muted" id="setmsg"></span><button class="btn primary big" id="setsave">Save settings</button></div>
+ <div id="never"></div>
  <div id="models"></div>
 </div></section>
 </main>
@@ -694,6 +698,17 @@ function modelsBox(compact){const m=CFG&&CFG.models;if(!m||!(m.rows||[]).length)
      el('div',{class:'muted'},MBASIS[r.basis]||String(r.basis||'')),el('div',{},el('span',{class:'muted'},'We run '),OURS(r.ours))),
     el('div',{},el('span',{class:'badge '+st[0]},st[1]),el('div',{class:'small'},r.status==='not_tested'?cap(String(r.measured||'').replace(/^Not measured:\s*/,'')):(r.measured||'')),(r.evidence||[]).length?el('div',{class:'small muted ev'},'Evidence: ',...r.evidence.map((p,i)=>[i?', ':'',el('code',{},String(p).replace(/^bench\/results\//,''))])):null))})),
   el('p',{class:'small muted'},'From '+m.file+(m.generated?', written '+day(m.generated):'')+'. Evidence folders are under bench/results/.'))}
+// FH41: what Molbhav will never do; each line names the check in code and, where eval's scorer counts it, the count on hold-out 2
+function neverBox(){const v=CFG&&CFG.never;if(!v)return null;
+ if(v.error)return el('section',{class:'never','aria-labelledby':'never-h'},el('h2',{id:'never-h'},'What Molbhav will never do'),el('p',{class:'small',style:'color:var(--red)'},'This card is out of date: '+v.error));
+ const per=v.scenarios?' in '+v.scenarios+' hold-out scenarios':'';
+ return el('section',{class:'never','aria-labelledby':'never-h'},el('h2',{id:'never-h'},'What Molbhav will never do'),
+  el('p',{class:'small muted'},'Five promises that hold whatever limits you set above. Each is a check in code that blocks the action; where our scorer counts it, the number is from the final test run'+(v.open?', which has not run yet':'')+'.'),
+  el('div',{class:'nrows',role:'list'},...v.lines.map(l=>{const b=l.state==='OPEN'?['wait','Counted after the final run']:l.state==='code'?['','Enforced in code; not scored']:l.count===0?['green','✓ 0'+per]:['red',l.count+per];
+   return el('div',{class:'nrow',role:'listitem'},el('div',{},el('b',{},l.promise),el('div',{class:'small muted'},l.how)),
+    el('div',{class:'count'},el('span',{class:'badge '+b[0]},b[1]),el('div',{class:'small muted'},'Check: ',...l.checks.map((c,i)=>[i?', ':'',el('code',{},c.replace(/^[^:]+:\s*/,''))])),
+     l.column?el('div',{class:'small muted'},'Scorer column: '+l.column):el('div',{class:'small muted'},'Test: ',el('code',{},l.test.replace(/^.*::/,'')))))})),
+  el('p',{class:'small muted'},v.open?'Counts come from '+v.source+' when eval writes it.':'Counts from '+v.source+' ('+v.config+' configuration).'))}
 // a photo, larger: Escape, a click or the button closes it and focus goes back where it was
 function zoom(u){const back=document.activeElement;const close=()=>{z.remove();document.removeEventListener('keydown',esc);back&&back.focus&&back.focus()};const esc=(e)=>{if(e.key==='Escape')close()};
  const z=el('div',{class:'zoom',role:'dialog','aria-label':'Photo from the supplier',onclick:close},el('img',{src:u,alt:'Photo from the supplier'}),el('button',{class:'btn secondary',style:'position:fixed;top:16px;right:16px',onclick:close},'Close ✕'));
@@ -763,7 +778,7 @@ async function moneyGroup(){const m=await api('/api/console/money');MONEY=m;for(
  return el('div',{class:'card',style:'margin-bottom:var(--s4)'},el('h3',{},'Money'),el('p',{class:'small muted',style:'margin:var(--s1) 0 var(--s3)'},'Prices are landed per unit with GST, freight and terms included, worked out in code. The agent never offers above the target first and never accepts above the walk-away. A new request starts from these.'),
   q,el('div',{style:'height:var(--s2)'}),tab,el('div',{class:'help small',style:'margin-top:var(--s2)'},'Target: where the agent opens and what it aims for. Walk-away: the most it will accept. ',el('code',{class:'small'},'rule: above_walk_away'),' · '+m.items.length+' items'),el('h4',{style:'margin:var(--s4) 0 var(--s2)'},'Every supplier'),rules,
   el('h4',{style:'margin:var(--s4) 0 var(--s2)'},'Always on'),el('ul',{class:'fixed'},...m.fixed.map(f=>el('li',{},f.text+' ',el('code',{class:'small'},'rule: '+f.rule)))))}
-async function loadSet(){const s=await api('/api/console/settings');SETS=s;if(s.ok===false){$('#setgroups').replaceChildren(el('div',{class:'banner blocked'},'✕ '+s.error));return}
+async function loadSet(){$('#never').replaceChildren(...[neverBox()].filter(Boolean));const s=await api('/api/console/settings');SETS=s;if(s.ok===false){$('#setgroups').replaceChildren(el('div',{class:'banner blocked'},'✕ '+s.error));return}
  const groups=SETG.map(([g,fields])=>el('div',{class:'card',style:'margin-bottom:var(--s4)'},el('h3',{style:'margin-bottom:var(--s3)'},g),el('div',{class:'setgrid'},...fields.filter(([k])=>k in s).map(([k,n,h])=>{
   const inp=el('input',{class:'input num',id:'s-'+k,type:'number',min:'1',value:s[k]??'',placeholder:'No limit'});const hint=el('span',{class:'small muted',style:'white-space:nowrap'},k.endsWith('_s')?mins(s[k]):'');
   if(k.endsWith('_s'))inp.oninput=()=>hint.textContent=mins(+inp.value);
