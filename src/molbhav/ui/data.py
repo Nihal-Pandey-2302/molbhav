@@ -100,6 +100,7 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
                "raw_item": q["raw_item"], "sku": q.get("sku"), "match_score": q.get("match_score"),
                "match_margin": q.get("match_margin"), "landed": lc}
         table.append(row)
+        row["_q"] = q
         for sp in _spans(q):
             lines_by_msg.setdefault(sp["msg_id"], [])
             if row not in lines_by_msg[sp["msg_id"]]:
@@ -108,6 +109,7 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
     FIELDS = ("raw_item", "sku", "match_score", "rate", "rate_unit", "qty", "qty_unit", "gst_included",
               "gst_rate", "freight", "freight_amount", "loading_amount", "advance_pct", "credit_days",
               "delivery_date", "valid_until", "extracted_by", "match_margin")
+    _bands(table, items)
     fields_by_msg: dict[str, list[dict]] = {}
     filled = _filled_by_rules(c)
     for q, _tid in quotes:
@@ -132,8 +134,14 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
     for tid, th in (state.get("threads") or {}).items():
         threads[tid] = {"thread_id": tid, "supplier_id": th.get("supplier_id"),
                         "status": th.get("status"), "messages": []}
+    flags, stopped_at, received = _live_marks(c)
+    seen_in: set[str] = set()
     for r in msgs:
         m = _body(r)
+        if r["direction"] == "in" and m.get("msg_id"):
+            if m["msg_id"] in seen_in:
+                continue  # the agent can log one inbound twice (rehearsal 4); the owner sees it once
+            seen_in.add(m["msg_id"])
         t = threads.setdefault(r["thread_id"], {"thread_id": r["thread_id"],
                                                 "supplier_id": m.get("supplier_id"),
                                                 "status": None, "messages": []})
@@ -146,6 +154,13 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
         m["typed_fields"] = fields_by_msg.get(mid, [])
         m["dropped_fields"] = dropped_by_msg.get(mid, [])
         m["read_error"] = read_errors.get(mid)
+        if r["direction"] == "in":
+            f = flags.get((m.get("supplier_id") or t["supplier_id"], (m.get("raw_text") or "").strip()))
+            if f:
+                m["flagged"] = f
+            st = stopped_at.get(m.get("supplier_id") or t["supplier_id"])
+            if st and received.get(m.get("msg_id") or "", "") > st:
+                m["after_stop"] = True
         t["messages"].append(m)
     for d in decisions:
         if d["thread_id"] in threads:
@@ -200,6 +215,73 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
            "sie": sie_activity(msgs, quotes, run_dir), "per_msg": per_message(audit)}
     out["story"] = story(out, req, buyer, catalogue, run_dir)
     return out
+
+
+def _live_marks(c: sqlite3.Connection) -> tuple[dict, dict, dict]:
+    """From a live session's events: inbound messages the agent flagged (keyed by supplier and text, the event carries
+    no msg_id), when the owner stopped each supplier, and when each inbound arrived (a message's own ts is the
+    sender's clock). Empty for recorded runs, which have no events table."""
+    flags: dict[tuple, dict] = {}
+    stopped: dict[str, str] = {}
+    received: dict[str, str] = {}
+    try:
+        rows = c.execute("select ts, kind, supplier_id, body from events "
+                         "where kind in ('flagged','thread_stopped','message_in')").fetchall()
+    except sqlite3.OperationalError:
+        return flags, stopped, received
+    for ts, kind, sid, body in rows:
+        b = json.loads(body or "{}")
+        if kind == "flagged":
+            flags[(sid, (b.get("text") or "").strip())] = {"hits": b.get("hits") or [], "by": b.get("model")}
+        elif kind == "message_in":
+            received.setdefault(b.get("msg_id") or "", ts)
+        else:
+            stopped.setdefault(sid, ts)
+    return flags, stopped, received
+
+
+def _bands(table: list[dict], items: dict) -> None:
+    """sie's FS11 fair-price band on each offer row: the owner's past purchases of the item plus the quotes in this
+    negotiation; the anomaly check uses the band without the line's own point (a line never judges itself). Plain Python in molbhav.match.band; no band under 3 points.
+    Sets row["band"] = {n, median, lo, hi, unit, rate_ex_gst, position, anomaly} and drops the scratch key."""
+    try:
+        from molbhav.match import band as B
+        from molbhav.world.loaders import load_history
+        history = load_history()
+    except Exception:  # noqa: BLE001  # no band module or no history: the cards just show no band
+        for r in table:
+            r.pop("_q", None)
+        return
+    pts: dict[str, tuple[str, float]] = {}
+    for r in table:
+        q, item = r["_q"], items.get(r.get("sku") or "")
+        if item and q.get("rate") and q.get("rate_unit"):
+            v = B.to_item_unit(float(q["rate"]), q["rate_unit"], item)
+            if v:
+                pts[r["quote_line_id"]] = ("quote:" + r["quote_line_id"],
+                                           B.ex_gst(v, q.get("gst_included"), q.get("gst_rate"), item))
+    sku_of = {r["quote_line_id"]: r.get("sku") for r in table}
+    for r in table:
+        q, item = r.pop("_q"), items.get(r.get("sku") or "")
+        if not item:
+            continue
+        same = {k: p for k, p in pts.items() if sku_of.get(k) == r.get("sku")}
+        band = B.build_band(item, history, list(same.values()))  # the one band the owner sees for this item
+        if band is None:
+            continue
+        mine = pts.get(r["quote_line_id"])
+        judge = B.build_band(item, history, [p for k, p in same.items() if k != r["quote_line_id"]])
+        an = None
+        try:  # a line never judges itself: check it against the band without its own point
+            an = B.check_quote(_build(QuoteLine, q), item, judge)
+        except Exception:  # noqa: BLE001
+            an = None
+        v = mine[1] if mine else None
+        r["band"] = {"n": band.n, "median": band.median, "lo": band.lo, "hi": band.hi, "unit": band.unit,
+                     "rate_ex_gst": round(v, 2) if v else None,
+                     "position": None if v is None else ("below" if v < band.lo else "above" if v > band.hi else "inside"),
+                     "anomaly": None if an is None else {"kind": an.kind, "suggested_text": an.suggested_text,
+                                                         "evidence": an.evidence}}
 
 
 def _withdrawn_pos(c: sqlite3.Connection) -> set[str]:

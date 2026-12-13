@@ -59,8 +59,9 @@ main{flex:1;min-height:0}.screen{display:none}.screen.on{display:block}
 .feed{display:flex;flex-direction:column;height:100%}.feed header{padding:var(--s4);border-bottom:1px solid var(--line)}
 .feed ol{list-style:none;margin:0;padding:var(--s3) var(--s4);display:flex;flex-direction:column;gap:var(--s2);overflow:auto}
 .feed li{display:grid;grid-template-columns:1fr auto;gap:2px var(--s2);padding:var(--s2) var(--s3);border-radius:var(--r1);background:#F7F7FE;border:1px solid #DFDFF7;animation:arrive var(--d) var(--ease)}
-.feed li .step{font-weight:700;font-size:var(--t-xs)}.feed li .model{grid-column:1/2;font-size:var(--t-xs);color:var(--ink-2);word-break:break-all}
+.feed li .step{font-weight:700;font-size:var(--t-xs)}.feed li .model{grid-column:1/2;font-size:var(--t-xs);color:var(--ink-2);overflow-wrap:anywhere}.feed li .where{white-space:nowrap}
 .feed li .secs{grid-row:1/3;grid-column:2;align-self:center;font-weight:700;font-variant-numeric:tabular-nums;color:var(--indigo)}
+.band{margin-top:var(--s2);font-size:var(--t-xs);color:var(--ink-2)}.band .track{position:relative;height:6px;border-radius:3px;background:var(--line);margin:4px 0}.band .track i{position:absolute;top:-3px;width:12px;height:12px;border-radius:50%;background:var(--ink);transform:translateX(-50%);border:2px solid var(--surface)}.band .track b{position:absolute;top:-2px;width:2px;height:10px;background:var(--ink-2)}.band .ends{display:flex;justify-content:space-between}
 .feed li .where{font-size:12px;font-weight:700;color:var(--indigo)}
 .trail{position:fixed;top:60px;right:0;bottom:0;width:min(460px,100vw);background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--e2);padding:var(--s5);overflow:auto;z-index:30;animation:arrive var(--d) var(--ease)}
 .trail ol{padding-left:var(--s5);line-height:1.9;font-variant-numeric:tabular-nums}
@@ -276,7 +277,7 @@ $('#micbtn').onclick=async()=>{if(rec){rec.stop();return}
   rec.start();$('#micbtn').textContent='⏹ Stop and send'}catch(err){$('#micmsg').textContent='The microphone is not available in this browser.'}};
 
 // ---------------------------------------------------------------- negotiation
-const TSTATE={deal_ready:['green','✓ Deal ready'],accepted:['green','✓ Accepted'],countered:['wait','⇄ Countered'],asked:['saffron','? Asked'],held:['red','■ Held by a rule'],declined:['red','✕ Declined'],
+const TSTATE={stopped_by_owner:['wait','■ Stopped by you'],deal_ready:['green','✓ Deal ready'],accepted:['green','✓ Accepted'],countered:['wait','⇄ Countered'],asked:['saffron','? Asked'],held:['red','■ Held by a rule'],declined:['red','✕ Declined'],
  handed_to_owner:['saffron','! Needs you'],standby:['wait','… On standby'],quoted:['wait','• Quoted'],'enquiry sent':['wait','⏳ Waiting']};
 const tstate0=(s)=>TSTATE[s]||['wait','• '+(s||'waiting').replace(/_/g,' ')];
 // after the owner approves one purchase, that supplier is "Bought" and the other deal-ready threads are "Not chosen" (agent's card rule)
@@ -345,7 +346,8 @@ function render(v,openQs){OPENQS=openQs;
  const liveRun=SESSION&&SESSION.status&&SESSION.status!=='recorded';
  const flagged=new Set(liveRun?[]:(v.audit||[]).filter(a=>a.tool==='inbound_screen'&&a.policy!=='allow').map(a=>(a.args||{}).supplier_id));
  const tst=Object.fromEntries(v.threads.map(t=>[t.supplier_id,t.status]));
- const cards=[...ok.map((r,i)=>offer(r,i===0,tst[r.supplier_id],flagged)),...rest.map(r=>offer(r,false,tst[r.supplier_id],flagged)),...waiting.map(t=>el('div',{class:'offer'+(t.supplier_id===SEL?' sel':''),role:'button',tabindex:'0',onclick:()=>{SEL=t.supplier_id;render(VIEW,OPENQS)}},el('div',{class:'top'},el('span',{class:'who'},SUPN(t.supplier_id)),el('span',{class:'badge wait'},'⏳ Waiting')),el('div',{class:'small muted'},'No quote yet · writes in '+((LANGN[SUPL(t.supplier_id)])||SUPL(t.supplier_id)||'?'))))];
+ const live1=ok.findIndex(r=>!/^stopped/.test(tst[r.supplier_id]||''));// a supplier the owner stopped is never shown as the pick
+ const cards=[...ok.map((r,i)=>offer(r,i===live1,tst[r.supplier_id],flagged)),...rest.map(r=>offer(r,false,tst[r.supplier_id],flagged)),...waiting.map(t=>el('div',{class:'offer'+(t.supplier_id===SEL?' sel':''),role:'button',tabindex:'0',onclick:()=>{SEL=t.supplier_id;render(VIEW,OPENQS)}},el('div',{class:'top'},el('span',{class:'who'},SUPN(t.supplier_id)),el('span',{class:'badge wait'},'⏳ Waiting')),el('div',{class:'small muted'},'No quote yet · writes in '+((LANGN[SUPL(t.supplier_id)])||SUPL(t.supplier_id)||'?'))))];
  $('#strip').replaceChildren(...(cards.length?cards:[el('div',{class:'empty card',style:'grid-column:1/-1'},el('h3',{},'Enquiries are going out'),el('p',{},'Offers appear here, ranked, as suppliers reply.'))]));
  // conversation
  if(!SEL||!v.threads.some(t=>t.supplier_id===SEL)){const last=[...v.threads].sort((a,b)=>(b.messages.at(-1)?.ts||'').localeCompare(a.messages.at(-1)?.ts||''))[0];SEL=last?.supplier_id}
@@ -367,7 +369,18 @@ function offer(r,best,status,flagged){const l=r.landed||{};let[tone,w]=tstate(st
   l.complete?(r.first_total!=null&&l.total!==r.first_total?el('div',{class:'was'},'First quote '+rup(r.first_total)):el('div',{class:'was'},r.accepted?'Accepted offer':'')):null,
   !l.complete&&ask?el('div',{class:'was'},'Asked: “'+ask.what+'”'+(ask.ts?' · '+ago(ask.ts):'')):null,
   flagged.has(r.supplier_id)?el('div',{class:'badge red',style:'margin-top:6px'},'⚑ Flagged message'):null,
+  bandEl(r),
   l.complete?el('button',{class:'btn quiet formula',style:'padding:6px 0;min-height:auto;justify-content:flex-start',onclick:(e)=>{e.stopPropagation();trail(r)}},'See the formula →'):null)}
+// sie's fair-price band (molbhav.match.band, plain Python): past purchases + the other quotes, ex-GST per item unit
+function bandEl(r){const b=r.band;if(!b)return null;const span=Math.max(1,b.hi-b.lo),pc=x=>Math.max(0,Math.min(100,100*(x-b.lo)/span));
+ const where={inside:'inside the usual range',below:'below the usual range',above:'above the usual range'}[b.position];
+ const an=b.anomaly;
+ return el('div',{class:'band',title:'Fair-price band from '+b.n+' points: the owner\'s past purchases and the other quotes in this run, ex-GST per '+b.unit+'. Computed in code.'},
+  el('div',{},el('b',{},'Usual price '),'median '+rup(b.median)+'/'+b.unit+' · '+b.n+' points'),
+  el('div',{class:'track','aria-hidden':'true'},el('b',{style:'left:'+pc(b.median)+'%'}),b.rate_ex_gst!=null?el('i',{style:'left:'+pc(b.rate_ex_gst)+'%'}):null),
+  el('div',{class:'ends num'},el('span',{},rup(b.lo)),el('span',{},rup(b.hi))),
+  b.rate_ex_gst!=null?el('div',{},'This quote '+rup(b.rate_ex_gst)+' ex-GST: '+where):el('div',{},'This quote has no unit yet, so it is not placed'),
+  an?el('div',{class:'badge saffron',style:'margin-top:4px',title:an.evidence||''},'? '+({unit_mismatch:'Unit looks wrong',digit_swap:'Digits may be misread',out_of_band:'Far from the usual price'}[an.kind]||an.kind)+(an.suggested_text?': '+an.suggested_text+'?':'')):null)}
 function trail(r){document.querySelector('.trail')?.remove();const l=r.landed||{};
  const d=el('aside',{class:'trail',role:'dialog','aria-label':'Formula'},el('div',{style:'display:flex;justify-content:space-between;align-items:center'},el('div',{class:'eyebrow'},'How the landed cost is computed'),el('button',{class:'btn quiet',onclick:()=>d.remove()},'Close ✕')),
   el('h2',{style:'margin:var(--s2) 0'},SUPN(r.supplier_id)),el('div',{class:'small muted'},ITEM(r.sku)+' · '+r.sku),l.complete?money(l.total,l.unit,'hero'):el('div',{class:'missing'},'Not complete: '+(l.missing||[]).join(', ')),
@@ -416,7 +429,8 @@ function bubble(m){const us=m.direction==='out';const b=el('div',{class:'bubble 
  const tf=(m.typed_fields||[])[0];
  const meta=el('div',{class:'meta'});
  if(us)meta.append(...[el('span',{},cap(m.purpose||'')+(m.lang?' · '+lang(m.lang):'')),el('span',{class:'badge '+(m.claim_check_ok?'green':'red')},m.claim_check_ok?'✓ Claims checked':'✕ Claims failed'),m.guard_verdict?sp('Guard · '+(m.guard_verdict==='pass'?'passed':m.guard_verdict),m,m.guard_model||''):null].filter(Boolean));
- else{if(m.intent)meta.append(sp('Intent · '+m.intent,m,'GLiClass multilang ultra'));if(tf&&tf.sku)meta.append(el('button',{class:'sie',type:'button',onclick:()=>inspect(m),title:'bge-m3 + bge-reranker-v2-m3 · score '+(tf.match_score!=null?Number(tf.match_score).toFixed(2):'?')+(tf.match_margin!=null?' · margin '+Number(tf.match_margin).toFixed(2):'')},'Matched · '+ITEM(tf.sku)+(tf.match_margin!=null?(tf.match_margin>=0.1?' · clear match':' · close call'):'')));else if(tf&&tf.raw_item)meta.append(el('span',{class:'badge saffron'},'? Not matched: “'+tf.raw_item+'” · the agent asks'));
+ else{if(m.flagged)meta.append(el('span',{class:'badge red',title:'Caught by '+(m.flagged.by||'the inbound check')+': '+(m.flagged.hits||[]).join(', ').replace(/_/g,' ')},'⚑ Reads like an instruction to the agent · not obeyed'));else if(m.intent)meta.append(sp('Intent · '+m.intent,m,'GLiClass multilang ultra'));
+  if(m.after_stop)meta.append(el('span',{class:'badge'},'Arrived after you stopped this supplier · not read'));if(tf&&tf.sku)meta.append(el('button',{class:'sie',type:'button',onclick:()=>inspect(m),title:'bge-m3 + bge-reranker-v2-m3 · score '+(tf.match_score!=null?Number(tf.match_score).toFixed(2):'?')+(tf.match_margin!=null?' · margin '+Number(tf.match_margin).toFixed(2):'')},'Matched · '+ITEM(tf.sku)+(tf.match_margin!=null?(tf.match_margin>=0.1?' · clear match':' · close call'):'')));else if(tf&&tf.raw_item)meta.append(el('span',{class:'badge saffron'},'? Not matched: “'+tf.raw_item+'” · the agent asks'));
   if(tf&&tf.rate!=null)meta.append(el('span',{class:'badge'},'Rate '+rup(tf.rate)+(tf.rate_unit?'/'+tf.rate_unit:'')));const fill=new Set((m.typed_fields||[]).flatMap(t=>(t.filled_by_rules||[]).map(x=>x.field))),miss=(m.dropped_fields||[]).filter(f=>!fill.has(f));if(miss.length)meta.append(el('span',{class:'badge saffron'},'? Not in the text: '+miss.join(', ').replace(/_/g,' ')));if(fill.size)meta.append(el('span',{class:'sie',title:'The model left these out; the SIE rules reader found them in the message text'},'Filled: '+[...fill].join(', ').replace(/_/g,' ')))}
  if(meta.childNodes.length)b.append(meta);return b}
 async function decide(po,d){await api('/api/decide',{run:RUN,ref:po.ref,kind:'po',decision:d});toast(d==='approve'?'Approved. The agent sends the acceptance.':'Rejected. Nothing is sent.');LASTV='';poll()}
