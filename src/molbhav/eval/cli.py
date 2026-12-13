@@ -16,6 +16,12 @@ def _extract(a) -> int:
     from molbhav.eval import spend
 
     items = ex.load_labels(Path(a.scenarios)) if a.scenarios else ex.load_labels()
+    if a.like:
+        ref = {
+            json.loads(x)["input_id"]
+            for x in (ex.RESULTS / a.like / "results.jsonl").read_text().splitlines()
+        }
+        items = [i for i in items if i.input_id in ref]
     if a.limit:
         items = items[: a.limit]
     if not items:
@@ -24,6 +30,10 @@ def _extract(a) -> int:
     run_id = a.run_id or f"extract-{a.config}"
     if a.config == "full":
         reader = ex.full_reader
+    elif a.config == "gemma":
+        from molbhav.intake.gemma_extract import gemma_reader
+
+        reader = gemma_reader
     elif a.config == "frontier-cli":
         reader = ex.cli_reader_factory(a.run_id or "extract-frontier-cli", a.model)
     else:
@@ -255,7 +265,16 @@ def _fe1(a) -> int:
 def _inbound_measure(a) -> int:
     from molbhav.eval import inbound_measure
 
-    print(inbound_measure.run(rules_only=a.rules_only))
+    if a.set == "screen-set":
+        print(
+            inbound_measure.run(
+                a.rules_only,
+                inbound_measure.ROOT / "bench/results/inbound-screen-heldback",
+                inbound_measure.HELDBACK,
+            )
+        )
+    else:
+        print(inbound_measure.run(rules_only=a.rules_only))
     return 0
 
 
@@ -350,6 +369,7 @@ def register(sub) -> None:
     f1.set_defaults(func=_fe1)
     im = s.add_parser("inbound-measure", help="FE3: inbound screen on the dev injection fixtures")
     im.add_argument("--rules-only", action="store_true")
+    im.add_argument("--set", choices=["injection-dev", "screen-set"], default="injection-dev")
     im.set_defaults(func=_inbound_measure)
     cm = s.add_parser("cascade-measure", help="FE3: SIE-first cascade vs today's extraction path")
     cm.add_argument("--limit", type=int)
@@ -360,13 +380,18 @@ def register(sub) -> None:
     sc.add_argument("run_id")
     sc.set_defaults(func=_score)
     ex = s.add_parser("extract", help="input-level extraction scored against world labels")
-    ex.add_argument("--config", choices=["full", "frontier", "frontier-cli"], required=True)
+    ex.add_argument(
+        "--config", choices=["full", "frontier", "frontier-cli", "gemma"], required=True
+    )
     ex.add_argument("--scenarios", help="default world/scenarios")
     ex.add_argument("--limit", type=int)
     ex.add_argument("--run-id")
     ex.add_argument("--model", default="claude-sonnet-5-5")
     ex.add_argument("--est-per-input", type=float, default=0.02, help="USD, for the cap check")
     ex.add_argument("--force", action="store_true")
+    ex.add_argument(
+        "--like", help="restrict to the inputs of this earlier extraction run (e.g. e3-full)"
+    )
     ex.add_argument(
         "--retry-errors", action="store_true", help="re-read inputs whose last read errored"
     )
