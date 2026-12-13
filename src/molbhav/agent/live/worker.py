@@ -25,18 +25,26 @@ def main(argv: list[str] | None = None) -> int:
     from molbhav.agent.live.session import LiveSession
 
     _load_env(Path(__file__).resolve().parents[4])
+    import os
+
+    # live mode: heavy reads on Serverless, the light set resident, no restarts (sie's client)
+    os.environ["MOLBHAV_SIE_MODE"] = "live"
+    os.environ.setdefault("SIE_STOP_USD", "10")
 
     d = Path((argv or sys.argv[1:])[0])
     request = json.loads((d / "request.json").read_text())
+    if (request.get("settings") or {}).get("sie_local"):
+        os.environ["SIE_SERVERLESS"] = "off"  # the request says local
+    from molbhav.sie import live as sie_live
+
     try:
-        from molbhav.sie.book import live_end, live_start
-    except ImportError:  # booking is sie's convenience: a session runs without it
-        live_start = live_end = lambda run_id: None
-    live_start(d.name)
+        sie_live.start(run_id=d.name, background=True)  # warms the light set, registers the session
+    except Exception as exc:  # noqa: BLE001  # a session still runs without the warm-up
+        (d / "worker.log").open("a").write(f"sie live.start failed: {exc}\n")
     try:
         status = LiveSession(d, request).run()
     finally:
-        live_end(d.name)
+        sie_live.stop(d.name)
     return 0 if status in ("done", "stopped") else 1
 
 

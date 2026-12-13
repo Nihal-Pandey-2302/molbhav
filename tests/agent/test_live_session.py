@@ -186,3 +186,26 @@ def test_intent_and_extraction_run_at_the_same_time(tmp_path):
     assert not [e for e in ev if e["kind"] == "limit"]
     audit = (tmp_path / "t9" / "audit.jsonl").read_text()
     assert "intake_failed" not in audit  # both helpers ran in their own thread contexts
+
+
+def test_a_refused_local_read_is_shown_as_could_not_read_and_the_supplier_is_asked_to_type(tmp_path):
+    from molbhav.agent.live import plan as planmod
+    from molbhav.contracts import InboundMessage
+    from molbhav.negotiate.stubs import StubIntake
+
+    class LocalHeavyRefused(RuntimeError):
+        pass
+
+    class Refusing(StubIntake):
+        def read(self, m):
+            raise LocalHeavyRefused("a local heavy model would evict the live set")
+
+    (tmp_path / "t10").mkdir()
+    s = LiveSession(tmp_path / "t10", REQ)
+    s.plan = planmod.build(s.request, s.settings, "t10")
+    s.plan.intake = Refusing(s.plan.intake.registry)
+    s.run()  # starts, sends enquiries; sim replies are text, so reads fail for each of them
+    ev, _ = _events(tmp_path / "t10")
+    rf = [e for e in ev if e["kind"] == "read_failed"]
+    assert rf and rf[0]["body"]["refused"] and "asked the supplier to type it" in rf[0]["body"]["text"]
+    assert InboundMessage

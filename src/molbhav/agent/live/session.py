@@ -170,8 +170,15 @@ class LiveSession:
                 screen = self._screen_call(m)
         except Exception as exc:  # noqa: BLE001  # an unreadable input is asked about, not fatal
             with self.lock:
+                what = {"voice": "voice note", "photo": "photo", "pdf": "PDF"}.get(m.kind, "message")
+                refused = type(exc).__name__ == "LocalHeavyRefused"
+                reason = ("Serverless was not available and a local read would unload the live "
+                          "models" if refused else f"{type(exc).__name__}: {exc}"[:200])
                 self.audit("intake_failed", {"msg_id": m.msg_id, "kind": m.kind},
                            f"{type(exc).__name__}: {exc}"[:300], "deny", "asking the supplier")
+                self.store.emit("read_failed", m.thread_id, m.supplier_id, m.msg_id, {
+                    "kind": m.kind, "reason": reason, "refused": refused,
+                    "text": f"Could not read the {what}; asked the supplier to type it"})
         pl = self.plan
         lines = self._match(lines, m)
         with self.lock:
@@ -501,6 +508,14 @@ class LiveSession:
                         {"action": f"po_{po.status}", "reason": "owner decision"
                          if decision else "not decided"})
 
+    def _block_counts(self) -> dict:
+        n = {"wording_numbers": 0, "claim_check_or_guard": 0, "unusable": 0}
+        for b in self.state.blocked:
+            f = (b.get("failures") or [""])[0]
+            n["wording_numbers" if "digit or number word" in f else
+              "unusable" if "unusable" in f else "claim_check_or_guard"] += 1
+        return n
+
     def _close(self, status: str, po=None) -> str:
         with self.lock:
             self.store.save_state(self.state.to_dict())
@@ -509,6 +524,7 @@ class LiveSession:
                        "deal": bool(po and po.status in ("approved", "awaiting_approval")),
                        "po": asdict(po) if po else None,
                        "timings": timing.summarize(self.turn_timings),
+                       "blocks": self._block_counts(),
                        "wall_s": round(time.time() - self.t0, 2)}
             (self.dir / "summary.json").write_text(json.dumps(summary, indent=2,
                                                               ensure_ascii=False))

@@ -114,13 +114,15 @@ def build(request: dict, settings: dict, run_id: str) -> Plan:
 
     plan.screen = screen_inbound
     plan.drafter = HybridDrafter(LLMDrafter(backend))
+    plan.drafter.llm.live_wording = True  # live prompt: greeting words only, no item name
     sim_ids = [s for s, m in modes.items() if m != "human"]
     if sim_ids:
         from molbhav.world.runtime import live_sims  # the only place sims are built
 
         r = live_sims(sku, modes={s: ("human" if m == "human" else settings.get("sim", "haiku"))
                                   for s, m in modes.items()}, backend=settings.get("sim", "haiku"),
-                      mix=float(settings.get("sim_mix", 0.25)), run_id=run_id, supplier_ids=list(modes))
+                      mix=float(settings.get("sim_mix", 0.25)), run_id=run_id, supplier_ids=list(modes),
+                      cast=settings.get("cast"))
         plan.sims.update(r["sims"])
     plan.sims.update({s: Human() for s, m in modes.items() if m == "human"})
     return plan

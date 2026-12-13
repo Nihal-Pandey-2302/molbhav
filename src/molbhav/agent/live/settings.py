@@ -18,6 +18,8 @@ DEFAULTS: dict = {
     "model": None,
     "effort": "low",              # frontier thinking effort in live turns (extraction, wording)
     "inbound_screen": False,      # SIE screens every incoming message (off until eval has numbers)
+    "cast": None,                 # a demo cast name (world/cast): per-supplier behaviour overrides
+    "sie_local": False,           # True: heavy reads stay on the local container
     "use_history": True,          # past purchases feed the history rules and the reference price
     "sim": "haiku",               # simulated suppliers: haiku (API), cli (claude -p), scripted (free)
     "sim_mix": 0.25,              # share of simulated replies that are voice/photo/PDF

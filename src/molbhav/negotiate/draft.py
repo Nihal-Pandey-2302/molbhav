@@ -96,11 +96,29 @@ WORDING_SYSTEM = (
 )
 
 
+WORDING_SYSTEM_LIVE = (
+    "You write only a greeting and an optional closing line for a short WhatsApp message from a "
+    "buyer (a small building contractor in Pune) to a supplier, in the supplier's language and "
+    "register (Marathi, Hindi, Hinglish in Latin script, or English). Polite, direct, no pressure, "
+    "no flattery. Other code adds every price, quantity, date and item name after your greeting. "
+    "So your text must contain NO digits at all, no number words (not 'one', 'two', 'ek', 'do', "
+    "'sau', 'hazaar'), no item name, no price and no claim about other suppliers: only warm words. "
+    'Reply with one JSON object only, for example {"greeting": "Namaste bhaiya,", '
+    '"closing": "Dhanyavaad."} or {"greeting": "Hello,", "closing": ""}.'
+)
+
+
 def _wording(self, purpose: str, lang: str, facts: dict) -> tuple[str, str]:
     """Greeting and closing from the model. Gets no numbers to repeat: only the purpose."""
-    user = (f"PURPOSE: {purpose}\nLANGUAGE: {lang}\nITEM: {facts.get('item', '')}\n"
-            f"FIX: {facts.get('fix') or 'none'}")
-    r = self.backend.complete(WORDING_SYSTEM, [{"role": "user", "content": user}])
+    if getattr(self, "live_wording", False):  # live: no item name (it has digits), stricter prompt
+        user = (f"PURPOSE: {purpose}\nLANGUAGE: {lang}\n"
+                f"FIX: {'no digits or number words, greeting words only' if facts.get('fix') else 'none'}")
+        system = WORDING_SYSTEM_LIVE
+    else:
+        user = (f"PURPOSE: {purpose}\nLANGUAGE: {lang}\nITEM: {facts.get('item', '')}\n"
+                f"FIX: {facts.get('fix') or 'none'}")
+        system = WORDING_SYSTEM
+    r = self.backend.complete(system, [{"role": "user", "content": user}])
     self.tokens_in += r.tokens_in
     self.tokens_out += r.tokens_out
     m = re.search(r"\{.*\}", r.text, re.DOTALL)

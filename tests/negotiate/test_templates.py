@@ -171,3 +171,23 @@ def test_claim_check_blocks_a_wrong_figure_for_the_suppliers_own_quote():
                           "counter", claims=[Claim("Rs 55,000.00 per tonne", "other", 55000.0,
                                                    "q1").__dict__])
     assert not check(bad, th, st, world).ok
+
+
+def test_live_wording_prompt_leaves_out_the_item_name_and_the_measured_prompt_is_unchanged():
+    from molbhav.negotiate import draft as dr
+
+    seen = {}
+
+    class B:
+        def complete(self, system, messages):
+            from molbhav.agent.llm import Reply
+            seen["system"], seen["user"] = system, messages[0]["content"]
+            return Reply('{"greeting": "Namaste,", "closing": ""}', 1, 1)
+
+    d = dr.LLMDrafter(B())
+    d.wording("counter", "hinglish", {"item": "TMT bar 12 mm Fe500D"})
+    assert seen["system"] == dr.WORDING_SYSTEM and "TMT bar 12 mm" in seen["user"]  # as measured
+    d.live_wording = True
+    d.wording("counter", "hinglish", {"item": "TMT bar 12 mm Fe500D"})
+    assert seen["system"] == dr.WORDING_SYSTEM_LIVE and "12" not in seen["user"]
+    assert "NO digits" in dr.WORDING_SYSTEM_LIVE and "NO digits" not in dr.WORDING_SYSTEM
