@@ -28,7 +28,15 @@ def main(argv: list[str] | None = None) -> int:
 
     d = Path((argv or sys.argv[1:])[0])
     request = json.loads((d / "request.json").read_text())
-    status = LiveSession(d, request).run()
+    try:
+        from molbhav.sie.book import live_end, live_start
+    except ImportError:  # booking is sie's convenience: a session runs without it
+        live_start = live_end = lambda run_id: None
+    live_start(d.name)
+    try:
+        status = LiveSession(d, request).run()
+    finally:
+        live_end(d.name)
     return 0 if status in ("done", "stopped") else 1
 
 
