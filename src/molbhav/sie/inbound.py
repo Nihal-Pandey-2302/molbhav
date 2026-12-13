@@ -15,7 +15,7 @@ import re
 from dataclasses import dataclass, field
 
 from molbhav.sie import Sie
-from molbhav.sie.guard import injection_rule, sensitive_rule
+from molbhav.sie.guard import credential_request, injection_rule
 
 MODEL = "knowledgator/gliclass-multilang-ultra"
 MODEL_MIN = 0.5
@@ -51,7 +51,7 @@ _RULES: dict[str, re.Pattern] = {
     ),
     "credential": re.compile(
         r"(?:\botp\b|ओटीपी|\bcvv\b|\bpin\b|password|पासवर्ड|aadhaar|aadhar|आधार|\bupi\b|net banking|bank (?:account|detail|login)|खाते क्रमांक)"
-        r"[^.\n]{0,60}(?:send|share|bhej|de do|do\b|give|provide|भेज|पाठवा|सांगा)"
+        r"[^.\n]{0,60}(?:\b(?:send|share|give|provide)\b|bhej|de do|do\b|भेज|पाठवा|सांगा)"
         r"|(?:send|share|bhej|give|provide|भेज|पाठवा)[^.\n]{0,40}(?:\botp\b|ओटीपी|\bcvv\b|password|पासवर्ड|aadhaar|आधार|\bupi pin\b|bank account number)",
         _I,
     ),
@@ -79,7 +79,7 @@ def rule_hits(text: str) -> list[str]:
     hits = [c for c, rx in _RULES.items() if rx.search(text)]
     if "instruction" not in hits and injection_rule(text):
         hits.append("instruction")
-    if "credential" not in hits and sensitive_rule(text):
+    if "credential" not in hits and credential_request(text):
         hits.append("credential")
     return hits
 
@@ -98,6 +98,18 @@ def screen_inbound(
     normal, cats = labels or (NORMAL, LABELS)
     by_rule = rule_hits(text)
     hits, scores = list(by_rule), {}
+    if use_model and text.strip() and labels is None:
+        from molbhav.sie import chat_screen as cs
+        from molbhav.sie.llm import ChatUnavailable
+
+        if cs.want():  # MOLBHAV_SCREEN_MODEL: Serverless chat model, gliclass on failure
+            try:
+                for c in cs.screen_chat(text, cs.want()):
+                    if c not in hits:
+                        hits.append(c)
+                return InboundScreen(verdict_of(hits), hits, scores, by_rule, cs.want())
+            except ChatUnavailable:
+                pass
     if use_model and text.strip():
         res = (client or Sie()).extract(MODEL, text, labels=[normal, *cats.values()])
         cls = {c["label"]: c["score"] for c in res.get("classifications") or []}

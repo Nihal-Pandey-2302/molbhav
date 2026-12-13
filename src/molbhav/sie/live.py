@@ -46,7 +46,10 @@ def start(background: bool = False, client: Sie | None = None, run_id: str | Non
         from molbhav.sie import book
 
         book.live_start(run_id)
+    if sl.live_mode() and (os.environ.get("SIE_API_KEY") or _key()):
+        os.environ.setdefault("MOLBHAV_INTENT_MODEL", "serverless-chat")  # eval held-back: Gemma 59/60 vs GLiClass 48/60
     info = plan()
+    info["intent_model"] = os.environ.get("MOLBHAV_INTENT_MODEL") or "gliclass (local)"
     info["warm_up_s"] = None
     s = client or Sie()
 

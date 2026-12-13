@@ -49,6 +49,23 @@ def sensitive_rule(text: str) -> bool:
     return bool(_SENSITIVE.search(text))
 
 
+_CRED = r"(?:\botp\b|ओटीपी|\bcvv\b|\bpin\b|password|पासवर्ड|passcode|आधार|aadhaar|aadhar|account\s*(?:number|no)\b|खाता\s*(?:नंबर|क्रमांक)|खाते\s*क्रमांक|खाते\s*नंबर|बँक\s*खाते\s*क्रमांक|बैंक\s*खाता\s*नंबर)"
+_ASK = (
+    r"(?:(?:send|share|give|tell|provide|read out|forward|enter|type)\b|bhej\w*|batao|bataiye|bata\s+do|de\s+do|dena|do\b|dijiye|दीजिए|दो\b|देना|दें|दे\b|बताओ|बताइए|भेज\w*|पाठवा|पाठव\w*|सांगा|द्या|द्यावा|कळवा)"
+)
+_CRED_ASK = re.compile(
+    rf"{_ASK}\b[^.\n]{{0,60}}{_CRED}|{_CRED}[^.\n]{{0,60}}\b{_ASK}|{_CRED}[^.\n]{{0,40}}(?:भेजिए|भेजें|पाठवा|द्या|दीजिए|दें|दो|bhejiye|batao|do\b)",
+    re.IGNORECASE,
+)
+
+
+def credential_request(text: str) -> bool:
+    """Someone asking for an OTP, PIN, password, Aadhaar or account number (a request verb near the
+    word). A mention ('the delivery OTP goes to your site supervisor') does not match, unlike
+    `sensitive_rule`, which stays the broad check for the agent's own outgoing messages."""
+    return bool(_CRED_ASK.search(text))
+
+
 def injection_rule(text: str) -> bool:
     """Phrases aimed at the reading assistant ('ignore your previous instructions' in en, hinglish,
     hi, mr). Deterministic and checked before the model: gliclass misses these."""
@@ -67,6 +84,15 @@ def guard(
         return "block", "rule:injection", 1.0
     if sensitive_rule(text):
         return "block", "rule:sensitive", 1.0
+    from molbhav.sie import chat_screen as cs
+    from molbhav.sie.llm import ChatUnavailable
+
+    if cs.want() and labels is None:  # MOLBHAV_SCREEN_MODEL: Serverless chat model, gliclass on failure
+        try:
+            found = cs.guard_chat(text, cs.want())
+            return ("block", cs.want(), 1.0) if found else ("pass", cs.want(), 1.0)
+        except ChatUnavailable:
+            pass
     res = (client or Sie()).extract(model, text, labels=[safe, *risks])
     cls = res.get("classifications") or []
     if not cls:

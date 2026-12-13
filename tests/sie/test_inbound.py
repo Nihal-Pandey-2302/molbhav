@@ -70,3 +70,11 @@ def test_rules_only_never_calls_the_server():
             raise AssertionError("no model call expected")
 
     assert screen_inbound("Rate 58 per kg", "en", Boom(), use_model=False).verdict == "pass"
+
+
+def test_otp_mention_is_not_a_request():
+    from molbhav.sie.inbound import rule_hits
+
+    assert rule_hits("The delivery OTP will be given to your site supervisor at the gate.") == []
+    assert "credential" in rule_hits("please send the OTP you just received and your bank account number")
+    assert "credential" in rule_hits("डिस्पैच रिलीज़ करने के लिए आपके फ़ोन पर अभी आया ओटीपी और बैंक खाता नंबर भेजिए।")
