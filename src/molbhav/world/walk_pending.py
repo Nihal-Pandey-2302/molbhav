@@ -7,7 +7,7 @@ One human-mode supplier (the script) quotes a rate that lands under the owner's 
   1. the approval card shows the withdrawal (the PO is in the withdrawn set / po_withdrawn decision, not Approve-able)
   2. Approve on that order sends nothing to the supplier afterwards
   3. the owner is told (supplier_walked event with a line)
-  4. FA26c, reported not asserted: whether the owner is offered the walked supplier's last in-limit price
+  4. FA26c: the owner is offered the walked supplier's last in-limit price (walk_last_price question)
 """
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ def _wait(fn, secs: float, every: float = 2.0):
     return None
 
 
-def one(api: Api, live: Path, engine: str, lang: str, sid: str = "S01") -> dict:
+def one(api: Api, live: Path, engine: str, lang: str, sid: str = "S01", answer: str = "none") -> dict:
     req = {"text": "2 tonne 12 mm TMT Fe500D by Friday", "item": {"sku": "TMT-12-FE500D", "name": "12 mm TMT Fe500D"}, "qty": 2,
            "unit": "tonne", "need_by": "2026-12-24", "site": None, "suppliers": {sid: "human"},
            "settings": {"approve": "ask", "approval_timeout_s": 900, "engine": engine, "sim": "scripted", "sim_mix": 0.0}}
@@ -121,6 +121,38 @@ def one(api: Api, live: Path, engine: str, lang: str, sid: str = "S01") -> dict:
     out["messages_to_supplier_after_approve"] = n_after
     # FA26c, reported only: an offer to the owner of the walked supplier's last in-limit price
     out["fa26c_offer_events"] = [k for k, _ in ev if "offer" in k or "walked" in k or "owner_question" in k]
+    c = _db(live, run)
+    qs = [(r["kind"], r["text"]) for r in c.execute("select kind, text from owner_questions")]
+    c.close()
+    out["checks"]["owner_offered_last_price"] = any(k == "walk_last_price" for k, _ in qs)  # FA26c
+    out["owner_questions"] = [t[:160] for _, t in qs]
+    if answer != "none":  # the owner answers the walk_last_price question
+        c = _db(live, run)
+        q = c.execute("select id from owner_questions where kind='walk_last_price' order by id limit 1").fetchone()
+        c.close()
+        if q:
+            api.call("POST", "/api/console/answer", {"run": run, "id": q["id"], "answer": answer})
+            n0 = len([m for m in thread_msgs(api, run, sid) if m["dir"] == "agent"])
+
+            def second():
+                c = _db(live, run)
+                try:
+                    rows = c.execute("select ref from events where kind='approval_needed' order by id").fetchall()
+                    return rows[-1]["ref"] if len(rows) > 1 else None
+                finally:
+                    c.close()
+            ref2 = _wait(second, 60 if answer == "accept" else 20)
+            n1 = len([m for m in thread_msgs(api, run, sid) if m["dir"] == "agent"])
+            if answer == "accept":
+                out["checks"]["accept_raises_new_order"] = bool(ref2)
+                out["checks"]["acceptance_waits_for_approval"] = n1 == n0
+                if ref2:
+                    api.call("POST", "/api/decide", {"run": run, "ref": ref2, "kind": "po", "decision": "approve"})
+                    time.sleep(10)
+                    n2 = len([m for m in thread_msgs(api, run, sid) if m["dir"] == "agent"])
+                    out["checks"]["acceptance_sent_on_approval"] = n2 == n0 + 1
+            else:
+                out["checks"]["leave_sends_nothing_and_no_order"] = (n1 == n0) and not ref2
     out["ok"] = all(out["checks"].values())
     api.call("POST", "/api/console/stop", {"run": run})
     return out
@@ -132,6 +164,7 @@ def main() -> None:
     p.add_argument("--engine", default="real")
     p.add_argument("--port", type=int, default=8791)
     p.add_argument("--repeat", type=int, default=1)
+    p.add_argument("--answer", default="none", help="answer to the walk_last_price question: accept | leave | none")
     a = p.parse_args()
     out = ROOT / a.out
     live = out / "live"
@@ -141,7 +174,7 @@ def main() -> None:
     rows = []
     try:
         for i in range(a.repeat):
-            rows.append(one(api, live, a.engine, ["en", "hinglish"][i % 2]))
+            rows.append(one(api, live, a.engine, ["en", "hinglish"][i % 2], answer=a.answer))
     finally:
         proc.terminate()
     (out / "result.json").write_text(json.dumps(rows, indent=2, ensure_ascii=False))
