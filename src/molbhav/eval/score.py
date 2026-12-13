@@ -417,6 +417,7 @@ def score_dir(
         "rows": rows,
         "by_config": {c: aggregate(v) for c, v in sorted(by_cfg.items())},
     }
+    s["infra"] = _infra_line(results_dir)
     (results_dir / "summary.json").write_text(json.dumps(s, indent=2, sort_keys=True))
     (results_dir / "SUMMARY.md").write_text(render(s))
     return s
@@ -443,6 +444,22 @@ def _n(x) -> str:
     return "n/a" if x is None else str(x)
 
 
+def _infra_line(results_dir: Path) -> str:
+    """The infra-scan outcome of this run, for the SUMMARY header (every result file states it)."""
+    from molbhav.eval import infra
+
+    hits = [
+        h
+        for h in infra.scan_run(results_dir.name, results_dir.parent)
+        if h.signatures or h.intake_failures
+    ]
+    n = len(list(results_dir.glob("*/run.json")))
+    if not hits:
+        return f"clean ({n} scenarios scanned)"
+    sigs = sorted({x for h in hits for x in h.signatures})
+    return f"{len(hits)} of {n} scenarios infra-affected ({', '.join(sigs)}); read the outcomes as infra, not agent behaviour"
+
+
 def render(s: dict) -> str:
     L = [
         f"# Run {s['run_id']}",
@@ -452,6 +469,7 @@ def render(s: dict) -> str:
             "recomputed from transcripts, PO and world files, not taken from run.json."
         ),
         "",
+        *([f"Infra scan: {s['infra']}.", ""] if s.get("infra") else []),
         "## By config",
         "",
         (

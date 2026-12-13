@@ -83,7 +83,8 @@ def go(
     env = {
         **os.environ,
         "PYTHONPATH": str(wt / "src"),
-        "MOLBHAV_READ_CACHE": str(ROOT / "bench" / "cache" / "reads"),
+        "MOLBHAV_READ_CACHE": os.environ.get("MOLBHAV_READ_CACHE")
+        or str(ROOT / "bench" / "cache" / "reads"),
         "MOLBHAV_SPEND_LEDGER": str(ROOT / "bench" / "spend.jsonl"),
     }
     if split == "holdout2":
