@@ -19,6 +19,7 @@ create table if not exists purchases(po_id text primary key, run_id text, ts tex
 create table if not exists quotes(id integer primary key autoincrement, run_id text, ts text,
   supplier_id text, sku text, rate real, rate_unit text, landed_per_unit real, advance_pct real,
   credit_days integer);
+create table if not exists sites(nickname text primary key, address text, ts text);
 create table if not exists rounds(id integer primary key autoincrement, run_id text, ts text,
   supplier_id text, sku text, round integer, landed real, reply_s real);
 """
@@ -102,3 +103,39 @@ def history_rows(path: Path | None = None) -> list[dict]:
     return [{"order_id": po, "date": ts[:10], "supplier_id": sid, "payment_terms": "",
              "lines": [{"sku": sku, "qty": qty, "unit": unit, "rate_ex_gst": rate,
                         "gst_rate": 0.0}]} for po, ts, sid, sku, qty, unit, rate in rows]
+
+
+def remember_site(nickname: str, address: str, path: Path | None = None) -> None:
+    """The owner's name for a place ("godown", "Wakad project") and what it means."""
+    c = _db(path)
+    c.execute("insert or replace into sites values(?,?,?)",
+              (nickname.strip().lower(), address.strip(), datetime.now(UTC).isoformat(timespec="seconds")))
+    c.commit()
+    c.close()
+
+
+def resolve_site(words: str, path: Path | None = None) -> str | None:
+    """The saved address for a nickname the owner used, or None."""
+    c = _db(path)
+    w = words.strip().lower()
+    rows = c.execute("select nickname, address from sites").fetchall()
+    c.close()
+    for nick, addr in rows:
+        if nick and (nick == w or nick in w):
+            return addr
+    return None
+
+
+def last_purchases(path: Path | None = None) -> list[dict]:
+    """The approved purchases of the owner's most recent run (one run = one request), newest run first."""
+    c = _db(path)
+    r = c.execute("select run_id from purchases where status='approved' order by ts desc, rowid desc limit 1").fetchone()
+    if not r:
+        c.close()
+        return []
+    cur = c.execute("select po_id, run_id, ts, supplier_id, sku, qty, unit, rate from purchases "
+                    "where run_id=? and status='approved' order by rowid", (r[0],))
+    cols = [d[0] for d in cur.description]
+    rows = [dict(zip(cols, x, strict=True)) for x in cur.fetchall()]
+    c.close()
+    return rows

@@ -45,6 +45,10 @@ def _backend(settings: dict, run_id: str):
 
 def need_clarification(request: dict) -> str | None:
     """What is missing for a structured request, in one question, or None."""
+    if request.get("items"):  # a basket: every item needs its own matched sku, qty and unit
+        bad = [i for i in request["items"] if not (i.get("sku") and i.get("qty") and i.get("unit"))]
+        return None if len(request["items"]) >= 2 and not bad and not request.get("items_pending") else (
+            "How much of each item do you need, and in what unit?")
     item = request.get("item") or {}
     if not (item.get("sku") or item.get("name")):
         return "Which item do you want to buy?"
@@ -70,7 +74,9 @@ def build(request: dict, settings: dict, run_id: str) -> Plan:
     if lim or row is None:
         base = row or {"sku": sku, "target": lim["target"], "walk_away": lim["walk_away"],
                        "need_by": None}
-        new = Limits(**{**base, **{k: lim[k] for k in ("target", "walk_away") if k in lim}})
+        merged = {**base, **{k: lim[k] for k in ("target", "walk_away") if k in lim}}
+        merged["target"] = min(merged["target"], merged["walk_away"])  # a lone ceiling below the saved target
+        new = Limits(**merged)
         buyer.limits = [x for x in buyer.limits if x["sku"] != sku] + [new.__dict__]
     sups = {s.supplier_id: s for s in load_suppliers()}
     modes = dict(request.get("suppliers") or {})

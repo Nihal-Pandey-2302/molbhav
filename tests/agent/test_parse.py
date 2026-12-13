@@ -189,3 +189,52 @@ def test_a_quote_without_a_date_expires_after_quote_valid_days():
     assert not [h for h in evaluate(*args, "2026-12-12", 7) if h.id == "quote_expired"]
     assert [h for h in evaluate(*args, "2026-12-01", 7) if h.id == "quote_expired"]
     assert not [h for h in evaluate(*args, "2026-12-01", None) if h.id == "quote_expired"]
+
+
+# ---- FA18: owner requests
+def test_a_date_the_owner_never_said_is_dropped():
+    p = parse("12 mm TMT 2 tonne jaldi se jaldi", {"item_text": "12 mm TMT", "qty": 2, "unit": "tonne",
+                                                    "need_by": "2026-12-15"})
+    assert "need_by" not in p.request and any("date" in n for n in p.notes)
+
+
+def test_a_lone_ceiling_is_kept_as_the_walk_away():
+    p = parse("12 mm TMT 2 tonne, 56,000 se zyada nahi", {"item_text": "12 mm TMT", "qty": 2, "unit": "tonne",
+                                                          "walk_away": 56000})
+    assert p.request["limits"] == {"walk_away": 56000.0}
+
+
+def test_same_as_last_time_repeats_the_last_order_or_asks(tmp_path):
+    from molbhav.agent import history
+
+    db = tmp_path / "o.db"
+    d = {"same_as_last_time": True}
+    p = parse_request("same as last time", "2026-12-14", FakeLLM(d), Matcher(), CAT, owner_db=db)
+    assert p.questions and "earlier order" in p.questions[0]
+    c = history._db(db)
+    c.execute("insert into purchases(po_id, run_id, ts, supplier_id, sku, qty, unit, rate, status) values"
+              "('PO1','r1','2026-12-01T10:00:00+00:00','S01','TMT-12-FE500D',2,'tonne',56000,'approved')")
+    c.commit()
+    c.close()
+    p = parse_request("same as last time", "2026-12-14", FakeLLM(d), Matcher(), CAT, owner_db=db)
+    assert not p.questions and p.request["item"] == {"sku": "TMT-12-FE500D"}
+    assert p.request["qty"] == 2 and p.request["repeat_of"] == "PO1"
+
+
+def test_a_nickname_is_kept_as_said_and_resolved_when_saved(tmp_path):
+    from molbhav.agent import history
+
+    db = tmp_path / "o.db"
+    d = {"item_text": "12 mm TMT", "qty": 2, "unit": "tonne", "site": "godown"}
+    p = parse_request("2 tonne 12 mm TMT to the godown", "2026-12-14", FakeLLM(d), Matcher(), CAT, owner_db=db)
+    assert p.request["site"] == "godown" and p.request["site_nickname"] == "godown"
+    history.remember_site("godown", "Plot 9, Chakan MIDC", db)
+    p = parse_request("2 tonne 12 mm TMT to the godown", "2026-12-14", FakeLLM(d), Matcher(), CAT, owner_db=db)
+    assert p.request["site"] == "Plot 9, Chakan MIDC"
+
+
+def test_two_items_become_a_basket_request():
+    d = {"item_text": "12 mm TMT", "qty": 2, "unit": "tonne", "items": [
+        {"item_text": "12 mm TMT", "qty": 2, "unit": "tonne"}, {"item_text": "12 mm bars", "qty": 1, "unit": "tonne"}]}
+    p = parse("2 tonne 12 mm TMT and 1 tonne 12 mm bars", d)
+    assert len(p.request["items"]) == 2 and not p.questions
