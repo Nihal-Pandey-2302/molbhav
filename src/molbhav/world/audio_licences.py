@@ -4,6 +4,8 @@ Origin of each file, in this order (the first that applies wins):
 0. a symlink is resolved and described by its target (a broken link is reported, never raised);
 1. byte-identical to a voice made by bench/sie-fixtures/make_fixtures.py: Piper, model and speaker
    from that script's PIPER_VOICES table;
+1a. world/owner_voice/owner_<lang>.wav, made by molbhav.world.make_owner_voice with Piper: engine, model,
+   speaker and licence come from world/owner_voice/manifest.json (Hindi is CC BY-NC-SA: dev only);
 1b. bench/sie-fixtures/files/owner_<lang>.wav, made by bench/sie-fixtures/make_owner_voice.py with
    edge-tts (Microsoft's online neural voices): the voice name is read from that script; the licence
    is "not cleared" because no redistribution terms were verified (dev measurement only);
@@ -136,6 +138,13 @@ def resolve(rel: str, root: Path = ROOT, fixtures: dict | None = None) -> Clip:
         lang, model, speaker, src = fixtures[sha]
         how = FIXTURE_SCRIPT + " `PIPER_VOICES`" + ("" if src == rel else f" (byte-identical to {src})")
         return _piper(lang, speaker, how, sha, rel, model)
+    if rel.startswith("world/owner_voice/") and (root / "world/owner_voice/manifest.json").exists():
+        mf = json.loads((root / "world/owner_voice/manifest.json").read_text()).get(Path(rel).name)
+        if mf:
+            lic = mf["licence"] + (" (dev only)" if mf.get("dev_only") else "")
+            voice = mf["model"] + (f", speaker {mf['speaker_id']}" if mf.get("speaker_id") is not None else "")
+            return Clip(rel, sha, mf["lang"], "Piper", voice, lic,
+                        "world/owner_voice/manifest.json (molbhav.world.make_owner_voice)")
     owner = root / OWNER_SCRIPT
     stem = Path(rel).stem
     if rel.startswith("bench/sie-fixtures/files/owner_") and owner.exists() and stem.startswith("owner_"):
