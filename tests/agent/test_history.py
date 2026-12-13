@@ -1,3 +1,5 @@
+import sqlite3
+
 from molbhav.agent import history
 from molbhav.agent.live import start
 from molbhav.contracts import PurchaseOrder
@@ -21,7 +23,7 @@ def test_purchases_and_reference_price_survive_between_runs(tmp_path):
     for i, p in enumerate((60000, 62000, 64000)):
         history.record_run(f"r{i}", st, _po(f"po{i}", p), db)
     history.record_run("r9", st, _po("po9", 99999, status="awaiting_approval"), db)  # not approved
-    assert next(r["po_id"] for r in history.list_purchases(10, db)) == "po9"
+    assert next(r["po_id"] for r in history.list_purchases(10, db)) == "po2"  # an undecided PO is not an order
     assert history.reference_price("TMT-12-FE500D", db) == 62000.0  # median of approved only
     assert history.reference_price("CEM-ACC-PPC", db) is None
     assert history.supplier_record("S01", db)["approved_orders"] == 3
@@ -47,8 +49,9 @@ def test_approved_purchases_become_past_orders_and_history_rows(tmp_path, monkey
 def test_a_finished_session_writes_the_owner_history(tmp_path, monkeypatch):
     monkeypatch.setenv("MOLBHAV_OWNER_DB", str(tmp_path / "owner.db"))
     start(REQ, tmp_path, "h3", foreground=True)
-    rows = history.list_purchases(10, tmp_path / "owner.db")
-    assert rows and rows[0]["status"] == "awaiting_approval" and rows[0]["run_id"] == "h3"
+    assert history.list_purchases(10, tmp_path / "owner.db") == []  # undecided is not an order
+    c = sqlite3.connect(str(tmp_path / "owner.db"))
+    assert c.execute("select count(*) from quotes where run_id='h3'").fetchone()[0] >= 1
 
 
 def test_live_reset_removes_sessions_and_owner_db(tmp_path, monkeypatch):

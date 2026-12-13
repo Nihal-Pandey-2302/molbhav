@@ -50,7 +50,7 @@ def record_run(run_id: str, state, po, path: Path | None = None) -> None:
                       "landed_per_unit, advance_pct, credit_days) values(?,?,?,?,?,?,?,?,?)",
                       (run_id, ts, t.supplier_id, q.sku, q.rate, q.rate_unit, t.first_total,
                        q.advance_pct, q.credit_days))
-        if po is not None:
+        if po is not None and po.status == "approved":  # only bought orders are orders
             ln = po.lines[0]
             c.execute("insert or replace into purchases values(?,?,?,?,?,?,?,?,?,?,?,?,?)",
                       (po.po_id, run_id, ts, po.supplier_id, ln["sku"], ln["qty"], ln["unit"],

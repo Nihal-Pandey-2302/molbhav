@@ -261,3 +261,66 @@ def test_the_owner_steps_in(tmp_path):
     assert any(e["kind"] == "limit_changed" and e["body"]["after"] == 5 for e in ev)
     assert any(e["kind"] == "thread_stopped" and e["supplier_id"] == "S10" for e in ev)
     assert any(e["kind"] == "owner_action_rejected" for e in ev)
+
+
+def _decide_when_asked(tmp_path, rid, decision, seen):
+    from molbhav.ui import data
+
+    for _ in range(300):
+        time.sleep(0.1)
+        p = tmp_path / rid / "run.db"
+        if not p.exists():
+            continue
+        s = Store(p, rid, live=True)
+        ev = [e for e in s.events_since(0) if e["kind"] == "approval_needed"]
+        s.close()
+        if ev:
+            import sqlite3
+
+            c = sqlite3.connect(str(p))
+            data.decide(c, rid, ev[0]["body"]["po"]["po_id"], "po", decision, "t")  # the console's own call
+            c.close()
+            seen.append(ev[0]["body"]["po"]["po_id"])
+            return
+
+
+def _run_with_decision(tmp_path, rid, decision):
+    import threading
+
+    from molbhav.agent import history
+
+    seen: list = []
+    req = {**REQ, "settings": {**REQ["settings"], "approve": "ask", "approval_timeout_s": 30}}
+    t = threading.Thread(target=_decide_when_asked, args=(tmp_path, rid, decision, seen))
+    t.start()
+    start(req, tmp_path, rid, foreground=True)
+    t.join()
+    ev, sess = _events(tmp_path / rid)
+    return ev, sess, history.list_purchases(10), seen
+
+
+def test_approve_releases_the_accept_and_writes_the_history(tmp_path, monkeypatch):
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path))
+    ev, sess, rows, seen = _run_with_decision(tmp_path, "t8", "approve")
+    acc = [e for e in ev if e["kind"] == "message_out" and e["body"]["purpose"] == "accept"]
+    assert acc[-1]["body"]["status"] == "sent" and acc[-1]["body"]["approved_by"] == "human"
+    assert any(e["kind"] == "decision" and e["body"].get("action") == "po_approved" for e in ev)
+    assert rows and rows[0]["po_id"] == seen[0] and rows[0]["status"] == "approved"
+    assert (tmp_path / "t8" / "po.json").exists() and sess["status"] == "done"
+
+
+def test_reject_tells_the_supplier_nothing_and_leaves_no_order(tmp_path, monkeypatch):
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path))
+    ev, _sess, rows, _ = _run_with_decision(tmp_path, "t9", "reject")
+    sid = next(e["supplier_id"] for e in ev if e["kind"] == "approval_needed")
+    out = [e["body"] for e in ev if e["kind"] == "message_out" and e["body"]["purpose"] == "accept"
+           and e["supplier_id"] == sid]
+    assert out and all(b["status"] == "awaiting_approval" and not b["sent"] for b in out)
+    assert not any(e["body"]["purpose"] in ("accept", "decline") and e["body"]["status"] == "sent"
+                   and e["supplier_id"] == sid for e in ev if e["kind"] == "message_out")
+    assert any(e["kind"] == "decision" and e["body"].get("action") == "po_rejected" for e in ev)
+    assert rows == []
+    st = json.loads(Store(tmp_path / "t9" / "run.db", "t9", live=True).db.execute(
+        "select state from runs").fetchone()[0])
+    th = next(t for t in st["threads"].values() if t["supplier_id"] == sid)
+    assert th["status"] == "quoted"

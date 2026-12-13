@@ -625,25 +625,48 @@ class LiveSession:
             self.audit(tool, args, digest, policy, reason, actor)
         return audit
 
+    def _record_history(self, po) -> None:
+        try:
+            from molbhav.agent import history
+
+            history.record_run(self.run_id, self.state, po)
+            self._recorded = True
+        except (OSError, sqlite3.Error):  # history is a convenience: never fail the run
+            self.audit("history_error", {}, "could not write the owner's history", "deny")
+
+    _recorded = False
+
     def _apply_approval(self, po, decision) -> None:
-        msg = self.pending.get(next((t.thread_id for t in self.state.threads.values()
-                                     if t.supplier_id == po.supplier_id), ""))
-        if decision == "approve":
-            po.status = "approved"
-            self.audit("approve_po", {"po": po.po_id}, "approved by the owner", actor="human")
-            if msg:
-                msg.sent, msg.approved_by = True, "human"
-                self.store.add_outbound(msg, "sent", _now())
-                self.store.emit("message_out", msg.thread_id, msg.supplier_id, msg.out_id,
-                                {**asdict(msg), "status": "sent"})
-        else:
-            po.status = "rejected" if decision else po.status
-            if decision:
+        """Approve releases the held acceptance, finalises the PO and writes the owner's history
+        at once. Reject sends the supplier nothing and leaves the thread open."""
+        th = next((t for t in self.state.threads.values() if t.supplier_id == po.supplier_id), None)
+        msg = self.pending.get(th.thread_id if th else "")
+        with self.lock:
+            if decision == "approve":
+                po.status = "approved"
+                self.audit("approve_po", {"po": po.po_id}, "approved by the owner", actor="human")
+                if msg:
+                    msg.sent, msg.approved_by = True, "human"
+                    self.sent_total += 1
+                    self.store.add_outbound(msg, "sent", _now())
+                    self.store.emit("message_out", msg.thread_id, msg.supplier_id, msg.out_id,
+                                    {**asdict(msg), "status": "sent"})
+                    self.status(messages=self.sent_total)
+                (self.dir / "po.json").write_text(json.dumps(asdict(po), indent=2, ensure_ascii=False))
+                self._record_history(po)
+            elif decision:
+                po.status = "rejected"
                 self.audit("approve_po", {"po": po.po_id}, "rejected by the owner", "deny",
                            actor="human")
-        self.store.emit("decision", "", po.supplier_id, po.po_id,
-                        {"action": f"po_{po.status}", "reason": "owner decision"
-                         if decision else "not decided"})
+                if msg:  # the held acceptance is withdrawn; the supplier is told nothing
+                    self.store.add_outbound(msg, "withdrawn", _now())
+                    self.pending.pop(msg.thread_id, None)
+                if th:
+                    th.status = "quoted"
+                    self.state.po_supplier = None
+            self.store.emit("decision", th.thread_id if th else "", po.supplier_id, po.po_id,
+                            {"action": f"po_{po.status}", "reason": "owner decision"
+                             if decision else "not decided"})
 
     def _block_counts(self) -> dict:
         n = {"wording_numbers": 0, "claim_check_or_guard": 0, "unusable": 0}
@@ -667,12 +690,8 @@ class LiveSession:
                                                               ensure_ascii=False))
             self.store.export_audit_jsonl(self.dir / "audit.jsonl")
             self.status(status if status != "done" else "done", "closed", error="")
-            try:
-                from molbhav.agent import history
-
-                history.record_run(self.run_id, self.state, po)
-            except (OSError, sqlite3.Error):  # history is a convenience: never fail the run
-                self.audit("history_error", {}, "could not write the owner's history", "deny")
+            if not self._recorded:
+                self._record_history(po)
         self.pool.shutdown(wait=False)
         self.aux.shutdown(wait=False)
         self.store.close()
