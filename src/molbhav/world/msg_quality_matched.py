@@ -6,7 +6,7 @@ identical inbound messages and differ only in what the agent writes). Each arm r
 
   uv run python -m molbhav.world.msg_quality_matched run --repeat 3      # runs the sessions (books the SIE container)
   uv run python -m molbhav.world.msg_quality_matched grade               # grades them and writes the report
-Output: world/cache/msg-quality-matched/{runs.json,graded.json,REPORT.md}
+Output: world/cache/msg-quality-matched-<tag>/{runs.json,graded.json,REPORT.md}; --tag before|after
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from pathlib import Path
 from molbhav.world.msg_quality import CRIT, grade
 
 ROOT = Path(__file__).resolve().parents[3]
-OUT = ROOT / "world/cache/msg-quality-matched"
+OUT = ROOT / "world/cache/msg-quality-matched"  # main() appends -<tag>
 LIVE = Path(os.environ.get("MOLBHAV_LIVE_DIR") or Path.home() / ".cache/molbhav/live")
 ARMS = {"all-sie": "all-sie", "default": "real"}
 
@@ -120,7 +120,10 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("cmd", choices=["run", "grade"])
     p.add_argument("--repeat", type=int, default=3)
+    p.add_argument("--tag", default="before", help="before | after: the output folder is msg-quality-matched-<tag>")
     a = p.parse_args()
+    global OUT
+    OUT = ROOT / f"world/cache/msg-quality-matched-{a.tag}"
     run_sessions(a.repeat) if a.cmd == "run" else grade_all()
 
 
