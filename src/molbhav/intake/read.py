@@ -116,6 +116,12 @@ def read_variant(kind: str, lang_hint: str | None) -> str:
     )
 
 
+def _photo_on_serverless() -> bool:
+    from molbhav.sie import serverless as sl
+
+    return sl.enabled() and PADDLE in sl.route()
+
+
 def cache_key(path: Path, kind: str, variant: str = "") -> str:
     tag = f"|{kind}|{READ_VERSION}" + (f"|{variant}" if variant else "")
     return hashlib.sha256(path.read_bytes() + tag.encode()).hexdigest()
@@ -153,6 +159,10 @@ def read_ex(
     fmt = path.suffix.lstrip(".").lower()
     lang = None
     variant = read_variant(msg.kind, lang_hint)
+    if msg.kind == "photo" and _photo_on_serverless():
+        # live mode reads photos on Serverless (LightOnOCR); an earlier local PaddleOCR read of the same
+        # file (a measurement's cache) must not stand in for it, so the live read has its own key
+        variant = (variant + "|ocr-serverless").lstrip("|")
     key = cache_key(path, msg.kind, variant)
     hit = _cache_get(key)
     if hit:  # the same file was read before: no model call

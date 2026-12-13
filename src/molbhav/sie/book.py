@@ -101,13 +101,24 @@ def _live_dir() -> Path:
     return d
 
 
+_SELF: set[str] = set()  # live sessions started by this process
+
+
+def is_live_process() -> bool:
+    """This process registered a live session (`live_start`) and has not ended it: it is a live
+    process, whatever MOLBHAV_SIE_MODE says (see `serverless.live_mode`)."""
+    return bool(_SELF)
+
+
 def live_start(run_id: str) -> None:
-    """A live session starts: measurements yield at their next checkpoint until `live_end`."""
+    """A live session starts: measurements yield before their next SIE call until `live_end`."""
+    _SELF.add(run_id)
     (_live_dir() / f"{run_id}.json").write_text(json.dumps({"pid": os.getpid(), "run_id": run_id,
                                                             "since": time.strftime("%Y-%m-%dT%H:%M:%S%z")}))  # fmt: skip
 
 
 def live_end(run_id: str) -> None:
+    _SELF.discard(run_id)
     with contextlib.suppress(OSError):
         (_live_dir() / f"{run_id}.json").unlink()
 

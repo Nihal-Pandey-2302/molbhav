@@ -79,3 +79,26 @@ def test_cli_status_and_run(tmp_path, capsys):
     assert B.main(["status"]) == 0 and "none" in capsys.readouterr().out
     assert B.main(["run", "echo job", "--", "true"]) == 0
     assert B.holder() is None
+
+
+def test_registered_live_process_is_live_mode_and_others_yield_before_the_lock(tmp_path, monkeypatch):
+    from molbhav.sie import book
+    from molbhav.sie import client as c
+    from molbhav.sie import serverless as sl
+
+    monkeypatch.setenv("MOLBHAV_LOCK_DIR", str(tmp_path))
+    monkeypatch.delenv("MOLBHAV_SIE_MODE", raising=False)
+    assert not sl.live_mode()
+    book.live_start("t1")
+    try:
+        assert sl.live_mode()
+    finally:
+        book.live_end("t1")
+    assert not sl.live_mode()
+    calls = []
+    monkeypatch.setattr(book, "checkpoint", lambda *a, **k: calls.append(1) or 0.0)
+    monkeypatch.setattr(c, "LOCK_PATH", tmp_path / "sie.lock")
+    monkeypatch.setattr(c, "is_resident", lambda m: True)
+    with c.sie_lock("BAAI/bge-m3"):
+        pass
+    assert calls == [1]  # a non-live process checks for live sessions before every locked call

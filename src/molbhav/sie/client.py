@@ -299,6 +299,10 @@ def sie_lock(model: str | None = None, *, exclusive: bool | None = None, timeout
         if not ex and is_resident(model):  # a resident light model: no lock, no queue behind anyone
             yield
             return
+    if not sl.live_mode() and not getattr(_held, "ex", 0):
+        from molbhav.sie import book
+
+        book.checkpoint()  # a live session runs: this call waits (before taking the lock), so a live call queues behind at most the call in flight
     if getattr(_held, "ex", 0):  # already exclusive (a batch hold): still make room for this model
         if model:
             _make_room(model)

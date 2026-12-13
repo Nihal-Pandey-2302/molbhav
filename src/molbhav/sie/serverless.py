@@ -73,7 +73,11 @@ LOCAL_ONLY = [
 def live_mode() -> bool:
     """One setting for a live session: MOLBHAV_SIE_MODE=live. It turns Serverless routing on (whisper,
     docling, photo OCR) and tells the worker to keep the local text set warm (`sie.live.start`)."""
-    return os.environ.get("MOLBHAV_SIE_MODE", "") == "live"
+    if os.environ.get("MOLBHAV_SIE_MODE", "") == "live":
+        return True
+    from molbhav.sie import book
+
+    return book.is_live_process()  # a process that registered a live session is live
 
 
 def enabled() -> bool:
