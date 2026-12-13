@@ -121,6 +121,9 @@ _UNIT_WORDS = {"tonne": r"tonnes?|tons?|mt|टन", "bag": r"bags?|बैग|ब
                "piece": r"pieces?|pcs|nos?|नग"}
 _CREDIT_RE = re.compile(
     r"(\d+)\s*(?:days?|din|दिन|दिवस)\s*(?:ka\s*)?(?:credit|udhar|उधार|क्रेडिट)|credit\s*(?:of\s*)?(\d+)\s*days?", re.IGNORECASE)
+_AGREES_RE = re.compile(
+    r"\b(?:agree[ds]?|accept(?:ed)?|okay|ok|done|deal|can\s+do|will\s+do|i'?ll\s+do|we\s+can|manzoor|manjoor|theek|thik|kar\s+(?:deta|dunga|denge|dete)"
+    r"|de\s+(?:dunga|denge|deta))\b|ठीक|मंज़ूर|मंजूर|पक्का|करतो|करू|देतो|कर\s+(?:देता|दूंगा|देंगे)", re.IGNORECASE)
 _ADVANCE_RE = re.compile(r"(\d+)\s*%\s*(?:advance|एडवांस|अडव्हान्स)|advance\s*(?:of\s*)?(\d+)\s*%", re.IGNORECASE)
 _NO_ADVANCE = re.compile(r"no\s*advance|advance\s*nahi|बिना\s*एडवांस|एडवांस\s*नहीं|अडव्हान्स\s*नाही", re.IGNORECASE)
 
@@ -564,15 +567,24 @@ class Supplier:
                    self.advance_pct, self.credit_days, self.gst_rate * 100}
         # no price-like number under the floor; sizes in the item's own name and 'mm', 'kg', 'm'
         # quantities are not prices
-        for n in _price_numbers(text.replace(self.item_name, " ")):
-            if 0.5 * shown_floor <= n < shown_floor - tol and n not in allowed:
-                return False
+        # FW31b: repeating the buyer's own latest counter ("48,150 is too low") is not a price the supplier offers, unless the
+        # sentence also agrees to it or says the supplier can do it
+        buyer = getattr(self, "_buyer_nums", set())
+        for sent in [x for x in re.split(r"(?<=[.!?।])\s+|\n", text.replace(self.item_name, " ")) if x.strip()]:
+            agrees = bool(_AGREES_RE.search(sent))
+            for n in _price_numbers(sent):
+                if 0.5 * shown_floor <= n < shown_floor - tol and n not in allowed:
+                    if not agrees and any(abs(n - b) < tol + 0.01 for b in buyer):
+                        continue
+                    return False
         return True
 
     # ------------------------------------------------------------------ public
     def reply(self, thread: list, ts: datetime | None = None) -> InboundMessage:
         st = self._state_from(thread)
         f = self._facts(st)
+        last_buyer = next((_text_of(m) for m in reversed(thread) if _role_of(m) == "buyer"), "")
+        self._buyer_nums = set(_price_numbers(last_buyer))
         self.last_outcome = st.outcome
         text = None if st.outcome == "walk" else self._llm_text(f, thread)  # a walk is the fixed short message
         self.last_source = "model"

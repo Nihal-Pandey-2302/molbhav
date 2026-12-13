@@ -70,3 +70,23 @@ def test_conflicting_model_wording_is_regenerated_then_templated(monkeypatch):
     monkeypatch.setattr(s2, "_llm_text", lambda f, thread: next(bad))
     m2 = s2.reply([{"role": "buyer", "text": "rate please"}])
     assert s2.last_source == "template" and s2.stats["terms_conflict"] == 1 and "GST included" not in m2.text
+
+
+# ---- FW31b: the buyer's own latest counter may be repeated, but never offered as the supplier's price
+def _valid(text, buyer_text, rate=57000, lang="en"):
+    s = Supplier(persona="firm", floor=54000, lang=lang, opening=57000)
+    s._buyer_nums = set(__import__("molbhav.sim.supplier", fromlist=["_price_numbers"])._price_numbers(buyer_text))
+    f = {"outcome": "counter", "rate": rate, "unit": "tonne"}
+    return s._valid(text, f)
+
+
+@pytest.mark.parametrize("text,ok", [
+    ("Sir 48,150 is too low for us. Best rate Rs 57,000 per tonne + GST.", True),
+    ("Aapka 48,150 bahut kam hai. Rate Rs 57,000 per tonne hai.", True),
+    ("Sir I can do 48,150. Rate Rs 57,000 per tonne.", False),
+    ("Okay sir, 48,150 agreed. Rate Rs 57,000 per tonne.", False),
+    ("Rate 57,000 per tonne. Offer 49,000 is also fine.", False),  # a number the buyer did not say
+    ("Sir 48,150 is too low. Rs 50,000 per tonne is my best, rate 57,000 per tonne.", False),
+])
+def test_buyer_counter_may_be_repeated_never_offered(text, ok):
+    assert _valid(text, "our offer is 48150 per tonne") is ok
