@@ -39,11 +39,13 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 self.end_headers()
                 self.wfile.write(CONSOLE.read_bytes())
             elif u.path == "/api/console/config":
-                self._json(console.config(repo_root / "world"))
+                self._json(console.config(console.world_dir(repo_root)))
             elif u.path == "/api/console/settings":
                 self._json(console.get_settings())
+            elif u.path == "/api/console/money":
+                self._json(console.money(console.world_dir(repo_root)))
             elif u.path == "/api/console/purchases":
-                self._json(console.purchases(repo_root / "world"))
+                self._json(console.purchases(console.world_dir(repo_root)))
             elif u.path == "/api/console/sie":
                 rdb = self._run_db(run)
                 self._json(console.sie_feed(run, None if console.live_db(run) else Path(rdb).resolve().parent))
@@ -113,7 +115,7 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
 
         def _console_post(self, path: str, body: dict):
             if path == "/api/console/parse":
-                cfg = console.config(repo_root / "world")
+                cfg = console.config(console.world_dir(repo_root))
                 return console.parse_request(body.get("text", ""), cfg["catalogue"], cfg["buyer"]["site_address"])
             if path == "/api/console/start":
                 return console.live_start(body)
@@ -122,13 +124,15 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
             if path == "/api/console/owner_action":
                 return console.owner_action(body["run"], body["kind"], body.get("supplier"), body.get("body") or {})
             if path == "/api/console/ask":
-                return console.ask(body.get("question", ""), repo_root / "world")
+                return console.ask(body.get("question", ""), console.world_dir(repo_root))
             if path == "/api/console/answer":
                 return {"ok": console.answer_question(body["run"], int(body["id"]), body["answer"])}
             if path == "/api/supplier/say":
                 return console.say_as_supplier(body["run"], body["supplier"], body["text"])
             if path == "/api/console/settings":
                 return console.put_settings(body)
+            if path == "/api/console/money":
+                return console.put_money(body, console.world_dir(repo_root))
             raise ValueError("unknown console call")
 
         def _upload(self, u, q) -> None:

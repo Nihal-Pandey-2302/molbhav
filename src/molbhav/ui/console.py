@@ -65,23 +65,33 @@ def sellers_by_sku(skus: list[str]) -> dict[str, list[str]]:
     return {k: list(sellers_of(k)) for k in skus}
 
 
-def demo_cast(world: Path = ROOT / "world") -> dict | None:
+def world_dir(repo: Path = ROOT) -> Path:
+    """The world the agent runs on: world/, or world/wide/ when MOLBHAV_WORLD=wide (as molbhav.world.loaders)."""
+    wide = repo / "world" / "wide"
+    return wide if os.environ.get("MOLBHAV_WORLD") == "wide" and wide.is_dir() else repo / "world"
+
+
+def demo_cast(world: Path | None = None) -> dict | None:
     """World's finals cast (five suppliers, one behaviour each) and the request that starts it, if present."""
-    c, r = _load(world / "cast" / "finals.json", None), _load(world / "cast" / "finals_request.json", None)
+    world = world_dir() if world is None else world
+    cast = world / "cast" if (world / "cast").is_dir() else world.parent / "cast"  # wide/ shares the base cast
+    c, r = _load(cast / "finals.json", None), _load(cast / "finals_request.json", None)
     if not c or not r:
         return None
     return {"name": c.get("cast"), "sku": c.get("sku"), "request": r,
             "members": {sid: m.get("shows", "") for sid, m in (c.get("members") or {}).items()}}
 
 
-def config(world: Path = ROOT / "world") -> dict:
+def config(world: Path | None = None) -> dict:
+    world = world_dir() if world is None else world
     buyer = _load(world / "buyer.json", {})
     cat = _load(world / "catalogue.json", [])
     cat = cat.get("items", cat) if isinstance(cat, dict) else cat
     sup = _load(world / "suppliers.json", [])
-    return {"buyer": {k: buyer.get(k) for k in ("name", "city", "site_address", "max_advance_pct",
-                                                "min_history_orders_for_large", "large_order_rupees")},
-            "limits": buyer.get("limits", []),
+    m = money(world)
+    return {"buyer": {k: buyer.get(k) for k in ("name", "city", "site_address")} | {r["key"]: r["value"]
+                                                                                  for r in m["rules"]},
+            "limits": [{"sku": i["sku"], "target": i["target"], "walk_away": i["walk_away"]} for i in m["items"]],
             "catalogue": [{"sku": i["sku"], "name": i["name"], "unit": i["unit"]} for i in cat],
             "suppliers": [{k: s.get(k) for k in ("supplier_id", "name", "lang", "city", "past_orders",
                                                  "on_time_rate")} for s in sup],
@@ -221,9 +231,98 @@ def put_settings(new: dict) -> dict:
     return cur
 
 
-def purchases(world: Path = ROOT / "world") -> dict:
+# ------------------------------------------------------------------ the owner's money limits
+# Buyer-wide rules, with the policy rule id each one feeds. Edits are kept beside settings.json and go into the
+# next request's `limits`; world/buyer.json is never written.
+OWNER_RULES = {
+    "max_advance_pct": ("max_advance", "Most advance you pay", "percent", 0, 100),
+    "large_order_rupees": ("min_history_large_order", "An order is large above", "rupees", 1, None),
+    "min_history_orders_for_large": ("min_history_large_order", "Past orders a supplier needs for a large order",
+                                     "orders", 0, 50),
+}
+FIXED_RULES = [  # rules the owner can't change here, shown so every limit that can stop a deal is on one screen
+    ("quote_expired", "A quote past the date the supplier gave is asked about again, never accepted."),
+    ("above_walk_away", "Nothing above the item's walk-away price is accepted."),
+    ("need_by", "A delivery date later than the request's need-by date holds the deal for you."),
+    ("too_good_to_be_true", "A stranger's price under 75% of your usual price is held for you to check."),
+]
+
+
+def money_path() -> Path:
+    return live_root() / "money_limits.json"
+
+
+def money(world: Path | None = None) -> dict:
+    """Per-item target and walk-away and the buyer-wide rules: world/buyer.json with the owner's edits on top."""
+    world = world_dir() if world is None else world
+    buyer = _load(world / "buyer.json", {})
+    cat = _load(world / "catalogue.json", [])
+    cat = {i["sku"]: i for i in (cat.get("items", cat) if isinstance(cat, dict) else cat)}
+    over = _load(money_path(), {})
+    items = []
+    for row in buyer.get("limits", []):
+        o = (over.get("items") or {}).get(row["sku"]) or {}
+        i = cat.get(row["sku"], {})
+        items.append({"sku": row["sku"], "name": i.get("name", row["sku"]), "unit": i.get("unit", ""),
+                      "target": o.get("target", row["target"]), "walk_away": o.get("walk_away", row["walk_away"]),
+                      "base": {"target": row["target"], "walk_away": row["walk_away"]}, "edited": bool(o)})
+    rules = [{"key": k, "rule": r, "label": lab, "kind": kind,
+              "value": (over.get("buyer") or {}).get(k, buyer.get(k)), "base": buyer.get(k),
+              "edited": k in (over.get("buyer") or {})} for k, (r, lab, kind, _lo, _hi) in OWNER_RULES.items()]
+    return {"items": items, "rules": rules, "fixed": [{"rule": r, "text": t} for r, t in FIXED_RULES]}
+
+
+def put_money(body: dict, world: Path | None = None) -> dict:
+    world = world_dir() if world is None else world
+    cur = money(world)
+    known = {i["sku"]: i for i in cur["items"]}
+    over = _load(money_path(), {})
+    items, rules = dict(over.get("items") or {}), dict(over.get("buyer") or {})
+    for sku, v in (body.get("items") or {}).items():
+        if sku not in known:
+            raise ValueError(f"unknown item {sku}")
+        if v is None:  # back to the owner's saved value
+            items.pop(sku, None)
+            continue
+        t, w = v.get("target"), v.get("walk_away")
+        for name, x in (("target", t), ("walk-away", w)):
+            if not isinstance(x, (int, float)) or isinstance(x, bool) or x <= 0:
+                raise ValueError(f"{known[sku]['name']}: {name} must be a positive number")
+        if w < t:
+            raise ValueError(f"{known[sku]['name']}: walk-away must be at or above the target")
+        base = known[sku]["base"]
+        if (t, w) == (base["target"], base["walk_away"]):
+            items.pop(sku, None)
+        else:
+            items[sku] = {"target": t, "walk_away": w}
+    for k, v in (body.get("buyer") or {}).items():
+        if k not in OWNER_RULES:
+            raise ValueError(f"unknown limit {k}")
+        _r, lab, _kind, lo, hi = OWNER_RULES[k]
+        if not isinstance(v, (int, float)) or isinstance(v, bool) or v < lo or (hi is not None and v > hi):
+            raise ValueError(f"{lab}: must be a number from {lo}" + (f" to {hi}" if hi is not None else " up"))
+        rules[k] = int(v) if k == "min_history_orders_for_large" else v
+    money_path().parent.mkdir(parents=True, exist_ok=True)
+    money_path().write_text(json.dumps({"items": items, "buyer": rules}, indent=2))
+    return money(world)
+
+
+def request_limits(request: dict, world: Path | None = None) -> dict:
+    """The `limits` a new request carries: the owner's edited money limits, under anything the request set itself."""
+    world = world_dir() if world is None else world
+    m = money(world)
+    sku = (request.get("item") or {}).get("sku")
+    lim = {r["key"]: r["value"] for r in m["rules"] if r["edited"]}
+    row = next((i for i in m["items"] if i["sku"] == sku), None)
+    if row and row["edited"]:
+        lim |= {"target": row["target"], "walk_away": row["walk_away"]}
+    return lim | {k: v for k, v in (request.get("limits") or {}).items() if v is not None}
+
+
+def purchases(world: Path | None = None) -> dict:
     """Past orders: the owner's earlier orders (world/history.json) plus every purchase order from a live
     session (the agent's owner history, FA7, when it exists). Figures are copied from the records."""
+    world = world_dir() if world is None else world
     names = {s["supplier_id"]: s["name"] for s in _load(world / "suppliers.json", [])}
     rows = [{"order_id": h["order_id"], "date": h["date"], "supplier_id": h["supplier_id"],
              "supplier": names.get(h["supplier_id"], h["supplier_id"]),
@@ -283,9 +382,10 @@ def config_catalogue(world: Path) -> list[dict]:
     return cat.get("items", cat) if isinstance(cat, dict) else cat
 
 
-def ask(question: str, world: Path = ROOT / "world", k: int = 5, index=None) -> dict:
+def ask(question: str, world: Path | None = None, k: int = 5, index=None) -> dict:
     """The owner asks about past purchases in plain words. The answer is the matching records themselves, found by
     sie's memory search (bge-m3 embeddings, then the reranker); every figure shown is copied from a record."""
+    world = world_dir() if world is None else world
     q = (question or "").strip()
     if not q:
         raise ValueError("ask a question first")
@@ -381,6 +481,8 @@ def _connect_live(run_id: str):
 def live_start(request: dict) -> dict:
     """Start one session. The agent's worker (`molbhav.agent.live.start`) when it exists, else the mock below,
     which writes exactly the FA2 table shapes."""
+    lim = request_limits(request)
+    request = {k: v for k, v in request.items() if k != "limits"} | ({"limits": lim} if lim else {})
     mod = _agent_live()
     if mod is not None:
         return {"run_id": mod.start(request, live_root()), "worker": "agent"}
@@ -490,8 +592,8 @@ def supplier_thread(run_id: str, supplier_id: str) -> dict:
                 for r in c.execute("select * from human_inbound where run_id=? and thread_id like ? and consumed=0",
                                    (run_id, f"%{supplier_id}"))]
         st = c.execute("select status from sessions where run_id=?", (run_id,)).fetchone()
-        names = {s["supplier_id"]: s["name"] for s in _load(ROOT / "world" / "suppliers.json", [])}
-        buyer = _load(ROOT / "world" / "buyer.json", {}).get("name")
+        names = {s["supplier_id"]: s["name"] for s in _load(world_dir() / "suppliers.json", [])}
+        buyer = _load(world_dir() / "buyer.json", {}).get("name")
         return {"supplier_id": supplier_id, "supplier": names.get(supplier_id, supplier_id), "buyer": buyer,
                 "messages": msgs + pend, "session": st["status"] if st else None}
     finally:

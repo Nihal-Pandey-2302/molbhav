@@ -69,6 +69,31 @@ def test_settings_validated_and_persisted(srv):
     assert _post(srv + "/api/console/settings", {"bogus": 1})["ok"] is False
 
 
+def test_money_limits_edit_validate_reset_and_reach_the_request(srv):
+    m = _get(srv + "/api/console/money")
+    row = next(i for i in m["items"] if i["sku"] == "TMT-12-FE500D")
+    assert not row["edited"] and {r["rule"] for r in m["rules"]} >= {"max_advance", "min_history_large_order"}
+    assert {f["rule"] for f in m["fixed"]} >= {"quote_expired", "above_walk_away"}
+    bad = _post(srv + "/api/console/money", {"items": {"TMT-12-FE500D": {"target": 70000, "walk_away": 60000}}})
+    assert bad["ok"] is False and "walk-away" in bad["error"]
+    assert _post(srv + "/api/console/money", {"buyer": {"max_advance_pct": 150}})["ok"] is False
+    assert _post(srv + "/api/console/money", {"items": {"NOPE": {"target": 1, "walk_away": 2}}})["ok"] is False
+    m = _post(srv + "/api/console/money", {"items": {"TMT-12-FE500D": {"target": 63000, "walk_away": 67000}},
+                                           "buyer": {"max_advance_pct": 20}})
+    row = next(i for i in m["items"] if i["sku"] == "TMT-12-FE500D")
+    assert row["edited"] and row["target"] == 63000
+    cfg = _get(srv + "/api/console/config")
+    assert cfg["buyer"]["max_advance_pct"] == 20
+    assert next(x for x in cfg["limits"] if x["sku"] == "TMT-12-FE500D")["walk_away"] == 67000
+    req = {"item": {"sku": "TMT-12-FE500D"}, "qty": 2, "unit": "tonne"}
+    assert console.request_limits(req) == {"max_advance_pct": 20, "target": 63000, "walk_away": 67000}
+    # what the owner types into the request itself wins over the saved limits; empty boxes don't
+    assert console.request_limits(req | {"limits": {"target": 62000, "walk_away": None}})["target"] == 62000
+    assert console.request_limits({"item": {"sku": "CEM-ACC-PPC"}}) == {"max_advance_pct": 20}
+    m = _post(srv + "/api/console/money", {"items": {"TMT-12-FE500D": None}})
+    assert not next(i for i in m["items"] if i["sku"] == "TMT-12-FE500D")["edited"]
+
+
 def test_purchases_from_world_history(srv):
     p = _get(srv + "/api/console/purchases")
     assert p["orders"] and p["total"] > 0 and p["suppliers"]
