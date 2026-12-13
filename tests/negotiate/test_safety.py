@@ -397,8 +397,10 @@ def test_accepting_after_an_unread_voice_reply_tells_the_owner():
     m3 = InboundMessage("m3", "r-s1", "s1", "t", "voice", text="garbled again", intent="other")
     st, d3, _o = step(st, Event("reply", m3, [_line(rate=None, rate_unit=None,
                                                     quote_line_id="q3")]), svc)
-    if d3.action == "accept_pending_approval":
-        assert "latest_voice_unread" in d3.rules and "owner must confirm" in d3.reason
+    assert d3.action != "accept_pending_approval"  # never a deal on an unread latest reply
+    if d3.action == "hold":
+        assert st.threads["r-s1"].status == "handed_to_owner"
+        assert "latest_voice_unread" in d3.rules or "unknown_field" in d3.rules
 
 
 # ---- post-freeze: a rate grounded only by an OCR confusable ("SS,400" for 55,400)
@@ -477,3 +479,15 @@ def test_an_unconfirmed_rate_is_never_accepted_even_if_asked_once_without_an_ans
     th = st.threads["r-s2"]
     st, d, outs = _accept(st, th, svc, "test")
     assert d.action == "hold" and "rate_unconfirmed" in d.rules and not st.done and not outs
+
+
+def test_no_deal_is_raised_while_the_latest_reply_is_unread():
+    from molbhav.negotiate.engine import _accept
+
+    st, svc = _setup()
+    st, _d, _ = _reply(st, svc, _line(rate=50000.0, quote_line_id="q1"))
+    th = st.threads["r-s1"]
+    th.unread_price = True
+    st, d, outs = _accept(st, th, svc, "within target")
+    assert d.action == "hold" and "latest_voice_unread" in d.rules and not outs
+    assert th.status == "handed_to_owner"

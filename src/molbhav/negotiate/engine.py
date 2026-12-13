@@ -779,6 +779,13 @@ def _accept(state, th, svc, why):
         return state, _record(state, th, Decision(
             th.thread_id, "hold", "the rate is unconfirmed (read from a photo or scan); the owner "
             "decides", ["rate_unconfirmed"], [th.quote.quote_line_id] if th.quote else [])), []
+    if th.unread_price:  # their latest voice/photo reply is unread: no deal is raised or kept on it
+        th.status = "handed_to_owner"
+        return state, _record(state, th, Decision(
+            th.thread_id, "hold", "their latest voice/photo reply could not be read, so the price on "
+            "record may be stale; the owner decides whether to ask again, drop them or keep the "
+            "last confirmed price", ["latest_voice_unread"],
+            [th.quote.quote_line_id] if th.quote else [])), []
     q, lim = th.quote, svc.world.limits(state.requirement.sku)
     r = rate_in_item_unit(q, item) if q else None
     if (q is None or q.sku != state.requirement.sku or th.landed is None or not th.landed.complete
@@ -802,10 +809,6 @@ def _accept(state, th, svc, why):
     rules = ["freight_at_actual_excluded"] if th.lower_bound else []
     if th.lower_bound:
         why += " (freight at actual is NOT included: the owner must confirm it)"
-    if th.unread_price:
-        rules.append("latest_voice_unread")
-        why += (" (their latest voice/photo reply could not be read: the price is the last one "
-                "confirmed in text; the owner must confirm it before approving)")
     d = Decision(th.thread_id, "accept_pending_approval", why, rules, [th.quote.quote_line_id])
     return state, _record(state, th, d), out
 

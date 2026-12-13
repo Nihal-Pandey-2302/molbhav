@@ -875,7 +875,7 @@ class LiveSession:
         item = self.plan.world.catalogue[self.state.requirement.sku]
         out = []
         for t in self.state.threads.values():
-            if (t.status != "deal_ready" or t.lower_bound or t.quote is None
+            if (t.status != "deal_ready" or t.lower_bound or t.quote is None or t.unread_price
                     or t.thread_id not in self.pending or self.thread_blocked(t.thread_id)):
                 continue
             lc = landed_cost(t.quote, self.plan.world.buyer, item, self.state.today)
