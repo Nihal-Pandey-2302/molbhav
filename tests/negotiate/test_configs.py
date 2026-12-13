@@ -143,3 +143,50 @@ def test_speculative_wording_is_fetched_ahead_and_refilled():
     d.draft("counter", "hinglish", {"item": "TMT 12", "offer_text": "Rs 61,000 per tonne", "offer_value": 61000,
                                     "offer_record": "limit:x", "attempt": 2})  # a redraft asks the model afresh
     assert len(calls) == 3
+
+
+def test_claim_check_and_guard_run_on_the_assembled_message_with_prefetched_wording():
+    """FA16: a prefetched greeting is part of the final text that is claim-checked and guarded."""
+    import time
+
+    from molbhav.contracts import InboundMessage, QuoteLine
+    from molbhav.negotiate.draft import HybridDrafter
+    from molbhav.negotiate.engine import Services, start, step
+    from molbhav.negotiate.state import Event, State
+    from molbhav.negotiate.stubs import stub_world
+
+    seen: list = []
+
+    class LLM:
+        greeting = "Namaste bhaiya,"
+
+        def wording(self, purpose, lang, facts):
+            return self.greeting, "Dhanyavaad."
+
+    def guard(text, lang):
+        seen.append(text)
+        return "stub", "pass", 0.0
+
+    world, req, _ = stub_world()
+    llm = LLM()
+    d = HybridDrafter(llm)
+    d.speculative = True
+    st = State("r", "s", "2026-12-02", req)
+    svc = Services(world, d, guard)
+    st, _, _ = start(st, svc)
+    d.prefetch("counter", "hinglish")
+    time.sleep(0.1)
+    m = InboundMessage("m1", "r-s1", "s1", "t", "text", raw_text="x", text="x", intent="quote")
+    ln = QuoteLine("q1", "s1", "tmt", sku="TMT-12-FE500D", qty=2, qty_unit="tonne", rate=64000.0,
+                   rate_unit="tonne", gst_included=False, freight="included")
+    st, dec, outs = step(st, Event("reply", m, [ln]), svc)
+    assert dec.action == "counter" and outs[0].claim_check_ok and outs[0].text.startswith("Namaste bhaiya,")
+    assert any("Namaste bhaiya," in t and "Rs" in t for t in seen)  # the guard saw greeting AND figures together
+    # a prefetched greeting that carries a figure is refused, never sent
+    llm.greeting = "Namaste, Rs 50000 final"
+    d.prefetch("counter", "hinglish")
+    time.sleep(0.1)
+    st2, _dec2, outs2 = step(st, Event("reply", InboundMessage("m2", "r-s1", "s1", "t", "text", raw_text="y", text="y", intent="quote"),
+                                      [QuoteLine("q2", "s1", "tmt", sku="TMT-12-FE500D", qty=2, qty_unit="tonne", rate=63000.0,
+                                                 rate_unit="tonne", gst_included=False, freight="included")]), svc)
+    assert not any("50000" in o.text for o in outs2) and st2.blocked
