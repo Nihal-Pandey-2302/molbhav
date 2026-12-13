@@ -291,6 +291,8 @@ class LiveSession:
             self.store.add_decision(d)
             body = asdict(d)
             th_b = self.state.threads.get(d.thread_id)
+            if th_b is not None and th_b.why and d.action in ("counter", "accept_pending_approval"):
+                body["why"] = th_b.why  # FA22: the record for the inspector
             if th_b is not None and th_b.band and "price_band" in d.rules:
                 body["band"] = {k: th_b.band[k] for k in ("kind", "lo", "hi", "median", "n", "basis", "evidence")}
             self.store.emit("decision", d.thread_id, m.supplier_id, "", body)

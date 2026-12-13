@@ -361,3 +361,18 @@ def test_the_candidate_ask_names_the_attribute_that_differs():
         {"sku": "A", "name": "TMT bar 12 mm Fe500D", "label": "12 mm"},
         {"sku": "B", "name": "TMT bar 16 mm Fe500D", "label": "16 mm"}]})
     assert "12 mm / 16 mm" in txt and [c.kind for c in claims] == ["catalogue_attr"] * 2
+
+
+def test_every_counter_and_accept_carries_a_why_record():
+    """FA22: inputs, rule and one line of arithmetic, computed in code."""
+    st, svc = _setup()
+    st, d, _ = reply(st, svc, line=ql(rate=70000.0))
+    th = st.threads["r-s1"]
+    assert d.action == "counter" and th.why and th.why["action"] == "counter"
+    w = th.why
+    assert w["target"] and w["walk_away"] and w["their_landed"] and w["our_landed"] < w["their_landed"]
+    assert w["rule"] and f"{w['their_landed']:,.2f}" in w["arithmetic"] and f"{w['our_landed']:,.2f}" in w["arithmetic"]
+    assert w["round"] == 1 and w["of"] >= 1
+    st, d2, _ = reply(st, svc, line=ql(rate=40000.0, n=2))
+    if d2.action == "accept_pending_approval":
+        assert th.why["action"] == "accept" and "target" in th.why["arithmetic"]

@@ -756,6 +756,33 @@ def _ask_written(state, th, svc, fields, rules, ql):
                 tuple(fields), written=True)
 
 
+def _why(state, th, svc, limits, action: str, rule: str, line: str, **extra) -> dict:
+    """FA22: why this number. The inputs (their quote and landed cost, target, walk-away, the best other offer with
+    its record, what this supplier conceded before), the rule that set it and one line of arithmetic, all from
+    code. Stored on the thread; the live session puts it on the decision event."""
+    best = _best_other(state, th, svc)
+    comp = None
+    if best is not None and best.quote is not None:
+        bl = best.landed.total if best.landed and best.landed.complete else _floor_estimate(state, best, svc)
+        if bl is not None:
+            comp = {"supplier_id": best.supplier_id, "quote_line_id": best.quote.quote_line_id,
+                    "landed": round(bl, 2), "complete": bool(best.landed and best.landed.complete),
+                    "rate_text": _fmt_rate(best.quote.rate, best.quote.rate_unit),
+                    "cited": best.quote.rate in th.cited}
+    prof = (getattr(svc, "memory", None) or {}).get(th.supplier_id)
+    past = None
+    if prof is not None:
+        from molbhav.agent.memory import reason_line
+
+        past = reason_line(prof)
+    why = {"action": action, "round": th.counters, "of": _max_counters(state), "target": limits.target,
+           "walk_away": limits.walk_away, "their_landed": round(th.landed.total, 2) if th.landed else None,
+           "their_rate": _fmt_rate(th.quote.rate, th.quote.rate_unit) if th.quote and th.quote.rate is not None else None,
+           "best_other": comp, "past_concession": past, "rule": rule, "arithmetic": line, **extra}
+    th.why = why
+    return why
+
+
 def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
     w = svc.world
     k = th.counters
@@ -800,6 +827,24 @@ def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
             th.cited.append(best.quote.rate)
             facts.update(competitor_text=_citable_quote(best), competitor_value=best.quote.rate,
                          competitor_record=best.quote.quote_line_id)
+    f = LADDER[min(k, len(LADDER) - 1)]
+    gap = limits.walk_away - limits.target
+    if memory_note and shift:
+        rule, calc = "supplier memory shift", (f"ladder step {k + 1} landed shifted {shift * 100:.1f}% lower, "
+                                               f"not under 90% of target {limits.target:,.0f}")
+    elif f < 0:
+        rule, calc = "opening below target", f"{limits.target:,.0f} x (1 - {abs(f) * 100:g}%) = {limits.target * (1 + f):,.2f}"
+    elif f == 0:
+        rule, calc = "target", f"landed {limits.target:,.2f} = the owner's target"
+    else:
+        rule, calc = "halfway to walk-away", (f"{limits.target:,.0f} + {f * 100:g}% x ({limits.walk_away:,.0f} - "
+                                               f"{limits.target:,.0f}) = {limits.target + gap * f:,.2f}")
+    if offer_landed != _ladder(limits, k) and not (memory_note and shift):
+        rule, calc = "open below their quote", f"4% under their landed {total:,.2f} = {offer_landed:,.2f}"
+    cap = f"; their rate {_fmt_rate(th.quote.rate, th.quote.rate_unit)} -> ours {_fmt_rate(rate, unit)} on their terms"
+    _why(state, th, svc, limits, "counter", rule,
+         f"landed {total:,.2f} (theirs) -> {offer_landed:,.2f} (ours): {calc}{cap}",
+         our_landed=offer_landed, our_rate=_fmt_rate(rate, unit))
     out = [_out(state, th, "counter", facts, svc)]
     d = Decision(th.thread_id, "counter",
                  f"their landed {total:,.2f} > target {limits.target:,.2f}; offer {k + 1} of "
@@ -941,6 +986,9 @@ def _accept(state, th, svc, why):
                      "on record", ["implausible_rate"], [q.quote_line_id] if q else [])
         return state, _record(state, th, d), []
     th.status = "deal_ready"
+    _why(state, th, svc, svc.world.limits(state.requirement.sku), "accept", why,
+         f"landed {th.landed.total:,.2f} vs target {lim.target:,.2f} / walk-away {lim.walk_away:,.2f}: {why}",
+         our_rate=_fmt_rate(q.rate, q.rate_unit))
     if not (state.settings or {}).get("defer_accept"):
         # (live sessions defer: the session picks the purchase order once every thread has had
         # its say, and keeps reading replies meanwhile)

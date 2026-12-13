@@ -63,6 +63,8 @@ def test_the_owner_approval_releases_the_accept(tmp_path):
     doc = json.loads((tmp_path / rid / "po-doc.json").read_text())  # FA19: the order document, from the ledger
     assert (tmp_path / rid / "po.html").exists() and doc["total"] > 0 and doc["total_words"].endswith("only")
     assert any(e["kind"] == "po_document" for e in ev)
+    why = [e["body"]["why"] for e in ev if e["kind"] == "decision" and e["body"].get("why")]  # FA22
+    assert why and all(w["arithmetic"] and w["rule"] for w in why)
     summ = [e for e in ev if e["kind"] == "session_summary"]  # FA20: five lines, owner's language
     assert summ and len(summ[-1]["body"]["lines"]) == 5
     assert json.loads((tmp_path / rid / "summary.json").read_text())["owner_summary"]["lines"] == summ[-1]["body"]["lines"]
