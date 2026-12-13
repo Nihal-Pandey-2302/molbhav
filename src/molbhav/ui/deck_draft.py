@@ -1,0 +1,218 @@
+"""FH19: the finals deck as a DRAFT with today's numbers, so the story can be rehearsed before freeze 2.
+
+Every number is read here from a result file (or, for the session figures, from a recorded rehearsal session's own
+files) and listed with that file on an appendix slide and in the speaker notes. A number whose file is missing stays
+an open slot, as in the freeze-2 deck. Output goes to a git-ignored folder: the draft is never published.
+
+    uv run python -m molbhav.ui.deck_draft [--out demo/out/deck-draft-<date>] [--session <live session folder>]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import shutil
+import sqlite3
+import statistics
+from datetime import date
+from pathlib import Path
+
+from molbhav.ui import deck_finals as D
+
+ROOT = D.ROOT
+R = ROOT / "bench" / "results"
+SESSION = ROOT / "demo" / "out" / "rehearsal-2026-12-13" / "run6" / "live-20261213-161832-712b"
+REVIEW = ROOT / "demo" / "out" / "ui-review" / "2026-12-13" / "fh14c"  # demo/review_states.py screenshots
+SHOTS = {"negotiation.png": REVIEW / "neg-approved-1920x1080.png", "request.png": REVIEW / "request-parsed-1920x1080.png",
+         "judge.png": REVIEW / "judge-pick-390x844.png"}
+
+
+def _rel(p: Path) -> str:
+    return p.relative_to(ROOT).as_posix() if p.is_relative_to(ROOT) else str(p)
+
+
+def _grab(path: Path, pattern: str) -> re.Match | None:
+    try:
+        return re.search(pattern, path.read_text(), re.M)
+    except OSError:
+        return None
+
+
+def numbers(session: Path = SESSION) -> tuple[dict, dict]:
+    """(values, sources): each value is display text, each source the file it was read from."""
+    n: dict = {}
+    src: dict = {}
+
+    def put(key, value, path):
+        if value is not None:
+            n[key], src[key] = value, _rel(path)
+
+    # eval FE10, held-back judge inputs: typed and voice sets together
+    a, b = R / "judge-typed-2026-12-14" / "SUMMARY.md", R / "judge-typed-voice-2026-12-14" / "SUMMARY.md"
+    ma, mb = _grab(a, r"^\| all_ok \| (\d+)/(\d+)"), _grab(b, r"^\| all_ok \| (\d+)/(\d+)")
+    if ma and mb:
+        n["judge_typed"] = f"{int(ma[1]) + int(mb[1])} of {int(ma[2]) + int(mb[2])}"
+        src["judge_typed"] = f"{_rel(a)} + {_rel(b)}"
+    # eval FE12, Purchases Ask
+    p = R / "ask-last-2026-12-14" / "SUMMARY.md"
+    m = _grab(p, r"^\| correct \| (\d+)/(\d+) \((\d+)%")
+    put("ask_acc", f"{m[1]} of {m[2]}" if m else None, p)
+    # eval, reply intent on the held-back set (Gemma on SIE Serverless, the live reader)
+    p = R / "intent-heldback-2026-12-13" / "SUMMARY.md"
+    m = _grab(p, r"^\| gemma_serverless \| (\d+)/(\d+) \((\d+)%")
+    put("intent_acc", f"{m[1]} of {m[2]}" if m else None, p)
+    # sie matching on the wide catalogue, development set: before and after
+    pb, pa = R / "wide-match-2026-12-13-before" / "results.json", R / "wide-match-2026-12-13-after3" / "results.json"
+    try:
+        sb, sa = json.loads(pb.read_text())["summary"], json.loads(pa.read_text())["summary"]
+        n["match_acc"] = f"{sb['top1']:.0%} → {sa['top1']:.0%} dev"
+        src["match_acc"] = f"{_rel(pb)} → {_rel(pa)}"
+    except (OSError, ValueError, KeyError):
+        pass
+    # agent FA9 fuzz, development evidence
+    p = R / "fa9-fuzz" / "SUMMARY.md"
+    rows = re.findall(r"^\| (\w+) \| (\d+) \| (\d+)/(\d+) \|$", p.read_text(), re.M) if p.exists() else []
+    if rows:
+        put("fuzz_clean", f"{sum(int(r[2]) for r in rows)} of {sum(int(r[3]) for r in rows)} dev", p)
+        inj = next((r for r in rows if r[0] == "injection"), None)
+        if inj:
+            put("injections_obeyed", str(int(inj[3]) - int(inj[2])), p)
+            put("injections_n", f"{inj[3]} dev", p)
+    # agent FA15 load
+    p = R / "fa15-load5" / "SUMMARY.md"
+    m = _grab(p, r"^\| sessions \| (\d+) \((\d+) finished")
+    put("load_sessions", f"{m[2]} of {m[1]}" if m else None, p)
+    m = _grab(p, r"^\| turn seconds p50 / p95 / max \| ([\d.]+) /")
+    put("load_turn_p50", m[1] if m else None, p)
+    # eval cascade (development inputs)
+    p = R / "cascade-eval-2026-12-13" / "SUMMARY.md"
+    m = _grab(p, r"handled by SIE alone: \d+ of \d+ \((\d+)%\)")
+    put("cascade_sie_share", f"{m[1]}%" if m else None, p)
+    m = _grab(p, r"\((\d+)% fewer\)")
+    put("cascade_token_cut", f"{m[1]}%" if m else None, p)
+    # the recorded session: its own SIE log, summary and settings
+    u = session / "sie_usage.jsonl"
+    if u.exists():
+        calls = [json.loads(x) for x in u.read_text().splitlines() if x.strip()]
+        put("sie_cost_usd", f"{sum(c.get('est_cost_usd') or 0 for c in calls):.3f}", u)
+    p = session / "summary.json"
+    try:
+        sm = json.loads(p.read_text())
+        put("turn_median_s", f"{sm['timings']['turn_s']['median']:.1f}", p)
+        put("turn_max_s", f"{sm['timings']['turn_s']['max']:.1f}", p)
+        put("session_s", f"{sm['wall_s']:.0f}", p)
+    except (OSError, ValueError, KeyError):
+        pass
+    p = session / "run.db"
+    if p.exists():
+        c = sqlite3.connect(p)
+        try:
+            st = json.loads(c.execute("select settings from sessions").fetchone()[0] or "{}")
+        finally:
+            c.close()
+        if st.get("max_messages_thread"):
+            put("msg_limits", (f"In the recorded session: at most {st['max_messages_thread']} messages to one supplier, "
+                               f"{st['max_messages_run']} in the negotiation, {st['max_rounds']} counter-offers each, "
+                               f"{st['run_s']} s in all."), p)
+    for k, v in D._guard().items():
+        n[k], src[k] = v, _rel(D.GUARD)
+    return n, src
+
+
+def notes(n: dict, src: dict) -> list[dict]:
+    """What to say (30-40 s) and what to click, per slide; figures are the slide's own, read above."""
+    def v(k, default="(open slot)"):
+        return str(n.get(k, default))
+
+    def files(*keys):
+        return sorted({src[k] for k in keys if k in src})
+
+    return [
+        {"say": "Molbhav buys for a small contractor. The owner says what they need; the agent asks suppliers, reads "
+                "whatever comes back, works out one comparable price in code, bargains inside the owner's limits, and "
+                "nothing is ordered until the owner approves.", "time": "20 s"},
+        {"say": "Today this is phone calls and WhatsApp chats. A quoted rate is not what you pay: GST, freight and "
+                "credit terms change it, and quotes move within weeks. We found no study of how small contractors buy, "
+                "and we say so.", "time": "30 s"},
+        {"say": "The owner types one sentence, in any language. Molbhav shows what it understood, so the owner can fix "
+                "it before anything goes out.", "click": "Switch to the console: New request, pick the Hinglish example, "
+                "Understand, then Ask 3 suppliers.", "time": "30 s"},
+        {"say": f"Offers rank by landed cost: GST, freight, loading and credit days, computed in Python with a formula "
+                f"you can open. In the recorded session the median reply took {v('turn_median_s')} s and the whole deal "
+                f"{v('session_s')} s.", "click": "Live demo: open the formula on the top offer; send the typed reply and "
+                "the rate-slip photo from the phone.", "sources": files("turn_median_s", "session_s"), "time": "live"},
+        {"say": "It never bluffs: every number it writes points at a record, or the message is blocked. Money is computed, "
+                "never generated. When something is unclear it asks the supplier instead of guessing.",
+         "click": "In the live run: open 'Why this price?' on our counter; show the claims on one of our messages.",
+         "time": "35 s"},
+        {"say": f"Models read, code decides, the owner approves. On a held-back set the guard blocked "
+                f"{v('guard_bad_blocked')} of {v('guard_bad_n')} bad messages and wrongly stopped {v('guard_good_blocked')} "
+                f"of {v('guard_good_n')} good ones; odd judge inputs were handled cleanly in {v('judge_typed')}.",
+         "sources": files("guard_bad_blocked", "judge_typed", "msg_limits"), "time": "35 s"},
+        {"say": f"Superlinked SIE does the reading and understanding. This table is the recorded session's own SIE log. "
+                f"SIE reads {v('cascade_sie_share')} of quotes alone, which cuts frontier tokens by "
+                f"{v('cascade_token_cut')}; the SIE Serverless cost of the whole negotiation was ${v('sie_cost_usd')}.",
+         "sources": files("cascade_sie_share", "sie_cost_usd"), "time": "35 s"},
+        {"say": f"Proof. Held-back sets are written only by our eval role: Ask got {v('ask_acc')} past-purchase questions "
+                f"right, reply intent {v('intent_acc')}. Development sets are marked dev: matching went "
+                f"{v('match_acc')}. {v('load_sessions')} negotiations ran at once. Hold-out negotiation figures arrive at "
+                f"freeze 2.", "sources": files("ask_acc", "intent_acc", "match_acc", "load_sessions", "judge_typed"),
+         "time": "40 s"},
+        {"say": "What it does not do yet: suppliers are simulated, mixed orders are negotiated item by item, it needs SIE "
+                "Serverless for speed on a laptop, and Marathi voice notes are not read reliably, so it asks for text.",
+         "time": "30 s"},
+        {"say": "Your turn: scan the code, pick a supplier, read your card, and try to beat it from your phone.",
+         "click": "Show the QR; keep the console on screen so judges see their messages arrive.", "time": "20 s"},
+        {"say": "Appendix: not presented. Every figure on the slides and the file it comes from.", "time": "0 s"},
+    ]
+
+
+def build(out: Path, session: Path = SESSION, pdf: bool = True) -> tuple[Path, list[str]]:
+    out.mkdir(parents=True, exist_ok=True)
+    if (out / "img").exists():
+        shutil.rmtree(out / "img")
+    shutil.copytree(D.OUT / "img", out / "img")
+    for name, shot in SHOTS.items():  # today's console where a fresh review screenshot exists
+        if shot.exists():  # a full-page shot is cut to one screen (the phone frame on slide 10 is one screen tall)
+            from PIL import Image
+
+            im = Image.open(shot)
+            w = im.width
+            im.crop((0, 0, w, min(im.height, round(w * (844 / 390 if w < 500 else 1080 / 1920))))).save(out / "img" / name)
+    n, src = numbers(session)
+    label = f"DRAFT · numbers of {date.today().strftime('%d %b')}"
+    nt = notes(n, src)
+    page, open_slots = D.render(n, usage=session / "sie_usage.jsonl", draft=label, notes=nt, sources=src)
+    index = out / "index.html"
+    index.write_text(page)
+    md = [f"# Finals deck, speaker notes ({label})", ""]
+    for i, x in enumerate(nt, 1):
+        md += [f"## Slide {i if i <= 10 else 'A'} ({x.get('time', '')})", "", x["say"], ""]
+        if x.get("click"):
+            md += [f"Click: {x['click']}", ""]
+        if x.get("sources"):
+            md += ["Numbers from: " + ", ".join(f"`{s}`" for s in x["sources"]), ""]
+    md += ["## Open slots (filled at freeze 2)", ""] + [f"- {k}: {D.SLOTS[k][0]} ({D.SLOTS[k][1]})" for k in open_slots]
+    (out / "notes.md").write_text("\n".join(md) + "\n")
+    (out / "numbers.json").write_text(json.dumps({"values": n, "sources": src, "open": open_slots}, indent=2,
+                                                 ensure_ascii=False))
+    if pdf:
+        D.print_pdf(index, out / "molbhav-deck-draft.pdf")
+    return index, open_slots
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--out", default=str(ROOT / "demo" / "out" / f"deck-draft-{date.today().isoformat()}"))
+    ap.add_argument("--session", default=str(SESSION))
+    ap.add_argument("--no-pdf", action="store_true")
+    a = ap.parse_args(argv)
+    index, open_slots = build(Path(a.out), Path(a.session), not a.no_pdf)
+    print(f"draft deck: {index}" + (f" and {Path(a.out) / 'molbhav-deck-draft.pdf'}" if not a.no_pdf else ""))
+    print("open slots:", ", ".join(open_slots) or "none")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

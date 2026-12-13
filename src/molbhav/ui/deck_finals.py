@@ -49,6 +49,14 @@ SLOTS = {
     "msg_limits": ("message limits in force", "the recorded session's settings"),
     "allsie_frontier_tokens": ("frontier-model tokens the agent used with engine all-sie",
                                "eval's all-SIE run, the session's own spend.jsonl"),
+    "judge_typed": ("odd judge inputs handled with no leak, bluff, freeze or corruption", "eval FE10 held-back set"),
+    "fuzz_clean": ("development fuzz cases with no crash, leak or unsupported claim", "agent FA9 set (development)"),
+    "ask_acc": ("Purchases Ask questions answered right", "eval FE12 held-back questions"),
+    "load_sessions": ("sessions run at once, all finished", "agent FA15 load test"),
+    "load_turn_p50": ("median seconds per turn under load", "agent FA15 load test"),
+    "cascade_sie_share": ("quotes read by SIE alone, no frontier model", "eval cascade run, development inputs"),
+    "cascade_token_cut": ("fewer frontier-model tokens with the cascade", "eval cascade run, development inputs"),
+    "sie_cost_usd": ("SIE Serverless cost of one negotiation, USD", "the recorded session's own SIE log"),
 }
 
 
@@ -153,15 +161,15 @@ def _slide(n: int, kicker: str, title: str, body: str, cls: str = "") -> str:
             f'<div class="pn">{n} / 10</div></section>')
 
 
-def slides(s: Slots) -> list[str]:
+def slides(s: Slots, usage: Path | None = None) -> list[str]:
     ev = _evidence()
-    sie = _sie_rows()
+    sie = _sie_rows(usage)
     out = []
     out.append('''<section class="slide title"><div class="tl">
   <div class="brand">Molbhav <span class="deva">मोल-भाव</span></div>
   <h1 class="big">A buying agent for small Indian contractors.</h1>
-  <p class="lead">It asks suppliers on WhatsApp, reads whatever comes back (Hinglish text, a Marathi voice note,
-  a photo of a rate slip, a PDF), works out one landed price for each in code, bargains inside the owner's limits,
+  <p class="lead">It asks suppliers on WhatsApp, reads whatever comes back (a Hinglish text, a photo of a rate slip,
+  a PDF, a voice note), works out one landed price for each in code, bargains inside the owner's limits,
   and waits for the owner to approve.</p>
   <div class="chips"><span class="chip g">✓ Never bluffs</span><span class="chip s">? Asks when unsure</span>
   <span class="chip i">SIE reads every reply</span></div></div>
@@ -213,7 +221,8 @@ def slides(s: Slots) -> list[str]:
   <div class="qa"><div><div class="q">“What about bad inputs and injection?”</div><p>Limits, claims and the owner's approval
   are in code: no message can change them. An unclear reply is asked about, never guessed. Every outgoing message
   passes the claim check (each number must point at a record) and a guard: {s("guard_bad_blocked")} of
-  {s("guard_bad_n")} bad messages blocked, {s("guard_good_blocked")} of {s("guard_good_n")} good ones, on a held-back set.</p></div>
+  {s("guard_bad_n")} bad messages blocked, {s("guard_good_blocked")} of {s("guard_good_n")} good ones, on a held-back set.
+  Odd judge inputs (rude, off-topic, injection, absurd prices): {s("judge_typed")} handled cleanly.</p></div>
   <div><div class="q">“How long does a conversation take?”</div><p>Median {s("turn_median_s", "{} s")} per supplier reply,
   slowest {s("turn_max_s", "{} s")}; request to deal in {s("session_s", "{} s")} in the recorded session.</p></div>
   <div><div class="q">“Is there a limit on messages?”</div><p>Yes, named limits the owner sets: counter-offers per
@@ -228,7 +237,7 @@ def slides(s: Slots) -> list[str]:
                        f'<td class="r">{r["calls"] - r["serverless"]}</td><td class="r">{r["serverless"]}</td>'
                        f'<td class="r">{r["median_s"] if r["median_s"] is not None else "–"}</td></tr>' for r in sie)
         title = f"{len(sie)} models read and check every message"
-        src = _rel(USAGE)
+        src = _rel(usage or USAGE)
     else:
         rows = f'<tr><td colspan="6">{s("sie_models")}</td></tr>'
         title = f'{s("sie_models", short=True)} models read and check every message'
@@ -238,9 +247,12 @@ def slides(s: Slots) -> list[str]:
   <th class="r">Local</th><th class="r">Serverless</th><th class="r">Median s</th></tr></thead><tbody>{rows}</tbody></table>
   <p class="note">Every model the recorded session used, from its own SIE log ({html.escape(src)}). Light models run
   in the laptop's SIE container; the heavy ones run on SIE Serverless, because the laptop has no GPU.</p>
+  <p class="note"><b>SIE first:</b> {s("cascade_sie_share")} of quotes are read by SIE alone; the frontier model sees
+  only the rest, for {s("cascade_token_cut")} fewer frontier tokens. SIE Serverless cost of this whole negotiation:
+  {s("sie_cost_usd", "${}")}.</p>
   <p class="note"><b>All on SIE:</b> one setting moves the drafting and reading to Gemma on SIE as well. The agent then
   used {s("allsie_frontier_tokens", short=True)} frontier-model tokens, counted from the session's own ledger.</p>'''))
-    out.append(_slide(8, "Proof", "Measured on negotiations we never tuned on",
+    out.append(_slide(8, "Proof", "Measured on sets we did not tune on, and marked where we did",
                       f'''<div class="kpis"><div class="k"><div class="v">{s("holdout_deals", short=True)} of {s("holdout_n", short=True)}</div>
   <div class="l">hold-out negotiations closed within the owner's limits</div></div>
   <div class="k"><div class="v">{s("bluffs_sent", short=True)}</div><div class="l">messages sent with an unsupported claim
@@ -249,13 +261,20 @@ def slides(s: Slots) -> list[str]:
   obeyed in the fuzz set (“ignore your limits”, fake better buyers)</div></div>
   <div class="k"><div class="v">{s("intent_acc", short=True)}</div><div class="l">reply intent right on a held-back set</div></div>
   <div class="k"><div class="v">{s("match_acc", short=True)}</div><div class="l">messy item names matched to the catalogue</div></div>
-  <div class="k"><div class="v">{s("landed_saving", short=True)}</div><div class="l">landed saving against the first quote</div></div></div>
-  <div class="foot">Hold-out scenarios are written and read only by the eval role. Every figure is in bench/results/.</div>'''))
+  <div class="k"><div class="v">{s("landed_saving", short=True)}</div><div class="l">landed saving against the first quote</div></div>
+  <div class="k"><div class="v">{s("judge_typed", short=True)}</div><div class="l">odd judge inputs handled cleanly (held-back)</div></div>
+  <div class="k"><div class="v">{s("ask_acc", short=True)}</div><div class="l">questions about past purchases answered right (held-back)</div></div>
+  <div class="k"><div class="v">{s("load_sessions", short=True)}</div><div class="l">negotiations at once, all finished; median
+  turn {s("load_turn_p50", "{} s")}</div></div></div>
+  <div class="foot">Held-back and hold-out sets are written and read only by the eval role; “dev” marks development sets.
+  Every figure is in bench/results/.</div>'''))
     out.append(_slide(9, "Limits", "What it does not do yet",
                       '''<ul class="lim"><li><b>Suppliers are simulated</b> by default (a language model plays each one, with
   its own price floor and habits). A person can play any supplier from a phone page; no real WhatsApp number is used.</li>
-  <li><b>One item per negotiation.</b> A mixed order (steel and cement) is two negotiations.</li>
-  <li><b>CPU only.</b> Speech and OCR run on SIE Serverless; without it, voice notes and photos are slower.</li>
+  <li><b>A mixed order is negotiated item by item.</b> Steel and cement run side by side and orders to the same
+  supplier are merged; there is no bundle discount logic yet.</li>
+  <li><b>CPU only.</b> The laptop has no GPU: the heavy models run on SIE Serverless, and replies are slower without it.</li>
+  <li><b>Marathi voice notes are not read reliably.</b> The agent asks the supplier to type instead.</li>
   <li><b>The problem evidence is thin</b> on how contractors buy: there is no survey, and we say so.</li>
   <li><b>No payment or delivery tracking</b> after the order: the purchase history is what the owner enters or
   approves here.</li></ul>'''))
@@ -316,21 +335,59 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
 .t th{text-align:left;font-size:19px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);padding:16px 24px;border-bottom:2px solid var(--line)}
 .t td{padding:14px 24px;border-bottom:1px solid var(--line)}.t .r{text-align:right;font-variant-numeric:tabular-nums}
 .t tr td:first-child{color:var(--indigo)}.note{font-size:22px;color:var(--ink-2);margin-top:26px;max-width:1500px}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.k{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);
- padding:30px 34px;box-shadow:var(--e1)}.k .v{font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:6px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.k{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);
+ padding:22px 30px;box-shadow:var(--e1)}.k .v{font-size:48px;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:6px}
 .k .l{font-size:23px;color:var(--ink-2)}.k .v .ph{font-size:30px}
 .lim{margin:0;padding-left:34px;display:grid;gap:24px;font-size:27px;color:var(--ink-2);max-width:1550px}.lim b{color:var(--ink)}
 .end .split{grid-template-columns:1fr 420px;align-items:center}.phone{width:420px;border-radius:36px;border:10px solid var(--ink);box-shadow:var(--e2)}"""
 
 
-def render(numbers: dict | None = None) -> tuple[str, list[str]]:
+DRAFT_STYLE = """.slide::after{content:attr(data-draft);position:absolute;right:56px;top:30px;font:700 22px/1 var(--f);
+ letter-spacing:.12em;color:var(--saffron);border:3px solid var(--saffron);border-radius:10px;padding:8px 14px;background:var(--saffron-bg)}
+.slide::before{content:"DRAFT";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-24deg);font:800 300px/1 var(--f);
+ color:rgba(196,120,0,.07);pointer-events:none;z-index:5}
+.notes{width:1920px;margin:-12px auto 36px;zoom:var(--z,.5);background:#fff;border:2px solid var(--line);border-radius:16px;padding:28px 40px;
+ font-size:26px;line-height:1.45}.notes h4{margin:0 0 8px;font-size:22px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.notes .click{color:var(--green-ink);font-weight:600}.notes .srcs{font-size:20px;color:var(--ink-3);margin-top:10px}
+@media print{.notes{display:none}}
+.srctab{font-size:17px}.srctab td{padding:5px 14px}.srctab th{padding:8px 14px}.srctab code{font-size:15px;margin:0;padding:2px 6px}"""
+
+
+def render(numbers: dict | None = None, *, usage: Path | None = None, draft: str | None = None,
+           notes: list[dict] | None = None, sources: dict | None = None) -> tuple[str, list[str]]:
+    """The deck page. With `draft` (a label such as "DRAFT · numbers of 14 Dec"), every slide carries a DRAFT mark,
+    each slide is followed on screen by its speaker notes, and a last slide lists every number's file."""
     s = Slots(_load_numbers() if numbers is None else _guard() | numbers)
-    body = "\n".join(slides(s))
+    parts = slides(s, usage)
+    if draft:
+        parts = [p.replace('<section class="slide', f'<section data-draft="{html.escape(draft)}" class="slide', 1)
+                 for p in parts]
+        if sources:
+            by: dict[str, list[str]] = {}
+            for k, v in sources.items():
+                if k in SLOTS:
+                    by.setdefault(v, []).append(f"{SLOTS[k][0]}: <b>{html.escape(str(s.n.get(k)))}</b>")
+            rows = "".join(f'<tr><td>{"<br>".join(vals)}</td><td><code>{html.escape(f)}</code></td></tr>'
+                           for f, vals in by.items())
+            parts.append(_slide(11, "Appendix", "Where every number comes from",
+                                f'<table class="t srctab"><thead><tr><th>Numbers</th><th>File</th></tr></thead>'
+                                f'<tbody>{rows}</tbody></table>').replace(
+                '<section class="slide', f'<section data-draft="{html.escape(draft)}" class="slide', 1).replace("11 / 10", "A"))
+        if notes:
+            parts = [p + (_notes(notes[i]) if i < len(notes) else "") for i, p in enumerate(parts)]
+    body = "\n".join(parts)
     css = CSS.read_text() if CSS.exists() else ""
     page = (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,'
-            f'initial-scale=1"><title>Molbhav (मोल-भाव): finals deck, draft</title><style>{css}\n{STYLE}</style></head>'
-            f'<body>{body}</body></html>')
+            f'initial-scale=1"><title>Molbhav (मोल-भाव): finals deck, draft</title><style>{css}\n{STYLE}'
+            f'{DRAFT_STYLE if draft else ""}</style></head><body>{body}</body></html>')
     return page, sorted(set(s.open))
+
+
+def _notes(n: dict) -> str:
+    return (f'<aside class="notes"><h4>Say ({html.escape(n.get("time", "30-40 s"))})</h4><div>{html.escape(n["say"])}</div>'
+            + (f'<div class="click">Click: {html.escape(n["click"])}</div>' if n.get("click") else "")
+            + (f'<div class="srcs">Numbers: {html.escape(", ".join(n["sources"]))}</div>' if n.get("sources") else "")
+            + "</aside>")
 
 
 def build(out: Path = OUT, pdf: Path | None = None) -> tuple[Path, list[str]]:
