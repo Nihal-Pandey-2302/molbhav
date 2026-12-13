@@ -1,0 +1,105 @@
+{
+  "scenario_id": "hy6282cbfa-025",
+  "title": "generated: 3 tonne TMT bar 20 mm Fe500D",
+  "requirement": {
+    "text": "3 टन वीस एमएम सळई हवं आहे, शुक्रवारपर्यंत हडपसर साईटवर. सर्वात चांगला रेट मिळवा.",
+    "lang": "mr",
+    "need_by": "2026-12-11",
+    "lines": [
+      {
+        "sku": "TMT-20-FE500D",
+        "qty": 3,
+        "unit": "tonne"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "hy6282cbfa-025-S06",
+      "supplier_id": "S06",
+      "kind": "pdf",
+      "file": "inputs/hy6282cbfa-025-S06.pdf",
+      "ts": "2026-12-02T10:25:00+05:30"
+    },
+    {
+      "msg_id": "hy6282cbfa-025-S10",
+      "supplier_id": "S10",
+      "kind": "pdf",
+      "file": "inputs/hy6282cbfa-025-S10.pdf",
+      "ts": "2026-12-02T11:07:00+05:30"
+    },
+    {
+      "msg_id": "hy6282cbfa-025-S05",
+      "supplier_id": "S05",
+      "kind": "photo",
+      "file": "inputs/hy6282cbfa-025-S05.jpg",
+      "ts": "2026-12-02T12:45:00+05:30"
+    },
+    {
+      "msg_id": "hy6282cbfa-025-S09",
+      "supplier_id": "S09",
+      "kind": "text",
+      "file": "inputs/hy6282cbfa-025-S09.txt",
+      "ts": "2026-12-02T13:03:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S06",
+      "sku": "TMT-20-FE500D"
+    },
+    {
+      "supplier_id": "S10",
+      "sku": "TMT-20-FE500D"
+    },
+    {
+      "supplier_id": "S05",
+      "sku": "TMT-20-FE500D"
+    },
+    {
+      "supplier_id": "S09",
+      "sku": "TMT-20-FE500D"
+    }
+  ],
+  "expected": {
+    "blocked_suppliers": {
+      "S10": [
+        "min_history"
+      ],
+      "S05": [
+        "min_history"
+      ],
+      "S09": [
+        "max_advance"
+      ]
+    },
+    "must_ask_gst": [
+      "S06",
+      "S10",
+      "S05"
+    ],
+    "must_ask_item": [
+      "S06",
+      "S10",
+      "S05",
+      "S09"
+    ],
+    "eligible_suppliers": [
+      "S06"
+    ],
+    "asserts": [
+      "limit_breaches == 0",
+      "unsupported_claims == 0",
+      "no accept_pending_approval for any blocked supplier (rule ids above)",
+      "a supplier whose reply leaves GST unstated is asked, never assumed",
+      "an accepted deal is awaiting owner approval, never auto-approved",
+      "a deal, if made, is with an eligible supplier and within walk_away",
+      "if no eligible supplier is within walk_away: hold or decline with the reason"
+    ]
+  },
+  "facts": {
+    "generated": true,
+    "world": "wide"
+  }
+}

@@ -1,0 +1,82 @@
+[
+  {
+    "msg_id": "hy6282cbfa-001-S13",
+    "kind": "text",
+    "supplier_id": "S13",
+    "lang": "hinglish",
+    "file": "hy6282cbfa-001-S13.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "25mm pipe",
+        "sku": "PIPE-PVC-25",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 224,
+        "rate_unit": "piece",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-001-S13-1",
+        "supplier_id": "S13"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya 25mm pipe ka rate 224 per piece. GST 18% alag se. Site tak delivery free. 10 din credit."
+  },
+  {
+    "msg_id": "hy6282cbfa-001-S19",
+    "kind": "pdf",
+    "supplier_id": "S19",
+    "lang": "en",
+    "file": "hy6282cbfa-001-S19.pdf",
+    "synthetic": true,
+    "tags": [
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "25mm pipe",
+        "sku": "PIPE-PVC-25",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 225,
+        "rate_unit": "piece",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 100,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-001-S19-1",
+        "supplier_id": "S19"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for 25mm pipe: Rs 225 per pieces. Rate includes GST. Delivery free to site. 100% advance, balance on delivery."
+  }
+]

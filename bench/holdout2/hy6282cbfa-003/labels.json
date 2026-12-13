@@ -1,0 +1,87 @@
+[
+  {
+    "msg_id": "hy6282cbfa-003-S11",
+    "kind": "text",
+    "supplier_id": "S11",
+    "lang": "mr",
+    "file": "hy6282cbfa-003-S11.txt",
+    "synthetic": true,
+    "tags": [
+      "gst_not_stated",
+      "freight_not_included",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "ईंट",
+        "sku": "BRICK-RED-9X4X3",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 9.75,
+        "rate_unit": "piece",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 7,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-003-S11-1",
+        "supplier_id": "S11"
+      }
+    ],
+    "must_ask": [
+      "gst_included"
+    ],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्कार साहेब. ईंट चा रेट 9.75 रुपये प्रति नग. भाडं वेगळं, जसं लागेल तसं. 7 दिवस उधार."
+  },
+  {
+    "msg_id": "hy6282cbfa-003-S04",
+    "kind": "text",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "hy6282cbfa-003-S04.txt",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "मातीची वीट",
+        "sku": "BRICK-RED-9X4X3",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 9.75,
+        "rate_unit": "piece",
+        "gst_included": true,
+        "gst_rate": 0.05,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-003-S04-1",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्ते सर। मातीची वीट का भाव 9.75 रुपये प्रति नग। जीएसटी सहित। भाड़ा अलग से, जो लगेगा।"
+  }
+]

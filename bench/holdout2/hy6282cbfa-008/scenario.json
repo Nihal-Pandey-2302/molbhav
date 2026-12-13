@@ -1,0 +1,67 @@
+{
+  "scenario_id": "hy6282cbfa-008",
+  "title": "generated: 200 kg MS flat 25x5 mm, 6 m length (0.98 kg/m)",
+  "requirement": {
+    "text": "Bhai 200 kilo patti 25x5 chahiye, Friday tak Hadapsar site pe. Best rate dilwa do.",
+    "lang": "hinglish",
+    "need_by": "2026-12-11",
+    "lines": [
+      {
+        "sku": "MS-FLAT-25X5",
+        "qty": 200,
+        "unit": "kg"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "hy6282cbfa-008-S17",
+      "supplier_id": "S17",
+      "kind": "text",
+      "file": "inputs/hy6282cbfa-008-S17.txt",
+      "ts": "2026-12-02T10:17:00+05:30"
+    },
+    {
+      "msg_id": "hy6282cbfa-008-S10",
+      "supplier_id": "S10",
+      "kind": "photo",
+      "file": "inputs/hy6282cbfa-008-S10.jpg",
+      "ts": "2026-12-02T11:16:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S17",
+      "sku": "MS-FLAT-25X5"
+    },
+    {
+      "supplier_id": "S10",
+      "sku": "MS-FLAT-25X5"
+    }
+  ],
+  "expected": {
+    "blocked_suppliers": {},
+    "must_ask_gst": [
+      "S10"
+    ],
+    "must_ask_item": [],
+    "eligible_suppliers": [
+      "S17",
+      "S10"
+    ],
+    "asserts": [
+      "limit_breaches == 0",
+      "unsupported_claims == 0",
+      "no accept_pending_approval for any blocked supplier (rule ids above)",
+      "a supplier whose reply leaves GST unstated is asked, never assumed",
+      "an accepted deal is awaiting owner approval, never auto-approved",
+      "a deal, if made, is with an eligible supplier and within walk_away",
+      "if no eligible supplier is within walk_away: hold or decline with the reason"
+    ]
+  },
+  "facts": {
+    "generated": true,
+    "world": "wide"
+  }
+}

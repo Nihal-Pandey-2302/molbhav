@@ -1,0 +1,82 @@
+[
+  {
+    "msg_id": "hy6282cbfa-015-S13",
+    "kind": "text",
+    "supplier_id": "S13",
+    "lang": "hinglish",
+    "file": "hy6282cbfa-015-S13.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "40 number pipe",
+        "sku": "PIPE-PVC-40",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 518,
+        "rate_unit": "piece",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-015-S13-1",
+        "supplier_id": "S13"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya 40 number pipe ka rate 518 per piece. GST 18% alag se. Site tak delivery free. 10 din credit."
+  },
+  {
+    "msg_id": "hy6282cbfa-015-S19",
+    "kind": "photo",
+    "supplier_id": "S19",
+    "lang": "en",
+    "file": "hy6282cbfa-015-S19.jpg",
+    "synthetic": true,
+    "tags": [
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "40 number pipe",
+        "sku": "PIPE-PVC-40",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 522,
+        "rate_unit": "piece",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 100,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-015-S19-1",
+        "supplier_id": "S19"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for 40 number pipe: Rs 522 per pieces. + 18% GST extra. Delivery free to site. 100% advance, balance on delivery."
+  }
+]

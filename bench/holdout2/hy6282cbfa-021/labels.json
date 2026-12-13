@@ -1,0 +1,87 @@
+[
+  {
+    "msg_id": "hy6282cbfa-021-S10",
+    "kind": "pdf",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "hy6282cbfa-021-S10.pdf",
+    "synthetic": true,
+    "tags": [
+      "gst_not_stated",
+      "freight_not_included",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "channel 100x50",
+        "sku": "MS-CHANNEL-100X50",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 65.25,
+        "rate_unit": "kg",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "buyer_pickup",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-021-S10-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [
+      "gst_included"
+    ],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for channel 100x50: Rs 65.25 per kg. Ex-godown, buyer arranges vehicle. 10 days credit."
+  },
+  {
+    "msg_id": "hy6282cbfa-021-S17",
+    "kind": "text",
+    "supplier_id": "S17",
+    "lang": "mr",
+    "file": "hy6282cbfa-021-S17.txt",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "एमएस चॅनल 100x50",
+        "sku": "MS-CHANNEL-100X50",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 63.75,
+        "rate_unit": "kg",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 7,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-021-S17-1",
+        "supplier_id": "S17"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्कार साहेब. एमएस चॅनल 100x50 चा रेट 63.75 रुपये प्रति किलो. जीएसटी धरून. भाडं वेगळं, जसं लागेल तसं. 7 दिवस उधार."
+  }
+]

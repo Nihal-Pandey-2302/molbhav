@@ -1,0 +1,28 @@
+{
+  "scenario_id": "hy6282cbfa-009",
+  "owner_unit": "piece",
+  "target": 1900,
+  "walk_away": 2035,
+  "suppliers": {
+    "S19": {
+      "persona": "manipulative",
+      "floor_landed_per_owner_unit": 1905.7,
+      "first_quote_value_rupees": 35900
+    },
+    "S16": {
+      "persona": "slow",
+      "floor_landed_per_owner_unit": 1905.7,
+      "first_quote_value_rupees": 34900
+    },
+    "S10": {
+      "persona": "pushy",
+      "floor_landed_per_owner_unit": 1905.7,
+      "first_quote_value_rupees": 41371
+    }
+  },
+  "feasible_eligible": [
+    "S19",
+    "S16",
+    "S10"
+  ]
+}

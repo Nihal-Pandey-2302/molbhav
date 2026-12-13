@@ -1,0 +1,123 @@
+[
+  {
+    "msg_id": "hy6282cbfa-017-S02",
+    "kind": "photo",
+    "supplier_id": "S02",
+    "lang": "mr",
+    "file": "hy6282cbfa-017-S02.jpg",
+    "synthetic": true,
+    "tags": [
+      "rate_per_kg_for_tonne_item",
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "बत्तीस एमएम सरिया",
+        "sku": "TMT-32-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 59.6,
+        "rate_unit": "kg",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 7,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-017-S02-1",
+        "supplier_id": "S02"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्कार साहेब. बत्तीस एमएम सरिया चा रेट 59.60 रुपये प्रति किलो. जीएसटी 18% वेगळा. साईटवर पोहोच फ्री. 7 दिवस उधार."
+  },
+  {
+    "msg_id": "hy6282cbfa-017-S01",
+    "kind": "text",
+    "supplier_id": "S01",
+    "lang": "hinglish",
+    "file": "hy6282cbfa-017-S01.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "32 mm TMT Fe500D",
+        "sku": "TMT-32-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 60300,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-017-S01-1",
+        "supplier_id": "S01"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya 32 mm TMT Fe500D ka rate 60,300 per ton. GST 18% alag se. Site tak delivery free. 15 din credit."
+  },
+  {
+    "msg_id": "hy6282cbfa-017-S10",
+    "kind": "pdf",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "hy6282cbfa-017-S10.pdf",
+    "synthetic": true,
+    "tags": [
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "32 no rod",
+        "sku": "TMT-32-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 59500,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-017-S10-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for 32 no rod: Rs 59,500 per tonnes. + 18% GST extra. Delivery free to site. 10 days credit."
+  }
+]

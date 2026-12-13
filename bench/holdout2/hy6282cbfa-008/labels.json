@@ -1,0 +1,87 @@
+[
+  {
+    "msg_id": "hy6282cbfa-008-S17",
+    "kind": "text",
+    "supplier_id": "S17",
+    "lang": "mr",
+    "file": "hy6282cbfa-008-S17.txt",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "पट्टी 25x5",
+        "sku": "MS-FLAT-25X5",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 62.5,
+        "rate_unit": "kg",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 7,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-008-S17-1",
+        "supplier_id": "S17"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्कार साहेब. पट्टी 25x5 चा रेट ६२.५० रुपये प्रति किलो. जीएसटी 18% वेगळा. भाडं वेगळं, जसं लागेल तसं. 7 दिवस उधार."
+  },
+  {
+    "msg_id": "hy6282cbfa-008-S10",
+    "kind": "photo",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "hy6282cbfa-008-S10.jpg",
+    "synthetic": true,
+    "tags": [
+      "gst_not_stated",
+      "freight_not_included",
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "patti 25x5",
+        "sku": "MS-FLAT-25X5",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 63.25,
+        "rate_unit": "kg",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-008-S10-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [
+      "gst_included"
+    ],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for patti 25x5: Rs 63.25 per kg. Freight extra at actual. 10 days credit."
+  }
+]

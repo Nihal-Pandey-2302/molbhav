@@ -1,0 +1,84 @@
+[
+  {
+    "msg_id": "hy6282cbfa-011-S08",
+    "kind": "text",
+    "supplier_id": "S08",
+    "lang": "hinglish",
+    "file": "hy6282cbfa-011-S08.txt",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "6013 rod",
+        "sku": "WELDROD-6013-3_15",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 155,
+        "rate_unit": "kg",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-011-S08-1",
+        "supplier_id": "S08"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya 6013 rod ka rate 155 per kilo. GST included hai. Bhada alag, jitna lagega."
+  },
+  {
+    "msg_id": "hy6282cbfa-011-S15",
+    "kind": "pdf",
+    "supplier_id": "S15",
+    "lang": "hinglish",
+    "file": "hy6282cbfa-011-S15.pdf",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "welding rod 3.15mm",
+        "sku": "WELDROD-6013-3_15",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 160,
+        "rate_unit": "kg",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-011-S15-1",
+        "supplier_id": "S15"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya welding rod 3.15mm ka rate 160 per kilo. GST 18% alag se. Bhada alag, jitna lagega. 25% advance, baaki delivery pe."
+  }
+]

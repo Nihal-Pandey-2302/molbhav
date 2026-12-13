@@ -1,0 +1,133 @@
+[
+  {
+    "msg_id": "hy6282cbfa-000-S03",
+    "kind": "voice",
+    "supplier_id": "S03",
+    "lang": "mr",
+    "file": "hy6282cbfa-000-S03.ogg",
+    "synthetic": true,
+    "tags": [
+      "voice"
+    ],
+    "lines": [
+      {
+        "raw_item": "अल्ट्राटेक सिमेंट",
+        "sku": "CEM-ULTRATECH-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 377,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-000-S03-1",
+        "supplier_id": "S03"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्कार साहेब. अल्ट्राटेक सिमेंट चा रेट तीनशे सत्याहत्तर रुपये प्रति बॅग. जीएसटी धरून. साईटवर पोहोच फ्री. पंचवीस प्रतिशत अॅडव्हान्स, बाकी डिलिव्हरीला.",
+    "tts": {
+      "engine": "piper",
+      "model": "mr_IN-google-medium",
+      "speaker_id": 5,
+      "licence": "CC BY-SA 4.0 (OpenSLR 64)"
+    }
+  },
+  {
+    "msg_id": "hy6282cbfa-000-S10",
+    "kind": "text",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "hy6282cbfa-000-S10.txt",
+    "synthetic": true,
+    "tags": [
+      "gst_not_stated",
+      "freight_not_included",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "ultratech ppc bag",
+        "sku": "CEM-ULTRATECH-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 389,
+        "rate_unit": "bag",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "buyer_pickup",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 50,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-000-S10-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [
+      "gst_included"
+    ],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for ultratech ppc bag: Rs 389 per bags. Ex-godown, buyer arranges vehicle. 50% advance, balance on delivery."
+  },
+  {
+    "msg_id": "hy6282cbfa-000-S04",
+    "kind": "text",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "hy6282cbfa-000-S04.txt",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "अल्ट्राटेक पीपीसी",
+        "sku": "CEM-ULTRATECH-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 385,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 50,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-000-S04-1",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्ते सर। अल्ट्राटेक पीपीसी का भाव 385 रुपये प्रति बैग। जीएसटी सहित। भाड़ा अलग से, जो लगेगा। 50% एडवांस, बाकी डिलीवरी पर।"
+  }
+]

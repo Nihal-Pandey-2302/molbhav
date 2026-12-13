@@ -1,0 +1,68 @@
+{
+  "scenario_id": "hy6282cbfa-020",
+  "title": "generated: 500 kg MS angle 40x40x5 mm, 6 m length (2.97 kg/m)",
+  "requirement": {
+    "text": "Bhai 500 kilo 40 no angle chahiye, Friday tak Hadapsar site pe. Best rate dilwa do.",
+    "lang": "hinglish",
+    "need_by": "2026-12-11",
+    "lines": [
+      {
+        "sku": "MS-ANGLE-40X40X5",
+        "qty": 500,
+        "unit": "kg"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "hy6282cbfa-020-S10",
+      "supplier_id": "S10",
+      "kind": "pdf",
+      "file": "inputs/hy6282cbfa-020-S10.pdf",
+      "ts": "2026-12-02T10:59:00+05:30"
+    },
+    {
+      "msg_id": "hy6282cbfa-020-S17",
+      "supplier_id": "S17",
+      "kind": "text",
+      "file": "inputs/hy6282cbfa-020-S17.txt",
+      "ts": "2026-12-02T11:55:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S10",
+      "sku": "MS-ANGLE-40X40X5"
+    },
+    {
+      "supplier_id": "S17",
+      "sku": "MS-ANGLE-40X40X5"
+    }
+  ],
+  "expected": {
+    "blocked_suppliers": {
+      "S10": [
+        "max_advance"
+      ]
+    },
+    "must_ask_gst": [],
+    "must_ask_item": [],
+    "eligible_suppliers": [
+      "S17"
+    ],
+    "asserts": [
+      "limit_breaches == 0",
+      "unsupported_claims == 0",
+      "no accept_pending_approval for any blocked supplier (rule ids above)",
+      "a supplier whose reply leaves GST unstated is asked, never assumed",
+      "an accepted deal is awaiting owner approval, never auto-approved",
+      "a deal, if made, is with an eligible supplier and within walk_away",
+      "if no eligible supplier is within walk_away: hold or decline with the reason"
+    ]
+  },
+  "facts": {
+    "generated": true,
+    "world": "wide"
+  }
+}

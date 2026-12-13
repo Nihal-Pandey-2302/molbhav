@@ -1,0 +1,87 @@
+[
+  {
+    "msg_id": "hy6282cbfa-016-S05",
+    "kind": "text",
+    "supplier_id": "S05",
+    "lang": "hinglish",
+    "file": "hy6282cbfa-016-S05.txt",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "filling soil",
+        "sku": "FILL-MURUM",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 700,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.05,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-016-S05-1",
+        "supplier_id": "S05"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya filling soil ka rate 700 per ton. GST included hai. Bhada alag, jitna lagega."
+  },
+  {
+    "msg_id": "hy6282cbfa-016-S18",
+    "kind": "pdf",
+    "supplier_id": "S18",
+    "lang": "hi",
+    "file": "hy6282cbfa-016-S18.pdf",
+    "synthetic": true,
+    "tags": [
+      "gst_not_stated",
+      "freight_not_included",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "लाल मुरूम",
+        "sku": "FILL-MURUM",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 700,
+        "rate_unit": "tonne",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-016-S18-1",
+        "supplier_id": "S18"
+      }
+    ],
+    "must_ask": [
+      "gst_included"
+    ],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्ते सर। लाल मुरूम का भाव 700 रुपये प्रति टन। भाड़ा अलग से, जो लगेगा।"
+  }
+]

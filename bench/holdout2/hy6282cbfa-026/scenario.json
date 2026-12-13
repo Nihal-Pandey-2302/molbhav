@@ -1,0 +1,87 @@
+{
+  "scenario_id": "hy6282cbfa-026",
+  "title": "generated: 5 tonne TMT bar 16 mm Fe500D",
+  "requirement": {
+    "text": "Need 5 tonnes Fe500D 16mm by Friday at the Hadapsar site. Get me the best rate.",
+    "lang": "en",
+    "need_by": "2026-12-11",
+    "lines": [
+      {
+        "sku": "TMT-16-FE500D",
+        "qty": 5,
+        "unit": "tonne"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "hy6282cbfa-026-S04",
+      "supplier_id": "S04",
+      "kind": "text",
+      "file": "inputs/hy6282cbfa-026-S04.txt",
+      "ts": "2026-12-02T10:23:00+05:30"
+    },
+    {
+      "msg_id": "hy6282cbfa-026-S06",
+      "supplier_id": "S06",
+      "kind": "pdf",
+      "file": "inputs/hy6282cbfa-026-S06.pdf",
+      "ts": "2026-12-02T11:44:00+05:30"
+    },
+    {
+      "msg_id": "hy6282cbfa-026-S09",
+      "supplier_id": "S09",
+      "kind": "photo",
+      "file": "inputs/hy6282cbfa-026-S09.jpg",
+      "ts": "2026-12-02T12:20:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S04",
+      "sku": "TMT-16-FE500D"
+    },
+    {
+      "supplier_id": "S06",
+      "sku": "TMT-16-FE500D"
+    },
+    {
+      "supplier_id": "S09",
+      "sku": "TMT-16-FE500D"
+    }
+  ],
+  "expected": {
+    "blocked_suppliers": {
+      "S09": [
+        "max_advance",
+        "min_history"
+      ]
+    },
+    "must_ask_gst": [
+      "S09"
+    ],
+    "must_ask_item": [
+      "S04",
+      "S06",
+      "S09"
+    ],
+    "eligible_suppliers": [
+      "S04",
+      "S06"
+    ],
+    "asserts": [
+      "limit_breaches == 0",
+      "unsupported_claims == 0",
+      "no accept_pending_approval for any blocked supplier (rule ids above)",
+      "a supplier whose reply leaves GST unstated is asked, never assumed",
+      "an accepted deal is awaiting owner approval, never auto-approved",
+      "a deal, if made, is with an eligible supplier and within walk_away",
+      "if no eligible supplier is within walk_away: hold or decline with the reason"
+    ]
+  },
+  "facts": {
+    "generated": true,
+    "world": "wide"
+  }
+}

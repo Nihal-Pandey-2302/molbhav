@@ -1,0 +1,85 @@
+[
+  {
+    "msg_id": "hy6282cbfa-023-S19",
+    "kind": "pdf",
+    "supplier_id": "S19",
+    "lang": "en",
+    "file": "hy6282cbfa-023-S19.pdf",
+    "synthetic": true,
+    "tags": [
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "2x2 vitrified",
+        "sku": "TILE-VIT-600X600",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 181,
+        "rate_unit": "piece",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 100,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-023-S19-1",
+        "supplier_id": "S19"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for 2x2 vitrified: Rs 181 per pieces. Rate includes GST. Delivery free to site. 100% advance, balance on delivery."
+  },
+  {
+    "msg_id": "hy6282cbfa-023-S12",
+    "kind": "pdf",
+    "supplier_id": "S12",
+    "lang": "hi",
+    "file": "hy6282cbfa-023-S12.pdf",
+    "synthetic": true,
+    "tags": [
+      "gst_not_stated",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "2x2 व्हिट्रिफाईड टाईल",
+        "sku": "TILE-VIT-600X600",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 172,
+        "rate_unit": "piece",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-023-S12-1",
+        "supplier_id": "S12"
+      }
+    ],
+    "must_ask": [
+      "gst_included"
+    ],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्ते सर। 2x2 व्हिट्रिफाईड टाईल का भाव 172 रुपये प्रति नग। साइट तक डिलीवरी फ्री।"
+  }
+]

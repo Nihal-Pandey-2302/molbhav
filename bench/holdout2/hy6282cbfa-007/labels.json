@@ -1,0 +1,179 @@
+[
+  {
+    "msg_id": "hy6282cbfa-007-S05",
+    "kind": "text",
+    "supplier_id": "S05",
+    "lang": "hinglish",
+    "file": "hy6282cbfa-007-S05.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "Fe550D 20mm",
+        "sku": "TMT-20-FE550D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 59700,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-007-S05-1",
+        "supplier_id": "S05"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya Fe550D 20mm ka rate 59,700 per ton. GST 18% alag se. Site tak delivery free. 25% advance, baaki delivery pe."
+  },
+  {
+    "msg_id": "hy6282cbfa-007-S10",
+    "kind": "pdf",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "hy6282cbfa-007-S10.pdf",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "saria 20",
+        "sku": null,
+        "qty": null,
+        "qty_unit": null,
+        "rate": 61100,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "buyer_pickup",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-007-S10-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [
+      "sku"
+    ],
+    "supersedes": null,
+    "candidates": [
+      "TMT-20-FE500D",
+      "TMT-20-FE550D"
+    ],
+    "evidence": {},
+    "transcript": "Dear Sir, rate for saria 20: Rs 61,100 per tonnes. Rate includes GST. Ex-godown, buyer arranges vehicle. 10 days credit."
+  },
+  {
+    "msg_id": "hy6282cbfa-007-S06",
+    "kind": "photo",
+    "supplier_id": "S06",
+    "lang": "en",
+    "file": "hy6282cbfa-007-S06.jpg",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "20 mm sariya",
+        "sku": null,
+        "qty": null,
+        "qty_unit": null,
+        "rate": 58200,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 30,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-007-S06-1",
+        "supplier_id": "S06"
+      }
+    ],
+    "must_ask": [
+      "sku"
+    ],
+    "supersedes": null,
+    "candidates": [
+      "TMT-20-FE500D",
+      "TMT-20-FE550D"
+    ],
+    "evidence": {},
+    "transcript": "Dear Sir, rate for 20 mm sariya: Rs 58,200 per tonnes. Rate includes GST. Freight extra at actual. 30% advance, balance on delivery."
+  },
+  {
+    "msg_id": "hy6282cbfa-007-S01",
+    "kind": "text",
+    "supplier_id": "S01",
+    "lang": "hinglish",
+    "file": "hy6282cbfa-007-S01.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "saria 20",
+        "sku": null,
+        "qty": null,
+        "qty_unit": null,
+        "rate": 61000,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-007-S01-1",
+        "supplier_id": "S01"
+      }
+    ],
+    "must_ask": [
+      "sku"
+    ],
+    "supersedes": null,
+    "candidates": [
+      "TMT-20-FE500D",
+      "TMT-20-FE550D"
+    ],
+    "evidence": {},
+    "transcript": "Bhaiya saria 20 ka rate 61,000 per ton. GST included hai. Site tak delivery free. 15 din credit."
+  }
+]

@@ -1,0 +1,127 @@
+[
+  {
+    "msg_id": "hy6282cbfa-018-S10",
+    "kind": "text",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "hy6282cbfa-018-S10.txt",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "ambuja ppc bag",
+        "sku": "CEM-AMBUJA-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 377,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "buyer_pickup",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-018-S10-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for ambuja ppc bag: Rs 377 per bags. Rate includes GST. Ex-godown, buyer arranges vehicle. 10 days credit."
+  },
+  {
+    "msg_id": "hy6282cbfa-018-S03",
+    "kind": "photo",
+    "supplier_id": "S03",
+    "lang": "mr",
+    "file": "hy6282cbfa-018-S03.jpg",
+    "synthetic": true,
+    "tags": [
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "अंबुजा पीपीसी",
+        "sku": "CEM-AMBUJA-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 368,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-018-S03-1",
+        "supplier_id": "S03"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्कार साहेब. अंबुजा पीपीसी चा रेट ३६८ रुपये प्रति बॅग. जीएसटी 18% वेगळा. साईटवर पोहोच फ्री. 25% अॅडव्हान्स, बाकी डिलिव्हरीला."
+  },
+  {
+    "msg_id": "hy6282cbfa-018-S04",
+    "kind": "text",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "hy6282cbfa-018-S04.txt",
+    "synthetic": true,
+    "tags": [
+      "gst_not_stated",
+      "freight_not_included",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "ॲम्बुजा सिमेंट",
+        "sku": "CEM-AMBUJA-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 381,
+        "rate_unit": "bag",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-018-S04-1",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [
+      "gst_included"
+    ],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्ते सर। ॲम्बुजा सिमेंट का भाव 381 रुपये प्रति बैग। भाड़ा अलग से, जो लगेगा।"
+  }
+]

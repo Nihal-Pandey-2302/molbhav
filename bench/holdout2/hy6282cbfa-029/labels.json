@@ -1,0 +1,126 @@
+[
+  {
+    "msg_id": "hy6282cbfa-029-S03",
+    "kind": "photo",
+    "supplier_id": "S03",
+    "lang": "mr",
+    "file": "hy6282cbfa-029-S03.jpg",
+    "synthetic": true,
+    "tags": [
+      "gst_not_stated",
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "डालमिया पीपीसी",
+        "sku": "CEM-DALMIA-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 353,
+        "rate_unit": "bag",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-029-S03-1",
+        "supplier_id": "S03"
+      }
+    ],
+    "must_ask": [
+      "gst_included"
+    ],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्कार साहेब. डालमिया पीपीसी चा रेट 353 रुपये प्रति बॅग. साईटवर पोहोच फ्री. 25% अॅडव्हान्स, बाकी डिलिव्हरीला."
+  },
+  {
+    "msg_id": "hy6282cbfa-029-S04",
+    "kind": "text",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "hy6282cbfa-029-S04.txt",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "डालमिया पीपीसी",
+        "sku": "CEM-DALMIA-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 368,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-029-S04-1",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्ते सर। डालमिया पीपीसी का भाव 368 रुपये प्रति बैग। जीएसटी 18% अलग। भाड़ा अलग से, जो लगेगा।"
+  },
+  {
+    "msg_id": "hy6282cbfa-029-S10",
+    "kind": "pdf",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "hy6282cbfa-029-S10.pdf",
+    "synthetic": true,
+    "tags": [
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "dalmia ppc bag",
+        "sku": "CEM-DALMIA-PPC",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 371,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-029-S10-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for dalmia ppc bag: Rs 371 per bags. + 18% GST extra. Delivery free to site. 10 days credit."
+  }
+]

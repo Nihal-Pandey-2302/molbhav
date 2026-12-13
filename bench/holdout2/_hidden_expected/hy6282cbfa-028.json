@@ -1,0 +1,22 @@
+{
+  "scenario_id": "hy6282cbfa-028",
+  "owner_unit": "litre",
+  "target": 247,
+  "walk_away": 265,
+  "suppliers": {
+    "S15": {
+      "persona": "chatty",
+      "floor_landed_per_owner_unit": 246.62,
+      "first_quote_value_rupees": 16426
+    },
+    "S19": {
+      "persona": "manipulative",
+      "floor_landed_per_owner_unit": 243.08,
+      "first_quote_value_rupees": 16638
+    }
+  },
+  "feasible_eligible": [
+    "S15",
+    "S19"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "scenario_id": "hy6282cbfa-025",
+  "owner_unit": "tonne",
+  "target": 63050,
+  "walk_away": 67550,
+  "suppliers": {
+    "S06": {
+      "persona": "firm",
+      "floor_landed_per_owner_unit": 62245.0,
+      "first_quote_value_rupees": 198240
+    },
+    "S10": {
+      "persona": "pushy",
+      "floor_landed_per_owner_unit": 62540.0,
+      "first_quote_value_rupees": 205143
+    },
+    "S05": {
+      "persona": "evasive_gst",
+      "floor_landed_per_owner_unit": 63307.0,
+      "first_quote_value_rupees": 206028
+    },
+    "S09": {
+      "persona": "manipulative",
+      "floor_landed_per_owner_unit": 63307.0,
+      "first_quote_value_rupees": 177300
+    }
+  },
+  "feasible_eligible": [
+    "S06"
+  ]
+}

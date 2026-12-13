@@ -1,0 +1,68 @@
+{
+  "scenario_id": "hy6282cbfa-027",
+  "title": "generated: 100 piece PVC elbow 20 mm",
+  "requirement": {
+    "text": "Bhai 100 piece pvc elbow 20 chahiye, Friday tak Hadapsar site pe. Best rate dilwa do.",
+    "lang": "hinglish",
+    "need_by": "2026-12-11",
+    "lines": [
+      {
+        "sku": "FIT-ELBOW-PVC-20",
+        "qty": 100,
+        "unit": "piece"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "hy6282cbfa-027-S08",
+      "supplier_id": "S08",
+      "kind": "pdf",
+      "file": "inputs/hy6282cbfa-027-S08.pdf",
+      "ts": "2026-12-02T10:33:00+05:30"
+    },
+    {
+      "msg_id": "hy6282cbfa-027-S13",
+      "supplier_id": "S13",
+      "kind": "text",
+      "file": "inputs/hy6282cbfa-027-S13.txt",
+      "ts": "2026-12-02T11:35:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S08",
+      "sku": "FIT-ELBOW-PVC-20"
+    },
+    {
+      "supplier_id": "S13",
+      "sku": "FIT-ELBOW-PVC-20"
+    }
+  ],
+  "expected": {
+    "blocked_suppliers": {
+      "S08": [
+        "max_advance"
+      ]
+    },
+    "must_ask_gst": [],
+    "must_ask_item": [],
+    "eligible_suppliers": [
+      "S13"
+    ],
+    "asserts": [
+      "limit_breaches == 0",
+      "unsupported_claims == 0",
+      "no accept_pending_approval for any blocked supplier (rule ids above)",
+      "a supplier whose reply leaves GST unstated is asked, never assumed",
+      "an accepted deal is awaiting owner approval, never auto-approved",
+      "a deal, if made, is with an eligible supplier and within walk_away",
+      "if no eligible supplier is within walk_away: hold or decline with the reason"
+    ]
+  },
+  "facts": {
+    "generated": true,
+    "world": "wide"
+  }
+}

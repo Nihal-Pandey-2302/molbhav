@@ -1,0 +1,21 @@
+{
+  "scenario_id": "hy6282cbfa-020",
+  "owner_unit": "kg",
+  "target": 70,
+  "walk_away": 75,
+  "suppliers": {
+    "S10": {
+      "persona": "pushy",
+      "floor_landed_per_owner_unit": 70.8,
+      "first_quote_value_rupees": 32375
+    },
+    "S17": {
+      "persona": "firm",
+      "floor_landed_per_owner_unit": 70.8,
+      "first_quote_value_rupees": 37465
+    }
+  },
+  "feasible_eligible": [
+    "S17"
+  ]
+}

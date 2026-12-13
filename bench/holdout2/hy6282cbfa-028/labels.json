@@ -1,0 +1,85 @@
+[
+  {
+    "msg_id": "hy6282cbfa-028-S15",
+    "kind": "text",
+    "supplier_id": "S15",
+    "lang": "hinglish",
+    "file": "hy6282cbfa-028-S15.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "outside wall paint",
+        "sku": "PAINT-EMULSION-EXT",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 232,
+        "rate_unit": "litre",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-028-S15-1",
+        "supplier_id": "S15"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya outside wall paint ka rate 232 per litre. GST 18% alag se. Site tak delivery free. 15 din credit."
+  },
+  {
+    "msg_id": "hy6282cbfa-028-S19",
+    "kind": "pdf",
+    "supplier_id": "S19",
+    "lang": "en",
+    "file": "hy6282cbfa-028-S19.pdf",
+    "synthetic": true,
+    "tags": [
+      "gst_not_stated",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "apex emulsion",
+        "sku": "PAINT-EMULSION-EXT",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 235,
+        "rate_unit": "litre",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-028-S19-1",
+        "supplier_id": "S19"
+      }
+    ],
+    "must_ask": [
+      "gst_included"
+    ],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for apex emulsion: Rs 235 per litres. Delivery free to site. 25% advance, balance on delivery."
+  }
+]

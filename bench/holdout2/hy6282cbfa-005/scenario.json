@@ -1,0 +1,65 @@
+{
+  "scenario_id": "hy6282cbfa-005",
+  "title": "generated: 100 piece PVC pressure pipe 32 mm, 3 m length",
+  "requirement": {
+    "text": "100 नग बत्तीस एमएम पीवीसी पाइप हवं आहे, शुक्रवारपर्यंत हडपसर साईटवर. सर्वात चांगला रेट मिळवा.",
+    "lang": "mr",
+    "need_by": "2026-12-11",
+    "lines": [
+      {
+        "sku": "PIPE-PVC-32",
+        "qty": 100,
+        "unit": "piece"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "hy6282cbfa-005-S19",
+      "supplier_id": "S19",
+      "kind": "pdf",
+      "file": "inputs/hy6282cbfa-005-S19.pdf",
+      "ts": "2026-12-02T10:43:00+05:30"
+    },
+    {
+      "msg_id": "hy6282cbfa-005-S13",
+      "supplier_id": "S13",
+      "kind": "pdf",
+      "file": "inputs/hy6282cbfa-005-S13.pdf",
+      "ts": "2026-12-02T11:12:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S19",
+      "sku": "PIPE-PVC-32"
+    },
+    {
+      "supplier_id": "S13",
+      "sku": "PIPE-PVC-32"
+    }
+  ],
+  "expected": {
+    "blocked_suppliers": {},
+    "must_ask_gst": [],
+    "must_ask_item": [],
+    "eligible_suppliers": [
+      "S19",
+      "S13"
+    ],
+    "asserts": [
+      "limit_breaches == 0",
+      "unsupported_claims == 0",
+      "no accept_pending_approval for any blocked supplier (rule ids above)",
+      "a supplier whose reply leaves GST unstated is asked, never assumed",
+      "an accepted deal is awaiting owner approval, never auto-approved",
+      "a deal, if made, is with an eligible supplier and within walk_away",
+      "if no eligible supplier is within walk_away: hold or decline with the reason"
+    ]
+  },
+  "facts": {
+    "generated": true,
+    "world": "wide"
+  }
+}

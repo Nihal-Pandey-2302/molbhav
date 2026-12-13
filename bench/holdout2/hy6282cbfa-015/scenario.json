@@ -1,0 +1,68 @@
+{
+  "scenario_id": "hy6282cbfa-015",
+  "title": "generated: 20 piece PVC pressure pipe 40 mm, 3 m length",
+  "requirement": {
+    "text": "Bhai 20 piece pipe 40 mm chahiye, Friday tak Hadapsar site pe. Best rate dilwa do.",
+    "lang": "hinglish",
+    "need_by": "2026-12-11",
+    "lines": [
+      {
+        "sku": "PIPE-PVC-40",
+        "qty": 20,
+        "unit": "piece"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "hy6282cbfa-015-S13",
+      "supplier_id": "S13",
+      "kind": "text",
+      "file": "inputs/hy6282cbfa-015-S13.txt",
+      "ts": "2026-12-02T10:55:00+05:30"
+    },
+    {
+      "msg_id": "hy6282cbfa-015-S19",
+      "supplier_id": "S19",
+      "kind": "photo",
+      "file": "inputs/hy6282cbfa-015-S19.jpg",
+      "ts": "2026-12-02T11:19:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S13",
+      "sku": "PIPE-PVC-40"
+    },
+    {
+      "supplier_id": "S19",
+      "sku": "PIPE-PVC-40"
+    }
+  ],
+  "expected": {
+    "blocked_suppliers": {
+      "S19": [
+        "max_advance"
+      ]
+    },
+    "must_ask_gst": [],
+    "must_ask_item": [],
+    "eligible_suppliers": [
+      "S13"
+    ],
+    "asserts": [
+      "limit_breaches == 0",
+      "unsupported_claims == 0",
+      "no accept_pending_approval for any blocked supplier (rule ids above)",
+      "a supplier whose reply leaves GST unstated is asked, never assumed",
+      "an accepted deal is awaiting owner approval, never auto-approved",
+      "a deal, if made, is with an eligible supplier and within walk_away",
+      "if no eligible supplier is within walk_away: hold or decline with the reason"
+    ]
+  },
+  "facts": {
+    "generated": true,
+    "world": "wide"
+  }
+}

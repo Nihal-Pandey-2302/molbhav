@@ -1,0 +1,169 @@
+[
+  {
+    "msg_id": "hy6282cbfa-024-S09",
+    "kind": "pdf",
+    "supplier_id": "S09",
+    "lang": "hi",
+    "file": "hy6282cbfa-024-S09.pdf",
+    "synthetic": true,
+    "tags": [
+      "rate_per_kg_for_tonne_item",
+      "freight_not_included",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "दस एमएम सरिया",
+        "sku": "TMT-10-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 62.0,
+        "rate_unit": "kg",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "extra_fixed",
+        "freight_amount": 800,
+        "freight_basis": "per_tonne",
+        "loading_amount": null,
+        "advance_pct": 100,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-024-S09-1",
+        "supplier_id": "S09"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्ते सर। दस एमएम सरिया का भाव 62 रुपये प्रति किलो। जीएसटी सहित। भाड़ा 800 रुपये टन अलग। 100% एडवांस, बाकी डिलीवरी पर।"
+  },
+  {
+    "msg_id": "hy6282cbfa-024-S10",
+    "kind": "pdf",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "hy6282cbfa-024-S10.pdf",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "10 mm sariya",
+        "sku": "TMT-10-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 61200,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "buyer_pickup",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-024-S10-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for 10 mm sariya: Rs 61,200 per tonnes. + 18% GST extra. Ex-godown, buyer arranges vehicle. 10 days credit."
+  },
+  {
+    "msg_id": "hy6282cbfa-024-S06",
+    "kind": "pdf",
+    "supplier_id": "S06",
+    "lang": "en",
+    "file": "hy6282cbfa-024-S06.pdf",
+    "synthetic": true,
+    "tags": [
+      "gst_not_stated",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "saria 10",
+        "sku": "TMT-10-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 59000,
+        "rate_unit": "tonne",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 7,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-024-S06-1",
+        "supplier_id": "S06"
+      }
+    ],
+    "must_ask": [
+      "gst_included"
+    ],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for saria 10: Rs 59,000 per tonnes. Delivery free to site. 7 days credit."
+  },
+  {
+    "msg_id": "hy6282cbfa-024-S01",
+    "kind": "text",
+    "supplier_id": "S01",
+    "lang": "hinglish",
+    "file": "hy6282cbfa-024-S01.txt",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "10mm bar",
+        "sku": "TMT-10-FE500D",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 61200,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-024-S01-1",
+        "supplier_id": "S01"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya 10mm bar ka rate 61,200 per ton. GST 18% alag se. Bhada alag, jitna lagega. 15 din credit."
+  }
+]

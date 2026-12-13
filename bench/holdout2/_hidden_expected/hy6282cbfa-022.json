@@ -1,0 +1,27 @@
+{
+  "scenario_id": "hy6282cbfa-022",
+  "owner_unit": "bag",
+  "target": 351,
+  "walk_away": 376,
+  "suppliers": {
+    "S04": {
+      "persona": "pushy",
+      "floor_landed_per_owner_unit": 350.46,
+      "first_quote_value_rupees": 114696
+    },
+    "S12": {
+      "persona": "firm",
+      "floor_landed_per_owner_unit": 346.92,
+      "first_quote_value_rupees": 111864
+    },
+    "S19": {
+      "persona": "manipulative",
+      "floor_landed_per_owner_unit": 349.28,
+      "first_quote_value_rupees": 115404
+    }
+  },
+  "feasible_eligible": [
+    "S04",
+    "S12"
+  ]
+}

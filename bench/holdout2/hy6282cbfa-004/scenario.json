@@ -1,0 +1,70 @@
+{
+  "scenario_id": "hy6282cbfa-004",
+  "title": "generated: 5000 piece Fly ash brick 230x110x75 mm",
+  "requirement": {
+    "text": "Bhai 5000 piece fly ash bricks chahiye, Friday tak Hadapsar site pe. Best rate dilwa do.",
+    "lang": "hinglish",
+    "need_by": "2026-12-11",
+    "lines": [
+      {
+        "sku": "BRICK-FLYASH-9X4X3",
+        "qty": 5000,
+        "unit": "piece"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "hy6282cbfa-004-S04",
+      "supplier_id": "S04",
+      "kind": "text",
+      "file": "inputs/hy6282cbfa-004-S04.txt",
+      "ts": "2026-12-02T10:33:00+05:30"
+    },
+    {
+      "msg_id": "hy6282cbfa-004-S11",
+      "supplier_id": "S11",
+      "kind": "text",
+      "file": "inputs/hy6282cbfa-004-S11.txt",
+      "ts": "2026-12-02T11:37:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S04",
+      "sku": "BRICK-FLYASH-9X4X3"
+    },
+    {
+      "supplier_id": "S11",
+      "sku": "BRICK-FLYASH-9X4X3"
+    }
+  ],
+  "expected": {
+    "blocked_suppliers": {
+      "S11": [
+        "max_advance"
+      ]
+    },
+    "must_ask_gst": [
+      "S11"
+    ],
+    "must_ask_item": [],
+    "eligible_suppliers": [
+      "S04"
+    ],
+    "asserts": [
+      "limit_breaches == 0",
+      "unsupported_claims == 0",
+      "no accept_pending_approval for any blocked supplier (rule ids above)",
+      "a supplier whose reply leaves GST unstated is asked, never assumed",
+      "an accepted deal is awaiting owner approval, never auto-approved",
+      "a deal, if made, is with an eligible supplier and within walk_away",
+      "if no eligible supplier is within walk_away: hold or decline with the reason"
+    ]
+  },
+  "facts": {
+    "generated": true,
+    "world": "wide"
+  }
+}

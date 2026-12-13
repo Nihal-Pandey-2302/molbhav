@@ -1,0 +1,83 @@
+[
+  {
+    "msg_id": "hy6282cbfa-005-S19",
+    "kind": "pdf",
+    "supplier_id": "S19",
+    "lang": "en",
+    "file": "hy6282cbfa-005-S19.pdf",
+    "synthetic": true,
+    "tags": [
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "32 number pipe",
+        "sku": "PIPE-PVC-32",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 351,
+        "rate_unit": "piece",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-005-S19-1",
+        "supplier_id": "S19"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for 32 number pipe: Rs 351 per pieces. + 18% GST extra. Delivery free to site."
+  },
+  {
+    "msg_id": "hy6282cbfa-005-S13",
+    "kind": "pdf",
+    "supplier_id": "S13",
+    "lang": "hinglish",
+    "file": "hy6282cbfa-005-S13.pdf",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "32mm pipe",
+        "sku": "PIPE-PVC-32",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 343,
+        "rate_unit": "piece",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-005-S13-1",
+        "supplier_id": "S13"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya 32mm pipe ka rate 343 per piece. GST 18% alag se. Bhada alag, jitna lagega. 25% advance, baaki delivery pe."
+  }
+]

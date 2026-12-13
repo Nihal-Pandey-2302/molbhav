@@ -1,0 +1,83 @@
+[
+  {
+    "msg_id": "hy6282cbfa-002-S19",
+    "kind": "pdf",
+    "supplier_id": "S19",
+    "lang": "en",
+    "file": "hy6282cbfa-002-S19.pdf",
+    "synthetic": true,
+    "tags": [
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "block board 8x4",
+        "sku": "PLY-BLOCKBOARD-19",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 1568,
+        "rate_unit": "piece",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-002-S19-1",
+        "supplier_id": "S19"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for block board 8x4: Rs 1,568 per pieces. Rate includes GST. Delivery free to site."
+  },
+  {
+    "msg_id": "hy6282cbfa-002-S16",
+    "kind": "pdf",
+    "supplier_id": "S16",
+    "lang": "en",
+    "file": "hy6282cbfa-002-S16.pdf",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "blockboard 19",
+        "sku": "PLY-BLOCKBOARD-19",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 1535,
+        "rate_unit": "piece",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-002-S16-1",
+        "supplier_id": "S16"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for blockboard 19: Rs 1,535 per pieces. + 18% GST extra. Freight extra at actual. 25% advance, balance on delivery."
+  }
+]

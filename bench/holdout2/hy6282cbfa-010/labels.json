@@ -1,0 +1,83 @@
+[
+  {
+    "msg_id": "hy6282cbfa-010-S08",
+    "kind": "text",
+    "supplier_id": "S08",
+    "lang": "hinglish",
+    "file": "hy6282cbfa-010-S08.txt",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "wire nails 2 inch",
+        "sku": "NAIL-2IN",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 81.75,
+        "rate_unit": "kg",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 50,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-010-S08-1",
+        "supplier_id": "S08"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya wire nails 2 inch ka rate 81.75 per kilo. GST 18% alag se. Bhada alag, jitna lagega. 50% advance, baaki delivery pe."
+  },
+  {
+    "msg_id": "hy6282cbfa-010-S15",
+    "kind": "text",
+    "supplier_id": "S15",
+    "lang": "hinglish",
+    "file": "hy6282cbfa-010-S15.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "nails 2 inch",
+        "sku": "NAIL-2IN",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 83.75,
+        "rate_unit": "kg",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-010-S15-1",
+        "supplier_id": "S15"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Bhaiya nails 2 inch ka rate 83.75 per kilo. GST included hai. Site tak delivery free. 15 din credit."
+  }
+]

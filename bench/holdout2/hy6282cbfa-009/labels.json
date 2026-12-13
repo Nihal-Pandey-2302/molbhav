@@ -1,0 +1,128 @@
+[
+  {
+    "msg_id": "hy6282cbfa-009-S19",
+    "kind": "pdf",
+    "supplier_id": "S19",
+    "lang": "en",
+    "file": "hy6282cbfa-009-S19.pdf",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "commercial ply 19",
+        "sku": "PLY-COMM-19",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 1795,
+        "rate_unit": "piece",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-009-S19-1",
+        "supplier_id": "S19"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for commercial ply 19: Rs 1,795 per pieces. Rate includes GST. Freight extra at actual. 25% advance, balance on delivery."
+  },
+  {
+    "msg_id": "hy6282cbfa-009-S16",
+    "kind": "pdf",
+    "supplier_id": "S16",
+    "lang": "en",
+    "file": "hy6282cbfa-009-S16.pdf",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "commercial ply 19",
+        "sku": "PLY-COMM-19",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 1745,
+        "rate_unit": "piece",
+        "gst_included": true,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-009-S16-1",
+        "supplier_id": "S16"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for commercial ply 19: Rs 1,745 per pieces. Rate includes GST. Freight extra at actual. 25% advance, balance on delivery."
+  },
+  {
+    "msg_id": "hy6282cbfa-009-S10",
+    "kind": "photo",
+    "supplier_id": "S10",
+    "lang": "en",
+    "file": "hy6282cbfa-009-S10.jpg",
+    "synthetic": true,
+    "tags": [
+      "gst_not_stated",
+      "freight_not_included",
+      "photo"
+    ],
+    "lines": [
+      {
+        "raw_item": "19 mm ply",
+        "sku": "PLY-COMM-19",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 1753,
+        "rate_unit": "piece",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "buyer_pickup",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-009-S10-1",
+        "supplier_id": "S10"
+      }
+    ],
+    "must_ask": [
+      "gst_included"
+    ],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for 19 mm ply: Rs 1,753 per pieces. Ex-godown, buyer arranges vehicle. 10 days credit."
+  }
+]

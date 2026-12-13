@@ -1,0 +1,22 @@
+{
+  "scenario_id": "hy6282cbfa-016",
+  "owner_unit": "brass",
+  "target": 2815,
+  "walk_away": 3020,
+  "suppliers": {
+    "S05": {
+      "persona": "evasive_gst",
+      "floor_landed_per_owner_unit": 2709.0,
+      "first_quote_value_rupees": 12040
+    },
+    "S18": {
+      "persona": "evasive_gst",
+      "floor_landed_per_owner_unit": 2709.0,
+      "first_quote_value_rupees": 12642
+    }
+  },
+  "feasible_eligible": [
+    "S05",
+    "S18"
+  ]
+}

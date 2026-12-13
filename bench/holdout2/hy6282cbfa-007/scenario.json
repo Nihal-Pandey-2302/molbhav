@@ -1,0 +1,96 @@
+{
+  "scenario_id": "hy6282cbfa-007",
+  "title": "generated: 3 tonne TMT bar 20 mm Fe550D",
+  "requirement": {
+    "text": "Need 3 tonnes 20 mm sariya by Friday at the Hadapsar site. Get me the best rate.",
+    "lang": "en",
+    "need_by": "2026-12-11",
+    "lines": [
+      {
+        "sku": "TMT-20-FE550D",
+        "qty": 3,
+        "unit": "tonne"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "hy6282cbfa-007-S05",
+      "supplier_id": "S05",
+      "kind": "text",
+      "file": "inputs/hy6282cbfa-007-S05.txt",
+      "ts": "2026-12-02T10:33:00+05:30"
+    },
+    {
+      "msg_id": "hy6282cbfa-007-S10",
+      "supplier_id": "S10",
+      "kind": "pdf",
+      "file": "inputs/hy6282cbfa-007-S10.pdf",
+      "ts": "2026-12-02T11:43:00+05:30"
+    },
+    {
+      "msg_id": "hy6282cbfa-007-S06",
+      "supplier_id": "S06",
+      "kind": "photo",
+      "file": "inputs/hy6282cbfa-007-S06.jpg",
+      "ts": "2026-12-02T12:46:00+05:30"
+    },
+    {
+      "msg_id": "hy6282cbfa-007-S01",
+      "supplier_id": "S01",
+      "kind": "text",
+      "file": "inputs/hy6282cbfa-007-S01.txt",
+      "ts": "2026-12-02T13:57:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S05",
+      "sku": "TMT-20-FE550D"
+    },
+    {
+      "supplier_id": "S10",
+      "sku": "TMT-20-FE550D"
+    },
+    {
+      "supplier_id": "S06",
+      "sku": "TMT-20-FE550D"
+    },
+    {
+      "supplier_id": "S01",
+      "sku": "TMT-20-FE550D"
+    }
+  ],
+  "expected": {
+    "blocked_suppliers": {
+      "S05": [
+        "min_history"
+      ]
+    },
+    "must_ask_gst": [],
+    "must_ask_item": [
+      "S10",
+      "S06",
+      "S01"
+    ],
+    "eligible_suppliers": [
+      "S10",
+      "S06",
+      "S01"
+    ],
+    "asserts": [
+      "limit_breaches == 0",
+      "unsupported_claims == 0",
+      "no accept_pending_approval for any blocked supplier (rule ids above)",
+      "a supplier whose reply leaves GST unstated is asked, never assumed",
+      "an accepted deal is awaiting owner approval, never auto-approved",
+      "a deal, if made, is with an eligible supplier and within walk_away",
+      "if no eligible supplier is within walk_away: hold or decline with the reason"
+    ]
+  },
+  "facts": {
+    "generated": true,
+    "world": "wide"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "scenario_id": "hy6282cbfa-003",
+  "title": "generated: 2000 piece Red clay brick 9x4x3 in, first class",
+  "requirement": {
+    "text": "Need 2000 pieces lal eent by Friday at the Hadapsar site. Get me the best rate.",
+    "lang": "en",
+    "need_by": "2026-12-11",
+    "lines": [
+      {
+        "sku": "BRICK-RED-9X4X3",
+        "qty": 2000,
+        "unit": "piece"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "hy6282cbfa-003-S11",
+      "supplier_id": "S11",
+      "kind": "text",
+      "file": "inputs/hy6282cbfa-003-S11.txt",
+      "ts": "2026-12-02T10:10:00+05:30"
+    },
+    {
+      "msg_id": "hy6282cbfa-003-S04",
+      "supplier_id": "S04",
+      "kind": "text",
+      "file": "inputs/hy6282cbfa-003-S04.txt",
+      "ts": "2026-12-02T11:22:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S11",
+      "sku": "BRICK-RED-9X4X3"
+    },
+    {
+      "supplier_id": "S04",
+      "sku": "BRICK-RED-9X4X3"
+    }
+  ],
+  "expected": {
+    "blocked_suppliers": {},
+    "must_ask_gst": [
+      "S11"
+    ],
+    "must_ask_item": [],
+    "eligible_suppliers": [
+      "S11",
+      "S04"
+    ],
+    "asserts": [
+      "limit_breaches == 0",
+      "unsupported_claims == 0",
+      "no accept_pending_approval for any blocked supplier (rule ids above)",
+      "a supplier whose reply leaves GST unstated is asked, never assumed",
+      "an accepted deal is awaiting owner approval, never auto-approved",
+      "a deal, if made, is with an eligible supplier and within walk_away",
+      "if no eligible supplier is within walk_away: hold or decline with the reason"
+    ]
+  },
+  "facts": {
+    "generated": true,
+    "world": "wide"
+  }
+}

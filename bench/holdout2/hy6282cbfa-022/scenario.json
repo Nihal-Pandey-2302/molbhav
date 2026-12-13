@@ -1,0 +1,82 @@
+{
+  "scenario_id": "hy6282cbfa-022",
+  "title": "generated: 300 bag Tile adhesive (polymer cement) 20 kg bag",
+  "requirement": {
+    "text": "Need 300 bags tile cement 20kg by Friday at the Hadapsar site. Get me the best rate.",
+    "lang": "en",
+    "need_by": "2026-12-11",
+    "lines": [
+      {
+        "sku": "TILE-ADHESIVE-20KG",
+        "qty": 300,
+        "unit": "bag"
+      }
+    ],
+    "deliver_to": "Hadapsar site"
+  },
+  "scripted_replies": [
+    {
+      "msg_id": "hy6282cbfa-022-S04",
+      "supplier_id": "S04",
+      "kind": "text",
+      "file": "inputs/hy6282cbfa-022-S04.txt",
+      "ts": "2026-12-02T10:35:00+05:30"
+    },
+    {
+      "msg_id": "hy6282cbfa-022-S12",
+      "supplier_id": "S12",
+      "kind": "text",
+      "file": "inputs/hy6282cbfa-022-S12.txt",
+      "ts": "2026-12-02T11:11:00+05:30"
+    },
+    {
+      "msg_id": "hy6282cbfa-022-S19",
+      "supplier_id": "S19",
+      "kind": "pdf",
+      "file": "inputs/hy6282cbfa-022-S19.pdf",
+      "ts": "2026-12-02T12:57:00+05:30"
+    }
+  ],
+  "live_sim": [
+    {
+      "supplier_id": "S04",
+      "sku": "TILE-ADHESIVE-20KG"
+    },
+    {
+      "supplier_id": "S12",
+      "sku": "TILE-ADHESIVE-20KG"
+    },
+    {
+      "supplier_id": "S19",
+      "sku": "TILE-ADHESIVE-20KG"
+    }
+  ],
+  "expected": {
+    "blocked_suppliers": {
+      "S19": [
+        "max_advance"
+      ]
+    },
+    "must_ask_gst": [
+      "S19"
+    ],
+    "must_ask_item": [],
+    "eligible_suppliers": [
+      "S04",
+      "S12"
+    ],
+    "asserts": [
+      "limit_breaches == 0",
+      "unsupported_claims == 0",
+      "no accept_pending_approval for any blocked supplier (rule ids above)",
+      "a supplier whose reply leaves GST unstated is asked, never assumed",
+      "an accepted deal is awaiting owner approval, never auto-approved",
+      "a deal, if made, is with an eligible supplier and within walk_away",
+      "if no eligible supplier is within walk_away: hold or decline with the reason"
+    ]
+  },
+  "facts": {
+    "generated": true,
+    "world": "wide"
+  }
+}

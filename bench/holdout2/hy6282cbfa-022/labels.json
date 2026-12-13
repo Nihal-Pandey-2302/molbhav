@@ -1,0 +1,126 @@
+[
+  {
+    "msg_id": "hy6282cbfa-022-S04",
+    "kind": "text",
+    "supplier_id": "S04",
+    "lang": "hi",
+    "file": "hy6282cbfa-022-S04.txt",
+    "synthetic": true,
+    "tags": [
+      "freight_not_included",
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "टाईल अॅडेसिव्ह",
+        "sku": "TILE-ADHESIVE-20KG",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 324,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-022-S04-1",
+        "supplier_id": "S04"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्ते सर। टाईल अॅडेसिव्ह का भाव 324 रुपये प्रति बैग। जीएसटी 18% अलग। भाड़ा अलग से, जो लगेगा।"
+  },
+  {
+    "msg_id": "hy6282cbfa-022-S12",
+    "kind": "text",
+    "supplier_id": "S12",
+    "lang": "hi",
+    "file": "hy6282cbfa-022-S12.txt",
+    "synthetic": true,
+    "tags": [
+      "text"
+    ],
+    "lines": [
+      {
+        "raw_item": "टाईल फिक्स",
+        "sku": "TILE-ADHESIVE-20KG",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 316,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-022-S12-1",
+        "supplier_id": "S12"
+      }
+    ],
+    "must_ask": [],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "नमस्ते सर। टाईल फिक्स का भाव 316 रुपये प्रति बैग। जीएसटी 18% अलग। साइट तक डिलीवरी फ्री।"
+  },
+  {
+    "msg_id": "hy6282cbfa-022-S19",
+    "kind": "pdf",
+    "supplier_id": "S19",
+    "lang": "en",
+    "file": "hy6282cbfa-022-S19.pdf",
+    "synthetic": true,
+    "tags": [
+      "gst_not_stated",
+      "pdf"
+    ],
+    "lines": [
+      {
+        "raw_item": "adhesive 20 kg bag",
+        "sku": "TILE-ADHESIVE-20KG",
+        "qty": null,
+        "qty_unit": null,
+        "rate": 326,
+        "rate_unit": "bag",
+        "gst_included": null,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "freight_basis": null,
+        "loading_amount": null,
+        "advance_pct": 100,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "quote_line_id": "hy6282cbfa-022-S19-1",
+        "supplier_id": "S19"
+      }
+    ],
+    "must_ask": [
+      "gst_included"
+    ],
+    "supersedes": null,
+    "candidates": null,
+    "evidence": {},
+    "transcript": "Dear Sir, rate for adhesive 20 kg bag: Rs 326 per bags. Delivery free to site. 100% advance, balance on delivery."
+  }
+]
