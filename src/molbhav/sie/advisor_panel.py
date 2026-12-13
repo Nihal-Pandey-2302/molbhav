@@ -34,9 +34,9 @@ def build() -> dict:
         "chat": ("not_adopted", "Same Qwen3.8-27B result as extraction; Gemma-4-31B-it stays for drafts and Ask wording.", [f"bench/results/advisor-extract-{D}"]),
         "guardrails": ("not_adopted", f"gliguard-300M caught {g5[0]} of {gq['n_bad']} bad messages and blocked {g5[1]} of {gq['n_good']} good ones (p50 {gq['p50_s']} s): too weak to sit in front of the Gemma guard.", [f"bench/results/advisor-guard-{D}"]),
         "typed-decisions": ("not_adopted", f"System One (GLiNER2.5-Decide) as a guard caught {sys_one} of {bad} bad messages with at most 1 good blocked.", ["bench/results/decide-2026-12-13"]),
-        "multi-vector": ("not_adopted", f"bge-m3 multivector next to dense: top-1 dense {pct(hyb['top1']['dense'])}, dense+multivector {pct(hyb['top1']['dense+multivector'])}: within noise, dense kept.", ["bench/results/hybrid-2026-12-13"]),
+        "multi-vector": ("kept_ours", f"SIE recommends bge-m3 itself; we use its dense output and tested adding the multivector output: top-1 dense {pct(hyb['top1']['dense'])}, dense+multivector {pct(hyb['top1']['dense+multivector'])}: within noise, dense kept.", ["bench/results/hybrid-2026-12-13"]),
         "search": ("kept_ours", f"bge-m3 dense: top-1 {pct(hyb['top1']['dense'])} on {hyb['mentions']} mentions before rerank; the advisor's fast pick was not measured.", ["bench/results/hybrid-2026-12-13"]),
-        "ocr": ("adopted_default_live", "In live mode photo OCR runs LightOnOCR-3-4B on Serverless: it read more numbers than PaddleOCR on our dev slips.", ["bench/results/fs19-2026-12-13-after2"]),
+        "ocr": ("adopted_default_live", "SIE's ocr pick is LightOnOCR-2-1B. In live mode we run LightOnOCR-3-4B (the newer, larger release of the same family) on Serverless: it read more numbers than PaddleOCR-VL on our dev slips; the local container keeps PaddleOCR-VL.", ["bench/results/fs19-2026-12-13-after2"]),
     }
     rows = []
     for fam, r in adv.items():

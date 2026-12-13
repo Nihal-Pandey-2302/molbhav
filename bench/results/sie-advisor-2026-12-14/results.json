@@ -8,7 +8,9 @@
    "recommended": {
     "basis": "ranked",
     "fast": "Qwen/Qwen3-Reranker-0.6B",
-    "best": "Qwen/Qwen3-Reranker-4B"
+    "fast_alias": null,
+    "best": "Qwen/Qwen3-Reranker-4B",
+    "best_alias": null
    }
   },
   {
@@ -18,7 +20,9 @@
    "recommended": {
     "basis": "ranked",
     "fast": "Snowflake/snowflake-arctic-embed-l-v2.0",
-    "best": "search-best"
+    "fast_alias": null,
+    "best": "Qwen/Qwen3-Embedding-4B",
+    "best_alias": "search-best"
    }
   },
   {
@@ -28,7 +32,9 @@
    "recommended": {
     "basis": "ranked",
     "fast": "lightonai/GTE-ModernColBERT-v1",
-    "best": "multi-vector-best"
+    "fast_alias": null,
+    "best": "BAAI/bge-m3",
+    "best_alias": "multi-vector-best"
    }
   },
   {
@@ -38,7 +44,9 @@
    "recommended": {
     "basis": "ranked",
     "fast": "urchade/gliner_multi-v2.1",
-    "best": "named-entities-best"
+    "fast_alias": null,
+    "best": "fastino/gliner2-large-v1",
+    "best_alias": "named-entities-best"
    }
   },
   {
@@ -48,7 +56,9 @@
    "recommended": {
     "basis": "no_evidence",
     "fast": null,
-    "best": "Qwen/Qwen3.8-27B-FP8"
+    "fast_alias": null,
+    "best": "Qwen/Qwen3.8-27B-FP8",
+    "best_alias": null
    }
   },
   {
@@ -58,17 +68,21 @@
    "recommended": {
     "basis": "curated",
     "fast": null,
-    "best": "docling"
+    "fast_alias": null,
+    "best": "docling",
+    "best_alias": null
    }
   },
   {
    "family": "ocr",
-   "used_for": "photo of a rate slip",
-   "ours": "PaddlePaddle/PaddleOCR-VL-1.5",
+   "used_for": "photo of a rate slip (live mode: LightOnOCR-3-4B on Serverless; local container: PaddleOCR-VL-1.5)",
+   "ours": "lightonai/LightOnOCR-3-4B (live) / PaddlePaddle/PaddleOCR-VL-1.5 (local)",
    "recommended": {
     "basis": "ranked",
-    "fast": "ocr-fast",
-    "best": "ocr-best"
+    "fast": "docling",
+    "fast_alias": "ocr-fast",
+    "best": "lightonai/LightOnOCR-2-1B",
+    "best_alias": "ocr-best"
    }
   },
   {
@@ -78,7 +92,9 @@
    "recommended": {
     "basis": "curated",
     "fast": null,
-    "best": "openai/whisper-large-v3-turbo"
+    "fast_alias": null,
+    "best": "openai/whisper-large-v3-turbo",
+    "best_alias": null
    }
   },
   {
@@ -88,7 +104,9 @@
    "recommended": {
     "basis": "curated",
     "fast": "fastino/gliguard-LLMGuardrails-300M",
-    "best": "guardrails-best"
+    "fast_alias": null,
+    "best": "ibm-granite/granite-guardian-3.0-2b",
+    "best_alias": "guardrails-best"
    }
   },
   {
@@ -98,7 +116,9 @@
    "recommended": {
     "basis": "curated",
     "fast": null,
-    "best": "knowledgator/gliclass-instruct-large-v1.0"
+    "fast_alias": null,
+    "best": "knowledgator/gliclass-instruct-large-v1.0",
+    "best_alias": null
    }
   },
   {
@@ -107,8 +127,10 @@
    "ours": "fastino/GLiNER2.5-Decide",
    "recommended": {
     "basis": "no_evidence",
-    "fast": "typed-decisions-fast",
-    "best": "typed-decisions-best"
+    "fast": "MoritzLaurer/deberta-v3-large-zeroshot-v2.0",
+    "fast_alias": "typed-decisions-fast",
+    "best": "vllm-sr/d3-ultra",
+    "best_alias": "typed-decisions-best"
    }
   },
   {
@@ -118,7 +140,9 @@
    "recommended": {
     "basis": "curated",
     "fast": "Qwen/Qwen3.5-4B",
-    "best": "Qwen/Qwen3.8-27B-FP8"
+    "fast_alias": null,
+    "best": "Qwen/Qwen3.8-27B-FP8",
+    "best_alias": null
    }
   },
   {
@@ -128,17 +152,23 @@
    "recommended": {
     "basis": "no_evidence",
     "fast": "tencent/Hy-MT2-1.8B",
-    "best": "google/madlad400-3b-mt"
+    "fast_alias": null,
+    "best": "google/madlad400-3b-mt",
+    "best_alias": null
    },
    "recommended_hi": {
     "basis": "no_evidence",
     "fast": "tencent/Hy-MT2-1.8B",
-    "best": "tencent/Hy-MT2-1.8B"
+    "fast_alias": null,
+    "best": "tencent/Hy-MT2-1.8B",
+    "best_alias": null
    },
    "recommended_mr": {
     "basis": "no_evidence",
     "fast": "tencent/Hy-MT2-1.8B",
-    "best": "tencent/Hy-MT2-1.8B"
+    "fast_alias": null,
+    "best": "tencent/Hy-MT2-1.8B",
+    "best_alias": null
    }
   }
  ]

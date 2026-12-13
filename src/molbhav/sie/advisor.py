@@ -17,7 +17,7 @@ OURS = {
     "named-entities": ("quote terms from a reply", "fastino/gliner2-large-v1"),
     "document-field-extraction": ("quote lines from text, PDFs", "google/gemma-4-31B-it"),
     "document-to-markdown": ("PDF reading", "docling"),
-    "ocr": ("photo of a rate slip", "PaddlePaddle/PaddleOCR-VL-1.5"),
+    "ocr": ("photo of a rate slip (live mode: LightOnOCR-3-4B on Serverless; local container: PaddleOCR-VL-1.5)", "lightonai/LightOnOCR-3-4B (live) / PaddlePaddle/PaddleOCR-VL-1.5 (local)"),
     "speech-to-text": ("voice notes, owner's spoken request", "openai/whisper-large-v3-turbo"),
     "guardrails": ("screen every message in and out", "google/gemma-4-31B-it"),
     "classify": ("reply intent", "knowledgator/gliclass-multilang-ultra"),
@@ -33,7 +33,8 @@ def _pick(p) -> dict:
     out = {"basis": g(p, "basis")}
     for k in ("fast", "best"):
         v = g(p, k)
-        out[k] = (g(v, "alias") or g(v, "model") or str(v)) if v else None
+        out[k] = (g(v, "model") or g(v, "runtime_id") or str(v)) if v else None
+        out[f"{k}_alias"] = g(v, "alias") if v else None
     return out
 
 

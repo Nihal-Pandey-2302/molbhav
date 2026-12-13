@@ -35,16 +35,16 @@ Money is never computed by a model: landed cost, totals and limits are plain Pyt
 | family | we use | SIE best | SIE fast | basis |
 |---|---|---|---|---|
 | rerank | bge-reranker-v2-m3 | Qwen3-Reranker-4B | Qwen3-Reranker-0.6B | ranked |
-| search | bge-m3 | search-best | snowflake-arctic-embed-l-v2.0 | ranked |
-| multi-vector | bge-m3 | multi-vector-best | GTE-ModernColBERT-v1 | ranked |
-| named-entities | gliner2-large-v1 | named-entities-best | gliner_multi-v2.1 | ranked |
+| search | bge-m3 | Qwen3-Embedding-4B | snowflake-arctic-embed-l-v2.0 | ranked |
+| multi-vector | bge-m3 | bge-m3 | GTE-ModernColBERT-v1 | ranked |
+| named-entities | gliner2-large-v1 | gliner2-large-v1 | gliner_multi-v2.1 | ranked |
 | document-field-extraction | gemma-4-31B-it | Qwen3.8-27B-FP8 | - | no_evidence |
 | document-to-markdown | docling | docling | - | curated |
-| ocr | PaddleOCR-VL-1.5 | ocr-best | ocr-fast | ranked |
+| ocr | PaddleOCR-VL-1.5 (local) | LightOnOCR-2-1B | docling | ranked |
 | speech-to-text | whisper-large-v3-turbo | whisper-large-v3-turbo | - | curated |
-| guardrails | gemma-4-31B-it | guardrails-best | gliguard-LLMGuardrails-300M | curated |
+| guardrails | gemma-4-31B-it | granite-guardian-3.0-2b | gliguard-LLMGuardrails-300M | curated |
 | classify | gliclass-multilang-ultra | gliclass-instruct-large-v1.0 | - | curated |
-| typed-decisions | GLiNER2.5-Decide | typed-decisions-best | typed-decisions-fast | no_evidence |
+| typed-decisions | GLiNER2.5-Decide | d3-ultra | deberta-v3-large-zeroshot-v2.0 | no_evidence |
 | chat | gemma-4-31B-it | Qwen3.8-27B-FP8 | Qwen3.5-4B | curated |
 | translation | - | madlad400-3b-mt | Hy-MT2-1.8B | no_evidence |
 

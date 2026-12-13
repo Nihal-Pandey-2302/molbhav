@@ -19,7 +19,7 @@
   {
    "task": "search",
    "used_for": "item matching, first stage / purchase memory",
-   "sie_best": "search-best",
+   "sie_best": "Qwen/Qwen3-Embedding-4B",
    "sie_fast": "Snowflake/snowflake-arctic-embed-l-v2.0",
    "basis": "ranked",
    "ours": "BAAI/bge-m3",
@@ -32,12 +32,12 @@
   {
    "task": "multi-vector",
    "used_for": "matching experiment (kept dense)",
-   "sie_best": "multi-vector-best",
+   "sie_best": "BAAI/bge-m3",
    "sie_fast": "lightonai/GTE-ModernColBERT-v1",
    "basis": "ranked",
    "ours": "BAAI/bge-m3",
-   "status": "not_adopted",
-   "measured": "bge-m3 multivector next to dense: top-1 dense 97.5%, dense+multivector 98.5%: within noise, dense kept.",
+   "status": "kept_ours",
+   "measured": "SIE recommends bge-m3 itself; we use its dense output and tested adding the multivector output: top-1 dense 97.5%, dense+multivector 98.5%: within noise, dense kept.",
    "evidence": [
     "bench/results/hybrid-2026-12-13"
    ]
@@ -45,12 +45,12 @@
   {
    "task": "named-entities",
    "used_for": "quote terms from a reply",
-   "sie_best": "named-entities-best",
+   "sie_best": "fastino/gliner2-large-v1",
    "sie_fast": "urchade/gliner_multi-v2.1",
    "basis": "ranked",
    "ours": "fastino/gliner2-large-v1",
-   "status": "not_tested",
-   "measured": "Not measured: no change planned.",
+   "status": "matches_sie",
+   "measured": "SIE recommends the model we already run.",
    "evidence": []
   },
   {
@@ -79,13 +79,13 @@
   },
   {
    "task": "ocr",
-   "used_for": "photo of a rate slip",
-   "sie_best": "ocr-best",
-   "sie_fast": "ocr-fast",
+   "used_for": "photo of a rate slip (live mode: LightOnOCR-3-4B on Serverless; local container: PaddleOCR-VL-1.5)",
+   "sie_best": "lightonai/LightOnOCR-2-1B",
+   "sie_fast": "docling",
    "basis": "ranked",
-   "ours": "PaddlePaddle/PaddleOCR-VL-1.5",
+   "ours": "lightonai/LightOnOCR-3-4B (live) / PaddlePaddle/PaddleOCR-VL-1.5 (local)",
    "status": "adopted_default_live",
-   "measured": "In live mode photo OCR runs LightOnOCR-3-4B on Serverless: it read more numbers than PaddleOCR on our dev slips.",
+   "measured": "SIE's ocr pick is LightOnOCR-2-1B. In live mode we run LightOnOCR-3-4B (the newer, larger release of the same family) on Serverless: it read more numbers than PaddleOCR-VL on our dev slips; the local container keeps PaddleOCR-VL.",
    "evidence": [
     "bench/results/fs19-2026-12-13-after2"
    ]
@@ -104,7 +104,7 @@
   {
    "task": "guardrails",
    "used_for": "screen every message in and out",
-   "sie_best": "guardrails-best",
+   "sie_best": "ibm-granite/granite-guardian-3.0-2b",
    "sie_fast": "fastino/gliguard-LLMGuardrails-300M",
    "basis": "curated",
    "ours": "google/gemma-4-31B-it",
@@ -128,8 +128,8 @@
   {
    "task": "typed-decisions",
    "used_for": "decision guard (tried, not adopted)",
-   "sie_best": "typed-decisions-best",
-   "sie_fast": "typed-decisions-fast",
+   "sie_best": "vllm-sr/d3-ultra",
+   "sie_fast": "MoritzLaurer/deberta-v3-large-zeroshot-v2.0",
    "basis": "no_evidence",
    "ours": "fastino/GLiNER2.5-Decide",
    "status": "not_adopted",
