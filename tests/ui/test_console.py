@@ -487,6 +487,28 @@ def test_change_events_reach_the_view(tmp_path):
     assert [n["code"] for n in x["notices"]] == ["serverless_down"]  # never grouped with the outage notices
 
 
+def test_a_cancelled_session_ends_as_cancelled(tmp_path, monkeypatch):
+    """FA38: the session row stays "stopped"; summary.json (or the cancelled event) makes the final state Cancelled."""
+    from molbhav.store import store as st
+
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path))
+    for rid, summ, ev in (("live-a", {"status": "cancelled"}, False), ("live-b", None, True), ("live-c", None, False)):
+        (tmp_path / rid).mkdir()
+        c = sqlite3.connect(tmp_path / rid / "run.db")
+        c.executescript(st.SCHEMA + st.LIVE_SCHEMA)  # the store's own tables
+        c.execute("insert into sessions(run_id, status, phase) values(?, 'stopped', 'stopped')", (rid,))
+        if ev:
+            c.execute("insert into events(ts, kind, body) values('t', 'cancelled', '{}')")
+        c.commit()
+        c.close()
+        if summ:
+            (tmp_path / rid / "summary.json").write_text(json.dumps(summ))
+    assert console.live_status("live-a")["ended"] == "cancelled"
+    assert console.live_status("live-b")["ended"] == "cancelled"
+    assert "ended" not in console.live_status("live-c")
+    assert "s.ended==='cancelled'" in (ROOT / "src/molbhav/ui/static/console.html").read_text()
+
+
 def test_supplier_memory_says_only_what_past_rounds_show(tmp_path, monkeypatch):
     history = pytest.importorskip("molbhav.agent.history")
     pytest.importorskip("molbhav.agent.memory")

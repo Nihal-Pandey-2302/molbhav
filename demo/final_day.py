@@ -27,9 +27,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 PY = [sys.executable, "-m", "molbhav.cli"]
-# coord's provisional final launch config (DECISIONS 2026-12-14 04:30). combined_read stays on only if eval's
-# held-back combined_read check passes; coord says if it changes.
-LAUNCH_SETTINGS = {"cascade": True, "combined_read": True, "guard_skip": False, "engine": "real"}
+# coord's provisional final launch config (DECISIONS 2026-12-14 04:30), updated after agent's
+# FA33 re-run at n=3 (p50 11.4 vs 6.7 s): combined_read off (coord, 2026-12-14).
+LAUNCH_SETTINGS = {"cascade": True, "combined_read": False, "guard_skip": False, "engine": "real"}
 LAUNCH_ENV = {"MOLBHAV_HEDGE_S": "6", "SIE_SERVERLESS_SUBSTITUTES": "rerank"}
 
 

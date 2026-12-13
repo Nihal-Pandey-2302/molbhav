@@ -894,6 +894,15 @@ def live_status(run_id: str) -> dict | None:
             out["settings"] = _defaults() | (req.get("settings") or {}) | (stored or {})
             out["request"] = _load(run_dir(run_id) / "request.json", {})
             out |= _session_limits(c, out["settings"])
+            # FA38: a cancelled session's row stays "stopped"; the summary (or the cancelled event) says how it ended
+            if out.get("status") in ("done", "stopped"):
+                summ = _load(run_dir(run_id) / "summary.json", {})
+                try:
+                    cx = c.execute("select 1 from events where kind='cancelled' limit 1").fetchone()
+                except sqlite3.OperationalError:
+                    cx = None
+                if summ.get("status") == "cancelled" or cx:
+                    out["ended"] = "cancelled"
         return out
     finally:
         c.close()
