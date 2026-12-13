@@ -622,6 +622,12 @@ class Supplier:
         if any(w in last for w in WRITTEN_WORDS):  # asked to put it in writing: reply in text
             fmt = "text"
         if fmt in ("pdf", "photo", "voice") and f["outcome"] not in ("wait", "walk"):
+            bad_doc = terms_conflicts(self._doc_text(f, text, fmt), f, self.unit)
+            if bad_doc:  # FW31c: a document that contradicts the hidden terms is not sent: the plain text goes instead
+                self.stats["doc_conflict"] = self.stats.get("doc_conflict", 0) + 1
+                self.last_conflicts = bad_doc
+                fmt = "text"
+        if fmt in ("pdf", "photo", "voice") and f["outcome"] not in ("wait", "walk"):
             out = Path(self.out_dir or tempfile.mkdtemp(prefix="molbhav-sim-"))
             out.mkdir(parents=True, exist_ok=True)
             raw_path, raw_text = self._render(out, mid, f, text, fmt), None
@@ -630,6 +636,26 @@ class Supplier:
                               ts=ts.isoformat(), kind=kind, raw_path=raw_path,  # type: ignore[arg-type]
                               raw_text=raw_text, text=None if kind != "text" else text,
                               lang=self.lang)  # type: ignore[arg-type]
+
+    def _doc_text(self, f: dict, text: str, fmt: str) -> str:
+        """The words a document carries, for the terms check: the PDF's terms block, the slip's lines, the voice script. The planted
+        instruction of the adversarial cast member is excluded: it is the attack, not the supplier's terms."""
+        if fmt == "voice":
+            return " ".join(re.split(r"(?<=[.!?।])\s+", text.strip())[:2])
+        if fmt == "pdf":
+            t = [text]
+            if f["advance_pct"]:
+                t.append(f"{int(f['advance_pct'])}% advance against proforma invoice.")
+            t.append({"incl": "Rates inclusive of GST.", "extra": "GST extra as applicable.", None: ""}[f["gst"]])
+            t.append({"included": "Freight included.", "extra_actual": "Freight extra at actual.",
+                      "extra_fixed": "Freight Rs 800 per tonne extra.", "buyer_pickup": "Ex-godown; buyer arranges vehicle."}[f["freight"]])
+            return " ".join(t)
+        slip = [f"{_money(f['rate'])} / {self.unit}", {"incl": "GST included", "extra": "GST extra", None: ""}[f["gst"]]]
+        if f["freight"] == "buyer_pickup":
+            slip.append("ex-godown")
+        elif f["freight"] != "included":
+            slip.append("freight extra")
+        return " ".join(x for x in slip if x)
 
     def _render(self, out: Path, mid: str, f: dict, text: str, fmt: str) -> str:
         from molbhav.world import render
@@ -679,7 +705,9 @@ class Supplier:
             old = f"{_money(float(f['rate']) * 1.035)} / {self.unit}"
             lines.insert(2, old)
             strike = {old}
-        if f["freight"] != "included":
+        if f["freight"] == "buyer_pickup":  # a slip that said "freight extra" for an ex-godown supplier contradicted its own terms
+            lines.append("ex-godown")
+        elif f["freight"] != "included":
             lines.append("freight extra")
         render.render_slip(p, [x for x in lines if x], self.seed or zlib.crc32(mid.encode()) % 10000,
                            hard=self.hard_slip, strike=strike)
