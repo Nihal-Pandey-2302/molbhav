@@ -266,7 +266,14 @@ def _inbound_measure(a) -> int:
     from molbhav.eval import inbound_measure
 
     if a.variants:
-        print(inbound_measure.run_variants(source_text=a.source_text, local_model=not a.no_local))
+        print(
+            inbound_measure.run_variants(
+                data=Path(a.data) if a.data else inbound_measure.HELDBACK,
+                out=Path(a.out) if a.out else None,
+                source_text=a.source_text,
+                local_model=not a.no_local,
+            )
+        )
     elif a.set == "screen-set":
         print(
             inbound_measure.run(
@@ -383,6 +390,8 @@ def register(sub) -> None:
         "--variants", action="store_true", help="rules / +Gemma / +gliclass on the held-back set"
     )
     im.add_argument("--source-text", action="store_true")
+    im.add_argument("--data", help="labelled set dir (default: the first held-back set)")
+    im.add_argument("--out", help="result dir")
     im.add_argument("--no-local", action="store_true", help="skip the local-SIE gliclass variant")
     im.set_defaults(func=_inbound_measure)
     cm = s.add_parser("cascade-measure", help="FE3: SIE-first cascade vs today's extraction path")
