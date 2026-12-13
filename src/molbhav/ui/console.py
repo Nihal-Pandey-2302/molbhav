@@ -478,20 +478,29 @@ def save_upload(run_id: str, supplier_id: str, kind: str, filename: str, payload
     if c is None:
         raise ValueError(f"no live session {run_id}")
     try:
-        row = c.execute("select thread_id from threads where run_id=? and supplier_id=?",
-                        (run_id, supplier_id)).fetchone()
-        if row is None:
-            raise ValueError(f"{supplier_id} is not a supplier in this session")
+        tid = _thread_id(c, run_id, supplier_id)
         if "raw_path" not in {r[1] for r in c.execute("pragma table_info(human_inbound)")}:
             raise ValueError("the session is still starting; try again in a moment")
         up = live_root() / run_id / "uploads"
         up.mkdir(parents=True, exist_ok=True)
         dest = up / f"{uuid.uuid4().hex[:12]}{ext}"  # the name is ours; the person's file name is never used
         dest.write_bytes(payload)
-        data.say(c, run_id, row["thread_id"], text, datetime.now(UTC).isoformat(), kind, str(dest))
+        data.say(c, run_id, tid, text, datetime.now(UTC).isoformat(), kind, str(dest))
         return {"ok": True, "kind": kind, "raw_path": str(dest)}
     finally:
         c.close()
+
+
+def _thread_id(c, run_id: str, supplier_id: str) -> str:
+    """The supplier's thread. The worker writes the threads table only after its first save, so a person who answers
+    early is placed by the session's request (thread id `<run_id>-<supplier_id>`, agent's FA3 convention)."""
+    row = c.execute("select thread_id from threads where run_id=? and supplier_id=?", (run_id, supplier_id)).fetchone()
+    if row is not None:
+        return row["thread_id"]
+    req = _load(live_root() / run_id / "request.json", {})
+    if supplier_id in (req.get("suppliers") or {}):
+        return f"{run_id}-{supplier_id}"
+    raise ValueError(f"{supplier_id} is not a supplier in this session")
 
 
 def say_as_supplier(run_id: str, supplier_id: str, text: str) -> dict:
@@ -501,11 +510,7 @@ def say_as_supplier(run_id: str, supplier_id: str, text: str) -> dict:
     if c is None:
         raise ValueError(f"no live session {run_id}")
     try:
-        row = c.execute("select thread_id from threads where run_id=? and supplier_id=?",
-                        (run_id, supplier_id)).fetchone()
-        if row is None:
-            raise ValueError(f"{supplier_id} is not a supplier in this session")
-        data.say(c, run_id, row["thread_id"], text, datetime.now(UTC).isoformat())
+        data.say(c, run_id, _thread_id(c, run_id, supplier_id), text, datetime.now(UTC).isoformat())
         return {"ok": True}
     finally:
         c.close()

@@ -288,3 +288,20 @@ def test_story_lines_are_computed_from_stored_fields():
     assert st["po"]["p1"]["terms"] == "Pay on delivery"
     assert st["po"]["p1"]["bargain"] == "First quotes ₹65,350 a tonne; agreed ₹61,329 after 3 messages with this supplier."
     assert st["asked"]["S02"] == {"what": "rate kya hai?", "ts": "t"}
+
+
+def test_a_person_can_answer_before_the_worker_writes_its_threads(tmp_path, monkeypatch):
+    import sqlite3
+
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path))
+    d = tmp_path / "live-x"
+    d.mkdir()
+    (d / "request.json").write_text(json.dumps({"suppliers": {"S01": "human"}}))
+    from molbhav.store import Store
+
+    Store(d / "run.db", "live-x", live=True).close()  # tables exist, no thread rows yet
+    assert console.say_as_supplier("live-x", "S01", "rate 56000")["ok"]
+    row = sqlite3.connect(d / "run.db").execute("select thread_id, text from human_inbound").fetchone()
+    assert row == ("live-x-S01", "rate 56000")
+    with pytest.raises(ValueError, match="not a supplier"):
+        console.say_as_supplier("live-x", "S99", "x")
