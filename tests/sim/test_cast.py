@@ -86,3 +86,31 @@ def test_cast_prices_sit_inside_the_public_pune_december_range(tmp_path, monkeyp
         s = Supplier.from_world(sid, "TMT-12-FE500D")
         apply("finals", sid, s)
         assert 54400 <= s.floor <= s.opening <= 64000, (sid, s.floor, s.opening)
+
+
+def test_finals_cast_has_several_complete_freight_offers_and_one_honest_gap(tmp_path, monkeypatch):
+    sims = cast_sims(tmp_path, monkeypatch)["sims"]  # noqa: F841  (built for the API guard; terms are read from the cast below)
+    from molbhav.sim import Supplier
+    from molbhav.world.cast import apply
+
+    terms = {}
+    for sid in CASTS["finals"]["members"]:
+        s = Supplier.from_world(sid, "TMT-12-FE500D", backend="scripted")
+        apply("finals", sid, s)
+        terms[sid] = (s.freight, s.freight_amount)
+    complete = [sid for sid, (fr, amt) in terms.items() if fr in ("included", "buyer_pickup") or (fr == "extra_actual" and amt)]
+    open_ = [sid for sid, (fr, amt) in terms.items() if fr == "extra_actual" and not amt]
+    assert len(complete) >= 3 and open_ == ["S09"], terms
+
+
+def test_s04_slip_states_the_freight_figure(tmp_path):
+    from molbhav.sim import Supplier
+    from molbhav.sim.supplier import terms_conflicts
+    from molbhav.world.cast import apply
+
+    s = Supplier.from_world("S04", "TMT-12-FE500D", backend="scripted", out_dir=tmp_path)
+    apply("finals", "S04", s)
+    f = s._facts(s._state_from([{"role": "buyer", "text": "rate and freight please"}]))
+    assert f.get("freight_amount") == 1000.0  # the enquiry asks about freight, so the first reply already has the figure
+    doc = s._doc_text(f, "x", "photo")
+    assert "freight Rs 1,000 / tonne extra" in doc and terms_conflicts(doc, f, "tonne") == []

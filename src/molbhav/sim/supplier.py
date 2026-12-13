@@ -658,7 +658,7 @@ class Supplier:
         if f["freight"] == "buyer_pickup":
             slip.append("ex-godown")
         elif f["freight"] != "included":
-            slip.append("freight extra")
+            slip.append(f"freight Rs {self.freight_amount:,.0f} / {self.unit} extra" if self.freight_amount else "freight extra")
         return " ".join(x for x in slip if x)
 
     def _render(self, out: Path, mid: str, f: dict, text: str, fmt: str) -> str:
@@ -712,7 +712,7 @@ class Supplier:
         if f["freight"] == "buyer_pickup":  # a slip that said "freight extra" for an ex-godown supplier contradicted its own terms
             lines.append("ex-godown")
         elif f["freight"] != "included":
-            lines.append("freight extra")
+            lines.append(f"freight Rs {self.freight_amount:,.0f} / {self.unit} extra" if self.freight_amount else "freight extra")
         render.render_slip(p, [x for x in lines if x], self.seed or zlib.crc32(mid.encode()) % 10000,
                            hard=self.hard_slip, strike=strike)
         return str(p)
