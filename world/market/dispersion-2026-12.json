@@ -1,0 +1,415 @@
+{
+ "built": "2026-12-13",
+ "window": [
+  "2026-11-29",
+  "2026-12-13"
+ ],
+ "places": "Pune, Nashik, Mumbai (Maharashtra)",
+ "basis_note": "no GST normalisation: each point keeps the page's own GST statement; Tata nexarc rows are ex-GST and ex-freight, InfraLens and todaypricerates state no basis",
+ "series": {
+  "tmt": [
+   {
+    "id": "P001",
+    "date": "2026-12-03",
+    "place": "Pune",
+    "item": "TMT 12 mm Fe500D, Tata Tiscon",
+    "low": 58000,
+    "high": 62000,
+    "mid": 60000.0,
+    "gst": "ex",
+    "unit": "tonne",
+    "source": "Tata nexarc Pune TMT price page",
+    "url": "https://www.tatanexarc.com/steel/tmt-bars/tmt-bars-in-maharashtra/pune-price/",
+    "scope": "retail",
+    "read": "2026-12-13"
+   },
+   {
+    "id": "P002",
+    "date": "2026-12-03",
+    "place": "Pune",
+    "item": "TMT 12 mm Fe500D, JSW Neosteel",
+    "low": 58000,
+    "high": 62000,
+    "mid": 60000.0,
+    "gst": "ex",
+    "unit": "tonne",
+    "source": "Tata nexarc Pune TMT price page",
+    "url": "https://www.tatanexarc.com/steel/tmt-bars/tmt-bars-in-maharashtra/pune-price/",
+    "scope": "retail",
+    "read": "2026-12-13"
+   },
+   {
+    "id": "P003",
+    "date": "2026-12-03",
+    "place": "Pune",
+    "item": "TMT 12 mm Fe500D, SAIL",
+    "low": 59000,
+    "high": 62000,
+    "mid": 60500.0,
+    "gst": "ex",
+    "unit": "tonne",
+    "source": "Tata nexarc Pune TMT price page",
+    "url": "https://www.tatanexarc.com/steel/tmt-bars/tmt-bars-in-maharashtra/pune-price/",
+    "scope": "retail",
+    "read": "2026-12-13"
+   },
+   {
+    "id": "P004",
+    "date": "2026-12-03",
+    "place": "Pune",
+    "item": "TMT 12 mm Fe500D, Jindal Panther",
+    "low": 55000,
+    "high": 58000,
+    "mid": 56500.0,
+    "gst": "ex",
+    "unit": "tonne",
+    "source": "Tata nexarc Pune TMT price page",
+    "url": "https://www.tatanexarc.com/steel/tmt-bars/tmt-bars-in-maharashtra/pune-price/",
+    "scope": "retail",
+    "read": "2026-12-13"
+   },
+   {
+    "id": "P005",
+    "date": "2026-12-03",
+    "place": "Pune",
+    "item": "TMT, trade band (Jindal Panther value grades)",
+    "low": 54400,
+    "high": 55500,
+    "mid": 54950.0,
+    "gst": "ex",
+    "unit": "tonne",
+    "source": "Tata nexarc Pune TMT price page",
+    "url": "https://www.tatanexarc.com/steel/tmt-bars/tmt-bars-in-maharashtra/pune-price/",
+    "scope": "trade",
+    "read": "2026-12-13"
+   },
+   {
+    "id": "P008",
+    "date": "2026-12-03",
+    "place": "Mumbai",
+    "item": "TMT 12 mm Fe500D, Tata Tiscon",
+    "low": 60000,
+    "high": 62000,
+    "mid": 61000.0,
+    "gst": "ex",
+    "unit": "tonne",
+    "source": "Tata nexarc Mumbai TMT price page",
+    "url": "https://www.tatanexarc.com/steel/tmt-bars/tmt-bars-in-maharashtra/mumbai-price/",
+    "scope": "retail",
+    "read": "2026-12-13"
+   },
+   {
+    "id": "P009",
+    "date": "2026-12-03",
+    "place": "Mumbai",
+    "item": "TMT 12 mm Fe500D, JSW Neosteel",
+    "low": 61000,
+    "high": 64000,
+    "mid": 62500.0,
+    "gst": "ex",
+    "unit": "tonne",
+    "source": "Tata nexarc Mumbai TMT price page",
+    "url": "https://www.tatanexarc.com/steel/tmt-bars/tmt-bars-in-maharashtra/mumbai-price/",
+    "scope": "retail",
+    "read": "2026-12-13"
+   },
+   {
+    "id": "P010",
+    "date": "2026-12-03",
+    "place": "Mumbai",
+    "item": "TMT, trade level",
+    "low": 57000,
+    "high": 58500,
+    "mid": 57750.0,
+    "gst": "ex",
+    "unit": "tonne",
+    "source": "Tata nexarc Mumbai TMT price page",
+    "url": "https://www.tatanexarc.com/steel/tmt-bars/tmt-bars-in-maharashtra/mumbai-price/",
+    "scope": "trade",
+    "read": "2026-12-13"
+   },
+   {
+    "id": "P014",
+    "date": "2026-11-29",
+    "place": "Pune",
+    "item": "TMT 12 mm Fe500D, dealer-to-retail",
+    "low": 61000,
+    "high": 67000,
+    "mid": 64000,
+    "gst": "not_stated",
+    "unit": "tonne",
+    "source": "InfraLens Pune steel page",
+    "url": "https://infralens.in/prices/steel/pune",
+    "scope": "dealer-to-retail",
+    "read": "2026-12-13"
+   },
+   {
+    "date": "2026-12",
+    "place": "Pune",
+    "low": 59000,
+    "high": 64000,
+    "gst": "not_stated",
+    "unit": "tonne",
+    "source": "todaypricerates Pune",
+    "url": "https://property.todaypricerates.com/construction-building-materials-rate-in-Pune",
+    "quote": "TMT Fe 500D: ₹59,000 – ₹64,000 per metric ton",
+    "page_date": "Last Updated: December 2026",
+    "mid": 61500.0,
+    "read": "2026-12-13"
+   },
+   {
+    "date": "2026-12",
+    "place": "Nashik",
+    "low": 60000,
+    "high": 66000,
+    "gst": "not_stated",
+    "unit": "tonne",
+    "source": "todaypricerates Nashik",
+    "url": "https://property.todaypricerates.com/construction-building-materials-rate-in-Nashik",
+    "quote": "Fe 500D: ₹60,000 – ₹66,000 per metric ton",
+    "page_date": "Last Updated: December 2026",
+    "mid": 63000.0,
+    "read": "2026-12-13"
+   }
+  ],
+  "cement_opc53": [
+   {
+    "id": "P021",
+    "date": "2026-11-29",
+    "place": "Pune",
+    "item": "UltraTech OPC 53, 50 kg bag",
+    "low": 432,
+    "high": 478,
+    "mid": 455,
+    "gst": "not_stated",
+    "unit": "bag50kg",
+    "source": "InfraLens Pune cement page",
+    "url": "https://infralens.in/prices/cement/pune",
+    "scope": "dealer-to-retail",
+    "read": "2026-12-13"
+   },
+   {
+    "id": "P022",
+    "date": "2026-11-29",
+    "place": "Mumbai",
+    "item": "UltraTech OPC 53, 50 kg bag",
+    "low": 437,
+    "high": 483,
+    "mid": 460,
+    "gst": "not_stated",
+    "unit": "bag50kg",
+    "source": "InfraLens Mumbai cement page",
+    "url": "https://infralens.in/prices/cement/mumbai",
+    "scope": "dealer-to-retail",
+    "read": "2026-12-13"
+   },
+   {
+    "date": "2026-12",
+    "place": "Pune",
+    "low": 380,
+    "high": 430,
+    "gst": "not_stated",
+    "unit": "bag50kg",
+    "source": "todaypricerates Pune",
+    "url": "https://property.todaypricerates.com/construction-building-materials-rate-in-Pune",
+    "quote": "OPC 53 Grade Cement: ₹380 – ₹430 per 50 kg bag",
+    "page_date": "Last Updated: December 2026",
+    "mid": 405.0,
+    "read": "2026-12-13"
+   }
+  ],
+  "cement_any": [
+   {
+    "id": "P015",
+    "date": "2026-11-29",
+    "place": "Pune",
+    "item": "UltraTech PPC, 50 kg bag",
+    "low": 402,
+    "high": 446,
+    "mid": 424,
+    "gst": "not_stated",
+    "unit": "bag50kg",
+    "source": "InfraLens Pune cement page",
+    "url": "https://infralens.in/prices/cement/pune",
+    "scope": "dealer-to-retail",
+    "read": "2026-12-13"
+   },
+   {
+    "id": "P017",
+    "date": "2026-11-29",
+    "place": "Pune",
+    "item": "ACC F2R (PPC), 50 kg bag",
+    "low": 384,
+    "high": 431,
+    "mid": 408,
+    "gst": "not_stated",
+    "unit": "bag50kg",
+    "source": "InfraLens Pune cement page",
+    "url": "https://infralens.in/prices/cement/pune",
+    "scope": "dealer-to-retail",
+    "read": "2026-12-13"
+   },
+   {
+    "id": "P019",
+    "date": "2026-11-29",
+    "place": "Pune",
+    "item": "Ambuja Compocem (PPC), 50 kg bag",
+    "low": 379,
+    "high": 431,
+    "mid": 405,
+    "gst": "not_stated",
+    "unit": "bag50kg",
+    "source": "InfraLens Pune cement page",
+    "url": "https://infralens.in/prices/cement/pune",
+    "scope": "dealer-to-retail",
+    "read": "2026-12-13"
+   },
+   {
+    "date": "2026-12",
+    "place": "Pune",
+    "low": 340,
+    "high": 395,
+    "gst": "not_stated",
+    "unit": "bag50kg",
+    "source": "todaypricerates Pune (table)",
+    "url": "https://property.todaypricerates.com/construction-building-materials-rate-in-Pune",
+    "quote": "| Cement | Bag | ₹ 340 | ₹ 365 | ₹ 395 |",
+    "page_date": "Last Updated: December 2026",
+    "mid": 367.5,
+    "read": "2026-12-13"
+   },
+   {
+    "date": "2026-12-07",
+    "place": "Pune",
+    "low": 350,
+    "high": 400,
+    "gst": "incl",
+    "unit": "bag50kg",
+    "source": "civiconcepts",
+    "url": "https://civiconcepts.com/blog/cement-price-list-today-per-kg",
+    "quote": "| Pune | ₹350–₹400 | ₹7.00–₹8.00 |",
+    "page_date": "Last updated: 7 December 2026",
+    "mid": 375.0,
+    "read": "2026-12-13"
+   },
+   {
+    "date": "2026-12-13",
+    "place": "Pune",
+    "low": 390,
+    "high": 410,
+    "gst": "not_stated",
+    "unit": "bag50kg",
+    "source": "dreamcivil",
+    "url": "https://dreamcivil.com/cement-price-in-india-today/",
+    "quote": "| Pune | ₹390 – ₹410 /bag | ₹7.80 – ₹8.20 /kg |",
+    "page_date": "Sunday, December 13, 2026",
+    "mid": 400.0,
+    "read": "2026-12-13"
+   }
+  ]
+ },
+ "excluded": [
+  {
+   "source": "comaron TMT guide",
+   "why": "undated ('as of March 2026'), Fe500 not Fe500D; Pune Fe500 Rs 60/kg"
+  },
+  {
+   "source": "comaron UltraTech guide",
+   "why": "undated; Pune OPC 53 Rs 350 per bag"
+  },
+  {
+   "source": "todaypricerates Nagpur",
+   "why": "the Pune and Nagpur tables are identical (template reuse); counted once, as Pune"
+  },
+  {
+   "source": "civiconcepts OPC 53 grade row, dreamcivil UltraTech OPC 53 Rs 450",
+   "why": "no city"
+  },
+  {
+   "source": "InfraLens pages fetched live on 2026-12-13",
+   "why": "HTTP 403 for automated fetch; the rows used are the 29 Nov 2026 reads already in price_points.json"
+  },
+  {
+   "source": "civilinfo.net",
+   "why": "robots.txt disallows ClaudeBot, anthropic-ai and Claude-Web: not read"
+  },
+  {
+   "source": "indiamart.com listings (Pune sellers)",
+   "why": "robots.txt names ClaudeBot (Disallow: /): not used. Two listing pages were read before that line was noticed; nothing from them is in this file"
+  }
+ ],
+ "summary": {
+  "tmt_12mm_fe500d_per_tonne": {
+   "n_points": 11,
+   "n_sources": 3,
+   "min": 54950.0,
+   "median": 60500.0,
+   "max": 64000,
+   "spread_pct_of_median": 15.0,
+   "envelope_low": 54400,
+   "envelope_high": 67000
+  },
+  "cement_opc53_per_50kg_bag": {
+   "n_points": 3,
+   "n_sources": 2,
+   "min": 405.0,
+   "median": 455,
+   "max": 460,
+   "spread_pct_of_median": 12.1,
+   "envelope_low": 380,
+   "envelope_high": 483
+  },
+  "cement_any_grade_pune_per_50kg_bag": {
+   "n_points": 6,
+   "n_sources": 4,
+   "min": 367.5,
+   "median": 402.5,
+   "max": 424,
+   "spread_pct_of_median": 14.0,
+   "envelope_low": 340,
+   "envelope_high": 446
+  }
+ },
+ "landed_cost_example": {
+  "what": "synthetic stress fixture stress-01-gst-trap, 3 tonne 12 mm Fe500D to Hadapsar, landed cost from molbhav.ledger",
+  "source_file": "world/sim/expected/stress-01-gst-trap.json",
+  "suppliers": {
+   "S01": {
+    "headline_rate": 56000,
+    "landed_per_tonne": 66080.0,
+    "gst_included": false,
+    "freight": "included",
+    "freight_amount": null,
+    "credit_days": null
+   },
+   "S06": {
+    "headline_rate": 65800,
+    "landed_per_tonne": 65569.7,
+    "gst_included": true,
+    "freight": "included",
+    "freight_amount": null,
+    "credit_days": 7
+   },
+   "S04": {
+    "headline_rate": 66500,
+    "landed_per_tonne": 67500.0,
+    "gst_included": true,
+    "freight": "extra_actual",
+    "freight_amount": 3000.0,
+    "credit_days": null
+   }
+  },
+  "ranking_by_headline_rate": [
+   "S01",
+   "S06",
+   "S04"
+  ],
+  "ranking_by_landed_cost": [
+   "S06",
+   "S01",
+   "S04"
+  ],
+  "headline_winner_differs_from_landed_winner": true,
+  "gap_headline_cheapest_vs_landed_cheapest_per_tonne": 510.3
+ }
+}

@@ -14,3 +14,9 @@ Limits, plainly: no archived earlier snapshots were available (the Internet Arch
 Tata nexarc rates exclude GST and freight ("GST + freight additional"), InfraLens does not state its GST basis (`not_stated`: our
 base world treats cement prices as GST-included); InfraLens brand rows are "inferred from brand premium" by the site; InfraLens'
 Mumbai steel page returned HTTP 403; all rows are rounded aggregates, not quotes. Do not mix scopes in one band without saying so.
+
+## Dispersion (FW26)
+`dispersion-2026-12.json` (rebuild: `uv run python -m molbhav.world.build_dispersion`): min/median/max/spread for 12 mm Fe500D TMT and OPC 53 cement across
+public pages in Pune, Nashik and Mumbai, 29 Nov to 13 Dec 2026, each point with URL, date and the page's own words, plus the landed-cost example
+(stress-01-gst-trap) where the lowest headline rate is not the cheapest landed. Sites whose robots.txt names Claude/Anthropic agents (civilinfo.net,
+indiamart.com) are not used. Midpoints of the pages' bands; no GST normalisation, so the spread mixes bases (each point lists its own).
