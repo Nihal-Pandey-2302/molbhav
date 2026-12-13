@@ -50,7 +50,7 @@ class BasketSession:
         r = self.request  # a supplier only answers for what it stocks: the world runtime says who that is
         sellers = set(live_sims(item["sku"], backend="scripted", run_id=self.run_id)["supplier_ids"])
         sups = {s: m for s, m in (r.get("suppliers") or {}).items() if s in sellers} or {s: "sim" for s in sorted(sellers)}
-        child = {"item": {"sku": item["sku"]}, "qty": item["qty"], "unit": item["unit"],
+        child = {"item": {"sku": item["sku"]}, "qty": item["qty"], "unit": item["unit"], "text": r.get("text"),
                  "need_by": r.get("need_by"), "site": r.get("site"), "suppliers": sups,
                  "settings": {**(r.get("settings") or {}), "basket": False, "approve": "ask",
                               "approval_timeout_s": float(self.settings["approval_timeout_s"])}}

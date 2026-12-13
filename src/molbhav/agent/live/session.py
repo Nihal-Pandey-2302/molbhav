@@ -159,7 +159,7 @@ class LiveSession:
         lang = self.settings.get("owner_lang")
         if not lang:
             d = detect(str(self.request.get("text") or ""))
-            lang = d if d in LANGS else ((self.plan.world.buyer.langs or ["en"])[0] if self.plan else "en")
+            lang = d if d in LANGS else "en"  # never a supplier's language or the buyer file's default
         return lang if lang in LANGS else "en"
 
     def notice(self, code: str, detail: str = "") -> None:
@@ -1156,7 +1156,7 @@ class LiveSession:
             lang = self.settings.get("owner_lang")
             if not lang:
                 d = detect(str(self.request.get("text") or ""))
-                lang = d if d in sm.LANGS else (w.buyer.langs[0] if w.buyer.langs else "en")
+                lang = d if d in sm.LANGS else "en"  # never a supplier's language or the buyer's file default
             rules: dict[str, list] = {}
             for e in self.store.events_since(0):
                 if e["kind"] == "decision" and e["thread_id"] and e["body"].get("action") in ("hold", "decline", "ask"):
