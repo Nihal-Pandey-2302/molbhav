@@ -23,4 +23,5 @@ def _lock_dir(monkeypatch, tmp_path):
 
 @pytest.fixture(autouse=True)
 def _ask_retrieval_only(monkeypatch):
-    monkeypatch.setenv("MOLBHAV_ASK_FACTS", "off")  # unit tests of the retrieval answer; ask_facts has its own
+    monkeypatch.setenv("MOLBHAV_ASK_FACTS", "off")
+    monkeypatch.setenv("MOLBHAV_ASK_SEMANTIC", "off")  # unit tests of the retrieval answer; ask_facts has its own

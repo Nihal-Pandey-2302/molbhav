@@ -1,0 +1,491 @@
+{
+ "n": 32,
+ "passed": {
+  "after": 32
+ },
+ "rows": [
+  {
+   "n": 1,
+   "q": "when did we last buy pipes?",
+   "lang": "en",
+   "expect": [
+    "18 Nov 2026"
+   ],
+   "after": {
+    "text": "The last purchase of pipes was on 18 Nov 2026 for ₹4,569 from Pune Pipe & Fittings Centre . (Scope: pipe (8 items): 5 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.1
+   }
+  },
+  {
+   "n": 2,
+   "q": "pipes par total kitna kharch hua?",
+   "lang": "hinglish",
+   "expect": [
+    "₹56,436",
+    "5 order"
+   ],
+   "after": {
+    "text": "27 Jun 2026 se 18 Nov 2026 tak Pune Pipe & Fittings Centre se pipes par total ₹56,436 kharch hue . (Scope: pipe (8 items): 5 orders)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.3
+   }
+  },
+  {
+   "n": 3,
+   "q": "how many pipes orders have we placed?",
+   "lang": "en",
+   "expect": [
+    "5"
+   ],
+   "after": {
+    "text": "We have placed 5 orders for pipe from Pune Pipe & Fittings Centre . (Scope: pipe (8 items): 5 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.0
+   }
+  },
+  {
+   "n": 4,
+   "q": "when did we last buy plywood?",
+   "lang": "en",
+   "expect": [
+    "4 Nov 2026"
+   ],
+   "after": {
+    "text": "The last purchase of plywood was on 4 Nov 2026 for ₹26,612 from Maharashtra Ply & Timber . (Scope: plywood (6 items): 5 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.0
+   }
+  },
+  {
+   "n": 5,
+   "q": "plywood par total kitna kharch hua?",
+   "lang": "hinglish",
+   "expect": [
+    "₹2,04,079",
+    "5 order"
+   ],
+   "after": {
+    "text": "6 Aug 2026 se 4 Nov 2026 tak, Maharashtra Ply & Timber se plywood par total ₹2,04,079 kharch hue . (Scope: plywood (6 items): 5 orders)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.3
+   }
+  },
+  {
+   "n": 6,
+   "q": "how many plywood orders have we placed?",
+   "lang": "en",
+   "expect": [
+    "5"
+   ],
+   "after": {
+    "text": "We have placed 5 plywood orders from Maharashtra Ply & Timber . (Scope: plywood (6 items): 5 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 2.9
+   }
+  },
+  {
+   "n": 7,
+   "q": "when did we last buy tiles?",
+   "lang": "en",
+   "expect": [
+    "24 Oct 2026"
+   ],
+   "after": {
+    "text": "The last purchase of tiles was on 24 Oct 2026 for ₹5,659 from Gupta Tiles & Sanitary . (Scope: tile (5 items): 7 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.0
+   }
+  },
+  {
+   "n": 8,
+   "q": "tiles par total kitna kharch hua?",
+   "lang": "hinglish",
+   "expect": [
+    "₹97,768",
+    "7 order"
+   ],
+   "after": {
+    "text": "16 Jul 2026 se 24 Oct 2026 tak Gupta Tiles & Sanitary se tiles par total ₹97,768 kharch hue . (Scope: tile (5 items): 7 orders)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.3
+   }
+  },
+  {
+   "n": 9,
+   "q": "how many tiles orders have we placed?",
+   "lang": "en",
+   "expect": [
+    "7"
+   ],
+   "after": {
+    "text": "7 orders for tile (5 items). (Scope: tile (5 items): 7 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 2.8
+   }
+  },
+  {
+   "n": 10,
+   "q": "when did we last buy paint?",
+   "lang": "en",
+   "expect": [
+    "4 Oct 2026"
+   ],
+   "after": {
+    "text": "The last paint purchase was on 4 Oct 2026 for ₹3,428 from Deccan Paints & Hardware . (Scope: paint (5 items): 7 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 2.9
+   }
+  },
+  {
+   "n": 11,
+   "q": "paint par total kitna kharch hua?",
+   "lang": "hinglish",
+   "expect": [
+    "₹2,01,330",
+    "7 order"
+   ],
+   "after": {
+    "text": "17 Jun 2026 se 4 Oct 2026 tak, Deccan Paints & Hardware se paint par total ₹2,01,330 kharch hue . (Scope: paint (5 items): 7 orders)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.5
+   }
+  },
+  {
+   "n": 12,
+   "q": "how many paint orders have we placed?",
+   "lang": "en",
+   "expect": [
+    "7"
+   ],
+   "after": {
+    "text": "7 orders for paint (5 items). (Scope: paint (5 items): 7 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 2.7
+   }
+  },
+  {
+   "n": 13,
+   "q": "when did we last buy bricks?",
+   "lang": "en",
+   "expect": [
+    "9 Nov 2026"
+   ],
+   "after": {
+    "text": "The last purchase of bricks was on 9 Nov 2026 for ₹5,178 from Sai Brick & Block Works . (Scope: brick (2 items): 4 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 2.9
+   }
+  },
+  {
+   "n": 14,
+   "q": "bricks par total kitna kharch hua?",
+   "lang": "hinglish",
+   "expect": [
+    "₹19,770",
+    "4 order"
+   ],
+   "after": {
+    "text": "4 Aug 2026 se 9 Nov 2026 tak, Sai Brick & Block Works se bricks par total ₹19,770 kharch hue . (Scope: brick (2 items): 4 orders)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.2
+   }
+  },
+  {
+   "n": 15,
+   "q": "how many bricks orders have we placed?",
+   "lang": "en",
+   "expect": [
+    "4"
+   ],
+   "after": {
+    "text": "We have placed 4 orders for brick from Sai Brick & Block Works . (Scope: brick (2 items): 4 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 2.8
+   }
+  },
+  {
+   "n": 16,
+   "q": "when did we last buy cement?",
+   "lang": "en",
+   "expect": [
+    "21 Nov 2026"
+   ],
+   "after": {
+    "text": "The last purchase of cement was on 21 Nov 2026 for ₹16,402 from Ratan Cement Depot . (Scope: cement (9 items): 21 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.1
+   }
+  },
+  {
+   "n": 17,
+   "q": "cement par total kitna kharch hua?",
+   "lang": "hinglish",
+   "expect": [
+    "₹20,55,265",
+    "21 order"
+   ],
+   "after": {
+    "text": "Cement (9 items): ₹20,55,265 over 21 orders (12 Jun 2026 to 21 Nov 2026), GST and freight included. (Scope: cement (9 items): 21 orders)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 3.4
+   }
+  },
+  {
+   "n": 18,
+   "q": "how many cement orders have we placed?",
+   "lang": "en",
+   "expect": [
+    "21"
+   ],
+   "after": {
+    "text": "21 orders for cement (9 items). (Scope: cement (9 items): 21 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 2.6
+   }
+  },
+  {
+   "n": 19,
+   "q": "when did we last buy binding wire?",
+   "lang": "en",
+   "expect": [
+    "21 Nov 2026"
+   ],
+   "after": {
+    "text": "The last purchase of binding wire was on 21 Nov 2026 for ₹10,930 from Om Sai Hardware & Wire . (Scope: binding (2 items): 3 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.0
+   }
+  },
+  {
+   "n": 20,
+   "q": "binding wire par total kitna kharch hua?",
+   "lang": "hinglish",
+   "expect": [
+    "₹41,395",
+    "3 order"
+   ],
+   "after": {
+    "text": "12 Sep 2026 se 21 Nov 2026 tak binding wire par total ₹41,395 kharch hue . Yeh saara saaman Om Sai Hardware & Wire se liya gaya hai . (Scope: binding (2 items): 3 orders)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.5
+   }
+  },
+  {
+   "n": 21,
+   "q": "how many binding wire orders have we placed?",
+   "lang": "en",
+   "expect": [
+    "3"
+   ],
+   "after": {
+    "text": "We have placed 3 binding wire orders . (Scope: binding (2 items): 3 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.8
+   }
+  },
+  {
+   "n": 22,
+   "q": "when did we last buy aggregate?",
+   "lang": "en",
+   "expect": [
+    "30 Sep 2026"
+   ],
+   "after": {
+    "text": "The last purchase of aggregate was on 30 Sep 2026 for ₹9,580 from Natraj Aggregates & Fill . (Scope: aggregate (4 items): 5 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.1
+   }
+  },
+  {
+   "n": 23,
+   "q": "aggregate par total kitna kharch hua?",
+   "lang": "hinglish",
+   "expect": [
+    "₹1,39,323",
+    "5 order"
+   ],
+   "after": {
+    "text": "8 Jul 2026 se 30 Sep 2026 tak aggregate par total ₹1,39,323 kharch hue . Yeh total Kale Aggregates & Sand aur Natraj Aggregates & Fill se kiye gaye purchases ka hai . (Scope: aggregate (4 items): 5 orders)",
+    "pass": true,
+    "via": "facts",
+    "reader": "gemma-4-31B-it via SIE Serverless",
+    "s": 3.7
+   }
+  },
+  {
+   "n": 24,
+   "q": "how many aggregate orders have we placed?",
+   "lang": "en",
+   "expect": [
+    "5"
+   ],
+   "after": {
+    "text": "5 orders for aggregate (4 items). (Scope: aggregate (4 items): 5 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 2.6
+   }
+  },
+  {
+   "n": 25,
+   "q": "when did we last buy aluminium sheet?",
+   "lang": "en",
+   "expect": [],
+   "decline": "aluminium sheet",
+   "after": {
+    "text": "I don't see aluminium sheet in your purchases. You have bought: खडी, होलो, fly, ppc, कवर, red. Did you mean one of these?",
+    "pass": true,
+    "via": "facts",
+    "reader": "decline: the item is not in the catalogue",
+    "s": 2.6
+   }
+  },
+  {
+   "n": 26,
+   "q": "how much have we spent on aluminium sheet?",
+   "lang": "en",
+   "expect": [],
+   "decline": "aluminium sheet",
+   "after": {
+    "text": "I don't see aluminium sheet in your purchases. You have bought: खडी, होलो, fly, ppc, कवर, red. Did you mean one of these?",
+    "pass": true,
+    "via": "facts",
+    "reader": "decline: the item is not in the catalogue",
+    "s": 2.6
+   }
+  },
+  {
+   "n": 27,
+   "q": "when did we last buy granite slab?",
+   "lang": "en",
+   "expect": [],
+   "decline": "granite slab",
+   "after": {
+    "text": "I don't see granite slab in your purchases. You have bought: खडी, होलो, fly, ppc, कवर, red. Did you mean one of these?",
+    "pass": true,
+    "via": "facts",
+    "reader": "decline: the item is not in the catalogue",
+    "s": 2.7
+   }
+  },
+  {
+   "n": 28,
+   "q": "how much have we spent on granite slab?",
+   "lang": "en",
+   "expect": [],
+   "decline": "granite slab",
+   "after": {
+    "text": "I don't see granite slab in your purchases. You have bought: खडी, होलो, fly, ppc, कवर, red. Did you mean one of these?",
+    "pass": true,
+    "via": "facts",
+    "reader": "decline: the item is not in the catalogue",
+    "s": 2.7
+   }
+  },
+  {
+   "n": 29,
+   "q": "when did we last buy glass?",
+   "lang": "en",
+   "expect": [],
+   "decline": "glass",
+   "after": {
+    "text": "I don't see glass in your purchases. You have bought: खडी, होलो, fly, ppc, कवर, red. Did you mean one of these?",
+    "pass": true,
+    "via": "facts",
+    "reader": "decline: the item is not in the catalogue",
+    "s": 2.7
+   }
+  },
+  {
+   "n": 30,
+   "q": "how much have we spent on glass?",
+   "lang": "en",
+   "expect": [],
+   "decline": "glass",
+   "after": {
+    "text": "I don't see glass in your purchases. You have bought: खडी, होलो, fly, ppc, कवर, red. Did you mean one of these?",
+    "pass": true,
+    "via": "facts",
+    "reader": "decline: the item is not in the catalogue",
+    "s": 2.7
+   }
+  },
+  {
+   "n": 31,
+   "q": "how much did we spend in total?",
+   "lang": "en",
+   "expect": [
+    "all 112 orders",
+    "₹79,98,033"
+   ],
+   "after": {
+    "text": "Purchases: ₹79,98,033 over 112 orders (5 Jun 2026 to 21 Nov 2026), GST and freight included. (Scope: all 112 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 3.3
+   }
+  },
+  {
+   "n": 32,
+   "q": "which delivery was late?",
+   "lang": "en",
+   "expect": [
+    "10 Oct 2026"
+   ],
+   "after": {
+    "text": "4 of 112 deliveries were late: H050 Om Sai Hardware & Wire 21 Nov 2026, H006 Shree Ganesh Steel Traders 10 Oct 2026, HW032 Shree Electricals 10 Aug 2026, HW051 Bhosale Steel Sections 21 Jul 2026. (Scope: all 112 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (model sentence failed the check)",
+    "s": 3.9
+   }
+  }
+ ]
+}

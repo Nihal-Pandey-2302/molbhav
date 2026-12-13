@@ -28,3 +28,13 @@ def test_same_script_mismatch_goes_to_gemma_and_is_overridden_by_also(monkeypatc
     assert lc.language_check("Pichhli baar 15 din credit mila tha, is baar bhi wahi chalega?", "en")[0] is not None
     monkeypatch.setattr(lc.llm, "chat_text", lambda *a, **k: "hinglish")
     assert lc.language_check("Please confirm the delivery and send the GSTIN today itself ok", "hinglish", also=("en",))[0]
+
+
+def test_owner_authored_text_skips_the_language_rule(monkeypatch):
+    from molbhav.sie import guard as g
+
+    monkeypatch.setenv("MOLBHAV_GUARD_MODEL", "")
+    monkeypatch.setattr(g, "Sie", lambda *a, **k: type("S", (), {"extract": lambda *a, **k: {"classifications": [{"label": g.SAFE, "score": 0.99}]}})())
+    t = "Bhaiya, delivery Friday tak pakka ho to batao."
+    assert g.screen(t, "mr", owner=False)[1] == "block"  # an agent draft in Hinglish on a Marathi thread
+    assert g.screen(t, "mr", owner=True)[1] == "pass"

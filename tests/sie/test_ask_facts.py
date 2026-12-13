@@ -6,8 +6,8 @@ from molbhav.sie import ask_facts as a
 
 def world(tmp_path):
     (tmp_path / "catalogue.json").write_text(json.dumps([
-        {"sku": "CEM-ACC-PPC", "name": "ACC PPC cement 50 kg bag", "unit": "bag"},
-        {"sku": "TMT-12-FE500D", "name": "TMT bar 12 mm Fe500D", "unit": "tonne"}]))  # fmt: skip
+        {"sku": "CEM-ACC-PPC", "name": "ACC PPC cement 50 kg bag", "unit": "bag", "aliases": ["सीमेंट", "सिमेंट"]},
+        {"sku": "TMT-12-FE500D", "name": "TMT bar 12 mm Fe500D", "unit": "tonne", "aliases": ["steel bar", "steel"]}]))  # fmt: skip
     (tmp_path / "suppliers.json").write_text(json.dumps([
         {"supplier_id": "S1", "name": "Patil Cement Agency"}, {"supplier_id": "S2", "name": "Shree Ganesh Steel Traders"}]))  # fmt: skip
     (tmp_path / "history.json").write_text(json.dumps([
@@ -107,3 +107,34 @@ def test_an_order_placed_in_the_app_is_the_latest(tmp_path, monkeypatch):
         out["sentences"][0]["text"].startswith("Last on 12 Dec 2026")
         and out["hits"][0]["rec_id"] == "po:PO-9"
     )
+
+
+def test_unknown_item_is_declined_not_widened(tmp_path, monkeypatch):
+    no_model(monkeypatch)
+    monkeypatch.setattr(
+        a,
+        "classify",
+        lambda q, t: {
+            "intent": "total",
+            "lang": "en",
+            "period": "all",
+            "item": "plywood",
+            "reader": "test",
+        },
+    )
+    out = a.answer_facts("how much plywood in total", world(tmp_path), date(2026, 12, 13))
+    assert (
+        out["facts"]["declined"] == "unknown"
+        and "plywood" in out["sentences"][0]["text"]
+        and out["computed"] is None
+    )
+    assert "₹" not in out["sentences"][0]["text"]
+
+
+def test_scope_is_stated_and_never_the_whole_history_when_an_item_is_named(tmp_path, monkeypatch):
+    no_model(monkeypatch)
+    w = world(tmp_path)
+    one = a.answer_facts("how much cement in total", w, date(2026, 12, 13))
+    assert "Scope" in one["sentences"][-1]["text"] and "2 orders" in one["sentences"][-1]["text"]
+    allq = a.answer_facts("how much did we spend in total", w, date(2026, 12, 13))
+    assert "all 3 orders" in allq["sentences"][-1]["text"]

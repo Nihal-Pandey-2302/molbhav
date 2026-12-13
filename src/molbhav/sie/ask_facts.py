@@ -18,12 +18,13 @@ returns None and the caller uses the retrieval answer.
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from molbhav.sie import llm
+from molbhav.sie import ask_scope, llm
 
 # item families: SKU prefix -> words that name it (lower case; Devanagari as written)
 FAMILIES: dict[str, list[str]] = {
@@ -120,6 +121,7 @@ def load_orders(world: Path, extra: list[dict] | None = None) -> list[dict]:
                 "sku": sku, "item": (cat.get(sku) or {}).get("name", sku), "family": sku.split("-")[0],
                 "qty": ln.get("qty"), "unit": ln.get("unit"), "rate": ln.get("rate_ex_gst"),
                 "order_total": o.get("total"), "on_time": o.get("delivered_on_time"), "terms": o.get("payment_terms"),
+                "order_lines": len(o.get("lines", [])), "gst": ln.get("gst_rate", (cat.get(sku) or {}).get("gst_rate", 0.18)),
             })  # fmt: skip
     rows.extend(extra or [])
     return rows
@@ -193,44 +195,33 @@ def find_size(q: str) -> str | None:
     return m.group(1) if m else None
 
 
-def find_supplier(q: str, orders: list[dict]) -> str | None:
-    low = q.lower()
-    best = None
-    for sid, name in {(r["supplier_id"], r["supplier"]) for r in orders}:
-        toks = [
-            t
-            for t in re.split(r"\W+", name.lower())
-            if len(t) > 3
-            and t
-            not in (
-                "steel",
-                "traders",
-                "agency",
-                "building",
-                "materials",
-                "corporation",
-                "supplies",
-                "enterprises",
-                "cement",
-                "company",
-            )
-        ]
-        if name.lower() in low or any(t in low for t in toks):
-            best = sid
-            break
-    if best is None:  # Devanagari spellings of the first word: पाटील, शर्मा, ...
-        for sid, name in {(r["supplier_id"], r["supplier"]) for r in orders}:
-            first = name.split()[0].lower()
-            tr = {
-                "patil": "पाटील",
-                "sharma": "शर्मा",
-                "bharat": "भारत",
-                "ganesh": "गणेश",
-                "shree": "श्री",
-            }.get(first)
-            if tr and tr in q:
+SUPPLIER_STOP = {"traders", "trader", "agency", "building", "materials", "corporation", "supplies", "enterprises", "company",
+                 "centre", "center", "hardware", "link", "infra", "industries", "house", "store", "stores", "depot", "and", "timber",
+                 "aggregates", "sales", "pvt", "ltd", "iron", "steel", "cement", "ply", "pipe", "pipes", "fittings", "wire", "sand",
+                 "paints", "tiles", "bricks", "blocks"}  # fmt: skip
+
+
+def find_supplier(
+    q: str, orders: list[dict], vocab: set[str] | None = None, phrase: str | None = None
+) -> str | None:
+    """The supplier the question names: a distinctive word of its name (not a product word from the catalogue, not a
+    generic business word) as a whole word of the question, or of the supplier phrase the classifier extracted."""
+    vocab = vocab or set()
+    for text in (q, phrase or ""):
+        words = set(re.findall(r"[\w\u0900-\u097F]+", text.lower()))
+        if not words:
+            continue
+        for sid, name in sorted({(r["supplier_id"], r["supplier"]) for r in orders}):
+            if name.lower() in text.lower():
                 return sid
-    return best
+            toks = [
+                t
+                for t in re.split(r"\W+", name.lower())
+                if len(t) >= 4 and t not in SUPPLIER_STOP and t not in vocab
+            ]
+            if any(t in words for t in toks):
+                return sid
+    return None
 
 
 def keyword_intent(q: str) -> str:
@@ -247,7 +238,9 @@ CLASSIFY = (
     '"late" (which deliveries were late / on-time share), "price" (what price/rate did we pay), '
     '"compare" (which supplier is cheapest / best), "count" (how many orders), "other"; '
     '"period": one of "all", "this_year", "last_month", "this_month", "last_3_months"; '
-    '"lang": "en", "hi", "mr" or "hinglish"}.\n\nQuestion: '
+    '"lang": "en", "hi", "mr" or "hinglish"; '
+    '"item": the product the owner names, in their own words, or null if none; '
+    '"supplier": the supplier the owner names, or null}.\n\nQuestion: '
 )
 
 
@@ -255,7 +248,7 @@ def classify(q: str, today: date) -> dict:
     t0 = time.time()
     try:
         out = llm.chat_text(
-            CLASSIFY + q, max_tokens=80, deadline_s=3, tag="ask-classify", call="ask-classify"
+            CLASSIFY + q, max_tokens=120, deadline_s=3, tag="ask-classify", call="ask-classify"
         )
         m = re.search(r"\{.*\}", out, re.DOTALL)
         d = json.loads(m.group(0)) if m else {}
@@ -340,6 +333,25 @@ def select(
     return rows
 
 
+def catalogue_items(world: Path) -> list[dict]:
+    c = _j(Path(world) / "catalogue.json", [])
+    return c.get("items", c) if isinstance(c, dict) else c
+
+
+def select_skus(
+    orders: list[dict], skus: list[str] | None, supplier: str | None, rng
+) -> list[dict]:
+    rows = orders
+    if skus is not None:
+        keep = set(skus)
+        rows = [r for r in rows if r["sku"] in keep]
+    if supplier:
+        rows = [r for r in rows if r["supplier_id"] == supplier]
+    if rng:
+        rows = [r for r in rows if rng[0] <= r["date"] <= rng[1]]
+    return rows
+
+
 def _scope(fam, brand, size, supplier_name) -> str:
     parts = [
         brand.title() if brand else "",
@@ -363,11 +375,28 @@ def compute(intent: str, rows: list[dict], scope: str) -> dict | None:
                 "order_id": r["order_id"], "orders_matching": len({x["order_id"] for x in rows}), "used": [r["rec_id"]]}  # fmt: skip
     if intent == "total":
         orders = {x["order_id"]: x for x in rows}
-        tot = sum(float(o["order_total"] or 0) for o in orders.values())
-        line_sum = sum(float(x["qty"] or 0) * float(x["rate"] or 0) for x in rows)
+        per: dict[str, float] = {}
+        partial = 0
+        for oid, o in orders.items():
+            mine = [x for x in rows if x["order_id"] == oid]
+            if len(mine) >= o.get(
+                "order_lines", 1
+            ):  # every line of the order is in scope: its full total (GST, freight)
+                per[oid] = float(o["order_total"] or 0)
+            else:  # an order that also holds other items: this scope's lines with GST, no share of freight
+                partial += 1
+                per[oid] = sum(
+                    float(x["qty"] or 0) * float(x["rate"] or 0) * (1 + float(x.get("gst") or 0))
+                    for x in mine
+                )
+        tot = sum(per.values())
+        note = "includes GST" + (
+            " and freight"
+            if not partial
+            else f"; {partial} order{'s' if partial != 1 else ''} also held other items, so only these lines are counted, without freight"
+        )
         return {"intent": intent, "scope": scope, "orders": len(orders), "total": inr(tot), "total_value": round(tot, 2),
-                "of_which_items_ex_gst": inr(line_sum), "note": "order totals include GST and freight",
-                "from": dmy(min(x["date"] for x in rows)), "to": dmy(max(x["date"] for x in rows)),
+                "note": note, "from": dmy(min(x["date"] for x in rows)), "to": dmy(max(x["date"] for x in rows)),
                 "used": [o["rec_id"] for o in sorted(orders.values(), key=lambda r: r["date"], reverse=True)]}  # fmt: skip
     if intent == "late":
         orders = {x["order_id"]: x for x in rows}
@@ -456,6 +485,82 @@ def template(f: dict, lang: str) -> str:
     return ""
 
 
+def scope_sentence(note: str, lang: str) -> str:
+    return {
+        "hi": f"(दायरा: {note})",
+        "mr": f"(व्याप्ती: {note})",
+        "hinglish": f"(Scope: {note})",
+    }.get(lang, f"(Scope: {note}.)")
+
+
+def semantic_scope(phrase: str, world: Path, items: list[dict]):
+    """The catalogue's own words did not name it ("steel", "सीमेंट"): ask Gemma which of the catalogue's families the
+    phrase means. It sees one family code with example names per line and answers with codes or none; only a code
+    that exists in the catalogue is used. Returns (Scope | None, did-you-mean names)."""
+    fams: dict[str, list[str]] = {}
+    for it in items:
+        fams.setdefault(it["sku"].split("-")[0], []).append(it["name"])
+    listing = "\n".join(
+        f"{f}: " + "; ".join(n[:40] for n in names[:3]) for f, names in fams.items()
+    )
+    try:
+        out = llm.chat_text(
+            "A small business owner in India asked about a product. Which of these catalogue families (code: example items) does "
+            f'the product "{phrase}" belong to? It may be written in English, Hinglish, Hindi or Marathi. Answer with the family '
+            "codes separated by spaces, most likely first. The product must BE one of the family's items, or a common name or translation of one (steel bars = TMT bars; सीमेंट = cement). A different product from the same trade does not count (a granite slab is not a tile, glass is not a tile): answer NONE for it, and for anything not in this catalogue.\n\n"
+            f"{listing}\n\nProduct: {phrase}\nCodes:",
+            max_tokens=20, deadline_s=4, tag="ask-family", call="ask-family",
+        )  # fmt: skip
+    except llm.ChatUnavailable:
+        return None, []
+    codes = [c for c in re.findall(r"[A-Z]+", out.upper()) if c in fams]
+    if not codes:
+        return None, []
+    codes = codes[
+        :1
+    ]  # the best family only: a wider guess would add things the owner did not ask about
+    skus = [i["sku"] for i in items if i["sku"].split("-")[0] in codes]
+    names = {i["sku"]: i["name"] for i in items}
+    return ask_scope.Scope(skus, f"{phrase} ({'/'.join(codes)})", "semantic match", codes[0]), [
+        names[k] for k in skus[:3]
+    ]
+
+
+def which_names(scope, orders: list[dict], items: list[dict]) -> list[str]:
+    names = {i["sku"]: i["name"] for i in items}
+    seen = {r["sku"] for r in orders}
+    return [names[k] for k in scope.skus if k in seen][:6] if scope else []
+
+
+def decline(kind: str, phrase: str, seen: list[str], lang: str) -> str:
+    """Nothing in the history fits what was asked: say so and offer what is there, never a wider answer."""
+    have = ", ".join(seen[:6])
+    if kind == "unknown":
+        return {
+            "hi": f"आपकी खरीद में '{phrase}' नहीं दिखता।"
+            + (f" आपने ये खरीदा है: {have}।" if have else ""),
+            "mr": f"तुमच्या खरेदीत '{phrase}' दिसत नाही."
+            + (f" तुम्ही हे घेतले आहे: {have}." if have else ""),
+            "hinglish": f"Aapki purchases mein '{phrase}' nahi dikh raha."
+            + (f" Aapne ye liya hai: {have}." if have else ""),
+        }.get(
+            lang,
+            f"I don't see {phrase} in your purchases."
+            + (f" You have bought: {have}. Did you mean one of these?" if have else ""),
+        )
+    if kind == "unbought":
+        return {
+            "hi": f"{phrase} का कोई ऑर्डर रिकॉर्ड में नहीं है।",
+            "mr": f"{phrase} ची कोणतीही ऑर्डर नोंदीत नाही.",
+            "hinglish": f"{phrase} ka koi order record mein nahi hai.",
+        }.get(lang, f"No order for {phrase} on record.")
+    return {  # "which": the scope covers several items that cannot be compared or priced together
+        "hi": f"{phrase}: कौन सा? " + have,
+        "mr": f"{phrase}: कोणता? " + have,
+        "hinglish": f"{phrase}: kaun sa? " + have,
+    }.get(lang, f"Which {phrase}? You have bought: {have}.")
+
+
 _NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
 _CITE = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
 
@@ -503,7 +608,11 @@ def word(q: str, f: dict, recs: list[dict], lang: str) -> tuple[list[dict], list
             continue
         cites = sorted({int(n) for g in _CITE.findall(sent) for n in re.split(r"\s*,\s*", g)})
         body = _CITE.sub("", sent).strip()
-        bad = [n for n in _NUM.findall(body) if n.replace(",", "").rstrip(".") not in ok_nums or re.search(r"\.\d", n)]  # paise are never shown
+        bad = [
+            n
+            for n in _NUM.findall(body)
+            if n.replace(",", "").rstrip(".") not in ok_nums or re.search(r"\.\d", n)
+        ]  # paise are never shown
         if len(re.sub(r"[\W\d_]+", "", body)) < 4:
             dropped.append({"text": sent, "why": "no words, only citations or numbers"})
         elif not cites or any(c < 1 or c > len(recs) for c in cites):
@@ -517,7 +626,11 @@ def word(q: str, f: dict, recs: list[dict], lang: str) -> tuple[list[dict], list
     joined = " ".join(k["text"] for k in kept)
     if kept and (not must or must in joined or must.replace(",", "") in joined.replace(",", "")):
         return kept, dropped, "gemma-4-31B-it via SIE Serverless"
-    dropped = dropped + [{"text": joined, "why": f"the key figure {must!r} is missing"}] if kept else dropped
+    dropped = (
+        dropped + [{"text": joined, "why": f"the key figure {must!r} is missing"}]
+        if kept
+        else dropped
+    )
     kept = []
     if kept:
         return kept, dropped, "gemma-4-31B-it via SIE Serverless"
@@ -543,21 +656,74 @@ def answer_facts(
     orders = load_orders(world, extra_orders)
     cl = classify(q, today)
     intent, lang = cl["intent"], cl.get("lang") or _lang(q)
-    fam, brand, size, sup = find_family(q), find_brand(q), find_size(q), find_supplier(q, orders)
-    if intent == "other" or (
-        not fam and not sup and not brand and intent not in ("total", "late", "count", "compare")
-    ):
+    if intent == "other":
         return None
+    items = catalogue_items(world)
+    scope = ask_scope.resolve(q, items) if items else None
+    vocab = {
+        t for it in items for t in ask_scope.toks(" ".join([it["name"], *it.get("aliases", [])]))
+    } | {ask_scope.stem(t) for it in items for t in ask_scope.toks(it["name"])}
+    sup = find_supplier(q, orders, vocab, cl.get("supplier"))
+    phrase = (cl.get("item") or "").strip() or None
     rng = period_range(cl.get("period") or _period_words(q), today)
-    rows = select(orders, fam, brand, size, sup, rng)
+    bought = {r["sku"] for r in orders}
+    seen = ask_scope.families_bought(items, bought) if items else []
+    base = {
+        "question": q,
+        "intent": intent,
+        "lang": lang,
+        "classified_by": cl["reader"],
+        "hits": [],
+        "dropped": [],
+    }
+
+    def declined(kind: str, what: str, reader: str) -> dict:
+        txt = decline(
+            kind, what, seen if kind != "which" else which_names(scope, orders, items), lang
+        )
+        return base | {"facts": {"intent": intent, "declined": kind, "scope": what}, "computed": None,
+                       "sentences": [{"text": txt, "cites": []}], "reader": reader}  # fmt: skip
+
+    near: list[str] = []
+    if (
+        scope is None
+        and phrase
+        and not sup
+        and os.environ.get("MOLBHAV_ASK_SEMANTIC", "on") == "on"
+    ):
+        scope, near = semantic_scope(
+            phrase, world, items
+        )  # "steel" -> the TMT bars; far from everything -> None
+        seen = near or seen
+    if scope is None and phrase and intent != "late" and not sup:
+        return declined("unknown", phrase, "decline: the item is not in the catalogue")
+    if scope is None and intent in ("latest", "price") and not sup:
+        return declined("unknown", phrase or "that", "decline: no item named")
+    if scope is not None and intent == "compare" and len(scope.skus) > 1:
+        means: dict[str, list[float]] = {}
+        for r in orders:
+            if r["sku"] in scope.skus and r["rate"]:
+                means.setdefault(r["sku"], []).append(float(r["rate"]))
+        avg = [sum(v) / len(v) for v in means.values()]
+        if (
+            len(avg) > 1 and max(avg) / min(avg) > 1.5
+        ):  # sizes or grades that differ this much in price cannot be ranked together
+            return declined("which", scope.label.split(" (")[0], "ask: several items fit")
+        scope.notes.append("compared across " + str(len(means)) + " items of similar price")
+    rows = select_skus(orders, scope.skus if scope else None, sup, rng)
     sup_name = next((r["supplier"] for r in orders if r["supplier_id"] == sup), None)
-    f = compute(
-        intent,
-        rows,
-        _scope(fam, brand, size, sup_name) + (f" ({rng[0]} to {rng[1]})" if rng else ""),
-    )
+    label = (scope.label if scope else "purchases") + (f" from {sup_name}" if sup_name else "")
+    if scope is not None and not select_skus(orders, scope.skus, None, None):
+        return declined("unbought", label, "decline: never bought")
+    n_orders = len({r["order_id"] for r in rows})
+    f = compute(intent, rows, label + (f" ({rng[0]} to {rng[1]})" if rng else ""))
     if f is None:
         return None
+    f["scope_note"] = (
+        f"all {len({r['order_id'] for r in orders})} orders"
+        if scope is None and not sup and not rng
+        else f"{label}: {n_orders} order{'s' if n_orders != 1 else ''}"
+    )
     by_id = {r["rec_id"]: r for r in rows}
     recs = []
     for rid in f["used"]:
@@ -571,6 +737,8 @@ def answer_facts(
         if f.get("empty") or not recs
         else word(q, f, recs, lang)
     )
+    if sentences and not f.get("empty"):
+        sentences = [*sentences, {"text": scope_sentence(f["scope_note"], lang), "cites": []}]
     return {"question": q, "intent": intent, "lang": lang, "facts": {k: v for k, v in f.items() if k != "used"},
             "sentences": sentences, "dropped": dropped, "computed": {"intent": intent, "scope": f["scope"], **({"total": f.get("total_value"), "orders": f.get("orders")} if intent == "total" else {})},
             "hits": recs, "reader": reader, "classified_by": cl["reader"]}  # fmt: skip

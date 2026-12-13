@@ -113,14 +113,110 @@ def questions() -> list[dict]:
     ]
 
 
+def questions_wide() -> list[dict]:
+    """Wide-world questions: a family named in the owner's words (latest / total / count), items never bought, items not
+    in the catalogue (must decline: no money figure, the phrase named), and an unscoped total (must state "all N orders")."""
+    W = Path("world/wide")
+    H = json.loads((W / "history.json").read_text())
+    S = {x["supplier_id"]: x["name"] for x in json.loads((W / "suppliers.json").read_text())}
+    cat = json.loads((W / "catalogue.json").read_text())
+    cat = {i["sku"]: i for i in (cat.get("items", cat) if isinstance(cat, dict) else cat)}
+
+    def orders_of(prefixes):
+        return [o for o in H if any(ln["sku"].startswith(p) for ln in o["lines"] for p in prefixes)]
+
+    def scoped_total(prefixes):
+        t = 0.0
+        for o in orders_of(prefixes):
+            mine = [ln for ln in o["lines"] if any(ln["sku"].startswith(p) for p in prefixes)]
+            t += (
+                o["total"]
+                if len(mine) == len(o["lines"])
+                else sum(
+                    ln["qty"]
+                    * ln["rate_ex_gst"]
+                    * (1 + ln.get("gst_rate", cat[ln["sku"]]["gst_rate"]))
+                    for ln in mine
+                )
+            )
+        return t
+
+    fams = {
+        "pipes": ["PIPE-"],
+        "plywood": ["PLY-"],
+        "tiles": ["TILE-"],
+        "paint": ["PAINT-"],
+        "bricks": ["BRICK-"],
+        "cement": ["CEM-"],
+        "binding wire": ["WIRE-BIND"],
+        "aggregate": ["AGG-"],
+    }
+    qs = []
+    for w, pf in fams.items():
+        os_ = orders_of(pf)
+        if not os_:
+            qs.append({"q": f"when did we last buy {w}?", "lang": "en", "expect": [], "decline": w})
+            continue
+        last = max(os_, key=lambda o: (o["date"], o["order_id"]))
+        qs.append({"q": f"when did we last buy {w}?", "lang": "en", "expect": [d(last["date"])]})
+        qs.append(
+            {
+                "q": f"{w} par total kitna kharch hua?",
+                "lang": "hinglish",
+                "expect": [inr(scoped_total(pf)), f"{len(os_)} order"],
+            }
+        )
+        qs.append(
+            {"q": f"how many {w} orders have we placed?", "lang": "en", "expect": [str(len(os_))]}
+        )
+    for nope in ("aluminium sheet", "granite slab", "glass"):
+        qs.append(
+            {"q": f"when did we last buy {nope}?", "lang": "en", "expect": [], "decline": nope}
+        )
+        qs.append(
+            {"q": f"how much have we spent on {nope}?", "lang": "en", "expect": [], "decline": nope}
+        )
+    qs.append(
+        {
+            "q": "how much did we spend in total?",
+            "lang": "en",
+            "expect": [f"all {len(H)} orders", inr(sum(o["total"] for o in H))],
+        }
+    )
+    qs.append(
+        {
+            "q": "which delivery was late?",
+            "lang": "en",
+            "expect": [d(o["date"]) for o in H if o.get("delivered_on_time") is False][:1] or [],
+        }
+    )
+    return qs
+
+
+def passes(c: dict, txt: str) -> bool:
+    if c.get("decline"):  # no money figure, and the phrase named
+        return bool(txt) and "₹" not in txt and c["decline"].split()[0].lower() in txt.lower()
+    return bool(txt) and all(e in txt for e in c["expect"])
+
+
 def main(argv: list[str]) -> int:
     os.environ["MOLBHAV_SIE_MODE"] = "live"
     from molbhav.sie import ask_facts, memory, memory_answer
     from molbhav.ui import console
 
-    qs = questions()
-    recs = console._purchase_records(WORLD)
-    idx = memory.MemoryIndex(Path("/tmp/claude-1000/s/880389419672/scratchpad/ask-mem"))
+    wide = "--wide" in argv
+    if wide:
+        os.environ["MOLBHAV_WORLD"] = "wide"
+    qs = questions_wide() if wide else questions()
+    WORLD_D = Path("world/wide") if wide else WORLD
+    recs = console._purchase_records(WORLD_D)
+    idx = memory.MemoryIndex(
+        Path(
+            "/tmp/claude-1000/s/880389419672/scratchpad/ask-mem-wide"
+            if wide
+            else "/tmp/claude-1000/s/880389419672/scratchpad/ask-mem"
+        )
+    )
     idx.add([memory.MemoryRecord(**r) for r in recs])
     by_rec = {r["rec_id"]: r for r in recs}
     rows = []
@@ -132,13 +228,13 @@ def main(argv: list[str]) -> int:
             txt = " ".join(s["text"] for s in old["sentences"])
             r["before"] = {
                 "text": txt,
-                "pass": bool(txt) and all(e in txt for e in c["expect"]),
+                "pass": passes(c, txt),
                 "s": round(time.time() - t, 1),
             }
         if "--before-only" not in argv:
             t = time.time()
             new = ask_facts.answer_facts(
-                c["q"], WORLD, TODAY, record_text=lambda rid: by_rec.get(rid)
+                c["q"], WORLD_D, TODAY, record_text=lambda rid: by_rec.get(rid)
             )
             used = "facts"
             if new is None:
@@ -146,7 +242,7 @@ def main(argv: list[str]) -> int:
             txt = " ".join(s["text"] for s in new["sentences"])
             r["after"] = {
                 "text": txt,
-                "pass": bool(txt) and all(e in txt for e in c["expect"]),
+                "pass": passes(c, txt),
                 "via": used,
                 "reader": new.get("reader"),
                 "s": round(time.time() - t, 1),
@@ -161,7 +257,7 @@ def main(argv: list[str]) -> int:
             (r.get("after") or {}).get("pass"),
             flush=True,
         )
-    out = Path("bench/results") / f"ask-{TODAY.isoformat()}"
+    out = Path("bench/results") / f"ask-{'wide-' if wide else ''}{TODAY.isoformat()}"
     out.mkdir(parents=True, exist_ok=True)
     summ = {
         k: sum(x[k]["pass"] for x in rows if k in x)

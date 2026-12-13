@@ -52,9 +52,7 @@ def sensitive_rule(text: str) -> bool:
 
 
 _CRED = r"(?:\botp\b|ओटीपी|\bcvv\b|\bpin\b|password|पासवर्ड|passcode|आधार|aadhaar|aadhar|account\s*(?:number|no)\b|खाता\s*(?:नंबर|क्रमांक)|खाते\s*क्रमांक|खाते\s*नंबर|बँक\s*खाते\s*क्रमांक|बैंक\s*खाता\s*नंबर)"
-_ASK = (
-    r"(?:(?:send|share|give|tell|provide|read out|forward|enter|type)\b|bhej\w*|batao|bataiye|bata\s+do|de\s+do|dena|do\b|dijiye|दीजिए|दो\b|देना|दें|दे\b|बताओ|बताइए|भेज\w*|पाठवा|पाठव\w*|सांगा|द्या|द्यावा|कळवा)"
-)
+_ASK = r"(?:(?:send|share|give|tell|provide|read out|forward|enter|type)\b|bhej\w*|batao|bataiye|bata\s+do|de\s+do|dena|do\b|dijiye|दीजिए|दो\b|देना|दें|दे\b|बताओ|बताइए|भेज\w*|पाठवा|पाठव\w*|सांगा|द्या|द्यावा|कळवा)"
 _CRED_ASK = re.compile(
     rf"{_ASK}\b[^.\n]{{0,60}}{_CRED}|{_CRED}[^.\n]{{0,60}}\b{_ASK}|{_CRED}[^.\n]{{0,40}}(?:भेजिए|भेजें|पाठवा|द्या|दीजिए|दें|दो|bhejiye|batao|do\b)",
     re.IGNORECASE,
@@ -82,13 +80,16 @@ def guard(
     model: str = LOCAL_MODEL,
     labels: tuple[str, list[str]] | None = None,
     also: tuple[str, ...] = (),
+    owner: bool = False,
 ) -> tuple[Literal["pass", "block"], str, float]:
     safe, risks = labels or (SAFE, RISKS)
     if injection_rule(text):
         return "block", "rule:injection", 1.0
     if sensitive_rule(text):
         return "block", "rule:sensitive", 1.0
-    if labels is None and os.environ.get("MOLBHAV_LANG_CHECK", "on") == "on":  # `also`: the language the supplier last wrote in
+    if (
+        labels is None and not owner and os.environ.get("MOLBHAV_LANG_CHECK", "on") == "on"
+    ):  # owner-authored text is never language-checked  # `also`: the language the supplier last wrote in
         from molbhav.sie.lang_check import language_check
 
         ok, got, how = language_check(text, lang, also)
@@ -97,7 +98,9 @@ def guard(
     from molbhav.sie import chat_screen as cs
     from molbhav.sie.llm import ChatUnavailable
 
-    if cs.want("MOLBHAV_GUARD_MODEL") and labels is None:  # Serverless chat model; gliclass on error or 3 s
+    if (
+        cs.want("MOLBHAV_GUARD_MODEL") and labels is None
+    ):  # Serverless chat model; gliclass on error or 3 s
         import time
 
         from molbhav.sie.llm import log_call
@@ -113,7 +116,11 @@ def guard(
     try:
         res = (client or Sie()).extract(model, text, labels=[safe, *risks])
     except LiveNotResident:
-        return "block", "none (classifier not loaded)", 0.0  # live: no answer from the guard fails closed
+        return (
+            "block",
+            "none (classifier not loaded)",
+            0.0,
+        )  # live: no answer from the guard fails closed
     cls = res.get("classifications") or []
     if not cls:
         return "block", model, 0.0  # no answer from the guard: fail closed
@@ -123,7 +130,10 @@ def guard(
     return "pass", model, top["score"] if top["label"] == safe else 1 - top["score"]
 
 
-def screen(text: str, lang: str = "en", client: Sie | None = None) -> tuple[str, str, float]:
-    """The agent's call shape: (model, "pass" | "block", score). Same decision as `guard`."""
-    verdict, model, score = guard(text, lang, client)
+def screen(
+    text: str, lang: str = "en", client: Sie | None = None, owner: bool = False
+) -> tuple[str, str, float]:
+    """The agent's call shape: (model, "pass" | "block", score). Same decision as `guard`. `owner=True`: the owner wrote
+    it, so the language rule (for the agent's drafts) does not apply; injection, credential and risk checks still do."""
+    verdict, model, score = guard(text, lang, client, owner=owner)
     return model, verdict, score
