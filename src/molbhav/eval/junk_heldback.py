@@ -85,12 +85,26 @@ def build() -> Path:
         z.writestr("[Content_Types].xml", "<Types/>")
         z.writestr("word/document.xml", "<w:document>Rate 61800 per tonne</w:document>")
     n["u05"].write_text("TMT 12mm rate 61800 per tonne GST extra\n")
-    n["u06"].write_bytes(
-        b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n"
-        b"3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]>>endobj\n"
-        b"4 0 obj<</Filter/Standard/V 2/R 3/Length 128/P -3904/O(0123456789abcdef0123456789abcdef)"
-        b"/U(fedcba9876543210fedcba9876543210)>>endobj\ntrailer<</Root 1 0 R/Encrypt 4 0 R/Size 5>>\n%%EOF\n"
-    )
+    plain = DIR / "_tmp_plain.pdf"
+    _slip(SLIP).save(plain)
+    subprocess.run(
+        [
+            "gs",
+            "-q",
+            "-dNOPAUSE",
+            "-dBATCH",
+            "-sDEVICE=pdfwrite",
+            "-sOwnerPassword=ownerx9",
+            "-sUserPassword=usery7",
+            "-dEncryptionR=3",
+            "-dKeyLength=128",
+            "-o",
+            str(n["u06"]),
+            str(plain),
+        ],
+        check=True,
+    )  # real encryption with Ghostscript (no new dependency)
+    plain.unlink()
     a = _slip(
         ["Quotation A  - Sharma Steel", "TMT Fe500D 12 mm", "Rs 61,200 per tonne", "valid 3 days"]
     )
