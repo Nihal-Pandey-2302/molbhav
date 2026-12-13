@@ -49,7 +49,7 @@ const q=new URLSearchParams(location.search),RUN=q.get('run'),SUP=q.get('supplie
 {const mine=JSON.parse(localStorage.getItem('molbhav-judge-'+RUN)||'null');  // a judge can look at their card again
  if(mine&&mine.card&&mine.card.supplier_id===SUP){const a=document.createElement('a');a.href='/judge?run='+encodeURIComponent(RUN);a.textContent='Your card: first quote and secret floor →';a.style.cssText='display:block;margin-top:4px;color:inherit;font-weight:700';document.getElementById('role').append(a)}}
 const $=(s)=>document.querySelector(s);
-function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())if(c!=null&&c!==false)e.append(c instanceof Node?c:document.createTextNode(c));return e}
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v===true?'':v)}for(const c of kids.flat())if(c!=null&&c!==false)e.append(c instanceof Node?c:document.createTextNode(c));return e}
 const j=(p,b)=>fetch(p,b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.json()).catch(()=>({ok:false,error:'No connection to the console. Check that it is running.'}));
 function say(t,err){$('#msg').textContent=t||'';$('#msg').classList.toggle('err',!!err)}
 // FH29: every upload and recording message in the supplier's language (English under Hindi and Marathi, for a judge)
