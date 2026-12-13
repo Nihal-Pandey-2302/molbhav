@@ -46,6 +46,9 @@ def register(sub) -> None:
     co.add_argument("path")
     co.add_argument("--out")
     co.set_defaults(func=_cost)
+    cd = ss.add_parser("card", help="the per-session SIE card (calls, share, credits) as JSON")
+    cd.add_argument("session_dir")
+    cd.set_defaults(func=_card)
     ad = ss.add_parser("advisor", help="SIE's model advisor (recommend, non-billable) next to the models we run")
     ad.set_defaults(func=_advisor)
 
@@ -54,4 +57,11 @@ def _advisor(args) -> int:
     from molbhav.sie import advisor
 
     print(advisor.table(advisor.run()))
+    return 0
+
+
+def _card(args) -> int:
+    from molbhav.sie import session_card
+
+    print(session_card.write(args.session_dir))
     return 0
