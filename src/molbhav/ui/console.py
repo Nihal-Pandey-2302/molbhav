@@ -212,34 +212,34 @@ def put_settings(new: dict) -> dict:
 
 
 def purchases(world: Path = ROOT / "world") -> dict:
-    """Past orders from the agent's owner history (FA7) when it exists, else world/history.json."""
-    mod = _agent_module("molbhav.agent.history")
-    if mod is not None and hasattr(mod, "list_purchases"):
-        rows = [dict(r) for r in mod.list_purchases(200)]
-        by: dict[str, dict] = {}
-        for r in rows:
-            b = by.setdefault(r.get("supplier_id", "?"), {"supplier": r.get("supplier") or r.get("supplier_id"),
-                                                       "orders": 0, "total": 0.0, "on_time": 0})
-            b["orders"] += 1
-            b["total"] += float(r.get("total") or 0)
-            b["on_time"] += bool(r.get("on_time"))
-        return {"source": "molbhav.agent.history (owner.db)", "orders": rows, "suppliers": list(by.values()),
-                "total": sum(float(r.get("total") or 0) for r in rows)}
-    hist = _load(world / "history.json", [])
+    """Past orders: the owner's earlier orders (world/history.json) plus every purchase order from a live
+    session (the agent's owner history, FA7, when it exists). Figures are copied from the records."""
     names = {s["supplier_id"]: s["name"] for s in _load(world / "suppliers.json", [])}
     rows = [{"order_id": h["order_id"], "date": h["date"], "supplier_id": h["supplier_id"],
              "supplier": names.get(h["supplier_id"], h["supplier_id"]),
              "lines": [f"{ln['qty']:g} {ln['unit']} {ln['sku']}" for ln in h["lines"]], "total": h["total"],
-             "on_time": h.get("delivered_on_time"), "terms": h.get("payment_terms")} for h in hist]
-    rows.sort(key=lambda r: r["date"], reverse=True)
+             "on_time": h.get("delivered_on_time"), "terms": h.get("payment_terms"), "status": "delivered",
+             "source": "history"} for h in _load(world / "history.json", [])]
+    sources = ["world/history.json"]
+    mod = _agent_module("molbhav.agent.history")
+    if mod is not None and hasattr(mod, "list_purchases"):
+        sources.append("live purchase orders (agent owner history)")
+        for r in mod.list_purchases(200):
+            qty = r.get("qty")
+            rows.append({"order_id": r.get("po_id"), "date": (r.get("ts") or "")[:10], "supplier_id": r.get("supplier_id"),
+                         "supplier": names.get(r.get("supplier_id"), r.get("supplier_id")),
+                         "lines": [f"{qty:g} {r.get('unit') or ''} {r.get('sku') or ''}".strip()] if qty is not None else [],
+                         "total": r.get("total"), "on_time": None, "terms": "", "status": r.get("status"),
+                         "source": "live", "run_id": r.get("run_id")})
+    rows.sort(key=lambda r: r["date"] or "", reverse=True)
     by: dict[str, dict] = {}
     for r in rows:
         b = by.setdefault(r["supplier_id"], {"supplier": r["supplier"], "orders": 0, "total": 0.0, "on_time": 0})
         b["orders"] += 1
-        b["total"] += r["total"]
+        b["total"] += float(r["total"] or 0)
         b["on_time"] += bool(r["on_time"])
-    return {"source": "world/history.json (agent.history not available yet)", "orders": rows,
-            "suppliers": list(by.values()), "total": sum(r["total"] for r in rows)}
+    return {"source": " + ".join(sources), "orders": rows, "suppliers": list(by.values()),
+            "total": sum(float(r["total"] or 0) for r in rows)}
 
 
 # ------------------------------------------------------------------ the Ask box (FH4)

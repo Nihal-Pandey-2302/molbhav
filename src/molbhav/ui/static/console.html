@@ -1,161 +1,326 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Molbhav · owner console</title>
+<link rel="stylesheet" href="/static/molbhav.css">
 <style>
-:root{--bg:#0b141a;--panel:#111b21;--in:#202c33;--tx:#e9edef;--mut:#c3cfd6;--ok:#25d366;--bad:#f15c6d;--warn:#e9b44c;--line:#3b4d57}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:18px/1.5 system-ui,"Noto Sans","Noto Sans Devanagari",sans-serif;height:100vh;display:flex;flex-direction:column}
-header{display:flex;align-items:center;gap:1rem;padding:.55rem 1rem;background:var(--panel);border-bottom:1px solid var(--line)}
-header b{font-size:16px}nav{display:flex;gap:.3rem}nav button{background:none;border:0;color:var(--mut);padding:.45rem 1rem;border-radius:.4rem;cursor:pointer;font-size:17px}nav button.on{background:var(--in);color:var(--tx)}
-#pill{margin-left:auto;font-size:16px;color:var(--mut)}#pill b{color:var(--ok)}.meter{margin-left:.8rem}
-main{flex:1;overflow:auto;padding:1rem 1.2rem}.screen{display:none;max-width:1100px;margin:0 auto}.screen.on{display:block}
-#screen-neg.on{display:flex;flex-direction:column;height:100%;max-width:none}
-h2{font-size:15px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:1.2rem 0 .5rem}
-textarea,input,select{background:#2a3942;border:0;color:var(--tx);padding:.5rem .6rem;border-radius:.4rem;font:inherit}textarea{width:100%;min-height:96px;font-size:20px}
-button.pri{background:var(--ok);color:#000;border:0;border-radius:.4rem;padding:.65rem 1.4rem;font-weight:700;cursor:pointer;font-size:18px}button.sec{background:var(--line);color:var(--tx);border:0;border-radius:.4rem;padding:.5rem 1rem;cursor:pointer;font-size:16px}button:disabled{opacity:.45;cursor:not-allowed}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:.6rem;padding:.8rem 1rem;margin:.6rem 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.7rem}
-label{display:block;font-size:15px;color:var(--mut);margin-bottom:.15rem}.q{color:var(--warn)}.meta{font-size:15px;color:var(--mut)}.ok{color:var(--ok)}
-table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:.4rem .5rem;text-align:left}th{font-size:12px;color:var(--mut);font-weight:500}td.n,th.n{text-align:right}
-.sup{display:flex;align-items:center;gap:.8rem;padding:.4rem 0;border-bottom:1px solid var(--line)}.sup .nm{flex:1}
-#negbar{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center;margin-bottom:.6rem}#negwrap{flex:1;display:flex;gap:.8rem;min-height:0}#negframe{flex:1;border:1px solid var(--line);border-radius:.5rem;background:var(--bg);min-width:0}
-#siepane{width:340px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:.6rem;font-size:15px}#siepane .row{border-bottom:1px solid var(--line);padding:.25rem 0}#siepane .m{color:var(--ok)}#siepane .flag{color:var(--bad)}#siepane a{color:var(--ok)}#qbox .card{border-color:var(--warn)}
-.mock{display:inline-block;font-size:14px;background:#3a2f12;color:var(--warn);border-radius:.3rem;padding:0 .4rem}
-.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0}.chip{background:var(--in);border:1px solid var(--line);color:var(--tx);border-radius:2rem;padding:.4rem .9rem;cursor:pointer;font-size:16px;text-align:left;max-width:100%}.chip b{color:var(--ok);margin-right:.4rem;font-size:14px}.chip:hover{border-color:var(--ok)}
-.owner{display:flex;flex-wrap:wrap;gap:.4rem 2rem;align-items:baseline}.owner h3{margin:0;font-size:20px}.owner a{color:var(--ok);cursor:pointer}
-.scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.7rem}.scard{background:var(--panel);border:2px solid var(--line);border-radius:.6rem;padding:.7rem .9rem}.scard.on{border-color:var(--ok)}.scard.off{opacity:.5}.scard h4{margin:0 0 .2rem;font-size:18px}.scard .badge{display:inline-block;font-size:14px;border-radius:.3rem;padding:0 .4rem;background:var(--in)}.scard .badge.new{background:#3a2f12;color:var(--warn)}.scard select{width:100%;margin-top:.5rem;font-size:16px}
+/* layout only: every colour, size and component comes from molbhav.css */
+body{min-height:100vh;display:flex;flex-direction:column}
+.appbar{display:flex;align-items:center;gap:var(--s5);padding:0 var(--s5);height:60px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:baseline;gap:var(--s2);font-weight:800;font-size:var(--t-m)}.brand span{font-weight:600;color:var(--ink-2)}
+.tabs{display:flex;gap:var(--s1);height:100%}.tabs button{background:none;border:0;border-bottom:3px solid transparent;font:600 var(--t-s)/1 var(--f);color:var(--ink-2);padding:0 var(--s4);cursor:pointer}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--green)}.tabs button:hover{color:var(--ink)}
+.appbar .state{margin-left:auto;display:flex;align-items:center;gap:var(--s2)}
+main{flex:1;min-height:0}.screen{display:none}.screen.on{display:block}
+.wrap{max-width:1240px;margin:0 auto;padding:var(--s5)}
+/* new request */
+.req{display:grid;grid-template-columns:1.7fr 1fr;gap:var(--s5);align-items:start}
+.req h1{font-size:var(--t-xl);margin-bottom:var(--s3)}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin-bottom:var(--s3)}
+#reqtext{font-size:var(--t-m);min-height:84px}
+.sentence{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;font-size:var(--t-m);margin-top:var(--s4)}
+.sentence .input{width:auto;min-height:40px;padding:7px 10px;font-size:var(--t-s)}
+.qs{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s3)}
+.side{display:flex;flex-direction:column;gap:var(--s4)}
+.owner h3{font-size:var(--t-m)}.owner p{margin:var(--s1) 0 0}
+.sups{display:flex;flex-direction:column;gap:var(--s2)}
+.sup{display:grid;grid-template-columns:auto 1fr auto;gap:var(--s1) var(--s3);align-items:center;padding:var(--s3);border:1px solid var(--line);border-radius:var(--r2);background:var(--surface)}
+.sup.on{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}.sup.off{opacity:.55}
+.sup input[type=checkbox]{width:20px;height:20px;accent-color:var(--green)}
+.sup .nm{font-weight:700}.sup .sub{grid-column:2/4;font-size:var(--t-xs);color:var(--ink-2)}
+.sup select{grid-column:2/4;font:400 var(--t-xs)/1.2 var(--f);padding:6px 8px;border:1px solid var(--line-2);border-radius:var(--r1);background:var(--surface)}
+.limits{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3);margin-top:var(--s3)}
+.actionbar{position:sticky;bottom:0;background:rgba(246,243,236,.94);backdrop-filter:blur(4px);border-top:1px solid var(--line);padding:var(--s3) var(--s5);display:flex;align-items:center;gap:var(--s4);justify-content:flex-end}
+/* negotiation */
+.neg{display:grid;grid-template-columns:1fr 330px;height:calc(100vh - 60px)}
+.negmain{overflow:auto;padding:var(--s4) var(--s5);display:flex;flex-direction:column;gap:var(--s4)}
+.statusline{display:flex;align-items:center;gap:var(--s4);flex-wrap:wrap}.statusline .sentence-text{font-size:var(--t-m);font-weight:700}
+.meters{display:flex;gap:var(--s4);margin-left:auto;align-items:center}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--s3)}
+.offer{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s3) var(--s4);box-shadow:var(--e1);cursor:pointer;text-align:left;font:inherit;color:inherit;transition:box-shadow var(--d),transform var(--d)}
+.offer:hover{box-shadow:var(--e2)}.offer.sel{outline:2px solid var(--ink);outline-offset:-1px}
+.offer.best{border-color:var(--green);box-shadow:0 0 0 2px var(--green) inset,var(--e1)}
+.offer{display:flex;flex-direction:column;gap:6px}.offer .top{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-bottom:2px}.offer .formula{margin-top:auto;padding-top:var(--s2)}
+.offer .who{font-weight:700;font-size:var(--t-s)}.offer .lang{font-size:var(--t-xs);color:var(--ink-2)}
+.offer .was{font-size:var(--t-xs);color:var(--ink-2);margin-top:2px}.offer .rank{position:absolute;top:-12px;right:var(--s3)}.strip{padding-top:6px}
+.offer .missing{color:var(--saffron);font-weight:600;font-size:var(--t-s)}
+.offer .formula{margin-top:var(--s2);font-size:var(--t-xs);color:var(--green-ink);font-weight:600}
+.threadhead{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
+.threadbox{background:#EFEADF;border:1px solid var(--line);border-radius:var(--r2);padding:var(--s4);min-height:240px}
+.needs .q{font-size:var(--t-m);font-weight:600}.needs .acts{display:flex;gap:var(--s2);margin-left:auto;flex-wrap:wrap}
+.po{display:grid;grid-template-columns:auto 1fr auto;gap:var(--s2) var(--s5);align-items:center;width:100%}
+.po .facts{display:flex;flex-direction:column;gap:2px}.po .why{grid-column:1/-1;font-size:var(--t-s);color:var(--ink-2)}
+.feed{display:flex;flex-direction:column;height:100%}.feed header{padding:var(--s4);border-bottom:1px solid var(--line)}
+.feed ol{list-style:none;margin:0;padding:var(--s3) var(--s4);display:flex;flex-direction:column;gap:var(--s2);overflow:auto}
+.feed li{display:grid;grid-template-columns:1fr auto;gap:2px var(--s2);padding:var(--s2) var(--s3);border-radius:var(--r1);background:#F7F7FE;border:1px solid #DFDFF7;animation:arrive var(--d) var(--ease)}
+.feed li .step{font-weight:700;font-size:var(--t-xs)}.feed li .model{grid-column:1/2;font-size:var(--t-xs);color:var(--ink-2);word-break:break-all}
+.feed li .secs{grid-row:1/3;grid-column:2;align-self:center;font-weight:700;font-variant-numeric:tabular-nums;color:var(--indigo)}
+.feed li .where{font-size:12px;font-weight:700;color:var(--indigo)}
+.trail{position:fixed;top:60px;right:0;bottom:0;width:min(460px,100vw);background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--e2);padding:var(--s5);overflow:auto;z-index:30;animation:arrive var(--d) var(--ease)}
+.trail ol{padding-left:var(--s5);line-height:1.9;font-variant-numeric:tabular-nums}
+.runpick{display:flex;gap:var(--s2);align-items:center}
+/* purchases, settings */
+.ask{display:flex;gap:var(--s2)}.ask .input{font-size:var(--t-m)}.hits{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s3)}
+.setgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s4) var(--s5)}
+.setgrid .help{font-size:var(--t-xs);color:var(--ink-2);margin-top:var(--s1)}
+@media (max-width:1100px){.req{grid-template-columns:1fr}.neg{grid-template-columns:1fr;height:auto}.drawer.feed{border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:700px){.appbar{height:auto;flex-wrap:wrap;gap:0 var(--s3);padding:var(--s2) var(--s3) 0}.brand{width:100%;padding:var(--s1) 0}.tabs{overflow-x:auto;width:100%;height:46px}.tabs button{white-space:nowrap;padding:0 var(--s3)}
+ .appbar .state{display:none}.wrap,.negmain{padding:var(--s3)}.po{grid-template-columns:1fr}.po .acts{margin-left:0}.po .acts .btn{flex:1}.banner{flex-wrap:wrap}.needs .acts{margin-left:0}
+ .statusline .meters{margin-left:0}.runpick{width:100%}.runpick select{flex:1}.bubble{max-width:92%}.limits,.setgrid{grid-template-columns:1fr}.money.hero{font-size:var(--t-xl)}}
 </style></head><body>
-<header><b>Molbhav · मोल-भाव</b>
-<nav id="nav"><button data-s="req" class="on">New request</button><button data-s="neg">Negotiation</button><button data-s="pur">Purchases</button><button data-s="set">Settings</button></nav>
-<span id="pill">No session running</span></header>
+<header class="appbar">
+ <div class="brand">Molbhav <span class="deva">मोल-भाव</span></div>
+ <nav class="tabs" id="nav" aria-label="Screens"><button data-s="req" class="on">New request</button><button data-s="neg">Negotiation</button><button data-s="pur">Purchases</button><button data-s="set">Settings</button></nav>
+ <div class="state" id="pill"><span class="badge wait">○ No session running</span></div>
+</header>
 <main>
-<section class="screen on" id="screen-req">
- <div class="card owner" id="owner"></div>
- <h2>What do you need? Click an example or write your own</h2>
- <div class="chips" id="examples"></div>
- <textarea id="reqtext" placeholder="e.g. 2 tonnes of 12 mm Fe500D TMT bars by Friday, delivered to the Hadapsar site"></textarea>
- <div style="margin-top:.6rem;display:flex;gap:.7rem;align-items:center;flex-wrap:wrap"><button class="pri" id="parsebtn">Understand request</button>
-  <button class="sec" id="micbtn" style="display:none">🎤 Speak your request</button><span class="meta" id="parser"></span><span class="meta" id="micmsg"></span></div>
- <div id="parsed" style="display:none">
-  <h2>What Molbhav understood</h2>
-  <div class="card"><div class="grid">
-   <div><label>Item</label><select id="f-item" style="width:100%"></select><div class="meta" id="f-conf"></div></div>
-   <div><label>Quantity</label><input id="f-qty" type="number" step="any" style="width:100%"></div>
-   <div><label>Unit</label><select id="f-unit" style="width:100%"><option>tonne</option><option>kg</option><option>quintal</option><option>bag</option><option>brass</option><option>rod</option></select></div>
-   <div><label>Needed by</label><input id="f-need" type="date" style="width:100%"></div>
-   <div style="grid-column:1/-1"><label>Delivery site</label><input id="f-site" style="width:100%"></div></div>
-   <div id="questions"></div></div>
-  <h2>Your price limits for this item (₹ per unit, GST included)</h2>
-  <div class="card"><div class="grid"><div><label>Target price</label><input id="l-target" type="number" step="any" style="width:100%"></div>
-   <div><label>Walk-away price</label><input id="l-walk" type="number" step="any" style="width:100%"></div>
-   <div><label>Maximum advance %</label><input id="l-adv" type="number" step="any" style="width:100%"></div></div></div>
+<!-- New request -->
+<section class="screen on" id="screen-req"><div class="wrap req">
+ <div>
+  <div class="eyebrow">New request</div>
+  <h1>What do you need?</h1>
+  <div class="chips" id="examples"></div>
+  <textarea class="input" id="reqtext" aria-label="Your request" placeholder="Type it the way you would on WhatsApp, in any language"></textarea>
+  <div style="display:flex;gap:var(--s2);margin-top:var(--s3);align-items:center;flex-wrap:wrap">
+   <button class="btn secondary" id="parsebtn">Understand request</button>
+   <button class="btn quiet" id="micbtn" style="display:none">🎤 Speak instead</button>
+   <span class="small muted" id="parser"></span><span class="small muted" id="micmsg"></span></div>
+  <div id="parsed" style="display:none">
+   <div class="sentence" aria-label="What Molbhav understood">
+    <input class="input num" id="f-qty" type="number" step="any" style="width:90px" aria-label="Quantity">
+    <select class="input" id="f-unit" aria-label="Unit"><option>tonne</option><option>kg</option><option>quintal</option><option>bag</option><option>brass</option><option>rod</option></select>
+    <span>of</span><select class="input" id="f-item" aria-label="Item"></select>
+    <span>by</span><input class="input" id="f-need" type="date" aria-label="Needed by">
+    <span>to</span><input class="input" id="f-site" style="width:220px" aria-label="Delivery site">
+   </div>
+   <div class="small muted" id="f-conf" style="margin-top:var(--s1)"></div>
+   <div class="qs" id="questions"></div>
+   <div class="limits">
+    <div class="field"><label for="l-target">Target price (₹ per unit, GST in)</label><input class="input num" id="l-target" type="number" step="any"></div>
+    <div class="field"><label for="l-walk">Walk-away price</label><input class="input num" id="l-walk" type="number" step="any"></div>
+    <div class="field"><label for="l-adv">Most advance you pay (%)</label><input class="input num" id="l-adv" type="number" step="any"></div>
+   </div>
+  </div>
  </div>
- <h2>Suppliers Molbhav will ask <span class="meta">(tick who to ask; choose who answers: the simulator or you)</span></h2>
- <div id="castbar" style="display:none;margin:.3rem 0 .7rem"><button class="sec" id="castbtn">Use the demo cast: five suppliers, one behaviour each</button> <span class="meta" id="castmsg"></span></div>
- <div class="scards" id="sups"></div>
- <div style="margin:1.2rem 0"><button class="pri" id="startbtn" disabled>Start negotiating</button> <span class="meta" id="startmsg">Understand your request first.</span></div>
+ <aside class="side">
+  <div class="card owner" id="owner"><div class="skel" style="height:72px"></div></div>
+  <div>
+   <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--s2)"><h3>Suppliers to ask</h3><button class="btn quiet" id="castbtn" style="display:none;min-height:auto;padding:6px 8px">Use the demo cast</button></div>
+   <div class="sups" id="sups"></div>
+  </div>
+ </aside>
+</div>
+<div class="actionbar"><span class="muted" id="startmsg">Pick an example or write your request, then press Understand.</span><button class="btn primary big" id="startbtn" disabled>Start negotiating</button></div>
 </section>
-<section class="screen" id="screen-neg"><div id="negbar"><span id="negstate" class="meta">Start a request, or open a recorded run.</span>
- <select id="runpick"></select><button class="sec" id="stopbtn" disabled>Stop</button></div>
- <div id="qbox"></div><div id="negwrap"><iframe id="negframe" title="negotiation"></iframe><aside id="siepane"><b>Supplier pages</b><div id="suplinks" class="meta"></div><b style="display:block;margin-top:.6rem">Activity</b><div id="evlist"></div><b style="display:block;margin-top:.6rem">SIE at work</b><div class="meta" id="siesrc"></div><div id="sielist"></div></aside></div></section>
-<section class="screen" id="screen-pur"><div id="askbox" style="display:none"><h2>Ask about your past purchases</h2>
- <div style="display:flex;gap:.6rem"><input id="askq" style="flex:1;font-size:18px" placeholder="e.g. when did we last buy cement, and from whom?"><button class="pri" id="askbtn">Ask</button></div>
- <div class="meta" id="askmeta" style="margin:.4rem 0"></div><div id="askhits"></div></div>
- <h2>Past purchases</h2><div class="meta" id="pursrc"></div><div id="pursum" style="margin:.5rem 0"></div><table id="purtab"></table>
- <h2>By supplier</h2><table id="purby"></table></section>
-<section class="screen" id="screen-set"><h2>Limits and approvals</h2><div class="card"><div class="grid" id="setgrid"></div>
- <div style="margin-top:.8rem"><button class="pri" id="setsave">Save</button> <span class="meta" id="setmsg"></span></div>
- <div class="meta" style="margin-top:.6rem">Empty means no limit. When a limit stops a supplier thread, the audit log says which rule fired.</div></div></section>
+
+<!-- Negotiation -->
+<section class="screen" id="screen-neg"><div class="neg">
+ <div class="negmain" id="negmain">
+  <div class="statusline"><span class="sentence-text" id="negstate">No negotiation open</span><span id="negbadge"></span>
+   <div class="meters" id="meters"></div>
+   <div class="runpick"><select class="input" id="runpick" aria-label="Open a run" style="width:auto;min-height:40px"></select><button class="btn danger" id="stopbtn" disabled>Stop</button></div></div>
+  <div id="needs"></div>
+  <div id="probs"></div>
+  <section aria-label="Offers"><div class="eyebrow" style="margin-bottom:var(--s2)">Offers, ranked by landed cost per unit (GST, freight and terms included, computed in code)</div><div class="strip" id="strip"></div></section>
+  <section aria-label="Conversation"><div class="threadhead" style="margin-bottom:var(--s2)"><h3 id="threadtitle">Conversation</h3><div id="threadtabs" class="chips" style="margin:0"></div></div>
+   <div class="threadbox"><div class="chat" id="chat"></div></div></section>
+ </div>
+ <aside class="drawer feed" aria-label="SIE activity"><header><div class="eyebrow">Superlinked SIE at work</div><div class="small muted" id="siesrc">Every model call this run made, newest first.</div></header><ol id="sielist"></ol></aside>
+</div></section>
+
+<!-- Purchases -->
+<section class="screen" id="screen-pur"><div class="wrap">
+ <div id="askbox" style="display:none;margin-bottom:var(--s6)"><div class="eyebrow">Ask about your purchases</div>
+  <div class="ask" style="margin-top:var(--s2)"><input class="input" id="askq" placeholder="e.g. when did we last buy cement, and from whom?"><button class="btn primary" id="askbtn">Ask</button></div>
+  <div class="small muted" id="askmeta" style="margin-top:var(--s2)"></div><div class="hits" id="askhits"></div></div>
+ <div style="display:flex;align-items:baseline;gap:var(--s4);margin-bottom:var(--s3)"><h2>Past purchases</h2><span class="muted" id="pursum"></span></div>
+ <div class="card" style="padding:0"><table class="table" id="purtab"></table></div>
+ <h3 style="margin:var(--s5) 0 var(--s2)">By supplier</h3><div class="card" style="padding:0"><table class="table" id="purby"></table></div>
+ <p class="small muted" id="pursrc"></p>
+</div></section>
+
+<!-- Settings -->
+<section class="screen" id="screen-set"><div class="wrap" style="max-width:880px">
+ <h2>Limits and approvals</h2><p class="muted">Each limit is a rule. When one stops a supplier, the screen and the audit log name the rule. Leave a box empty for no limit.</p>
+ <div class="card"><div class="setgrid" id="setgrid"></div>
+  <div style="margin-top:var(--s5);display:flex;gap:var(--s3);align-items:center"><button class="btn primary" id="setsave">Save settings</button><span class="small muted" id="setmsg"></span></div></div>
+</div></section>
 </main>
+<div id="toast" class="toast" style="display:none" role="status"></div>
 <script>
 const $=(s)=>document.querySelector(s);
-function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())e.append(c instanceof Node?c:document.createTextNode(c??''));return e}
-const api=(p,b)=>fetch(p,b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.json());
-const inr=(x)=>'₹'+Number(x).toLocaleString('en-IN',{maximumFractionDigits:0});
-let CFG=null,RUN=null,PARSED=null,timer=null,SINCE=0,EV=[],CAST=false;
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())if(c!=null&&c!==false)e.append(c instanceof Node?c:document.createTextNode(c));return e}
+const api=(p,b)=>fetch(p,b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.json()).catch(()=>({ok:false,error:'The console server did not answer.'}));
+const rup=(x,d=0)=>x==null?'—':'₹'+Number(x).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
+function money(x,unit,cls='l'){return el('span',{class:'money '+cls},rup(x),unit?el('span',{class:'unit'},'/'+unit):null)}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+let CFG=null,RUN=null,timer=null,SINCE=0,CAST=false,VIEW=null,SEL=null,LASTV='';
+const LANGN={hi:'Hindi',mr:'Marathi',en:'English',hinglish:'Hinglish'};const SUPN=(id)=>((CFG&&CFG.suppliers.find(s=>s.supplier_id===id))||{name:id}).name;
+const SUPL=(id)=>((CFG&&CFG.suppliers.find(s=>s.supplier_id===id))||{}).lang||'';
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
 function show(s){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id==='screen-'+s));
  if(s==='neg')loadRuns();if(s==='pur')loadPur();if(s==='set')loadSet()}
-async function init(){CFG=await api('/api/console/config');const sel=$('#f-item');for(const i of CFG.catalogue)sel.append(el('option',{value:i.sku},i.name));
- owner();examples();suppliers();if(CFG.ask)$('#askbox').style.display='';if(CFG.cast){$('#castbar').style.display='';$('#castbtn').onclick=useCast}if(CFG.voice)$('#micbtn').style.display='';
+
+// ---------------------------------------------------------------- new request
+async function init(){CFG=await api('/api/console/config');if(CFG.ok===false){$('#owner').replaceChildren(el('div',{class:'banner blocked'},'✕ ',CFG.error));return}
+ const sel=$('#f-item');for(const i of CFG.catalogue)sel.append(el('option',{value:i.sku},i.name));
+ owner();examples();suppliers();if(CFG.voice)$('#micbtn').style.display='';if(CFG.cast){$('#castbtn').style.display='';$('#castbtn').onclick=useCast}if(CFG.ask)$('#askbox').style.display='';
  const q=new URLSearchParams(location.search);if(q.get('run')){RUN=q.get('run');show('neg')}}
-function owner(){const b=CFG.buyer,o=$('#owner');const n=CFG.limits.length;
- const rec=CFG.recent.length?CFG.recent.map(r=>r.date+' · '+r.supplier+' · '+inr(r.total)).join('   |   '):'No purchases yet';
- o.replaceChildren(el('h3',{},b.name),el('span',{class:'meta'},b.site_address||b.city),
-  el('div',{style:'flex-basis:100%'},el('b',{},'Your limits: '),n+' items with price limits, advance up to '+b.max_advance_pct+'%, orders above '+inr(b.large_order_rupees)+' need a supplier with '+b.min_history_orders_for_large+'+ past orders. ',el('a',{onclick:()=>show('set')},'Change in Settings')),
-  el('div',{style:'flex-basis:100%'},el('b',{},'Recent purchases: '),rec))}
-function examples(){$('#examples').replaceChildren(...CFG.examples.map(e=>el('button',{class:'chip',onclick:()=>{$('#reqtext').value=e.text;parse()}},el('b',{},e.lang),e.text)))}
-$('#parsebtn').onclick=()=>parse();
-async function parse(){const t=$('#reqtext').value.trim();if(!t)return;PARSED=await api('/api/console/parse',{text:t});fill(PARSED)}
-function fill(p){$('#parsed').style.display='block';const f=p.fields;$('#parser').replaceChildren(el('span',{class:'mock'},p.parser));
- if(f.item){$('#f-item').value=f.item.sku;$('#f-conf').textContent='match confidence '+f.item.confidence}else{$('#f-conf').textContent='not matched: choose the item'}
+function owner(){const b=CFG.buyer,n=CFG.limits.length;
+ $('#owner').replaceChildren(el('div',{class:'eyebrow'},'Buying for'),el('h3',{},b.name),el('p',{class:'small muted'},b.site_address||b.city),
+  el('p',{class:'small'},n+' items with price limits · advance up to '+b.max_advance_pct+'% · orders above '+rup(b.large_order_rupees)+' need '+b.min_history_orders_for_large+'+ past orders with the supplier. ',el('a',{href:'#',onclick:(e)=>{e.preventDefault();show('set')}},'Settings')),
+  el('div',{class:'eyebrow',style:'margin-top:var(--s3)'},'Recent purchases'),
+  CFG.recent.length?el('div',{},...CFG.recent.map(r=>el('div',{class:'small',style:'display:flex;justify-content:space-between;gap:var(--s3)'},el('span',{},r.date+' · '+r.supplier),el('span',{class:'num'},rup(r.total))))):el('p',{class:'small muted'},'No purchases yet.'))}
+function examples(){$('#examples').replaceChildren(...CFG.examples.map(e=>el('button',{class:'chip',lang:{'हिन्दी':'hi','मराठी':'mr'}[e.lang]||'en',onclick:()=>{$('#reqtext').value=e.text;parse()}},el('span',{class:'tag'},e.lang),e.text)))}
+$('#parsebtn').onclick=()=>parse();$('#reqtext').onkeydown=(e)=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))parse()};
+async function parse(){const t=$('#reqtext').value.trim();if(!t){$('#reqtext').focus();return}$('#parsebtn').disabled=true;$('#parser').textContent='Reading your request…';
+ const p=await api('/api/console/parse',{text:t});$('#parsebtn').disabled=false;if(p.ok===false){$('#parser').textContent=p.error;return}fill(p)}
+function fill(p){$('#parsed').style.display='block';const f=p.fields;$('#parser').replaceChildren(el('span',{class:'badge'},'Understood by: '+p.parser));
+ if(f.item){$('#f-item').value=f.item.sku;$('#f-conf').textContent='Item matched to your catalogue (confidence '+f.item.confidence+').'}else $('#f-conf').textContent='Choose the item: it did not match your catalogue.';
  $('#f-qty').value=f.qty??'';if(f.unit)$('#f-unit').value=f.unit;$('#f-need').value=f.need_by||'';$('#f-site').value=f.site||'';
- $('#questions').replaceChildren(...p.questions.map(x=>el('div',{class:'q'},'? '+x)));limits();stock();$('#startbtn').disabled=false;$('#startmsg').textContent=p.questions.length?'Answer the questions above, then start.':'';}
+ $('#questions').replaceChildren(...p.questions.map(x=>el('div',{class:'banner needs',style:'padding:var(--s2) var(--s4)'},'? ',x)));
+ limits();stock();$('#startbtn').disabled=false;startLabel();$('#startmsg').textContent=p.questions.length?'Answer the questions above, then start.':'Check the sentence and the suppliers, then start.'}
 $('#f-item').onchange=()=>{limits();stock()};
-function limits(){const sku=$('#f-item').value;const l=CFG.limits.find(x=>x.sku===sku)||{};$('#l-target').value=l.target??'';$('#l-walk').value=l.walk_away??'';$('#l-adv').value=CFG.buyer.max_advance_pct??''}
-function useCast(){CAST=true;const m=CFG.cast.members;for(const s of CFG.suppliers){const ck=$('#c-'+s.supplier_id),card=$('#card-'+s.supplier_id),on=s.supplier_id in m;
-  ck.checked=on;card.classList.toggle('on',on);let n=card.querySelector('.shows');if(!n){n=el('div',{class:'meta shows'});card.append(n)}n.textContent=on?'In this demo: '+m[s.supplier_id]:''}
- $('#castmsg').textContent='Demo cast selected ('+Object.keys(m).length+' suppliers).'}
+function limits(){const sku=$('#f-item').value,l=CFG.limits.find(x=>x.sku===sku)||{};$('#l-target').value=l.target??'';$('#l-walk').value=l.walk_away??'';$('#l-adv').value=CFG.buyer.max_advance_pct??''}
+function suppliers(){$('#sups').replaceChildren(...CFG.suppliers.map((s,i)=>{const ck=el('input',{type:'checkbox',id:'c-'+s.supplier_id,'aria-label':'Ask '+s.name});ck.checked=i<3;
+ const card=el('div',{class:'sup'+(i<3?' on':''),id:'card-'+s.supplier_id});ck.onchange=()=>{card.classList.toggle('on',ck.checked);startLabel()};
+ const hist=s.past_orders>0?el('span',{class:'badge green'},'✓ '+s.past_orders+' orders'):el('span',{class:'badge saffron'},'★ New');
+ const sel=el('select',{'data-id':s.supplier_id,'aria-label':'Who answers for '+s.name},el('option',{value:'sim'},'A simulated supplier answers'),el('option',{value:'human'},'A person answers on the supplier page'));
+ card.append(ck,el('span',{class:'nm'},s.name),hist,el('span',{class:'sub'},s.city+' · writes in '+(LANGN[s.lang]||s.lang),el('span',{class:'shows'})),sel);return card}));startLabel()}
+function startLabel(){const n=CFG.suppliers.filter(s=>$('#c-'+s.supplier_id).checked).length;$('#startbtn').textContent=n?'Ask '+n+' supplier'+(n>1?'s':''):'Start negotiating'}
+function useCast(){CAST=true;const m=CFG.cast.members;for(const s of CFG.suppliers){const ck=$('#c-'+s.supplier_id),card=$('#card-'+s.supplier_id),on=s.supplier_id in m;ck.checked=on;ck.disabled=false;card.classList.toggle('on',on);card.classList.remove('off');card.querySelector('.shows').textContent=on?' · shows: '+m[s.supplier_id]:''}
+ if(CFG.cast.request.need_by)$('#f-need').value=CFG.cast.request.need_by;startLabel();toast('Demo cast selected: each supplier shows one behaviour.')}
 function stock(){if(CAST)return;const sku=$('#f-item').value,sellers=(CFG.sellers||{})[sku];if(!sellers)return;let n=0;
- for(const s of CFG.suppliers){const ck=$('#c-'+s.supplier_id),card=$('#card-'+s.supplier_id),ok=sellers.includes(s.supplier_id);
-  ck.disabled=!ok;ck.checked=ok&&n<3;if(ok&&n<3)n++;card.classList.toggle('on',ck.checked);card.classList.toggle('off',!ok);
-  let note=card.querySelector('.stock');if(!note){note=el('div',{class:'meta stock'});card.append(note)}note.textContent=ok?'':'Does not stock this item'}}
-function suppliers(){const box=$('#sups');box.replaceChildren();CFG.suppliers.forEach((s,i)=>{const on=i<3;const card=el('div',{class:'scard'+(on?' on':''),id:'card-'+s.supplier_id});
- const ck=el('input',{type:'checkbox',id:'c-'+s.supplier_id});ck.checked=on;ck.onchange=()=>card.classList.toggle('on',ck.checked);
- const sel=el('select',{'data-id':s.supplier_id},el('option',{value:'sim'},'Simulated supplier answers'),el('option',{value:'human'},'A person answers (you or a judge)'));
- const hist=s.past_orders>0?el('span',{class:'badge'},s.past_orders+' past orders'+(s.on_time_rate!=null?' · '+Math.round(s.on_time_rate*100)+'% on time':'')):el('span',{class:'badge new'},'new supplier');
- card.append(el('h4',{},ck,' ',s.name),el('div',{class:'meta'},s.city+' · replies in '+s.lang),hist,sel);box.append(card)})}
+ for(const s of CFG.suppliers){const ck=$('#c-'+s.supplier_id),card=$('#card-'+s.supplier_id),ok=sellers.includes(s.supplier_id);ck.disabled=!ok;ck.checked=ok&&n<3;if(ok&&n<3)n++;card.classList.toggle('on',ck.checked);card.classList.toggle('off',!ok);card.querySelector('.shows').textContent=ok?'':' · does not stock this item'}startLabel()}
 $('#startbtn').onclick=async()=>{const sups={};for(const s of CFG.suppliers)if($('#c-'+s.supplier_id).checked)sups[s.supplier_id]=document.querySelector(`select[data-id=${s.supplier_id}]`).value;
  if(!Object.keys(sups).length){$('#startmsg').textContent='Tick at least one supplier.';return}
- const sku=$('#f-item').value,item=CFG.catalogue.find(i=>i.sku===sku);
+ const sku=$('#f-item').value,item=CFG.catalogue.find(i=>i.sku===sku);$('#startbtn').disabled=true;$('#startmsg').textContent='Starting…';
  const req={text:$('#reqtext').value,item:{sku,name:item.name},qty:+$('#f-qty').value||null,unit:$('#f-unit').value,need_by:$('#f-need').value||null,site:$('#f-site').value,
   limits:{target:+$('#l-target').value||null,walk_away:+$('#l-walk').value||null},suppliers:sups,settings:{...(await api('/api/console/settings')),...(CAST?CFG.cast.request.settings:{})}};
- const r=await api('/api/console/start',req);$('#startmsg').textContent='Started '+r.run_id+' · worker: '+r.worker;RUN=r.run_id;show('neg')};
-// ---- voice request (button is shown only when sie's owner_voice.transcribe is importable)
+ const r=await api('/api/console/start',req);$('#startbtn').disabled=false;if(r.ok===false){$('#startmsg').textContent=r.error;return}RUN=r.run_id;$('#startmsg').textContent='Started.';show('neg')};
 let rec=null,chunks=[];
 $('#micbtn').onclick=async()=>{if(rec){rec.stop();return}
  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(st);chunks=[];rec.ondataavailable=(e)=>chunks.push(e.data);
-  rec.onstop=async()=>{st.getTracks().forEach(t=>t.stop());$('#micbtn').textContent='🎤 Speak your request';const blob=new Blob(chunks,{type:rec.mimeType});rec=null;$('#micmsg').textContent='Reading your voice…';
-   const r=await fetch('/api/console/transcribe?fmt=webm',{method:'POST',body:blob}).then(x=>x.json());
-   if(r.ok===false){$('#micmsg').textContent=r.error;return}$('#reqtext').value=r.text;$('#micmsg').textContent='Heard ('+r.lang+', '+r.latency_s+' s, '+r.model+'). '+(r.confirm||'');parse()};
-  rec.start();$('#micbtn').textContent='⏹ Stop and send'}catch(err){$('#micmsg').textContent='Microphone not available in this browser.'}};
-// ---- negotiation
-async function loadRuns(){const r=await api('/api/runs');const p=$('#runpick');p.replaceChildren(...r.runs.map(x=>el('option',{value:x.run_id},x.run_id+(x.config==='live'?' (live)':''))));
- if(RUN&&r.runs.some(x=>x.run_id===RUN))p.value=RUN;else if(r.runs.length)RUN=r.runs[0].run_id;p.value=RUN||'';open_();}
+  rec.onstop=async()=>{st.getTracks().forEach(t=>t.stop());$('#micbtn').textContent='🎤 Speak instead';const blob=new Blob(chunks,{type:rec.mimeType});rec=null;$('#micmsg').textContent='SIE is reading your voice…';
+   const r=await fetch('/api/console/transcribe?fmt=webm',{method:'POST',body:blob}).then(x=>x.json()).catch(()=>({ok:false,error:'No answer from the server.'}));
+   if(r.ok===false){$('#micmsg').textContent=r.error;return}$('#reqtext').value=r.text;$('#micmsg').textContent='Read by SIE · '+r.model+' · '+r.latency_s+' s. '+(r.confirm||'');parse()};
+  rec.start();$('#micbtn').textContent='⏹ Stop and send'}catch(err){$('#micmsg').textContent='The microphone is not available in this browser.'}};
+
+// ---------------------------------------------------------------- negotiation
+const TSTATE={deal_ready:['green','✓ Deal ready'],accepted:['green','✓ Accepted'],countered:['wait','⇄ Countered'],asked:['saffron','? Asked'],held:['red','■ Held by a rule'],declined:['red','✕ Declined'],
+ handed_to_owner:['saffron','! Needs you'],standby:['wait','… On standby'],quoted:['wait','• Quoted'],'enquiry sent':['wait','⏳ Waiting']};
+const tstate=(s)=>TSTATE[s]||['wait','• '+(s||'waiting').replace(/_/g,' ')];
+const SSTATE={starting:['wait','Starting'],running:['green','Negotiating'],waiting_supplier:['wait','Waiting for suppliers'],waiting_owner:['saffron','Needs you'],stopped:['red','Stopped'],done:['green','Finished'],error:['red','Problem'],recorded:['wait','Recorded run']};
+async function loadRuns(){const r=await api('/api/runs');const p=$('#runpick');p.replaceChildren(...(r.runs||[]).map(x=>el('option',{value:x.run_id},(x.config==='live'?'Live · ':'Recorded · ')+x.run_id)));
+ if(RUN&&(r.runs||[]).some(x=>x.run_id===RUN))p.value=RUN;else if(!RUN&&r.runs&&r.runs.length)RUN=r.runs[0].run_id;p.value=RUN||'';open_()}
 $('#runpick').onchange=()=>{RUN=$('#runpick').value;open_()};
-function open_(){if(!RUN)return;SINCE=0;EV=[];$('#evlist').replaceChildren();$('#negframe').src='/?embed=1&run='+encodeURIComponent(RUN);poll();clearInterval(timer);timer=setInterval(poll,1500)}
+function open_(){SINCE=0;SEL=null;LASTV='';clearInterval(timer);if(!RUN){emptyNeg();return}skeleton();poll();timer=setInterval(poll,1500)}
+function emptyNeg(){$('#strip').replaceChildren(el('div',{class:'empty card',style:'grid-column:1/-1'},el('h3',{},'No negotiation open'),el('p',{},'Start a request, or open a recorded run from the list above.'),el('button',{class:'btn primary',onclick:()=>show('req')},'Start a request')))}
+function skeleton(){$('#strip').replaceChildren(...[1,2,3].map(()=>el('div',{class:'offer'},el('div',{class:'skel',style:'height:18px;width:60%'}),el('div',{class:'skel',style:'height:40px;margin-top:12px'}))));$('#chat').replaceChildren(el('div',{class:'skel',style:'height:60px;width:70%'}))}
 const lim=(v,m)=>m?v+' of '+m:''+v;
-async function poll(){if(!RUN)return;const s=await api('/api/console/session?run='+encodeURIComponent(RUN));const live=s.status&&s.status!=='recorded';const cfg=(s.settings||{});
- const parts=live?[s.status.replace('_',' '),s.phase||'','round '+lim(s.round??0,cfg.max_rounds),lim(s.messages??0,cfg.max_messages_run)+' messages',lim(Math.round(s.elapsed_s||0),cfg.run_s)+' s']:['recorded run (replay)'];
- if(s.limit_fired)parts.push('limit: '+s.limit_fired);
- if(s.error)parts.push('problem: '+s.error);
- const txt=parts.filter(Boolean).join(' · ');$('#negstate').textContent=txt;$('#pill').replaceChildren(el('b',{},live?'● ':'○ '),txt);
+function meter(label,v,m){const pct=m?Math.min(100,100*v/m):0;return el('div',{class:'meter'+(m&&v/m>.8?' warn':'')},el('span',{class:'lab'},label+' '+lim(v,m)),m?el('div',{class:'bar'},el('i',{style:'width:'+pct+'%'})):null)}
+async function poll(){if(!RUN)return;
+ const s=await api('/api/console/session?run='+encodeURIComponent(RUN));const live=s.status&&s.status!=='recorded';const cfg=s.settings||{};
+ const [tone,word]=SSTATE[s.status]||['wait',s.status||''];$('#negbadge').replaceChildren(el('span',{class:'badge '+tone},(live&&['running','waiting_supplier','starting'].includes(s.status)?el('span',{class:'dot live'}):null),word));
+ $('#negstate').textContent=live?(s.phase&&s.phase!=='waiting'?cap(s.phase)+'…':'Negotiation'):((VIEW&&VIEW.run&&VIEW.run.scenario_id)||RUN);
+ $('#meters').replaceChildren(...(live?[meter('Round',s.round??0,cfg.max_rounds),meter('Messages',s.messages??0,cfg.max_messages_run),meter('Seconds',Math.round(s.elapsed_s||0),cfg.run_s)]:[]));
+ $('#pill').replaceChildren(el('span',{class:'badge '+tone},live?el('span',{class:'dot'+(['running','waiting_supplier','starting'].includes(s.status)?' live':'')}):'○',' '+word+(live?' · '+Math.round(s.elapsed_s||0)+' s':'')));
  $('#stopbtn').disabled=!(live&&['starting','running','waiting_supplier','waiting_owner'].includes(s.status));
- const sup=(s.request&&s.request.suppliers)||{};$('#suplinks').replaceChildren(...Object.entries(sup).filter(([k,v])=>v==='human').map(([k])=>el('div',{},el('a',{href:'/supplier?run='+encodeURIComponent(RUN)+'&supplier='+k,target:'_blank'},'Open supplier page for '+k))));
- if(!Object.keys(sup).some(k=>sup[k]==='human'))$('#suplinks').textContent='All suppliers are simulated.';
- if(live){const e=await api('/api/console/events?run='+encodeURIComponent(RUN)+'&since='+SINCE);SINCE=e.last;for(const x of e.events)EV.unshift(x);
-  $('#evlist').replaceChildren(...EV.slice(0,40).map(x=>el('div',{class:'row'+(x.kind==='flagged'?' flag':'')},x.kind==='flagged'?'⚑ flagged ':x.kind.replace('_',' ')+' ',x.supplier_id||'',' ',(x.body.text||x.body.reason||'').slice(0,70))));
-  const qs=(await api('/api/console/questions?run='+encodeURIComponent(RUN))).questions.filter(x=>x.answer==null);
-  $('#qbox').replaceChildren(...qs.map(x=>el('div',{class:'card'},el('b',{},'Molbhav needs you: '),x.text,el('div',{style:'margin-top:.4rem'},...(x.options.length?x.options:['OK']).map(o=>el('button',{class:'sec',style:'margin-right:.4rem',onclick:async()=>{await api('/api/console/answer',{run:RUN,id:x.id,answer:o});poll()}},o))))))}
- else{$('#qbox').replaceChildren()}
- const f=await api('/api/console/sie?run='+encodeURIComponent(RUN));$('#siesrc').textContent=f.source?('from '+f.source+' · '+f.calls+' calls'):'no SIE usage log for this run';
- $('#sielist').replaceChildren(...f.feed.map(x=>el('div',{class:'row'},el('b',{},x.step||x.call||''),' · ',el('span',{class:'m'},x.served_model||x.model||'?'),' · ',x.cached?'from cache':(x.latency_s!=null?x.latency_s+' s':''),x.serverless?' · Serverless':' · local')))}
-$('#stopbtn').onclick=async()=>{await api('/api/console/stop',{run:RUN});poll()};
-// ---- purchases
-async function loadPur(){const p=await api('/api/console/purchases');$('#pursrc').textContent='Source: '+p.source;$('#pursum').textContent=p.orders.length+' orders, total '+inr(p.total);
- const t=$('#purtab');t.replaceChildren(el('tr',{},...['Date','Supplier','Items','Terms','On time'].map(h=>el('th',{},h)),el('th',{class:'n'},'Total')),...p.orders.map(o=>el('tr',{},el('td',{},o.date),el('td',{},o.supplier),el('td',{},o.lines.join(', ')),el('td',{},o.terms||''),el('td',{},o.on_time?'yes':'no'),el('td',{class:'n'},inr(o.total)))));
- $('#purby').replaceChildren(el('tr',{},el('th',{},'Supplier'),el('th',{class:'n'},'Orders'),el('th',{class:'n'},'Total'),el('th',{class:'n'},'Delivered on time')),...p.suppliers.map(s=>el('tr',{},el('td',{},s.supplier),el('td',{class:'n'},s.orders),el('td',{class:'n'},inr(s.total)),el('td',{class:'n'},s.on_time+' of '+s.orders))))}
-// ---- ask box: the answer is the matching records, found by SIE's memory search
+ const probs=[];if(s.limit_fired)probs.push(el('div',{class:'banner info'},'■ ',el('b',{},'Stopped by a limit: '),s.limit_fired));
+ if(s.error)probs.push(el('div',{class:'banner blocked'},'✕ ',el('b',{},'The session stopped with a problem. '),String(s.error).slice(0,200)));
+ if(s.status==='stopped')probs.push(el('div',{class:'banner info'},'■ Stopped by the owner.'));$('#probs').replaceChildren(...probs);
+ const v=await api('/api/view?run='+encodeURIComponent(RUN));if(v.error){if(!live)$('#strip').replaceChildren(el('div',{class:'banner blocked'},'✕ ',v.error));return}
+ const qs=live?(await api('/api/console/questions?run='+encodeURIComponent(RUN))).questions||[]:[];
+ const key=JSON.stringify([v,qs]);if(key!==LASTV){LASTV=key;VIEW=v;render(v,qs.filter(x=>x.answer==null))}
+ sie()}
+const cap=(t)=>t?t[0].toUpperCase()+t.slice(1):t;
+function render(v,openQs){
+ // needs you: an owner question, or a purchase order waiting for approval
+ const po=v.inbox.find(i=>i.kind==='po'&&i.status==='awaiting_approval'&&!i.decision);const needs=[];
+ for(const q of openQs)needs.push(el('div',{class:'banner needs'},el('span',{style:'font-size:24px'},'!'),el('div',{},el('div',{class:'eyebrow'},'Molbhav needs you'),el('div',{class:'q'},q.text)),
+  el('div',{class:'acts'},...(q.options.length?q.options:['OK']).map((o,i)=>el('button',{class:'btn '+(i?'secondary':'primary'),onclick:async()=>{await api('/api/console/answer',{run:RUN,id:q.id,answer:o});toast('Answer sent');poll()}},o)))));
+ if(po){const ln=(po.po.lines||[])[0]||{};needs.push(el('div',{class:'banner needs'},el('div',{class:'po'},
+  el('div',{},el('div',{class:'eyebrow'},'Approve this purchase?'),money(po.po.total,null,'hero')),
+  el('div',{class:'facts'},el('b',{},SUPN(po.po.supplier_id)),el('span',{class:'small'},(ln.qty??'')+' '+(ln.unit||'')+' · '+rup(ln.landed_per_unit)+' per '+(ln.unit||'unit')+' landed'),el('span',{class:'small muted'},'Advance '+(po.po.advance_pct??0)+'% · credit '+(po.po.credit_days??0)+' days')),
+  el('div',{class:'acts'},el('button',{class:'btn primary big',onclick:()=>decide(po,'approve')},'✓ Approve'),el('button',{class:'btn danger',onclick:()=>decide(po,'reject')},'✕ Reject')),
+  po.why?el('div',{class:'why'},'Why: '+po.why):null)))}
+ const done=v.inbox.find(i=>i.kind==='po'&&i.decision);if(done)needs.push(el('div',{class:'banner '+(done.decision==='approve'?'done':'blocked')},done.decision==='approve'?'✓ ':'✕ ',el('b',{},done.decision==='approve'?'Approved. ':'Rejected. '),(done.decision==='approve'?'The acceptance goes to ':'Nothing is sent to ')+SUPN(done.po.supplier_id)+'.'));
+ $('#needs').replaceChildren(...needs);
+ // offers, ranked
+ const rows=[...v.table].filter(r=>r.sku);const ok=rows.filter(r=>r.landed&&r.landed.complete).sort((a,b)=>a.landed.total-b.landed.total);const rest=rows.filter(r=>!(r.landed&&r.landed.complete));
+ const quoted=new Set(rows.map(r=>r.supplier_id));const waiting=v.threads.filter(t=>!quoted.has(t.supplier_id));
+ const flagged=new Set((v.audit||[]).filter(a=>a.tool==='inbound_screen'&&a.policy!=='allow').map(a=>(a.args||{}).supplier_id));
+ const tst=Object.fromEntries(v.threads.map(t=>[t.supplier_id,t.status]));
+ const cards=[...ok.map((r,i)=>offer(r,i===0,tst[r.supplier_id],flagged)),...rest.map(r=>offer(r,false,tst[r.supplier_id],flagged)),...waiting.map(t=>el('div',{class:'offer'},el('div',{class:'top'},el('span',{class:'who'},SUPN(t.supplier_id)),el('span',{class:'badge wait'},'⏳ Waiting')),el('div',{class:'small muted'},'No quote yet · writes in '+(LANGN[SUPL(t.supplier_id)]||SUPL(t.supplier_id)||'?'))))];
+ $('#strip').replaceChildren(...(cards.length?cards:[el('div',{class:'empty card',style:'grid-column:1/-1'},el('h3',{},'Enquiries are going out'),el('p',{},'Offers appear here, ranked, as suppliers reply.'))]));
+ // conversation
+ if(!SEL||!v.threads.some(t=>t.supplier_id===SEL)){const last=[...v.threads].sort((a,b)=>(b.messages.at(-1)?.ts||'').localeCompare(a.messages.at(-1)?.ts||''))[0];SEL=last?.supplier_id}
+ $('#threadtabs').replaceChildren(...v.threads.map(t=>{const[tone,w]=tstate(t.status);return el('button',{class:'chip'+(t.supplier_id===SEL?' sel':''),'aria-pressed':t.supplier_id===SEL?'true':'false',style:t.supplier_id===SEL?'border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset':null,onclick:()=>{SEL=t.supplier_id;render(VIEW,openQs)}},el('b',{},SUPN(t.supplier_id)),el('span',{class:'badge '+tone},w))}));
+ const th=v.threads.find(t=>t.supplier_id===SEL);$('#threadtitle').textContent=th?'Conversation with '+SUPN(SEL):'Conversation';
+ const blocked=(v.blocked||[]).filter(b=>th&&(b.thread_id===th.thread_id));
+ $('#chat').replaceChildren(...(th?[...th.messages.map(bubble),...blocked.map(b=>el('div',{class:'bubble blocked'},el('div',{},'✕ Draft stopped before sending'),el('div',{class:'small'},(b.claims||[]).map(c=>c.text).join('; ')))),...(th.decisions||[]).slice(-1).map(d=>el('div',{class:'sysline'},'Decision: '+d.action.replace(/_/g,' ')+' — '+d.reason))]:[el('div',{class:'empty'},'Pick a supplier above.')]));
+ const box=$('#chat').parentElement;box.scrollTop=box.scrollHeight}
+function offer(r,best,status,flagged){const l=r.landed||{};const[tone,w]=tstate(status);
+ return el('button',{class:'offer'+(best?' best':''),onclick:()=>trail(r),'aria-label':'Offer from '+SUPN(r.supplier_id)},
+  best?el('span',{class:'rank badge green'},'✓ Lowest landed cost'):null,
+  el('div',{class:'top'},el('span',{class:'who'},SUPN(r.supplier_id)),el('span',{class:'badge '+tone},w)),
+  l.complete?money(l.total,l.unit):el('div',{class:'missing'},'? Needs '+((l.missing||['a matched item']).join(', ').replace(/_/g,' '))),
+  r.first_total!=null&&l.total!==r.first_total?el('div',{class:'was'},'First quote '+rup(r.first_total)):el('div',{class:'was'},r.accepted?'Accepted offer':' '),
+  flagged.has(r.supplier_id)?el('div',{class:'badge red',style:'margin-top:6px'},'⚑ Flagged message'):null,
+  el('div',{class:'formula'},'See the formula →'))}
+function trail(r){document.querySelector('.trail')?.remove();const l=r.landed||{};
+ const d=el('aside',{class:'trail',role:'dialog','aria-label':'Formula'},el('div',{style:'display:flex;justify-content:space-between;align-items:center'},el('div',{class:'eyebrow'},'How the landed cost is computed'),el('button',{class:'btn quiet',onclick:()=>d.remove()},'Close ✕')),
+  el('h2',{style:'margin:var(--s2) 0'},SUPN(r.supplier_id)),l.complete?money(l.total,l.unit,'hero'):el('div',{class:'missing'},'Not complete: '+(l.missing||[]).join(', ')),
+  el('ol',{},...(l.trail||['No quote matched to a catalogue item yet.']).map(x=>el('li',{},x))),
+  el('p',{class:'small muted'},'Plain Python with the owner\'s cost of money. No language model does this arithmetic.'));document.body.append(d);d.querySelector('button').focus()}
+document.addEventListener('keydown',(e)=>{if(e.key==='Escape')document.querySelector('.trail')?.remove()});
+const READER={sie_whisper:'Whisper',sie_ocr:'OCR',sie_docling:'docling',as_is:null};
+function bubble(m){const us=m.direction==='out';const b=el('div',{class:'bubble '+(us?'us':'them'),lang:{hi:'hi',mr:'mr'}[m.lang]||null});
+ if(m.raw_path){const u='/media?path='+encodeURIComponent(m.raw_path);
+  if(m.kind==='photo')b.append(el('div',{class:'attach'},el('img',{src:u,alt:'Photo from the supplier',onclick:()=>{const z=el('div',{class:'zoom',onclick:()=>z.remove()},el('img',{src:u,alt:''}));document.body.append(z)}})));
+  if(m.kind==='voice')b.append(el('div',{class:'attach'},el('audio',{controls:'',src:u,preload:'none'})));
+  if(m.kind==='pdf')b.append(el('div',{class:'attach'},el('a',{href:u,target:'_blank',class:'badge red'},'PDF quotation')))}
+ const showText=!(m.raw_path&&m.kind!=='text');if(showText||us)b.append(el('div',{},m.text||m.raw_text||''));
+ if(!us&&m.kind!=='text'){const r=el('div',{class:'reading'});
+  if(m.read_error)r.append(el('div',{},'Could not be read: '+m.read_error+'. Nothing was guessed; the agent asks for it in writing.'));
+  else{r.append(el('div',{},el('span',{class:'sie'},'Read by SIE · '+(READER[m.read_by]||m.read_by||'?'))));if(m.text)r.append(el('div',{style:'margin-top:4px;white-space:pre-wrap'},m.text))}
+  b.append(r)}
+ const tf=(m.typed_fields||[])[0];
+ const meta=el('div',{class:'meta'});
+ if(us)meta.append(el('span',{},(m.purpose||'')+(m.lang?' · '+m.lang:'')),el('span',{class:'badge '+(m.claim_check_ok?'green':'red')},m.claim_check_ok?'✓ Claims checked':'✕ Claims failed'),m.guard_verdict?el('span',{class:'sie'},'Guard · '+m.guard_verdict):null);
+ else{if(m.intent)meta.append(el('span',{class:'sie'},'Intent · '+m.intent));if(tf&&tf.sku)meta.append(el('span',{class:'sie'},'Matched · '+tf.sku+(tf.match_score!=null?' · '+Number(tf.match_score).toFixed(2):'')));
+  if(tf&&tf.rate!=null)meta.append(el('span',{class:'badge'},'Rate '+rup(tf.rate)+(tf.rate_unit?'/'+tf.rate_unit:'')));if((m.dropped_fields||[]).length)meta.append(el('span',{class:'badge saffron'},'? Not in the text: '+m.dropped_fields.join(', ').replace(/_/g,' ')))}
+ if(meta.childNodes.length)b.append(meta);return b}
+async function decide(po,d){await api('/api/decide',{run:RUN,ref:po.ref,kind:'po',decision:d});toast(d==='approve'?'Approved. The agent sends the acceptance.':'Rejected. Nothing is sent.');LASTV='';poll()}
+$('#stopbtn').onclick=async()=>{await api('/api/console/stop',{run:RUN});toast('Stopping after the current turn…');poll()};
+const SIECOUNT=[['n_read_whisper','Voice notes read','Whisper'],['n_read_ocr','Photos read','OCR'],['n_read_docling','PDFs read','docling'],['n_intent','Replies understood','intent'],['n_match','Items matched','bge-m3 + reranker'],['n_guard','Messages checked by the guard','guard']];
+async function sie(){const f=await api('/api/console/sie?run='+encodeURIComponent(RUN));
+ if(!f.calls&&VIEW&&VIEW.sie){const c=VIEW.sie;$('#siesrc').textContent='This recorded run kept counts, not a call log. What SIE did in it:';
+  $('#sielist').replaceChildren(...SIECOUNT.filter(([k])=>c[k]).map(([k,label,m])=>el('li',{},el('span',{class:'step'},label),el('span',{class:'secs'},c[k]),el('span',{class:'model'},m,' · ',el('span',{class:'where'},'Local')))));return}
+ $('#siesrc').textContent=f.calls?f.calls+' calls in this run, newest first.':(f.source?'No SIE calls yet.':'This run has no SIE log of its own; reads in the conversation show which SIE model read each file.');
+ $('#sielist').replaceChildren(...(f.feed||[]).map(x=>el('li',{},el('span',{class:'step'},cap(x.step||x.call||'call')),el('span',{class:'secs'},x.cached?'cache':(x.latency_s!=null?Number(x.latency_s).toFixed(1)+' s':'')),
+  el('span',{class:'model'},x.served_model||x.model||'?',' · ',el('span',{class:'where'},x.serverless?'Serverless':'Local')))))}
+
+// ---------------------------------------------------------------- purchases and the Ask box
+async function loadPur(){const p=await api('/api/console/purchases');if(p.ok===false){$('#pursum').textContent=p.error;return}
+ $('#pursum').textContent=p.orders.length+' orders · '+rup(p.total);$('#pursrc').textContent='Source: '+p.source;
+ $('#purtab').replaceChildren(el('tr',{},...['Date','Supplier','Items','Terms','Delivery'].map(h=>el('th',{},h)),el('th',{class:'r'},'Total')),...p.orders.map(o=>el('tr',{},el('td',{class:'num'},o.date),el('td',{},o.supplier),el('td',{},o.lines.join(', ')),el('td',{class:'small'},o.terms||''),el('td',{},o.source==='live'?el('span',{class:'badge '+(o.status==='approved'?'green':'wait')},(o.status==='approved'?'✓ ':'• ')+(o.status||'').replace(/_/g,' ')):o.on_time?el('span',{class:'badge green'},'✓ On time'):el('span',{class:'badge saffron'},'! Late')),el('td',{class:'r'},rup(o.total)))));
+ $('#purby').replaceChildren(el('tr',{},el('th',{},'Supplier'),el('th',{class:'r'},'Orders'),el('th',{class:'r'},'Delivered on time'),el('th',{class:'r'},'Total')),...p.suppliers.map(s=>el('tr',{},el('td',{},s.supplier),el('td',{class:'r'},s.orders),el('td',{class:'r'},s.on_time+' of '+s.orders),el('td',{class:'r'},rup(s.total)))))}
 $('#askbtn').onclick=ask_;$('#askq').onkeydown=(e)=>{if(e.key==='Enter')ask_()};
-async function ask_(){const q=$('#askq').value.trim();if(!q)return;$('#askmeta').textContent='Searching your records with SIE…';$('#askhits').replaceChildren();
- const r=await api('/api/console/ask',{question:q});if(r.ok===false){$('#askmeta').textContent=r.error;return}
- if(!r.hits.length){$('#askmeta').textContent=r.note||'Nothing in your records matches.';return}
- $('#askmeta').textContent='Closest records out of '+r.searched+', found by SIE: '+r.models.embed+' then '+r.models.rerank+'. Figures are copied from the records.';
- $('#askhits').replaceChildren(...r.hits.map(h=>el('div',{class:'card'},el('b',{},(h.meta.date||'')+' · '+(h.meta.supplier||'')+' · '+inr(h.meta.total)),el('div',{},(h.meta.lines||[]).join(', ')+(h.meta.terms?' · '+h.meta.terms:'')+(h.meta.on_time===true?' · delivered on time':h.meta.on_time===false?' · delivered late':'')),el('div',{class:'meta'},'match score '+(h.rerank??h.dense)))))}
-// ---- settings
-const SL={max_rounds:'Counter-offers per supplier',max_messages_thread:'Messages per supplier thread',max_messages_run:'Messages sent per run',max_turns_run:'Supplier replies handled per run',turn_s:'Seconds per turn',run_s:'Seconds per run',approval_timeout_s:'Seconds to wait for your approval'};
+async function ask_(){const q=$('#askq').value.trim();if(!q)return;$('#askmeta').replaceChildren(el('span',{class:'sie'},'Searching your records'));$('#askhits').replaceChildren(el('div',{class:'skel',style:'height:56px'}));
+ const r=await api('/api/console/ask',{question:q});$('#askhits').replaceChildren();if(r.ok===false){$('#askmeta').textContent=r.error;return}
+ if(!r.hits.length){$('#askmeta').textContent=r.note||'Nothing in your records matches that.';return}
+ $('#askmeta').replaceChildren('Closest records out of '+r.searched+' · found by ',el('span',{class:'sie'},r.models.embed+' → '+r.models.rerank),' · every figure is copied from the record.');
+ $('#askhits').replaceChildren(...r.hits.map(h=>el('div',{class:'card',style:'display:flex;justify-content:space-between;gap:var(--s4);align-items:center'},el('div',{},el('b',{},(h.meta.date||'')+' · '+(h.meta.supplier||'')),el('div',{class:'small muted'},(h.meta.lines||[]).join(', ')+(h.meta.terms?' · '+h.meta.terms:''))),money(h.meta.total))))}
+
+// ---------------------------------------------------------------- settings
+const SL={max_rounds:['Counter-offers per supplier','After this many counters the agent accepts within limits or walks away.'],max_messages_thread:['Messages per supplier','The most messages the agent sends one supplier.'],
+ max_messages_run:['Messages per negotiation','The most messages sent in the whole run.'],max_turns_run:['Supplier replies handled','How many replies the agent reads before it stops.'],turn_s:['Seconds per reply','A reply that takes longer is marked slow.'],
+ run_s:['Seconds per negotiation','The run stops when this time is used.'],approval_timeout_s:['Seconds to wait for your approval','After this, the purchase order is not sent.']};
 async function loadSet(){const s=await api('/api/console/settings');const g=$('#setgrid');g.replaceChildren();
- for(const[k,n]of Object.entries(SL))g.append(el('div',{},el('label',{},n),el('input',{id:'s-'+k,type:'number',min:'1',value:s[k]??'',style:'width:100%'})));
- const sel=el('select',{id:'s-approve'},el('option',{value:'ask'},'Ask me'),el('option',{value:'auto-deny'},'Never send (test runs)'));sel.value=s.approve;g.append(el('div',{},el('label',{},'Approvals'),sel))}
-$('#setsave').onclick=async()=>{const b={approve:$('#s-approve').value};for(const k of Object.keys(SL)){const v=$('#s-'+k).value;b[k]=v===''?null:+v}
- const r=await api('/api/console/settings',b);$('#setmsg').textContent=r.ok===false?r.error:'Saved'};
+ for(const[k,[n,h]]of Object.entries(SL)){if(!(k in s))continue;g.append(el('div',{class:'field'},el('label',{for:'s-'+k},n),el('input',{class:'input num',id:'s-'+k,type:'number',min:'1',value:s[k]??'',placeholder:'No limit'}),el('div',{class:'help'},h+' Rule: '+k)))}
+ const sel=el('select',{class:'input',id:'s-approve'},el('option',{value:'ask'},'Ask me before anything is committed'),el('option',{value:'auto-deny'},'Never send acceptances (test runs)'));sel.value=s.approve;
+ g.append(el('div',{class:'field'},el('label',{for:'s-approve'},'Approvals'),sel,el('div',{class:'help'},'Money is never committed without this.')))}
+$('#setsave').onclick=async()=>{const b={approve:$('#s-approve').value};for(const k of Object.keys(SL)){const e=$('#s-'+k);if(e)b[k]=e.value===''?null:+e.value}
+ const r=await api('/api/console/settings',b);if(r.ok===false){$('#setmsg').textContent=r.error;return}$('#setmsg').textContent='';toast('Settings saved')};
 init();
 </script></body></html>

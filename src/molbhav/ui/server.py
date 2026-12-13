@@ -53,6 +53,12 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 self._json(console.events_since(run, int(q.get("since", ["0"])[0])))
             elif u.path == "/api/console/questions":
                 self._json({"questions": console.owner_questions(run)})
+            elif u.path == "/static/molbhav.css":
+                self.send_response(200)
+                self.send_header("content-type", "text/css; charset=utf-8")
+                self.send_header("cache-control", "no-cache")
+                self.end_headers()
+                self.wfile.write((STATIC.parent / "molbhav.css").read_bytes())
             elif u.path == "/supplier":
                 self.send_response(200)
                 self.send_header("content-type", "text/html; charset=utf-8")
@@ -67,7 +73,7 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
         def do_GET(self):
             u = urlparse(self.path)
             q = parse_qs(u.query)
-            if u.path.startswith(("/api/console", "/api/supplier")) or u.path in ("/console", "/supplier"):
+            if u.path.startswith(("/api/console", "/api/supplier")) or u.path in ("/console", "/supplier", "/static/molbhav.css"):
                 if not self._console_get(u, q):
                     self.send_error(404)
                 return
