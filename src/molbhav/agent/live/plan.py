@@ -74,7 +74,12 @@ def build(request: dict, settings: dict, run_id: str) -> Plan:
     unknown = [s for s in modes if s not in sups]
     if unknown:
         raise ValueError(f"unknown suppliers {unknown}")
-    world = World(buyer, {sku: cat[sku]}, {s: sups[s] for s in modes}, load_history())
+    from molbhav.agent import history as hist
+
+    past = hist.history_rows() if settings.get("use_history", True) else []
+    for s in modes:  # an approved purchase through this agent counts as a past order
+        sups[s].past_orders += hist.supplier_record(s)["approved_orders"] if past else 0
+    world = World(buyer, {sku: cat[sku]}, {s: sups[s] for s in modes}, load_history() + past)
     req = Requirement(sku, float(request["qty"]), request["unit"], request.get("need_by"),
                       request.get("site") or buyer.site_address, list(modes))
     plan = Plan(world, req, modes)

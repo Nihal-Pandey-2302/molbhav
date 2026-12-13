@@ -6,6 +6,7 @@ and writes what the console follows (`sessions`, `events`, `owner_questions`, `h
 from __future__ import annotations
 
 import json
+import sqlite3
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -448,6 +449,12 @@ class LiveSession:
                                                               ensure_ascii=False))
             self.store.export_audit_jsonl(self.dir / "audit.jsonl")
             self.status(status if status != "done" else "done", "closed", error="")
+            try:
+                from molbhav.agent import history
+
+                history.record_run(self.run_id, self.state, po)
+            except (OSError, sqlite3.Error):  # history is a convenience: never fail the run
+                self.audit("history_error", {}, "could not write the owner's history", "deny")
         self.pool.shutdown(wait=False)
         self.aux.shutdown(wait=False)
         self.store.close()

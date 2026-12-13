@@ -1,0 +1,51 @@
+from molbhav.agent import history
+from molbhav.agent.live import start
+from molbhav.contracts import PurchaseOrder
+from molbhav.negotiate.state import Requirement, State, Thread
+
+REQ = {"item": {"sku": "TMT-12-FE500D"}, "qty": 2, "unit": "tonne", "need_by": "2026-12-18",
+       "limits": {"target": 64200, "walk_away": 68800}, "suppliers": {"S01": "sim", "S04": "sim"},
+       "settings": {"engine": "stub", "approve": "auto-deny"}}
+
+
+def _po(po_id, landed, status="approved", sid="S01"):
+    return PurchaseOrder(po_id, sid, [{"sku": "TMT-12-FE500D", "qty": 2, "unit": "tonne",
+                                       "rate": landed / 1.18, "landed_per_unit": landed,
+                                       "trail": ["x"]}], landed * 2, 0.0, None, None, status)
+
+
+def test_purchases_and_reference_price_survive_between_runs(tmp_path):
+    db = tmp_path / "owner.db"
+    st = State("r", "s", "2026-12-14", Requirement("TMT-12-FE500D", 2, "tonne"))
+    st.threads["t"] = Thread("t", "S01")
+    for i, p in enumerate((60000, 62000, 64000)):
+        history.record_run(f"r{i}", st, _po(f"po{i}", p), db)
+    history.record_run("r9", st, _po("po9", 99999, status="awaiting_approval"), db)  # not approved
+    assert next(r["po_id"] for r in history.list_purchases(10, db)) == "po9"
+    assert history.reference_price("TMT-12-FE500D", db) == 62000.0  # median of approved only
+    assert history.reference_price("CEM-ACC-PPC", db) is None
+    assert history.supplier_record("S01", db)["approved_orders"] == 3
+
+
+def test_approved_purchases_become_past_orders_and_history_rows(tmp_path, monkeypatch):
+    db = tmp_path / "owner.db"
+    monkeypatch.setenv("MOLBHAV_OWNER_DB", str(db))
+    st = State("r", "s", "2026-12-14", Requirement("TMT-12-FE500D", 2, "tonne"))
+    history.record_run("r1", st, _po("po1", 61000, sid="S04"), db)
+    rows = history.history_rows(db)
+    assert rows and rows[0]["supplier_id"] == "S04" and rows[0]["lines"][0]["sku"] == "TMT-12-FE500D"
+    from molbhav.agent.live.plan import build
+    from molbhav.world.loaders import load_suppliers
+
+    base = {s.supplier_id: s.past_orders for s in load_suppliers()}["S04"]
+    plan = build(REQ, {"engine": "stub", "use_history": True}, "h1")
+    assert plan.world.suppliers["S04"].past_orders == base + 1
+    plan2 = build(REQ, {"engine": "stub", "use_history": False}, "h2")
+    assert plan2.world.suppliers["S04"].past_orders == base
+
+
+def test_a_finished_session_writes_the_owner_history(tmp_path, monkeypatch):
+    monkeypatch.setenv("MOLBHAV_OWNER_DB", str(tmp_path / "owner.db"))
+    start(REQ, tmp_path, "h3", foreground=True)
+    rows = history.list_purchases(10, tmp_path / "owner.db")
+    assert rows and rows[0]["status"] == "awaiting_approval" and rows[0]["run_id"] == "h3"
