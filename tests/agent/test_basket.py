@@ -152,3 +152,34 @@ def test_owner_actions_and_hold_questions_reach_the_item_sessions(tmp_path, monk
     s.close()
     assert any(e["kind"] == "thread_stopped" and e["supplier_id"] == "S04" for e in ev)
     assert act and "passed to" in act[0][0]
+
+
+def test_a_hold_question_of_an_item_session_is_asked_on_the_basket_and_the_answer_goes_down(tmp_path):
+    """FA12c: the owner answers once, on the basket; the item session reads it from its own store."""
+    from types import SimpleNamespace
+
+    from molbhav.agent.live.basket import BasketSession
+
+    b = BasketSession(tmp_path / "bk", REQ)
+    cdir = tmp_path / "bk" / "items" / "bk-i1"
+    cdir.mkdir(parents=True)
+    cs = Store(cdir / "run.db", "bk-i1", live=True)
+    cq = cs.ask_owner("hold_decision", "advance 100% exceeds the owner's 30% maximum", {"facts": {"rule": "max_advance"}})
+    cs.emit("owner_question", "bk-i1-S04", "S04", str(cq),
+            {"id": cq, "text": "advance 100% exceeds the owner's 30% maximum", "kind": "hold_decision",
+             "facts": {"rule": "max_advance"}})
+    cs.close()
+    ch = {"n": 1, "sku": "TMT-12-FE500D", "dir": cdir, "run_id": "bk-i1", "seen": 0, "po": None,
+          "session": SimpleNamespace(request={"suppliers": {"S04": "sim"}})}
+    b.children = [ch]
+    b._mirror()
+    ev = [e for e in b.store.events_since(0) if e["kind"] == "owner_question"]
+    assert len(ev) == 1 and ev[0]["body"]["item"] == "TMT-12-FE500D" and ev[0]["thread_id"] == "bk-i1-S04"
+    pid = ev[0]["body"]["id"]
+    assert b.store.owner_answer(pid) is None
+    b.store.db.execute("update owner_questions set answer='drop' where id=?", (pid,))
+    b.store.db.commit()
+    b._forward_answers()
+    cs = Store(cdir / "run.db", "bk-i1", live=True)
+    assert cs.owner_answer(cq) == "drop"
+    cs.close()

@@ -75,3 +75,26 @@ def test_live_reset_removes_sessions_and_owner_db(tmp_path, monkeypatch):
     assert not d.exists() and not (tmp_path / "owner.db").exists()
     assert (tmp_path / "keep.txt").exists()
     assert history.history_rows() == []
+
+
+def test_buy_again_builds_a_request_from_a_past_purchase(tmp_path):
+    import json
+
+    from molbhav.agent import history
+
+    db = tmp_path / "owner.db"
+    c = history._db(db)
+    c.execute("insert into purchases(po_id, run_id, ts, supplier_id, sku, qty, unit, rate, landed_per_unit, status, "
+              "delivery_date) values('P1','r1','2026-12-01T10:00:00+00:00','S01','TMT-12-FE500D',2,'tonne',56000,"
+              "63000,'approved','2026-12-08')")
+    c.execute("insert into quotes(run_id, ts, supplier_id, sku, rate) values('r1','t','S01','TMT-12-FE500D',56000)")
+    c.execute("insert into quotes(run_id, ts, supplier_id, sku, rate) values('r1','t','S04','TMT-12-FE500D',57000)")
+    c.commit()
+    c.close()
+    (tmp_path / "r1").mkdir()
+    (tmp_path / "r1" / "request.json").write_text(json.dumps({"site": "Hadapsar site", "suppliers": {"S01": "sim"}}))
+    r = history.buy_again("P1", db, today="2026-12-14")
+    assert r["item"] == {"sku": "TMT-12-FE500D"} and r["qty"] == 2 and r["unit"] == "tonne"
+    assert r["site"] == "Hadapsar site" and set(r["suppliers"]) == {"S01", "S04"}
+    assert r["need_by"] == "2026-12-21" and r["limits"]["target"] <= 63000 and r["limits"]["walk_away"] > 0
+    assert history.buy_again("nope", db) is None

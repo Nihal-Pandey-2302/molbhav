@@ -139,3 +139,55 @@ def last_purchases(path: Path | None = None) -> list[dict]:
     rows = [dict(zip(cols, x, strict=True)) for x in cur.fetchall()]
     c.close()
     return rows
+
+
+def buy_again(po_id: str, path: Path | None = None, today: str | None = None) -> dict | None:
+    """FA21: a new live request from a past approved purchase. Same item and quantity; the site and the suppliers
+    that answered come from that run's own request and quotes; the lead time is the one it had. The limits come
+    from the last landed price: target = that price (never above the owner's saved target), walk-away = the owner's
+    saved walk-away (a limit is never loosened here). `notes` says what was carried over and what was not.
+    Returns None when the purchase is unknown."""
+    import json
+    from datetime import date, timedelta
+
+    c = _db(path)
+    r = c.execute("select po_id, run_id, ts, supplier_id, sku, qty, unit, landed_per_unit, delivery_date from "
+                  "purchases where po_id=?", (po_id,)).fetchone()
+    if not r:
+        c.close()
+        return None
+    po_id, run_id, ts, _sid, sku, qty, unit, landed, delivery = r
+    answered = [x[0] for x in c.execute("select distinct supplier_id from quotes where run_id=?", (run_id,))]
+    c.close()
+    notes = [f"repeats {po_id}: {qty:g} {unit}, last landed {landed:,.2f} per {unit}" if landed else f"repeats {po_id}"]
+    req: dict = {"item": {"sku": sku}, "qty": qty, "unit": unit, "buy_again_of": po_id}
+    root = path.parent if path else owner_db_path().parent
+    try:
+        old = json.loads((root / str(run_id) / "request.json").read_text())
+        if old.get("site"):
+            req["site"] = old["site"]
+        if answered:
+            req["suppliers"] = {s: (old.get("suppliers") or {}).get(s, "sim") for s in answered}
+    except (OSError, ValueError):
+        notes.append("the earlier request is gone: site not carried over")
+        if answered:
+            req["suppliers"] = {s: "sim" for s in answered}
+    today_d = date.fromisoformat(today) if today else datetime.now(UTC).date()
+    try:
+        lead = max((date.fromisoformat(delivery) - date.fromisoformat(str(ts)[:10])).days, 1) if delivery else 7
+    except ValueError:
+        lead = 7
+    req["need_by"] = (today_d + timedelta(days=lead)).isoformat()
+    if landed:
+        from molbhav.world.loaders import load_buyer
+
+        row = next((x for x in load_buyer().limits if x["sku"] == sku), None)
+        if row:
+            tgt = min(float(row["target"]), float(landed))
+            req["limits"] = {"target": tgt, "walk_away": float(row["walk_away"])}
+            if landed > row["walk_away"]:
+                notes.append(f"last landed {landed:,.2f} is above your walk-away {row['walk_away']:,.2f}: unchanged")
+        else:
+            notes.append("no saved limits for this item: asked again at the start")
+    req["notes"] = notes
+    return req
