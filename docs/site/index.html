@@ -232,7 +232,7 @@ function guideStep(s){const done=SESSION&&(['done','stopped'].includes(SESSION.s
  document.querySelectorAll('#guide .step').forEach(x=>{x.classList.toggle('on',x.dataset.g===g);x.querySelector('.n').textContent=(done&&s==='neg'&&x.dataset.g!=='ok')||(done&&x.dataset.g==='ok')?'✓':{req:1,neg:2,ok:3}[x.dataset.g]})}
 function guide(){if(STATIC||localStorage.getItem('molbhav.guide')==='hidden'||new URLSearchParams(location.search).get('guide')==='0')return;$('#guide').style.display='';$('#guideclose').onclick=()=>{localStorage.setItem('molbhav.guide','hidden');$('#guide').style.display='none'}}
 async function init(){guide();if(STATIC){document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.s!=='neg')b.remove()});$('#navsel').replaceChildren(el('option',{value:'neg'},'Negotiation'));
-  document.querySelector('.appbar').after(el('div',{class:'banner info',style:'border-radius:0;border-width:0 0 1px;padding:10px 24px'},el('span',{class:'badge wait'},'Replay'),STATIC));}
+  document.querySelector('.appbar').after(el('div',{class:'banner info',style:'border-radius:0;border-width:0 0 1px;padding:10px 24px'},el('span',{class:'badge wait'},'Replay'),el('div',{},STATIC,el('div',{class:'small muted',id:'credits'}))));fetch('data/runs.json').then(r=>r.json()).then(j=>{if((j.credits||[]).length)$('#credits').textContent='Voice clips: '+j.credits.join('; ')}).catch(()=>{});}
 CFG=await api('/api/console/config');if(CFG.ok===false){$('#owner').replaceChildren(el('div',{class:'banner blocked'},'✕ ',CFG.error));return}
  const sel=$('#f-item');for(const i of CFG.catalogue)sel.append(el('option',{value:i.sku},i.name));
  owner();examples();suppliers();if(CFG.voice)$('#micbtn').style.display='';if(CFG.cast){$('#castbtn').style.display='';$('#castbtn').onclick=useCast}if(CFG.ask)$('#askbox').style.display='';
@@ -487,6 +487,7 @@ function inspect(m){const us=m.direction==='out';const pm=(VIEW.per_msg||{})[m.m
 const READER={sie_whisper:'Whisper',sie_ocr:'OCR',sie_docling:'docling',as_is:null};
 function sp(text,m,title){return el('button',{class:'sie',type:'button',title:(title?title+' · ':'')+'Open what SIE returned',onclick:()=>inspect(m)},text)}
 function bubble(m){const us=m.direction==='out';const b=el('div',{class:'bubble '+(us?'us':'them'),lang:{hi:'hi',mr:'mr'}[m.lang]||null});
+ if(STATIC&&m.media_withheld)b.append(el('div',{class:'small muted',style:'margin-bottom:4px'},'🎤 Voice note. The audio is not in this replay: its synthetic voice is licensed for development only. The text below is what SIE heard.'));
  if(m.raw_path&&mediaUrl(m)){const u=mediaUrl(m);
   if(m.kind==='photo')b.append(el('div',{class:'attach'},el('img',{src:u,alt:'Photo from the supplier',onclick:()=>{const z=el('div',{class:'zoom',onclick:()=>z.remove()},el('img',{src:u,alt:''}));document.body.append(z)}})));
   if(m.kind==='voice')b.append(el('div',{class:'attach'},el('audio',{controls:'',src:u,preload:'none'})));

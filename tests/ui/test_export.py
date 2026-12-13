@@ -48,3 +48,38 @@ def test_clean_hides_phone_and_gstin_and_paths(tmp_path):
     c = export._clean({"a": [s]}, root)["a"][0]
     assert c.startswith("world/scenarios/x/inputs/L1.pdf")
     assert "27AAJPV4043H1Z6" not in c and "2255" not in c and export.HIDDEN in c
+
+
+def test_export_leaves_out_non_commercial_audio(tmp_path):
+    import hashlib
+    import sqlite3
+
+    runs = tmp_path / "results" / "run-a" / "scn"
+    runs.mkdir(parents=True)
+    run_id = fixture.build(runs / "run.db")
+    nc, sa = tmp_path / "nc.ogg", tmp_path / "sa.ogg"
+    nc.write_bytes(b"hindi clip")
+    sa.write_bytes(b"marathi clip")
+    h = {p: hashlib.sha256(p.read_bytes()).hexdigest()[:12] for p in (nc, sa)}
+    (tmp_path / "world").mkdir()
+    (tmp_path / "world" / "AUDIO-LICENCES.md").write_text(
+        "| Path | Language | Engine | Voice | Licence | sha256 | Origin evidence |\n|---|---|---|---|---|---|---|\n"
+        f"| `nc.ogg` | hi | Piper | hi_IN-pratham-medium | CC BY-NC-SA 4.0 | {h[nc]} | x |\n"
+        f"| `sa.ogg` | mr | Piper | mr_IN-google-medium | CC BY-SA 4.0 | {h[sa]} | x |\n")
+    c = sqlite3.connect(runs / "run.db")
+    rows = c.execute("select msg_id, body from messages where direction='in' order by id limit 2").fetchall()
+    ids = [r[0] for r in rows]
+    for (mid, body), p in zip(rows, (nc, sa)):
+        c.execute("update messages set body=? where msg_id=?",
+                  (json.dumps(json.loads(body) | {"kind": "voice", "raw_path": str(p)}), mid))
+    c.commit()
+    c.close()
+    out = tmp_path / "site"
+    export.export(out, runs=[tmp_path / "results" / "run-a"], root=tmp_path,
+                  buyer=fixture.BUYER, catalogue=fixture.CATALOGUE)
+    v = json.loads((out / "data" / "view" / f"{run_id}.json").read_text())
+    msgs = {m.get("msg_id"): m for t in v["threads"] for m in t["messages"]}
+    assert msgs[ids[0]].get("media_withheld") == "CC BY-NC-SA 4.0" and not msgs[ids[0]].get("media_url")
+    assert msgs[ids[1]].get("media_url") and not msgs[ids[1]].get("media_withheld")
+    assert [p.name for p in (out / "media").iterdir()] == [f"{run_id}-sa.ogg"]
+    assert "Marathi TTS" in json.loads((out / "data" / "runs.json").read_text())["credits"][0]

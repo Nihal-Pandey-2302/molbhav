@@ -60,6 +60,33 @@ def _media_source(raw: str, root: Path) -> Path | None:
     return None
 
 
+def audio_licences(root: Path) -> dict[str, str]:
+    """world/AUDIO-LICENCES.md as {sha256 prefix: licence}: the list of every tracked audio file and its licence."""
+    p = root / "world" / "AUDIO-LICENCES.md"
+    out: dict[str, str] = {}
+    if not p.exists():
+        return out
+    for line in p.read_text().splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 6 and re.fullmatch(r"[0-9a-f]{12}", cells[5]):
+            out[cells[5]] = cells[4]
+    return out
+
+
+def _audio_ok(src: Path, licences: dict[str, str]) -> tuple[bool, str | None]:
+    """A clip goes into the public replay only if the licence list has it and its licence allows commercial use."""
+    import hashlib
+
+    lic = licences.get(hashlib.sha256(src.read_bytes()).hexdigest()[:12])
+    return (lic is not None and "-NC" not in lic.upper()), lic
+
+
+ATTRIBUTION = {  # from world/AUDIO-LICENCES.md
+    "CC BY-SA 4.0": "Marathi TTS: Google/OpenSLR 64 voice via Piper, CC BY-SA 4.0 (https://openslr.org/64/)",
+    "CC BY 4.0": "English TTS: LibriTTS-R via Piper, CC BY 4.0 (https://www.openslr.org/141/)",
+}
+
+
 def _home_free(text: str) -> bool:
     return "/home/" not in text and "/Users/" not in text
 
@@ -84,6 +111,7 @@ def export(out: Path, runs: list[Path] | None = None, root: Path = ROOT, banner:
     (out / "data" / "sie").mkdir()
     (out / "media").mkdir()
     listing = []
+    licences, credits = audio_licences(root), set()
     for r in runs:
         dbs = sorted(r.glob("*/run.db"))
         if not dbs:
@@ -99,6 +127,13 @@ def export(out: Path, runs: list[Path] | None = None, root: Path = ROOT, banner:
                         if not raw:
                             continue
                         src = _media_source(raw, root) if m.get("kind") in MEDIA_KINDS else None
+                        if src is not None and m.get("kind") == "voice":
+                            ok, lic = _audio_ok(src, licences)
+                            if not ok:  # non-commercial or not on the list: transcript only
+                                m["media_withheld"] = lic or "not on the licence list"
+                                src = None
+                            elif lic in ATTRIBUTION:
+                                credits.add(ATTRIBUTION[lic])
                         if src is not None:
                             name = f"{meta['run_id']}-{src.name}"
                             shutil.copyfile(src, out / "media" / name)
@@ -124,7 +159,8 @@ def export(out: Path, runs: list[Path] | None = None, root: Path = ROOT, banner:
             c.close()
     first = listing[0]["run_id"] if listing else None
     listing.sort(key=lambda x: x["run_id"])
-    (out / "data" / "runs.json").write_text(json.dumps({"runs": listing, "default": first}, ensure_ascii=False))
+    (out / "data" / "runs.json").write_text(json.dumps({"runs": listing, "default": first, "credits": sorted(credits)},
+                                                       ensure_ascii=False))
     from molbhav.ui import console
 
     cfg = console.config(root / "world") if (root / "world" / "buyer.json").exists() else {
