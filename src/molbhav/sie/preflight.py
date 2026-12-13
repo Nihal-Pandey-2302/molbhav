@@ -114,6 +114,10 @@ def run() -> list[tuple[str, str, str]]:
         "SIE_API_KEY present",
         "set in .env (not shown)" if key else "missing: add SIE_API_KEY to .env",
     )
+    from molbhav.sie.cache_audit import read_version_status
+
+    rv = read_version_status()
+    add("GO" if rv["level"] == "OK" else "WARN", "read cache matches the reader", rv["line"])
     if key:
         b = balance_usd(key)
         if b is None:

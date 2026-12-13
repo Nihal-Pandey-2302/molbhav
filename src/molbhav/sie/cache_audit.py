@@ -51,6 +51,50 @@ def _media(paths: list[str]) -> list[tuple[str, Path]]:
     ]
 
 
+def _stamp_path() -> Path:
+    return (_cache_dir() or Path("bench/cache/reads")).parent / "reads-version.json"
+
+
+def write_stamp(reads: int) -> dict:
+    """Record which reader filled the cache (fill_cache calls this after a clean fill)."""
+    import subprocess
+    import time
+
+    from molbhav.intake.read import read_version
+
+    sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
+    rec = {
+        "read_version": read_version(),
+        "git_sha": sha.stdout.strip(),
+        "filled_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "reads_wanted": reads,
+    }
+    _stamp_path().write_text(json.dumps(rec, indent=1))
+    return rec
+
+
+def read_version_status() -> dict:
+    """Is the cache still the one the current reader filled? level: OK | WARN | NO-GO.
+    WARN for the demo (a live read replaces a missing one), NO-GO for h2 (strict, no live read).
+    ship's final_day / freeze2 call this and print `line`."""
+    from molbhav.intake.read import read_version
+
+    cur = read_version()
+    f = _stamp_path()
+    if not f.exists():
+        return {"level": "WARN", "current": cur, "recorded": None,
+                "line": f"read cache has no fill stamp (current reader {cur}): run fill_cache"}  # fmt: skip
+    rec = json.loads(f.read_text())
+    if rec.get("read_version") == cur:
+        return {"level": "OK", "current": cur, "recorded": rec["read_version"],
+                "line": f"read cache filled by the current reader {cur} ({rec.get('filled_at')})"}  # fmt: skip
+    return {
+        "level": "WARN", "h2_level": "NO-GO", "current": cur, "recorded": rec.get("read_version"),
+        "line": f"reader changed since the cache fill ({rec.get('read_version')} -> {cur}): "
+                "WARN for the demo, NO-GO for h2 until fill_cache is rerun",
+    }  # fmt: skip
+
+
 def main(argv: list[str]) -> None:
     d = _cache_dir() or Path("bench/cache/reads")
     tracked = _media(_git_lines("ls-files"))
@@ -153,6 +197,8 @@ def main(argv: list[str]) -> None:
                 for k in ("parses", "format_ok", "input", "variant", "input_tracked", "suspect")
             },
         )
+    st = read_version_status()
+    print("VERSION", st["level"], st["line"])
     for m in missing:
         print("MISSING", m)
     sys.exit(0)

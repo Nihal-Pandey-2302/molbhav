@@ -117,6 +117,10 @@ def main(argv: list[str]) -> None:
                 out.write_text(json.dumps(report, ensure_ascii=False, indent=1))
                 print(rec, flush=True)
     failed = [r for r in report["reads"] if not r["ok"]]
+    if not failed:
+        from molbhav.sie.cache_audit import write_stamp
+
+        print("version stamp:", write_stamp(len(jobs)), flush=True)
     print(f"done: {len(report['reads'])} read, {len(failed)} failed -> {out}", flush=True)
     sys.exit(1 if failed else 0)
 
