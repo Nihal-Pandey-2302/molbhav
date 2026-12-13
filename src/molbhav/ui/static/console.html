@@ -362,8 +362,8 @@ function inspect(m){const us=m.direction==='out';const pm=(VIEW.per_msg||{})[m.m
   el('section',{},el('h3',{},el('span',{class:'sie'},'Guard'),MODELN(m.guard_model)||'guard model'),kv([['Verdict',m.guard_verdict==='pass'?'✓ passed: safe to send':m.guard_verdict?'✕ '+m.guard_verdict:'not checked'],['Score',m.guard_score!=null?Number(m.guard_score).toFixed(3):null]])),
   el('section',{},el('h3',{},'Claims in the message (checked in code, not by a model)'),(m.claims||[]).length?el('ul',{},...m.claims.map(c=>el('li',{},(c.supported?'✓ ':'✕ ')+c.text+(c.kind?' · '+c.kind.replace(/_/g,' '):'')))):el('p',{class:'small muted'},'No figures or claims to check.')))}
  if(m.raw_path&&mediaUrl(m)){const u=mediaUrl(m);secs.push(el('section',{},el('h3',{},'What the supplier sent'),m.kind==='photo'?el('img',{src:u,alt:'',style:'max-width:100%;border-radius:8px'}):m.kind==='voice'?el('audio',{controls:'',src:u}):el('a',{href:u,target:'_blank'},'Open the PDF')))}
- if(m.kind!=='text')secs.push(el('section',{},el('h3',{},el('span',{class:'sie'},'Read'),MODEL[m.read_by]||m.read_by||'?'),m.read_error?el('p',{class:'banner blocked'},'✕ Could not be read: '+m.read_error):el('pre',{lang:{hi:'hi',mr:'mr'}[m.lang]||null},m.text||'(nothing read)'),
-  kv([['Language',lang(m.lang)],['Confidence',m.read_confidence!=null?Number(m.read_confidence).toFixed(2):null],['Seconds',pm.timings&&pm.timings.read?pm.timings.read.toFixed(1)+' s':null]])));
+ if(m.kind!=='text')secs.push(el('section',{},el('h3',{},el('span',{class:'sie'},'Read'),READBY(m)),m.read_error?el('p',{class:'banner blocked'},'✕ Could not be read: '+m.read_error):el('pre',{lang:{hi:'hi',mr:'mr'}[m.lang]||null},m.text||'(nothing read)'),
+  kv([['Language',lang(m.lang)],['Confidence',m.read_confidence!=null?Number(m.read_confidence).toFixed(2):null],['Seconds',pm.timings&&pm.timings.read!=null?(pm.timings.read<0.05?'under 0.1 s · remembered from an earlier read of the same file':pm.timings.read.toFixed(1)+' s'):null]])));
  if(m.intent)secs.push(el('section',{},el('h3',{},el('span',{class:'sie'},'Intent'),m.intent_model?MODELN(m.intent_model):(((SIEF&&SIEF.summary)||[]).map(x=>x.model).filter(x=>/gemma|gliclass/i.test(x||'')).map(MODELN).join(' or ')||'GLiClass multilang ultra')),(pm.sie&&pm.sie.intent_scores)?bars(Object.entries(pm.sie.intent_scores).sort((a,b)=>b[1]-a[1])):bars([[m.intent,m.intent_score??0]]),
   pm.sie&&pm.sie.intent_scores?null:el('p',{class:'small muted'},'Only the top label and its score were stored for this message.')));
  for(const t of (m.typed_fields||[])){const rows=Object.entries(FIELDN).filter(([k])=>t[k]!=null).map(([k,n])=>[n,fval(k,t[k])]);
@@ -386,7 +386,7 @@ function bubble(m){const us=m.direction==='out';const b=el('div',{class:'bubble 
  const showText=!(m.raw_path&&m.kind!=='text');if(showText||us)b.append(el('div',{},m.text||m.raw_text||''));
  if(!us&&m.kind!=='text'){const r=el('div',{class:'reading'});
   if(m.read_error)r.append(el('div',{},'Could not be read: '+m.read_error+'. Nothing was guessed; the agent asks for it in writing.'));
-  else{r.append(el('div',{},sp('Read by SIE · '+(MODEL[m.read_by]||m.read_by||'?'),m)));if(m.text)r.append(el('div',{style:'margin-top:4px;white-space:pre-wrap'},m.text))}
+  else{r.append(el('div',{},sp('Read by SIE · '+READBY(m),m)));if(m.text)r.append(el('div',{style:'margin-top:4px;white-space:pre-wrap'},m.text))}
   b.append(r)}
  const tf=(m.typed_fields||[])[0];
  const meta=el('div',{class:'meta'});
@@ -413,6 +413,9 @@ $('#limitsbtn').onclick=(e)=>{e.stopPropagation();document.querySelector('.pop')
  $('#limitsbtn').parentElement.append(pop);setTimeout(()=>document.addEventListener('click',()=>pop.remove(),{once:true}),0)};
 $('#stopbtn').onclick=async()=>{await api('/api/console/stop',{run:RUN});toast('Stopping after the current turn…');poll()};
 let SIEF=null;
+// the model that actually served the read: Serverless may route a requested model to another (PaddleOCR-VL -> LightOnOCR)
+const READREQ={sie_whisper:'openai/whisper-large-v3-turbo',sie_ocr:'PaddlePaddle/PaddleOCR-VL-1.5:transformers'};
+function READBY(m){const r=m.read_by;if(!r)return '?';const q=READREQ[r]||r;const hit=((SIEF&&SIEF.feed)||[]).filter(x=>x.model===q&&!x.cached&&x.served_model&&x.served_model!==q).pop();return hit?MODELN(hit.served_model):(MODEL[r]||r)}
 async function sie(){const f=await api('/api/console/sie?run='+encodeURIComponent(RUN));SIEF=f;
  if(f.calls){$('#siesrc').replaceChildren(f.calls+' calls in this session, newest first. ',el('button',{class:'btn quiet',style:'min-height:auto;padding:2px 4px',onclick:()=>summaryPanel(f)},'Summary →'));
   (f.summary||[]).length&&$('#siesrc').append(el('div',{class:'sumlist'},...f.summary.slice(0,5).map(x=>el('div',{},el('b',{},MODELN(x.model)),el('div',{class:'small muted num'},x.calls+' calls · '+(x.serverless?(x.serverless===x.calls?'Serverless':x.serverless+' on Serverless'):'local')+(x.median_s!=null?' · '+Number(x.median_s).toFixed(1)+' s median':''))))));
