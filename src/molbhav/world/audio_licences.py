@@ -4,6 +4,9 @@ Origin of each file, in this order (the first that applies wins):
 0. a symlink is resolved and described by its target (a broken link is reported, never raised);
 1. byte-identical to a voice made by bench/sie-fixtures/make_fixtures.py: Piper, model and speaker
    from that script's PIPER_VOICES table;
+1b. bench/sie-fixtures/files/owner_<lang>.wav, made by bench/sie-fixtures/make_owner_voice.py with
+   edge-tts (Microsoft's online neural voices): the voice name is read from that script; the licence
+   is "not cleared" because no redistribution terms were verified (dev measurement only);
 2. its row in the scenario's labels.json has a `tts` record (engine, model, speaker);
 3. its labels.json row is synthetic with no `tts` record (molbhav.world.generate writes none):
    render.render_voice's default engine, Piper, with render.PIPER_MODELS[lang];
@@ -24,6 +27,7 @@ import ast
 import hashlib
 import json
 import os
+import re
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -43,6 +47,9 @@ PIPER_LICENCE = {
     "en_US-libritts_r-medium": "CC BY 4.0",
 }
 UNKNOWN = "unknown"
+OWNER_SCRIPT = "bench/sie-fixtures/make_owner_voice.py"
+NOT_CLEARED = ("NOT CLEARED: Microsoft online TTS output (edge-tts); redistribution terms not verified, "
+               "dev measurement only, do not ship")
 
 
 @dataclass
@@ -129,6 +136,13 @@ def resolve(rel: str, root: Path = ROOT, fixtures: dict | None = None) -> Clip:
         lang, model, speaker, src = fixtures[sha]
         how = FIXTURE_SCRIPT + " `PIPER_VOICES`" + ("" if src == rel else f" (byte-identical to {src})")
         return _piper(lang, speaker, how, sha, rel, model)
+    owner = root / OWNER_SCRIPT
+    stem = Path(rel).stem
+    if rel.startswith("bench/sie-fixtures/files/owner_") and owner.exists() and stem.startswith("owner_"):
+        lang = stem.removeprefix("owner_")
+        m = re.search(rf'"{lang}":\s*\(\s*"([\w-]+)"', owner.read_text())
+        return Clip(rel, sha, lang, "edge-tts", m.group(1) if m else UNKNOWN, NOT_CLEARED,
+                    f"made by {OWNER_SCRIPT}")
     row = _label_row(root, rel)
     if row is not None:
         lang, tts = row.get("lang") or "", row.get("tts")

@@ -120,3 +120,38 @@ def load_scenario(scenario_id: str, backend: str = "scripted", run_id: str = "de
                         "supplier_ids": ids},
         "sims": {sid: _make_sim(scripted.get(sid, []), live.get(sid)) for sid in ids},
     }
+
+
+MODES = {"haiku": "anthropic", "scripted": "scripted", "cli": "claude-cli"}
+
+
+def live_sims(sku: str, modes: dict | None = None, backend: str = "haiku", mix: float = 0.25,
+              seed: int = 0, run_id: str = "live", out_dir: Path | None = None,
+              supplier_ids: list[str] | None = None) -> dict:
+    """Simulated suppliers for a LIVE request (any catalogue SKU, no scenario file).
+
+    Each supplier that quotes `sku` answers the first enquiry with its own opening quote, then
+    concedes toward its hidden floor. `modes` picks how each one answers: "haiku" (claude-haiku-5-5
+    phrases the message, metered, template on error or timeout), "cli" (claude -p, dev), "scripted"
+    (templates, instant, free) or "human" (nobody simulated: a person answers from the supplier
+    page). Rich replies (a Marathi/English voice note, a slip photo or a PDF) show up with chance
+    `mix` per reply after the first.
+
+    Returns {"supplier_ids", "sims": {sid: obj with .reply(out, ts)}, "humans": [sid], "modes"}.
+    """
+    from molbhav.sim import Supplier
+    from molbhav.sim.supplier import sellers_of
+
+    ids = [s for s in (supplier_ids or sellers_of(sku))]
+    modes = {**{sid: backend for sid in ids}, **(modes or {})}
+    sims, humans = {}, []
+    out = Path(out_dir or ROOT / "bench/sim_out" / run_id)
+    for sid in ids:
+        m = modes[sid]
+        if m == "human":
+            humans.append(sid)
+            continue
+        sup = Supplier.from_world(sid, sku, backend=MODES[m], run_id=run_id, out_dir=out,
+                                  mix=mix, seed=seed)
+        sims[sid] = _make_sim([], sup)
+    return {"supplier_ids": ids, "sims": sims, "humans": humans, "modes": modes}

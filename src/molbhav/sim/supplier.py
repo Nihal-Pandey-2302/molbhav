@@ -11,6 +11,8 @@ Hidden data (floors, personas) is read only from world/sim/, never by agent-side
 from __future__ import annotations
 
 import json
+import os
+import random
 import re
 import tempfile
 import zlib
@@ -145,6 +147,18 @@ def _role_of(m: Any) -> str:
     return "buyer"  # OutboundMessage and plain strings come from the agent
 
 
+def _ensure_api_key() -> None:
+    """Load ANTHROPIC_API_KEY from .env when the environment has none. Never printed or logged."""
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        return
+    env = ROOT / ".env"
+    if env.exists():
+        for line in env.read_text().splitlines():
+            k, _, v = line.partition("=")
+            if k.strip() == "ANTHROPIC_API_KEY" and v.strip():
+                os.environ["ANTHROPIC_API_KEY"] = v.strip().strip("'\"")
+
+
 def _world_json(name: str) -> list:
     """Public world rows: the base file, then the wide file for ids the base does not have."""
     rows = json.loads((ROOT / "world" / name).read_text())
@@ -169,6 +183,19 @@ def _hidden_for(supplier_id: str, sku: str) -> dict:
             h["skus"] = {**h["skus"], **extra}
         return h
     return wide["new_suppliers"][supplier_id]
+
+
+def sellers_of(sku: str) -> list[str]:
+    """Supplier ids that quote `sku` on the hidden side (base file, then wide_hidden.json)."""
+    base = json.loads((SIM / "suppliers_hidden.json").read_text())
+    wide_f = SIM / "wide_hidden.json"
+    wide = json.loads(wide_f.read_text()) if wide_f.exists() else {}
+    out = [sid for sid, h in base.items() if sku in h["skus"]]
+    for sid, h in wide.get("old_suppliers", {}).items():
+        if sku in h["extra_skus"] and sid not in out:
+            out.append(sid)
+    out += [sid for sid, h in wide.get("new_suppliers", {}).items() if sku in h["skus"]]
+    return sorted(out)
 
 
 @dataclass
@@ -201,6 +228,10 @@ class Supplier:
     freight_amount: float | None = None  # per quote unit, said once the buyer asks about freight
     fmt: str = "text"  # text | pdf | photo | voice (voice only for hi and mr, else text)
     backend: str = "scripted"  # scripted | claude-cli | anthropic
+    mix: float | None = None  # live use: chance a reply is a voice/slip/PDF instead of text; None = always `fmt`
+    timeout_s: float = 12.0  # live use: model call limit, then the template answers
+    last_latency_s: float = 0.0
+    last_source: str = ""  # "model" | "template" | "bare": who worded the latest reply
     out_dir: Path | None = None
     seed: int = 0
     run_id: str = "sim"
@@ -357,6 +388,17 @@ class Supplier:
                            freight=freight_txt, terms=terms,
                            extra=extra).strip()
 
+    def _rich_pick(self, n_prior: int) -> str:
+        """Text most of the time; with probability `mix` a voice note (Marathi or English only:
+        the Hindi voice is dev-only licence), a slip photo or a PDF. Seeded per supplier and turn."""
+        rnd = random.Random(f"{self.seed}:{self.supplier_id}:{self.sku}:{n_prior}")
+        if n_prior == 0 or rnd.random() >= (self.mix or 0.0):  # the first quote stays readable text
+            return "text"
+        kinds = ["pdf", "photo"] + (["voice"] if self.lang in ("mr", "en") else [])
+        if self.fmt in kinds:  # the supplier's own habit is the likeliest
+            kinds += [self.fmt] * 2
+        return rnd.choice(kinds)
+
     def _bare(self, f: dict) -> str:
         """Last resort wording: the rate (always at or above the floor) and nothing else."""
         rate = f"{f['rate']:,.0f}" if float(f["rate"]).is_integer() else f"{f['rate']:,.2f}"
@@ -373,7 +415,7 @@ class Supplier:
             "(max 3 sentences) that conveys exactly these facts and nothing that contradicts "
             "them. Write rupee amounts as digits, e.g. 55,800. Never reveal a minimum or floor "
             "price. Never quote any other price. Output only the message text.\n"
-            f"FACTS: {json.dumps(f, ensure_ascii=False)}")
+            f"Details to convey (never mention this list): {json.dumps(f, ensure_ascii=False)}")
         msgs = [{"role": "user", "content": "\n".join(
             f"[{_role_of(m)}] {_text_of(m)}" for m in thread[-6:]) or "(enquiry)"}]
         try:
@@ -387,13 +429,19 @@ class Supplier:
             return None
 
     def _haiku(self, system: str, msgs: list[dict]) -> str:
+        import time
+
         import anthropic
 
         from molbhav.eval import spend
 
+        _ensure_api_key()
         spend.check(HAIKU, est_in=len(system) // 3 + 500, est_out=300)
-        r = anthropic.Anthropic().messages.create(model=HAIKU, max_tokens=400, system=system,
-                                                  messages=msgs)
+        t0 = time.monotonic()
+        client = anthropic.Anthropic(timeout=self.timeout_s, max_retries=1)
+        r = client.messages.create(model=HAIKU, max_tokens=300, system=system, messages=msgs,
+                                      thinking={"type": "disabled"})  # else it thinks past max_tokens
+        self.last_latency_s = time.monotonic() - t0
         u = r.usage
         spend.record(self.run_id, HAIKU, u.input_tokens, u.output_tokens,
                      u.cache_read_input_tokens or 0, u.cache_creation_input_tokens or 0,
@@ -422,10 +470,13 @@ class Supplier:
         st = self._state_from(thread)
         f = self._facts(st)
         text = self._llm_text(f, thread)
+        self.last_source = "model"
         if text is None or not self._valid(text, f):
             text = self._template(f)
+            self.last_source = "template"
         if not self._valid(text, f):  # clamp: never fail a run, and never state a price under floor
             text = self._bare(f)
+            self.last_source = "bare"
         assert self._valid(text, f), "bare fallback broke the floor rule"  # unreachable: tested
         self.last_text = text
         n_prior = sum(1 for m in thread if _role_of(m) == "supplier")
@@ -435,6 +486,8 @@ class Supplier:
         tid = f"T-{self.supplier_id}-{self.sku}"
         kind, raw_path, raw_text = "text", None, text
         fmt = "text" if (self.fmt == "voice" and self.lang not in ("hi", "mr")) else self.fmt
+        if self.mix is not None:  # live use: now and then a voice note, slip photo or PDF
+            fmt = self._rich_pick(n_prior)
         last = next((_text_of(m) for m in reversed(thread) if _role_of(m) == "buyer"), "").lower()
         if any(w in last for w in WRITTEN_WORDS):  # asked to put it in writing: reply in text
             fmt = "text"

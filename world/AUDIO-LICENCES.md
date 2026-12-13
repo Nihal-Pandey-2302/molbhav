@@ -18,13 +18,14 @@ their own, listed file by file below.
 "Hinglish" clips are the Hindi voice reading Hinglish written in Devanagari. "sha256" is the
 first 12 hex digits of the file's hash.
 
-## Summary: 39 audio files
+## Summary: 42 audio files
 
 | Licence | Files |
 |---|---|
 | CC BY-SA 4.0 | 19 |
 | CC BY-NC-SA 4.0 | 13 |
 | CC BY 4.0 | 7 |
+| NOT CLEARED: Microsoft online TTS output (edge-tts); redistribution terms not verified, dev measurement only, do not ship | 3 |
 
 ## Files
 
@@ -37,6 +38,9 @@ first 12 hex digits of the file's hash.
 | `bench/holdout/sx259c0b62-005/inputs/sx259c0b62-005-S06.ogg` | en | Piper | en_US-libritts_r-medium, speaker 734 | CC BY 4.0 | 321d6ee1c451 | labels.json `tts` |
 | `bench/holdout/sx259c0b62-008/inputs/sx259c0b62-008-S10.ogg` | en | Piper | en_US-libritts_r-medium, speaker 534 | CC BY 4.0 | 84c4a38a13c9 | labels.json `tts` |
 | `bench/holdout/sx259c0b62-016/inputs/sx259c0b62-016-S10.ogg` | en | Piper | en_US-libritts_r-medium, speaker 752 | CC BY 4.0 | 1a17e1db1554 | labels.json `tts` |
+| `bench/sie-fixtures/files/owner_en.wav` | en | edge-tts | en-IN-NeerjaNeural | NOT CLEARED: Microsoft online TTS output (edge-tts); redistribution terms not verified, dev measurement only, do not ship | 4104e382ecb1 | made by bench/sie-fixtures/make_owner_voice.py |
+| `bench/sie-fixtures/files/owner_hi.wav` | hi | edge-tts | hi-IN-SwaraNeural | NOT CLEARED: Microsoft online TTS output (edge-tts); redistribution terms not verified, dev measurement only, do not ship | a9776a3d4819 | made by bench/sie-fixtures/make_owner_voice.py |
+| `bench/sie-fixtures/files/owner_mr.wav` | mr | edge-tts | mr-IN-AarohiNeural | NOT CLEARED: Microsoft online TTS output (edge-tts); redistribution terms not verified, dev measurement only, do not ship | b5e29c004563 | made by bench/sie-fixtures/make_owner_voice.py |
 | `bench/sie-fixtures/files/voice_hi.wav` | hi | Piper | hi_IN-pratham-medium | CC BY-NC-SA 4.0 | 4744c14e723b | bench/sie-fixtures/make_fixtures.py `PIPER_VOICES` |
 | `bench/sie-fixtures/files/voice_mr.wav` | mr | Piper | mr_IN-google-medium, speaker 0 | CC BY-SA 4.0 | 6acd398f87ff | bench/sie-fixtures/make_fixtures.py `PIPER_VOICES` |
 | `docs/site/media/final-demo2-L17.ogg` | mr | Piper | mr_IN-google-medium, speaker 7 | CC BY-SA 4.0 | 5cf3cc0f05e5 | byte-identical to world/scenarios/s00-labelled/inputs/L17.ogg (labels.json `tts`) |
