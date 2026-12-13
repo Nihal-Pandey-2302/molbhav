@@ -9,8 +9,10 @@ are kept exactly as read.
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import html
+import inspect
 import json
 import math
 import os
@@ -77,7 +79,23 @@ def flag_numbers(text: str, source: str, confidence: float | None) -> list[Numbe
     return [NumberFlag(m.group(), m.start(), m.end(), source, low) for m in _NUM.finditer(text)]
 
 
-READ_VERSION = "v1"  # bump when a reading model or its options change
+LEGACY_VERSION = "v1"  # the hand-bumped tag the first 1,800 cached reads were keyed with
+
+
+@functools.lru_cache(maxsize=1)
+def read_version() -> str:
+    """The cache version, derived: a hash of the source of everything that decides the text of a read (the read step, page rendering,
+    OCR text assembly, variants, routes) plus the reading model ids and the Serverless route table for them. Change any of it and
+    every cached read has a new key, so a reader change can never serve a stale read; a fill done at one commit is exactly the
+    one a run at that commit looks up."""
+    from molbhav.sie import serverless as sl
+
+    parts = [inspect.getsource(f) for f in (read_ex, ocr_pages, render_pages, _ocr_entity_text, plain_text, read_variant, _photo_on_serverless, _pdf_page_ocr)]
+    parts.append(json.dumps([WHISPER, PADDLE, DOCLING, MIN_PDF_TEXT_CHARS, WHISPER_LANGS, _WHISPER_LANG, {m: [sl.SAME.get(m), sl.SUBSTITUTE.get(m)] for m in (WHISPER, PADDLE, DOCLING)}], sort_keys=True, ensure_ascii=False))
+    return "auto-" + hashlib.sha256("\n".join(parts).encode()).hexdigest()[:12]
+
+
+READ_VERSION = LEGACY_VERSION  # kept for old imports: the legacy tag
 
 
 class ReadCacheMiss(RuntimeError):
@@ -153,15 +171,36 @@ def ocr_pages(s: Sie, path: Path) -> str:
     return "\n".join(t for t in out if t.strip())
 
 
-def cache_key(path: Path, kind: str, variant: str = "") -> str:
-    tag = f"|{kind}|{READ_VERSION}" + (f"|{variant}" if variant else "")
+_LEGACY: dict[str, str] = {}  # new key -> the key the same read had under the hand-bumped version
+
+
+def _key(path: Path, kind: str, variant: str, version: str) -> str:
+    tag = f"|{kind}|{version}" + (f"|{variant}" if variant else "")
     return hashlib.sha256(path.read_bytes() + tag.encode()).hexdigest()
+
+
+def cache_key(path: Path, kind: str, variant: str = "") -> str:
+    key = _key(path, kind, variant, read_version())
+    _LEGACY[key] = _key(path, kind, variant, LEGACY_VERSION)
+    return key
+
+
+def _legacy_allowed() -> bool:
+    """Old (hand-versioned) cached reads still serve outside strict mode (dev scripts, the replay demo); strict runs (run, eval, h2)
+    use only reads made by the current reader. MOLBHAV_READ_LEGACY=on/off overrides."""
+    v = os.environ.get("MOLBHAV_READ_LEGACY", "auto")
+    return v == "on" or (v == "auto" and not _strict())
 
 
 def _cache_get(key: str) -> dict | None:
     d = _cache_dir()
-    f = d / f"{key}.json" if d else None
-    return json.loads(f.read_text()) if f and f.exists() else None
+    if not d:
+        return None
+    for k in (key, _LEGACY.get(key) if _legacy_allowed() else None):
+        f = d / f"{k}.json" if k else None
+        if f and f.exists():
+            return json.loads(f.read_text())
+    return None
 
 
 def _cache_put(key: str, rec: dict) -> None:
