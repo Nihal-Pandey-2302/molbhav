@@ -596,6 +596,53 @@ def test_the_next_order_is_raised_at_once_after_a_withdrawal_despite_a_silent_th
         assert s.po_open["po"].po_id.endswith("-po2")
 
 
+def test_a_cheaper_late_answer_is_offered_as_a_switch_and_the_owner_can_take_it(tmp_path):
+    from molbhav.contracts import QuoteLine
+
+    s = _bare_session(tmp_path, "r9")
+    sku = s.state.requirement.sku
+    a, b = list(s.state.threads.values())[:2]
+
+    def quote(th, rate):
+        th.quote = QuoteLine(f"q-{th.supplier_id}", th.supplier_id, "tmt", sku=sku, qty=2, qty_unit="tonne",
+                             rate=rate, rate_unit="tonne", gst_included=False, freight="included")
+        th.status = "deal_ready"
+        s.pending[th.thread_id] = object()
+
+    with s.lock:
+        quote(a, 60000.0)
+        assert s._maybe_raise(force=True) and s.po_open["po"].supplier_id == a.supplier_id
+        quote(b, 56000.0)  # a late answer, cheaper
+    s._offer_switch()
+    q = [e for e in s.store.events_since(0) if e["kind"] == "owner_question" and e["body"]["kind"] == "switch_offer"]
+    assert len(q) == 1 and q[0]["body"]["facts"]["cheaper"]["supplier_id"] == b.supplier_id
+    assert "cheaper offer just arrived" in q[0]["body"]["text"]
+    s._offer_switch()  # once per supplier
+    assert len([e for e in s.store.events_since(0) if e["body"].get("kind") == "switch_offer"]) == 1
+    qid = int(q[0]["ref"])
+    s.store.db.execute("update owner_questions set answer=? where id=?", ("switch", qid))
+    s.store.db.commit()
+    s._hold_answers()
+    assert s.po_open["po"].supplier_id == b.supplier_id and s.po_open["po"].po_id.endswith("-po2")
+
+
+def test_no_switch_is_offered_when_nothing_is_cheaper(tmp_path):
+    from molbhav.contracts import QuoteLine
+
+    s = _bare_session(tmp_path, "r10")
+    sku = s.state.requirement.sku
+    a, b = list(s.state.threads.values())[:2]
+    for th, rate in ((a, 56000.0), (b, 60000.0)):
+        th.quote = QuoteLine(f"q-{th.supplier_id}", th.supplier_id, "tmt", sku=sku, qty=2, qty_unit="tonne",
+                             rate=rate, rate_unit="tonne", gst_included=False, freight="included")
+        th.status = "deal_ready"
+        s.pending[th.thread_id] = object()
+    with s.lock:
+        assert s._maybe_raise(force=True) and s.po_open["po"].supplier_id == a.supplier_id
+    s._offer_switch()
+    assert not [e for e in s.store.events_since(0) if e["body"].get("kind") == "switch_offer"]
+
+
 def test_the_owners_message_is_guarded_as_the_owner_not_as_our_draft(tmp_path):
     """FS18: the language rule is for our drafts; the owner's Hinglish line to a Marathi supplier goes."""
     s = _bare_session(tmp_path, "r5")

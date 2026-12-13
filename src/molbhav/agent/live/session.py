@@ -62,6 +62,7 @@ class LiveSession:
         self.stated: dict = {}  # thread -> the last quote line the supplier wrote with a rate
         self.rounds: dict = {}  # (supplier, round) -> what they quoted, for the owner's memory
         self.told: set[tuple[str, str]] = set()   # (thread, kind): supplier already got that holding note
+        self.switch_asked: set[str] = set()  # suppliers already offered as a switch while an order waited
         self.hold_questions: dict[int, dict] = {}  # question id -> what to do with the answer
         self.state: State | None = None
         self.svc: Services | None = None
@@ -513,6 +514,10 @@ class LiveSession:
                 continue
             self.hold_questions.pop(qid)
             tid = info["thread"]
+            if info.get("kind") == "switch_offer":
+                if str(ans).lower().startswith("switch"):
+                    self._switch_to(info)
+                continue
             if info.get("kind") == "confirm_rate":
                 if str(ans).lower().startswith("no"):  # "No, ask them again": the rate stays out of pricing
                     self._ask_rate_again(tid)
@@ -528,6 +533,67 @@ class LiveSession:
                         th.status = "asked"
                         self.told.discard(("q", tid))
                         self.told.discard((tid, "waiting_owner"))
+
+    def _offer_switch(self) -> None:
+        """A late answer that lands cheaper than the order waiting for approval is never ignored: the owner is asked,
+        with both offers, whether to keep the current order or switch (once per supplier; nothing after approval)."""
+        from molbhav.ledger import landed_cost
+
+        open_ = self.po_open
+        if not open_ or open_["po"].status != "awaiting_approval":
+            return
+        po = open_["po"]
+        with self.lock:
+            cur = (po.lines[0] or {}).get("landed_per_unit") if po.lines else None
+            if cur is None:
+                return
+            item = self.plan.world.catalogue[self.state.requirement.sku]
+            for t in self._candidates():
+                if t.supplier_id == po.supplier_id or t.supplier_id in self.switch_asked or t.lower_bound:
+                    continue
+                lc = landed_cost(t.quote, self.plan.world.buyer, item, self.state.today)
+                if not lc.complete or lc.total >= cur - 0.01:
+                    continue
+                self.switch_asked.add(t.supplier_id)
+                names = self.plan.world.suppliers
+                facts = {
+                    "current": {"supplier_id": po.supplier_id, "supplier": names[po.supplier_id].name,
+                                "po_id": po.po_id, "landed_per_unit": cur, "total": po.total},
+                    "cheaper": {"supplier_id": t.supplier_id, "supplier": names[t.supplier_id].name,
+                                "landed_per_unit": round(lc.total, 2), "unit": lc.unit,
+                                "quote_line_id": t.quote.quote_line_id, "trail": lc.trail},
+                    "saving_per_unit": round(cur - lc.total, 2),
+                    "choices": [{"id": "keep", "label": f"Keep the order with {names[po.supplier_id].name}"},
+                                {"id": "switch", "label": f"Switch to {names[t.supplier_id].name}"}]}
+                text = (f"A cheaper offer just arrived from {names[t.supplier_id].name} at ₹{round(lc.total):,} landed "
+                        f"(the order waiting is ₹{round(cur):,}): approve the current one or switch?")
+                qid = self.store.ask_owner("switch_offer", text, {"facts": facts})
+                self.hold_questions[qid] = {"kind": "switch_offer", "sid": t.supplier_id,
+                                            "thread": t.thread_id, "po": po.po_id}
+                self.store.emit("owner_question", t.thread_id, t.supplier_id, str(qid),
+                                {"id": qid, "text": text, "kind": "switch_offer", "facts": facts})
+                return
+
+    def _switch_to(self, info: dict) -> None:
+        """The owner chose the cheaper offer: the waiting order is withdrawn and the cheaper one is raised at once."""
+        with self.lock:
+            open_ = self.po_open
+            if not open_ or open_["po"].po_id != info["po"] or open_["po"].status != "awaiting_approval":
+                return  # decided in the meantime: nothing to switch
+            po = open_["po"]
+            po.status = "rejected"
+            self.po_open = None
+            self.state.po_supplier = None
+            self.state.pos = [{**p, "status": "withdrawn"} if p.get("po_id") == po.po_id else p
+                              for p in (self.state.pos or [])]
+            self.store.save_state(self.state.to_dict())
+            self.store.emit("decision", "", po.supplier_id, po.po_id,
+                            {"action": "po_withdrawn", "reason": "the owner switched to a cheaper offer"})
+            th = self.state.threads.get(f"{self.run_id}-{po.supplier_id}")
+            if th is not None:
+                th.status = "standby"
+                self.pending.pop(th.thread_id, None)  # the withdrawn supplier is not raised again by itself
+        self._maybe_raise(force=True)
 
     def _ask_rate_again(self, tid: str) -> None:
         """The owner says the rate we read is wrong: ask that supplier for it in writing, and keep the line
@@ -918,6 +984,7 @@ class LiveSession:
             if humans:
                 self._human_replies()
             if self.po_open:  # a purchase order waits: everything else carries on meanwhile
+                self._offer_switch()
                 if self._poll_approval():
                     break
             elif self._maybe_raise(force=False):
