@@ -104,7 +104,7 @@ mark.ev{background:var(--indigo-bg,#e8e9fb);color:inherit;border-bottom:2px soli
 .evfig{position:relative;display:inline-block;max-width:100%;margin:var(--s2) 0}.evfig img{display:block;max-width:100%;border-radius:8px}
 .evbox{position:absolute;border:2px solid var(--indigo,#4b4fd1);border-radius:4px;background:rgba(75,79,209,.08)}.evbox.approx{border-style:dashed}
 .evbox span.below{top:auto;bottom:-22px}.evbox span{position:absolute;left:-2px;top:-22px;font-size:var(--t-xs);font-weight:600;background:var(--indigo,#4b4fd1);color:#fff;padding:1px 6px;border-radius:4px;white-space:nowrap}
-.evlist{list-style:none;padding:0;margin:var(--s2) 0;display:grid;gap:6px}.evlist .btn{min-height:32px;padding:2px 10px}
+.evlist.read .arrow,.evlist .arrow{color:var(--muted,#6b6b6b)}.evlist{list-style:none;padding:0;margin:var(--s2) 0;display:grid;gap:6px}.evlist .btn{min-height:32px;padding:2px 10px}
 </style></head><body>
 <header class="appbar">
  <div class="brand">Molbhav <span class="deva">मोल-भाव</span></div>
@@ -498,18 +498,25 @@ function inspect(m){const us=m.direction==='out';const pm=(VIEW.per_msg||{})[m.m
     cands?bars(cands.map(c=>[ITEM(c.sku),c.score])):el('p',{class:'small muted'},'The runner-up items were not stored for this message.')))}}
  {const ev=evSection(m);if(ev)secs.push(ev)}
  if(pm.screen)secs.push(el('section',{},el('h3',{},el('span',{class:'sie'},'Inbound screen'),MODELN(pm.screen.model)||''),kv([['Verdict',pm.screen.verdict],['Reason',pm.screen.reason],['Score',pm.screen.score!=null?Number(pm.screen.score).toFixed(2):null]])));
- if(pm.timings){const ph=Object.entries(PHASE).filter(([k])=>pm.timings[k]>0).map(([k,n])=>[n,pm.timings[k].toFixed(1)+' s']);if(ph.length)secs.push(el('section',{},el('h3',{},'Time this turn took'),kv(ph)))}
+ if(pm.timings){const ph=Object.entries(PHASE).filter(([k])=>pm.timings[k]>0).map(([k,n])=>[n,k==='read'&&pm.timings[k]<0.05?'0.0 s (already read)':pm.timings[k].toFixed(1)+' s']);if(ph.length)secs.push(el('section',{},el('h3',{},'Time this turn took'),kv(ph)))}
  panel('What SIE returned for this message',el('h2',{style:'margin:var(--s2) 0'},'From '+who),el('div',{class:'small muted'},cap(m.kind)+' · '+lang(m.lang)+(m.ts?' · '+day(m.ts):'')),...secs)}
 // FH16: where each number came from, drawn from sie's FS16 evidence on the quote line's spans. Text: the words
 // marked in the message. Voice: the seconds, with a button that plays just that part. Photo: the layout block
 // that holds the value; dashed when only estimated from the value's line (the OCR models give no word boxes).
-function evSection(m){const sps=[];for(const t of (m.typed_fields||[]))for(const [f,s] of Object.entries(t.spans||{}))if(s&&s.msg_id===m.msg_id&&s.start!=null&&!sps.some(x=>x[0]===f))sps.push([f,s]);
+// What the span's words were read as, in the owner's terms; the number comes from the stored quote line.
+function readAs(f,t){const v=t[f];if(v==null)return '?';if(f==='rate')return rup(v)+(t.rate_unit?' per '+t.rate_unit:'');if(f==='gst_included')return v?'GST included':'GST extra';
+ if(f==='credit_days')return v+' days';if(f==='freight')return ({included:'included',extra_actual:'extra, at actual',extra_fixed:'extra, fixed amount'})[v]||String(v).replace(/_/g,' ');return String(fval(f,v))}
+// A misread digit in the read text ("SS,400") that the layout reader saw right in the same block ("55,400").
+function seenToo(f,s,t){const e=s.evidence||{},v=t[f];if(typeof v!=='number'||!e.block_text)return null;const d=(x)=>String(x).replace(/\D/g,'');const want=d(Math.round(v));
+ if(d(s.text||'')===want)return null;const hit=(e.block_text.match(/[\d][\d,.]*/g)||[]).find(x=>d(x.replace(/\.\d+$/,''))===want);return hit?el('span',{class:'muted'},' · the layout reader saw “'+hit+'” in this block'):null}
+function evSection(m){const sps=[];for(const t of (m.typed_fields||[]))for(const [f,s] of Object.entries(t.spans||{}))if(s&&s.msg_id===m.msg_id&&s.start!=null&&!sps.some(x=>x[0]===f))sps.push([f,s,t]);
  if(!sps.length)return null;const nm=(f)=>(FIELDN[f]||f.replace(/_/g,' '));const text=m.text||'';const kids=[];
  const marks=[];let pos=0;for(const [f,s] of [...sps].sort((a,b)=>a[1].start-b[1].start)){if(s.start<pos||s.end>text.length)continue;marks.push(text.slice(pos,s.start),el('mark',{class:'ev','data-f':f,title:nm(f)},text.slice(s.start,s.end)));pos=s.end}
  marks.push(text.slice(pos));kids.push(el('pre',{class:'evtext',lang:{hi:'hi',mr:'mr'}[m.lang]||null},...marks));
- const u=mediaUrl(m);
- if(m.kind==='voice'&&u){const said=sps.filter(([,s])=>s.evidence&&s.evidence.start_s!=null);if(said.length){const au=el('audio',{controls:'',src:u,preload:'metadata'});
-  kids.push(au,el('ul',{class:'evlist'},...said.map(([f,s])=>{const e=s.evidence;return el('li',{},el('button',{class:'btn quiet',type:'button',onclick:()=>{au.currentTime=Math.max(0,e.start_s-0.2);au.play();const stop=()=>{if(au.currentTime>=e.end_s+0.3){au.pause();au.removeEventListener('timeupdate',stop)}};au.addEventListener('timeupdate',stop)}},'▶ '+nm(f)),' said at '+e.start_s.toFixed(1)+'–'+e.end_s.toFixed(1)+' s',(e.words||[]).length?el('span',{class:'muted'},' · “'+e.words.join(' ')+'”'):null)})))}}
+ const u=mediaUrl(m),said=m.kind==='voice'&&u?sps.filter(([,s])=>s.evidence&&s.evidence.start_s!=null):[];
+ if(!said.length)kids.push(el('ul',{class:'evlist read'},...sps.map(([f,s,t])=>el('li',{},el('b',{},nm(f)),' “'+(s.text||text.slice(s.start,s.end))+'”',el('span',{class:'arrow'},' → read as '),el('b',{},readAs(f,t)),seenToo(f,s,t)))));
+ if(said.length){const au=el('audio',{controls:'',src:u,preload:'metadata'});
+  kids.push(au,el('ul',{class:'evlist'},...said.map(([f,s,t])=>{const e=s.evidence;return el('li',{},el('button',{class:'btn quiet',type:'button',onclick:()=>{au.currentTime=Math.max(0,e.start_s-0.2);au.play();const stop=()=>{if(au.currentTime>=e.end_s+0.3){au.pause();au.removeEventListener('timeupdate',stop)}};au.addEventListener('timeupdate',stop)}},'▶ '+nm(f)),' said at '+e.start_s.toFixed(1)+'–'+e.end_s.toFixed(1)+' s',(e.words||[]).length?el('span',{class:'muted'},' · “'+e.words.join(' ')+'”'):null,el('span',{class:'arrow'},' → '),el('b',{},readAs(f,t)))})))}
  const boxed=sps.filter(([,s])=>s.evidence&&Array.isArray(s.evidence.box));
  if(m.kind==='photo'&&u&&boxed.length){const fig=el('div',{class:'evfig'},el('img',{src:u,alt:'The photo the supplier sent'}));
   const byBox=new Map();for(const [f,s] of boxed){const k=s.evidence.box.join(',');byBox.has(k)?byBox.get(k).fs.push(f):byBox.set(k,{s,fs:[f]})}  // one block often holds several values: one box, one label

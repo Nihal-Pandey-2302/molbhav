@@ -695,18 +695,20 @@ def test_evidence_section_marks_spans_plays_seconds_and_merges_boxes():
     if not shutil.which("node"):
         pytest.skip("node not installed")
     html = (ROOT / "src/molbhav/ui/static/console.html").read_text()
-    i = html.index("function evSection(")
-    code = html[i:html.index("\nfunction ", i + 1)]
+    i = html.index("function readAs(")
+    code = html[i:html.index("\nfunction ", html.index("function evSection("))]
     box = [0.18, 0.2, 0.42, 0.38]
-    photo = {"msg_id": "p", "kind": "photo", "raw_path": "x.jpg", "text": "Rate 55,400 / ton GST 18% extra",
-             "typed_fields": [{"spans": {
-                 "rate": {"msg_id": "p", "start": 5, "end": 17, "evidence": {"carrier": "photo", "box": box}},
+    photo = {"msg_id": "p", "kind": "photo", "raw_path": "x.jpg", "text": "Rate SS,400 / ton GST 18% extra",
+             "typed_fields": [{"rate": 55400.0, "rate_unit": "tonne", "gst_rate": 0.18, "spans": {
+                 "rate": {"msg_id": "p", "start": 5, "end": 17, "text": "SS,400 / ton", "evidence": {
+                     "carrier": "photo", "box": box, "block_text": "TMT 12mm 55,400/ton GST 18%"}},
                  "gst_rate": {"msg_id": "p", "start": 18, "end": 25, "evidence": {"carrier": "photo", "box": box}},
                  "freight": {"msg_id": "other", "start": 0, "end": 4, "evidence": {}}}}]}
     voice = {"msg_id": "v", "kind": "voice", "raw_path": "x.wav", "text": "रेट 58 रुपई किलो",
-             "typed_fields": [{"spans": {"rate": {"msg_id": "v", "start": 4, "end": 11, "evidence": {
+             "typed_fields": [{"rate": 58.0, "rate_unit": "kg", "spans": {"rate": {"msg_id": "v", "start": 4, "end": 11, "evidence": {
                  "carrier": "voice", "start_s": 1.54, "end_s": 2.4, "words": ["58", "रुपई"]}}}}]}
-    js = ("const FIELDN={rate:'Rate',gst_rate:'GST rate'};const mediaUrl=(m)=>'/media/'+m.raw_path;"
+    js = ("const FIELDN={rate:'Rate',gst_rate:'GST rate'};const rup=(x)=>'₹'+Math.round(x).toLocaleString('en-IN');"
+          "const fval=(k,v)=>k==='gst_rate'?Math.round(v*100)+'%':v;const mediaUrl=(m)=>'/media/'+m.raw_path;"
           "const el=(t,a,...k)=>{const o={t,a:a||{},k:k.flat().filter(x=>x!=null)};o.append=(...c)=>o.k.push(...c);return o};"
           "const flat=(o)=>typeof o==='string'?[o]:[o,...o.k.flatMap(flat)];"
           + code + f";const out={{}};for(const m of [{json.dumps(photo)},{json.dumps(voice)},{{msg_id:'n',text:'x'}}]){{"
@@ -716,8 +718,12 @@ def test_evidence_section_marks_spans_plays_seconds_and_merges_boxes():
           "audio:all.some(o=>o.t==='audio'),text:all.filter(o=>typeof o==='string').join('')}}"
           "console.log(JSON.stringify(out))")
     out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
-    assert out["p"]["marks"] == [["rate", "55,400 / ton"], ["gst_rate", "GST 18%"]]  # the other message's span is not here
+    assert out["p"]["marks"] == [["rate", "SS,400 / ton"], ["gst_rate", "GST 18%"]]  # the other message's span is not here
     assert out["p"]["boxes"] == ["Rate · GST rate"]  # one block, one box, both labels
     assert out["v"]["marks"] == [["rate", "58 रुपई"]] and out["v"]["audio"]
     assert "said at 1.5–2.4 s" in out["v"]["text"] and "“58 रुपई”" in out["v"]["text"]
+    # the raw words beside what they were read as; a misread digit is shown with the layout reader's own reading
+    assert "Rate “SS,400 / ton” → read as ₹55,400 per tonne · the layout reader saw “55,400” in this block" in out["p"]["text"]
+    assert "GST rate “GST 18%” → read as 18%" in out["p"]["text"]
+    assert "→ ₹58 per kg" in out["v"]["text"]
     assert out["n"] is None  # no spans, no section
