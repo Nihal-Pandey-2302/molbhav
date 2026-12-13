@@ -156,10 +156,10 @@ class LiveSession:
         with self.lock:
             th_ = self.state.threads.get(m.thread_id)
             negotiating = bool(th_ and (th_.counters or th_.offer))
-        lines = []
+        lines, screen = [], None
         try:
             if hasattr(pl.intake, "read_text") and hasattr(pl.intake, "tag_intent"):
-                lines, m = self._read_parallel(m, negotiating)
+                lines, m, screen = self._read_parallel(m, negotiating)
             else:
                 with self.read_lock:
                     if hasattr(pl.intake, "negotiating"):
@@ -167,6 +167,7 @@ class LiveSession:
                     m = pl.intake.read(m)
                 with timing.timed("extract"):
                     lines = pl.intake.extract(m)
+                screen = self._screen_call(m)
         except Exception as exc:  # noqa: BLE001  # an unreadable input is asked about, not fatal
             with self.lock:
                 self.audit("intake_failed", {"msg_id": m.msg_id, "kind": m.kind},
@@ -182,9 +183,16 @@ class LiveSession:
             if rep and (rep["dropped"] or rep["disagreements"] or rep["errors"]):
                 self.audit("grounding", {"msg_id": m.msg_id, **rep},
                            f"{len(rep['dropped'])} ungrounded value(s) dropped", "allow")
-            flag = getattr(m, "flag", None)
-            if flag:
-                self.store.emit("flagged", m.thread_id, m.supplier_id, m.msg_id, flag)
+            if screen is not None:
+                body = {"verdict": screen.verdict, "hits": screen.hits, "scores": screen.scores,
+                        "model": screen.model, "text": (m.text or m.raw_text or "")[:300]}
+                self.audit("inbound_screen", {"msg_id": m.msg_id, **{k: body[k] for k in (
+                    "verdict", "hits")}}, f"{screen.verdict}: {', '.join(screen.hits) or 'clean'}",
+                           "allow" if screen.verdict == "pass" else "deny", "inbound screen")
+                if screen.verdict != "pass":
+                    self.store.emit("flagged", m.thread_id, m.supplier_id, m.msg_id, body)
+                if screen.verdict == "block":
+                    return self._hold_blocked(m, screen, t_turn)
             for ln in lines:
                 self.store.add_quote_line(ln, m.thread_id)
                 from molbhav.ledger import landed_cost
@@ -197,6 +205,8 @@ class LiveSession:
                     "trail": lc.trail if lc else []})
             with timing.exclusive("decide"):
                 self.state, d, outs = step(self.state, Event("reply", m, lines), self.svc)
+            if screen is not None and screen.verdict == "flag":
+                d.rules = [*d.rules, "inbound_flagged"]  # shown to the owner; no limit changes
             self.store.add_decision(d)
             self.store.emit("decision", d.thread_id, m.supplier_id, "", asdict(d))
             self.audit("decision", {"thread": d.thread_id, "action": d.action, "rules": d.rules},
@@ -229,10 +239,20 @@ class LiveSession:
         m = pl.intake.read_text(m)
         ctx = contextvars.copy_context()  # the turn's timings follow the work into the thread
         tag = self.aux.submit(ctx.run, pl.intake.tag_intent, m, negotiating)
+        scr = self.aux.submit(ctx.run, self._screen_call, m)
         with timing.timed("extract"):
             lines = pl.intake.extract(m)
         m = tag.result()
-        return lines, m
+        return lines, m, scr.result()
+
+    def _screen_call(self, m: InboundMessage):
+        """SIE's inbound screen (FA8), if switched on: instruction, pressure, credential request
+        or authority claim. Never changes a limit; a `block` holds the thread."""
+        scr = getattr(self.plan, "screen", None)
+        if scr is None or not self.settings.get("inbound_screen"):
+            return None
+        with timing.timed("screen"):
+            return scr(m.text or m.raw_text or "", m.lang or "en")
 
     def _match(self, lines, m):
         pl = self.plan
@@ -243,6 +263,28 @@ class LiveSession:
                                           pl.world.catalogue)
                 ln.sku, ln.match_score, ln.match_margin = mr.sku, mr.score, mr.margin
         return lines
+
+    def _hold_blocked(self, m, screen, t_turn) -> None:
+        """An instruction or credential request inside a supplier's message: the thread is held, the
+        message is shown to the owner and nothing in it is read as a quote or obeyed."""
+        from molbhav.contracts import Decision
+
+        th = self.state.threads.get(m.thread_id)
+        if th is not None:
+            th.status = "held"
+        d = Decision(m.thread_id, "hold", "inbound message blocked by the screen: "
+                     + ", ".join(screen.hits), ["inbound_blocked"], [])
+        self.store.add_decision(d)
+        self.store.emit("decision", m.thread_id, m.supplier_id, "", asdict(d))
+        self.audit("decision", {"thread": m.thread_id, "action": "hold", "rules": d.rules},
+                   d.reason, "deny")
+        tm = timing.end_turn()
+        self.turn_timings.append(tm)
+        self.store.emit("timings", m.thread_id, m.supplier_id, m.msg_id,
+                        {**tm, "kind": m.kind, "turn_s": round(time.perf_counter() - t_turn, 3)})
+        self.turns += 1
+        self.status(round=self.turns, phase="waiting")
+        self.store.save_state(self.state.to_dict())
 
     # ------------------------------------------------------------------ the loop
     def _human_replies(self) -> None:

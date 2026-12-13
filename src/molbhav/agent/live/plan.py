@@ -27,6 +27,7 @@ class Plan:
     drafter: object = None
     guard: object = None
     note: str = ""
+    screen: object = None  # screen(text, lang) -> InboundScreen (SIE), or None
 
 
 def _backend(settings: dict, run_id: str):
@@ -107,6 +108,9 @@ def build(request: dict, settings: dict, run_id: str) -> Plan:
     sie = SieIntake(lang_hints={s: sups[s].lang for s in modes})
     plan.intake = GroundedIntake(sie, FrontierIntake(backend, world.catalogue))
     plan.matcher, plan.guard = SieMatcher(), sie_guard()
+    from molbhav.sie.inbound import screen_inbound
+
+    plan.screen = screen_inbound
     plan.drafter = HybridDrafter(LLMDrafter(backend))
     sim_ids = [s for s, m in modes.items() if m != "human"]
     if sim_ids:
