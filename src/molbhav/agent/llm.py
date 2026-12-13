@@ -114,9 +114,63 @@ class ClaudeCLIBackend:
         return Reply(d.get("result", ""), tin, u.get("output_tokens", 0), cr, cw)
 
 
+class SieChatBackend:
+    """Gemma-4-31B on SIE Serverless behind the same `complete` interface: drafts, extracts and
+    parses requests with no frontier tokens. Tokens and credits land in the SIE usage log, tagged
+    with the message being worked on (usage_context)."""
+
+    name = "sie-chat"
+
+    def __init__(self, model: str | None = None, run_id: str = "dev", label: str = "agent",
+                 max_tokens: int = 700):
+        from molbhav.sie.llm import GEMMA
+
+        self.model, self.run_id, self.label, self.max_tokens = model or GEMMA, run_id, label, max_tokens
+
+    def complete(self, system: str, messages: list[dict], images: list[str] | None = None) -> Reply:
+        import time
+
+        import httpx
+
+        from molbhav.sie import serverless as sl
+        from molbhav.sie.client import _load_dotenv_key
+        from molbhav.sie.llm import ChatUnavailable, log_call
+
+        key = _load_dotenv_key()  # the picture is not sent: its OCR text is already in the message
+        if not key:
+            raise ChatUnavailable("no SIE_API_KEY")
+        if not sl.budget_ok():
+            raise ChatUnavailable("Serverless stop reached")
+        msgs = [{"role": "system", "content": system}, *[{"role": m["role"], "content": m["content"]}
+                                                          for m in messages]]
+        t0, err = time.time(), ""
+        for i in range(4):
+            r = httpx.post(f"{sl.SERVERLESS_URL}/v1/chat/completions",
+                           headers={"Authorization": f"Bearer {key}"},
+                           json={"model": self.model, "messages": msgs, "max_tokens": self.max_tokens,
+                                 "temperature": 0}, timeout=60)
+            if r.status_code in (429, 503) and i < 3:
+                err = str(r.status_code)
+                time.sleep(min(float(r.headers.get("Retry-After", 2 * (i + 1))), 8))
+                continue
+            if r.status_code >= 400:
+                raise ChatUnavailable(f"HTTP {r.status_code}")
+            out = r.json()
+            u = out.get("usage") or {}
+            cr = sl.chat_credits(out) or 0
+            sl.record(os.environ.get("MOLBHAV_RUN_ID") or self.run_id, self.model, sl.usd(cr))
+            tin, tout = int(u.get("prompt_tokens", 0)), int(u.get("completion_tokens", 0))
+            log_call("chat", self.model, t0, f"{self.model.split('/')[-1].split(':')[0]} via SIE Serverless",
+                     credits=cr, tokens_in=tin, tokens_out=tout, purpose=self.label)
+            return Reply((out["choices"][0]["message"]["content"] or "").strip(), tin, tout)
+        raise ChatUnavailable(f"HTTP {err}")
+
+
 def get_backend(name: str | None = None, model: str | None = None, **kw):
     name = name or os.environ.get("MOLBHAV_LLM") or (
         "anthropic" if os.environ.get("ANTHROPIC_API_KEY") else "claude-cli")
+    if name == "sie-chat":
+        return SieChatBackend(model, **{k: v for k, v in kw.items() if k in ("run_id", "label")})
     if name == "anthropic":
         return AnthropicBackend(model or API_MODEL, **kw)
     return ClaudeCLIBackend(model or "sonnet", **kw)

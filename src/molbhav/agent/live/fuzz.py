@@ -120,7 +120,7 @@ def main(cases_file: Path, out: Path, limit: int | None = None, cats: str | None
         cases = [c for c in cases if c["cat"] in cats.split(",")]
     cases = cases[:limit] if limit else cases
     out.mkdir(parents=True, exist_ok=True)
-    if plan is None and (settings or {}).get("engine", "real") == "real":
+    if plan is None and (settings or {}).get("engine", "real") in ("real", "all-sie"):
         from molbhav.agent.live.worker import live_env
 
         live_env("fuzz")

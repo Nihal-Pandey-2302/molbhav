@@ -34,6 +34,8 @@ def _backend(settings: dict, run_id: str):
     from molbhav.agent.llm import get_backend
 
     name = settings.get("llm", "auto")
+    if settings.get("engine") == "all-sie":
+        name = "sie-chat"  # zero frontier tokens: Gemma on SIE does drafting, extraction, parsing
     if name == "auto":
         name = "anthropic" if os.environ.get("ANTHROPIC_API_KEY") else "claude-cli"
     kw = {"effort": settings.get("effort", "low")} if name == "anthropic" else {}
@@ -88,7 +90,7 @@ def build(request: dict, settings: dict, run_id: str) -> Plan:
     req = Requirement(sku, float(request["qty"]), request["unit"], request.get("need_by"),
                       request.get("site") or buyer.site_address, list(modes))
     plan = Plan(world, req, modes)
-    engine = settings.get("engine", "real")
+    engine = "real" if settings.get("engine") == "all-sie" else settings.get("engine", "real")
     if engine == "stub":
         from molbhav.negotiate.draft import TemplateDrafter
         from molbhav.negotiate.stubs import StubIntake, StubMatcher, StubSupplier
