@@ -142,6 +142,48 @@ def _need_by(text: str, today: date) -> str | None:
     return None
 
 
+def understand(text: str, catalogue: list[dict], site: str, today: date | None = None) -> dict:
+    """The owner's request in words → fields. Agent's FA6 parser (frontier model extracts, code grounds every
+    number in the owner's words, SIE's matcher picks the item), run as `molbhav.ui.understand` in its own process;
+    the rule-based mock when that can't run or MOLBHAV_PARSER=rules (tests)."""
+    import subprocess
+    import sys
+
+    today = today or date.today()
+    try:
+        if os.environ.get("MOLBHAV_PARSER") == "rules":
+            raise RuntimeError("MOLBHAV_PARSER=rules")
+        r = subprocess.run([sys.executable, "-m", "molbhav.ui.understand"], input=json.dumps(
+            {"text": text, "today": today.isoformat(), "settings": get_settings()}), capture_output=True, text=True,
+            timeout=30, cwd=ROOT, check=False)
+        if r.returncode != 0:
+            raise RuntimeError((r.stderr or "").strip().splitlines()[-1:] or "parser failed")
+        p = json.loads(r.stdout.strip().splitlines()[-1])
+    except Exception as exc:  # noqa: BLE001  # no model, no SIE, or no key: the offline rules still work
+        out = parse_request(text, catalogue, site, today)
+        out["parser"] = "rules (offline)"
+        out["fallback_reason"] = f"{type(exc).__name__}: {exc}"[:200]
+        return out
+    req, names = p["request"], {i["sku"]: i["name"] for i in catalogue}
+    m = p.get("match") or {}
+    item = None
+    if req.get("item"):
+        sku = req["item"]["sku"]
+        item = {"sku": sku, "name": names.get(sku, sku),
+                "confidence": round(m["score"], 2) if m.get("score") is not None else None,
+                "alternatives": [{"sku": a["sku"], "name": names.get(a["sku"], a["sku"])}
+                                 for a in (m.get("alternatives") or [])[:3]
+                                 if a.get("sku") in names and a["sku"] != sku]}
+    qs = list(p["questions"])
+    if not req.get("need_by"):
+        qs.append("By when do you need it?")
+    return {"parser": "SIE matcher + model, numbers checked in code", "text": text, "questions": qs,
+            "notes": p.get("notes", []),
+            "fields": {"item": item, "qty": req.get("qty"), "unit": req.get("unit"), "need_by": req.get("need_by"),
+                       "site": req.get("site") or site, "limits": req.get("limits")}}
+
+
+
 def parse_request(text: str, catalogue: list[dict], site: str, today: date | None = None) -> dict:
     """Mock of the FA6 parser: rule-based, every extracted number must appear in the text, anything unclear is
     returned as a question for the owner, never guessed. Replaced by the agent's parser when it exists."""

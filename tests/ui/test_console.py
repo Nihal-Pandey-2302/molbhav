@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 @pytest.fixture
 def srv(tmp_path, monkeypatch):
     monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path / "live"))
+    monkeypatch.setenv("MOLBHAV_PARSER", "rules")  # never call a model from tests
     monkeypatch.setattr(console, "_agent_live", lambda: None)  # tests use the mock worker, never the real one
     db = tmp_path / "f.db"
     fixture.build(db)

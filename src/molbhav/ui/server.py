@@ -116,7 +116,7 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
         def _console_post(self, path: str, body: dict):
             if path == "/api/console/parse":
                 cfg = console.config(console.world_dir(repo_root))
-                return console.parse_request(body.get("text", ""), cfg["catalogue"], cfg["buyer"]["site_address"])
+                return console.understand(body.get("text", ""), cfg["catalogue"], cfg["buyer"]["site_address"])
             if path == "/api/console/start":
                 return console.live_start(body)
             if path == "/api/console/stop":
