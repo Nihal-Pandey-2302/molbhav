@@ -28,14 +28,20 @@ def _ask_retrieval_only(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def _restore_live_env():
-    """live.start() sets MOLBHAV_INTENT_MODEL / MOLBHAV_GUARD_MODEL with setdefault and leaves them; put the environment back."""
-    import os
+def _clean_live_env(monkeypatch):
+    """An earlier test in another directory can leave MOLBHAV_SIE_MODE=live or the guard/intent switches in os.environ (set
+    directly, or by live.start()'s setdefault). Every test here starts without them and puts the environment back after."""
+    for k in ("MOLBHAV_SIE_MODE", "MOLBHAV_INTENT_MODEL", "MOLBHAV_GUARD_MODEL", "MOLBHAV_SCREEN_MODEL"):
+        monkeypatch.setenv(k, "x")  # so monkeypatch restores the original (or unset) value afterwards
+        monkeypatch.delenv(k)
 
-    keep = {k: os.environ.get(k) for k in ("MOLBHAV_INTENT_MODEL", "MOLBHAV_GUARD_MODEL", "MOLBHAV_SIE_MODE")}
+
+@pytest.fixture(autouse=True)
+def _reset_sie_process_state():
+    """A live session registered by an earlier test (any directory) makes this process 'live' and the resident cache says
+    'loaded': reset both before and after every test here."""
+    from molbhav.sie import testing
+
+    testing.reset()
     yield
-    for k, v in keep.items():
-        if v is None:
-            os.environ.pop(k, None)
-        else:
-            os.environ[k] = v
+    testing.reset()
