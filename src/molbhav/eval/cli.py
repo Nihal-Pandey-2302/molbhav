@@ -259,6 +259,13 @@ def _inbound_measure(a) -> int:
     return 0
 
 
+def _cascade_measure(a) -> int:
+    from molbhav.eval import cascade_measure
+
+    print(cascade_measure.run(a.limit))
+    return 0
+
+
 def register(sub) -> None:
     p = sub.add_parser("eval", help="benchmark runs, scoring and spend")
     s = p.add_subparsers(dest="eval_cmd", required=True)
@@ -337,6 +344,9 @@ def register(sub) -> None:
     im = s.add_parser("inbound-measure", help="FE3: inbound screen on the dev injection fixtures")
     im.add_argument("--rules-only", action="store_true")
     im.set_defaults(func=_inbound_measure)
+    cm = s.add_parser("cascade-measure", help="FE3: SIE-first cascade vs today's extraction path")
+    cm.add_argument("--limit", type=int)
+    cm.set_defaults(func=_cascade_measure)
     sc = s.add_parser("score", help="regenerate SUMMARY.md for a run id")
     sc.add_argument("run_id")
     sc.set_defaults(func=_score)
