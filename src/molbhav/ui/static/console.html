@@ -375,11 +375,13 @@ function offer(r,best,status,flagged){const l=r.landed||{};let[tone,w]=tstate(st
 function bandEl(r){const b=r.band;if(!b)return null;const span=Math.max(1,b.hi-b.lo),pc=x=>Math.max(0,Math.min(100,100*(x-b.lo)/span));
  const where={inside:'inside the usual range',below:'below the usual range',above:'above the usual range'}[b.position];
  const an=b.anomaly;
- return el('div',{class:'band',title:'Fair-price band from '+b.n+' points: the owner\'s past purchases and the other quotes in this run, ex-GST per '+b.unit+'. Computed in code.'},
-  el('div',{},el('b',{},'Usual price '),'median '+rup(b.median)+'/'+b.unit+' · '+b.n+' points'),
+ return el('div',{class:'band',title:'Usual range of the rate before GST, from '+b.n+' prices: the owner\'s past purchases and the quotes in this run, per '+b.unit+'. Computed in code.'},
+  el('div',{},el('b',{},'Rate before GST'),' · usual range from '+b.n+' prices'),
   el('div',{class:'track','aria-hidden':'true'},el('b',{style:'left:'+pc(b.median)+'%'}),b.rate_ex_gst!=null?el('i',{style:'left:'+pc(b.rate_ex_gst)+'%'}):null),
   el('div',{class:'ends num'},el('span',{},rup(b.lo)),el('span',{},rup(b.hi))),
-  b.rate_ex_gst!=null?el('div',{},'This quote '+rup(b.rate_ex_gst)+' ex-GST: '+where):el('div',{},'This quote has no unit yet, so it is not placed'),
+  el('div',{class:'small muted'},'Median '+rup(b.median)+'/'+b.unit),
+  b.rate_ex_gst!=null?el('div',{},'This quote '+rup(b.rate_ex_gst)+'/'+b.unit+': '+where):el('div',{},'This quote has no unit yet, so it is not placed'),
+  b.rate_ex_gst!=null&&r.landed&&r.landed.complete?el('div',{class:'small muted'},'The '+rup(r.landed.total)+' above adds GST, freight and credit terms.'):null,
   an?el('div',{class:'badge saffron',style:'margin-top:4px',title:an.evidence||''},'? '+({unit_mismatch:'Unit looks wrong',digit_swap:'Digits may be misread',out_of_band:'Far from the usual price'}[an.kind]||an.kind)+(an.suggested_text?': '+an.suggested_text+'?':'')):null)}
 function trail(r){document.querySelector('.trail')?.remove();const l=r.landed||{};
  const d=el('aside',{class:'trail',role:'dialog','aria-label':'Formula'},el('div',{style:'display:flex;justify-content:space-between;align-items:center'},el('div',{class:'eyebrow'},'How the landed cost is computed'),el('button',{class:'btn quiet',onclick:()=>d.remove()},'Close ✕')),
