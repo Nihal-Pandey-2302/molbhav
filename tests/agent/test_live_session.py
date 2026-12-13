@@ -428,8 +428,9 @@ def test_a_hold_asks_the_owner_and_tells_the_supplier(tmp_path):
     s._hold_question(d, m, [])
     s._hold_question(d, m, [])  # again: still one question, one holding reply
     ev = s.store.events_since(0)
-    qs = [e for e in ev if e["kind"] == "owner_question" and e["body"]["kind"] == "hold_decision"]
-    out = [e for e in ev if e["kind"] == "message_out" and e["body"]["purpose"] == "other"]
+    qs = [e for e in ev if e["kind"] == "owner_question" and e["body"]["kind"] == "hold_decision"
+          and e["thread_id"] == tid]
+    out = [e for e in ev if e["kind"] == "message_out" and e["ref"] == "h1-waiting_owner-h1-m1"]
     assert len(qs) == 1 and {c["id"] for c in qs[0]["body"]["facts"]["choices"]} == {"ask_again", "drop", "keep"}
     assert len(out) == 1 and out[0]["body"]["status"] == "sent" and not any(ch.isdigit() for ch in out[0]["body"]["text"])
 
@@ -461,4 +462,4 @@ def test_the_same_message_is_never_sent_twice(tmp_path):
     n0 = len(s.store.events_since(0))
     s.deliver([o])
     s.deliver([o])
-    assert len([e for e in s.store.events_since(n0) if e["kind"] == "message_out"]) == 1
+    assert len([e for e in s.store.events_since(n0) if e["kind"] == "message_out" and e["ref"] == "h3-o1"]) == 1

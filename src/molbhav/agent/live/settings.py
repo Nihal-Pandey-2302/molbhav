@@ -14,6 +14,8 @@ DEFAULTS: dict = {
     "quote_valid_days": 7,        # a quote with no validity date counts as valid for this many days
     "fill_missing": True,         # restore unit/freight/GST the frontier dropped, from sie's rules reader
     "drop_unmatched_lines": True,  # a line naming another item, with no catalogue match, is no quote
+    "supplier_memory": "show",    # off | show (profiles and reasons as events) | use (also shifts the opening counter)
+    "memory_search": False,       # also fetch similar past deals through sie's memory index (bge-m3 + reranker)
     "whole_rupees": True,         # our offers are whole rupees; no paise in any message
     "defer_accept": True,         # pick the purchase order after every thread had its say
     "answer_wait_s": 120,         # how long approval waits for a supplier who owes us an answer

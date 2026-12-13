@@ -56,6 +56,7 @@ class LiveSession:
         self.last_in: dict[str, float] = {}   # thread -> when they last wrote
         self.po_open: dict | None = None      # the purchase order waiting for the owner
         self._delivered = set()
+        self.rounds: dict = {}  # (supplier, round) -> what they quoted, for the owner's memory
         self.told: set[tuple[str, str]] = set()   # (thread, kind): supplier already got that holding note
         self.hold_questions: dict[int, dict] = {}  # question id -> what to do with the answer
         self.state: State | None = None
@@ -260,8 +261,16 @@ class LiveSession:
                     "trail": lc.trail if lc else [],
                     "filled_by_rules": [f for f in (getattr(pl.intake, "report", {}).get(m.msg_id) or {})
                                         .get("filled_by_rules", []) if f.get("raw_item") == ln.raw_item]})
+            th1 = self.state.threads.get(m.thread_id)
+            pre_round = th1.counters if th1 else 0
+            gap = time.time() - self.last_out[m.thread_id] if m.thread_id in self.last_out else None
             with timing.exclusive("decide"):
                 self.state, d, outs = step(self.state, Event("reply", m, lines), self.svc)
+            th1 = self.state.threads.get(m.thread_id)
+            if th1 is not None and th1.landed is not None and th1.landed.complete and th1.quote:
+                self.rounds[(th1.supplier_id, pre_round)] = (
+                    th1.supplier_id, th1.quote.sku, pre_round, th1.landed.total,
+                    round(gap, 1) if gap is not None else None)
             if self.thread_blocked(m.thread_id):  # stopped during the decision: nothing leaves
                 th_ = self.state.threads.get(m.thread_id)
                 if th_ is not None:
@@ -447,6 +456,38 @@ class LiveSession:
                         th.status = "asked"
                         self.told.discard(("q", tid))
                         self.told.discard((tid, "waiting_owner"))
+
+    def _load_memory(self) -> None:
+        """FA14: what the owner's history says about each supplier, as events the console shows
+        (setting `supplier_memory`: off, show, or use to also shift the opening counter)."""
+        mode = self.settings.get("supplier_memory", "show")
+        if mode == "off":
+            return
+        from molbhav.agent import memory as mem
+
+        sku = self.plan.req.sku
+        try:
+            from molbhav.world.loaders import load_history
+
+            wh = load_history()
+        except (ImportError, OSError):
+            wh = []
+        try:
+            profs = {sid: mem.profile(sid, sku, world_history=wh) for sid in self.plan.modes}
+        except (OSError, sqlite3.Error):
+            return
+        self.svc.memory = profs
+        order = mem.press_order(profs)
+        similar = []
+        if self.settings.get("memory_search"):
+            r = self.plan.req
+            similar = mem.similar_deals(f"{r.qty:g} {r.unit} {sku} {r.site}", None, sku,
+                                        self.dir / "memory")
+        self.store.emit("supplier_memory", "", "", "", {
+            "mode": mode, "profiles": profs, "press_order": order, "similar_deals": similar,
+            "reasons": {sid: mem.reason_line(p) for sid, p in profs.items() if mem.reason_line(p)}})
+        self.audit("supplier_memory", {"mode": mode, "press_order": [o["supplier_id"] for o in order]},
+                   "; ".join(o["reason"] for o in order[:3]))
 
     def _hold_blocked(self, m, screen, t_turn) -> None:
         """An instruction or credential request inside a supplier's message: the thread is held, the
@@ -653,6 +694,7 @@ class LiveSession:
         self.state = State(self.run_id, "live", datetime.now(UTC).date().isoformat(),
                            pl.req, settings=self.settings)
         self.svc = Services(pl.world, pl.drafter, pl.guard)
+        self._load_memory()
         self.status("running", "starting")
         self.store.start_run("live", "full", asdict(pl.req))
         with self.lock:
@@ -878,7 +920,7 @@ class LiveSession:
         try:
             from molbhav.agent import history
 
-            history.record_run(self.run_id, self.state, po)
+            history.record_run(self.run_id, self.state, po, rounds=list(self.rounds.values()))
             self._recorded = True
         except (OSError, sqlite3.Error):  # history is a convenience: never fail the run
             self.audit("history_error", {}, "could not write the owner's history", "deny")

@@ -66,6 +66,7 @@ class Services:
     world: World
     drafter: Drafter
     guard: Callable[[str, str], tuple[str, str, float]] | None = None  # (text, lang) -> (model, verdict, score)
+    memory: dict | None = None  # supplier_id -> profile (agent.memory), live sessions only
 
 
 def _ref_price(w: World, item: Item, limits: Limits) -> float:
@@ -613,7 +614,17 @@ def _ask_written(state, th, svc, fields, rules, ql):
 def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
     w = svc.world
     k = th.counters
-    offer_landed = _ladder(limits, k) if offer_landed is None else offer_landed
+    memory_note = None
+    if offer_landed is None:
+        offer_landed = _ladder(limits, k)
+        shift, memory_note = (0.0, None)
+        prof = (getattr(svc, "memory", None) or {}).get(th.supplier_id)
+        if prof is not None and k == 0 and (state.settings or {}).get("supplier_memory") == "use":
+            from molbhav.agent.memory import open_shift
+
+            shift, memory_note = open_shift(prof)
+            if shift:  # open a little lower with a supplier who has conceded before; never under 90% of target
+                offer_landed = round(max(offer_landed * (1 - shift), limits.target * 0.9), 2)
     total = th.landed.total
     if offer_landed >= total:
         return _accept(state, th, svc, f"our next offer {offer_landed:,.2f} is not below their "
@@ -645,8 +656,9 @@ def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
     out = [_out(state, th, "counter", facts, svc)]
     d = Decision(th.thread_id, "counter",
                  f"their landed {total:,.2f} > target {limits.target:,.2f}; offer {k + 1} of "
-                 f"{MAX_COUNTERS} at landed {offer_landed:,.2f} = {_fmt_rate(rate, unit)}",
-                 ids, ql)
+                 f"{MAX_COUNTERS} at landed {offer_landed:,.2f} = {_fmt_rate(rate, unit)}"
+                 + (f"; {memory_note}: opening {shift * 100:.1f}% lower" if memory_note and shift else ""),
+                 [*ids, "supplier_memory"] if memory_note and shift else ids, ql)
     return state, _record(state, th, d), out
 
 
