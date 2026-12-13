@@ -76,3 +76,22 @@ def test_unit_missing_with_no_fitting_unit_asks_which(band):
     an = check_quote(line(7, None), TMT, band)
     assert an and an.kind == "unit_missing" and an.suggested_unit is None
     assert "None" not in ask(an, line(7, None), TMT.name, "en")
+
+
+def _wide():
+    # market-like spread (world/market/dispersion-2026-12.json: TMT 54,950-64,000 around 60,500): a band ~40% wide
+    return build_band(TMT, [], current=[("a", 54950), ("b", 58000), ("c", 60500), ("d", 62000), ("e", 64000), ("f", 52000), ("g", 69000)])
+
+
+def test_swap_inside_a_wide_band_still_asks_when_the_swapped_price_is_near_the_median():
+    b = _wide()
+    assert b.lo < 51000 and b.hi > 69000  # the written price is inside the band
+    an = check_quote(line(51000, "tonne"), TMT, b, written="51,000")  # 61,000 written with 6 read as 5
+    assert an.kind == "digit_swap" and an.suggested == pytest.approx(61000)
+
+
+def test_true_high_and_low_quotes_in_a_wide_band_do_not_ask_a_swap():
+    b = _wide()
+    for rate in (52000, 53000, 54000, 57000, 66000, 67000, 68500):  # real spread; 5/6 swap would land inside the band
+        an = check_quote(line(rate, "tonne"), TMT, b, written=f"{rate:,}")
+        assert an is None or an.kind != "digit_swap", rate

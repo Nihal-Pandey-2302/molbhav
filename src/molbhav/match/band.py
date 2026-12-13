@@ -22,6 +22,12 @@ MIN_TOL = 0.20  # a quote within 20% of the median is never an anomaly on its ow
 SOFT = 0.12  # beyond 12% off the median a quote is examined for a misreading...
 TIGHT = 0.08  # ...and flagged only if the misreading's value lands within 8% of the median
 MIN_POINTS = 3
+# Digit swap (FS24). Market data (world/market/dispersion-2026-12.json, 11 TMT + 9 cement points): normal quotes sit up to 11% off the
+# median, half within ~4-5%. A 5<->6 swap in the leading digit moves a price by at least 1/6 (16.7%: 5999 vs 6999), a swap in a later
+# digit by a few percent at most. So a swap is only offered when the written price is clearly further than any normal quote
+# (SWAP_FAR, between 11% and 16.7%) AND the swapped reading is as close as a typical normal quote (SWAP_NEAR).
+SWAP_FAR = 0.15
+SWAP_NEAR = 0.05
 
 
 @dataclass
@@ -115,9 +121,11 @@ def check_quote(line: QuoteLine, item: Item, band: Band | None, written: str | N
             val = None
         if val:
             alt = to_item_unit(val, line.rate_unit, item)
-            if alt and _near(ex_gst(alt, line.gst_included, line.gst_rate, item), band, inside):
+            far = abs(x - band.median) >= SWAP_FAR * band.median
+            alt_x = ex_gst(alt, line.gst_included, line.gst_rate, item) if alt else None
+            if alt_x and far and abs(alt_x - band.median) <= SWAP_NEAR * band.median:
                 an.kind, an.suggested, an.suggested_unit, an.suggested_text = "digit_swap", val, line.rate_unit, f"{val:g} per {line.rate_unit}"
-                an.evidence += f"; with 5 and 6 swapped the written {txt} is {sw}, inside the band"
+                an.evidence += f"; with 5 and 6 swapped the written {txt} is {sw}, near the median"
     return an if (an.kind != "out_of_band" or not inside) else None  # inside the band and no misreading found: a normal (if high) quote
 
 
