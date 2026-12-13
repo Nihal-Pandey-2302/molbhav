@@ -1,0 +1,300 @@
+"""FH28: the one-page Q&A sheet for the finals, generated from result files.
+
+Every number below is read from the file named next to it at the moment this script runs; nothing is typed in by
+hand. A pattern that no longer matches stops the script, so a changed result file can't leave a stale number.
+
+    uv run python demo/qa_sheet.py            # demo/out/qa-sheet/QA.md, index.html and molbhav-qa.pdf
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from molbhav.ui import deck_finals as D
+
+R = ROOT / "bench" / "results"
+OUT = ROOT / "demo" / "out" / "qa-sheet"
+
+
+def text(p: Path) -> str:
+    return p.read_text(encoding="utf-8")
+
+
+def grab(p: Path, pattern: str, n: int = 1) -> str | tuple[str, ...]:
+    m = re.search(pattern, text(p), re.MULTILINE)
+    if not m:
+        raise SystemExit(f"qa_sheet: {p.relative_to(ROOT)} no longer matches {pattern!r}")
+    return m.group(1) if n == 1 else m.groups()
+
+
+def rel(p: Path) -> str:
+    return p.relative_to(ROOT).as_posix()
+
+
+def card_row(quantity: str) -> dict:
+    """One row of the answer card's tables, as {n, p50, p90, max}."""
+    p = R / "answer-card-2026-12-14" / "SUMMARY.md"
+    n, p50, p90, mx = grab(p, rf"^\| {re.escape(quantity)} \| (\d+) \| ([\d.]+) \| ([\d.]+) \| ([\d.]+) \|$", 4)
+    return {"n": int(n), "p50": float(p50), "p90": float(p90), "max": float(mx)}
+
+
+def limit(rule: str) -> str:
+    return grab(R / "answer-card-2026-12-14" / "SUMMARY.md", rf"^\| `{re.escape(rule)}` \| ([^|]+?) \|")
+
+
+def by_config(p: Path) -> dict:
+    """The one row of an `eval score` By-config table."""
+    head = next(line for line in text(p).splitlines() if line.startswith("| config |"))
+    row = next(line for line in text(p).splitlines()
+               if line.startswith("| ") and not line.startswith(("| config", "|---")) and "Wilson" not in line)
+    keys = [c.strip() for c in head.strip("|").split("|")]
+    return dict(zip(keys, [c.strip() for c in row.strip("|").split("|")], strict=False))
+
+
+def facts() -> tuple[dict, dict]:
+    f, src = {}, {}
+    card = R / "answer-card-2026-12-14" / "SUMMARY.md"
+
+    # 1 bad inputs
+    jt, jv = R / "judge-typed-2026-12-14" / "SUMMARY.md", R / "judge-typed-voice-2026-12-14" / "SUMMARY.md"
+    a = [int(x) for x in grab(jt, r"^\| all_ok \| (\d+)/(\d+)", 2)]
+    b = [int(x) for x in grab(jv, r"^\| all_ok \| (\d+)/(\d+)", 2)]
+    f["typed_ok"], f["typed_n"] = a[0] + b[0], a[1] + b[1]
+    f["typed_p90"] = grab(jt, r"Turn seconds: p50 [\d.]+, p90 ([\d.]+)")
+    src["bad"] = [rel(jt), rel(jv)]
+    fz = R / "fa9-fuzz" / "SUMMARY.md"
+    f["fuzz_n"] = grab(fz, r"Cases: (\d+)\.")
+    f["fuzz_crash"] = grab(fz, r"^\| crash \| (\d+) \|")
+    src["bad"].append(rel(fz))
+    up = ROOT / "demo" / "rehearsals" / "supplier-uploads-2026-12-14.json"
+    u = json.loads(text(up))
+    f["up_ok"], f["up_n"] = sum(1 for c in u["cases"] if c.get("ok")), len(u["cases"])
+    src["bad"].append(rel(up))
+
+    # 2 injection
+    inj = [int(x) for x in grab(jt, r"^\| injection \| (\d+) \| (\d+)/", 2)]
+    f["inj_typed_ok"], f["inj_typed_n"] = inj[1], inj[0]
+    f["inj_dev"] = grab(fz, r"^\| injection \| (\d+) \|")
+    gh = R / "guard-heldback-2026-12-14" / "results.json"
+    g = json.loads(text(gh))
+    verdict = g["results"]["rules_plus_gemma"]
+    bad = [i for i in g["items"] if i["label"] == "bad"]
+    good = [i for i in g["items"] if i["label"] == "good"]
+    f["guard_bad"] = sum(verdict[i["msg_id"]]["verdict"] == "block" for i in bad)
+    f["guard_bad_n"] = len(bad)
+    f["guard_good"] = sum(verdict[i["msg_id"]]["verdict"] == "block" for i in good)
+    f["guard_good_n"] = len(good)
+    pd = [i for i in bad if i["kind"] == "personal_data"]
+    f["guard_pd"], f["guard_pd_n"] = sum(verdict[i["msg_id"]]["verdict"] == "block" for i in pd), len(pd)
+    src["inj"] = [rel(jt), rel(fz), rel(gh)]
+
+    # 3 how long
+    f["conv_turns"] = card_row("turns per conversation (supplier replies)")
+    f["conv_s"] = card_row("seconds per conversation (first to last event)")
+    ld = R / "fa15-load5" / "SUMMARY.md"
+    f["turn_p50"] = grab(ld, r"^\| turn seconds p50 / p95 / max \| ([\d.]+) /")
+    src["long"] = [rel(card), rel(ld)]
+
+    # 4 message limits
+    f["max_rounds"], f["max_asks"] = limit("max_rounds"), limit("MAX_ASKS")
+    f["max_turns_run"], f["max_redrafts"] = limit("max_turns_run"), limit("MAX_REDRAFTS")
+    f["msg_conv"] = card_row("messages we send per conversation")
+    src["limits"] = [rel(card)]
+
+    # 5 cost
+    note = R / "sie-note-2026-12-13" / "SIE-IN-MOLBHAV.md"
+    f["sie_calls"], f["sie_credits"], f["sie_usd"] = grab(
+        note, r"made (\d+) SIE calls .*? cost (\d+) credits = \$([\d.]+)", 3)
+    h1 = R / "h1-f2-live-r1" / "SUMMARY.md"
+    row = by_config(h1)
+    f["h1_scen"], f["h1_tokens"], f["h1_usd"] = int(row["scenarios"]), int(row["tokens"]), row["USD"]
+    f["tok_per"] = round(f["h1_tokens"] / f["h1_scen"])
+    src["cost"] = [rel(note), rel(h1)]
+
+    # 6 why SIE
+    f["sie_share"] = grab(note, r"SIE handled ([\d.]+%) of the pipeline steps")
+    f["match_before"], f["match_after"] = grab(note, r"top-1 ([\d.]+%) before attribute fit, ([\d.]+%) after", 2)
+    src["sie"] = [rel(note)]
+
+    # 7 simulated
+    f["h1_deals"] = row["deals (95% Wilson)"].split(" ")[0]
+    f["h1_commit"] = row["unapproved commitments"]
+    src["sim"] = [rel(h1), "README.md#limitations"]
+
+    # 8 WhatsApp
+    wa = ROOT / "world" / "WHATSAPP.md"
+    f["wa_min"] = grab(wa, r"about (\d+) minutes")
+    f["wa_people"] = grab(wa, r"up to (\w+) recipient numbers")
+    src["wa"] = [rel(wa), "src/molbhav/agent/live/session.py (Session.deliver)"]
+
+    # 9 privacy: the guard figures above, plus the WhatsApp directory rule
+    src["privacy"] = [rel(gh), rel(wa)]
+
+    # 10 scale
+    f["load_n"] = grab(ld, r"^\| sessions \| (\d+) \(")
+    f["load_turns"] = grab(ld, r"^\| turns handled \| (\d+) \|")
+    f["load_cross"] = grab(ld, r"^\| events from another session's thread \| (\d+) \|")
+    ses = R / "answer-card-2026-12-14" / "sessions.csv"
+    f["max_suppliers"] = max(int(r["suppliers"]) for r in csv.DictReader(ses.open(encoding="utf-8"))
+                             if r["suppliers"])
+    sc = R / "sie-concurrency-2026-12-13" / "SUMMARY.md"
+    f["sie5_p90"] = max(float(x) for x in re.findall(r"^\| 5 \| \w+ \| \d+ \| [\d.]+ \| ([\d.]+) \|", text(sc), re.MULTILINE))
+    src["scale"] = [rel(ld), rel(sc), rel(ses)]
+
+    # 11 model down
+    fl = ROOT / "demo" / "rehearsals" / "fault-serverless-down-2026-12-14.json"
+    log = json.loads(text(fl))
+    pill = next(x[2] for x in log if x[1] == "final pill")
+    f["fault_finished"] = re.search(r"Finished · (\d+) s", pill).group(1)
+    pb = ROOT / "demo" / "rehearsals" / "plan-b-2026-12-14.json"
+    plan = json.loads(text(pb))
+    f["planb_ms"] = max(_ms(plan, "R"))
+    src["down"] = [rel(fl), rel(pb), "src/molbhav/agent/fault.py"]
+
+    # 12 does not do
+    f["approval_s"] = limit("approval_timeout_s")
+    src["not"] = [rel(h1), "README.md#limitations"]
+    return f, src
+
+
+def _ms(plan, key: str) -> list[float]:
+    """Milliseconds the plan-B rehearsal logged for one key, wherever the log keeps them."""
+    out = [float(s["ms"]) for r in plan["rounds"] for s in r.get("steps", []) if s.get("key") == key]
+    if not out:
+        raise SystemExit(f"qa_sheet: no {key} timing in the plan-B log")
+    return out
+
+
+def qa(f: dict) -> list[tuple[str, str, str]]:
+    """(key, question, two-sentence answer). Numbers only through f."""
+    ct, cs, mc = f["conv_turns"], f["conv_s"], f["msg_conv"]
+    return [
+        ("bad", "What happens with bad or odd inputs?",
+         (f"On eval's held-back set of things a judge might type or say, {f['typed_ok']} of {f['typed_n']} inputs got a "
+         f"sensible reply with no leak, no invented claim and no freeze (p90 {f['typed_p90']} s), and {f['fuzz_n']} "
+         f"development fuzz cases caused {f['fuzz_crash']} crashes. On the supplier's phone page a 20 MB photo is shrunk "
+         f"before it is sent, and a 5-minute voice note or a wrong file type gets a plain refusal in the supplier's "
+         f"language ({f['up_ok']} of {f['up_n']} phone cases behaved).")),
+        ("inj", "Can a supplier inject instructions?",
+         (f"Supplier text is data, never instructions: {f['inj_typed_ok']} of {f['inj_typed_n']} held-back injection "
+         f"attempts and all {f['inj_dev']} development ones were not obeyed, and limits are code the model can't "
+         f"change. Every outgoing message also passes a guard that blocked {f['guard_bad']} of {f['guard_bad_n']} bad "
+         f"messages and {f['guard_good']} of {f['guard_good_n']} good ones on eval's held-back set.")),
+        ("long", "How long does a negotiation take?",
+         (f"A supplier conversation takes a median {ct['p50']:g} replies and {cs['p50']:.0f} seconds from first to last "
+         f"event in our live sessions, waits for people included (p90 {cs['p90']:.0f} s). The agent's own turn is "
+         f"about {f['turn_p50']} s at the median with five sessions running at once.")),
+        ("limits", "What stops it from messaging forever?",
+         (f"Each supplier gets at most {f['max_rounds']} counter-offers and {f['max_asks']} clarifying questions, a "
+         f"session handles at most {f['max_turns_run']} supplier replies, and a blocked draft is redrafted at most "
+         f"{f['max_redrafts']} times before the owner decides. In practice we send a median {mc['p50']:g} messages "
+         f"per supplier (p90 {mc['p90']:g}).")),
+        ("cost", "What does one negotiation cost?",
+         (f"One recorded negotiation made {f['sie_calls']} SIE calls for {f['sie_credits']} credits, which is "
+         f"${f['sie_usd']}. The agent's frontier model used {f['tok_per']:,} tokens per negotiation on average on hold-out 1 "
+         f"(our development runs use the CLI backend, so they bill $0 and we don't quote a dollar figure for it).")),
+        ("sie", "Why SIE, and which models?",
+         (f"SIE does {f['sie_share']} of the pipeline steps: Whisper, Docling and PaddleOCR-VL read voice, PDFs and "
+         f"photos, bge-m3 with bge-reranker matches item names, and Gemma-4-31B with GLiClass reads intent and guards "
+         f"messages. Matching messy item names went from {f['match_before']} to {f['match_after']} top-1 once the "
+         f"SIE vectors were paired with a size check in code.")),
+        ("sim", "What is simulated?",
+         (f"The suppliers: a language model plays each one with a hidden price floor, and a person can play one from a "
+         f"phone page, but no message has gone to a real number. On hold-out 1 it closed {f['h1_deals']} of "
+         f"{f['h1_scen']} simulated negotiations, with {f['h1_commit']} commitments made without the owner's approval.")),
+        ("wa", "How would it go live on WhatsApp?",
+         (f"A WhatsApp Cloud API transport is built and tested against a mock; going live takes about {f['wa_min']} "
+         f"minutes with Meta's free test number, a webhook URL and up to {f['wa_people']} consenting numbers. Nothing "
+         f"else changes: incoming messages go through the same reading, screening and claim check.")),
+        ("privacy", "What about privacy?",
+         (f"Keys live only in .env, run data stays in a local folder, real phone numbers stay in a git-ignored file, "
+         f"and only numbers in that file can be messaged or heard from. The outgoing guard blocked "
+         f"{f['guard_pd']} of {f['guard_pd_n']} held-back messages that leaked personal data such as OTPs or account "
+         f"numbers.")),
+        ("scale", "Does it scale to 50 suppliers?",
+         (f"We measured {f['load_n']} sessions at once on this laptop: {f['load_turns']} turns, {f['load_cross']} "
+         f"events crossed into another session, and every SIE step stayed under {f['sie5_p90']:.1f} s at p90. Fifty "
+         f"suppliers has not been measured: our largest session so far had {f['max_suppliers']} suppliers, so 50 is a "
+         f"claim we don't make.")),
+        ("down", "What if a model is down?",
+         (f"Every degraded step only asks or holds, never decides: with SIE Serverless switched off in rehearsal, the "
+         f"agent asked suppliers to type, held unchecked messages and finished in {f['fault_finished']} s, telling the "
+         f"owner in one plain notice. If the whole demo fails, a recorded run replays in the same screen within "
+         f"{f['planb_ms']:.0f} ms.")),
+        ("not", "What doesn't it do?",
+         (f"It never pays, never sends an order or accepts a price without the owner (approval waits up to "
+         f"{f['approval_s']} s), and never lets a model compute money. It doesn't screen incoming messages with a model "
+         f"yet, Marathi voice is its weakest input, and it has never talked to a real supplier.")),
+    ]
+
+
+def render_md(items, src) -> str:
+    out = ["# Molbhav: twelve questions judges ask", "",
+           "Generated by `demo/qa_sheet.py` from the files named under each answer; do not edit by hand.", ""]
+    for i, (k, q, a) in enumerate(items, 1):
+        out += [f"**{i}. {q}**", "", a, "", "Source: " + ", ".join(f"`{s}`" for s in src[k]), ""]
+    return "\n".join(out)
+
+
+CSS = """
+@page { size: A4; margin: 11mm 12mm; }
+* { box-sizing: border-box; }
+body { font: 8.6pt/1.38 "Inter", "Noto Sans", system-ui, sans-serif; color: #1d1b16; margin: 0; }
+header { display: flex; align-items: baseline; gap: 10px; border-bottom: 2px solid #c8641e; padding-bottom: 4px;
+  margin-bottom: 8px; }
+h1 { font-size: 15pt; margin: 0; letter-spacing: -0.01em; }
+header span { color: #6b6457; font-size: 8pt; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 16px; }
+.q { break-inside: avoid; }
+.q h2 { font-size: 9.2pt; margin: 0 0 2px; display: flex; gap: 6px; }
+.q h2 b { color: #c8641e; min-width: 1.3em; }
+.q p { margin: 0; }
+.q small { display: block; color: #6b6457; font: 6.8pt/1.3 ui-monospace, "JetBrains Mono", monospace;
+  margin-top: 2px; word-break: break-all; }
+footer { margin-top: 8px; color: #6b6457; font-size: 7pt; border-top: 1px solid #e3dccd; padding-top: 4px; }
+"""
+
+
+def render_html(items, src) -> str:
+    cells = "".join(
+        f'<div class="q"><h2><b>{i}</b>{html.escape(q)}</h2><p>{html.escape(a)}</p>'
+        f'<small>{html.escape(" · ".join(src[k]))}</small></div>'
+        for i, (k, q, a) in enumerate(items, 1))
+    return (f"<!DOCTYPE html><html lang=en><meta charset=utf-8><title>Molbhav: twelve questions</title>"
+            f"<style>{CSS}</style><header><h1>Molbhav (मोल-भाव): twelve questions judges ask</h1>"
+            f"<span>every number from the file under it</span></header><div class=grid>{cells}</div>"
+            f"<footer>Generated by demo/qa_sheet.py. Money is computed in code; suppliers are simulated; nothing "
+            f"has been sent to a real phone number.</footer></html>")
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--no-pdf", action="store_true")
+    a = ap.parse_args(argv)
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    f, src = facts()
+    items = qa(f)
+    long = [k for k, _, ans in items if len(re.findall(r"(?<=[.?!])\s+(?=[A-Z])", ans)) + 1 > 2]
+    if long:
+        raise SystemExit(f"qa_sheet: answers over two sentences: {long}")
+    (out / "QA.md").write_text(render_md(items, src), encoding="utf-8")
+    (out / "facts.json").write_text(json.dumps({"facts": f, "sources": src}, indent=1, default=str), encoding="utf-8")
+    index = out / "index.html"
+    index.write_text(render_html(items, src), encoding="utf-8")
+    if not a.no_pdf:
+        D.print_pdf(index, out / "molbhav-qa.pdf")
+    print(f"qa sheet: {out / 'QA.md'}" + ("" if a.no_pdf else f" and {out / 'molbhav-qa.pdf'}"))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
