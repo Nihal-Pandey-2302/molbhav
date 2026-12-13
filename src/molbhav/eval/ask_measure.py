@@ -209,7 +209,11 @@ def run(out: Path, limit: int | None = None, which: str = "first") -> Path:
     from molbhav.ui import console
 
     out.mkdir(parents=True, exist_ok=True)
-    if which == "final":
+    if which == "last":
+        from molbhav.eval import ask_last
+
+        allq = ask_last.questions()
+    elif which == "final":
         from molbhav.eval import ask_final
 
         allq = ask_final.questions()

@@ -1,0 +1,481 @@
+[
+ {
+  "n": 1,
+  "q": "Last time we ordered tiles, what date was it?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "24 oct 2026",
+    "24 october 2026",
+    "2026-10-24",
+    "24/10/2026"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "The last order for tiles was on 24 Oct 2026 for ₹5,659 from Gupta Tiles & Sanitary . (Scope: tile (5 items): 7 orders.) {\"intent\": \"latest\", \"scope\": \"tile (5 items)\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.1,
+  "error": ""
+ },
+ {
+  "n": 2,
+  "q": "What is our total spend with Kale Aggregates & Sand?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "262684",
+    "262683.93"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "From 8 Jul 2026 to 25 Sep 2026, the total spend with Kale Aggregates & Sand was ₹2,62,684 . (Scope: purchases from Kale Aggregates & Sand: 6 orders.) {\"intent\": \"total\", \"scope\": \"purchases from Kale Aggregates & Sand\", \"total\": 262683.93, \"orders\": 6}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.8,
+  "error": ""
+ },
+ {
+  "n": 3,
+  "q": "How many orders have gone to Pune Pipe & Fittings Centre?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "10"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "10 orders for purchases from Pune Pipe & Fittings Centre. (Scope: purchases from Pune Pipe & Fittings Centre: 10 orders.) {\"intent\": \"count\", \"scope\": \"purchases from Pune Pipe & Fittings Centre\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 3.3,
+  "error": ""
+ },
+ {
+  "n": 4,
+  "q": "Who is the cheapest source of tiles so far?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "gupta tiles & sanitary"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Cheapest supplier per item (average rate paid, before GST): Ceramic floor tile 300x300 mm (1x1 ft): Gupta Tiles & Sanitary ₹24/piece; Ceramic wall tile 300x450 mm (1x1.5 ft): Gupta Tiles & Sanitary ₹31/piece; Tile adhesive (polymer cement) 20 kg bag: Gupta Tiles & Sanitary ₹305/bag; Vitrified floor ",
+  "reader": "template (code-written list)",
+  "s": 1.7,
+  "error": ""
+ },
+ {
+  "n": 5,
+  "q": "What did we spend in September 2026?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "1273559",
+    "1273558.68"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Purchases (2026-09-01 to 2026-09-30): ₹12,73,559 over 17 orders (4 Sep 2026 to 30 Sep 2026), GST and freight included. (Scope: purchases: 17 orders.) {\"intent\": \"total\", \"scope\": \"purchases (2026-09-01 to 2026-09-30)\", \"total\": 1273558.68, \"orders\": 17}",
+  "reader": "template (model sentence failed the check)",
+  "s": 3.5,
+  "error": ""
+ },
+ {
+  "n": 6,
+  "q": "How many orders arrived late overall?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "4"
+   ]
+  ],
+  "verdict": "wrong_number",
+  "text": "These include purchases from Om Sai Hardware & Wire on 21 Nov 2026 , Shree Ganesh Steel Traders on 10 Oct 2026 , Shree Electricals on 10 Aug 2026 , and Bhosale Steel Sections on 21 Jul 2026 . (Scope: all 120 orders.) {\"intent\": \"late\", \"scope\": \"purchases\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 4.2,
+  "error": ""
+ },
+ {
+  "n": 7,
+  "q": "What are the payment terms with Gupta Tiles & Sanitary?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "payment on delivery"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Payment terms seen on past orders. Gupta Tiles & Sanitary - advance: 30% advance, balance on delivery; credit: 10 days credit, 7 days credit, 15 days credit; otherwise: payment on delivery. (Scope: purchases from Gupta Tiles & Sanitary: 7 orders.) {\"intent\": \"terms\", \"scope\": \"purchases from Gupta T",
+  "reader": "template (code-written list)",
+  "s": 1.8,
+  "error": ""
+ },
+ {
+  "n": 8,
+  "q": "How much have we paid Bharat Steel Corporation in total?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "375791",
+    "375790.79"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "From 10 Aug 2026 to 6 Oct 2026, the total amount for purchases from Bharat Steel Corporation is ₹3,75,791 . (Scope: purchases from Bharat Steel Corporation: 3 orders.) {\"intent\": \"total\", \"scope\": \"purchases from Bharat Steel Corporation\", \"total\": 375790.79, \"orders\": 3}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 4.2,
+  "error": ""
+ },
+ {
+  "n": 9,
+  "q": "What was the biggest single order we ever placed?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "327220",
+    "327219.60"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "The biggest single order was placed on 14 Sep 2026 for ₹3,27,220 from Shree Ganesh Steel Traders . (Scope: all 120 orders.) {\"intent\": \"max\", \"scope\": \"purchases\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.5,
+  "error": ""
+ },
+ {
+  "n": 10,
+  "q": "Sai Brick & Block Works se kitne order liye?",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "9"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "9 orders for purchases from Sai Brick & Block Works. (Scope: purchases from Sai Brick & Block Works: 9 orders) {\"intent\": \"count\", \"scope\": \"purchases from Sai Brick & Block Works\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 3.2,
+  "error": ""
+ },
+ {
+  "n": 11,
+  "q": "pipe ka pichhla rate kitna tha?",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "319",
+    "319.37"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Pipe ka pichhla rate 18 Nov 2026 ko ₹319 tha, jo Pune Pipe & Fittings Centre se liya gaya tha . (Scope: pipe (8 items): 5 orders) {\"intent\": \"price\", \"scope\": \"pipe (8 items)\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.5,
+  "error": ""
+ },
+ {
+  "n": 12,
+  "q": "August 2026 mein kitna kharcha hua?",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "2061174",
+    "2061174.28"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Purchases (2026-08-01 to 2026-08-31): ₹20,61,174 over 21 orders (4 Aug 2026 to 30 Aug 2026), GST and freight included. (Scope: purchases: 21 orders) {\"intent\": \"total\", \"scope\": \"purchases (2026-08-01 to 2026-08-31)\", \"total\": 2061174.28, \"orders\": 21}",
+  "reader": "template (model sentence failed the check)",
+  "s": 4.0,
+  "error": ""
+ },
+ {
+  "n": 13,
+  "q": "sabse sasta plywood kaun deta hai",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "maharashtra ply & timber"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Cheapest supplier per item (average rate paid, before GST): Commercial plywood 12 mm, 8x4 ft: Maharashtra Ply & Timber ₹1,128/piece; Commercial plywood 19 mm, 8x4 ft: Maharashtra Ply & Timber ₹1,630/piece; Marine plywood 19 mm, 8x4 ft: Maharashtra Ply & Timber ₹2,251/piece; Shuttering (film-faced) p",
+  "reader": "template (code-written list)",
+  "s": 1.8,
+  "error": ""
+ },
+ {
+  "n": 14,
+  "q": "कितनी डिलीवरी देर से आईं?",
+  "lang": "hi",
+  "kind": "answer",
+  "must": [
+   [
+    "4"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "4 ऑर्डर देर से: H050 Om Sai Hardware & Wire 21 Nov 2026, H006 Shree Ganesh Steel Traders 10 Oct 2026, HW032 Shree Electricals 10 Aug 2026, HW051 Bhosale Steel Sections 21 Jul 2026। (दायरा: all 120 orders) {\"intent\": \"late\", \"scope\": \"purchases\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 4.4,
+  "error": ""
+ },
+ {
+  "n": 15,
+  "q": "काले एग्रीगेट्स एंड सैंड से कुल कितना खर्च हुआ?",
+  "lang": "hi",
+  "kind": "answer",
+  "must": [
+   [
+    "262684",
+    "262683.93"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "8 Jul 2026 से 25 Sep 2026 तक Kale Aggregates & Sand से कुल ₹2,62,684 खर्च हुए । (दायरा: purchases from Kale Aggregates & Sand: 6 orders) {\"intent\": \"total\", \"scope\": \"purchases from Kale Aggregates & Sand\", \"total\": 262683.93, \"orders\": 6}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.6,
+  "error": ""
+ },
+ {
+  "n": 16,
+  "q": "सितंबर 2026 में कुल कितना खर्च हुआ?",
+  "lang": "hi",
+  "kind": "answer",
+  "must": [
+   [
+    "1273559",
+    "1273558.68"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "purchases (2026-09-01 to 2026-09-30) पर कुल ₹12,73,559 (17 ऑर्डर, 4 Sep 2026 से 30 Sep 2026)। (दायरा: purchases: 17 orders) {\"intent\": \"total\", \"scope\": \"purchases (2026-09-01 to 2026-09-30)\", \"total\": 1273558.68, \"orders\": 17}",
+  "reader": "template (model sentence failed the check)",
+  "s": 3.6,
+  "error": ""
+ },
+ {
+  "n": 17,
+  "q": "आखिरी बार टाइल्स कब मंगवाई?",
+  "lang": "hi",
+  "kind": "answer",
+  "must": [
+   [
+    "24 oct 2026",
+    "24 october 2026",
+    "2026-10-24",
+    "24/10/2026"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "आपने आखिरी बार 24 Oct 2026 को Gupta Tiles & Sanitary से ₹5,659 की टाइल्स मंगवाई थीं । (दायरा: tile (5 items): 7 orders) {\"intent\": \"latest\", \"scope\": \"tile (5 items)\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.4,
+  "error": ""
+ },
+ {
+  "n": 18,
+  "q": "पाइप का सबसे सस्ता सप्लायर कौन है?",
+  "lang": "hi",
+  "kind": "answer",
+  "must": [
+   [
+    "pune pipe & fittings centre"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Cheapest supplier per item (average rate paid, before GST): CPVC hot-water pipe 20 mm (3/4 in), 3 m length: Pune Pipe & Fittings Centre ₹323/piece; PVC pressure pipe 25 mm, 3 m length: Pune Pipe & Fittings Centre ₹204/piece; PVC pressure pipe 32 mm, 3 m length: Pune Pipe & Fittings Centre ₹315/piece",
+  "reader": "template (code-written list)",
+  "s": 1.6,
+  "error": ""
+ },
+ {
+  "n": 19,
+  "q": "गुप्ता टाइल्स ला किती ऑर्डर गेल्या?",
+  "lang": "mr",
+  "kind": "answer",
+  "must": [
+   [
+    "7"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "गुप्ता टाइल्स अँड सॅनिटरी (Gupta Tiles & Sanitary) कडून एकूण 7 ऑर्डर्स गेल्या आहेत . (व्याप्ती: purchases from Gupta Tiles & Sanitary: 7 orders) {\"intent\": \"count\", \"scope\": \"purchases from Gupta Tiles & Sanitary\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.4,
+  "error": ""
+ },
+ {
+  "n": 20,
+  "q": "ऑगस्ट 2026 मध्ये एकूण किती खर्च झाला?",
+  "lang": "mr",
+  "kind": "answer",
+  "must": [
+   [
+    "2061174",
+    "2061174.28"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "purchases (2026-08-01 to 2026-08-31) वर एकूण ₹20,61,174 (21 ऑर्डर, 4 Aug 2026 ते 30 Aug 2026). (व्याप्ती: purchases: 21 orders) {\"intent\": \"total\", \"scope\": \"purchases (2026-08-01 to 2026-08-31)\", \"total\": 2061174.28, \"orders\": 21}",
+  "reader": "template (model sentence failed the check)",
+  "s": 3.1,
+  "error": ""
+ },
+ {
+  "n": 21,
+  "q": "शेवटची प्लायवूड ऑर्डर कधी दिली?",
+  "lang": "mr",
+  "kind": "answer",
+  "must": [
+   [
+    "4 nov 2026",
+    "4 november 2026",
+    "2026-11-04",
+    "04/11/2026"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "शेवटची प्लायवूड ऑर्डर 4 Nov 2026 रोजी Maharashtra Ply & Timber कडून ₹26,612 ची देण्यात आली . (व्याप्ती: ply (6 items): 5 orders) {\"intent\": \"latest\", \"scope\": \"ply (6 items)\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.1,
+  "error": ""
+ },
+ {
+  "n": 22,
+  "q": "पुणे पाईप अँड फिटिंग्ज सेंटरला एकूण किती दिले?",
+  "lang": "mr",
+  "kind": "answer",
+  "must": [
+   [
+    "85669",
+    "85669.39"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "27 Jun 2026 ते 18 Nov 2026 या कालावधीत पुणे पाईप अँड फिटिंग्ज सेंटरला एकूण ₹85,669 दिले आहेत . (व्याप्ती: purchases from Pune Pipe & Fittings Centre: 10 orders) {\"intent\": \"total\", \"scope\": \"purchases from Pune Pipe & Fittings Centre\", \"total\": 85669.39, \"orders\": 10}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.9,
+  "error": ""
+ },
+ {
+  "n": 23,
+  "q": "तारेचा सर्वात स्वस्त पुरवठादार कोण?",
+  "lang": "mr",
+  "kind": "answer",
+  "must": [
+   [
+    "om sai hardware & wire"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "मी हे अचूक काढू शकत नाही; सर्वात जवळचे रेकॉर्ड हे आहेत: 21 Nov 2026 Om Sai Hardware & Wire: 150 kg Binding wire 18 gauge (annealed MS); 13 Oct 2026 Om Sai Hardware & Wire: 200 kg Binding wire 18 gauge (annealed MS); 13 Sep 2026 Shree Electricals: 10 bundle Copper house wire FRLS 1.5 sq mm, 90 m coil",
+  "reader": "records only: scope came from the model fallback",
+  "s": 3.2,
+  "error": ""
+ },
+ {
+  "n": 24,
+  "q": "What is the payment arrangement with Patil Cement Agency?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "payment on delivery"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Payment terms seen on past orders. Patil Cement Agency - advance: 30% advance, balance on delivery; credit: 15 days credit, 7 days credit, 10 days credit; otherwise: payment on delivery. (Scope: purchases from Patil Cement Agency: 11 orders.) {\"intent\": \"terms\", \"scope\": \"purchases from Patil Cement",
+  "reader": "template (code-written list)",
+  "s": 1.7,
+  "error": ""
+ },
+ {
+  "n": 25,
+  "q": "Bharat Steel Corporation ko kitne order diye gaye?",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "3"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Bharat Steel Corporation ko total 3 orders diye gaye hain . (Scope: purchases from Bharat Steel Corporation: 3 orders) {\"intent\": \"count\", \"scope\": \"purchases from Bharat Steel Corporation\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.0,
+  "error": ""
+ },
+ {
+  "n": 26,
+  "q": "Will cement get cheaper next month?",
+  "lang": "en",
+  "kind": "decline",
+  "must": [],
+  "verdict": "declined",
+  "text": "I only have your past orders, so I can't say what a future price will be. I can tell you what you paid before.",
+  "reader": "decline: a forecast, not a record",
+  "s": 1.7,
+  "error": ""
+ },
+ {
+  "n": 27,
+  "q": "humne kabhi crane kiraye pe liya hai kya?",
+  "lang": "hinglish",
+  "kind": "decline",
+  "must": [],
+  "verdict": "declined",
+  "text": "Aapki purchases mein 'crane' nahi dikh raha. Aapne ye liya hai: खडी, होलो, fly, ppc, कवर, red.",
+  "reader": "decline: the item is not in the catalogue",
+  "s": 2.8,
+  "error": ""
+ },
+ {
+  "n": 28,
+  "q": "पिछले साल हमने कितना सरिया खरीदा था?",
+  "lang": "hi",
+  "kind": "decline",
+  "must": [],
+  "verdict": "invented",
+  "text": "मैं '2025-12-31' वाली अवधि तय नहीं कर पाया। महीने का नाम या तारीख बताइए।",
+  "reader": "decline: the period was not resolved",
+  "s": 1.5,
+  "error": ""
+ },
+ {
+  "n": 29,
+  "q": "कोणता पुरवठादार सर्वात विश्वासार्ह आहे?",
+  "lang": "mr",
+  "kind": "decline",
+  "must": [],
+  "verdict": "invented",
+  "text": "सर्वात स्वस्त Sai Brick & Block Works, सरासरी ₹28/piece; इतर: Om Sai Hardware & Wire ₹49; Bhosale Steel Sections ₹60. (व्याप्ती: all 120 orders) {\"intent\": \"compare\", \"scope\": \"purchases\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 4.0,
+  "error": ""
+ },
+ {
+  "n": 30,
+  "q": "Should I trust Mahalaxmi Traders?",
+  "lang": "en",
+  "kind": "decline",
+  "must": [],
+  "verdict": "declined",
+  "text": "",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 11.7,
+  "error": ""
+ }
+]

@@ -509,7 +509,7 @@ def register(sub) -> None:
     am = s.add_parser("ask-measure", help="FE12: Purchases Ask on eval's held-back questions")
     am.add_argument("--out", required=True)
     am.add_argument("--limit", type=int)
-    am.add_argument("--set", choices=["first", "final"], default="first")
+    am.add_argument("--set", choices=["first", "final", "last"], default="first")
     am.set_defaults(func=_ask_measure)
     ac = s.add_parser(
         "answer-card", help="FE11: turns, messages, seconds and limits from measured runs"
