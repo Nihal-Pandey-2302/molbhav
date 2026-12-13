@@ -72,6 +72,16 @@ def warm_calls(key: str) -> list[tuple[str, object]]:
             ),
         ),
     ]
+    if "BAAI/bge-reranker-v2-m3" in sl.route() and sl.route()["BAAI/bge-reranker-v2-m3"] != "BAAI/bge-reranker-v2-m3":
+        # the reranker substitute is on (SIE_SERVERLESS_SUBSTITUTES=rerank): its Serverless replica must be warm too
+        calls.append(
+            (
+                "rerank (Serverless)",
+                lambda: s.score(
+                    "BAAI/bge-reranker-v2-m3", "12 mm saria", ["TMT bar 12 mm Fe500D", "TMT bar 16 mm Fe500D"]
+                ),
+            )
+        )
     if OWNER_CLIP.exists():
         calls.append(
             ("whisper", lambda: transcribe(OWNER_CLIP.read_bytes(), "wav", "en", client=s))

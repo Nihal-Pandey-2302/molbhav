@@ -10,14 +10,13 @@ from __future__ import annotations
 
 import os
 import time
-from pathlib import Path
-
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 from molbhav.sie.preflight import warm_calls
 
 BURST = 6  # a basket fires about this many extraction and embedding calls at once (d2's basket run: 33 s medians on a cold replica)
-BURST_MODELS = ("bge-m3 embed", "gliner2 extract")
+BURST_MODELS = ("bge-m3 embed", "gliner2 extract", "rerank (Serverless)")
 
 
 def main(every: float = 240.0, once: bool = False, stop_file: str | None = None) -> int:
