@@ -48,6 +48,10 @@ FINAL = {
                  "README SIE block; deck slide 7; Q&A Q5/Q6"),
     "sie_ablation": ("Molbhav with and without SIE", "sie", ["bench/results/sie-ablation-*/TABLE.md"],
                      "README SIE block and deck slide 7 link (newest dated folder)"),
+    "fa36": ("FA36 table: what judges can type as a supplier", "agent", ["bench/results/fa36*/TABLE.md"],
+             "supplier page 'Try to break it'; Q&A robustness page (sample rows until it exists)"),
+    "fs37": ("FS37 table: junk uploads, full run with the reader", "sie", ["bench/results/junk-*[0-9]/TABLE.md"],
+             "supplier page 'Try to break it'; Q&A robustness page (the -screen run doesn't count)"),
     "advisor": ("Models, chosen with SIE", "sie", ["bench/results/sie-advisor-panel/models.json"],
                 "console Settings and SIE drawer"),
 }

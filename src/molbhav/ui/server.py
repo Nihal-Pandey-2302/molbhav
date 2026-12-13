@@ -92,6 +92,10 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 self.send_header("content-type", "text/html; charset=utf-8")
                 self.end_headers()
                 self.wfile.write(TRY.read_bytes())
+            elif u.path == "/api/judge/breakit":
+                from molbhav.ui import breakit
+
+                self._json(breakit.panel())
             elif u.path == "/api/judge/link":
                 self._json({"url": console.judge_link(run or None)})
             elif u.path == "/api/judge/personas":

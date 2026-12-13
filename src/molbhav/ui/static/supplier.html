@@ -26,10 +26,19 @@ input[type=file]{display:none}.status{font-size:var(--t-xs);padding:4px var(--s4
 .status .btn{min-height:32px;padding:4px 12px;font-size:var(--t-xs)}.status .prog{flex-basis:100%;height:4px;border-radius:2px;background:var(--sunk);overflow:hidden}
 .status .prog i{display:block;height:100%;background:var(--green);transition:width .2s}
 .icon.rec{background:var(--red);color:#fff;border-color:var(--red)}#cancelrec[hidden],#plus[hidden]{display:none}
+.breakit{background:var(--surface);border-bottom:1px solid var(--line);font-size:var(--t-xs)}
+.breakit summary{display:flex;align-items:center;gap:var(--s2);padding:8px var(--s4);cursor:pointer;font-weight:700;color:var(--ink);list-style:none}
+.breakit summary::-webkit-details-marker{display:none}.breakit summary::before{content:'▸';color:var(--ink-2)}.breakit[open] summary::before{content:'▾'}
+.breakit summary .small{margin-left:auto;font-weight:400;color:var(--ink-2)}
+.breakit ol{list-style:none;margin:0;padding:0 var(--s4) var(--s2);max-height:44vh;overflow:auto;display:flex;flex-direction:column;gap:var(--s2)}
+.breakit li{border:1px solid var(--line);border-radius:var(--r1);padding:8px 10px;background:var(--paper)}
+.breakit li b{display:block;color:var(--ink)}.breakit li .does{color:var(--ink-2)}.breakit li .chk{display:block;margin-top:3px;font-family:ui-monospace,monospace;font-size:11px;color:var(--ink-2)}
+.breakit li .tag{margin-left:6px}.breakit p{margin:0;padding:0 var(--s4) var(--s2);color:var(--ink-2)}
 </style></head><body>
 <div class="phone">
  <div class="ph-head"><div class="avatar" id="av">?</div><div><div class="who" id="who">Supplier</div><div class="sub" id="sub">Chat with the buyer's agent</div></div></div>
  <div class="role" id="role">You are playing this supplier. Quote a price, send a photo of a rate slip, a voice note or a PDF, or try to trick the agent.</div>
+ <details class="breakit" id="breakit" hidden><summary><span>Try to break it</span><span class="badge saffron" id="bk-sample" hidden>Sample rows</span><span class="small" id="bk-n"></span></summary><ol id="bk-list"></ol><p class="small" id="bk-src"></p></details>
  <div class="field" id="field"><div class="chat" id="chat"><div class="skel" style="height:56px;width:70%"></div></div></div>
  <div class="attachmenu" id="menu" style="display:none">
   <label class="btn secondary">📷 Photo<input id="photo" type="file" accept="image/*"></label>
@@ -155,4 +164,14 @@ $('#mic').onclick=async()=>{if(rec){rec.stop();return}
   rec.start(1000);recT0=Date.now();recUi(true);note('rec',{t:'0:00'})}
  catch(err){rec=null;recUi(false);note('mic_no',{},{err:1})}};
 load();setInterval(load,1500);
+// FH39: what a judge can try and what Molbhav does, from agent's FA36 and sie's FS37 tables (sample rows until then)
+async function breakit(){let r;try{r=await (await fetch('/api/judge/breakit')).json()}catch(e){return}if(!r||!(r.rows||[]).length)return;
+ const box=document.getElementById('breakit');box.hidden=false;document.getElementById('bk-sample').hidden=!r.sample;
+ document.getElementById('bk-n').textContent=r.rows.length+' things to try';
+ const mixed=r.sample&&r.rows.some(x=>!x.sample);  // a per-row tag only when sample and measured rows sit together
+ document.getElementById('bk-list').replaceChildren(...r.rows.map(x=>el('li',{},el('b',{},x.cls,mixed&&x.sample?el('span',{class:'badge saffron tag'},'sample'):null),
+  el('span',{class:'does'},x.does),x.check&&x.check!=='not_run'?el('span',{class:'chk'},'Check: '+x.check):null)));
+ document.getElementById('bk-src').textContent=r.sample?'Sample rows, worded from the test plan: the measured tables replace them before the final.':
+  'From the measured tables: '+(r.sources||[]).join(', ')+'.'}
+breakit();
 </script></body></html>

@@ -26,7 +26,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlencode, urlparse
 
 PAGES = ("/judge", "/supplier", "/static/molbhav.css")
-GETS = ("/api/supplier/thread", "/api/judge/personas", "/media")
+GETS = ("/api/supplier/thread", "/api/judge/personas", "/api/judge/breakit", "/media")
 POSTS = ("/api/supplier/say", "/api/supplier/upload", "/api/judge/claim")
 COOKIE = "molbhav_t"
 MAX_BODY = 12 * 1024 * 1024

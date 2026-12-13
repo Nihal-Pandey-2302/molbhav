@@ -361,6 +361,8 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         ("settings", "/console?guide=0", "show('set')"),
         ("judge-pick", f"/judge?run={live_run}", ""),
         ("supplier-phone", f"/supplier?run={live_run}&supplier=S01", ""),
+        ("supplier-breakit", f"/supplier?run={live_run}&supplier=S01",
+         "setTimeout(()=>{const d=document.getElementById('breakit');if(d)d.open=true},800)"),
     ]
 
 
