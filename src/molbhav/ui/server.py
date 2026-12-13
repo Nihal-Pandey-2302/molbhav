@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import os
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -259,6 +260,9 @@ RESUMED: list[str] = []  # live sessions this console restarted at start (agent 
 def resume_sessions() -> list[str]:
     """Restart the worker of every live session that died mid-negotiation; never fatal for the console."""
     from molbhav.agent.live import resume_all
+    if os.environ.get("MOLBHAV_NO_RESUME"):  # review and demo drivers serve copied sessions: never restart those
+        RESUMED.clear()
+        return RESUMED
     try:
         RESUMED[:] = resume_all(console.live_root())
     except Exception as e:  # noqa: BLE001  (a failed resume must not stop the console from starting)

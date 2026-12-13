@@ -147,4 +147,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    os.environ.setdefault("MOLBHAV_NO_RESUME", "1")  # copied or staged sessions here: the console must not restart their workers
     raise SystemExit(main())

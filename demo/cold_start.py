@@ -28,11 +28,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "demo"))
-import review_states as RS  # noqa: E402  (staging of recorded sessions)
-from record_all import Cdp  # noqa: E402
-from rehearse import Recorder  # noqa: E402
+import review_states as RS
+from record_all import Cdp
+from rehearse import Recorder
 
-from molbhav.ui import draft_video as V  # noqa: E402
+from molbhav.ui import draft_video as V
 
 # what a judge types first, by the persona's language (they choose their own words; this is a typical opener)
 FIRST = {"hi": "नमस्ते, 12 mm TMT का रेट 58,500 टन, GST अलग, भाड़ा अलग। 50% एडवांस चाहिए।",
@@ -210,4 +210,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    os.environ.setdefault("MOLBHAV_NO_RESUME", "1")  # copied or staged sessions here: the console must not restart their workers
     raise SystemExit(main())
