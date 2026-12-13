@@ -320,7 +320,10 @@ def _judge_typed(a) -> int:
     if a.action == "build":
         print(judge_typed.build())
         return 0
-    settings = {"engine": a.engine} if a.engine else None
+    settings = {
+        "inbound_screen": a.screen,
+        **({"engine": a.engine} if a.engine else {}),
+    }  # shipped: screen off
     print(judge_typed.run(Path(a.out), a.limit, settings, a.voice))
     return 0
 
@@ -468,6 +471,9 @@ def register(sub) -> None:
     jt.add_argument("--limit", type=int)
     jt.add_argument("--engine", choices=["real", "all-sie"])
     jt.add_argument("--voice", action="store_true")
+    jt.add_argument(
+        "--screen", action="store_true", help="inbound screen on (the shipped default is off)"
+    )
     jt.set_defaults(func=_judge_typed)
     ie = s.add_parser("import-evidence", help="copy agent's fuzz/load report into bench/results")
     ie.add_argument("kind", choices=["fuzz", "load"])

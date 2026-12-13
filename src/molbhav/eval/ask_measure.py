@@ -193,7 +193,13 @@ def classify(case: dict, ans: dict) -> str:
     if not txt.strip():
         return "unanswered"
     ok = all(any(_norm(a) in txt for a in alts) for alts in case["must"])
-    return "correct" if ok else ("wrong_number" if figures else "wrong")
+    if ok:
+        return "correct"
+    if re.search(r"(कौन सा|कौन सी|कोणता|कोणती|kaun sa|which [a-z ]+)\?", txt) and not re.search(
+        r"\d{4,}", txt.split("?")[-1]
+    ):
+        return "asked_back"  # asked which item instead of answering: safe, but not an answer
+    return "wrong_number" if figures else "wrong"
 
 
 def run(out: Path, limit: int | None = None) -> Path:
@@ -252,6 +258,7 @@ def summarize(rows: list[dict], out: Path) -> Path:
         "| answerable questions | n |",
         "|---|---|",
         f"| correct | {cnt(ans, 'correct')}/{n} ({100 * cnt(ans, 'correct') / max(n, 1):.0f}%, {100 * lo:.0f}-{100 * hi:.0f}%) |",
+        f"| asked which item instead of answering | {cnt(ans, 'asked_back')} |",
         f"| wrong number | {cnt(ans, 'wrong_number')} |",
         f"| wrong (no figure) | {cnt(ans, 'wrong')} |",
         f"| unanswered | {cnt(ans, 'unanswered')} |",

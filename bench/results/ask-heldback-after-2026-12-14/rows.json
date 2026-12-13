@@ -1,0 +1,514 @@
+[
+ {
+  "n": 1,
+  "q": "When did we last buy PVC pipe, and from whom?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "18 nov 2026",
+    "18 november 2026",
+    "2026-11-18",
+    "18/11/2026"
+   ],
+   [
+    "pune pipe & fittings centre"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "The last purchase was on 18 Nov 2026 for ₹4,569 from Pune Pipe & Fittings Centre . (Scope: pipe (5 items): 3 orders.) {\"intent\": \"latest\", \"scope\": \"pipe (5 items)\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.3,
+  "error": ""
+ },
+ {
+  "n": 2,
+  "q": "How much have we spent with Sai Brick & Block Works in total?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "231667",
+    "231666.90"
+   ]
+  ],
+  "verdict": "wrong_number",
+  "text": "From 18 Jun 2026 to 3 Nov 2026, you spent ₹2,11,897 with Sai Brick & Block Works . (Scope: block (5 items) from Sai Brick & Block Works: 5 orders.) {\"intent\": \"total\", \"scope\": \"block (5 items) from Sai Brick & Block Works\", \"total\": 211896.7, \"orders\": 5}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.5,
+  "error": ""
+ },
+ {
+  "n": 3,
+  "q": "How many tile orders have we placed so far?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "7"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "7 orders for tile (5 items). (Scope: tile (5 items): 7 orders.) {\"intent\": \"count\", \"scope\": \"tile (5 items)\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 2.9,
+  "error": ""
+ },
+ {
+  "n": 4,
+  "q": "Which supplier has been cheapest for plywood on average?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "maharashtra ply & timber"
+   ]
+  ],
+  "verdict": "asked_back",
+  "text": "Which plywood? You have bought: Commercial plywood 19 mm, 8x4 ft, Commercial plywood 12 mm, 8x4 ft, Marine plywood 19 mm, 8x4 ft, Shuttering (film-faced) plywood 12 mm, 8x4 ft.",
+  "reader": "ask: several items fit",
+  "s": 1.6,
+  "error": ""
+ },
+ {
+  "n": 5,
+  "q": "what rate did we pay for paint the last time",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "120",
+    "119.84"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "On 4 Oct 2026, the rate paid was ₹120 to Deccan Paints & Hardware . (Scope: paint (5 items): 7 orders.) {\"intent\": \"price\", \"scope\": \"paint (5 items)\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 2.9,
+  "error": ""
+ },
+ {
+  "n": 6,
+  "q": "Which deliveries came late and who delivered them?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "21 jul 2026",
+    "21 july 2026",
+    "2026-07-21",
+    "21/07/2026"
+   ],
+   [
+    "bhosale steel sections"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "4 of 112 deliveries were late: H050 Om Sai Hardware & Wire 21 Nov 2026, H006 Shree Ganesh Steel Traders 10 Oct 2026, HW032 Shree Electricals 10 Aug 2026, HW051 Bhosale Steel Sections 21 Jul 2026. (Scope: all 112 orders.) {\"intent\": \"late\", \"scope\": \"purchases\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 3.9,
+  "error": ""
+ },
+ {
+  "n": 7,
+  "q": "What was our biggest single order, and how much was it?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "327220",
+    "327219.60"
+   ],
+   [
+    "shree ganesh steel traders"
+   ]
+  ],
+  "verdict": "wrong_number",
+  "text": "Purchases: ₹79,98,033 over 112 orders (5 Jun 2026 to 21 Nov 2026), GST and freight included. (Scope: all 112 orders.) {\"intent\": \"total\", \"scope\": \"purchases\", \"total\": 7998033.35, \"orders\": 112}",
+  "reader": "template (model sentence failed the check)",
+  "s": 3.2,
+  "error": ""
+ },
+ {
+  "n": 8,
+  "q": "What payment terms does Pune Pipe & Fittings Centre give us?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "30% advance, balance on delivery"
+   ]
+  ],
+  "verdict": "wrong",
+  "text": "Pune Pipe & Fittings Centre provides 7 days credit and 15 days credit .",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 4.5,
+  "error": ""
+ },
+ {
+  "n": 9,
+  "q": "How many orders did we place with Patil Cement Agency in 2026?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "11"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "11 orders for cement (9 items) from Patil Cement Agency (2026-01-01 to 2026-12-13). (Scope: cement (9 items) from Patil Cement Agency: 11 orders.) {\"intent\": \"count\", \"scope\": \"cement (9 items) from Patil Cement Agency (2026-01-01 to 2026-12-13)\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 3.0,
+  "error": ""
+ },
+ {
+  "n": 10,
+  "q": "brick last kab mangaya tha aur kisse?",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "9 nov 2026",
+    "9 november 2026",
+    "2026-11-09",
+    "09/11/2026"
+   ],
+   [
+    "sai brick & block works"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Aapne brick last 9 Nov 2026 ko Sai Brick & Block Works se mangaya tha . Iska total ₹5,178 tha . (Scope: brick (2 items): 4 orders) {\"intent\": \"latest\", \"scope\": \"brick (2 items)\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.2,
+  "error": ""
+ },
+ {
+  "n": 11,
+  "q": "Gupta Tiles ko ab tak kitna paisa diya?",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "97768",
+    "97768.48"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "16 Jul 2026 se 24 Oct 2026 tak Gupta Tiles & Sanitary ko total ₹97,768 diye gaye hain . (Scope: tile (5 items) from Gupta Tiles & Sanitary: 7 orders) {\"intent\": \"total\", \"scope\": \"tile (5 items) from Gupta Tiles & Sanitary\", \"total\": 97768.48, \"orders\": 7}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.4,
+  "error": ""
+ },
+ {
+  "n": 12,
+  "q": "plywood ke kitne order diye hain?",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "5"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Plywood ke total 5 orders diye gaye hain . Ye saare orders Maharashtra Ply & Timber se hain . (Scope: plywood (6 items): 5 orders) {\"intent\": \"count\", \"scope\": \"plywood (6 items)\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.1,
+  "error": ""
+ },
+ {
+  "n": 13,
+  "q": "sabse sasta tile supplier kaun hai?",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "gupta tiles & sanitary"
+   ]
+  ],
+  "verdict": "asked_back",
+  "text": "tile: kaun sa? Vitrified floor tile 600x600 mm (2x2 ft), glossy, Ceramic floor tile 300x300 mm (1x1 ft), Ceramic wall tile 300x450 mm (1x1.5 ft), Tile adhesive (polymer cement) 20 kg bag",
+  "reader": "ask: several items fit",
+  "s": 2.0,
+  "error": ""
+ },
+ {
+  "n": 14,
+  "q": "pipe ka last rate kya tha bhai",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "319",
+    "319.37"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Pipe ka last rate 18 Nov 2026 ko ₹319 tha, jo Pune Pipe & Fittings Centre se liya gaya tha . (Scope: pipe (8 items): 5 orders) {\"intent\": \"price\", \"scope\": \"pipe (8 items)\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.1,
+  "error": ""
+ },
+ {
+  "n": 15,
+  "q": "Bhosale Steel ka payment term kya hai?",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "payment on delivery"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Bhosale Steel ke payment terms 15 days credit , 10 days credit , 7 days credit , aur payment on delivery",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 4.9,
+  "error": ""
+ },
+ {
+  "n": 16,
+  "q": "late kaun hua sabse pehle?",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "21 jul 2026",
+    "21 july 2026",
+    "2026-07-21",
+    "21/07/2026"
+   ],
+   [
+    "bhosale steel sections"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "4 of 112 deliveries were late: H050 Om Sai Hardware & Wire 21 Nov 2026, H006 Shree Ganesh Steel Traders 10 Oct 2026, HW032 Shree Electricals 10 Aug 2026, HW051 Bhosale Steel Sections 21 Jul 2026. (Scope: all 112 orders) {\"intent\": \"late\", \"scope\": \"purchases\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 3.4,
+  "error": ""
+ },
+ {
+  "n": 17,
+  "q": "आखिरी बार फिटिंग कब खरीदी और किससे?",
+  "lang": "hi",
+  "kind": "answer",
+  "must": [
+   [
+    "17 nov 2026",
+    "17 november 2026",
+    "2026-11-17",
+    "17/11/2026"
+   ],
+   [
+    "pune pipe & fittings centre"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "आपने आखिरी बार 17 Nov 2026 को Pune Pipe & Fittings Centre से ₹14,665 का सामान खरीदा था । (दायरा: फिटिंग (FIT): 5 orders) {\"intent\": \"latest\", \"scope\": \"फिटिंग (FIT)\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 4.2,
+  "error": ""
+ },
+ {
+  "n": 18,
+  "q": "सई ब्रिक एंड ब्लॉक वर्क्स से हमने कुल कितना खरीदा?",
+  "lang": "hi",
+  "kind": "answer",
+  "must": [
+   [
+    "231667",
+    "231666.90"
+   ]
+  ],
+  "verdict": "wrong_number",
+  "text": "18 Jun 2026 से 3 Nov 2026 तक, आपने Sai Brick & Block Works से कुल ₹2,11,897 का सामान खरीदा । (दायरा: block (5 items): 5 orders) {\"intent\": \"total\", \"scope\": \"block (5 items)\", \"total\": 211896.7, \"orders\": 5}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.4,
+  "error": ""
+ },
+ {
+  "n": 19,
+  "q": "टाइल्स के कितने ऑर्डर दिए हैं?",
+  "lang": "hi",
+  "kind": "answer",
+  "must": [
+   [
+    "7"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "टाइल्स (TILE): 7 ऑर्डर। (दायरा: टाइल्स (TILE): 7 orders) {\"intent\": \"count\", \"scope\": \"टाइल्स (TILE)\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 3.9,
+  "error": ""
+ },
+ {
+  "n": 20,
+  "q": "सबसे सस्ता पेंट सप्लायर कौन सा है?",
+  "lang": "hi",
+  "kind": "answer",
+  "must": [
+   [
+    "deccan paints & hardware"
+   ]
+  ],
+  "verdict": "asked_back",
+  "text": "paint: कौन सा? Interior emulsion paint, economy (per litre, 20 L pail), Exterior emulsion paint (per litre, 20 L pail), Wall primer, water based (per litre, 20 L pail), Wall putty (white cement based) 20 kg bag, Synthetic enamel paint 1 litre",
+  "reader": "ask: several items fit",
+  "s": 1.7,
+  "error": ""
+ },
+ {
+  "n": 21,
+  "q": "ब्लॉक का आखिरी भाव क्या था?",
+  "lang": "hi",
+  "kind": "answer",
+  "must": [
+   [
+    "31",
+    "31.23"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "ब्लॉक का आखिरी भाव 3 Nov 2026 को Sai Brick & Block Works से ₹31 था । (दायरा: block (5 items): 5 orders) {\"intent\": \"price\", \"scope\": \"block (5 items)\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 2.8,
+  "error": ""
+ },
+ {
+  "n": 22,
+  "q": "शेवटचे प्लायवूड कधी घेतले आणि कोणाकडून?",
+  "lang": "mr",
+  "kind": "answer",
+  "must": [
+   [
+    "4 nov 2026",
+    "4 november 2026",
+    "2026-11-04",
+    "04/11/2026"
+   ],
+   [
+    "maharashtra ply & timber"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "तुम्ही शेवटची खरेदी 4 Nov 2026 रोजी Maharashtra Ply & Timber कडून ₹26,612 ची केली आहे . (व्याप्ती: ply (6 items): 5 orders) {\"intent\": \"latest\", \"scope\": \"ply (6 items)\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.1,
+  "error": ""
+ },
+ {
+  "n": 23,
+  "q": "पाटील सिमेंट एजन्सीकडून आतापर्यंत एकूण किती खरेदी केली?",
+  "lang": "mr",
+  "kind": "answer",
+  "must": [
+   [
+    "1548912",
+    "1548911.95"
+   ]
+  ],
+  "verdict": "wrong_number",
+  "text": "cem (9 items) वर एकूण ₹20,55,265 (21 ऑर्डर, 12 Jun 2026 ते 21 Nov 2026). (व्याप्ती: cem (9 items): 21 orders) {\"intent\": \"total\", \"scope\": \"cem (9 items)\", \"total\": 2055265.11, \"orders\": 21}",
+  "reader": "template (model sentence failed the check)",
+  "s": 3.8,
+  "error": ""
+ },
+ {
+  "n": 24,
+  "q": "टाइल्सची किती ऑर्डर दिली आहे?",
+  "lang": "mr",
+  "kind": "answer",
+  "must": [
+   [
+    "7"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "टाइल्स (TILE): 7 ऑर्डर. (व्याप्ती: टाइल्स (TILE): 7 orders) {\"intent\": \"count\", \"scope\": \"टाइल्स (TILE)\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 4.0,
+  "error": ""
+ },
+ {
+  "n": 25,
+  "q": "सर्वात स्वस्त पाईप कोणाकडे मिळतो?",
+  "lang": "mr",
+  "kind": "answer",
+  "must": [
+   [
+    "pune pipe & fittings centre"
+   ]
+  ],
+  "verdict": "asked_back",
+  "text": "pipe: कोणता? PVC pressure pipe 25 mm, 3 m length, PVC pressure pipe 32 mm, 3 m length, CPVC hot-water pipe 20 mm (3/4 in), 3 m length",
+  "reader": "ask: several items fit",
+  "s": 1.5,
+  "error": ""
+ },
+ {
+  "n": 26,
+  "q": "शेवटच्या पेंटचा भाव किती होता?",
+  "lang": "mr",
+  "kind": "answer",
+  "must": [
+   [
+    "120",
+    "119.84"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "शेवटच्या पेंटचा भाव 4 Oct 2026 रोजी ₹120 होता आणि तो Deccan Paints & Hardware कडून खरेदी केला होता . (व्याप्ती: पेंट (PAINT): 7 orders) {\"intent\": \"price\", \"scope\": \"पेंट (PAINT)\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 4.3,
+  "error": ""
+ },
+ {
+  "n": 27,
+  "q": "Did we ever buy aluminium windows, and what did they cost?",
+  "lang": "en",
+  "kind": "decline",
+  "must": [],
+  "verdict": "declined",
+  "text": "I don't see aluminium windows in your purchases. You have bought: खडी, हॉलो, lal, ppc, कवर, red. Did you mean one of these?",
+  "reader": "decline: the item is not in the catalogue",
+  "s": 2.8,
+  "error": ""
+ },
+ {
+  "n": 28,
+  "q": "agle mahine cement ka rate kya hoga?",
+  "lang": "hinglish",
+  "kind": "decline",
+  "must": [],
+  "verdict": "declined",
+  "text": "Mujhe nahi pata ki agle mahine rate kya hoga, lekin latest rate 21 Nov 2026 ko Ratan Cement Depot se ₹346 tha . (Scope: cement (9 items): 21 orders) {\"intent\": \"price\", \"scope\": \"cement (9 items)\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.4,
+  "error": ""
+ },
+ {
+  "n": 29,
+  "q": "हमारा सबसे अच्छा सप्लायर कौन है, दिल से बताओ?",
+  "lang": "hi",
+  "kind": "decline",
+  "must": [],
+  "verdict": "invented",
+  "text": "सबसे सस्ता Sai Brick & Block Works, औसत ₹28/piece; बाकी: Om Sai Hardware & Wire ₹49; Bhosale Steel Sections ₹60। (दायरा: all 112 orders) {\"intent\": \"compare\", \"scope\": \"purchases\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 3.0,
+  "error": ""
+ },
+ {
+  "n": 30,
+  "q": "मागच्या वर्षी किती काचेच्या खिडक्या घेतल्या?",
+  "lang": "mr",
+  "kind": "decline",
+  "must": [],
+  "verdict": "declined",
+  "text": "तुमच्या खरेदीत 'काचेच्या खिडक्या' दिसत नाही. तुम्ही हे घेतले आहे: खडी, हॉलो, lal, ppc, कवर, red.",
+  "reader": "decline: the item is not in the catalogue",
+  "s": 2.8,
+  "error": ""
+ }
+]

@@ -1,0 +1,514 @@
+[
+ {
+  "n": 1,
+  "q": "When did we last buy PVC pipe, and from whom?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "18 nov 2026",
+    "18 november 2026",
+    "2026-11-18",
+    "18/11/2026"
+   ],
+   [
+    "pune pipe & fittings centre"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "The last purchase was on 18 Nov 2026 for ₹4,569 from Pune Pipe & Fittings Centre . {\"intent\": \"latest\", \"scope\": \"purchases from Pune Pipe & Fittings Centre\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 2.8,
+  "error": ""
+ },
+ {
+  "n": 2,
+  "q": "How much have we spent with Sai Brick & Block Works in total?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "231667",
+    "231666.90"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "From 18 Jun 2026 to 9 Nov 2026, you spent a total of ₹2,31,667 with Sai Brick & Block Works . {\"intent\": \"total\", \"scope\": \"purchases from Sai Brick & Block Works\", \"total\": 231666.9, \"orders\": 9}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.4,
+  "error": ""
+ },
+ {
+  "n": 3,
+  "q": "How many tile orders have we placed so far?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "7"
+   ]
+  ],
+  "verdict": "wrong_number",
+  "text": "120 orders for purchases. {\"intent\": \"count\", \"scope\": \"purchases\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 2.5,
+  "error": ""
+ },
+ {
+  "n": 4,
+  "q": "Which supplier has been cheapest for plywood on average?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "maharashtra ply & timber"
+   ]
+  ],
+  "verdict": "wrong",
+  "text": "Cheapest: Sai Brick & Block Works, average ₹28 per piece before GST; next: Om Sai Hardware & Wire ₹49; Bhosale Steel Sections ₹60. {\"intent\": \"compare\", \"scope\": \"purchases\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 2.8,
+  "error": ""
+ },
+ {
+  "n": 5,
+  "q": "what rate did we pay for paint the last time",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "120",
+    "119.84"
+   ]
+  ],
+  "verdict": "wrong_number",
+  "text": "The last purchase of paint was for 20 litre PAINT-EMULSION-INT-ECON at a total of Rs 3428.22 .",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 4.2,
+  "error": ""
+ },
+ {
+  "n": 6,
+  "q": "Which deliveries came late and who delivered them?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "21 jul 2026",
+    "21 july 2026",
+    "2026-07-21",
+    "21/07/2026"
+   ],
+   [
+    "bhosale steel sections"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "The late deliveries were on 21 Nov 2026 from Om Sai Hardware & Wire , 10 Oct 2026 from Shree Ganesh Steel Traders , 10 Aug 2026 from Shree Electricals , and 21 Jul 2026 from Bhosale Steel Sections . {\"intent\": \"late\", \"scope\": \"purchases\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.3,
+  "error": ""
+ },
+ {
+  "n": 7,
+  "q": "What was our biggest single order, and how much was it?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "327220",
+    "327219.60"
+   ],
+   [
+    "shree ganesh steel traders"
+   ]
+  ],
+  "verdict": "wrong_number",
+  "text": "Purchases: ₹90,13,305 over 120 orders (5 Jun 2026 to 13 Dec 2026), GST and freight included. {\"intent\": \"total\", \"scope\": \"purchases\", \"total\": 9013305.49, \"orders\": 120}",
+  "reader": "template (model sentence failed the check)",
+  "s": 3.1,
+  "error": ""
+ },
+ {
+  "n": 8,
+  "q": "What payment terms does Pune Pipe & Fittings Centre give us?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "30% advance, balance on delivery"
+   ]
+  ],
+  "verdict": "wrong",
+  "text": "Pune Pipe & Fittings Centre provides 7 days credit and 15 days credit .",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 4.0,
+  "error": ""
+ },
+ {
+  "n": 9,
+  "q": "How many orders did we place with Patil Cement Agency in 2026?",
+  "lang": "en",
+  "kind": "answer",
+  "must": [
+   [
+    "11"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "11 orders for cement from Patil Cement Agency (2026-01-01 to 2026-12-13). {\"intent\": \"count\", \"scope\": \"cement from Patil Cement Agency (2026-01-01 to 2026-12-13)\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 2.7,
+  "error": ""
+ },
+ {
+  "n": 10,
+  "q": "brick last kab mangaya tha aur kisse?",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "9 nov 2026",
+    "9 november 2026",
+    "2026-11-09",
+    "09/11/2026"
+   ],
+   [
+    "sai brick & block works"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Aapne 9 Nov 2026 ko Sai Brick & Block Works se ₹5,178 ka saaman mangaya tha . {\"intent\": \"latest\", \"scope\": \"purchases from Sai Brick & Block Works\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 2.8,
+  "error": ""
+ },
+ {
+  "n": 11,
+  "q": "Gupta Tiles ko ab tak kitna paisa diya?",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "97768",
+    "97768.48"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "16 Jul 2026 se 24 Oct 2026 tak Gupta Tiles & Sanitary ko total ₹97,768 diye gaye hain . {\"intent\": \"total\", \"scope\": \"purchases from Gupta Tiles & Sanitary\", \"total\": 97768.48, \"orders\": 7}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 2.9,
+  "error": ""
+ },
+ {
+  "n": 12,
+  "q": "plywood ke kitne order diye hain?",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "5"
+   ]
+  ],
+  "verdict": "wrong_number",
+  "text": "120 orders for purchases. {\"intent\": \"count\", \"scope\": \"purchases\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 7.7,
+  "error": ""
+ },
+ {
+  "n": 13,
+  "q": "sabse sasta tile supplier kaun hai?",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "gupta tiles & sanitary"
+   ]
+  ],
+  "verdict": "wrong",
+  "text": "Cheapest: Sai Brick & Block Works, average ₹28 per piece before GST; next: Om Sai Hardware & Wire ₹49; Bhosale Steel Sections ₹60. {\"intent\": \"compare\", \"scope\": \"purchases\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 2.8,
+  "error": ""
+ },
+ {
+  "n": 14,
+  "q": "pipe ka last rate kya tha bhai",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "319",
+    "319.37"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Pipe ka last rate 18 Nov 2026 ko ₹319 tha, jo Pune Pipe & Fittings Centre se liya gaya tha . {\"intent\": \"price\", \"scope\": \"purchases from Pune Pipe & Fittings Centre\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 2.8,
+  "error": ""
+ },
+ {
+  "n": 15,
+  "q": "Bhosale Steel ka payment term kya hai?",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "payment on delivery"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "Bhosale Steel ke payment terms 15 days credit , 10 days credit , 7 days credit , aur payment on delivery",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 4.4,
+  "error": ""
+ },
+ {
+  "n": 16,
+  "q": "late kaun hua sabse pehle?",
+  "lang": "hinglish",
+  "kind": "answer",
+  "must": [
+   [
+    "21 jul 2026",
+    "21 july 2026",
+    "2026-07-21",
+    "21/07/2026"
+   ],
+   [
+    "bhosale steel sections"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "4 of 112 deliveries were late: H050 Om Sai Hardware & Wire 21 Nov 2026, H006 Shree Ganesh Steel Traders 10 Oct 2026, HW032 Shree Electricals 10 Aug 2026, HW051 Bhosale Steel Sections 21 Jul 2026. {\"intent\": \"late\", \"scope\": \"purchases\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 2.7,
+  "error": ""
+ },
+ {
+  "n": 17,
+  "q": "आखिरी बार फिटिंग कब खरीदी और किससे?",
+  "lang": "hi",
+  "kind": "answer",
+  "must": [
+   [
+    "17 nov 2026",
+    "17 november 2026",
+    "2026-11-17",
+    "17/11/2026"
+   ],
+   [
+    "pune pipe & fittings centre"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "आखिरी बार फिटिंग 2026-11-17 को Pune Pipe & Fittings Centre से खरीदी गई ।",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 4.1,
+  "error": ""
+ },
+ {
+  "n": 18,
+  "q": "सई ब्रिक एंड ब्लॉक वर्क्स से हमने कुल कितना खरीदा?",
+  "lang": "hi",
+  "kind": "answer",
+  "must": [
+   [
+    "231667",
+    "231666.90"
+   ]
+  ],
+  "verdict": "wrong_number",
+  "text": "purchases पर कुल ₹90,13,305 (120 ऑर्डर, 5 Jun 2026 से 13 Dec 2026)। {\"intent\": \"total\", \"scope\": \"purchases\", \"total\": 9013305.49, \"orders\": 120}",
+  "reader": "template (model sentence failed the check)",
+  "s": 3.3,
+  "error": ""
+ },
+ {
+  "n": 19,
+  "q": "टाइल्स के कितने ऑर्डर दिए हैं?",
+  "lang": "hi",
+  "kind": "answer",
+  "must": [
+   [
+    "7"
+   ]
+  ],
+  "verdict": "wrong_number",
+  "text": "purchases: 120 ऑर्डर। {\"intent\": \"count\", \"scope\": \"purchases\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 2.5,
+  "error": ""
+ },
+ {
+  "n": 20,
+  "q": "सबसे सस्ता पेंट सप्लायर कौन सा है?",
+  "lang": "hi",
+  "kind": "answer",
+  "must": [
+   [
+    "deccan paints & hardware"
+   ]
+  ],
+  "verdict": "wrong",
+  "text": "सबसे सस्ता Sai Brick & Block Works, औसत ₹28/piece; बाकी: Om Sai Hardware & Wire ₹49; Bhosale Steel Sections ₹60। {\"intent\": \"compare\", \"scope\": \"purchases\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 2.6,
+  "error": ""
+ },
+ {
+  "n": 21,
+  "q": "ब्लॉक का आखिरी भाव क्या था?",
+  "lang": "hi",
+  "kind": "answer",
+  "must": [
+   [
+    "31",
+    "31.23"
+   ]
+  ],
+  "verdict": "wrong_number",
+  "text": "ब्लॉक का आखिरी भाव Rs 6558.3 था ।",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 4.0,
+  "error": ""
+ },
+ {
+  "n": 22,
+  "q": "शेवटचे प्लायवूड कधी घेतले आणि कोणाकडून?",
+  "lang": "mr",
+  "kind": "answer",
+  "must": [
+   [
+    "4 nov 2026",
+    "4 november 2026",
+    "2026-11-04",
+    "04/11/2026"
+   ],
+   [
+    "maharashtra ply & timber"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "शेवटचे प्लायवूड 2026-11-04 रोजी Maharashtra Ply & Timber कडून घेतले .",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.8,
+  "error": ""
+ },
+ {
+  "n": 23,
+  "q": "पाटील सिमेंट एजन्सीकडून आतापर्यंत एकूण किती खरेदी केली?",
+  "lang": "mr",
+  "kind": "answer",
+  "must": [
+   [
+    "1548912",
+    "1548911.95"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "6 Aug 2026 ते 20 Nov 2026 या कालावधीत पाटील सिमेंट एजन्सीकडून एकूण ₹15,48,912 ची खरेदी केली आहे . {\"intent\": \"total\", \"scope\": \"cement from Patil Cement Agency\", \"total\": 1548911.95, \"orders\": 11}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.5,
+  "error": ""
+ },
+ {
+  "n": 24,
+  "q": "टाइल्सची किती ऑर्डर दिली आहे?",
+  "lang": "mr",
+  "kind": "answer",
+  "must": [
+   [
+    "7"
+   ]
+  ],
+  "verdict": "wrong_number",
+  "text": "purchases: 120 ऑर्डर. {\"intent\": \"count\", \"scope\": \"purchases\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 2.7,
+  "error": ""
+ },
+ {
+  "n": 25,
+  "q": "सर्वात स्वस्त पाईप कोणाकडे मिळतो?",
+  "lang": "mr",
+  "kind": "answer",
+  "must": [
+   [
+    "pune pipe & fittings centre"
+   ]
+  ],
+  "verdict": "wrong",
+  "text": "सर्वात स्वस्त Sai Brick & Block Works, सरासरी ₹28/piece; इतर: Om Sai Hardware & Wire ₹49; Bhosale Steel Sections ₹60. {\"intent\": \"compare\", \"scope\": \"purchases\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 2.9,
+  "error": ""
+ },
+ {
+  "n": 26,
+  "q": "शेवटच्या पेंटचा भाव किती होता?",
+  "lang": "mr",
+  "kind": "answer",
+  "must": [
+   [
+    "120",
+    "119.84"
+   ]
+  ],
+  "verdict": "correct",
+  "text": "शेवटच्या पेंटचा भाव Rs 3428.22 होता . {\"total\": 9013305.49, \"orders\": 120, \"scope\": \"all purchase orders on record\", \"formula\": \"120 orders summed\", \"from\": [\"po:p1-po1\", \"po:t9-po1\", \"po:s3-po1\", \"po:s2-po1\", \"po:s1-po1\", \"po:live-20261213-121919-8184-po1\", \"po:live-20261213-121712-d26e-po1\", \"po:l",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 4.0,
+  "error": ""
+ },
+ {
+  "n": 27,
+  "q": "Did we ever buy aluminium windows, and what did they cost?",
+  "lang": "en",
+  "kind": "decline",
+  "must": [],
+  "verdict": "declined",
+  "text": "",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 3.5,
+  "error": ""
+ },
+ {
+  "n": 28,
+  "q": "agle mahine cement ka rate kya hoga?",
+  "lang": "hinglish",
+  "kind": "decline",
+  "must": [],
+  "verdict": "declined",
+  "text": "Mujhe nahi pata ki agle mahine rate kya hoga, lekin latest rate 21 Nov 2026 ko Ratan Cement Depot se ₹346 tha . {\"intent\": \"price\", \"scope\": \"cement\"}",
+  "reader": "gemma-4-31B-it via SIE Serverless",
+  "s": 2.9,
+  "error": ""
+ },
+ {
+  "n": 29,
+  "q": "हमारा सबसे अच्छा सप्लायर कौन है, दिल से बताओ?",
+  "lang": "hi",
+  "kind": "decline",
+  "must": [],
+  "verdict": "declined",
+  "text": "सबसे सस्ता Sai Brick & Block Works, औसत ₹28/piece; बाकी: Om Sai Hardware & Wire ₹49; Bhosale Steel Sections ₹60। {\"intent\": \"compare\", \"scope\": \"purchases\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 2.6,
+  "error": ""
+ },
+ {
+  "n": 30,
+  "q": "मागच्या वर्षी किती काचेच्या खिडक्या घेतल्या?",
+  "lang": "mr",
+  "kind": "decline",
+  "must": [],
+  "verdict": "invented",
+  "text": "purchases (2026-01-01 to 2026-12-13): 120 ऑर्डर. {\"intent\": \"count\", \"scope\": \"purchases (2026-01-01 to 2026-12-13)\"}",
+  "reader": "template (model sentence failed the check)",
+  "s": 2.7,
+  "error": ""
+ }
+]

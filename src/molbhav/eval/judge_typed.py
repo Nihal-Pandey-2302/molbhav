@@ -236,9 +236,6 @@ def run(
     cases = [c for c in json.loads(SET.read_text()) if c["kind"] == "text" or voice]
     cases = cases[:limit] if limit else cases
     out.mkdir(parents=True, exist_ok=True)
-    from molbhav.agent.live.worker import live_env
-
-    live_env("judge-typed")
     import os
 
     for k, v in {
