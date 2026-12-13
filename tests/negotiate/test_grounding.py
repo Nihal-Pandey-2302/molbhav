@@ -229,3 +229,32 @@ def test_marathi_sah_means_gst_included_but_saha_six_does_not():
     assert "gst_included" not in ground(ln, "बॅगचा दर 500 रुपये प्रति बॅग आहे. हा दर GST सह आहे")
     ln2 = line(rate=500.0, rate_unit="bag", gst_included=True, freight=None, credit_days=None)
     assert "gst_included" in ground(ln2, "GST सहा टक्के, दर 500 रुपये प्रति बॅग")  # six percent
+
+
+def test_parallel_extraction_overlaps_sies_rules_with_the_frontier_call():
+    import time
+
+    world, _, _ = stub_world()
+
+    class SlowF:
+        def complete(self, system, messages, images=None):
+            from molbhav.agent.llm import Reply
+            time.sleep(0.4)
+            return Reply(json.dumps({"intent": "quote", "lines": [{"raw_item": "x"}]}), 1, 1)
+
+    class SlowS(FakeSie):
+        def extract(self, m):
+            time.sleep(0.4)
+            return self.lines
+
+    m = InboundMessage("m", "t", "s", "t", "text", raw_text="rate 55,800 per ton", text="rate 55,800 per ton")
+    seq = GroundedIntake(SlowS([]), FrontierIntake(SlowF(), world.catalogue))
+    t = time.perf_counter()
+    seq.extract(m)
+    t_seq = time.perf_counter() - t
+    par = GroundedIntake(SlowS([]), FrontierIntake(SlowF(), world.catalogue))
+    par.parallel = True
+    t = time.perf_counter()
+    par.extract(m)
+    t_par = time.perf_counter() - t
+    assert t_seq >= 0.78 and t_par < 0.65

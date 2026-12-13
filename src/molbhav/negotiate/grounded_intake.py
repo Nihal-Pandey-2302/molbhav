@@ -192,6 +192,7 @@ class GroundedIntake:
 
     def __init__(self, sie_intake, frontier):
         self.sie, self.frontier, self.report = sie_intake, frontier, {}
+        self.parallel = False  # live sessions switch this on
 
     @property
     def tokens_in(self):
@@ -223,6 +224,14 @@ class GroundedIntake:
         rep: dict = {"dropped": [], "filled_from_sie": [], "disagreements": [], "errors": []}
         noisy = lenient(m)
         images = [m.raw_path] if is_image_input(m) and m.raw_path else None
+        sie_job = None
+        if self.parallel:  # sie's rule reader and the frontier model do not need each other
+            import contextvars
+            from concurrent.futures import ThreadPoolExecutor
+
+            pool = ThreadPoolExecutor(max_workers=1)
+            sie_job = pool.submit(contextvars.copy_context().run, self.sie.extract, m)
+            pool.shutdown(wait=False)
         try:
             lines = (self.frontier.extract_text(m, text, images=images) if images
                      else self.frontier.extract_text(m, text))
@@ -230,7 +239,7 @@ class GroundedIntake:
             rep["errors"].append(f"frontier: {type(exc).__name__}: {exc}"[:200])
             lines = []
         try:
-            sie_lines = self.sie.extract(m)
+            sie_lines = sie_job.result() if sie_job else self.sie.extract(m)
         except Exception as exc:  # noqa: BLE001
             rep["errors"].append(f"sie: {type(exc).__name__}: {exc}"[:200])
             sie_lines = []
