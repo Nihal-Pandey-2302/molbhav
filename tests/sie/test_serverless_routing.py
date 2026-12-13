@@ -90,8 +90,8 @@ def test_substitute_model_id_is_used_on_serverless(tmp_path, monkeypatch):
     remote = FakeSDK()
     s = make(tmp_path, monkeypatch, remote)
     s.score("BAAI/bge-reranker-v2-m3", "q", ["a"])
-    assert remote.calls == [("score", "Qwen/Qwen3-Reranker-0.6B")]
-    assert usage(tmp_path)[-1]["served_model"] == "Qwen/Qwen3-Reranker-0.6B"
+    assert remote.calls == [("score", "Qwen/Qwen3-Reranker-4B")]
+    assert usage(tmp_path)[-1]["served_model"] == "Qwen/Qwen3-Reranker-4B"
 
 
 def test_model_not_on_serverless_stays_local(tmp_path, monkeypatch):

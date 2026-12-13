@@ -34,14 +34,14 @@ SAME: dict[str, str] = {
 # with SIE_SERVERLESS_SUBSTITUTES=on (eval measures them first).
 SUBSTITUTE: dict[str, str] = {
     "PaddlePaddle/PaddleOCR-VL-1.5:transformers": "lightonai/LightOnOCR-3-4B",
-    "BAAI/bge-reranker-v2-m3": "Qwen/Qwen3-Reranker-0.6B",
+    "BAAI/bge-reranker-v2-m3": "Qwen/Qwen3-Reranker-4B",  # SIE advisor pick: ties bge on wide dev (97.0%), 0.34 s vs 2.46 s at 3 at once (FS20)
 }
 ROUTE: dict[str, str] = {**SAME, **SUBSTITUTE}  # everything the probe tries
 
 
 SUBSTITUTE_ALIAS = {
     "ocr": "PaddlePaddle/PaddleOCR-VL-1.5:transformers",  # LightOnOCR-3-4B read more numbers on dev slips
-    "rerank": "BAAI/bge-reranker-v2-m3",  # Qwen3-Reranker-0.6B matched worse (79% top-1, 21% ask vs 87%, 13%)
+    "rerank": "BAAI/bge-reranker-v2-m3",  # 0.6B matched worse (79% top-1 vs 87%); the 4B ties (97.0% wide dev), see bench/results/advisor-latency-2026-12-14
 }
 
 
