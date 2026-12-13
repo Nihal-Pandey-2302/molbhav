@@ -43,6 +43,8 @@ main{flex:1;min-height:0}.screen{display:none}.screen.on{display:block}
 .statusline{display:flex;align-items:center;gap:var(--s4);flex-wrap:wrap}.statusline .sentence-text{font-size:var(--t-m);font-weight:700}
 .meters{display:flex;gap:var(--s4);margin-left:auto;align-items:center}
 @media (max-width:520px){#purtab tr:first-child{display:none}#purtab tr{display:grid;grid-template-columns:1fr auto;gap:2px var(--s3);padding:var(--s2) var(--s3);border-bottom:1px solid var(--line)}#purtab td{border:0;padding:0}#purtab td:nth-child(1){grid-area:1/1}#purtab td:nth-child(6){grid-area:1/2;font-weight:700}#purtab td:nth-child(2){grid-area:2/1/3/3;font-weight:700}#purtab td:nth-child(3){grid-area:3/1/4/3}#purtab td:nth-child(4){grid-area:4/1}#purtab td:nth-child(5){grid-area:4/2;text-align:right}}
+.card.summary{padding:var(--s3) var(--s4);margin-top:var(--s3)}.sumitem+.sumitem{margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--line)}.card.summary ul{margin:var(--s1) 0 0;padding-left:1.2em}.card.summary li{margin:2px 0}
+#strip.groups{display:block}.igroup{margin-bottom:var(--s4)}.ihead{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:baseline;margin-bottom:var(--s2)}
 .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,320px));gap:var(--s3)}@media (max-width:520px){.strip{grid-template-columns:1fr}}.offer .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .offer{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s3) var(--s4);box-shadow:var(--e1);cursor:pointer;text-align:left;font:inherit;color:inherit;transition:box-shadow var(--d),transform var(--d)}
 .offer:hover{box-shadow:var(--e2)}.offer.sel{outline:2px solid var(--ink);outline-offset:-1px}
@@ -206,6 +208,7 @@ const mediaUrl=(m)=>STATIC?(m.media_url||null):'/media?path='+encodeURIComponent
 const rup=(x,d=0)=>x==null?'—':'₹'+Number(x).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
 function money(x,unit,cls='l'){return el('span',{class:'money '+cls},rup(x),unit?el('span',{class:'unit'},'/'+unit):null)}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+let SELT=null;const isSel=(x)=>VIEW&&VIEW.basket?x.thread_id===SELT:x.supplier_id===SEL;
 let ACTIONS=[],SESSION=null,INSPECTED=0,CFG=null,RUN=null,timer=null,SINCE=0,CAST=false,VIEW=null,SEL=null,LASTV='',OPENQS=[];
 const LANGN={hi:'Hindi',mr:'Marathi',en:'English',hinglish:'Hinglish'};const lang=(c)=>LANGN[c]||c||'';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -282,8 +285,9 @@ const TSTATE={stopped_by_owner:['wait','■ Stopped by you'],deal_ready:['green'
  handed_to_owner:['saffron','! Needs you'],standby:['wait','… On standby'],quoted:['wait','• Quoted'],'enquiry sent':['wait','⏳ Waiting']};
 const tstate0=(s)=>TSTATE[s]||['wait','• '+(s||'waiting').replace(/_/g,' ')];
 // after the owner approves one purchase, that supplier is "Bought" and the other deal-ready threads are "Not chosen" (agent's card rule)
-const bought=()=>{const d=VIEW&&VIEW.inbox.find(i=>i.kind==='po'&&i.decision==='approve');return d?d.po.supplier_id:null};
-const tstate=(s,sid)=>{const b=sid&&bought();if(b){if(sid===b)return['green','✓ Bought'];if(s==='deal_ready')return['wait','Not chosen']}return tstate0(s)};
+// who was bought from: a supplier, or in a basket a supplier for one item ("S02:TMT-12-FE500D")
+const bought=()=>{const B=new Set();for(const i of (VIEW&&VIEW.inbox)||[])if(i.kind==='po'&&i.decision==='approve')for(const l of (i.po.lines||[{}]))B.add(VIEW.basket?i.po.supplier_id+':'+l.sku:i.po.supplier_id);return B};
+const tstate=(s,sid,item)=>{const B=sid?bought():new Set();if(B.size){if(B.has(VIEW&&VIEW.basket?sid+':'+item:sid))return['green','✓ Bought'];if(s==='deal_ready')return['wait','Not chosen']}return tstate0(s)};
 const SSTATE={starting:['wait','Starting'],running:['green','Negotiating'],waiting_supplier:['wait','Waiting for suppliers'],waiting_owner:['saffron','Needs you'],stopped:['red','Stopped'],done:['green','Finished'],error:['red','Problem'],recorded:['wait','Recorded run']};
 async function loadRuns(){const r=await api('/api/runs');const p=$('#runpick');p.replaceChildren(...(r.runs||[]).map(x=>el('option',{value:x.run_id},runLabel(x))));
  if(RUN&&(r.runs||[]).some(x=>x.run_id===RUN))p.value=RUN;else if(!RUN&&r.runs&&r.runs.length)RUN=r.runs[0].run_id;p.value=RUN||'';open_()}
@@ -317,48 +321,65 @@ const cap=(t)=>t?t[0].toUpperCase()+t.slice(1):t;
 // what the agent is doing, in words; 'negotiating' would repeat the badge, so it has none
 const LIMITW=(k,c)=>({run_time:'the time for the whole negotiation'+(c.run_s?' ('+Math.round(c.run_s/60)+' minutes)':''),turn_time:'the time for one reply'+(c.turn_s?' ('+c.turn_s+' s)':''),max_rounds:'counter-offers per supplier'+(c.max_rounds?' ('+c.max_rounds+')':''),max_messages_thread:'messages per supplier'+(c.max_messages_thread?' ('+c.max_messages_thread+')':''),max_messages_run:'messages in total'+(c.max_messages_run?' ('+c.max_messages_run+')':''),max_turns_run:'turns in total'+(c.max_turns_run?' ('+c.max_turns_run+')':'')}[k]||String(k).replace(/_/g,' '));
 const PHASEW={approval:'Waiting for your approval',reading:'Reading a file',deciding:'Deciding',drafting:'Writing a reply',sending:'Sending',waiting_owner:'Waiting for you',waiting_supplier:'Waiting for suppliers',starting:'Starting',closing:'Closing'};
-function titleLine(live,s){const r=VIEW&&VIEW.story&&VIEW.story.request;const words=r&&r.item?[(r.qty!=null?r.qty+' '+r.unit+(r.qty>1&&r.unit==='tonne'?'s':''):null),r.item,r.site,r.need_by?'by '+day(r.need_by):null].filter(Boolean).join(' · '):(live?'Negotiation':RUN);
+function titleLine(live,s){const r=VIEW&&VIEW.story&&VIEW.story.request;const words=r&&(r.items||[]).length?[r.items.map(i=>(i.qty??'')+' '+(i.unit||'')+' '+i.item).join(' + '),r.site,r.need_by?'by '+day(r.need_by):null].filter(Boolean).join(' · '):r&&r.item?[(r.qty!=null?r.qty+' '+r.unit+(r.qty>1&&r.unit==='tonne'?'s':''):null),r.item,r.site,r.need_by?'by '+day(r.need_by):null].filter(Boolean).join(' · '):(live?'Negotiation':RUN);
  $('#negstate').replaceChildren(words)}
 const qopts=(q)=>Array.isArray(q.options)?q.options:[];const qfacts=(q)=>(!Array.isArray(q.options)&&q.options&&q.options.facts)||null;
 function qText(q){const hf=qfacts(q);if(q.kind==='confirm_rate'&&hf&&hf.amount!=null)return SUPN(hf.supplier_id)+' quoted '+rup(hf.amount)+' a '+(hf.unit||'unit')+(hf.landed_per_unit!=null?' ('+rup(hf.landed_per_unit)+' a '+((SESSION&&SESSION.request&&SESSION.request.unit)||'unit')+' delivered)':'')+'. Is that the rate you expected?';if(q.kind==='hold_decision'&&hf)return SUPN(hf.supplier_id)+': '+String(hf.reason||q.text||'').replace(/:\s*owner decides$/,'').replace(/\b(S\d{2})\b/g,(id)=>SUPN(id))+'. Nothing more goes to them until you choose.';
  const f=qopts(q).find(o=>o&&typeof o==='object'&&o.supplier_id)||q.fields||null;
  if(f&&q.kind==='confirm_rate'&&f.amount!=null)return SUPN(f.supplier_id)+' quoted '+rup(f.amount)+' a '+(f.unit||'unit')+(f.landed!=null?' ('+rup(f.landed)+' delivered)':'')+'. Is that the rate you expected?';
  if(f&&f.text)return f.text;return String(q.text||'').replace(/\b(S\d{2})\b/g,(id)=>SUPN(id))}
-function qBanner(q){const hf=qfacts(q);const opts=hf&&(hf.choices||[]).length?hf.choices.map(c=>({id:c.id,label:c.label||c.id})):qopts(q).filter(o=>typeof o==='string').map(o=>({id:o,label:o}));
+function qBanner(q){const hf=qfacts(q);const opts=hf&&(hf.choices||[]).length?hf.choices.map(c=>({id:c.id,label:c.label||c.id})):q.kind==='confirm_rate'?[{id:'yes',label:'Yes, that\'s right'},{id:'no',label:'No, ask them again'}]:qopts(q).filter(o=>typeof o==='string').map(o=>({id:o,label:o}));
  return el('div',{class:'banner needs'},el('span',{class:'bicon',style:'font-size:24px'},'!'),el('div',{},el('div',{class:'eyebrow'},'Molbhav needs you'),el('div',{class:'q'},qText(q))),
   el('div',{class:'acts'},...(opts.length?opts:[{id:'OK',label:'OK'}]).map((o,i)=>el('button',{class:'btn '+(i?'secondary':'primary'),onclick:async()=>{await api('/api/console/answer',{run:RUN,id:q.id,answer:o.id});toast('Answer sent: '+o.label);poll()}},o.label))))}
 const dead=()=>!!(SESSION&&SESSION.status==='error');
 function render(v,openQs){OPENQS=openQs;
  // needs you: an owner question, or a purchase order waiting for approval
- const po=v.inbox.find(i=>i.kind==='po'&&i.status==='awaiting_approval'&&!i.decision);const needs=[];
+ const pend=v.inbox.filter(i=>i.kind==='po'&&i.status==='awaiting_approval'&&!i.decision);const po=pend[0];const needs=[];
  for(const q of openQs)needs.push(qBanner(q));
- if(po){const ln=(po.po.lines||[])[0]||{};const st=(v.story&&v.story.po[po.ref])||{};needs.push(el('div',{class:'banner needs'},el('div',{class:'po'},
+ for(const po of pend){const st=(v.story&&v.story.po[po.ref])||{};needs.push(el('div',{class:'banner needs'},el('div',{class:'po'},
   el('div',{},el('div',{class:'eyebrow'},'Approve this purchase?'),money(po.po.total,null,'hero'),(po.po.lines||[]).some(x=>x.lower_bound)?el('div',{class:'badge saffron',style:'margin-top:4px',title:'The supplier charges freight at actual; the amount is not known yet, so this total leaves it out.'},'+ freight at actual, not in this total'):null),
-  el('div',{class:'facts'},el('b',{},SUPN(po.po.supplier_id)),el('span',{class:'small'},(ln.qty??'')+' '+(ln.unit||'')+' of '+ITEM(ln.sku)),el('span',{class:'small muted'},st.terms||'')),
+  el('div',{class:'facts'},el('b',{},SUPN(po.po.supplier_id)),...(po.po.lines||[]).map(ln=>el('span',{class:'small'},(ln.qty??'')+' '+(ln.unit||'')+' of '+ITEM(ln.sku))),el('span',{class:'small muted'},st.terms||'')),
   STATIC?el('div',{class:'acts small muted',style:'max-width:16rem'},'Waiting for the owner. In the live app the order goes out only after they press Approve.')
    :dead()?el('div',{class:'acts small muted',style:'max-width:16rem'},'■ This session stopped with a problem, so the order cannot be sent from here.')
    :el('div',{class:'acts'},el('button',{class:'btn primary big',onclick:()=>decide(po,'approve')},'✓ Approve'),el('button',{class:'btn danger',onclick:()=>decide(po,'reject')},'✕ Reject')),
   el('div',{class:'why'},el('b',{},st.why||''),st.bargain?el('div',{},st.bargain):null))))}
- for(const w of v.inbox.filter(i=>i.kind==='po'&&i.status==='withdrawn'))needs.push(el('div',{class:'banner info'},'■ ',el('div',{},el('b',{},'Order to '+SUPN(w.po.supplier_id)+' withdrawn. '),'You stopped this supplier before approving, so nothing was sent to them.')));
- const done=v.inbox.find(i=>i.kind==='po'&&i.decision);if(done)needs.push(el('div',{class:'banner '+(done.decision==='approve'?'done':'blocked')},done.decision==='approve'?'✓ ':'✕ ',el('b',{},done.decision==='approve'?'Approved. ':'Rejected. '),(done.decision==='approve'?'The acceptance goes to ':'Nothing is sent to ')+SUPN(done.po.supplier_id)+'.'));
- $('#needs').replaceChildren(...needs);
+ // only the current state sits at the top: what needs the owner now, else the latest outcome; older outcomes stay in the threads
+ const appr=v.inbox.filter(i=>i.kind==='po'&&i.decision==='approve');
+ if(!needs.length&&v.basket&&appr.length>1)needs.push(el('div',{class:'banner done'},'✓ ',el('div',{},el('b',{},'Approved '+appr.length+' orders. '),appr.map(a=>SUPN(a.po.supplier_id)+' '+rup(a.po.total)).join(' + ')+' = '+rup(appr.reduce((x,a)=>x+(a.po.total||0),0))+'.')));
+ if(!needs.length){const last=[...v.inbox].reverse().find(i=>i.kind==='po'&&(i.decision||i.status==='withdrawn'));
+  if(last&&last.status==='withdrawn')needs.push(el('div',{class:'banner info'},'■ ',el('div',{},el('b',{},'Order to '+SUPN(last.po.supplier_id)+' withdrawn. '),'You stopped this supplier before approving, so nothing was sent to them.')));
+  else if(last)needs.push(el('div',{class:'banner '+(last.decision==='approve'?'done':'blocked')},last.decision==='approve'?'✓ ':'✕ ',el('div',{},el('b',{},last.decision==='approve'?'Approved. ':'Rejected. '),(last.decision==='approve'?'The acceptance goes to ':'Nothing is sent to ')+SUPN(last.po.supplier_id)+'.',
+   last.document&&!STATIC?el('a',{href:'/media?path='+encodeURIComponent(last.document.path),target:'_blank',class:'small',style:'margin-left:8px'},'Open the purchase order ↗'):null)))}
+ const sm=v.owner_summary;const doc=(p)=>p&&!STATIC?el('a',{href:'/media?path='+encodeURIComponent(p),target:'_blank',class:'small'},'Purchase order ↗'):null;
+ if(sm&&!needs.some(n=>n.classList.contains('needs'))){if((sm.lines||[]).length)needs.push(el('div',{class:'card summary'},el('div',{class:'eyebrow'},'What happened'),el('ul',{},...sm.lines.map(x=>el('li',{},x)))));
+  else if((sm.items||[]).length)needs.push(el('div',{class:'card summary'},el('div',{class:'eyebrow'},'What happened'),...sm.items.map(it=>el('div',{class:'sumitem'},el('div',{style:'display:flex;gap:var(--s3);align-items:baseline;flex-wrap:wrap'},el('b',{},it.item),doc(it.document)),el('ul',{},...(it.lines||[]).map(x=>el('li',{},x)))))))}
+ const live=SESSION&&['starting','running','waiting_supplier','waiting_owner'].includes(SESSION.status);
+ const notes=(v.notices||[]).map(n=>el('div',{class:'banner info',role:'status'},'! ',el('div',{},el('b',{},n.text),live?null:el('span',{class:'small muted',style:'margin-left:8px'},'(during this run)'))));
+ $('#needs').replaceChildren(...notes,...needs);
  // phones: the decision stays under the thumb while the owner scrolls the offers and the chat
  document.getElementById('pobar')?.remove();document.body.classList.toggle('haspo',!!(po&&!STATIC&&!dead()));
- if(po&&!STATIC&&!dead())document.body.append(el('div',{id:'pobar',role:'region','aria-label':'Approve this purchase'},el('div',{class:'t'},el('b',{},rup(po.po.total)+((po.po.lines||[]).some(x=>x.lower_bound)?' + freight':'')),el('div',{},SUPN(po.po.supplier_id))),
+ if(pend.length>1&&!STATIC&&!dead())document.body.append(el('div',{id:'pobar',role:'region','aria-label':'Orders to approve'},el('div',{class:'t'},el('b',{},pend.length+' orders · '+rup(pend.reduce((a,p)=>a+(p.po.total||0),0))),el('div',{},pend.map(p=>SUPN(p.po.supplier_id)).join(' + '))),
+  el('button',{class:'btn primary',onclick:()=>{$('#needs').scrollIntoView({behavior:'smooth',block:'start'})}},'Review')));
+ else if(po&&!STATIC&&!dead())document.body.append(el('div',{id:'pobar',role:'region','aria-label':'Approve this purchase'},el('div',{class:'t'},el('b',{},rup(po.po.total)+((po.po.lines||[]).some(x=>x.lower_bound)?' + freight':'')),el('div',{},SUPN(po.po.supplier_id))),
   el('button',{class:'btn danger',onclick:()=>decide(po,'reject'),'aria-label':'Reject this purchase'},'✕'),el('button',{class:'btn primary',onclick:()=>decide(po,'approve')},'✓ Approve')));
  // offers, ranked
- const rows=[...v.table].filter(r=>r.sku);const ok=rows.filter(r=>r.landed&&r.landed.complete).sort((a,b)=>a.landed.total-b.landed.total);const rest=rows.filter(r=>!(r.landed&&r.landed.complete));
- const quoted=new Set(rows.map(r=>r.supplier_id));const waiting=v.threads.filter(t=>!quoted.has(t.supplier_id));
  // the inbound screen is off for live sessions (coord 2026-12-13 19:30): no red flag there; recorded runs keep theirs
  const liveRun=SESSION&&SESSION.status&&SESSION.status!=='recorded';
  const flagged=new Set(liveRun?[]:(v.audit||[]).filter(a=>a.tool==='inbound_screen'&&a.policy!=='allow').map(a=>(a.args||{}).supplier_id));
- const tst=Object.fromEntries(v.threads.map(t=>[t.supplier_id,t.status]));
- const live1=ok.findIndex(r=>!/^stopped/.test(tst[r.supplier_id]||''));// a supplier the owner stopped is never shown as the pick
- const cards=[...ok.map((r,i)=>offer(r,i===live1,tst[r.supplier_id],flagged)),...rest.map(r=>offer(r,false,tst[r.supplier_id],flagged)),...waiting.map(t=>el('div',{class:'offer'+(t.supplier_id===SEL?' sel':''),role:'button',tabindex:'0',onclick:()=>{SEL=t.supplier_id;render(VIEW,OPENQS)}},el('div',{class:'top'},el('span',{class:'who'},SUPN(t.supplier_id)),el('span',{class:'badge wait'},'⏳ Waiting')),el('div',{class:'small muted'},'No quote yet · writes in '+((LANGN[SUPL(t.supplier_id)])||SUPL(t.supplier_id)||'?'))))];
- $('#strip').replaceChildren(...(cards.length?cards:[el('div',{class:'empty card',style:'grid-column:1/-1'},el('h3',{},'Enquiries are going out'),el('p',{},'Offers appear here, ranked, as suppliers reply.'))]));
+ const strip=(rows0,threads)=>{const rows=rows0.filter(r=>r.sku);const ok=rows.filter(r=>r.landed&&r.landed.complete).sort((a,b)=>a.landed.total-b.landed.total);const rest=rows.filter(r=>!(r.landed&&r.landed.complete));
+  const quoted=new Set(rows.map(r=>r.supplier_id));const waiting=threads.filter(t=>!quoted.has(t.supplier_id));
+  const tst=Object.fromEntries(threads.map(t=>[t.supplier_id,t.status]));
+  const live1=ok.findIndex(r=>!/^stopped/.test(tst[r.supplier_id]||''));// a supplier the owner stopped is never shown as the pick
+  return [...ok.map((r,i)=>offer(r,i===live1,tst[r.supplier_id],flagged)),...rest.map(r=>offer(r,false,tst[r.supplier_id],flagged)),...waiting.map(t=>el('div',{class:'offer'+(isSel(t)?' sel':''),role:'button',tabindex:'0',onclick:()=>{SEL=t.supplier_id;SELT=t.thread_id;render(VIEW,OPENQS)}},el('div',{class:'top'},el('span',{class:'who'},SUPN(t.supplier_id)),el('span',{class:'badge wait'},'⏳ Waiting')),el('div',{class:'small muted'},'No quote yet · writes in '+((LANGN[SUPL(t.supplier_id)])||SUPL(t.supplier_id)||'?'))))]};
+ const none=el('div',{class:'empty card',style:'grid-column:1/-1'},el('h3',{},'Enquiries are going out'),el('p',{},'Offers appear here, ranked, as suppliers reply.'));
+ if(v.basket){$('#strip').classList.add('groups');
+  $('#strip').replaceChildren(compareCard(v.compare),...(v.items||[]).map(it=>{const cs=it.error?[]:strip(v.table.filter(r=>r.item===it.sku),v.threads.filter(t=>t.item===it.sku));
+   return el('section',{class:'igroup','aria-label':it.name},el('div',{class:'ihead'},el('b',{},'Item '+it.n+' · '+it.name),el('span',{class:'small muted'},(it.qty??'')+' '+(it.unit||'')+(it.target!=null?' · target '+rup(it.target)+' a '+(it.unit||'unit'):''))),
+    el('div',{class:'strip'},...(cs.length?cs:[el('div',{class:'empty card',style:'grid-column:1/-1'},el('p',{},it.error?'Not started yet.':'Waiting for the first replies.'))])))}))}
+ else{$('#strip').classList.remove('groups');const cards=strip(v.table,v.threads);$('#strip').replaceChildren(...(cards.length?cards:[none]))}
  // conversation
- if(!SEL||!v.threads.some(t=>t.supplier_id===SEL)){const last=[...v.threads].sort((a,b)=>(b.messages.at(-1)?.ts||'').localeCompare(a.messages.at(-1)?.ts||''))[0];SEL=last?.supplier_id}
- const th=v.threads.find(t=>t.supplier_id===SEL);$('#threadtitle').textContent=th?'Conversation with '+SUPN(SEL):'Conversation';if(th)$('#ownertext').placeholder='Write to '+SUPN(SEL)+' in your own words (checked like any message)';if(th){const[tone,w]=tstate(th.status,th.supplier_id);$('#threadtitle').append(' ',el('span',{class:'badge '+tone,style:'vertical-align:middle'},w))}
+ if(!SEL||!v.threads.some(t=>t.supplier_id===SEL)||(v.basket&&!v.threads.some(t=>t.thread_id===SELT))){const last=[...v.threads].sort((a,b)=>(b.messages.at(-1)?.ts||'').localeCompare(a.messages.at(-1)?.ts||''))[0];SEL=last?.supplier_id;SELT=last?.thread_id}
+ const th=v.basket?v.threads.find(t=>t.thread_id===SELT):v.threads.find(t=>t.supplier_id===SEL);$('#threadtitle').textContent=th?'Conversation with '+SUPN(SEL)+(v.basket&&th.item?' about '+ITEM(th.item):''):'Conversation';if(th)$('#ownertext').placeholder='Write to '+SUPN(SEL)+' in your own words (checked like any message)';if(th){const[tone,w]=tstate(th.status,th.supplier_id,th.item);$('#threadtitle').append(' ',el('span',{class:'badge '+tone,style:'vertical-align:middle'},w))}
  const blocked=(v.blocked||[]).filter(b=>th&&(b.thread_id===th.thread_id));
  $('#chat').replaceChildren(...(th?[...th.messages.map(bubble),...blocked.map(b=>el('div',{class:'bubble blocked'},el('div',{},'✕ Draft stopped before sending'),el('div',{class:'small'},(b.claims||[]).map(c=>c.text).join('; ')))),...(th.decisions||[]).slice(-1).map(d=>el('div',{class:'sysline'},'Decision: '+d.action.replace(/_/g,' ')+' — '+d.reason)),
   ...ACTIONS.filter(a=>a.supplier_id===SEL||a.kind==='set_limit').map(a=>{const res=a.result_text==null?null:(a.result_ok===false?'✕ ':'✓ ')+a.result_text;
@@ -367,9 +388,9 @@ function render(v,openQs){OPENQS=openQs;
    return el('div',{class:'sysline'+(a.result_ok===false?' flag':'')},what+' · '+(res||'applying…'))})]:[el('div',{class:'empty'},'Pick a supplier above.')]));
  $('#stopthread').textContent=stoppedSel()?'Resume this supplier':'Stop this supplier';$('#stopthread').className='btn '+(stoppedSel()?'secondary':'danger');
  const box=$('#chat').parentElement;box.scrollTop=box.scrollHeight}
-function offer(r,best,status,flagged){const l=r.landed||{};let[tone,w]=tstate(status,r.supplier_id);if(!l.complete&&!['held','declined','asked'].includes(status)){tone='saffron';w='? Quote incomplete'}const ask=VIEW.story&&VIEW.story.asked[r.supplier_id];
- const pick=()=>{SEL=r.supplier_id;render(VIEW,OPENQS)};
- return el('div',{class:'offer'+(best?' best':'')+(r.supplier_id===SEL?' sel':''),role:'button',tabindex:'0','aria-label':'Conversation with '+SUPN(r.supplier_id),onclick:pick,onkeydown:(e)=>{if(e.key==='Enter')pick()}},
+function offer(r,best,status,flagged){const l=r.landed||{};let[tone,w]=tstate(status,r.supplier_id,r.item);if(!l.complete&&!['held','declined','asked'].includes(status)){tone='saffron';w='? Quote incomplete'}const ask=VIEW.story&&VIEW.story.asked[r.supplier_id];
+ const pick=()=>{SEL=r.supplier_id;SELT=r.thread_id;render(VIEW,OPENQS)};
+ return el('div',{class:'offer'+(best?' best':'')+(isSel(r)?' sel':''),role:'button',tabindex:'0','aria-label':'Conversation with '+SUPN(r.supplier_id),onclick:pick,onkeydown:(e)=>{if(e.key==='Enter')pick()}},
   best?el('span',{class:'rank badge green'},'✓ Lowest landed cost'):null,
   el('div',{class:'top'},el('span',{class:'who'},SUPN(r.supplier_id)),el('span',{class:'badge '+tone},w)),
   l.complete?money(l.total,l.unit):el('div',{class:'missing'},'? Needs '+((l.missing||['a matched item']).join(', ').replace(/_/g,' '))),
@@ -390,6 +411,20 @@ function bandEl(r){const b=r.band;if(!b)return null;const span=Math.max(1,b.hi-b
   b.rate_ex_gst!=null?el('div',{},'This quote '+rup(b.rate_ex_gst)+'/'+b.unit+': '+where):el('div',{},'This quote has no unit yet, so it is not placed'),
   b.rate_ex_gst!=null&&r.landed&&r.landed.complete?el('div',{class:'small muted'},'The '+rup(r.landed.total)+' above adds GST, freight and credit terms.'):null,
   an?el('div',{class:'badge saffron',style:'margin-top:4px',title:an.evidence||''},'? '+({unit_mismatch:'Unit looks wrong',digit_swap:'Digits may be misread',out_of_band:'Far from the usual price'}[an.kind]||an.kind)+(an.suggested_text?': '+an.suggested_text+'?':'')):null)}
+// agent FA22: the record behind a counter or an accept; every number from the decision event, the arithmetic line built in code
+const WHYRULE={target:'Offer at your target','opening below target':'Open a little below your target','halfway to walk-away':'Meet halfway to your walk-away','supplier memory shift':'What this supplier conceded before','open below their quote':'Open below their own quote'};
+function whyPanel(m){const w=m.why||{};const bo=w.best_other||{};
+ panel('Why this price?',el('h2',{style:'margin:var(--s2) 0'},(w.action==='counter'?'Counter':'Accept')+' to '+SUPN(m.supplier_id)),
+  kv([['Their offer, landed',w.their_landed!=null?rup(w.their_landed)+(w.their_rate!=null?' (rate '+rup(w.their_rate)+')':''):null],['Our offer, landed',w.our_landed!=null?rup(w.our_landed)+(w.our_rate!=null?' (rate '+rup(w.our_rate)+')':''):null],
+   ['Your target',w.target!=null?rup(w.target):null],['Your walk-away',w.walk_away!=null?rup(w.walk_away):null],['Round',w.round!=null?w.round+(w.of?' of '+w.of:''):null],
+   ['How the offer was set',w.rule?(WHYRULE[w.rule]||cap(String(w.rule))):null],['Best other offer',bo.supplier_id?SUPN(bo.supplier_id)+(bo.landed!=null?': '+rup(bo.landed)+' landed':'')+(bo.cited?' · cited in the message':''):null],['Supplier memory',w.past_concession||null]]),
+  w.arithmetic?el('section',{},el('h3',{},'The arithmetic (plain Python)'),el('pre',{},w.arithmetic)):null,
+  el('p',{class:'small muted'},'Prices are landed per unit: GST, freight and credit terms included. No language model sets or checks these numbers.'))}
+function compareCard(c){if(!c||!c.complete)return el('p',{class:'small muted',style:'margin:0 0 var(--s2)'},'The comparison with a single supplier shows once every item has a complete price.');
+ const by=Object.entries(c.by_item||{}).map(([sk,sid])=>ITEM(sk)+' from '+SUPN(sid)).join(', ');const one=c.single_supplier&&Object.values(c.by_item||{}).every(x=>x===c.single_supplier);
+ const head=one?'One supplier is cheapest for everything: '+SUPN(c.single_supplier)+', '+rup(c.split_total)+'.':'Cheapest by item: '+by+', '+rup(c.split_total)+'.';
+ const tail=one?'':c.single_supplier?(c.saving>0?' That is '+rup(c.saving)+' less than buying everything from '+SUPN(c.single_supplier)+' ('+rup(c.single_total)+').':''):' No single supplier priced every item.';
+ return el('div',{class:'banner info',style:'margin-bottom:var(--s3)'},'⇄ ',el('div',{},el('b',{},head),tail,el('div',{class:'small muted'},'Landed price per unit × quantity for each item, computed in code from the latest quotes.')))}
 function trail(r){document.querySelector('.trail')?.remove();const l=r.landed||{};
  const d=el('aside',{class:'trail',role:'dialog','aria-label':'Formula'},el('div',{style:'display:flex;justify-content:space-between;align-items:center'},el('div',{class:'eyebrow'},'How the landed cost is computed'),el('button',{class:'btn quiet',onclick:()=>d.remove()},'Close ✕')),
   el('h2',{style:'margin:var(--s2) 0'},SUPN(r.supplier_id)),el('div',{class:'small muted'},ITEM(r.sku)+' · '+r.sku),l.complete?money(l.total,l.unit,'hero'):el('div',{class:'missing'},'Not complete: '+(l.missing||[]).join(', ')),
@@ -437,11 +472,13 @@ function bubble(m){const us=m.direction==='out';const b=el('div',{class:'bubble 
   b.append(r)}
  const tf=(m.typed_fields||[])[0];
  const meta=el('div',{class:'meta'});
- if(us)meta.append(...[el('span',{},cap(m.purpose||'')+(m.lang?' · '+lang(m.lang):'')),el('span',{class:'badge '+(m.claim_check_ok?'green':'red')},m.claim_check_ok?'✓ Claims checked':'✕ Claims failed'),m.guard_verdict?sp('Guard · '+(m.guard_verdict==='pass'?'passed':m.guard_verdict),m,m.guard_model||''):null].filter(Boolean));
+ if(us)meta.append(...[el('span',{},cap(m.purpose||'')+(m.lang?' · '+lang(m.lang):'')),m.why?el('button',{class:'btn quiet',type:'button',style:'min-height:auto;padding:2px 6px',onclick:()=>whyPanel(m)},'Why this price?'):null,el('span',{class:'badge '+(m.claim_check_ok?'green':'red')},m.claim_check_ok?'✓ Claims checked':'✕ Claims failed'),m.guard_verdict?sp('Guard · '+(m.guard_verdict==='pass'?'passed':m.guard_verdict),m,m.guard_model||''):null].filter(Boolean));
  else{if(m.flagged)meta.append(el('span',{class:'badge red',title:'Caught by '+(m.flagged.by||'the inbound check')+': '+(m.flagged.hits||[]).join(', ').replace(/_/g,' ')},'⚑ Reads like an instruction to the agent · not obeyed'));else if(m.intent)meta.append(sp('Intent · '+m.intent,m,'GLiClass multilang ultra'));
   if(m.after_stop)meta.append(el('span',{class:'badge'},'Arrived after you stopped this supplier · not read'));if(tf&&tf.sku)meta.append(el('button',{class:'sie',type:'button',onclick:()=>inspect(m),title:'bge-m3 + bge-reranker-v2-m3 · score '+(tf.match_score!=null?Number(tf.match_score).toFixed(2):'?')+(tf.match_margin!=null?' · margin '+Number(tf.match_margin).toFixed(2):'')},'Matched · '+ITEM(tf.sku)+(tf.match_margin!=null?(tf.match_margin>=0.1?' · clear match':' · close call'):'')));else if(tf&&tf.raw_item)meta.append(el('span',{class:'badge saffron'},'? Not matched: “'+tf.raw_item+'” · the agent asks'));
   if(tf&&tf.rate!=null)meta.append(el('span',{class:'badge'},'Rate '+rup(tf.rate)+(tf.rate_unit?'/'+tf.rate_unit:'')));const fill=new Set((m.typed_fields||[]).flatMap(t=>(t.filled_by_rules||[]).map(x=>x.field))),miss=(m.dropped_fields||[]).filter(f=>!fill.has(f));if(miss.length)meta.append(el('span',{class:'badge saffron'},'? Not in the text: '+miss.join(', ').replace(/_/g,' ')));if(fill.size)meta.append(el('span',{class:'sie',title:'The model left these out; the SIE rules reader found them in the message text'},'Filled: '+[...fill].join(', ').replace(/_/g,' ')))}
  if(meta.childNodes.length)b.append(meta);return b}
+async function buyAgain(o){const r=await api('/api/console/buy_again',{po_id:o.order_id});if(!r.ok){toast('✕ '+(r.error||'Could not start'));return}
+ toast('Asking '+o.supplier+' and the others again'+((r.notes||[]).length?': '+r.notes[0]:''));RUN=r.run_id;LASTV='';show('neg');poll()}
 async function decide(po,d){await api('/api/decide',{run:RUN,ref:po.ref,kind:'po',decision:d});toast(d==='approve'?'Approved. The agent sends the acceptance.':'Rejected. Nothing is sent.');LASTV='';poll()}
 $('#playbtn').onclick=(e)=>{e.stopPropagation();document.querySelector('.pop')?.remove();if(!VIEW)return;const modes=(SESSION&&SESSION.request&&SESSION.request.suppliers)||{};
  const ids=VIEW.threads.map(t=>t.supplier_id).sort((a,b)=>(modes[b]==='human')-(modes[a]==='human'));
@@ -502,7 +539,9 @@ async function loadPur(){const p=await api('/api/console/purchases');if(p.ok===f
   kpi('Delivered on time',m.delivered?(m.on_time+' of '+m.delivered):'—',m.delivered?'orders with a delivery record':''),kpi('Bought in Molbhav',String(m.live_orders??0),m.live_orders?'approved here':'none yet: start a request'));
  const live=p.orders.filter(o=>o.source==='live');$('#livebox').replaceChildren(...(live.length?[el('h3',{style:'margin:var(--s5) 0 var(--s2)'},'Bought in Molbhav'),el('div',{class:'sgrid'},...live.map(o=>el('div',{class:'card'},
   el('div',{style:'display:flex;justify-content:space-between;gap:var(--s2)'},el('b',{},o.supplier),el('span',{class:'badge '+(o.status==='approved'?'green':'wait')},(o.status==='approved'?'✓ ':'• ')+(o.status||'').replace(/_/g,' '))),
-  money(o.total),el('div',{class:'small muted'},day(o.date)+' · '+o.lines.map(x=>x.replace(/[A-Z][A-Z0-9-]{4,}/g,(k)=>ITEM(k))).join(', ')),o.run_id&&!STATIC?el('a',{href:'#',class:'small',onclick:(e)=>{e.preventDefault();RUN=o.run_id;show('neg')}},'Open the negotiation →'):null)))]:[]));
+  money(o.total),el('div',{class:'small muted'},day(o.date)+' · '+o.lines.map(x=>x.replace(/[A-Z][A-Z0-9-]{4,}/g,(k)=>ITEM(k))).join(', ')),o.run_id&&!STATIC?el('div',{style:'display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);align-items:center;margin-top:var(--s2)'},el('a',{href:'#',class:'small',onclick:(e)=>{e.preventDefault();RUN=o.run_id;show('neg')}},'Open the negotiation →'),
+   o.document?el('a',{href:'/media?path='+encodeURIComponent(o.document),target:'_blank',class:'small'},'Purchase order ↗'):null,
+   o.status==='approved'?el('button',{class:'btn secondary',style:'min-height:auto;padding:4px 10px',onclick:()=>buyAgain(o)},'Buy again'):null):null)))]:[]));
  const hist=p.orders.filter(o=>o.source!=='live');
  $('#purtab').replaceChildren(el('tr',{},...['Date','Supplier','Items','Terms','Delivery'].map(h=>el('th',{},h)),el('th',{class:'r'},'Total')),...(hist.length?hist.map(o=>el('tr',{},el('td',{class:'num'},day(o.date)),el('td',{},o.supplier),el('td',{},o.lines.map(x=>x.replace(/[A-Z][A-Z0-9-]{4,}/g,(k)=>ITEM(k))).join(', ')),el('td',{class:'small'},cap(o.terms||'')),
   el('td',{},o.on_time?el('span',{class:'badge green'},'✓ On time'):el('span',{class:'badge saffron'},'! Late')),el('td',{class:'r'},rup(o.total)))):[el('tr',{},el('td',{colspan:'6',class:'empty'},'No orders on record yet.'))]));

@@ -30,7 +30,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "demo"))
 from record_all import Cdp
 
-SUFFIX = {"live": "0a01", "hold": "0b02", "erro": "0e03", "done": "0d04", "appr": "0a05"}
+SUFFIX = {"bask": "0b06", "live": "0a01", "hold": "0b02", "erro": "0e03", "done": "0d04", "appr": "0a05"}
 SIZES = [(1920, 1080), (1280, 720), (390, 844)]
 MAX_H = 3  # a full-page shot is cut at this many viewport heights
 
@@ -56,6 +56,20 @@ def _session(src: Path, live: Path, name: str, edit=None) -> str:
         edit(c)
     c.commit()
     c.close()
+    for child in sorted((dst / "items").glob(f"{run}-i*")):  # a basket: one session per item, named after the run
+        cnew = child.with_name(child.name.replace(run, new))
+        child.rename(cnew)
+        cc = sqlite3.connect(cnew / "run.db")
+        cc.create_function("repath", 1, lambda s: pat.sub(str(dst) + "/", s) if isinstance(s, str) else s)
+        for (t,) in cc.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%'").fetchall():
+            for _cid, col, typ, *_ in cc.execute(f"pragma table_info({t})").fetchall():
+                if typ.upper() in ("TEXT", ""):
+                    cc.execute(f"update {t} set {col} = replace(repath({col}), ?, ?) where {col} like ?",
+                               (run, new, f"%{run}%"))
+        cc.commit()
+        cc.close()
+        for p in cnew.glob("*.json"):
+            p.write_text(p.read_text().replace(run, new))
     for p in dst.glob("*.json"):
         p.write_text(p.read_text().replace(run, new))
     return new
@@ -63,9 +77,9 @@ def _session(src: Path, live: Path, name: str, edit=None) -> str:
 
 def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
     """(state, url path, js to run after load) for every screen and state we can stage without a live agent."""
-    r2 = next(sessions.glob("run2/live-*"))
+    newest = next(sessions.glob("run6/live-*"))  # agent's latest wording; run 3 is the only one with an owner question
+    r2 = r4 = newest
     r3 = next(sessions.glob("run3/live-*"))
-    r4 = next(sessions.glob("run4/live-*"))
     now = time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime())
 
     def running(c):
@@ -76,6 +90,8 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         c.execute("update owner_questions set answer=null, answered_ts=null")
 
     live_run = _session(r4, live, "live", running)
+    basket = next(iter(sessions.glob("basket/live-*")), None)
+    bask_run = _session(basket, live, "bask") if basket else None
     hold_run = _session(r3, live, "hold", owner_wait)
     err_run = _session(r3, live, "erro")
     done_run = _session(r4, live, "done")
@@ -95,6 +111,7 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         ("neg-done-withdrawn", neg + done_run, "show('neg')"),
         ("neg-done-stopped-thread", neg + done_run, "show('neg');" + pick.format("Jagdamba")),
         ("neg-approved", neg + appr_run, "show('neg')"),
+        *([("neg-basket", neg + bask_run, "show('neg')")] if bask_run else []),
         ("purchases", "/console?guide=0", "show('pur')"),
         ("settings", "/console?guide=0", "show('set')"),
         ("judge-pick", f"/judge?run={live_run}", ""),
