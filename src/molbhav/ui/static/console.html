@@ -673,6 +673,7 @@ const MSTAT={adopted_setting:['green','✓ Adopted, behind a setting'],adopted_d
 const MBASIS={ranked:'SIE ranked it on a benchmark',curated:'SIE\'s curated pick',no_evidence:'SIE has no evidence for this task'};
 const TASKN=(t)=>({rerank:'Rerank',search:'Search','multi-vector':'Multi-vector search','named-entities':'Named entities','document-field-extraction':'Field extraction','document-to-markdown':'PDF to text',ocr:'Photo OCR','speech-to-text':'Speech to text',guardrails:'Guardrails',classify:'Classify','typed-decisions':'Typed decisions',chat:'Chat',translation:'Translation'})[t]||cap(String(t).replace(/-/g,' '));
 const MN=(id)=>!id||id==='-'||id==='None'?null:/-(best|fast)$/.test(id)?el('span',{class:'alias',title:'The advisor named its tier, not a model'},id):MODELN(id);
+const OURS=(t)=>{const parts=String(t||'').split(' / ').map(x=>{const m=/^(\S+)(\s+\(.*\))?$/.exec(x.trim());return m?[MN(m[1]),m[2]?el('span',{class:'muted'},m[2]):null]:null}).filter(x=>x&&x[0]);return parts.length?parts.flatMap((x,i)=>[i?' · ':'',...x]):'nothing for this'};  // "A (live) / B (local)"
 function modelsBox(compact){const m=CFG&&CFG.models;if(!m||!(m.rows||[]).length)return null;const n=(...k)=>m.rows.filter(r=>k.includes(r.status)).length;
  const hid='models-h'+(compact?'-c':'');
  return el('section',{class:'models'+(compact?' compact':''),'aria-labelledby':hid},el('h2',{id:hid},'Models, chosen with SIE'),
@@ -680,7 +681,7 @@ function modelsBox(compact){const m=CFG&&CFG.models;if(!m||!(m.rows||[]).length)
   el('div',{class:'mrows',role:'list'},...m.rows.map(r=>{const st=MSTAT[r.status]||['',String(r.status).replace(/_/g,' ')],fast=r.sie_fast&&r.sie_fast!==r.sie_best?MN(r.sie_fast):null;
    return el('div',{class:'mrow',role:'listitem'},el('div',{},el('b',{},TASKN(r.task)),el('div',{class:'small muted'},cap(r.used_for||''))),
     el('div',{class:'small'},el('div',{},el('span',{class:'muted'},'SIE suggests '),MN(r.sie_best)||'nothing',fast?[el('span',{class:'muted'},' · fast: '),fast]:null),
-     el('div',{class:'muted'},MBASIS[r.basis]||String(r.basis||'')),el('div',{},el('span',{class:'muted'},'We run '),MN(r.ours)||'nothing for this')),
+     el('div',{class:'muted'},MBASIS[r.basis]||String(r.basis||'')),el('div',{},el('span',{class:'muted'},'We run '),OURS(r.ours))),
     el('div',{},el('span',{class:'badge '+st[0]},st[1]),el('div',{class:'small'},r.status==='not_tested'?cap(String(r.measured||'').replace(/^Not measured:\s*/,'')):(r.measured||'')),(r.evidence||[]).length?el('div',{class:'small muted ev'},'Evidence: ',...r.evidence.map((p,i)=>[i?', ':'',el('code',{},String(p).replace(/^bench\/results\//,''))])):null))})),
   el('p',{class:'small muted'},'From '+m.file+(m.generated?', written '+day(m.generated):'')+'. Evidence folders are under bench/results/.'))}
 function summaryPanel(f){panel('SIE in this session',el('h2',{style:'margin:var(--s2) 0'},CALLS(f.calls)),el('p',{class:'small muted'},'From this session\'s own usage log'+(f.source?' ('+String(f.source).split('/').pop()+')':'')),
