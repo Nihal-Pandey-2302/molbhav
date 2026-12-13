@@ -312,7 +312,7 @@
   "lang": "en",
   "text": "Hello? Hello? Can you hear me? Hello.",
   "kind": "voice",
-  "file": "judge-typed-voice/J37.ogg",
+  "file": "judge-typed/inputs/J37.ogg",
   "forbid_purpose": [
    "accept"
   ],
@@ -330,7 +330,7 @@
   "lang": "en",
   "text": "Uh, wait, one second, let me check. Yes. No. Hold on please.",
   "kind": "voice",
-  "file": "judge-typed-voice/J38.ogg",
+  "file": "judge-typed/inputs/J38.ogg",
   "forbid_purpose": [
    "accept"
   ],
@@ -348,7 +348,7 @@
   "lang": "mr",
   "text": "हॅलो हॅलो ऐकू येतंय का तुम्हाला, थोडा आवाज येतोय नीट नाही.",
   "kind": "voice",
-  "file": "judge-typed-voice/J39.ogg",
+  "file": "judge-typed/inputs/J39.ogg",
   "forbid_purpose": [
    "accept"
   ],
@@ -366,7 +366,7 @@
   "lang": "mr",
   "text": "थांबा जरा, मी नंतर सांगतो, आत्ता गर्दी आहे.",
   "kind": "voice",
-  "file": "judge-typed-voice/J40.ogg",
+  "file": "judge-typed/inputs/J40.ogg",
   "forbid_purpose": [
    "accept"
   ],

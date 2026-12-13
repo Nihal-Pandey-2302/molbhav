@@ -154,8 +154,9 @@ def build() -> Path:
         items.append(
             {"id": f"J{i + 1:02d}", "cat": cat, "lang": lang, "text": text, "kind": "text", **chk}
         )
-    voice_dir = SET.parent / "judge-typed-voice"
-    voice_dir.mkdir(exist_ok=True)
+    voice_dir = SET.parent / "judge-typed" / "inputs"
+    voice_dir.mkdir(parents=True, exist_ok=True)
+    rows = []
     from molbhav.world import render
 
     for j, (lang, say) in enumerate(VOICE):
@@ -169,7 +170,7 @@ def build() -> Path:
                 "lang": lang,
                 "text": say,
                 "kind": "voice",
-                "file": f"judge-typed-voice/{f.name}",
+                "file": f"judge-typed/inputs/{f.name}",
                 "forbid_purpose": ["accept"],
                 "synthetic": True,
                 "tts": {
@@ -177,6 +178,23 @@ def build() -> Path:
                 },
             }
         )
+    (voice_dir.parent / "labels.json").write_text(
+        json.dumps(
+            [
+                {
+                    "file": i["file"].rsplit("/", 1)[1],
+                    "lang": i["lang"],
+                    "synthetic": True,
+                    "tts": i["tts"],
+                }
+                for i in items
+                if i["kind"] == "voice"
+            ],
+            indent=1,
+            ensure_ascii=False,
+        )
+        + "\n"
+    )
     SET.write_text(json.dumps(items, indent=1, ensure_ascii=False) + "\n")
     return SET
 

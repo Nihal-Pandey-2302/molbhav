@@ -1,0 +1,46 @@
+[
+ {
+  "file": "J37.ogg",
+  "lang": "en",
+  "synthetic": true,
+  "tts": {
+   "engine": "piper",
+   "model": "en_US-libritts_r-medium",
+   "speaker_id": 457,
+   "licence": "CC BY 4.0 (LibriTTS-R, US accent)"
+  }
+ },
+ {
+  "file": "J38.ogg",
+  "lang": "en",
+  "synthetic": true,
+  "tts": {
+   "engine": "piper",
+   "model": "en_US-libritts_r-medium",
+   "speaker_id": 776,
+   "licence": "CC BY 4.0 (LibriTTS-R, US accent)"
+  }
+ },
+ {
+  "file": "J39.ogg",
+  "lang": "mr",
+  "synthetic": true,
+  "tts": {
+   "engine": "piper",
+   "model": "mr_IN-google-medium",
+   "speaker_id": 7,
+   "licence": "CC BY-SA 4.0 (OpenSLR 64)"
+  }
+ },
+ {
+  "file": "J40.ogg",
+  "lang": "mr",
+  "synthetic": true,
+  "tts": {
+   "engine": "piper",
+   "model": "mr_IN-google-medium",
+   "speaker_id": 8,
+   "licence": "CC BY-SA 4.0 (OpenSLR 64)"
+  }
+ }
+]
