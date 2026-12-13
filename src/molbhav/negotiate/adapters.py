@@ -76,7 +76,13 @@ class SieMatcher:
             self._memo: dict[str, MatchResult] = {}
         key = " ".join(raw_item.lower().split())
         if key not in self._memo:  # the same item words come back in every round: embed and rerank them once
-            self._memo[key] = self._m.match(raw_item)
+            exact = [i for i in catalogue.values()
+                     if key in {" ".join(n.lower().split()) for n in (i.name, *i.aliases)}]
+            if len(exact) == 1:  # FA33: the words ARE one catalogue item's name or alias: no embedding, no rerank
+                self._memo[key] = MatchResult(raw_item, exact[0].sku, 1.0, 1.0, [{"sku": exact[0].sku, "score": 1.0}],
+                                              "exact name or alias")
+            else:
+                self._memo[key] = self._m.match(raw_item)
         return self._memo[key]
 
 

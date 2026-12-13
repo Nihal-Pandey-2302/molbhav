@@ -260,12 +260,15 @@ class LiveSession:
         lines = self._match(lines, m)  # matching overlaps intent and the screen, still running
         if futs is not None:
             try:
-                m, screen = futs[0].result(), futs[1].result()
+                with timing.timed("join_intent"):  # what is left of the intent call after extract and match
+                    m, screen = futs[0].result(), futs[1].result()
             except Exception as exc:  # noqa: BLE001
                 with self.lock:
                     self.audit("intake_failed", {"msg_id": m.msg_id, "kind": m.kind},
                                f"{type(exc).__name__}: {exc}"[:300], "deny", "asking the supplier")
+        t_lock = time.perf_counter()
         with self.lock:
+            timing.mark("lock_wait", t_lock, time.perf_counter())
             self.status(phase="deciding")
             self.store.add_inbound(m)
             self.store.emit("message_in", m.thread_id, m.supplier_id, m.msg_id,
@@ -353,11 +356,12 @@ class LiveSession:
             self._rate_question(d, m)
             self._hold_question(d, m, outs)
             self._walked(d, m)
+            sp = timing.spans()
             tm = timing.end_turn()
             self.turn_timings.append(tm)
             took = time.perf_counter() - t_turn
             self.store.emit("timings", d.thread_id, m.supplier_id, m.msg_id,
-                            {**tm, "kind": m.kind, "turn_s": round(took, 3)})
+                            {**tm, "kind": m.kind, "turn_s": round(took, 3), "spans": sp})
             self.audit("timings", {"thread": d.thread_id, "msg_id": m.msg_id, "kind": m.kind, **tm},
                        f"turn {took:.2f}s")
             if self.settings["turn_s"] and took > self.settings["turn_s"]:
@@ -533,6 +537,10 @@ class LiveSession:
                 if str(ans).lower().startswith("switch"):
                     self._switch_to(info)
                 continue
+            if info.get("kind") == "switch_walked":
+                if str(ans).lower().startswith("switch"):
+                    self._switch_to_walked(info)
+                continue
             if info.get("kind") == "walk_last_price":
                 if str(ans).lower().startswith("accept"):
                     self._accept_last_price(tid)
@@ -604,6 +612,8 @@ class LiveSession:
             if not lc.complete or lc.total > lim.walk_away + 1e-9:
                 return
             self.told.add(("last", tid))
+            if self._walked_vs_open_order(th, name, lc):  # an order for this need is already waiting: never a second one
+                return
             facts = {"supplier_id": th.supplier_id, "supplier": name, "thread_id": tid,
                      "landed_per_unit": round(lc.total, 2), "unit": lc.unit, "walk_away": lim.walk_away,
                      "target": lim.target, "quote_line_id": th.quote.quote_line_id, "trail": lc.trail,
@@ -617,7 +627,61 @@ class LiveSession:
             self.store.emit("owner_question", tid, th.supplier_id, str(qid),
                             {"id": qid, "text": text, "kind": "walk_last_price", "facts": facts})
 
-    def _accept_last_price(self, tid: str) -> None:
+    def _walked_vs_open_order(self, th, name: str, lc) -> bool:
+        """The need (this item, this quantity) already has an order waiting for the owner: a walked supplier's last
+        price is no second order. Cheaper landed: the owner is asked to keep the order or switch (withdrawing it).
+        Not cheaper: nothing is asked, the owner is told. True when an order is open (handled either way)."""
+        open_ = self.po_open
+        if not open_ or open_["po"].status != "awaiting_approval" or open_["po"].supplier_id == th.supplier_id:
+            return False
+        po = open_["po"]
+        cur = (po.lines[0] or {}).get("landed_per_unit") if po.lines else None
+        names = self.plan.world.suppliers
+        if cur is None or lc.total >= cur - 0.01:
+            self.store.emit("notice", th.thread_id, th.supplier_id, "walked_not_cheaper", {
+                "code": "walked_not_cheaper", "detail": "",
+                "text": f"{name}'s last price, ₹{round(lc.total):,} per {lc.unit} landed, is not cheaper than the order "
+                        f"already waiting with {names[po.supplier_id].name} (₹{round(cur or 0):,}): not offered."})
+            return True
+        facts = {"current": {"supplier_id": po.supplier_id, "supplier": names[po.supplier_id].name, "po_id": po.po_id,
+                             "landed_per_unit": cur, "total": po.total,
+                             "lower_bound": any((ln or {}).get("lower_bound") for ln in po.lines)},
+                 "cheaper": {"supplier_id": th.supplier_id, "supplier": name, "landed_per_unit": round(lc.total, 2),
+                             "unit": lc.unit, "quote_line_id": th.quote.quote_line_id, "trail": lc.trail,
+                             "lower_bound": False, "walked": True},
+                 "saving_per_unit": round(cur - lc.total, 2),
+                 "choices": [{"id": "keep", "label": f"Keep the order with {names[po.supplier_id].name}"},
+                             {"id": "switch", "label": f"Switch to {name}'s last price"}]}
+        text = (f"{name} walked away, but their last price, ₹{round(lc.total):,} per {lc.unit} landed, is cheaper than "
+                f"the order waiting (₹{round(cur):,}). Keep the current order or switch?")
+        qid = self.store.ask_owner("switch_offer", text, {"facts": facts})
+        self.hold_questions[qid] = {"kind": "switch_walked", "sid": th.supplier_id, "thread": th.thread_id,
+                                    "po": po.po_id}
+        self.store.emit("owner_question", th.thread_id, th.supplier_id, str(qid),
+                        {"id": qid, "text": text, "kind": "switch_offer", "facts": facts})
+        return True
+
+    def _switch_to_walked(self, info: dict) -> None:
+        """Switch chosen: the waiting order is withdrawn and the walked supplier's last price becomes the order."""
+        with self.lock:
+            open_ = self.po_open
+            if not open_ or open_["po"].po_id != info["po"] or open_["po"].status != "awaiting_approval":
+                return
+            po = open_["po"]
+            po.status = "rejected"
+            self.po_open = None
+            self.state.po_supplier = None
+            self.state.pos = [{**p, "status": "withdrawn"} if p.get("po_id") == po.po_id else p
+                              for p in (self.state.pos or [])]
+            self.store.emit("decision", "", po.supplier_id, po.po_id,
+                            {"action": "po_withdrawn", "reason": "the owner switched to a walked supplier's last price"})
+            old = self.state.threads.get(f"{self.run_id}-{po.supplier_id}")
+            if old is not None:
+                old.status = "standby"
+                self.pending.pop(old.thread_id, None)
+        self._accept_last_price(info["thread"], checked=True)
+
+    def _accept_last_price(self, tid: str, checked: bool = False) -> None:
         from molbhav.negotiate.engine import _accept
 
         with self.lock:
@@ -628,6 +692,8 @@ class LiveSession:
 
             th.landed = landed_cost(th.quote, self.plan.world.buyer,
                                     self.plan.world.catalogue[self.state.requirement.sku], self.state.today)
+            if not checked and self._walked_vs_open_order(th, self.plan.world.suppliers[th.supplier_id].name, th.landed):
+                return  # an order was raised while the question waited: asked again as keep/switch, never a second buy
             th.status = "quoted"
             self.state, d, outs = _accept(self.state, th, self.svc, "owner accepted their last price after a walk")
             self.store.add_decision(d)
@@ -988,7 +1054,7 @@ class LiveSession:
             if self.plan is None and not self._resolve_request():
                 return self.status_final or "error"
             if self.plan is None:
-                self.plan = planmod.build(self.request, self.settings, self.run_id)
+                self.plan = planmod.build(self.request, self.settings, self.run_id, self.dir)
             self._prepare()
             return self._loop()
         except Exception as exc:  # noqa: BLE001
@@ -1098,7 +1164,7 @@ class LiveSession:
         st = self.store
         try:
             if self.plan is None:
-                self.plan = planmod.build(self.request, self.settings, self.run_id)
+                self.plan = planmod.build(self.request, self.settings, self.run_id, self.dir)
             n = self._restore()
             self.status("running", "resumed")
             st.emit("resumed", "", "", "", {"open": n, "po_open": bool(self.po_open),

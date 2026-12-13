@@ -252,7 +252,7 @@ def _finish(state: State, world, req, res: RunResult, approve, store: Store, pen
         lines=[{"sku": req.sku, "qty": req.qty, "unit": req.unit, "rate": lc.base, "supplier_rate": th.quote.rate,
                 "rate_unit": th.quote.rate_unit, "landed_per_unit": lc.total,
                 "landed_total": round(lc.total * qty_iu, 2), "trail": lc.trail,
-                "complete": lc.complete, "lower_bound": th.lower_bound,
+                "complete": lc.complete, "lower_bound": th.lower_bound, "basis_not_firm": not th.basis_firm,
                 "claimed_landed_per_unit": claimed,
                 "quote": asdict(th.quote)}],
         total=round(lc.total * qty_iu, 2), advance_pct=th.quote.advance_pct or 0.0,

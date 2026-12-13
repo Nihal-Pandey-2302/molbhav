@@ -786,3 +786,65 @@ def test_the_session_does_not_finalise_over_an_unanswered_owner_question(tmp_pat
         t.status = "walked"
     s2._loop()
     assert done  # with nothing open it settles at once
+
+
+def _open_other_order(tmp_path, rid, other_rate, walked_rate):
+    """S01 walked with its last price; S04's order for the same need waits for the owner."""
+    from molbhav.contracts import QuoteLine
+    from molbhav.ledger import landed_cost
+    from molbhav.negotiate.engine import _accept
+
+    s, th, d, m = _walk_setup(tmp_path, rid, walked_rate)  # th is the first supplier (walked)
+    s.settings["approve"] = "ask"
+    other = next(t for t in s.state.threads.values() if t is not th)
+    sku = s.state.requirement.sku
+    with s.lock:
+        s.pending.clear()
+        other.quote = QuoteLine("q2", other.supplier_id, "tmt", sku=sku, qty=2, qty_unit="tonne", rate=other_rate,
+                                rate_unit="tonne", gst_included=False, freight="included")
+        other.landed = landed_cost(other.quote, s.plan.world.buyer, s.plan.world.catalogue[sku], s.state.today)
+        other.status = "quoted"
+        s.state, _d, outs = _accept(s.state, other, s.svc, "test")
+        s.deliver(outs)
+        assert s._maybe_raise(force=True) and s.po_open["po"].supplier_id == other.supplier_id
+    th.status = "walked"
+    return s, th, other, d, m
+
+
+def test_a_walked_suppliers_cheaper_last_price_is_a_switch_never_a_second_order(tmp_path):
+    s, th, _other, d, m = _open_other_order(tmp_path, "d1", 52000.0, 48000.0)
+    s._walked(d, m)
+    q = [e for e in s.store.events_since(0) if e["kind"] == "owner_question"]
+    assert len(q) == 1 and q[0]["body"]["kind"] == "switch_offer" and q[0]["body"]["facts"]["cheaper"]["walked"]
+    assert not [e for e in q if e["body"]["kind"] == "walk_last_price"]
+    qid = next(iter(s.hold_questions))
+    assert s.hold_questions[qid]["kind"] == "switch_walked"
+    po_before = s.po_open["po"]
+    s._switch_to_walked(s.hold_questions[qid])  # the owner chose "switch"
+    assert po_before.status == "rejected"  # the first order is withdrawn
+    assert s.po_open and s.po_open["po"].supplier_id == th.supplier_id  # exactly one order, the walked supplier's
+    assert s.po_open["po"].po_id != po_before.po_id
+
+
+def test_a_walked_suppliers_dearer_last_price_is_not_offered_the_owner_is_told(tmp_path):
+    s, _th, other, d, m = _open_other_order(tmp_path, "d2", 48000.0, 52000.0)
+    s._walked(d, m)
+    ev = s.store.events_since(0)
+    assert not [e for e in ev if e["kind"] == "owner_question"]
+    assert [e for e in ev if e["body"].get("code") == "walked_not_cheaper"]
+    assert s.po_open["po"].supplier_id == other.supplier_id
+
+
+def test_an_accept_answered_after_another_order_was_raised_becomes_keep_or_switch(tmp_path):
+    from molbhav.negotiate.engine import _accept  # noqa: F401
+
+    s, th, d, m = _walk_setup(tmp_path, "d3", 48000.0)
+    th.status = "walked"
+    s.pending.pop(th.thread_id, None)
+    s._walked(d, m)  # no order yet: the plain walk_last_price question
+    assert any(e["body"].get("kind") == "walk_last_price" for e in s.store.events_since(0) if e["kind"] == "owner_question")
+    s2, th2, other2, _d2, _m2 = _open_other_order(tmp_path, "d4", 52000.0, 48000.0)
+    s2.told.add(("last", th2.thread_id))
+    s2._accept_last_price(th2.thread_id)  # "accept" arrives while S04's order waits
+    kinds = [e["body"]["kind"] for e in s2.store.events_since(0) if e["kind"] == "owner_question"]
+    assert kinds == ["switch_offer"] and s2.po_open["po"].supplier_id == other2.supplier_id

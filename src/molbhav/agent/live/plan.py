@@ -75,7 +75,7 @@ def need_clarification(request: dict) -> str | None:
     return None
 
 
-def build(request: dict, settings: dict, run_id: str) -> Plan:
+def build(request: dict, settings: dict, run_id: str, run_dir=None) -> Plan:
     from molbhav.contracts import Limits
     from molbhav.world.loaders import load_buyer, load_catalogue, load_history, load_suppliers
 
@@ -168,7 +168,7 @@ def build(request: dict, settings: dict, run_id: str) -> Plan:
         r = live_sims(sku, modes={s: ("human" if m == "human" else settings.get("sim", "haiku"))
                                   for s, m in modes.items()}, backend=settings.get("sim", "haiku"),
                       mix=float(settings.get("sim_mix", 0.25)), run_id=run_id, supplier_ids=list(modes),
-                      cast=settings.get("cast"))
+                      cast=settings.get("cast"), persist_dir=run_dir)  # FA28: a simulator keeps its thread across a restart
         plan.sims.update(r["sims"])
     plan.sims.update({s: Human() for s, m in modes.items() if m == "human"})
     return plan

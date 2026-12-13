@@ -14,11 +14,15 @@ from statistics import median
 PHASES = ("wait_supplier", "read", "intent", "extract", "match", "decide", "draft", "claim_check",
           "guard")
 _turn: ContextVar[dict | None] = ContextVar("molbhav_turn", default=None)
+_spans: ContextVar[list | None] = ContextVar("molbhav_spans", default=None)  # FA33: (phase, start, end) in turn seconds
+_t0: ContextVar[float] = ContextVar("molbhav_t0", default=0.0)
 
 
 def begin_turn() -> dict:
     d: dict = defaultdict(float)
     _turn.set(d)
+    _spans.set([])
+    _t0.set(time.perf_counter())
     return d
 
 
@@ -28,15 +32,31 @@ def end_turn() -> dict[str, float]:
     return {k: round(v, 3) for k, v in (d or {}).items()}
 
 
+def spans() -> list:
+    """The turn's spans so far, [(phase, start_s, end_s)] from the turn's first instant; read before end_turn."""
+    return [(p, round(a, 3), round(b, 3)) for p, a, b in (_spans.get() or [])]
+
+
+def mark(phase: str, t_start: float, t_end: float) -> None:
+    """A span measured by the caller (perf_counter values), e.g. a wait inside a lock."""
+    sp = _spans.get()
+    if sp is not None:
+        sp.append((phase, t_start - _t0.get(), t_end - _t0.get()))
+
+
 @contextmanager
 def timed(phase: str) -> Iterator[None]:
     d = _turn.get()
+    sp = _spans.get()
     t = time.perf_counter()
     try:
         yield
     finally:
+        t1 = time.perf_counter()
         if d is not None:
-            d[phase] += time.perf_counter() - t
+            d[phase] += t1 - t
+        if sp is not None:
+            sp.append((phase, t - _t0.get(), t1 - _t0.get()))
 
 
 @contextmanager

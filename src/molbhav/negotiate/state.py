@@ -49,6 +49,9 @@ class Thread:
     rate_unconfirmed: bool = False  # the rate is grounded only by an OCR confusable reading
     unread_price: bool = False  # their latest voice/photo reply carried a price we could not read
     lower_bound: bool = False  # landed excludes "freight at actual" (amount never given)
+    basis_firm: bool = True  # FA34: False when their GST/freight basis changed between messages and was not settled
+    basis_from_doc: bool = False  # FA34: their GST/freight basis was stated in a document, photo or voice note
+    accepted_ours: bool = False  # FA34: they said yes to OUR standing number (no other price named)
     why: dict | None = None  # FA22: the decision record of the latest counter/accept (inputs, rule, arithmetic)
     cands: list = field(default_factory=list)  # the matcher's closest catalogue skus for an unmatched line
     band: dict | None = None  # the fair-price check on their quote: {kind, numbers, text, evidence, band}

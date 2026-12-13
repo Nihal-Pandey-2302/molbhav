@@ -323,7 +323,12 @@ def _step(state: State, event: Event, svc: Services):
             and accepts_offer(text_in, th.offer.rate)):
         m.intent = "accept"  # "aapka offer 427 per bag ... sweekar hai": the words and our own number
     # supplier accepted our standing offer: price it as our offer
-    if m.intent == "accept" and th.offer and th.quote:
+    named = _pick_line(event.lines, req.sku)
+    names_other = (named is not None and named.rate is not None and not (
+        named.rate_unit in (None, th.offer.rate_unit if th.offer else None)
+        and abs(named.rate - (th.offer.rate if th.offer else 0)) <= 0.5))
+    if m.intent == "accept" and th.offer and th.quote and not names_other:
+        th.accepted_ours = True  # FA34: only an acceptance that names no other price is a yes to OUR number
         q = replace(th.quote, rate=th.offer.rate, rate_unit=th.offer.rate_unit)
         th.quote = q
         th.landed = landed_cost(q, w.buyer, item, state.today,
@@ -383,6 +388,17 @@ def _step(state: State, event: Event, svc: Services):
             line.qty, line.qty_unit = None, None
             notes.append("qty_differs_from_enquiry")
     line = _merge(th.quote, line)
+    clash = line.spans.pop("_basis_conflict", None)
+    if m.kind != "text" and (line.gst_included is not None or line.freight is not None):
+        th.basis_from_doc = True  # a document (PDF, photo, voice note) stated the basis
+    if clash and not (th.basis_from_doc and m.kind == "text"):
+        clash = None  # only a chat reply that contradicts a document needs settling
+    if clash:
+        if not th.asked.get("basis_confirm"):  # re-ask once, in the supplier's language, before anything is priced on it
+            th.asked["basis_confirm"] = 1
+            return _ask(state, th, svc, [_Q[c] for c in clash], ["basis_conflict"], [line.quote_line_id], tuple(clash))
+        th.basis_firm = False  # asked once already: their latest word stands, flagged "not firm" to the owner
+        notes.append("basis_not_firm")
     notes += _carry_over(line, m, th, w, item, limits,
                          infer_unit="unit_band_mismatch" not in notes)
     if line.qty is None and line.sku == req.sku:  # they are answering our enquiry for this qty
@@ -594,6 +610,10 @@ def _merge(prev: QuoteLine | None, new: QuoteLine) -> QuoteLine:
         if v is not None and k not in {"quote_line_id", "spans"}:
             setattr(merged, k, v)
     merged.quote_line_id = new.quote_line_id
+    clash = [k for k in ("gst_included", "freight") if getattr(prev, k) is not None
+             and getattr(new, k) is not None and getattr(prev, k) != getattr(new, k)]
+    if clash:
+        merged.spans["_basis_conflict"] = clash  # FA34: the basis changed between messages
     for amount, key in (("freight_amount", "_freight_per"), ("loading_amount", "_loading_per")):
         if getattr(new, amount) is not None:  # the basis travels with the amount
             if key in new.spans:
@@ -910,7 +930,7 @@ def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
     th.offer = Offer(rate, unit, offer_landed, th.counters)
     from molbhav.negotiate import human
 
-    basis = human.basis_text(th.quote, th.lang)  # our figure is on their terms: say so, so the two are comparable
+    basis = human.basis_text(th.quote, th.lang) if th.basis_firm else ""  # never basis words that are not settled
     req = state.requirement
     qt = human.qty_text(req.qty, req.unit, th.lang)
     dt = human.date_text(req.need_by, th.lang) if req.need_by else None
@@ -1115,6 +1135,9 @@ def _accept(state, th, svc, why):
              "offer_record": f"limit:{item.sku}"}
     out = [_out(state, th, "accept", facts, svc)]
     rules = ["freight_at_actual_excluded"] if th.lower_bound else []
+    if not th.basis_firm:
+        rules.append("basis_not_firm")
+        why += " (the GST/freight basis changed between their messages and is not settled: provisional)"
     if th.lower_bound:
         why += " (freight at actual is NOT included: the owner must confirm it)"
     d = Decision(th.thread_id, "accept_pending_approval", why, rules, [th.quote.quote_line_id])
