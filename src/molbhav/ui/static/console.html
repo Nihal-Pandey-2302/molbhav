@@ -529,6 +529,7 @@ function judgeQR(){const url=location.origin+'/judge?run='+encodeURIComponent(RU
  panel('Judges play the suppliers',el('h2',{style:'margin:var(--s2) 0'},'Scan to play a supplier'),
   el('img',{src:'/api/qr?text='+encodeURIComponent(url),alt:'QR code for '+url,width:'260',height:'260',style:'display:block;margin:var(--s3) auto;border-radius:8px;border:1px solid var(--line)'}),
   el('p',{class:'small',style:'word-break:break-all;text-align:center'},el('code',{},url)),
+  el('p',{style:'text-align:center'},el('a',{href:'/try?run='+encodeURIComponent(RUN),target:'_blank'},'Show the 60-second card for the call ↗')),
   el('p',{class:'small muted'},'Each judge picks a supplier that is still free, reads that supplier\'s card (first quote, secret floor, habits) and chats with the agent from the phone. Up to five at once.'),
   loop?el('div',{class:'banner needs',style:'margin-top:var(--s3)'},el('span',{},'? A phone cannot open 127.0.0.1. Start the console with ',el('code',{},'molbhav ui serve --host 0.0.0.0'),' on the same Wi-Fi and open it by this laptop\'s network address; the code then points there.')):null)}
 let SIEF=null;

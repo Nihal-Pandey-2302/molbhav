@@ -620,3 +620,9 @@ def test_basket_items_carry_names_and_owner_limits(tmp_path, monkeypatch):
     assert [r["sku"] for r in rows] == [a, b] and rows[0]["name"] == cat[0]["name"]
     assert rows[0]["target"] == lim[a]["target"] and rows[1]["walk_away"] == lim[b]["walk_away"]
     assert rows[1]["qty"] is None  # a missing quantity stays missing; the form asks for it
+
+
+def test_try_card_page_served_with_qr_to_the_judge_page(srv):
+    page = urllib.request.urlopen(srv + "/try?run=r1").read().decode()
+    assert "Scan to play a supplier" in page and "/api/qr?text=" in page and "'/judge'" in page
+    assert "/static/molbhav.css" in page  # one design system

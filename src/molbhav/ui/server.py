@@ -16,6 +16,7 @@ STATIC = Path(__file__).parent / "static" / "index.html"
 CONSOLE = Path(__file__).parent / "static" / "console.html"
 SUPPLIER = Path(__file__).parent / "static" / "supplier.html"
 JUDGE = Path(__file__).parent / "static" / "judge.html"
+TRY = Path(__file__).parent / "static" / "try.html"  # FH21: the judges' 60-second card
 
 
 def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: Path,
@@ -77,6 +78,11 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 self.send_header("content-type", "text/html; charset=utf-8")
                 self.end_headers()
                 self.wfile.write(JUDGE.read_bytes())
+            elif u.path == "/try":
+                self.send_response(200)
+                self.send_header("content-type", "text/html; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(TRY.read_bytes())
             elif u.path == "/api/judge/personas":
                 self._json(console.judge_personas(run or None))
             elif u.path == "/api/qr":
@@ -98,7 +104,7 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
             u = urlparse(self.path)
             q = parse_qs(u.query)
             if u.path.startswith(("/api/console", "/api/supplier", "/api/judge", "/api/qr")) or u.path in (
-                    "/console", "/supplier", "/judge", "/static/molbhav.css"):
+                    "/console", "/supplier", "/judge", "/try", "/static/molbhav.css"):
                 if not self._console_get(u, q):
                     self.send_error(404)
                 return

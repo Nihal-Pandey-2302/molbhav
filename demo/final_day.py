@@ -121,6 +121,7 @@ def main(argv: list[str] | None = None) -> int:
     say("GO", f"console      {base}/console")
     phone = f"http://{lan_ip()}:{a.port}" if a.lan else base
     say("GO", f"judge page   {phone}/judge?run=<run id>   (the console's Judges panel shows the QR once a run starts)")
+    say("GO", f"60-s card    {phone}/try?run=<run id>   (show it in the call before handing out the link)")
     say("GO", "reset between judges: Settings > Between judges > Reset for the next judge")
     say("GO", "fallback     docs/site/index.html (recorded replay), demo/demo-final.mp4")
     say("GO", "Ctrl-C here stops the console and the warm loop")

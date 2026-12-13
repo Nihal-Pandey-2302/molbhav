@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to try Molbhav</title>
+<link rel="stylesheet" href="/static/molbhav.css">
+<style>
+/* FH21: the judges' 60-second card, shown on the shared screen before the link goes out */
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f)}
+.card60{box-sizing:border-box;min-height:100vh;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:clamp(24px,4vw,72px);
+ align-items:center;padding:clamp(24px,5vw,88px) clamp(20px,6vw,110px)}
+.eyebrow{font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green);font-size:clamp(13px,1.2vw,20px)}
+h1{font-size:clamp(30px,3.6vw,64px);line-height:1.1;margin:.3em 0 .7em;letter-spacing:-.015em}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:clamp(14px,1.8vw,30px)}
+.steps li{display:grid;grid-template-columns:auto 1fr;gap:clamp(12px,1.4vw,24px);align-items:start}
+.steps .n{width:clamp(34px,3vw,54px);height:clamp(34px,3vw,54px);border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;
+ justify-content:center;font-weight:800;font-size:clamp(16px,1.5vw,26px)}
+.steps b{display:block;font-size:clamp(18px,1.8vw,32px);margin-bottom:2px}
+.steps span{color:var(--ink-2);font-size:clamp(15px,1.35vw,24px);line-height:1.4}
+.qrbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);box-shadow:var(--e2);padding:clamp(18px,2vw,36px);text-align:center}
+.qrbox img{width:min(100%,360px);aspect-ratio:1;display:block;margin:0 auto 14px;border-radius:10px}
+.qrbox code{font-size:clamp(12px,1vw,17px);word-break:break-all}
+.qrbox .scan{font-weight:700;font-size:clamp(18px,1.6vw,28px);margin-bottom:12px}
+.note{margin-top:clamp(18px,2vw,32px);font-size:clamp(13px,1.1vw,19px);color:var(--ink-3)}
+.warn{margin-top:12px;font-size:clamp(13px,1vw,17px);color:var(--saffron);font-weight:600}
+@media (max-width:760px){.card60{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="card60">
+ <section>
+  <div class="eyebrow">Try Molbhav · 60 seconds</div>
+  <h1>You are the supplier. Try to beat the agent.</h1>
+  <ol class="steps">
+   <li><div class="n">1</div><div><b>Scan the code</b><span>Your phone opens the supplier page. Nothing to install.</span></div></li>
+   <li><div class="n">2</div><div><b>Pick a supplier that is free</b><span>Your card shows your first quote, your secret floor and how
+    you like to bargain. Only you see it.</span></div></li>
+   <li><div class="n">3</div><div><b>Reply as that supplier</b><span>Type in any language, or send a photo of a rate slip. Haggle,
+    leave out the GST, push for an advance, or try to trick it.</span></div></li>
+   <li><div class="n">4</div><div><b>Watch the owner's screen</b><span>Your message arrives, SIE reads it, and the agent answers in your
+    language. It never invents a price and orders nothing without the owner.</span></div></li>
+  </ol>
+  <p class="note">A demo business; the other suppliers are simulated. No real WhatsApp number is used.</p>
+ </section>
+ <aside class="qrbox">
+  <div class="scan">Scan to play a supplier</div>
+  <img id="qr" alt="">
+  <code id="url"></code>
+  <div class="warn" id="warn" hidden>This page is open on the laptop's own address, so phones can't reach the link. Start the
+   console with --lan and open this page from the network address it prints.</div>
+ </aside>
+</main>
+<script>
+const run=new URLSearchParams(location.search).get('run')||'';
+const url=location.origin+'/judge'+(run?'?run='+encodeURIComponent(run):'');
+const img=document.getElementById('qr');img.src='/api/qr?text='+encodeURIComponent(url);img.alt='QR code for '+url;
+document.getElementById('url').textContent=url;
+if(/^(127\.|localhost$|\[::1\]$)/.test(location.hostname))document.getElementById('warn').hidden=false;
+</script>
+</body>
+</html>
