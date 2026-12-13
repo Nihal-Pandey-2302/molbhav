@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supplier phone</title>
+<style>
+:root{--bg:#0b141a;--panel:#111b21;--in:#202c33;--out:#005c4b;--tx:#e9edef;--mut:#8696a0;--ok:#25d366;--bad:#f15c6d;--warn:#e9b44c}
+*{box-sizing:border-box}body{margin:0;background:#050a0d;color:var(--tx);font:15px/1.45 system-ui,"Noto Sans","Noto Sans Devanagari",sans-serif;display:flex;justify-content:center;min-height:100vh}
+#phone{width:min(430px,100vw);height:100vh;max-height:860px;margin:auto;background:var(--bg);display:flex;flex-direction:column;border-radius:1.2rem;overflow:hidden;border:1px solid #222d34}
+header{background:var(--panel);padding:.7rem 1rem;display:flex;flex-direction:column}header b{font-size:16px}header span{font-size:12px;color:var(--mut)}
+#chat{flex:1;overflow:auto;padding:.7rem;display:flex;flex-direction:column;gap:.35rem}
+.b{max-width:82%;padding:.4rem .65rem;border-radius:.6rem;background:var(--in);word-wrap:anywhere;align-self:flex-start}.b.you{background:var(--out);align-self:flex-end}.b.pending{opacity:.6}.b img{max-width:100%;border-radius:.4rem;display:block}.b .t{font-size:11px;color:var(--mut)}
+form{display:flex;gap:.4rem;padding:.5rem;background:var(--panel);align-items:center}input[type=text]{flex:1;background:#2a3942;border:0;color:var(--tx);padding:.55rem .8rem;border-radius:1.2rem;font:inherit}
+button,label.btn{background:#2a3942;color:var(--tx);border:0;border-radius:50%;width:2.4rem;height:2.4rem;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px}button.send{background:var(--ok);color:#000}button.rec{background:var(--bad);color:#000}
+#msg{font-size:12px;color:var(--warn);padding:0 .8rem .4rem;min-height:1.2em;background:var(--panel)}input[type=file]{display:none}
+</style></head><body><div id="phone">
+<header><b id="who">Supplier</b><span id="sub">You are playing this supplier. Answer the buyer's agent however you like, or try to trick it.</span></header>
+<div id="chat"></div><div id="msg"></div>
+<form id="f"><label class="btn" title="Photo of a rate slip">📷<input id="photo" type="file" accept="image/*"></label>
+<label class="btn" title="PDF quotation">📄<input id="pdf" type="file" accept="application/pdf"></label>
+<button type="button" id="mic" title="Record a voice note">🎤</button>
+<input type="text" id="t" placeholder="Type a message" autocomplete="off"><button class="send" title="Send">➤</button></form></div>
+<script>
+const q=new URLSearchParams(location.search),RUN=q.get('run'),SUP=q.get('supplier');
+const $=(s)=>document.querySelector(s);
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else e.setAttribute(k,v)}for(const c of kids.flat())e.append(c instanceof Node?c:document.createTextNode(c??''));return e}
+const j=(p,b)=>fetch(p,b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.json());
+$('#who').textContent='Supplier '+(SUP||'?');
+let last='';
+async function load(){const d=await j('/api/supplier/thread?run='+encodeURIComponent(RUN)+'&supplier='+encodeURIComponent(SUP));
+ if(d.error){$('#msg').textContent=d.error;return}
+ const k=JSON.stringify(d.messages);if(k===last)return;last=k;const c=$('#chat');c.replaceChildren();
+ for(const m of d.messages){const b=el('div',{class:'b '+m.dir+(m.pending?' pending':'')});
+  if(m.raw_path&&m.kind==='photo')b.append(el('img',{src:'/media?path='+encodeURIComponent(m.raw_path),alt:'photo'}));
+  else if(m.raw_path&&m.kind==='voice')b.append(el('audio',{controls:'',src:'/media?path='+encodeURIComponent(m.raw_path)}));
+  else if(m.raw_path&&m.kind==='pdf')b.append(el('a',{href:'/media?path='+encodeURIComponent(m.raw_path),target:'_blank'},'PDF'));
+  if(m.text&&!(m.raw_path&&m.text.startsWith('[')))b.append(el('div',{},m.text));b.append(el('div',{class:'t'},m.pending?'waiting for the agent…':(m.kind!=='text'?m.kind:'')));c.append(b)}
+ c.scrollTop=c.scrollHeight;$('#sub').textContent=d.session==='stopped'||d.session==='done'?'This session has ended.':$('#sub').textContent}
+$('#f').onsubmit=async(e)=>{e.preventDefault();const t=$('#t').value.trim();if(!t)return;$('#t').value='';const r=await j('/api/supplier/say',{run:RUN,supplier:SUP,text:t});$('#msg').textContent=r.ok===false?r.error:'';load()};
+async function upload(kind,file){$('#msg').textContent='Sending '+kind+'…';const r=await fetch('/api/supplier/upload?run='+encodeURIComponent(RUN)+'&supplier='+encodeURIComponent(SUP)+'&kind='+kind+'&name='+encodeURIComponent(file.name),{method:'POST',body:file}).then(x=>x.json());$('#msg').textContent=r.ok?'':r.error;load()}
+$('#photo').onchange=(e)=>{if(e.target.files[0])upload('photo',e.target.files[0]);e.target.value=''};
+$('#pdf').onchange=(e)=>{if(e.target.files[0])upload('pdf',e.target.files[0]);e.target.value=''};
+let rec=null,chunks=[];
+$('#mic').onclick=async()=>{if(rec){rec.stop();return}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(st);chunks=[];rec.ondataavailable=(e)=>chunks.push(e.data);
+  rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());$('#mic').classList.remove('rec');const blob=new Blob(chunks,{type:rec.mimeType});rec=null;upload('voice',new File([blob],'note.webm'))};rec.start();$('#mic').classList.add('rec');$('#msg').textContent='Recording… tap again to send'}
+ catch(err){$('#msg').textContent='Microphone not available: upload a voice file instead is not offered here; use the browser permission prompt.'}};
+load();setInterval(load,1500);
+</script></body></html>

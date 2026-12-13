@@ -20,7 +20,23 @@ create table if not exists approvals(run_id text, ref text, kind text, decision 
 create table if not exists human_inbound(id integer primary key, run_id text, thread_id text,
   text text, ts text, consumed integer default 0);
 """
+# Live-session tables (agent's FA2 names). Created only in a live session's own run.db, never in a recorded run.
+LIVE_SCHEMA = """
+create table if not exists sessions(run_id text primary key, status text, phase text, since text, round integer,
+  messages integer, elapsed_s real, limit_fired text, error text, stop_requested integer default 0, settings text);
+create table if not exists events(id integer primary key autoincrement, ts text, kind text, thread_id text,
+  supplier_id text, ref text, body text);
+create table if not exists owner_questions(id integer primary key, ts text, kind text, text text, options text,
+  answer text, answered_ts text);
+"""
 MEDIA_ROOTS = ("world", "bench")
+
+
+def ensure_live(c: sqlite3.Connection) -> None:
+    """Create the live tables if missing. The worker's Store owns the schema and the human_inbound migration
+    (kind, raw_path); the screen never alters a table, so the two cannot race."""
+    c.executescript(LIVE_SCHEMA)
+    c.commit()
 
 
 def connect(db: str | Path) -> sqlite3.Connection:
@@ -218,11 +234,20 @@ def decide(c: sqlite3.Connection, run_id: str, ref: str, kind: str, decision: st
     c.commit()
 
 
-def say(c: sqlite3.Connection, run_id: str, thread_id: str, text: str, ts: str) -> None:
-    if not text.strip():
+def say(c: sqlite3.Connection, run_id: str, thread_id: str, text: str, ts: str, kind: str = "text",
+        raw_path: str | None = None) -> None:
+    """A person answering as a supplier. `kind` is text, photo, voice or pdf; `raw_path` a file under uploads/."""
+    if kind == "text" and not text.strip():
         raise ValueError("empty message")
-    c.execute("insert into human_inbound(run_id, thread_id, text, ts) values(?,?,?,?)",
-              (run_id, thread_id, text, ts))
+    if kind != "text" and not raw_path:
+        raise ValueError("an upload needs a file")
+    cols = {r[1] for r in c.execute("pragma table_info(human_inbound)")}
+    if "kind" in cols:
+        c.execute("insert into human_inbound(run_id, thread_id, text, ts, kind, raw_path) values(?,?,?,?,?,?)",
+                  (run_id, thread_id, text, ts, kind, raw_path))
+    else:
+        c.execute("insert into human_inbound(run_id, thread_id, text, ts) values(?,?,?,?)",
+                  (run_id, thread_id, text, ts))
     c.commit()
 
 

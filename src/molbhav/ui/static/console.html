@@ -17,7 +17,7 @@ label{display:block;font-size:12px;color:var(--mut);margin-bottom:.15rem}.q{colo
 table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:.4rem .5rem;text-align:left}th{font-size:12px;color:var(--mut);font-weight:500}td.n,th.n{text-align:right}
 .sup{display:flex;align-items:center;gap:.8rem;padding:.4rem 0;border-bottom:1px solid var(--line)}.sup .nm{flex:1}
 #negbar{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center;margin-bottom:.6rem}#negwrap{flex:1;display:flex;gap:.8rem;min-height:0}#negframe{flex:1;border:1px solid var(--line);border-radius:.5rem;background:var(--bg);min-width:0}
-#siepane{width:300px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:.6rem;font-size:12px}#siepane .row{border-bottom:1px solid var(--line);padding:.25rem 0}#siepane .m{color:var(--ok)}
+#siepane{width:300px;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:.6rem;font-size:12px}#siepane .row{border-bottom:1px solid var(--line);padding:.25rem 0}#siepane .m{color:var(--ok)}#siepane .flag{color:var(--bad)}#siepane a{color:var(--ok)}#qbox .card{border-color:var(--warn)}
 .mock{display:inline-block;font-size:11px;background:#3a2f12;color:var(--warn);border-radius:.3rem;padding:0 .4rem}
 </style></head><body>
 <header><b>Molbhav · मोल-भाव</b>
@@ -48,7 +48,7 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--li
 </section>
 <section class="screen" id="screen-neg"><div id="negbar"><span id="negstate" class="meta">Start a request, or open a recorded run.</span>
  <select id="runpick"></select><button class="sec" id="stopbtn" disabled>Stop</button></div>
- <div id="negwrap"><iframe id="negframe" title="negotiation"></iframe><aside id="siepane"><b>SIE at work</b><div class="meta" id="siesrc"></div><div id="sielist"></div></aside></div></section>
+ <div id="qbox"></div><div id="negwrap"><iframe id="negframe" title="negotiation"></iframe><aside id="siepane"><b>Supplier pages</b><div id="suplinks" class="meta"></div><b style="display:block;margin-top:.6rem">Activity</b><div id="evlist"></div><b style="display:block;margin-top:.6rem">SIE at work</b><div class="meta" id="siesrc"></div><div id="sielist"></div></aside></div></section>
 <section class="screen" id="screen-pur"><h2>Past purchases</h2><div class="meta" id="pursrc"></div><div id="pursum" style="margin:.5rem 0"></div><table id="purtab"></table>
  <h2>By supplier</h2><table id="purby"></table></section>
 <section class="screen" id="screen-set"><h2>Limits and approvals</h2><div class="card"><div class="grid" id="setgrid"></div>
@@ -60,7 +60,7 @@ const $=(s)=>document.querySelector(s);
 function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())e.append(c instanceof Node?c:document.createTextNode(c??''));return e}
 const api=(p,b)=>fetch(p,b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.json());
 const inr=(x)=>'₹'+Number(x).toLocaleString('en-IN',{maximumFractionDigits:0});
-let CFG=null,RUN=null,PARSED=null,timer=null;
+let CFG=null,RUN=null,PARSED=null,timer=null,SINCE=0,EV=[];
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
 function show(s){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id==='screen-'+s));
  if(s==='neg')loadRuns();if(s==='pur')loadPur();if(s==='set')loadSet()}
@@ -79,18 +79,27 @@ function suppliers(){const box=$('#sups');box.replaceChildren();for(const s of C
 $('#startbtn').onclick=async()=>{const sups={};for(const s of CFG.suppliers)if($('#c-'+s.supplier_id).checked)sups[s.supplier_id]=document.querySelector(`select[data-id=${s.supplier_id}]`).value;
  if(!Object.keys(sups).length){$('#startmsg').textContent='Choose at least one supplier.';return}
  const sku=$('#f-item').value,item=CFG.catalogue.find(i=>i.sku===sku);
- const req={text:$('#reqtext').value,fields:{item:{sku,name:item.name},qty:+$('#f-qty').value||null,unit:$('#f-unit').value,need_by:$('#f-need').value||null,site:$('#f-site').value},
-  limits:[{sku,target:+$('#l-target').value||null,walk_away:+$('#l-walk').value||null}],max_advance_pct:+$('#l-adv').value||null,suppliers:sups,settings:await api('/api/console/settings')};
+ const req={text:$('#reqtext').value,item:{sku,name:item.name},qty:+$('#f-qty').value||null,unit:$('#f-unit').value,need_by:$('#f-need').value||null,site:$('#f-site').value,
+  limits:{target:+$('#l-target').value||null,walk_away:+$('#l-walk').value||null},suppliers:sups,settings:await api('/api/console/settings')};
  const r=await api('/api/console/start',req);$('#startmsg').textContent='Started '+r.run_id+' · worker: '+r.worker;RUN=r.run_id;show('neg')};
 // ---- negotiation
 async function loadRuns(){const r=await api('/api/runs');const p=$('#runpick');p.replaceChildren(...r.runs.map(x=>el('option',{value:x.run_id},x.run_id+(x.config==='live'?' (live)':''))));
  if(RUN&&r.runs.some(x=>x.run_id===RUN))p.value=RUN;else if(r.runs.length)RUN=r.runs[0].run_id;p.value=RUN||'';open_();}
 $('#runpick').onchange=()=>{RUN=$('#runpick').value;open_()};
-function open_(){if(!RUN)return;$('#negframe').src='/?embed=1&run='+encodeURIComponent(RUN);poll();clearInterval(timer);timer=setInterval(poll,1500)}
-async function poll(){if(!RUN)return;const s=await api('/api/console/session?run='+encodeURIComponent(RUN));const live=s.status&&s.status!=='recorded';
- const parts=live?[s.status.replace('_',' '),s.phase||'','round '+(s.round??0),(s.messages??0)+' messages',Math.round(s.elapsed_s||0)+' s']:['recorded run (replay)'];
+function open_(){if(!RUN)return;SINCE=0;EV=[];$('#evlist').replaceChildren();$('#negframe').src='/?embed=1&run='+encodeURIComponent(RUN);poll();clearInterval(timer);timer=setInterval(poll,1500)}
+const lim=(v,m)=>m?v+' of '+m:''+v;
+async function poll(){if(!RUN)return;const s=await api('/api/console/session?run='+encodeURIComponent(RUN));const live=s.status&&s.status!=='recorded';const cfg=(s.settings||{});
+ const parts=live?[s.status.replace('_',' '),s.phase||'','round '+lim(s.round??0,cfg.max_rounds),lim(s.messages??0,cfg.max_messages_run)+' messages',lim(Math.round(s.elapsed_s||0),cfg.run_s)+' s']:['recorded run (replay)'];
+ if(s.limit_fired)parts.push('limit: '+s.limit_fired);
  const txt=parts.filter(Boolean).join(' · ');$('#negstate').textContent=txt;$('#pill').replaceChildren(el('b',{},live?'● ':'○ '),txt);
  $('#stopbtn').disabled=!(live&&['starting','running','waiting_supplier','waiting_owner'].includes(s.status));
+ const sup=(s.request&&s.request.suppliers)||{};$('#suplinks').replaceChildren(...Object.entries(sup).filter(([k,v])=>v==='human').map(([k])=>el('div',{},el('a',{href:'/supplier?run='+encodeURIComponent(RUN)+'&supplier='+k,target:'_blank'},'Open supplier page for '+k))));
+ if(!Object.keys(sup).some(k=>sup[k]==='human'))$('#suplinks').textContent='All suppliers are simulated.';
+ if(live){const e=await api('/api/console/events?run='+encodeURIComponent(RUN)+'&since='+SINCE);SINCE=e.last;for(const x of e.events)EV.unshift(x);
+  $('#evlist').replaceChildren(...EV.slice(0,40).map(x=>el('div',{class:'row'+(x.kind==='flagged'?' flag':'')},x.kind==='flagged'?'⚑ flagged ':x.kind.replace('_',' ')+' ',x.supplier_id||'',' ',(x.body.text||x.body.reason||'').slice(0,70))));
+  const qs=(await api('/api/console/questions?run='+encodeURIComponent(RUN))).questions.filter(x=>x.answer==null);
+  $('#qbox').replaceChildren(...qs.map(x=>el('div',{class:'card'},el('b',{},'Molbhav needs you: '),x.text,el('div',{style:'margin-top:.4rem'},...(x.options.length?x.options:['OK']).map(o=>el('button',{class:'sec',style:'margin-right:.4rem',onclick:async()=>{await api('/api/console/answer',{run:RUN,id:x.id,answer:o});poll()}},o))))))}
+ else{$('#qbox').replaceChildren()}
  const f=await api('/api/console/sie?run='+encodeURIComponent(RUN));$('#siesrc').textContent=f.source?('from '+f.source+' · '+f.calls+' calls'):'no SIE usage log for this run';
  $('#sielist').replaceChildren(...f.feed.map(x=>el('div',{class:'row'},el('span',{class:'m'},x.model||'?'),' · ',x.call||'',' · ',x.latency_s!=null?x.latency_s+' s':'',x.serverless?' · Serverless':' · local')))}
 $('#stopbtn').onclick=async()=>{await api('/api/console/stop',{run:RUN});poll()};
@@ -99,11 +108,11 @@ async function loadPur(){const p=await api('/api/console/purchases');$('#pursrc'
  const t=$('#purtab');t.replaceChildren(el('tr',{},...['Date','Supplier','Items','Terms','On time'].map(h=>el('th',{},h)),el('th',{class:'n'},'Total')),...p.orders.map(o=>el('tr',{},el('td',{},o.date),el('td',{},o.supplier),el('td',{},o.lines.join(', ')),el('td',{},o.terms||''),el('td',{},o.on_time?'yes':'no'),el('td',{class:'n'},inr(o.total)))));
  $('#purby').replaceChildren(el('tr',{},el('th',{},'Supplier'),el('th',{class:'n'},'Orders'),el('th',{class:'n'},'Total'),el('th',{class:'n'},'Delivered on time')),...p.suppliers.map(s=>el('tr',{},el('td',{},s.supplier),el('td',{class:'n'},s.orders),el('td',{class:'n'},inr(s.total)),el('td',{class:'n'},s.on_time+' of '+s.orders))))}
 // ---- settings
-const SL={max_rounds_per_supplier:'Rounds per supplier',max_messages_per_thread:'Messages per supplier thread',max_messages_per_run:'Messages per run',max_seconds_per_turn:'Seconds per turn',max_seconds_per_run:'Seconds per run'};
+const SL={max_rounds:'Counter-offers per supplier',max_messages_thread:'Messages per supplier thread',max_messages_run:'Messages sent per run',max_turns_run:'Supplier replies handled per run',turn_s:'Seconds per turn',run_s:'Seconds per run',approval_timeout_s:'Seconds to wait for your approval'};
 async function loadSet(){const s=await api('/api/console/settings');const g=$('#setgrid');g.replaceChildren();
  for(const[k,n]of Object.entries(SL))g.append(el('div',{},el('label',{},n),el('input',{id:'s-'+k,type:'number',min:'1',value:s[k]??'',style:'width:100%'})));
- const sel=el('select',{id:'s-approve_mode'},el('option',{value:'ask'},'Ask me'),el('option',{value:'auto-deny'},'Never send (test runs)'));sel.value=s.approve_mode;g.append(el('div',{},el('label',{},'Approvals'),sel))}
-$('#setsave').onclick=async()=>{const b={approve_mode:$('#s-approve_mode').value};for(const k of Object.keys(SL)){const v=$('#s-'+k).value;b[k]=v===''?null:+v}
+ const sel=el('select',{id:'s-approve'},el('option',{value:'ask'},'Ask me'),el('option',{value:'auto-deny'},'Never send (test runs)'));sel.value=s.approve;g.append(el('div',{},el('label',{},'Approvals'),sel))}
+$('#setsave').onclick=async()=>{const b={approve:$('#s-approve').value};for(const k of Object.keys(SL)){const v=$('#s-'+k).value;b[k]=v===''?null:+v}
  const r=await api('/api/console/settings',b);$('#setmsg').textContent=r.ok===false?r.error:'Saved'};
 init();
 </script></body></html>

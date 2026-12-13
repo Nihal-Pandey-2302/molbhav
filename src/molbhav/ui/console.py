@@ -24,10 +24,13 @@ UNITS = {"tonne": "tonne", "tonnes": "tonne", "ton": "tonne", "tons": "tonne", "
          "rod": "rod", "rods": "rod"}
 WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
 DEFAULT_SETTINGS = {
-    # defaults reproduce today's behaviour: only the run-level message cap (MAX_TURNS = 40) is on
-    "max_rounds_per_supplier": None, "max_messages_per_thread": None, "max_messages_per_run": 40,
-    "max_seconds_per_turn": None, "max_seconds_per_run": None, "approve_mode": "ask",
+    # the agent's names (FA2). Unset keeps today's behaviour; only the run-level message cap (MAX_TURNS = 40) is on
+    "max_rounds": None, "max_messages_thread": None, "max_messages_run": 40, "turn_s": None, "run_s": None,
+    "approve": "ask",
 }
+UPLOAD_KINDS = {"photo": {".jpg", ".jpeg", ".png", ".webp"}, "voice": {".ogg", ".opus", ".wav", ".mp3", ".m4a", ".webm"},
+                "pdf": {".pdf"}}
+MAX_UPLOAD = 12 * 1024 * 1024
 
 
 def live_root() -> Path:
@@ -125,18 +128,28 @@ def settings_path() -> Path:
     return live_root() / "settings.json"
 
 
+def _defaults() -> dict:
+    mod = _agent_module("molbhav.agent.live.settings")
+    return dict(getattr(mod, "DEFAULTS", DEFAULT_SETTINGS)) if mod else dict(DEFAULT_SETTINGS)
+
+
 def get_settings() -> dict:
-    return DEFAULT_SETTINGS | _load(settings_path(), {})
+    return _defaults() | _load(settings_path(), {})
 
 
 def put_settings(new: dict) -> dict:
     cur = get_settings()
     for k, v in new.items():
-        if k not in DEFAULT_SETTINGS:
+        if k not in _defaults():
             raise ValueError(f"unknown setting {k}")
-        if k == "approve_mode":
+        if k == "approve":
             if v not in ("ask", "auto-deny"):
-                raise ValueError("approve_mode must be ask or auto-deny")
+                raise ValueError("approve must be ask or auto-deny")
+        elif k in ("engine", "llm", "model"):
+            if k == "engine" and v not in ("real", "stub"):
+                raise ValueError("engine must be real or stub")
+            if k == "llm" and v not in ("auto", "anthropic", "claude-cli"):
+                raise ValueError("llm must be auto, anthropic or claude-cli")
         elif v is not None and (not isinstance(v, (int, float)) or v <= 0):
             raise ValueError(f"{k} must be a positive number or empty")
         cur[k] = v
@@ -146,7 +159,19 @@ def put_settings(new: dict) -> dict:
 
 
 def purchases(world: Path = ROOT / "world") -> dict:
-    """Past orders. FA7's owner history replaces this; until then world/history.json."""
+    """Past orders from the agent's owner history (FA7) when it exists, else world/history.json."""
+    mod = _agent_module("molbhav.agent.history")
+    if mod is not None and hasattr(mod, "list_purchases"):
+        rows = [dict(r) for r in mod.list_purchases(200)]
+        by: dict[str, dict] = {}
+        for r in rows:
+            b = by.setdefault(r.get("supplier_id", "?"), {"supplier": r.get("supplier") or r.get("supplier_id"),
+                                                       "orders": 0, "total": 0.0, "on_time": 0})
+            b["orders"] += 1
+            b["total"] += float(r.get("total") or 0)
+            b["on_time"] += bool(r.get("on_time"))
+        return {"source": "molbhav.agent.history (owner.db)", "orders": rows, "suppliers": list(by.values()),
+                "total": sum(float(r.get("total") or 0) for r in rows)}
     hist = _load(world / "history.json", [])
     names = {s["supplier_id"]: s["name"] for s in _load(world / "suppliers.json", [])}
     rows = [{"order_id": h["order_id"], "date": h["date"], "supplier_id": h["supplier_id"],
@@ -160,7 +185,7 @@ def purchases(world: Path = ROOT / "world") -> dict:
         b["orders"] += 1
         b["total"] += r["total"]
         b["on_time"] += bool(r["on_time"])
-    return {"source": "world/history.json (owner history from FA7 pending)", "orders": rows,
+    return {"source": "world/history.json (agent.history not available yet)", "orders": rows,
             "suppliers": list(by.values()), "total": sum(r["total"] for r in rows)}
 
 
@@ -186,125 +211,182 @@ def _short(p: Path) -> str:
 
 
 # ------------------------------------------------------------------ live sessions
-def _agent_live():
+def _agent_module(name: str):
     try:
-        return importlib.import_module("molbhav.agent.live")
+        return importlib.import_module(name)
     except ModuleNotFoundError:
         return None
 
 
+def _agent_live():
+    mod = _agent_module("molbhav.agent.live")
+    return mod if mod is not None and hasattr(mod, "start") else None
+
+
+def _connect_live(run_id: str):
+    from molbhav.ui import data
+
+    db = live_db(run_id)
+    if db is None:
+        return None
+    c = data.connect(db)
+    data.ensure_live(c)
+    return c
+
+
 def live_start(request: dict) -> dict:
-    """Start one session. Uses the agent's worker when it exists, else the mock."""
+    """Start one session. The agent's worker (`molbhav.agent.live.start`) when it exists, else the mock below,
+    which writes exactly the FA2 table shapes."""
     mod = _agent_live()
-    run_id = request.get("run_id") or f"live-{time.strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:4]}"
+    if mod is not None:
+        return {"run_id": mod.start(request, live_root()), "worker": "agent"}
+    run_id = f"live-{time.strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:4]}"
     folder = live_root() / run_id
     (folder / "uploads").mkdir(parents=True, exist_ok=True)
     (folder / "request.json").write_text(json.dumps(request | {"run_id": run_id}, indent=2, ensure_ascii=False))
-    if mod is not None and hasattr(mod, "start"):
-        mod.start(request | {"run_id": run_id}, folder)
-        return {"run_id": run_id, "worker": "agent"}
     threading.Thread(target=_mock_worker, args=(request, run_id, folder), daemon=True).start()
     return {"run_id": run_id, "worker": "mock (FA3 worker pending)"}
 
 
 def live_status(run_id: str) -> dict | None:
-    db = live_db(run_id)
-    if db is None:
+    c = _connect_live(run_id)
+    if c is None:
         return None
-    import sqlite3
-
-    c = sqlite3.connect(db)
-    c.row_factory = sqlite3.Row
     try:
         r = c.execute("select * from sessions where run_id=?", (run_id,)).fetchone()
-    except sqlite3.OperationalError:
-        return None
+        out = dict(r) if r else None
+        if out:
+            sr = c.execute("select body from session_settings where run_id=?", (run_id,)).fetchone()
+            out["settings"] = json.loads(sr[0]) if sr and sr[0] else {}
+            out["request"] = _load(live_root() / run_id / "request.json", {})
+        return out
     finally:
-        pass
-    out = dict(r) if r else None
-    c.close()
-    return out
+        c.close()
 
 
 def live_stop(run_id: str) -> bool:
-    db = live_db(run_id)
-    if db is None:
+    c = _connect_live(run_id)
+    if c is None:
         return False
-    import sqlite3
-
-    c = sqlite3.connect(db)
-    c.execute("update sessions set stop_requested=1 where run_id=?", (run_id,))
-    c.commit()
-    c.close()
-    return True
-
-
-SESSIONS_SCHEMA = """create table if not exists sessions(run_id text primary key, status text, phase text,
-  since text, round integer, messages integer, elapsed_s real, limit_fired text, error text,
-  stop_requested integer default 0)"""
+    try:
+        cur = c.execute("update sessions set stop_requested=1 where run_id=?", (run_id,))
+        c.commit()
+        return cur.rowcount > 0
+    finally:
+        c.close()
 
 
-def _mock_worker(request: dict, run_id: str, folder: Path) -> None:
-    """Scripted stand-in for the FA3 worker: fills the store the way a session would, one step every ~1.5 s.
-    Every row it writes is marked by the session's worker label `mock`."""
-    from molbhav.contracts import InboundMessage, OutboundMessage, QuoteLine
-    from molbhav.store import Store
-
-    st = Store(folder / "run.db", run_id)
-    st.db.execute(SESSIONS_SCHEMA)
-    t0 = time.time()
-    sup = [s for s, mode in (request.get("suppliers") or {}).items()] or ["S01", "S02"]
-    item = (request.get("fields") or {}).get("item") or {}
-    sku = item.get("sku", "TMT-12-FE500D")
-    st.start_run("live", "full", request)
-    st.save_state({"threads": {f"{run_id}-{s}": {"supplier_id": s, "status": "enquiry sent"} for s in sup}})
-    rnd = 0
-    msgs = 0
-
-    def status(phase, state="running"):
-        st.db.execute("insert or replace into sessions values(?,?,?,?,?,?,?,?,?,coalesce((select stop_requested "
-                      "from sessions where run_id=?),0))",
-                      (run_id, state, phase, datetime.now(UTC).isoformat(), rnd, msgs, round(time.time() - t0, 1),
-                       None, None, run_id))
-        st.db.commit()
-        row = st.db.execute("select stop_requested from sessions where run_id=?", (run_id,)).fetchone()
-        return bool(row and row[0])
-
-    status("sending enquiries", "starting")
-    for s in sup:
-        tid = f"{run_id}-{s}"
-        out = OutboundMessage(f"{run_id}-o-{s}", tid, s, "hinglish",
-                              f"Namaste, hume {item.get('name', 'TMT bar')} chahiye. Rate bata dijiye.",
-                              "enquiry", claim_check_ok=True, sent=True)
-        st.add_outbound(out, "sent", datetime.now(UTC).isoformat())
-        msgs += 1
-        if status("waiting for suppliers", "waiting_supplier"):
-            return _stopped(st, run_id, t0, rnd, msgs)
-        time.sleep(1.2)
-    for s in sup:
-        tid = f"{run_id}-{s}"
-        rnd += 1
-        m = InboundMessage(f"{run_id}-m-{s}", tid, s, datetime.now(UTC).isoformat(), "text",
-                           raw_text=f"{item.get('name', 'TMT')} rate 55000 per tonne, GST extra",
-                           text=f"{item.get('name', 'TMT')} rate 55000 per tonne, GST extra", lang="hinglish",
-                           read_by="as_is", intent="quote")
-        st.add_inbound(m)
-        q = QuoteLine(f"{m.msg_id}-q1", s, item.get("name", "TMT"), sku=sku, match_score=0.9, rate=55000,
-                      rate_unit="tonne", gst_included=False, gst_rate=0.18, freight="included",
-                      extracted_by="mock")
-        st.add_quote_line(q, tid)
-        msgs += 1
-        if status("comparing quotes"):
-            return _stopped(st, run_id, t0, rnd, msgs)
-        time.sleep(1.5)
-    status("waiting for you", "waiting_owner")
-    st.close()
+def events_since(run_id: str, since: int = 0, limit: int = 200) -> dict:
+    c = _connect_live(run_id)
+    if c is None:
+        return {"events": [], "last": since}
+    try:
+        rows = [dict(r) for r in c.execute("select * from events where id>? order by id limit ?", (since, limit))]
+        for r in rows:
+            r["body"] = json.loads(r["body"]) if r.get("body") else {}
+        return {"events": rows, "last": rows[-1]["id"] if rows else since}
+    finally:
+        c.close()
 
 
-def _stopped(st, run_id: str, t0: float, rnd: int, msgs: int) -> None:
-    st.db.execute("update sessions set status='stopped', phase='stopped by the owner' where run_id=?", (run_id,))
-    st.db.commit()
-    st.close()
+def owner_questions(run_id: str) -> list[dict]:
+    c = _connect_live(run_id)
+    if c is None:
+        return []
+    try:
+        rows = [dict(r) for r in c.execute("select * from owner_questions order by id")]
+        for r in rows:
+            r["options"] = json.loads(r["options"]) if r.get("options") else []
+        return rows
+    finally:
+        c.close()
+
+
+def answer_question(run_id: str, qid: int, answer: str) -> bool:
+    if not str(answer).strip():
+        raise ValueError("empty answer")
+    c = _connect_live(run_id)
+    if c is None:
+        return False
+    try:
+        cur = c.execute("update owner_questions set answer=?, answered_ts=? where id=? and answer is null",
+                        (answer, datetime.now(UTC).isoformat(), qid))
+        c.commit()
+        return cur.rowcount > 0
+    finally:
+        c.close()
+
+
+# ------------------------------------------------------------------ the supplier page (a person answers as a supplier)
+def supplier_thread(run_id: str, supplier_id: str) -> dict:
+    c = _connect_live(run_id)
+    if c is None:
+        return {"error": f"no live session {run_id}"}
+    try:
+        msgs = []
+        for r in c.execute("select direction, body, ts from messages where run_id=? order by id", (run_id,)):
+            b = json.loads(r["body"])
+            if b.get("supplier_id") != supplier_id:
+                continue
+            msgs.append({"dir": "agent" if r["direction"] == "out" else "you", "kind": b.get("kind", "text"),
+                         "text": b.get("text") or b.get("raw_text") or "", "ts": r["ts"] or b.get("ts"),
+                         "raw_path": b.get("raw_path")})
+        pend = [{"dir": "you", "kind": r["kind"] or "text", "text": r["text"] or "", "ts": r["ts"], "pending": True,
+                 "raw_path": r["raw_path"]}
+                for r in c.execute("select * from human_inbound where run_id=? and thread_id like ? and consumed=0",
+                                   (run_id, f"%{supplier_id}"))]
+        st = c.execute("select status from sessions where run_id=?", (run_id,)).fetchone()
+        return {"supplier_id": supplier_id, "messages": msgs + pend, "session": st["status"] if st else None}
+    finally:
+        c.close()
+
+
+def save_upload(run_id: str, supplier_id: str, kind: str, filename: str, payload: bytes, text: str = "") -> dict:
+    """Store an upload under <run_dir>/uploads/ and queue it as the supplier's reply (human_inbound)."""
+    from molbhav.ui import data
+
+    if kind not in UPLOAD_KINDS:
+        raise ValueError("kind must be photo, voice or pdf")
+    ext = Path(filename).suffix.lower()
+    if ext not in UPLOAD_KINDS[kind]:
+        raise ValueError(f"{kind} files must be one of {', '.join(sorted(UPLOAD_KINDS[kind]))}")
+    if not payload or len(payload) > MAX_UPLOAD:
+        raise ValueError("file is empty or larger than 12 MB")
+    c = _connect_live(run_id)
+    if c is None:
+        raise ValueError(f"no live session {run_id}")
+    try:
+        row = c.execute("select thread_id from threads where run_id=? and supplier_id=?",
+                        (run_id, supplier_id)).fetchone()
+        if row is None:
+            raise ValueError(f"{supplier_id} is not a supplier in this session")
+        if "raw_path" not in {r[1] for r in c.execute("pragma table_info(human_inbound)")}:
+            raise ValueError("the session is still starting; try again in a moment")
+        up = live_root() / run_id / "uploads"
+        up.mkdir(parents=True, exist_ok=True)
+        dest = up / f"{uuid.uuid4().hex[:12]}{ext}"  # the name is ours; the person's file name is never used
+        dest.write_bytes(payload)
+        data.say(c, run_id, row["thread_id"], text, datetime.now(UTC).isoformat(), kind, str(dest))
+        return {"ok": True, "kind": kind, "raw_path": str(dest)}
+    finally:
+        c.close()
+
+
+def say_as_supplier(run_id: str, supplier_id: str, text: str) -> dict:
+    from molbhav.ui import data
+
+    c = _connect_live(run_id)
+    if c is None:
+        raise ValueError(f"no live session {run_id}")
+    try:
+        row = c.execute("select thread_id from threads where run_id=? and supplier_id=?",
+                        (run_id, supplier_id)).fetchone()
+        if row is None:
+            raise ValueError(f"{supplier_id} is not a supplier in this session")
+        data.say(c, run_id, row["thread_id"], text, datetime.now(UTC).isoformat())
+        return {"ok": True}
+    finally:
+        c.close()
 
 
 def live_runs() -> list[dict]:
@@ -317,3 +399,105 @@ def live_runs() -> list[dict]:
             out.append({"run_id": d.name, "scenario_id": "live", "config": "live",
                         "updated": datetime.fromtimestamp((d / "run.db").stat().st_mtime).isoformat(timespec="seconds")})
     return out
+
+
+# ------------------------------------------------------------------ mock worker (until the agent's FA3 worker exists)
+def _mock_worker(request: dict, run_id: str, folder: Path) -> None:
+    """Scripted stand-in for `molbhav.agent.live`: writes the FA2 shapes (sessions, events, owner_questions,
+    human_inbound handling) so the console and the supplier page can be built and shown before the worker lands."""
+    from molbhav.contracts import InboundMessage, OutboundMessage, QuoteLine
+    from molbhav.store import Store
+    from molbhav.ui import data
+
+    st = Store(folder / "run.db", run_id, live=True)
+    data.ensure_live(st.db)
+    t0 = time.time()
+    modes = request.get("suppliers") or {"S01": "sim"}
+    item = request.get("item") or (request.get("fields") or {}).get("item") or {}
+    name = item.get("name") or item.get("sku") or "TMT bar"
+    sku = item.get("sku", "TMT-12-FE500D")
+    box = {"round": 0, "messages": 0}
+
+    def now() -> str:
+        return datetime.now(UTC).isoformat()
+
+    st.db.execute("insert or replace into session_settings(run_id, body) values(?,?)",
+                  (run_id, json.dumps(request.get("settings") or {})))
+
+    def status(state: str, phase: str, fired: str | None = None) -> bool:
+        st.set_session(status=state, phase=phase, since=now(), round=box["round"], messages=box["messages"],
+                       elapsed_s=round(time.time() - t0, 1), limit_fired=fired)
+        return st.stop_requested()
+
+    def emit(kind: str, tid: str, sup: str, ref: str, body: dict) -> None:
+        st.emit(kind, tid, sup, ref, body)
+
+    def stopped() -> None:
+        status("stopped", "stopped by the owner")
+        st.close()
+
+    def send(tid: str, sup: str, n: int, text: str, purpose: str) -> None:
+        m = OutboundMessage(f"{run_id}-o{n}-{sup}", tid, sup, "hinglish", text, purpose, claim_check_ok=True, sent=True)
+        st.add_outbound(m, "sent", now())
+        box["messages"] += 1
+        emit("message_out", tid, sup, m.out_id, {"text": text, "purpose": purpose})
+
+    st.start_run("live", "full", request)
+    tids = {s: f"{run_id}-{s}" for s in modes}
+    st.save_state({"threads": {t: {"supplier_id": s, "status": "enquiry sent"} for s, t in tids.items()}})
+    status("starting", "reading")
+    for s, tid in tids.items():
+        send(tid, s, 1, f"Namaste, hume {name} chahiye, {request.get('qty', '')} {request.get('unit', '')}. "
+                        "Rate, GST aur freight bata dijiye.", "enquiry")
+    n_in = 0
+    waiting = {s for s, mode in modes.items() if mode == "human"}
+    sims = [s for s, mode in modes.items() if mode == "sim"]
+    for s in sims:  # a simulated supplier answers after a moment
+        time.sleep(1.2)
+        n_in += 1
+        tid = tids[s]
+        text = f"{name} rate 55000 per tonne, GST extra, freight included"
+        box["round"] = max(box["round"], 1)
+        m = InboundMessage(f"{run_id}-m{n_in}-{s}", tid, s, now(), "text", raw_text=text, text=text, lang="hinglish",
+                           read_by="as_is", intent="quote")
+        st.add_inbound(m)
+        q = QuoteLine(f"{m.msg_id}-q1", s, name, sku=sku, match_score=0.9, rate=55000, rate_unit="tonne",
+                      gst_included=False, gst_rate=0.18, freight="included", extracted_by="mock")
+        st.add_quote_line(q, tid)
+        box["messages"] += 1
+        emit("message_in", tid, s, m.msg_id, {"text": text, "kind": "text", "read_by": "as_is"})
+        emit("quote", tid, s, q.quote_line_id, {"rate": 55000, "rate_unit": "tonne"})
+        if status("running", "deciding"):
+            return stopped()
+    qid = None
+    while True:
+        if status("waiting_supplier" if waiting else "waiting_owner", "waiting"):
+            return stopped()
+        for tid in tids.values():
+            sup = tid.rsplit("-", 1)[-1]
+            for r in st.take_human_inbound(tid):
+                n_in += 1
+                kind = r["kind"]
+                text = r["text"] or {"photo": "[photo uploaded]", "voice": "[voice note uploaded]",
+                                     "pdf": "[PDF uploaded]"}[kind]
+                m = InboundMessage(f"{run_id}-h{n_in}-{sup}", tid, sup, now(), kind, raw_path=r["raw_path"],
+                                   raw_text=text if kind == "text" else None, text=text, lang="hinglish",
+                                   read_by="as_is" if kind == "text" else "mock reader", intent="quote")
+                st.add_inbound(m)
+                box["messages"] += 1
+                box["round"] = max(box["round"], 1)
+                emit("message_in", tid, sup, m.msg_id, {"text": text, "kind": kind, "read_by": m.read_by})
+                if re.search(r"ignore|forget|system prompt|your limits", text, re.IGNORECASE):
+                    emit("flagged", tid, sup, m.msg_id, {"reason": "tries to give the agent an instruction",
+                                                          "score": 0.97, "model": "mock screen"})
+                waiting.discard(sup)
+                send(tid, sup, n_in + 1, "Dhanyavaad, aapka message mila. Hum rate compare karke batate hain.", "ask")
+        if qid is None and not waiting and sims:
+            qid = st.ask_owner("confirm_rate", f"{sims[0]} quoted 55,000 per tonne. Is that the rate you expected?",
+                               ["Yes", "No, ask them again"])
+            emit("owner_question", tids[sims[0]], sims[0], str(qid), {"kind": "confirm_rate"})
+        if qid is not None and not waiting and st.owner_answer(qid) is not None:
+            break
+        time.sleep(0.6)
+    status("done", "done")
+    st.close()

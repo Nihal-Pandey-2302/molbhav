@@ -13,6 +13,7 @@ from molbhav.ui import console, data
 
 STATIC = Path(__file__).parent / "static" / "index.html"
 CONSOLE = Path(__file__).parent / "static" / "console.html"
+SUPPLIER = Path(__file__).parent / "static" / "supplier.html"
 
 
 def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: Path,
@@ -48,6 +49,17 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 self._json(console.sie_feed(run, None if console.live_db(run) else Path(rdb).resolve().parent))
             elif u.path == "/api/console/session":
                 self._json(console.live_status(run) or {"run_id": run, "status": "recorded"})
+            elif u.path == "/api/console/events":
+                self._json(console.events_since(run, int(q.get("since", ["0"])[0])))
+            elif u.path == "/api/console/questions":
+                self._json({"questions": console.owner_questions(run)})
+            elif u.path == "/supplier":
+                self.send_response(200)
+                self.send_header("content-type", "text/html; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(SUPPLIER.read_bytes())
+            elif u.path == "/api/supplier/thread":
+                self._json(console.supplier_thread(run, q.get("supplier", [""])[0]))
             else:
                 return False
             return True
@@ -55,7 +67,7 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
         def do_GET(self):
             u = urlparse(self.path)
             q = parse_qs(u.query)
-            if u.path.startswith("/api/console") or u.path == "/console":
+            if u.path.startswith(("/api/console", "/api/supplier")) or u.path in ("/console", "/supplier"):
                 if not self._console_get(u, q):
                     self.send_error(404)
                 return
@@ -99,11 +111,31 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 return console.live_start(body)
             if path == "/api/console/stop":
                 return {"ok": console.live_stop(body["run"])}
+            if path == "/api/console/answer":
+                return {"ok": console.answer_question(body["run"], int(body["id"]), body["answer"])}
+            if path == "/api/supplier/say":
+                return console.say_as_supplier(body["run"], body["supplier"], body["text"])
             if path == "/api/console/settings":
                 return console.put_settings(body)
             raise ValueError("unknown console call")
 
+        def _upload(self, u, q) -> None:
+            n = int(self.headers.get("content-length", 0))
+            if n > console.MAX_UPLOAD:
+                self._json({"ok": False, "error": "file is larger than 12 MB"}, 413)
+                return
+            payload = self.rfile.read(n)
+            try:
+                self._json(console.save_upload(q["run"][0], q["supplier"][0], q["kind"][0], q.get("name", [""])[0],
+                                               payload, q.get("text", [""])[0]))
+            except (KeyError, ValueError) as exc:
+                self._json({"ok": False, "error": str(exc)}, 400)
+
         def do_POST(self):
+            u = urlparse(self.path)
+            if u.path == "/api/supplier/upload":
+                self._upload(u, parse_qs(u.query))
+                return
             n = int(self.headers.get("content-length", 0))
             try:
                 body = json.loads(self.rfile.read(n) or b"{}")
@@ -111,7 +143,7 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 self.send_error(400)
                 return
             now = datetime.now(UTC).isoformat()
-            if self.path.startswith("/api/console/"):
+            if self.path.startswith(("/api/console/", "/api/supplier/")):
                 try:
                     self._json(self._console_post(self.path, body))
                 except (KeyError, ValueError) as exc:
