@@ -111,10 +111,28 @@ Two caveats for reading these against the 4-6 s turns of the load runs:
   the warm-up (with its burst) at least 5 minutes before the slot, and keep other heavy jobs off the
   laptop during it.
 
-What this means for the 7-minute slot: the live part (Start to approval) took about 2.5 minutes when
+Two later runs the same evening, after the matcher and cascade speed-ups, driven the same way:
+- Rehearsal 7 used the Hinglish request.
+- Rehearsal 8 used the English request.
+
+The figures come from each session's `run.db` and `summary.json`. Outgoing message times are stored to the
+second, so "posted to reply" is good to about 1 s. The reads were cached here too.
+
+| Supplier turn | Rehearsal 7: posted to reply | Rehearsal 7: `turn_s` | Rehearsal 8: posted to reply | Rehearsal 8: `turn_s` | Slowest steps (rehearsal 8) |
+|---|---|---|---|---|---|
+| Voice note | 9.5 s | 8.7 s | 10.5 s | 8.4 s | extract 5.3 s, intent 4.8 s, guard 1.9 s |
+| Rate-slip photo | 9.5 s | 9.9 s | 6.9 s | 5.3 s | extract 3.0 s, intent 2.0 s, match 1.2 s |
+| Text (instruction-like) | 7.4 s | 7.4 s | 7.9 s | 8.7 s | extract 6.3 s, intent 1.5 s, match 1.3 s |
+
+Across all turns, including the simulated suppliers:
+- Rehearsal 7: median turn 8.4 s, slowest 14.6 s, request to finish 114 s.
+- Rehearsal 8: median turn 9.5 s, slowest 13.4 s, request to finish 111 s.
+
+What this means for the 7-minute slot: the live part (Start to approval) took under 2.5 minutes when
 driven without talking, against the 3:30 the slot gives it (1:00-4:30). Spoken explanation fills the
-rest. Plan on up to 20 s for the agent to answer a voice note or a photo and 10 s for a text, and keep
-talking through it rather than waiting in silence.
+rest. The latest runs answered a voice note or a photo in about 10 s and a text in about 8 s. Plan on up
+to 20 s anyway (the evening's earlier run 6 took that long) and keep talking through it rather than
+waiting in silence.
 
 Still to do on the day before: one run by a person, with speech, timed by a second person against
 the table above.
