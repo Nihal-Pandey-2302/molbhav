@@ -174,7 +174,7 @@ def make_cascade_reader(frontier_reader, catalogue=None):
         """Gemma read plus the trust checks: (lines, dropped, reasons); reasons empty = Gemma's answer stands."""
         nonlocal catalogue
         try:
-            lines, dropped = extract_text(text) if text.strip() else ([], [])
+            lines, dropped = extract_text(text, kind=msg.kind) if text.strip() else ([], [])
         except ChatUnavailable as e:
             return [], [], [f"gemma_error:{e}"[:80]]
         rule_rates: set[float] = set()

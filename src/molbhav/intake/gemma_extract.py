@@ -56,11 +56,16 @@ def parse_lines(out: str) -> list[dict]:
         return []
 
 
-def extract_text(text: str, *, model: str = GEMMA) -> tuple[list[dict], list[dict]]:
+def extract_text(text: str, *, model: str = GEMMA, kind: str | None = None) -> tuple[list[dict], list[dict]]:
     """(grounded lines, dropped fields) from already-read text."""
     prompt = f"{PROMPT.read_text()}\n\nSupplier message (read to text):\n{text}\n\nReturn the JSON array only."
     out = chat_text(prompt, model=model, max_tokens=1500, timeout=60, tag="extract", call="extract")
-    return ground_lines(parse_lines(out), text)
+    lines, dropped = ground_lines(parse_lines(out), text)
+    from molbhav.intake.silent_terms import apply
+
+    if kind in ("pdf", "text"):  # OCR and speech garble the very words these checks look for
+        lines, _cleared = apply(lines, text)  # "not stated" terms are not a doubt: they do not count as dropped
+    return lines, dropped
 
 
 def gemma_reader(msg: InboundMessage) -> list[dict]:
@@ -71,6 +76,6 @@ def gemma_reader(msg: InboundMessage) -> list[dict]:
     text = read(msg, lang_hint=msg.lang).text or ""
     if not text.strip():
         return []
-    lines, dropped = extract_text(text)
+    lines, dropped = extract_text(text, kind=msg.kind)
     gemma_reader.last_dropped = dropped  # type: ignore[attr-defined]
     return lines
