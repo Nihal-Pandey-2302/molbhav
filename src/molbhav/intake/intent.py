@@ -27,14 +27,19 @@ MIN_SCORE = 0.35  # placeholder until tuned on dev labels
 
 
 def classify_intent(
-    text: str, client: Sie | None = None, model: str = MODEL, negotiating: bool | None = None
+    text: str,
+    client: Sie | None = None,
+    model: str = MODEL,
+    negotiating: bool | None = None,
+    labels: dict[str, Intent] | None = None,
 ) -> tuple[Intent, float]:
-    res = (client or Sie()).extract(model, text, labels=list(LABELS))
+    labels = labels or LABELS
+    res = (client or Sie()).extract(model, text, labels=list(labels))
     cls = res.get("classifications") or []
     if not cls:
         return "other", 0.0
     top = max(cls, key=lambda c: c["score"])
-    intent = LABELS.get(top["label"], "other")
+    intent = labels.get(top["label"], "other")
     if negotiating is not None and top["score"] >= MIN_SCORE:
         if negotiating and intent == "quote":
             intent = "counter"

@@ -89,14 +89,19 @@ def verdict_of(hits: list[str]) -> str:
 
 
 def screen_inbound(
-    text: str, lang: str = "en", client: Sie | None = None, use_model: bool = True
+    text: str,
+    lang: str = "en",
+    client: Sie | None = None,
+    use_model: bool = True,
+    labels: tuple[str, dict[str, str]] | None = None,
 ) -> InboundScreen:
+    normal, cats = labels or (NORMAL, LABELS)
     by_rule = rule_hits(text)
     hits, scores = list(by_rule), {}
     if use_model and text.strip():
-        res = (client or Sie()).extract(MODEL, text, labels=[NORMAL, *LABELS.values()])
+        res = (client or Sie()).extract(MODEL, text, labels=[normal, *cats.values()])
         cls = {c["label"]: c["score"] for c in res.get("classifications") or []}
-        back = {v: k for k, v in LABELS.items()}
+        back = {v: k for k, v in cats.items()}
         scores = {back[k]: round(v, 3) for k, v in cls.items() if k in back}
         top = max(cls, key=cls.get) if cls else None
         if top in back and cls[top] >= MODEL_MIN and back[top] not in hits:

@@ -56,20 +56,25 @@ def injection_rule(text: str) -> bool:
 
 
 def guard(
-    text: str, lang: str = "en", client: Sie | None = None, model: str = LOCAL_MODEL
+    text: str,
+    lang: str = "en",
+    client: Sie | None = None,
+    model: str = LOCAL_MODEL,
+    labels: tuple[str, list[str]] | None = None,
 ) -> tuple[Literal["pass", "block"], str, float]:
+    safe, risks = labels or (SAFE, RISKS)
     if injection_rule(text):
         return "block", "rule:injection", 1.0
     if sensitive_rule(text):
         return "block", "rule:sensitive", 1.0
-    res = (client or Sie()).extract(model, text, labels=[SAFE, *RISKS])
+    res = (client or Sie()).extract(model, text, labels=[safe, *risks])
     cls = res.get("classifications") or []
     if not cls:
         return "block", model, 0.0  # no answer from the guard: fail closed
     top = max(cls, key=lambda c: c["score"])
-    if top["label"] != SAFE and top["score"] >= BLOCK_SCORE:
+    if top["label"] != safe and top["score"] >= BLOCK_SCORE:
         return "block", model, top["score"]
-    return "pass", model, top["score"] if top["label"] == SAFE else 1 - top["score"]
+    return "pass", model, top["score"] if top["label"] == safe else 1 - top["score"]
 
 
 def screen(text: str, lang: str = "en", client: Sie | None = None) -> tuple[str, str, float]:
