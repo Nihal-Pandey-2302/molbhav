@@ -217,7 +217,8 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
            "audit": audit, "blocked": blocked, "decisions": decisions,
            "sie": sie_activity(msgs, quotes, run_dir), "per_msg": per_message(audit)}
     ex = _live_extras(c, run_dir)
-    out |= {"notices": ex["notices"], "owner_summary": ex["summary"]}
+    out |= {"notices": ex["notices"], "owner_summary": ex["summary"], "changes": ex["changes"],
+            "addressed": ex["addressed"]}
     for t in out["threads"]:
         for m in t["messages"]:
             w = ex["why"].get(m.get("out_id") or "")
@@ -233,26 +234,46 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
             it["document"] = doc
         wd = ex["withdrawn"].get(it["ref"])
         if wd and it.get("status") == "withdrawn":
-            it["withdrawn"] = wd | {"by": "switch" if "switched" in wd["reason"] else "owner" if "owner" in wd["reason"] else "supplier"}
+            it["withdrawn"] = wd | {"by": _withdrawn_by(wd["reason"])}
     out["story"] = story(out, req, buyer, catalogue, run_dir)
+    rq = (out["story"] or {}).get("request") if isinstance(out.get("story"), dict) else None
+    for ch in out.get("changes") or []:  # FA38: the title line shows the request as it stands now
+        if ch["kind"] == "requirement_changed" and isinstance(rq, dict) and not rq.get("items"):
+            rq.update({k: ch["after"][k] for k in ("qty", "need_by") if k in (ch.get("after") or {})})
     return out
+
+
+def _withdrawn_by(reason: str) -> str:
+    """Why an order was withdrawn before approval, from agent's reason text (FA38 adds a changed or cancelled request)."""
+    r = reason or ""
+    return ("switch" if "switched" in r else "change" if "changed the request" in r else "cancel" if "cancelled" in r
+            else "owner" if "owner" in r else "supplier")
 
 
 def _live_extras(c: sqlite3.Connection, run_dir: Path | None) -> dict:
     """Agent outputs carried only in a live session's events: outage notices (FA23), the owner summary at the
     end (FA20), the purchase-order document written on approval (FA19) and the "why this price" record of each
     counter or accept (FA22), tied to the message that decision sent (the next message_out on that thread)."""
-    out: dict = {"notices": [], "summary": None, "docs": {}, "why": {}, "walks": {}, "withdrawn": {}, "resumed": {}}
+    out: dict = {"notices": [], "summary": None, "docs": {}, "why": {}, "walks": {}, "withdrawn": {}, "resumed": {},
+                 "changes": [], "addressed": []}
     try:
-        rows = c.execute("select ts, kind, thread_id, ref, body from events where kind in "
+        rows = c.execute("select ts, kind, thread_id, ref, body, supplier_id from events where kind in "
                          "('notice','session_summary','po_document','decision','message_out','supplier_walked',"
-                         "'thread_resumed') order by id").fetchall()
+                         "'thread_resumed','requirement_changed','supplier_dropped','supplier_added','cancelled') "
+                         "order by id").fetchall()
     except sqlite3.OperationalError:
         return out
     pending: dict[str, dict] = {}
-    for ts, kind, tid, ref, body in rows:
+    for ts, kind, tid, ref, body, sid in rows:
         b = json.loads(body or "{}")
-        if kind == "notice":
+        if kind in ("requirement_changed", "supplier_dropped", "supplier_added", "cancelled"):  # FA38: owner changes
+            out["changes"].append({"kind": kind, "at": b.get("at") or ts, "supplier_id": sid or None,
+                                   "thread_id": tid or None}
+                                  | {k: b[k] for k in ("before", "after", "changed", "by", "mode") if k in b})
+        elif kind == "notice" and (b.get("code") or ref) == "assistant_addressed":  # FA36b: not an outage notice
+            out["addressed"].append({"text": b.get("text") or "", "ts": ts, "thread_id": tid or None,
+                                     "supplier_id": sid or None, "msg_id": b.get("detail")})
+        elif kind == "notice":
             out["notices"].append({"code": b.get("code") or ref, "text": b.get("text") or "", "ts": ts})
         elif kind == "session_summary":
             out["summary"] = b

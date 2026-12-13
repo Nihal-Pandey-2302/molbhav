@@ -65,6 +65,10 @@ OVERFLOW_JS = """(()=>{const W=%d,out=[];for(const e of document.querySelectorAl
  return out.slice(0,6).join(' ')})()"""
 
 
+# FH42: stage on a live run: wait for the first render, stop polling, change VIEW/ACTIONS/OPENQS, render again
+FH42 = ("(async()=>{{await new Promise(r=>setTimeout(r,1200));clearInterval(timer);{}"
+        ";render(VIEW,OPENQS);if(!document.querySelector('.pop'))document.querySelector('#needs').scrollIntoView({{block:'start'}})}})()")
+
 NEVER_SET = ("(async()=>{{while(typeof CFG==='undefined'||!CFG||!CFG.catalogue)await new Promise(r=>setTimeout(r,100));"
              "CFG.never={};show('set');setTimeout(()=>$('#never').replaceChildren(...[neverBox()].filter(Boolean)),800)}})()")
 
@@ -369,6 +373,31 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
             "m.direction==='out'&&m.claims") + ",1500)"),
         ("purchases", "/console?guide=0", "show('pur')"),
         ("settings", "/console?guide=0", "show('set')"),
+        # FH42 (agent FA38): owner changes mid-run, staged on the live run (polling stopped so the staging stays)
+        ("fh42-change", neg + live_run, FH42.format("$('#chgbtn').style.display='';$('#chgbtn').click()")),
+        ("fh42-change-refused", neg + live_run, FH42.format(
+            "$('#chgbtn').style.display='';$('#chgbtn').click();$('#c-need').value='2026-12-01';"
+            "$('#c-target').value='99000';[...document.querySelectorAll('.chg button')].find(b=>/Apply/.test(b.textContent)).click()")),
+        ("fh42-changes", neg + live_run, FH42.format(
+            "const ids=Object.keys(SESSION.request.suppliers),others=CFG.suppliers.filter(x=>!ids.includes(x.supplier_id));"
+            "const t=(m)=>new Date(Date.now()-m*6e4).toISOString();"
+            "VIEW.changes=[{kind:'requirement_changed',at:t(9),changed:['walk_away','need_by'],before:{walk_away:68800,need_by:'2026-12-18'},"
+            "after:{walk_away:70000,need_by:'2026-12-20'}},{kind:'supplier_added',at:t(6),supplier_id:others[0].supplier_id,mode:'human'},"
+            "{kind:'supplier_dropped',at:t(3),supplier_id:ids[1]}];"
+            "ACTIONS=ACTIONS.concat([{kind:'change_requirement',body:{walk_away:70000,need_by:'2026-12-20'},result_ok:true,"
+            "result_text:'applied to every open thread: the open order was withdrawn; '+ids[2]+': now inside your limit, you decide'},"
+            "{kind:'change_requirement',body:{target:71000},result_ok:false,result_text:'the target cannot be above the walk-away limit'},"
+            "{kind:'add_supplier',body:{supplier_id:others[1].supplier_id,mode:'sim'},result_ok:null}]);")),
+        ("fh42-limit-offer", neg + live_run, FH42.format(
+            "const id=Object.keys(SESSION.request.suppliers)[2],nm=SUPN(id);OPENQS=[{id:991,kind:'limit_changed_offer',answer:null,"
+            "text:'With your new limit (₹70,000), '+nm+\"'s price of ₹69,450 per tonne landed now fits. Take it? Nothing is accepted until you say so.\","
+            "options:{facts:{supplier_id:id,supplier:nm,landed_per_unit:69450,unit:'tonne',walk_away:70000,"
+            "choices:[{id:'accept',label:'Take '+nm+\"'s price\"},{id:'leave',label:'Leave it'}]}}}];")),
+        ("fh42-addressed", neg + live_run, FH42.format(
+            "const id=Object.keys(SESSION.request.suppliers)[0];VIEW.addressed=[{supplier_id:id,ts:new Date().toISOString(),"
+            "text:SUPN(id)+' addressed the assistant about its limits, approval or instructions: not answered, only your approval in the app counts. The price part, if any, is read as usual.'}];")),
+        ("fh42-cancelled", neg + live_run, FH42.format(
+            "VIEW.changes=[{kind:'cancelled',at:new Date(Date.now()-12e4).toISOString(),by:'owner'}];")),
         # FH40: the limits popover on a live run, with the session's limits and a hard stop 10 minutes out
         ("neg-limits", neg + live_run, ("show('neg');setTimeout(async()=>{const d=await api('/api/console/limits');"
                                         "SESSION.limits=d.limits;SESSION.hard_stop_at=new Date(Date.now()+6e5).toISOString();"

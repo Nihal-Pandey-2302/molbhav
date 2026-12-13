@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from molbhav.ui import console, fixture
+from molbhav.ui import console, data, fixture
 from molbhav.ui.server import make_handler
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -430,6 +430,57 @@ def test_owner_steps_in_writes_actions_for_the_worker(srv):
     db.close()
     a = _get(srv + f"/api/console/actions?run={run}")["actions"][0]
     assert a["result_ok"] is False and a["result_text"].startswith("54,000")
+
+
+def test_owner_changes_fa38_are_checked_then_queued(srv):
+    """FH42: change_requirement, drop_supplier, add_supplier and cancel reach the worker; obvious refusals come back
+    at once with a plain reason (the worker checks again)."""
+    from datetime import date, timedelta
+
+    run = _post(srv + "/api/console/start", {"item": {"sku": "TMT-12-FE500D"}, "qty": 2, "unit": "tonne",
+                                             "suppliers": {"S01": "sim", "S10": "human"}})["run_id"]
+    _wait(lambda: console.live_status(run))
+    later = (date.today() + timedelta(days=5)).isoformat()
+    good = [{"kind": "change_requirement", "body": {"walk_away": 70000, "need_by": later}},
+            {"kind": "drop_supplier", "supplier": "S10"},
+            {"kind": "add_supplier", "body": {"supplier_id": "S02", "mode": "human"}},
+            {"kind": "cancel"}]
+    for b in good:
+        assert _post(srv + "/api/console/owner_action", {"run": run, **b})["ok"], b
+    past = (date.today() - timedelta(days=1)).isoformat()
+    bad = [({"kind": "change_requirement", "body": {}}, "change at least one"),
+           ({"kind": "change_requirement", "body": {"need_by": past}}, "has passed"),
+           ({"kind": "change_requirement", "body": {"qty": 0}}, "more than 0"),
+           ({"kind": "change_requirement", "body": {"target": 71000, "walk_away": 70000}}, "above the walk-away"),
+           ({"kind": "change_requirement", "body": {"colour": "red"}}, "unknown field"),
+           ({"kind": "drop_supplier", "supplier": "S99"}, "not a supplier"),
+           ({"kind": "add_supplier", "body": {"supplier_id": "S01"}}, "already in"),
+           ({"kind": "add_supplier", "body": {"supplier_id": "S77"}}, "not in your supplier list"),
+           ({"kind": "add_supplier", "body": {"supplier_id": "S03", "mode": "robot"}}, "sim or human")]
+    for b, err in bad:
+        assert err in _post(srv + "/api/console/owner_action", {"run": run, **b})["error"], b
+    acts = _get(srv + f"/api/console/actions?run={run}")["actions"]
+    assert [a["kind"] for a in acts] == ["change_requirement", "drop_supplier", "add_supplier", "cancel"]
+    assert acts[2]["supplier_id"] is None and acts[2]["body"]["supplier_id"] == "S02"
+
+
+def test_change_events_reach_the_view(tmp_path):
+    c = sqlite3.connect(":memory:")
+    c.execute("create table events(id integer primary key autoincrement, ts text, kind text, thread_id text, "
+              "supplier_id text, ref text, body text)")
+    ev = [("requirement_changed", "", "", "", {"before": {"qty": 2}, "after": {"qty": 3}, "changed": ["qty"],
+                                               "by": "owner", "at": "2026-12-14T10:00:00+00:00"}),
+          ("supplier_dropped", "r-S10", "S10", "", {"by": "owner", "at": "2026-12-14T10:01:00+00:00"}),
+          ("notice", "r-S01", "S01", "assistant_addressed", {"code": "assistant_addressed", "text": "x", "detail": "m9"}),
+          ("notice", "", "", "serverless_down", {"code": "serverless_down", "text": "backup"})]
+    for k, t, sid, ref, b in ev:
+        c.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t',?,?,?,?,?)",
+                  (k, t, sid, ref, json.dumps(b)))
+    x = data._live_extras(c, None)
+    assert [ch["kind"] for ch in x["changes"]] == ["requirement_changed", "supplier_dropped"]
+    assert x["changes"][0]["after"] == {"qty": 3} and x["changes"][1]["supplier_id"] == "S10"
+    assert x["addressed"] == [{"text": "x", "ts": "t", "thread_id": "r-S01", "supplier_id": "S01", "msg_id": "m9"}]
+    assert [n["code"] for n in x["notices"]] == ["serverless_down"]  # never grouped with the outage notices
 
 
 def test_supplier_memory_says_only_what_past_rounds_show(tmp_path, monkeypatch):

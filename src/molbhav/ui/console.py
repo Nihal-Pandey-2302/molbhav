@@ -1089,11 +1089,57 @@ def say_as_supplier(run_id: str, supplier_id: str, text: str) -> dict:
 OWNER_LIMITS = ("max_rounds", "max_messages_thread", "max_messages_run", "turn_s", "run_s")
 
 
+OWNER_KINDS = ("message", "set_limit", "stop_thread", "resume_thread",
+               "change_requirement", "drop_supplier", "add_supplier", "cancel")  # FA38 added the last four
+
+
+def _check_change(body: dict) -> None:
+    """FA38 change_requirement, checked before it is queued (the worker checks again and may still refuse): at least
+    one of target, walk_away, qty, need_by; positive numbers; a date from today on; target not above walk-away."""
+    if extra := set(body) - {"target", "walk_away", "qty", "need_by"}:
+        raise ValueError("unknown field " + ", ".join(sorted(extra)))
+    if not [k for k in ("target", "walk_away", "qty", "need_by") if body.get(k) is not None]:
+        raise ValueError("change at least one of target, walk-away, quantity or date")
+    for k in ("target", "walk_away", "qty"):
+        v = body.get(k)
+        if v is not None and (not isinstance(v, int | float) or isinstance(v, bool) or v <= 0):
+            raise ValueError({"qty": "the quantity must be more than 0"}.get(k, f"the {k.replace('_', '-')} must be a "
+                                                                                "positive amount"))
+    if body.get("need_by") is not None:
+        d = str(body["need_by"])
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", d):
+            raise ValueError("the date must look like 2026-12-18")
+        if d < date.today().isoformat():
+            raise ValueError("that date has passed: pick today or later")
+    t, w = body.get("target"), body.get("walk_away")
+    if t is not None and w is not None and t > w:
+        raise ValueError("the target cannot be above the walk-away")
+
+
+def _added_suppliers(run_id: str) -> list[str]:
+    c = _connect_live(run_id)
+    if c is None:
+        return []
+    try:
+        return [r[0] for r in c.execute("select supplier_id from events where kind='supplier_added'")]
+    except sqlite3.OperationalError:
+        return []
+    finally:
+        c.close()
+
+
 def owner_action(run_id: str, kind: str, supplier_id: str | None, body: dict) -> dict:
-    """The owner steps in (FA10): a message in their own words, a limit change, stopping or resuming one supplier.
-    Written to `owner_actions`; the worker applies it once and fills `result` with {"ok", "text"}."""
-    if kind not in ("message", "set_limit", "stop_thread", "resume_thread"):
-        raise ValueError("kind must be message, set_limit, stop_thread or resume_thread")
+    """The owner steps in (FA10, FA38): a message in their own words, a limit change, stopping or resuming one supplier,
+    changing the requirement, dropping or adding a supplier, cancelling. Written to `owner_actions`; the worker applies
+    it once and fills `result` with {"ok", "text"}."""
+    if kind not in OWNER_KINDS:
+        raise ValueError("kind must be one of " + ", ".join(OWNER_KINDS))
+    if kind == "change_requirement":
+        _check_change(body)
+    if kind == "add_supplier":
+        supplier_id = None  # FA38: the new supplier travels in the body
+        if body.get("mode", "sim") not in ("sim", "human"):
+            raise ValueError("mode must be sim or human")
     if kind == "message" and not str(body.get("text", "")).strip():
         raise ValueError("write a message first")
     if kind == "set_limit":
@@ -1107,8 +1153,18 @@ def owner_action(run_id: str, kind: str, supplier_id: str | None, body: dict) ->
         raise ValueError(f"no live session {run_id}")
     if st.get("status") in ("done", "stopped", "error"):
         raise ValueError("this negotiation has ended")
-    if kind != "set_limit" and supplier_id not in ((st.get("request") or {}).get("suppliers") or {}):
+    in_run = set((st.get("request") or {}).get("suppliers") or {}) | set(_added_suppliers(run_id))
+    if kind in ("message", "stop_thread", "resume_thread", "drop_supplier") and supplier_id not in in_run:
         raise ValueError(f"{supplier_id} is not a supplier in this session")
+    if kind == "add_supplier":
+        sid = str(body.get("supplier_id") or "")
+        if not sid:
+            raise ValueError("pick a supplier to add")
+        if sid in in_run:
+            raise ValueError(f"{sid} is already in this negotiation")
+        known = {x.get("supplier_id") for x in _load(world_dir() / "suppliers.json", [])}
+        if known and sid not in known:
+            raise ValueError(f"{sid} is not in your supplier list")
     c = _connect_live(run_id)
     try:
         cur = c.execute("insert into owner_actions(ts, kind, supplier_id, body) values(?,?,?,?)",
