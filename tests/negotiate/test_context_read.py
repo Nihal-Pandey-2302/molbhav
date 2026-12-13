@@ -10,10 +10,10 @@ class _Sie:
 
 
 class _Frontier:
-    intents: dict = {}
     tokens_in = tokens_out = 0
 
     def __init__(self):
+        self.intents: dict = {}
         self.seen = []
 
     def extract_text(self, m, text, images=None):

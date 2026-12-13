@@ -50,3 +50,26 @@ WHY = {"walked": {"en": "said the rate is final and ended the talk", "hinglish":
 def owner_line(name: str, kind: str, lang: str) -> str:
     lang = lang if lang in LINE else "en"
     return LINE[lang].format(name=name, why=WHY.get(kind, WHY["walked"])[lang])
+
+
+_ACCEPT = re.compile(
+    r"\b(accept(?:ed)?|agree[ds]?|agreed|done|deal|confirmed?|manzoor|manjoor|sweekar|swikar|theek\s+hai|thik\s+hai|ok(?:ay)?)\b|"
+    r"स्वीकार|मंज़ूर|मंजूर|मान्य|ठीक\s+है|मंजुर|मान्य\s+आहे|चालेल|ठीक\s+आहे|हो\s+जाएगा|होईल",
+    re.IGNORECASE,
+)
+_NUM = re.compile(r"[0-9][0-9,]*(?:\.[0-9]+)?")
+
+
+def accepts_offer(text: str, offer_rate: float) -> bool:
+    """They accept OUR standing offer: an acceptance word and our own number in the same message ("aapka offer 427 per
+    bag ... sweekar hai"). Used when the intent classifier did not say `accept`; a price of theirs that differs is not
+    an acceptance."""
+    if not text or not _ACCEPT.search(text):
+        return False
+    nums = []
+    for t in _NUM.findall(text):
+        try:
+            nums.append(float(t.replace(",", "")))
+        except ValueError:
+            continue
+    return any(abs(n - offer_rate) <= max(0.5, offer_rate * 0.0005) for n in nums)

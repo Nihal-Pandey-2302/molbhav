@@ -35,7 +35,7 @@ from molbhav.negotiate.claims import check
 from molbhav.negotiate.draft import Drafter
 from molbhav.negotiate.state import TERMINAL, Event, Offer, State, Thread
 from molbhav.negotiate.timing import timed
-from molbhav.negotiate.walk import walk_signal
+from molbhav.negotiate.walk import accepts_offer, walk_signal
 from molbhav.policy.rules import (
     IMPLAUSIBLE_ABOVE,
     IMPLAUSIBLE_BELOW,
@@ -319,6 +319,9 @@ def _step(state: State, event: Event, svc: Services):
             th.thread_id, "decline", f"supplier walked away ({kind}){last}: stopped, no further messages to "
             "them unless the owner reopens the thread", ["supplier_walked", f"walk_{kind}"])), []
 
+    if (m.intent != "accept" and th.offer and th.quote and th.status == "countered"
+            and accepts_offer(text_in, th.offer.rate)):
+        m.intent = "accept"  # "aapka offer 427 per bag ... sweekar hai": the words and our own number
     # supplier accepted our standing offer: price it as our offer
     if m.intent == "accept" and th.offer and th.quote:
         q = replace(th.quote, rate=th.offer.rate, rate_unit=th.offer.rate_unit)
@@ -901,7 +904,7 @@ def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
     if best is not None:
         bl = best.landed.total if best.landed and best.landed.complete else (
             _floor_estimate(state, best, svc))
-        if bl is not None and bl < total:
+        if bl is not None and bl < total and best.quote.rate_unit == th.quote.rate_unit:  # one unit per message
             th.cited.append(best.quote.rate)
             facts.update(competitor_text=_citable_quote(best), competitor_value=best.quote.rate,
                          competitor_record=best.quote.quote_line_id)

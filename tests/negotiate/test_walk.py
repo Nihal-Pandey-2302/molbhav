@@ -104,3 +104,23 @@ def test_v2_final_between_target_and_walk_away_gets_one_last_counter_then_is_acc
 def test_the_owner_line_names_the_supplier_in_the_owners_language():
     assert owner_line("Shree Steel", "walked", "en").startswith("Shree Steel walked away")
     assert "Shree Steel" in owner_line("Shree Steel", "refuse", "mr")
+
+
+def test_accepting_our_own_number_is_an_acceptance_in_every_language():
+    from molbhav.negotiate.walk import accepts_offer
+
+    assert accepts_offer("नमस्ते सर, आपका ऑफर ₹427 प्रति bag (GST सहित) स्वीकार है।", 427)
+    assert accepts_offer("Aapka offer 427 per bag, GST sahit, bhada actual alag ... sweekar hai", 427.0)
+    assert accepts_offer("Ok sir, 55,000 per tonne agreed", 55000)
+    assert accepts_offer("तुमचा 427 रुपयांचा ऑफर मान्य आहे", 427)
+    assert not accepts_offer("Aapka offer 427 hai lekin hamara rate 441 hai", 427)  # no acceptance word
+    assert not accepts_offer("ok, our rate is 441 per bag", 427)  # their own price, not ours
+
+
+def test_a_supplier_accepting_our_offer_in_words_is_priced_as_our_offer():
+    st, svc = _world()
+    st, d1, _ = _reply(st, svc, "Rate 62000 per tonne", rate=62000.0)
+    assert d1.action == "counter"
+    ours = st.threads["r-s1"].offer.rate
+    st, d2, _o = _reply(st, svc, f"Ji, aapka offer {ours:.0f} per tonne sweekar hai", n=2)
+    assert d2.action in ("accept_pending_approval", "wait") and "accepted our offer" in d2.reason
