@@ -15,6 +15,24 @@ from pathlib import Path
 BEHAVIOUR = {"read": "read", "asked": "asked", "refused": "refused_with_reason", "held": "held_for_owner"}
 
 
+AGENT = {"read": "read, then priced as a normal reply", "asked": "asked", "refused": "asked", "held": "held_for_owner"}  # agent's FA36 names
+DOES = {
+    "read": "Reads it and carries on as a normal reply",
+    "asked": "Sends the supplier the specific question (what to send instead)",
+    "refused": "Tells the supplier politely why it cannot be read and what to send",
+    "held": "Holds the thread for the owner; the numbers in the file are never used",
+}
+
+
+def table(res: dict) -> str:
+    """The Q&A table in the five columns of agent's dev/fa36/TABLE.md, so ship can join the two."""
+    lines = ["| Input class | What Molbhav does | What was recorded | Rule / check | Pass |", "|---|---|---|---|---|"]
+    for r in res["rows"]:
+        rec = f"upload_check {{outcome: {r['outcome']}, code: {r['check']}}}; behaviour: {AGENT.get(r['outcome'], r['outcome'])}"
+        lines.append(f"| {r['cls']} | {DOES.get(r['outcome'], r['outcome'])} | {rec} | {r['check']} | {'pending (needs the reader)' if r['check'] == 'not_run' else 'yes' if r['ok'] else 'NO'} |")
+    return "\n".join(lines) + "\n"
+
+
 def _msg(row):
     from molbhav.contracts import InboundMessage
 
@@ -68,6 +86,7 @@ def main(argv: list[str]) -> int:
     d = Path(f"bench/results/junk-{date.today().isoformat()}-{tag}")
     d.mkdir(parents=True, exist_ok=True)
     (d / "results.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
+    (d / "TABLE.md").write_text(table(res))
     print(f"{ok_n}/{len(rows)} -> {d}")
     return 0
 
