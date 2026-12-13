@@ -103,7 +103,7 @@ for sku, name, mid, al in (
     ("FIT-TEE-PVC-25", "PVC tee 25 mm", 24.0, ["tee 25mm", "pvc tee 25", "25 mm tee", "tee piece 25", "टी 25 एमएम", "टी जॉइंट 25 एमएम", "25 एमएम टी"]),
     ("FIT-BALLVALVE-PVC-20", "PVC ball valve 20 mm", 95.0, ["ball valve 20mm", "pvc ball valve 20", "20 mm ball valve", "bib cock 20mm", "बॉल वाल्व 20 एमएम", "बॉलवॉल्व्ह 20 एमएम", "20 एमएम बॉल वाल्व"]),
     ("FIT-BALLVALVE-PVC-25", "PVC ball valve 25 mm", 130.0, ["ball valve 25mm", "pvc ball valve 25", "25 mm ball valve", "bib cock 25mm", "बॉल वाल्व 25 एमएम", "बॉलवॉल्व्ह 25 एमएम", "25 एमएम बॉल वाल्व"]),
-    ("FIT-SOLVENT-100ML", "PVC solvent cement 100 ml tin", 72.0, ["solvent cement 100ml", "pvc solvent", "pvc glue 100ml", "pipe solvent tin", "सॉल्व्हेंट सीमेंट", "पीवीसी गोंद", "पीव्हीसी सॉल्व्हेंट"]),
+    ("FIT-SOLVENT-100ML", "PVC solvent cement 100 ml tin", 72.0, ["solvent cement 100ml", "pvc solvent", "pvc glue 100ml", "pipe solvent tin", "सॉल्वेंट सीमेंट", "सॉल्व्हेंट सिमेंट", "पीवीसी गोंद", "पीव्हीसी सॉल्व्हेंट"]),
 ):
     add(sku, name, "piece", 0.18, "3917", mid, "A", al)
 
