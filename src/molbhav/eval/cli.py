@@ -265,7 +265,9 @@ def _fe1(a) -> int:
 def _inbound_measure(a) -> int:
     from molbhav.eval import inbound_measure
 
-    if a.set == "screen-set":
+    if a.variants:
+        print(inbound_measure.run_variants(source_text=a.source_text))
+    elif a.set == "screen-set":
         print(
             inbound_measure.run(
                 a.rules_only,
@@ -370,6 +372,10 @@ def register(sub) -> None:
     im = s.add_parser("inbound-measure", help="FE3: inbound screen on the dev injection fixtures")
     im.add_argument("--rules-only", action="store_true")
     im.add_argument("--set", choices=["injection-dev", "screen-set"], default="injection-dev")
+    im.add_argument(
+        "--variants", action="store_true", help="rules / +Gemma / +gliclass on the held-back set"
+    )
+    im.add_argument("--source-text", action="store_true")
     im.set_defaults(func=_inbound_measure)
     cm = s.add_parser("cascade-measure", help="FE3: SIE-first cascade vs today's extraction path")
     cm.add_argument("--limit", type=int)
