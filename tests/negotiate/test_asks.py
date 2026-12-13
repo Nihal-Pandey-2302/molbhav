@@ -304,7 +304,7 @@ def test_a_rate_that_was_read_is_not_asked_for_again():
     th = st.threads["r-s1"]
     th.lang = "hinglish"
     th.quote = ql(rate=55400.0, rate_unit=None)
-    st, d, outs = _ask_written(st, th, svc, ["rate", "rate_unit"], ["unknown_field"], [])
+    st, d, _outs = _ask_written(st, th, svc, ["rate", "rate_unit"], ["unknown_field"], [])
     assert d.action == "ask"
     txt = render("ask", "hinglish", {"item": "x", "fields": ["rate_unit"], "written": True,
                                      "heard_rate": "Rs 55,400", "heard_value": 55400.0,
