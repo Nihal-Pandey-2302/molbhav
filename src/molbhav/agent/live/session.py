@@ -1087,7 +1087,13 @@ class LiveSession:
             elif self._maybe_raise(force=False):
                 idle_since = None
             busy = bool(self.inflight)
-            if not busy and not self.po_open:
+            if self.hold_questions and not self.po_open:
+                # an owner question (hold_decision, confirm_rate, switch_offer, walk_last_price ...) is still open: the
+                # session never finalises over it; it waits for the answer until the run's time limit
+                if not busy:
+                    self.status("waiting_owner", "owner_question")
+                idle_since = None
+            elif not busy and not self.po_open:
                 waiting = [t for t in self.state.threads.values()
                            if self.plan.modes.get(t.supplier_id) == "human"
                            and self._awaiting(t)  # a silent person is late after answer_wait_s

@@ -759,3 +759,30 @@ def test_a_walk_with_a_price_over_the_limit_is_not_offered(tmp_path):
     th.status = "walked"
     s._walked(d, m)
     assert not [e for e in s.store.events_since(0) if e["body"].get("kind") == "walk_last_price"]
+
+
+import pytest
+
+
+@pytest.mark.parametrize("kind", ["hold_decision", "confirm_rate", "switch_offer", "walk_last_price"])
+def test_the_session_does_not_finalise_over_an_unanswered_owner_question(tmp_path, kind):
+    """FW29: the last supplier walked, the walk_last_price question was asked, and _settle closed the run 0.2 s later."""
+    s = _bare_session(tmp_path, f"q-{kind}", {"run_s": 2})
+    s.poll_s = 0.05
+    settled = []
+    s._settle = lambda: settled.append(1) or False  # type: ignore[method-assign]
+    for t in s.state.threads.values():
+        t.status = "walked"
+    qid = s.store.ask_owner(kind, "question?", {"facts": {}})
+    s.hold_questions[qid] = {"kind": kind, "sid": "S01", "thread": next(iter(s.state.threads))}
+    t0 = time.time()
+    s._loop()
+    assert not settled and time.time() - t0 >= 1.8, kind
+    s2 = _bare_session(tmp_path, f"q2-{kind}", {"run_s": 2})
+    s2.poll_s = 0.05
+    done = []
+    s2._settle = lambda: done.append(1) or False  # type: ignore[method-assign]
+    for t in s2.state.threads.values():
+        t.status = "walked"
+    s2._loop()
+    assert done  # with nothing open it settles at once
