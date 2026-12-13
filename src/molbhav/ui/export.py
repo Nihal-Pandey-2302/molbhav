@@ -19,7 +19,8 @@ from pathlib import Path
 from molbhav.ui import data
 
 ROOT = Path(__file__).resolve().parents[3]
-STATIC = Path(__file__).parent / "static" / "index.html"
+STATIC = Path(__file__).parent / "static" / "console.html"
+CSS = Path(__file__).parent / "static" / "molbhav.css"
 RUNS = [ROOT / "bench" / "results" / f"final-demo{n}" for n in range(1, 6)]
 BANNER = ("Recorded runs on the frozen commit d1aac41; simulated suppliers; the live agent runs locally "
           "(see README)")
@@ -106,10 +107,20 @@ def export(out: Path, runs: list[Path] = RUNS, root: Path = ROOT, banner: str = 
     listing.sort(key=lambda x: x["run_id"])
     (out / "data" / "runs.json").write_text(json.dumps(
         {"runs": listing, "default": listing[0]["run_id"] if listing else None}, ensure_ascii=False))
-    page = STATIC.read_text().replace(
+    from molbhav.ui import console
+
+    cfg = console.config(root / "world") if (root / "world" / "buyer.json").exists() else {
+        "buyer": {k: buyer.get(k) for k in ("name", "city", "site_address")}, "limits": [],
+        "catalogue": [{"sku": i["sku"], "name": i["name"], "unit": i["unit"]} for i in cat], "suppliers": [],
+        "examples": [], "recent": []}
+    cfg = {k: cfg.get(k) for k in ("buyer", "catalogue", "suppliers", "limits", "examples", "recent")} | {
+        "voice": False, "ask": False, "cast": None, "sellers": {}}
+    (out / "data" / "config.json").write_text(json.dumps(_clean(cfg, root), ensure_ascii=False))
+    page = STATIC.read_text().replace('href="/static/molbhav.css"', 'href="molbhav.css"').replace(
         "<script>\nconst $=",
         "<script>window.MOLBHAV_STATIC=" + json.dumps(banner, ensure_ascii=False) + "</script>\n<script>\nconst $=", 1)
-    if "MOLBHAV_STATIC=" not in page:
+    if "MOLBHAV_STATIC=" not in page or 'href="molbhav.css"' not in page:
         raise SystemExit("could not switch the page to static mode")
     (out / "index.html").write_text(page)
+    shutil.copyfile(CSS, out / "molbhav.css")
     return [x["run_id"] for x in listing]

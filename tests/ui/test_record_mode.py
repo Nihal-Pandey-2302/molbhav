@@ -51,7 +51,9 @@ def test_static_export_page_is_static(tmp_path):
     export.export(out, runs=[tmp_path / "results" / "run-a"], root=tmp_path, buyer=fixture.BUYER, catalogue=fixture.CATALOGUE)
     page = (out / "index.html").read_text()
     assert "window.MOLBHAV_STATIC=" in page  # STATIC is set, so REC is false whatever the address says
-    assert page.replace(page[page.index("<script>window.MOLBHAV_STATIC="):page.index("const $=")], "<script>\n") == INDEX
+    console_page = (Path(export.__file__).parent / "static" / "console.html").read_text()
+    assert page.replace(page[page.index("<script>window.MOLBHAV_STATIC="):page.index("const $=")], "<script>\n") == \
+        console_page.replace('href="/static/molbhav.css"', 'href="molbhav.css"')  # the console, switched to static
 
 
 def test_server_sends_the_same_page_with_and_without_the_flag(tmp_path):

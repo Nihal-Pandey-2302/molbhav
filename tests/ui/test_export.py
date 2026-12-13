@@ -19,7 +19,8 @@ def test_export_writes_static_replay(tmp_path):
     assert {t["thread_id"] for t in v["threads"]} == {"t1", "t2", "t3"}
     assert "/home/" not in view and str(tmp_path) not in view
     page = (out / "index.html").read_text()
-    assert "window.MOLBHAV_STATIC=" in page and "data/runs.json" in page
+    assert "window.MOLBHAV_STATIC=" in page and "data/runs.json" in page and (out / "molbhav.css").exists()
+    assert json.loads((out / "data" / "config.json").read_text())["catalogue"]
 
 
 def test_clean_hides_phone_and_gstin_and_paths(tmp_path):

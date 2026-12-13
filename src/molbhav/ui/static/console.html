@@ -150,7 +150,17 @@ main{flex:1;min-height:0}.screen{display:none}.screen.on{display:block}
 <script>
 const $=(s)=>document.querySelector(s);
 function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())if(c!=null&&c!==false)e.append(c instanceof Node?c:document.createTextNode(c));return e}
-const api=(p,b)=>fetch(p,b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.json()).catch(()=>({ok:false,error:'The console server did not answer.'}));
+// Static replay (molbhav ui export): window.MOLBHAV_STATIC holds the banner; data comes from JSON files; nothing changes.
+const STATIC=window.MOLBHAV_STATIC||null;
+function staticGet(p){const u=new URL(p,location.href),run=u.searchParams.get('run');
+ if(p.startsWith('/api/console/config'))return 'data/config.json';if(p.startsWith('/api/runs'))return 'data/runs.json';
+ if(p.startsWith('/api/view'))return 'data/view/'+encodeURIComponent(run)+'.json';
+ if(p.startsWith('/api/console/session'))return {run_id:run,status:'recorded'};if(p.startsWith('/api/console/sie'))return {calls:0,feed:[],source:null};
+ if(p.startsWith('/api/console/questions'))return {questions:[]};return {ok:false,error:'Not available in the recorded replay.'}}
+const api=(p,b)=>{if(STATIC){if(b)return Promise.resolve({ok:false,error:'This is a recorded replay: run Molbhav locally to approve or start a negotiation.'});const t=staticGet(p);
+  return typeof t==='string'?fetch(t).then(r=>r.json()).catch(()=>({ok:false,error:'Could not load '+t})):Promise.resolve(t)}
+ return fetch(p,b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.json()).catch(()=>({ok:false,error:'The console server did not answer.'}))};
+const mediaUrl=(m)=>STATIC?(m.media_url||null):'/media?path='+encodeURIComponent(m.raw_path);
 const rup=(x,d=0)=>x==null?'—':'₹'+Number(x).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
 function money(x,unit,cls='l'){return el('span',{class:'money '+cls},rup(x),unit?el('span',{class:'unit'},'/'+unit):null)}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
@@ -168,10 +178,12 @@ function show(s){$('#navsel').value=s;document.querySelectorAll('#nav button').f
  if(s==='neg')loadRuns();if(s==='pur')loadPur();if(s==='set')loadSet()}
 
 // ---------------------------------------------------------------- new request
-async function init(){CFG=await api('/api/console/config');if(CFG.ok===false){$('#owner').replaceChildren(el('div',{class:'banner blocked'},'✕ ',CFG.error));return}
+async function init(){if(STATIC){document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.s!=='neg')b.remove()});$('#navsel').replaceChildren(el('option',{value:'neg'},'Negotiation'));
+  document.querySelector('.appbar').after(el('div',{class:'banner info',style:'border-radius:0;border-width:0 0 1px;padding:10px 24px'},el('span',{class:'badge wait'},'Replay'),STATIC));}
+CFG=await api('/api/console/config');if(CFG.ok===false){$('#owner').replaceChildren(el('div',{class:'banner blocked'},'✕ ',CFG.error));return}
  const sel=$('#f-item');for(const i of CFG.catalogue)sel.append(el('option',{value:i.sku},i.name));
  owner();examples();suppliers();if(CFG.voice)$('#micbtn').style.display='';if(CFG.cast){$('#castbtn').style.display='';$('#castbtn').onclick=useCast}if(CFG.ask)$('#askbox').style.display='';
- const q=new URLSearchParams(location.search);if(q.get('run')){RUN=q.get('run');show('neg')}else if(['pur','set','neg'].includes(q.get('tab')))show(q.get('tab'))}
+ const q=new URLSearchParams(location.search);if(STATIC){RUN=q.get('run')||null;show('neg');return}if(q.get('run')){RUN=q.get('run');show('neg')}else if(['pur','set','neg'].includes(q.get('tab')))show(q.get('tab'))}
 function owner(){const b=CFG.buyer,n=CFG.limits.length;
  $('#owner').replaceChildren(el('div',{class:'eyebrow'},'Buying for'),el('h3',{},b.name.replace(/\s*\(fictional\)\s*/i,''),/fictional/i.test(b.name)?el('span',{class:'badge',style:'margin-left:8px;vertical-align:middle'},'Demo business'):null),el('p',{class:'small muted'},b.site_address||b.city),
   el('p',{class:'small'},n+' items with price limits · advance up to '+b.max_advance_pct+'% · orders above '+rup(b.large_order_rupees)+' need '+b.min_history_orders_for_large+'+ past orders with the supplier. ',el('a',{href:'#',onclick:(e)=>{e.preventDefault();show('set')}},'Settings')),
@@ -294,7 +306,7 @@ function trail(r){document.querySelector('.trail')?.remove();const l=r.landed||{
 document.addEventListener('keydown',(e)=>{if(e.key==='Escape')document.querySelector('.trail')?.remove()});
 const READER={sie_whisper:'Whisper',sie_ocr:'OCR',sie_docling:'docling',as_is:null};
 function bubble(m){const us=m.direction==='out';const b=el('div',{class:'bubble '+(us?'us':'them'),lang:{hi:'hi',mr:'mr'}[m.lang]||null});
- if(m.raw_path){const u='/media?path='+encodeURIComponent(m.raw_path);
+ if(m.raw_path&&mediaUrl(m)){const u=mediaUrl(m);
   if(m.kind==='photo')b.append(el('div',{class:'attach'},el('img',{src:u,alt:'Photo from the supplier',onclick:()=>{const z=el('div',{class:'zoom',onclick:()=>z.remove()},el('img',{src:u,alt:''}));document.body.append(z)}})));
   if(m.kind==='voice')b.append(el('div',{class:'attach'},el('audio',{controls:'',src:u,preload:'none'})));
   if(m.kind==='pdf')b.append(el('div',{class:'attach'},el('a',{href:u,target:'_blank',class:'badge red'},'PDF quotation')))}
