@@ -67,6 +67,9 @@ def test_settings_validated_and_persisted(srv):
     r = _post(srv + "/api/console/settings", {"max_rounds": -1})
     assert r["ok"] is False and "positive" in r["error"]
     assert _post(srv + "/api/console/settings", {"bogus": 1})["ok"] is False
+    if "quote_valid_days" in _get(srv + "/api/console/settings"):  # agent's live setting (db19d13)
+        assert _post(srv + "/api/console/settings", {"quote_valid_days": 3})["quote_valid_days"] == 3
+        assert "whole number" in _post(srv + "/api/console/settings", {"quote_valid_days": 2.5})["error"]
 
 
 def test_money_limits_edit_validate_reset_and_reach_the_request(srv):

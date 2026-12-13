@@ -259,7 +259,10 @@ $('#micbtn').onclick=async()=>{if(rec){rec.stop();return}
 // ---------------------------------------------------------------- negotiation
 const TSTATE={deal_ready:['green','✓ Deal ready'],accepted:['green','✓ Accepted'],countered:['wait','⇄ Countered'],asked:['saffron','? Asked'],held:['red','■ Held by a rule'],declined:['red','✕ Declined'],
  handed_to_owner:['saffron','! Needs you'],standby:['wait','… On standby'],quoted:['wait','• Quoted'],'enquiry sent':['wait','⏳ Waiting']};
-const tstate=(s)=>TSTATE[s]||['wait','• '+(s||'waiting').replace(/_/g,' ')];
+const tstate0=(s)=>TSTATE[s]||['wait','• '+(s||'waiting').replace(/_/g,' ')];
+// after the owner approves one purchase, that supplier is "Bought" and the other deal-ready threads are "Not chosen" (agent's card rule)
+const bought=()=>{const d=VIEW&&VIEW.inbox.find(i=>i.kind==='po'&&i.decision==='approve');return d?d.po.supplier_id:null};
+const tstate=(s,sid)=>{const b=sid&&bought();if(b){if(sid===b)return['green','✓ Bought'];if(s==='deal_ready')return['wait','Not chosen']}return tstate0(s)};
 const SSTATE={starting:['wait','Starting'],running:['green','Negotiating'],waiting_supplier:['wait','Waiting for suppliers'],waiting_owner:['saffron','Needs you'],stopped:['red','Stopped'],done:['green','Finished'],error:['red','Problem'],recorded:['wait','Recorded run']};
 async function loadRuns(){const r=await api('/api/runs');const p=$('#runpick');p.replaceChildren(...(r.runs||[]).map(x=>el('option',{value:x.run_id},runLabel(x))));
  if(RUN&&(r.runs||[]).some(x=>x.run_id===RUN))p.value=RUN;else if(!RUN&&r.runs&&r.runs.length)RUN=r.runs[0].run_id;p.value=RUN||'';open_()}
@@ -319,7 +322,7 @@ function render(v,openQs){OPENQS=openQs;
  $('#strip').replaceChildren(...(cards.length?cards:[el('div',{class:'empty card',style:'grid-column:1/-1'},el('h3',{},'Enquiries are going out'),el('p',{},'Offers appear here, ranked, as suppliers reply.'))]));
  // conversation
  if(!SEL||!v.threads.some(t=>t.supplier_id===SEL)){const last=[...v.threads].sort((a,b)=>(b.messages.at(-1)?.ts||'').localeCompare(a.messages.at(-1)?.ts||''))[0];SEL=last?.supplier_id}
- const th=v.threads.find(t=>t.supplier_id===SEL);$('#threadtitle').textContent=th?'Conversation with '+SUPN(SEL):'Conversation';if(th)$('#ownertext').placeholder='Write to '+SUPN(SEL)+' in your own words (checked like any message)';if(th){const[tone,w]=tstate(th.status);$('#threadtitle').append(' ',el('span',{class:'badge '+tone,style:'vertical-align:middle'},w))}
+ const th=v.threads.find(t=>t.supplier_id===SEL);$('#threadtitle').textContent=th?'Conversation with '+SUPN(SEL):'Conversation';if(th)$('#ownertext').placeholder='Write to '+SUPN(SEL)+' in your own words (checked like any message)';if(th){const[tone,w]=tstate(th.status,th.supplier_id);$('#threadtitle').append(' ',el('span',{class:'badge '+tone,style:'vertical-align:middle'},w))}
  const blocked=(v.blocked||[]).filter(b=>th&&(b.thread_id===th.thread_id));
  $('#chat').replaceChildren(...(th?[...th.messages.map(bubble),...blocked.map(b=>el('div',{class:'bubble blocked'},el('div',{},'✕ Draft stopped before sending'),el('div',{class:'small'},(b.claims||[]).map(c=>c.text).join('; ')))),...(th.decisions||[]).slice(-1).map(d=>el('div',{class:'sysline'},'Decision: '+d.action.replace(/_/g,' ')+' — '+d.reason)),
   ...ACTIONS.filter(a=>a.supplier_id===SEL||a.kind==='set_limit').map(a=>{const res=a.result_text==null?null:(a.result_ok===false?'✕ ':'✓ ')+a.result_text;
@@ -328,7 +331,7 @@ function render(v,openQs){OPENQS=openQs;
    return el('div',{class:'sysline'+(a.result_ok===false?' flag':'')},what+' · '+(res||'applying…'))})]:[el('div',{class:'empty'},'Pick a supplier above.')]));
  $('#stopthread').textContent=stoppedSel()?'Resume this supplier':'Stop this supplier';$('#stopthread').className='btn '+(stoppedSel()?'secondary':'danger');
  const box=$('#chat').parentElement;box.scrollTop=box.scrollHeight}
-function offer(r,best,status,flagged){const l=r.landed||{};let[tone,w]=tstate(status);if(!l.complete&&!['held','declined','asked'].includes(status)){tone='saffron';w='? Quote incomplete'}const ask=VIEW.story&&VIEW.story.asked[r.supplier_id];
+function offer(r,best,status,flagged){const l=r.landed||{};let[tone,w]=tstate(status,r.supplier_id);if(!l.complete&&!['held','declined','asked'].includes(status)){tone='saffron';w='? Quote incomplete'}const ask=VIEW.story&&VIEW.story.asked[r.supplier_id];
  const pick=()=>{SEL=r.supplier_id;render(VIEW,OPENQS)};
  return el('div',{class:'offer'+(best?' best':'')+(r.supplier_id===SEL?' sel':''),role:'button',tabindex:'0','aria-label':'Conversation with '+SUPN(r.supplier_id),onclick:pick,onkeydown:(e)=>{if(e.key==='Enter')pick()}},
   best?el('span',{class:'rank badge green'},'✓ Lowest landed cost'):null,
@@ -452,7 +455,7 @@ const SETG=[['Bargaining',[['max_rounds','Counter-offers per supplier','After th
   ['max_messages_run','Messages per negotiation','The most messages sent in the whole negotiation.'],['max_turns_run','Supplier replies handled','How many replies the agent reads before it stops.']]],
  ['Time',[['turn_s','Seconds per reply','A reply that takes longer is marked slow.'],['run_s','Seconds per negotiation','The negotiation stops when this time is used.'],['approval_timeout_s','Seconds to wait for your approval','After this, nothing is sent and the order is not placed.']]]];
 const mins=(v)=>v?(v>=60?Math.floor(v/60)+' min'+(v%60?' '+v%60+' s':''):v+' s'):'';
-let MONEY=null;const MDIRTY={};
+let MONEY=null,SETS=null;const MDIRTY={};
 async function moneyGroup(){const m=await api('/api/console/money');MONEY=m;for(const k in MDIRTY)delete MDIRTY[k];if(m.ok===false)return el('div',{class:'banner blocked'},'✕ '+m.error);
  const rows=m.items.map(i=>{const t=el('input',{class:'input num sm',type:'number',min:'1',value:i.target,'aria-label':'Target for '+i.name}),w=el('input',{class:'input num sm',type:'number',min:'1',value:i.walk_away,'aria-label':'Walk-away for '+i.name});
   const mark=el('span',{class:'nw'},i.edited?el('button',{class:'linkbtn',title:'Back to '+rup(i.base.target)+' and '+rup(i.base.walk_away)},'Changed · reset'):'');
@@ -467,11 +470,13 @@ async function moneyGroup(){const m=await api('/api/console/money');MONEY=m;for(
  const R=Object.fromEntries(m.rules.map(r=>[r.key,r]));const ri=(k)=>el('input',{class:'input inl',id:'m-'+k,type:'number',min:'0',value:R[k]?.value??'','aria-label':R[k]?.label});
  const was=(...ks)=>{const c=ks.filter(k=>R[k]?.edited).map(k=>R[k].label+' was '+(R[k].kind==='rupees'?rup(R[k].base):R[k].base));return c.length?c.join('; ')+'. ':''};
  const rules=el('div',{},el('div',{class:'rulesent'},'Pay at most',ri('max_advance_pct'),'% in advance.'),el('div',{class:'help'},was('max_advance_pct'),el('code',{class:'small'},'rule: max_advance')),
-  el('div',{class:'rulesent',style:'margin-top:var(--s3)'},'An order above ₹',ri('large_order_rupees'),'goes only to a supplier with at least',ri('min_history_orders_for_large'),'past orders.'),el('div',{class:'help'},was('large_order_rupees','min_history_orders_for_large'),el('code',{class:'small'},'rule: min_history_large_order')));
+  el('div',{class:'rulesent',style:'margin-top:var(--s3)'},'An order above ₹',ri('large_order_rupees'),'goes only to a supplier with at least',ri('min_history_orders_for_large'),'past orders.'),el('div',{class:'help'},was('large_order_rupees','min_history_orders_for_large'),el('code',{class:'small'},'rule: min_history_large_order')),
+  SETS&&'quote_valid_days' in SETS?el('div',{},el('div',{class:'rulesent',style:'margin-top:var(--s3)'},'A quote with no date on it stays valid for',el('input',{class:'input inl',id:'s-quote_valid_days',type:'number',min:'1',value:SETS.quote_valid_days??'','aria-label':'Days a quote with no date stays valid'}),'days.'),
+   el('div',{class:'help'},'Only matters for quotes carried over from earlier days. ',el('code',{class:'small'},'rule: quote_expired'))):null);
  return el('div',{class:'card',style:'margin-bottom:var(--s4)'},el('h3',{},'Money'),el('p',{class:'small muted',style:'margin:var(--s1) 0 var(--s3)'},'Prices are landed per unit with GST, freight and terms included, worked out in code. The agent never offers above the target first and never accepts above the walk-away. A new request starts from these.'),
   q,el('div',{style:'height:var(--s2)'}),tab,el('div',{class:'help small',style:'margin-top:var(--s2)'},'Target: where the agent opens and what it aims for. Walk-away: the most it will accept. ',el('code',{class:'small'},'rule: above_walk_away'),' · '+m.items.length+' items'),el('h4',{style:'margin:var(--s4) 0 var(--s2)'},'Every supplier'),rules,
   el('h4',{style:'margin:var(--s4) 0 var(--s2)'},'Always on'),el('ul',{class:'fixed'},...m.fixed.map(f=>el('li',{},f.text+' ',el('code',{class:'small'},'rule: '+f.rule)))))}
-async function loadSet(){const s=await api('/api/console/settings');if(s.ok===false){$('#setgroups').replaceChildren(el('div',{class:'banner blocked'},'✕ '+s.error));return}
+async function loadSet(){const s=await api('/api/console/settings');SETS=s;if(s.ok===false){$('#setgroups').replaceChildren(el('div',{class:'banner blocked'},'✕ '+s.error));return}
  const groups=SETG.map(([g,fields])=>el('div',{class:'card',style:'margin-bottom:var(--s4)'},el('h3',{style:'margin-bottom:var(--s3)'},g),el('div',{class:'setgrid'},...fields.filter(([k])=>k in s).map(([k,n,h])=>{
   const inp=el('input',{class:'input num',id:'s-'+k,type:'number',min:'1',value:s[k]??'',placeholder:'No limit'});const hint=el('span',{class:'small muted'},k.endsWith('_s')?mins(s[k]):'');
   if(k.endsWith('_s'))inp.oninput=()=>hint.textContent=mins(+inp.value);
@@ -481,7 +486,7 @@ async function loadSet(){const s=await api('/api/console/settings');if(s.ok===fa
  $('#setgroups').replaceChildren(await moneyGroup(),...groups)}
 $('#setsave').onclick=async()=>{const mb={items:{...MDIRTY},buyer:{}};for(const r of (MONEY&&MONEY.rules)||[]){const e=$('#m-'+r.key);if(e&&e.value!==''&&+e.value!==r.value)mb.buyer[r.key]=+e.value}
  if(Object.keys(mb.items).length||Object.keys(mb.buyer).length){const mr=await api('/api/console/money',mb);if(mr.ok===false){$('#setmsg').textContent='✕ '+mr.error;return}CFG=await api('/api/console/config')}
- const b={approve:$('#s-approve').value};for(const[,fields]of SETG)for(const[k]of fields){const e=$('#s-'+k);if(e)b[k]=e.value===''?null:+e.value}
+ const b={approve:$('#s-approve').value};if($('#s-quote_valid_days'))b.quote_valid_days=$('#s-quote_valid_days').value===''?null:+$('#s-quote_valid_days').value;for(const[,fields]of SETG)for(const[k]of fields){const e=$('#s-'+k);if(e)b[k]=e.value===''?null:+e.value}
  const r=await api('/api/console/settings',b);if(r.ok===false){$('#setmsg').textContent=r.error;return}$('#setmsg').textContent='';toast('Settings saved: they apply to the next negotiation.');loadSet()};
 init();
 </script></body></html>

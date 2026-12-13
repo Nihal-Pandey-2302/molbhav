@@ -223,9 +223,11 @@ def put_settings(new: dict) -> dict:
                 raise ValueError("engine must be real or stub")
             if k == "llm" and v not in ("auto", "anthropic", "claude-cli"):
                 raise ValueError("llm must be auto, anthropic or claude-cli")
+        elif k == "quote_valid_days" and v is not None and (not isinstance(v, (int, float)) or v < 1 or v != int(v)):
+            raise ValueError("quote_valid_days must be a whole number of days, 1 or more")
         elif v is not None and (not isinstance(v, (int, float)) or v <= 0):
             raise ValueError(f"{k} must be a positive number or empty")
-        cur[k] = v
+        cur[k] = int(v) if k == "quote_valid_days" and v is not None else v
     settings_path().parent.mkdir(parents=True, exist_ok=True)
     settings_path().write_text(json.dumps(cur, indent=2))
     return cur
