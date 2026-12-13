@@ -34,6 +34,8 @@ def _extract(a) -> int:
         from molbhav.intake.gemma_extract import gemma_reader
 
         reader = gemma_reader
+    elif a.config == "frontier-fill":
+        reader = ex.fill_reader_factory(ex.RESULTS / "e3-frontier-cli")
     elif a.config == "frontier-cli":
         reader = ex.cli_reader_factory(a.run_id or "extract-frontier-cli", a.model)
     else:
@@ -409,7 +411,9 @@ def register(sub) -> None:
     sc.set_defaults(func=_score)
     ex = s.add_parser("extract", help="input-level extraction scored against world labels")
     ex.add_argument(
-        "--config", choices=["full", "frontier", "frontier-cli", "gemma"], required=True
+        "--config",
+        choices=["full", "frontier", "frontier-cli", "gemma", "frontier-fill"],
+        required=True,
     )
     ex.add_argument("--scenarios", help="default world/scenarios")
     ex.add_argument("--limit", type=int)

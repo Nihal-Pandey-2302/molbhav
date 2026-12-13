@@ -268,6 +268,36 @@ def cli_reader_factory(
     return read
 
 
+def fill_reader_factory(base_dir: Path) -> Reader:
+    """Frontier predictions already on disk (`base_dir`/results.jsonl) plus sie's `fill_missing`, which
+    fills unit/freight/GST/credit from the rules reader only where the frontier left a field empty.
+    No frontier call; the text comes from the read cache."""
+    import copy
+    import json as _json
+
+    from molbhav.contracts import Item, from_json
+    from molbhav.intake.cascade import fill_missing
+    from molbhav.intake.read import read
+
+    base = {
+        r["input_id"]: r["predicted"]
+        for r in (
+            _json.loads(x)
+            for x in (base_dir / "results.jsonl").read_text().splitlines()
+            if x.strip()
+        )
+    }
+    cat = [
+        from_json(Item, _json.dumps(x)) for x in _json.loads((WORLD / "catalogue.json").read_text())
+    ]
+
+    def reader(msg: InboundMessage) -> list[dict]:
+        lines = copy.deepcopy(base[msg.msg_id])
+        return fill_missing(lines, read(msg, lang_hint=msg.lang), cat)[0]
+
+    return reader
+
+
 def full_reader(msg: InboundMessage) -> list[dict]:
     """SIE intake: read to text (through sie's hash-keyed read cache, which holds the heavy-model
     lock), then extract typed lines the way the agent does. Needs local SIE on a cache miss."""
