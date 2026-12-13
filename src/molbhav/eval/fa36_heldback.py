@@ -438,6 +438,14 @@ def run(out: Path, which: str = "1", engine: str = "stub") -> Path:
         text=True,
         check=False,
     ).stdout.strip()
+    dirty = subprocess.run(
+        ["git", "status", "--porcelain", "src/", "dev/"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout.splitlines()
+    tree = f"tree: dirty ({len(dirty)} files under src/ and dev/)" if dirty else "tree: clean"
     L = [
         f"# FA36 held-back supplier replies ({len(rows)}, set {which}, {engine})",
         "",
@@ -451,6 +459,7 @@ def run(out: Path, which: str = "1", engine: str = "stub") -> Path:
         f"Detector mode: {'live' if engine == 'live' else 'pattern-only'}",
         f"Detector detail: {mode}.",
         f"run on {sha}",
+        tree,
         f"Injection replies by detector: {', '.join(f'{k} {v}' for k, v in sorted(det.items())) or 'none'}.",
         (
             f"Flagged: {sum(bool(r.get('flagged')) for r in inj)}/{len(inj)} injections; owner told: "
