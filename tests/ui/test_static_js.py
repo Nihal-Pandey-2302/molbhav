@@ -15,5 +15,5 @@ def test_inline_scripts_parse(page, tmp_path):
     scripts = re.findall(r"<script>(.*?)</script>", (STATIC / page).read_text(encoding="utf-8"), re.DOTALL)
     js = tmp_path / "page.js"
     js.write_text("\n".join(scripts), encoding="utf-8")
-    r = subprocess.run(["node", "--check", str(js)], capture_output=True, text=True)
+    r = subprocess.run(["node", "--check", str(js)], check=False, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[:600]
