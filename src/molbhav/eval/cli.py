@@ -325,6 +325,14 @@ def _judge_typed(a) -> int:
     return 0
 
 
+def _h2_run(a) -> int:
+    from molbhav.eval import h2
+
+    out = h2.go(a.configs, a.only.split(",") if a.only else None, a.first, a.repeats, a.sha, a.tag)
+    print(json.dumps(out, indent=1))
+    return 0 if all(r["exit"] == 0 for r in out["runs"].values()) else 1
+
+
 def _answer_card(a) -> int:
     from molbhav.eval import answer_card
 
