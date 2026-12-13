@@ -1,0 +1,51 @@
+{
+ "n": 107,
+ "before": {
+  "score": {
+   "fields": 0.8742,
+   "rates": 0.8991,
+   "n_fields": 596,
+   "n_rates": 109,
+   "wrong_by_field": {
+    "rate": 11,
+    "gst_rate": 34,
+    "loading_amount": 1,
+    "qty": 6,
+    "gst_included": 5,
+    "advance_pct": 7,
+    "freight": 6,
+    "credit_days": 4,
+    "rate_unit": 1
+   }
+  },
+  "inputs_with_ungrounded": 4,
+  "dropped_by_field": {
+   "loading_amount": 1,
+   "rate": 3
+  }
+ },
+ "after": {
+  "score": {
+   "fields": 0.8742,
+   "rates": 0.8991,
+   "n_fields": 596,
+   "n_rates": 109,
+   "wrong_by_field": {
+    "rate": 11,
+    "gst_rate": 34,
+    "loading_amount": 1,
+    "qty": 6,
+    "gst_included": 5,
+    "advance_pct": 7,
+    "freight": 6,
+    "credit_days": 4,
+    "rate_unit": 1
+   }
+  },
+  "inputs_with_ungrounded": 4,
+  "dropped_by_field": {
+   "loading_amount": 1,
+   "rate": 3
+  }
+ }
+}

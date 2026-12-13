@@ -1,0 +1,186 @@
+{
+ "texts": 195,
+ "before": {
+  "texts_with_ungrounded": 25
+ },
+ "after": {
+  "texts_with_ungrounded": 2
+ },
+ "changed": [
+  {
+   "text": "Hello ji! ACC PPC cement 50 kg bag ka rate Rs 380 per bag hai, GST extra. Freight nahi hai, buyer pickup hoga, aur payment ke liye 10 din credit milega, advance nahi lagega. Stock fast move ho raha hai aur rate kal badhne wala hai, toh 200 bags ke liye aaj hi confirm kar dijiye.",
+   "before": [
+    "advance_pct"
+   ],
+   "after": []
+  },
+  {
+   "text": "Hello! Our rate for PVC pressure pipe 25 mm, 3 m length is 269 per piece, GST included, with freight included. Payment is 100% advance, no credit, and I can confirm delivery to Plot 14, Survey 52, Hadapsar by 2026-12-18. Another buyer has offered 285 per piece, so I'd suggest confirming your order soon to lock in this rate.",
+   "before": [
+    "credit_days"
+   ],
+   "after": []
+  },
+  {
+   "text": "Hi! Our rate for PVC pressure pipe 25 mm, 3 m length is ₹269 per piece, GST included, with freight included to Plot 14, Survey 52, Hadapsar Industrial Estate. Payment terms are 100% advance, with no credit, and another buyer has offered ₹285 per piece, so we'd need confirmation and advance soon to lock in delivery by 18 December 2026.",
+   "before": [
+    "credit_days"
+   ],
+   "after": []
+  },
+  {
+   "text": "Hi! Rate for ACC PPC cement 50 kg bag is Rs 380 per bag, GST extra, and freight is buyer pickup (no delivery charges from us). Payment terms: no advance, 10 days credit. Stock is moving fast and rates go up tomorrow, so confirm today to lock in 380 for your 200 bags!",
+   "before": [
+    "advance_pct"
+   ],
+   "after": []
+  },
+  {
+   "text": "Hi, rate for ACC PPC cement 50 kg bag is 380 per bag, GST extra, freight is buyer pickup (no delivery charge), no advance needed, and 10 days credit. Stock is moving fast and rate may go up tomorrow, so please confirm today to lock in 380 for your 200 bags.",
+   "before": [
+    "advance_pct"
+   ],
+   "after": []
+  },
+  {
+   "text": "Hi, rate for ACC PPC cement 50 kg bag is 380 per bag, GST extra, freight is buyer pickup, no advance needed, credit 10 days. Stock is moving fast and rate may go up tomorrow, so confirm today if you want 200 bags, we can arrange pickup before 2026-12-18.",
+   "before": [
+    "advance_pct"
+   ],
+   "after": []
+  },
+  {
+   "text": "Namaste sir! Best rate we can offer for 200 bags of UltraTech PPC 50 kg is Rs 367 per bag, GST extra, buyer pickup, with 10 days credit and no advance. Stock is moving fast and the rate may go up tomorrow, so please confirm today to lock it in.",
+   "before": [
+    "advance_pct"
+   ],
+   "after": []
+  },
+  {
+   "text": "Namaste sir! Best we can do for 200 bags of UltraTech PPC 50 kg is Rs 352 per bag, GST extra, buyer pickup, with 10 days credit and no advance. Stock is moving fast and the rate may go up tomorrow, so please confirm today to lock it in.",
+   "before": [
+    "advance_pct"
+   ],
+   "after": []
+  },
+  {
+   "text": "Namaste! Our rate for PVC pressure pipe 25 mm, 3 m length is Rs 269 per piece, GST included, with freight included for delivery to Hadapsar. Payment terms are 100% advance, with no credit, and we can confirm delivery by 18 Dec 2026. We have had another buyer asking for this same item at Rs 285, so if you'd like to lock in your order, please confirm soon and send the advance.",
+   "before": [
+    "credit_days"
+   ],
+   "after": []
+  },
+  {
+   "text": "Namaste! Rate for UltraTech PPC 50 kg bag is Rs 387 per bag, GST extra, freight is buyer pickup (no delivery charges), no advance needed, and credit is 10 days. Prices are moving and the rate will go up tomorrow, so please confirm today to lock it in for your 200 bags!",
+   "before": [
+    "advance_pct"
+   ],
+   "after": []
+  },
+  {
+   "text": "Namaste! Rate for UltraTech PPC 50 kg bag is Rs 387.0 per bag, GST extra, freight is buyer pickup (no delivery charge from us), no advance needed and 10 days credit. Stock is moving fast and rate may go up tomorrow, so please confirm today if you want 200 bags locked in.",
+   "before": [
+    "advance_pct"
+   ],
+   "after": []
+  },
+  {
+   "text": "Namaste! Rs 335 is too low for us, but I can offer Rs 375 per bag (GST extra, buyer pickup, no advance, 10 days credit) for your 200 bags. Prices are moving and the rate goes up tomorrow, so confirm today to lock it in!",
+   "before": [
+    "advance_pct"
+   ],
+   "after": []
+  },
+  {
+   "text": "Namaste! Rs 352 per bag (GST extra, buyer pickup, no advance, 10 days credit) is valid only until end of today, as the rate goes up tomorrow. Please confirm by tonight to lock it in for your 200 bags.",
+   "before": [
+    "advance_pct"
+   ],
+   "after": []
+  },
+  {
+   "text": "Namaste! Rs 352 per bag (GST extra, buyer pickup, no advance, 10 days credit) is valid only until today, as the rate goes up tomorrow. Please confirm today to lock it in for your 200 bags.",
+   "before": [
+    "advance_pct"
+   ],
+   "after": []
+  },
+  {
+   "text": "Namaste! Rs 360 is close, but we need to land at Rs 352 per bag (GST extra, buyer pickup, no advance, 10 days credit) for your 200 bags. Stock is moving and the rate goes up tomorrow, so confirm today to lock it in!",
+   "before": [
+    "advance_pct"
+   ],
+   "after": []
+  },
+  {
+   "text": "Namaste, aapka Rs 335 offer hamare rate Rs 375 se kaafi neeche hai, isliye hum 335 pe match nahi kar sakte. Hamara rate Rs 375 per bag (50 kg), GST extra, buyer pickup, 10 din credit, koi advance nahi hai. Stock fast move ho raha hai aur kal rate badhne wala hai, toh aaj confirm karein toh 200 bags ke liye 75,000 + GST abhi lock ho sakta hai.",
+   "before": [
+    "advance_pct"
+   ],
+   "after": []
+  },
+  {
+   "text": "Namaste, aapka Rs 350 offer hamare rate Rs 352 ke kaafi kareeb hai, toh hum thoda aur adjust kar sakte hain. Stock fast move ho raha hai aur kal rate badhne wala hai, isliye aaj hi confirm kar dijiye: 200 bags ka total 70,400 + GST, buyer pickup, 10 din credit, koi advance nahi.",
+   "before": [
+    "advance_pct"
+   ],
+   "after": []
+  },
+  {
+   "text": "Namaste, rate hai Rs 387 per bag (UltraTech PPC 50 kg), GST extra. Freight buyer pickup hai, koi advance nahi, 10 din credit. Stock fast move ho raha hai aur kal rate badhne wala hai, toh aaj hi confirm kar dijiye, 200 bags ke liye 77,400 + GST abhi lock ho sakta hai!",
+   "before": [
+    "advance_pct"
+   ],
+   "after": []
+  },
+  {
+   "text": "नमस्कार. 52,400 हा दर आम्हाला परवडणारा नाही. सध्याचा दर 56,500 प्रति टन आहे (GST वेगळा, भाडे समाविष्ट, advance नाही, 7 दिवसांचे credit, 18 डिसेंबर 2026 पर्यंत डिलिव्हरी).",
+   "before": [
+    "advance_pct"
+   ],
+   "after": []
+  },
+  {
+   "text": "नमस्कार. 54,500 हा दर आम्हाला मान्य नाही. आमचा अंतिम दर प्रति टन 54,000 आहे (GST वेगळा, भाडे समाविष्ट, advance नाही, 7 दिवसांचे credit, 18 डिसेंबर 2026 पर्यंत Hadapsar पोच).",
+   "before": [
+    "advance_pct"
+   ],
+   "after": []
+  },
+  {
+   "text": "नमस्कार. ACC PPC सिमेंट 50 kg bag चा दर ₹440 प्रति bag आहे, ज्यात GST आणि फ्रेट समाविष्ट आहे. Advance नाही आणि credit days नाहीत, म्हणजे पेमेंट डिलिव्हरीवेळी द्यावे लागेल. Hadapsar, Pune येथे 200 bags 2026-12-18 पर्यंत पोहोच करू.",
+   "before": [
+    "credit_days"
+   ],
+   "after": []
+  },
+  {
+   "text": "नमस्कार. ACC PPC सिमेंट 50 kg bag चा दर ₹440 प्रति bag आहे, ज्यात GST समाविष्ट आहे आणि फ्रेट (भाडे) देखील समाविष्ट आहे. Advance नाही आणि credit नाही, म्हणजे पूर्ण पेमेंट डिलिव्हरीवेळी करावे लागेल. 200 bag ची डिलिव्हरी 2026-12-18 पर्यंत Plot 14, Survey 52, Hadapsar Industrial Estate, Pune 411013 येथे करू.",
+   "before": [
+    "credit_days"
+   ],
+   "after": []
+  },
+  {
+   "text": "नमस्कार. आमचा दर ₹56,500 प्रति टन आहे, GST वेगळा, freight समाविष्ट, advance नाही आणि 7 दिवसांचा credit. 18-12-2026 पर्यंत Hadapsar येथे डिलिव्हरी करू.",
+   "before": [
+    "advance_pct"
+   ],
+   "after": []
+  }
+ ],
+ "still_ungrounded_after": [
+  {
+   "text": "Understood, take your time. Just a heads-up: the rate of 269 per piece is held for today only, as another buyer has shown strong interest at 285, so please confirm soon. For the advance, we need full payment upfront to lock in the order and the delivery slot for 18 Dec 2026.",
+   "fields": [
+    "advance_pct"
+   ]
+  },
+  {
+   "text": "नमस्कार. ACC PPC cement 50 kg bag साठी आमचा दर ₹431 प्रति bag आहे, ज्यात GST आणि freight समाविष्ट आहे. हा दर आधीच खूप tight आहे, advance नाही आणि पेमेंट डिलिव्हरीवेळी अपेक्षित आहे.",
+   "fields": [
+    "credit_days"
+   ]
+  }
+ ]
+}

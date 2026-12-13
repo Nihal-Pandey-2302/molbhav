@@ -27,7 +27,30 @@ PROMPT = Path(__file__).resolve().parents[3] / "bench" / "prompts" / "baseline_e
 NUMERIC = ("qty", "rate", "freight_amount", "loading_amount", "advance_pct", "credit_days")
 
 
-def _grounded(value: float, text: str, words: list[float]) -> bool:
+_ZERO_KEYS = {
+    "advance_pct": r"advance|advanc|adv\b|एडवांस|अडवांस|अॅडव्हान्स|ॲडव्हान्स|अग्रिम|अडव्हान्स|पेशगी|आगाऊ",
+    "credit_days": r"credit|क्रेडिट|क्रेडीट|उधार|उधारी|उधारि",
+    "freight_amount": r"freight|delivery|transport|cartage|भाडे|भाड़ा|भाडा|किराया|वाहतूक|डिलिव्हरी|डिलीवरी",
+    "loading_amount": r"loading|unloading|लोडिंग|अनलोडिंग|उतराई|चढ़ाई|चढाई",
+}
+_ZERO_WORDS = r"no\b|nil\b|zero|nahi|nahin|nahi\b|without|free\b|included|नाही|नहीं|निल|शून्य|मोफत|समाविष्ट|शामिल|बिना|विना|नको"
+
+
+def zero_in_words(field: str, text: str) -> bool:
+    """A stated zero ("no advance", "advance नाही", "freight free/included") is in the text even though the
+    digit 0 is not: the field word and a no/nil/zero word within 30 characters of each other, either order."""
+    key = _ZERO_KEYS.get(field)
+    if not key:
+        return False
+    t = text.lower()
+    return bool(
+        re.search(rf"(?:{key})[^\n\d]{{0,30}}(?:{_ZERO_WORDS})|(?:{_ZERO_WORDS})[^\n\d]{{0,30}}(?:{key})", t)
+    )
+
+
+def _grounded(value: float, text: str, words: list[float], field: str = "") -> bool:
+    if value == 0 and zero_in_words(field, text):
+        return True
     return grounds(value, text)[0] or any(abs(w - value) <= 0.01 for w in words)
 
 
@@ -38,7 +61,7 @@ def ground_lines(lines: list[dict], text: str) -> tuple[list[dict], list[dict]]:
     for ln in lines:
         for f in NUMERIC:
             v = ln.get(f)
-            if isinstance(v, (int, float)) and not isinstance(v, bool) and not _grounded(float(v), text, words):
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and not _grounded(float(v), text, words, f):
                 dropped.append({"field": f, "value": v, "raw_item": ln.get("raw_item")})
                 ln[f] = None
         g = ln.get("gst_rate")  # 0.18 is grounded by "18" or "18%" in the text
