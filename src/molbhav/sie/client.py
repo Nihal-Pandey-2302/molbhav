@@ -24,6 +24,8 @@ import httpx
 from sie_sdk import SIEClient
 from sie_sdk.types import Item
 
+from molbhav.sie import serverless as sl
+
 USAGE_PATH = Path(os.environ.get("SIE_USAGE_PATH", "bench/sie_usage.jsonl"))
 _lock = threading.Lock()
 
@@ -346,7 +348,13 @@ def _credits(result: Any) -> int | None:
 
 
 class Sie:
-    def __init__(self, url: str | None = None, api_key: str | None = None, timeout_s: float = 600):
+    def __init__(
+        self,
+        url: str | None = None,
+        api_key: str | None = None,
+        timeout_s: float = 600,
+        remote: Any = None,
+    ):
         self.url = (url or base_url()).rstrip("/")
         self.serverless = is_serverless(self.url)
         self.api_key = api_key or (_load_dotenv_key() if self.serverless else None)
@@ -358,15 +366,29 @@ class Sie:
             if self.api_key
             else SIEClient(self.url, timeout_s=timeout_s)
         )
+        # Serverless routing: only when the local server is the base (not already Serverless), a key
+        # exists, and it is not switched off. `remote` lets tests inject a mock.
+        key = _load_dotenv_key()
+        self._remote = remote
+        if self._remote is None and not self.serverless and key and sl.enabled():
+            self._remote = SIEClient(sl.SERVERLESS_URL, api_key=key, timeout_s=timeout_s)
+        self._served = threading.local()  # how the last call was served, read by _meter
 
     # -- metering -----------------------------------------------------------------------------
     def _meter(self, call: str, model: str, n: int, t0: float, result: Any = None, **extra) -> None:
         credits = _credits(result) if result is not None else extra.pop("credits", None)
+        served = getattr(self._served, "info", None) or {}
+        remote = bool(served.get("serverless"))
         usd = None
-        if not self.serverless:
+        if not (self.serverless or remote):
             usd = 0.0
-        elif credits is not None and os.environ.get("SIE_USD_PER_CREDIT"):
-            usd = credits * float(os.environ["SIE_USD_PER_CREDIT"])
+        elif credits is not None:
+            usd = sl.usd(credits)
+        if remote:
+            extra["served_model"] = served.get("model")
+        if served.get("fallback"):
+            extra["fallback"] = served["fallback"]
+        self._served.info = None
         _log(
             {
                 "ts": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
@@ -374,8 +396,8 @@ class Sie:
                 "model": model,
                 "items": n,
                 "latency_s": round(time.time() - t0, 4),
-                "base_url": self.url,
-                "serverless": self.serverless,
+                "base_url": sl.SERVERLESS_URL if remote else self.url,
+                "serverless": self.serverless or remote,
                 "credits_debited": credits,
                 "est_cost_usd": usd,
                 "cached": False,
@@ -384,13 +406,36 @@ class Sie:
             }
         )
 
-    def _chunked(self, call, model: str, items: list, **kw) -> tuple[list, int | None]:
+    def _remote_ok(self, model: str) -> bool:
+        return self._remote is not None and model in sl.route() and sl.budget_ok()
+
+    def _do(self, op: str, model: str, *args, **kw):
+        """Run one SDK call: on Serverless when routed (no local lock or memory admission, metered,
+        recorded in the spend ledger), else on the local container under the lock. A failed
+        Serverless call falls back to local for that call."""
+        fallback = None
+        if self._remote_ok(model):
+            remote_model = sl.route()[model]
+            try:
+                res = getattr(self._remote, op)(remote_model, *args, **kw)
+                credits = _credits(res)
+                sl.record(os.environ.get("MOLBHAV_RUN_ID") or "dev", remote_model, sl.usd(credits))
+                self._served.info = {"serverless": True, "model": remote_model}
+                return res
+            except Exception as e:  # noqa: BLE001 - any Serverless failure falls back to local
+                fallback = f"{type(e).__name__}: {e}"[:160]
+        with sie_lock(model):
+            res = self._retry(getattr(self._c, op), model, *args, **kw)
+        if fallback:
+            self._served.info = {"serverless": False, "fallback": fallback}
+        return res
+
+    def _chunked(self, op: str, model: str, items: list, **kw) -> tuple[list, int | None]:
         """Call in batches of BATCH items: the server's peak memory grows with the batch (40 short
         texts took the container to 11 GB). Returns (results in order, summed credits)."""
         out, credits = [], None
         for i in range(0, len(items), BATCH):
-            with sie_lock(model):
-                res = self._retry(call, model, items[i : i + BATCH], **kw)
+            res = self._do(op, model, items[i : i + BATCH], **kw)
             out.extend(res if isinstance(res, list) else [res])
             c = _credits(res)
             credits = (credits or 0) + c if c is not None else credits
@@ -451,25 +496,23 @@ class Sie:
             if v is not None
         }
         if single:
-            with sie_lock(model):
-                res = self._retry(self._c.encode, model, items, **kw)
+            res = self._do("encode", model, items, **kw)
             self._meter("encode", model, 1, t0, res)
         else:
-            res, credits = self._chunked(self._c.encode, model, items, **kw)
+            res, credits = self._chunked("encode", model, items, **kw)
             self._meter("encode", model, len(texts), t0, None, credits=credits)
         return res
 
     def score(self, model: str, query: str, texts: list[str], *, instruction=None):
         t0 = time.time()
         kw = {"instruction": instruction} if instruction else {}
-        with sie_lock(model):
-            res = self._retry(
-                self._c.score,
-                model,
-                Item(text=query),
-                [Item(text=t, id=str(i)) for i, t in enumerate(texts)],
-                **kw,
-            )
+        res = self._do(
+            "score",
+            model,
+            Item(text=query),
+            [Item(text=t, id=str(i)) for i, t in enumerate(texts)],
+            **kw,
+        )
         self._meter("score", model, len(texts), t0, res)
         return res
 
@@ -497,11 +540,10 @@ class Sie:
             if v is not None
         }
         if single:
-            with sie_lock(model):
-                res = self._retry(self._c.extract, model, items, **kw)
+            res = self._do("extract", model, items, **kw)
             self._meter("extract", model, 1, t0, res, labels=labels)
         else:
-            res, credits = self._chunked(self._c.extract, model, items, **kw)
+            res, credits = self._chunked("extract", model, items, **kw)
             self._meter("extract", model, len(texts), t0, None, credits=credits, labels=labels)
         return res
 
@@ -526,8 +568,7 @@ class Sie:
             }.items()
             if v is not None
         }
-        with sie_lock(model):
-            res = self._retry(self._c.extract, model, Item(**item), **kw)
+        res = self._do("extract", model, Item(**item), **kw)
         self._meter("extract", model, 1, t0, res, input=tag or ",".join(item))
         return res
 

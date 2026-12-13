@@ -19,6 +19,8 @@ def make(tmp_path, monkeypatch):
     s = client.Sie.__new__(client.Sie)
     s.url, s.serverless, s.api_key, s.timeout_s = "http://localhost:8080", False, None, 5
     s._c = FakeSDK()
+    s._remote = None
+    s._served = __import__("threading").local()
     return s
 
 
