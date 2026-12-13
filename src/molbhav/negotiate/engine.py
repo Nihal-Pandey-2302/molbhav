@@ -393,7 +393,10 @@ def _step(state: State, event: Event, svc: Services):
 
     if asks:
         fields = tuple(dict.fromkeys(f for h in asks for f in (h.fields or (h.id,))))
-        if m.kind != "text" and not th.asked.get("written"):
+        core = {"rate", "rate_unit", "qty", "item", "gst_included", "sku"}
+        if m.kind != "text" and not th.asked.get("written") and (core & set(fields) or not fields):
+            # (a clean slip that only lacks the freight amount or credit days is asked about like a typed
+            # message, by name; "I did not understand your message" is for a read that left the price unclear)
             # a voice note, photo or PDF left something unreadable or ungrounded: ask once, in
             # writing, rather than repeat the question into another recording
             return _ask_written(state, th, svc, list(fields), ids, ql)

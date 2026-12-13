@@ -182,6 +182,14 @@ def test_nothing_readable_from_a_photo_asks_in_writing_not_generically():
     assert st.threads["r-s1"].asked["written"] == 1
 
 
+def test_a_clean_photo_missing_only_the_freight_amount_asks_the_freight_question():
+    """Rehearsal 7: a correct read of a rate slip must not be answered with "I did not understand"."""
+    st, svc = _setup()
+    st, d, out = reply_kind(st, svc, "photo", ql(freight="extra_actual"))
+    assert d.action == "ask" and "samajh nahi aaya" not in out[0].text and "text message" not in out[0].text
+    assert "written" not in st.threads["r-s1"].asked
+
+
 def test_text_messages_still_use_the_normal_two_ask_rule():
     st, svc = _setup()
     acts = [reply(st, svc, line=ql(gst_included=None, n=n))[1].action for n in (1, 2, 3)]

@@ -474,7 +474,7 @@ class LiveSession:
         self.told.add(key)
         text = self.HOLDING[kind].get(th.lang) or self.HOLDING[kind]["en"]
         out = OutboundMessage(out_id=f"{self.run_id}-{kind}-{m.msg_id}", thread_id=th.thread_id,
-                              supplier_id=th.supplier_id, lang=th.lang, text=text,  # type: ignore[arg-type]
+                              supplier_id=th.supplier_id, lang=self._text_lang(text, th.lang), text=text,  # type: ignore[arg-type]
                               purpose="other", claim_check_ok=True)
         if self.svc.guard is not None:
             model, verdict, score = self.svc.guard(text, th.lang)
@@ -765,6 +765,14 @@ class LiveSession:
                 bad.append(f"{n:g} has no record behind it")
         return bad
 
+    @staticmethod
+    def _text_lang(text: str, fallback: str) -> str:
+        """The language the owner actually wrote in (their words go verbatim), else the thread's."""
+        from molbhav.intake.lang import detect
+
+        d = detect(text)
+        return d if d in ("en", "hinglish", "hi", "mr") else fallback
+
     def _owner_message(self, r: dict, th, text: str) -> None:
         from molbhav.contracts import OutboundMessage
 
@@ -777,7 +785,7 @@ class LiveSession:
         if problems:
             return self._owner_done(r, False, "not sent: " + "; ".join(problems))
         msg = OutboundMessage(out_id=f"{self.run_id}-owner{r['id']}", thread_id=th.thread_id,
-                              supplier_id=th.supplier_id, lang=th.lang, text=text,  # type: ignore[arg-type]
+                              supplier_id=th.supplier_id, lang=self._text_lang(text, th.lang), text=text,  # type: ignore[arg-type]
                               purpose="other", claim_check_ok=True)
         if self.svc.guard is not None:
             try:  # the language rule is for our drafts: the owner writes in their own words
