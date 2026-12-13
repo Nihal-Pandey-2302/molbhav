@@ -266,6 +266,13 @@ def _cascade_measure(a) -> int:
     return 0
 
 
+def _intent_measure(a) -> int:
+    from molbhav.eval import intent_measure
+
+    print(intent_measure.run())
+    return 0
+
+
 def register(sub) -> None:
     p = sub.add_parser("eval", help="benchmark runs, scoring and spend")
     s = p.add_subparsers(dest="eval_cmd", required=True)
@@ -347,6 +354,8 @@ def register(sub) -> None:
     cm = s.add_parser("cascade-measure", help="FE3: SIE-first cascade vs today's extraction path")
     cm.add_argument("--limit", type=int)
     cm.set_defaults(func=_cascade_measure)
+    imm = s.add_parser("intent-measure", help="FE3: reply intent on eval's held-back set")
+    imm.set_defaults(func=_intent_measure)
     sc = s.add_parser("score", help="regenerate SUMMARY.md for a run id")
     sc.add_argument("run_id")
     sc.set_defaults(func=_score)
