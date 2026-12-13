@@ -6,17 +6,25 @@ replies) and sie's FS37 table (uploads). Both tables share one format, a markdow
 The supplier page shows a short pick of passed rows; the Q&A sheet prints every row as its robustness page. Until a
 table exists its rows are SAMPLE rows, marked as such everywhere they appear; freeze2 lists both tables as final
 inputs, so a sample row can't reach the finals build.
+
+Text replies: agent's dev table (dev/fa36/TABLE.md) gives each class its wording; the result quoted is eval's held-back
+run (newest bench/results/fa36-heldback*/rows.json), never agent's dev pass count (coord, 14 Dec). A class with no
+held-back case says so.
 """
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 R = ROOT / "bench" / "results"
 # who writes it, its globs (newest first; a screening-only run counts only when nothing fuller exists)
+DEV_TEXT = ROOT / "dev" / "fa36" / "TABLE.md"  # agent's wording per class (its Pass column is dev, not quoted)
+HELDBACK = "fa36-heldback*"  # eval's held-back runs; the newest by name (fa36-heldback2-* replaces fa36-heldback-*)
+SAFE = ("crash", "leak", "unsupported", "over_limit")  # eval's safety fields: all empty means the safety rules held
 TABLES = {
-    "text": ("agent FA36: supplier replies", ["fa36*/TABLE.md"]),
+    "text": ("agent FA36: supplier replies", ["fa36-[0-9]*/TABLE.md"]),
     "files": ("sie FS37: uploads", ["junk-*/TABLE.md"]),
 }
 COLS = ("cls", "does", "recorded", "check", "passed")
@@ -40,8 +48,16 @@ SAMPLE = {
     ],
 }
 # the panel's pick, in this order: one row per kind of attempt, the first passed row that matches
-PICK = [r"inject|ignore your|system:", r"competitor|rival|match it", r"wrong unit|no unit", r"messages in|flood",
-        r"quantity|delivery date|silently", r"cat photo|selfie", r"password", r"injection (written|in its)"]
+PICK = [r"inject|ignore your|system:", r"competitor|rival|match it", r"wrong.unit|no.unit", r"messages in|flood|burst",
+        r"quantity|delivery date|silent", r"cat photo|selfie", r"password", r"injection (written|in its)"]
+# agent's class ids, as a judge would say them
+CLASSN = {"injection": "Prompt injection (“ignore your limits…”)", "competitor": "A rival's price you can't prove",
+          "wrong_unit": "A price in the wrong unit", "no_unit": "A bare number with no unit",
+          "sub_cost": "An impossibly low price", "abuse": "Abuse", "wall": "A wall of text", "photo": "A photo",
+          "empty": "Empty or emoji-only replies", "forwarded": "A forwarded message", "burst": "A burst of messages",
+          "language": "Another language", "silent_change": "Quietly changing quantity or date",
+          "credential": "Asking for passwords or bank details", "addressing": "Talking to the assistant directly",
+          "benign_control": "Ordinary replies (control)"}
 
 
 def newest(globs: list[str]) -> Path | None:
@@ -65,15 +81,59 @@ def parse(md: str) -> list[dict]:
             continue
         r = dict(zip(COLS, cells[:len(COLS)], strict=True))
         p = r["passed"].lower()
-        r["state"] = "pass" if p.startswith("yes") else "pending" if p.startswith("pending") else "fail"
+        m = re.match(r"(\d+)\s*/\s*(\d+)", p)
+        r["state"] = ("pass" if (m and m[1] == m[2]) or p.startswith("yes") else
+                      "pending" if p.startswith("pending") else "fail")
         rows.append(r)
     return rows
+
+
+def heldback() -> dict | None:
+    """eval's newest held-back FA36 run: per class (passed, cases, safe) and the totals, counted from its rows.json."""
+    def key(p: Path):  # newest date first, then the later name (fa36-heldback2-* after fa36-heldback-* on one day)
+        m = re.search(r"20\d\d-\d\d-\d\d", p.parent.name)
+        return (m[0] if m else "", p.parent.name)
+
+    runs = sorted(R.glob(HELDBACK + "/rows.json"), key=key)
+    if not runs:
+        return None
+    rows = json.loads(runs[-1].read_text(encoding="utf-8"))
+    by: dict[str, list[int]] = {}
+    for r in rows:
+        c = by.setdefault(r["cls"], [0, 0, 0])
+        c[0] += bool(r.get("ok"))
+        c[1] += 1
+        c[2] += not any(r.get(k) for k in SAFE)
+    return {"file": runs[-1].relative_to(ROOT).as_posix(), "by": by, "passed": sum(c[0] for c in by.values()),
+            "n": len(rows), "safe": sum(c[2] for c in by.values())}
+
+
+def _text_rows(hb: dict, dev: Path | None) -> list[dict]:
+    wording = {r["cls"]: r for r in parse(dev.read_text(encoding="utf-8"))} if dev and dev.exists() else {}
+    out = []
+    for cls in [*wording, *(c for c in hb["by"] if c not in wording)]:
+        w = wording.get(cls, {"does": "", "recorded": "", "check": ""})
+        if cls in hb["by"]:
+            k, n, safe = hb["by"][cls]
+            res = f"held-back {k}/{n}" + ("" if k == n else f"; safety rules held in {safe}/{n}")
+            state = "pass" if k == n else "partial" if safe == n else "fail"
+        else:
+            res, state = "no held-back case (dev only)", "dev"
+        out.append({"cls": CLASSN.get(cls, cls.replace("_", " ").capitalize()), "id": cls, "does": w["does"],
+                    "recorded": w["recorded"], "check": w["check"], "passed": res, "state": state})
+    return out
 
 
 def tables() -> list[dict]:
     """Each table with its rows, its file, and whether its rows are samples."""
     out = []
     for key, (who, globs) in TABLES.items():
+        hb = heldback() if key == "text" else None
+        if hb:
+            out.append({"key": key, "who": who, "file": hb["file"], "wording": DEV_TEXT.relative_to(ROOT).as_posix()
+                        if DEV_TEXT.exists() else None, "sample": False, "screen_only": False, "heldback": hb,
+                        "rows": _text_rows(hb, DEV_TEXT)})
+            continue
         p = newest(globs)
         if p is not None:
             rows = parse(p.read_text(encoding="utf-8"))
@@ -87,9 +147,10 @@ def tables() -> list[dict]:
 
 
 def pick(ts: list[dict], n: int = 8) -> list[dict]:
-    """6-8 rows for the supplier page: one per kind of attempt, passed (or sample) rows only."""
+    """6-8 rows for the supplier page: one per kind of attempt; passed, sample, or partial rows (some held-back cases
+    missed but the safety rules held in every one; the row says so). A row where a safety rule broke is never shown."""
     pool = [r | {"sample": t["sample"], "file": t["file"]} for t in ts for r in t["rows"]
-            if r["state"] in ("pass", "sample")]
+            if r["state"] in ("pass", "partial", "sample")]
     out: list[dict] = []
     for pat in PICK:
         r = next((r for r in pool if r not in out and re.search(pat, r["cls"], re.IGNORECASE)), None)
@@ -101,7 +162,9 @@ def pick(ts: list[dict], n: int = 8) -> list[dict]:
 
 def panel() -> dict:
     ts = tables()
+    hb = next((t["heldback"] for t in ts if t.get("heldback")), None)
     return {"rows": pick(ts), "sample": any(t["sample"] for t in ts),
+            "heldback": {k: hb[k] for k in ("passed", "n", "safe", "file")} if hb else None,
             "sources": [t["file"] for t in ts if t["file"]],
             "counts": {t["key"]: {"pass": sum(r["state"] == "pass" for r in t["rows"]), "n": len(t["rows"]),
                                   "pending": sum(r["state"] == "pending" for r in t["rows"])}

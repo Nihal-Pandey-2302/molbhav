@@ -258,7 +258,10 @@ def render_md(items, src) -> str:
     for t in breakit.tables():
         out += [f"### {t['who']}" + (" (SAMPLE rows: the measured table is not written yet)" if t["sample"] else
                                      f" (`{t['file']}`" + (", pre-model checks only" if t["screen_only"] else "") + ")"),
-                "", "| input | what Molbhav does | check | result |", "|---|---|---|---|"]
+                *([(f"Held-back cases, never used for tuning: {hb['passed']}/{hb['n']} handled as described; safety "
+                    f"rules held in {hb['safe']}/{hb['n']}. Row wording from `{t['wording']}`."), ""]
+                  if (hb := t.get("heldback")) else [""]),
+                "| input | what Molbhav does | check | result |", "|---|---|---|---|"]
         out += [f"| {r['cls']} | {r['does']} | {r['check']} | {r['passed']} |" for r in t["rows"]] + [""]
     return "\n".join(out)
 
@@ -281,13 +284,18 @@ header span { color: #6b6457; font-size: 8pt; }
   margin-top: 2px; word-break: break-all; }
 .rob { break-before: page; }
 .rob h3 { font-size: 8.6pt; margin: 6px 0 2px; }
-.rob td:last-child, .rob td:nth-child(3) { white-space: nowrap; }
+.rob table { table-layout: fixed; }
+.rob th:nth-child(1) { width: 17%; } .rob th:nth-child(2) { width: 43%; } .rob th:nth-child(3) { width: 24%; }
+.rob td:nth-child(3) { word-break: break-word; }
 .rob h3 em { color: #b4530f; font-style: normal; font-size: 7.6pt; margin-left: 6px; }
 .rob h3 small { color: #6b6457; font: 6.8pt ui-monospace, monospace; margin-left: 6px; }
-.rob table { width: 100%; border-collapse: collapse; font-size: 6.9pt; line-height: 1.22; }
-.rob th, .rob td { text-align: left; padding: 1px 4px; border-bottom: 1px solid #e3dccd; vertical-align: top; }
+.rob table { width: 100%; border-collapse: collapse; font-size: 6.7pt; line-height: 1.18; }
+.rob th, .rob td { text-align: left; padding: 0.5px 4px; border-bottom: 1px solid #e3dccd; vertical-align: top; }
 .rob tr.pending td, .rob tr.sample td { color: #6b6457; }
 .rob tr.fail td:last-child { color: #b42318; font-weight: 600; }
+.rob tr.partial td:last-child { color: #b4530f; font-weight: 600; }
+.rob tr.dev td { color: #6b6457; }
+.rob h3 .hb { font-weight: 400; font-size: 7.4pt; color: #1d1b16; }
 footer { margin-top: 8px; color: #6b6457; font-size: 7pt; border-top: 1px solid #e3dccd; padding-top: 4px; }
 """
 
@@ -299,6 +307,10 @@ def robust_html() -> str:
     for t in breakit.tables():
         head = (f"{e(t['who'])} <em>sample rows: the measured table is not written yet</em>" if t["sample"] else
                 f"{e(t['who'])} <small>{e(t['file'])}{', pre-model checks only' if t['screen_only'] else ''}</small>")
+        if hb := t.get("heldback"):
+            head += (f"<br><span class=hb>Held-back cases, never used for tuning: <b>{hb['passed']}/{hb['n']}</b> handled "
+                     f"as described; safety rules held in <b>{hb['safe']}/{hb['n']}</b>. Wording from "
+                     f"{e(t['wording'] or '')}.</span>")
         rows = "".join(f"<tr class={r['state']}><td>{e(r['cls'])}</td><td>{e(r['does'])}</td><td>{e(r['check'])}</td>"
                        f"<td>{e(r['passed'].split(' (')[0])}</td></tr>" for r in t["rows"])
         parts.append(f"<h3>{head}</h3><table><tr><th>Input</th><th>What Molbhav does</th><th>Check</th><th>Result</th>"

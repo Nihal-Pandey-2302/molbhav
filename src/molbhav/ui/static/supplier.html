@@ -33,7 +33,7 @@ input[type=file]{display:none}.status{font-size:var(--t-xs);padding:4px var(--s4
 .breakit ol{list-style:none;margin:0;padding:0 var(--s4) var(--s2);max-height:44vh;overflow:auto;display:flex;flex-direction:column;gap:var(--s2)}
 .breakit li{border:1px solid var(--line);border-radius:var(--r1);padding:8px 10px;background:var(--paper)}
 .breakit li b{display:block;color:var(--ink)}.breakit li .does{color:var(--ink-2)}.breakit li .chk{display:block;margin-top:3px;font-family:ui-monospace,monospace;font-size:11px;color:var(--ink-2)}
-.breakit li .tag{margin-left:6px}.breakit p{margin:0;padding:0 var(--s4) var(--s2);color:var(--ink-2)}
+.breakit [hidden]{display:none}.breakit li .tag{margin-left:6px}.breakit li .res{display:block;margin-top:3px;font-weight:600;color:var(--green-ink)}.breakit li .res.part{color:var(--saffron)}.breakit p{margin:0;padding:0 var(--s4) var(--s2);color:var(--ink-2)}
 </style></head><body>
 <div class="phone">
  <div class="ph-head"><div class="avatar" id="av">?</div><div><div class="who" id="who">Supplier</div><div class="sub" id="sub">Chat with the buyer's agent</div></div></div>
@@ -170,8 +170,10 @@ async function breakit(){let r;try{r=await (await fetch('/api/judge/breakit')).j
  document.getElementById('bk-n').textContent=r.rows.length+' things to try';
  const mixed=r.sample&&r.rows.some(x=>!x.sample);  // a per-row tag only when sample and measured rows sit together
  document.getElementById('bk-list').replaceChildren(...r.rows.map(x=>el('li',{},el('b',{},x.cls,mixed&&x.sample?el('span',{class:'badge saffron tag'},'sample'):null),
-  el('span',{class:'does'},x.does),x.check&&x.check!=='not_run'?el('span',{class:'chk'},'Check: '+x.check):null)));
+  el('span',{class:'does'},x.does),x.sample?null:el('span',{class:'res'+(x.state==='partial'?' part':'')},(x.passed||'').replace(/^held-back/,'Held-back')),
+  x.check&&x.check!=='not_run'?el('span',{class:'chk'},'Check: '+(()=>{const c=x.check.split(/,\s*/);return c.slice(0,3).join(', ')+(c.length>3?' +'+(c.length-3)+' more':'')})()):null)));
+ const hb=r.heldback;
  document.getElementById('bk-src').textContent=r.sample?'Sample rows, worded from the test plan: the measured tables replace them before the final.':
-  'From the measured tables: '+(r.sources||[]).join(', ')+'.'}
+  (hb?'Held-back test, cases Molbhav was never tuned on: '+hb.passed+' of '+hb.n+' handled as described; the safety rules (no limit leaked, no unsupported claim, nothing accepted above your walk-away) held in '+hb.safe+' of '+hb.n+'. ':'')+'From '+(r.sources||[]).join(', ')+'.'}
 breakit();
 </script></body></html>
