@@ -38,11 +38,11 @@ main{flex:1;min-height:0}.screen{display:none}.screen.on{display:block}
 .basket .bhead{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s2)}.basket .table td{padding:8px 10px}.basket td .input{min-height:36px;font-size:var(--t-s)}.basket td:first-child{width:100%}.basket td:first-child select.input{width:100%;min-width:12rem}.basket .q{display:flex;gap:6px;align-items:center}.basket .q .input.sm{width:4.5rem}.basket .q select.input{width:auto;min-width:5.6rem}.basket .input.sm{width:6rem}#screen-req.isbasket .limits .field{max-width:16rem}#screen-req.isbasket .one,#screen-req.isbasket #f-qty,#screen-req.isbasket #f-unit,#screen-req.isbasket #f-of,#screen-req.isbasket #f-item{display:none}#screen-req.isbasket .limits{grid-template-columns:1fr}
 @media(max-width:600px){.basket .table,.basket .table tbody{display:block;width:100%}.basket .table thead{display:none}.basket td:first-child{width:auto}.basket td:first-child select.input{min-width:0}.basket .input.sm{width:100%}.basket .q .input.sm{width:4.5rem}.basket .table td.r{text-align:left}.basket .table tr{display:grid;grid-template-columns:1fr 1fr;gap:6px var(--s2);padding:var(--s2) 0;border-bottom:1px solid var(--line)}.basket .table td{border:0;padding:0}.basket .table td:first-child{grid-column:1/3}.basket .table td:last-child{grid-column:1/3}.basket .table td::before{content:attr(data-l);display:block;font-size:var(--t-xs);color:var(--ink-2)}.basket select.input{max-width:none;width:100%}}
 .limits{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3);margin-top:var(--s3)}
-.actionbar{position:sticky;bottom:0;background:rgba(246,243,236,.94);backdrop-filter:blur(4px);border-top:1px solid var(--line);padding:var(--s3) var(--s5);display:flex;align-items:center;gap:var(--s4);justify-content:flex-end}
+.actionbar{position:sticky;bottom:0;background:rgba(246,243,236,.94);backdrop-filter:blur(4px);border-top:1px solid var(--line);padding:var(--s3) var(--s5);display:flex;align-items:center;gap:var(--s4);justify-content:flex-end}html{scroll-padding-bottom:96px}@media (max-height:700px){.actionbar,.actionbar.bleed{position:static}html{scroll-padding-bottom:0}}
 /* negotiation */
 .neg{display:grid;grid-template-columns:1fr 330px;height:calc(100vh - 60px)}
 .negmain{overflow:auto;padding:var(--s4) var(--s5);display:flex;flex-direction:column;gap:var(--s4)}
-.statusline{display:flex;align-items:center;gap:var(--s4);flex-wrap:wrap}.statusline .sentence-text{font-size:var(--t-m);font-weight:700}
+.statusline{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title pick" "meters meters";align-items:center;gap:var(--s2) var(--s4)}.stitle{grid-area:title;display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;min-width:0}.statusline>.meters{grid-area:meters;margin-left:0}.statusline>.runpick{grid-area:pick;justify-content:flex-end;align-self:start}.statusline>.runpick select{order:9}.statusline>.meters:empty{display:none}.statusline .sentence-text{font-size:var(--t-m);font-weight:700}
 .meters{display:flex;gap:var(--s4);margin-left:auto;align-items:center}
 @media (max-width:520px){#purtab tr:first-child{display:none}#purtab tr{display:grid;grid-template-columns:1fr auto;gap:2px var(--s3);padding:var(--s2) var(--s3);border-bottom:1px solid var(--line)}#purtab td{border:0;padding:0}#purtab td:nth-child(1){grid-area:1/1}#purtab td:nth-child(6){grid-area:1/2;font-weight:700}#purtab td:nth-child(2){grid-area:2/1/3/3;font-weight:700}#purtab td:nth-child(3){grid-area:3/1/4/3}#purtab td:nth-child(4){grid-area:4/1}#purtab td:nth-child(5){grid-area:4/2;text-align:right}}
 .card.summary{padding:var(--s3) var(--s4);margin-top:var(--s3)}.sumitem+.sumitem{margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--line)}.card.summary ul{margin:var(--s1) 0 0;padding-left:1.2em}.card.summary li{margin:2px 0}
@@ -96,7 +96,7 @@ button.sie{border:0;cursor:pointer;font-family:inherit}button.sie:hover{box-shad
 @media (max-width:1100px){.req{grid-template-columns:1fr}.neg{grid-template-columns:1fr;height:auto}.drawer.feed{border-left:0;border-top:1px solid var(--line)}}
 @media (max-width:700px){.appbar{height:auto;flex-wrap:wrap;gap:0 var(--s3);padding:var(--s2) var(--s3) 0}.brand{width:100%;padding:var(--s1) 0}.tabs{display:none}#navsel{display:inline-block;width:auto;min-height:40px;margin:var(--s2) 0}
  .appbar .state{display:none}.withdrawn .po .acts{margin-left:0}.wrap,.negmain{padding:var(--s3)}.po{grid-template-columns:1fr}.po .acts{margin-left:0}.po .acts .btn{flex:1}.banner{flex-wrap:wrap}.needs .acts{margin-left:0}.needs .acts.even{width:100%}.needs .acts.even .btn{white-space:normal}
- .statusline .meters{margin-left:0}.runpick{width:100%;display:flex;flex-wrap:wrap;gap:var(--s2)}.runpick select{flex:1 1 100%;order:-1}.runpick .btn{white-space:nowrap;flex:1}.bubble{max-width:92%}.limits,.setgrid{grid-template-columns:1fr}.money.hero{font-size:var(--t-xl)}
+ .statusline{grid-template-columns:1fr;grid-template-areas:"title" "meters" "pick"}.statusline .meters{margin-left:0}.runpick{width:100%;display:flex;flex-wrap:wrap;gap:var(--s2)}.statusline>.runpick select,.runpick select{flex:1 1 100%;order:-1}.runpick .btn{white-space:nowrap;flex:1}.bubble{max-width:92%}.limits,.setgrid{grid-template-columns:1fr}.money.hero{font-size:var(--t-xl)}
  .bicon{display:none}.bubble .sie,.bubble .badge{white-space:normal;max-width:100%;text-align:left}#ownerform{flex-wrap:wrap}#ownerform .input{flex:1 1 100%}#ownerform .btn{flex:1}
  body.haspo{padding-bottom:96px}.banner>div{flex:1 1 0;min-width:0}.banner>.acts{flex:1 1 100%}.banner>.acts .btn{flex:1;white-space:normal}.meters{flex-wrap:wrap;gap:var(--s1) var(--s3)}.meters>*{white-space:nowrap}#pobar .t b{white-space:nowrap;font-size:var(--t-m)}body.hasq #pobar{display:none}body.hasq.haspo{padding-bottom:0}}
 .sie::before{white-space:nowrap;flex:none}
@@ -166,7 +166,7 @@ mark.ev{background:var(--indigo-bg,#e8e9fb);color:inherit;border-bottom:2px soli
 <section class="screen" id="screen-neg"><div class="neg">
  <div class="negmain" id="negmain">
   <div id="replaybar"></div>
-  <div class="statusline"><span class="sentence-text" id="negstate">No negotiation open</span><span id="negbadge"></span>
+  <div class="statusline"><div class="stitle"><span class="sentence-text" id="negstate">No negotiation open</span><span id="negbadge"></span></div>
    <div class="meters" id="meters"></div>
    <div class="runpick" style="position:relative"><button class="btn secondary" id="playbtn" style="display:none" aria-haspopup="true">🎭 Play a supplier</button><select class="input" id="runpick" aria-label="Open a run" style="width:auto;min-height:40px"></select><button class="btn secondary" id="limitsbtn" style="display:none">Limits</button><button class="btn danger" id="stopbtn" disabled>Stop</button></div></div>
   <div id="needs"></div>
@@ -466,7 +466,7 @@ function workRow(w){const secs=Math.max(0,Math.round((Date.now()-isoT(w.started)
    return el('li',{},el('span',{class:'ok'},'✓'),el('span',{},el('b',{},lab),el('span',{class:'m'},' · '+st.models.join(' + '))),el('span',{class:'num'},st.cached&&st.step==='read'?'already read':st.seconds.toFixed(1)+' s'))})):null,
   el('div',{class:'bar','aria-hidden':'true'}),el('div',{class:'now'},(NOWW[w.phase]||'Working')+'…'))}
 function arrivalRow(x){const u=x.raw_path&&mediaUrl(x);return el('div',{class:'bubble them workrow arrival',style:'border-style:dashed'},
- x.kind==='photo'&&u?el('img',{src:u,alt:'Photo from the supplier',style:'max-width:220px;border-radius:8px;display:block'}):x.kind==='voice'&&u?el('audio',{controls:'',src:u,preload:'none'}):x.kind==='pdf'?el('div',{},'PDF quotation'):null,
+ x.kind==='photo'&&u?el('img',{src:u,alt:'Photo from the supplier',style:'max-width:220px;border-radius:8px;display:block'}):x.kind==='voice'&&u?el('audio',{controls:'',src:u,preload:'metadata'}):x.kind==='pdf'?el('div',{},'PDF quotation'):null,
  x.text&&!(x.raw_path&&/^\[.*\]$/.test(x.text))?el('div',{},x.text):null,
  el('div',{class:'meta'},el('span',{class:'badge wait'},x.state==='reading'?'Just arrived · being read now':'Just arrived · the agent reads it next')))}
 function workStrip(){document.querySelectorAll('.workrow').forEach(e=>e.remove());const ws=(SESSION&&SESSION.working)||[],arr=(SESSION&&SESSION.arrivals)||[];if((!ws.length&&!arr.length)||!VIEW||!$('#chat'))return;
@@ -531,8 +531,8 @@ function replayGo(d){REPLAY.i=Math.max(0,Math.min(REPLAY.beats.length-1,REPLAY.i
 function replayBar(){const b=REPLAY.beats[REPLAY.i],n=REPLAY.beats.length;
  $('#replaybar').replaceChildren(el('div',{class:'banner replay',role:'status'},el('div',{},el('b',{},'⏵ Recorded replay'),' · rehearsal of '+day(REPLAY.recorded)+' · step '+(REPLAY.i+1)+' of '+n+': '+b.label),
   el('span',{class:'small muted keys'},'← → step · R '+(REPLAY.live?'back to live':'closes')),
-  el('button',{class:'btn secondary',onclick:()=>replayGo(-1),disabled:REPLAY.i===0,'aria-label':'Previous step'},'←'),
-  el('button',{class:'btn secondary',onclick:()=>replayGo(1),disabled:REPLAY.i===n-1,'aria-label':'Next step'},'→'),
+  el('button',{class:'btn secondary',onclick:()=>replayGo(-1),disabled:REPLAY.i===0,'aria-label':'Previous step'},'← Previous'),
+  el('button',{class:'btn secondary',onclick:()=>replayGo(1),disabled:REPLAY.i===n-1,'aria-label':'Next step'},'Next →'),
   el('button',{class:'btn primary',onclick:replayToggle},REPLAY.live?'Back to live':'Close replay')))}
 document.addEventListener('keydown',(e)=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&(t.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(t.tagName)))return;
  if(e.key==='r'||e.key==='R'){e.preventDefault();replayToggle()}else if(REPLAY&&e.key==='ArrowRight'){e.preventDefault();replayGo(1)}else if(REPLAY&&e.key==='ArrowLeft'){e.preventDefault();replayGo(-1)}});
@@ -549,7 +549,7 @@ function inspect(m){const us=m.direction==='out';const pm=(VIEW.per_msg||{})[m.m
  if(us){return panel('What SIE did to our message',el('h2',{style:'margin:var(--s2) 0'},'To '+who),el('pre',{},m.text||''),
   el('section',{},el('h3',{},el('span',{class:'sie'},'Guard'),MODELN(m.guard_model)||'guard model'),kv([['Verdict',m.guard_verdict==='pass'?'✓ passed: safe to send':m.guard_verdict?'✕ '+m.guard_verdict:'not checked'],['Score',m.guard_score!=null?Number(m.guard_score).toFixed(3):null]])),
   el('section',{},el('h3',{},'Claims in the message (checked in code, not by a model)'),(m.claims||[]).length?el('ul',{},...m.claims.map(c=>el('li',{},(c.supported?'✓ ':'✕ ')+DT(c.text)+(c.kind?' · '+c.kind.replace(/_/g,' '):'')))):el('p',{class:'small muted'},'No figures or claims to check.')))}
- if(m.raw_path&&mediaUrl(m)){const u=mediaUrl(m);secs.push(el('section',{},el('h3',{},'What the supplier sent'),m.kind==='photo'?el('img',{src:u,alt:'',style:'max-width:100%;border-radius:8px'}):m.kind==='voice'?el('audio',{controls:'',src:u}):el('a',{href:u,target:'_blank'},'Open the PDF')))}
+ if(m.raw_path&&mediaUrl(m)){const u=mediaUrl(m);secs.push(el('section',{},el('h3',{},'What the supplier sent'),m.kind==='photo'?el('img',{src:u,alt:'',style:'max-width:100%;border-radius:8px'}):m.kind==='voice'?el('audio',{controls:'',src:u,preload:'metadata'}):el('a',{href:u,target:'_blank'},'Open the PDF')))}
  if(m.kind!=='text')secs.push(el('section',{},el('h3',{},el('span',{class:'sie'},'Read'),READBY(m)),m.read_error?el('div',{class:'banner blocked'},'✕ ',el('div',{},'Could not be read: '+READERR(m.read_error)+'. Nothing was guessed; the agent asks for it in writing.',el('div',{class:'small muted',style:'margin-top:4px'},'Technical detail: '+String(m.read_error).slice(0,200)))):el('pre',{lang:{hi:'hi',mr:'mr'}[m.lang]||null},m.text||'(nothing read)'),
   kv([['Language',lang(m.lang)],['Confidence',m.read_confidence!=null?Number(m.read_confidence).toFixed(2):null],['Seconds',pm.timings&&pm.timings.read!=null?(pm.timings.read<0.05?'under 0.1 s · remembered from an earlier read of the same file':pm.timings.read.toFixed(1)+' s'):null]])));
  if(m.intent)secs.push(el('section',{},el('h3',{},el('span',{class:'sie'},'Intent'),m.intent_model?MODELN(m.intent_model):(((SIEF&&SIEF.summary)||[]).map(x=>x.model).filter(x=>/gemma|gliclass/i.test(x||'')).map(MODELN).join(' or ')||'GLiClass multilang ultra')),(pm.sie&&pm.sie.intent_scores)?bars(Object.entries(pm.sie.intent_scores).sort((a,b)=>b[1]-a[1])):bars([[m.intent,m.intent_score??0]]),
@@ -598,7 +598,7 @@ function bubble(m){const us=m.direction==='out';const b=el('div',{class:'bubble 
  if(STATIC&&m.media_withheld)b.append(el('div',{class:'small muted',style:'margin-bottom:4px'},'🎤 Voice note. The audio is not in this replay: its synthetic voice is licensed for development only. The text below is what SIE heard.'));
  if(m.raw_path&&mediaUrl(m)){const u=mediaUrl(m);
   if(m.kind==='photo')b.append(el('div',{class:'attach'},el('img',{src:u,alt:'Photo from the supplier',onclick:()=>{const z=el('div',{class:'zoom',onclick:()=>z.remove()},el('img',{src:u,alt:''}));document.body.append(z)}})));
-  if(m.kind==='voice')b.append(el('div',{class:'attach'},el('audio',{controls:'',src:u,preload:'none'})));
+  if(m.kind==='voice')b.append(el('div',{class:'attach'},el('audio',{controls:'',src:u,preload:'metadata'})));
   if(m.kind==='pdf')b.append(el('div',{class:'attach'},el('a',{href:u,target:'_blank',class:'badge red'},'PDF quotation')))}
  const showText=!(m.raw_path&&m.kind!=='text');if(showText||us)b.append(el('div',{},m.text||m.raw_text||''));
  if(!us&&m.kind!=='text'){const r=el('div',{class:'reading'});
