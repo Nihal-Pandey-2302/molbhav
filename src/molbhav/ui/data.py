@@ -403,7 +403,7 @@ def landed_words(per: float | None, unit: str, line: dict) -> str:
     """'₹66,375 a tonne delivered' only when the landed price holds everything; a lower bound (freight at actual, amount
     not known) says so instead of 'delivered'."""
     lb = bool(line.get("lower_bound")) or any("lower bound" in str(t) for t in line.get("trail") or [])
-    return f"{inr(per)} a {unit} + freight at actual" if lb else f"{inr(per)} a {unit} delivered"
+    return f"{inr(per)} per {unit} + freight at actual" if lb else f"{inr(per)} per {unit} delivered"
 
 
 def inr(x: float | None) -> str:
@@ -469,7 +469,7 @@ def story(v: dict, req: dict, buyer: dict, catalogue: list[dict], run_dir: Path 
         if firsts and per is not None:
             lo, hi = min(firsts), max(firsts)
             span = inr(lo) if round(lo) == round(hi) else f"{inr(lo)} to {inr(hi)}"
-            line = f"First quotes {span} a {unit}; agreed {inr(per)}"
+            line = f"First quotes {span} per {unit}; agreed {inr(per)}"
             if th:
                 line += f" after {len(th['messages'])} messages with this supplier"
             line += "."

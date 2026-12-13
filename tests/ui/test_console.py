@@ -357,9 +357,9 @@ def test_story_lines_are_computed_from_stored_fields():
     st = data.story(v, {"sku": "A", "qty": 2, "unit": "tonne"}, {"limits": [{"sku": "A", "target": 64200}]},
                     [{"sku": "A", "name": "Bar A"}], None)
     assert st["request"]["item"] == "Bar A"
-    assert st["po"]["p1"]["why"] == "₹61,329 a tonne delivered, ₹2,871 under your target of ₹64,200."
+    assert st["po"]["p1"]["why"] == "₹61,329 per tonne delivered, ₹2,871 under your target of ₹64,200."
     assert st["po"]["p1"]["terms"] == "Pay on delivery"
-    assert st["po"]["p1"]["bargain"] == "First quotes ₹65,350 a tonne; agreed ₹61,329 after 3 messages with this supplier."
+    assert st["po"]["p1"]["bargain"] == "First quotes ₹65,350 per tonne; agreed ₹61,329 after 3 messages with this supplier."
     assert st["asked"]["S02"] == {"what": "rate kya hai?", "ts": "t"}
 
 
@@ -667,11 +667,11 @@ def test_switch_offer_card_words_the_events_numbers_and_says_what_happened():
           "JSON.stringify(qDone({...q,answer:'switch'})),JSON.stringify(qDone({...q,answer:'keep'}))]))")
     out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
     text, keep, switch, text_lb, done_sw, done_keep = out
-    assert text == ("A cheaper offer just arrived from Sharma Building Materials: ₹62,150 a tonne delivered, ₹1,347 a tonne"
-                    " less. Your order to Jagdamba Iron & Steel (₹63,497 a tonne, ₹1,26,994 in all) is still waiting for you."
+    assert text == ("A cheaper offer just arrived from Sharma Building Materials: ₹62,150 per tonne delivered, ₹1,347 per tonne"
+                    " less. Your order to Jagdamba Iron & Steel (₹63,497 per tonne, ₹1,26,994 in all) is still waiting for you."
                     " Keep it, or switch to the cheaper one?")
     # the waiting order's price leaves out freight at actual: it is not "delivered", and its total says so
-    assert "(₹63,497 a tonne + freight at actual, ₹1,26,994 + freight in all)" in text_lb
+    assert "(₹63,497 per tonne + freight at actual, ₹1,26,994 + freight in all)" in text_lb
     assert (keep, switch) == ("Keep Jagdamba Iron & Steel", "Switch to Sharma Building Materials")
     assert "You switched to Sharma Building Materials" in done_sw and "nothing was sent to them" in done_sw
     assert "You kept the order with Jagdamba Iron & Steel" in done_keep
@@ -680,10 +680,10 @@ def test_switch_offer_card_words_the_events_numbers_and_says_what_happened():
 def test_landed_words_say_delivered_only_when_freight_is_in_the_price():
     from molbhav.ui.data import landed_words
 
-    assert landed_words(63496.98, "tonne", {"lower_bound": False}) == "₹63,497 a tonne delivered"
-    assert landed_words(66375, "tonne", {"lower_bound": True}) == "₹66,375 a tonne + freight at actual"
+    assert landed_words(63496.98, "tonne", {"lower_bound": False}) == "₹63,497 per tonne delivered"
+    assert landed_words(66375, "tonne", {"lower_bound": True}) == "₹66,375 per tonne + freight at actual"
     trail = ["freight extra at actual, amount not known: EXCLUDED, so this landed cost is a lower bound"]
-    assert landed_words(66375, "tonne", {"trail": trail}) == "₹66,375 a tonne + freight at actual"
+    assert landed_words(66375, "tonne", {"trail": trail}) == "₹66,375 per tonne + freight at actual"
 
 
 def test_cascade_rows_name_the_model_that_answered_not_a_model_called_cascade(tmp_path, monkeypatch):

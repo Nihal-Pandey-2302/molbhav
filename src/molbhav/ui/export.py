@@ -144,7 +144,9 @@ def export(out: Path, runs: list[Path] | None = None, root: Path = ROOT, banner:
                 if not _home_free(body):
                     raise SystemExit(f"{meta['run_id']}: an absolute home path survived the export")
                 (out / "data" / "view" / f"{meta['run_id']}.json").write_text(body)
-                from molbhav.ui import console  # the run's own SIE call log, as /api/console/sie serves it
+                from molbhav.ui import (
+                    console,  # the run's own SIE call log, as /api/console/sie serves it
+                )
 
                 feed = console.sie_feed(meta["run_id"], db.parent, limit=200)
                 for d in (feed, feed.get("frontier") or {}):  # the run's own logs; no machine path in the replay
