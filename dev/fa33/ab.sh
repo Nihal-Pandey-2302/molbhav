@@ -16,4 +16,5 @@ done
 for arm in A B; do for n in 1 3; do
   uv run python dev/fa33/waterfall.py ab-$arm-n$n $E/$arm-n$n-1 $E/$arm-n$n-2
 done; done
+uv run python dev/fa33/cascade_report.py $E || { echo "FAILED: cascade_error > 0 in an arm (see above)"; exit 1; }
 echo DONE

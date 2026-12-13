@@ -18,6 +18,7 @@ from molbhav.contracts import (
 from molbhav.ledger import landed_cost
 from molbhav.negotiate import timing
 from molbhav.negotiate.engine import Services, all_terminal, attach_candidates, step
+from molbhav.negotiate.frontier_intake import cascade_counts, cascade_events
 from molbhav.negotiate.state import Event, Requirement, State
 from molbhav.store import Store
 
@@ -157,6 +158,8 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
                         attach_candidates(ln, mr, world)
                 store.add_quote_line(ln, m.thread_id)
             log_in(m)
+            for tool, args, digest, policy in cascade_events(intake, m.msg_id):
+                audit(tool, args, digest, policy)
             rep = getattr(intake, "report", {}).get(m.msg_id)
             if rep and (rep["dropped"] or rep["disagreements"] or rep["errors"]):
                 audit("grounding", {"msg_id": m.msg_id, **rep},
@@ -225,6 +228,8 @@ def run_scenario(scenario_id: str, world, req: Requirement, sims: dict, intake, 
     store.export_audit_jsonl(out_dir / "audit.jsonl")
     run_d = asdict(res)
     run_d["timings"] = timing.summarize(turn_timings)
+    run_d.update(cascade_counts([{"tool": r.get("tool"), "args": r.get("args")} for r in
+                                 map(json.loads, (out_dir / "audit.jsonl").read_text().splitlines())]))
     run_d.update(code_commit=_git("rev-parse", "HEAD"),
                  code_dirty=bool(_git("status", "--porcelain", "--", "src", "tests")))
     (out_dir / "run.json").write_text(json.dumps(run_d, indent=2, sort_keys=True))

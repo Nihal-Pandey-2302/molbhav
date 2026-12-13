@@ -124,6 +124,7 @@ class CascadeFrontier:
         self._neg: dict[str, bool] = {}
         self._text_msg: dict[str, str] = {}
         self._orig_extract = None
+        self.errors: list[dict] = []  # every cascade fallback, never silent: persisted as audit `cascade_error`
 
     def note_turn(self, msg_id: str, negotiating: bool) -> None:
         self._neg[msg_id] = bool(negotiating)
@@ -193,6 +194,7 @@ class CascadeFrontier:
             lines = self.f.extract(m)
         except Exception as exc:  # noqa: BLE001  # the cascade failing never blocks a turn: the frontier path answers
             self.last[m.msg_id] = {"answered_by": "frontier", "reasons": [f"cascade_error:{type(exc).__name__}"[:60]]}
+            self.errors.append({"msg_id": m.msg_id, "exception": type(exc).__name__, "message": str(exc)[:200]})
             return self.f.extract_text(m, text)
         done = self._event(m.msg_id)
         done.set()  # whoever waits for the combined intent is released even when the call failed
@@ -205,3 +207,29 @@ class CascadeFrontier:
 
     def match(self, raw_item, catalogue):
         return self.f.match(raw_item, catalogue)
+
+
+def cascade_events(intake, msg_id: str) -> list[tuple[str, dict, str, str]]:
+    """What to write to the audit log for one text/PDF turn read through the cascade: a `cascade` line saying who answered
+    and why, and a `cascade_error` line (exception type, msg_id) when the cascade itself failed and the frontier model
+    answered instead. Empty when the intake has no cascade. (tool, args, digest, policy) tuples."""
+    fr = getattr(intake, "frontier", None)
+    last = (getattr(fr, "last", None) or {}).get(msg_id)
+    if not getattr(fr, "cascade", False) or not last:
+        return []
+    out = [("cascade", {"msg_id": msg_id, "answered_by": last.get("answered_by"), "reasons": last.get("reasons", [])},
+            f"read by {last.get('answered_by')}", "allow")]
+    err = next((e for e in getattr(fr, "errors", []) if e["msg_id"] == msg_id), None)
+    if err:
+        out.append(("cascade_error", {"msg_id": msg_id, "exception": err["exception"], "message": err["message"]},
+                    f"cascade failed ({err['exception']}); the frontier model read it instead", "deny"))
+    return out
+
+
+def cascade_counts(audit_rows) -> dict:
+    """From audit events (dicts with tool/args): text/PDF turns read through the cascade, how many Gemma answered,
+    how many cascade errors. Written to run.json / summary.json so a silent fallback shows."""
+    turns = [r for r in audit_rows if r.get("tool") == "cascade"]
+    return {"cascade_turns": len(turns),
+            "cascade_gemma": sum(1 for r in turns if (r.get("args") or {}).get("answered_by") == "gemma"),
+            "cascade_error": sum(1 for r in audit_rows if r.get("tool") == "cascade_error")}

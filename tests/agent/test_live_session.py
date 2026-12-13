@@ -875,3 +875,42 @@ def test_one_order_per_need_a_later_deal_is_never_a_second_po(tmp_path):
     assert s._maybe_raise(force=True) is False and s.po_open["po"] is po_a and s.po_raised == 1
     qs = [e["body"]["kind"] for e in s.store.events_since(0) if e["kind"] == "owner_question"]
     assert qs == ["switch_offer"]
+
+
+def test_a_cascade_fallback_reaches_audit_jsonl_the_console_feed_and_summary_json(tmp_path):
+    """Every text turn here pretends the cascade failed: the file on disk, the event feed and summary.json say so."""
+    from molbhav.agent.live import plan as planmod
+    from molbhav.negotiate.stubs import StubIntake
+
+    class _Cascade:
+        cascade = True
+
+        def __init__(self):
+            self.errors = []
+
+        @property
+        def last(self):
+            outer = self
+
+            class _Last:
+                def get(self, mid, d=None):
+                    outer.errors.append({"msg_id": mid, "exception": "TypeError", "message": "x"})
+                    return {"answered_by": "frontier", "reasons": ["cascade_error:TypeError"]}
+
+            return _Last()
+
+    class WithCascade(StubIntake):
+        frontier = _Cascade()
+
+    (tmp_path / "t11").mkdir()
+    s = LiveSession(tmp_path / "t11", REQ)
+    s.plan = planmod.build(s.request, s.settings, "t11")
+    s.plan.intake = WithCascade(s.plan.intake.registry)
+    s.run()
+    audit = [json.loads(x) for x in (tmp_path / "t11" / "audit.jsonl").read_text().splitlines()]
+    errs = [a for a in audit if a["tool"] == "cascade_error"]
+    assert errs and all(a["args"]["exception"] == "TypeError" and a["args"]["msg_id"] for a in errs)
+    ev, _ = _events(tmp_path / "t11")
+    assert any(e["kind"] == "cascade_error" for e in ev)
+    summary = json.loads((tmp_path / "t11" / "summary.json").read_text())
+    assert summary["cascade_error"] == len(errs) >= 1 and summary["cascade_gemma"] == 0

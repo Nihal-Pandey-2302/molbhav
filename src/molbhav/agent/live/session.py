@@ -21,6 +21,7 @@ from molbhav.agent.live.settings import merge
 from molbhav.contracts import AuditEvent, InboundMessage, RunResult
 from molbhav.negotiate import timing
 from molbhav.negotiate.engine import Services, all_terminal, finalize, step
+from molbhav.negotiate.frontier_intake import cascade_counts, cascade_events
 from molbhav.negotiate.state import TERMINAL, Event, State
 from molbhav.store import Store
 
@@ -274,6 +275,10 @@ class LiveSession:
             self.store.emit("message_in", m.thread_id, m.supplier_id, m.msg_id,
                             {**{k: v for k, v in asdict(m).items() if k != "spans"},
                              **self._intent_info(m.msg_id)})
+            for tool, args, digest, policy in cascade_events(pl.intake, m.msg_id):
+                self.audit(tool, args, digest, policy)
+                if tool == "cascade_error":  # never silent: an event for the console, and counted in summary.json
+                    self.store.emit("cascade_error", m.thread_id, m.supplier_id, m.msg_id, args)
             rep = getattr(pl.intake, "report", {}).get(m.msg_id)
             if rep and rep.get("filled_by_rules"):
                 self.audit("fill_missing", {"msg_id": m.msg_id, "filled": rep["filled_by_rules"]},
@@ -1557,6 +1562,15 @@ class LiveSession:
             self.audit("summary_error", {}, f"{type(exc).__name__}: {exc}"[:200], "deny")
             return None
 
+    def _cascade_counts(self) -> dict:
+        """cascade_turns / cascade_gemma / cascade_error from this run's audit log (a fallback to the frontier model
+        because the cascade itself failed is counted here, in the audit and as a console event)."""
+        try:
+            rows = [json.loads(r["body"]) for r in self.store.rows("audit")]
+        except Exception:  # noqa: BLE001
+            rows = []
+        return cascade_counts(rows)
+
     def _close(self, status: str, po=None) -> str:
         with self.lock:
             self.store.save_state(self.state.to_dict())
@@ -1569,6 +1583,7 @@ class LiveSession:
                        "po": asdict(po) if po else None,
                        "timings": timing.summarize(self.turn_timings),
                        "blocks": self._block_counts(),
+                       **self._cascade_counts(),
                        "wall_s": round(time.time() - self.t0, 2)}
             (self.dir / "summary.json").write_text(json.dumps(summary, indent=2,
                                                               ensure_ascii=False))

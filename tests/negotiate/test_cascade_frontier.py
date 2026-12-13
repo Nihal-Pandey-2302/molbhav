@@ -128,3 +128,39 @@ def test_the_real_cascade_reaches_gemma_through_our_patched_extract(monkeypatch)
     cf.extract_text(_msg(), "tmt 12 55000 per tonne")
     assert calls, "Gemma was never called"
     assert not any(r.startswith("cascade_error") for r in cf.last["m1"]["reasons"]), cf.last["m1"]
+
+
+def test_a_cascade_fallback_is_persisted_as_audit_cascade_error_and_counted_in_run_json(tmp_path):
+    """A cascade that fails is never silent: the audit file on disk has a cascade_error line (exception type, msg_id)
+    and the count lands in the run's summary."""
+    import json
+
+    from molbhav.negotiate.frontier_intake import cascade_counts, cascade_events
+    from molbhav.negotiate.grounded_intake import GroundedIntake  # noqa: F401
+
+    b = _Backend()
+    cf = CascadeFrontier(FrontierIntake(b, {}))
+
+    def boom(*a, **k):
+        raise TypeError("signature drifted")
+
+    import molbhav.intake.cascade as cas
+
+    orig = cas.make_cascade_reader
+    cas.make_cascade_reader = boom
+    try:
+        cf.extract_text(_msg(), "tmt 12 55000 per tonne")
+    finally:
+        cas.make_cascade_reader = orig
+
+    class _Intake:
+        frontier = cf
+
+    ev = cascade_events(_Intake(), "m1")
+    assert [e[0] for e in ev] == ["cascade", "cascade_error"] and ev[1][1]["exception"] == "TypeError"
+    f = tmp_path / "audit.jsonl"
+    f.write_text("".join(json.dumps({"tool": t, "args": a}) + "\n" for t, a, _d, _p in ev))
+    rows = [json.loads(x) for x in f.read_text().splitlines()]
+    assert any(r["tool"] == "cascade_error" and r["args"]["msg_id"] == "m1" and r["args"]["exception"] == "TypeError"
+               for r in rows)
+    assert cascade_counts(rows) == {"cascade_turns": 1, "cascade_gemma": 0, "cascade_error": 1}
