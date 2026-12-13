@@ -226,7 +226,8 @@ class GroundedIntake:
         noisy = lenient(m)
         images = [m.raw_path] if is_image_input(m) and m.raw_path else None
         sie_job = None
-        if self.parallel:  # sie's rule reader and the frontier model do not need each other
+        lazy_sie = self.parallel and getattr(self.frontier, "cascade", False) and m.kind == "text" and not noisy
+        if self.parallel and not lazy_sie:  # sie's rule reader and the frontier model do not need each other
             import contextvars
             from concurrent.futures import ThreadPoolExecutor
 
@@ -239,8 +240,14 @@ class GroundedIntake:
         except Exception as exc:  # noqa: BLE001  # frontier down or unparseable: sie is the fallback
             rep["errors"].append(f"frontier: {type(exc).__name__}: {exc}"[:200])
             lines = []
+        if lazy_sie and self.frontier.last.get(m.msg_id, {}).get("answered_by") == "gemma":
+            sie_job, sie_lines = None, []  # Gemma's read passed the cascade's checks: no second Serverless read
+            rep["rules_reader"] = "skipped (cascade trusted Gemma)"
+        else:
+            sie_lines = None
         try:
-            sie_lines = sie_job.result() if sie_job else self.sie.extract(m)
+            if sie_lines is None:
+                sie_lines = sie_job.result() if sie_job else self.sie.extract(m)
         except Exception as exc:  # noqa: BLE001
             rep["errors"].append(f"sie: {type(exc).__name__}: {exc}"[:200])
             sie_lines = []

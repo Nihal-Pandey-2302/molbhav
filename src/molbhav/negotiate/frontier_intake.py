@@ -107,6 +107,8 @@ class CascadeFrontier:
     Photos and voice go straight to the frontier path, as before. `last[msg_id]` = {answered_by, reasons} and each
     line's `extracted_by` says who read it, for the inspector."""
 
+    cascade = True
+
     def __init__(self, frontier: FrontierIntake):
         self.f = frontier
         self.last: dict[str, dict] = {}

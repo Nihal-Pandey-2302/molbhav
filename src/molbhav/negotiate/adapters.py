@@ -73,7 +73,11 @@ class SieMatcher:
 
         if self._m is None:
             self._m = Matcher(list(catalogue.values()), self.client)
-        return self._m.match(raw_item)
+            self._memo: dict[str, MatchResult] = {}
+        key = " ".join(raw_item.lower().split())
+        if key not in self._memo:  # the same item words come back in every round: embed and rerank them once
+            self._memo[key] = self._m.match(raw_item)
+        return self._memo[key]
 
 
 def sie_guard(client=None):
