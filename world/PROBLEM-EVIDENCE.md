@@ -50,6 +50,45 @@ or a close paraphrase of what the page says; where a page is weak, that is said.
   "drafted by an AI research agent from public sources" and cites no source for these statements, so treat it as
   an informed description, not evidence. https://dives.in/article/2026-09-20-building-materials
 
+## 5. The problem, sized (FW15; read 2026-12-14)
+
+How big is the buying that Molbhav touches, and how far apart are the prices a buyer sees in one city?
+
+- **Steel goes mostly into building.** "In India, steel is primarily consumed in growth driving sectors such as Housing and
+  Construction (43%), Infrastructure development (25%), Engineering and Packaging (22%)"; "Domestic consumption of Finished
+  Steel (alloy + non-alloy) was at 152.129 MT in 2024-25". Ministry of Steel, Annual Report 2025-26 (the PDF's text,
+  pp. 78 and the production section). https://steel.gov.in/sites/default/files/2026-04/Final%20Annual%20Report%202025-26%20(English%20Version).pdf
+  Arithmetic on those two sourced numbers: 43% of 152.129 MT is about 65 MT a year of finished steel for housing and
+  construction (our product of the two, not a figure the report states).
+- **Cement.** "India's per capita consumption of 289 kg being significantly lower than the global average of 510-560 kg."
+  Redseer, 7 Oct 2025 (no year given for the per-capita figure). https://redseer.com/articles/indias-construction-industry/
+- **Steel and cement are a large part of a building's cost.** "Steel forms 15-20% of your project cost" (JK Cement, 19 Sep 2025,
+  URL in section 2). A cement maker's cost table for a 2,000 sq ft home puts "Cement, Steel, Bricks | 12-20 lakhs | 40-50%" of
+  a Rs 32-50 lakh home (Ambuja Help, 8 Apr 2026; marketing blog, figures uncited).
+  https://www.ambujahelp.in/blogs/how-much-does-it-cost-to-build-a-house-in-india-in-2026-a-comprehensive-breakdown
+  Pune building cost "Standard: Rs 2,269-2,939/sqft" (InfraLens Pune page, 29 Nov 2026, https://infralens.in/prices/pune).
+- **One city, one item, a spread of prices.** Pune dealer-to-retail ranges on 29 Nov 2026 (InfraLens; an aggregator's modelled
+  ranges, brand rows "inferred from brand premium", not measured quotes): UltraTech PPC Rs 402-446 per 50 kg bag, TMT 12 mm
+  Fe500D Rs 61-67 per kg, M-sand Rs 1,800-2,400 per tonne, 20 mm aggregate Rs 1,091-1,684 per tonne, 18 gauge binding wire
+  Rs 59-66 per kg (https://infralens.in/prices/cement/pune, /steel/pune, /aggregates/pune, /prices/pune). Width of each range
+  against its low end (our arithmetic): 10.9%, 9.8%, 33.3%, 54.4%, 11.9%. Tata nexarc's Pune retail band for TMT is Rs 55-64
+  per kg across brands and grades (16.4% wide; 3 Dec 2026, URL in section 1).
+- **Credit days.** 82.6% of MSME invoices carry 0-30 day terms; the average payment takes 73 days (Recordent, section 3). The
+  15-30 day dealer credit limit tracked "in the dealer's head or in a paper register" is only in the AI-drafted dives.in article
+  (section 4).
+
+Thin or missing, said plainly:
+- **How many small contractors or MSME building-material buyers there are.** I found no verified count. The Ministry of MSME
+  Udyam bulletin would hold a construction row but its server failed the TLS check, and the totals quoted by secondary sites
+  for all Udyam registrations disagree (about 4.7 crore to 9.9 crore depending on whether the Udyam Assist Platform is
+  included), so none is used here. The right source to ask for is the Udyam open data on data.gov.in by NIC code 41-43.
+- **How many people work in construction.** An NCW document repeats an ILO figure that 94 percent of construction employment is
+  informal, but it is an undated, old compilation (it cites 1995-96 data), so it is not used.
+- **Spend per small contractor.** No public figure. The cost-share numbers above are for a whole house, not for a contractor's
+  purchases.
+- **Price spread as measured quotes.** The ranges above are an aggregator's, not what one buyer was actually offered by several
+  suppliers on one day; no such measured set exists in the sources I found.
+
 ## What I did not find
 
 - No survey or study of how small contractors buy materials (share on WhatsApp or phone, how many quotes they
