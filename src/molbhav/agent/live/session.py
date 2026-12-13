@@ -288,7 +288,11 @@ class LiveSession:
                 d.rules = [*d.rules, "inbound_flagged"]  # shown to the owner; no limit changes
                 self._polite_reply(m, "only_owner_approves")
             self.store.add_decision(d)
-            self.store.emit("decision", d.thread_id, m.supplier_id, "", asdict(d))
+            body = asdict(d)
+            th_b = self.state.threads.get(d.thread_id)
+            if th_b is not None and th_b.band and "price_band" in d.rules:
+                body["band"] = {k: th_b.band[k] for k in ("kind", "lo", "hi", "median", "n", "basis", "evidence")}
+            self.store.emit("decision", d.thread_id, m.supplier_id, "", body)
             self.audit("decision", {"thread": d.thread_id, "action": d.action, "rules": d.rules},
                        d.reason, "allow" if d.action not in ("hold", "decline") else "deny")
             self.turns += 1
