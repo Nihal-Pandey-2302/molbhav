@@ -323,6 +323,15 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
           "memory:{},fields:{item:null,need_by:'2026-12-18',site:'Hadapsar site',items:["
           "{sku:'TMT-12-FE500D',name:'TMT bar 12 mm Fe500D',qty:2,unit:'tonne',target:64200,walk_away:68800},"
           "{sku:'CEM-ULTRATECH-OPC53',name:'UltraTech OPC 53 grade cement 50 kg bag',qty:100,unit:'bag',target:461,walk_away:494}]}})})()")),
+        *[(name, "/console?guide=0",  # the model path's answer when the words fit more than one item (FH35 run 3)
+           ("(async()=>{while(typeof CFG==='undefined'||!CFG||!CFG.catalogue)await new Promise(r=>setTimeout(r,100));"
+            "show('req');document.querySelector('#reqtext').value='2 tonne 12 mm TMT bar chahiye Friday tak, Hadapsar site pe';"
+            "fill({parser:'SIE matcher + model, numbers checked in code',questions:[],notes:[],memory:{},"
+            "item_question:'Which item do you mean? TMT bar 12 mm Fe500 or TMT bar 12 mm Fe500D or TMT bar 12 mm Fe550D?',"
+            "candidates:[{sku:'TMT-12-FE500',name:'TMT bar 12 mm Fe500'},{sku:'TMT-12-FE500D',name:'TMT bar 12 mm Fe500D'},"
+            "{sku:'TMT-12-FE550D',name:'TMT bar 12 mm Fe550D'}],fields:{item:null,qty:2,unit:'tonne',need_by:'2026-12-18',"
+            "site:'Hadapsar site',items:[]}})" + then + "})()"))
+          for name, then in (("request-ask-item", ""), ("request-ask-item-cast", ";if(CFG.cast)useCast()"))],
         ("neg-live", neg + live_run, "show('neg')"),
         ("neg-live-flagged", neg + live_run, "show('neg');" + pick.format("Shree Ganesh")
          + ";setTimeout(()=>{const b=[...document.querySelectorAll('#chat .bubble')].find(b=>b.querySelector('.badge.red'));b&&b.scrollIntoView({block:'center'})},800)"),

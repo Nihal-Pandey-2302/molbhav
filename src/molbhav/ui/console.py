@@ -253,13 +253,17 @@ def understand(text: str, catalogue: list[dict], site: str, today: date | None =
     # no single match (the words fit more than one item): the matcher's top candidates, for the owner to pick
     cands = [] if item else [{"sku": a["sku"], "name": names[a["sku"]]} for a in (m.get("alternatives") or [])
                              if a.get("sku") in names][:3]
+    # the parser's own "Which item do you mean…?" is the same question as the candidate chips: one banner, which the
+    # page clears as soon as an item is chosen (chip, list or demo cast)
+    item_q = None if item or req.get("items") else next((q for q in qs if q.startswith("Which item do you mean")), None)
+    qs = [q for q in qs if q != item_q]
     if not req.get("need_by"):
         qs.append("By when do you need it?")
     items = basket_items(req.get("items"), catalogue)
     if items and not item:
         item = {"sku": items[0]["sku"], "name": items[0]["name"], "confidence": None, "alternatives": []}
     return {"parser": "SIE matcher + model, numbers checked in code", "text": text, "questions": qs, "candidates": cands,
-            "notes": p.get("notes", []), "discovery": p.get("discovery"),
+            "item_question": item_q, "notes": p.get("notes", []), "discovery": p.get("discovery"),
             "memory": supplier_memory(item["sku"] if item else None),
             "fields": {"item": item, "qty": req.get("qty"), "unit": req.get("unit"), "need_by": req.get("need_by"),
                        "site": req.get("site") or site, "limits": req.get("limits"), "items": items}}

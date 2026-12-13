@@ -84,6 +84,25 @@ def test_settings_validated_and_persisted(srv):
     assert "true or false" in _post(srv + "/api/console/settings", {"guard_skip": 1})["error"]
 
 
+def test_understand_folds_the_parsers_item_question_into_the_candidate_chips(monkeypatch):
+    import subprocess
+    import types
+
+    q = "Which item do you mean? TMT bar 12 mm Fe500 or TMT bar 12 mm Fe500D?"
+    out = {"request": {"item": None, "qty": 2, "unit": "tonne", "need_by": "2026-12-24", "site": "Hadapsar site"},
+           "questions": [q], "notes": [],
+           "match": {"alternatives": [{"sku": "TMT-12-FE500"}, {"sku": "TMT-12-FE500D"}]}}
+    monkeypatch.delenv("MOLBHAV_PARSER", raising=False)
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: types.SimpleNamespace(returncode=0, stdout=json.dumps(out),
+                                                                                  stderr=""))
+    cat = [{"sku": "TMT-12-FE500", "name": "TMT bar 12 mm Fe500"}, {"sku": "TMT-12-FE500D", "name": "TMT bar 12 mm Fe500D"}]
+    r = console.understand("2 tonne 12 mm TMT bar", cat, "Hadapsar site", date(2026, 12, 14))
+    assert r["item_question"] == q and q not in r["questions"]  # one banner, cleared once an item is chosen
+    assert [c["sku"] for c in r["candidates"]] == ["TMT-12-FE500", "TMT-12-FE500D"]
+    page = (Path(console.__file__).parent / "static" / "console.html").read_text()
+    assert "function itemChosen()" in page and "itemChosen();" in page
+
+
 def test_final_day_launch_env_matches_sies_day_sheet():
     import importlib.util
     import re
