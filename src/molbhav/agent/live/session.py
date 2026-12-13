@@ -205,7 +205,8 @@ class LiveSession:
             self.status(phase="deciding")
             self.store.add_inbound(m)
             self.store.emit("message_in", m.thread_id, m.supplier_id, m.msg_id,
-                            {k: v for k, v in asdict(m).items() if k != "spans"})
+                            {**{k: v for k, v in asdict(m).items() if k != "spans"},
+                             **self._intent_info(m.msg_id)})
             rep = getattr(pl.intake, "report", {}).get(m.msg_id)
             if rep and (rep["dropped"] or rep["disagreements"] or rep["errors"]):
                 self.audit("grounding", {"msg_id": m.msg_id, **rep},
@@ -280,6 +281,26 @@ class LiveSession:
             return None
         with timing.timed("screen"):
             return scr(m.text or m.raw_text or "", m.lang or "en")
+
+    def _intent_info(self, msg_id: str) -> dict:
+        """Which model classified this message's intent, from the SIE usage log (lines carry
+        the msg_id): `intent_model` is the one that served it, `intent_fallback` the reason the
+        local classifier stood in, if it did."""
+        path = self.dir / "sie_usage.jsonl"
+        try:
+            tail = path.read_text().splitlines()[-300:]
+        except OSError:
+            return {}
+        for line in reversed(tail):
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if r.get("msg_id") == msg_id and (r.get("step") == "intent" or r.get("call") == "intent"):
+                fb = r.get("fallback")
+                return {"intent_model": r.get("served_model") or r.get("model"),
+                        "intent_fallback": bool(fb), "intent_fallback_reason": fb}
+        return {}
 
     def _match(self, lines, m):
         pl = self.plan

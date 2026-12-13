@@ -388,3 +388,17 @@ def test_our_messages_carry_whole_rupees_only(tmp_path):
     counters = [e["body"]["text"] for e in ev if e["kind"] == "message_out"
                 and e["body"]["purpose"] == "counter"]
     assert counters and not [t for t in texts if re.search(r"\d\.\d\d\b", t)], texts
+
+
+def test_message_in_names_the_intent_model_from_the_usage_log(tmp_path):
+    d = tmp_path / "x"
+    d.mkdir()
+    (d / "sie_usage.jsonl").write_text(
+        '{"msg_id": "M1", "step": "intent", "model": "gliclass", "fallback": "timeout"}\n'
+        '{"msg_id": "M2", "call": "intent", "model": "google/gemma-4-31B-it"}\n')
+    s = LiveSession.__new__(LiveSession)
+    s.dir = d
+    assert s._intent_info("M1") == {"intent_model": "gliclass", "intent_fallback": True,
+                                    "intent_fallback_reason": "timeout"}
+    assert s._intent_info("M2")["intent_model"] == "google/gemma-4-31B-it"
+    assert s._intent_info("M3") == {}
