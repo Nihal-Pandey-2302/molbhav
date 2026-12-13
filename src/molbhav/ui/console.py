@@ -404,7 +404,7 @@ def purchases(world: Path | None = None) -> dict:
                          "supplier": names.get(r.get("supplier_id"), r.get("supplier_id")),
                          "lines": [f"{qty:g} {r.get('unit') or ''} {r.get('sku') or ''}".strip()] if qty is not None else [],
                          "total": r.get("total"), "on_time": None, "terms": "", "status": r.get("status"),
-                         "source": "live", "run_id": r.get("run_id")})
+                         "source": "live", "run_id": r.get("run_id"), "document": _po_document(r.get("run_id"))})
     rows.sort(key=lambda r: r["date"] or "", reverse=True)
     by: dict[str, dict] = {}
     for r in rows:
@@ -592,6 +592,29 @@ def _connect_live(run_id: str):
     c = data.connect(db)
     data.ensure_live(c)
     return c
+
+
+def _po_document(run_id: str | None) -> str | None:
+    """The purchase order the agent wrote on approval (FA19), beside that session's run.db."""
+    if not run_id or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", run_id):
+        return None
+    p = live_root() / run_id / "po.html"
+    return str(p) if p.exists() else None
+
+
+def buy_again(po_id: str) -> dict:
+    """Agent FA21: a new live request from a past approved purchase (same item, quantity, site and suppliers;
+    target from the last landed price, never looser than the owner's limits). Started at once; the notes say
+    what was carried over."""
+    try:
+        from molbhav.agent.history import buy_again as ba
+    except ImportError:
+        return {"ok": False, "error": "buy again needs the agent's history module"}
+    req = ba(po_id)
+    if req is None:
+        return {"ok": False, "error": "that purchase is not in the owner's history"}
+    notes = req.get("notes") or []
+    return {"ok": True, "notes": notes, **live_start({k: v for k, v in req.items() if k != "notes"})}
 
 
 def live_start(request: dict) -> dict:

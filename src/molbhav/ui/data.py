@@ -185,7 +185,8 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
         status = "withdrawn" if po["po_id"] in withdrawn else po.get("status")
         inbox.append({"kind": "po", "ref": po["po_id"], "po": po, "status": status,
                       "message": msg["text"] if msg else None, "why": why,
-                      "decision": approvals.get(po["po_id"], {}).get("decision")})
+                      # a withdrawn order was never sent, whatever was clicked on it later
+                      "decision": None if status == "withdrawn" else approvals.get(po["po_id"], {}).get("decision")})
     if not pos:
         for o in pending:
             inbox.append({"kind": "message", "ref": o["out_id"], "thread_id": o["thread_id"],
@@ -213,7 +214,45 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
            "threads": list(threads.values()), "table": table, "inbox": inbox,
            "audit": audit, "blocked": blocked, "decisions": decisions,
            "sie": sie_activity(msgs, quotes, run_dir), "per_msg": per_message(audit)}
+    ex = _live_extras(c, run_dir)
+    out |= {"notices": ex["notices"], "owner_summary": ex["summary"]}
+    for t in out["threads"]:
+        for m in t["messages"]:
+            w = ex["why"].get(m.get("out_id") or "")
+            if w:
+                m["why"] = w
+    for it in inbox:
+        doc = ex["docs"].get(it["ref"])
+        if doc:
+            it["document"] = doc
     out["story"] = story(out, req, buyer, catalogue, run_dir)
+    return out
+
+
+def _live_extras(c: sqlite3.Connection, run_dir: Path | None) -> dict:
+    """Agent outputs carried only in a live session's events: outage notices (FA23), the owner summary at the
+    end (FA20), the purchase-order document written on approval (FA19) and the "why this price" record of each
+    counter or accept (FA22), tied to the message that decision sent (the next message_out on that thread)."""
+    out: dict = {"notices": [], "summary": None, "docs": {}, "why": {}}
+    try:
+        rows = c.execute("select ts, kind, thread_id, ref, body from events where kind in "
+                         "('notice','session_summary','po_document','decision','message_out') order by id").fetchall()
+    except sqlite3.OperationalError:
+        return out
+    pending: dict[str, dict] = {}
+    for ts, kind, tid, ref, body in rows:
+        b = json.loads(body or "{}")
+        if kind == "notice":
+            out["notices"].append({"code": b.get("code") or ref, "text": b.get("text") or "", "ts": ts})
+        elif kind == "session_summary":
+            out["summary"] = b
+        elif kind == "po_document" and run_dir is not None:
+            html = Path(run_dir) / (b.get("html") or "po.html")
+            out["docs"][ref] = {"path": str(html), "total_words": b.get("total_words"), "total": b.get("total")}
+        elif kind == "decision" and b.get("why"):
+            pending[tid or b.get("thread_id") or ""] = b["why"]
+        elif kind == "message_out" and (tid or b.get("thread_id")) in pending:
+            out["why"][b.get("out_id") or ""] = pending.pop(tid or b.get("thread_id"))
     return out
 
 
@@ -500,3 +539,105 @@ def media_path(raw: str, repo_root: Path, extra_roots: tuple[Path, ...] = ()) ->
             p = (repo_root / rel).resolve()
     roots = [(repo_root / r).resolve() for r in MEDIA_ROOTS] + [Path(r).resolve() for r in extra_roots]
     return p if p.is_file() and any(p.is_relative_to(b) for b in roots) else None
+
+
+def is_basket(run_dir: Path | None) -> bool:
+    return bool(run_dir) and (Path(run_dir) / "items").is_dir()
+
+
+def basket_view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict], run_dir: Path) -> dict:
+    """Agent FA12: one request with several items runs one child session per item under <run>/items/<run>-iN/;
+    the parent run.db holds the mirrored events, the merged orders (one per supplier) and the owner's approvals.
+    The owner sees every item's offers and conversations, and one approval card per supplier. Split against a
+    single supplier is computed here, in code, from the latest landed price per unit of each item."""
+    names = {i["sku"]: i["name"] for i in catalogue}
+    out: dict = {"basket": True, "items": [], "threads": [], "table": [], "decisions": [], "audit": [],
+                 "blocked": [], "per_msg": {}, "inbox": [], "story": {"request": {}, "po": {}, "asked": {}}}
+    kids = []
+    for p in (run_dir / "items").glob(f"{run_id}-i*"):
+        tail = p.name.rsplit("-i", 1)[-1]
+        if tail.isdigit() and (p / "run.db").exists():
+            kids.append((int(tail), p))
+    per_item: dict[str, dict[str, float]] = {}  # sku -> supplier -> latest complete landed per unit
+    for n, cdir in sorted(kids):
+        creq = _load_json(cdir / "request.json")
+        sku = (creq.get("item") or {}).get("sku") or creq.get("sku")
+        cc = connect(cdir / "run.db")
+        try:
+            try:
+                v = view(cc, cdir.name, buyer, catalogue, cdir)
+            except sqlite3.OperationalError:
+                v = {"error": "not started yet"}
+            try:
+                st = cc.execute("select status from sessions where run_id=?", (cdir.name,)).fetchone()
+            except sqlite3.OperationalError:
+                st = None
+        finally:
+            cc.close()
+        it = {"n": n, "sku": sku, "name": names.get(sku, sku), "qty": creq.get("qty"), "unit": creq.get("unit"),
+              "run_id": cdir.name, "status": st[0] if st else None}
+        if v.get("error"):
+            out["items"].append(it | {"error": v["error"]})
+            continue
+        s = v.get("story") or {}
+        it |= {"target": s.get("target"), "walk_away": s.get("walk_away")}
+        out["items"].append(it)
+        for t in v["threads"]:
+            t["item"] = sku
+        for r in v["table"]:
+            r["item"] = sku
+            lc = r.get("landed") or {}
+            if lc.get("complete") and lc.get("total") is not None:
+                per_item.setdefault(sku, {})[r["supplier_id"]] = float(lc["total"])
+        for k in ("threads", "table", "decisions", "audit", "blocked"):
+            out[k].extend(v.get(k) or [])
+        out["per_msg"].update(v.get("per_msg") or {})
+        for sid, a in (s.get("asked") or {}).items():
+            out["story"]["asked"][f"{sid}:{sku}"] = a
+        if not out["story"]["request"]:
+            out["story"]["request"] = {k: s.get("request", {}).get(k) for k in ("site", "need_by")}
+    out["story"]["request"]["items"] = [{"item": i["name"], "qty": i["qty"], "unit": i["unit"]} for i in out["items"]]
+    qty = {i["sku"]: float(i["qty"] or 0) for i in out["items"]}
+    target = {i["sku"]: i.get("target") for i in out["items"]}
+
+    # the merged orders the parent raised, with the owner's decision on each
+    decided = {}
+    try:
+        for ref, dec in c.execute("select ref, decision from approvals where run_id=?", (run_id,)):
+            decided[ref] = dec
+        evs = c.execute("select ref, body from events where kind='approval_needed' order by id").fetchall()
+    except sqlite3.OperationalError:
+        evs = []
+    split = False
+    for ref, body in evs:
+        b = json.loads(body or "{}")
+        po = b.get("po") or {}
+        split = split or bool(b.get("split"))
+        out["inbox"].append({"kind": "po", "ref": ref or po.get("po_id"), "po": po, "status": po.get("status"),
+                             "message": None, "why": None, "decision": decided.get(ref or po.get("po_id"))})
+        lines = []
+        for ln in po.get("lines") or []:
+            per, sk = ln.get("landed_per_unit"), ln.get("sku")
+            w = f"{names.get(sk, sk)}: {inr(per)} a {ln.get('unit') or 'unit'} delivered"
+            tg = target.get(sk)
+            if per is not None and tg is not None:
+                d = round(float(tg) - float(per))
+                w += f", {inr(d)} under your target" if d > 0 else (", on your target" if d == 0 else f", {inr(-d)} over your target")
+            lines.append(w)
+        out["story"]["po"][ref or po.get("po_id")] = {"why": "; ".join(lines) + ".", "per_unit": None,
+                                                     "terms": terms_words(po.get("advance_pct"), po.get("credit_days")),
+                                                     "bargain": None}
+    # split against the best single supplier, from the latest complete landed prices (plain Python)
+    choice = {sk: min(sups.items(), key=lambda kv: kv[1]) for sk, sups in per_item.items() if sups}
+    cmp: dict = {"split": split, "complete": len(choice) == len(qty) and bool(qty)}
+    if cmp["complete"]:
+        cmp["split_total"] = round(sum(per * qty[sk] for sk, (_sid, per) in choice.items()), 2)
+        cmp["by_item"] = {sk: sid for sk, (sid, _per) in choice.items()}
+        singles = {sid: round(sum(per_item[sk][sid] * qty[sk] for sk in qty), 2)
+                   for sid in set.intersection(*(set(per_item.get(sk, {})) for sk in qty))}
+        if singles:
+            best = min(singles, key=singles.get)
+            cmp |= {"single_supplier": best, "single_total": singles[best],
+                    "saving": round(singles[best] - cmp["split_total"], 2)}
+    out["compare"] = cmp
+    return out

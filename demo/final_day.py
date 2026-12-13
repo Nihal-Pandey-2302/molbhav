@@ -33,7 +33,7 @@ def say(tag: str, text: str) -> None:
 
 
 def headroom() -> list[str]:
-    """Resource checks from CLAUDE.md: 12 GB free RAM before heavy work, 150 GB free disk."""
+    """The project's resource rules: 12 GB free RAM before heavy work, 150 GB free disk."""
     bad = []
     mem = {k: int(v.split()[0]) for k, v in (ln.split(":", 1) for ln in Path("/proc/meminfo").read_text().splitlines())}
     avail = mem.get("MemAvailable", 0) / 1024 / 1024

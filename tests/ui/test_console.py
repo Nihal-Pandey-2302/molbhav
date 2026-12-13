@@ -1,4 +1,5 @@
 import json
+import sqlite3
 import threading
 import time
 import urllib.error
@@ -526,3 +527,82 @@ def test_live_marks_dedupe_flag_and_after_stop(tmp_path):
     assert len(inj_msgs) == 1 and inj_msgs[0]["flagged"]["hits"] == ["injection_like"]
     late = next(m for m in msgs if m.get("msg_id") == "late-1")
     assert late.get("after_stop") and not inj_msgs[0].get("after_stop")
+
+
+def _events(c):
+    c.execute("create table if not exists events(id integer primary key, ts text, kind text, thread_id text, "
+              "supplier_id text, ref text, body text)")
+
+
+def test_live_extras_why_notice_summary_document(tmp_path):
+    from molbhav.ui import data
+
+    db = tmp_path / "f.db"
+    run = fixture.build(db)
+    c = data.connect(db)
+    _events(c)
+    why = {"action": "counter", "rule": "target", "arithmetic": "64,200 x (1 - 4%) = 61,632.00"}
+    rows = [("decision", "t2", "", {"action": "counter", "why": why}),
+            ("message_out", "t2", "", {"out_id": "o1", "thread_id": "t2"}),
+            ("notice", "", "serverless_down", {"code": "serverless_down", "text": "Reading photos is slow right now."}),
+            ("po_document", "", "po1", {"html": "po.html", "total_words": "One lakh only"}),
+            ("session_summary", "", "", {"lang": "en", "lines": ["Asked 3 suppliers."]})]
+    for kind, tid, ref, body in rows:
+        c.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t',?,?,'',?,?)",
+                  (kind, tid, ref, json.dumps(body)))
+    c.commit()
+    v = data.view(c, run, fixture.BUYER, fixture.CATALOGUE, tmp_path)
+    o1 = next(m for t in v["threads"] for m in t["messages"] if m.get("out_id") == "o1")
+    assert o1["why"]["arithmetic"].startswith("64,200")
+    assert v["notices"][0]["text"] == "Reading photos is slow right now."
+    assert v["owner_summary"]["lines"] == ["Asked 3 suppliers."]
+    po = next(i for i in v["inbox"] if i["kind"] == "po")
+    assert po["document"]["path"] == str(tmp_path / "po.html")
+
+
+def test_basket_view_merges_items_and_compares_split(tmp_path):
+    from molbhav.ui import data
+
+    run = "live-20261213-200000-ba5k"
+    parent = tmp_path / run
+    for n, sku in ((1, "TMT-12-FE500D"), (2, "TMT-12-FE500D")):
+        cdir = parent / "items" / f"{run}-i{n}"
+        cdir.mkdir(parents=True)
+        old = fixture.build(cdir / "run.db")
+        cc = sqlite3.connect(cdir / "run.db")
+        for (t,) in cc.execute("select name from sqlite_master where type='table'").fetchall():
+            if "run_id" in [r[1] for r in cc.execute(f"pragma table_info({t})")]:
+                cc.execute(f"update {t} set run_id=?", (cdir.name,))
+        cc.commit()
+        cc.close()
+        (cdir / "request.json").write_text(json.dumps({"item": {"sku": sku}, "qty": n, "unit": "tonne"}))
+        assert old
+    pc = data.connect(parent / "run.db")
+    _events(pc)
+    po = {"po_id": f"{run}-po-S02", "supplier_id": "S02", "status": "awaiting_approval", "total": 100.0,
+          "lines": [{"sku": "TMT-12-FE500D", "qty": 1, "unit": "tonne", "landed_per_unit": 63000.0}]}
+    pc.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t','approval_needed','','S02',?,?)",
+               (po["po_id"], json.dumps({"po": po, "split": False, "items": ["TMT-12-FE500D"]})))
+    pc.execute("insert into approvals values(?,?,?,?,?,?)", (run, po["po_id"], "po", "approve", "t", "human"))
+    pc.commit()
+    assert data.is_basket(parent)
+    v = data.basket_view(pc, run, fixture.BUYER, fixture.CATALOGUE, parent)
+    assert [i["n"] for i in v["items"]] == [1, 2]
+    assert all(t.get("item") for t in v["threads"]) and len(v["threads"]) >= 2
+    assert v["inbox"][0]["decision"] == "approve" and "TMT bar 12 mm" in v["story"]["po"][po["po_id"]]["why"]
+    cmp = v["compare"]
+    if cmp["complete"]:  # both items priced: the split total is computed from per-unit landed x quantity
+        assert cmp["split_total"] > 0 and "by_item" in cmp
+
+
+def test_buy_again_starts_from_history(monkeypatch):
+    import types
+
+    started = {}
+    fake = types.SimpleNamespace(buy_again=lambda po: {"item": {"sku": "TMT-12-FE500D"}, "qty": 2, "notes": ["n1"]}
+                                 if po == "p1" else None)
+    monkeypatch.setitem(__import__("sys").modules, "molbhav.agent.history", fake)
+    monkeypatch.setattr(console, "live_start", lambda r: started.setdefault("r", r) and {"run_id": "live-x"})
+    assert console.buy_again("nope")["ok"] is False
+    r = console.buy_again("p1")
+    assert r["ok"] and r["notes"] == ["n1"] and "notes" not in started["r"]

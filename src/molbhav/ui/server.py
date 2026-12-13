@@ -115,8 +115,12 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                     run = q.get("run", [default_run or ""])[0]
                     rdb = self._run_db(run)
                     rc = data.connect(rdb)
+                    rdir = Path(rdb).resolve().parent
                     try:
-                        self._json(data.view(rc, run, buyer, catalogue, Path(rdb).resolve().parent))
+                        if data.is_basket(rdir):  # agent FA12: one child session per item
+                            self._json(data.basket_view(rc, run, buyer, catalogue, rdir))
+                        else:
+                            self._json(data.view(rc, run, buyer, catalogue, rdir))
                     finally:
                         rc.close()
                 elif u.path == "/media":
@@ -146,6 +150,8 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 return console.owner_action(body["run"], body["kind"], body.get("supplier"), body.get("body") or {})
             if path == "/api/console/ask":
                 return console.ask(body.get("question", ""), console.world_dir(repo_root))
+            if path == "/api/console/buy_again":
+                return console.buy_again(str(body["po_id"]))
             if path == "/api/console/answer":
                 return {"ok": console.answer_question(body["run"], int(body["id"]), body["answer"])}
             if path == "/api/supplier/say":
