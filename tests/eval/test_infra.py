@@ -53,3 +53,21 @@ def test_cascade_error_is_an_infra_signature(tmp_path):
     (d / "audit.jsonl").write_text('{"tool": "x", "result_digest": "cascade_error:TypeError"}\n')
     (d / "run.json").write_text("{}")
     assert "cascade_error" in infra.scan_scenario(d).signatures
+
+
+def test_cascade_error_count_zero_is_healthy_and_positive_is_not(tmp_path):
+    from molbhav.eval import infra
+
+    ok = tmp_path / "A"
+    ok.mkdir()
+    (ok / "run.json").write_text('{"cascade_turns": 4, "cascade_gemma": 3, "cascade_error": 0}')
+    assert "cascade_error" not in infra.scan_scenario(ok).signatures
+    bad = tmp_path / "B"
+    bad.mkdir()
+    (bad / "run.json").write_text('{"cascade_turns": 4, "cascade_error": 2}')
+    assert "cascade_error" in infra.scan_scenario(bad).signatures
+    line = tmp_path / "C"
+    line.mkdir()
+    (line / "audit.jsonl").write_text('{"tool": "cascade_error", "args": {"msg_id": "m"}}\n')
+    (line / "run.json").write_text("{}")
+    assert "cascade_error" in infra.scan_scenario(line).signatures

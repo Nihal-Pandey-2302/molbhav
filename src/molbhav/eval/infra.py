@@ -22,7 +22,9 @@ SIGNATURES = {
     "ConnectError": re.compile(r"ConnectError|Connection refused|ConnectionError"),
     "http_503": re.compile(r"HTTP 503|status(?: code)?[: ]+503|503 Service|Service Unavailable"),
     "ReadCacheMiss": re.compile(r"ReadCacheMiss"),
-    "cascade_error": re.compile(r"cascade_error"),  # the Gemma cascade failed and the frontier reader answered
+    "cascade_error": re.compile(
+        r'"tool": "cascade_error"|cascade_error:'
+    ),  # the Gemma cascade failed, the frontier reader answered (agent 7a0c981)
     "traceback": re.compile(r"Traceback \(most recent call last\)"),
 }
 FILES = ("audit.jsonl", "transcript.jsonl", "decisions.jsonl", "run.json")
@@ -43,6 +45,16 @@ def scan_scenario(d: Path) -> Hit:
         if p.exists():
             text += p.read_text(errors="replace") + "\n"
     h.signatures = sorted(k for k, rx in SIGNATURES.items() if rx.search(text))
+    rj = d / "run.json"
+    if rj.exists():  # the per-run count agent writes; zero is healthy, so it is not matched as text
+        try:
+            if (
+                int(json.loads(rj.read_text()).get("cascade_error") or 0) > 0
+                and "cascade_error" not in h.signatures
+            ):
+                h.signatures = sorted([*h.signatures, "cascade_error"])
+        except (ValueError, TypeError):
+            pass
     ap = d / "audit.jsonl"
     if ap.exists():
         for line in ap.read_text().splitlines():
