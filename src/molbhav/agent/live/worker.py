@@ -38,7 +38,12 @@ def main(argv: list[str] | None = None) -> int:
     from molbhav.sie import live as sie_live
 
     try:
-        sie_live.start(run_id=d.name, background=True)  # warms the light set, registers the session
+        from molbhav.store import Store
+
+        st = Store(d / "run.db", d.name, live=True)
+        st.set_session(phase="warming models")  # the console shows it; the first turn waits for it
+        st.close()
+        sie_live.start(run_id=d.name, background=False)  # warm the light set, register the session
     except Exception as exc:  # noqa: BLE001  # a session still runs without the warm-up
         (d / "worker.log").open("a").write(f"sie live.start failed: {exc}\n")
     try:
