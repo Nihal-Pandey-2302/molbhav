@@ -105,6 +105,9 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
     appr_run = _session(r2, live, "appr")
     neg = "/console?guide=0&run="
     pick = "(()=>{{const c=[...document.querySelectorAll('.offer')].find(x=>x.textContent.includes({!r}));c&&c.click()}})()"
+    click = "(()=>{{const b=[...document.querySelectorAll('button,a')].find(x=>x.textContent.includes({!r}));b&&b.click()}})()"
+    insp = ("(()=>{{const ms=VIEW.threads.flatMap(t=>t.messages);const m=ms.find(m=>{0})||ms.find(m=>m.direction!=='out');"
+            "m&&inspect(m)}})()")
     return [
         ("request-empty", "/console?guide=0", "show('req')"),
         ("request-parsed", "/console?guide=0",
@@ -125,7 +128,20 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         ("neg-done-withdrawn", neg + done_run, "show('neg')"),
         ("neg-done-stopped-thread", neg + done_run, "show('neg');" + pick.format("Jagdamba")),
         ("neg-approved", neg + appr_run, "show('neg')"),
-        *([("neg-basket", neg + bask_run, "show('neg')")] if bask_run else []),
+        *([("neg-basket", neg + bask_run, "show('neg')"),
+           ("neg-basket-item2", neg + bask_run,
+            "show('neg');setTimeout(()=>{const g=document.querySelectorAll('.igroup')[1];g&&g.scrollIntoView({block:'start'})},1500)")]
+          if bask_run else []),
+        # drawers and panels, on the approved run
+        ("drawer-formula", neg + appr_run, "show('neg');setTimeout(()=>" + click.format("See the formula") + ",1500)"),
+        ("drawer-why", neg + appr_run, "show('neg');setTimeout(()=>" + click.format("Why this price?") + ",1500)"),
+        ("drawer-sie-summary", neg + appr_run, "show('neg');setTimeout(()=>" + click.format("Summary →") + ",1500)"),
+        ("drawer-inspect-media", neg + appr_run, "show('neg');setTimeout(()=>" + insp.format(
+            "m.direction!=='out'&&['photo','pdf','voice'].includes(m.kind)") + ",1500)"),
+        ("drawer-inspect-text", neg + appr_run, "show('neg');setTimeout(()=>" + insp.format(
+            "m.direction!=='out'&&m.kind==='text'") + ",1500)"),
+        ("drawer-inspect-ours", neg + appr_run, "show('neg');setTimeout(()=>" + insp.format(
+            "m.direction==='out'&&m.claims") + ",1500)"),
         ("purchases", "/console?guide=0", "show('pur')"),
         ("settings", "/console?guide=0", "show('set')"),
         ("judge-pick", f"/judge?run={live_run}", ""),
@@ -156,6 +172,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default=str(REPO / "demo/out/ui-review" / date.today().isoformat() / "fh14"))
     ap.add_argument("--sessions", default=str(REPO / "demo/out/rehearsal-2026-12-13"))
     ap.add_argument("--port", type=int, default=8859)
+    ap.add_argument("--max-h", type=int, default=MAX_H, help="cut a full-page shot at this many viewport heights")
     ap.add_argument("--only", default="", help="comma-separated state names")
     a = ap.parse_args(argv)
     out = Path(a.out)
@@ -205,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
                 if wide:
                     print(f"  overflow {name} {w}px:", wide)
                 full = c.ev("Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)") or h
-                ch_ = min(int(full), MAX_H * h)
+                ch_ = min(int(full), a.max_h * h)
                 r = c.call("Page.captureScreenshot", format="png", captureBeyondViewport=True,
                            clip={"x": 0, "y": 0, "width": w, "height": ch_, "scale": 1})
                 p = out / f"{name}-{w}x{h}.png"
