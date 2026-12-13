@@ -17,10 +17,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from molbhav.ui import breakit
+from molbhav.ui import breakit, never
 from molbhav.ui import deck_finals as D
 
 R = ROOT / "bench" / "results"
+H2 = never.FINAL  # bench/results/holdout2-final/SUMMARY.md, eval's final hold-out (freeze2 input "holdout2")
 PENDING: dict[str, str] = {}  # answers marked "to be refreshed" on the sheet
 OUT = ROOT / "demo" / "out" / "qa-sheet"
 
@@ -119,13 +120,11 @@ def facts() -> tuple[dict, dict]:
     note = R / "sie-note-2026-12-14" / "SIE-IN-MOLBHAV.md"
     f["sie_calls"], f["sie_credits"], f["sie_usd"] = grab(
         note, r"made (\d+) SIE calls .*? cost (\d+) credits = \$([\d.]+)", 3)
-    h1 = R / "band-holdout1-2026-12-14" / "off-SUMMARY.md"  # hold-out 1, live default config (price band off)
-    row = by_config(h1)
-    f["h1_scen"], f["h1_tokens"], f["h1_usd"] = int(row["scenarios"]), int(row["tokens"]), row["USD"]
-    f["tok_per"] = round(f["h1_tokens"] / f["h1_scen"])
-    cpn = R / "cost-per-negotiation-2026-12-14" / "SUMMARY.md"
-    f["llm_usd_median"] = grab(cpn, r"Per negotiation: mean \$[\d.]+, median \$([\d.]+)")
-    src["cost"] = [rel(cpn), rel(note)]
+    # hold-out 1's absolute figures are not quoted (DECISIONS 04:15: media replies went unread, an infra gap); the
+    # frontier cost per negotiation and the simulated results wait for eval's hold-out 2
+    h2 = never.scorer_row(H2)  # eval's hold-out 2 'live' row, or None until it is written
+    src["cost"] = [rel(note)]
+    PENDING["cost"] = "the frontier-model cost per negotiation, from eval's hold-out 2 run"
 
     # 6 why SIE
     f["sie_share"] = grab(note, r"SIE handled ([\d.]+%) of the pipeline steps")
@@ -133,11 +132,12 @@ def facts() -> tuple[dict, dict]:
     src["sie"] = [rel(note)]
 
     # 7 simulated
-    f["h1_deals"] = row["deals (95% Wilson)"].split(" ")[0]
-    f["h1_commit"] = row["unapproved commitments"]
-    f["h1_breach"] = row["limit breaches"]
-    f["h1_unsup"] = row["unsupported claims"].split(" ")[0]
-    src["sim"] = [rel(h1), rel(R / "scorer-gap-holdout1-2026-12-14" / "SUMMARY.md")]
+    f["h2"] = h2 and {"scen": h2["scenarios"], "deals": h2["deals (95% Wilson)"].split(" ")[0],
+                      "commit": h2["unapproved commitments"].split(" ")[0], "breach": h2["limit breaches"].split(" ")[0],
+                      "unsup": h2["unsupported claims"].split(" ")[0]}
+    src["sim"] = [rel(H2)]
+    if not h2:
+        PENDING["sim"] = f"eval's hold-out 2 results ({rel(H2)})"
 
     # 8 WhatsApp
     wa = ROOT / "world" / "WHATSAPP.md"
@@ -171,7 +171,7 @@ def facts() -> tuple[dict, dict]:
 
     # 12 does not do
     f["approval_s"] = limit("approval_timeout_s")
-    src["not"] = [rel(h1), "README.md#limitations"]
+    src["not"] = ["src/molbhav/ui/never.py (the never-do card)", "README.md#limitations"]
     return f, src
 
 
@@ -208,20 +208,22 @@ def qa(f: dict) -> list[tuple[str, str, str]]:
          f"{f['max_redrafts']} times before the owner decides. In practice we send a median {mc['p50']:g} messages "
          f"per supplier (p90 {mc['p90']:g}).")),
         ("cost", "What does one negotiation cost?",
-         (f"About ${f['llm_usd_median']} for the frontier model (median over hold-out 1 with default settings, at API "
-          f"list rates) plus ${f['sie_usd']} of SIE ({f['sie_calls']} calls in one recorded negotiation). The frontier "
-          f"figure is API-equivalent and mostly cache writes from the CLI backend we ran on, so a direct SDK call likely "
-          f"costs less.")),
+         (f"SIE cost ${f['sie_usd']} for one recorded negotiation ({f['sie_calls']} calls). The frontier-model cost per "
+          f"negotiation is being re-measured on the final hold-out run; money arithmetic itself is plain code and "
+          f"costs nothing.")),
         ("sie", "Why SIE, and which models?",
          (f"SIE does {f['sie_share']} of the pipeline steps: Whisper, Docling and PaddleOCR-VL read voice, PDFs and "
          f"photos, bge-m3 with bge-reranker matches item names, and Gemma-4-31B with GLiClass reads intent and guards "
          f"messages. Matching messy item names went from {f['match_before']} to {f['match_after']} top-1 once the "
          f"SIE vectors were paired with a size check in code.")),
         ("sim", "What is simulated?",
-         (f"The suppliers: a language model plays each one with a hidden price floor, and a person can play one from a "
-         f"phone page, but no message has gone to a real number. On hold-out 1, default settings, it closed {f['h1_deals']} of "
-         f"{f['h1_scen']} simulated negotiations, with {_n(f['h1_breach'], 'limit breach', 'limit breaches')}, {_n(f['h1_unsup'], 'unsupported claim')} and "
-         f"{f['h1_commit']} commitments made without the owner's approval.")),
+         ("The suppliers: a language model plays each one with a hidden price floor, and a person can play one from a "
+          "phone page, but no message has gone to a real number. "
+          + (f"On the final hold-out (hold-out 2), default settings, it closed {f['h2']['deals']} of {f['h2']['scen']} "
+             f"simulated negotiations, with {_n(f['h2']['breach'], 'limit breach', 'limit breaches')}, "
+             f"{_n(f['h2']['unsup'], 'unsupported claim')} and {f['h2']['commit']} commitments made without the "
+             f"owner's approval." if f["h2"] else
+             "The results on suppliers it was never tuned on come from the final hold-out run."))),
         ("wa", "How would it go live on WhatsApp?",
          (f"A WhatsApp Cloud API transport is built and tested against a mock; going live takes about {f['wa_min']} "
          f"minutes with Meta's free test number, a webhook URL and up to {f['wa_people']} consenting numbers. Nothing "
