@@ -121,3 +121,10 @@ def test_a_pixel_bomb_is_refused_before_decoding(tmp_path):
     p.write_bytes(b)
     assert junk.screen(M(p)).code == "pixels"
     assert os.path.getsize(p) < 1000
+
+
+def test_photo_deadline_is_capped_below_the_default():
+    from molbhav.intake import junk
+
+    assert junk.READ_DEADLINE_BY_KIND["photo"] < junk.READ_DEADLINE_S
+    assert junk.READ_DEADLINE_BY_KIND["photo"] >= 4.1 * 3  # at least 3x the measured p99 (bench/results/junk-photo-deadline)

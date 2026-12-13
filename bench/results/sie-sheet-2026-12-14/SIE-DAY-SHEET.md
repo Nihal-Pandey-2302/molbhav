@@ -16,6 +16,7 @@ uv run molbhav sie cost <session dir> # credits and dollars of a finished sessio
 |---|---|---|
 | SIE_API_KEY present | key in `.env` | NO-GO: add `SIE_API_KEY=...` to `.env` (never paste it in a chat or a commit) |
 | Serverless credit balance | at least $5 available | NO-GO: top up at the SIE console; WARN: the API did not answer, the final still runs but check the balance in the console |
+| read cache matches the reader | the read cache was filled by the current reader (`cache_audit.read_version_status`) | WARN: the reader changed since the fill; for the demo a missing read is read live, for h2 this is NO-GO: rerun `fill_cache` |
 | Serverless spend stop | spent is under $10 (`SIE_STOP_USD`) | NO-GO: Serverless calls stop and every step takes its local path; raise `SIE_STOP_USD` only if you accept more spend |
 | container precedent-sie | running, no restart in the last 10 min | WARN not running: `docker start precedent-sie`, wait a minute; the final still works on Serverless but the local reranker stand-in is used |
 | resident set loaded | the three text-turn models are loaded | WARN: run `uv run molbhav sie warm --final` and wait for the first line |
@@ -30,6 +31,8 @@ uv run molbhav sie cost <session dir> # credits and dollars of a finished sessio
 
 ```
 MOLBHAV_SIE_MODE=live                  # live session: Serverless routing on, local text set kept warm
+MOLBHAV_CASCADE=on                     # Gemma reads first, frontier only on a doubt (the final config: combined_read OFF, guard_skip OFF)
+# session settings (not env): engine real, combined_read off, guard_skip off (the defaults); judge_driver: --engine real
 SIE_SERVERLESS_SUBSTITUTES=rerank      # optional: Qwen3-Reranker-4B for matching (same quality, faster under load); ocr is on by default in live mode
 MOLBHAV_HEDGE_S=6                      # frontier read starts if Gemma has not answered in this many seconds
 MOLBHAV_SERVERLESS_DEADLINE_S=3        # per-call limit on bge-m3 and GLiNER2 before the local container answers (0 = off)

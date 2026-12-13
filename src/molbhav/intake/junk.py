@@ -20,6 +20,10 @@ from pathlib import Path
 from molbhav.contracts import InboundMessage
 
 READ_DEADLINE_S = 60.0
+# photos: p99 of real photo/slip reads on the final Serverless routes is 4.1 s, max 6.1 s (152 reads, bench/sie_usage.jsonl
+# and FW30 session usage logs, bench/results/junk-photo-deadline/data.json); 15 s is 3.6x the p99. A real slip that
+# still times out ends in "asked", so the cap is safe. A non-document (cat, selfie) asks after 15 s, not 60 s.
+READ_DEADLINE_BY_KIND = {"photo": 15.0}
 MAX_BYTES = 12 * 1024 * 1024
 MAX_PAGES = 8
 MAX_PIXELS = 50_000_000
@@ -201,8 +205,9 @@ def _read(msg: InboundMessage, client, lang_hint) -> Verdict:
         return _ask("error", "We could not read this file just now. Could you send it again, or type the rate and unit?", f"{type(e).__name__}: {str(e)[:120]}")
 
 
-def safe_read(msg: InboundMessage, client=None, lang_hint: str | None = None, deadline_s: float = READ_DEADLINE_S) -> Verdict:
+def safe_read(msg: InboundMessage, client=None, lang_hint: str | None = None, deadline_s: float | None = None) -> Verdict:
     """Always returns a Verdict within about `deadline_s` seconds; raises nothing."""
+    deadline_s = READ_DEADLINE_BY_KIND.get(msg.kind, READ_DEADLINE_S) if deadline_s is None else deadline_s
     box: list[Verdict] = []
 
     def run() -> None:

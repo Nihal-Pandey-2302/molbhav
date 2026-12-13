@@ -158,9 +158,11 @@
    "sie_fast": "tencent/Hy-MT2-1.8B",
    "basis": "no_evidence",
    "ours": "-",
-   "status": "not_tested",
-   "measured": "Not measured: no change planned.",
-   "evidence": []
+   "status": "not_adopted",
+   "measured": "Tried and measured, not adopted: on 30 Hindi/Marathi dev texts, translations that kept every number and the GST wording: madlad400-3b-mt 0/30, Hy-MT2-1.8B 0/30, Gemma-4-31B-it 16/30 (bar: 90%). Replies are written in the supplier's language by Gemma and checked in code.",
+   "evidence": [
+    "bench/results/translate-2026-12-14"
+   ]
   }
  ]
 }

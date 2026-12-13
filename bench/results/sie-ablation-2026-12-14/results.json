@@ -38,6 +38,12 @@
   "missed_bad": [],
   "source": "bench/results/chat-screen-2026-12-13/SUMMARY.md"
  },
+ "translation": {
+  "n": 30,
+  "madlad": "0/30",
+  "hy": "0/30",
+  "gemma": "16/30"
+ },
  "session": {
   "session": "live-20261213-142030-6eb9",
   "sie_calls": 68,

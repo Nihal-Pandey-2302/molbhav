@@ -1,0 +1,10 @@
+{
+ "n": 152,
+ "p50": 2.2155,
+ "p90": 3.8343,
+ "p95": 3.999,
+ "p99": 4.1054,
+ "max": 6.0601,
+ "source": "bench/sie_usage.jsonl + world/cache/fw30/*/live/*/sie_usage.jsonl, step=read, input=image, serverless, not cached",
+ "cap_s": 15.0
+}

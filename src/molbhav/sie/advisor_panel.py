@@ -28,7 +28,10 @@ def build() -> dict:
     bad = sum(1 for r in dec["rows"] if r["label"] == "bad")
     sweep = dec["sweep_bad_good_blocked"]
     sys_one = max(((t, v) for t, v in sweep.items() if v[1] <= 1), key=lambda tv: tv[1][0])[1][0]
+    tr = J("bench/results/translate-2026-12-14/results.json")["models"]
+    tn = lambda m: f"{tr[m]['pass_all_checks']}/{tr[m]['of']}"
     measured = {
+        "translation": ("not_adopted", f"Tried and measured, not adopted: on {tr['gemma-4-31B-it']['of']} Hindi/Marathi dev texts, translations that kept every number and the GST wording: madlad400-3b-mt {tn('madlad400-3b-mt')}, Hy-MT2-1.8B {tn('Hy-MT2-1.8B')}, Gemma-4-31B-it {tn('gemma-4-31B-it')} (bar: 90%). Replies are written in the supplier's language by Gemma and checked in code.", ["bench/results/translate-2026-12-14"]),
         "rerank": ("adopted_setting", f"Qwen3-Reranker-4B ties bge-reranker-v2-m3 on the wide catalogue ({pct(wq['top1'])} top-1, {wq['wrong_sku']} wrong picks); at 3 requests at once {lat['rerank_qwen3_4b_serverless']['three_at_once_s']['p50']} s vs {lat['rerank_bge_local']['three_at_once_s']['p50']} s. On with SIE_SERVERLESS_SUBSTITUTES=rerank.", [f"bench/results/wide-match-{D}-advisor-qwen4b", f"bench/results/advisor-latency-{D}"]),
         "document-field-extraction": ("not_adopted", f"Qwen3.8-27B got {pct(gx['alt']['fields'])} of fields and {pct(gx['alt']['rates'])} of rates on {gx['n']} labelled texts; Gemma-4-31B-it {pct(gx['gemma']['fields'])} and {pct(gx['gemma']['rates'])}; solo p50 {lat['qwen3.8_extract']['solo_s']['p50']} s vs {lat['gemma_extract']['solo_s']['p50']} s.", [f"bench/results/advisor-extract-{D}"]),
         "chat": ("not_adopted", "Same Qwen3.8-27B result as extraction; Gemma-4-31B-it stays for drafts and Ask wording.", [f"bench/results/advisor-extract-{D}"]),
