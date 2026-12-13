@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import sqlite3
@@ -38,6 +39,23 @@ def _grab(path: Path, pattern: str) -> re.Match | None:
         return re.search(pattern, path.read_text(), re.MULTILINE)
     except OSError:
         return None
+
+
+FW30 = ROOT / "world" / "results" / "fw30-2026-12-14" / "SUMMARY.md"  # world's final-config load rehearsal
+
+
+def final_arm() -> str:
+    return os.environ.get("MOLBHAV_FINAL_ARM", "cand-real")
+
+
+def fw30_arm() -> str | None:
+    """The final arm's section of FW30's summary, or None when the file or the section is not there."""
+    try:
+        t = FW30.read_text()
+    except OSError:
+        return None
+    m = re.search(rf"^## arm: {re.escape(final_arm())}\s*$(.*?)(?=^## |\Z)", t, re.MULTILINE | re.DOTALL)
+    return m[1] if m else None
 
 
 def numbers(session: Path = SESSION) -> tuple[dict, dict]:
@@ -82,15 +100,18 @@ def numbers(session: Path = SESSION) -> tuple[dict, dict]:
             put("injections_n", f"{inj[3]} dev", p)
     # sessions at once: world FW30 on the final config once it exists; until then agent FA15 (13 Dec, the frontier
     # reader, before the cascade), labelled so. freeze2 fails if the README still quotes FA15 at freeze 2.
-    fw = ROOT / "world" / "results" / "fw30-2026-12-14" / "SUMMARY.md"
-    p = fw if fw.exists() else R / "fa15-load5" / "SUMMARY.md"
-    m = _grab(p, r"^\| sessions \| (\d+) \((\d+) finished")
+    # FW30 has one "## arm: <name>" section per arm; the final one is MOLBHAV_FINAL_ARM (freeze2.py's FINAL_ARM)
+    arm = fw30_arm()
+    p = FW30 if arm is not None else R / "fa15-load5" / "SUMMARY.md"
+    text = arm if arm is not None else (p.read_text() if p.exists() else "")
+    m = re.search(r"^\| sessions \| (\d+) \((\d+) finished", text, re.MULTILINE)
     put("load_sessions", f"{m[2]} of {m[1]}" if m else None, p)
-    m = _grab(p, r"^\| turn seconds p50 / p95 / max \| ([\d.]+) / ([\d.]+) /")
+    m = re.search(r"^\| turn seconds p50 / p95 / max \| ([\d.]+) / ([\d.]+) /", text, re.MULTILINE)
     put("load_turn_p50", m[1] if m else None, p)
     put("load_turn_p95", m[2] if m else None, p)
     if m:
-        n["load_config"] = "the final config" if p == fw else "frontier reader, before the cascade; 13 Dec"
+        n["load_config"] = (f"the final config, arm {final_arm()}" if arm is not None
+                            else "frontier reader, before the cascade; 13 Dec")
     # world FW26: the problem slide's market check and landed example
     m = D.market()
     if m:

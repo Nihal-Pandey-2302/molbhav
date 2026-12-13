@@ -32,3 +32,21 @@ def test_final_inputs_open_until_written(tmp_path, monkeypatch):
     p.write_text("x")
     row = F.finals_inputs()[0]
     assert row["state"] == "READY" and row["file"] == "bench/results/holdout2-2026-12-17/SUMMARY.md"
+
+
+def test_fw30_arm_section(tmp_path, monkeypatch):
+    from molbhav.ui import deck_draft
+
+    fw = tmp_path / "SUMMARY.md"
+    fw.write_text("# FW30\n\n## arm: cand-real\n\n| sessions | 5 (5 finished, 0 timed out) |\n"
+                  "| turn seconds p50 / p95 / max | 4.1 / 7.2 / 9.0 |\n\n## arm: other\n\n"
+                  "| turn seconds p50 / p95 / max | 9.9 / 9.9 / 9.9 |\n")
+    monkeypatch.setattr(deck_draft, "FW30", fw)
+    monkeypatch.setenv("MOLBHAV_FINAL_ARM", "cand-real")
+    n, src = deck_draft.numbers(session=tmp_path / "none")
+    assert (n["load_sessions"], n["load_turn_p50"], n["load_turn_p95"]) == ("5 of 5", "4.1", "7.2")
+    assert n["load_config"] == "the final config, arm cand-real" and src["load_turn_p50"].endswith("SUMMARY.md")
+    monkeypatch.setenv("MOLBHAV_FINAL_ARM", "missing")
+    assert deck_draft.fw30_arm() is None
+    n, src = deck_draft.numbers(session=tmp_path / "none")
+    assert "fa15-load5" in src["load_turn_p50"] and "before the cascade" in n["load_config"]

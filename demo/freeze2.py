@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -28,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 R = ROOT / "bench" / "results"
 OUT = ROOT / "demo" / "out" / "freeze2"
 PY = ["uv", "run", "--quiet"]
+FINAL_ARM = "cand-real"  # FW30's arm for the final config: coord names it with the launch config
 
 # the files freeze 2 waits on: key -> (what, owner, globs under the repo, who reads it)
 FINAL = {
@@ -150,7 +152,7 @@ def steps(a, scratch: Path | None) -> list[tuple[str, list[str]]]:
 
 
 def report(fin, refs, slots, pend, ran) -> str:
-    out = [f"# Freeze 2 check, {datetime.now().strftime('%d %b %H:%M')}", ""]
+    out = [f"# Freeze 2 check, {datetime.now().strftime('%d %b %H:%M')} (FW30 arm: {os.environ.get('MOLBHAV_FINAL_ARM')})", ""]
     out += ["## Final input files", "", "| input | state | file | owner | read by |", "|---|---|---|---|---|"]
     out += [f"| {r['what']} | **{r['state']}** | `{r['file']}`{' (' + r['when'] + ')' if r['when'] else ''} | "
             f"{r['owner']} | {r['reads']} |" for r in fin]
@@ -180,8 +182,15 @@ def main(argv=None) -> int:
     ap.add_argument("--session", default=None, help="the final recorded session folder for the plan-B replay")
     ap.add_argument("--allow-open", action="store_true", help="build even with OPEN or STALE inputs (rehearsal)")
     ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--arm", default=FINAL_ARM, help=f"FW30 arm of the final config (default {FINAL_ARM})")
     a = ap.parse_args(argv)
+    os.environ["MOLBHAV_FINAL_ARM"] = a.arm  # every step below reads FW30's figures from this arm
     fin, refs = finals_inputs(), stale_refs()
+    from molbhav.ui import deck_draft
+
+    fw = next(r for r in fin if r["key"] == "fw30")
+    if fw["state"] == "READY" and deck_draft.fw30_arm() is None:
+        fw["state"], fw["file"] = "OPEN", f"{fw['file']}: no '## arm: {a.arm}' section"
     blocking = [r for r in fin if r["state"] == "OPEN"] + [r for r in refs if r["state"] in ("STALE", "MISSING")]
     tmp = tempfile.TemporaryDirectory(prefix="freeze2-")
     scratch = Path(tmp.name)
@@ -218,7 +227,5 @@ def main(argv=None) -> int:
 
 
 if __name__ == "__main__":
-    import os
-
     os.environ.setdefault("MOLBHAV_NO_RESUME", "1")
     sys.exit(main())
