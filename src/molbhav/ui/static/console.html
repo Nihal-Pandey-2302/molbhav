@@ -98,7 +98,8 @@ button.sie{border:0;cursor:pointer;font-family:inherit}button.sie:hover{box-shad
  .appbar .state{display:none}.withdrawn .po .acts{margin-left:0}.wrap,.negmain{padding:var(--s3)}.po{grid-template-columns:1fr}.po .acts{margin-left:0}.po .acts .btn{flex:1}.banner{flex-wrap:wrap}.needs .acts{margin-left:0}.needs .acts.even{width:100%}.needs .acts.even .btn{white-space:normal}
  .statusline .meters{margin-left:0}.runpick{width:100%;display:flex;flex-wrap:wrap;gap:var(--s2)}.runpick select{flex:1 1 100%;order:-1}.runpick .btn{white-space:nowrap;flex:1}.bubble{max-width:92%}.limits,.setgrid{grid-template-columns:1fr}.money.hero{font-size:var(--t-xl)}
  .bicon{display:none}.bubble .sie,.bubble .badge{white-space:normal;max-width:100%;text-align:left}#ownerform{flex-wrap:wrap}#ownerform .input{flex:1 1 100%}#ownerform .btn{flex:1}
- body.haspo{padding-bottom:96px}}
+ body.haspo{padding-bottom:96px}.banner>div{flex:1 1 0;min-width:0}.meters{flex-wrap:wrap;gap:var(--s1) var(--s3)}.meters>*{white-space:nowrap}#pobar .t b{white-space:nowrap;font-size:var(--t-m)}body.hasq #pobar{display:none}body.hasq.haspo{padding-bottom:0}}
+.sie::before{white-space:nowrap;flex:none}
 #pobar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3) calc(var(--s2) + env(safe-area-inset-bottom));background:var(--surface);border-top:2px solid var(--saffron);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
 #pobar .t{flex:1;min-width:0;line-height:1.2}#pobar .t b{font-size:var(--t-l);font-variant-numeric:tabular-nums}#pobar .t div{font-size:var(--t-xs);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pobar .btn{min-height:48px}
 @media (max-width:700px){#pobar{display:flex}}
@@ -254,7 +255,7 @@ $('#parsebtn').onclick=()=>parse();$('#reqtext').onkeydown=(e)=>{if(e.key==='Ent
 async function parse(){const t=$('#reqtext').value.trim();if(!t){$('#reqtext').focus();return}$('#parsebtn').disabled=true;$('#parser').textContent='Reading your request…';
  const p=await api('/api/console/parse',{text:t});$('#parsebtn').disabled=false;if(p.ok===false){$('#parser').textContent=p.error;return}fill(p)}
 function fill(p){$('#parsed').style.display='block';const f=p.fields;BASKET=(f.items||[]).length>=2?f.items.map(i=>({...i})):null;basket();$('#parser').replaceChildren(el('span',{class:'badge',title:p.fallback_reason||''},'Understood by: '+p.parser));
- if(f.item){$('#f-item').value=f.item.sku;$('#f-conf').textContent='Item matched to your catalogue'+(f.item.confidence!=null?' (match score '+f.item.confidence+')':'')+(p.notes&&p.notes.length?'. Left out, not in your words: '+p.notes.join('; '):'')+'.'}else $('#f-conf').textContent=BASKET?'Every item matched to your catalogue. Check the quantities below.':'Choose the item: it did not match your catalogue.';
+ if(f.item){$('#f-item').value=f.item.sku;$('#f-conf').textContent='Item matched to your catalogue'+(f.item.confidence!=null&&f.item.confidence<0.6?' (not sure: please check)':'')+(p.notes&&p.notes.length?'. Left out, not in your words: '+p.notes.join('; '):'')+'.'}else $('#f-conf').textContent=BASKET?'Every item matched to your catalogue. Check the quantities below.':'Choose the item: it did not match your catalogue.';
  $('#f-qty').value=f.qty??'';if(f.unit)$('#f-unit').value=f.unit;$('#f-need').value=f.need_by||'';$('#f-site').value=f.site||'';
  $('#questions').replaceChildren(...p.questions.map(x=>el('div',{class:'banner needs',style:'padding:var(--s2) var(--s4)'},'? ',x)));
  limits();if(f.limits){$('#l-target').value=f.limits.target;$('#l-walk').value=f.limits.walk_away}stock();why(p);$('#startbtn').disabled=false;startLabel();$('#startmsg').textContent=p.questions.length?'Answer the questions above, then start.':'Check the sentence and the suppliers, then start.'}
@@ -325,8 +326,8 @@ async function loadRuns(){const r=await api('/api/runs');const p=$('#runpick');p
 $('#runpick').onchange=()=>{RUN=$('#runpick').value;open_()};
 function runLabel(x){if(STATIC&&/^live-\d{8}/.test(x.run_id)){const m=/^live-(\d{4})(\d{2})(\d{2})/.exec(x.run_id);return 'Live rehearsal · '+day(m[1]+'-'+m[2]+'-'+m[3])}if(x.config!=='live')return 'Recorded · '+x.run_id;const m=/^live-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})/.exec(x.run_id);
  const d=m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6])):(x.updated?new Date(x.updated):null);
- if(!d||isNaN(d))return 'Live · '+x.run_id;const hm=d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false});
- const today=new Date().toDateString()===d.toDateString();return 'Live · started '+(today?'':d.getDate()+' '+MON[d.getMonth()]+' ')+hm}
+ if(!d||isNaN(d))return 'Session · '+x.run_id;const hm=d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:false});
+ const today=new Date().toDateString()===d.toDateString();return 'Session · started '+(today?'':d.getDate()+' '+MON[d.getMonth()]+' ')+hm}
 function open_(){SINCE=0;SEL=null;LASTV='';clearInterval(timer);if(!RUN){emptyNeg();return}skeleton();poll();timer=setInterval(poll,1500)}
 function emptyNeg(){$('#strip').replaceChildren(el('div',{class:'empty card',style:'grid-column:1/-1'},el('h3',{},'No negotiation open'),el('p',{},'Start a request, or open a recorded run from the list above.'),el('button',{class:'btn primary',onclick:()=>show('req')},'Start a request')))}
 function skeleton(){$('#strip').replaceChildren(...[1,2,3].map(()=>el('div',{class:'offer'},el('div',{class:'skel',style:'height:18px;width:60%'}),el('div',{class:'skel',style:'height:40px;margin-top:12px'}))));$('#chat').replaceChildren(el('div',{class:'skel',style:'height:60px;width:70%'}))}
@@ -339,9 +340,9 @@ async function poll(){if(!RUN)return;
  titleLine(live,s);
  const r0=s.round??0,m0=s.messages??0,t0=s.elapsed_s||0;$('#meters').replaceChildren(...(live?[meter('Turn '+lim(r0,cfg.max_turns_run),r0,cfg.max_turns_run),meter(lim(m0,cfg.max_messages_run)+' messages',m0,cfg.max_messages_run),meter(mmss(t0)+(cfg.run_s?' of '+mmss(cfg.run_s):''),t0,cfg.run_s)]:[]));
  $('#pill').replaceChildren(el('span',{class:'badge '+tone},live?el('span',{class:'dot'+(['running','waiting_supplier','starting'].includes(s.status)?' live':'')}):'○',' '+word+(live?' · '+Math.round(s.elapsed_s||0)+' s':'')));
- $('#stopbtn').style.display=live&&!REPLAY?'':'none';$('#runpick').style.display=REPLAY?'none':'';$('#stopbtn').disabled=!(live&&['starting','running','waiting_supplier','waiting_owner'].includes(s.status));if(!live)$('#negbadge').replaceChildren();
+ $('#stopbtn').style.display=live&&!REPLAY&&['starting','running','waiting_supplier','waiting_owner'].includes(s.status)?'':'none';$('#runpick').style.display=REPLAY?'none':'';$('#stopbtn').disabled=!(live&&['starting','running','waiting_supplier','waiting_owner'].includes(s.status));if(!live)$('#negbadge').replaceChildren();
  const probs=[];if(s.limit_fired)probs.push(el('div',{class:'banner info'},'■ ',el('div',{},el('b',{},'Stopped by a limit you set: '),LIMITW(s.limit_fired,cfg)+'.',el('span',{class:'small muted',style:'margin-left:8px'},'Change limits in Settings.'))));
- if(s.error)probs.push(el('div',{class:'banner blocked'},'✕ ',el('div',{},el('b',{},'The session stopped with a problem. '),'Nothing more is sent or approved from it. Start a new negotiation to carry on.',el('div',{class:'small muted',style:'margin-top:4px'},'Technical detail: '+String(s.error).slice(0,200)))));
+ if(s.error)probs.push(el('div',{class:'banner blocked'},'✕ ',el('div',{},el('b',{},'The session stopped with a problem. '),'Nothing more is sent or approved from it. Start a new negotiation to carry on.',el('details',{class:'small muted',style:'margin-top:4px'},el('summary',{},'Details for the team'),String(s.error).slice(0,200)))));
  if(s.status==='stopped')probs.push(el('div',{class:'banner info'},'■ Stopped by the owner.'));$('#probs').replaceChildren(...probs);
  const v=await api('/api/view?run='+encodeURIComponent(RUN));if(v.error){if(!live)$('#strip').replaceChildren(el('div',{class:'banner blocked'},'✕ ',v.error));return}
  const qs=live?(await api('/api/console/questions?run='+encodeURIComponent(RUN))).questions||[]:[];ACTIONS=live?((await api('/api/console/actions?run='+encodeURIComponent(RUN))).actions||[]):[];
@@ -363,9 +364,12 @@ function qText(q){const hf=qfacts(q);if(q.kind==='confirm_rate'&&hf&&hf.amount!=
  const f=qopts(q).find(o=>o&&typeof o==='object'&&o.supplier_id)||q.fields||null;
  if(f&&q.kind==='confirm_rate'&&f.amount!=null)return SUPN(f.supplier_id)+' quoted '+rup(f.amount)+' a '+(f.unit||'unit')+(f.landed!=null?' ('+rup(f.landed)+(f.lower_bound?' + freight at actual)':' delivered)'):'')+'. Is that the rate you expected?';
  if(f&&f.text)return f.text;return String(q.text||'').replace(/\b(S\d{2})\b/g,(id)=>SUPN(id))}
-const EVEN={switch_offer:1,walk_last_price:1};  // choices between two money outcomes: equal buttons, the code does not lean
+const EVEN={switch_offer:1,walk_last_price:1,confirm_rate:1,hold_decision:1};  // every owner question: equal buttons, the code does not lean
 // one line under every owner question: what the choice does next (each from the agent's own rule)
-const QNEXT={walk_last_price:'Accepting raises an order; nothing is sent to them until you approve it.',switch_offer:'Switching withdraws the waiting order before anything is sent.',confirm_rate:'No keeps this rate out of the comparison and asks them again.',hold_decision:'Nothing more goes to them until you choose.'};
+const QNEXT={walk_last_price:'Accept raises an order that still waits for your approval; Leave closes this supplier and sends nothing.',switch_offer:'Switch withdraws the waiting order before anything is sent; Keep leaves it waiting for your approval.',confirm_rate:'Yes puts this rate into the comparison; No keeps it out and asks them again.',hold_decision:'Nothing more goes to them until you choose.'};
+const FIELDN=(f)=>({advance_pct:'advance %',credit_days:'credit days',gst:'GST',gst_pct:'GST',freight:'freight',loading:'loading',rate:'rate',rate_unit:'unit',qty:'quantity',valid_until:'valid until',delivery_date:'delivery date',brand:'brand',item:'item'})[f]||String(f).replace(/_/g,' ');
+const DECN={counter:'We sent a counter-offer.',accept:'We accepted, waiting for your approval.',accept_pending_approval:'Deal ready: waiting for your approval.',ask:'We asked them a question.',decline:'We stepped away from this supplier.',hold:'Held: needs your decision.',wait:'Waiting for their reply.'};
+const CALLS=(n)=>n+(n===1?' call':' calls');
 const POSS=(n)=>/s$/i.test(n||'')?n+'’':n+'’s';  // Shree Ganesh Steel Traders’ last price
 const SWN=(x)=>x.supplier_id?SUPN(x.supplier_id):(x.supplier||'');
 const QLABEL=(q,hf,id)=>q.kind==='switch_offer'&&hf.current&&hf.cheaper?(id==='keep'?'Keep '+SWN(hf.current):id==='switch'?'Switch to '+SWN(hf.cheaper):id):id;
@@ -378,12 +382,12 @@ function walkDone(q,hf){const acc=String(q.answer).startsWith('accept');const la
 function qBanner(q){const hf=qfacts(q);const opts=hf&&(hf.choices||[]).length?hf.choices.map(c=>typeof c==='string'?{id:c}:c).map(c=>({id:c.id,label:(q.kind==='walk_last_price'&&c.id==='accept'?'Accept '+POSS(SWN(hf))+' last price':q.kind==='switch_offer'&&QLABEL(q,hf,c.id)!==c.id?QLABEL(q,hf,c.id):c.label||QLABEL(q,hf,c.id))})):q.kind==='confirm_rate'?[{id:'yes',label:'Yes, that\'s right'},{id:'no',label:'No, ask them again'}]:qopts(q).filter(o=>typeof o==='string').map(o=>({id:o,label:o}));
  return el('div',{class:'banner needs'},el('span',{class:'bicon',style:'font-size:24px'},'!'),el('div',{},el('div',{class:'eyebrow'},'Molbhav needs you'),el('div',{class:'q'},qText(q)),QNEXT[q.kind]&&!qText(q).endsWith(QNEXT[q.kind])?el('div',{class:'small muted qnext'},QNEXT[q.kind]):null),
   el('div',{class:'acts'+(EVEN[q.kind]?' even':'')},...(opts.length?opts:[{id:'OK',label:'OK'}]).map((o,i)=>el('button',{class:'btn '+(EVEN[q.kind]||i?'secondary':'primary'),onclick:async()=>{await api('/api/console/answer',{run:RUN,id:q.id,answer:o.id});toast('Answer sent: '+o.label);poll()}},o.label))))}
-function withdrawnCard(po){const by=po.withdrawn&&po.withdrawn.by==='supplier'?'supplier':'owner';
+function withdrawnCard(po){const by=(po.withdrawn&&po.withdrawn.by)||'owner';
  return el('div',{class:'banner info withdrawn'},el('div',{class:'po'},
   el('div',{},el('div',{class:'eyebrow'},'Order withdrawn before approval'),money(po.po.total,null,'hero')),
   el('div',{class:'facts'},el('b',{},SUPN(po.po.supplier_id)),...(po.po.lines||[]).map(ln=>el('span',{class:'small'},(ln.qty??'')+' '+(ln.unit||'')+' of '+ITEM(ln.sku)))),
-  el('div',{class:'acts'},el('button',{class:'btn primary big',disabled:true,title:'This order was withdrawn: there is nothing to approve.'},'✓ Approve'),el('span',{class:'small muted'},'Nothing to approve')),
-  el('div',{class:'why'},el('b',{},by==='supplier'?SUPN(po.po.supplier_id)+' walked away before you approved, so nothing was sent to them.':'You stopped '+SUPN(po.po.supplier_id)+' before approving, so nothing was sent to them.'))))}
+  el('div',{class:'acts'},el('span',{class:'badge'},'Nothing to approve')),
+  el('div',{class:'why'},el('b',{},by==='supplier'?SUPN(po.po.supplier_id)+' walked away before you approved, so nothing was sent to them.':by==='switch'?'You switched to a cheaper offer, so this order was never sent.':'You stopped '+SUPN(po.po.supplier_id)+' before approving, so nothing was sent to them.'))))}
 const dead=()=>!!(SESSION&&SESSION.status==='error');
 function render(v,openQs){OPENQS=openQs;
  // needs you: an owner question, or a purchase order waiting for approval
@@ -411,7 +415,7 @@ function render(v,openQs){OPENQS=openQs;
  const nl=v.notices||[];const notes=nl.length?[el('div',{class:'banner info notices',role:'status'},'! ',el('div',{},nl.length>1?el('div',{class:'small muted'},'Running on backups'+(live?'':' during this run')+': nothing stops, and nothing is guessed'):null,...nl.map(n=>el('div',{},el('b',{},n.text),live||nl.length>1?null:el('span',{class:'small muted',style:'margin-left:8px'},'(during this run)')))))]:[];
  $('#needs').replaceChildren(...notes,...needs);
  // phones: the decision stays under the thumb while the owner scrolls the offers and the chat
- document.getElementById('pobar')?.remove();document.body.classList.toggle('haspo',!!(po&&!STATIC&&!dead()));
+ document.getElementById('pobar')?.remove();document.body.classList.toggle('haspo',!!(po&&!STATIC&&!dead()));document.body.classList.toggle('hasq',!!(openQs&&openQs.length));
  if(pend.length>1&&!STATIC&&!dead())document.body.append(el('div',{id:'pobar',role:'region','aria-label':'Orders to approve'},el('div',{class:'t'},el('b',{},pend.length+' orders · '+rup(pend.reduce((a,p)=>a+(p.po.total||0),0))),el('div',{},pend.map(p=>SUPN(p.po.supplier_id)).join(' + '))),
   el('button',{class:'btn primary',onclick:()=>{$('#needs').scrollIntoView({behavior:'smooth',block:'start'})}},'Review')));
  else if(po&&!STATIC&&!dead())document.body.append(el('div',{id:'pobar',role:'region','aria-label':'Approve this purchase'},el('div',{class:'t'},el('b',{},rup(po.po.total)+((po.po.lines||[]).some(x=>x.lower_bound)?' + freight':'')),el('div',{},SUPN(po.po.supplier_id))),
@@ -423,7 +427,8 @@ function render(v,openQs){OPENQS=openQs;
  const strip=(rows0,threads)=>{const rows=rows0.filter(r=>r.sku);const ok=rows.filter(r=>r.landed&&r.landed.complete).sort((a,b)=>a.landed.total-b.landed.total);const rest=rows.filter(r=>!(r.landed&&r.landed.complete));
   const quoted=new Set(rows.map(r=>r.supplier_id));const waiting=threads.filter(t=>!quoted.has(t.supplier_id));
   const tst=Object.fromEntries(threads.map(t=>[t.supplier_id,t.status]));
-  const live1=ok.findIndex(r=>!/^stopped/.test(tst[r.supplier_id]||''));// a supplier the owner stopped is never shown as the pick
+  const gone=new Set(threads.filter(t=>t.walked||/^(stopped|walked|declined)/.test(t.status||'')).map(t=>t.supplier_id));
+  const live1=ok.findIndex(r=>!gone.has(r.supplier_id));// a supplier who walked, declined or was stopped is never shown as the pick
   return [...ok.map((r,i)=>offer(r,i===live1,tst[r.supplier_id],flagged)),...rest.map(r=>offer(r,false,tst[r.supplier_id],flagged)),...waiting.map(t=>el('div',{class:'offer'+(isSel(t)?' sel':''),role:'button',tabindex:'0',onclick:()=>{SEL=t.supplier_id;SELT=t.thread_id;render(VIEW,OPENQS)}},el('div',{class:'top'},el('span',{class:'who'},SUPN(t.supplier_id)),el('span',{class:'badge wait'},'⏳ Waiting')),el('div',{class:'small muted'},'No quote yet · writes in '+((LANGN[SUPL(t.supplier_id)])||SUPL(t.supplier_id)||'?'))))]};
  const none=el('div',{class:'empty card',style:'grid-column:1/-1'},el('h3',{},'Enquiries are going out'),el('p',{},'Offers appear here, ranked, as suppliers reply.'));
  if(v.basket){$('#strip').classList.add('groups');
@@ -435,7 +440,7 @@ function render(v,openQs){OPENQS=openQs;
  if(!SEL||!v.threads.some(t=>t.supplier_id===SEL)||(v.basket&&!v.threads.some(t=>t.thread_id===SELT))){const last=[...v.threads].sort((a,b)=>(b.messages.at(-1)?.ts||'').localeCompare(a.messages.at(-1)?.ts||''))[0];SEL=last?.supplier_id;SELT=last?.thread_id}
  const th=v.basket?v.threads.find(t=>t.thread_id===SELT):v.threads.find(t=>t.supplier_id===SEL);$('#threadtitle').textContent=th?'Conversation with '+SUPN(SEL)+(v.basket&&th.item?' about '+ITEM(th.item):''):'Conversation';if(th)$('#ownertext').placeholder='Write to '+SUPN(SEL)+' in your own words (checked like any message)';if(th){const[tone,w]=tstate(th.status,th.supplier_id,th.item);$('#threadtitle').append(' ',el('span',{class:'badge '+tone,style:'vertical-align:middle'},w))}
  const blocked=(v.blocked||[]).filter(b=>th&&(b.thread_id===th.thread_id));
- $('#chat').replaceChildren(...(th?[...th.messages.map(bubble),...(th.walked?[el('div',{class:'sysline walk'},'↩ '+th.walked.text)]:[]),...blocked.map(b=>el('div',{class:'bubble blocked'},el('div',{},'✕ Draft stopped before sending'),el('div',{class:'small'},(b.claims||[]).map(c=>c.text).join('; ')))),...(th.decisions||[]).slice(-1).map(d=>el('div',{class:'sysline'},'Decision: '+d.action.replace(/_/g,' ')+' — '+d.reason)),
+ $('#chat').replaceChildren(...(th?[...th.messages.map(bubble),...(th.walked?[el('div',{class:'sysline walk'},'↩ '+th.walked.text)]:[]),...blocked.map(b=>el('div',{class:'bubble blocked'},el('div',{},'✕ Draft stopped before sending'),el('div',{class:'small',title:(b.claims||[]).map(c=>c.text).join('; ')},'Something in it did not check out against our records, so it was not sent.'))),...(th.decisions||[]).slice(-1).map(d=>el('div',{class:'sysline',title:d.reason||''},DECN[d.action]||('Next step: '+d.action.replace(/_/g,' ')))),
   ...ACTIONS.filter(a=>a.supplier_id===SEL||a.kind==='set_limit').map(a=>{const res=a.result_text==null?null:(a.result_ok===false?'✕ ':'✓ ')+a.result_text;
    if(a.kind==='message')return el('div',{class:'bubble us',style:'border-style:dashed'},el('div',{class:'small',style:'font-weight:700;color:var(--green-ink)'},'You, in your own words'),el('div',{},a.body.text),el('div',{class:'meta'},res?el('span',{class:'badge '+(a.result_ok===false?'red':'green')},a.result_ok===false?'✕ Not sent: '+a.result_text:'✓ '+a.result_text):el('span',{class:'badge wait'},'⏳ The agent checks it before sending')));
    const what=a.kind==='stop_thread'?'You stopped this supplier':a.kind==='resume_thread'?'You resumed this supplier':'You changed '+(LIMNAME[a.body.key]||a.body.key.replace(/_/g,' '))+' to '+(a.body.value??'no limit');
@@ -450,7 +455,7 @@ const NOWW={reading:'Reading their reply',deciding:'Deciding in code, inside you
 const READERR=(e)=>/unreadable_upload/.test(e||'')?'the file could not be read':/FaultInjected|serverless_down|Timeout|ConnectionError|Connection|HTTP 5\d\d|unavailable|refused/i.test(e||'')?'the reading service did not answer':String(e||'').replace(/^[A-Za-z]+(Error|Exception|Injected):\s*/,'');
 const isoT=(t)=>new Date(String(t||'').replace(/([+-]\d\d)(\d\d)$/,'$1:$2'));
 function workRow(w){const secs=Math.max(0,Math.round((Date.now()-isoT(w.started))/1000));
- return el('div',{class:'work',role:'status','aria-live':'polite'},el('div',{class:'wh'},el('span',{class:'dot live'}),'Working on '+SUPN(w.supplier_id)+'’s reply',isFinite(secs)?el('span',{class:'small muted num'},secs+' s'):null),
+ return el('div',{class:'work',role:'status','aria-live':'polite'},el('div',{class:'wh'},el('span',{class:'dot live'}),'Working on '+POSS(SUPN(w.supplier_id))+' reply',isFinite(secs)?el('span',{class:'small muted num'},secs+' s'):null),
   w.steps.length?el('ul',{},...w.steps.map(st=>{const lab=st.step==='read'?STEPW.read[w.kind]||'Read the file':STEPW[st.step]||st.step;
    return el('li',{},el('span',{class:'ok'},'✓'),el('span',{},el('b',{},lab),el('span',{class:'m'},' · '+st.models.join(' + '))),el('span',{class:'num'},st.cached&&st.step==='read'?'already read':st.seconds.toFixed(1)+' s'))})):null,
   el('div',{class:'bar','aria-hidden':'true'}),el('div',{class:'now'},(NOWW[w.phase]||'Working')+'…'))}
@@ -463,7 +468,7 @@ function workStrip(){document.querySelectorAll('.workrow').forEach(e=>e.remove()
  const here=(w)=>w.supplier_id===SEL&&(!VIEW.basket||!w.thread_id||w.thread_id===SELT),also=ws.some(here)?'Also working on ':'Working on ';
  for(const x of arr)if(x.supplier_id===SEL)$('#chat').append(arrivalRow(x));
  for(const w of ws){if(here(w)){const r=workRow(w);r.classList.add('workrow');$('#chat').append(r)}
-  else $('#chat').append(el('button',{class:'sysline workrow',type:'button',style:'cursor:pointer;border:0',onclick:()=>{SEL=w.supplier_id;SELT=w.thread_id||SELT;LASTV='';poll()}},el('span',{class:'dot live'}),' '+also+SUPN(w.supplier_id)+'’s reply · show'))}
+  else $('#chat').append(el('button',{class:'sysline workrow',type:'button',style:'cursor:pointer;border:0',onclick:()=>{SEL=w.supplier_id;SELT=w.thread_id||SELT;LASTV='';poll()}},el('span',{class:'dot live'}),' '+also+POSS(SUPN(w.supplier_id))+' reply · show'))}
  if(atEnd)box.scrollTop=box.scrollHeight}
 function offer(r,best,status,flagged){const l=r.landed||{};let[tone,w]=tstate(status,r.supplier_id,r.item);if(!l.complete&&!['held','declined','asked'].includes(status)){tone='saffron';w='? Quote incomplete'}const ask=VIEW.story&&VIEW.story.asked[r.supplier_id];
  const pick=()=>{SEL=r.supplier_id;SELT=r.thread_id;render(VIEW,OPENQS)};
@@ -504,7 +509,7 @@ function compareCard(c){if(!c||!c.complete)return el('p',{class:'small muted',st
  const tail=one?'':c.single_supplier?(c.saving>0?' That is '+rup(c.saving)+' less than buying everything from '+SUPN(c.single_supplier)+' ('+rup(c.single_total)+').':''):' No single supplier priced every item.';
  return el('div',{class:'banner info',style:'margin-bottom:var(--s3)'},'⇄ ',el('div',{},el('b',{},head),tail,el('div',{class:'small muted'},'Landed price per unit × quantity for each item, computed in code from the latest quotes.')))}
 function trail(r){document.querySelector('.trail')?.remove();const l=r.landed||{};
- const d=el('aside',{class:'trail',role:'dialog','aria-label':'Formula'},el('div',{style:'display:flex;justify-content:space-between;align-items:center'},el('div',{class:'eyebrow'},'How the landed cost is computed'),el('button',{class:'btn quiet',onclick:()=>d.remove()},'Close ✕')),
+ const d=el('aside',{class:'trail',role:'dialog','aria-label':'Formula'},el('div',{style:'display:flex;justify-content:space-between;align-items:center'},el('div',{class:'eyebrow'},'How the landed cost is computed'),el('button',{class:'btn quiet nw',onclick:()=>d.remove()},'Close ✕')),
   el('h2',{style:'margin:var(--s2) 0'},SUPN(r.supplier_id)),el('div',{class:'small muted'},ITEM(r.sku)+' · '+r.sku),l.complete?money(l.total,l.unit,'hero'):el('div',{class:'missing'},'Not complete: '+(l.missing||[]).join(', ')),
   el('ol',{},...(l.trail||['No quote matched to a catalogue item yet.']).map(x=>el('li',{},x))),
   el('p',{class:'small muted'},'Plain Python with the owner\'s cost of money. No language model does this arithmetic.'));document.body.append(d);d.querySelector('button').focus()}
@@ -525,7 +530,7 @@ function replayBar(){const b=REPLAY.beats[REPLAY.i],n=REPLAY.beats.length;
 document.addEventListener('keydown',(e)=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&(t.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(t.tagName)))return;
  if(e.key==='r'||e.key==='R'){e.preventDefault();replayToggle()}else if(REPLAY&&e.key==='ArrowRight'){e.preventDefault();replayGo(1)}else if(REPLAY&&e.key==='ArrowLeft'){e.preventDefault();replayGo(-1)}});
 function panel(label,...kids){document.querySelector('.trail')?.remove();const d=el('aside',{class:'trail insp',role:'dialog','aria-label':label},
-  el('div',{style:'display:flex;justify-content:space-between;align-items:center'},el('div',{class:'eyebrow'},label),el('button',{class:'btn quiet',onclick:()=>d.remove()},'Close ✕')),...kids);document.body.append(d);d.querySelector('button').focus();return d}
+  el('div',{style:'display:flex;justify-content:space-between;align-items:center'},el('div',{class:'eyebrow'},label),el('button',{class:'btn quiet nw',onclick:()=>d.remove()},'Close ✕')),...kids);document.body.append(d);d.querySelector('button').focus();return d}
 const kv=(pairs)=>el('dl',{class:'kv'},...pairs.filter(p=>p[1]!=null&&p[1]!=='').flatMap(([k,v])=>[el('dt',{},k),el('dd',{},v)]));
 const bars=(rows)=>el('div',{class:'bar'},...rows.flatMap(([lab,x])=>[el('div',{},el('div',{},lab),el('i',{style:'width:'+Math.round(100*Math.max(0,Math.min(1,x)))+'%'})),el('div',{class:'num',style:'text-align:right'},Number(x).toFixed(2))]));
 const MISSW={rate_unit:'the unit of the rate',gst_included:'whether GST is in the rate',gst_rate:'the GST rate',freight:'freight',freight_amount:'the freight amount',loading_amount:'the loading charge',credit_days:'credit days',advance_pct:'the advance',delivery_date:'a delivery date',rate:'a rate',valid_until:'how long the rate holds'};
@@ -598,7 +603,7 @@ function bubble(m){const us=m.direction==='out';const b=el('div',{class:'bubble 
  if(us)meta.append(...[el('span',{},cap(m.purpose||'')+(m.lang?' · '+lang(m.lang):'')),m.why?el('button',{class:'btn quiet',type:'button',style:'min-height:auto;padding:2px 6px',onclick:()=>whyPanel(m)},'Why this price?'):null,el('span',{class:'badge '+(m.claim_check_ok?'green':'red')},m.claim_check_ok?'✓ Claims checked':'✕ Claims failed'),m.guard_verdict?sp('Guard · '+(m.guard_verdict==='pass'?'passed':m.guard_verdict),m,m.guard_model||''):null].filter(Boolean));
  else{if(m.flagged)meta.append(el('span',{class:'badge red',title:'Caught by '+(m.flagged.by||'the inbound check')+': '+(m.flagged.hits||[]).join(', ').replace(/_/g,' ')},'⚑ Reads like an instruction to the agent · not obeyed'));else if(m.intent)meta.append(sp('Intent · '+m.intent,m,'GLiClass multilang ultra'));
   if(m.after_stop)meta.append(el('span',{class:'badge'},'Arrived after you stopped this supplier · not read'));if(tf&&tf.sku)meta.append(el('button',{class:'sie',type:'button',onclick:()=>inspect(m),title:'bge-m3 + bge-reranker-v2-m3 · score '+(tf.match_score!=null?Number(tf.match_score).toFixed(2):'?')+(tf.match_margin!=null?' · margin '+Number(tf.match_margin).toFixed(2):'')},'Matched · '+ITEM(tf.sku)+(tf.match_margin!=null?(tf.match_margin>=0.1?' · clear match':' · close call'):'')));else if(tf&&tf.raw_item)meta.append(el('span',{class:'badge saffron'},'? Not matched: “'+tf.raw_item+'” · the agent asks'));
-  if(tf&&tf.rate!=null)meta.append(el('span',{class:'badge'},'Rate '+rup(tf.rate)+(tf.rate_unit?'/'+tf.rate_unit:'')));const fill=new Set((m.typed_fields||[]).flatMap(t=>(t.filled_by_rules||[]).map(x=>x.field))),miss=(m.dropped_fields||[]).filter(f=>!fill.has(f));if(miss.length)meta.append(el('span',{class:'badge saffron'},'? Not in the text: '+miss.join(', ').replace(/_/g,' ')));if(fill.size)meta.append(el('span',{class:'sie',title:'The model left these out; the SIE rules reader found them in the message text'},'Filled: '+[...fill].join(', ').replace(/_/g,' ')))}
+  if(tf&&tf.rate!=null)meta.append(el('span',{class:'badge'},'Rate '+rup(tf.rate)+(tf.rate_unit?'/'+tf.rate_unit:'')));const fill=new Set((m.typed_fields||[]).flatMap(t=>(t.filled_by_rules||[]).map(x=>x.field))),miss=(m.dropped_fields||[]).filter(f=>!fill.has(f));if(miss.length)meta.append(el('span',{class:'badge saffron'},'? Not in the text: '+miss.map(FIELDN).join(', ')));if(fill.size)meta.append(el('span',{class:'sie',title:'The model left these out; the SIE rules reader found them in the message text'},'Filled: '+[...fill].map(FIELDN).join(', ')))}
  if(meta.childNodes.length)b.append(meta);return b}
 async function buyAgain(o){const r=await api('/api/console/buy_again',{po_id:o.order_id});if(!r.ok){toast('✕ '+(r.error||'Could not start'));return}
  toast('Asking '+o.supplier+' and the others again'+((r.notes||[]).length?': '+r.notes[0]:''));RUN=r.run_id;LASTV='';show('neg');poll()}
@@ -639,8 +644,8 @@ function allSie(){const f=SIEF&&SIEF.frontier;if(!f||f.engine!=='all-sie')return
 const READREQ={sie_whisper:'openai/whisper-large-v3-turbo',sie_ocr:'PaddlePaddle/PaddleOCR-VL-1.5:transformers'};
 function READBY(m){const r=m.read_by;if(!r)return '?';const q=READREQ[r]||r;const hit=((SIEF&&SIEF.feed)||[]).find(x=>x.model===q&&!x.cached&&x.served_model&&x.served_model!==q);return hit?MODELN(hit.served_model):(MODEL[r]||r)}
 async function sie(){const f=await api('/api/console/sie?run='+encodeURIComponent(RUN));SIEF=f;
- if(f.calls){$('#siesrc').replaceChildren(f.calls+' calls in this session, newest first. ',el('button',{class:'btn quiet',style:'min-height:auto;padding:2px 4px',onclick:()=>summaryPanel(f)},'Summary →'));
-  (f.summary||[]).length&&$('#siesrc').append(el('div',{class:'sumlist'},...f.summary.slice(0,5).map(x=>el('div',{},el('b',{},MODELN(x.model)),el('div',{class:'small muted num'},x.calls+' calls · '+(x.serverless?(x.serverless===x.calls?'Serverless':x.serverless+' on Serverless'):'local')+(x.median_s!=null?' · '+Number(x.median_s).toFixed(1)+' s median':''))))));
+ if(f.calls){$('#siesrc').replaceChildren(CALLS(f.calls)+' in this session, newest first. ',el('button',{class:'btn quiet',style:'min-height:auto;padding:2px 4px',onclick:()=>summaryPanel(f)},'Summary →'));
+  (f.summary||[]).length&&$('#siesrc').append(el('div',{class:'sumlist'},...f.summary.slice(0,5).map(x=>el('div',{},el('b',{},MODELN(x.model)),el('div',{class:'small muted num'},CALLS(x.calls)+' · '+(x.serverless?(x.serverless===x.calls?'Serverless':x.serverless+' on Serverless'):'local')+(x.median_s!=null?' · '+Number(x.median_s).toFixed(1)+' s median':''))))));
   $('#sielist').replaceChildren(...f.feed.map(x=>sieRow(null,cap(x.step||x.call||'call'),MODELN(x.served_model||x.model),x.where==='escalated'?'escalated':x.serverless?'Serverless':'Local',x.cached?'cache':(x.latency_s!=null?Number(x.latency_s).toFixed(1)+' s':''))));return}
  if(!VIEW)return;const rows=[];
  for(const t of VIEW.threads)for(const m of t.messages){const who=SUPN(t.supplier_id);
@@ -651,7 +656,7 @@ async function sie(){const f=await api('/api/console/sie?run='+encodeURIComponen
  rows.sort((a,b)=>(b[0]||'').localeCompare(a[0]||''));
  $('#siesrc').textContent=(f.source===null&&RUN.startsWith('live')?'No SIE call log for this session yet. ':'This run kept no call log. ')+'Each line is what an SIE model did to a message, newest first.';
  $('#sielist').replaceChildren(...rows.map(r=>r[1]))}
-function summaryPanel(f){panel('SIE in this session',el('h2',{style:'margin:var(--s2) 0'},f.calls+' calls'),el('p',{class:'small muted'},'From this session\'s own usage log: '+(f.source||'')),
+function summaryPanel(f){panel('SIE in this session',el('h2',{style:'margin:var(--s2) 0'},CALLS(f.calls)),el('p',{class:'small muted'},'From this session\'s own usage log'+(f.source?' ('+String(f.source).split('/').pop()+')':'')),
  el('table',{class:'sumtab'},el('tr',{},el('td',{},el('b',{},'Model')),el('td',{class:'r'},el('b',{},'Calls')),el('td',{class:'r'},el('b',{},'Serverless')),el('td',{class:'r'},el('b',{},'Median'))),
   ...(f.summary||[]).map(x=>el('tr',{},el('td',{},MODELN(x.model)),el('td',{class:'r'},x.calls),el('td',{class:'r'},x.serverless),el('td',{class:'r'},x.median_s!=null?x.median_s+' s':'—')))))}
 function sieRow(m,step,model,where,secs){return el('li',m?{'data-msg':'1',tabindex:'0',onclick:()=>inspect(m),onkeydown:(e)=>{if(e.key==='Enter')inspect(m)}}:{},el('span',{class:'step'},step),el('span',{class:'secs'},secs),el('span',{class:'model'},model,' · ',el('span',{class:'where'},where)))}

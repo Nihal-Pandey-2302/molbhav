@@ -233,7 +233,7 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
             it["document"] = doc
         wd = ex["withdrawn"].get(it["ref"])
         if wd and it.get("status") == "withdrawn":
-            it["withdrawn"] = wd | {"by": "owner" if "owner" in wd["reason"] else "supplier"}
+            it["withdrawn"] = wd | {"by": "switch" if "switched" in wd["reason"] else "owner" if "owner" in wd["reason"] else "supplier"}
     out["story"] = story(out, req, buyer, catalogue, run_dir)
     return out
 
