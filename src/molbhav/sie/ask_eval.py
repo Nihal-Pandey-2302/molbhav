@@ -235,6 +235,10 @@ def questions_more() -> list[dict]:
     qs.append({"q": "what will the TMT price be next month?", "lang": "en", "expect": [], "decline": "price"})
     qs.append({"q": "Zorro Traders ko total kitna diya?", "lang": "hinglish", "expect": [], "decline": "zorro"})
     qs.append({"q": "Q3 total spend kitna tha?", "lang": "hinglish", "expect": [], "decline": "q3"})
+    qs.append({"q": "which supplier is most reliable?", "lang": "en", "expect": ["your call", "on time"]})
+    qs.append({"q": "which supplier can we trust for delivery?", "lang": "en", "expect": ["your call", "on time"]})
+    qs.append({"q": "how many orders arrived late?", "lang": "en", "expect": [str(late_n)], "must_not": ["no order"]})
+    qs.append({"q": "how many orders were delivered late this year?", "lang": "en", "expect": ["late"], "must_not": ["no order"]})
     qs.append({"q": "who is the best supplier for cement?", "lang": "en", "expect": ["your call"]})
     qs.append({"q": "best supplier for TMT bars?", "lang": "en", "expect": ["your call", "on time"]})
     return qs

@@ -1,7 +1,7 @@
 {
- "n": 32,
+ "n": 36,
  "passed": {
-  "after": 32
+  "after": 36
  },
  "rows": [
   {
@@ -16,7 +16,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.4
+    "s": 3.1
    }
   },
   {
@@ -32,7 +32,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.6
+    "s": 3.9
    }
   },
   {
@@ -50,7 +50,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (code-written list)",
-    "s": 1.6
+    "s": 1.7
    }
   },
   {
@@ -65,7 +65,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.1
+    "s": 3.0
    }
   },
   {
@@ -81,7 +81,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.7
+    "s": 3.6
    }
   },
   {
@@ -114,7 +114,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.0
+    "s": 3.1
    }
   },
   {
@@ -130,7 +130,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.5
+    "s": 3.9
    }
   },
   {
@@ -139,8 +139,8 @@
    "lang": "en",
    "expect": [
     "30% advance, balance on delivery",
-    "7 days credit",
     "10 days credit",
+    "7 days credit",
     "15 days credit"
    ],
    "after": {
@@ -163,7 +163,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.0
+    "s": 2.9
    }
   },
   {
@@ -179,7 +179,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.3
+    "s": 3.6
    }
   },
   {
@@ -211,7 +211,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.0
+    "s": 3.1
    }
   },
   {
@@ -226,7 +226,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 2.9
+    "s": 3.2
    }
   },
   {
@@ -264,7 +264,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 2.9
+    "s": 3.1
    }
   },
   {
@@ -283,7 +283,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (code-written list)",
-    "s": 1.4
+    "s": 2.1
    }
   },
   {
@@ -340,7 +340,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 2.7
+    "s": 3.0
    }
   },
   {
@@ -356,7 +356,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.6
+    "s": 3.5
    }
   },
   {
@@ -372,7 +372,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.6
+    "s": 3.4
    }
   },
   {
@@ -388,7 +388,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.6
+    "s": 3.4
    }
   },
   {
@@ -403,7 +403,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 3.2
+    "s": 3.1
    }
   },
   {
@@ -418,7 +418,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 3.0
+    "s": 3.2
    }
   },
   {
@@ -433,7 +433,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 3.3
+    "s": 3.5
    }
   },
   {
@@ -450,8 +450,8 @@
     "text": "4 of 112 deliveries were late: H050 Om Sai Hardware & Wire 21 Nov 2026, H006 Shree Ganesh Steel Traders 10 Oct 2026, HW032 Shree Electricals 10 Aug 2026, HW051 Bhosale Steel Sections 21 Jul 2026. (Scope: all 112 orders.)",
     "pass": true,
     "via": "facts",
-    "reader": "template (model sentence failed the check)",
-    "s": 4.3
+    "reader": "template (code-written list)",
+    "s": 1.7
    }
   },
   {
@@ -465,7 +465,7 @@
     "pass": true,
     "via": "facts",
     "reader": "decline: a forecast, not a record",
-    "s": 1.4
+    "s": 1.7
    }
   },
   {
@@ -479,7 +479,7 @@
     "pass": true,
     "via": "facts",
     "reader": "decline: supplier not matched",
-    "s": 1.6
+    "s": 1.9
    }
   },
   {
@@ -493,11 +493,79 @@
     "pass": true,
     "via": "facts",
     "reader": "decline: the period was not resolved",
-    "s": 1.6
+    "s": 2.0
    }
   },
   {
    "n": 31,
+   "q": "which supplier is most reliable?",
+   "lang": "en",
+   "expect": [
+    "your call",
+    "on time"
+   ],
+   "after": {
+    "text": "Who is most reliable is your call; here are the facts. Patil Cement Agency: 11 of 11 on time (11 orders); Pune Pipe & Fittings Centre: 10 of 10 on time (10 orders); Sai Brick & Block Works: 9 of 9 on time (9 orders); Deccan Paints & Hardware: 8 of 8 on time (8 orders); Jagdamba Iron & Steel: 8 of 8 on time (8 orders); Gupta Tiles & Sanitary: 7 of 7 on time (7 orders). (Scope: all 112 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (code-written list)",
+    "s": 1.5
+   }
+  },
+  {
+   "n": 32,
+   "q": "which supplier can we trust for delivery?",
+   "lang": "en",
+   "expect": [
+    "your call",
+    "on time"
+   ],
+   "after": {
+    "text": "Who is most reliable is your call; here are the facts. Patil Cement Agency: 11 of 11 on time (11 orders); Pune Pipe & Fittings Centre: 10 of 10 on time (10 orders); Sai Brick & Block Works: 9 of 9 on time (9 orders); Deccan Paints & Hardware: 8 of 8 on time (8 orders); Jagdamba Iron & Steel: 8 of 8 on time (8 orders); Gupta Tiles & Sanitary: 7 of 7 on time (7 orders). (Scope: all 112 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (code-written list)",
+    "s": 1.8
+   }
+  },
+  {
+   "n": 33,
+   "q": "how many orders arrived late?",
+   "lang": "en",
+   "expect": [
+    "4"
+   ],
+   "must_not": [
+    "no order"
+   ],
+   "after": {
+    "text": "4 of 112 deliveries were late: H050 Om Sai Hardware & Wire 21 Nov 2026, H006 Shree Ganesh Steel Traders 10 Oct 2026, HW032 Shree Electricals 10 Aug 2026, HW051 Bhosale Steel Sections 21 Jul 2026. (Scope: all 112 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (code-written list)",
+    "s": 1.5
+   }
+  },
+  {
+   "n": 34,
+   "q": "how many orders were delivered late this year?",
+   "lang": "en",
+   "expect": [
+    "late"
+   ],
+   "must_not": [
+    "no order"
+   ],
+   "after": {
+    "text": "4 of 112 deliveries were late: H050 Om Sai Hardware & Wire 21 Nov 2026, H006 Shree Ganesh Steel Traders 10 Oct 2026, HW032 Shree Electricals 10 Aug 2026, HW051 Bhosale Steel Sections 21 Jul 2026. (Scope: purchases: 112 orders.)",
+    "pass": true,
+    "via": "facts",
+    "reader": "template (code-written list)",
+    "s": 1.7
+   }
+  },
+  {
+   "n": 35,
    "q": "who is the best supplier for cement?",
    "lang": "en",
    "expect": [
@@ -508,11 +576,11 @@
     "pass": true,
     "via": "facts",
     "reader": "template (code-written list)",
-    "s": 1.6
+    "s": 1.5
    }
   },
   {
-   "n": 32,
+   "n": 36,
    "q": "best supplier for TMT bars?",
    "lang": "en",
    "expect": [
