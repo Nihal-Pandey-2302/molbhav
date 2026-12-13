@@ -1,0 +1,17 @@
+{
+ "jpg": {
+  "labelled": 20,
+  "right": 8,
+  "text_states_no_pct_catalogue_rate": 12
+ },
+ "pdf": {
+  "labelled": 27,
+  "right": 21,
+  "text_states_no_pct_catalogue_rate": 6
+ },
+ "text": {
+  "labelled": 34,
+  "text_states_no_pct_catalogue_rate": 16,
+  "right": 18
+ }
+}
