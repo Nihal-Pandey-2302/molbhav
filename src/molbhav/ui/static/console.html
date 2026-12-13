@@ -327,7 +327,7 @@ function meter(text,v,m){const pct=m?Math.min(100,100*v/m):0;return el('div',{cl
 async function poll(){if(!RUN)return;
  const s=await api('/api/console/session?run='+encodeURIComponent(RUN));SESSION=s;const live=s.status&&s.status!=='recorded';const going=live&&!['done','stopped','error'].includes(s.status);$('#playbtn').style.display=going?'':'none';$('#limitsbtn').style.display=going?'':'none';$('#ownerbar').style.display=going?'':'none';guideStep('neg');const cfg=s.settings||{};
  const [tone,word]=SSTATE[s.status]||['wait',s.status||''];const working=live&&['running','waiting_supplier','starting'].includes(s.status);
- $('#negbadge').replaceChildren(...[el('span',{class:'badge '+tone},working?el('span',{class:'dot live'}):null,word),working&&PHASEW[s.phase]?el('span',{class:'small muted',style:'margin-left:8px;font-weight:600'},PHASEW[s.phase]+'…'):null,allSie()].filter(Boolean));
+ $('#negbadge').replaceChildren(...[el('span',{class:'badge '+tone},working?el('span',{class:'dot live'}):null,word),working&&PHASEW[s.phase]?el('span',{class:'small muted',style:'margin-left:8px;font-weight:600'},(s.phase==='approval'&&OPENQS.length?'Waiting for your answer':PHASEW[s.phase])+'…'):null,allSie()].filter(Boolean));
  titleLine(live,s);
  const r0=s.round??0,m0=s.messages??0,t0=s.elapsed_s||0;$('#meters').replaceChildren(...(live?[meter('Turn '+lim(r0,cfg.max_turns_run),r0,cfg.max_turns_run),meter(lim(m0,cfg.max_messages_run)+' messages',m0,cfg.max_messages_run),meter(mmss(t0)+(cfg.run_s?' of '+mmss(cfg.run_s):''),t0,cfg.run_s)]:[]));
  $('#pill').replaceChildren(el('span',{class:'badge '+tone},live?el('span',{class:'dot'+(['running','waiting_supplier','starting'].includes(s.status)?' live':'')}):'○',' '+word+(live?' · '+Math.round(s.elapsed_s||0)+' s':'')));
@@ -416,7 +416,7 @@ function offer(r,best,status,flagged){const l=r.landed||{};let[tone,w]=tstate(st
  return el('div',{class:'offer'+(best?' best':'')+(isSel(r)?' sel':''),role:'button',tabindex:'0','aria-label':'Conversation with '+SUPN(r.supplier_id),onclick:pick,onkeydown:(e)=>{if(e.key==='Enter')pick()}},
   best?el('span',{class:'rank badge green'},'✓ Lowest landed cost'):null,
   el('div',{class:'top'},el('span',{class:'who'},SUPN(r.supplier_id)),el('span',{class:'badge '+tone},w)),
-  l.complete?money(l.total,l.unit):el('div',{class:'missing'},'? Needs '+((l.missing||['a matched item']).join(', ').replace(/_/g,' '))),
+  l.complete?money(l.total,l.unit):el('div',{class:'missing'},'? Needs '+((l.missing||['a matched item']).map(f=>MISSW[f]||f.replace(/_/g,' ')).join(', ').replace(/, ([^,]*)$/,' and $1'))),
   l.complete?(r.first_total!=null&&l.total!==r.first_total?el('div',{class:'was'},'First quote '+rup(r.first_total)):el('div',{class:'was'},r.accepted?'Accepted offer':'')):null,
   !l.complete&&ask?el('div',{class:'was clamp',title:ask.what},'Asked: “'+ask.what+'”'+(ask.ts?' · '+ago(ask.ts):'')):null,
   flagged.has(r.supplier_id)?el('div',{class:'badge red',style:'margin-top:6px'},'⚑ Flagged message'):null,
@@ -433,7 +433,7 @@ function bandEl(r){const b=r.band;if(!b)return null;const span=Math.max(1,b.hi-b
   el('div',{class:'small muted'},'Median '+rup(b.median)+'/'+b.unit),
   b.rate_ex_gst!=null?el('div',{},'This quote '+rup(b.rate_ex_gst)+'/'+b.unit+': '+where):el('div',{},'This quote has no unit yet, so it is not placed'),
   b.rate_ex_gst!=null&&r.landed&&r.landed.complete?el('div',{class:'small muted'},'The '+rup(r.landed.total)+' above adds GST, freight and credit terms.'):null,
-  an?el('div',{class:'badge saffron',style:'margin-top:4px',title:an.evidence||''},'? '+({unit_mismatch:'Unit looks wrong',digit_swap:'Digits may be misread',out_of_band:'Far from the usual price'}[an.kind]||an.kind)+(an.suggested_text?': '+an.suggested_text+'?':'')):null)}
+  an?el('div',{class:'badge saffron',style:'margin-top:4px;white-space:normal;height:auto;line-height:1.35;padding:4px 10px',title:an.evidence||''},'? '+({unit_mismatch:'Unit looks wrong',digit_swap:'Digits may be misread',out_of_band:'Far from the usual price',unit_missing:'No unit given'}[an.kind]||'Check this rate')+(an.suggested_text?'. Did they mean '+an.suggested_text.replace(/^([\d.]+)/,(m)=>rup(+m))+'?':'')):null)}
 // agent FA22: the record behind a counter or an accept; every number from the decision event, the arithmetic line built in code
 const WHYRULE={target:'Offer at your target','opening below target':'Open a little below your target','halfway to walk-away':'Meet halfway to your walk-away','supplier memory shift':'What this supplier conceded before','open below their quote':'Open below their own quote'};
 function whyPanel(m){const w=m.why||{};const bo=w.best_other||{};
@@ -458,6 +458,7 @@ function panel(label,...kids){document.querySelector('.trail')?.remove();const d
   el('div',{style:'display:flex;justify-content:space-between;align-items:center'},el('div',{class:'eyebrow'},label),el('button',{class:'btn quiet',onclick:()=>d.remove()},'Close ✕')),...kids);document.body.append(d);d.querySelector('button').focus();return d}
 const kv=(pairs)=>el('dl',{class:'kv'},...pairs.filter(p=>p[1]!=null&&p[1]!=='').flatMap(([k,v])=>[el('dt',{},k),el('dd',{},v)]));
 const bars=(rows)=>el('div',{class:'bar'},...rows.flatMap(([lab,x])=>[el('div',{},el('div',{},lab),el('i',{style:'width:'+Math.round(100*Math.max(0,Math.min(1,x)))+'%'})),el('div',{class:'num',style:'text-align:right'},Number(x).toFixed(2))]));
+const MISSW={rate_unit:'the unit of the rate',gst_included:'whether GST is in the rate',gst_rate:'the GST rate',freight:'freight',freight_amount:'the freight amount',loading_amount:'the loading charge',credit_days:'credit days',advance_pct:'the advance',delivery_date:'a delivery date',rate:'a rate',valid_until:'how long the rate holds'};
 const FIELDN={rate:'Rate',rate_unit:'per',qty:'Quantity',qty_unit:'Unit',gst_included:'GST in the rate',gst_rate:'GST rate',freight:'Freight',freight_amount:'Freight ₹',loading_amount:'Loading ₹',advance_pct:'Advance %',credit_days:'Credit days',delivery_date:'Delivery',valid_until:'Valid until',brand:'Brand',grade:'Grade'};
 const PHASE={read:'Read the file',intent:'Intent',extract:'Fields',match:'Item match',guard:'Guard on our reply',draft:'Drafting',claim_check:'Claim check',decide:'Decision',wait_supplier:'Waiting for the supplier'};
 function fval(k,v){if(typeof v==='boolean')return v?'Yes':'No';if(['rate','freight_amount','loading_amount'].includes(k))return rup(v);if(k==='gst_rate')return Math.round(v*100)+'%';

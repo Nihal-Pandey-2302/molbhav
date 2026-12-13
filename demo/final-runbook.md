@@ -21,6 +21,8 @@ uv run python demo/final_day.py          # add --lan if judges' phones are on th
 - checks free RAM (12 GB) and disk (150 GB);
 - runs `molbhav sie preflight` and prints GO / NO-GO per line;
 - starts `molbhav sie warm --final` in the background, which keeps the resident models loaded and Serverless warm;
+  its first step fires a burst of parallel calls so several Serverless replicas are up before a basket. Start
+  `final_day.py` at least 5 minutes before the slot, not at the moment of the first basket;
 - starts the console and prints its link, the judge page link and the fallbacks.
 
 If any line says **NO-GO**, it stops and prints the fallback. Fix the line and run it again, or present from the replay (see Fallbacks). `--force` starts the console despite a NO-GO; use it only when the NO-GO line is something you can live without (for example a slow Serverless model).
