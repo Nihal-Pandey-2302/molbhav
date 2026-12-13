@@ -83,12 +83,12 @@ INTENT_WORDS = {
 
 # ---------------------------------------------------------------- formatting (code, so numbers are exact)
 def inr(v: float) -> str:
-    """Indian digit grouping: 165908 -> ₹1,65,908 (paise only when there are any)."""
-    neg, v = v < 0, abs(round(float(v), 2))
-    whole, frac = divmod(round(v * 100), 100)
+    """Whole rupees with Indian digit grouping: 165908.4 -> ₹1,65,908. Owner-facing amounts are whole rupees; the
+    records keep the exact figure."""
+    neg, whole = v < 0, int(abs(float(v)) + 0.5)
     s = str(whole)
     s = s if len(s) <= 3 else re.sub(r"(\d+?)(?=(\d\d)+(\d)(?!\d))", r"\1,", s)
-    return ("-" if neg else "") + "₹" + s + (f".{frac:02d}" if frac else "")
+    return ("-" if neg else "") + "₹" + s
 
 
 def dmy(d: str) -> str:
@@ -503,7 +503,7 @@ def word(q: str, f: dict, recs: list[dict], lang: str) -> tuple[list[dict], list
             continue
         cites = sorted({int(n) for g in _CITE.findall(sent) for n in re.split(r"\s*,\s*", g)})
         body = _CITE.sub("", sent).strip()
-        bad = [n for n in _NUM.findall(body) if n.replace(",", "").rstrip(".") not in ok_nums]
+        bad = [n for n in _NUM.findall(body) if n.replace(",", "").rstrip(".") not in ok_nums or re.search(r"\.\d", n)]  # paise are never shown
         if len(re.sub(r"[\W\d_]+", "", body)) < 4:
             dropped.append({"text": sent, "why": "no words, only citations or numbers"})
         elif not cites or any(c < 1 or c > len(recs) for c in cites):
