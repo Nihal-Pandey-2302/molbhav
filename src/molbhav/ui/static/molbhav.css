@@ -81,7 +81,7 @@ textarea.input{resize:vertical}.input:focus{outline:none;border-color:var(--gree
 .empty{text-align:center;color:var(--ink-2);padding:var(--s6) var(--s4)}.empty h3{color:var(--ink);margin-bottom:var(--s2)}
 .skel{background:linear-gradient(90deg,var(--sunk),#F5F2EA,var(--sunk));background-size:200% 100%;animation:shimmer 1.4s linear infinite;border-radius:var(--r1);min-height:16px}
 @keyframes shimmer{to{background-position:-200% 0}}
-.toast{position:fixed;left:50%;bottom:var(--s5);transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:var(--r2);box-shadow:var(--e2);font-weight:600;z-index:50;animation:arrive var(--d) var(--ease)}
+.toast{position:fixed;left:50%;bottom:var(--s5);transform:translateX(-50%);width:max-content;max-width:min(36rem,calc(100vw - 32px));background:var(--ink);color:#fff;padding:12px 18px;border-radius:var(--r2);box-shadow:var(--e2);font-weight:600;z-index:50;animation:arrive var(--d) var(--ease)}
 .drawer{background:var(--surface);border-left:1px solid var(--line);overflow:auto}
 .zoom{position:fixed;inset:0;background:rgba(22,25,29,.82);display:flex;align-items:center;justify-content:center;z-index:60;cursor:zoom-out}.zoom img{max-width:94vw;max-height:94vh;border-radius:var(--r1)}
 /* FH22: a reply being worked on. Only steps that finished (their SIE call is logged) are listed; the bar is the wait */
