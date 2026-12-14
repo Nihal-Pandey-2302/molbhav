@@ -1,0 +1,22 @@
+{
+  "item": {
+    "sku": "CEM-ULTRATECH-OPC53"
+  },
+  "qty": 100,
+  "unit": "bag",
+  "text": null,
+  "need_by": "2026-12-18",
+  "site": "Hadapsar site",
+  "suppliers": {
+    "S03": "sim",
+    "S04": "sim",
+    "S10": "sim"
+  },
+  "settings": {
+    "basket": false,
+    "approve": "ask",
+    "run_s": 600,
+    "answer_wait_s": 30,
+    "approval_timeout_s": 900.0
+  }
+}

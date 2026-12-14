@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "sku": "TMT-12-FE500D",
+      "qty": 2,
+      "unit": "tonne"
+    },
+    {
+      "sku": "CEM-ULTRATECH-OPC53",
+      "qty": 100,
+      "unit": "bag"
+    }
+  ],
+  "site": "Hadapsar site",
+  "suppliers": {
+    "S02": "sim",
+    "S03": "sim",
+    "S04": "sim",
+    "S10": "sim"
+  },
+  "settings": {
+    "basket": true,
+    "approve": "ask",
+    "run_s": 600,
+    "answer_wait_s": 30
+  },
+  "need_by": "2026-12-18"
+}

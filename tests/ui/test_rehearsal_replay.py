@@ -88,3 +88,56 @@ def test_the_1916_run_refuses_an_order_never_raised(tmp_path, monkeypatch, ref):
         assert r["ok"] is False and "has been shown" in r["error"]
     finally:
         srv.shutdown()
+
+
+BASKET = ("rehearsal-20261214-1916-basket", "live-20261214-140229-6f69")
+
+
+def _serve_tree(tmp_path, monkeypatch, name, run):
+    """The basket run as it stood when its two merged cards were raised (14:07:26 UTC): the parent run.db and each
+    item's child run.db, events after that moment and the owner's approval row taken out."""
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path))
+    src = DATA / name
+    for f in src.rglob("*"):
+        if f.is_file():
+            out = tmp_path / run / f.relative_to(src)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            if f.suffix == ".gz":
+                out.with_suffix("").write_bytes(gzip.decompress(f.read_bytes()))
+            else:
+                shutil.copy(f, out)
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(tmp_path / "none.db", fixture.BUYER, fixture.CATALOGUE,
+                                                              Path(__file__).parents[2], run))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, f"http://127.0.0.1:{srv.server_port}"
+
+
+def test_the_1916_basket_merged_card_can_be_approved_at_the_rate_its_held_accept_sends(tmp_path, monkeypatch):
+    import sqlite3
+
+    name, run = BASKET
+    srv, base = _serve_tree(tmp_path, monkeypatch, name, run)
+    try:
+        v = _get(f"{base}/api/view?run={run}")
+        cards = {i["ref"]: i for i in v["inbox"] if i["kind"] == "po"}
+        assert set(cards) == {f"{run}-po-S02", f"{run}-po-S10"}
+        card = cards[f"{run}-po-S02"]
+        assert _shows_approve(card, v["inbox"]), {k: card.get(k) for k in ("status", "decision", "superseded",
+                                                                           "blocked", "accept_matches")}
+        assert card["missing"] == [] and card["shown"][0]["rate"] == 54000 and card["shown"][0]["rate_unit"] == "tonne"
+        # the TMT child's acceptance held for this approval offers the same rate the card shows
+        child = sqlite3.connect(tmp_path / run / "items" / f"{run}-i1" / "run.db")
+        held = [json.loads(b) for (b,) in child.execute("select body from events where kind='message_out'")]
+        accepts = [b for b in held if b.get("purpose") == "accept" and b.get("status") == "awaiting_approval"]
+        assert accepts and {c["value"] for b in accepts for c in b["claims"] if c["kind"] == "own_offer"} == {54000}
+        r = _post(f"{base}/api/decide", {"run": run, "ref": card["ref"], "kind": "po", "decision": "approve"})
+        assert r == {"ok": True}
+        after = {i["ref"]: i for i in _get(f"{base}/api/view?run={run}")["inbox"]}
+        assert after[card["ref"]]["decision"] == "approve"
+        assert after[f"{run}-po-S10"]["decision"] is None  # approving one supplier's card leaves the other open
+        r = _post(f"{base}/api/decide", {"run": run, "ref": card["ref"], "kind": "po", "decision": "reject"})
+        assert r["ok"] is False and r["decision"] == "approve"
+        r = _post(f"{base}/api/decide", {"run": run, "ref": f"{run}-po-S04", "kind": "po", "decision": "approve"})
+        assert r["ok"] is False and "has been shown" in r["error"]
+    finally:
+        srv.shutdown()
