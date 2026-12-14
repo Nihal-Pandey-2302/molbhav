@@ -2,6 +2,8 @@
 a seed in the first 150 fails."""
 import sqlite3
 
+import pytest
+
 from molbhav.agent.live import basket as bk
 from molbhav.agent.live.session import LiveSession
 from molbhav.sim import money_fuzz_basket as mb
@@ -26,3 +28,24 @@ def test_the_basket_fuzz_notices_removed_guards(tmp_path, monkeypatch):
     monkeypatch.setattr(LiveSession, "_po_version", lambda self, po: "same")
     monkeypatch.setattr(LiveSession, "_po_problems", lambda self, po: [])
     assert any(mb.one(s, tmp_path) is not None for s in range(150)), "no seed noticed the removed guards"
+
+
+@pytest.mark.xfail(reason="BasketSession._merge keys child_pos by SKU: the same bar twice (two sites) cannot be approved; agent to key by need line",
+                   strict=True)
+def test_a_basket_with_the_same_sku_twice_can_be_approved_and_sends_both_accepts(tmp_path):
+    d = tmp_path / "same"
+    d.mkdir()
+    b = mb.BRig(d, [2.0, 3.0], [mb.SKUS[0], mb.SKUS[0]])
+    for r in b.rigs:
+        r.feed("S10", [r.line("S10", 52000.0)], "52000 per tonne")
+        r.feed("S10", [], "ok done", intent="accept")
+        r.s._maybe_raise(force=True)
+        b.pump()
+    entry = next(iter(b.parent.merged.values()))
+    b.parent.store.db.execute("insert or ignore into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)",
+                              (b.parent.run_id, entry["po"]["po_id"], "po", "approve", "t"))
+    b.parent.store.db.commit()
+    b.pump()
+    mb.release_children(b, [{} for _ in b.rigs])
+    sent = [x for r in b.rigs for x in r.s.store.messages_in_order() if x["direction"] == "out" and x["body"].get("purpose") == "accept"]
+    assert len(sent) == 2
