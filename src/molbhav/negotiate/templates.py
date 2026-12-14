@@ -171,6 +171,12 @@ ACCEPT = {
     "hi": "{item} के लिए {offer} हमें मंज़ूर है। ऑर्डर की पुष्टि हमारे मालिक की मंज़ूरी के बाद करेंगे।",
     "mr": "{item} साठी {offer} आम्हाला मान्य आहे. ऑर्डरची खात्री आमच्या मालकाच्या मंजुरीनंतर देऊ.",
 }
+DELIVER_ASK = {  # FA40b: the buyer's delivery term, asked to be confirmed in the same message as the acceptance
+    "en": "Delivery by {date} please; kindly confirm the date in your reply.",
+    "hinglish": "Delivery {date} tak chahiye; kripya reply mein date confirm kijiye.",
+    "hi": "डिलीवरी {date} तक चाहिए; कृपया जवाब में तारीख की पुष्टि करें।",
+    "mr": "डिलिव्हरी {date} पर्यंत हवी; कृपया उत्तरात तारीख कळवा.",
+}
 DECLINE = {
     "en": "Thank you for your quote on {item}. We will not go ahead with it this time.",
     "hinglish": "{item} ke quote ke liye shukriya. Is baar hum aage nahi badh paayenge.",
@@ -220,6 +226,9 @@ def compose(purpose: str, lang: str, facts: dict, greeting: str = "",
         body = ACCEPT[lg].format(item=item, offer=facts["offer_text"])
         claims.append(Claim(facts["offer_text"], "own_offer", facts["offer_value"],
                             facts.get("offer_record")))
+        if facts.get("deliver_by_text"):
+            body += " " + DELIVER_ASK[lg].format(date=facts["deliver_by_text"])
+            claims.append(Claim(facts["deliver_by_text"], "date", facts.get("deliver_by_iso")))
         tail = (closing or "").strip()
     else:  # decline
         body = DECLINE[lg].format(item=item)

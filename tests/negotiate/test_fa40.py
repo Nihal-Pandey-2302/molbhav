@@ -78,3 +78,47 @@ def test_an_offer_with_a_bad_delivery_date_is_not_the_one_we_compare_against():
     assert _best_other(st, other, svc) is None
     t2.quote.delivery_date = "2026-12-03"
     assert _best_other(st, other, svc) is t2
+
+
+def test_the_acceptance_asks_the_supplier_to_confirm_delivery_by_need_by_and_passes_the_claim_check():  # FA40b
+    st, svc = _world()
+    st, _d, _ = _reply_dated(st, svc, None, rate=52000.0)
+    th = st.threads["r-s1"]
+    st, d, outs = _accept(st, th, svc, "test")
+    assert d.action != "hold" and outs
+    txt = outs[0].text
+    need = st.requirement.need_by
+    assert outs[0].claim_check_ok and str(int(need[-2:])) in txt and "confirm" in txt.lower()
+    assert any(c.get("kind", getattr(c, "kind", None)) == "date" for c in outs[0].claims)
+
+
+def test_no_delivery_ask_when_the_supplier_already_stated_a_date():  # FA40b
+    st, svc = _world()
+    st, _d, _ = _reply_dated(st, svc, "2026-12-03", rate=52000.0)
+    th = st.threads["r-s1"]
+    st, d, outs = _accept(st, th, svc, "test")
+    assert d.action != "hold" and outs and "delivery by" not in outs[0].text.lower()
+
+
+def test_delivery_status_for_the_approval_card():  # FA40b
+    from molbhav.negotiate.run import delivery_status
+
+    assert delivery_status(None, "2026-12-18", "2026-12-02")["confirmed_by_supplier"] == "not_yet_stated"
+    ok = delivery_status("2026-12-10", "2026-12-18", "2026-12-02")
+    assert ok["confirmed_by_supplier"] == "yes" and ok["stated"] == "2026-12-10"
+    late = delivery_status("2026-12-24", "2026-12-18", "2026-12-02")
+    assert late["confirmed_by_supplier"] == "they_said" and "2026-12-24" in late["text"]
+    assert delivery_status("2024-12-24", "2026-12-18", "2026-12-02")["confirmed_by_supplier"] == "they_said"
+
+
+def test_the_real_drafters_acceptance_template_carries_the_delivery_ask_in_every_language():  # FA40b
+    from molbhav.negotiate.templates import compose
+
+    for lang in ("en", "hinglish", "hi", "mr"):
+        text, claims = compose("accept", lang, {"item": "TMT", "offer_text": "Rs 52,000 per tonne", "offer_value": 52000.0,
+                                                 "deliver_by_text": "18 Dec", "deliver_by_iso": "2026-12-18"})
+        assert "18" in text, lang
+        date = [c for c in claims if c.kind == "date"]
+        assert date and date[0].value == "2026-12-18"
+    text, _c = compose("accept", "en", {"item": "TMT", "offer_text": "Rs 52,000 per tonne", "offer_value": 52000.0})
+    assert "18" not in text  # nothing added when there is no need-by to state

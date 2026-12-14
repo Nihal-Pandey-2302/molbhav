@@ -36,6 +36,17 @@ def _git(*args: str) -> str:
         return ""
 
 
+def delivery_status(stated: str | None, need_by: str | None, today: str) -> dict:
+    """FA40b: what the approval card shows. `confirmed_by_supplier`: "yes" only when they named a date that is not
+    in the past and not after need-by; "not_yet_stated" when they named none; "they_said" with the date otherwise."""
+    if not stated:
+        return {"confirmed_by_supplier": "not_yet_stated", "stated": None, "need_by": need_by,
+                "text": f"delivery by {need_by}: not yet confirmed by the supplier" if need_by else "no delivery date"}
+    ok = stated >= today and (not need_by or stated <= need_by)
+    return {"confirmed_by_supplier": "yes" if ok else "they_said", "stated": stated, "need_by": need_by,
+            "text": (f"delivery confirmed by the supplier: {stated}" if ok else f"they said {stated}, need-by is {need_by}")}
+
+
 def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
@@ -259,6 +270,8 @@ def _finish(state: State, world, req, res: RunResult, approve, store: Store, pen
                 "landed_total": round(lc.total * qty_iu, 2), "trail": lc.trail,
                 "complete": lc.complete, "lower_bound": th.lower_bound, "freight_allowance": th.freight_allowance, "basis_not_firm": not th.basis_firm,
                 "claimed_landed_per_unit": claimed,
+                "deliver_by": req.need_by,  # FA40b: the buyer's term; "Deliver by <need-by>" on every order
+                "delivery": delivery_status(th.quote.delivery_date, req.need_by, today),
                 "quote": asdict(th.quote)}],
         total=round(lc.total * qty_iu, 2), advance_pct=th.quote.advance_pct or 0.0,
         credit_days=th.quote.credit_days, delivery_date=th.quote.delivery_date,

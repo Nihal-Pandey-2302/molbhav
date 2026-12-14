@@ -26,6 +26,8 @@ def _claims(facts: dict) -> list[Claim]:
         out.append(Claim(facts["qty_text"], "quantity", facts.get("qty_value")))
     if facts.get("need_by"):
         out.append(Claim(facts["need_by"], "date", facts["need_by"]))
+    if facts.get("deliver_by_text"):
+        out.append(Claim(facts["deliver_by_text"], "date", facts.get("deliver_by_iso")))
     return out
 
 
@@ -47,6 +49,8 @@ class TemplateDrafter:
                 t += f" Hamare paas ek aur quote hai: {facts['competitor_text']}."
         elif purpose == "accept":
             t = f"Theek hai, {facts['offer_text']} pe {item} confirm. PO bhej rahe hain."
+            if facts.get("deliver_by_text"):
+                t += f" Delivery {facts['deliver_by_text']} tak chahiye; kripya reply mein date confirm kijiye."
         elif purpose == "decline":
             t = f"Shukriya. Is baar hum aage nahi badh paayenge {item} ke liye."
         else:

@@ -1232,6 +1232,11 @@ def _accept(state, th, svc, why):
     th.offer = Offer(rate, unit, th.landed.total, th.counters + 1)
     facts = {"item": item.name, "offer_text": _fmt_rate(rate, unit), "offer_value": rate,
              "offer_record": f"limit:{item.sku}"}
+    from molbhav.negotiate import human
+
+    nb = state.requirement.need_by  # FA40b: the buyer's delivery term goes out with the acceptance, no extra round
+    if nb and not th.quote.delivery_date and human.date_text(nb, th.lang):
+        facts.update(deliver_by_text=human.date_text(nb, th.lang), deliver_by_iso=nb)
     out = [_out(state, th, "accept", facts, svc)]
     rules = ["freight_at_actual_excluded"] if th.lower_bound else []
     if not th.basis_firm:
