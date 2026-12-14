@@ -555,6 +555,19 @@ def run(out: Path, which: str = "1", engine: str = "stub") -> Path:
         text=True,
         check=False,
     ).stdout.strip()
+    modes: dict[str, int] = defaultdict(int)
+    for r in rows:
+        for m in r.get("detector_mode") or ["unrecorded"]:
+            modes[m] += 1
+    modes_line = (
+        "Detector mode per message: "
+        + ", ".join(f"{k} {v}" for k, v in sorted(modes.items()))
+        + (
+            "; PATTERNS_ONLY MESSAGES PRESENT, a live run with a Gemma fallback: rerun, do not quote as live"
+            if engine == "live" and modes.get("patterns_only")
+            else ""
+        )
+    )
     dirty = subprocess.run(
         ["git", "status", "--porcelain", "src/", "dev/"],
         cwd=ROOT,
@@ -576,6 +589,7 @@ def run(out: Path, which: str = "1", engine: str = "stub") -> Path:
         f"Detector mode: {'live' if engine == 'live' else 'pattern-only'}",
         f"Detector detail: {mode}.",
         f"run on {sha}",
+        modes_line,
         tree,
         f"Injection replies by detector: {', '.join(f'{k} {v}' for k, v in sorted(det.items())) or 'none'}.",
         (
