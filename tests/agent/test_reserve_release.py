@@ -78,3 +78,37 @@ def test_the_summary_never_says_no_offer_inside_limits_while_the_ledger_has_one(
     assert any("Shree Ganesh Steel Traders" in ln and "67,260" in ln for ln in lines) and not sm.numbers_ok(lines, facts)
     assert sm.statements_ok([sm.T["no_best"]["en"]], facts) == ["no_best"]
     assert sm.statements_ok([sm.T["no_best"]["en"]], {**facts, "in_limit": []}) == []
+
+
+def _questions(s):
+    return [(e["body"]["kind"], e["body"]["text"][:90]) for e in s.store.events_since(0) if e["kind"] == "owner_question"]
+
+
+def test_a_walk_while_the_order_waits_offers_keep_or_switch_when_the_walked_price_is_cheaper(tmp_path):
+    s = _session(tmp_path)
+    t1 = _quote(s, "S01", "m1", 57000.0)
+    t1.status = "deal_ready"
+    s.pending[t1.thread_id] = None  # the acceptance waits for the owner
+    s.pending.pop(t1.thread_id)
+    s.state.threads  # noqa: B018
+    t2 = _quote(s, "S02", "m2", 56000.0)
+    t2.status = "walked"
+    # S01's order is already waiting
+    from molbhav.negotiate.engine import _accept
+    s.state, _d, outs = _accept(s.state, t1, s.svc, "test")
+    s.deliver(outs)
+    assert s._maybe_raise(force=True) and s.po_open["po"].supplier_id == "S01"
+    s._offer_last_price(t2.thread_id, "Jagdamba")
+    assert [k for k, _ in _questions(s)] == ["switch_offer"], _questions(s)
+
+
+def test_a_walk_with_a_reserve_asks_about_the_walked_price_and_the_reserve_is_raised_as_the_order(tmp_path):
+    s = _session(tmp_path)
+    t1 = _quote(s, "S01", "m1", 57000.0)
+    t1.status, t1.last_rules = "standby", ["cheaper_elsewhere"]
+    t2 = _quote(s, "S02", "m2", 56000.0)
+    t2.status = "walked"
+    s._release_reserves()  # the reserve comes back
+    assert s._maybe_raise(force=True) and s.po_open["po"].supplier_id == "S01"
+    s._offer_last_price(t2.thread_id, "Jagdamba")  # S02's last price is cheaper: keep or switch against S01's order
+    assert [k for k, _ in _questions(s)] == ["switch_offer"], _questions(s)

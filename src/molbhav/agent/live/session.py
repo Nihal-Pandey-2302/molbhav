@@ -683,6 +683,8 @@ class LiveSession:
             "text": text, "supplier": name, "reason": d.reason, "kind": kind})
         self.audit("supplier_walked", {"thread": d.thread_id}, d.reason)
         self._withdraw_po_for(m.supplier_id, "the supplier withdrew")
+        self._release_reserves()  # FA49: S01 held in reserve while this supplier looked cheaper comes back now,
+        self._maybe_raise(force=False)  # so the walked price is offered against a real order (keep or switch)
         self._offer_last_price(d.thread_id, name)
 
     def _withdraw_po_for(self, sid: str, why: str) -> None:
