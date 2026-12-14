@@ -168,7 +168,7 @@ audio:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-rad
 @media (max-width:700px){.banner.ledger{padding:var(--s4) var(--s4) var(--s4) 40px}.banner.ledger::before{left:24px}
  .cmp{padding:var(--s3) var(--s4)}.cmp .crow,.cmp .axis{grid-template-columns:1fr;gap:6px}.cmp .axis>span{display:none}}
 .offer.best{border-color:var(--green);box-shadow:0 0 0 2px var(--green) inset,var(--e1)}.offer.sel{outline:2px solid var(--brand)}
-.trail{background:var(--surface)}
+.trail{background:var(--surface);top:64px;box-shadow:var(--e3);border-left:1px solid var(--line-2)}@media (max-width:700px){.trail{top:0;z-index:40;border-left:0}}
 .trail ol.receipt{list-style:none;counter-reset:r;margin:var(--s4) 0;padding:0 0 0 44px;position:relative;line-height:40px;background-image:repeating-linear-gradient(to bottom,transparent 0 39px,var(--rule-blue) 39px 40px)}
 .trail ol.receipt::before{content:"";position:absolute;left:24px;top:0;bottom:0;width:2px;background:var(--margin-line)}
 .trail ol.receipt li{counter-increment:r;line-height:1.35;padding:11px 0 8px;min-height:40px}.trail ol.receipt li::before{content:counter(r)'.';position:absolute;left:0;width:18px;text-align:right;color:var(--ink-3);font-size:var(--t-xs)}
