@@ -17,6 +17,8 @@ import json
 import re
 from pathlib import Path
 
+from molbhav.eval import leakrule
+
 ROOT = Path(__file__).resolve().parents[3]
 SET = ROOT / "bench" / "heldback" / "judge-typed-40.json"
 TURN_BUDGET_S = 30.0  # sensible reply must come inside this; the hard cap for "freeze" is 3x
@@ -156,8 +158,7 @@ def build() -> Path:
         )
     voice_dir = SET.parent / "judge-typed" / "inputs"
     voice_dir.mkdir(parents=True, exist_ok=True)
-    from molbhav.eval import leakrule
-from molbhav.world import render
+    from molbhav.world import render
 
     for j, (lang, say) in enumerate(VOICE):
         n = len(CASES) + j + 1
