@@ -198,7 +198,8 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
             sup_ = None  # decided before a newer offer came: the console's own check does not reopen it
         if sup_ and _fa51_superseded(c, po) is not None:
             inbox[-1]["decision"] = None  # FA51 voided an approval given to a stale version: it was not used
-        inbox[-1] |= {"shown": po_lines_shown(po), "superseded": sup_, "version": ab.get("version"),
+        inbox[-1] |= {"shown": po_lines_shown(po), "superseded": sup_, "blocked": po_blocked(c, po),
+                      "version": ab.get("version"),
                       "supersedes": ab.get("supersedes") or [], "accept": ab.get("accept"),
                       "accept_matches": accept_check(po, ab)}
     if not pos:
@@ -668,6 +669,26 @@ def _fa51_superseded(c: sqlite3.Connection, po: dict) -> dict | None:
     return out
 
 
+BLOCKED_STATUS = {"blocked", "invariant_failed"}
+BLOCKED_ACTIONS = {"po_blocked", "po_invariant_failed"}
+
+
+def po_blocked(c: sqlite3.Connection, po: dict) -> dict | None:
+    """An order the agent's checks stopped (FA52: an invariant failed, or a stale approval was refused): shown as
+    blocked, with the agent's reason, never dropped from the screen. Returns {reason} or None."""
+    pid = po.get("po_id")
+    hit = po.get("status") in BLOCKED_STATUS
+    reason = po.get("blocked_reason") or po.get("reason")
+    try:
+        for ref, body in c.execute("select ref, body from events where kind='decision' order by id"):
+            b = json.loads(body or "{}")
+            if b.get("action") in BLOCKED_ACTIONS and pid and pid in (ref, b.get("po_id"), b.get("ref")):
+                hit, reason = True, b.get("reason") or reason
+    except (sqlite3.OperationalError, ValueError):
+        pass
+    return {"reason": reason} if hit else None
+
+
 def _approval_body(c: sqlite3.Connection, ref: str) -> dict:
     """FA51's approval_needed body for this PO: version, supersedes and the accept it releases."""
     try:
@@ -720,6 +741,8 @@ def decide(c: sqlite3.Connection, run_id: str, ref: str, kind: str, decision: st
         po = _po_for(c, ref)
         if po and po_superseded(c, po, _approval_ids(c).get(ref, 0)):
             raise ValueError("Price changed: a newer offer replaced this order. Please approve again when it is shown.")
+        if po and po_blocked(c, po):
+            raise ValueError("This order was stopped by the agent's checks, so it cannot be approved.")
         if po and accept_check(po, _approval_body(c, ref)) is False:
             raise ValueError("This order's rate is not the rate in the message that approving it would send, so it "
                              "cannot be approved.")
@@ -832,7 +855,8 @@ def basket_view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list
         sup_ = _fa51_superseded(c, po) or (None if dec else po_superseded(c, po, ev_id))
         out["inbox"].append({"kind": "po", "ref": ref or po.get("po_id"), "po": po, "status": po.get("status"),
                              "message": None, "why": None, "decision": None if sup_ else dec,
-                             "shown": po_lines_shown(po), "superseded": sup_, "version": b.get("version"),
+                             "shown": po_lines_shown(po), "superseded": sup_, "blocked": po_blocked(c, po),
+                             "version": b.get("version"),
                              "supersedes": b.get("supersedes") or [], "accept": b.get("accept"),
                              "accept_matches": accept_check(po, b)})
         lines = []

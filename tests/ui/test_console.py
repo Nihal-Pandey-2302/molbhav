@@ -1213,3 +1213,32 @@ def test_fa51_marks_a_voided_order_names_its_replacement_and_checks_the_accept(t
     page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
     assert "!(i.superseded&&i.superseded.po_id&&v.inbox.some(j=>j.ref===i.superseded.po_id))" in page
     assert "po.accept_matches===false?" in page and "'Rate does not match the message'" in page
+
+
+def test_an_order_the_agents_checks_stopped_is_shown_as_stopped_not_dropped(tmp_path):
+    """coord (FA52 gap 1): an order that failed the agent's check must stay on screen as blocked, with the reason,
+    and cannot be approved."""
+    import sqlite3
+
+    from molbhav.ui import data
+
+    c = sqlite3.connect(tmp_path / "run.db")
+    c.execute("create table events(id integer primary key, ts text, kind text, thread_id text, supplier_id text, "
+              "ref text, body text)")
+    c.execute("create table approvals(run_id text, ref text, kind text, decision text, ts text, by text, "
+              "primary key(run_id, ref))")
+    po = {"po_id": "po1", "supplier_id": "S01", "status": "awaiting_approval",
+          "lines": [{"sku": "TMT-12", "qty": 2.0, "unit": "tonne", "supplier_rate": 58950, "rate_unit": "tonne",
+                     "landed_per_unit": 69039.29}]}
+    c.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t','approval_needed','th','S01',"
+              "'po1',?)", (json.dumps({"po": po}),))
+    assert data.po_blocked(c, po) is None
+    assert data.po_blocked(c, po | {"status": "blocked", "blocked_reason": "rate differs"}) == {"reason": "rate differs"}
+    c.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t','decision','th','S01','po1',?)",
+              (json.dumps({"action": "po_blocked", "reason": "PO rate 58,950 is not the accept's 58,600"}),))
+    c.commit()
+    assert data.po_blocked(c, po) == {"reason": "PO rate 58,950 is not the accept's 58,600"}
+    with pytest.raises(ValueError, match="stopped by the agent's checks"):
+        data.decide(c, "r", "po1", "po", "approve", "t")
+    page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    assert "needs.push(blockedCard(b))" in page and "&&!i.blocked&&" in page and "'Order stopped by a check'" in page
