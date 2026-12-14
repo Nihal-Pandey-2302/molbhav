@@ -120,7 +120,10 @@ def test_final_day_launch_env_matches_sies_day_sheet():
     text = fd.DAY_SHEET.read_text()
     block = text.split("## 3.", 1)[1].split("```", 2)[1]
     sheet = dict(re.findall(r"^([A-Z_]+)=(\S+)", block, re.MULTILINE))
-    assert sheet == fd.LAUNCH_ENV
+    differ = {k for k in sheet.keys() | fd.LAUNCH_ENV.keys() if sheet.get(k) != fd.LAUNCH_ENV.get(k)}
+    # the user raised the Serverless stop to $15 at 21:05 (DECISIONS); sie's sheet of the 14th still says 10 until sie
+    # regenerates it, and only that line may differ
+    assert differ <= {"SIE_STOP_USD"} and fd.LAUNCH_ENV["SIE_STOP_USD"] == "15"
     # the session settings line of the sheet: engine real, combined_read off, guard_skip off
     assert fd.LAUNCH_SETTINGS == {"cascade": True, "combined_read": False, "guard_skip": False, "engine": "real"}
     assert "engine real, combined_read off, guard_skip off" in block
@@ -1538,3 +1541,28 @@ def test_the_console_reads_agents_own_fa57_emission(tmp_path):
     assert len(up) == 1 and up[0]["open"] is False and up[0]["recovered_at"]
     assert console.upstream_for_supplier(c) == {"slow": False, "reading_down": False}
     assert run
+
+
+def test_the_serverless_stop_reads_locally_and_says_so(monkeypatch):
+    """User, DECISIONS 21:05: the final day's Serverless stop is $15; when it is hit, the console says the reading is on
+    the local server and the supplier's phone that replies may be slower."""
+    import importlib.util
+    from molbhav.sie import serverless
+    from molbhav.ui import console
+
+    spec = importlib.util.spec_from_file_location("final_day", ROOT / "demo/final_day.py")
+    fd = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fd)
+    assert fd.LAUNCH_ENV["SIE_STOP_USD"] == "15"
+    monkeypatch.setenv("MOLBHAV_SIE_MODE", "live")
+    monkeypatch.setattr(serverless, "budget_ok", lambda: False)
+    assert console.serverless_stopped() is True
+    monkeypatch.setattr(serverless, "budget_ok", lambda: True)
+    assert console.serverless_stopped() is False
+    monkeypatch.setenv("MOLBHAV_SIE_MODE", "off")
+    monkeypatch.setattr(serverless, "budget_ok", lambda: False)
+    assert console.serverless_stopped() is False  # no Serverless in use, no stop to tell
+    page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    assert "if(s.serverless_stopped&&going)" in page and "Reading on the local server; replies may be slower. " in page
+    src = (ROOT / "src/molbhav/ui/console.py").read_text()
+    assert 'out["serverless_stopped"] = serverless_stopped()' in src and 'if serverless_stopped():' in src

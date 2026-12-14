@@ -1014,9 +1014,22 @@ def live_status(run_id: str) -> dict | None:
                     cx = None
                 if summ.get("status") == "cancelled" or cx:
                     out["ended"] = "cancelled"
+            out["serverless_stopped"] = serverless_stopped()
         return out
     finally:
         c.close()
+
+
+def serverless_stopped() -> bool:
+    """FH50 (coord, DECISIONS 21:05): the SIE Serverless spend stop (SIE_STOP_USD, $15 on the final day) is reached, so
+    every step reads on the local server. Only in the live SIE mode; never fatal for the page."""
+    if os.environ.get("MOLBHAV_SIE_MODE", "") != "live":
+        return False
+    try:
+        from molbhav.sie import serverless
+        return not serverless.budget_ok()
+    except Exception:  # noqa: BLE001  (a ledger it cannot read is not a stop)
+        return False
 
 
 def live_stop(run_id: str) -> bool:
@@ -1121,10 +1134,13 @@ def supplier_thread(run_id: str, supplier_id: str) -> dict:
         sups = {s["supplier_id"]: s for s in _load(world_dir() / "suppliers.json", [])}
         names = {k: v["name"] for k, v in sups.items()}
         buyer = _load(world_dir() / "buyer.json", {}).get("name")
-        return {"supplier_id": supplier_id, "supplier": names.get(supplier_id, supplier_id), "buyer": buyer,
+        out = {"supplier_id": supplier_id, "supplier": names.get(supplier_id, supplier_id), "buyer": buyer,
                 "lang": (sups.get(supplier_id) or {}).get("lang") or "en",
                 "messages": msgs + pend, "session": st["status"] if st else None,
                 "working": w, "ends_at": ends_at, **upstream_for_supplier(c)}
+        if serverless_stopped():  # reading on the local server: replies may be slower
+            out["slow"] = True
+        return out
     finally:
         c.close()
 
