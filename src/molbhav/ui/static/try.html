@@ -15,7 +15,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f)}
 h1{font-size:clamp(30px,3.6vw,64px);line-height:1.1;margin:.3em 0 .7em;letter-spacing:-.015em}
 ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:clamp(14px,1.8vw,30px)}
 .steps li{display:grid;grid-template-columns:auto 1fr;gap:clamp(12px,1.4vw,24px);align-items:start}
-.steps .n{width:clamp(34px,3vw,54px);height:clamp(34px,3vw,54px);border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;
+.steps .n{width:clamp(34px,3vw,54px);height:clamp(34px,3vw,54px);border-radius:50%;background:var(--ink);color:var(--on-solid);display:flex;align-items:center;
  justify-content:center;font-weight:800;font-size:clamp(16px,1.5vw,26px)}
 .steps b{display:block;font-size:clamp(18px,1.8vw,32px);margin-bottom:2px}
 .steps span{color:var(--ink-2);font-size:clamp(15px,1.35vw,24px);line-height:1.4}
@@ -27,7 +27,7 @@ ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:clamp(14px,1.8vw,30
 .warn{margin-top:12px;font-size:clamp(13px,1vw,17px);color:var(--saffron);font-weight:600}
 @media (max-width:760px){.card60{grid-template-columns:1fr}}
 /* FH47 fallback: the public link failed, so the judges play by voice and the owner types */
-.fb .tag{display:inline-block;background:var(--saffron-bg);color:var(--saffron);border:1px solid #EFCB86;border-radius:999px;padding:4px 14px;font-weight:700;font-size:clamp(13px,1.1vw,19px)}
+.fb .tag{display:inline-block;background:var(--saffron-bg);color:var(--saffron);border:1px solid var(--saffron-line);border-radius:999px;padding:4px 14px;font-weight:700;font-size:clamp(13px,1.1vw,19px)}
 .fb .sups{display:grid;gap:clamp(10px,1vw,16px)}.fb .sup{background:var(--paper);border:1px solid var(--line);border-radius:var(--r2);padding:clamp(10px,1vw,16px) clamp(14px,1.4vw,22px);text-align:left}
 .fb .sup b{display:block;font-size:clamp(17px,1.5vw,26px)}.fb .sup span{color:var(--ink-2);font-size:clamp(14px,1.1vw,19px)}
 .fb .sup .who{color:var(--green-ink);font-weight:700}

@@ -21,7 +21,7 @@ def test_one_live_region_says_each_new_notice_once():
     # FA58's "Send anyway?" box is announced through the same region, not as a fresh role=alert on every render
     i = html.index("function confirmBubble(")
     cb = html[i:html.index("\n", html.index("Send anyway')", i))]
-    assert "role:'alert'" not in cb and "class:'confirmq'" in cb
+    assert "role:'alert'" not in cb and "class:'confirmq" in cb
 
 
 def test_a_re_render_keeps_the_keyboard_where_it_was():

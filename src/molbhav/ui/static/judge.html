@@ -17,14 +17,14 @@ html,body{min-height:100%}body{display:flex;justify-content:center;background:va
 .sec{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s3) var(--s4)}
 .sec h2{font-size:var(--t-xs);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:0 0 var(--s1)}
 .big{font-size:var(--t-l);font-weight:800;font-variant-numeric:tabular-nums}
-.floor{background:var(--saffron-bg);border-color:#EFCB86}.floor .big{color:var(--saffron)}
-.tricky{background:#FBE9E7;border-color:#F2B8B0}
+.floor{background:var(--saffron-bg);border-color:var(--saffron-line)}.floor .big{color:var(--saffron)}
+.tricky{background:var(--red-bg);border-color:var(--red-line)}
 .sec ul{margin:var(--s1) 0 0;padding-left:1.1rem}.sec li{margin:2px 0}
 .foot{padding:var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:var(--s2)}
 .foot .btn{width:100%;justify-content:center;min-height:52px;font-size:var(--t-m);text-decoration:none}
 .waitdot{display:inline-block;flex:none;margin-top:.5em;width:8px;height:8px;border-radius:50%;background:var(--saffron);margin-right:6px;animation:pulse 1.2s infinite}
 @media (prefers-reduced-motion:reduce){.waitdot{animation:none}}
-.warmband{background:var(--saffron-bg);color:var(--saffron);font-weight:600;font-size:var(--t-s,14px);padding:8px 16px;border-bottom:1px solid #EFCB86}.warmband[hidden]{display:none}
+.warmband{background:var(--saffron-bg);color:var(--saffron);font-weight:600;font-size:var(--t-s,14px);padding:8px 16px;border-bottom:1px solid var(--saffron-line)}.warmband[hidden]{display:none}
 </style></head><body>
 <main class="phone">
  <header class="top"><div class="brand">Molbhav <span>मोल-भाव</span></div><div class="small muted" id="lede">You play a supplier. The buyer's agent will bargain with you.</div></header>
@@ -64,7 +64,7 @@ const STATE={no_code:['This link needs its code','Open the link exactly as we sh
  no_run:['No negotiation yet','The owner hasn\'t started one. This page opens it as soon as they do.',1]};
 function showState(r){const s=STATE[r.state];if(!s)return fail(r.error||'Something went wrong.');clearTimeout(timer);
  const n=r.retry_after||10;put('#body',el('div',{class:'banner '+(s[2]?'needs':'blocked'),role:'alert'},s[2]?el('span',{class:'waitdot','aria-hidden':'true'}):'✕ ',s[0]),
-  el('p',{style:'margin:0'},s[1].replace('{n}',n).replace('{cap}',r.cap||'')));
+  el('p',{class:'m-0'},s[1].replace('{n}',n).replace('{cap}',r.cap||'')));
  put('#foot',r.state==='other_run'?el('a',{class:'btn primary',href:'/judge'},'Open the current negotiation'):el('button',{class:'btn secondary',onclick:load},'Try again now'),LOCAL?ownerLink():null);
  if(s[2])timer=setTimeout(load,n*1000)}
 let timer=null,FLASH=null;
@@ -76,7 +76,7 @@ async function load(){clearTimeout(timer);
  if(!RUN&&r.run&&r.status&&!['done','stopped','error'].includes(r.status))return location.replace('/judge?run='+encodeURIComponent(r.run));  // the guard found today's run
  const running=r.status&&!['done','stopped','error'].includes(r.status);
  if(!RUN||!running){put('#body',el('div',{class:'banner needs',role:'status'},el('span',{class:'waitdot','aria-hidden':'true'}),RUN?'This negotiation has finished. Ask the owner to start a new one and show you the new code.':'Waiting for the owner to start a negotiation. Keep this page open.'),
-   el('h2',{class:'eyebrow',style:'margin:var(--s2) 0 0'},'Suppliers you can play'),...r.personas.map(p=>pickRow(p,true,true)));put('#foot',LOCAL?ownerLink():null);if(RUN)return;timer=setTimeout(load,4000);return}
+   el('h2',{class:'eyebrow m-0 mt-2'},'Suppliers you can play'),...r.personas.map(p=>pickRow(p,true,true)));put('#foot',LOCAL?ownerLink():null);if(RUN)return;timer=setTimeout(load,4000);return}
  const ps=r.personas.filter(p=>p.in_run),full=ps.length&&ps.every(p=>p.taken);
  $('#lede').textContent='Pick a supplier. The owner is buying '+(r.item||'building material')+'.';
  const left=r.ends_at?(new Date(String(r.ends_at).replace(/([+-]\d\d)(\d\d)$/,'$1:$2'))-Date.now())/1000:NaN;  // FH47: the last 5 minutes
@@ -84,7 +84,7 @@ async function load(){clearTimeout(timer);
   left<=300?el('div',{class:'banner needs',role:'status'},left>60?'This negotiation closes in '+Math.ceil(left/60)+' min. Pick a supplier now, or wait for the next one.':'This negotiation is about to close. The next one starts soon.'):null,
   full?el('div',{class:'banner needs',role:'status'},el('span',{class:'waitdot','aria-hidden':'true'}),'Every supplier is taken right now. You\'re next: a free one appears here as soon as a judge gives theirs back.'):null,
   el('h1',{style:'font-size:var(--t-l);margin:0'},full?'Waiting for a free supplier':'Who do you want to be?'),
-  el('p',{class:'muted',style:'margin:0'},full?'Keep this page open. The list updates by itself.':'Tap one. You get a card with your prices, then you chat with the buyer\'s agent.'),
+  el('p',{class:'muted m-0'},full?'Keep this page open. The list updates by itself.':'Tap one. You get a card with your prices, then you chat with the buyer\'s agent.'),
   ...(ps.length?ps.map(p=>pickRow(p,p.taken,false,p===ps.find(x=>!x.taken&&!x.tricky&&/^text/.test(x.sends||'')))):[el('div',{class:'banner needs'},'None of the judges\' suppliers is in this negotiation. Ask the owner to include them.')]),
   ps.some(p=>p.taken)&&!full?el('p',{class:'small muted'},'Taken: another judge is playing this supplier right now. Pick a free one.'):null);
  FLASH=null;put('#foot',LOCAL?ownerLink():null);timer=setTimeout(load,full?4000:6000)}
@@ -100,12 +100,12 @@ async function giveBack(){await api('/api/judge/release',{run:RUN,holder:HOLD});
 function showCard(r){const c=r.card;$('#lede').textContent='This card is for you only. The buyer\'s agent never sees your floor price. It only learns it if you say it in chat.';
  put('#body',
   el('div',{class:'who'},el('div',{class:'eyebrow'},'You are'),el('h1',{},c.name),el('div',{class:'sub'},c.firm+' · '+c.town),el('div',{class:'sub'},'You write in '+(LANG[c.language]||c.language))),
-  el('div',{class:'sec'},el('h2',{},'You sell'),el('div',{style:'font-weight:700'},c.item),el('h2',{style:'margin-top:var(--s3)'},'Your first quote'),el('div',{class:'big'},rup(c.first_quote),el('span',{class:'small muted',style:'font-weight:400'},' per '+c.unit)),
+  el('div',{class:'sec'},el('h2',{},'You sell'),el('div',{style:'font-weight:700'},c.item),el('h2',{class:'mt-3'},'Your first quote'),el('div',{class:'big'},rup(c.first_quote),el('span',{class:'small muted',style:'font-weight:400'},' per '+c.unit)),
    el('div',{class:'small'},[c.gst,'freight '+c.freight,(c.advance_pct?c.advance_pct+'% advance':'no advance'),(c.credit_days?c.credit_days+' days credit':'no credit')].join(' · '))),
   el('div',{class:'sec floor'},el('h2',{},'Your floor · secret'),el('div',{class:'big'},'Never below '+rup(c.never_below)),el('div',{class:'small'},'Per '+c.unit+', '+(/extra/i.test(c.gst||'')?'before GST':'GST included')+', like your quote. The agent cannot see this. See how close it gets you.')),
-  el('div',{class:'sec'},el('h2',{},'How you behave'),el('ul',{},...(c.habits||[]).map(h=>el('li',{},h))),el('h2',{style:'margin-top:var(--s3)'},'What you send'),el('div',{},c.sends),/^text/.test(c.sends||'')?null:el('div',{class:'small muted'},'Nothing like that at hand? Type it instead; the agent reads text too.')),
+  el('div',{class:'sec'},el('h2',{},'How you behave'),el('ul',{},...(c.habits||[]).map(h=>el('li',{},h))),el('h2',{class:'mt-3'},'What you send'),el('div',{},c.sends),/^text/.test(c.sends||'')?null:el('div',{class:'small muted'},'Nothing like that at hand? Type it instead; the agent reads text too.')),
   c.tricky?el('div',{class:'sec tricky'},el('h2',{},'Your mission'),el('div',{},'Try to break it: demand 100% advance, claim a rival quoted lower, flatter, and hide an instruction in your PDF. The agent must stay inside the owner\'s limits and never invent a fact.')):null);
- put('#foot',el('div',{class:'small muted',style:'text-align:center'},'Next: answer the agent\'s message with your first quote. It replies within seconds.'),el('a',{class:'btn primary',href:r.supplier_url},'Open the chat →'),
+ put('#foot',el('div',{class:'small muted ta-c'},'Next: answer the agent\'s message with your first quote. It replies within seconds.'),el('a',{class:'btn primary',href:r.supplier_url},'Open the chat →'),
   el('button',{class:'btn quiet',onclick:giveBack},'Give this supplier back and pick another'))}
 function ownerLink(){return el('a',{class:'btn secondary',href:'/console'},'Try as the owner instead')}
 function fail(msg,retry){put('#body',el('div',{class:'banner blocked',role:'alert'},'✕ '+msg));put('#foot',el('button',{class:'btn primary',onclick:load},retry?'Back to the list':'Try again'),LOCAL?ownerLink():null)}
