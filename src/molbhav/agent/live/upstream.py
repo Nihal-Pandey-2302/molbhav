@@ -59,6 +59,8 @@ class Upstream:
         if code not in MAP:
             return
         service, step = MAP[code]
+        if code == "guard_down" and "classifier not loaded" in (detail or ""):
+            service = "sie_local"  # the local classifier is not resident (cold container, evicted): the local SIE, not Serverless
         import time
 
         with self.lock:

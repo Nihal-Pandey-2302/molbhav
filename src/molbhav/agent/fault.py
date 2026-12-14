@@ -137,6 +137,9 @@ def hardened_guard(guard, on_down, skip_model: bool = False):
         try:
             check("serverless_down")
             r = guard(text, lang, **kw)
+            if str(r[0]).startswith("none ("):  # the guard caught its own outage (classifier not resident) and failed closed: that is down
+                on_down("guard_down", str(r[0])[:160])
+                return _rules_only(text, lang, kw.get("owner", False))
             _ok(on_down, "guard")
             return r
         except Exception as exc:  # noqa: BLE001
