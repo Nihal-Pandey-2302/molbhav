@@ -31,6 +31,12 @@ def _q(x: Decimal) -> Decimal:
     return x.quantize(PAISE, rounding=ROUND_HALF_UP)
 
 
+def _m(x) -> str:
+    """Money as the owner reads it in the trail: ₹ and thousands separators, paise only when there are some."""
+    d = Decimal(str(x))
+    return f"₹{d:,.0f}" if d == d.to_integral_value() else f"₹{d:,.2f}"
+
+
 def _factor(unit: str, item: Item) -> Decimal | None:
     if unit == item.unit:
         return D(1)
@@ -71,18 +77,18 @@ def landed_cost(line: QuoteLine, buyer: Buyer, item: Item, today: str | None = N
 
     rate = D(str(line.rate)) / rate_f  # type: ignore[operator]
     if line.rate_unit != item.unit:
-        trail.append(f"rate {line.rate} per {line.rate_unit} {_conv(rate_f, line.rate_unit, item.unit)} = {_q(rate)} per {item.unit}")
+        trail.append(f"rate {_m(line.rate)} per {line.rate_unit} {_conv(rate_f, line.rate_unit, item.unit)} = {_m(_q(rate))} per {item.unit}")
     else:
-        trail.append(f"rate {_q(rate)} per {item.unit}")
+        trail.append(f"rate {_m(_q(rate))} per {item.unit}")
     g = D(str(line.gst_rate if line.gst_rate is not None else item.gst_rate))
     if line.gst_included:
         base = _q(rate / (1 + g))
         gst = _q(rate) - base
-        trail.append(f"GST {g:.0%} included: base {_q(rate)} / {1 + g} = {base}; gst {gst}")
+        trail.append(f"GST {g:.0%} included: base {_m(_q(rate))} / {1 + g} = {_m(base)}; gst {_m(gst)}")
     else:
         base = _q(rate)
         gst = _q(base * g)
-        trail.append(f"GST {g:.0%} extra: gst = {base} x {g} = {gst}")
+        trail.append(f"GST {g:.0%} extra: gst = {_m(base)} x {g} = {_m(gst)}")
 
     # ---- quantity in item units (needed to spread rupee totals)
     qty_iu: Decimal | None = None
@@ -98,13 +104,13 @@ def landed_cost(line: QuoteLine, buyer: Buyer, item: Item, today: str | None = N
                 missing.append(f"unit_conversion:{basis['unit']}->{item.unit}")
                 return None
             per = _q(D(str(amount)) / f)
-            trail.append(f"{label} {amount} per {basis['unit']} {_conv(f, basis['unit'], item.unit)} = {per} per {item.unit}")
+            trail.append(f"{label} {_m(amount)} per {basis['unit']} {_conv(f, basis['unit'], item.unit)} = {_m(per)} per {item.unit}")
             return per
         if qty_iu is None or qty_iu <= 0:
             missing.append("qty")
             return None
         per = _q(D(str(amount)) / qty_iu)
-        trail.append(f"{label} {amount} / {qty_iu.normalize()} {item.unit} = {per} per {item.unit}")
+        trail.append(f"{label} {_m(amount)} / {qty_iu.normalize()} {item.unit} = {_m(per)} per {item.unit}")
         return per
 
     # ---- freight
@@ -117,7 +123,7 @@ def landed_cost(line: QuoteLine, buyer: Buyer, item: Item, today: str | None = N
                      else "buyer picks up: no supplier freight (own transport not modelled)")
     else:  # extra_fixed / extra_actual
         if line.freight_amount is None and allow_actual_freight and line.freight == "extra_actual":
-            trail.append("freight extra at actual, amount not known: EXCLUDED, so this landed "
+            trail.append("freight extra at actual, amount not known: left out, so this landed "
                          "cost is a lower bound")
             lower_bound = True
         elif line.freight_amount is None:
@@ -141,7 +147,7 @@ def landed_cost(line: QuoteLine, buyer: Buyer, item: Item, today: str | None = N
         return fail()
 
     subtotal = base + gst + freight + loading
-    trail.append(f"before terms: {base} + {gst} + {freight} + {loading} = {subtotal}")
+    trail.append(f"before terms: {_m(base)} + {_m(gst)} + {_m(freight)} + {_m(loading)} = {_m(subtotal)}")
 
     # ---- payment terms at the buyer's cost of money
     c = D(str(buyer.cost_of_money_pct_per_month)) / 100
@@ -156,18 +162,18 @@ def landed_cost(line: QuoteLine, buyer: Buyer, item: Item, today: str | None = N
         lead = (date.fromisoformat(line.delivery_date) - date.fromisoformat(today)).days
         lead = max(lead, 0)
         cost = _q(subtotal * adv * c * D(lead) / 30)
-        trail.append(f"advance {adv:.0%} paid {lead} days early: {subtotal} x {adv} x {c} x "
-                     f"{lead}/30 = {cost}")
+        trail.append(f"advance {adv:.0%} paid {lead} days early: {_m(subtotal)} x {adv} x {c} x "
+                     f"{lead}/30 = {_m(cost)}")
         terms += cost
     if credit_days:
         val = _q(subtotal * (1 - adv) * c * D(credit_days) / 30)
-        trail.append(f"credit {credit_days} days on balance: -({subtotal} x {1 - adv} x {c} x "
-                     f"{credit_days}/30) = -{val}")
+        trail.append(f"credit {credit_days} days on balance: -({_m(subtotal)} x {1 - adv} x {c} x "
+                     f"{credit_days}/30) = -{_m(val)}")
         terms -= val
     if not adv and not credit_days:
         trail.append("terms not stated: treated as payment on delivery")
     total = subtotal + terms
-    trail.append(f"landed = {subtotal} + ({terms}) = {total}")
+    trail.append(f"landed = {_m(subtotal)} + ({_m(terms)}) = {_m(total)}")
     return LandedCost(line.quote_line_id, item.sku, item.unit, float(base), float(gst),
                       float(freight), float(loading), float(terms), float(total), True, [], trail,
                       lower_bound)
