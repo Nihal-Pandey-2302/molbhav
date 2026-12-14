@@ -292,7 +292,13 @@ def _inbound_measure(a) -> int:
 def _cascade_measure(a) -> int:
     from molbhav.eval import cascade_measure
 
-    print(cascade_measure.run(a.limit))
+    print(
+        cascade_measure.run(
+            a.limit,
+            Path(a.out) if a.out else cascade_measure.OUT,
+            Path(a.reuse_today) if a.reuse_today else None,
+        )
+    )
     return 0
 
 
@@ -518,6 +524,10 @@ def register(sub) -> None:
     im.set_defaults(func=_inbound_measure)
     cm = s.add_parser("cascade-measure", help="FE3: SIE-first cascade vs today's extraction path")
     cm.add_argument("--limit", type=int)
+    cm.add_argument("--out", default="")
+    cm.add_argument(
+        "--reuse-today", default="", help="results dir whose today predictions are reused"
+    )
     cm.set_defaults(func=_cascade_measure)
     gm = s.add_parser("guard-measure", help="FE3: outgoing guard on eval's held-back set")
     gm.add_argument(
