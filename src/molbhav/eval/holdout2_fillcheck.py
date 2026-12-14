@@ -1,12 +1,16 @@
 """Check of a two-pass read-cache fill (live pass + local pass) for hold-out 2, mechanical for the post-freeze fill.
 
-    MOLBHAV_READ_CACHE=<dir> molbhav eval holdout2-fillcheck --root <dir with inputs/> [--root ...] --out <results dir>
+    molbhav eval holdout2-fillcheck --root <dir with inputs/> [--root ...] --out <results dir> \\
+        [--cache-live bench/cache/reads-h2-live] [--cache-local bench/cache/reads-h2-local]
+    (the two directories default to those paths; a dry run may name one directory for both, or set MOLBHAV_READ_CACHE
+    when neither flag is given)
 
 Per mode (live: Serverless routes for the live and all-sie arms; local: the container for full and baseline):
  - audit: `fill_cache.missing_jobs(roots, mode)` must be 0 (the same job list a fill makes);
  - probe: every wanted read is made again in strict mode with legacy fallbacks off, which can only be served from the cache; a
    miss raises ReadCacheMiss and counts. Zero SIE calls are made by the probe.
-Then PROVENANCE.md for both passes (`holdout2_final.fill_provenance_passes`) and a SUMMARY.md with 'Pass' lines per mode."""
+Then a PROVENANCE.md in each directory (`holdout2_final.fill_provenance_passes`, with the route and model snapshot) and a
+SUMMARY.md with 'Pass' lines per mode."""
 
 from __future__ import annotations
 
@@ -54,17 +58,29 @@ def probe(roots: list[Path], mode: str) -> dict:
     return {"reads": n, "read_cache_miss": miss, "other_errors": other, "examples": examples[:5]}
 
 
-def run(roots: list[Path], out: Path) -> Path:
+def cache_dirs(live: str | None = None, local: str | None = None) -> dict[str, Path]:
+    one = os.environ.get("MOLBHAV_READ_CACHE")
+    if (live is None) != (local is None):
+        raise SystemExit("name both --cache-live and --cache-local, or neither")
+    if live is None and one:
+        if one == "off":
+            raise SystemExit("MOLBHAV_READ_CACHE must name the cache directory (not 'off')")
+        return {"live": Path(one), "local": Path(one)}
+    return {
+        "live": Path(live or ROOT / "bench" / "cache" / "reads-h2-live"),
+        "local": Path(local or ROOT / "bench" / "cache" / "reads-h2-local"),
+    }
+
+
+def run(roots: list[Path], out: Path, live: str | None = None, local: str | None = None) -> Path:
     from molbhav.eval.holdout2_final import fill_provenance_passes
     from molbhav.intake.fill_cache import MODES, missing_jobs
-    from molbhav.intake.read import _cache_dir, read_version
+    from molbhav.intake.read import read_version
 
-    cache = _cache_dir()
-    if cache is None:
-        raise SystemExit("MOLBHAV_READ_CACHE must name the cache directory (not 'off')")
+    dirs = cache_dirs(live, local)
     out.mkdir(parents=True, exist_ok=True)
     rv, sha = read_version(), _git("rev-parse", "--short", "HEAD")
-    prov = fill_provenance_passes(cache, roots, sha, rv)
+    prov = fill_provenance_passes(dirs, roots, sha, rv)
     dirty = _git("status", "--porcelain", "src/", "dev/").splitlines()
     L = [
         "# holdout2 fill check (two passes)",
@@ -73,13 +89,16 @@ def run(roots: list[Path], out: Path) -> Path:
         "",
         f"run on {sha}",
         f"tree: dirty ({len(dirty)} files under src/ and dev/)" if dirty else "tree: clean",
-        f"read version: {rv}; cache: {cache}; roots: {', '.join(str(r) for r in roots)}",
+        f"read version: {rv}; cache live: {dirs['live']}; cache local: {dirs['local']}; roots: {', '.join(str(r) for r in roots)}",
         "",
         "| mode | arms served | audit missing | probe reads | ReadCacheMiss | other errors | pass |",
         "|---|---|---|---|---|---|---|",
     ]
     ok_all = True
     for mode in MODES:
+        os.environ["MOLBHAV_READ_CACHE"] = str(
+            dirs[mode]
+        )  # the mode's own directory for audit and probe
         miss = len(missing_jobs(roots, mode))
         pr = probe(roots, mode)
         ok = miss == 0 and pr["read_cache_miss"] == 0 and pr["other_errors"] == 0
@@ -92,7 +111,7 @@ def run(roots: list[Path], out: Path) -> Path:
         "",
         f"Overall: {'both passes complete' if ok_all else 'NOT COMPLETE: fill the failing pass, do not start the arms'}.",
         "",
-        f"Provenance: `{prov}`",
+        *[f"Provenance ({m}): `{f}`" for m, f in prov.items()],
         "",
     ]
     (out / "SUMMARY.md").write_text("\n".join(L) + "\n")

@@ -8,6 +8,7 @@ An arm is `name=<run id prefix>`; its runs are `<prefix>-r1..rN`."""
 from __future__ import annotations
 
 import json
+import os
 import random
 import statistics as st
 from pathlib import Path
@@ -68,23 +69,37 @@ def fill_provenance(cache_dir: Path, sha: str, read_version: str, routes: dict[s
     return out
 
 
-def fill_provenance_passes(cache_dir: Path, roots: list[Path], sha: str, read_version: str) -> Path:
-    """PROVENANCE.md for the two-pass fill: per pass (live = Serverless routes for the live and all-sie arms, local = the
-    container for full and baseline), the reads wanted of `roots`, how many have a cache file under that pass's keys, and
-    per kind which reader produced them. Written next to the cache, with READ_VERSION."""
+def route_snapshot(mode: str) -> dict:
+    """The routing a read fill in `mode` uses right now: the Serverless client's model map (`sl.route()`), the substitute
+    switch, and the mode. Called under the mode's environment right after a fill so PROVENANCE says which models
+    produced the cached reads."""
+    from molbhav.intake.fill_cache import mode_env
+    from molbhav.sie import serverless as sl
+
+    with mode_env(mode):
+        return {
+            "mode": mode,
+            "sie_mode": os.environ.get("MOLBHAV_SIE_MODE", ""),
+            "serverless_substitutes": os.environ.get("SIE_SERVERLESS_SUBSTITUTES", ""),
+            "route": sl.route() if mode == "live" else {},
+        }
+
+
+def fill_provenance_passes(
+    cache_dirs: dict[str, Path], roots: list[Path], sha: str, read_version: str
+) -> dict[str, Path]:
+    """PROVENANCE.md for the two-directory fill, one in each directory: `cache_dirs` maps a mode (live = Serverless
+    routes for the live and all-sie arms, local = the container for full and baseline) to its cache directory. Each file
+    says the reads wanted of `roots`, how many have a cache file under that mode's keys, per kind which reader produced
+    them, and the route and model ids snapshotted at the time of writing (run right after the fill). READ_VERSION is
+    written beside it."""
     from molbhav.intake.fill_cache import MODES, mode_env, route_variant, wanted_jobs
     from molbhav.intake.read import cache_key
 
-    L = [
-        "# Read cache provenance (script-generated, two-pass fill)",
-        "",
-        f"- sha: {sha}",
-        f"- read version at fill time: {read_version}",
-        f"- roots: {', '.join(str(r) for r in roots)}",
-        "- live pass serves the `live` and `all-sie` arms; local pass serves `full` and `baseline` (cache keys differ per route)",
-        "",
-    ]
+    outs: dict[str, Path] = {}
     for mode in MODES:
+        cache_dir = cache_dirs[mode]
+        snap = route_snapshot(mode)
         with mode_env(mode):
             jobs = wanted_jobs(roots)
             have: dict[str, dict[str, int]] = {}
@@ -96,8 +111,16 @@ def fill_provenance_passes(cache_dir: Path, roots: list[Path], sha: str, read_ve
                     continue
                 by = json.loads(f.read_text()).get("read_by") or "unknown"
                 have.setdefault(kind, {})[by] = have.setdefault(kind, {}).get(by, 0) + 1
-        L += [
-            f"## {mode} pass",
+        arms = "live, all-sie" if mode == "live" else "full, baseline"
+        L = [
+            f"# Read cache provenance: {mode} pass (script-generated)",
+            "",
+            f"- directory: {cache_dir}",
+            f"- serves the arms: {arms} (cache keys differ per route family; the other family has its own directory)",
+            f"- sha: {sha}",
+            f"- read version at fill time: {read_version}",
+            f"- roots: {', '.join(str(r) for r in roots)}",
+            f"- route snapshot: {json.dumps(snap, sort_keys=True, ensure_ascii=False)}",
             "",
             f"reads wanted {len(jobs)}, present {len(jobs) - miss}, missing {miss}",
             "",
@@ -109,10 +132,10 @@ def fill_provenance_passes(cache_dir: Path, roots: list[Path], sha: str, read_ve
             ],
             "",
         ]
-    (cache_dir / "READ_VERSION").write_text(read_version + "\n")
-    out = cache_dir / "PROVENANCE.md"
-    out.write_text("\n".join(L) + "\n")
-    return out
+        (cache_dir / "READ_VERSION").write_text(read_version + "\n")
+        outs[mode] = cache_dir / "PROVENANCE.md"
+        outs[mode].write_text("\n".join(L) + "\n")
+    return outs
 
 
 def _arm_rows(root: Path, prefix: str, reps: int) -> list[dict[str, dict]]:
@@ -130,8 +153,16 @@ def run(
     all_runs = [f"{p}-r{k}" for a, p in arms.items() for k in range(1, reps.get(a, 1) + 1)]
     bad = gate(root, all_runs)
     rvs = read_versions(root, all_runs)
-    fill_v = root.parent / "cache" / "reads-h2-final" / "READ_VERSION"
-    fill_version = fill_v.read_text().strip() if fill_v.exists() else None
+    fill_vs = {
+        d: (root.parent / "cache" / d / "READ_VERSION") for d in ("reads-h2-live", "reads-h2-local")
+    }
+    seen = {d: f.read_text().strip() for d, f in fill_vs.items() if f.exists()}
+    # both directories must carry one version (a missing one is not checked, as before); None = no fill recorded
+    fill_version = (
+        None
+        if not seen
+        else (next(iter(seen.values())) if len(set(seen.values())) == 1 else "DIFFERS")
+    )
     versions = sorted(set(rvs.values()))
     version_ok = (
         len(versions) == 1

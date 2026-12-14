@@ -1,0 +1,38 @@
+from pathlib import Path
+
+from molbhav.eval import h2
+
+
+def test_arm_cache_dirs(monkeypatch):
+    for k in ("MOLBHAV_READ_CACHE", "MOLBHAV_READ_CACHE_LIVE", "MOLBHAV_READ_CACHE_LOCAL"):
+        monkeypatch.delenv(k, raising=False)
+    live = {h2.read_cache_for(c) for c in ("live", "all-sie")}
+    local = {h2.read_cache_for(c) for c in ("full", "baseline")}
+    assert live == {str(h2.ROOT / "bench/cache/reads-h2-live")}
+    assert local == {str(h2.ROOT / "bench/cache/reads-h2-local")}
+
+
+def test_plain_read_cache_ignored_for_holdout2(monkeypatch):
+    monkeypatch.setenv("MOLBHAV_READ_CACHE", "/tmp/one")
+    assert h2.read_cache_for("full") != "/tmp/one"
+    assert h2.read_cache_for("full", split="holdout") == "/tmp/one"
+    monkeypatch.setenv("MOLBHAV_READ_CACHE_LOCAL", "/tmp/loc")
+    assert h2.read_cache_for("baseline") == "/tmp/loc"
+
+
+def test_provenance_in_both_dirs(tmp_path, monkeypatch):
+    from molbhav.eval import holdout2_final as hf
+
+    monkeypatch.setenv("SIE_SERVERLESS_SUBSTITUTES", "")
+    root = tmp_path / "w"
+    (root / "inputs").mkdir(parents=True)
+    d = {"live": tmp_path / "l", "local": tmp_path / "c"}
+    for p in d.values():
+        p.mkdir()
+    outs = hf.fill_provenance_passes(d, [root], "abc1234", "rv-test")
+    assert set(outs) == {"live", "local"}
+    live = outs["live"].read_text()
+    assert "live, all-sie" in live and "route snapshot" in live and '"route": {' in live
+    assert "full, baseline" in outs["local"].read_text()
+    assert (d["live"] / "READ_VERSION").read_text().strip() == "rv-test"
+    assert (d["local"] / "READ_VERSION").exists()

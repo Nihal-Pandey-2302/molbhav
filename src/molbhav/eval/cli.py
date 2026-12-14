@@ -409,7 +409,9 @@ def _guard_probe(a) -> int:
 def _fillcheck(a) -> int:
     from molbhav.eval import holdout2_fillcheck
 
-    print(holdout2_fillcheck.run([Path(r) for r in a.root], Path(a.out)))
+    print(
+        holdout2_fillcheck.run([Path(r) for r in a.root], Path(a.out), a.cache_live, a.cache_local)
+    )
     return 0
 
 
@@ -619,6 +621,8 @@ def register(sub) -> None:
     )
     fc.add_argument("--root", action="append", required=True)
     fc.add_argument("--out", required=True)
+    fc.add_argument("--cache-live", default=None, help="default bench/cache/reads-h2-live")
+    fc.add_argument("--cache-local", default=None, help="default bench/cache/reads-h2-local")
     fc.set_defaults(func=_fillcheck)
     fh = s.add_parser(
         "fa36-heldback", help="25 held-back supplier replies through agent's FA36 runner"

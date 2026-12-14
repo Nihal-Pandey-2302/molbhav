@@ -20,6 +20,25 @@ from molbhav.eval import g3, run
 
 ROOT = Path(__file__).resolve().parents[3]
 HO2 = ROOT / "bench" / "holdout2"
+LIVE_ARMS = ("live", "all-sie")  # read through Serverless: keys of the live route family
+
+
+def read_cache_for(config: str, split: str = "holdout2") -> str:
+    """The read-cache directory an arm uses. holdout2 has two (the route families key reads differently): reads-h2-live
+    for the live and all-sie arms, reads-h2-local for full and baseline; MOLBHAV_READ_CACHE_LIVE / _LOCAL override
+    the default paths. A plain MOLBHAV_READ_CACHE is ignored for holdout2 (it could point half the arms at the wrong
+    family). Hold-out 1 keeps MOLBHAV_READ_CACHE or bench/cache/reads."""
+    if split != "holdout2":
+        return os.environ.get("MOLBHAV_READ_CACHE") or str(ROOT / "bench" / "cache" / "reads")
+    if config in LIVE_ARMS:
+        return os.environ.get("MOLBHAV_READ_CACHE_LIVE") or str(
+            ROOT / "bench" / "cache" / "reads-h2-live"
+        )
+    return os.environ.get("MOLBHAV_READ_CACHE_LOCAL") or str(
+        ROOT / "bench" / "cache" / "reads-h2-local"
+    )
+
+
 EXTRA = {  # per config: extra `molbhav run` flags; the simulator is claude -p (Haiku-class), as in g3
     "full": g3.EXTRA,
     "baseline": g3.EXTRA,
@@ -113,8 +132,9 @@ def go(
     env = {
         **os.environ,
         "PYTHONPATH": str(wt / "src"),
-        "MOLBHAV_READ_CACHE": os.environ.get("MOLBHAV_READ_CACHE")
-        or str(ROOT / "bench" / "cache" / "reads"),
+        "MOLBHAV_READ_CACHE": read_cache_for(
+            configs[0] if configs else "full", split
+        ),  # replaced per arm below
         "MOLBHAV_SPEND_LEDGER": str(ROOT / "bench" / "spend.jsonl"),
     }
     if split == "holdout2":
@@ -177,7 +197,9 @@ def go(
                 "--extra",
                 (EXTRA[c] + " " + extra).strip(),
             ]
-            r = runner(cmd, cwd=wt, env=env, check=False)
+            cache = read_cache_for(c, split)
+            (run.RESULTS / rid / "READ_CACHE").write_text(cache + "\n")
+            r = runner(cmd, cwd=wt, env={**env, "MOLBHAV_READ_CACHE": cache}, check=False)
             out["runs"][rid] = {
                 "exit": r.returncode,
                 "summary": str(run.RESULTS / rid / "SUMMARY.md"),

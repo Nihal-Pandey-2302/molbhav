@@ -16,11 +16,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 DIR = ROOT / "bench" / "heldback" / "junk-15"
+
+
 def load() -> dict:
     f = DIR / "cases.json"
     if not f.exists():
         raise SystemExit(f"held-back set missing: {f} (eval-only data, not in src)")
-    return {k: (v["file"], v["class"], v["want"], set(v["ok"])) for k, v in json.loads(f.read_text()).items()}
+    return {
+        k: (v["file"], v["class"], v["want"], set(v["ok"]))
+        for k, v in json.loads(f.read_text()).items()
+    }
 
 
 def _git(*a):
