@@ -267,3 +267,18 @@ def test_a_freight_fragment_with_two_figures_or_a_rate_cue_is_not_attached(tmp_p
     tid = _feed(s, "m1", "55000 per tonne, GST alag, freight included", [_line("m1", 55000.0)])
     _feed(s, "m2", "freight 1500 alag, aur loading 200 alag", [])
     assert s.state.threads[tid].quote.freight == "included"
+
+
+def test_a_same_rate_repeat_neither_voids_nor_blocks_the_order_and_approval_sends_one_accept(tmp_path):
+    """ship's rehearsal 19:16: po1 raised at the accepted rate, the supplier repeats that rate as a new line, the owner approves po1."""
+    s = _session(tmp_path)
+    po = _order(s)
+    rate = s._po_figures(po)[0]
+    assert abs(rate - 49900.0) < 0.01
+    _feed(s, "m3", "49900 per tonne", [_line("m3", 49900.0)])  # the same rate again, as a new quote line
+    assert s.po_open and s.po_open["po"].po_id == po.po_id and po.status == "awaiting_approval"
+    assert s._po_problems(po) == [], s._po_problems(po)
+    s.store.db.execute("insert into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)", (s.run_id, po.po_id, "po", "approve", "t"))
+    s._poll_approval()
+    sent = [b for b in _accepts(s) if b.get("status") == "sent"]
+    assert len(sent) == 1 and sent[0]["po_id"] == po.po_id and abs(sent[0]["rate"] - 49900.0) < 0.01

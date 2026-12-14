@@ -807,11 +807,11 @@ class LiveSession:
         ln = (po.lines or [{}])[0]
         th = next((t for t in self.state.threads.values() if t.supplier_id == po.supplier_id), None)
         q = th.quote if th is not None else None
-        live = [getattr(q, k, None) for k in ("quote_line_id", "rate", "qty", "credit_days", "advance_pct", "delivery_date",
+        live = [getattr(q, k, None) for k in ("rate", "qty", "credit_days", "advance_pct", "delivery_date",
                                               "freight", "freight_amount", "loading_amount", "gst_included")] if q else None
         key = json.dumps([po.supplier_id, ln.get("sku"), ln.get("qty"), ln.get("unit"), ln.get("supplier_rate", ln.get("rate")),
                           ln.get("landed_per_unit"), po.advance_pct, po.credit_days, po.delivery_date,
-                          (ln.get("quote") or {}).get("quote_line_id"), live,
+                          live,
                           getattr(getattr(self.state, "requirement", None), "qty", None)], sort_keys=True, default=str)
         return hashlib.sha1(key.encode()).hexdigest()[:12]
 
@@ -827,7 +827,9 @@ class LiveSession:
         if rate is None or th.quote.rate is None or abs(rate - float(th.quote.rate)) > 0.011:
             problems.append(f"order rate {rate} is not the supplier's current rate {th.quote.rate}")
         cited = (ln.get("quote") or {}).get("quote_line_id")
-        if cited and cited != th.quote.quote_line_id:
+        cq_rate = (ln.get("quote") or {}).get("rate")
+        if cited and cited != th.quote.quote_line_id and (
+                cq_rate is None or abs(float(cq_rate) - float(th.quote.rate or -1)) > 0.011):  # a same-rate repeat is the same figure
             problems.append(f"order cites {cited}, the current quote is {th.quote.quote_line_id}")
         if th.landed is not None and th.landed.complete and landed is not None and abs(landed - th.landed.total) > 0.011:
             problems.append(f"order landed {landed} is not the current landed {round(th.landed.total, 2)}")
