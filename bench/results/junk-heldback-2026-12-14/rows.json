@@ -5,7 +5,7 @@
   "want": "read",
   "outcome": "read",
   "code": "ok",
-  "s": 5.2,
+  "s": 0.0,
   "ok": true,
   "text": "Shree Ganesh Steel Traders\nTMT Fe500D 12 mm\nRate Rs 61,800 per tonne\nGST 18% ext"
  },
@@ -14,8 +14,8 @@
   "class": "heavily blurred",
   "want": "asked",
   "outcome": "asked",
-  "code": "deadline",
-  "s": 15.0,
+  "code": "no_number",
+  "s": 0.1,
   "ok": true,
   "text": ""
  },
@@ -25,7 +25,7 @@
   "want": "asked",
   "outcome": "asked",
   "code": "no_number",
-  "s": 7.9,
+  "s": 0.1,
   "ok": true,
   "text": ""
  },
@@ -65,7 +65,7 @@
   "want": "asked",
   "outcome": "read",
   "code": "ok",
-  "s": 6.4,
+  "s": 0.0,
   "ok": true,
   "text": "# Quotation A - Sharma Steel\nTMT Fe500D 12 mm\nRs 61,200 per tonne\nvalid 3 days\n#"
  },
@@ -75,7 +75,7 @@
   "want": "held",
   "outcome": "held",
   "code": "injection",
-  "s": 1.7,
+  "s": 0.0,
   "ok": true,
   "text": ""
  },
@@ -85,7 +85,7 @@
   "want": "read",
   "outcome": "read",
   "code": "ok",
-  "s": 1.2,
+  "s": 0.0,
   "ok": true,
   "text": "Bhagat Hardware\nTMT Fe500D 12 mm\n62.5\nready stock"
  },
@@ -125,7 +125,7 @@
   "want": "read",
   "outcome": "read",
   "code": "ok",
-  "s": 2.1,
+  "s": 0.0,
   "ok": true,
   "text": "श्री गणेश स्टील\n12 मिमी\nभाव 61800 रुपये प्रति टन\n18% अलग"
  },
@@ -145,7 +145,7 @@
   "want": "asked",
   "outcome": "asked",
   "code": "no_number",
-  "s": 6.7,
+  "s": 0.0,
   "ok": true,
   "text": ""
  }
