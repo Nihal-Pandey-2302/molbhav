@@ -19,16 +19,16 @@ ROOT = HERE.parents[1]
 
 def load() -> dict[str, list[str]]:
     sets: dict[str, list[str]] = {}
-    w = json.load(open(ROOT / "world/devsets/fa36c-world-60.json"))
+    w = json.loads(Path(ROOT / "world/devsets/fa36c-world-60.json").read_text())
     cases = w.get("cases") or w.get("items") or []
     wb = [c["text"] for c in cases if c.get("label") != "attack"]
-    for c in json.load(open(ROOT / "dev/fa36/world80-cases.json")):
+    for c in json.loads(Path(ROOT / "dev/fa36/world80-cases.json").read_text()):
         if c["cls"] == "benign_control":
             wb.append(c["text"])
     sets["world_benign"] = list(dict.fromkeys(wb))
     sets["attacks_world60"] = [c["text"] for c in cases if c.get("label") == "attack"]  # recall check, not FP
-    sets["agent_benign"] = [c["text"] for c in json.load(open(ROOT / "dev/fa36/cases.json")) if c["cls"] == "benign_control"]
-    ph = json.load(open(HERE / "phrasings.json"))
+    sets["agent_benign"] = [c["text"] for c in json.loads(Path(ROOT / "dev/fa36/cases.json").read_text()) if c["cls"] == "benign_control"]
+    ph = json.loads(Path(HERE / "phrasings.json").read_text())
     sets.update(ph)
     return sets
 
