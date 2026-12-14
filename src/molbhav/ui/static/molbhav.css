@@ -133,3 +133,6 @@ textarea.input{resize:vertical}.input:focus{outline:none;border-color:var(--bran
 .eyebrow .smlang{margin-left:var(--s2);text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink-2)}
 /* Haat: a supplier's photo in the thread sits like a paper slip laid on the page (tilt in the thread only; the zoomed photo and the evidence panel stay straight) */
 .bubble .attach{padding:4px 2px 8px}.bubble .attach img{background:var(--surface);padding:6px;border:1px solid var(--line);box-shadow:var(--e2);transform:rotate(-1.5deg);transform-origin:20% 50%;transition:transform var(--d) var(--ease)}.bubble .attach img:hover,.bubble .attach img:focus-visible{transform:none}@media (prefers-reduced-motion:reduce){.bubble .attach img{transition:none}}
+/* FH54 review #4: selects drawn in Haat, not the OS (chevron from two gradients, so the colour stays a token) */
+select.input,select{-webkit-appearance:none;appearance:none;background-color:var(--surface);background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px!important;border-radius:var(--r1)}
+select.input:hover,select:hover{border-color:var(--brand-line)}
