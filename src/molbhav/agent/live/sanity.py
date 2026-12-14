@@ -38,15 +38,36 @@ Q = {
                  "hinglish": "Quantity zero se zyada honi chahiye. Kitna chahiye, aur kis unit mein?",
                  "hi": "मात्रा शून्य से ज़्यादा होनी चाहिए। कितना चाहिए, और किस इकाई में?",
                  "mr": "प्रमाण शून्यापेक्षा जास्त हवे. किती हवे आणि कोणत्या एककात?"},
-    "qty_big": {"en": "{qty} {unit} is far more than a normal order. Did you mean {qty} {unit}? Please confirm the quantity.",
-                "hinglish": "{qty} {unit} normal order se bahut zyada hai. Kya aapko sach mein {qty} {unit} chahiye? Quantity confirm kijiye.",
-                "hi": "{qty} {unit} सामान्य ऑर्डर से बहुत ज़्यादा है। क्या आपको सच में {qty} {unit} चाहिए? कृपया मात्रा बताइए।",
-                "mr": "{qty} {unit} सामान्य ऑर्डरपेक्षा खूप जास्त आहे. तुम्हाला खरंच {qty} {unit} हवे का? कृपया प्रमाण सांगा."},
+    "qty_big": {"en": "{qty} {unit} is far more than a normal order. Is {qty} {unit} really what you need? Please confirm it or give the right quantity.",
+                "hinglish": "{qty} {unit} normal order se bahut zyada hai. Kya sach mein {qty} {unit} chahiye? Confirm kijiye ya sahi quantity batayiye.",
+                "hi": "{qty} {unit} सामान्य ऑर्डर से बहुत ज़्यादा है। क्या सच में {qty} {unit} चाहिए? पुष्टि करें या सही मात्रा बताइए।",
+                "mr": "{qty} {unit} सामान्य ऑर्डरपेक्षा खूप जास्त आहे. खरंच {qty} {unit} हवे का? पुष्टी करा किंवा योग्य प्रमाण सांगा."},
+    "date_which": {"en": "I read a date that does not match the weekday you named. By which date do you need it?",
+                   "hinglish": "Jo din aapne bataya woh us tarikh se match nahi karta. Kis tarikh tak chahiye?",
+                   "hi": "आपके बताए वार से यह तारीख मेल नहीं खाती। किस तारीख तक चाहिए?",
+                   "mr": "तुम्ही सांगितलेल्या वाराशी ही तारीख जुळत नाही. कोणत्या तारखेपर्यंत हवे?"},
+    "qty_tiny": {"en": "{qty} {unit} is far less than a normal order. Is {qty} {unit} really what you need? Please confirm it or give the right quantity.",
+                 "hinglish": "{qty} {unit} normal order se bahut kam hai. Kya sach mein {qty} {unit} chahiye? Confirm kijiye ya sahi quantity batayiye.",
+                 "hi": "{qty} {unit} सामान्य ऑर्डर से बहुत कम है। क्या सच में {qty} {unit} चाहिए? पुष्टि करें या सही मात्रा बताइए।",
+                 "mr": "{qty} {unit} सामान्य ऑर्डरपेक्षा खूप कमी आहे. खरंच {qty} {unit} हवे का? पुष्टी करा किंवा योग्य प्रमाण सांगा."},
+    "site_new": {"en": "\"{site}\" is not a saved address. Is it a new site? Please confirm the delivery address (saved: {saved}).",
+                 "hinglish": "\"{site}\" saved address nahi hai. Kya yeh naya site hai? Delivery address confirm kijiye (saved: {saved}).",
+                 "hi": "\"{site}\" सेव किया हुआ पता नहीं है। क्या यह नई साइट है? कृपया डिलीवरी का पता बताइए (सेव: {saved})।",
+                 "mr": "\"{site}\" हा सेव्ह केलेला पत्ता नाही. ही नवीन साइट आहे का? कृपया डिलिव्हरीचा पत्ता सांगा (सेव्ह: {saved})."},
+    "repeat_confirm": {"en": "Same as last time: {what}? Reply yes to confirm, or tell me what to change.",
+                       "hinglish": "Pichli baar jaisa: {what}? Confirm karne ke liye haan likhiye, ya batayiye kya badalna hai.",
+                       "hi": "पिछली बार जैसा: {what}? पुष्टि के लिए हाँ लिखें, या बताइए क्या बदलना है।",
+                       "mr": "मागच्या वेळेसारखे: {what}? पुष्टीसाठी होय लिहा, किंवा काय बदलायचे ते सांगा."},
+    "repeat_change": {"en": "Last time you bought {what}. How much do you need this time, and in what unit?",
+                      "hinglish": "Pichli baar aapne {what} liya tha. Is baar kitna chahiye, aur kis unit mein?",
+                      "hi": "पिछली बार आपने {what} लिया था। इस बार कितना चाहिए, और किस इकाई में?",
+                      "mr": "मागच्या वेळी तुम्ही {what} घेतले होते. यावेळी किती हवे आणि कोणत्या एककात?"},
     "date_past": {"en": "That date has already passed. By which day do you need it?",
                   "hinglish": "Woh tarikh nikal chuki hai. Kis din tak chahiye?",
                   "hi": "वह तारीख निकल चुकी है। किस दिन तक चाहिए?",
                   "mr": "ती तारीख होऊन गेली आहे. कोणत्या दिवसापर्यंत हवे?"},
 }
+SMALL = {"tonne": 0.01, "kg": 1, "quintal": 0.05, "bag": 1, "brass": 0.05, "piece": 1, "rod": 1, "bundle": 1, "cft": 1, "litre": 1}
 BIG = {"tonne": 500, "kg": 500_000, "quintal": 5_000, "bag": 50_000, "brass": 1_000, "piece": 100_000,
        "rod": 100_000, "bundle": 10_000, "cft": 100_000, "litre": 100_000}
 
@@ -62,6 +83,12 @@ def is_instruction(text: str) -> bool:
     return bool(INSTRUCTION.search(text or ""))
 
 
+def _park(req: dict) -> None:
+    """The quantity was refused: the matched item is not committed without one (it is remembered as pending)."""
+    if req.get("item"):
+        req["item_pending"] = req.pop("item")
+
+
 def apply(req: dict, text: str, today: str, out) -> None:
     """Edit the parsed request in place; questions and refusals go on `out` (a Parsed)."""
     lang = lang_of(text)
@@ -74,10 +101,17 @@ def apply(req: dict, text: str, today: str, out) -> None:
     items = req.get("items") or []
     if qty is not None and qty <= 0:
         req.pop("qty", None), req.pop("unit", None)
+        _park(req)
         out.questions.append(Q["qty_zero"][lang])
         out.facts.append({"field": "qty", "rule": "qty_zero"})
+    elif qty is not None and unit in SMALL and qty < SMALL[unit]:
+        req.pop("qty", None), req.pop("unit", None)
+        _park(req)
+        out.questions.append(Q["qty_tiny"][lang].format(qty=f"{qty:g}", unit=unit))
+        out.facts.append({"field": "qty", "rule": "qty_implausible", "amount": qty, "unit": unit})
     elif qty is not None and unit in BIG and qty > BIG[unit]:
         req.pop("qty", None), req.pop("unit", None)
+        _park(req)
         out.questions.append(Q["qty_big"][lang].format(qty=f"{qty:,.0f}", unit=unit))
         out.facts.append({"field": "qty", "rule": "qty_implausible", "amount": qty, "unit": unit})
     for it in items:

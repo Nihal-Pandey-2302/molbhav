@@ -61,16 +61,70 @@ def _numbers(text: str) -> list[float]:
 
 
 DATE_WORDS = re.compile(
-    r"tomorrow|kal\b|udya|उद्या|कल|parso|परसों|day after|monday|tuesday|wednesday|thursday|friday|saturday|sunday|"
-    r"somvar|mangalvar|budhvar|guruvar|shukravar|shanivar|ravivar|सोमवार|मंगळवार|मंगलवार|बुधवार|गुरुवार|गुरूवार|"
-    r"शुक्रवार|शनिवार|रविवार|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|"
-    r"जनवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|ऑक्टोबर|अक्टूबर|नवंबर|नोव्हेंबर|डिसेंबर|दिसंबर|डिसेंबर|"
-    r"within|ke andar|दिवसात|दिनों|din mein|days", re.IGNORECASE)
+    r"tomorrow|today|tonight|yesterday|\bkal\b|\baaj\b|\bajj\b|udya|उद्या|कल|आज|आजच|काल|parso|परसों|परवा|day after|"
+    r"monday|tuesday|wednesday|thursday|friday|saturday|sunday|\bmon\b|\btue\b|\bwed\b|\bthu\b|\bfri\b|\bsat\b|\bsun\b|"
+    r"somvar|somwar|mangalvar|mangalwar|budhvar|budhwar|guruvar|guruwar|brihaspat|shukravar|shukrawar|shanivar|shaniwar|"
+    r"ravivar|raviwar|itwar|sunday|सोमवार|मंगळवार|मंगलवार|बुधवार|गुरुवार|गुरूवार|शुक्रवार|शनिवार|रविवार|"
+    r"jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|"
+    r"जनवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|ऑक्टोबर|अक्टूबर|नवंबर|नोव्हेंबर|डिसेंबर|दिसंबर|दिसम्बर|जानेवारी|फेब्रुवारी|"
+    r"within|ke andar|दिवसात|दिनों|din mein|days|\bdin\b|दिन|"
+    r"next\s+(?:week|month)|agle\s+(?:hafte|mahine|saptah)|agla\s+hafta|\bweeks?\b|hafte|hafta|हफ्ते|हफ़्ते|सप्ताह|आठवड|"
+    r"महीने|महिन्य|mahine|end\s+of\s+(?:the\s+)?month|month\s+end|\d+\s*(?:st|nd|rd|th)\b", re.IGNORECASE)
+NUMERIC_DATE = re.compile(r"(?<!\d)(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?!\d)|(?<!\d)(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})(?!\d)")
+WEEKDAYS = {0: r"monday|\bmon\b|somvar|somwar|सोमवार", 1: r"tuesday|\btue\b|mangalvar|mangalwar|मंगळवार|मंगलवार",
+            2: r"wednesday|\bwed\b|budhvar|budhwar|बुधवार", 3: r"thursday|\bthu\b|guruvar|guruwar|brihaspat|गुरुवार|गुरूवार",
+            4: r"friday|\bfri\b|shukravar|shukrawar|शुक्रवार", 5: r"saturday|\bsat\b|shanivar|shaniwar|शनिवार",
+            6: r"sunday|\bsun\b|ravivar|raviwar|itwar|रविवार"}
+
+
+_YES = re.compile(r"^\s*(?:yes|y|yeah|yep|ok|okay|sure|confirm(?:ed)?|haan|han|ha|hanji|ji\s*haan|theek|thik|sahi|हाँ|हां|हा|ठीक|होय|हो|बरोबर|बरोबर आहे)\b", re.IGNORECASE)
+_CHANGE = re.compile(r"more|less|bit|slightly|zyada|jyada|thoda|kam\b|adhik|ज्यादा|ज़्यादा|थोड़ा|थोडा|कम|जास्त|कमी|but|lekin|magar|पर\b", re.IGNORECASE)
+
+
+def _confirmed(text: str) -> bool:
+    """The owner answered the 'same as last time: X?' question with a yes (their last "Owner:" line)."""
+    last = text.rsplit("\nOwner:", 1)
+    return len(last) == 2 and bool(_YES.match(last[1].strip()))
 
 
 def _date_grounded(text: str) -> bool:
     """A date is the owner's only if they said a day, date, weekday or "tomorrow"; "jaldi se jaldi" is not one."""
-    return bool(DATE_WORDS.search(text) or re.search(r"tarikh|tareekh|तारीख|तारखे|\d\s*/\s*\d", text))
+    t = text.translate(str.maketrans("०१२३४५६७८९", "0123456789"))
+    return bool(DATE_WORDS.search(t) or NUMERIC_DATE.search(t) or re.search(r"tarikh|tareekh|तारीख|तारखे|\d\s*/\s*\d", t))
+
+
+def _own_date(text: str) -> str | None:
+    """A complete date the owner wrote in digits (2026-12-20, 20-12-2026, 20/12/26): the owner's own words beat the model's."""
+    from datetime import date
+
+    t = text.translate(str.maketrans("०१२३४५६७८९", "0123456789"))
+    m = NUMERIC_DATE.search(t)
+    if not m:
+        return None
+    try:
+        if m.group(1):
+            return date(int(m.group(1)), int(m.group(2)), int(m.group(3))).isoformat()
+        y = int(m.group(6))
+        return date(y + 2000 if y < 100 else y, int(m.group(5)), int(m.group(4))).isoformat()
+    except ValueError:
+        return None
+
+
+def _weekday_mismatch(text: str, iso: str) -> bool:
+    """The owner named exactly one weekday and no calendar date, and the model's date falls on another weekday."""
+    from datetime import date
+
+    t = text.translate(str.maketrans("०१२३४५६७८९", "0123456789"))
+    if NUMERIC_DATE.search(t) or re.search(r"\d\s*(?:st|nd|rd|th|tarikh|तारीख|तारखे|ला\b|को\b)|\d+\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|"
+                                         r"जनवरी|फरवरी|मार्च|अप्रैल|मई|जून|जुलाई|अगस्त|सितंबर|अक्टूबर|नवंबर|डिसेंबर|दिसंबर|जानेवारी)", t, re.IGNORECASE):
+        return False
+    named = [d for d, pat in WEEKDAYS.items() if re.search(pat, text, re.IGNORECASE)]
+    if len(named) != 1:
+        return False
+    try:
+        return date.fromisoformat(iso).weekday() != named[0]
+    except ValueError:
+        return False
 
 
 def parse_request(text: str, today: str, backend, matcher, catalogue: dict,
@@ -140,13 +194,24 @@ def parse_request(text: str, today: str, backend, matcher, catalogue: dict,
         last = _last_purchases(owner_db)
         if last:
             rows = [{"sku": r["sku"], "qty": r["qty"], "unit": r["unit"]} for r in last if r.get("sku") in catalogue]
-            if len(rows) == 1:
-                req["item"], req["qty"], req["unit"] = {"sku": rows[0]["sku"]}, rows[0]["qty"], rows[0]["unit"]
-            elif rows:
-                req["items"] = rows
-            req["repeat_of"] = last[0]["po_id"] if len(rows) == 1 else [r["po_id"] for r in last]
-            out.notes.append("repeated from the owner's last order: " + ", ".join(
-                f"{r['qty']:g} {r['unit']} {r['sku']}" for r in rows))
+            what = ", ".join(f"{r['qty']:g} {r['unit']} {catalogue[r['sku']].name}" for r in rows)
+            from molbhav.agent.live import sanity as _s
+
+            lang = _s.lang_of(text)
+            if _confirmed(text) and not _CHANGE.search(text.split("\nOwner:")[0]):
+                if len(rows) == 1:
+                    req["item"], req["qty"], req["unit"] = {"sku": rows[0]["sku"]}, rows[0]["qty"], rows[0]["unit"]
+                elif rows:
+                    req["items"] = rows
+                req["repeat_of"] = last[0]["po_id"] if len(rows) == 1 else [r["po_id"] for r in last]
+                out.notes.append("repeated from the owner's last order, which the owner confirmed: " + what)
+            else:  # never completed silently: shown, and only a yes (or a change) goes ahead
+                change = bool(_CHANGE.search(text))
+                q = _s.Q["repeat_change" if change else "repeat_confirm"][lang].format(what=what)
+                out.questions.append(q)
+                out.hard.append(q)
+                out.facts.append({"field": "request", "rule": "repeat_unconfirmed", "last": what})
+                out.notes.append("'same as last time' is shown to the owner for a yes, not applied: " + what)
         else:
             out.questions.append("I have no earlier order on record. Which item and how much do you need?")
             out.facts.append({"field": "item", "rule": "no_history"})
@@ -163,15 +228,29 @@ def parse_request(text: str, today: str, backend, matcher, catalogue: dict,
             req["items_pending"] = True
     else:
         e, full = one(d.get("item_text"), d.get("qty"), d.get("unit"))
-        if e["sku"]:
+        if e["sku"] and full:
             req["item"] = {"sku": e["sku"]}
-        if full:
             req["qty"], req["unit"] = e["qty"], e["unit"]
+        elif e["sku"]:
+            req["item_pending"] = {"sku": e["sku"]}  # matched, but no valid quantity yet: not committed (FA47)
+    own = _own_date(text)
+    if own:  # a full date typed in digits is the owner's: it wins over whatever the model made of it
+        if d.get("need_by") and d["need_by"] != own:
+            out.notes.append(f"date {d['need_by']} read by the model differs from the owner's {own}: the owner's date is used")
+        d["need_by"] = own
     if d.get("need_by") and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(d["need_by"])):
-        if _date_grounded(text):
-            req["need_by"] = d["need_by"]
-        else:
+        if not _date_grounded(text):
             out.notes.append(f"date {d['need_by']} is not in the owner's words: dropped")
+        elif _weekday_mismatch(text, d["need_by"]):
+            from molbhav.agent.live import sanity as _s
+
+            out.notes.append(f"date {d['need_by']} does not fall on the weekday the owner named: asked")
+            q = _s.Q["date_which"][_s.lang_of(text)]
+            out.questions.append(q)
+            out.hard.append(q)
+            out.facts.append({"field": "need_by", "rule": "date_weekday", "date": d["need_by"]})
+        else:
+            req["need_by"] = d["need_by"]
     if d.get("site"):
         words = str(d["site"])[:120]
         addr = _resolve_site(words, owner_db)
@@ -181,6 +260,14 @@ def parse_request(text: str, today: str, backend, matcher, catalogue: dict,
         elif not _known_site(words, buyer):
             req["site_nickname"] = words  # the owner's own name for a place: kept as said, flagged
             out.notes.append(f"site '{words}' is not a saved address: kept as the owner's words")
+            if buyer is not None and "\nOwner:" not in text:  # asked once; the owner's answer (their address) settles it
+                from molbhav.agent.live import sanity as _s
+
+                saved = (getattr(buyer, "site_address", "") or "the saved site")[:80]
+                q = _s.Q["site_new"][_s.lang_of(text)].format(site=words, saved=saved)
+                out.questions.append(q)
+                out.hard.append(q)
+                out.facts.append({"field": "site", "rule": "unknown_site", "heard": words, "saved": saved})
     lim = {k: grounded(d.get(k)) for k in ("target", "walk_away")}
     if lim["target"] and lim["walk_away"]:
         if lim["walk_away"] >= lim["target"]:

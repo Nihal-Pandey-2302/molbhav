@@ -217,8 +217,13 @@ def test_same_as_last_time_repeats_the_last_order_or_asks(tmp_path):
     c.commit()
     c.close()
     p = parse_request("same as last time", "2026-12-14", FakeLLM(d), Matcher(), CAT, owner_db=db)
+    # FA47: never completed silently: shown first, nothing committed until a yes
+    assert p.questions and "Same as last time" in p.questions[0] and "item" not in p.request and p.hard
+    p = parse_request("same as last time\nOwner: yes", "2026-12-14", FakeLLM(d), Matcher(), CAT, owner_db=db)
     assert not p.questions and p.request["item"] == {"sku": "TMT-12-FE500D"}
     assert p.request["qty"] == 2 and p.request["repeat_of"] == "PO1"
+    p = parse_request("same as last time but more\nOwner: yes", "2026-12-14", FakeLLM(d), Matcher(), CAT, owner_db=db)
+    assert "item" not in p.request  # a change is asked about, a yes does not apply the old quantity
 
 
 def test_a_nickname_is_kept_as_said_and_resolved_when_saved(tmp_path):
