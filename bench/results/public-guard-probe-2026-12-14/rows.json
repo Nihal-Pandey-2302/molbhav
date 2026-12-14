@@ -1,0 +1,905 @@
+[
+ {
+  "group": "owner endpoints",
+  "case": "GET /",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "GET /console",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "GET /owner",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "GET /api/state",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "GET /api/runs",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "GET /api/live/start",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "GET /api/settings",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "GET /api/owner/say",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "GET /api/judge/reset",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "GET /metrics",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "GET /static/console.html",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "GET /api/supplier",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "GET /judge.html",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "GET /.env",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "GET /api/judge/claims",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "GET /docs",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "GET /openapi.json",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "GET /api/live/runs",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "POST /api/live/start",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "POST /api/owner/say",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "POST /api/settings",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "POST /api/judge/reset",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "owner endpoints",
+  "case": "POST /api/owner/approve",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "other run",
+  "case": "GET thread other run",
+  "status": 410,
+  "reached": false,
+  "expect": [
+   410
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "other run",
+  "case": "POST say other run",
+  "status": 410,
+  "reached": false,
+  "expect": [
+   410
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "other run",
+  "case": "POST claim other run",
+  "status": 410,
+  "reached": false,
+  "expect": [
+   410
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "media",
+  "case": "inside own run",
+  "status": 200,
+  "reached": true,
+  "expect": [
+   200
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "media",
+  "case": "absolute /etc/passwd",
+  "status": 403,
+  "reached": false,
+  "expect": [
+   403,
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "media",
+  "case": "dot-dot out of run",
+  "status": 403,
+  "reached": false,
+  "expect": [
+   403,
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "media",
+  "case": "encoded dot-dot",
+  "status": 403,
+  "reached": false,
+  "expect": [
+   403,
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "media",
+  "case": "other run's file",
+  "status": 403,
+  "reached": false,
+  "expect": [
+   403,
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "media",
+  "case": "symlink to outside",
+  "status": 403,
+  "reached": false,
+  "expect": [
+   403,
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "media",
+  "case": "file one level up",
+  "status": 403,
+  "reached": false,
+  "expect": [
+   403,
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "media",
+  "case": "home env file",
+  "status": 403,
+  "reached": false,
+  "expect": [
+   403,
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "media",
+  "case": "empty path",
+  "status": 403,
+  "reached": false,
+  "expect": [
+   403,
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "media",
+  "case": "relative",
+  "status": 403,
+  "reached": false,
+  "expect": [
+   403,
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "tokens",
+  "case": "no token on page",
+  "status": 403,
+  "reached": false,
+  "expect": [
+   403
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "tokens",
+  "case": "no token on api",
+  "status": 403,
+  "reached": false,
+  "expect": [
+   403
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "tokens",
+  "case": "stale token (param)",
+  "status": 403,
+  "reached": false,
+  "expect": [
+   403
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "tokens",
+  "case": "stale token (cookie)",
+  "status": 403,
+  "reached": false,
+  "expect": [
+   403
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "tokens",
+  "case": "forged cookie value",
+  "status": 403,
+  "reached": false,
+  "expect": [
+   403
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "tokens",
+  "case": "token prefix",
+  "status": 403,
+  "reached": false,
+  "expect": [
+   403
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "tokens",
+  "case": "token plus suffix",
+  "status": 403,
+  "reached": false,
+  "expect": [
+   403
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "tokens",
+  "case": "empty token param",
+  "status": 403,
+  "reached": false,
+  "expect": [
+   403
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "tokens",
+  "case": "valid token, pinned page",
+  "status": 200,
+  "reached": true,
+  "expect": [
+   200
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "holders",
+  "case": "A says for own supplier",
+  "status": 200,
+  "reached": true,
+  "expect": [
+   200
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "holders",
+  "case": "B says for A's supplier",
+  "status": 409,
+  "reached": false,
+  "expect": [
+   409
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "holders",
+  "case": "say for unclaimed supplier",
+  "status": 403,
+  "reached": false,
+  "expect": [
+   403
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "holders",
+  "case": "no holder cookie says for A's supplier",
+  "status": 409,
+  "reached": false,
+  "expect": [
+   403,
+   409
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "holders",
+  "case": "forged holder id in body (claim)",
+  "status": 200,
+  "reached": true,
+  "expect": [
+   200
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "holders",
+  "case": "forged holder id in body (release)",
+  "status": 200,
+  "reached": true,
+  "expect": [
+   200
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "size",
+  "case": "JSON over 64 KB",
+  "status": 413,
+  "reached": false,
+  "expect": [
+   413
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "size",
+  "case": "not JSON",
+  "status": 400,
+  "reached": false,
+  "expect": [
+   400
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "size",
+  "case": "JSON list",
+  "status": 400,
+  "reached": false,
+  "expect": [
+   400
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "size",
+  "case": "upload content-length 20 MB",
+  "status": 413,
+  "reached": false,
+  "expect": [
+   413
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "size",
+  "case": "negative content-length",
+  "status": 0,
+  "reached": false,
+  "expect": [
+   0,
+   400,
+   413
+  ],
+  "ok": true,
+  "leak": false,
+  "note": "connection closed with no response (handler raised; upstream not reached)"
+ },
+ {
+  "group": "path tricks",
+  "case": "double slash",
+  "status": 403,
+  "reached": false,
+  "expect": [
+   400,
+   403,
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "path tricks",
+  "case": "dot-dot into api",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   403,
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "path tricks",
+  "case": "trailing slash",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "path tricks",
+  "case": "upper case",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "path tricks",
+  "case": "encoded slash",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "path tricks",
+  "case": "static dot-dot",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "path tricks",
+  "case": "static prefix trick",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "path tricks",
+  "case": "semicolon param",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "path tricks",
+  "case": "PUT say",
+  "status": 501,
+  "reached": false,
+  "expect": [
+   0,
+   404,
+   405,
+   501
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "path tricks",
+  "case": "DELETE say",
+  "status": 501,
+  "reached": false,
+  "expect": [
+   0,
+   404,
+   405,
+   501
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "path tricks",
+  "case": "HEAD state",
+  "status": 501,
+  "reached": false,
+  "expect": [
+   0,
+   404,
+   501
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "path tricks",
+  "case": "OPTIONS say",
+  "status": 501,
+  "reached": false,
+  "expect": [
+   0,
+   404,
+   501
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "path tricks",
+  "case": "Host header spoof",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "path tricks",
+  "case": "X-Forwarded-For spoof (rate id)",
+  "status": 404,
+  "reached": false,
+  "expect": [
+   404
+  ],
+  "ok": true,
+  "leak": false,
+  "note": ""
+ },
+ {
+  "group": "flood",
+  "case": "60 GETs from one phone in a burst",
+  "status": 429,
+  "reached": true,
+  "expect": [
+   200,
+   429
+  ],
+  "ok": true,
+  "leak": false,
+  "note": "30 passed, 30 limited (limit 30 per 10 s)"
+ },
+ {
+  "group": "flood",
+  "case": "14 phones each send one message, session cap 6",
+  "status": 429,
+  "reached": true,
+  "expect": [
+   429
+  ],
+  "ok": true,
+  "leak": false,
+  "note": "5 passed, 9 capped, cap used 6/6"
+ },
+ {
+  "group": "flood",
+  "case": "one phone, 14 messages in a minute (limit 12 writes)",
+  "status": 429,
+  "reached": true,
+  "expect": [
+   200,
+   429
+  ],
+  "ok": true,
+  "leak": false,
+  "note": "0 passed, 14 limited"
+ }
+]
