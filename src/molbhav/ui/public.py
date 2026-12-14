@@ -145,8 +145,7 @@ STATES = {
     "no_code": ("This link needs its code",
                 "Open the link exactly as we shared it, or scan the QR code on the owner's screen again.", 0),
     "expired": ("This link has expired",
-                ("The owner has started a fresh link. Scan the QR code on the owner's screen again: your place is "
-                "kept for you on the new one."), 0),
+                "The owner has started a fresh link. Scan the QR code on the owner's screen again.", 0),
     "slow": ("One moment", "Too many taps in a short time. This page tries again in {retry} s.", 1),
     "cap": ("The demo is full for today",
             ("This public link takes {cap} supplier messages in all, so the demo's cost stays fixed, and they have "
@@ -340,6 +339,8 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
                 else ""
             if "t" in q:  # the first page: keep the code in a cookie so the page's own calls carry it
                 self.send_header("set-cookie", f"{COOKIE}={token}; Path=/; HttpOnly; SameSite=Lax{sec}")
+            if "t" in q:  # not HttpOnly: the judge page reads it to hide the owner-console link, which 404s here
+                self.send_header("set-cookie", f"molbhav_pub=1; Path=/; SameSite=Lax{sec}")
             if getattr(self, "new_holder", ""):
                 self.send_header("set-cookie", f"{HOLDER}={self.new_holder}; Path=/; HttpOnly; SameSite=Lax{sec}")
 

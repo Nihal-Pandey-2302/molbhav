@@ -30,7 +30,7 @@ ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:clamp(14px,1.8vw,30
 .fb .tag{display:inline-block;background:var(--saffron-bg);color:var(--saffron);border:1px solid #EFCB86;border-radius:999px;padding:4px 14px;font-weight:700;font-size:clamp(13px,1.1vw,19px)}
 .fb .sups{display:grid;gap:clamp(10px,1vw,16px)}.fb .sup{background:var(--paper);border:1px solid var(--line);border-radius:var(--r2);padding:clamp(10px,1vw,16px) clamp(14px,1.4vw,22px);text-align:left}
 .fb .sup b{display:block;font-size:clamp(17px,1.5vw,26px)}.fb .sup span{color:var(--ink-2);font-size:clamp(14px,1.1vw,19px)}
-.fb .sup.taken{opacity:.5}.fb .sup .who{color:var(--green-ink);font-weight:700}
+.fb .sup .who{color:var(--green-ink);font-weight:700}
 </style>
 </head>
 <body>
@@ -77,8 +77,8 @@ if(new URLSearchParams(location.search).get('mode')==='fallback'){const m=docume
  <aside class="qrbox"><div class="scan">Suppliers in this negotiation</div><div class="sups" id="sups"><p class="later">Waiting for the owner to start one.</p></div></aside>`;
  const LANG={hi:'Hindi',mr:'Marathi',en:'English',hinglish:'Hinglish'};
  const draw=()=>fetch('/api/judge/personas'+(run?'?run='+encodeURIComponent(run):'')).then(r=>r.json()).then(r=>{const ps=(r.personas||[]).filter(p=>p.in_run);if(!ps.length)return;
-  document.getElementById('sups').replaceChildren(...ps.map(p=>{const d=document.createElement('div');d.className='sup'+(p.taken?' taken':'');
-   d.innerHTML='<b></b><span></span>';d.querySelector('b').textContent=p.firm;d.querySelector('span').textContent=p.taken?'Taken by a judge':'Free · writes in '+(LANG[p.language]||p.language);return d}))}).catch(()=>{});
+  document.getElementById('sups').replaceChildren(...ps.map(p=>{const d=document.createElement('div');d.className='sup';  // claims made over the dead link don't count: the call decides
+   d.innerHTML='<b></b><span></span>';d.querySelector('b').textContent=p.firm;d.querySelector('span').textContent=p.name+' · '+p.town+' · writes in '+(LANG[p.language]||p.language);return d}))}).catch(()=>{});
  draw();setInterval(draw,5000)}
 else{
 // the QR only for a public link the owner set (MOLBHAV_PUBLIC_URL); never this laptop's or the LAN's address

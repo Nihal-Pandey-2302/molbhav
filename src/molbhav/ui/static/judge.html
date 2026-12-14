@@ -22,7 +22,7 @@ html,body{min-height:100%}body{display:flex;justify-content:center;background:va
 .sec ul{margin:var(--s1) 0 0;padding-left:1.1rem}.sec li{margin:2px 0}
 .foot{padding:var(--s3) var(--s4) calc(var(--s3) + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:var(--s2)}
 .foot .btn{width:100%;justify-content:center;min-height:52px;font-size:var(--t-m);text-decoration:none}
-.waitdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--saffron);margin-right:6px;animation:pulse 1.2s infinite}
+.waitdot{display:inline-block;flex:none;margin-top:.5em;width:8px;height:8px;border-radius:50%;background:var(--saffron);margin-right:6px;animation:pulse 1.2s infinite}
 @media (prefers-reduced-motion:reduce){.waitdot{animation:none}}
 </style></head><body>
 <main class="phone">
@@ -39,7 +39,7 @@ const LANG={hi:'Hindi',mr:'Marathi',en:'English',hinglish:'Hinglish'};
 const rup=(v)=>v==null?'':'₹'+Number(v).toLocaleString('en-IN',{maximumFractionDigits:0});
 // FH47: this phone's own id (the public guard replaces it with its cookie's), so one judge holds one supplier
 const HOLD=localStorage.getItem('molbhav-holder')||(()=>{const h=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('molbhav-holder',h);return h})();
-const LOCAL=/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);  // the owner console is on this laptop only
+const LOCAL=!/(^|;\s*)molbhav_pub=1/.test(document.cookie);  // through the public guard the owner console isn't there: no link to it
 async function api(u,b){const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),20000);
  try{const r=await fetch(u,{signal:ac.signal,...(b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{})});
   const t=await r.text();try{return JSON.parse(t)}catch(e){return{ok:false,state:r.status>=500?'upstream_down':'offline'}}}
@@ -74,7 +74,7 @@ async function load(){clearTimeout(timer);
  put('#body',FLASH?el('div',{class:'banner needs',role:'alert'},FLASH):null,
   full?el('div',{class:'banner needs',role:'status'},el('span',{class:'waitdot','aria-hidden':'true'}),'Every supplier is taken right now. You\'re next: a free one appears here as soon as a judge gives theirs back.'):null,
   el('h1',{style:'font-size:var(--t-l);margin:0'},full?'Waiting for a free supplier':'Who do you want to be?'),
-  el('p',{class:'muted',style:'margin:0'},'Tap one. You get a card with your prices, then you chat with the buyer\'s agent.'),
+  el('p',{class:'muted',style:'margin:0'},full?'Keep this page open. The list updates by itself.':'Tap one. You get a card with your prices, then you chat with the buyer\'s agent.'),
   ...(ps.length?ps.map(p=>pickRow(p,p.taken,false,p===ps.find(x=>!x.taken&&!x.tricky&&/^text/.test(x.sends||'')))):[el('div',{class:'banner needs'},'None of the judges\' suppliers is in this negotiation. Ask the owner to include them.')]),
   ps.some(p=>p.taken)&&!full?el('p',{class:'small muted'},'Taken: another judge is playing this supplier right now. Pick a free one.'):null);
  FLASH=null;put('#foot',LOCAL?ownerLink():null);timer=setTimeout(load,full?4000:6000)}

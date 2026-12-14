@@ -84,7 +84,7 @@ function passState(r,kept){const w={slow:'Too fast for a moment: try again in '+
   slow_link:'Your connection is slow.'+(kept?' Check the chat before sending again: it may have arrived.':' Still trying.'),
   taken:'This supplier is being played on another phone now.',claim_first:'Pick your supplier first on the judge page.'}[r.state];
  if(!w)return false;const m=$('#msg');m.classList.add('err');
- m.replaceChildren(el('span',{},w),['taken','claim_first'].includes(r.state)?el('a',{class:'btn secondary',href:'/judge?run='+encodeURIComponent(RUN)},'Pick a supplier'):null);return true}
+ m.replaceChildren(...[el('span',{},w),['taken','claim_first'].includes(r.state)?el('a',{class:'btn secondary',href:'/judge?run='+encodeURIComponent(RUN)},'Pick a supplier'):null].filter(Boolean));return true}
 let STOP=false;
 function say(t,err){$('#msg').textContent=t||'';$('#msg').classList.toggle('err',!!err)}
 // FH29: every upload and recording message in the supplier's language (English under Hindi and Marathi, for a judge)
