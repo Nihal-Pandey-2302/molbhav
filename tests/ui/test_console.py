@@ -101,6 +101,8 @@ def test_understand_folds_the_parsers_item_question_into_the_candidate_chips(mon
     assert [c["sku"] for c in r["candidates"]] == ["TMT-12-FE500", "TMT-12-FE500D"]
     page = (Path(console.__file__).parent / "static" / "console.html").read_text()
     assert "function itemChosen()" in page and "itemChosen();" in page
+    # agent's turn_time limit records a slow turn and stops nothing: the page must not call it a stop
+    assert "if(s.limit_fired==='turn_time')" in page and "Nothing was stopped" in page
 
 
 def test_final_day_launch_env_matches_sies_day_sheet():

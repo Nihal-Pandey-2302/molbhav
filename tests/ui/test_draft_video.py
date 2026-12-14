@@ -50,3 +50,13 @@ def test_close_short_captions_merge_and_each_stays_long_enough_to_read():
     assert [c[2] for c in caps] == ["The supplier sends a voice note in Hindi. Agent asks Sharma instead of guessing",
                                     "Nothing is ordered until the owner approves"]
     assert all(b - a >= V.READ_S - 1e-6 for a, b, _ in caps) and V.READ_S >= 4.5
+
+
+def test_the_cut_speeds_up_only_long_beats_and_maps_time_both_ways():
+    from molbhav.ui import draft_video as V
+
+    sq = V.squeezes([0.0, 10.0, 60.0, 75.0])  # one beat of 50 s: everything after its first 14 s and before its last 3
+    assert sq == [[24.0, 57.0, round(33 / V.PLAY_S, 2)]]
+    for t in (0, 24, 40, 57, 80):
+        assert abs(V.to_rec(V.to_out(t, sq), sq) - t) < 1e-6
+    assert abs(V.to_out(57, sq) - (24 + V.PLAY_S)) < 0.01  # the 33 s wait plays in PLAY_S

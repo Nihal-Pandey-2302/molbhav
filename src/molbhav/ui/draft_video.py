@@ -12,6 +12,7 @@ import json
 import sqlite3
 import subprocess
 from datetime import UTC, datetime
+from itertools import pairwise
 from pathlib import Path
 
 from molbhav.ui.data import inr
@@ -153,14 +154,52 @@ def _wrap(d, text: str, font, width: int) -> list[str]:
     return [*lines, cur] if cur else lines
 
 
+GAP_S = 20.0  # a storyboard beat longer than this has a wait in it, sped up in the cut (FH44)
+KEEP_S = 14.0  # each beat's first seconds play at real speed: its narration line (at most ~12 s) fits in them
+TAIL_S = 3.0  # and its last seconds, so the next beat is seen arriving
+PLAY_S = 4.0  # how long a sped-up wait plays
+
+
+def squeezes(starts: list[float], gap_s: float = GAP_S, keep_s: float = KEEP_S, tail_s: float = TAIL_S,
+             play_s: float = PLAY_S) -> list[list[float]]:
+    """The waits to speed up in the cut: [from, to, factor] in seconds from t0, from the storyboard beats' start times
+    (seconds from t0). Inside a beat longer than gap_s, everything after its first keep_s and before its last tail_s
+    plays in play_s. The cut labels each sped-up stretch on screen with the real length of the wait."""
+    out = []
+    for a, b in pairwise(sorted(set(starts))):
+        s, e = a + keep_s, b - tail_s
+        if b - a > gap_s and e - s > 2 * play_s:
+            out.append([round(s, 3), round(e, 3), round((e - s) / play_s, 2)])
+    return out
+
+
+def to_out(t: float, sq: list[list[float]]) -> float:
+    """Recording time -> time in the cut."""
+    return t - sum((min(t, e) - s) * (1 - 1 / k) for s, e, k in sq if t > s)
+
+
+def to_rec(u: float, sq: list[list[float]]) -> float:
+    """Time in the cut -> recording time (the inverse of to_out)."""
+    shift = 0.0
+    for s, e, k in sorted(sq):
+        if u + shift <= s:
+            break
+        span = (e - s) / k
+        if u + shift < s + span:
+            return s + (u + shift - s) * k
+        shift += (e - s) - span
+    return u + shift
+
+
 def _frames(d: Path) -> list[tuple[float, Path]]:
     return sorted((int(p.stem) / 1000, p) for p in d.glob("*.jpg")) if d.exists() else []
 
 
 def compose(frames: Path, caps: list[tuple[float, float, str]], out: Path, title: str = "", end_s: float | None = None,
             phone_label: str = "Supplier's phone (a person)", phone_wait: str = "Supplier's phone\nopens after the enquiry",
-            footer: str = "DRAFT, real time, no narration") -> Path:
-    """Frames + captions -> out (H.264, 1920x1080, FPS). The latest frame at or before each tick is shown."""
+            footer: str = "DRAFT, real time, no narration", squeeze: list[list[float]] | None = None) -> Path:
+    """Frames + captions -> out (H.264, 1920x1080, FPS). The latest frame at or before each tick is shown. With
+    squeeze (from `squeezes`), those waits play fast and the band says so, with the real length of the wait."""
     from PIL import Image, ImageDraw, ImageFont
 
     con, ph = _frames(frames / "console"), _frames(frames / "phone")
@@ -186,8 +225,10 @@ def compose(frames: Path, caps: list[tuple[float, float, str]], out: Path, title
                            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
     ic = ip = 0
     bg = (29, 31, 30)
-    for n in range(int(end * FPS)):
-        t = n / FPS
+    sq = squeeze or []
+    for n in range(int(to_out(end, sq) * FPS)):
+        t = to_rec(n / FPS, sq)
+        fast = next(((s_, e_, k) for s_, e_, k in sq if s_ <= t < e_), None)
         img = Image.new("RGB", (W, H), bg)
         ic = at(con, t, ic)
         img.paste(load("console", con[ic][1], CON[2]), CON[:2])
@@ -204,8 +245,13 @@ def compose(frames: Path, caps: list[tuple[float, float, str]], out: Path, title
         cur = next((s for a, b, s in caps if a <= t < b), "")
         for i, line in enumerate(_wrap(d, cur, f_cap, CON[2])[:2]):
             d.text((CON[0], BAND_Y + 8 + 44 * i), line, font=f_cap, fill=(255, 255, 255))
-        d.text((CON[0], BAND_Y + 112), f"{title}  ·  {int(t // 60)}:{int(t % 60):02d}  ·  {footer}",
-               font=f_small, fill=(160, 160, 155))
+        if fast:
+            d.text((CON[0], BAND_Y + 112), f"{title}  ·  real time {int(t // 60)}:{int(t % 60):02d}  ·  » {fast[2]:.0f}× "
+                   f"faster: {fast[1] - fast[0]:.0f} s of waiting shown in {(fast[1] - fast[0]) / fast[2]:.0f} s",
+                   font=f_small, fill=(240, 196, 90))
+        else:
+            d.text((CON[0], BAND_Y + 112), f"{title}  ·  {'real time ' if sq else ''}{int(t // 60)}:{int(t % 60):02d}  ·  "
+                   f"{footer}", font=f_small, fill=(160, 160, 155))
         ff.stdin.write(img.tobytes())
     ff.stdin.close()
     if ff.wait():

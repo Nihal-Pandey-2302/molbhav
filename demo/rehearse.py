@@ -338,11 +338,17 @@ def main() -> int:
 
 
 def compose(vout: Path) -> Path:
-    """Captions and video from a recorded rehearsal's frames and meta.json (again, after a caption change)."""
+    """Captions and video from a recorded rehearsal's frames and meta.json (again, after a caption change): draft.mp4
+    in real time, and cut.mp4 (FH44) with every long wait sped up and labelled, which the narration is timed to."""
     m = json.loads((vout / "meta.json").read_text())
     caps = V.captions(V.events(Path(m["db"])), m["names"], [tuple(b) for b in m["beats"]], m["t0"])
     (vout / "captions.srt").write_text(V.srt(caps))
-    return V.compose(vout / "frames", caps, vout / "draft.mp4", title=m["title"])
+    V.compose(vout / "frames", caps, vout / "draft.mp4", title=m["title"])
+    sq = V.squeezes([ts - m["t0"] for ts, _ in m["beats"]])
+    (vout / "cut.srt").write_text(V.srt([(V.to_out(a, sq), V.to_out(b, sq), t) for a, b, t in caps]))
+    m["cut"] = {"file": "cut.mp4", "squeezes": sq}
+    (vout / "meta.json").write_text(json.dumps(m, ensure_ascii=False, indent=1))
+    return V.compose(vout / "frames", caps, vout / "cut.mp4", title=m["title"], footer="DRAFT, no narration", squeeze=sq)
 
 
 if __name__ == "__main__":
