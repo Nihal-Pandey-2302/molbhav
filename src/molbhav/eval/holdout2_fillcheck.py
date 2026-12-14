@@ -14,6 +14,7 @@ SUMMARY.md with 'Pass' lines per mode."""
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 from pathlib import Path
@@ -81,6 +82,14 @@ def run(roots: list[Path], out: Path, live: str | None = None, local: str | None
     out.mkdir(parents=True, exist_ok=True)
     rv, sha = read_version(), _git("rev-parse", "--short", "HEAD")
     prov = fill_provenance_passes(dirs, roots, sha, rv)
+    from molbhav.eval.h2 import READER_FREEZE, reader_fingerprint
+
+    fp = reader_fingerprint(ROOT)
+    for d in set(dirs.values()):
+        (d / "READER_FINGERPRINT.json").write_text(json.dumps(fp, indent=1) + "\n")
+    rpc = _git("log", "-1", "--format=%h", "--", "src/molbhav/intake/read.py")
+    freeze_ok = rv == READER_FREEZE["read_version"] and rpc == READER_FREEZE["read_py_commit"]
+    dirty_reader = _git("status", "--short", *fp["files"]).splitlines()
     dirty = _git("status", "--porcelain", "src/", "dev/").splitlines()
     L = [
         "# holdout2 fill check (two passes)",
@@ -94,7 +103,7 @@ def run(roots: list[Path], out: Path, live: str | None = None, local: str | None
         "| mode | arms served | audit missing | probe reads | ReadCacheMiss | other errors | pass |",
         "|---|---|---|---|---|---|---|",
     ]
-    ok_all = True
+    ok_all = freeze_ok and not dirty_reader
     for mode in MODES:
         os.environ["MOLBHAV_READ_CACHE"] = str(
             dirs[mode]
@@ -108,6 +117,16 @@ def run(roots: list[Path], out: Path, live: str | None = None, local: str | None
             f"| {mode} | {arms} | {miss} | {pr['reads']} | {pr['read_cache_miss']} | {pr['other_errors']} | {'yes' if ok else 'NO ' + str(pr['examples'])} |"
         )
     L += [
+        "",
+        (
+            f"Reader freeze (sie, reader-freeze-check-2026-12-14): read_version {rv} (want {READER_FREEZE['read_version']}), "
+            f"read.py last commit {rpc} (want {READER_FREEZE['read_py_commit']}), uncommitted changes to reader files: "
+            f"{len(dirty_reader)} -> {'ok' if freeze_ok and not dirty_reader else 'NOT OK'}."
+        ),
+        "",
+        "Reader fingerprint recorded in each cache directory (READER_FINGERPRINT.json; `eval h2-run` refuses an arm whose pinned tree differs):",
+        *[f"- {k}: `{v[:12]}`" for k, v in fp["files"].items()],
+        f"- env: {json.dumps(fp['env'])}",
         "",
         f"Overall: {'both passes complete' if ok_all else 'NOT COMPLETE: fill the failing pass, do not start the arms'}.",
         "",

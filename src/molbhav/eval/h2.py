@@ -11,6 +11,7 @@ scenario with a run.json is not run again. Everything is scored by `eval run` (t
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 import subprocess
@@ -37,6 +38,44 @@ def read_cache_for(config: str, split: str = "holdout2") -> str:
     return os.environ.get("MOLBHAV_READ_CACHE_LOCAL") or str(
         ROOT / "bench" / "cache" / "reads-h2-local"
     )
+
+
+READER_FILES = (  # not covered by read_version(): they change what a read returns without re-keying the cache
+    "src/molbhav/intake/voice_prep.py",
+    "src/molbhav/sie/serverless.py",
+    "src/molbhav/intake/read.py",
+    "src/molbhav/intake/lang.py",
+)
+READER_ENV = ("SIE_SERVERLESS_SUBSTITUTES", "MOLBHAV_READ_LEGACY")
+READER_FREEZE = {
+    "read_version": "auto-002547865781",
+    "read_py_commit": "293b87d",
+}  # sie, reader-freeze-check-2026-12-14
+
+
+def reader_fingerprint(tree: Path) -> dict:
+    """sha256 of the reader files `read_version()` does not cover, plus the env that changes routing, for `tree`."""
+    return {
+        "files": {
+            f: hashlib.sha256((tree / f).read_bytes()).hexdigest()
+            if (tree / f).is_file()
+            else "missing"
+            for f in READER_FILES
+        },
+        "env": {k: os.environ.get(k, "") for k in READER_ENV},
+    }
+
+
+def verify_reader(wt: Path, cache_dir: str) -> str:
+    """Compare the pinned tree's reader files and env with the fingerprint recorded in `cache_dir` at the fill
+    (READER_FINGERPRINT.json, written by holdout2-fillcheck). 'ok' or why not."""
+    f = Path(cache_dir) / "READER_FINGERPRINT.json"
+    if not f.is_file():
+        return f"no READER_FINGERPRINT.json in {cache_dir}"
+    want, got = json.loads(f.read_text()), reader_fingerprint(wt)
+    bad = [k for k in READER_FILES if want.get("files", {}).get(k) != got["files"][k]]
+    bad += [f"env {k}" for k in READER_ENV if want.get("env", {}).get(k) != got["env"][k]]
+    return "ok" if not bad else "MISMATCH: " + ", ".join(bad)
 
 
 EXTRA = {  # per config: extra `molbhav run` flags; the simulator is claude -p (Haiku-class), as in g3
@@ -163,7 +202,18 @@ def go(
             f"refusing to run: simulator fingerprint {sim_fp}. A hold-out 2 arm needs world's file for the pinned tree "
             "(set MOLBHAV_ALLOW_NO_FINGERPRINT=1 for a pilot or dry run; its runs are then not scored)"
         )
+    reader = {}
+    if split == "holdout2":
+        for c in configs:
+            reader[c] = verify_reader(wt, read_cache_for(c, split))
+        bad = {c: v for c, v in reader.items() if v != "ok"}
+        if bad and not os.environ.get("MOLBHAV_ALLOW_NO_FINGERPRINT"):
+            raise SystemExit(
+                f"refusing to run: the pinned tree's reader differs from the one the read cache was filled with: {bad}. "
+                "Refill, or rerun the fill check at this SHA (MOLBHAV_ALLOW_NO_FINGERPRINT=1 for a pilot; its runs are not scored)"
+            )
     out = {
+        "reader_check": reader,
         "sha": sha,
         "sim_fingerprint": sim_fp,
         "worktree": str(wt),
@@ -178,6 +228,7 @@ def go(
             (run.RESULTS / rid / "PINNED_SHA").write_text(sha + "\n")
             (run.RESULTS / rid / "READ_VERSION").write_text(read_version + "\n")
             (run.RESULTS / rid / "SIM_FINGERPRINT").write_text(sim_fp + "\n")
+            (run.RESULTS / rid / "READER_CHECK").write_text(reader.get(c, "n/a") + "\n")
             cmd = [
                 py,
                 "-m",

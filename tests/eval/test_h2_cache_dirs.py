@@ -36,3 +36,23 @@ def test_provenance_in_both_dirs(tmp_path, monkeypatch):
     assert "full, baseline" in outs["local"].read_text()
     assert (d["live"] / "READ_VERSION").read_text().strip() == "rv-test"
     assert (d["local"] / "READ_VERSION").exists()
+
+
+def test_reader_fingerprint_gate(tmp_path, monkeypatch):
+    import json
+
+    monkeypatch.setenv("SIE_SERVERLESS_SUBSTITUTES", "")
+    wt = tmp_path / "wt"
+    for f in h2.READER_FILES:
+        (wt / f).parent.mkdir(parents=True, exist_ok=True)
+        (wt / f).write_text("x")
+    cache = tmp_path / "c"
+    cache.mkdir()
+    assert "no READER_FINGERPRINT" in h2.verify_reader(wt, str(cache))
+    (cache / "READER_FINGERPRINT.json").write_text(json.dumps(h2.reader_fingerprint(wt)))
+    assert h2.verify_reader(wt, str(cache)) == "ok"
+    (wt / h2.READER_FILES[0]).write_text("changed")
+    assert "voice_prep.py" in h2.verify_reader(wt, str(cache))
+    (wt / h2.READER_FILES[0]).write_text("x")
+    monkeypatch.setenv("SIE_SERVERLESS_SUBSTITUTES", "ocr")
+    assert "env SIE_SERVERLESS_SUBSTITUTES" in h2.verify_reader(wt, str(cache))
