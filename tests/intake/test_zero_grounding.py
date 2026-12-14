@@ -33,3 +33,16 @@ def test_a_date_without_a_year_gets_the_messages_year():
     # the year is written: kept
     lines, _ = ground_lines(ln("2027-01-05"), "5 Jan 2027 tak", "2026-12-28T10:00:00+05:30")
     assert lines[0]["delivery_date"] == "2027-01-05"
+
+
+def test_zero_supported_needs_the_fields_own_word():
+    from molbhav.intake.gemma_extract import zero_supported
+
+    assert zero_supported("credit_days", "Payment 25% advance, baaki credit days 0 (delivery par).")
+    assert not zero_supported("advance_pct", "Payment 25% advance, baaki credit days 0 (delivery par).")  # that 0 is the credit's
+    assert zero_supported("advance_pct", "advance लागत नाही आणि credit days नाहीत")
+    assert zero_supported("credit_days", "advance लागत नाही आणि credit days नाहीत")
+    assert zero_supported("advance_pct", "0% advance, 15 din credit")
+    assert not zero_supported("credit_days", "0% advance, 15 din credit")
+    assert not zero_supported("advance_pct", "TMT 12 mm Fe500D rate 59,250 per tonne, 25% advance.")
+    assert not zero_supported("credit_days", "credit days 30, advance 10")

@@ -48,6 +48,29 @@ def zero_in_words(field: str, text: str) -> bool:
     )
 
 
+def zero_digit_near(field: str, text: str) -> bool:
+    """A written zero that belongs to the field: the field word, then within 30 characters a bare 0 ("credit days 0", "advance: 0%"),
+    or a bare 0 and then the field word within 15 ("0 din credit", "0% advance"). A 0 with another field's word between it and this
+    field's word belongs to that other field and does not count."""
+    key = _ZERO_KEYS.get(field)
+    if not key:
+        return False
+    others = "|".join(v for k, v in _ZERO_KEYS.items() if k != field)
+    t = text.lower()
+    zero = r"(?<![\d.,])[0०](?![\d.,]*\d)"
+    for m in re.finditer(rf"(?:{key})([^\n\d]{{0,30}}){zero}|{zero}\s*(?:%|din|days?|दिन)?([^\n\d]{{0,15}})(?:{key})", t):
+        gap = m.group(1) if m.group(1) is not None else m.group(2)
+        if not re.search(others, gap or ""):
+            return True
+    return False
+
+
+def zero_supported(field: str, text: str) -> bool:
+    """Does the text itself state a zero for this field, in words or as a digit next to the field's own word? agent's grounding should
+    accept advance_pct/credit_days/freight_amount/loading_amount = 0 only when this is True (and never because some other 0 is in the text)."""
+    return zero_in_words(field, text) or zero_digit_near(field, text)
+
+
 def _grounded(value: float, text: str, words: list[float], field: str = "") -> bool:
     if value == 0 and zero_in_words(field, text):
         return True
@@ -57,7 +80,7 @@ def _grounded(value: float, text: str, words: list[float], field: str = "") -> b
 DATE_FIELDS = ("delivery_date", "valid_until")
 
 
-def _ref_date(ref) -> "date":
+def _ref_date(ref) -> date:
     from datetime import date
 
     if isinstance(ref, date):
