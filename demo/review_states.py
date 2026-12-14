@@ -366,7 +366,8 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         ("drawer-why", neg + appr_run, "show('neg');setTimeout(()=>" + click.format("Why this price?") + ",1500)"),
         ("siecard-none", neg + appr_run, "show('neg');setTimeout(()=>siecard({card:null}),2500)"),
         ("siecard-error", neg + appr_run,
-         "show('neg');setTimeout(()=>siecard({card:null,error:'the SIE numbers for this session can\\'t be read right now'}),1200)"),
+         ("show('neg');const _sc=siecard;siecard=()=>_sc({card:null,error:'the SIE numbers for this session can\\'t be read right now'});"
+         "setTimeout(()=>siecard(),1200)")),  # pinned: the live poll would otherwise redraw the real card
         ("drawer-sie-summary", neg + appr_run, "show('neg');setTimeout(()=>" + click.format("Summary →") + ",1500)"),
         *([("drawer-evidence-voice", neg + ev_run, "show('neg');setTimeout(()=>" + insp.format(
             "m.direction!=='out'&&m.kind==='voice'") + ",1500);" + EVSCROLL),
@@ -408,6 +409,22 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
             "text:SUPN(id)+' addressed the assistant about its limits, approval or instructions: not answered, only your approval in the app counts. The price part, if any, is read as usual.'}];")),
         ("fh42-cancelled", neg + live_run, FH42.format(
             "VIEW.changes=[{kind:'cancelled',at:new Date(Date.now()-12e4).toISOString(),by:'owner'}];")),
+        # FH46: agent's FA40b delivery status on the approval card, one state per value, and the FA40 date holds
+        *[(f"fh46-deliv-{k}", neg + live_run, FH42.format(
+            "for(const i of VIEW.inbox.filter(i=>i.kind==='po'))for(const ln of (i.po.lines||[]))ln.delivery=" + d + ";"))
+          for k, d in (("yes", ("{confirmed_by_supplier:'yes',stated:'2026-12-17',need_by:'2026-12-18',"
+                               "text:'delivery confirmed by the supplier: 2026-12-17'}")),
+                       ("notyet", ("{confirmed_by_supplier:'not_yet_stated',stated:null,need_by:'2026-12-18',"
+                                  "text:'delivery by 2026-12-18: not yet confirmed by the supplier'}")),
+                       ("theysaid", ("{confirmed_by_supplier:'they_said',stated:'2026-12-24',need_by:'2026-12-18',"
+                                    "text:'they said 2026-12-24, need-by is 2026-12-18'}")))],
+        *[(f"fh46-hold-{k}", neg + live_run, FH42.format(
+            "const id=Object.keys(SESSION.request.suppliers)[1],nm=SUPN(id);OPENQS=[{id:992,kind:'hold_decision',answer:null,"
+            f"text:'{why}',options:{{facts:{{supplier_id:id,supplier:nm,rule:'{rule}',reason:'{why}',"
+            "choices:[{id:'ask_again',label:'Ask them again'},{id:'drop',label:'Drop this supplier'},{id:'keep',label:'Leave it with me'}]}}}];"))
+          for k, rule, why in (("needby", "need_by", "their delivery date 2026-12-24 is after your need-by 2026-12-18; the owner decides"),
+                               ("past", "delivery_date_past",
+                                "their delivery date 2024-12-24 is before today (2026-12-14): probably misread; the owner decides"))],
         # FH40: the limits popover on a live run, with the session's limits and a hard stop 10 minutes out
         ("neg-limits", neg + live_run, ("show('neg');setTimeout(async()=>{const d=await api('/api/console/limits');"
                                         "SESSION.limits=d.limits;SESSION.hard_stop_at=new Date(Date.now()+6e5).toISOString();"

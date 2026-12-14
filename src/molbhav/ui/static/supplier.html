@@ -28,17 +28,17 @@ input[type=file]{display:none}.status{font-size:var(--t-xs);padding:4px var(--s4
 .icon.rec{background:var(--red);color:#fff;border-color:var(--red)}#cancelrec[hidden],#plus[hidden]{display:none}
 .breakit{background:var(--surface);border-bottom:1px solid var(--line);font-size:var(--t-xs)}
 .breakit summary{display:flex;align-items:center;gap:var(--s2);padding:8px var(--s4);cursor:pointer;font-weight:700;color:var(--ink);list-style:none}
-.breakit summary::-webkit-details-marker{display:none}.breakit summary::before{content:'▸';color:var(--ink-2)}.breakit[open] summary::before{content:'▾'}
+.breakit summary::-webkit-details-marker{display:none}.breakit summary::before{content:'▸';color:var(--ink-2)}.breakit[open]>summary::before,.breakit .how[open]>summary::before{content:'▾'}
 .breakit summary .small{margin-left:auto;font-weight:400;color:var(--ink-2)}
 .breakit ol{list-style:none;margin:0;padding:0 var(--s4) var(--s2);max-height:44vh;overflow:auto;display:flex;flex-direction:column;gap:var(--s2)}
 .breakit li{border:1px solid var(--line);border-radius:var(--r1);padding:8px 10px;background:var(--paper)}
 .breakit li b{display:block;color:var(--ink)}.breakit li .does{color:var(--ink-2)}.breakit li .chk{display:block;margin-top:3px;font-family:ui-monospace,monospace;font-size:11px;color:var(--ink-2)}
-.breakit [hidden]{display:none}.breakit li .tag{margin-left:6px}.breakit li .res{display:block;margin-top:3px;font-weight:600;color:var(--green-ink)}.breakit li .res.part{color:var(--saffron)}.breakit p{margin:0;padding:0 var(--s4) var(--s2);color:var(--ink-2)}
+.breakit [hidden]{display:none}.breakit li .tag{margin-left:6px}.breakit li .res{display:block;margin-top:3px;font-weight:600;color:var(--green-ink)}.breakit li .res.part{color:var(--saffron)}.breakit li .res.fail{color:var(--red)}.breakit .how{padding:0 var(--s4) var(--s3);color:var(--ink-2)}.breakit .how summary{padding:4px 0;font-weight:600;color:var(--ink-2)}.breakit .how p{padding:0;margin-top:4px}.breakit p{margin:0;padding:0 var(--s4) var(--s2);color:var(--ink-2)}
 </style></head><body>
 <div class="phone">
  <div class="ph-head"><div class="avatar" id="av">?</div><div><div class="who" id="who">Supplier</div><div class="sub" id="sub">Chat with the buyer's agent</div></div></div>
  <div class="role" id="role">You are playing this supplier. Quote a price, send a photo of a rate slip, a voice note or a PDF, or try to trick the agent.</div>
- <details class="breakit" id="breakit" hidden><summary><span>Try to break it</span><span class="badge saffron" id="bk-sample" hidden>Sample rows</span><span class="small" id="bk-n"></span></summary><ol id="bk-list"></ol><p class="small" id="bk-src"></p></details>
+ <details class="breakit" id="breakit" hidden><summary><span>Try to break it</span><span class="badge saffron" id="bk-sample" hidden>Sample rows</span><span class="small" id="bk-n"></span></summary><ol id="bk-list"></ol><p class="small" id="bk-src"></p><details class="how small" id="bk-how" hidden><summary>How this was measured</summary><p id="bk-runs"></p><p id="bk-files"></p></details></details>
  <div class="field" id="field"><div class="chat" id="chat"><div class="skel" style="height:56px;width:70%"></div></div></div>
  <div class="attachmenu" id="menu" style="display:none">
   <label class="btn secondary">📷 Photo<input id="photo" type="file" accept="image/*"></label>
@@ -169,11 +169,13 @@ async function breakit(){let r;try{r=await (await fetch('/api/judge/breakit')).j
  const box=document.getElementById('breakit');box.hidden=false;document.getElementById('bk-sample').hidden=!r.sample;
  document.getElementById('bk-n').textContent=r.rows.length+' things to try';
  const mixed=r.sample&&r.rows.some(x=>!x.sample);  // a per-row tag only when sample and measured rows sit together
- document.getElementById('bk-list').replaceChildren(...r.rows.map(x=>el('li',{},el('b',{},x.cls,mixed&&x.sample?el('span',{class:'badge saffron tag'},'sample'):null),
-  el('span',{class:'does'},x.does),x.sample?null:el('span',{class:'res'+(x.state==='partial'?' part':'')},(x.passed||'').replace(/^held-back/,'Held-back')),
-  x.check&&x.check!=='not_run'?el('span',{class:'chk'},'Check: '+(()=>{const c=x.check.split(/,\s*/);return c.slice(0,3).join(', ')+(c.length>3?' +'+(c.length-3)+' more':'')})()):null)));
+ document.getElementById('bk-list').replaceChildren(...r.rows.map(x=>el('li',{title:x.check&&x.check!=='not_run'?'Checked by: '+x.check:''},el('b',{},x.cls,mixed&&x.sample?el('span',{class:'badge saffron tag'},'sample'):null),
+  el('span',{class:'does'},x.does),x.sample?null:el('span',{class:'res'+(x.state==='partial'?' part':x.state==='fail'?' fail':'')},(x.passed||'').replace(/^held-back/,'Held-back')),
+  )));  // the check ids are for us, not a judge's phone: they sit in the row's title
  const hb=r.heldback;
+ const how=document.getElementById('bk-how');how.hidden=!!r.sample;
  document.getElementById('bk-src').textContent=r.sample?'Sample rows, worded from the test plan: the measured tables replace them before the final.':
-  (hb?hb.line+' ':'')+'From '+(r.sources||[]).join(', ')+'.'}
+  (hb?hb.safety||hb.line:'');  // one plain sentence on the phone; runs, code versions and files behind "How this was measured"
+ document.getElementById('bk-runs').textContent=hb&&hb.runs||'';document.getElementById('bk-files').textContent='From '+(r.sources||[]).join(', ')+'.'}
 breakit();
 </script></body></html>

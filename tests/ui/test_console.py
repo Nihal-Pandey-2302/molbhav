@@ -103,6 +103,11 @@ def test_understand_folds_the_parsers_item_question_into_the_candidate_chips(mon
     assert "function itemChosen()" in page and "itemChosen();" in page
     # agent's turn_time limit records a slow turn and stops nothing: the page must not call it a stop
     assert "if(s.limit_fired==='turn_time')" in page and "Nothing was stopped" in page
+    # FH46: agent's FA40b delivery status, three designed states, and the FA40 date holds in words
+    assert "function DELIV(" in page and all(k in page for k in ("c==='yes'", "c==='not_yet_stated'", "c==='they_said'"))
+    assert "can deliver on" in page and "has already passed: probably misread" in page
+    # FH45: once cancelled, no approval card, whatever a stale row says
+    assert "const pend=cxl?[]:" in page
 
 
 def test_final_day_launch_env_matches_sies_day_sheet():

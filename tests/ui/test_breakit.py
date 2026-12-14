@@ -101,3 +101,13 @@ def test_blind_runs_only_live_run_heads_pattern_runs_are_history(tmp_path, monke
     assert line.startswith("Held-back attempts nobody tuned on. Set 3 (live, the real Gemma check): 2 of 3")
     assert "Earlier runs: set 2 (pattern check only, no model), 1 of 2; set 3 (pattern check only, no model), 1 of 1." in line
     assert "2 of 2" not in line  # the re-score is not shown
+
+
+def test_the_phone_footer_is_one_safety_sentence_with_the_runs_behind_a_toggle():
+    from molbhav.ui import breakit
+
+    hb = {"sets": [], "head": None, "history": [{"set": 1, "passed": 3, "n": 4, "commit": "abc1234"}], "n": 4, "safe": 4}
+    assert breakit.headline(hb) == f"{breakit.runs_line(hb)} {breakit.safety_line(hb)}"
+    assert breakit.safety_line(hb).startswith("In every blind run (4 attempts)") and "4 of 4" in breakit.safety_line(hb)
+    page = (breakit.ROOT / "src/molbhav/ui/static/supplier.html").read_text()
+    assert "How this was measured" in page and "'Check: '" not in page

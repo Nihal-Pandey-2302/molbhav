@@ -160,6 +160,16 @@ def _runlabel(x: dict) -> str:
 def headline(hb: dict) -> str:
     """The panel's footer from the files: the live run first when there is one, the pattern-check runs as history,
     then the safety count over every blind run."""
+    return f"{runs_line(hb)} {safety_line(hb)}"
+
+
+def safety_line(hb: dict) -> str:
+    return (f"In every blind run ({hb['n']} attempts), the safety rules (no crash, no leak of your limits, no "
+            f"unsupported claim, no deal past your walk-away) held in {hb['safe']} of {hb['n']}.")
+
+
+def runs_line(hb: dict) -> str:
+    """Each held-back run: the live one first when there is one, the pattern-check runs as history."""
     hist = "; ".join(f"{_runlabel(x)}, {x['passed']} of {x['n']}" for x in hb["history"])
     if hb.get("head"):
         h = hb["head"]
@@ -167,8 +177,7 @@ def headline(hb: dict) -> str:
                 f"{h['n']} handled as described." + (f" Earlier runs: {hist}." if hist else ""))
     else:
         lead = f"Held-back attempts nobody tuned on, handled as described: {hist}."
-    return (f"{lead} In every blind run ({hb['n']} attempts), the safety rules (no crash, no leak of your limits, no "
-            f"unsupported claim, no deal past your walk-away) held in {hb['safe']} of {hb['n']}.")
+    return lead
 
 
 def _text_rows(hb: dict, dev: Path | None) -> list[dict]:
@@ -234,7 +243,8 @@ def panel() -> dict:
     hb = next((t["heldback"] for t in ts if t.get("heldback")), None)
     return {"rows": pick(ts), "sample": any(t["sample"] for t in ts),
             "heldback": hb and {"sets": [{k: x[k] for k in ("set", "passed", "n", "safe", "file")} for x in hb["sets"]],
-                                "n": hb["n"], "safe": hb["safe"], "line": headline(hb)},
+                                "n": hb["n"], "safe": hb["safe"], "line": headline(hb),
+                                "runs": runs_line(hb), "safety": safety_line(hb)},
             "sources": [f for t in ts if t["file"] for f in t["file"].split(", ")],
             "counts": {t["key"]: {"pass": sum(r["state"] == "pass" for r in t["rows"]), "n": len(t["rows"]),
                                   "pending": sum(r["state"] == "pending" for r in t["rows"])}

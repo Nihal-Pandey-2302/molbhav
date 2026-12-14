@@ -48,10 +48,11 @@ textarea.input{resize:vertical}.input:focus{outline:none;border-color:var(--gree
 .sie::before{content:"SIE";font-size:11px;font-weight:800;letter-spacing:.04em;background:var(--indigo);color:#fff;border-radius:4px;padding:2px 5px}
 /* cards, banners */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s4) var(--s5);box-shadow:var(--e1)}
-.banner{display:flex;gap:var(--s4);align-items:center;border-radius:var(--r2);padding:var(--s4) var(--s5);border:1px solid}
+.banner{display:flex;gap:var(--s4);align-items:flex-start;border-radius:var(--r2);padding:var(--s4) var(--s5);border:1px solid}
 .banner.needs{background:var(--saffron-bg);border-color:#EFCB86}.banner.blocked{background:var(--red-bg);border-color:#EDB9B2}
 .banner.done{background:var(--green-bg);border-color:#A9D9BD}.banner.info{background:var(--surface);border-color:var(--line)}
 .banner .lead{font-weight:700;font-size:var(--t-m)}
+.banner>.acts,.banner>.btn,.banner>button{align-self:center}  /* the icon sits on the first line of text; actions stay centred */
 .banner.replay{background:var(--saffron-bg);border-color:#EFCB86;position:sticky;top:0;z-index:6;margin-bottom:var(--s3);flex-wrap:wrap}
 .banner.replay .keys{margin-left:auto}.banner.replay .btn{min-height:36px}
 /* money */

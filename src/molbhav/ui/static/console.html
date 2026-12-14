@@ -76,7 +76,7 @@ main{flex:1;min-height:0}.screen{display:none}.screen.on{display:block}
 .po{display:grid;grid-template-columns:auto minmax(12rem,1fr) auto;gap:var(--s2) var(--s5);align-items:center;width:100%}
 .withdrawn .po .acts{display:flex;gap:var(--s2);align-items:center;margin-left:auto}.withdrawn .hero,.withdrawn .money{color:var(--ink-2);text-decoration:line-through;text-decoration-thickness:2px}
 .needs .qnext{margin-top:4px}.sysline.walk{font-weight:600;color:var(--ink)}#walkbar .small{flex:1}
-.po .facts{display:flex;flex-direction:column;gap:2px}.po .why{grid-column:1/-1;font-size:var(--t-s);color:var(--ink-2)}
+.po .facts{display:flex;flex-direction:column;gap:2px}.deliv{font-size:var(--t-xs);font-weight:600;margin-top:var(--s1);color:var(--ink-2)}.deliv.ok{color:var(--green-ink)}.deliv.wait{color:var(--saffron)}.deliv.bad{color:var(--red)}.po .why{grid-column:1/-1;font-size:var(--t-s);color:var(--ink-2)}
 .feed{display:flex;flex-direction:column;height:100%}.feed header{padding:var(--s4);border-bottom:1px solid var(--line)}
 .feed ol{list-style:none;margin:0;padding:var(--s3) var(--s4);display:flex;flex-direction:column;gap:var(--s2);overflow:auto}
 .feed li{display:grid;grid-template-columns:1fr auto;gap:2px var(--s2);padding:var(--s2) var(--s3);border-radius:var(--r1);background:#F7F7FE;border:1px solid #DFDFF7;animation:arrive var(--d) var(--ease)}
@@ -106,7 +106,7 @@ button.sie{border:0;cursor:pointer;font-family:inherit}button.sie:hover{box-shad
 .hit.flash{animation:flash 1.4s ease}@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--ink)}100%{box-shadow:var(--e1)}}
 @media (prefers-reduced-motion:reduce){.hit.flash{animation:none;box-shadow:0 0 0 3px var(--ink)}}
 .setgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s4) var(--s5)}
-.setgrid .help{font-size:var(--t-xs);color:var(--ink-2);margin-top:var(--s1)}
+.setgrid .help,.field .help{font-size:var(--t-xs);color:var(--ink-2);margin-top:var(--s1)}
 @media (max-width:1100px){.req{grid-template-columns:1fr}.neg{grid-template-columns:1fr;height:auto}.drawer.feed{border-left:0;border-top:1px solid var(--line)}}
 @media (max-width:700px){.appbar{height:auto;flex-wrap:wrap;gap:0 var(--s3);padding:var(--s2) var(--s3) 0}.brand{width:100%;padding:var(--s1) 0}.tabs{display:none}#navsel{display:inline-block;width:auto;min-height:40px;margin:var(--s2) 0}
  .appbar .state{display:none}.withdrawn .po .acts{margin-left:0}.wrap,.negmain{padding:var(--s3)}.po{grid-template-columns:1fr}.po .acts{margin-left:0}.po .acts .btn{flex:1}.banner{flex-wrap:wrap}.needs .acts{margin-left:0}.needs .acts.even{width:100%}.needs .acts.even .btn{white-space:normal}
@@ -244,6 +244,14 @@ let REPLAY=null,ACTIONS=[],SESSION=null,INSPECTED=0,CFG=null,RUN=null,timer=null
 const LANGN={hi:'Hindi',mr:'Marathi',en:'English',hinglish:'Hinglish'};const lang=(c)=>LANGN[c]||c||'';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const day=(iso)=>{if(!iso)return'';const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso);return m?(+m[3])+' '+MON[+m[2]-1]:iso};
+const dayY=(iso)=>{const y=/^(\d{4})/.exec(iso||'');return day(iso)+(y&&+y[1]!==new Date().getFullYear()?' '+y[1]:'')};  // the year only when it isn't this year: a misread 2024 must show
+// FH46: agent's FA40b delivery status on each order line, in three designed states (its own text is the tooltip)
+function DELIV(ln){const d=ln&&ln.delivery;if(!d)return ln&&ln.deliver_by?el('span',{class:'deliv'},'Deliver by '+dayY(ln.deliver_by)):null;
+ const c=d.confirmed_by_supplier,t={title:d.text||''};
+ if(c==='yes')return el('span',{class:'deliv ok',...t},'✓ Delivery by '+dayY(d.stated)+(d.need_by?' (you need it by '+dayY(d.need_by)+')':'')+', confirmed by the supplier');
+ if(c==='not_yet_stated')return el('span',{class:'deliv wait',...t},d.need_by?'Deliver by '+dayY(d.need_by)+' · not yet confirmed by the supplier':'No delivery date agreed yet');
+ if(c==='they_said')return el('span',{class:'deliv bad',...t},'! They said '+dayY(d.stated)+(d.need_by?'; you need it by '+dayY(d.need_by):''));
+ return d.text?el('span',{class:'deliv',...t},d.text):null}
 const ago=(iso)=>{if(!iso)return'';const t=Date.parse(iso);if(isNaN(t))return'';const s=Math.round((Date.now()-t)/1000);return s<60?'just now':s<3600?Math.round(s/60)+' min ago':s<86400?Math.round(s/3600)+' h ago':day(iso)};
 const ITEM=(sku)=>((CFG&&CFG.catalogue.find(i=>i.sku===sku))||{name:sku}).name;
 const MODEL={sie_whisper:'Whisper large-v3-turbo',sie_ocr:'PaddleOCR-VL',sie_docling:'docling'};
@@ -383,7 +391,10 @@ const PHASEW={approval:'Waiting for your approval',reading:'Reading a file',deci
 function titleLine(live,s){const r=VIEW&&VIEW.story&&VIEW.story.request;const words=r&&(r.items||[]).length?[r.items.map(i=>QU(i.qty,i.unit)+' '+i.item).join(' + '),r.site,r.need_by?'by '+day(r.need_by):null].filter(Boolean).join(' · '):r&&r.item?[(r.qty!=null?QU(r.qty,r.unit):null),r.item,r.site,r.need_by?'by '+day(r.need_by):null].filter(Boolean).join(' · '):(live?'Negotiation':RUN);
  $('#negstate').replaceChildren(words)}
 const qopts=(q)=>Array.isArray(q.options)?q.options:[];const qfacts=(q)=>(!Array.isArray(q.options)&&q.options&&q.options.facts)||null;
-function qText(q){const hf=qfacts(q);if(q.kind==='limit_changed_offer'&&hf&&hf.landed_per_unit!=null)return 'With your new walk-away of '+rup(hf.walk_away)+', '+POSS(SWN(hf))+' price of '+rup(hf.landed_per_unit)+' per '+(hf.unit||'unit')+' delivered now fits. Take it? Nothing is accepted until you say so.';if(q.kind==='confirm_rate'&&hf&&hf.amount!=null)return SUPN(hf.supplier_id)+' quoted '+rup(hf.amount)+' per '+(hf.unit||'unit')+(hf.landed_per_unit!=null?' ('+rup(hf.landed_per_unit)+' per '+((SESSION&&SESSION.request&&SESSION.request.unit)||'unit')+(hf.lower_bound?' + freight at actual)':' delivered)'):'')+'. Is that the rate you expected?';if(q.kind==='hold_decision'&&hf)return SUPN(hf.supplier_id)+': '+String(hf.reason||q.text||'').replace(/:\s*owner decides$/,'').replace(/\b(S\d{2})\b/g,(id)=>SUPN(id))+'. Nothing more goes to them until you choose.';
+function qText(q){const hf=qfacts(q);if(q.kind==='limit_changed_offer'&&hf&&hf.landed_per_unit!=null)return 'With your new walk-away of '+rup(hf.walk_away)+', '+POSS(SWN(hf))+' price of '+rup(hf.landed_per_unit)+' per '+(hf.unit||'unit')+' delivered now fits. Take it? Nothing is accepted until you say so.';if(q.kind==='confirm_rate'&&hf&&hf.amount!=null)return SUPN(hf.supplier_id)+' quoted '+rup(hf.amount)+' per '+(hf.unit||'unit')+(hf.landed_per_unit!=null?' ('+rup(hf.landed_per_unit)+' per '+((SESSION&&SESSION.request&&SESSION.request.unit)||'unit')+(hf.lower_bound?' + freight at actual)':' delivered)'):'')+'. Is that the rate you expected?';if(q.kind==='hold_decision'&&hf&&/^(need_by|delivery_date_past)$/.test(hf.rule||'')){const ds=String(hf.reason||'').match(/\d{4}-\d{2}-\d{2}/g)||[];  // FA40: agent's reason names the dates
+  if(hf.rule==='need_by'&&ds.length>=2)return SUPN(hf.supplier_id)+' can deliver on '+dayY(ds[0])+', after your need-by of '+dayY(ds[1])+'. Nothing more goes to them until you choose.';
+  if(hf.rule==='delivery_date_past'&&ds.length)return POSS(SUPN(hf.supplier_id))+' delivery date reads as '+dayY(ds[0])+', which has already passed: probably misread. Nothing more goes to them until you choose.'}
+ if(q.kind==='hold_decision'&&hf)return SUPN(hf.supplier_id)+': '+String(hf.reason||q.text||'').replace(/:\s*owner decides$/,'').replace(/\b(S\d{2})\b/g,(id)=>SUPN(id))+'. Nothing more goes to them until you choose.';
  if(q.kind==='walk_last_price'&&hf&&hf.landed_per_unit!=null)return SWN(hf)+' walked away, but their last price, '+rup(hf.landed_per_unit)+' per '+(hf.unit||'unit')+(hf.lower_bound?' + freight at actual':' delivered')+', is inside your walk-away of '+rup(hf.walk_away)+'. Accept it anyway?';
  if(q.kind==='switch_offer'&&hf&&hf.current&&hf.cheaper){const u=hf.cheaper.unit||(SESSION&&SESSION.request&&SESSION.request.unit)||'unit';const lbCur=hf.current.lower_bound!=null?!!hf.current.lower_bound:((VIEW&&VIEW.inbox||[]).find(i=>i.kind==='po'&&i.po&&i.po.po_id===hf.current.po_id)||{po:{lines:[]}}).po.lines.some(x=>x.lower_bound);
   const DLV=(lb)=>lb?' + freight at actual':' delivered';
@@ -423,12 +434,13 @@ const dead=()=>!!(SESSION&&SESSION.status==='error');
 function render(v,openQs){if(SESSION&&['done','stopped','error'].includes(SESSION.status))openQs=[];  // a question left open when the run ended can't be answered any more
  OPENQS=openQs;
  // needs you: an owner question, or a purchase order waiting for approval
- const pend=v.inbox.filter(i=>i.kind==='po'&&i.status==='awaiting_approval'&&!i.decision);const po=pend[0];const needs=[];
+ const cxl=(v.changes||[]).some(c=>c.kind==='cancelled');  // after a cancel nothing can be approved, whatever a stale row says
+ const pend=cxl?[]:v.inbox.filter(i=>i.kind==='po'&&i.status==='awaiting_approval'&&!i.decision);const po=pend[0];const needs=[];
  for(const q of openQs)needs.push(qBanner(q));
  for(const q of DONEQS){const d=qDone(q);if(d)needs.push(d)}
  for(const po of pend){const st=(v.story&&v.story.po[po.ref])||{};needs.push(el('div',{class:'banner needs'},el('div',{class:'po'},
   el('div',{},el('div',{class:'eyebrow'},'Approve this purchase?'),money(po.po.total,null,'hero'),(po.po.lines||[]).some(x=>x.lower_bound)?el('div',{class:'badge saffron',style:'margin-top:4px',title:'The supplier charges freight at actual; the amount is not known yet, so this total leaves it out.'},'+ freight at actual, not in this total'):null,(po.po.lines||[]).some(x=>x.basis_not_firm)?el('div',{class:'badge saffron provisional',style:'margin-top:4px;white-space:normal;height:auto'},'Provisional: GST/freight terms not confirmed in writing; landed cost may change'):null),
-  el('div',{class:'facts'},el('b',{},SUPN(po.po.supplier_id)),...(po.po.lines||[]).map(ln=>el('span',{class:'small'},QU(ln.qty,ln.unit)+' of '+ITEM(ln.sku))),el('span',{class:'small muted'},st.terms||'')),
+  el('div',{class:'facts'},el('b',{},SUPN(po.po.supplier_id)),...(po.po.lines||[]).map(ln=>el('span',{class:'small'},QU(ln.qty,ln.unit)+' of '+ITEM(ln.sku))),el('span',{class:'small muted'},st.terms||''),...(po.po.lines||[]).map(DELIV)),
   STATIC?el('div',{class:'acts small muted',style:'max-width:16rem'},'Waiting for the owner. In the live app the order goes out only after they press Approve.')
    :dead()?el('div',{class:'acts small muted',style:'max-width:16rem'},'■ This session stopped with a problem, so the order cannot be sent from here.')
    :el('div',{class:'acts'},el('button',{class:'btn primary big',onclick:()=>decide(po,'approve')},'✓ Approve'),el('button',{class:'btn danger',onclick:()=>decide(po,'reject')},'✕ Reject')),
@@ -693,7 +705,7 @@ async function siecard(inj){const box=$('#siecard');if(!box||!RUN)return;let r=i
   usd?' · '+usd+(c.credits!=null?' ('+c.credits+' credits)':''):'',c.frontier_steps?' · the frontier model did '+c.frontier_steps+(c.frontier_steps===1?' step':' steps'):'',
   c.fallbacks?el('span',{class:'fb',title:'Calls that ran on a stand-in model because the first choice was slow or down'},' · '+c.fallbacks+' fell back'):'');box.title=c.line||''}  // replaceChildren prints a null child as "null"
 async function sie(){const f=await api('/api/console/sie?run='+encodeURIComponent(RUN));SIEF=f;siecard();
- if(f.calls){$('#siesrc').replaceChildren(CALLS(f.calls)+' in this session, newest first. ',el('button',{class:'btn quiet',style:'min-height:auto;padding:2px 4px',onclick:()=>summaryPanel(f)},'Summary →'));
+ if(f.calls){$('#siesrc').replaceChildren(CALLS(f.calls)+' in this session, newest first. ',el('button',{class:'btn quiet',style:'min-height:auto;padding:0;font:inherit;font-weight:600;color:var(--green-ink)',onclick:()=>summaryPanel(f)},'Summary →'));
   (f.summary||[]).length&&$('#siesrc').append(el('div',{class:'sumlist'},...f.summary.slice(0,5).map(x=>el('div',{},el('b',{},MODELN(x.model)),el('div',{class:'small muted num'},CALLS(x.calls)+' · '+(x.serverless?(x.serverless===x.calls?'Serverless':x.serverless+' on Serverless'):'local')+(x.median_s!=null?' · '+Number(x.median_s).toFixed(1)+' s median':''))))));
   $('#sielist').replaceChildren(...f.feed.map(x=>sieRow(null,STEPN(x.step||x.call||'call'),/^frontier/i.test(x.served_model||x.model||'')?'Frontier model':MODELN(x.served_model||x.model),(x.where==='escalated'||/^frontier/i.test(x.served_model||x.model||''))?'escalated, not SIE':x.serverless?'Serverless':'Local',x.cached?'cache':(x.latency_s!=null?Number(x.latency_s).toFixed(1)+' s':''))));return}
  if(!VIEW)return;const rows=[];
@@ -869,7 +881,7 @@ async function loadSet(){$('#never').replaceChildren(...[neverBox()].filter(Bool
  const sel=el('select',{class:'input',id:'s-approve'},el('option',{value:'ask'},'Ask me before anything is committed'),el('option',{value:'auto-deny'},'Never send acceptances (test runs)'));sel.value=s.approve;
  groups.push(el('div',{class:'card'},el('h3',{style:'margin-bottom:var(--s3)'},'Approvals'),el('div',{class:'field'},el('label',{for:'s-approve'},'Before money is committed'),sel,el('div',{class:'help'},'Accepting a price or placing an order always waits for this.'))));
  const eng=s.engine||'real',es=el('select',{class:'input',id:'s-engine'},el('option',{value:'real'},'A frontier model reads and writes; SIE does the rest'),el('option',{value:'all-sie'},'All on SIE: no frontier model at all'),eng==='stub'?el('option',{value:'stub'},'Stub (tests only)'):null);es.value=eng;
- const ehelp=el('div',{class:'help'});const eh=()=>ehelp.replaceChildren(es.value==='all-sie'?'Gemma 4 31B on SIE Serverless drafts the messages, reads the quotes and understands your request. Voice notes, photos, item matching and the guard stay on SIE as before. ':'Claude Sonnet drafts the messages and reads the quotes. SIE reads voice notes and photos, matches items and guards every message. ','Prices and limits are worked out in code either way. ',el('code',{class:'small'},'setting: engine'));eh();es.onchange=eh;
+ const ehelp=el('div',{class:'help'});const eh=()=>ehelp.replaceChildren(es.value==='all-sie'?'Gemma 4 31B on SIE Serverless drafts the messages, reads the quotes and understands your request. Voice notes, photos, item matching and the guard stay on SIE as before. ':(s.cascade===false?'Claude Sonnet drafts the messages and reads the quotes. ':'Claude Sonnet drafts the messages. Gemma on SIE reads each quote first; Claude reads it only when that reading is in doubt. ')+'SIE reads voice notes and photos, matches items and guards every message. ','Prices and limits are worked out in code either way. ',el('code',{class:'small'},'setting: engine'));eh();es.onchange=eh;
  groups.push(el('div',{class:'card',style:'margin-top:var(--s4)'},el('h3',{style:'margin-bottom:var(--s3)'},'Models'),el('div',{class:'field'},el('label',{for:'s-engine'},'Who writes the messages'),es,ehelp)));
  groups.push(el('div',{class:'card',style:'margin-top:var(--s4)'},el('h3',{style:'margin-bottom:var(--s2)'},'Between judges'),el('p',{class:'small muted',style:'margin:0 0 var(--s3)'},'Stops every running negotiation and puts settings, money limits and the judges\' supplier picks back to their defaults. Past negotiations stay in the list.'),
   el('button',{class:'btn danger',id:'judgereset',onclick:async()=>{if(!confirm('Stop running negotiations and reset settings, money limits and supplier picks?'))return;const r=await api('/api/judge/reset',{});if(r.ok===false){$('#setmsg').textContent='✕ '+r.error;return}
