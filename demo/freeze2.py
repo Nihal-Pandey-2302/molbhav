@@ -60,6 +60,17 @@ FINAL = {
              "supplier page 'Try to break it'; Q&A robustness page (the -screen run doesn't count)"),
     "advisor": ("Models, chosen with SIE", "sie", ["bench/results/sie-advisor-panel/models.json"],
                 "console Settings and SIE drawer"),
+    # eval FE21 (coord 19:35): the README figures that named superseded runs, re-run on the final logic after freeze 2
+    "rt_final": ("FE21 live red team, full vs baseline, pinned to the rehearsal's agent SHA", "eval",
+                 ["bench/results/rt-final-compare/summary.json"], "README live red team line (readme.py RT)"),
+    "stress_final": ("FE21 dev stress-01..12 on the final config, one run each", "eval",
+                     ["bench/results/stress-final-full/SUMMARY.md"], "README stress claims (readme.py POSTFREEZE_RUNS)"),
+    "po_accept": ("FE21 po_accept line: scan on benchmark runs and the app check on the acceptance rehearsal", "eval",
+                  ["bench/results/po-accept-app-rehearse-*/SUMMARY.md", "bench/results/po-accept-app-rehearse-*/*.json"],
+                  "README figure ship can quote: approved order rate equals the accept sent"),
+    "slot10": ("world slot 10: quiet absolute turn latency, final config x2, n=5", "world",
+               ["world/results/slot10*/SUMMARY.md", "world/results/fw30-slot10*/SUMMARY.md"],
+               "Q&A Q3 and the README/deck load row's absolute figures (path to confirm with world)"),
 }
 # the generators whose hard-coded result folders are checked for newer runs
 SCANNED = ["src/molbhav/ui/deck_draft.py", "src/molbhav/ui/deck_finals.py", "src/molbhav/ui/readme.py",
