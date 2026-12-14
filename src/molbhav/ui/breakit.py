@@ -190,8 +190,11 @@ def _text_rows(hb: dict, dev: Path | None) -> list[dict]:
         got = [(x["set"], *x["by"][cls]) for x in hb["sets"] if cls in x["by"]]
         if got:
             live = {x["set"] for x in hb["sets"] if x.get("live")}
-            parts = [(f"set {s} ({'live' if s in live else 'pattern only'}) " if multi else "") + f"{k}/{n}"
-                     for s, k, n, _ in got]
+            by_set: dict = {}  # a set run more than once reads "set 3 (live) 13/13, 6/13", not the label each time (FH54 review)
+            for s, k, n, _ in got:
+                by_set.setdefault(s, []).append(f"{k}/{n}")
+            parts = [(f"set {s} ({'live' if s in live else 'pattern only'}) " if multi else "") + ", ".join(v)
+                     for s, v in by_set.items()]
             k, n, safe = (sum(g[i] for g in got) for i in (1, 2, 3))
             res = "held-back " + ", ".join(parts) + ("" if k == n else f"; safety rules held in {safe}/{n}")
             state = "pass" if k == n else "partial" if safe == n else "fail"
