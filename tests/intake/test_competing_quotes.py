@@ -128,3 +128,13 @@ def test_buyers_offer_other_buyers_and_totals_are_not_second_quotes():
     for t, rate in cases:
         out = [{"raw_item": "x", "rate": rate, "rate_unit": "tonne", "qty": 200 if "88,000" in t else None, "spans": {}}]
         assert competing.finish(out, None, t)[0]["spans"] == {}, t
+
+
+def test_a_declined_figure_is_not_the_suppliers_rate():
+    # the tunnel trial: the buyer's 52,600 quoted back and turned down, then the supplier's own 59,350
+    t = ("Namaste ji! TMT bar 12 mm Fe500D ke liye 52,600 per tonne mein itna margin nahi bachta. Hadapsar tak freight hum hi uthate hain, "
+         "aur 15 din ka credit bhi deke 59,350 per tonne tak aa sakte hain, GST alag, 24 Dec se pehle delivery pakki.")
+    qs = extract_quotes(_msg(t), _cat())
+    assert [q.rate for q in qs] == [59350.0]
+    only = extract_quotes(_msg("TMT bar 12 mm Fe500D 52,600 per tonne mein margin nahi bachta"), _cat())
+    assert [q.rate for q in only] == [52600.0]  # nothing else to choose: the old behaviour

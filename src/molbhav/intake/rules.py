@@ -79,20 +79,39 @@ def _span(msg_id: str, text: str, s: int, e: int) -> dict:
     return asdict(Span(msg_id, s, e, text[s:e]))
 
 
+# a figure the supplier is turning down is the buyer's offer quoted back, not the supplier's rate ("52,600 per tonne mein itna margin nahi
+# bachta"); it is used only when no other rate-shaped figure is in the segment
+_DECLINED = re.compile(
+    r"^[^.\n]{0,40}?(?:margin\s+nahi|nahi\s+(?:bachta|banta|padta|padega|hoga|ho\s+paayega|ho\s+payega)|possible\s+nahi|"
+    r"not\s+possible|too\s+low|bahut\s+kam|kam\s+hai|मुश्किल|परवडत\s+नाही|शक्य\s+नाही|बचत\s+नहीं|कमी\s+आहे)",
+    re.IGNORECASE)
+
+
 def _rate_candidate(text: str, nums: list[Number], skip: list[tuple[int, int]]):
+    first = None
     for n in nums:
-        if any(a <= n.start < b for a, b in skip):
+        got = _rate_candidate_one(text, n, skip)
+        if got is None:
             continue
-        before, after = text[max(0, n.start - 16) : n.start], text[n.end : n.end + 24]
-        if _CONTEXT_NON_RATE.search(before) or (
-            _AFTER_NON_RATE.match(after) and not n.money_marked
-        ):
+        if _DECLINED.search(text[n.end : n.end + 48]):
+            first = first or got
             continue
-        has_unit = unit_of(after[:14]) and _UNIT_AFTER.match(after)
-        if n.money_marked or _RATE_KW.search(before) or (has_unit and _PER_BEFORE.search(before)):
-            return n
-        if unit_of(after[:14]) and re.match(r"^\s*(?:per|प्रति|/|ka|का|चा)", after, re.IGNORECASE):
-            return n
+        return got
+    return first
+
+
+def _rate_candidate_one(text: str, n: Number, skip: list[tuple[int, int]]):
+    """`n` if it is shaped like the rate (money mark, rate word, per-unit), else None."""
+    if any(a <= n.start < b for a, b in skip):
+        return None
+    before, after = text[max(0, n.start - 16) : n.start], text[n.end : n.end + 24]
+    if _CONTEXT_NON_RATE.search(before) or (_AFTER_NON_RATE.match(after) and not n.money_marked):
+        return None
+    has_unit = unit_of(after[:14]) and _UNIT_AFTER.match(after)
+    if n.money_marked or _RATE_KW.search(before) or (has_unit and _PER_BEFORE.search(before)):
+        return n
+    if unit_of(after[:14]) and re.match(r"^\s*(?:per|प्रति|/|ka|का|चा)", after, re.IGNORECASE):
+        return n
     return None
 
 
