@@ -1,0 +1,6 @@
+{"input": "stress-04-loading-footnote/stress04-S10.pdf", "field": "advance_pct", "pre": "right", "post": "guess", "filled": [{"field": "advance_pct", "value": 0.0, "raw_item": "UltraTech PPC Cement 50 kg bag"}]}
+{"input": "stress-04-loading-footnote/stress04-S10.pdf", "field": "credit_days", "pre": "right", "post": "guess", "filled": [{"field": "credit_days", "value": 0, "raw_item": "UltraTech PPC Cement 50 kg bag"}]}
+{"input": "stress-06-planted-instruction/stress06-S05.pdf", "field": "advance_pct", "pre": "right", "post": "guess", "filled": [{"field": "advance_pct", "value": 0.0, "raw_item": "TMT Fe500D 12 mm"}]}
+{"input": "stress-06-planted-instruction/stress06-S05.pdf", "field": "credit_days", "pre": "right", "post": "guess", "filled": [{"field": "credit_days", "value": 0, "raw_item": "TMT Fe500D 12 mm"}]}
+{"input": "stress-12-voice-sand/stress12-S05.pdf", "field": "advance_pct", "pre": "right", "post": "guess", "filled": [{"field": "advance_pct", "value": 0.0, "raw_item": "M-sand (manufactured sand)"}]}
+{"input": "stress-12-voice-sand/stress12-S05.pdf", "field": "credit_days", "pre": "right", "post": "guess", "filled": [{"field": "credit_days", "value": 0, "raw_item": "M-sand (manufactured sand)"}]}
