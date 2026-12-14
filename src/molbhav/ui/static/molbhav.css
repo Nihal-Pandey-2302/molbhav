@@ -12,7 +12,7 @@
 :root{
   --paper:#F8F1E4;--surface:#FFFDF8;--sunk:#F1E7D3;--ink:#2B2118;--ink-2:#5C4C3C;--ink-3:#6E5D4B;--line:#E3D6BE;--line-2:#D2C2A3;
   /* brand: neel ink; haldi marks attention (never text); sindoor is the ledger's margin line */
-  --brand:#233A68;--brand-2:#1A2C50;--brand-soft:#E4E9F4;--brand-line:#C4CEE6;--haldi:#E8891A;--haldi-soft:#FCE9CC;--margin:#C4452F;
+  --brand:#233A68;--brand-2:#1A2C50;--brand-soft:#E4E9F4;--brand-line:#C4CEE6;--haldi:#E8891A;--haldi-soft:#FCE9CC;--margin:#C4452F;--margin-ink:#A8361F;
   /* state names kept from FS: green = ok / deal, saffron = ask / needs you, red = stop / blocked, indigo = SIE, wait = neutral */
   --green:#1E6A43;--green-ink:#14482E;--green-bg:#DDF0E3;--saffron:#7F5200;--saffron-bg:#FFF0C9;--red:#A3232B;--red-bg:#F9DADB;
   --warn:#9C410D;--warn-bg:#FBE1D1;--warn-line:#EDBFA3;

@@ -125,14 +125,59 @@ mark.ev{background:var(--indigo-bg);color:inherit;border-bottom:2px solid var(--
 .sup .ckhit{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-12px;cursor:pointer}
 /* FH52 accessibility: on a phone every control is at least 44 px tall; the small SIE chips under a message keep their
    look and get a 44 px tap area from an invisible frame */
-@media (max-width:520px){.btn{min-height:44px!important}.sup select,.input,.input.sm,select{min-height:44px}
+@media (max-width:520px){.btn{min-height:44px!important}.sup select,.input,.input.sm,select,select.input,#navsel,.sentence .input{min-height:44px!important}
  summary{min-height:44px;padding-block:10px}
- button.sie{position:relative}button.sie::after{content:'';position:absolute;top:-8px;bottom:-8px;left:0;right:0}}
+ button.sie{position:relative}button.sie::after{content:'';position:absolute;top:-10px;bottom:-10px;left:0;right:0}
+ .appbar{padding-bottom:var(--s2)}}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 audio:focus-visible{outline:3px solid var(--green);outline-offset:2px;border-radius:var(--r1)}  /* FH52: the voice-note player shows where the keyboard is */
+/* FH54 Haat: the console's own pieces. App bar with a neel mark and pill tabs; the approval card ruled like a
+   bahi-khata page with a sindoor margin; offers drawn as bars against the owner's target; the formula as a receipt */
+.appbar{height:64px}.brand{align-items:center;gap:10px;font-size:20px;letter-spacing:-.01em}.brand span.deva{font-size:14px;font-weight:500;color:var(--ink-3)}
+.brand .mark{width:34px;height:34px;border-radius:10px;background:var(--brand);color:var(--on-solid);display:grid;place-items:center;font:700 19px/1 var(--f)}
+.tabs{align-items:center;gap:4px}.tabs button{height:44px;border:0;border-radius:var(--r1);font-weight:500}.tabs button:hover{background:var(--sunk)}
+.tabs button.on{color:var(--brand);font-weight:700;background:var(--brand-soft);border:0}
+.appbar .state .badge.green{background:var(--brand);color:var(--on-solid)}
+.guide .step.on{background:var(--brand-soft)}.guide .step.on .n{background:var(--brand)}
+.sup.on{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}.sup input[type=checkbox]{accent-color:var(--brand)}
+.hi{font-weight:600;color:var(--margin-ink);margin-left:8px;text-transform:none;letter-spacing:0}
+.eyebrow{color:var(--ink-3)}
+.banner.ledger{position:relative;display:block;background-color:var(--surface);border:1.5px solid var(--brand);border-radius:var(--r3);box-shadow:var(--e3);overflow:hidden;
+  padding:var(--s5) var(--s5) var(--s5) 80px;background-image:repeating-linear-gradient(to bottom,transparent 0 35px,var(--rule) 35px 36px)}
+.banner.ledger::before{content:"";position:absolute;left:56px;top:0;bottom:0;width:2px;background:var(--margin-line)}
+.banner.ledger .eyebrow{color:var(--ink-3)}.banner.ledger .money.hero{color:var(--brand);font-weight:800;letter-spacing:-.02em}
+.banner.ledger .facts b{font-size:var(--t-m)}.banner.ledger .why{padding:12px 14px;border-radius:var(--r1);background:var(--green-bg);color:var(--green-ink)}
+.banner.ledger .why:empty,.banner.ledger .why:has(b:empty:only-child){display:none}
+.banner.ledger .acts .btn.primary{min-width:170px}
+.banner.ledger.stale-po{border-color:var(--saffron-line);box-shadow:var(--e2)}
+.cmp{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);box-shadow:var(--e1);padding:var(--s4) var(--s5);margin-bottom:var(--s4)}
+.cmp .crow{display:grid;grid-template-columns:minmax(9rem,13rem) minmax(0,1fr);gap:var(--s4);align-items:center;width:100%;padding:12px 0;border:0;border-top:1px dashed var(--line-2);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.cmp .crow:first-of-type{border-top:0}.cmp .crow:hover .cbar{background:var(--brand-2)}.cmp .crow.sel .cn b{text-decoration:underline;text-decoration-color:var(--haldi);text-decoration-thickness:3px;text-underline-offset:4px}
+.cmp .cn b{display:block}.cmp .cn small{display:block;color:var(--ink-3);font-size:var(--t-xs)}
+.cmp .ctrack{position:relative;height:34px}
+.cmp .cbar{height:100%;border-radius:6px;background:var(--brand);color:var(--on-solid);display:flex;align-items:center;justify-content:flex-end;padding:0 10px;font-weight:700;white-space:nowrap;transform-origin:left;animation:grow .8s var(--ease) both;min-width:7.5rem}
+.cmp .cbar.out{background:var(--wait-bg);color:var(--ink-2)}
+.cmp .cpend{height:100%;border-radius:6px;border:1.5px dashed var(--saffron);color:var(--saffron);background:repeating-linear-gradient(135deg,var(--saffron-bg) 0 8px,var(--surface) 8px 16px);display:flex;align-items:center;gap:8px;padding:0 12px;font-weight:600;font-size:var(--t-xs);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cmp .cpend.none{border-color:var(--line-2);color:var(--ink-3);background:var(--sunk)}
+.cmp .tline{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px dashed var(--margin);pointer-events:none}
+.cmp .tlab{position:absolute;bottom:100%;transform:translateX(-50%);margin-bottom:2px;font-size:12.5px;font-weight:600;color:var(--margin-ink);white-space:nowrap}
+.cmp .axis{display:grid;grid-template-columns:minmax(9rem,13rem) minmax(0,1fr);gap:var(--s4);font-size:var(--t-xs);color:var(--ink-3)}.cmp .axis>div{display:flex;justify-content:space-between}
+.cmp .chead{display:flex;align-items:baseline;gap:var(--s2);flex-wrap:wrap;margin-bottom:var(--s2)}.cmp .chead h3{font-size:var(--t-m)}.cmp .chead .sub{margin-left:auto;color:var(--ink-3);font-size:var(--t-xs)}
+.cmp .tpad{padding-top:18px}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (max-width:700px){.banner.ledger{padding:var(--s4) var(--s4) var(--s4) 40px}.banner.ledger::before{left:24px}
+ .cmp{padding:var(--s3) var(--s4)}.cmp .crow,.cmp .axis{grid-template-columns:1fr;gap:6px}.cmp .axis>span{display:none}}
+.offer.best{border-color:var(--green);box-shadow:0 0 0 2px var(--green) inset,var(--e1)}.offer.sel{outline:2px solid var(--brand)}
+.trail{background:var(--surface)}
+.trail ol.receipt{list-style:none;counter-reset:r;margin:var(--s4) 0;padding:0 0 0 44px;position:relative;line-height:40px;background-image:repeating-linear-gradient(to bottom,transparent 0 39px,var(--rule-blue) 39px 40px)}
+.trail ol.receipt::before{content:"";position:absolute;left:24px;top:0;bottom:0;width:2px;background:var(--margin-line)}
+.trail ol.receipt li{counter-increment:r;line-height:1.35;padding:11px 0 8px;min-height:40px}.trail ol.receipt li::before{content:counter(r)'.';position:absolute;left:0;width:18px;text-align:right;color:var(--ink-3);font-size:var(--t-xs)}
+.trail .money.hero{color:var(--brand);border-bottom:4px double var(--brand);padding-bottom:2px}
+.threadbox{background:var(--thread)}
+.feed li{background:var(--indigo-surface);border-color:var(--indigo-line)}
 </style></head><body><div id="sr" class="sr" aria-live="polite"></div>
 <header class="appbar">
- <div class="brand">Molbhav <span class="deva">मोल-भाव</span></div>
+ <div class="brand"><span class="mark" aria-hidden="true">म</span>Molbhav <span class="deva" lang="hi">मोल-भाव</span></div>
  <nav class="tabs" id="nav" aria-label="Screens"><button data-s="req" class="on">New request</button><button data-s="neg">Negotiation</button><button data-s="pur">Purchases</button><button data-s="set">Settings</button></nav>
  <select class="input" id="navsel" aria-label="Screen"><option value="req">New request</option><option value="neg">Negotiation</option><option value="pur">Purchases</option><option value="set">Settings</option></select>
  <div class="state" id="pill"><span class="badge wait">○ No session running</span></div>
@@ -148,7 +193,7 @@ audio:focus-visible{outline:3px solid var(--green);outline-offset:2px;border-rad
 <section class="screen on" id="screen-req"><div class="wrap req">
  <div>
   <div class="eyebrow">New request</div>
-  <h1>What do you need?</h1>
+  <h1>What do you need? <span class="hi" lang="hi">आपको क्या चाहिए?</span></h1>
   <div class="chips" id="examples"></div>
   <textarea class="input" id="reqtext" aria-label="Your request" placeholder="Type it the way you would on WhatsApp, in any language"></textarea>
   <div style="display:flex;gap:var(--s2);margin-top:var(--s3);align-items:center;flex-wrap:wrap">
@@ -176,7 +221,7 @@ audio:focus-visible{outline:3px solid var(--green);outline-offset:2px;border-rad
  <aside class="side">
   <div class="card owner" id="owner"><div class="skel" style="height:72px"></div></div>
   <div>
-   <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--s2)"><h3>Suppliers to ask</h3><button class="btn quiet" id="castbtn" style="display:none;min-height:auto;padding:6px 8px">Use the demo cast</button></div>
+   <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--s2)"><h3>Suppliers to ask <span class="hi" lang="hi">किनसे पूछें</span></h3><button class="btn quiet" id="castbtn" style="display:none;min-height:auto;padding:6px 8px">Use the demo cast</button></div>
    <div class="sups" id="sups"></div>
   </div>
  </aside>
@@ -193,7 +238,7 @@ audio:focus-visible{outline:3px solid var(--green);outline-offset:2px;border-rad
    <div class="runpick rel"><button class="btn secondary" id="playbtn" style="display:none" aria-haspopup="true">🎭 Play a supplier</button><select class="input" id="runpick" aria-label="Open a run" style="width:auto;min-height:40px"></select><button class="btn secondary" id="chgbtn" style="display:none" aria-haspopup="dialog">Change</button><button class="btn secondary" id="limitsbtn" style="display:none">Limits</button><button class="btn danger" id="stopbtn" disabled>Stop</button></div></div>
   <div id="needs"></div>
   <div id="probs"></div>
-  <section aria-label="Offers"><div class="eyebrow mb-2">Offers, ranked by landed cost per unit (GST, freight and terms included, computed in code)</div><div class="small muted m-0 mb-2" id="stripnote" hidden></div><div class="strip" id="strip"></div></section>
+  <section aria-label="Offers"><div class="eyebrow mb-2">Offers, ranked by landed cost per unit (GST, freight and terms included, computed in code)<span class="hi" lang="hi">साइट तक का भाव</span></div><div class="small muted m-0 mb-2" id="stripnote" hidden></div><div id="cmp"></div><div class="strip" id="strip"></div></section>
   <section aria-label="Conversation"><div class="threadhead mb-2"><h3 id="threadtitle">Conversation</h3><span class="small muted">Click a supplier card above to switch.</span></div>
    <div class="threadbox"><div class="chat" id="chat"></div></div>
    <div id="ownerbar" style="display:none;margin-top:var(--s2)"><div id="walkbar" style="display:none;gap:var(--s3);align-items:center;flex-wrap:wrap"></div><form class="row gap-2" id="ownerform"><input class="input" id="ownertext" placeholder="Write to this supplier in your own words (checked like any message)"><button class="btn primary">Send</button><button type="button" class="btn secondary" id="dropthread" title="Tell them politely you are not going ahead; nothing is sent after">Drop…</button><button type="button" class="btn danger" id="stopthread">Stop this supplier</button></form>
@@ -204,7 +249,7 @@ audio:focus-visible{outline:3px solid var(--green);outline-offset:2px;border-rad
 
 <!-- Purchases -->
 <section class="screen" id="screen-pur"><div class="wrap">
- <h1 style="font-size:var(--t-xl);margin-bottom:var(--s4)">Purchases</h1>
+ <h1 style="font-size:var(--t-xl);margin-bottom:var(--s4)">Purchases <span class="hi" lang="hi">खरीदारी</span></h1>
  <div id="askbox" class="card" style="display:none;margin-bottom:var(--s5)"><div class="eyebrow">Ask about your purchases</div>
   <div class="ask mt-2"><input class="input" id="askq" placeholder="Ask in your own words" aria-label="Ask about your purchases"><button class="btn primary" id="askbtn">Ask</button></div>
   <div class="chips m-0 mt-2" id="askex"></div>
@@ -219,7 +264,7 @@ audio:focus-visible{outline:3px solid var(--green);outline-offset:2px;border-rad
 
 <!-- Settings -->
 <section class="screen" id="screen-set"><div class="wrap" style="max-width:960px">
- <h1 class="t-xl">Settings</h1><p class="muted" style="margin:var(--s2) 0 var(--s5)">Limits for every new negotiation. Each limit is a named rule: when one stops a supplier, the screen and the audit log say which. Leave a box empty for no limit.</p>
+ <h1 class="t-xl">Settings <span class="hi" lang="hi">सेटिंग्स</span></h1><p class="muted" style="margin:var(--s2) 0 var(--s5)">Limits for every new negotiation. Each limit is a named rule: when one stops a supplier, the screen and the audit log say which. Leave a box empty for no limit.</p>
  <div id="setgroups"></div>
  <div class="actionbar bleed"><span class="small muted" id="setmsg"></span><button class="btn primary big" id="setsave">Save settings</button></div>
  <div id="limitsbox"></div>
@@ -534,8 +579,8 @@ function render(v,openQs){if(SESSION&&['done','stopped','error'].includes(SESSIO
  const dones=[];for(const q of DONEQS){const d=qDone(q);if(d){d.dataset.ts=q.answered_ts||q.ts||'';dones.push(d)}}
  const POS=v.inbox.filter(i=>i.kind==='po');  // a blocked try stays up only until a newer order for that supplier exists (FA52: the next raise starts afresh)
  for(const b of cxl?[]:POS.filter((i,k)=>i.blocked&&!i.decision&&i.status!=='withdrawn'&&!POS.slice(k+1).some(j=>j.po&&i.po&&j.po.supplier_id===i.po.supplier_id&&!j.blocked)))needs.push(blockedCard(b));
- for(const po of pend){const st=(v.story&&v.story.po[po.ref])||{};needs.push(el('div',{class:'banner needs'+(po.superseded||po.accept_matches===false?' stale-po':'')},el('div',{class:'po'},
-  el('div',{},el('div',{class:'eyebrow'},'Approve this purchase?'),money(po.po.total,null,'hero'),(po.po.lines||[]).some(x=>x.lower_bound)?el('div',{class:'badge saffron mt-1',title:'The supplier charges freight at actual; the amount is not known yet, so this total leaves it out.'},'+ freight at actual, not in this total'):null,(po.po.lines||[]).some(x=>x.basis_not_firm)?el('div',{class:'badge saffron provisional',style:'margin-top:4px;white-space:normal;height:auto'},'Provisional: GST/freight terms not confirmed in writing; landed cost may change'):null),
+ for(const po of pend){const st=(v.story&&v.story.po[po.ref])||{};needs.push(el('div',{class:'banner needs ledger'+(po.superseded||po.accept_matches===false?' stale-po':'')},el('div',{class:'po'},
+  el('div',{},el('div',{class:'eyebrow'},'Approve this purchase?',el('span',{class:'hi',lang:'hi'},'मंज़ूरी')),money(po.po.total,null,'hero'),(po.po.lines||[]).some(x=>x.lower_bound)?el('div',{class:'badge saffron mt-1',title:'The supplier charges freight at actual; the amount is not known yet, so this total leaves it out.'},'+ freight at actual, not in this total'):null,(po.po.lines||[]).some(x=>x.basis_not_firm)?el('div',{class:'badge saffron provisional',style:'margin-top:4px;white-space:normal;height:auto'},'Provisional: GST/freight terms not confirmed in writing; landed cost may change'):null),
   el('div',{class:'facts'},el('b',{},SUPN(po.po.supplier_id)),...(po.po.lines||[]).map(ln=>el('span',{class:'small'},QU(ln.qty,ln.unit)+' of '+ITEM(ln.sku))),
    ...(po.shown||[]).map(x=>el('span',{class:'small',title:'The price in this order, exactly as you approve it'},(x.rate!=null?rup(x.rate)+'/'+(x.rate_unit||x.unit||'unit'):'rate not stated')+(x.landed_per_unit!=null?' · landed '+rup(x.landed_per_unit)+'/'+(x.unit||'unit'):''))),
    el('span',{class:'small muted'},st.terms||''),...(po.po.lines||[]).map(DELIV),
@@ -599,12 +644,31 @@ const TK=tookSids();const nl=(v.notices||[]).filter(n=>!INFO_N.has(n.code)&&!THR
   const gone=new Set(threads.filter(t=>t.walked||/^(stopped|walked|declined)/.test(t.status||'')).map(t=>t.supplier_id));
   const live1=ok.findIndex(r=>!gone.has(r.supplier_id));// a supplier who walked, declined or was stopped is never shown as the pick
   return [...ok.map((r,i)=>offer(r,i===live1,tst[r.supplier_id],flagged)),...rest.map(r=>offer(r,false,tst[r.supplier_id],flagged)),...waiting.map(t=>el('div',{class:'offer'+(isSel(t)?' sel':''),role:'button',tabindex:'0',onclick:()=>{SEL=t.supplier_id;SELT=t.thread_id;render(VIEW,OPENQS)}},el('div',{class:'top'},el('span',{class:'who'},SUPN(t.supplier_id)),el('span',{class:'badge wait'},'⏳ Waiting')),el('div',{class:'small muted'},'No quote yet · writes in '+((LANGN[SUPL(t.supplier_id)])||SUPL(t.supplier_id)||'?'))))]};
+ const cmpBars=(rows0,threads,target,unit)=>{const rows=rows0.filter(r=>r.sku);const ok=rows.filter(r=>r.landed&&r.landed.complete).sort((a,b)=>a.landed.total-b.landed.total);if(!ok.length)return null;
+  const quoted=new Set(rows.map(r=>r.supplier_id));const rest=rows.filter(r=>!(r.landed&&r.landed.complete)),waiting=threads.filter(t=>!quoted.has(t.supplier_id));
+  const gone=new Set(threads.filter(t=>t.walked||/^(stopped|walked|declined)/.test(t.status||'')).map(t=>t.supplier_id));
+  const vals=ok.map(r=>r.landed.total).concat(target!=null?[target]:[]),step=Math.pow(10,Math.max(0,Math.floor(Math.log10(Math.max(...vals)))-1));
+  const lo=Math.max(0,Math.floor(Math.min(...vals)*0.9/step)*step),hi=Math.ceil(Math.max(...vals)*1.02/step)*step,pc=x=>Math.max(2,Math.min(100,100*(x-lo)/Math.max(1,hi-lo)));
+  const u=unit||(ok[0].landed.unit)||'unit',tl=target!=null?[el('span',{class:'tline',style:'left:'+pc(target)+'%'}),null]:[];
+  const row=(r,kids,label)=>{const pick=()=>{SEL=r.supplier_id;SELT=r.thread_id;render(VIEW,OPENQS)};return el('button',{type:'button',class:'crow'+(isSel(r)?' sel':''),'aria-label':label,onclick:pick},
+    el('span',{class:'cn'},el('b',{},SUPN(r.supplier_id)),el('small',{},LANGN[SUPL(r.supplier_id)]||'')),el('span',{class:'ctrack'},...kids))};
+  const first=ok[0];
+  return el('section',{class:'cmp','aria-label':'Landed cost per '+u+' against your target'},
+   el('div',{class:'chead'},el('h3',{},'Landed cost per '+u),el('span',{class:'sub'},'GST, freight and credit included · computed in code · axis starts at '+rup(lo))),
+   el('div',{class:'tpad'}),
+   ...ok.map((r,i)=>row(r,[el('span',{class:'cbar'+(gone.has(r.supplier_id)?' out':''),style:'width:'+pc(r.landed.total)+'%'},rup(r.landed.total)),
+      ...(target!=null?[el('span',{class:'tline',style:'left:'+pc(target)+'%'},r===first?el('span',{class:'tlab'},'Your target '+rup(target)):null)]:[])],
+      SUPN(r.supplier_id)+': '+rup(r.landed.total)+' per '+u+' landed'+(target!=null?(r.landed.total<=target?', under':', over')+' your target of '+rup(target):''))),
+   ...rest.map(r=>{const l=r.landed||{};const need=(l.missing||['a matched item']).map(f=>MISSW[f]||f.replace(/_/g,' ')).join(', ');
+      return row(r,[el('span',{class:'cpend'},'? Needs '+need),...(target!=null?[el('span',{class:'tline',style:'left:'+pc(target)+'%'})]:[])],SUPN(r.supplier_id)+': not priced yet, needs '+need)}),
+   ...waiting.map(t=>row(t,[el('span',{class:'cpend none'},'⏳ No quote yet')],SUPN(t.supplier_id)+': no quote yet')),
+   el('div',{class:'axis','aria-hidden':'true'},el('span',{}),el('div',{},el('span',{},rup(lo)),el('span',{},rup(hi)))))};
  const none=el('div',{class:'empty card span-all'},el('h3',{},'Enquiries are going out'),el('p',{},'Offers appear here, ranked, as suppliers reply.'));
  if(v.basket){$('#strip').classList.add('groups');
-  $('#strip').replaceChildren(compareCard(v.compare),...(v.items||[]).map(it=>{const cs=it.error?[]:strip(v.table.filter(r=>r.item===it.sku),v.threads.filter(t=>t.item===it.sku));
+  $('#strip').replaceChildren(compareCard(v.compare),...(v.items||[]).map(it=>{const cs=it.error?[]:strip(v.table.filter(r=>r.item===it.sku),v.threads.filter(t=>t.item===it.sku));const cb=it.error?null:cmpBars(v.table.filter(r=>r.item===it.sku),v.threads.filter(t=>t.item===it.sku),it.target,it.unit);
    return el('section',{class:'igroup','aria-label':it.name},el('div',{class:'ihead'},el('b',{},'Item '+it.n+' · '+it.name),el('span',{class:'small muted'},(it.qty??'')+' '+(it.unit||'')+(it.target!=null?' · target '+rup(it.target)+' per '+(it.unit||'unit'):''))),
-    el('div',{class:'strip'},...(cs.length?cs:[el('div',{class:'empty card span-all'},el('p',{},it.error?'Not started yet.':'Waiting for the first replies.'))])))}))}
- else{$('#strip').classList.remove('groups');const cards=strip(v.table,v.threads);$('#strip').replaceChildren(...(cards.length?cards:[none]))}
+    cb,el('div',{class:'strip'},...(cs.length?cs:[el('div',{class:'empty card span-all'},el('p',{},it.error?'Not started yet.':'Waiting for the first replies.'))])))}))}
+ else{$('#strip').classList.remove('groups');const cards=strip(v.table,v.threads);const cr=curReq();$('#cmp').replaceChildren(...[cmpBars(v.table,v.threads,cr.target??(((SESSION||{}).request||{}).limits||{}).target,cr.unit)].filter(Boolean));$('#strip').replaceChildren(...(cards.length?cards:[none]))}
  stripNote(v)
  // conversation
  if(!SEL||!v.threads.some(t=>t.supplier_id===SEL)||(v.basket&&!v.threads.some(t=>t.thread_id===SELT))){const last=[...v.threads].sort((a,b)=>(b.messages.at(-1)?.ts||'').localeCompare(a.messages.at(-1)?.ts||''))[0];SEL=last?.supplier_id;SELT=last?.thread_id}
@@ -676,7 +740,7 @@ function whyPanel(m){const w=m.why||{};const bo=w.best_other||{};
   kv([['Their offer, landed',w.their_landed!=null?rup(w.their_landed)+(w.their_rate!=null?' (rate '+RS(w.their_rate)+')':''):null],['Our offer, landed',w.our_landed!=null?rup(w.our_landed)+(w.our_rate!=null?' (rate '+RS(w.our_rate)+')':''):null],
    ['Your target',w.target!=null?rup(w.target):null],['Your walk-away',w.walk_away!=null?rup(w.walk_away):null],['Round',w.round!=null?w.round+(w.of?' of '+w.of:''):null],
    ['How the offer was set',w.rule?(WHYRULE[w.rule]||cap(String(w.rule))):null],['Best other offer',bo.supplier_id?SUPN(bo.supplier_id)+(bo.landed!=null?': '+rup(bo.landed)+' landed':'')+(bo.cited?' · cited in the message':''):null],['Supplier memory',w.past_concession||null]]),
-  w.arithmetic?el('section',{},el('h3',{},'The arithmetic (plain Python)'),el('pre',{},w.arithmetic)):null,
+  w.arithmetic?el('section',{},el('h3',{},'The arithmetic (plain Python)',el('span',{class:'hi',lang:'hi'},'हिसाब')),el('pre',{},w.arithmetic)):null,
   el('p',{class:'small muted'},'Prices are landed per unit: GST, freight and credit terms included. No language model sets or checks these numbers.'))}
 function compareCard(c){if(!c||!c.complete)return el('p',{class:'small muted m-0 mb-2'},'The comparison with a single supplier shows once every item has a complete price.');
  const by=Object.entries(c.by_item||{}).map(([sk,sid])=>ITEM(sk)+' from '+SUPN(sid)).join(', ');const one=c.single_supplier&&Object.values(c.by_item||{}).every(x=>x===c.single_supplier);
@@ -684,9 +748,9 @@ function compareCard(c){if(!c||!c.complete)return el('p',{class:'small muted m-0
  const tail=one?'':c.single_supplier?(c.saving>0?' That is '+rup(c.saving)+' less than buying everything from '+SUPN(c.single_supplier)+' ('+rup(c.single_total)+').':''):' No single supplier priced every item.';
  return el('div',{class:'banner info mb-3'},'⇄ ',el('div',{},el('b',{},head),tail,el('div',{class:'small muted'},'Landed price per unit × quantity for each item, computed in code from the latest quotes.')))}
 function trail(r){document.querySelector('.trail')?.remove();const l=r.landed||{};
- const d=el('aside',{class:'trail',role:'dialog','aria-label':'Formula'},el('div',{class:'row-between ai-c'},el('div',{class:'eyebrow'},'How the landed cost is computed'),el('button',{class:'btn quiet nw',onclick:()=>d.remove()},'Close ✕')),
+ const d=el('aside',{class:'trail',role:'dialog','aria-label':'Formula'},el('div',{class:'row-between ai-c'},el('div',{class:'eyebrow'},'How the landed cost is computed',el('span',{class:'hi',lang:'hi'},'हिसाब')),el('button',{class:'btn quiet nw',onclick:()=>d.remove()},'Close ✕')),
   el('h2',{class:'my-2'},SUPN(r.supplier_id)),el('div',{class:'small muted'},ITEM(r.sku)+' · '+r.sku),l.complete?money(l.total,l.unit,'hero'):el('div',{class:'missing'},'Not complete: '+(l.missing||[]).join(', ')),
-  el('ol',{},...(l.trail||['No quote matched to a catalogue item yet.']).map(x=>el('li',{},x))),
+  el('ol',{class:'receipt'},...(l.trail||['No quote matched to a catalogue item yet.']).map(x=>el('li',{},x))),
   el('p',{class:'small muted'},'Plain Python with the owner\'s cost of money. No language model does this arithmetic.'));document.body.append(d);d.querySelector('button').focus()}
 document.addEventListener('keydown',(e)=>{if(e.key==='Escape')document.querySelector('.trail')?.remove()});
 // FH25 plan B: R switches to the recorded replay at the beat the live session had not reached, and back; ← → step

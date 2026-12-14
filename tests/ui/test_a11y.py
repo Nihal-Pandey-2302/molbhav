@@ -40,8 +40,11 @@ def test_tap_targets_are_44_px_on_a_phone():
     con, sup = _page("console.html"), _page("supplier.html")
     phone = re.search(r"@media \(max-width:520px\)\{\.btn\{min-height:44px!important\}.*?\}\}", con, re.DOTALL)
     assert phone, "the console's phone block is gone"
-    for rule in ("select{min-height:44px}", "summary{min-height:44px;padding-block:10px}", "button.sie::after{content:'';position:absolute;top:-8px;bottom:-8px"):
-        assert rule in phone[0] or rule.replace("select", ".input.sm,select") in phone[0], rule
+    # FH54: Anek's metrics made selects 43 px, so every phone select and input is held at 44 px, and the SIE chips'
+    # invisible frame grew to 10 px above and below
+    for rule in ("select.input,#navsel,.sentence .input{min-height:44px!important}", "summary{min-height:44px;padding-block:10px}",
+                 "button.sie::after{content:'';position:absolute;top:-10px;bottom:-10px"):
+        assert rule in phone[0], rule
     # the 20 px supplier checkbox sits in a 44 px label
     assert "card.append(el('label',{class:'ckhit'},ck)" in con and ".sup .ckhit{display:flex;align-items:center;justify-content:center;width:44px;height:44px" in con
     assert "@media (max-width:520px){summary{min-height:44px;padding-block:10px}}" in sup
