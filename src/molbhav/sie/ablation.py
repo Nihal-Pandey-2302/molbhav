@@ -88,7 +88,7 @@ W80 = "dev/fa36/out-world80-{}.json"
 FS36 = "bench/results/fs36-2026-12-14/results.json"
 VOICE_NUMBERS = "bench/results/voice-numbers-2026-12-14/results.json"
 FH48 = Path.home() / ".cache/molbhav/fh48/20261214-114902/live-20261214-062920-856a"  # the longest whole negotiation of the FH48 drill (18 turns)
-HB_CAVEAT = "cases kept in a shared source tree 12-13 to 12-14; no role reports reading them except owner-30 (coord/DECISIONS.md, exposure audit)"
+HB_CAVEAT = "cases kept in a shared source tree 12-13 to 12-14; no team member reports reading them except for one case (owner-30), per the team's exposure audit of 14 Dec 2026"
 
 
 def _inject() -> dict:
