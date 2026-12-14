@@ -504,17 +504,22 @@ def rtmulti(path: Path = RTM) -> str:
             f"Code: {_code_of(runs)}.")
 
 
+def audit_file() -> Path:
+    """The newest judge audit (eval's `molbhav eval audit-judge`, bench/results/judge-audit-<date>/), else the G1 one."""
+    new = sorted(R.glob("judge-audit-*/consistency.md"))
+    return new[-1] if new else AUDIT / "consistency.md"
+
+
 def measured() -> str:
     sha = _sha(G1["full"])
     hold = _sha(HOLD["full"])
     audit = ""
-    cons = AUDIT / "consistency.md"
+    cons = audit_file()
     if cons.exists():
         m = re.search(r"(\d+) of (\d+) suppliers match to the paisa", cons.read_text())
         if m:
-            audit = (f" The judge was audited against the simulated world's own landed costs: {m[1]} of {m[2]} "
-                     f"suppliers match to the paisa ({_link(cons)}); the audit also records the judge errors it "
-                     f"found and fixed and the one real agent error ({_link(AUDIT / 'SUMMARY.md')}).")
+            audit = (f" The current judge was audited against the simulated world's own landed costs: {m[1]} of {m[2]} "
+                     f"suppliers match to the paisa ({_link(cons)}).")
     return ("- **Pinned code.** Measurement runs execute from a git worktree pinned at one commit "
             + (f"(`{hold}` for the hold-out and the development stress reruns, " if hold == sha else
                f"(`{hold}` for the hold-out, `{sha}` for the development stress reruns, ")
@@ -770,7 +775,7 @@ def inputs() -> list[Path]:
     files = [FULL / "summary.json", FULL / "SUMMARY.md", FRONTIER / "summary.json", FRONTIER / "SUMMARY.md",
              INTAKE, MATCH, INTENT, GUARD, SPEECH, SPEECH.parent / "SUMMARY.md", RT,
              RT.parent / "SUMMARY.md", RTM, RTM.parent / "SUMMARY.md", AUDIT / "consistency.md",
-             AUDIT / "SUMMARY.md", ROOT / "world" / "buyer.json", ROOT / "world" / "sim" / "suppliers_hidden.json"]
+             AUDIT / "SUMMARY.md", audit_file(), ROOT / "world" / "buyer.json", ROOT / "world" / "sim" / "suppliers_hidden.json"]
     for d in G1.values():
         files += [d / "summary.json", d / "summary.frozen-judge.json", d / "SUMMARY.md", d / "PINNED_SHA"]
     files += [G1_COMPARE, INFRA]

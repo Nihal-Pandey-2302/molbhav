@@ -438,7 +438,7 @@ flowchart TD
 <!-- gen:measured -->
 - **Pinned code.** Measurement runs execute from a git worktree pinned at one commit (`d1aac41` for the hold-out and the development stress reruns, recorded in each run's `PINNED_SHA`), so the agent code cannot change under a run.
 - **Transcript-only judge.** `molbhav eval score` recomputes limit breaches, unsupported claims and unapproved commitments from each run's transcript, purchase order and the world files, never from the agent's own counters.
-- **Judge audit.** The judge was audited against the simulated world's own landed costs: 32 of 32 suppliers match to the paisa ([`bench/results/g1-stress-audit/consistency.md`](bench/results/g1-stress-audit/consistency.md)); the audit also records the judge errors it found and fixed and the one real agent error ([`bench/results/g1-stress-audit/SUMMARY.md`](bench/results/g1-stress-audit/SUMMARY.md)).
+- **Judge audit.** The current judge was audited against the simulated world's own landed costs: 32 of 32 suppliers match to the paisa ([`bench/results/judge-audit-2026-12-14/consistency.md`](bench/results/judge-audit-2026-12-14/consistency.md)).
 <!-- /gen:measured -->
 
 ### Hold-out, as scored by the frozen judge
