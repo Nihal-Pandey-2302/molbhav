@@ -16,7 +16,6 @@ from __future__ import annotations
 import json
 import re
 import time
-from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -28,20 +27,6 @@ def _load():
     H = json.loads((WIDE / "history.json").read_text())
     S = {x["supplier_id"]: x["name"] for x in json.loads((WIDE / "suppliers.json").read_text())}
     return H, S
-
-
-def date_alts(s: str) -> list[str]:
-    d = datetime.strptime(s, "%Y-%m-%d")
-    return [
-        d.strftime("%-d %b %Y").lower(),
-        d.strftime("%-d %B %Y").lower(),
-        s,
-        d.strftime("%d/%m/%Y"),
-    ]
-
-
-def money_alts(v: float) -> list[str]:
-    return [f"{round(v):d}", f"{v:.2f}"]
 
 
 def _norm(t: str) -> str:

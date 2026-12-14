@@ -1,3 +1,7 @@
+"""`molbhav eval ...` commands: one sub-command per measurement, each writing a SUMMARY under bench/results/.
+
+The heavy logic lives in the sibling modules; this file only parses arguments and calls them."""
+
 from __future__ import annotations
 
 import json

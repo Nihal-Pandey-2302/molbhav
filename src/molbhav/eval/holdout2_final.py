@@ -49,26 +49,6 @@ def sim_fingerprints(root: Path, runs: list[str]) -> dict[str, str]:
     }
 
 
-def fill_provenance(cache_dir: Path, sha: str, read_version: str, routes: dict[str, str]) -> Path:
-    """Write the fill's provenance next to the cache: sha, read version at fill time, routes, files per kind."""
-    kinds: dict[str, int] = {}
-    for p in cache_dir.glob("*.json"):
-        k = "unknown"
-        try:
-            k = json.loads(p.read_text()).get("kind") or "unknown"
-        except (ValueError, OSError):
-            pass
-        kinds[k] = kinds.get(k, 0) + 1
-    (cache_dir / "READ_VERSION").write_text(read_version + "\n")
-    out = cache_dir / "PROVENANCE.md"
-    out.write_text(
-        "# Read cache provenance (script-generated)\n\n"
-        f"- sha: {sha}\n- read version at fill time: {read_version}\n- routes: {json.dumps(routes, sort_keys=True)}\n"
-        f"- cached reads by kind: {json.dumps(kinds, sort_keys=True)}\n"
-    )
-    return out
-
-
 def route_snapshot(mode: str) -> dict:
     """The routing a read fill in `mode` uses right now: the Serverless client's model map (`sl.route()`), the substitute
     switch, and the mode. Called under the mode's environment right after a fill so PROVENANCE says which models
@@ -140,10 +120,6 @@ def fill_provenance_passes(
         outs[mode] = cache_dir / "PROVENANCE.md"
         outs[mode].write_text("\n".join(L) + "\n")
     return outs
-
-
-def _arm_rows(root: Path, prefix: str, reps: int) -> list[dict[str, dict]]:
-    return [strategy_f3.load(root, prefix, k) for k in range(1, reps + 1)]
 
 
 def gates_section(
