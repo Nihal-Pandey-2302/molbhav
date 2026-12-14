@@ -522,7 +522,8 @@ def main(argv: list[str] | None = None) -> int:
                            "--port", str(a.port)], cwd=REPO, env=env, stdout=log, stderr=subprocess.STDOUT)
     cport = _free_port()
     ch = subprocess.Popen(["nice", "google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
-                           f"--remote-debugging-port={cport}", f"--user-data-dir={tmp}/prof", "about:blank"],
+                           f"--remote-debugging-port={cport}", f"--user-data-dir={tmp}/prof", "--lang=en-IN", "about:blank"],  # the owner's locale: dates read dd/mm
+                          env=dict(os.environ, LANG="en_IN.UTF-8", LANGUAGE="en_IN:en"),
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     base = f"http://127.0.0.1:{a.port}"
     try:

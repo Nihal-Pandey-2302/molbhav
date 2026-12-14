@@ -108,7 +108,8 @@ def main() -> int:
                           stdout=open(live / "ui.log", "w"), stderr=subprocess.STDOUT)  # noqa: SIM115 (lives as long as the server)
     ch = subprocess.Popen(["nice", "google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu",
                            f"--remote-debugging-port={a.cdp}", f"--user-data-dir={live / 'chrome'}",
-                           "--window-size=1920,1080", "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                           "--window-size=1920,1080", "--lang=en-IN", "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                          env=dict(os.environ, LANG="en_IN.UTF-8", LANGUAGE="en_IN:en"))  # the owner's locale: dates read dd/mm
     T0 = time.time()
     log, beats, recs = [], [], []
 

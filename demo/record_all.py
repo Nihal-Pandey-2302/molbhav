@@ -307,7 +307,8 @@ def record(tl: dict, frames: Path | None, stills: Path, only: set[str] | None, t
     chrome = subprocess.Popen(["google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
                                "--force-color-profile=srgb", "--font-render-hinting=none",
                                f"--remote-debugging-port={PORT_CDP}", f"--user-data-dir={tmp / 'prof'}",
-                               f"--window-size={W},{H}", "about:blank"],
+                               f"--window-size={W},{H}", "--lang=en-IN", "about:blank"],
+                              env=dict(os.environ, LANG="en_IN.UTF-8", LANGUAGE="en_IN:en"),  # the owner's locale: dates read dd/mm
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     ui: subprocess.Popen | None = None
     try:
