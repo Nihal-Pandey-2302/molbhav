@@ -248,7 +248,8 @@ def _cancel(s, r: dict) -> None:
         po = s.po_open["po"] if s.po_open else None
         if po is not None and po.status == "awaiting_approval":
             s._withdraw_po_for(po.supplier_id, "the owner cancelled the request")
-        s.pending.clear()
+        for tid_ in list(s.pending):
+            s._drop_pending(tid_)
         for th in list(s.state.threads.values()):
             if _live(s, th):
                 _close(s, th)

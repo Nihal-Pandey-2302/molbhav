@@ -42,6 +42,8 @@ class BasketSession:
         self.merged: dict[str, dict] = {}  # supplier_id -> merged PO waiting for the owner
         self.qmap: dict[int, tuple[dict, int]] = {}  # our question id -> (child, the child's question id)
         self.t0 = time.time()
+        self._voided: dict[str, list[str]] = {}  # supplier -> merged order ids voided, not yet linked to their replacement
+        self._vn: dict[str, int] = {}
 
     # ---------------------------------------------------------------- setup
     def _child_request(self, item: dict) -> dict:
@@ -107,7 +109,13 @@ class BasketSession:
                 if e["kind"] == "approval_needed":
                     ch["po"] = e["body"]["po"]
                     ch["alternatives"] = e["body"].get("alternatives", [])
+                    self._child_changed(ch["po"]["supplier_id"])
                     continue  # the parent raises the merged order instead
+                if e["kind"] == "decision" and e["body"].get("action") in ("po_superseded", "po_blocked", "po_withdrawn"):
+                    if ch["po"] and ch["po"].get("po_id") == e["body"].get("po_id", e["ref"]):
+                        sid = ch["po"]["supplier_id"]
+                        ch["po"] = None  # that order is gone: the merged card built on it is voided, a new one waits for the replacement
+                        self._child_changed(sid)
                 if e["kind"] == "owner_question":  # the owner answers here; the answer goes down to the item session
                     b = e["body"]
                     pid = self.store.ask_owner(b.get("kind", "hold_decision"), b.get("text", ""),
@@ -189,23 +197,47 @@ class BasketSession:
         for sid, chs in by.items():
             pos = [c["po"] for c in chs]
             lines = [ln for p in pos for ln in p["lines"]]
-            po = {"po_id": f"{self.run_id}-po-{sid}", "supplier_id": sid, "lines": lines,
+            n = self._vn.get(sid, 0)
+            po = {"po_id": f"{self.run_id}-po-{sid}" + (f"-v{n + 1}" if n else ""), "supplier_id": sid, "lines": lines,
                   "total": round(sum(p["total"] for p in pos), 2),  # summed here, in code
                   "advance_pct": max(p.get("advance_pct") or 0.0 for p in pos),
                   "credit_days": next((p["credit_days"] for p in pos if p.get("credit_days") is not None), None),
                   "delivery_date": max((p["delivery_date"] for p in pos if p.get("delivery_date")), default=None),
                   "status": "awaiting_approval", "items": [c["sku"] for c in chs],
-                  "child_pos": {c["sku"]: p["po_id"] for c, p in zip(chs, pos, strict=True)}}
+                  "child_pos": {c["run_id"]: p["po_id"] for c, p in zip(chs, pos, strict=True)}}
             out.append({"po": po, "children": chs})
         return out
 
-    def _decide_children(self, entry: dict, decision: str) -> None:
+    def _child_changed(self, sid: str) -> None:
+        """An item's order changed after the merged card was raised: the card is void (no Approve works on it)."""
+        entry = self.merged.get(sid)
+        if entry is None or entry["po"].get("status") != "awaiting_approval":
+            return
+        self._void_merged(sid, "an item's order changed after the card was shown")
+
+    def _void_merged(self, sid: str, why: str) -> None:
+        entry = self.merged.pop(sid, None)
+        if entry is None:
+            return
+        old = entry["po"]["po_id"]
+        entry["po"]["status"] = "superseded"
+        self._voided.setdefault(sid, []).append(old)
+        self._revoke = True
+        self.store.emit("decision", "", sid, old, {"action": "po_superseded", "po_id": old, "reason": why})
+        self.store.emit("notice", "", sid, "", {"code": "approval_voided", "text": "An item's price changed after you were shown "
+                        "the order, so it was withdrawn. A new order card follows: please approve it again."})
+
+    def _decide_children(self, entry: dict, decision: str) -> bool:
+        cp = entry["po"].get("child_pos") or {}
+        if decision == "approve" and any(not ch["po"] or ch["po"]["po_id"] not in cp.values() for ch in entry["children"]):
+            return False  # the card no longer matches the item orders: nothing is released
         for ch in entry["children"]:
             c = sqlite3.connect(str(ch["dir"] / "run.db"), timeout=30)
             with c:
                 c.execute("insert or ignore into approvals values(?,?,?,?,?,?)",
                           (ch["run_id"], ch["po"]["po_id"], "po", decision, _now(), "human"))
             c.close()
+        return True
 
     # ---------------------------------------------------------------- FA31: resume after a crash
     def _checkpoint(self, raised: bool, decided: dict) -> None:
@@ -284,14 +316,20 @@ class BasketSession:
                 if not raised and alive and len(waiting) + sum(
                         1 for c, st in zip(self.children, states, strict=True)
                         if not c["thread"].is_alive()) == len(self.children):
-                    self._raise_merged()
+                    self._raise_merged(decided)
                     raised = True
+                elif raised and getattr(self, "_revoke", False) and alive and len(waiting) + sum(
+                        1 for c in self.children if not c["thread"].is_alive()) == len(self.children):
+                    self._revoke = False
+                    self._raise_merged(decided)
                 for sid, entry in list(self.merged.items()):
                     d = self.store.approval(entry["po"]["po_id"])
                     if d in ("approve", "reject") and sid not in decided:
+                        if not self._decide_children(entry, d):
+                            self._void_merged(sid, "the approval was for another version of the order")
+                            continue
                         decided[sid] = d
                         entry["po"]["status"] = "approved" if d == "approve" else "rejected"
-                        self._decide_children(entry, d)
                         self.store.emit("decision", "", sid, entry["po"]["po_id"],
                                         {"action": f"po_{entry['po']['status']}", "reason": "owner decision",
                                          "items": entry["po"]["items"]})
@@ -307,13 +345,20 @@ class BasketSession:
             self._mirror()
         return self._close(decided)
 
-    def _raise_merged(self) -> None:
+    def _raise_merged(self, decided: dict | None = None) -> None:
         for entry in self._merge():
             po = entry["po"]
+            if po["supplier_id"] in self.merged or po["supplier_id"] in (decided or {}):
+                continue  # already on the owner's screen (or decided): only a voided card is raised again
+            sid = po["supplier_id"]
+            replaced = self._voided.pop(sid, [])
+            if replaced:
+                self._vn[sid] = self._vn.get(sid, 0) + 1
+                po["po_id"] = f"{self.run_id}-po-{sid}-v{self._vn[sid]}"
             self.merged[po["supplier_id"]] = entry
             self.store.set_session(status="running", phase="approval")
             self.store.emit("approval_needed", "", po["supplier_id"], po["po_id"], {
-                "po": po, "alternatives": [], "items": po["items"],
+                "po": po, "alternatives": [], "items": po["items"], "supersedes": replaced,
                 "split": len({c["po"]["supplier_id"] for c in self.children if c["po"]}) > 1})
 
     def _last_reason(self, ch: dict) -> str:

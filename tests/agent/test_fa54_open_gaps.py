@@ -1,0 +1,121 @@
+"""FA54: sie's open gaps after FA52. A persistent mismatch does not re-raise forever; a cancel withdraws the stored accepts;
+the approval version survives a restart; a basket's merged card is voided when an item's order changes."""
+import json
+
+from test_po_equals_accept_fa51 import REQ, _accepts, _events, _feed, _line, _order, _session
+
+from molbhav.agent.live import plan as planmod
+from molbhav.agent.live.session import LiveSession
+
+
+def test_a_persistent_mismatch_stops_raising_after_two_tries_until_the_quote_changes(tmp_path):
+    s = _session(tmp_path)
+    _feed(s, "m1", "52000 per tonne", [_line("m1", 52000.0)])
+    _feed(s, "m2", "ok done", [], intent="accept")
+    s._po_problems = lambda po: ["order rate 1 is not the supplier's current rate 2"]
+    results = [s._maybe_raise(force=False) for _ in range(6)]
+    assert len([b for b in _events(s, "decision") if b.get("action") == "po_blocked"]) == 2
+    assert results[2:] == [False] * 4 and not _events(s, "approval_needed")
+    th = next(iter(s.state.threads.values()))
+    th.quote.rate = 51000.0  # an input changed: one more try is allowed
+    s._maybe_raise(force=False)
+    assert len([b for b in _events(s, "decision") if b.get("action") == "po_blocked"]) == 3
+
+
+def test_a_cancel_marks_every_stored_accept_withdrawn(tmp_path):
+    from molbhav.agent.live import changes
+
+    s = _session(tmp_path)
+    _order(s)
+    assert s.store.outbound_rows("awaiting_approval")
+    changes._cancel(s, {"id": 0, "kind": "cancel", "body": {}})
+    assert not s.store.outbound_rows("awaiting_approval")
+
+
+def test_an_approval_of_the_old_version_does_not_apply_after_a_restart_with_a_changed_credit_term(tmp_path):
+    s = _session(tmp_path)
+    po = _order(s)
+    th = next(iter(s.state.threads.values()))
+    th.quote.credit_days = 45  # the quote moved before the crash
+    s.store.save_state(s.state.to_dict())
+    s._checkpoint()
+    s.store.close()
+    r = LiveSession(tmp_path / "fa51", REQ)
+    r.store.set_session(status="running")
+    r.plan = planmod.build(r.request, r.settings, "fa51")
+    r._restore()
+    r.store.db.execute("insert into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)",
+                       (r.run_id, po.po_id, "po", "approve", "t"))
+    r._poll_approval()
+    assert not any(b.get("status") == "sent" for b in _accepts(r))
+    assert not (r.po_open and r.po_open["po"].po_id == po.po_id and r.po_open["po"].status == "awaiting_approval")
+
+
+def _basket(tmp_path):
+    from test_basket import REQ as BREQ
+
+    from molbhav.agent.live.basket import BasketSession
+
+    d = tmp_path / "bk"
+    d.mkdir(parents=True)
+    (d / "request.json").write_text(json.dumps(BREQ))
+    b = BasketSession(d, BREQ, poll_s=0.05)
+
+    def po(pid, rate):
+        return {"po_id": pid, "supplier_id": "S01", "lines": [{"supplier_rate": rate}], "total": rate * 2, "status": "awaiting_approval"}
+
+    b.children = [{"n": 1, "sku": "a", "po": po("c1", 100.0), "dir": d, "run_id": "bk-i1"},
+                  {"n": 2, "sku": "b", "po": po("c2", 200.0), "dir": d, "run_id": "bk-i2"}]
+    return b, po
+
+
+def test_a_merged_card_is_voided_when_an_items_order_is_replaced_and_its_approval_releases_nothing(tmp_path):
+    b, po = _basket(tmp_path)
+    b._raise_merged()
+    old = b.merged["S01"]["po"]["po_id"]
+    b.children[0]["po"] = po("c1-new", 90.0)  # item 1 raised a replacement order at another rate
+    b._child_changed("S01")
+    assert "S01" not in b.merged
+    assert any(e["body"].get("action") == "po_superseded" and e["body"].get("po_id") == old for e in b.store.events_since(0))
+    b._raise_merged({})
+    new = b.merged["S01"]["po"]
+    assert new["po_id"] != old and new["child_pos"]["bk-i1"] == "c1-new"
+    assert [e["body"]["supersedes"] for e in b.store.events_since(0) if e["kind"] == "approval_needed"][-1] == [old]
+    # an approval for a card whose items moved on is refused
+    b.children[1]["po"] = po("c2-new", 190.0)
+    assert b._decide_children(b.merged["S01"], "approve") is False
+
+
+def test_approve_then_restart_then_approve_again_sends_one_accept(tmp_path):
+    """world's repro-I4: the second approval after a restart must not send a second accept."""
+    s = _session(tmp_path)
+    _feed(s, "m1", "52000 per tonne credit 30", [_line("m1", 52000.0)])
+    _feed(s, "m2", "ok", [], intent="accept")
+    _feed(s, "m3", "52000 per tonne credit 0", [_line("m3", 52000.0)])
+    _feed(s, "m4", "ok", [], intent="accept")
+    s._maybe_raise(force=True)
+    po = s.po_open["po"]
+    s.store.db.execute("insert into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)", (s.run_id, po.po_id, "po", "approve", "t"))
+    s._poll_approval()
+    n1 = len([b for b in _accepts(s) if b.get("status") == "sent"])
+    s._checkpoint()
+    s.store.close()
+    r = LiveSession(tmp_path / "fa51", REQ)
+    r.store.set_session(status="running")
+    r.plan = planmod.build(r.request, r.settings, "fa51")
+    r._restore()
+    r._poll_approval()
+    n2 = len([b for b in _accepts(r) if b.get("status") == "sent"])
+    assert n1 == 1 and n2 == 1
+
+
+def test_dropping_a_pending_accept_never_overwrites_the_row_of_one_already_sent(tmp_path):
+    s = _session(tmp_path)
+    po = _order(s)
+    tid = next(iter(s.state.threads))
+    out_id = s.pending[tid].out_id
+    s.store.db.execute("insert into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)", (s.run_id, po.po_id, "po", "approve", "t"))
+    s._poll_approval()
+    assert s.store.outbound_status(out_id) == "sent"
+    s._drop_pending(tid)
+    assert s.store.outbound_status(out_id) == "sent"

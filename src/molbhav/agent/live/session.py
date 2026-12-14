@@ -84,6 +84,7 @@ class LiveSession:
         self.po_raised = 0                    # purchase orders raised so far (po ids are numbered)
         self.po_open: dict | None = None      # the purchase order waiting for the owner
         self._raise_failed = 0
+        self._raise_key_seen = None
         self._superseded: list[str] = []      # FA51: orders voided and not yet linked to the one that replaced them
         self._delivered = set()
         self.stated: dict = {}  # thread -> the last quote line the supplier wrote with a rate
@@ -151,6 +152,9 @@ class LiveSession:
             if o.needs_approval:  # commits money: waits for the owner, never sent unattended
                 o.sent = False
                 self._supersede_if_changed(o)  # FA51: an order built on an older accept is voided, never kept beside it
+                old = self.pending.get(o.thread_id)
+                if old is not None and old is not o:
+                    self._drop_pending(o.thread_id)  # the older accept is withdrawn in the record too: a restart never brings it back
                 self.pending[o.thread_id] = o
                 self.store.add_outbound(o, "awaiting_approval", _now())
                 self.store.emit("message_out", o.thread_id, o.supplier_id, o.out_id,
@@ -734,7 +738,7 @@ class LiveSession:
         import dataclasses
 
         o = self.pending.pop(tid, None)
-        if o is not None and dataclasses.is_dataclass(o):
+        if o is not None and dataclasses.is_dataclass(o) and self.store.outbound_status(getattr(o, "out_id", "")) != "sent":
             try:
                 self.store.add_outbound(o, "withdrawn", _now())
             except Exception:  # noqa: BLE001  # the record is a convenience; dropping the accept is what matters
@@ -1553,7 +1557,8 @@ class LiveSession:
                     "switch_asked": sorted(self.switch_asked),
                     "hold_questions": {str(k): v for k, v in self.hold_questions.items()},
                     "sent_total": self.sent_total, "sent_thread": self.sent_thread, "po_raised": self.po_raised,
-                    "po_open": self.po_open["po"].po_id if self.po_open else None, "turns": self.turns,
+                    "po_open": self.po_open["po"].po_id if self.po_open else None,
+                    "po_version": self.po_open.get("version") if self.po_open else None, "turns": self.turns,
                     "stopped_threads": sorted(self.stopped_threads), "noticed": sorted(self._noticed)}
             blob = json.dumps(body, sort_keys=True, default=str)
             if blob != self._ckpt:
@@ -1598,7 +1603,11 @@ class LiveSession:
         po_d = next((p for p in (self.state.pos or []) if p.get("po_id") == want), None) if want else None
         if po_d is not None and po_d.get("status") == "awaiting_approval":
             po = PurchaseOrder(**{k: v for k, v in po_d.items() if k in PurchaseOrder.__dataclass_fields__})
-            self.po_open = {"po": po, "t0": time.time(), "version": self._po_version(po)}
+            stored = ck.get("po_version")
+            self.po_open = {"po": po, "t0": time.time(), "version": stored or self._po_version(po)}
+            if stored and stored != self._po_version(po):  # the quote moved before the crash: the card is void, a new one is raised
+                self.audit("po_invariant_failed", {"po": po.po_id, "stale": True}, "restored order no longer matches its quote", "deny")
+                self._supersede_po(po, "the quote changed before the restart")
             n += 1
         n += len(self.hold_questions)
         now = time.time()
@@ -1845,11 +1854,22 @@ class LiveSession:
             late = [t.supplier_id for t in asked if t.thread_id not in self.last_in
                     and t.status not in TERMINAL and not self.thread_blocked(t.thread_id)]
             answered = len(asked) - len(late)
+            key = self._raise_key(best)
+            if key != self._raise_key_seen:
+                self._raise_key_seen, self._raise_failed = key, 0
+            if self._raise_failed >= 2:
+                return False  # blocked twice on these very records: nothing more is raised until the quote or the accept changes
             self.state.po_supplier = best.supplier_id
-            self._raise(best, answered, len(asked), late)
-        return True
+            return self._raise(best, answered, len(asked), late)
 
-    def _raise(self, th, answered: int, asked: int, late: list[str]) -> None:
+    def _raise_key(self, th) -> str:
+        q = th.quote
+        acc = self.pending.get(th.thread_id)
+        return json.dumps([th.supplier_id, [getattr(q, k, None) for k in ("quote_line_id", "rate", "qty", "credit_days", "advance_pct",
+                                                                         "delivery_date", "freight", "freight_amount")] if q else None,
+                           getattr(acc, "out_id", None), len(getattr(acc, "claims", None) or [])], default=str)
+
+    def _raise(self, th, answered: int, asked: int, late: list[str]) -> bool:
         from molbhav.negotiate.run import _finish
 
         res = RunResult(self.run_id, "live", "full")  # type: ignore[arg-type]
@@ -1859,8 +1879,9 @@ class LiveSession:
                      po_n=self.po_raised + 1)
         if po is None:
             self.state.po_supplier = None
-            return
+            return False
         self.po_raised += 1
+        self._checkpoint()  # a replayed raise after a crash must not reuse this po_id
         pre = self._po_problems(po)
         if pre:  # built from records that disagree: never shown; the next raise starts from the current records (twice at most)
             self._raise_failed += 1
@@ -1875,7 +1896,7 @@ class LiveSession:
                 self.told.add(("", "po_unverifiable"))
                 self.notice("po_unverifiable", "The order for the best offer does not match the supplier's own words, so it was not "
                             "offered for approval. Please check the conversation.")
-            return
+            return False
         self.po_open = {"po": po, "t0": time.time(), "version": self._po_version(po)}
         rate, landed = self._po_figures(po)
         th_p = next((t for t in self.state.threads.values() if t.supplier_id == po.supplier_id), None)
@@ -1894,6 +1915,7 @@ class LiveSession:
         problems = self._po_problems(po)
         if problems:  # built from records that disagree: never offered for approval as it stands
             self.audit("po_invariant_failed", {"po": po.po_id, "problems": problems}, "; ".join(problems), "deny")
+        return True
 
     def _poll_approval(self) -> bool:
         """True when the order is decided (approved, auto-denied or timed out): the session ends.
@@ -2036,6 +2058,8 @@ class LiveSession:
             if decision == "approve":
                 already = po.status == "approved"  # FA28: approving twice (a restart, a double click) sends nothing twice
                 po.status = "approved"
+                self.state.pos = [{**p, "status": "approved"} if p.get("po_id") == po.po_id else p for p in (self.state.pos or [])]
+                self.store.save_state(self.state.to_dict())  # a restart sees this order as decided, never as waiting again
                 if not already:
                     self.audit("approve_po", {"po": po.po_id}, "approved by the owner", actor="human")
                 if msg and not already and self.store.outbound_status(msg.out_id) != "sent":
