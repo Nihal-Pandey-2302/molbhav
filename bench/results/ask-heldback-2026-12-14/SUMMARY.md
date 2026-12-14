@@ -25,3 +25,7 @@ Latency per question: p50 2.9 s, p90 4.2 s, max 7.7 s.
 | mr | 3/5 |
 
 Not correct: Q3 (wrong_number), Q4 (wrong), Q5 (wrong_number), Q7 (wrong_number), Q8 (wrong), Q12 (wrong_number), Q13 (wrong), Q18 (wrong_number), Q19 (wrong_number), Q20 (wrong), Q21 (wrong_number), Q24 (wrong_number), Q25 (wrong), Q30 (invented)
+
+## Exposure caveat (added by hand, 2026-12-14; the rest of this file is generated)
+
+The 30 questions of this first set were inline in `src/molbhav/eval/ask_measure.py` from commit abe217e until they were moved to `bench/heldback/ask-first/` (2026-12-14). No tuning ran against them, and the later sets (`ask-last-30`, `ask-final`) were written afterwards, but the figures above were measured while the question text sat in the source tree. Prefer a later set's figure where one exists; quote this one with this caveat. `rows.json` and the memory index are in `bench/heldback/ask-heldback-2026-12-14/`.
