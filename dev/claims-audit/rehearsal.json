@@ -1,0 +1,80 @@
+[
+ {
+  "db": "/home/nihal/.cache/molbhav/rehearse/20261214-191643/live-20261214-134708-684c/run.db",
+  "messages": 23,
+  "claims": 39,
+  "by_lang": {
+   "hinglish": 12,
+   "mr": 1,
+   "hi": 6,
+   "en": 4
+  },
+  "findings": [
+   {
+    "event": 109,
+    "out_id": "live-20261214-134708-684c-competing-d63409cf-S04-TMT-12-FE500D-r6",
+    "supplier": "S04",
+    "lang": "hinglish",
+    "purpose": "other",
+    "status": "sent",
+    "text": "Aapke message mein Rs 66,439 bhi hai jo main kisi item se match nahi kar paya. Maine ek quote padha (TMT bar 12 mm Fe500D, Rs 64,192). Kya Rs 66,439 doosra quot",
+    "problem": "number 66439 in the text is not backed by any claim"
+   },
+   {
+    "event": 109,
+    "out_id": "live-20261214-134708-684c-competing-d63409cf-S04-TMT-12-FE500D-r6",
+    "supplier": "S04",
+    "lang": "hinglish",
+    "purpose": "other",
+    "status": "sent",
+    "text": "Aapke message mein Rs 66,439 bhi hai jo main kisi item se match nahi kar paya. Maine ek quote padha (TMT bar 12 mm Fe500D, Rs 64,192). Kya Rs 66,439 doosra quot",
+    "problem": "number 64192 in the text is not backed by any claim"
+   },
+   {
+    "event": 109,
+    "out_id": "live-20261214-134708-684c-competing-d63409cf-S04-TMT-12-FE500D-r6",
+    "supplier": "S04",
+    "lang": "hinglish",
+    "purpose": "other",
+    "status": "sent",
+    "text": "Aapke message mein Rs 66,439 bhi hai jo main kisi item se match nahi kar paya. Maine ek quote padha (TMT bar 12 mm Fe500D, Rs 64,192). Kya Rs 66,439 doosra quot",
+    "problem": "number 66439 in the text is not backed by any claim"
+   }
+  ]
+ },
+ {
+  "db": "/home/nihal/.cache/molbhav/rehearse/20261214-191643/live-20261214-140229-6f69/run.db",
+  "messages": 30,
+  "claims": 64,
+  "by_lang": {
+   "mr": 10,
+   "hi": 9,
+   "en": 7,
+   "hinglish": 4
+  },
+  "findings": []
+ },
+ {
+  "db": "/home/nihal/.cache/molbhav/rehearse/20261214-191643/live-20261214-140229-6f69/items/live-20261214-140229-6f69-i1/run.db",
+  "messages": 16,
+  "claims": 29,
+  "by_lang": {
+   "mr": 7,
+   "hi": 4,
+   "en": 1,
+   "hinglish": 4
+  },
+  "findings": []
+ },
+ {
+  "db": "/home/nihal/.cache/molbhav/rehearse/20261214-191643/live-20261214-140229-6f69/items/live-20261214-140229-6f69-i2/run.db",
+  "messages": 15,
+  "claims": 35,
+  "by_lang": {
+   "mr": 4,
+   "hi": 5,
+   "en": 6
+  },
+  "findings": []
+ }
+]
