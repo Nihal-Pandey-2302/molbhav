@@ -1563,3 +1563,16 @@ def test_the_serverless_stop_reads_locally_and_says_so(monkeypatch):
     assert "if(s.serverless_stopped&&going)" in page and "Reading on the local server; replies may be slower. " in page
     src = (ROOT / "src/molbhav/ui/console.py").read_text()
     assert 'out["serverless_stopped"] = serverless_stopped()' in src and 'if serverless_stopped():' in src
+
+
+def test_fh50_review_fixes_are_wired():
+    """coord's review of the FH50 shots: a limit-stopped run says so, the phone bar never covers the last card, the
+    supplier page's passing states share one two-line band and the intro shrinks after the first message."""
+    con = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    assert "lstop?['red','Stopped · '+RUNSTOP[s.limit_fired]]" in con and "'You can still approve or reject'" in con
+    assert "&&!RUNSTOP[s.limit_fired];" in con  # no Stop / Play / Change on a stopped run
+    assert "e.open?(runs?upBox(e):upEnded(e)):upDone(e)" in con  # no 'carries on' once it has stopped
+    assert "document.body.style.paddingBottom=pb&&pb.offsetHeight?(pb.offsetHeight+24)+'px':''" in con
+    sup = (ROOT / "src/molbhav/ui/static/supplier.html").read_text()
+    assert 'id="tband"' in sup and "max-height:calc(2 * 1.35em + 10px)" in sup and "function band()" in sup
+    assert "$('#role').classList.add('mini')" in sup and "new ResizeObserver(" in sup

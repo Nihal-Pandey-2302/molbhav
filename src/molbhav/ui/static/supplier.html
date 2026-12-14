@@ -25,7 +25,7 @@ input[type=file]{display:none}.status{font-size:var(--t-xs);padding:4px var(--s4
 .statecard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s4);margin:var(--s4) var(--s1);display:flex;flex-direction:column;gap:var(--s3);box-shadow:var(--e1)}
 .statecard .banner{align-self:flex-start}.statecard h2{margin:0;font-size:var(--t-l);line-height:1.2}.statecard p{margin:0;line-height:1.45}.statecard .btn{justify-content:center;min-height:48px;text-decoration:none}
 #f[hidden]{display:none}
-.chat.stale{opacity:.5;filter:grayscale(1)}.svc .en{display:block;font-weight:400}.ends{background:var(--saffron-bg);color:var(--saffron);font-size:var(--t-xs);font-weight:700;padding:6px var(--s4);border-bottom:1px solid #EFCB86}.ends[hidden]{display:none}
+.chat.stale{opacity:.5;filter:grayscale(1)}.svc .en{display:block;font-weight:400}.tband{position:relative;background:var(--saffron-bg);color:var(--saffron);font-size:var(--t-xs);font-weight:700;line-height:1.35;padding:5px 28px 5px var(--s4);border-bottom:1px solid #EFCB86;max-height:calc(2 * 1.35em + 10px);overflow:hidden;cursor:pointer}.tband[hidden],.tband [hidden]{display:none}.tband.open{max-height:none}.tband.more::after{content:'▾';position:absolute;right:10px;top:5px}.tband.open::after{content:'▴'}.tband>div+div{margin-top:2px}.role.mini{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;padding-top:5px;padding-bottom:5px}.role.mini a{display:inline!important;margin-left:6px}
 .status{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}.status .en{display:block;font-weight:400;color:var(--ink-2)}
 .status .btn{min-height:32px;padding:4px 12px;font-size:var(--t-xs)}.status .prog{flex-basis:100%;height:4px;border-radius:2px;background:var(--sunk);overflow:hidden}
 .status .prog i{display:block;height:100%;background:var(--green);transition:width .2s}
@@ -43,8 +43,7 @@ input[type=file]{display:none}.status{font-size:var(--t-xs);padding:4px var(--s4
  <div class="ph-head"><div class="avatar" id="av">?</div><div><div class="who" id="who">Supplier</div><div class="sub" id="sub">Chat with the buyer's agent</div></div></div>
  <div class="role" id="role">You are playing this supplier. Quote a price, send a photo of a rate slip, a voice note or a PDF, or try to trick the agent.</div>
  <details class="breakit" id="breakit" hidden><summary><span>Try to break it</span><span class="badge saffron" id="bk-sample" hidden>Sample rows</span><span class="small" id="bk-n"></span></summary><ol id="bk-list"></ol><p class="small" id="bk-src"></p><details class="how small" id="bk-how" hidden><summary>How this was measured</summary><p id="bk-runs"></p><p id="bk-files"></p></details></details>
- <div class="ends" id="ends" role="status" hidden></div>
- <div class="ends svc" id="svc" role="status" hidden></div>
+ <div class="tband" id="tband" role="status" hidden tabindex="0" aria-expanded="false"><div id="ends" hidden></div><div class="svc" id="svc" hidden></div></div>
  <div class="field" id="field"><div class="chat" id="chat"><div class="skel" style="height:56px;width:70%"></div></div></div>
  <div class="attachmenu" id="menu" style="display:none">
   <label class="btn secondary">📷 Photo<input id="photo" type="file" accept="image/*"></label>
@@ -77,7 +76,8 @@ const STATE={no_code:['This link needs its code','Open the link exactly as we sh
  no_run:['No negotiation yet','The owner hasn\'t started one yet. Open the judge page; it picks the negotiation up as soon as it starts.']};
 // FH47: the last 5 minutes of the negotiation, counted down on the phone (the session's own hard stop)
 let ENDS=null;const leftOf=(iso)=>iso?(new Date(String(iso).replace(/([+-]\d\d)(\d\d)$/,'$1:$2'))-Date.now())/1000:NaN;
-function endsTick(){const e=$('#ends'),n=leftOf(ENDS);if(!(n<=300)||ended){e.hidden=true;return}e.hidden=false;
+function band(){const b=$('#tband');b.hidden=$('#ends').hidden&&$('#svc').hidden;if(b.hidden)return;b.classList.toggle('more',b.scrollHeight>b.clientHeight+2||b.classList.contains('open'))}
+function endsTick(){const e=$('#ends'),n=leftOf(ENDS);if(!(n<=300)||ended){e.hidden=true;band();return}e.hidden=false;band();
  e.textContent=n>0?'This negotiation closes in '+mmss(n)+'. Send your last offer before then.':'This negotiation is closing now.'}
 setInterval(endsTick,1000);
 // a state that ends this chat on this phone: a card over the chat, the composer off
@@ -89,12 +89,12 @@ function endState(r){const s=STATE[r.state];if(!s)return false;STOP=true;
 // FH50: the tunnel or the server gone. Said in the supplier's language with the time of the last good update, and the
 // chat greyed so an old reply never looks current
 let LASTOK=0;const HMS=(t)=>t?new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'}):'';
-function connNote(key){const m=$('#msg');m.classList.add('err');$('#chat').classList.add('stale');$('#svc').hidden=true;  // what was known of the agent's services is not known now either
+function connNote(key){const m=$('#msg');m.classList.add('err');$('#chat').classList.add('stale');$('#svc').hidden=true;band();  // what was known of the agent's services is not known now either
  const v={t:HMS(LASTOK)};
  const own=tr(LANG,key)+(LASTOK?' '+tr(LANG,'asof',v):''),en=tr('en',key)+(LASTOK?' '+tr('en','asof',v):'');
  m.replaceChildren(el('span',{},own,LANG==='hi'||LANG==='mr'?el('span',{class:'en small'},en):null))}
-function svcLine(d){const s=$('#svc'),k=d.reading_down?'reading_down':d.slow?'slow':null;s.hidden=!k;if(!k)return;
- s.replaceChildren(el('span',{},tr(LANG,k)),LANG==='hi'||LANG==='mr'?el('span',{class:'en'},tr('en',k)):null)}
+function svcLine(d){const s=$('#svc'),k=d.reading_down?'reading_down':d.slow?'slow':null;s.hidden=!k;band();if(!k)return;
+ s.replaceChildren(el('span',{},tr(LANG,k)),LANG==='hi'||LANG==='mr'?el('span',{class:'en'},tr('en',k)):null);band()}
 function passState(r,kept){if(['upstream_down','offline'].includes(r.state)&&!kept){connNote(r.state==='offline'?'offline':'down');return true}const w={slow:'Too fast for a moment: try again in '+(r.retry_after||10)+' s.'+(kept?' Your message is still in the box.':''),
   upstream_down:'Molbhav isn\'t answering right now. Trying again every few seconds; nothing you sent is lost.',
   offline:'No connection. Check your signal; this page keeps trying.',
@@ -146,6 +146,12 @@ function note(key,v={},opt={}){const m=$('#msg');m.classList.toggle('err',!!opt.
  const txt=el('span',{},own,LANG==='hi'||LANG==='mr'?el('span',{class:'en small'},en):null);
  HELD=opt.btn?key:null;  // a message with a Retry button stays until it is used
  m.replaceChildren(...[txt,opt.prog!=null?el('div',{class:'prog','aria-hidden':'true'},el('i',{style:'width:'+opt.prog+'%'})):null,opt.btn].filter(Boolean))}
+{const b=document.getElementById('tband');const tg=()=>{b.classList.toggle('open');b.setAttribute('aria-expanded',b.classList.contains('open'));band()};b.onclick=tg;b.onkeydown=(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}}}
+document.getElementById('role').addEventListener('click',(e)=>{if(e.target.tagName!=='A')e.currentTarget.classList.toggle('mini')});
+// FH50 review: when a band above the chat grows or shrinks, a chat that was at its last message stays there, so no
+// message is ever hidden under the top chrome
+{const f=document.getElementById('field');let atEnd=true;f.addEventListener('scroll',()=>{atEnd=f.scrollHeight-f.scrollTop-f.clientHeight<24});
+ new ResizeObserver(()=>{if(atEnd)f.scrollTop=f.scrollHeight}).observe(f)}
 const mmss=(s)=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 let last='',ended=false;
 async function load(){if(STOP)return;if(!RUN||!SUP){say('This link is missing the session or the supplier. Open it from the owner console.',true);$('#chat').replaceChildren();return}
@@ -155,7 +161,7 @@ async function load(){if(STOP)return;if(!RUN||!SUP){say('This link is missing th
  if($('#msg').classList.contains('err')&&!HELD)say('');  // back after a dropped connection
  LASTOK=Date.now();$('#chat').classList.remove('stale');
  $('#who').textContent=d.supplier||SUP;$('#av').textContent=(d.supplier||SUP).split(/\s+/).map(w=>w[0]).slice(0,2).join('');
- LANG=d.lang||'en';svcLine(d);$('#sub').textContent='Buyer\'s agent for '+(d.buyer||'the buyer').replace(/\s*\(fictional\)\s*/i,'')+(/fictional/i.test(d.buyer||'')?' · demo business':'');
+ LANG=d.lang||'en';svcLine(d);if(d.messages.some(m=>m.dir==='you'))$('#role').classList.add('mini');$('#sub').textContent='Buyer\'s agent for '+(d.buyer||'the buyer').replace(/\s*\(fictional\)\s*/i,'')+(/fictional/i.test(d.buyer||'')?' · demo business':'');
  ENDS=d.ends_at||null;ended=['stopped','done','error'].includes(d.session);endsTick();if(ended){$('#role').textContent='This negotiation has ended. You can read it, but new messages will not be answered.'}
  const w=d.working,wk=w?[w.started,w.phase,w.steps.map(x=>x.step)]:null,k=JSON.stringify([d.messages,wk]);if(k===last){tick(w);return}last=k;
  const items=[];if(!d.messages.length)items.push(el('div',{class:'sysline'},'Waiting for the buyer\'s first message…'));
