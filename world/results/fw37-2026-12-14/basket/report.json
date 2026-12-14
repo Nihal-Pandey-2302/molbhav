@@ -1,0 +1,14 @@
+{
+ "seeds": 2000,
+ "failed": 0,
+ "coverage": {
+  "seeds": 2000,
+  "merged_cards": 2145,
+  "cards_approved_live": 1475,
+  "cards_voided": 3384,
+  "accepts_sent": 1543
+ },
+ "by_invariant": {},
+ "seconds": 242.3,
+ "failures": []
+}

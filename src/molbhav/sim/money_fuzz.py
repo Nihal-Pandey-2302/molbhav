@@ -49,10 +49,10 @@ class Violation(Exception):
 class Rig:
     """One session over one run folder; `crash()` replaces it with a new object over the same folder (nothing kept in memory)."""
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path, name: str = "run", qty: float = 2.0, subdir: str = "", sku: str = SKU):
         from molbhav.negotiate.stubs import StubIntake
 
-        self.root = root
+        self.root, self.name, self.qty, self.subdir, self.sku = root, name, qty, subdir, sku
         self.registry: dict = {}
         self.intake = StubIntake(self.registry)
         self.n_msg = 0
@@ -70,9 +70,9 @@ class Rig:
         from molbhav.agent.live import plan as planmod
         from molbhav.agent.live.session import LiveSession
 
-        s = LiveSession(self.root / "run", REQ)
+        s = LiveSession(self.root / self.subdir / self.name, {**REQ, "item": {"sku": self.sku}, "qty": self.qty})
         s.store.set_session(status="starting" if first else "running")
-        s.plan = planmod.build(s.request, s.settings, "run")
+        s.plan = planmod.build(s.request, s.settings, self.name)
         s.plan.intake = self.intake
         s.resubmitted = []
         s._submit = lambda *a, **k: s.resubmitted.append(a)  # type: ignore[method-assign]  # nothing runs in the background
@@ -85,7 +85,7 @@ class Rig:
 
     # ---- supplier side
     def tid(self, sid: str) -> str:
-        return f"run-{sid}"
+        return f"{self.name}-{sid}"
 
     def feed(self, sid: str, lines: list, text: str, intent: str = "quote") -> None:
         from molbhav.contracts import InboundMessage
@@ -100,8 +100,8 @@ class Rig:
         from molbhav.contracts import QuoteLine
 
         self.n_msg += 1
-        base = {"qty": 2.0, "qty_unit": "tonne", "gst_included": False, "freight": "included", "credit_days": 15}
-        return QuoteLine(f"q{self.n_msg}-{sid}", sid, "12 sutta saria", sku=SKU, rate=rate, rate_unit="tonne", **{**base, **kw})
+        base = {"qty": self.qty, "qty_unit": "tonne", "gst_included": False, "freight": "included", "credit_days": 15}
+        return QuoteLine(f"q{self.n_msg}-{sid}", sid, "12 sutta saria", sku=self.sku, rate=rate, rate_unit="tonne", **{**base, **kw})
 
     # ---- owner side
     def decide(self, ref: str, decision: str) -> None:

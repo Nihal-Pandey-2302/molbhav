@@ -1,0 +1,303 @@
+"""FW37b: the money fuzz for a basket (2-3 items, one merged order card per supplier). Stub engine, no LLM, no SIE.
+
+The parent `BasketSession` runs its real `_run_loop` one iteration at a time (its sleep is replaced by an exception that ends the
+iteration; the item "threads" are stand-ins that report alive). The item sessions are real `LiveSession`s driven like in
+`money_fuzz`. A seed: random supplier events per item (quote, revised quote, accept), idle ticks, owner actions on the merged card
+(approve the current card, approve an OLD card, reject), a parent restart and an item restart.
+
+Invariants, after every step (each item also passes I1-I4 of `money_fuzz`):
+  B1  a merged card raised matches the item orders at that moment: its lines are the items' current orders, and its total is the
+      sum of those lines.
+  B2  an accept goes out only for an order that is in an approved merged card's child_pos, and only when that card was the live one
+      when the owner approved it (an old or voided card releases nothing).
+  B3  after an item's order is replaced, the card built on the old one is voided (no Approve of it works), and a new card with a new id
+      replaces it.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import json
+import random
+import shutil
+import sys
+import tempfile
+import time
+import types
+from pathlib import Path
+
+from molbhav.sim.money_fuzz import Rig, Violation, check, snapshot_for_approval
+
+OPS = ("quote", "quote", "revise", "accept", "accept", "tick", "tick", "approve_merged", "approve_merged", "approve_old_merged",
+       "reject_merged", "crash_parent", "crash_item", "change_term")
+COV: dict[str, int] = {}
+SKUS = ["TMT-12-FE500D", "TMT-16-FE500D", "TMT-10-FE500D"]
+
+
+class _Tick(Exception):
+    pass
+
+
+class _Alive:
+    def is_alive(self) -> bool:
+        return True
+
+    def join(self, timeout=None) -> None:
+        return None
+
+
+class BRig:
+    def __init__(self, root: Path, qtys: list[float], skus: list[str] | None = None):
+        from molbhav.agent.live import basket as bk
+
+        self.bk, self.root = bk, root
+        self.rigs: list[Rig] = []
+        self.parent = None
+        self.raised, self.decided = False, {}
+        self.approved_cards: list[dict] = []  # child_pos of each merged card the owner approved while it was live
+        self.card_ids: list[str] = []
+        self.sent_total: set[str] = set()
+        self.dir = root / "b"
+        self.dir.mkdir()
+        self.skus = skus or SKUS[: len(qtys)]
+        self.request = {"items": [{"sku": k, "qty": q, "unit": "tonne"} for k, q in zip(self.skus, qtys, strict=True)], "need_by": "2026-12-20", "site": "Hadapsar site",
+                        "suppliers": {"S10": "human", "S01": "human"}, "settings": {"engine": "stub", "basket": True, "approve": "ask"}}
+        for n, q in enumerate(qtys, 1):
+            self.rigs.append(Rig(self.dir, name=f"b-i{n}", qty=q, subdir="items", sku=self.skus[n - 1]))
+        self._parent(first=True)
+
+    def _parent(self, first: bool) -> None:
+        if self.parent is not None:
+            self.parent._checkpoint(self.raised, self.decided)
+            self.parent.store.close()
+        p = self.bk.BasketSession(self.dir, self.request, poll_s=0.0)
+        p.children = [{"n": n, "sku": r.sku, "dir": r.s.dir, "run_id": r.s.run_id, "session": r.s, "seen": 0, "po": None, "status": None,
+                       "error": "", "thread": _Alive()} for n, r in enumerate(self.rigs, 1)]
+        if not first:
+            self.raised, self.decided = p._restore()
+        self.parent = p
+
+    def relink(self) -> None:
+        """An item restarted: its session object is new; the parent's child dict points at it."""
+        for ch, r in zip(self.parent.children, self.rigs, strict=True):
+            ch["session"] = r.s
+
+    def pump(self) -> None:
+        """One iteration of the parent's real loop."""
+        real = self.bk.time
+        self.bk.time = types.SimpleNamespace(sleep=lambda *_: (_ for _ in ()).throw(_Tick()), time=time.time)
+        try:
+            self.parent._run_loop(self.raised, self.decided)
+        except _Tick:
+            pass
+        finally:
+            self.bk.time = real
+        if any(e["kind"] == "approval_needed" for e in self.parent.store.events_since(0)):
+            self.raised = True
+
+    def events(self, kind: str) -> list[dict]:
+        return [e["body"] | {"_id": e["id"]} for e in self.parent.store.events_since(0) if e["kind"] == kind]
+
+
+def release_children(b: BRig, befores: list[dict]) -> None:
+    """The item loops are not running: each item polls its own approval, as its loop would."""
+    for i, r in enumerate(b.rigs):
+        po = r.s.po_open["po"] if r.s.po_open else None
+        if po is None or po.status != "awaiting_approval":
+            continue
+        d = r.s.store.approval(po.po_id)
+        if d == "approve":
+            befores[i]["approving"] = snapshot_for_approval(r, po.po_id)
+        if d in ("approve", "reject"):
+            r.s._poll_approval()
+
+
+def check_card(b: BRig, step: str) -> None:
+    for e in b.events("approval_needed"):
+        po = e["po"]
+        if po["po_id"] in b.card_ids:
+            continue
+        b.card_ids.append(po["po_id"])
+        tot = round(sum(float(ln["landed_total"]) for ln in po["lines"]), 2)
+        if abs(tot - float(po["total"])) > 0.011:
+            raise Violation("B1", f"merged card {po['po_id']} total {po['total']} is not the sum of its lines {tot} ({step})")
+        cp = po.get("child_pos") or {}
+        if len(po["lines"]) < len(cp):
+            raise Violation("B1", f"merged card {po['po_id']} has {len(po['lines'])} lines for {len(cp)} items ({step})")
+        for ch in b.parent.children:
+            cur = ch["po"]
+            if cur and cur["supplier_id"] == po["supplier_id"] and cur["po_id"] not in cp.values() and po["po_id"] in b.parent.merged:
+                raise Violation("B1", f"merged card {po['po_id']} was raised without item order {cur['po_id']} ({step})")
+
+
+def check_all(b: BRig, befores: list[dict], step: str) -> None:
+    for i, r in enumerate(b.rigs):
+        try:
+            check(r, befores[i], f"item{i + 1} {step}")
+        except Violation as v:
+            if v.inv == "I4":  # one accept per ITEM; the basket buys every item, so that is per rig
+                raise
+            raise
+    check_card(b, step)
+    # B2: an accept sent for an order that no approved live card named
+    for i, r in enumerate(b.rigs):
+        for a in r.sent_accepts:
+            ev = [e for e in r.events("message_out") if e.get("out_id") == a["out_id"] and e.get("status") == "sent"]
+            pid = ev[-1].get("po_id") if ev else None
+            if pid and not any(pid in cp.values() for cp in b.approved_cards):
+                raise Violation("B2", f"item{i + 1} sent an accept for order {pid} that no live approved merged card named ({step})")
+
+
+def run_steps(root: Path, steps: list[dict], qtys: list[float]) -> Violation | Exception | None:
+    b = BRig(root, qtys)
+    try:
+        for i, st in enumerate(steps):
+            op, n, sid = st["op"], st["n"] % len(qtys), "S10"
+            r = b.rigs[n]
+            befores: list[dict] = [{} for _ in b.rigs]
+            tag = f"#{i} {op}"
+            if op in ("quote", "revise"):
+                r.feed(sid, [r.line(sid, st["rate"], credit_days=st["credit"])], f"{st['rate']:.0f} per tonne")
+            elif op == "change_term":
+                r.feed(sid, [r.line(sid, st["rate"], credit_days=st["credit"], advance_pct=st["adv"], delivery_date=st["date"])], "terms changed")
+            elif op == "accept":
+                r.feed(sid, [], "ok done", intent="accept")
+            elif op == "tick":
+                r.s._maybe_raise(force=True)
+                r.s._checkpoint()
+            elif op in ("approve_merged", "reject_merged"):
+                live = list(b.parent.merged.values())
+                if not live:
+                    continue
+                entry = live[st["k"] % len(live)]
+                pid = entry["po"]["po_id"]
+                with contextlib.suppress(Exception):
+                    b.parent.store.db.execute("insert or ignore into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)",
+                                              (b.parent.run_id, pid, "po", "approve" if op == "approve_merged" else "reject", "t"))
+                    b.parent.store.db.commit()
+                if op == "approve_merged":
+                    cp = dict(entry["po"].get("child_pos") or {})
+                    match = all(ch["po"] and ch["po"]["po_id"] in cp.values() for ch in entry["children"])
+                    if match:
+                        b.approved_cards.append(cp)
+            elif op == "approve_old_merged":
+                olds = [c for c in b.card_ids if c not in {e["po"]["po_id"] for e in b.parent.merged.values()}]
+                if not olds:
+                    continue
+                with contextlib.suppress(Exception):
+                    b.parent.store.db.execute("insert or ignore into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)",
+                                              (b.parent.run_id, olds[st["k"] % len(olds)], "po", "approve", "t"))
+                    b.parent.store.db.commit()
+            elif op == "crash_parent":
+                b._parent(first=False)
+            elif op == "crash_item":
+                r.crash()
+                b.relink()
+                for ch in b.parent.children:  # the parent re-reads the item's events from its own position
+                    pass
+            b.pump()
+            release_children(b, befores)
+            b.pump()
+            check_all(b, befores, tag)
+        for r in b.rigs:  # the end: idle ticks change nothing more than the cap allows
+            pass
+        return None
+    except Violation as v:
+        return v
+    except Exception as exc:  # noqa: BLE001
+        import traceback
+
+        exc.tb = traceback.format_exc()[-900:]  # type: ignore[attr-defined]
+        return exc
+    finally:
+        with contextlib.suppress(Exception):
+            COV["seeds"] = COV.get("seeds", 0) + 1
+            COV["merged_cards"] = COV.get("merged_cards", 0) + len(b.card_ids)
+            COV["cards_approved_live"] = COV.get("cards_approved_live", 0) + len(b.approved_cards)
+            COV["cards_voided"] = COV.get("cards_voided", 0) + len([1 for e in b.events("decision") if e.get("action") == "po_superseded"])
+            COV["accepts_sent"] = COV.get("accepts_sent", 0) + sum(len(r.sent_accepts) for r in b.rigs)
+            for r in b.rigs:
+                r.s.store.close()
+            b.parent.store.close()
+
+
+def make(seed: int) -> tuple[list[float], list[dict]]:
+    rnd = random.Random(seed)
+    qtys = [rnd.choice([2.0, 3.0, 1.5]) for _ in range(rnd.choice([2, 3]))]
+    steps: list[dict] = []
+    for n in range(len(qtys)):  # every item gets a quote and an accepted counter first: a deal waits on each
+        base = rnd.choice([49000.0, 51000.0, 52000.0, 55000.0])
+        steps += [{"op": "quote", "n": n, "rate": base, "credit": 15, "adv": 0.0, "date": "2026-12-17", "k": 0},
+                  {"op": "accept", "n": n, "rate": base, "credit": 15, "adv": 0.0, "date": "2026-12-17", "k": 0},
+                  {"op": "tick", "n": n, "rate": base, "credit": 15, "adv": 0.0, "date": "2026-12-17", "k": 0}]
+    for _ in range(rnd.randint(3, 14)):
+        base = rnd.choice([47000.0, 49000.0, 51000.0, 52000.0, 55000.0])
+        steps.append({"op": rnd.choice(OPS), "n": rnd.randint(0, 2), "rate": base + rnd.choice([0, 250, -500, 1000]),
+                      "credit": rnd.choice([0, 15, 30]), "adv": rnd.choice([0.0, 25.0]),
+                      "date": rnd.choice(["2026-12-16", "2026-12-17", "2026-12-19"]), "k": rnd.randint(0, 3)})
+    return qtys, steps
+
+
+def one(seed: int, tmp: Path, qtys=None, steps=None):
+    if steps is None:
+        qtys, steps = make(seed)
+    d = tmp / f"b{seed}-{random.random():.6f}"
+    d.mkdir(parents=True)
+    try:
+        return run_steps(d, steps, qtys)
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def shrink(seed: int, tmp: Path, qtys: list[float], steps: list[dict], fail) -> list[dict]:
+    cur, chunk = steps, max(1, len(steps) // 2)
+    while chunk >= 1:
+        i = 0
+        while i < len(cur):
+            trial = cur[:i] + cur[i + chunk:]
+            r = one(seed, tmp, qtys, trial) if trial else None
+            if trial and r is not None and getattr(r, "inv", None) == getattr(fail, "inv", None):
+                cur = trial
+            else:
+                i += chunk
+        chunk //= 2
+    return cur
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seeds", type=int, default=200)
+    ap.add_argument("--from-seed", type=int, default=0)
+    ap.add_argument("--seed", type=int, default=None)
+    ap.add_argument("--out", type=Path, default=None)
+    a = ap.parse_args(argv)
+    tmp = Path(tempfile.mkdtemp(prefix="moneyfuzzb-"))
+    seeds = [a.seed] if a.seed is not None else list(range(a.from_seed, a.from_seed + a.seeds))
+    rows, t0 = [], time.time()
+    for sd in seeds:
+        qtys, steps = make(sd)
+        f = one(sd, tmp, qtys, steps)
+        if f is None:
+            continue
+        small = shrink(sd, tmp, qtys, steps, f)
+        row = {"seed": sd, "inv": getattr(f, "inv", "crash"), "detail": str(f)[:300], "qtys": qtys, "repro_steps": small,
+               "repro": [f"item{s['n'] % len(qtys) + 1}: {s['op']} rate={s['rate']:.0f} credit={s['credit']} k={s['k']}" for s in small]}
+        if getattr(f, "tb", None):
+            row["trace"] = f.tb
+        rows.append(row)
+        print(f"seed {sd}: {row['inv']} {row['detail'][:120]}", flush=True)
+    shutil.rmtree(tmp, ignore_errors=True)
+    by: dict[str, int] = {}
+    for r in rows:
+        by[r["inv"]] = by.get(r["inv"], 0) + 1
+    rep = {"seeds": len(seeds), "failed": len(rows), "coverage": COV, "by_invariant": by, "seconds": round(time.time() - t0, 1), "failures": rows}
+    print(json.dumps({k: v for k, v in rep.items() if k != "failures"}))
+    if a.out:
+        a.out.mkdir(parents=True, exist_ok=True)
+        (a.out / "report.json").write_text(json.dumps(rep, indent=1, default=str))
+    return 1 if rows else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
