@@ -135,8 +135,8 @@ def run(out: Path, name: str = "owner-30") -> Path:
             else "tree: clean"
         ),
         f"Parser: default_parser(llm=auto, effort=low); SIE mode {os.environ.get('MOLBHAV_SIE_MODE', 'unset')}.",
-        f"Scoring rules: bench/heldback/{name}/SCORING.md, commit "
-        f"{_git('log', '-1', '--format=%h', '--', f'bench/heldback/{name}/SCORING.md') or 'none (not pre-registered)'}",
+        "Scoring rules: bench/heldback/"
+        + f"{name}/SCORING.md, commit {_git('log', '-1', '--format=%h', '--', f'bench/heldback/{name}/SCORING.md') or 'none (not pre-registered)'}",
         "",
         f"Total: {sum(r['ok'] for r in rows)}/{len(rows)}; crashes: {sum(bool(r['crash']) for r in rows)}.",
         "",
