@@ -28,11 +28,14 @@ OUT = Path(f"bench/results/prewarm-{date.today().isoformat()}")
 
 
 def first_message(s, matcher, arm: str = "warm") -> dict:
+    import uuid
+
     from molbhav.intake.intent import classify_intent
     from molbhav.sie.guard import guard
     from molbhav.sie.latency import HINGLISH, MENTIONS
     from molbhav.sie.llm import chat_text
 
+    nonce = uuid.uuid4().hex[:6]  # a fresh text per arm: the guard and intent answers are cached by text, so a repeat reads the cache, not the model
     steps: dict = {}
 
     def t(name, fn):
@@ -40,8 +43,8 @@ def first_message(s, matcher, arm: str = "warm") -> dict:
         fn()
         steps[name] = round(time.time() - a, 2)
 
-    t("guard", lambda: guard("Namaste, rate 55,800 per ton theek hai, delivery Friday tak?", "hinglish", s))
-    t("intent", lambda: classify_intent(HINGLISH, s, negotiating=True))
+    t("guard", lambda: guard(f"Namaste, rate 55,800 per ton theek hai, delivery Friday tak? ref {nonce}", "hinglish", s))
+    t("intent", lambda: classify_intent(f"{HINGLISH} ref {nonce}", s, negotiating=True))
     t("extract", lambda: s.extract("fastino/gliner2-large-v1", "TMT 12mm 55800 per tonne", labels=["price"]))
     t("match", lambda: [matcher.match(m) for m in MENTIONS])
     t("gemma", lambda: chat_text("Reply with the word ok.", max_tokens=8, deadline_s=30, tag="prewarm-measure"))
@@ -74,6 +77,9 @@ def main(argv: list[str]) -> int:
     from molbhav.match import Matcher
     from molbhav.sie import Sie, prewarm
 
+    global OUT
+    if "--tag" in argv:
+        OUT = Path(f"{OUT}-{argv[argv.index('--tag') + 1]}")  # keep an earlier run's files
     OUT.mkdir(parents=True, exist_ok=True)
     s = Sie(timeout_s=300)
     matcher = Matcher(load_catalogue(), s)
