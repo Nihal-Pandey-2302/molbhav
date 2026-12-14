@@ -279,6 +279,7 @@ class LiveSession:
                     "text": f"Could not read the {what}; asked the supplier to type it"})
         pl = self.plan
         lines = self._match(lines, m)  # matching overlaps intent and the screen, still running
+        lines = self._date_phrase(lines, m)
         if futs is not None:
             try:
                 with timing.timed("join_intent"):  # what is left of the intent call after extract and match
@@ -440,6 +441,36 @@ class LiveSession:
             self._directed[m.msg_id] = directed.detect(
                 m.text or m.raw_text or "", use_model=bool(self.settings.get("directed_model", True)),
                 instruction=self.INSTRUCTION, addressing=self.ADDRESSING)
+
+    def _date_phrase(self, lines, m):
+        """FA43: "agle mahine ki 10 tak", "do hafte baad", "पुढच्या आठवड्यात": the reader leaves these without a date. Resolved
+        against the message's own date; set on a line that has none, so the delivery-date check (FA40) sees it. A date-only
+        message moves the open quote's date. Payment terms are never read as a date."""
+        from datetime import date
+
+        from molbhav.negotiate import datephrase
+
+        try:
+            ref = date.fromisoformat(str(m.ts)[:10])
+        except ValueError:
+            ref = date.today()
+        iso = datephrase.resolve(m.text or m.raw_text or "", ref)
+        if not iso:
+            return lines
+        todo = [ln for ln in lines if ln.delivery_date is None]
+        if todo:
+            for ln in todo:
+                ln.delivery_date = iso
+        elif not lines:
+            with self.lock:
+                th = self.state.threads.get(m.thread_id)
+                if th is not None and th.quote is not None and th.quote.delivery_date != iso:
+                    th.quote.delivery_date = iso
+        else:
+            return lines
+        self.audit("delivery_date_phrase", {"msg_id": m.msg_id, "date": iso},
+                   f"read a relative date from the message: {iso}", "allow")
+        return lines
 
     def _detector_mode(self, msg_id: str) -> str:
         """FA42b: what read this message for instructions. 'model' = patterns + Gemma; 'patterns_only' = the model was
