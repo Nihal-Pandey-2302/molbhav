@@ -13,44 +13,44 @@ figures come from `bench/results/` after each run. Holdout2 n = 28 (two retired)
 
 ## Schedule
 
-| # | Run | Starts (earliest) | SIE booking | Wall | claude-cli tokens | List-equiv. Anthropic | Serverless | Depends on |
+Arms cut from 10 runs to 6 (coord, DECISIONS 2026-12-14 22:20; pre-registered in RUN-PLAN before any result): live x2, all-sie x2, full x1, baseline x1, on 28 scenarios = 168 scenario-runs (live 56, all-sie 56, full 28, baseline 28; was 280).
+
+| # | Run | Starts (earliest) | SIE booking | Wall | claude-cli tokens | Anthropic API | Serverless | Depends on |
 |---|---|---|---|---|---|---|---|---|
 | 0 | Freeze 2, clean tree, world's sim fingerprint, `read_version` check | Thu 21:00 | none | 15 min | 0 | $0 | $0 | coord; clean tree at the freeze SHA |
 | 1 | holdout2 fill, live pass (42 reads: 26 pdf, 10 photo, 6 voice), then `holdout2-fillcheck` | 21:15 | none (Serverless) | 10 min | 0 | $0 | $0.15 | 0 |
 | 2 | holdout2 fill, local pass (same 42 reads; voice 95 s each on CPU) + fillcheck + infra-scan probe (0 ReadCacheMiss) | 21:30 | local SIE, about 20 min | 20 min | 0 | $0 | $0 | 1; 12 GB free |
-| 3 | arm `live` x3 (84 scenario-runs, MOLBHAV_SIM_WALKAWAY=1) | 22:00 | local SIE lock (conservative) | 1.7 h | 5.7M | $17.7 | $0.13 | 1, 2 pass; settings pre-registered |
-| 4 | arm `all-sie` x3 (84) | 23:45 | as above | 1.0 h | 1.8M | $3.6 | $0.13 | 3 |
-| 5 | arm `full` x2 (56) | 00:45 | local SIE | 2.1 h | 3.4M | $11.2 | $0.1 | 2 |
-| 6 | arm `baseline` x2 (56) | 02:50 | local SIE | 1.6 h | 3.1M | $8.3 | $0 | 2 |
-| 7 | `infra-scan`, `holdout2-final`, `cost-per-neg`, langq + 20 hand reads, band precision (sie's `score_asks` on the judged asks), answer card, `f3-gate` re-run | 04:30 | none | 1.0 h | small | under $1 | $0 | 3-6 |
-| 8 | world slot 10: quiet absolute latency run (n=5 x2); nothing else may run | 05:30 | local SIE, exclusive | 0.7 h | 0 | $0 | about $0.2 | 7 done |
-| 9 | FE21: live red team, 16 fixtures (`rt-final-*`, `rtcompare`), then dev stress-01..12 (`stress-final-full`); `bench/final-slot.sh <sha>` | 06:15 | local SIE + Serverless | 0.7 h | 2.0M | $2.8 | $0.6 | 7; read-cache misses 0 on dev inputs |
-| 10 | ~~Cascade rerun~~ DROPPED (DECISIONS 2026-12-14 21:55): the holdout2 `live` arms (cascade on) give the reader cell accuracy per arm on the final logic (`holdout2-final`, section "Reader cell accuracy per arm"); the deck labels `cascade-eval-final` as before d374001 | | | | | | | |
-| 11 | agent slot 9: FA41 live (5 rounds) | 07:00 | local SIE | 15 min | 0.1M | $0.2 | $0.05 | none |
-| 12 | ship: video and deck inputs (five demo runs, storyboard, judges-day config check) | 07:15 | local SIE | 2 h | 0.7M | $3 | $0.3 | 7-11 |
-| | Buffer for reruns after infra hits (each arm rerun is 1-2 h) | to Fri 22:00 | | about 11 h free | | | | |
+| 3 | arm `live` x2 (56 scenario-runs, MOLBHAV_SIM_WALKAWAY=1) | 22:00 | local SIE lock (conservative) | 1.1 h | 3.8M | $0 | $0.09 | 1, 2 pass; settings pre-registered |
+| 4 | arm `all-sie` x2 (56) | 23:10 | as above | 0.7 h | 1.2M | $0 | $0.09 | 3 |
+| 5 | arm `full` x1 (28) | 23:50 | local SIE | 1.05 h | 1.7M | $0 | $0.05 | 2 |
+| 6 | arm `baseline` x1 (28) | 00:55 | local SIE | 0.8 h | 1.5M | $0 | $0 | 2 |
+| 7 | `infra-scan`, `holdout2-final` (incl. reader cell accuracy per arm), `cost-per-neg`, langq + 20 hand reads, band precision (sie's `score_asks` on the judged asks), answer card, `f3-gate` re-run | 01:45 | none | 1.0 h | small | $0 | $0 | 3-6 |
+| 8 | world slot 10: quiet absolute latency run (n=5 x2); nothing else may run | 02:45 | local SIE, exclusive | 0.7 h | 0 | $0 | about $0.2 | 7 done |
+| 9 | FE21: live red team, 16 fixtures (`rt-final-*`, `rtcompare`), then dev stress-01..12 (`stress-final-full`); `bench/final-slot.sh <sha>` | 03:30 | local SIE + Serverless | 0.7 h | 2.0M | $0 | $0.6 | 7; read-cache misses 0 on dev inputs |
+| 10 | Cascade rerun: DROPPED (DECISIONS 21:55). The holdout2 arms report reader cell accuracy per arm on the final logic; the deck labels `cascade-eval-final` as before d374001 | | | | | | | |
+| 11 | agent slot 9: FA41 live (5 rounds) | 04:15 | local SIE | 15 min | 0.1M | $0 | $0.05 | none |
+| 12 | ship: one demo run (video and deck inputs), storyboard, judges-day config check | 04:30 | local SIE | 0.75 h | 0.15M | $0 | $0.06 | 7-11 |
+| | Buffer for reruns after infra hits (a rerun of one arm is 0.7-1.1 h) | to Fri 22:00 | | about 17 h free | | | | |
 
-Order is the critical path: fills, then arms 3-6 (6.4 h), then the one quiet latency window, then FE21. Everything
-finishes about Fri 09:15 on the estimates; 11-12 h remain before F4, so two arm reruns still fit.
+The claude -p sessions are priced $0 in the ledger (rows with model claude-cli), so every step's Anthropic API spend is about $0; the Haiku and Sonnet API rows in the ledger come from direct API calls (earlier development and live sessions). If the claude -p tokens were billed at API list rates the plan would be about $28 (`spend.RATES`, claude-sonnet-5-5; arms $23.8, FE21 $2.8, rest about $1.8).
 
-## Running total against the caps (estimates)
+Total of this plan: about **10.5M claude-cli tokens** (arms 8.2M, FE21 2.0M, FA41 0.1M, ship 0.15M; was about 17M with ten arm runs and five demo runs) and about **3.7 h of arm wall time** (was 6.4 h). Everything finishes about **Fri 05:15**, about 17 h before F4.
 
-| after | Anthropic list-equiv. added | Anthropic total (so far $10.16) | Serverless added | Serverless total (so far $6.38) |
-|---|---|---|---|---|
-| fills (1-2) | 0 | $10.16 | $0.15 | $6.53 |
-| arms (3-6) | $40.8 | $50.97 | $0.36 | $6.89 |
-| post-processing (7) | $1 | $51.97 | 0 | $6.89 |
-| world slot 10 (8) | 0 | $51.97 | $0.2 | $7.09 |
-| FE21 (9) | $2.8 | $54.77 | $0.6 | $7.69 |
-| cascade rerun (10) | dropped | $54.77 | dropped | $7.69 |
-| FA41 (11) | $0.2 | $54.97 | $0.05 | $7.74 |
-| ship inputs (12) | $3 | $57.97 | $0.3 | $8.04 |
+## Spend so far and after this plan: three separate lines
 
-Anthropic: $58 of $180 even if every claude -p token were billed (real API spend about $0). Serverless: $8.04 against the $11 run stop (the overall stop is $15; $4 reserved for the judges), upper-bound estimates; a rerun of one arm adds about $0.1.
+Source: `spend_breakdown()` in `molbhav.eval.f3_gate`, from `bench/spend.jsonl` and the live-session ledgers the cap check counts (identical lines counted once).
+
+| line | bench ledger alone | all ledgers (what the cap counts) | this plan adds | after the plan | limit |
+|---|---|---|---|---|---|
+| Anthropic API (stream llm, priced rows: Sonnet and Haiku) | $3.02 (Sonnet $2.83, Haiku $0.19) | $10.18 (Sonnet $9.86, Haiku $0.32) | about $0 | about $10.2 | $180 |
+| claude -p tokens (model claude-cli, $0 in the ledger) | 91.4M | 92.9M | about 10.5M | about 103M | no dollar cap |
+| SIE Serverless (stream sie) | $5.04 | $6.39 | about $1.3 (fills 0.15, arms 0.23, world 0.2, FE21 0.6, FA41 0.05, ship 0.06) | about $7.7 | $11 for these runs, $15 overall |
+
+The coordinator's $3.02 is the bench ledger alone; the cap check also counts the live-session ledgers (rehearsals, load runs, world and ship scratch sessions), so the figure the cap sees is $10.18. Neither includes Serverless.
 
 ## What does not fit, or needs a decision
 
-1. **Serverless stop (decided, DECISIONS 2026-12-14 21:05).** `SIE_STOP_USD` default is now 15 (`spend.py`). Every post-freeze run starts with `SIE_STOP_USD=11` (cumulative ledger total), so the plan's $8.04 estimate has $2.96 of margin under 11 and about $4 stays for the judges' sessions Sat-Sun (`demo/final_day.py` LAUNCH_ENV uses 15). The cascade rerun (step 10) is dropped (DECISIONS 21:55): the holdout2 arms report reader cell accuracy per arm instead.
+1. **Serverless stop (decided, DECISIONS 2026-12-14 21:05).** `SIE_STOP_USD` default is now 15 (`spend.py`). Every post-freeze run starts with `SIE_STOP_USD=11` (cumulative ledger total), so the plan's about $7.7 total leaves about $3.3 of margin under 11 and about $4 stays for the judges' sessions Sat-Sun (`demo/final_day.py` LAUNCH_ENV uses 15). The cascade rerun (step 10) is dropped (DECISIONS 21:55): the holdout2 arms report reader cell accuracy per arm instead.
 2. **Dirty tree.** The fill gate refuses a dirty tree (it did on 12-14 20:17). Coord calls the clean-tree freeze at Thu 21:00; the freeze-2 commit must be clean for the six reader files and the three settings files.
 3. **World's exclusive window.** World's latency run (step 8) cannot overlap anything else on the SIE; the schedule gives it 05:30-06:15. If world wants a different time it must be between arms or after step 7.
 4. **Overnight.** Steps 3-6 run about 6.4 h; they need the laptop awake. The eval session is the one between arms: it starts each arm and reads the infra scan before the next. Arms are started one after another by one eval session with a background job per arm; an arm with infra hits is rerun, not scored.

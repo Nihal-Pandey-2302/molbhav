@@ -12,13 +12,13 @@ Status: prepared 2026-12-14, not started. Freeze 2 = Thu 2026-12-17 21:00 IST. N
 ## Runs
 | config | repeats | meaning |
 |---|---|---|
-| live | 3 | live defaults: Serverless reads, Gemma intent and guard, fill_missing, PDF OCR, cascade when agent wires it in, frontier via claude-cli |
-| all-sie | 3 | live plus Gemma drafting and extraction (no frontier tokens) |
-| full | 2 | the submitted path: local reads, frontier extraction, frozen behaviour |
-| baseline | 2 | no-SIE comparison |
+| live | 2 | live defaults: Serverless reads, Gemma intent and guard, fill_missing, PDF OCR, cascade when agent wires it in, frontier via claude-cli |
+| all-sie | 2 | live plus Gemma drafting and extraction (no frontier tokens) |
+| full | 1 | the submitted path: local reads, frontier extraction, frozen behaviour |
+| baseline | 1 | no-SIE comparison |
 
-30 scenarios each = 300 scenario-runs. Command shape: `eval h2-run --configs <c> --split holdout2 --repeats <n> --sha <sha> --tag=-final` (ids `h2-final-<config>-r<k>`); two arms at a time, the second started 40 s after the first (a concurrent worktree-creation race killed one launch earlier).
-Order: live x3 and all-sie x3 first in two lanes (about 70 min per run at 135 s per scenario, so about 3.5 h per lane), then full x2 and baseline x2 in two lanes (about 1.5 to 2 h each, depending on local reads). Total wall time about 6 to 7 h. If time slips (internal deadline Sat 12-19 18:00): live 2, all-sie 2, full 1, baseline 1 (about 4 h), and say so in the report.
+28 scenarios each (two retired, below) = 168 scenario-runs: live 56, all-sie 56, full 28, baseline 28. Command shape: `eval h2-run --configs <c> --split holdout2 --repeats <n> --sha <sha> --tag=-final` (ids `h2-final-<config>-r<k>`); two arms at a time, the second started 40 s after the first (a concurrent worktree-creation race killed one launch earlier).
+Order: live x2 and all-sie x2 first (about 1.1 h and 0.7 h at the pilot's 71 s and 44 s per scenario), then full x1 and baseline x1 (about 1.05 h and 0.8 h); about 3.7 h in series. Pre-registered 2026-12-14 22:25, before any result (coord, DECISIONS 22:20: the arms are cut from 10 runs to 6; claude-cli token total falls from about 14M to about 8M).
 
 ## Spend estimate
 Measured on hold-out 1 (bench/spend.jsonl, ledger run ids h1-band-off-live-r1, h1-f1-live-r1, h1-f2-live-r1): one live run is $6 to $12 at API-equivalent list rates (claude-cli tokens priced as claude-sonnet-5-5, unverified rates; the simulators also run through claude-cli so they are priced at Sonnet rates, which overstates Haiku). Estimate for the plan: live 3 x $12 + all-sie 3 x $10 + full 2 x $12 + baseline 2 x $8 = about $106 API-equivalent, ceiling $130. The ledger's real `usd` column records claude -p calls as 0.0; check the running API-equivalent total against the $180 cap before each run, and stop at the $120 alert. The report shows the real ledger `usd` total next to the API-equivalent figure.
@@ -44,7 +44,7 @@ Before a run is scored or counted, `eval infra-scan` must show no `cascade_error
 - cascade rerun on the final config: `bench/results/cascade-eval-final-<date>/SUMMARY.md` (stored predictions, reported on both the raw and the effective gst_rate form; `<date>` is the run date, YYYY-MM-DD).
 
 ## Pipeline (mechanical, FE15)
-`eval h2-run ...` per arm -> `eval holdout2-final --arms live=h2-final-live all-sie=h2-final-all-sie full=h2-final-full baseline=h2-final-baseline --reps live=3,all-sie=3,full=2,baseline=2 --out bench/results/holdout2-final`. The command runs the infra gate (incl. cascade_error and ReadCacheMiss), refuses to score runs with a hit (listed for rerun), recomputes with `eval score`, and writes the verdict table and the paired comparisons. Dry run: `bench/results/holdout2-final-DRY/` (hold-out 1 v1/v2 runs; its title says DRY RUN, not a result).
+`eval h2-run ...` per arm -> `eval holdout2-final --arms live=h2-final-live all-sie=h2-final-all-sie full=h2-final-full baseline=h2-final-baseline --reps live=2,all-sie=2,full=1,baseline=1 --out bench/results/holdout2-final`. The command runs the infra gate (incl. cascade_error and ReadCacheMiss), refuses to score runs with a hit (listed for rerun), recomputes with `eval score`, and writes the verdict table and the paired comparisons. Dry run: `bench/results/holdout2-final-DRY/` (hold-out 1 v1/v2 runs; its title says DRY RUN, not a result).
 
 ## Fill routes and provenance of the shared cache (coord 2026-12-14; corrected 09:36)
 There are **two cache directories, one per route family**, each filled by its own pass (step 0): `bench/cache/reads-h2-live` and `bench/cache/reads-h2-local`. Live pass: the Serverless routes of the final launch config, so the cached reads come from the same models the live demo runs. Local pass: the local container. `live` and `all-sie` arms hit the live-route keys; `full` and `baseline` hit the local-route keys. ship's final_day env lines define the live routes; coord sends them after FW30.

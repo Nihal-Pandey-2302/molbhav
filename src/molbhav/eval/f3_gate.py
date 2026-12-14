@@ -237,23 +237,61 @@ def check_read_version() -> list[Row]:
     ]
 
 
-def check_spend() -> list[Row]:
+def spend_breakdown() -> dict:
+    """Three separate figures from the ledgers the cap check counts: Anthropic API dollars (stream llm, rows that carry a
+    price), claude -p tokens (model claude-cli, priced $0 in the ledger) and SIE Serverless dollars (stream sie).
+    `bench` is `bench/spend.jsonl` alone; `all` adds the live-session ledgers (what `spend.check` counts)."""
     from molbhav.eval import spend
 
-    s = spend.status()
-    llm, sie = s["llm_usd"], s["sie_serverless_usd"]
+    def tally(rows: list[dict]) -> dict:
+        api: dict[str, float] = {}
+        cli = 0
+        sie = 0.0
+        for e in rows:
+            if e["stream"] == "sie":
+                sie += e["usd"]
+            elif e.get("model") == "claude-cli":
+                cli += sum(
+                    e.get(k, 0) or 0
+                    for k in ("tokens_in", "tokens_out", "cache_read", "cache_write")
+                )
+            else:
+                api[e["model"]] = api.get(e["model"], 0.0) + e["usd"]
+        return {
+            "api_usd": round(sum(api.values()), 4),
+            "api_by_model": {k: round(v, 4) for k, v in sorted(api.items()) if v},
+            "cli_tokens": cli,
+            "serverless_usd": round(sie, 4),
+        }
+
+    return {
+        "bench": tally(spend.entries(ROOT / "bench" / "spend.jsonl")),
+        "all": tally(spend.entries()),
+    }
+
+
+def check_spend() -> list[Row]:
+    b = spend_breakdown()
+    a, k = b["all"], b["bench"]
+    ev = "bench/spend.jsonl plus the live-session ledgers (molbhav eval spend)"
     return [
         (
-            "Anthropic spend under the $180 cap",
-            "PASS" if llm < CAP else "FAIL",
-            "bench/spend.jsonl (molbhav eval spend)",
-            f"${llm} of ${CAP}",
+            "Anthropic API spend under the $180 cap (stream llm, priced rows)",
+            "PASS" if a["api_usd"] < CAP else "FAIL",
+            ev,
+            f"${a['api_usd']} of ${CAP} (bench ledger alone ${k['api_usd']}; {a['api_by_model']})",
         ),
         (
-            "SIE Serverless spend under $15",
-            "PASS" if sie < SERVERLESS_STOP else "FAIL",
-            "bench/spend.jsonl",
-            f"${sie} of ${SERVERLESS_STOP}",
+            "claude -p tokens (priced $0 in the ledger; not API spend)",
+            "PASS",
+            ev,
+            f"{a['cli_tokens']:,} tokens (bench ledger alone {k['cli_tokens']:,})",
+        ),
+        (
+            "SIE Serverless spend under the $15 stop",
+            "PASS" if a["serverless_usd"] < SERVERLESS_STOP else "FAIL",
+            ev,
+            f"${a['serverless_usd']} of ${SERVERLESS_STOP} (bench ledger alone ${k['serverless_usd']})",
         ),
     ]
 

@@ -2,7 +2,7 @@
 Purely mechanical: every number comes from the recompute (transcript, PO, hidden world files), never run.json's own
 counters; run.json/recompute disagreements are listed. A run with an infra hit is NOT scored: it is listed for rerun.
     molbhav eval holdout2-final --arms live=h2-final-live all-sie=h2-final-all-sie full=h2-final-full baseline=h2-final-baseline \\
-        --reps live=3,all-sie=3,full=2,baseline=2 --out bench/results/holdout2-final [--root bench/results] [--dry]
+        --reps live=2,all-sie=2,full=1,baseline=1 --out bench/results/holdout2-final [--root bench/results] [--dry]
 An arm is `name=<run id prefix>`; its runs are `<prefix>-r1..rN`."""
 
 from __future__ import annotations
