@@ -226,9 +226,12 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
                         "claims": [{"text": f, "supported": False} for f in b_.get("failures", [])]})
     # an order a newer offer replaced, or one withdrawn, no longer speaks for the supplier's price: its row shows the
     # latest quote as read (coord, 390 px review: one state, one badge)
-    stale = {i["ref"]: ("price_changed" if i.get("superseded") and not i["superseded"].get("po_id") else "replaced"
-                        if i.get("superseded") else "withdrawn") for i in inbox
-             if i["kind"] == "po" and (i.get("superseded") or i.get("status") == "withdrawn")}
+    # and a rejected one (coord, 390 px review): its line no longer speaks for the supplier either
+    stale = {i["ref"]: ("rejected" if i.get("blocked") else "price_changed"
+                        if i.get("superseded") and not i["superseded"].get("po_id") else "replaced"
+                        if i.get("superseded") else "withdrawn" if i.get("status") == "withdrawn" else "rejected")
+             for i in inbox if i["kind"] == "po" and (i.get("superseded") or i.get("status") == "withdrawn"
+                                                     or i.get("decision") == "reject" or i.get("blocked"))}
     table = _latest(table, pos, stale)
     req = json.loads(run["requirement"]) if run["requirement"] else {}
     out = {"run": {k: run[k] for k in ("run_id", "scenario_id", "config")},
@@ -594,6 +597,9 @@ def _latest(table: list[dict], pos: list[dict], stale: dict | None = None) -> li
             base = out.get(key, {"supplier_id": po["supplier_id"], "thread_id": None, "raw_item": "",
                                  "sku": ln["sku"], "match_score": None, "match_margin": None,
                                  "first_total": None, "quote_line_id": f"{po['po_id']}-line"})
+            if base.get("band") and base.get("quote_line_id") != ((ln.get("quote") or {}).get("quote_line_id")
+                                                                  or ln.get("quote_line_id")):
+                base = base | {"band": None}  # the band placed another quote, not this order's price
             out[key] = base | {"landed": {
                 "quote_line_id": base["quote_line_id"], "sku": ln["sku"], "unit": ln.get("unit"),
                 "total": ln["landed_per_unit"], "complete": ln.get("complete", True), "missing": [],

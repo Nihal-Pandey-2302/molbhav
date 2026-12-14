@@ -1173,7 +1173,7 @@ def test_a_replaced_or_withdrawn_order_does_not_speak_for_the_offer_row():
     gone = data._latest([q], [po], {"po1": "withdrawn"})[0]
     assert not gone.get("accepted") and not gone.get("price_changed")
     page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
-    assert "i.superseded&&!i.superseded.po_id&&i.po&&i.po.supplier_id===sid))return['saffron','! Price changed']" in page
+    assert "i.superseded&&!i.superseded.po_id&&!i.blocked&&i.po&&i.po.supplier_id===sid))return['saffron','! Price changed']" in page
     replaced_by_new = data._latest([q], [po], {"po1": "replaced"})[0]  # FA51 raised the replacement: no badge
     assert not replaced_by_new.get("price_changed") and not replaced_by_new.get("accepted")
 
@@ -1288,3 +1288,26 @@ def test_decide_refuses_a_card_never_shown_and_reports_another_tabs_decision(tmp
     assert "except data.NotRaised" in src and ", 404)" in src and "except data.AlreadyDecided" in src and ", 409)" in src
     page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
     assert "if(r&&r.ok===false)toast(r.error||'Not done.');else toast(" in page  # and the card is re-read either way
+
+
+def test_no_offer_row_is_both_ranked_and_not_placed():
+    """coord, 390 px review: a card said 'Lowest landed cost ₹69,039' and 'This quote has no unit yet, so it is not
+    placed' at once, because an order's line (here a rejected one) overrode a newer no-unit quote but kept its band.
+    For every order state, a row with a landed headline never carries a band that could not place the quote."""
+    from molbhav.ui import data
+
+    q = {"supplier_id": "S01", "thread_id": "t1", "raw_item": "12mm", "sku": "TMT-12", "match_score": 1,
+         "match_margin": 1, "quote_line_id": "r5-q1", "band": {"rate_ex_gst": None, "lo": 1, "hi": 2, "median": 1.5},
+         "landed": {"complete": False, "total": 0.0, "missing": ["rate_unit"]}}
+    po = {"po_id": "po1", "supplier_id": "S01",
+          "lines": [{"sku": "TMT-12", "landed_per_unit": 69039.29, "unit": "tonne", "quote": {"quote_line_id": "r4-q1"}}]}
+    for stale in ({}, {"po1": "rejected"}, {"po1": "price_changed"}, {"po1": "replaced"}, {"po1": "withdrawn"}):
+        for r in data._latest([q], [po], stale):
+            placed = not r.get("band") or r["band"].get("rate_ex_gst") is not None
+            assert not (r["landed"].get("complete") and not placed), (stale, r)
+    rejected = data._latest([q], [po], {"po1": "rejected"})[0]
+    assert not rejected.get("accepted") and not rejected["landed"]["complete"]  # the no-unit quote stands, unranked
+    page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    assert "blk?'Its order was stopped by a price check (below), so nothing was sent to them.'" in page
+    assert "n.code==='po_unverifiable'&&TK.has(n.supplier_id)" in page  # told once, on the took card
+    assert "function stackNotes(xs){if(!matchMedia('(max-width: 600px)').matches" in page
