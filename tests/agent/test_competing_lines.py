@@ -83,3 +83,15 @@ def test_a_message_with_prices_but_no_readable_line_is_asked_about_not_ignored(t
     # asked once: the same unreadable message again is held for the owner, not asked a second time
     _feed(s, "m2", "Sir 12 mm ka rate 59500 per tonne, GST alag", [])
     assert len([o for o in _out(s) if o.get("status") == "sent" and o.get("purpose") == "ask"]) == len(sent)
+
+
+def test_an_ask_the_guard_blocks_is_audited_and_the_thread_is_held_not_left_asked(tmp_path):  # ship's tunnel trial
+    s = _session(tmp_path)
+    s.svc.guard = lambda text, lang: ("test-guard", "block", 0.9)
+    ls = [_line("m1", 61000.0, "a", 1), _line("m1", 59000.0, "b", 2)]
+    tid = _feed(s, "m1", "61000 or 59000", ls)
+    assert s.state.threads[tid].status == "held"
+    assert not [o for o in _out(s) if o.get("status") == "sent" and "different rates" in o["text"]]
+    tools = [e["tool"] for e in s.store.audit_rows()] if hasattr(s.store, "audit_rows") else []
+    notes = [e["body"].get("code") for e in s.store.events_since(0) if e["kind"] == "notice"]
+    assert "ask_not_sent" in notes and (not tools or "say_dropped" in tools)

@@ -1064,14 +1064,17 @@ class LiveSession:
             self.store.save_state(self.state.to_dict())
         return True
 
-    def _say(self, m, key: str, text: str) -> None:
+    def _say(self, m, key: str, text: str) -> bool:
         """A fixed reply with no numbers and no claims (the upload check's own wording), once per thread and key."""
         from molbhav.contracts import OutboundMessage
 
         th = self.state.threads.get(m.thread_id)
         k = (m.thread_id, key)
-        if th is None or not text or k in self.told or self.thread_blocked(m.thread_id):
-            return
+        why = ("no_thread" if th is None else "empty" if not text else "already_told" if k in self.told
+               else "thread_blocked" if self.thread_blocked(m.thread_id) else "")
+        if why:
+            self.audit("say_dropped", {"thread": m.thread_id, "key": key, "why": why}, f"fixed reply not sent: {why}", "allow")
+            return False
         self.told.add(k)
         out = OutboundMessage(out_id=f"{self.run_id}-{key}-{m.msg_id}", thread_id=th.thread_id,
                               supplier_id=th.supplier_id, lang=self._text_lang(text, th.lang), text=text,  # type: ignore[arg-type]
@@ -1080,8 +1083,11 @@ class LiveSession:
             model, verdict, score = self.svc.guard(text, th.lang)
             out.guard_model, out.guard_verdict, out.guard_score = model, verdict, score  # type: ignore[assignment]
             if verdict != "pass":
-                return
+                self.audit("say_dropped", {"thread": m.thread_id, "key": key, "why": "guard", "verdict": verdict},
+                           f"fixed reply not sent: guard verdict {verdict}", "block")
+                return False
         self.deliver([out])
+        return True
 
     def _competing_lines(self, lines, m, t_turn):
         """FA45 (sie FS41): lines marked spans['_competing'] are rates for the same item at different values (a quote and
@@ -1113,7 +1119,13 @@ class LiveSession:
                         {"code": "competing_quotes", "detail": m.msg_id, "text": q})
         import hashlib
 
-        self._say(m, "competing-" + hashlib.sha1(sig.encode()).hexdigest()[:8], q)
+        sent = self._say(m, "competing-" + hashlib.sha1(sig.encode()).hexdigest()[:8], q)
+        if not sent and th.status == "asked":  # never leave a thread waiting on a question that went nowhere
+            th.status = "held"
+            self.store.emit("notice", m.thread_id, m.supplier_id, "ask_not_sent",
+                            {"code": "ask_not_sent", "detail": m.msg_id,
+                             "text": "I could not send my question about the rates in this supplier's message; "
+                                     "the thread is held for you. The message needs a human read."})
         if lines:
             return lines, False  # the rest of the message is read as usual
         d = Decision(m.thread_id, "ask", reason, rules, ids)
