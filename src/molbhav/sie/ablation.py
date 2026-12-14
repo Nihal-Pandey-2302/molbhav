@@ -105,7 +105,7 @@ def _inject() -> dict:
 
 def _cascade_extra() -> dict:
     t = Path(_cascade()["source"], "SUMMARY.md").read_text()
-    paired = re.search(r"right under today and not under the cascade (\d+); the reverse (\d+); exact McNemar p = ([\d.]+)", t)
+    paired = re.search(r"right under today and not under the cascade (\d+); the reverse (\d+); exact McNemar p = (\d+\.\d+)", t)
     voice = re.search(r"\| voice \| (\d+) \| (\d+) \| (\d+)/(\d+) \(([\d.]+)%", t)
     return {"paired": paired.groups(), "voice": voice.groups()}
 

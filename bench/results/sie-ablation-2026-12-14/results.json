@@ -56,7 +56,7 @@
   "paired": [
    "12",
    "65",
-   "0.000."
+   "0.000"
   ],
   "voice": [
    "41",
@@ -107,7 +107,7 @@
  },
  "fh48": {
   "session": "live-20261214-062920-856a",
-  "generated": "2026-12-14T07:03:01+00:00",
+  "generated": "2026-12-14T07:03:11+00:00",
   "sources": {
    "sie": "/home/nihal/.cache/molbhav/fh48/20261214-114902/live-20261214-062920-856a/sie_usage.jsonl",
    "frontier": "/home/nihal/.cache/molbhav/fh48/20261214-114902/live-20261214-062920-856a/spend.jsonl"
