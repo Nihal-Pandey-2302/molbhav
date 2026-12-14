@@ -1508,3 +1508,33 @@ def test_degraded_states_are_wired_on_both_pages():
         block = sup.split(f"\n {lang}:{{", 1)[1].split("\n }", 1)[0] if f"\n {lang}:{{" in sup else ""
         assert all(f"{k}:" in block for k in ("reading_down", "slow", "down", "offline", "asof")), lang
     assert "function connNote(key)" in sup and "$('#chat').classList.add('stale')" in sup and "svcLine(d)" in sup
+
+
+def test_the_console_reads_agents_own_fa57_emission(tmp_path):
+    """Not a stub of ours: agent's hardened guard fails, then answers, on a real LiveSession (agent's own test
+    helper, nothing live); the console turns what it wrote into one closed episode with its fields."""
+    import sys
+    sys.path.insert(0, str(ROOT / "tests/agent"))
+    from test_po_equals_accept_fa51 import _session
+    from test_upstream_fa57 import Boom
+
+    from molbhav.agent.fault import hardened_guard
+    from molbhav.ui import console, data
+
+    s = _session(tmp_path)
+    inner = Boom(TimeoutError("read timeout"))
+    g = hardened_guard(inner, s._notifier())
+    g("hello", "en")
+    db = tmp_path / "fa51" / "run.db"
+    c = data.connect(db)
+    run = c.execute("select run_id from sessions").fetchone()[0]
+    assert console.upstream_for_supplier(c)["slow"] is True
+    up = data._live_extras(c, db.parent)["upstream"]
+    assert len(up) == 1 and up[0]["open"] and up[0]["service"] == "serverless" and up[0]["fallback"] == {"guard": "rules"}
+    assert up[0]["last_try_at"] and up[0]["attempts"] == 1 and up[0]["model"] == "SIE Serverless"
+    inner.fail = False
+    g("fine now", "en")
+    up = data._live_extras(c, db.parent)["upstream"]
+    assert len(up) == 1 and up[0]["open"] is False and up[0]["recovered_at"]
+    assert console.upstream_for_supplier(c) == {"slow": False, "reading_down": False}
+    assert run
