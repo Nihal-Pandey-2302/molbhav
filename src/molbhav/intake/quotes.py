@@ -87,7 +87,9 @@ def extract_quotes(
     if not any(q.rate is not None for q in lines) and _latin_share(msg.text or "") > 0.8:
         lines = extract_ner(msg, client) or lines
     lines = _merge_headers(lines)
-    from molbhav.intake import evidence
+    from molbhav.intake import competing, evidence
+
+    competing.mark(lines, msg.text or "")  # FS41: two quotes for one item are marked, never picked between
 
     evidence.attach(lines, msg)  # FS16: cached layout only (no model call); live reads prefetch it
     return lines

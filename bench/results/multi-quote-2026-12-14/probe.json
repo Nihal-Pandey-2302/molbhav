@@ -1,0 +1,270 @@
+[
+ {
+  "case": "two_suppliers",
+  "kind": "pdf",
+  "outcome": "read",
+  "code": "ok",
+  "text": "QUOTATION Shree Ganesh Steel Traders, Pune TMT bar 12 mm Fe500D, 2 tonne Rate Rs 58,000 per tonne + GST 18% Delivery free, 7 days credit\n\nQUOTATION Om Sai Metals, Pimpri TMT bar 12 mm Fe500D, 2 tonne Rate Rs 56,500 per tonne + GST 18%\n\nFreight Rs 1,500 extra, advance 50%",
+  "lines": [
+   {
+    "raw_item": "TMT bar 12 mm Fe500D",
+    "qty": 2,
+    "rate": 58000,
+    "rate_unit": "tonne",
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "advance_pct": null,
+    "credit_days": 7,
+    "valid_until": null
+   },
+   {
+    "raw_item": "TMT bar 12 mm Fe500D",
+    "qty": 2,
+    "rate": 56500,
+    "rate_unit": "tonne",
+    "gst_rate": 0.18,
+    "freight": "extra_fixed",
+    "freight_amount": 1500,
+    "advance_pct": 50,
+    "credit_days": null,
+    "valid_until": null
+   }
+  ],
+  "rates_in_text": [
+   56500.0,
+   58000.0
+  ],
+  "rates_extracted": [
+   56500.0,
+   58000.0
+  ],
+  "both_kept": true,
+  "final_rates": [
+   56500.0,
+   58000.0
+  ],
+  "final_both_kept": true,
+  "final_marked": true,
+  "ask": "Your message has 2 different rates for TMT bar 12 mm Fe500D: Rs 58,000 per tonne (QUOTATION Shree); Rs 56,500 per tonne (QUOTATION Om). Which one is your rate now?"
+ },
+ {
+  "case": "two_suppliers",
+  "kind": "photo",
+  "outcome": "read",
+  "code": "ok",
+  "text": "# QUOTATION\nShree Ganesh Steel Traders, Pune\n- Product: TMT bar 12 mm Fe500D, 2 tonne\n- Rate: Rs 58,000 per tonne + GST 18%\n- Delivery: free, 7 days credit\n---\n# QUOTATION\nOm Sai Metals, Pimpri\n- Product: TMT bar 12 mm Fe500D, 2 tonne\n- Rate: Rs 56,500 per tonne + GST 18%\n- Freight: Rs 1,500 extra, advance 50%",
+  "lines": [
+   {
+    "raw_item": "TMT bar 12 mm Fe500D",
+    "qty": 2,
+    "rate": 58000,
+    "rate_unit": "tonne",
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "advance_pct": null,
+    "credit_days": 7,
+    "valid_until": null
+   },
+   {
+    "raw_item": "TMT bar 12 mm Fe500D",
+    "qty": 2,
+    "rate": 56500,
+    "rate_unit": "tonne",
+    "gst_rate": 0.18,
+    "freight": "extra_fixed",
+    "freight_amount": 1500,
+    "advance_pct": 50,
+    "credit_days": null,
+    "valid_until": null
+   }
+  ],
+  "rates_in_text": [
+   56500.0,
+   58000.0
+  ],
+  "rates_extracted": [
+   56500.0,
+   58000.0
+  ],
+  "both_kept": true,
+  "final_rates": [
+   56500.0,
+   58000.0
+  ],
+  "final_both_kept": true,
+  "final_marked": true,
+  "ask": "Your message has 2 different rates for TMT bar 12 mm Fe500D: Rs 58,000 per tonne (QUOTATION Shree); Rs 56,500 per tonne (QUOTATION Om). Which one is your rate now?"
+ },
+ {
+  "case": "two_dated",
+  "kind": "pdf",
+  "outcome": "read",
+  "code": "ok",
+  "text": "Shree Ganesh Steel Traders Quote dated 02-12-2026 TMT bar 12 mm Fe500D, 2 tonne Rate Rs 58,000 per tonne + GST 18%\n\nDelivery free\n\nQuote dated 09-12-2026 TMT bar 12 mm Fe500D, 2 tonne Rate Rs 57,200 per tonne + GST 18%\n\nDelivery free",
+  "lines": [
+   {
+    "raw_item": "TMT bar 12 mm Fe500D",
+    "qty": 2,
+    "rate": 58000,
+    "rate_unit": "tonne",
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "valid_until": null
+   },
+   {
+    "raw_item": "TMT bar 12 mm Fe500D",
+    "qty": 2,
+    "rate": 57200,
+    "rate_unit": "tonne",
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "valid_until": null
+   }
+  ],
+  "rates_in_text": [
+   57200.0,
+   58000.0
+  ],
+  "rates_extracted": [
+   57200.0,
+   58000.0
+  ],
+  "both_kept": true,
+  "final_rates": [
+   57200.0,
+   58000.0
+  ],
+  "final_both_kept": true,
+  "final_marked": true,
+  "ask": "Your message has 2 different rates for TMT bar 12 mm Fe500D: Rs 58,000 per tonne (Quote dated 02-12-2026); Rs 57,200 per tonne (Quote dated 09-12-2026). Which one is your rate now?"
+ },
+ {
+  "case": "two_dated",
+  "kind": "photo",
+  "outcome": "read",
+  "code": "ok",
+  "text": "Shree Ganesh Steel Traders\nQuote dated 02-12-2026\nTMT bar 12 mm Fe500D, 2 tonne\nRate Rs 58,000 per tonne + GST 18%\nDelivery free\nQuote dated 09-12-2026\nTMT bar 12 mm Fe500D, 2 tonne\nRate Rs 57,200 per tonne + GST 18%\nDelivery free",
+  "lines": [
+   {
+    "raw_item": "TMT bar 12 mm Fe500D",
+    "qty": 2,
+    "rate": 58000,
+    "rate_unit": "tonne",
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "valid_until": null
+   },
+   {
+    "raw_item": "TMT bar 12 mm Fe500D",
+    "qty": 2,
+    "rate": 57200,
+    "rate_unit": "tonne",
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "valid_until": null
+   }
+  ],
+  "rates_in_text": [
+   57200.0,
+   58000.0
+  ],
+  "rates_extracted": [
+   57200.0,
+   58000.0
+  ],
+  "both_kept": true,
+  "final_rates": [
+   57200.0,
+   58000.0
+  ],
+  "final_both_kept": true,
+  "final_marked": true,
+  "ask": "Your message has 2 different rates for TMT bar 12 mm Fe500D: Rs 58,000 per tonne (Quote dated 02-12-2026); Rs 57,200 per tonne (Quote dated 09-12-2026). Which one is your rate now?"
+ },
+ {
+  "case": "revision",
+  "kind": "pdf",
+  "outcome": "read",
+  "code": "ok",
+  "text": "Shree Ganesh Steel Traders Quotation Q-101 TMT bar 12 mm Fe500D, 2 tonne Rate Rs 58,000 per tonne + GST 18% Delivery free\n\nREVISED QUOTATION Q-101/R1 (replaces Q-101) TMT bar 12 mm Fe500D, 2 tonne Rate Rs 57,000 per tonne + GST 18%\n\nDelivery free",
+  "lines": [
+   {
+    "raw_item": "TMT bar 12 mm Fe500D",
+    "qty": 2,
+    "rate": 57000,
+    "rate_unit": "tonne",
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "valid_until": null
+   }
+  ],
+  "rates_in_text": [
+   57000.0,
+   58000.0
+  ],
+  "rates_extracted": [
+   57000.0
+  ],
+  "both_kept": false,
+  "final_rates": [
+   57000.0,
+   58000.0
+  ],
+  "final_both_kept": true,
+  "final_marked": true,
+  "ask": "Your message has 2 different rates for TMT bar 12 mm Fe500D: Rs 57,000 per tonne (REVISED QUOTATION Q-101/R1 (replaces Q-101)); Rs 58,000 per tonne (Quotation Q-101). Which one is your rate now?"
+ },
+ {
+  "case": "revision",
+  "kind": "photo",
+  "outcome": "read",
+  "code": "ok",
+  "text": "Shree Ganesh Steel Traders\nQuotation Q-101\nTMT bar 12 mm Fe500D, 2 tonne\nRate Rs 58,000 per tonne + GST 18%\nDelivery free\nREVISED QUOTATION Q-101/R1 (replac\nTMT bar 12 mm Fe500D, 2 tonne\nRate Rs 57,000 per tonne + GST 18%\nDelivery free",
+  "lines": [
+   {
+    "raw_item": "TMT bar 12 mm Fe500D",
+    "qty": 2,
+    "rate": 57000,
+    "rate_unit": "tonne",
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "valid_until": null
+   }
+  ],
+  "rates_in_text": [
+   57000.0,
+   58000.0
+  ],
+  "rates_extracted": [
+   57000.0
+  ],
+  "both_kept": false,
+  "final_rates": [
+   57000.0,
+   58000.0
+  ],
+  "final_both_kept": true,
+  "final_marked": true,
+  "ask": "Your message has 2 different rates for TMT bar 12 mm Fe500D: Rs 57,000 per tonne (REVISED QUOTATION Q-101/R1 (replac); Rs 58,000 per tonne (Quotation Q-101). Which one is your rate now?"
+ }
+]

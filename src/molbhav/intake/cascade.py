@@ -166,11 +166,12 @@ def make_cascade_reader(frontier_reader, catalogue=None):
     import time
 
     from molbhav.contracts import from_json
+    from molbhav.intake import competing
     from molbhav.intake.gemma_extract import extract_text
     from molbhav.intake.read import read
     from molbhav.sie.llm import ChatUnavailable
 
-    def gemma_attempt(msg: InboundMessage, text: str, rm) -> tuple[list[dict], list[dict], list[str]]:
+    def gemma_attempt(msg: InboundMessage, text: str, rm, box: dict) -> tuple[list[dict], list[dict], list[str]]:
         """Gemma read plus the trust checks: (lines, dropped, reasons); reasons empty = Gemma's answer stands."""
         nonlocal catalogue
         try:
@@ -187,7 +188,8 @@ def make_cascade_reader(frontier_reader, catalogue=None):
 
                 root = _P(__file__).resolve().parents[3] / "world" / "catalogue.json"
                 catalogue = [from_json(Item, _json.dumps(x)) for x in _json.loads(root.read_text())]
-            rule_rates = {round(q.rate, 2) for q in extract_quotes(rm, catalogue) if q.rate is not None and not q.spans.get("_fuzzy")}
+            rules_lines = box["rules"] = extract_quotes(rm, catalogue)  # FS41: kept to restore a dropped quote
+            rule_rates = {round(q.rate, 2) for q in rules_lines if q.rate is not None and not q.spans.get("_fuzzy")}
         return lines, dropped, trust_reasons(msg, text, lines, dropped, rule_rates) if text.strip() else []
 
     def reader(msg: InboundMessage) -> list[dict]:
@@ -195,7 +197,8 @@ def make_cascade_reader(frontier_reader, catalogue=None):
         rm = read(msg, lang_hint=msg.lang)
         text = rm.text or ""
         pool = ThreadPoolExecutor(2)
-        g = pool.submit(gemma_attempt, msg, text, rm)
+        box: dict = {}
+        g = pool.submit(gemma_attempt, msg, text, rm, box)
         f = None
         hedged = False
         try:
@@ -210,7 +213,7 @@ def make_cascade_reader(frontier_reader, catalogue=None):
                 lines, dropped, reasons = [], [], ["hedge:gemma_slow"]
                 if f.exception() is None:  # frontier answered first; Gemma is not waited for
                     out, by = f.result(), "frontier"
-                    return _finish(reader, pool, msg, t0, out, by, dropped, reasons, hedged, frontier_reader)
+                    return _finish(reader, pool, msg, t0, competing.finish(out, box.get("rules"), text), by, dropped, reasons, hedged, frontier_reader)
                 lines, dropped, reasons = g.result()  # frontier failed: fall back to Gemma's read and its checks
         if reasons:
             try:
@@ -222,7 +225,7 @@ def make_cascade_reader(frontier_reader, catalogue=None):
             by = "frontier"
         else:
             out, by = lines, "gemma"
-        return _finish(reader, pool, msg, t0, out, by, dropped, reasons, hedged, frontier_reader)
+        return _finish(reader, pool, msg, t0, competing.finish(out, box.get("rules"), text), by, dropped, reasons, hedged, frontier_reader)
 
     return reader
 
