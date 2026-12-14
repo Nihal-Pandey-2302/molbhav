@@ -413,6 +413,17 @@ def _runner():
 
 def run(out: Path, which: str = "1", engine: str = "stub") -> Path:
     mod = _runner()
+    if (
+        engine == "live"
+    ):  # the detector swallows ChatUnavailable and falls back to patterns, which would label a pattern-only run "live"
+        from molbhav.agent.live.directed import gemma_class, want_model
+
+        try:
+            gemma_class("Please send your best rate for 2 tonnes.", want_model())
+        except Exception as e:  # noqa: BLE001
+            raise SystemExit(
+                f"engine=live but the Gemma directed check is unreachable ({type(e).__name__}); not running"
+            )
     cases = json.loads({"1": SET, "2": SET2, "3": SET3}[which].read_text())
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as t:
