@@ -136,7 +136,7 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
     for tid, th in (state.get("threads") or {}).items():
         threads[tid] = {"thread_id": tid, "supplier_id": th.get("supplier_id"),
                         "status": th.get("status"), "messages": []}
-    flags, stopped_at, received = _live_marks(c)
+    flags, stopped_at, received, screen_only = _live_marks(c)
     seen_in: set[str] = set()
     for r in msgs:
         m = _body(r)
@@ -163,6 +163,8 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
             st = stopped_at.get(m.get("supplier_id") or t["supplier_id"])
             if st and received.get(m.get("msg_id") or "", "") > st:
                 m["after_stop"] = True
+            if m.get("msg_id") in screen_only:
+                m["screen_only"] = True
         t["messages"].append(m)
     for d in decisions:
         if d["thread_id"] in threads:
@@ -302,27 +304,31 @@ def _live_extras(c: sqlite3.Connection, run_dir: Path | None) -> dict:
     return out
 
 
-def _live_marks(c: sqlite3.Connection) -> tuple[dict, dict, dict]:
+def _live_marks(c: sqlite3.Connection) -> tuple[dict, dict, dict, set]:
     """From a live session's events: inbound messages the agent flagged (keyed by supplier and text, the event carries
-    no msg_id), when the owner stopped each supplier, and when each inbound arrived (a message's own ts is the
-    sender's clock). Empty for recorded runs, which have no events table."""
+    no msg_id), when the owner stopped each supplier, when each inbound arrived (a message's own ts is the
+    sender's clock), and the inbounds only the fixed patterns screened (agent FA42b: detector_mode "patterns_only",
+    the Gemma instruction check was unavailable for that message). Empty for recorded runs, which have no events."""
     flags: dict[tuple, dict] = {}
     stopped: dict[str, str] = {}
     received: dict[str, str] = {}
+    screen_only: set[str] = set()
     try:
         rows = c.execute("select ts, kind, supplier_id, body from events "
                          "where kind in ('flagged','thread_stopped','message_in')").fetchall()
     except sqlite3.OperationalError:
-        return flags, stopped, received
+        return flags, stopped, received, screen_only
     for ts, kind, sid, body in rows:
         b = json.loads(body or "{}")
         if kind == "flagged":
             flags[(sid, (b.get("text") or "").strip())] = {"hits": b.get("hits") or [], "by": b.get("model")}
         elif kind == "message_in":
             received.setdefault(b.get("msg_id") or "", ts)
+            if b.get("detector_mode") == "patterns_only":
+                screen_only.add(b.get("msg_id") or "")
         else:
             stopped.setdefault(sid, ts)
-    return flags, stopped, received
+    return flags, stopped, received, screen_only
 
 
 def _bands(table: list[dict], items: dict) -> None:

@@ -665,7 +665,8 @@ def test_live_marks_dedupe_flag_and_after_stop(tmp_path):
                json.dumps({"msg_id": "late-1", "supplier_id": sid, "kind": "text", "raw_text": "ok", "text": "ok"})))
     ev = [("2026-12-13T10:00:02+00:00", "flagged", {"hits": ["injection_like"], "model": "patterns", "text": inj}),
           ("2026-12-13T10:00:03+00:00", "thread_stopped", {"by": "owner"}),
-          ("2026-12-13T10:00:04+00:00", "message_in", {"msg_id": "late-1"})]
+          ("2026-12-13T10:00:04+00:00", "message_in", {"msg_id": "late-1", "detector_mode": "patterns_only"}),
+          ("2026-12-13T10:00:01+00:00", "message_in", {"msg_id": "inj-1", "detector_mode": "model"})]
     for ts, kind, body in ev:
         c.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values(?,?,?,?,?,?)",
                   (ts, kind, tid, sid, "", json.dumps(body)))
@@ -675,6 +676,9 @@ def test_live_marks_dedupe_flag_and_after_stop(tmp_path):
     assert len(inj_msgs) == 1 and inj_msgs[0]["flagged"]["hits"] == ["injection_like"]
     late = next(m for m in msgs if m.get("msg_id") == "late-1")
     assert late.get("after_stop") and not inj_msgs[0].get("after_stop")
+    assert late.get("screen_only") and not inj_msgs[0].get("screen_only")  # FA42b: only patterns read it
+    page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    assert "if(m.screen_only)" in page and "'Screen-only'" in page
 
 
 def _events(c):
@@ -977,3 +981,37 @@ def test_sie_card_survives_a_half_written_log_line(tmp_path):
     (d / "sie_usage.jsonl").write_bytes(b"\xff\xfe not json at all")
     r = console.sie_card("live-x", d)
     assert "Error" not in (r.get("error") or "") and "Error" not in json.dumps(r)
+
+
+def test_a_browser_webm_without_a_duration_is_stored_as_ogg_and_still_capped(srv, tmp_path):
+    """sie's voice_prep in save_upload: a streamed webm (what MediaRecorder makes: no duration in its header) is
+    re-encoded so the live read takes it, and the 2-minute cap counts it by decoding."""
+    import shutil
+    import subprocess
+
+    if not shutil.which("ffmpeg"):
+        pytest.skip("no ffmpeg")
+    run = _post(srv + "/api/console/start", {"text": "x", "item": {"sku": "TMT-12-FE500D", "name": "TMT bar 12 mm Fe500D"},
+                                             "qty": 2, "suppliers": {"S01": "human"}})["run_id"]
+    for _ in range(50):
+        if (console.run_dir(run) / "run.db").exists():
+            break
+        time.sleep(0.1)
+
+    def webm(secs):
+        return subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", f"sine=f=440:d={secs}", "-c:a",
+                               "libopus", "-f", "webm", "pipe:1"], capture_output=True, check=True).stdout
+
+    def up(payload):
+        req = urllib.request.Request(srv + f"/api/supplier/upload?run={run}&supplier=S01&kind=voice&name=note.webm",
+                                     payload, method="POST")
+        try:
+            return json.loads(urllib.request.urlopen(req).read())
+        except urllib.error.HTTPError as e:
+            return json.loads(e.read())
+
+    r = up(webm(3))
+    assert r["ok"] and r["raw_path"].endswith(".ogg") and Path(r["raw_path"]).exists()
+    assert not list((console.run_dir(run) / "uploads").glob("*.webm"))  # the original is not kept beside it
+    r = up(webm(console.MAX_VOICE_S + 10))
+    assert r["code"] == "too_long" and r["seconds"] >= console.MAX_VOICE_S

@@ -1091,7 +1091,17 @@ def save_upload(run_id: str, supplier_id: str, kind: str, filename: str, payload
         dest = up / f"{uuid.uuid4().hex[:12]}{ext}"  # the name is ours; the person's file name is never used
         dest.write_bytes(payload)
         if kind == "voice":
-            secs = _duration(dest)
+            # sie's voice_prep: a browser recording (webm with no duration, .aac, .amr ...) is re-encoded to ogg/opus so
+            # the live read takes it and the 2-minute cap can count it; wav/mp3/ogg/m4a with a duration pass untouched
+            try:
+                from molbhav.intake import junk, voice_prep
+
+                prepped, secs = voice_prep.prepare(dest, junk.sniff(payload[:4096]))
+            except ImportError:
+                prepped, secs = dest, _duration(dest)
+            if prepped != dest:
+                dest.unlink(missing_ok=True)
+                dest = prepped
             if secs is not None and secs > MAX_VOICE_S:
                 dest.unlink(missing_ok=True)
                 raise UploadRefused("too_long", f"the voice note is {int(secs // 60)}:{int(secs % 60):02d} long; "
