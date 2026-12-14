@@ -93,3 +93,48 @@ def test_fill_forces_legacy_off_and_succeeds_when_a_new_key_file_is_written(tmp_
 def test_fill_exits_non_zero_when_a_job_ends_without_a_new_key_file(tmp_path, monkeypatch):
     code, _ = _run_fill(tmp_path, monkeypatch, writes=False)
     assert code == 1
+
+
+def _scenario(tmp_path):
+    inp = tmp_path / "scen" / "inputs"
+    inp.mkdir(parents=True)
+    (inp / "a.jpg").write_bytes(b"jpg-bytes")
+    (inp / "b.pdf").write_bytes(b"pdf-bytes")
+    return tmp_path / "scen"
+
+
+def test_route_variant_follows_the_mode(monkeypatch):
+    from molbhav.intake.fill_cache import mode_env, route_variant
+
+    for k in ("MOLBHAV_SIE_MODE", "SIE_SERVERLESS", "MOLBHAV_PDF_OCR", "SIE_SERVERLESS_SUBSTITUTES"):
+        monkeypatch.delenv(k, raising=False)
+    with mode_env("live"):
+        assert route_variant("photo") == "ocr-serverless"
+        assert route_variant("pdf") == "pdf-page-ocr"
+        assert route_variant("voice", "mr") == "language=mr"
+    with mode_env("local"):
+        assert route_variant("photo") == ""
+        assert route_variant("pdf") == ""
+    import os
+
+    assert os.environ.get("MOLBHAV_SIE_MODE") is None  # restored
+
+
+def test_a_live_read_counts_as_present_in_live_mode_only(tmp_path, monkeypatch):
+    import json
+
+    from molbhav.intake.fill_cache import missing_jobs
+    from molbhav.intake.read import cache_key
+
+    for k in ("MOLBHAV_SIE_MODE", "SIE_SERVERLESS", "MOLBHAV_PDF_OCR", "SIE_SERVERLESS_SUBSTITUTES"):
+        monkeypatch.delenv(k, raising=False)
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    monkeypatch.setenv("MOLBHAV_READ_CACHE", str(cache))
+    monkeypatch.setenv("MOLBHAV_READ_LEGACY", "off")
+    scen = _scenario(tmp_path)
+    rec = json.dumps({"text": "x", "read_by": "sie_docling", "read_confidence": 1.0, "source": "pdf"})
+    (cache / f"{cache_key(scen / 'inputs' / 'a.jpg', 'photo', 'ocr-serverless')}.json").write_text(rec)
+    (cache / f"{cache_key(scen / 'inputs' / 'b.pdf', 'pdf', 'pdf-page-ocr')}.json").write_text(rec)
+    assert missing_jobs([scen], "live") == []
+    assert len(missing_jobs([scen], "local")) == 2  # the plain keys were never filled

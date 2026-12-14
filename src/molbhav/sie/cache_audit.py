@@ -18,7 +18,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from molbhav.intake.fill_cache import KIND_OF, hinted_languages
+from molbhav.intake.fill_cache import KIND_OF, MODES, hinted_languages, mode_env, route_variant
 from molbhav.intake.read import WHISPER_LANGS, _cache_dir, cache_key
 
 FIELDS = {"text", "read_by", "read_confidence", "lang", "source"}
@@ -38,7 +38,8 @@ def _git_lines(*args: str) -> list[str]:
 
 
 def _variants(kind: str) -> list[str]:
-    return [""] + (
+    extra = {"photo": ["ocr-serverless"], "pdf": ["pdf-page-ocr"]}.get(kind, [])  # the live routes' keys
+    return [""] + extra + (
         [f"language={v}" for v in sorted(set(WHISPER_LANGS.values()))] if kind == "voice" else []
     )
 
@@ -62,7 +63,7 @@ def write_stamp(reads: int) -> dict:
 
     from molbhav.intake.read import read_version
 
-    sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
+    sha = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=False)
     rec = {
         "read_version": read_version(),
         "git_sha": sha.stdout.strip(),
@@ -76,13 +77,13 @@ def write_stamp(reads: int) -> dict:
 DEV_ROOTS = ("world/scenarios", "bench/heldback", "bench/dryrun")
 
 
-def read_version_status(roots: list[str] | None = None) -> dict:
+def read_version_status(roots: list[str] | None = None, mode: str | None = None) -> dict:
     """Is the read cache complete and filled by the current reader? level: OK | WARN (the demo); h2_level: OK | NO-GO (h2).
     Either the reader changed since the fill, or any read of `roots` (default: the dev roots) has no new-key file -> WARN / NO-GO.
     ship's final_day / freeze2 and eval's h2 gate all call this and print `line`; pass the h2 roots (the fresh holdout2 directory) for h2."""
     from pathlib import Path as P
 
-    from molbhav.intake.fill_cache import missing_jobs
+    from molbhav.intake.fill_cache import MODES, missing_jobs
     from molbhav.intake.read import read_version
 
     cur = read_version()
@@ -95,10 +96,11 @@ def read_version_status(roots: list[str] | None = None) -> dict:
     else:
         why.append(f"no fill stamp (current reader {cur})")
     use = list(roots) if roots else [r for r in DEV_ROOTS if P(r).exists()]
-    miss = missing_jobs([P(r) for r in use])
+    miss = missing_jobs([P(r) for r in use], mode)
+    by_mode = {m: len(missing_jobs([P(r) for r in use], m)) for m in MODES}  # live and local reads are keyed differently
     if miss:
         why.append(f"{len(miss)} reads of {', '.join(use)} have no cache file for this reader")
-    out = {"current": cur, "recorded": rec.get("read_version") if rec else None, "missing": len(miss), "roots": use,
+    out = {"current": cur, "recorded": rec.get("read_version") if rec else None, "missing": len(miss), "missing_by_mode": by_mode, "mode": mode or "env", "roots": use,
            "missing_examples": [f"{k}:{p}" + (f":{h}" if h else "") for k, p, h in miss[:3]]}  # fmt: skip
     if not why:
         return {**out, "level": "OK", "h2_level": "OK", "line": f"read cache complete for {', '.join(use)}, filled by the current reader {cur} ({rec.get('filled_at')})"}
@@ -144,25 +146,35 @@ def main(argv: list[str]) -> None:
     suppliers = {
         s["supplier_id"]: s["lang"] for s in json.loads(Path("world/suppliers.json").read_text())
     }
-    missing = []
-    for kind, p in tracked:
-        if "inputs" not in p.parts:
-            continue
-        want = [""]
-        if kind == "voice":
-            try:
-                hints = hinted_languages(p, suppliers)
-            except (AttributeError, TypeError):  # a labels.json in another shape (bench/dryrun)
-                hints = set()
-            want += [f"language={WHISPER_LANGS[h]}" for h in hints if h in WHISPER_LANGS]
-        for v in want:
-            if not (d / f"{cache_key(p, kind, v)}.json").exists():
-                root = (
-                    "fill_cache root"
-                    if p.parts[0] == "world" or p.parts[:2] == ("bench", "holdout")
-                    else "other"
-                )
-                missing.append({"input": str(p), "kind": kind, "variant": v, "root": root})
+    mode_arg = argv[argv.index("--mode") + 1] if "--mode" in argv else None
+    if mode_arg is not None and mode_arg not in MODES:
+        sys.exit(f"--mode must be live or local, got {mode_arg!r}")
+
+    def strict_missing(mode: str | None) -> list[dict]:
+        out_: list[dict] = []
+        with mode_env(mode):
+            for kind, p in tracked:
+                if "inputs" not in p.parts:
+                    continue
+                hints: set = set()
+                if kind == "voice":
+                    try:
+                        hints = hinted_languages(p, suppliers)
+                    except (AttributeError, TypeError):  # a labels.json in another shape (bench/dryrun)
+                        hints = set()
+                want = [route_variant(kind, None)] + [route_variant(kind, h) for h in sorted(hints) if h in WHISPER_LANGS]
+                for v in want:
+                    if not (d / f"{cache_key(p, kind, v)}.json").exists():
+                        root = (
+                            "fill_cache root"
+                            if p.parts[0] == "world" or p.parts[:2] == ("bench", "holdout")
+                            else "other"
+                        )
+                        out_.append({"input": str(p), "kind": kind, "variant": v, "root": root})
+        return out_
+
+    missing = strict_missing(mode_arg)
+    missing_by_mode = {m: len(strict_missing(m)) for m in MODES}
     # voice inputs whose hinted key is absent though the plain key exists (not looked up today)
     voice_hint_absent = [
         str(p)
@@ -182,6 +194,7 @@ def main(argv: list[str]) -> None:
         "untracked_fail": [r for r in new if r not in ok],
         "tracked_inputs": len(tracked),
         "strict_missing": missing,
+        "strict_missing_by_mode": missing_by_mode,
         "voice_without_mr_key": voice_hint_absent,
         "committed_files_bad": [
             r for r in rows if r["git"] and not (r.get("parses") and r.get("format_ok"))
@@ -195,7 +208,8 @@ def main(argv: list[str]) -> None:
         )
     print(
         f"cache files {len(rows)}, untracked {len(new)}: pass {len(ok)}, fail {len(new) - len(ok)}; "
-        f"tracked inputs {len(tracked)}, strict-mode keys missing {len(missing)}; "
+        f"tracked inputs {len(tracked)}, strict-mode keys missing {len(missing)} "
+        f"(live {missing_by_mode['live']}, local {missing_by_mode['local']}; shown: {mode_arg or 'env'}); "
         f"orphan cache files (no input on disk) {len(out['orphans_all'])}"
     )
     for r in out["untracked_fail"]:
@@ -207,7 +221,7 @@ def main(argv: list[str]) -> None:
                 for k in ("parses", "format_ok", "input", "variant", "input_tracked", "suspect")
             },
         )
-    st = read_version_status()
+    st = read_version_status(mode=mode_arg)
     print("VERSION", st["level"], st["line"])
     for m in missing:
         print("MISSING", m)

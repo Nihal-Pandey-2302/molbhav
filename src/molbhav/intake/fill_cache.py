@@ -11,6 +11,7 @@ with the hint, into the hinted cache key. Run: uv run python -m molbhav.intake.f
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
@@ -20,7 +21,13 @@ from datetime import date
 from pathlib import Path
 
 from molbhav.contracts import InboundMessage
-from molbhav.intake.read import cache_key, read_ex, read_variant
+from molbhav.intake.read import (
+    _pdf_page_ocr,
+    _photo_on_serverless,
+    cache_key,
+    read_ex,
+    read_variant,
+)
 from molbhav.sie import Sie
 from molbhav.sie.client import exclusive, restart_server
 
@@ -76,6 +83,39 @@ def hinted_languages(path: Path, suppliers: dict[str, str]) -> set[str]:
     return langs
 
 
+MODES = ("live", "local")
+
+
+@contextlib.contextmanager
+def mode_env(mode: str | None):
+    """Run with the routing of `mode` (live: MOLBHAV_SIE_MODE=live; local: not live); None keeps the environment as it is."""
+    if mode is None:
+        yield
+        return
+    if mode not in MODES:
+        raise ValueError(f"mode must be one of {MODES}, got {mode!r}")
+    old = os.environ.get("MOLBHAV_SIE_MODE")
+    os.environ["MOLBHAV_SIE_MODE"] = "live" if mode == "live" else "local"
+    try:
+        yield
+    finally:
+        if old is None:
+            os.environ.pop("MOLBHAV_SIE_MODE", None)
+        else:
+            os.environ["MOLBHAV_SIE_MODE"] = old
+
+
+def route_variant(kind: str, hint: str | None = None) -> str:
+    """The cache variant read_ex builds for this input under the current routing (same predicates, so the two cannot drift):
+    a live photo read is keyed 'ocr-serverless', a live image-PDF read 'pdf-page-ocr'."""
+    v = read_variant(kind, hint)
+    if kind == "pdf" and _pdf_page_ocr():
+        v = (v + "|pdf-page-ocr").lstrip("|")
+    if kind == "photo" and _photo_on_serverless():
+        v = (v + "|ocr-serverless").lstrip("|")
+    return v
+
+
 def wanted_jobs(roots: list[Path]) -> list[tuple[str, Path, str | None]]:
     """(kind, path, hint) for every read a fill of these roots makes: the plain read of everything, plus the Marathi-hinted
     read of every voice input the frozen code would read with language=mr (its cache key differs, see read_variant)."""
@@ -91,19 +131,25 @@ def wanted_jobs(roots: list[Path]) -> list[tuple[str, Path, str | None]]:
     return jobs
 
 
-def missing_jobs(roots: list[Path]) -> list[tuple[str, Path, str | None]]:
-    """The reads of these roots that have no new-key cache file."""
-    return [(k, p, h) for k, p, h in wanted_jobs(roots) if not _cached(p, k, read_variant(k, h))]
+def missing_jobs(roots: list[Path], mode: str | None = None) -> list[tuple[str, Path, str | None]]:
+    """The reads of these roots that have no new-key cache file for `mode` (default: the routing the environment gives)."""
+    with mode_env(mode):
+        return [(k, p, h) for k, p, h in wanted_jobs(roots) if not _cached(p, k, route_variant(k, h))]
 
 
 def main(argv: list[str]) -> None:
     # a fill must make NEW-key files: an old-version entry served by the legacy fallback would end a job in 0.0 s with nothing written
     os.environ["MOLBHAV_READ_LEGACY"] = "off"
+    if "--mode" in argv:
+        mode = argv[argv.index("--mode") + 1]
+        if mode not in MODES:
+            sys.exit(f"--mode must be live or local, got {mode!r}")
+        os.environ["MOLBHAV_SIE_MODE"] = "live" if mode == "live" else "local"
     roots = [Path(argv[i + 1]) for i, a in enumerate(argv) if a == "--root"] or [
         Path("world/scenarios")
     ]
     jobs = wanted_jobs(roots)
-    todo = [(k, p, h) for k, p, h in jobs if not _cached(p, k, read_variant(k, h))]
+    todo = [(k, p, h) for k, p, h in jobs if not _cached(p, k, route_variant(k, h))]
     print(
         f"{len(jobs)} reads wanted ({sum(1 for j in jobs if j[2])} hinted), {len(todo)} not cached",
         flush=True,
@@ -130,7 +176,7 @@ def main(argv: list[str]) -> None:
                 except Exception as e:  # noqa: BLE001 - record and carry on
                     rec = {"file": str(path), "kind": kind, "hint": hint, "ok": False, "error": str(e)[:200],
                            "s": round(time.time() - t, 1)}  # fmt: skip
-                rec["written"] = bool(rec["ok"]) and _cached(path, kind, read_variant(kind, hint))
+                rec["written"] = bool(rec["ok"]) and _cached(path, kind, route_variant(kind, hint))
                 report["reads"].append(rec)
                 out.write_text(json.dumps(report, ensure_ascii=False, indent=1))
                 print(rec, flush=True)

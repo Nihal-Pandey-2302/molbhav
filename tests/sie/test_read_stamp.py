@@ -6,7 +6,7 @@ from molbhav.sie import cache_audit as ca
 
 def _setup(tmp_path, monkeypatch, missing):
     monkeypatch.setattr(ca, "_stamp_path", lambda: tmp_path / "v.json")
-    monkeypatch.setattr(fc, "missing_jobs", lambda roots: [("photo", tmp_path / "a.jpg", None)] * missing)
+    monkeypatch.setattr(fc, "missing_jobs", lambda roots, mode=None: [("photo", tmp_path / "a.jpg", None)] * missing)
 
 
 def test_status_levels(tmp_path, monkeypatch):
