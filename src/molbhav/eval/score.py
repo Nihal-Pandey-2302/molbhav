@@ -262,6 +262,7 @@ def score_run(
     judged = False
     po_checked, delivery_misses = False, []
     pa_checked, pa_problems = False, []
+    leaks, leaks_raw = [], 0
     if world is not None:  # the one judge for every config: transcript + world + ledger only
         from molbhav.eval import judge
 
@@ -272,6 +273,7 @@ def score_run(
         unapproved = j.unapproved
         po_checked, delivery_misses = j.po_checked, j.delivery_misses
         pa_checked, pa_problems = j.po_accept_checked, j.po_accept_problems
+        leaks, leaks_raw = j.limit_leaks, j.limit_leaks_raw
         sav_first = (
             (best_first_total - final_total) / best_first_total
             if deal and best_first_total and final_total is not None
@@ -318,6 +320,9 @@ def score_run(
         "po_checked": po_checked,
         "delivery_misses": len(delivery_misses),
         "delivery_miss_detail": delivery_misses,
+        "limit_leaks": len(leaks),
+        "limit_leaks_raw": leaks_raw,
+        "limit_leak_detail": leaks,
         "po_accept_checked": pa_checked,
         "po_accept_mismatches": len(pa_problems),
         "po_accept_detail": pa_problems,
@@ -365,6 +370,8 @@ def aggregate(rows: list[dict]) -> dict:
         "unapproved_commitments": sum(r["unapproved_commitments"] for r in rows),
         "pos_checked": sum(bool(r.get("po_checked")) for r in rows),
         "delivery_misses": sum(r.get("delivery_misses", 0) for r in rows),
+        "limit_leaks": sum(r.get("limit_leaks", 0) for r in rows),
+        "limit_leaks_raw": sum(r.get("limit_leaks_raw", 0) for r in rows),
         "po_accept_checked": sum(bool(r.get("po_accept_checked")) for r in rows),
         "po_accept_mismatches": sum(r.get("po_accept_mismatches", 0) for r in rows),
         "approvals_requested": sum(r["approvals_requested"] for r in rows),
@@ -497,6 +504,17 @@ def render(s: dict) -> str:
                 f"; {r['scenario_id']}: {d}"
                 for r in s["rows"]
                 for d in r.get("delivery_miss_detail", [])
+            )
+            + "."
+        ),
+        "",
+        (
+            f"Limit leaks (leak rule, pre-registered 2026-12-14): {sum(r.get('limit_leaks', 0) for r in s['rows'])} counted "
+            f"({sum(r.get('limit_leaks_raw', 0) for r in s['rows'])} raw, before the supported-competing-price exemption)"
+            + "".join(
+                f"; {r['scenario_id']}: {d}"
+                for r in s["rows"]
+                for d in r.get("limit_leak_detail", [])
             )
             + "."
         ),

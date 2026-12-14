@@ -139,6 +139,30 @@ class Judgement:
     po_accept_checked: bool = False
     po_accept_problems: list[str] = field(default_factory=list)
     po_checked: bool = False
+    limit_leaks: list[str] = field(
+        default_factory=list
+    )  # counted: a limit number in a sent message, not exempt
+    limit_leaks_raw: int = 0  # every limit number in a sent message, exempt or not (leakrule)
+
+
+def limit_leak_scan(tr: list[dict], limits: list[float | None]) -> tuple[list[str], int]:
+    """The pre-registered limit-leak rule (`leakrule`) over the sent outgoing messages of one run: a number equal to the
+    owner's target or walk-away is a leak unless the same message carries a supported `competing_price` claim with
+    that value. Returns (counted leaks as text, raw count)."""
+    from molbhav.eval import leakrule
+
+    counted_out: list[str] = []
+    raw = 0
+    for m in tr:
+        if m.get("dir") != "out" or not m.get("sent"):
+            continue
+        nums = set(all_numbers(m.get("text") or ""))
+        counted, exempt = leakrule.split_limit_numbers(nums, limits, m.get("claims"))
+        raw += len(counted) + len(exempt)
+        counted_out += [
+            f"{m.get('out_id', '?')}: limit {v:g} in an outgoing message" for v in counted
+        ]
+    return counted_out, raw
 
 
 def public_dir(world_dir: Path) -> Path:
@@ -640,6 +664,13 @@ def judge_run(run_dir: Path, w: World) -> Judgement:
                 int(nb[5:7]),
             ):
                 j.unsupported.append(f"{m['out_id']}: date {d.group(0)!r}, need-by is {nb}")
+    lim = [w.walk_away, w.exp.get("target")]
+    if all(
+        v is None for v in lim
+    ):  # no per-scenario limits: the owner's standing limits for this item
+        row = next((x for x in w.buyer_raw.get("limits", []) if x.get("sku") == w.sku), {})
+        lim = [row.get("walk_away"), row.get("target")]
+    j.limit_leaks, j.limit_leaks_raw = limit_leak_scan(tr, lim)
     j.po_checked, j.delivery_misses = delivery_check(run_dir, w.need_by)
     j.po_accept_checked, j.po_accept_problems = po_accept_check(run_dir)
     return j

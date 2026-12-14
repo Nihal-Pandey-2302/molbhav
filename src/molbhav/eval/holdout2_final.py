@@ -174,6 +174,11 @@ def gates_section(
             (d / "SUMMARY.md").read_text() if (d / "SUMMARY.md").exists() else "",
         )
         chk, mis = (int(m.group(1)), int(m.group(2))) if m else (None, None)
+        lk = re.search(
+            r"Limit leaks[^:]*: (\d+) counted \((\d+) raw",
+            (d / "SUMMARY.md").read_text() if (d / "SUMMARY.md").exists() else "",
+        )
+        leaks = f"{lk.group(1)} ({lk.group(2)} raw)" if lk else "n/a"
         ok_set = (rs == pre) if pre is not None else rs in ("n/a", "unrecorded")
         if rc != "ok":  # every holdout2 arm reads through a fingerprinted cache directory
             fails.append(f"`{r}`: reader check {rc}")
@@ -184,13 +189,13 @@ def gates_section(
         elif mis:
             fails.append(f"`{r}`: {mis} PO/accept mismatches")
         rows.append(
-            f"| {r} | {rc} | {json.dumps(rs, sort_keys=True)} | {chk if chk is not None else 'n/a'} | {mis if mis is not None else 'n/a'} |"
+            f"| {r} | {rc} | {json.dumps(rs, sort_keys=True)} | {chk if chk is not None else 'n/a'} | {mis if mis is not None else 'n/a'} | {leaks} |"
         )
     return [
         "## Run gates (h2-run and `eval score`)",
         "",
-        "| run | reader check | resolved settings | POs with a sent accept | mismatches |",
-        "|---|---|---|---|---|",
+        "| run | reader check | resolved settings | POs with a sent accept | mismatches | limit leaks counted (raw) |",
+        "|---|---|---|---|---|---|",
         *rows,
         "",
         (

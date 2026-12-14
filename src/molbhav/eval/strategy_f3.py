@@ -26,7 +26,7 @@ def load(root: Path, prefix: str, rep: int) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for line in (run / "SUMMARY.md").read_text().splitlines():
         c = [x.strip() for x in line.split("|")]
-        if len(c) > 10 and re.match(r"^[hs]x", c[1]):
+        if len(c) > 10 and re.match(r"^[a-z][a-z][0-9a-f]{8}-\d", c[1]):
             out[c[1]] = {
                 "deal": c[3] == "yes",
                 "landed": _num(c[5]),
