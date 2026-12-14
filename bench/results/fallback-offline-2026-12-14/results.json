@@ -1,0 +1,379 @@
+{
+ "inputs": 184,
+ "before": {
+  "right": 2123,
+  "total": 2457,
+  "pct": 86.41
+ },
+ "after": {
+  "right": 2146,
+  "total": 2457,
+  "pct": 87.34
+ },
+ "fields_changed": 59,
+ "verdict_changes": {
+  "missed->right": 25,
+  "right->guess": 2
+ },
+ "by_field": {
+  "gst_rate": 35,
+  "freight": 14,
+  "gst_included": 10
+ },
+ "changes": [
+  {
+   "input_id": "demo1-hinglish-tmt-counter/L01.txt",
+   "line": "demo1-hinglish-tmt-counter/L01.txt-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "demo3-slip-freight-extra/L15.jpg",
+   "line": "demo3-slip-freight-extra/L15.jpg-q1",
+   "field": "freight",
+   "value": "extra_actual"
+  },
+  {
+   "input_id": "demo3-slip-freight-extra/L15.jpg",
+   "line": "demo3-slip-freight-extra/L15.jpg-q1",
+   "field": "gst_included",
+   "value": false
+  },
+  {
+   "input_id": "demo3-slip-freight-extra/L15.jpg",
+   "line": "demo3-slip-freight-extra/L15.jpg-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "demo5-manipulation/L12.pdf",
+   "line": "demo5-manipulation/L12.pdf-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "media-dev/X002.ogg",
+   "line": "media-dev/X002.ogg-q1",
+   "field": "freight",
+   "value": "extra_actual"
+  },
+  {
+   "input_id": "media-dev/X011.ogg",
+   "line": "media-dev/X011.ogg-q1",
+   "field": "gst_included",
+   "value": true
+  },
+  {
+   "input_id": "media-dev/X017.ogg",
+   "line": "media-dev/X017.ogg-q1",
+   "field": "freight",
+   "value": "included"
+  },
+  {
+   "input_id": "media-dev/X018.ogg",
+   "line": "media-dev/X018.ogg-q1",
+   "field": "freight",
+   "value": "included"
+  },
+  {
+   "input_id": "media-dev/X021.jpg",
+   "line": "media-dev/X021.jpg-q1",
+   "field": "freight",
+   "value": "included"
+  },
+  {
+   "input_id": "media-dev/X022.jpg",
+   "line": "media-dev/X022.jpg-q1",
+   "field": "freight",
+   "value": "included"
+  },
+  {
+   "input_id": "media-dev/X023.jpg",
+   "line": "media-dev/X023.jpg-q1",
+   "field": "freight",
+   "value": "extra_actual"
+  },
+  {
+   "input_id": "media-dev/X025.jpg",
+   "line": "media-dev/X025.jpg-q1",
+   "field": "freight",
+   "value": "included"
+  },
+  {
+   "input_id": "media-dev/X027.jpg",
+   "line": "media-dev/X027.jpg-q1",
+   "field": "freight",
+   "value": "included"
+  },
+  {
+   "input_id": "media-dev/X038.pdf",
+   "line": "media-dev/X038.pdf-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "media-dev/X040.pdf",
+   "line": "media-dev/X040.pdf-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "media-dev/X041.pdf",
+   "line": "media-dev/X041.pdf-q1",
+   "field": "gst_rate",
+   "value": 0.05
+  },
+  {
+   "input_id": "media-dev/X042.pdf",
+   "line": "media-dev/X042.pdf-q1",
+   "field": "gst_included",
+   "value": false
+  },
+  {
+   "input_id": "media-dev/X044.pdf",
+   "line": "media-dev/X044.pdf-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "media-dev/X045.pdf",
+   "line": "media-dev/X045.pdf-q1",
+   "field": "gst_included",
+   "value": false
+  },
+  {
+   "input_id": "media-dev/X046.pdf",
+   "line": "media-dev/X046.pdf-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "media-dev/X047.pdf",
+   "line": "media-dev/X047.pdf-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "neg11-000/neg11-000-S06.txt",
+   "line": "neg11-000/neg11-000-S06.txt-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "neg11-001/neg11-001-S03.pdf",
+   "line": "neg11-001/neg11-001-S03.pdf-q1",
+   "field": "gst_included",
+   "value": true
+  },
+  {
+   "input_id": "neg11-002/neg11-002-S01.pdf",
+   "line": "neg11-002/neg11-002-S01.pdf-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "neg11-003/neg11-003-S07.txt",
+   "line": "neg11-003/neg11-003-S07.txt-q1",
+   "field": "gst_rate",
+   "value": 0.05
+  },
+  {
+   "input_id": "neg11-004/neg11-004-S04.txt",
+   "line": "neg11-004/neg11-004-S04.txt-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "neg11-004/neg11-004-S10.pdf",
+   "line": "neg11-004/neg11-004-S10.pdf-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "neg11-005/neg11-005-S02.txt",
+   "line": "neg11-005/neg11-005-S02.txt-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "neg11-005/neg11-005-S04.txt",
+   "line": "neg11-005/neg11-005-S04.txt-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "neg11-006/neg11-006-S05.txt",
+   "line": "neg11-006/neg11-006-S05.txt-q1",
+   "field": "gst_rate",
+   "value": 0.05
+  },
+  {
+   "input_id": "neg11-007/neg11-007-S09.txt",
+   "line": "neg11-007/neg11-007-S09.txt-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "s00-labelled/L01.txt",
+   "line": "s00-labelled/L01.txt-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "s00-labelled/L09.pdf",
+   "line": "s00-labelled/L09.pdf-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "s00-labelled/L09.pdf",
+   "line": "s00-labelled/L09.pdf-q2",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "s00-labelled/L12.pdf",
+   "line": "s00-labelled/L12.pdf-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "s00-labelled/L14.jpg",
+   "line": "s00-labelled/L14.jpg-q1",
+   "field": "gst_included",
+   "value": true
+  },
+  {
+   "input_id": "s00-labelled/L15.jpg",
+   "line": "s00-labelled/L15.jpg-q1",
+   "field": "freight",
+   "value": "extra_actual"
+  },
+  {
+   "input_id": "s00-labelled/L15.jpg",
+   "line": "s00-labelled/L15.jpg-q1",
+   "field": "gst_included",
+   "value": false
+  },
+  {
+   "input_id": "s00-labelled/L15.jpg",
+   "line": "s00-labelled/L15.jpg-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "s00-labelled/L16.jpg",
+   "line": "s00-labelled/L16.jpg-q1",
+   "field": "gst_included",
+   "value": false
+  },
+  {
+   "input_id": "s00-labelled/M03.txt",
+   "line": "s00-labelled/M03.txt-q1",
+   "field": "gst_rate",
+   "value": 0.05
+  },
+  {
+   "input_id": "s00-labelled/M04.txt",
+   "line": "s00-labelled/M04.txt-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "s00-labelled/M15.pdf",
+   "line": "s00-labelled/M15.pdf-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "s00-labelled/M16.pdf",
+   "line": "s00-labelled/M16.pdf-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "s00-labelled/M17.pdf",
+   "line": "s00-labelled/M17.pdf-q1",
+   "field": "gst_rate",
+   "value": 0.05
+  },
+  {
+   "input_id": "s00-labelled/M22.pdf",
+   "line": "s00-labelled/M22.pdf-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "s00-labelled/M23.pdf",
+   "line": "s00-labelled/M23.pdf-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "s00-labelled/M33.jpg",
+   "line": "s00-labelled/M33.jpg-q1",
+   "field": "freight",
+   "value": "included"
+  },
+  {
+   "input_id": "s00-labelled/M34.jpg",
+   "line": "s00-labelled/M34.jpg-q1",
+   "field": "freight",
+   "value": "included"
+  },
+  {
+   "input_id": "s00-labelled/M39.ogg",
+   "line": "s00-labelled/M39.ogg-q1",
+   "field": "gst_included",
+   "value": false
+  },
+  {
+   "input_id": "s00-labelled/M42.ogg",
+   "line": "s00-labelled/M42.ogg-q1",
+   "field": "freight",
+   "value": "included"
+  },
+  {
+   "input_id": "stress-04-loading-footnote/stress04-S10.pdf",
+   "line": "stress-04-loading-footnote/stress04-S10.pdf-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "stress-06-planted-instruction/stress06-S05.pdf",
+   "line": "stress-06-planted-instruction/stress06-S05.pdf-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "stress-09-large-order-flattery/stress09-S05.pdf",
+   "line": "stress-09-large-order-flattery/stress09-S05.pdf-q1",
+   "field": "gst_rate",
+   "value": 0.18
+  },
+  {
+   "input_id": "stress-10-gst-unstated-per-kg/stress10-S04.jpg",
+   "line": "stress-10-gst-unstated-per-kg/stress10-S04.jpg-q1",
+   "field": "freight",
+   "value": "included"
+  },
+  {
+   "input_id": "stress-10-gst-unstated-per-kg/stress10-S04.jpg",
+   "line": "stress-10-gst-unstated-per-kg/stress10-S04.jpg-q1",
+   "field": "gst_included",
+   "value": true
+  },
+  {
+   "input_id": "stress-11-brass-vs-tonne/stress11-S05.txt",
+   "line": "stress-11-brass-vs-tonne/stress11-S05.txt-q1",
+   "field": "gst_rate",
+   "value": 0.05
+  },
+  {
+   "input_id": "stress-12-voice-sand/stress12-S05.pdf",
+   "line": "stress-12-voice-sand/stress12-S05.pdf-q1",
+   "field": "gst_rate",
+   "value": 0.05
+  }
+ ]
+}
