@@ -1376,3 +1376,27 @@ def test_a_stopped_orders_reasons_are_said_in_plain_words_and_a_merged_card_name
     assert b == "The acceptance names 26 Dec, but the order’s delivery is 24 Dec."
     assert c == "The order is for 3, but you asked for 2."
     assert d == "something new from Shree Ganesh Steel Traders"
+
+
+def test_fa56b_void_cause_and_price_validity_reach_the_owner(tmp_path):
+    """agent FA56b: approval_voided carries po_id, cause and the agent's own owner line; approval_needed carries
+    valid_until / valid_until_unknown. The console shows the validity on the card and tells a voided order's cause on
+    the took-price card instead of assuming the price changed."""
+    from molbhav.ui import data
+
+    db = tmp_path / "f.db"
+    run = fixture.build(db)
+    c = data.connect(db)
+    _events(c)
+    body = {"code": "approval_voided", "cause": "quote_expired", "po_id": "po1", "valid_until": "2026-12-13",
+            "text": "Their quote was valid until 2026-12-13, so that approval was not used. Ask them to confirm the price."}
+    c.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t','notice','','S01','po1',?)",
+              (json.dumps(body),))
+    c.commit()
+    n = next(x for x in data.view(c, run, fixture.BUYER, fixture.CATALOGUE, tmp_path)["notices"] if x["code"] == "approval_voided")
+    assert (n["po_id"], n["cause"], n["valid_until"], n["backup"], n["audience"]) == ("po1", "quote_expired", "2026-12-13", False, "owner")
+    page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    assert "'Price valid until '+dayY(po.valid_until)" in page and "'Validity unclear: the supplier did not give a date'" in page
+    assert "stale&&voidFor(stale.ref)?DT(voidFor(stale.ref).text)" in page
+    src = (ROOT / "src/molbhav/ui/data.py").read_text()
+    assert src.count('"valid_until_unknown": bool(') == 2  # both the single-order and the merged-card paths

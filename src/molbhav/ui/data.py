@@ -200,6 +200,7 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
         if sup_ and _fa51_superseded(c, po) is not None:
             inbox[-1]["decision"] = None  # FA51 voided an approval given to a stale version: it was not used
         inbox[-1] |= {"shown": po_lines_shown(po), "superseded": sup_, "blocked": po_blocked(c, po),
+                      "valid_until": ab.get("valid_until"), "valid_until_unknown": bool(ab.get("valid_until_unknown")),
                       "version": ab.get("version"),
                       "supersedes": ab.get("supersedes") or [], "accept": ab.get("accept"),
                       "accept_matches": accept_check(po, ab)}
@@ -302,6 +303,8 @@ def _live_extras(c: sqlite3.Connection, run_dir: Path | None) -> dict:
         elif kind == "notice":
             code = b.get("code") or ref
             out["notices"].append({"code": code, "text": b.get("text") or "", "ts": ts, "msg_id": b.get("detail"),
+                                   # FA56b approval_voided: which order, why, and the quote's end date
+                                   "po_id": b.get("po_id"), "cause": b.get("cause"), "valid_until": b.get("valid_until"),
                                    "supplier_id": sid or None,
                                    # the competing-rates text is the question that went to the supplier, in their
                                    # language; every other notice is written for the owner
@@ -932,6 +935,8 @@ def basket_view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list
                              "version": b.get("version"),
                              "supersedes": b.get("supersedes") or [], "accept": b.get("accept"),
                              "accept_matches": accept_check(po, b),
+                             "valid_until": b.get("valid_until"),
+                             "valid_until_unknown": bool(b.get("valid_until_unknown")),
                              # FA55: items of the basket this merged order does not cover (no valid offer yet)
                              "missing": b.get("missing") or po.get("missing") or []})
         lines = []

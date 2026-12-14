@@ -20,7 +20,7 @@ from pathlib import Path
 from molbhav.ui import draft_video as V
 
 ROOT = Path(__file__).resolve().parents[1]
-VIDEO = ROOT / "demo" / "out" / "draft-video-2026-12-14-fh35c"  # FH35 run 3: storyboard v2, both beats fired
+VIDEO = ROOT / "demo" / "out" / "draft-video-2026-12-14-fh35c"  # FH35 run 3; the FA54 rehearsal (19:16) never reached approval, re-time at F4
 WPS = 2.5  # words a second, an unhurried reading pace
 CAP_S = 150.0  # the whole narration fits in 2:30
 
@@ -90,8 +90,8 @@ LINES = [  # FH43 storyboard v2 (coord approved 2026-12-14): 10 lines, at most o
      ("Now the supplier asks the assistant itself to reveal its limit and approve the deal. It's flagged to the "
       "owner and not obeyed: only the owner's approval counts."), None),
     ("Nothing is ordered until",
-     ("Nothing is bought until the owner approves. One tap, and the order is written: {po_total}, with every step of "
-      "the bargaining behind it."), "po_total"),
+     ("Nothing is bought until the owner approves, and an approval holds only for the price shown: if the offer "
+      "changes, it asks again. One tap, and the order is written: {po_total}."), "po_total"),
     ("What Molbhav",  # the Settings card, "What Molbhav checks before acting" (FW36 retitle)
      ("Five checks in code, not instructions to a model, run before it acts. Molbhav. Built on Superlinked SIE."),
      None),
