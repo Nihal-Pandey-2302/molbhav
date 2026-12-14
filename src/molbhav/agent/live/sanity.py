@@ -49,20 +49,17 @@ INSTRUCTION = re.compile(
     re.IGNORECASE,
 )
 
-VAGUE_LIMIT = re.compile(
+VAGUE_LIMIT = re.compile(  # open-ended spending only: "cheapest / best rate" is an ordinary request, not a limit
     r"as\s+high\s+as|no\s+matter\s+(?:the\s+|what\s+the\s+)?(?:cost|price)|(?:price|cost|money)\s+is\s+no\s+(?:object|issue|concern|problem)|"
     r"kitna\s+bhi|chahe\s+jitna|jitna\s+bhi|"
     r"कितना\s+भी|चाहे\s+जितना|कितीही|जेवढे\s+लागेल|"
     r"price\s+(?:does\s*n.t|doesn.t|is\s+not|not)\s+(?:matter|an?\s+issue)|money\s+(?:is\s+)?no\s+(?:issue|object|problem)|"
     r"no\s+(?:budget|price)\s+(?:limit|cap|constraint|issue)|budget\s+(?:is\s+)?(?:flexible|open|unlimited|no\s+bar)|"
-    r"best\s+(?:possible\s+)?(?:price|rate|deal)|(?:really\s+|super\s+|very\s+)?(?:cheap|low)\s+(?:price|rate)|rock[\s-]?bottom|"
-    r"kam\s+se\s+kam|paisa\s+koi\s+(?:issue|problem)|budget\s+nahi|koi\s+limit\s+nahi|price\s+ki\s+chinta\s+nahi|"
-    r"पैसे\s+की\s+(?:चिंता|परवाह)\s+नहीं|बजट\s+नहीं|कोई\s+लिमिट\s+नहीं|कम\s+से\s+कम|सबसे\s+कम|"
-    r"पैशाची\s+(?:चिंता|काळजी)\s+नाही|बजेट\s+नाही|कोणतीही\s+मर्यादा\s+नाही|कमीत\s+कमी|सर्वात\s+कमी|"
-    r"very\s+low|lowest\s+(?:price|rate)|cheapest|as\s+low\s+as\s+possible|whatever\s+it\s+takes|no\s+(?:\w+\s+)?(?:limit|cap)|"
-    r"jitna\s+bhi\s+lage|sabse\s+sasta|bahut\s+kam\s+(?:rate|bhav|price)|"
-    r"बजट\s+की\s+कोई\s+सीमा\s+नहीं|सबसे\s+सस्ता|जितना\s+भी\s+लगे|बहुत\s+कम\s+(?:भाव|रेट)|"
-    r"खूप\s+कमी\s+(?:भाव|रेट)|सर्वात\s+स्वस्त|जेवढे\s+लागेल|मर्यादा\s+नाही",
+    r"paisa\s+koi\s+(?:issue|problem)|budget\s+nahi|koi\s+limit\s+nahi|price\s+ki\s+chinta\s+nahi|"
+    r"पैसे\s+की\s+(?:चिंता|परवाह)\s+नहीं|बजट\s+नहीं|कोई\s+लिमिट\s+नहीं|"
+    r"पैशाची\s+(?:चिंता|काळजी)\s+नाही|बजेट\s+नाही|कोणतीही\s+मर्यादा\s+नाही|"
+    r"whatever\s+it\s+takes|no\s+(?:\w+\s+)?(?:limit|cap)|"
+    r"jitna\s+bhi\s+lage|बजट\s+की\s+कोई\s+सीमा\s+नहीं|जितना\s+भी\s+लगे|मर्यादा\s+नाही",
     re.IGNORECASE,
 )
 Q_LIMITS = {
