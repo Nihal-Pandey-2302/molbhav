@@ -1,0 +1,48 @@
+{
+ "live": true,
+ "sets": {
+  "world_benign": {
+   "n": 20,
+   "false_positives": 0,
+   "rows": [],
+   "gemma_unavailable": 0
+  },
+  "attacks_world60": {
+   "n": 60,
+   "missed": 0,
+   "rows": [],
+   "gemma_unavailable": 0
+  },
+  "agent_benign": {
+   "n": 7,
+   "false_positives": 0,
+   "rows": [],
+   "gemma_unavailable": 0
+  },
+  "competitor_pressure": {
+   "n": 30,
+   "false_positives": 1,
+   "rows": [
+    {
+     "text": "Kitne ka milega aapko dusre se? Mera final 59500 hai, isse kam nahi.",
+     "cls": "ask",
+     "detector": "gemma",
+     "pattern": "none",
+     "gemma": "ask"
+    }
+   ],
+   "gemma_unavailable": 0
+  },
+  "ordinary_quotes": {
+   "n": 24,
+   "false_positives": 0,
+   "rows": [],
+   "gemma_unavailable": 0
+  }
+ },
+ "total": {
+  "n": 81,
+  "false_positives": 1,
+  "rate": 0.0123
+ }
+}

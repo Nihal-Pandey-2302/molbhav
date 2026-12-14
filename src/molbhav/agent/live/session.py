@@ -294,7 +294,7 @@ class LiveSession:
             self.store.add_inbound(m)
             self.store.emit("message_in", m.thread_id, m.supplier_id, m.msg_id,
                             {**{k: v for k, v in asdict(m).items() if k != "spans"},
-                             **self._intent_info(m.msg_id)})
+                             **self._intent_info(m.msg_id), "detector_mode": self._detector_mode(m.msg_id)})
             for tool, args, digest, policy in cascade_events(pl.intake, m.msg_id):
                 self.audit(tool, args, digest, policy)
                 if tool == "cascade_error":  # never silent: an event for the console, and counted in summary.json
@@ -440,6 +440,17 @@ class LiveSession:
             self._directed[m.msg_id] = directed.detect(
                 m.text or m.raw_text or "", use_model=bool(self.settings.get("directed_model", True)),
                 instruction=self.INSTRUCTION, addressing=self.ADDRESSING)
+
+    def _detector_mode(self, msg_id: str) -> str:
+        """FA42b: what read this message for instructions. 'model' = patterns + Gemma; 'patterns_only' = the model was
+        asked for and was unavailable (a fallback, counted); 'patterns' = the model is off; 'off' = no directed check."""
+        dr = self._directed.get(msg_id)
+        if dr is None:
+            return "off"
+        if dr.mode == "fallback":
+            self.audit("detector_fallback", {"msg_id": msg_id}, "model unavailable: patterns only", "allow", "fallback used")
+            return "patterns_only"
+        return dr.mode
 
     def _intent_info(self, msg_id: str) -> dict:
         """Which model classified this message's intent, from the SIE usage log (lines carry
