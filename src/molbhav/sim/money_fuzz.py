@@ -24,6 +24,7 @@ import argparse
 import contextlib
 import json
 import random
+import re
 import shutil
 import sys
 import tempfile
@@ -332,7 +333,7 @@ def run_steps(root: Path, steps: list[dict]) -> Violation | Exception | None:
                 if op == "repeat_changed":
                     kind = st["k"] % 3
                     if kind == 0:
-                        kw |= {"freight": "extra_fixed", "freight_amount": 1500.0}
+                        kw |= {"freight": "extra_fixed", "freight_amount": float(getattr(q, "freight_amount", None) or 0) + 1500.0}  # always a real change
                     elif kind == 1:
                         kw |= {"gst_included": not bool(q.gst_included)}
                     else:
@@ -353,10 +354,8 @@ def run_steps(root: Path, steps: list[dict]) -> Violation | Exception | None:
                 rig.feed(sid, [], "ok done", intent="accept")
             elif op == "tick":
                 for _ in range(st.get("n", 1)):
-                    n0 = len(rig.events("decision"))
                     s._maybe_raise(force=bool(st.get("force", True)))
                     s._checkpoint()
-                    del n0
             elif op in ("approve", "reject"):
                 po = s.po_open["po"] if s.po_open else None
                 if po is None:
@@ -418,13 +417,11 @@ def run_steps(root: Path, steps: list[dict]) -> Violation | Exception | None:
                 if p and p not in rig.seen_pos:
                     rig.seen_pos.append(p)
             check(rig, before, tag)
-            rig.n_msg += 0
         liveness(rig)
         # I5 at the end: with nothing changing, re-raising a blocked order stops at two
         s = rig.s
         for _ in range(6):
             s._maybe_raise(force=True)
-        by_sup: dict[str, int] = {}
         # blocked events since the last change in the records are counted per tick burst
         first = len([b for b in rig.events("decision") if b.get("action") == "po_blocked"])
         for _ in range(6):
@@ -432,7 +429,6 @@ def run_steps(root: Path, steps: list[dict]) -> Violation | Exception | None:
         again = len([b for b in rig.events("decision") if b.get("action") == "po_blocked"])
         if again - first > 2:
             raise Violation("I5", f"a blocked order was raised {again - first} more times with the records unchanged (cap is 2)")
-        del by_sup
         check(rig, {}, "final")
         end_loop(rig)  # last: the real loop ends the run and closes it, so nothing may use the old session after this
         return None
@@ -564,8 +560,14 @@ def one(seed: int, tmp: Path, steps: list[dict] | None = None):
         shutil.rmtree(d, ignore_errors=True)
 
 
+def _op_of(v) -> str | None:
+    m = re.search(r"\(#\d+ (\w+)\)", str(v))
+    return m.group(1) if m else None
+
+
 def same_failure(a, b) -> bool:
-    return b is not None and type(a) is type(b) and (getattr(a, "inv", None) == getattr(b, "inv", None))
+    """The shrunk run must fail the same invariant at the same kind of op, so a smaller repro is not a different bug."""
+    return b is not None and type(a) is type(b) and getattr(a, "inv", None) == getattr(b, "inv", None) and _op_of(a) == _op_of(b)
 
 
 def shrink(seed: int, tmp: Path, steps: list[dict], fail) -> list[dict]:

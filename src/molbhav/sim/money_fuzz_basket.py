@@ -55,6 +55,7 @@ class BRig:
         self.rigs: list[Rig] = []
         self.parent = None
         self.raised, self.decided = False, {}
+        self.b2_done: set = set()
         self.approved_cards: list[dict] = []  # child_pos of each merged card the owner approved while it was live
         self.card_ids: list[str] = []
         self.sent_total: set[str] = set()
@@ -125,6 +126,12 @@ def check_card(b: BRig, step: str) -> None:
         cp = po.get("child_pos") or {}
         if len(po["lines"]) < len(cp):
             raise Violation("B1", f"merged card {po['po_id']} has {len(po['lines'])} lines for {len(cp)} items ({step})")
+        # FW40 b8: the card's figures are the item orders' figures (landed total and qty per line), not just their ids
+        mine = sorted((round(float(ln["landed_total"]), 2), float(ln.get("qty") or 0)) for ln in po["lines"])
+        theirs = sorted((round(float(ln["landed_total"]), 2), float(ln.get("qty") or 0))
+                        for ch in b.parent.children if ch["po"] and ch["po"]["po_id"] in cp.values() for ln in ch["po"]["lines"])
+        if theirs and mine != theirs:
+            raise Violation("B1", f"merged card {po['po_id']} lines {mine} are not the item orders' lines {theirs} ({step})")
         for ch in b.parent.children:
             cur = ch["po"]
             if cur and cur["supplier_id"] == po["supplier_id"] and cur["po_id"] not in cp.values() and po["po_id"] in b.parent.merged:
@@ -144,10 +151,20 @@ def check_all(b: BRig, befores: list[dict], step: str) -> None:
     # B2: an accept sent for an order that no approved live card named
     for i, r in enumerate(b.rigs):
         for a in r.sent_accepts:
+            if a["out_id"] in b.b2_done:  # judged when it first appeared; a licence that ends later does not undo a legitimate accept
+                continue
+            b.b2_done.add(a["out_id"])
             ev = [e for e in r.events("message_out") if e.get("out_id") == a["out_id"] and e.get("status") == "sent"]
             pid = ev[-1].get("po_id") if ev else None
-            if pid and not any(pid in cp.values() for cp in b.approved_cards):
+            if pid and not any(pid in cp.values() for cp in b.approved_cards):  # a licence is dropped once its order is voided (below)
                 raise Violation("B2", f"item{i + 1} sent an accept for order {pid} that no live approved merged card named ({step})")
+    shrink_licences(b)
+
+
+def shrink_licences(b: BRig) -> None:
+    """FW40 b9: an approved card licenses an accept only while its orders stand; one voided or replaced order ends the licence."""
+    gone = {e.get("po_id") for r in b.rigs for e in r.events("decision") if e.get("action") in ("po_superseded", "po_withdrawn")}
+    b.approved_cards[:] = [cp for cp in b.approved_cards if not (set(cp.values()) & gone)]
 
 
 def check_partial(b: BRig, step: str) -> None:
@@ -195,11 +212,13 @@ def run_steps(root: Path, steps: list[dict], qtys: list[float], skus: list[str] 
                     continue
                 entry = live[st["k"] % len(live)]
                 pid = entry["po"]["po_id"]
+                wrote = False
                 with contextlib.suppress(Exception):
                     b.parent.store.db.execute("insert or ignore into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)",
                                               (b.parent.run_id, pid, "po", "approve" if op == "approve_merged" else "reject", "t"))
                     b.parent.store.db.commit()
-                if op == "approve_merged":
+                    wrote = True
+                if op == "approve_merged" and wrote:
                     cp = dict(entry["po"].get("child_pos") or {})
                     match = all(ch["po"] and ch["po"]["po_id"] in cp.values() for ch in entry["children"])
                     if match:
@@ -231,14 +250,10 @@ def run_steps(root: Path, steps: list[dict], qtys: list[float], skus: list[str] 
             elif op == "crash_item":
                 r.crash()
                 b.relink()
-                for ch in b.parent.children:  # the parent re-reads the item's events from its own position
-                    pass
             b.pump()
             release_children(b, befores)
             b.pump()
             check_all(b, befores, tag)
-        for r in b.rigs:  # the end: idle ticks change nothing more than the cap allows
-            pass
         return None
     except Violation as v:
         return v

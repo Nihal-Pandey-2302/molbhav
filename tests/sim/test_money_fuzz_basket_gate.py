@@ -6,10 +6,15 @@ from molbhav.agent.live import basket as bk
 from molbhav.agent.live.session import LiveSession
 from molbhav.sim import money_fuzz_basket as mb
 
+FLOORS = {"merged_cards": 50, "cards_approved_live": 50, "cards_voided": 50, "accepts_sent": 30, "partial_release_seeds": 1}
+
 
 def test_100_basket_seeds_hold_every_money_invariant(tmp_path):
+    mb.COV.clear()
     bad = [(s, str(f)[:160]) for s in range(100) if (f := mb.one(s, tmp_path)) is not None]
     assert not bad, bad[:5]
+    low = {k: (mb.COV.get(k, 0), v) for k, v in FLOORS.items() if mb.COV.get(k, 0) < v}  # FW40 b11
+    assert not low, f"coverage below floor (got, floor): {low}"
 
 
 def test_the_basket_fuzz_notices_removed_guards(tmp_path, monkeypatch):
