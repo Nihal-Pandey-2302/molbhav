@@ -166,7 +166,10 @@ def main() -> int:
         wait(lambda: ev(con, "!!document.querySelector('#f-qty').value"), 45)
         beat("SIE reads it into item, quantity, site and date; the owner checks it and picks the suppliers")
         note("cast", ev(con, "(()=>{if(!CFG.cast)return 'no cast';useCast();return Object.keys(CFG.cast.members).join(',')})()"))
-        note("parsed", ev(con, "JSON.stringify({item:document.querySelector('#f-item').value,qty:document.querySelector('#f-qty').value,need:document.querySelector('#f-need').value,site:document.querySelector('#f-site').value,target:document.querySelector('#l-target').value,walk:document.querySelector('#l-walk').value})"))
+        parsed = ev(con, "JSON.stringify({item:document.querySelector('#f-item').value,qty:document.querySelector('#f-qty').value,need:document.querySelector('#f-need').value,site:document.querySelector('#f-site').value,target:document.querySelector('#l-target').value,walk:document.querySelector('#l-walk').value})")
+        note("parsed", parsed)
+        if not json.loads(parsed or "{}").get("qty"):  # 14 Dec: a run with no quantity sent nothing for 13 minutes
+            raise RuntimeError(f"the request parsed with no quantity ({parsed}); not starting a run that can't enquire")
         time.sleep(2)
         me = ev(con, f"(()=>{{const s=[...document.querySelectorAll('.sup.on select')].find(x=>x.dataset.id==='{ME}')||document.querySelector('.sup.on select');s.value='human';s.dispatchEvent(new Event('change'));return s.dataset.id}})()")
         note("I play", me)
@@ -176,7 +179,8 @@ def main() -> int:
         beat("Start: the agent asks five suppliers")
         run = wait(lambda: ev(con, "RUN"), 30); note("run", run)
         # 2. enquiries and the limits popover
-        wait(lambda: ev(con, "document.querySelectorAll('#chat .bubble').length>0"), 120)
+        if not wait(lambda: ev(con, "document.querySelectorAll('#chat .bubble').length>0"), 120):
+            raise RuntimeError("no enquiry on screen 120 s after Start")
         time.sleep(3); note("enquiries visible")
         names = json.loads(ev(con, "JSON.stringify(Object.fromEntries(VIEW.threads.map(t=>[t.supplier_id,SUPN(t.supplier_id)])))") or "{}")
         ev(con, "document.querySelector('#limitsbtn').click()"); time.sleep(2)
@@ -326,6 +330,7 @@ def main() -> int:
             r.join(5)
         (live / f"{a.prefix}-log.json").write_text(json.dumps(log, ensure_ascii=False, indent=1))
         ch.terminate(); ui.terminate()
+        stop_workers(live)  # a worker outlives the console by design (resume_all); a rehearsal's must not
     if a.record and run:
         db = next(live.glob(f"{run}/run.db"), None) or next(live.glob("*/run.db"))
         vout.mkdir(parents=True, exist_ok=True)
@@ -335,6 +340,16 @@ def main() -> int:
         note("video", str(compose(vout)))
         shutil.rmtree(live / "chrome", ignore_errors=True)
     return 0 if not any(k == "ERROR" for _, k, _ in log) else 1
+
+
+def stop_workers(live: Path) -> list[str]:
+    """Ask every still-running session under the rehearsal's live dir to stop (agent's stop flag)."""
+    from molbhav.agent import live as agent_live
+
+    runs = [d.name for d in sorted(live.glob("live-*")) if d.is_dir() and agent_live._alive(d)]
+    for r in runs:
+        agent_live.stop(r, live)
+    return runs
 
 
 def compose(vout: Path) -> Path:
