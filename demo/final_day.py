@@ -39,7 +39,7 @@ LAUNCH_SETTINGS = {"cascade": True, "combined_read": False, "guard_skip": False,
 # The env block of sie's day sheet (bench/results/sie-sheet-2026-12-14/SIE-DAY-SHEET.md, section 3), line for line;
 # tests/ui/test_console.py checks the two agree. The live worker sets SIE mode live itself and the session's cascade
 # setting decides the cascade; both are set here as well so the printed config reads exactly like the sheet.
-LAUNCH_ENV = {"MOLBHAV_SIE_MODE": "live", "MOLBHAV_CASCADE": "on", "SIE_SERVERLESS_SUBSTITUTES": "rerank",
+LAUNCH_ENV = {"MOLBHAV_SIE_MODE": "live", "MOLBHAV_CASCADE": "on", "SIE_SERVERLESS_SUBSTITUTES": "ocr,rerank",
               "MOLBHAV_HEDGE_S": "6", "MOLBHAV_SERVERLESS_DEADLINE_S": "3", "SIE_STOP_USD": "10"}
 DAY_SHEET = REPO / "bench/results/sie-sheet-2026-12-14/SIE-DAY-SHEET.md"
 TUNNEL_NAME = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com")
@@ -198,7 +198,8 @@ def main(argv: list[str] | None = None) -> int:
         from molbhav.ui.public import cap_from_cost
 
         link_file.unlink(missing_ok=True)  # a link from an earlier start is dead: no QR until today's tunnel is up
-        token = secrets.token_urlsafe(16)
+        # a restart keeps the link judges already hold when the code is given (MOLBHAV_PUBLIC_TOKEN, never on argv)
+        token = os.environ.get("MOLBHAV_PUBLIC_TOKEN") or secrets.token_urlsafe(16)
         genv = env | {"MOLBHAV_PUBLIC_TOKEN": token}  # not on the command line, where `ps` would show it
         guard_log = open(live / "guard.log", "a")  # noqa: SIM115  # held while the guard runs
         procs.append(subprocess.Popen([*PY, "ui", "public", "--follow", "--upstream", str(a.port), "--port",
@@ -219,8 +220,10 @@ def main(argv: list[str] | None = None) -> int:
         say("public", f"message cap  {sized['cap']} supplier messages for the session, all judges together "
                       f"({sized['trail']}; {sized['source']})")
         say("public", f"try it first {gbase}/judge?t={token}")
-        tlog = live / "tunnel.log"
-        tlog.unlink(missing_ok=True)
+        tlog = live / "tunnel.log"  # kept on a restart: a running cloudflared still writes to it
+        if tunnel_name(tlog):
+            say("public", f"a tunnel name is already in {tlog}: handed over below; if that tunnel is no longer "
+                          "running, start it again with the command below")
         say("USER", "to open the public link, run this in a second terminal (this script never runs it):")
         print("    " + tunnel_command(a.public_port, tlog), flush=True)
         say("public", f"fallback     {base}/try?mode=fallback   (if the tunnel fails: judges say it, you type it)")

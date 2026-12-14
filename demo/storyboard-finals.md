@@ -16,7 +16,7 @@ voice note anywhere in the live flow or the video.
 **Config.** The launch config (DECISIONS 2026-12-14 04:30, then combined_read off):
 
 - cascade on, combined_read off, guard_skip off
-- `MOLBHAV_HEDGE_S=6`, `SIE_SERVERLESS_SUBSTITUTES=rerank`, engine real
+- `MOLBHAV_HEDGE_S=6`, `SIE_SERVERLESS_SUBSTITUTES=ocr,rerank`, engine real
 
 `demo/final_day.py` applies all of it and prints each line at start.
 
