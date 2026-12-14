@@ -1,0 +1,1 @@
+{"head": "4371f7f6", "dirty_agent_paths": false, "seeds": 2000, "failed": 0, "coverage": {"seeds": 2000, "limit_changes": 2963, "accepts_sent": 319, "cards": 1841, "withdrawn_orders": 621, "owner_questions": 1363, "competing_claims": 473, "messages_out": 19441}, "by_invariant": {}, "seconds": 307.5}

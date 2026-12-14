@@ -1,0 +1,2 @@
+seed 1980: R2 R2: a repeat at the same rate with changed ['freight', 'freight_amount'] left order run-po2 standing and appro
+{"head": "f8b8d806", "dirty_session_py": false, "seeds": 2000, "failed": 1, "coverage": {"seeds": 2024, "cards_raised": 1776, "accepts_sent": 867, "po_blocked": 92, "po_superseded": 945, "po_withdrawn": 243, "approval_voided": 473, "po_unverifiable": 49, "restores": 2315, "liveness_applicable": 64, "i7_applicable": 40}, "by_invariant": {"R2": 1}, "seconds": 483.1}

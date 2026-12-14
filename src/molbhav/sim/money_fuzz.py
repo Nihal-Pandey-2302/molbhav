@@ -100,6 +100,7 @@ class Rig:
         self.card_print: dict[str, tuple] = {}
         self.model_calls: list[tuple[str, bool]] = []  # (kind, guard episode open) per call to the drafting model
         self.guard_open = False
+        self.guard_mark = 0  # the last message_out event id before the current guard episode opened
         self._open(first=True)
 
     def _open(self, first: bool) -> None:
@@ -215,7 +216,15 @@ def check(rig: Rig, before: dict, step: str) -> None:
     bad_call = [k for k, down in rig.model_calls if down]
     if bad_call:
         raise Violation("I10", f"the drafting model was called ({bad_call[0]}) while the guard was down ({step})")
-    # a message drafted before the episode opened and held for approval is sent as written (agent, FA59): only drafting counts
+    # a message drafted before the episode opened and held for approval is sent as written, but only when a real model guard screened its
+    # wording (coord, I10 decision b); one whose stored verdict is empty or rules-only ("none (...)") must have been re-drafted from the template
+    if rig.guard_open:
+        for r in rig.events("message_out"):
+            gm = str(r.get("guard_model") or "")
+            if r.get("status") == "sent" and MODEL_WORD in str(r.get("text", "")) and (not gm or gm.startswith("none (")) \
+                    and r.get("_id", 0) > rig.guard_mark:
+                raise Violation("I10", f"message {r.get('out_id')} sent during a guard outage with model wording screened only by rules "
+                                       f"(guard_model {gm!r}) ({step})")
     # I4
     if len(sent_msgs) > len(sent_ids):
         raise Violation("I4", f"the same accept was delivered to the supplier more than once ({len(sent_msgs)} deliveries of {sorted(sent_ids)}) ({step})")
@@ -432,6 +441,7 @@ def run_steps(root: Path, steps: list[dict]) -> Violation | Exception | None:
             elif op == "guard_down":
                 s.upstream.degraded("guard_down", "timeout")
                 rig.guard_open = True
+                rig.guard_mark = max([e.get("_id", 0) for e in rig.events("message_out")], default=0)
             elif op == "guard_up":
                 s.upstream.ok("guard")
                 rig.guard_open = False

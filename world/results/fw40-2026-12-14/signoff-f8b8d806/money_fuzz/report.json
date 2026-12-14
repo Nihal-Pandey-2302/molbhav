@@ -1,0 +1,91 @@
+{
+ "head": "f8b8d806",
+ "dirty_session_py": false,
+ "seeds": 2000,
+ "failed": 1,
+ "coverage": {
+  "seeds": 2024,
+  "cards_raised": 1776,
+  "accepts_sent": 867,
+  "po_blocked": 92,
+  "po_superseded": 945,
+  "po_withdrawn": 243,
+  "approval_voided": 473,
+  "po_unverifiable": 49,
+  "restores": 2315,
+  "liveness_applicable": 64,
+  "i7_applicable": 40
+ },
+ "by_invariant": {
+  "R2": 1
+ },
+ "seconds": 483.1,
+ "failures": [
+  {
+   "seed": 1980,
+   "inv": "R2",
+   "detail": "R2: a repeat at the same rate with changed ['freight', 'freight_amount'] left order run-po2 standing and approvable (#12 repeat_changed)",
+   "n_steps": 23,
+   "repro": [
+    "S10 quotes 52000/t, credit 15",
+    "S10 repeats the same rate with changed freight",
+    "idle tick x3 (force=True)",
+    "S10 repeats the same rate with changed freight"
+   ],
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 53500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "op": "repeat_changed",
+     "sid": "S10",
+     "rate": 52250.0,
+     "rate2": 52500.0,
+     "credit": 45,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 1.5,
+     "n": 1,
+     "force": true,
+     "k": 0
+    },
+    {
+     "op": "tick",
+     "sid": "S01",
+     "rate": 50500.0,
+     "rate2": 51500.0,
+     "credit": 45,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 3,
+     "force": true,
+     "k": 0
+    },
+    {
+     "op": "repeat_changed",
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 45500.0,
+     "credit": 45,
+     "adv": 0.0,
+     "date": "2026-12-16",
+     "qty": 3.0,
+     "n": 3,
+     "force": true,
+     "k": 0
+    }
+   ]
+  }
+ ]
+}

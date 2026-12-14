@@ -1,0 +1,5 @@
+money_fuzz exit 1
+money_fuzz_limits exit 0
+money_fuzz_basket exit 0
+gates exit 0
+done
