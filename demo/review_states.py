@@ -365,6 +365,8 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         *([("walk-accepted", neg + wacc_run, "show('neg')")] if wacc_run else []),
         *([("walk-left", neg + wlv_run, "show('neg')")] if wlv_run else []),
         ("neg-error", neg + err_run, "show('neg')"),
+        ("neg-lost", neg + hold_run,  # FH50: the server stops answering; RUN=null stops the poll so the frozen state stays
+         "show('neg');setTimeout(()=>{RUN=null;lostConn()},2000)"),
         ("neg-done-withdrawn", neg + done_run, "show('neg')"),
         ("neg-done-stopped-thread", neg + done_run, "show('neg');" + pick.format("Jagdamba")),
         ("neg-approved", neg + appr_run, "show('neg')"),
