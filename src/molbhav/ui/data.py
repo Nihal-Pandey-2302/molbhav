@@ -283,8 +283,14 @@ def _live_extras(c: sqlite3.Connection, run_dir: Path | None) -> dict:
             out["addressed"].append({"text": b.get("text") or "", "ts": ts, "thread_id": tid or None,
                                      "supplier_id": sid or None, "msg_id": b.get("detail")})
         elif kind == "notice":
-            out["notices"].append({"code": b.get("code") or ref, "text": b.get("text") or "", "ts": ts,
-                                   "msg_id": b.get("detail")})
+            code = b.get("code") or ref
+            out["notices"].append({"code": code, "text": b.get("text") or "", "ts": ts, "msg_id": b.get("detail"),
+                                   "supplier_id": sid or None,
+                                   # the competing-rates text is the question that went to the supplier, in their
+                                   # language; every other notice is written for the owner
+                                   "audience": "supplier" if code in SUPPLIER_FACING else "owner",
+                                   # outage notices (FA23) carry no supplier: those are the "backups" box
+                                   "backup": not sid and code not in ("request_refused",)})
         elif kind == "session_summary":
             out["summary"] = b
         elif kind == "po_document" and run_dir is not None:
@@ -305,6 +311,9 @@ def _live_extras(c: sqlite3.Connection, run_dir: Path | None) -> dict:
     said = {a["msg_id"] for a in out["addressed"] if a["msg_id"]}
     out["notices"] = [n for n in out["notices"] if not (n["code"] == "instruction_ignored" and n["msg_id"] in said)]
     return out
+
+
+SUPPLIER_FACING = {"competing_quotes"}
 
 
 def _live_marks(c: sqlite3.Connection) -> tuple[dict, dict, dict, set]:

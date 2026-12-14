@@ -1093,3 +1093,55 @@ def test_an_order_replaced_by_a_newer_accept_says_price_changed_and_cannot_be_ap
     assert data.po_superseded(c, po | {"status": "superseded"}, 10**6)  # FA51's own mark
     page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
     assert "Price changed: please approve again" in page and "po.superseded" in page
+
+
+def test_a_supplier_notice_is_split_from_the_backups_box(tmp_path):
+    """coord's 390 px review: the question sent to a supplier is not merged into the outage box; it is its own notice,
+    marked as supplier-facing so the page quotes it under a plain-English owner line."""
+    from molbhav.ui import data
+
+    db = tmp_path / "f.db"
+    run = fixture.build(db)
+    c = data.connect(db)
+    _events(c)
+    rows = [("", "serverless_down", {"code": "serverless_down", "text": "Reading photos is slow right now."}),
+            ("S04", "competing_quotes", {"code": "competing_quotes", "text": "Aapke message mein ek aur rate hai."}),
+            ("S10", "instruction_ignored", {"code": "instruction_ignored", "text": "Their message gave an order; ignored."})]
+    for sid, ref, body in rows:
+        c.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t','notice','',?,?,?)",
+                  (sid, ref, json.dumps(body)))
+    c.commit()
+    n = {x["code"]: x for x in data.view(c, run, fixture.BUYER, fixture.CATALOGUE, tmp_path)["notices"]}
+    assert n["serverless_down"]["backup"] is True and n["serverless_down"]["audience"] == "owner"
+    assert n["competing_quotes"] == {**n["competing_quotes"], "supplier_id": "S04", "audience": "supplier", "backup": False}
+    assert n["instruction_ignored"]["backup"] is False and n["instruction_ignored"]["audience"] == "owner"
+    page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    assert "'Sent to '+SUPN(n.supplier_id)+':'" in page and "blockquote',{class:'sentq'}" in page
+    # an empty run picker is hidden, and a newer offer without a unit is never shown as a bare figure
+    assert "Number($('#runpick').dataset.n||0)<2||!$('#runpick').value?'none'" in page
+    assert "(no unit given)" not in page
+
+
+def test_a_took_price_card_says_what_order_actually_came_of_it():
+    """Two takes on one item raised one order (rehearsal on dccd55f): the second card must not say an order waits."""
+    import shutil
+    import subprocess
+
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    html = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    code = html[html.index("const qopts="):html.index("function qBanner(")]
+    inbox = [{"kind": "po", "status": "awaiting_approval", "decision": None, "po": {"po_id": "po1", "supplier_id": "S01"}}]
+    q1 = {"kind": "limit_changed_offer", "answer": "accept", "options": {"facts": {"supplier_id": "S01"}}}
+    q2 = {"kind": "limit_changed_offer", "answer": "accept", "options": {"facts": {"supplier_id": "S02"}}}
+    js = ("const SESSION=null;const SUPN=(id)=>({S01:'Shree Ganesh Steel Traders',S02:'Jagdamba Iron & Steel'})[id];"
+          f"const VIEW={{inbox:{json.dumps(inbox)}}};"
+          "const rup=(x)=>'₹'+Math.round(x).toLocaleString('en-IN');"
+          "const el=(t,a,...k)=>({t,a,k:k.flat().filter(x=>x!=null).map(x=>typeof x==='string'?x:JSON.stringify(x))});"
+          + code + f";console.log(JSON.stringify([qDone({json.dumps(q1)}),qDone({json.dumps(q2)})]))")
+    one, two = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert "The order waits for your approval" in json.dumps(one) and "moot" not in one["a"]["class"]
+    s = json.dumps(two, ensure_ascii=False)
+    assert "waits for your approval like any other" not in s
+    assert "No order to Jagdamba Iron & Steel was raised from it. The order waiting for you is to Shree Ganesh Steel Traders." in s
+    assert "moot" in two["a"]["class"]
