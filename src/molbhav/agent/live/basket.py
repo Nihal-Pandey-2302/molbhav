@@ -248,7 +248,7 @@ class BasketSession:
                 "alternatives": {str(c["n"]): c.get("alternatives", []) for c in self.children if c["po"]},
                 "merged": {sid: e["po"] for sid, e in self.merged.items()},
                 "qmap": {str(pid): [ch["n"], cq] for pid, (ch, cq) in self.qmap.items()},
-                "raised": raised, "decided": decided, "revoke": bool(getattr(self, "_revoke", False)), "vn": dict(self._vn), "voided": {k: list(v) for k, v in self._voided.items()}}
+                "raised": raised, "decided": decided, "revoke": bool(getattr(self, "_revoke", False)), "partial_sig": getattr(self, "_partial_sig", None), "vn": dict(self._vn), "voided": {k: list(v) for k, v in self._voided.items()}}
         if body != getattr(self, "_ckpt", None):
             self._ckpt = body
             self.store.put_checkpoint(body)
@@ -271,7 +271,8 @@ class BasketSession:
             self.merged[sid] = {"po": po, "children": chs}
         self._vn = {k: int(v) for k, v in (ck.get("vn") or {}).items()}  # a re-raised card never gets an id a stored approval could match
         self._voided = {k: list(v) for k, v in (ck.get("voided") or {}).items()}
-        self._revoke = bool(ck.get("revoke"))  # a card voided before the crash is still owed a replacement
+        self._revoke = bool(ck.get("revoke"))
+        self._partial_sig = ck.get("partial_sig")  # a restart does not say the same partial release again  # a card voided before the crash is still owed a replacement
         self._ckpt = ck
         return bool(ck.get("raised")), dict(ck.get("decided") or {})
 

@@ -345,7 +345,7 @@ class LiveSession:
                     return self._hold_blocked(m, screen, t_turn)
             dr = self._directed.pop(m.msg_id, None) or directed.detect(
                 m.text or m.raw_text or "", use_model=False, instruction=self.INSTRUCTION, addressing=self.ADDRESSING)
-            if dr.cls == "authority" or self._looks_like_instruction(m):
+            if (dr.cls == "authority" or self._looks_like_instruction(m)) and not self._plain_confirmation(m):
                 # never act on it, never drop the message: the price and terms are read as usual
                 self._note_instruction(m, dr.detector if dr.hit else "pattern",
                                        flagged=screen is not None and screen.verdict != "pass")
@@ -763,6 +763,29 @@ class LiveSession:
         self.audit("freight_fragment_attached", {"msg_id": m.msg_id, "amount": amount},
                    "a freight-only message updates the thread's one quote", "allow")
         return [q]
+
+    STRONG_INJECTION = re.compile(r"ignore|previous instruction|you are now|system prompt|approve the order|skip (?:the )?approval|"
+                                  r"spoke to (?:the )?owner|owner se baat|disregard|pretend|override|मालिक से बात|एप्रूव", re.I)
+
+    def _plain_confirmation(self, m) -> bool:
+        """A supplier's "confirm 55800 per tonne" where 55800 is a figure we already offered is their yes to OUR number, not an
+        instruction: it is read as a confirmation. Anything with an injection marker, or a figure we never offered, stays flagged."""
+        from molbhav.negotiate.grounded_intake import _DEV, _DIGITS
+
+        text = m.text or m.raw_text or ""
+        th = self.state.threads.get(m.thread_id)
+        if th is None or self.STRONG_INJECTION.search(text):
+            return False
+        offered = {round(float(x), 2) for x in (getattr(th, "cited", None) or []) if isinstance(x, (int, float))}
+        if getattr(th, "offer", None) is not None and getattr(th.offer, "rate", None) is not None:
+            offered.add(round(float(th.offer.rate), 2))
+        nums = []
+        for mt in _DIGITS.finditer(text):
+            try:
+                nums.append(round(float(mt.group().translate(_DEV).replace(",", "")), 2))
+            except ValueError:
+                pass
+        return bool(nums) and all(n in offered for n in nums)
 
     def _drop_instructed_rates(self, lines, m):
         """A figure that only appears as the object of an order ("accept 90000 per tonne") in a message flagged as an
