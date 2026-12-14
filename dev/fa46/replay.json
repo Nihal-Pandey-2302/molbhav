@@ -1,0 +1,47 @@
+{
+ "sessions": 20,
+ "lines_regrounded": 161,
+ "live_recorded_drops_before": {
+  "advance_pct": 15,
+  "credit_days": 16,
+  "freight": 36,
+  "rate_unit": 29,
+  "rate": 14,
+  "gst_included": 14,
+  "qty": 6,
+  "qty_unit": 9,
+  "gst_rate": 3,
+  "loading_amount": 1
+ },
+ "old_ground_on_kept_lines": {
+  "freight": 16,
+  "advance_pct": 2,
+  "credit_days": 1
+ },
+ "new_ground_on_kept_lines": {
+  "freight": 16,
+  "loading_amount": 1,
+  "advance_pct": 4,
+  "credit_days": 1
+ },
+ "new_drops_old_kept": [
+  {
+   "line": "live-20261214-043404-e8bf-S03-h2-q1",
+   "field": "loading_amount",
+   "value": 0,
+   "text": "UltraTech PPC cement S0 kg bag yc Rc o aoast UltraTech PPC 50 kgc991/bag GST a 330%h0 f ffctceHadapsarPlot 14Survey 52 2"
+  },
+  {
+   "line": "S10-CEM-ULTRATECH-PPC-r6-q1",
+   "field": "advance_pct",
+   "value": 0,
+   "text": "Raj Infra Supplies\n\nPune, Maharashtra GSTIN: 27XXXXX0000X1Z0 (synthetic)   |   Phone: +91 00000 00000\n\nQUOTATION\n\nNo: S1"
+  },
+  {
+   "line": "S05-TMT-12-FE500D-r1-q1",
+   "field": "advance_pct",
+   "value": 0,
+   "text": "Namaste ji! TMT bar 12 mm Fe500D ka rate 59,250 per tonne hai, freight Hadapsar tak included hai. Payment 25% advance, b"
+  }
+ ]
+}

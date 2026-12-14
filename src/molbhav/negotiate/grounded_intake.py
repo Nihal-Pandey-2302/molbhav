@@ -138,6 +138,47 @@ def _near(word: re.Pattern, cue: re.Pattern, text: str, before: int = 30, after:
     return False
 
 
+OWN_WORD = {"advance_pct": ADV_WORD, "credit_days": CREDIT_WORD, "freight_amount": FREIGHT_WORD,
+            "loading_amount": re.compile(r"loading|unloading|लोडिंग|अनलोडिंग|उतराई|चढ़ाई|चढाई", re.IGNORECASE)}
+WINDOW = 40
+
+
+def _own_evidence(field: str, value: float, text: str) -> bool:
+    """FA46: the value is written next to its own field word ("25% advance", "credit days 0", "30 din udhaar"), or, for a zero,
+    stated in words ("advance नाही", "no credit"). A '0' or a 25 elsewhere in the text is not evidence for this field."""
+    from molbhav.intake.gemma_extract import zero_supported
+
+    word = OWN_WORD[field]
+    others = [w for k, w in OWN_WORD.items() if k != field]
+    if value == 0:  # sie's rule: a 0 digit counts only with no other field's word between it and this field's word
+        if zero_supported(field, text):
+            return True
+        # sie's scan is non-overlapping, so "0% advance, credit 0 days" loses the credit's zero (reported to sie): the
+        # plain form "<own word> ... 0" is checked here too, with no other field's word in the gap
+        for m in word.finditer(text):
+            g = re.match(r"([^\d\n]{0,15})[0०](?![\d.]*\d)", text[m.end():])
+            if g and not any(o.search(g.group(1)) for o in others):
+                return True
+        return False
+    for m in word.finditer(text):
+        lo = max(0, m.start() - WINDOW)
+        near = text[lo: m.end() + WINDOW]
+        for d in _DIGITS.finditer(near):
+            try:
+                n = float(d.group().translate(_DEV).replace(",", ""))
+            except ValueError:
+                continue
+            if abs(value - n) > EPS:
+                continue
+            a, b = lo + d.start(), lo + d.end()
+            between = text[b: m.start()] if b <= m.start() else text[m.end(): a]
+            if not any(o.search(between) for o in others):  # another field's word between them: the number is that field's
+                return True
+    if field in ("freight_amount", "loading_amount") and value != 0:  # an amount may sit further from its word
+        return any(abs(value - n) <= EPS for n in _numbers(text)) and bool(word.search(text))
+    return False
+
+
 def ground(line: QuoteLine, text: str) -> list[str]:
     """Drop (set to None) every field of `line` not supported by `text`. Returns what was dropped."""
     nums = _numbers(text)
@@ -145,17 +186,18 @@ def ground(line: QuoteLine, text: str) -> list[str]:
 
     def drop(f: str) -> None:
         if getattr(line, f) is not None:
+            line.spans.setdefault("_dropped_values", {})[f] = getattr(line, f)  # FA46: what the model said, for the audit row
             setattr(line, f, None)
             dropped.append(f)
 
     for f in NUM_FIELDS:
         v = getattr(line, f)
-        if v is not None and not any(abs(float(v) - n) <= EPS for n in nums):
-            drop(f)
-    if line.advance_pct is not None and not ADV_WORD.search(text):
-        drop("advance_pct")
-    if line.credit_days is not None and not CREDIT_WORD.search(text):
-        drop("credit_days")
+        if v is None:
+            continue
+        if (_own_evidence(f, float(v), text) if f in OWN_WORD  # FA46: a number grounds against its own field word
+                else any(abs(float(v) - n) <= EPS for n in nums)):
+            continue
+        drop(f)
     for f in ("rate_unit", "qty_unit"):
         u = getattr(line, f)
         if u is not None and not _has_unit(text, u):
@@ -184,6 +226,18 @@ def ground(line: QuoteLine, text: str) -> list[str]:
     if line.raw_item and line.raw_item.lower() not in text.lower():
         line.raw_item = ""  # not a quote of the message: the matcher is asked with the text
     return dropped
+
+
+DISPUTED_FIELDS = ("rate", "freight_amount", "loading_amount", "advance_pct", "credit_days", "gst_rate")
+
+
+def _grounded_both(field: str, a, b, text: str) -> bool:
+    """Both readers' values for a money or terms field are supported by the text (each by its own evidence)."""
+    probes = []
+    for v in (a, b):
+        q = QuoteLine("probe", "x", "x", **{field: v})
+        probes.append(field not in ground(q, text))
+    return all(probes)
 
 
 SPAN_FIELDS = ("rate", "qty", "freight_amount", "loading_amount", "advance_pct", "credit_days")
@@ -260,7 +314,7 @@ class GroundedIntake:
 
     def extract(self, m: InboundMessage) -> list[QuoteLine]:
         text = m.text or m.raw_text or ""
-        rep: dict = {"dropped": [], "filled_from_sie": [], "disagreements": [], "errors": []}
+        rep: dict = {"dropped": [], "dropped_values": {}, "filled_from_sie": [], "disagreements": [], "errors": []}
         noisy = lenient(m)
         images = [m.raw_path] if is_image_input(m) and m.raw_path else None
         sie_job = None
@@ -324,6 +378,7 @@ class GroundedIntake:
                 rep["context_item"] = self.context_item
         if lines and sie_lines and lines is not sie_lines:
             s0, f0 = sie_lines[0], lines[0]
+            disputed: list[str] = []
             for f in fields(QuoteLine):
                 if f.name in ("quote_line_id", "supplier_id", "spans", "extracted_by", "sku",
                               "raw_item", "match_score", "match_margin"):
@@ -340,12 +395,21 @@ class GroundedIntake:
                         cur["fields"] = [*cur.get("fields", []), f.name]  # unconfirmed number
                 elif a is not None and b is not None and a != b:
                     rep["disagreements"].append(f"{f.name}: frontier {a!r} vs sie {b!r}")
+                    if f.name in DISPUTED_FIELDS and not noisy and _grounded_both(f.name, a, b, text):
+                        disputed.append(f.name)  # both readers have it in the text and they differ: neither wins
+                        rep.setdefault("disputed", []).append(f"{f.name}: {a!r} vs {b!r}")
+                        setattr(f0, f.name, None)
+            if disputed:
+                f0.spans["_unverified"] = sorted({*f0.spans.get("_unverified", []), *disputed})
+                f0.spans["_disputed"] = {"fields": disputed}
         if self.fill_missing is not None and lines:
             rep["filled_by_rules"] = self._fill_missing(lines, m)
         try:
             record_spans(lines, m, text)
         except Exception as exc:  # noqa: BLE001  (evidence for the inspector is never worth a failed read)
             rep["errors"].append(f"spans: {type(exc).__name__}: {exc}"[:160])
+        rep["dropped_values"] = {ln.quote_line_id: ln.spans.pop("_dropped_values") for ln in lines
+                                 if "_dropped_values" in ln.spans}
         self.report[m.msg_id] = rep
         return lines
 
@@ -361,8 +425,9 @@ class GroundedIntake:
         except Exception as exc:  # noqa: BLE001  # the rules reader failing never blocks a turn
             return [{"error": f"{type(exc).__name__}: {exc}"[:160]}]
         for ln, row in zip(lines, rows, strict=True):
+            held = set((ln.spans.get("_disputed") or {}).get("fields", []))
             for f in FILL_FIELDS:
-                if getattr(ln, f, None) is None and row.get(f) is not None:
+                if f not in held and getattr(ln, f, None) is None and row.get(f) is not None:
                     setattr(ln, f, row[f])
         return filled
 
