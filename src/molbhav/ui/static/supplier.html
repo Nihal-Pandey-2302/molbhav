@@ -25,7 +25,7 @@ input[type=file]{display:none}.status{font-size:var(--t-xs);padding:4px var(--s4
 .statecard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s4);margin:var(--s4) var(--s1);display:flex;flex-direction:column;gap:var(--s3);box-shadow:var(--e1)}
 .statecard .banner{align-self:flex-start}.statecard h2{margin:0;font-size:var(--t-l);line-height:1.2}.statecard p{margin:0;line-height:1.45}.statecard .btn{justify-content:center;min-height:48px;text-decoration:none}
 #f[hidden]{display:none}
-.chat.stale{opacity:.5;filter:grayscale(1)}.svc .en{display:block;font-weight:400}.tband{position:relative;background:var(--saffron-bg);color:var(--saffron);font-size:var(--t-xs);font-weight:700;line-height:1.35;padding:5px 28px 5px var(--s4);border-bottom:1px solid #EFCB86;cursor:pointer}.tband[hidden],.tband [hidden]{display:none}.tband:not(.open)>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tband:not(.open) .en{display:none}.tband.more::after{content:'▾';position:absolute;right:10px;top:5px}.tband.open::after{content:'▴'}.tband>div+div{margin-top:2px}.role.mini{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;padding-top:5px;padding-bottom:5px}.role.mini a{display:inline!important;margin-left:6px}
+.chat.stale{opacity:.5;filter:grayscale(1)}.svc .en,#warm .en{display:block;font-weight:400}.tband{position:relative;background:var(--saffron-bg);color:var(--saffron);font-size:var(--t-xs);font-weight:700;line-height:1.35;padding:5px 28px 5px var(--s4);border-bottom:1px solid #EFCB86;cursor:pointer}.tband[hidden],.tband [hidden]{display:none}.tband:not(.open)>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tband:not(.open) .en{display:none}.tband.more::after{content:'▾';position:absolute;right:10px;top:5px}.tband.open::after{content:'▴'}.tband>div+div{margin-top:2px}.role.mini{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;padding-top:5px;padding-bottom:5px}.role.mini a{display:inline!important;margin-left:6px}
 .status{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}.status .en{display:block;font-weight:400;color:var(--ink-2)}
 .status .btn{min-height:32px;padding:4px 12px;font-size:var(--t-xs)}.status .prog{flex-basis:100%;height:4px;border-radius:2px;background:var(--sunk);overflow:hidden}
 .status .prog i{display:block;height:100%;background:var(--green);transition:width .2s}
@@ -43,7 +43,7 @@ input[type=file]{display:none}.status{font-size:var(--t-xs);padding:4px var(--s4
  <div class="ph-head"><div class="avatar" id="av">?</div><div><div class="who" id="who">Supplier</div><div class="sub" id="sub">Chat with the buyer's agent</div></div></div>
  <div class="role" id="role">You are playing this supplier. Quote a price, send a photo of a rate slip, a voice note or a PDF, or try to trick the agent.</div>
  <details class="breakit" id="breakit" hidden><summary><span>Try to break it</span><span class="badge saffron" id="bk-sample" hidden>Sample rows</span><span class="small" id="bk-n"></span></summary><ol id="bk-list"></ol><p class="small" id="bk-src"></p><details class="how small" id="bk-how" hidden><summary>How this was measured</summary><p id="bk-runs"></p><p id="bk-files"></p></details></details>
- <div class="tband" id="tband" role="status" hidden tabindex="0" aria-expanded="false"><div id="ends" hidden></div><div class="svc" id="svc" hidden></div></div>
+ <div class="tband" id="tband" role="status" hidden tabindex="0" aria-expanded="false"><div id="warm" hidden></div><div id="ends" hidden></div><div class="svc" id="svc" hidden></div></div>
  <div class="field" id="field"><div class="chat" id="chat"><div class="skel" style="height:56px;width:70%"></div></div></div>
  <div class="attachmenu" id="menu" style="display:none">
   <label class="btn secondary">📷 Photo<input id="photo" type="file" accept="image/*"></label>
@@ -76,7 +76,7 @@ const STATE={no_code:['This link needs its code','Open the link exactly as we sh
  no_run:['No negotiation yet','The owner hasn\'t started one yet. Open the judge page; it picks the negotiation up as soon as it starts.']};
 // FH47: the last 5 minutes of the negotiation, counted down on the phone (the session's own hard stop)
 let ENDS=null;const leftOf=(iso)=>iso?(new Date(String(iso).replace(/([+-]\d\d)(\d\d)$/,'$1:$2'))-Date.now())/1000:NaN;
-function band(){const b=$('#tband');b.hidden=$('#ends').hidden&&$('#svc').hidden;if(b.hidden)return;b.classList.toggle('more',b.classList.contains('open')||[...b.children].some(x=>!x.hidden&&(x.scrollWidth>x.clientWidth+1||x.querySelector('.en'))))}
+function band(){const b=$('#tband');b.hidden=$('#ends').hidden&&$('#svc').hidden&&$('#warm').hidden;if(b.hidden)return;b.classList.toggle('more',b.classList.contains('open')||[...b.children].some(x=>!x.hidden&&(x.scrollWidth>x.clientWidth+1||x.querySelector('.en'))))}
 function endsTick(){const e=$('#ends'),n=leftOf(ENDS);if(!(n<=300)||ended){e.hidden=true;band();return}e.hidden=false;band();
  e.textContent=n>0?'This negotiation closes in '+mmss(n)+'. Send your last offer before then.':'This negotiation is closing now.'}
 setInterval(endsTick,1000);
@@ -88,6 +88,11 @@ function endState(r){const s=STATE[r.state];if(!s)return false;STOP=true;
 // a passing state: one line over the composer, the chat stays
 // FH50: the tunnel or the server gone. Said in the supplier's language with the time of the last good update, and the
 // chat greyed so an old reply never looks current
+// FH51: the models warm for ~35 s after the public link opens (only the public guard answers; elsewhere a 404)
+async function warmTick(){let w;try{w=await (await fetch('/api/public/warm',{cache:'no-store'})).json()}catch(e){w=null}
+ const x=$('#warm');if(!w||!w.warming){x.hidden=true;band();return}x.hidden=false;
+ x.replaceChildren(el('span',{},tr(LANG,'warming',{s:w.ready_in_s})),LANG==='hi'||LANG==='mr'?el('span',{class:'en'},tr('en','warming',{s:w.ready_in_s})):null);band();setTimeout(warmTick,5000)}
+setTimeout(warmTick,300);  // after the first thread load has set the language
 let LASTOK=0;const HMS=(t)=>t?new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'}):'';
 function connNote(key){const m=$('#msg');m.classList.add('err');$('#chat').classList.add('stale');$('#svc').hidden=true;band();  // what was known of the agent's services is not known now either
  const v={t:HMS(LASTOK)};
@@ -114,7 +119,7 @@ const L={
   mic_ask:'Allow the microphone when your phone asks.',mic_no:'The microphone is not available. Use ＋ → Audio to send a recording, or type the price.',
   rec:'Recording {t} · tap ■ to send · ✕ to cancel',rec_max:'Voice notes stop at 2 minutes. Sending it now.',cancelled:'Voice note cancelled. Nothing was sent.',
   reading_down:'Photos, PDFs and voice notes can’t be read right now. Please type the price; you can send the file again later.',slow:'Replies are slower than usual right now. Your messages have arrived.',
-  down:'Molbhav isn’t answering right now. Nothing you sent is lost; this page keeps trying.',offline:'No connection. Check your signal; this page keeps trying.',asof:'Last update {t}.'},
+  down:'Molbhav isn’t answering right now. Nothing you sent is lost; this page keeps trying.',offline:'No connection. Check your signal; this page keeps trying.',asof:'Last update {t}.',warming:'Warming up: ready in about {s} s. You can type now; the first reply may take a little longer.'},
  hinglish:{photo:'photo',pdf:'PDF',voice:'voice note',sending:'{k} bhej rahe hain… {p}%',preparing:'Photo taiyaar kar rahe hain…',retry:'Phir bhejiye',
   failed:'{k} nahi gaya: connection nahi hai. Phir bhejiye dabaiye.',type:'Yeh file nahi bhej sakte. Photo, PDF ya audio file bhejiye.',
   size:'File bahut badi hai ({mb} MB). 12 MB tak bhej sakte hain.',too_long:'Voice note {dur} ka hai. 2 minute se chhota bhejiye, ya rate type kar dijiye.',
@@ -122,7 +127,7 @@ const L={
   mic_ask:'Phone poochhe to microphone allow kijiye.',mic_no:'Microphone nahi mil raha. ＋ → Audio se recording bhejiye, ya rate type kijiye.',
   rec:'Recording {t} · ■ dabake bhejiye · ✕ se cancel',rec_max:'Voice note 2 minute par ruk jata hai. Ab bhej rahe hain.',cancelled:'Voice note cancel. Kuch nahi gaya.',
   reading_down:'Abhi photo, PDF aur voice note padh nahi pa rahe. Rate type kar dijiye; file baad mein phir bhej sakte hain.',slow:'Abhi jawab aane mein thoda zyada time lag raha hai. Aapke messages mil gaye hain.',
-  down:'Molbhav abhi jawab nahi de raha. Aapka bheja kuch nahi khoya; yeh page koshish karta rahega.',offline:'Connection nahi hai. Signal check kijiye; yeh page koshish karta rahega.',asof:'Aakhri update {t}.'},
+  down:'Molbhav abhi jawab nahi de raha. Aapka bheja kuch nahi khoya; yeh page koshish karta rahega.',offline:'Connection nahi hai. Signal check kijiye; yeh page koshish karta rahega.',asof:'Aakhri update {t}.',warming:'Shuru ho raha hai: lagbhag {s} second mein taiyaar. Abhi likh sakte hain; pehla jawab thoda der se aa sakta hai.'},
  hi:{photo:'फ़ोटो',pdf:'PDF',voice:'वॉइस नोट',sending:'{k} भेज रहे हैं… {p}%',preparing:'फ़ोटो तैयार कर रहे हैं…',retry:'फिर से भेजें',
   failed:'{k} नहीं गया: कनेक्शन नहीं है। फिर से भेजें दबाएँ।',type:'यह फ़ाइल नहीं भेज सकते। फ़ोटो, PDF या ऑडियो फ़ाइल भेजें।',
   size:'फ़ाइल बहुत बड़ी है ({mb} MB)। 12 MB तक भेज सकते हैं।',too_long:'वॉइस नोट {dur} का है। 2 मिनट से छोटा भेजें, या रेट टाइप करें।',
@@ -130,7 +135,7 @@ const L={
   mic_ask:'फ़ोन पूछे तो माइक्रोफ़ोन की अनुमति दें।',mic_no:'माइक्रोफ़ोन उपलब्ध नहीं है। ＋ → Audio से रिकॉर्डिंग भेजें, या रेट टाइप करें।',
   rec:'रिकॉर्डिंग {t} · भेजने के लिए ■ · रद्द करने के लिए ✕',rec_max:'वॉइस नोट 2 मिनट पर रुकता है। अब भेज रहे हैं।',cancelled:'वॉइस नोट रद्द। कुछ नहीं भेजा गया।',
   reading_down:'अभी फ़ोटो, PDF और वॉइस नोट पढ़े नहीं जा पा रहे। कृपया रेट टाइप करें; फ़ाइल बाद में फिर भेज सकते हैं।',slow:'अभी जवाब आने में सामान्य से ज़्यादा समय लग रहा है। आपके संदेश मिल गए हैं।',
-  down:'मोलभाव अभी जवाब नहीं दे रहा। आपका भेजा कुछ नहीं खोया; यह पेज कोशिश करता रहेगा।',offline:'कनेक्शन नहीं है। सिग्नल देखें; यह पेज कोशिश करता रहेगा।',asof:'आख़िरी अपडेट {t}।'},
+  down:'मोलभाव अभी जवाब नहीं दे रहा। आपका भेजा कुछ नहीं खोया; यह पेज कोशिश करता रहेगा।',offline:'कनेक्शन नहीं है। सिग्नल देखें; यह पेज कोशिश करता रहेगा।',asof:'आख़िरी अपडेट {t}।',warming:'शुरू हो रहा है: लगभग {s} सेकंड में तैयार। अभी लिख सकते हैं; पहला जवाब थोड़ी देर से आ सकता है।'},
  mr:{photo:'फोटो',pdf:'PDF',voice:'व्हॉइस नोट',sending:'{k} पाठवत आहोत… {p}%',preparing:'फोटो तयार करत आहोत…',retry:'पुन्हा पाठवा',
   failed:'{k} गेला नाही: कनेक्शन नाही. पुन्हा पाठवा दाबा.',type:'ही फाइल पाठवता येत नाही. फोटो, PDF किंवा ऑडिओ फाइल पाठवा.',
   size:'फाइल खूप मोठी आहे ({mb} MB). 12 MB पर्यंत पाठवता येते.',too_long:'व्हॉइस नोट {dur} ची आहे. 2 मिनिटांपेक्षा लहान पाठवा, किंवा दर टाइप करा.',
@@ -138,7 +143,7 @@ const L={
   mic_ask:'फोनने विचारल्यावर मायक्रोफोनला परवानगी द्या.',mic_no:'मायक्रोफोन उपलब्ध नाही. ＋ → Audio ने रेकॉर्डिंग पाठवा, किंवा दर टाइप करा.',
   rec:'रेकॉर्डिंग {t} · पाठवायला ■ · रद्द करायला ✕',rec_max:'व्हॉइस नोट 2 मिनिटांवर थांबते. आता पाठवत आहोत.',cancelled:'व्हॉइस नोट रद्द. काहीही पाठवले नाही.',
   reading_down:'सध्या फोटो, PDF आणि व्हॉइस नोट वाचता येत नाहीत. कृपया दर टाइप करा; फाइल नंतर पुन्हा पाठवू शकता.',slow:'सध्या उत्तर यायला नेहमीपेक्षा जास्त वेळ लागत आहे. तुमचे संदेश मिळाले आहेत.',
-  down:'मोलभाव सध्या उत्तर देत नाही. तुम्ही पाठवलेले काहीही हरवलेले नाही; हे पेज प्रयत्न करत राहील.',offline:'कनेक्शन नाही. सिग्नल तपासा; हे पेज प्रयत्न करत राहील.',asof:'शेवटचा अपडेट {t}.'}};
+  down:'मोलभाव सध्या उत्तर देत नाही. तुम्ही पाठवलेले काहीही हरवलेले नाही; हे पेज प्रयत्न करत राहील.',offline:'कनेक्शन नाही. सिग्नल तपासा; हे पेज प्रयत्न करत राहील.',asof:'शेवटचा अपडेट {t}.',warming:'सुरू होत आहे: सुमारे {s} सेकंदांत तयार. आता लिहू शकता; पहिले उत्तर थोडे उशिरा येऊ शकते.'}};
 const fill=(t,v)=>String(t).replace(/\{(\w+)\}/g,(_,k)=>v[k]??'');
 const tr=(lang,key,v={})=>{const d=L[lang]||L.en;const k=v.k?(d[v.k]||v.k):'';return fill(d[key]||L.en[key]||key,{...v,k})};
 // one status line: the sentence in the supplier's language (+ English for Devanagari), an optional bar and an optional button

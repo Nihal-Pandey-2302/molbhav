@@ -402,10 +402,17 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
             self.wfile.write(data)
 
         def do_GET(self):
+            if urlparse(self.path).path == "/api/public/warm":  # FH51: no run data, only whether the models still warm
+                data = json.dumps(warm_state()).encode()
+                self.send_response(200)
+                self.send_header("content-type", "application/json")
+                self.send_header("cache-control", "no-store")
+                self.send_header("content-length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
             got = self._check(False)
-            if got:
-                if not got[0].startswith("/api/"):
-                    _prewarm()  # the first page load (idempotent after that)
+            if got:  # pre-warm starts with the guard (DECISIONS 22:45); a page load no longer triggers it
                 self._forward("GET", got[0], None)
 
         def do_POST(self):
@@ -422,18 +429,37 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
     return G
 
 
+WARM_S = 35  # sie FS50 rerun: the pre-warm took 33-34 s wall (bench/results/prewarm-2026-12-14-rerun/SUMMARY.md)
+_WARM: dict = {"t0": None, "thread": None}
+
+
 def _prewarm():
-    """sie FS50: warm the SIE models before the first judge's turn, only when MOLBHAV_PREWARM=1 (off by default; final_day
-    turns it on once sie's measurement shows it helps). Called at start and from every page load; sie's
-    start_background runs once per process. Never fails the guard."""
+    """sie FS50: warm the SIE models before the first judge's turn, only when MOLBHAV_PREWARM=1 (final_day sets it,
+    DECISIONS 22:45). Called once, when the guard starts; sie's start_background runs once per process. Never fails
+    the guard."""
     if os.environ.get("MOLBHAV_PREWARM", "").lower() not in ("1", "true", "yes", "on"):
         return None
     try:
         from molbhav.sie import prewarm
 
-        return prewarm.start_background()
+        t = prewarm.start_background()
     except Exception:  # noqa: BLE001 - a warm-up that can't start is not worth a judge's error page
         return None
+    if t is not None:
+        _WARM.update(t0=time.time(), thread=t)
+    return t
+
+
+def warm_state(now: float | None = None) -> dict:
+    """What a judge's page shows while the pre-warm runs: {warming, ready_in_s}. Warming only while sie's thread is
+    alive and for at most 2 x WARM_S (a stuck warm-up never keeps the band up); the estimate never goes below 5 s."""
+    t, t0 = _WARM["thread"], _WARM["t0"]
+    if t is None or t0 is None or not t.is_alive():
+        return {"warming": False, "ready_in_s": 0}
+    gone = (now or time.time()) - t0
+    if gone > 2 * WARM_S:
+        return {"warming": False, "ready_in_s": 0}
+    return {"warming": True, "ready_in_s": int(max(5, round(WARM_S - gone)))}
 
 
 def serve(run: str | None, upstream_port: int, port: int, rate: int = 40, posts: int = 12, follow: bool = False,

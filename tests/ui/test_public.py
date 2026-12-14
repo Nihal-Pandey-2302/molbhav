@@ -352,6 +352,46 @@ def test_sie_prewarm_is_off_unless_asked(monkeypatch):
     monkeypatch.setenv("MOLBHAV_PREWARM", "1")
     assert public._prewarm() == "thread" and calls == [1]
     src = (Path(public.__file__)).read_text()
-    assert "_prewarm()  # the first page load" in src and "if _prewarm() is not None:" in src
+    assert "_prewarm()  # the first page load" not in src and "if _prewarm() is not None:" in src  # DECISIONS 22:45
     fd = (Path(public.__file__).parents[3] / "demo/final_day.py").read_text()
-    assert "MOLBHAV_PREWARM" not in fd  # on for the day only after sie's measurement says it helps
+    assert '"MOLBHAV_PREWARM": "1"' in fd  # DECISIONS 22:45: on for the final day
+
+
+def test_prewarm_starts_with_the_guard_and_the_pages_say_warming(monkeypatch, tmp_path):
+    """DECISIONS 22:45: pre-warm on for the final day, started with the guard (not by a page load); while it runs, the
+    guard answers /api/public/warm with an estimate and the judge and supplier pages show a warming band."""
+    import threading
+    import time as _t
+
+    from molbhav.sie import prewarm
+    from molbhav.ui import public
+
+    gate = threading.Event()
+    th = threading.Thread(target=gate.wait, daemon=True)
+    monkeypatch.setenv("MOLBHAV_PREWARM", "1")
+    monkeypatch.setattr(prewarm, "start_background", lambda **k: (th.start(), th)[1])
+    monkeypatch.setattr(public, "_WARM", {"t0": None, "thread": None})
+    assert public._prewarm() is th
+    now = public._WARM["t0"]
+    assert public.warm_state(now + 3) == {"warming": True, "ready_in_s": 32}
+    assert public.warm_state(now + 34) == {"warming": True, "ready_in_s": 5}  # never below 5 s while it runs
+    assert public.warm_state(now + 71)["warming"] is False  # a stuck warm-up never holds the band up
+    gate.set()
+    th.join(2)
+    assert public.warm_state(now + 3)["warming"] is False  # done: the band goes
+    src = (ROOT / "src/molbhav/ui/public.py").read_text()
+    assert "_prewarm()  # the first page load" not in src and '"/api/public/warm"' in src
+    judge = (ROOT / "src/molbhav/ui/static/judge.html").read_text()
+    sup = (ROOT / "src/molbhav/ui/static/supplier.html").read_text()
+    assert "fetch('/api/public/warm'" in judge and "fetch('/api/public/warm'" in sup and sup.count("warming:'") == 4
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("final_day", ROOT / "demo/final_day.py")
+    fd = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fd)
+    assert fd.LAUNCH_ENV["MOLBHAV_PREWARM"] == "1"
+    fdsrc = (ROOT / "demo/final_day.py").read_text()
+    assert '"--every", "240"' in fdsrc and "start_new_session=True" in fdsrc and '(live / "warm.pid").write_text' in fdsrc
+    assert fd.stop_warm(tmp_path) is False  # no PID file: nothing is signalled
+    (tmp_path / "warm.pid").write_text(str(__import__("os").getpid()))
+    assert fd.stop_warm(tmp_path) is False  # a PID that is not the warm loop is never signalled
+    _t.sleep(0)

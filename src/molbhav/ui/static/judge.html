@@ -24,13 +24,21 @@ html,body{min-height:100%}body{display:flex;justify-content:center;background:va
 .foot .btn{width:100%;justify-content:center;min-height:52px;font-size:var(--t-m);text-decoration:none}
 .waitdot{display:inline-block;flex:none;margin-top:.5em;width:8px;height:8px;border-radius:50%;background:var(--saffron);margin-right:6px;animation:pulse 1.2s infinite}
 @media (prefers-reduced-motion:reduce){.waitdot{animation:none}}
+.warmband{background:var(--saffron-bg);color:var(--saffron);font-weight:600;font-size:var(--t-s,14px);padding:8px 16px;border-bottom:1px solid #EFCB86}.warmband[hidden]{display:none}
 </style></head><body>
 <main class="phone">
  <header class="top"><div class="brand">Molbhav <span>मोल-भाव</span></div><div class="small muted" id="lede">You play a supplier. The buyer's agent will bargain with you.</div></header>
+ <div class="warmband" id="warm" role="status" hidden></div>
  <section class="body" id="body" aria-live="polite"><div class="skel" style="height:64px"></div><div class="skel" style="height:64px"></div></section>
  <footer class="foot" id="foot"></footer>
 </main>
 <script>
+// FH51 (DECISIONS 22:45): the first ~35 s after the public link opens, the models are still warming; say so, with the
+// estimate the guard gives, until it is done. Only the public guard answers this; on the console itself it is a 404.
+async function warmTick(){let w;try{w=await (await fetch('/api/public/warm',{cache:'no-store'})).json()}catch(e){w=null}
+ const b=document.getElementById('warm');if(!w||!w.warming){b.hidden=true;return}
+ b.hidden=false;b.textContent='Warming up the models: ready in about '+w.ready_in_s+' s. You can pick your supplier now; your first message may take a little longer.';setTimeout(warmTick,5000)}
+warmTick();
 const $=(s)=>document.querySelector(s);
 const put=(sel,...k)=>$(sel).replaceChildren(...k.filter(x=>x!=null&&x!==false));
 function el(t,a={},...k){const e=document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(n.startsWith('on'))e[n]=v;else if(v!=null&&v!==false)e.setAttribute(n,v===true?'':v)}for(const c of k.flat())if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(String(c)));return e}

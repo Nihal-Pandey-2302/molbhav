@@ -40,7 +40,8 @@ LAUNCH_SETTINGS = {"cascade": True, "combined_read": False, "guard_skip": False,
 # tests/ui/test_console.py checks the two agree. The live worker sets SIE mode live itself and the session's cascade
 # setting decides the cascade; both are set here as well so the printed config reads exactly like the sheet.
 LAUNCH_ENV = {"MOLBHAV_SIE_MODE": "live", "MOLBHAV_CASCADE": "on", "SIE_SERVERLESS_SUBSTITUTES": "ocr,rerank",
-              "MOLBHAV_HEDGE_S": "6", "MOLBHAV_SERVERLESS_DEADLINE_S": "3", "SIE_STOP_USD": "15"}  # user, DECISIONS 21:05: post-freeze runs stop at $11, so the judges' days have about $4
+              "MOLBHAV_HEDGE_S": "6", "MOLBHAV_SERVERLESS_DEADLINE_S": "3", "SIE_STOP_USD": "15",
+              "MOLBHAV_PREWARM": "1"}  # user, DECISIONS 21:05: post-freeze runs stop at $11, so the judges' days have about $4
 JUDGES_RUN_S = 2700  # 45 min
 DAY_SHEET = REPO / "bench/results/sie-sheet-2026-12-14/SIE-DAY-SHEET.md"
 TUNNEL_NAME = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com")
@@ -83,6 +84,24 @@ def tunnel_name(log: Path) -> str | None:
 def public_link(name: str, token: str) -> str:
     """What the console's QR is built from: the tunnel's name and the guard's code (judge_link adds /judge and run)."""
     return f"{name}/?t={token}"
+
+
+def stop_warm(live: Path) -> bool:
+    """Stop the warm loop by the PID final_day wrote (warm.pid): its process group, only while that PID is still the
+    `sie warm` loop (a stale file stops nothing). True when it signalled."""
+    try:
+        pid = int((live / "warm.pid").read_text().strip())
+        cmd = Path(f"/proc/{pid}/cmdline").read_bytes()
+    except (OSError, ValueError):
+        return False
+    if b"warm" not in cmd:
+        return False
+    try:
+        os.killpg(pid, signal.SIGTERM)
+    except (ProcessLookupError, PermissionError):
+        return False
+    (live / "warm.pid").unlink(missing_ok=True)
+    return True
 
 
 def say(tag: str, text: str) -> None:
@@ -198,9 +217,14 @@ def main(argv: list[str] | None = None) -> int:
             problems.append("SIE preflight said NO-GO (lines above)")
         stop_file.unlink(missing_ok=True)
         warm_log = open(live / "warm.log", "a")  # noqa: SIM115  # held while the warm loop runs
-        procs.append(subprocess.Popen(["nice", "-n", "10", *PY, "sie", "warm", "--final", "--stop-file", str(stop_file)],
-                                      cwd=REPO, env=env, stdout=warm_log, stderr=subprocess.STDOUT))
-        say("sie", f"warm loop started (log {live / 'warm.log'})")
+        # DECISIONS 22:45: the warm loop runs the whole final (every 240 s); its own process group, its PID in
+        # warm.pid, stopped by that PID (the stop file first, then the group), never by a pattern
+        warm = subprocess.Popen(["nice", "-n", "10", *PY, "sie", "warm", "--final", "--every", "240",
+                                 "--stop-file", str(stop_file)], cwd=REPO, env=env, stdout=warm_log,
+                                stderr=subprocess.STDOUT, start_new_session=True)
+        procs.append(warm)
+        (live / "warm.pid").write_text(str(warm.pid))
+        say("sie", f"warm loop started, every 240 s (PID {warm.pid}, log {live / 'warm.log'})")
 
     if problems and not a.force and not a.dry:
         for p in problems:
@@ -208,6 +232,7 @@ def main(argv: list[str] | None = None) -> int:
         say("fallback", "play the recorded replay instead: open docs/site/index.html, or demo/demo-final.mp4")
         say("fallback", "or fix the line above and run this again; --force starts the console anyway")
         stop_file.touch()
+        stop_warm(live)
         for p in procs:
             p.wait(timeout=30)
         return 1
@@ -228,9 +253,10 @@ def main(argv: list[str] | None = None) -> int:
     else:
         say("NO-GO", f"the console did not answer on {base} (log {live / 'console.log'})")
         say("fallback", "play the recorded replay: docs/site/index.html, or demo/demo-final.mp4")
+        stop_file.touch()
+        stop_warm(live)
         for p in procs:
             p.terminate()
-        stop_file.touch()
         return 1
     say("GO", f"console      {base}/console")
     phone = f"http://{lan_ip()}:{a.port}" if a.lan else base
@@ -300,6 +326,7 @@ def main(argv: list[str] | None = None) -> int:
     def stop(*_):
         stop_file.touch()
         link_file.unlink(missing_ok=True)  # the QR goes with the guard
+        stop_warm(live)
         for p in reversed(procs):
             p.terminate()
         for p in procs:

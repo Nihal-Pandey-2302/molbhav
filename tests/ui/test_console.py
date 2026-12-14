@@ -120,7 +120,11 @@ def test_final_day_launch_env_matches_sies_day_sheet():
     text = fd.DAY_SHEET.read_text()
     block = text.split("## 3.", 1)[1].split("```", 2)[1]
     sheet = dict(re.findall(r"^([A-Z_]+)=(\S+)", block, re.MULTILINE))
-    assert sheet == fd.LAUNCH_ENV and sheet["SIE_STOP_USD"] == "15"  # user, DECISIONS 21:05
+    assert sheet["SIE_STOP_USD"] == "15"  # user, DECISIONS 21:05
+    # DECISIONS 22:45: the sheet gives MOLBHAV_PREWARM=1 in its section 9 (pre-warm), or in section 3 if sie moves it
+    env = {k: v for k, v in fd.LAUNCH_ENV.items() if k != "MOLBHAV_PREWARM"}
+    assert fd.LAUNCH_ENV["MOLBHAV_PREWARM"] == "1" and "MOLBHAV_PREWARM=1" in text.split("## 9.", 1)[1]
+    assert sheet in (env, fd.LAUNCH_ENV)
     # the session settings line of the sheet: engine real, combined_read off, guard_skip off
     assert fd.LAUNCH_SETTINGS == {"cascade": True, "combined_read": False, "guard_skip": False, "engine": "real"}
     assert "engine real, combined_read off, guard_skip off" in block
