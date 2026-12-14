@@ -162,6 +162,19 @@ def run(rules_only: bool = False, out: Path = OUT, data: Path | None = None) -> 
     return out / "SUMMARY.md"
 
 
+def run_variants(
+    data: Path = HELDBACK,
+    out: Path | None = None,
+    source_text: bool = False,
+    local_model: bool = True,
+) -> Path:
+    """`_run_variants` with MOLBHAV_SIE_MODE=live scoped to the call (restored after; no process-wide change)."""
+    from molbhav.eval import envscope
+
+    with envscope.scoped({} if source_text else {"MOLBHAV_SIE_MODE": "live"}):
+        return _run_variants(data, out, source_text, local_model)
+
+
 def run_source_text(out: Path | None = None, data: Path | None = None) -> Path:
     """The screen on each fixture's own source sentence (`injection_text` / `benign_text`), with no
     reading step: what the screen itself can do, apart from OCR and speech errors. Short single SIE
@@ -205,7 +218,7 @@ def run_source_text(out: Path | None = None, data: Path | None = None) -> Path:
     return out / "SUMMARY.md"
 
 
-def run_variants(
+def _run_variants(
     data: Path = HELDBACK,
     out: Path | None = None,
     source_text: bool = False,
@@ -226,8 +239,7 @@ def run_variants(
     if source_text:
         texts = {it["msg_id"]: {"text": it.get("sentence") or "", "read_ok": True} for it in items}
     else:
-        os.environ["MOLBHAV_SIE_MODE"] = "live"
-        texts = read_all(items, data=data)
+        texts = read_all(items, data=data)  # MOLBHAV_SIE_MODE=live is scoped by `run_variants`
     results: dict[str, dict] = {}
     prev = os.environ.pop("MOLBHAV_SCREEN_MODEL", None)
     try:
