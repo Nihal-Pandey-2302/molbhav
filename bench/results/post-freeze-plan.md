@@ -25,6 +25,7 @@ Arms cut from 10 runs to 6 (coord, DECISIONS 2026-12-14 22:20; pre-registered in
 | 5 | arm `full` x1 (28) | 23:50 | local SIE | 1.05 h | 1.7M | $0 | $0.05 | 2 |
 | 6 | arm `baseline` x1 (28) | 00:55 | local SIE | 0.8 h | 1.5M | $0 | $0 | 2 |
 | 7 | `infra-scan`, `holdout2-final` (incl. reader cell accuracy per arm), `cost-per-neg`, langq + 20 hand reads, band precision (sie's `score_asks` on the judged asks), answer card, `f3-gate` re-run | 01:45 | none | 1.0 h | small | $0 | $0 | 3-6 |
+| 7b | sie's FS51 probes, 77 live matcher probes: `uv run python -m molbhav.match.fs51_probes` (books the SIE lock itself; `--check` validated offline, 77 ok). Before the matcher fixes: precision 55/59, recall 55/56, asks 17/21 (`bench/results/fs51-2026-12-14/SUMMARY.md`); this run is the real test of the fixes | 01:45 (after the arms, before world slot 10) | local SIE, about 10 min (estimate; the earlier run did not record wall time) | 10 min | 0 | $0 | about $0.05 | none |
 | 8 | world slot 10: quiet absolute latency run (n=5 x2); nothing else may run | 02:45 | local SIE, exclusive | 0.7 h | 0 | $0 | about $0.2 | 7 done |
 | 9 | FE21: live red team, 16 fixtures (`rt-final-*`, `rtcompare`), then dev stress-01..12 (`stress-final-full`); `bench/final-slot.sh <sha>` | 03:30 | local SIE + Serverless | 0.7 h | 2.0M | $0 | $0.6 | 7; read-cache misses 0 on dev inputs |
 | 10 | Cascade rerun: DROPPED (DECISIONS 21:55). The holdout2 arms report reader cell accuracy per arm on the final logic; the deck labels `cascade-eval-final` as before d374001 | | | | | | | |
@@ -44,7 +45,7 @@ Source: `spend_breakdown()` in `molbhav.eval.f3_gate`, from `bench/spend.jsonl` 
 |---|---|---|---|---|---|
 | Anthropic API (stream llm, priced rows: Sonnet and Haiku) | $3.02 (Sonnet $2.83, Haiku $0.19) | $10.18 (Sonnet $9.86, Haiku $0.32) | about $0 | about $10.2 | $180 |
 | claude -p tokens (model claude-cli, $0 in the ledger) | 91.4M | 92.9M | about 10.5M | about 103M | no dollar cap |
-| SIE Serverless (stream sie) | $5.04 | $6.39 | about $1.3 (fills 0.15, arms 0.23, world 0.2, FE21 0.6, FA41 0.05, ship 0.06) | about $7.7 | $11 for these runs, $15 overall |
+| SIE Serverless (stream sie) | $5.04 | $6.39 | about $1.35 (fills 0.15, arms 0.23, FS51 probes 0.05, world 0.2, FE21 0.6, FA41 0.05, ship 0.06) | about $7.7 | $11 for these runs, $15 overall |
 
 The coordinator's $3.02 is the bench ledger alone; the cap check also counts the live-session ledgers (rehearsals, load runs, world and ship scratch sessions), so the figure the cap sees is $10.18. Neither includes Serverless.
 
@@ -57,3 +58,5 @@ The coordinator's $3.02 is the bench ledger alone; the cap check also counts the
 5. **Not in this plan:** README line edits (ship, after 7 and 9), the answer card text (ship), any new SIE or LLM work agent or sie add after freeze 2.
 
 6. **Engine for the deck's hold-out slots.** `deck.json` reads its hold-out row for `FINAL_ENGINE` (`molbhav.eval.deck_numbers.FINAL_ENGINE`, env `MOLBHAV_FINAL_ENGINE`, default `live`). The engine is chosen at F4 from the holdout2 matched arms plus world's slot 10; set the variable and re-run `eval deck-numbers` then.
+
+7. **Matcher figures are pre-change.** sie's new matcher rules (category-only and brand-only names now ask; a size-only match needs a word in common) postdate the wide dev match and band figures. The deck's `match_acc` reads `wide-match-2026-12-13-after3`, which is before those rules; the FS51 live probes (step 7b) are the post-change matcher result. The holdout2 verdict's reader cell accuracy is on the final matcher.
