@@ -1311,3 +1311,4 @@ def test_no_offer_row_is_both_ranked_and_not_placed():
     assert "blk?'Its order was stopped by a price check (below), so nothing was sent to them.'" in page
     assert "n.code==='po_unverifiable'&&TK.has(n.supplier_id)" in page  # told once, on the took card
     assert "function stackNotes(xs){if(!matchMedia('(max-width: 600px)').matches" in page
+    assert "'No complete offer yet: '+owe+(owe===1?' supplier owes':' suppliers owe')+' an answer.'" in page

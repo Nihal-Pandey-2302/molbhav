@@ -185,7 +185,7 @@ mark.ev{background:var(--indigo-bg,#e8e9fb);color:inherit;border-bottom:2px soli
    <div class="runpick" style="position:relative"><button class="btn secondary" id="playbtn" style="display:none" aria-haspopup="true">🎭 Play a supplier</button><select class="input" id="runpick" aria-label="Open a run" style="width:auto;min-height:40px"></select><button class="btn secondary" id="chgbtn" style="display:none" aria-haspopup="dialog">Change</button><button class="btn secondary" id="limitsbtn" style="display:none">Limits</button><button class="btn danger" id="stopbtn" disabled>Stop</button></div></div>
   <div id="needs"></div>
   <div id="probs"></div>
-  <section aria-label="Offers"><div class="eyebrow" style="margin-bottom:var(--s2)">Offers, ranked by landed cost per unit (GST, freight and terms included, computed in code)</div><div class="strip" id="strip"></div></section>
+  <section aria-label="Offers"><div class="eyebrow" style="margin-bottom:var(--s2)">Offers, ranked by landed cost per unit (GST, freight and terms included, computed in code)</div><div class="small muted" id="stripnote" style="margin:0 0 var(--s2)" hidden></div><div class="strip" id="strip"></div></section>
   <section aria-label="Conversation"><div class="threadhead" style="margin-bottom:var(--s2)"><h3 id="threadtitle">Conversation</h3><span class="small muted">Click a supplier card above to switch.</span></div>
    <div class="threadbox"><div class="chat" id="chat"></div></div>
    <div id="ownerbar" style="display:none;margin-top:var(--s2)"><div id="walkbar" style="display:none;gap:var(--s3);align-items:center;flex-wrap:wrap"></div><form id="ownerform" style="display:flex;gap:var(--s2)"><input class="input" id="ownertext" placeholder="Write to this supplier in your own words (checked like any message)"><button class="btn primary">Send</button><button type="button" class="btn secondary" id="dropthread" title="Tell them politely you are not going ahead; nothing is sent after">Drop…</button><button type="button" class="btn danger" id="stopthread">Stop this supplier</button></form>
@@ -525,6 +525,7 @@ function render(v,openQs){if(SESSION&&['done','stopped','error'].includes(SESSIO
    return el('section',{class:'igroup','aria-label':it.name},el('div',{class:'ihead'},el('b',{},'Item '+it.n+' · '+it.name),el('span',{class:'small muted'},(it.qty??'')+' '+(it.unit||'')+(it.target!=null?' · target '+rup(it.target)+' per '+(it.unit||'unit'):''))),
     el('div',{class:'strip'},...(cs.length?cs:[el('div',{class:'empty card',style:'grid-column:1/-1'},el('p',{},it.error?'Not started yet.':'Waiting for the first replies.'))])))}))}
  else{$('#strip').classList.remove('groups');const cards=strip(v.table,v.threads);$('#strip').replaceChildren(...(cards.length?cards:[none]))}
+ stripNote(v)
  // conversation
  if(!SEL||!v.threads.some(t=>t.supplier_id===SEL)||(v.basket&&!v.threads.some(t=>t.thread_id===SELT))){const last=[...v.threads].sort((a,b)=>(b.messages.at(-1)?.ts||'').localeCompare(a.messages.at(-1)?.ts||''))[0];SEL=last?.supplier_id;SELT=last?.thread_id}
  const th=v.basket?v.threads.find(t=>t.thread_id===SELT):v.threads.find(t=>t.supplier_id===SEL);$('#threadtitle').textContent=th?'Conversation with '+SUPN(SEL)+(v.basket&&th.item?' about '+ITEM(th.item):''):'Conversation';if(th)$('#ownertext').placeholder='Write to '+SUPN(SEL)+' in your own words (checked like any message)';if(th){const[tone,w]=tstate(th.status,th.supplier_id,th.item);$('#threadtitle').append(' ',el('span',{class:'badge '+tone,style:'vertical-align:middle'},w))}
@@ -820,6 +821,10 @@ function changesBox(v){const u=(SESSION&&SESSION.request&&SESSION.request.unit)|
 function cancelledBanner(c){return el('div',{class:'banner blocked',role:'status'},'■ ',el('div',{},el('b',{},'You cancelled this request at '+HM(c.at)+'. '),'Every open supplier got one polite closing message, any order waiting for you was withdrawn, and nothing more is sent.'))}
 // coord, 390 px review: on a phone the offers start by the second screen. The newest notice and any that needs the
 // owner stay open; the rest fold under one "N earlier notices" line. A desktop shows them all.
+// the header promises a ranking: when no offer has a complete landed figure, say why, with the count (coord)
+function stripNote(v){const n=$('#stripnote');const done=new Set((v.table||[]).filter(r=>r.landed&&r.landed.complete).map(r=>r.supplier_id));
+ const owe=v.basket||done.size?0:(v.threads||[]).filter(t=>!t.walked&&!/^(stopped|walked|declined)/.test(t.status||'')).length;
+ n.hidden=!owe;n.textContent=owe?'No complete offer yet: '+owe+(owe===1?' supplier owes':' suppliers owe')+' an answer.':''}
 function stackNotes(xs){if(!matchMedia('(max-width: 600px)').matches||xs.length<=2)return xs;
  const newest=xs.filter(x=>!x.dataset.act).reduce((a,b)=>(b.dataset.ts||'')>=(a.dataset.ts||'')?b:a,xs[0]);
  const keep=xs.filter(x=>x===newest||x.dataset.act),fold=xs.filter(x=>!keep.includes(x));if(!fold.length)return xs;
