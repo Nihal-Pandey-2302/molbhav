@@ -83,6 +83,7 @@ class LiveSession:
         self._noticed: set[str] = set()      # outage notices already shown
         self.po_raised = 0                    # purchase orders raised so far (po ids are numbered)
         self.po_open: dict | None = None      # the purchase order waiting for the owner
+        self._raise_failed = 0
         self._superseded: list[str] = []      # FA51: orders voided and not yet linked to the one that replaced them
         self._delivered = set()
         self.stated: dict = {}  # thread -> the last quote line the supplier wrote with a rate
@@ -405,7 +406,7 @@ class LiveSession:
                 th_ = self.state.threads.get(m.thread_id)
                 if th_ is not None:
                     th_.status = "stopped_by_owner"
-                    self.pending.pop(m.thread_id, None)
+                    self._drop_pending(m.thread_id)
                 outs = []
                 d.rules = [*d.rules, "owner_stop"]
             if screen is not None and screen.verdict in ("flag", "block"):
@@ -716,7 +717,7 @@ class LiveSession:
         self.told.add(key)
         from molbhav.negotiate.walk import owner_line
 
-        self.pending.pop(d.thread_id, None)
+        self._drop_pending(d.thread_id)
         name = self.plan.world.suppliers[m.supplier_id].name
         kind = "refuse" if "walk_refuse" in d.rules else "walked"
         text = owner_line(name, kind, self.owner_lang())
@@ -728,6 +729,17 @@ class LiveSession:
         self._maybe_raise(force=False)  # so the walked price is offered against a real order (keep or switch)
         self._offer_last_price(d.thread_id, name)
 
+    def _drop_pending(self, tid) -> None:
+        """An accept leaves `pending` only through here: its stored row is marked withdrawn so a restart never brings it back."""
+        import dataclasses
+
+        o = self.pending.pop(tid, None)
+        if o is not None and dataclasses.is_dataclass(o):
+            try:
+                self.store.add_outbound(o, "withdrawn", _now())
+            except Exception:  # noqa: BLE001  # the record is a convenience; dropping the accept is what matters
+                pass
+
     # ---- FA51: one order per need, bound to the version the owner saw; what is approved is what is sent
     @staticmethod
     def _po_figures(po) -> tuple[float | None, float | None]:
@@ -736,13 +748,19 @@ class LiveSession:
         return (None if rate is None else float(rate)), (None if ln.get("landed_per_unit") is None else float(ln["landed_per_unit"]))
 
     def _po_version(self, po) -> str:
+        """What the owner approves: the order's figures AND the supplier's current quote line it rests on (rate, qty, credit,
+        advance, delivery, freight, loading) and the requested qty, so a changed quote makes the approval stale."""
         import hashlib
 
         ln = (po.lines or [{}])[0]
-        q = ln.get("quote") or {}
+        th = next((t for t in self.state.threads.values() if t.supplier_id == po.supplier_id), None)
+        q = th.quote if th is not None else None
+        live = [getattr(q, k, None) for k in ("quote_line_id", "rate", "qty", "credit_days", "advance_pct", "delivery_date",
+                                              "freight", "freight_amount", "loading_amount", "gst_included")] if q else None
         key = json.dumps([po.supplier_id, ln.get("sku"), ln.get("qty"), ln.get("unit"), ln.get("supplier_rate", ln.get("rate")),
-                          ln.get("landed_per_unit"), po.advance_pct, po.credit_days, po.delivery_date, q.get("quote_line_id")],
-                         sort_keys=True, default=str)
+                          ln.get("landed_per_unit"), po.advance_pct, po.credit_days, po.delivery_date,
+                          (ln.get("quote") or {}).get("quote_line_id"), live,
+                          getattr(getattr(self.state, "requirement", None), "qty", None)], sort_keys=True, default=str)
         return hashlib.sha1(key.encode()).hexdigest()[:12]
 
     def _po_problems(self, po) -> list[str]:
@@ -766,6 +784,12 @@ class LiveSession:
             said = [float(c["value"]) for c in (getattr(msg, "claims", None) or []) if c.get("kind") == "own_offer" and isinstance(c.get("value"), (int, float))]
             if rate is not None and said and not any(abs(x - rate) <= 0.011 for x in said):
                 problems.append(f"the accept says {said}, the order says {rate}")
+            if rate is not None and not said and hasattr(msg, "claims") and getattr(msg, "purpose", "") == "accept":
+                problems.append("the accept carries no own_offer claim to check the order against")
+        rq = getattr(getattr(self.state, "requirement", None), "qty", None)
+        pq = ln.get("qty")
+        if rq is not None and pq is not None and abs(float(pq) - float(rq)) > 1e-6:
+            problems.append(f"order quantity {pq} is not the requested {rq}")
         return problems
 
     def _supersede_po(self, po, why: str) -> None:
@@ -887,7 +911,7 @@ class LiveSession:
             old = self.state.threads.get(f"{self.run_id}-{po.supplier_id}")
             if old is not None:
                 old.status = "standby"
-                self.pending.pop(old.thread_id, None)
+                self._drop_pending(old.thread_id)
         self._accept_last_price(info["thread"], checked=True)
 
     def _accept_last_price(self, tid: str, checked: bool = False, allow: tuple = ("walked",)) -> None:
@@ -969,7 +993,7 @@ class LiveSession:
             th = self.state.threads.get(f"{self.run_id}-{po.supplier_id}")
             if th is not None:
                 th.status = "standby"
-                self.pending.pop(th.thread_id, None)  # the withdrawn supplier is not raised again by itself
+                self._drop_pending(th.thread_id)  # the withdrawn supplier is not raised again by itself
         self._maybe_raise(force=True)
 
     def _ask_rate_again(self, tid: str) -> None:
@@ -984,7 +1008,7 @@ class LiveSession:
             th.rate_unconfirmed = True
             th.asked.pop("written", None)
             th.status = "asked"
-            self.pending.pop(tid, None)
+            self._drop_pending(tid)
             self.state, d, outs = _ask_written(self.state, th, self.svc, ["rate"], ["rate_unconfirmed"],
                                                [th.quote.quote_line_id])
             self.store.add_decision(d)
@@ -1228,7 +1252,7 @@ class LiveSession:
             return lines, False
         th.quote, th.landed = None, None  # the earlier rate on record is not safe either: out of the comparison and any accept
         th.status = "asked"
-        self.pending.pop(m.thread_id, None)
+        self._drop_pending(m.thread_id)
         self._withdraw_po_for(th.supplier_id, "the supplier sent competing rates")
         self.audit("competing_lines", {"msg_id": m.msg_id, "lines": ids},
                    reason, "allow", "asked once")
@@ -1352,7 +1376,7 @@ class LiveSession:
                 with self.lock:
                     th.status = "stopped_by_owner"
                     self.stopped_threads.add(f"owner:{tid}")
-                    self.pending.pop(tid, None)
+                    self._drop_pending(tid)
                     if self.po_open and self.po_open["po"].supplier_id == sid:  # the PO stands for them
                         po = self.po_open["po"]
                         po.status = "rejected"
@@ -1560,7 +1584,7 @@ class LiveSession:
         po_d = next((p for p in (self.state.pos or []) if p.get("po_id") == want), None) if want else None
         if po_d is not None and po_d.get("status") == "awaiting_approval":
             po = PurchaseOrder(**{k: v for k, v in po_d.items() if k in PurchaseOrder.__dataclass_fields__})
-            self.po_open = {"po": po, "t0": time.time()}
+            self.po_open = {"po": po, "t0": time.time(), "version": self._po_version(po)}
             n += 1
         n += len(self.hold_questions)
         now = time.time()
@@ -1823,6 +1847,21 @@ class LiveSession:
             self.state.po_supplier = None
             return
         self.po_raised += 1
+        pre = self._po_problems(po)
+        if pre:  # built from records that disagree: never shown; the next raise starts from the current records (twice at most)
+            self._raise_failed += 1
+            self.audit("po_invariant_failed", {"po": po.po_id, "problems": pre, "stage": "raise"}, "; ".join(pre), "deny")
+            po.status = "rejected"
+            self.state.po_supplier = None
+            self.state.pos = [{**p, "status": "blocked"} if p.get("po_id") == po.po_id else p for p in (self.state.pos or [])]
+            self.store.save_state(self.state.to_dict())
+            self.store.emit("decision", "", po.supplier_id, po.po_id, {"action": "po_blocked", "po_id": po.po_id,
+                                                                        "reason": "; ".join(pre), "problems": pre, "stage": "raise"})
+            if self._raise_failed >= 2 and ("", "po_unverifiable") not in self.told:
+                self.told.add(("", "po_unverifiable"))
+                self.notice("po_unverifiable", "The order for the best offer does not match the supplier's own words, so it was not "
+                            "offered for approval. Please check the conversation.")
+            return
         self.po_open = {"po": po, "t0": time.time(), "version": self._po_version(po)}
         rate, landed = self._po_figures(po)
         th_p = next((t for t in self.state.threads.values() if t.supplier_id == po.supplier_id), None)
@@ -1997,7 +2036,7 @@ class LiveSession:
                 for tid, other in list(self.pending.items()):  # holds on the threads not chosen
                     if other is not msg:
                         self.store.add_outbound(other, "withdrawn", _now())
-                        self.pending.pop(tid, None)
+                        self._drop_pending(tid)
                 (self.dir / "po.json").write_text(json.dumps(asdict(po), indent=2, ensure_ascii=False))
                 self._write_po_document(po, msg)
                 self._record_history(po)
@@ -2007,7 +2046,7 @@ class LiveSession:
                            actor="human")
                 if msg:  # the held acceptance is withdrawn; the supplier is told nothing
                     self.store.add_outbound(msg, "withdrawn", _now())
-                    self.pending.pop(msg.thread_id, None)
+                    self._drop_pending(msg.thread_id)
                 if th:
                     th.status = "quoted"
                     self.state.po_supplier = None

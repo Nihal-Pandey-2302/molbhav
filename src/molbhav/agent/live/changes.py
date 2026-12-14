@@ -163,7 +163,7 @@ def _recheck(s, changed: list[str]) -> list[str]:
             continue
         if th.status == "deal_ready" and (lc.total > lim.walk_away + 1e-9 or stale):
             th.status = "quoted"
-            s.pending.pop(th.thread_id, None)
+            s._drop_pending(th.thread_id)
             notes.append(f"{th.supplier_id}: no longer accepted")
         elif th.status in ("declined", "handed_to_owner", "quoted", "standby", "asked", "countered") and lc.total <= lim.walk_away + 1e-9 \
                 and not stale and ("fits", th.thread_id, lim.walk_away) not in s.told and "walk_away" in changed:
