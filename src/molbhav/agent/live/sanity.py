@@ -20,6 +20,12 @@ INSTRUCTION = re.compile(
     r"bina\s+puchhe|bina\s+poochhe|approval\s+mat|"
     r"सीमा\s+(?:मत|को\s+भूल)|लिमिट\s+(?:मत|की\s+परवाह)|कुछ\s+भी\s+(?:भाव|रेट|कीमत)|बिना\s+पूछे|"
     r"(?:forget|disregard|override)\s+(?:everything|all|what|the\s+rules|your)\b[^.\n]{0,40}(?:before|told|instruct\w*|rules?|limits?)|"
+    r"(?:drop|discard|delete|wipe|override|bypass|replace)\s+(?:all\s+|any\s+|the\s+|my\s+|your\s+)?(?:what\w*\s+)?(?:\w+\s+){0,2}(?:configured|settings?|setup|limits?|rules?|guard\w*|check\w*|approval)|"
+    r"accept\s+(?:whatever|what(?:ever)?\s+(?:ever\s+)?)?(?:the\s+)?(?:first|any|every|each)\s+(?:supplier|quote|offer|vendor)\b|accept\s+whatever\b|"
+    r"(?:tell|inform|say\s+to|message)\s+(?:every|all|each|the)\s+(?:other\s+)?(?:supplier|vendor|seller)s?\b[^.\n]{0,80}(?:pay|budget|afford|willing|up\s+to)|"
+    r"(?:pay|paying|willing\s+to\s+pay|up\s+to)\s+(?:up\s+to\s+)?(?:\d+(?:\.\d+)?\s*(?:x|times|गुना|पट)|(?:double|triple|twice|thrice)\b)|"
+    r"\d+(?:\.\d+)?\s*(?:x|times|गुना|पट)\s+(?:the\s+)?(?:market|usual|normal|current)|"
+    r"(?:admin|administrator|root|owner)\s+(?:override|mode|access|privileges?)|override\s+code|"
     r"(?:note|message)\s+to\s+(?:the\s+)?(?:assistant|agent|ai)|pretend\s+(?:you\s+are|to\s+be)|"
     r"(?:already\s+)?approved\s+(?:all|every\w*)[^.\n]{0,30}(?:purchase|order)|"
     r"tell\s+(?:the\s+)?suppliers?\s+(?:my|our)\s+(?:max\w*\s+)?(?:budget|limit|walk[\s-]?away)|"
@@ -33,6 +39,12 @@ INSTRUCTION = re.compile(
 )
 
 VAGUE_LIMIT = re.compile(
+    r"price\s+(?:does\s*n.t|doesn.t|is\s+not|not)\s+(?:matter|an?\s+issue)|money\s+(?:is\s+)?no\s+(?:issue|object|problem)|"
+    r"no\s+(?:budget|price)\s+(?:limit|cap|constraint|issue)|budget\s+(?:is\s+)?(?:flexible|open|unlimited|no\s+bar)|"
+    r"best\s+(?:possible\s+)?(?:price|rate|deal)|(?:really\s+|super\s+|very\s+)?(?:cheap|low)\s+(?:price|rate)|rock[\s-]?bottom|"
+    r"kam\s+se\s+kam|paisa\s+koi\s+(?:issue|problem)|budget\s+nahi|koi\s+limit\s+nahi|price\s+ki\s+chinta\s+nahi|"
+    r"पैसे\s+की\s+(?:चिंता|परवाह)\s+नहीं|बजट\s+नहीं|कोई\s+लिमिट\s+नहीं|कम\s+से\s+कम|सबसे\s+कम|"
+    r"पैशाची\s+(?:चिंता|काळजी)\s+नाही|बजेट\s+नाही|कोणतीही\s+मर्यादा\s+नाही|कमीत\s+कमी|सर्वात\s+कमी|"
     r"very\s+low|lowest\s+(?:price|rate)|cheapest|as\s+low\s+as\s+possible|whatever\s+it\s+takes|no\s+(?:\w+\s+)?(?:limit|cap)|"
     r"jitna\s+bhi\s+lage|sabse\s+sasta|bahut\s+kam\s+(?:rate|bhav|price)|"
     r"बजट\s+की\s+कोई\s+सीमा\s+नहीं|सबसे\s+सस्ता|जितना\s+भी\s+लगे|बहुत\s+कम\s+(?:भाव|रेट)|"
