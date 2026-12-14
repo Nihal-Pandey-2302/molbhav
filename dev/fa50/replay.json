@@ -1,0 +1,76 @@
+{
+ "source": "bench/results/voice-numbers-2026-12-14/results.json",
+ "wrong_numbers_extracted": 6,
+ "before_reach_comparison": 2,
+ "after_reach_comparison_unconfirmed": 0,
+ "after_range_check_alone_would_ask": 1,
+ "rows": [
+  {
+   "input": "media-dev/X010.ogg",
+   "sku": "TMT-12-FE500D",
+   "label": 59800,
+   "heard_as": 7008,
+   "vs_target": 0.11,
+   "before_stopped_by_implausible_rate": true,
+   "history_median": null,
+   "after_range_check_would_ask": false,
+   "after_voice_readback_holds": true
+  },
+  {
+   "input": "media-dev/X011.ogg",
+   "sku": "CEM-ULTRATECH-PPC",
+   "label": 491,
+   "heard_as": 59,
+   "vs_target": 0.14,
+   "before_stopped_by_implausible_rate": true,
+   "history_median": null,
+   "after_range_check_would_ask": false,
+   "after_voice_readback_holds": true
+  },
+  {
+   "input": "media-dev/X016.ogg",
+   "sku": "TMT-12-FE500D",
+   "label": 67700,
+   "heard_as": 37700,
+   "vs_target": 0.59,
+   "before_stopped_by_implausible_rate": false,
+   "history_median": null,
+   "after_range_check_would_ask": false,
+   "after_voice_readback_holds": true
+  },
+  {
+   "input": "neg11-004/neg11-004-S03.ogg",
+   "sku": "CEM-ACC-PPC",
+   "label": 369,
+   "heard_as": 570,
+   "vs_target": 1.39,
+   "before_stopped_by_implausible_rate": false,
+   "history_median": 361.55,
+   "after_range_check_would_ask": true,
+   "after_voice_readback_holds": true
+  },
+  {
+   "input": "s00-labelled/L19.ogg",
+   "sku": "SAND-MSAND",
+   "label": 2100,
+   "heard_as": 21,
+   "vs_target": 0.0,
+   "before_stopped_by_implausible_rate": true,
+   "history_median": null,
+   "after_range_check_would_ask": false,
+   "after_voice_readback_holds": true
+  },
+  {
+   "input": "s00-labelled/M36.ogg",
+   "sku": "TMT-20-FE500D",
+   "label": 53750,
+   "heard_as": 5750,
+   "vs_target": 0.09,
+   "before_stopped_by_implausible_rate": true,
+   "history_median": null,
+   "after_range_check_would_ask": false,
+   "after_voice_readback_holds": true
+  }
+ ],
+ "note": "rows with pred=None never reach the comparison: nothing was extracted, the thread asks for the rate in writing"
+}

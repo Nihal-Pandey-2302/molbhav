@@ -37,6 +37,11 @@ class TemplateDrafter:
 
     def draft(self, purpose, lang, facts):
         item = facts.get("item", "")
+        if purpose == "ask" and facts.get("readback"):
+            from molbhav.negotiate.templates import render
+
+            t, claims = render("ask", lang, facts)  # type: ignore[misc]
+            return t, claims
         if purpose == "enquiry":
             t = (f"Namaste. Hamein {facts['qty_text']} {item} chahiye, {facts.get('site', '')} "
                  f"pe delivery, {facts.get('need_by') or 'jaldi'} tak. Rate, GST included ya extra, "

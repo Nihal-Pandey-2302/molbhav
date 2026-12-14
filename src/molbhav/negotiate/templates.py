@@ -80,6 +80,19 @@ RATE_HEARD = {
 }
 
 
+READBACK = {  # FA50: what we heard in a voice note, said back before it counts
+    "en": "Confirming from your voice note: {what}. Is that right? Reply yes, or type the correct figure.",
+    "hinglish": "Aapke voice note se confirm kar raha hoon: {what}. Kya ye sahi hai? Haan likhiye, ya sahi figure type kar dijiye.",
+    "hi": "आपके वॉइस नोट से पुष्टि कर रहा हूँ: {what}। क्या यह सही है? हाँ लिखें, या सही आँकड़ा टाइप करें।",
+    "mr": "तुमच्या व्हॉइस नोटवरून खात्री करतो: {what}. हे बरोबर आहे का? होय लिहा, किंवा योग्य आकडा टाइप करा.",
+}
+READBACK_LABEL = {
+    "rate": {"en": "rate {v} per {u}", "hinglish": "rate {v} per {u}", "hi": "रेट {v} प्रति {u}", "mr": "दर {v} प्रति {u}"},
+    "advance_pct": {"en": "advance {v}%", "hinglish": "advance {v}%", "hi": "एडवांस {v}%", "mr": "ॲडव्हान्स {v}%"},
+    "credit_days": {"en": "credit {v} days", "hinglish": "credit {v} din", "hi": "उधार {v} दिन", "mr": "उधार {v} दिवस"},
+}
+
+
 CAND = {
     "en": "Which one are you quoting: {names}?",
     "hinglish": "Aap inme se kaun sa quote kar rahe hain: {names}?",
@@ -110,6 +123,12 @@ def render(purpose: str, lang: str, facts: dict) -> tuple[str, list[Claim]] | No
         if facts.get("need_by"):
             claims.append(Claim(facts["need_by"], "date", facts["need_by"]))
         return text, claims
+    if purpose == "ask" and facts.get("readback"):
+        parts, claims = [], []
+        for f, v, txt in facts["readback"]:
+            parts.append(READBACK_LABEL[f][lg].format(v=txt, u=facts.get("unit") or ""))
+            claims.append(Claim(txt, "voice_heard", v, facts["heard_record"]))
+        return READBACK[lg].format(what=", ".join(parts)), claims
     if purpose == "ask" and facts.get("fields"):
         fields = [f for f in facts["fields"] if f in Q]
         if not fields or len(fields) != len(facts["fields"]):

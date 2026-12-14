@@ -14,6 +14,8 @@ DEFAULTS: dict = {
     "run_s": 900,                 # rule run_time: seconds the whole run may take
     "quote_valid_days": 7,        # a quote with no validity date counts as valid for this many days
     "candidate_ask": True,        # an unsure item match is asked with the closest catalogue items named
+    "voice_readback": True,       # FA50: a rate heard in a voice note is read back and counts only once the supplier confirms it
+    "rate_range": True,           # FA50: any source's rate far outside the item's history (median +-40%) is asked, not used
     "price_band": False,          # FS11 fair-price check before negotiating (live default after eval measures it)
     "cascade": True,              # F3: Gemma on SIE reads text/PDF fields first; the frontier model only when doubted
     "fill_missing": True,         # restore unit/freight/GST the frontier dropped, from sie's rules reader

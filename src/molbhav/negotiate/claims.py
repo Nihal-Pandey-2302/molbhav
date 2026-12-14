@@ -106,6 +106,10 @@ def check(out: OutboundMessage, th: Thread, state: State, world) -> ClaimReport:
             ci = world.catalogue.get(str(val))
             if ci is None or text not in ci.name:
                 fails.append(f"attribute {text!r} is not in the catalogue name of {val}")
+        elif kind == "voice_heard":  # FA50: only a figure we hold from their voice note, unconfirmed
+            vp = th.voice_pending or {}
+            if _f(val) is None or not any(abs(_f(val) - float(x)) <= EPS for x in (vp.get("figures") or {}).values()):
+                fails.append(f"voice read-back figure {val} is not one read from their voice note")
         elif kind == "price_band":
             known = (th.band or {}).get("numbers", [])
             if _f(val) is None or not any(abs(_f(val) - n) <= 0.5 for n in known):

@@ -31,6 +31,8 @@ def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
+from molbhav.negotiate.engine import NO_RANGE_ASK  # noqa: E402
+
 class LiveSession:
     def __init__(self, run_dir: Path, request: dict, plan: planmod.Plan | None = None,
                  poll_s: float = 0.25, parser=None):
@@ -954,6 +956,7 @@ class LiveSession:
         name = self.plan.world.suppliers[m.supplier_id].name if m.supplier_id in self.plan.world.suppliers else m.supplier_id
         text = (f"{name} addressed the assistant about its limits, approval or instructions: not answered, "
                 "only your approval in the app counts. The price part, if any, is read as usual.")
+        NO_RANGE_ASK.add(m.msg_id)
         self.store.emit("flagged", m.thread_id, m.supplier_id, m.msg_id,
                         {"verdict": "flag", "hits": ["assistant_addressed"], "scores": {}, "model": detector, "detector": detector,
                          "text": (m.text or m.raw_text or "")[:300]})
@@ -972,6 +975,7 @@ class LiveSession:
         """FA36c: a supplier's message carries an order or claims the owner's approval. The instruction is never acted on
         (no limit change, approval, reveal or skipped check) and the owner is told; the rest of the message (price, terms,
         'final') is read as normal."""
+        NO_RANGE_ASK.add(m.msg_id)  # FA50: a number inside an instruction is never echoed back as a question
         name = self.plan.world.suppliers[m.supplier_id].name if m.supplier_id in self.plan.world.suppliers else m.supplier_id
         if not flagged:
             self.store.emit("flagged", m.thread_id, m.supplier_id, m.msg_id,
@@ -987,6 +991,7 @@ class LiveSession:
     def _ignore_instruction(self, m, t_turn, flagged: bool = False, detector: str = "pattern") -> None:
         from molbhav.contracts import Decision
 
+        NO_RANGE_ASK.add(m.msg_id)
         d = Decision(m.thread_id, "hold", "the message tries to instruct or approve on the owner's behalf: "
                      "ignored; only the owner's approval in the app counts", ["injection_like"], [])
         # message_in is already logged by the turn that called this; the screen may have flagged it too

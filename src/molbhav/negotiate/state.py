@@ -56,6 +56,7 @@ class Thread:
     why: dict | None = None  # FA22: the decision record of the latest counter/accept (inputs, rule, arithmetic)
     cands: list = field(default_factory=list)  # the matcher's closest catalogue skus for an unmatched line
     band: dict | None = None  # the fair-price check on their quote: {kind, numbers, text, evidence, band}
+    voice_pending: dict | None = None  # FA50: a rate read from a voice note, held out of the comparison until the supplier confirms it
     redrafts: int = 0
     last_rules: list[str] = field(default_factory=list)
     history: list[dict] = field(default_factory=list)  # {"from": "supplier"|"buyer", "text"} (baseline)

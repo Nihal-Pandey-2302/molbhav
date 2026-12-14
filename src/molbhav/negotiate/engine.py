@@ -360,6 +360,9 @@ def _step(state: State, event: Event, svc: Services):
                                 allow_actual_freight=th.lower_bound)
         return _accept_or_standby(state, th, svc, "supplier accepted our offer")
 
+    resolved = _resolve_voice_pending(th, m, event)
+    if resolved is not None:
+        event = Event(event.kind, event.msg, resolved)
     line = _pick_line(event.lines, req.sku)
     if (line is not None and line.sku is None and (line.raw_item or "").strip()
             and th.quote is not None and m.intent != "quote" and (state.settings or {}).get("drop_unmatched_lines")):
@@ -427,6 +430,7 @@ def _step(state: State, event: Event, svc: Services):
                 th.thread_id, "hold", f"they quote for {line.qty:g} {line.qty_unit}, not the {state.requirement.qty:g} "
                 f"{state.requirement.unit} asked for; the owner decides", ["qty_differs_from_enquiry"],
                 [line.quote_line_id])), []
+    fresh_rate = line.rate is not None  # this message itself carried a rate (a merged line may only carry the old one)
     line = _merge(th.quote, line)
     clash = line.spans.pop("_basis_conflict", None)
     if m.kind != "text" and (line.gst_included is not None or line.freight is not None):
@@ -451,6 +455,11 @@ def _step(state: State, event: Event, svc: Services):
         # valuing an advance needs a delivery date; they deliver when we asked, which is need-by
         line.delivery_date = req.need_by
         notes.append("delivery_date_from_need_by")
+    voice_ok = bool(line.spans.pop("_voice_confirmed", None))
+    if (state.settings or {}).get("voice_readback") and m.kind == "voice" and line.rate is not None and not voice_ok:
+        held = _voice_readback(state, th, svc, line, m)
+        if held is not None:
+            return held
     th.quote = line
     if new_rate_text is not None:
         th.quote_text = new_rate_text
@@ -458,6 +467,11 @@ def _step(state: State, event: Event, svc: Services):
     th.lower_bound = False
     if (state.settings or {}).get("price_band") and line.sku == req.sku:
         hold = _price_band(state, th, svc, item, line, m)
+        if hold is not None:
+            return hold
+    elif ((state.settings or {}).get("rate_range") and line.sku == req.sku and line.rate is not None and fresh_rate and not voice_ok
+          and m.msg_id not in NO_RANGE_ASK):  # an instruction with a number in it is not echoed back as a question
+        hold = _price_band(state, th, svc, item, line, m, wide=RANGE_WIDTH)
         if hold is not None:
             return hold
     if (th.landed and not th.landed.complete and th.landed.missing == ["freight_amount"]
@@ -773,14 +787,14 @@ def attach_candidates(ln, mr, world) -> None:
 _NUM_TOKENS = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
 
-def _band_for(state: State, th: Thread, svc: Services, item: Item):
+def _band_for(state: State, th: Thread, svc: Services, item: Item, history_only: bool = False):
     """The fair-price band for this item: owner's history, the other suppliers' quotes this run, and
     (when those are thin) the dated public market mid-points of the same unit."""
     from molbhav.match.band import build_band, ex_gst, to_item_unit
 
     w = svc.world
     current = []
-    for t in state.threads.values():
+    for t in ([] if history_only else state.threads.values()):  # FA50 range check: history only, never other suppliers' (maybe injected) quotes
         q = t.quote
         if t is th or q is None or q.sku != item.sku or q.rate is None or not q.rate_unit:
             continue
@@ -801,21 +815,87 @@ def _band_for(state: State, th: Thread, svc: Services, item: Item):
     return band
 
 
-def _price_band(state, th, svc, item, line, m):
+NO_RANGE_ASK: set[str] = set()  # msg ids the session flagged as instructions: their numbers are never asked about
+RANGE_WIDTH = 0.40  # FA50: any source's rate beyond median +-40% of the item's history is asked, not used
+_YES_WORD = re.compile(r"^\W*(?:yes|yeah|yep|y|ok|okay|correct|right|sahi|theek|thik|haan|han|ha|hanji|ji\s*haan|हाँ|हां|हा|हो|होय|ठीक|सही|बरोबर)\b",
+                       re.IGNORECASE)
+_VOICE_FIELDS = ("rate", "advance_pct", "credit_days")
+
+
+def _voice_readback(state, th, svc, line, m):
+    """FA50: a figure heard in a voice note (Whisper mishears digits with full confidence) is said back and held out of
+    the comparison and any accept until the supplier confirms it or types the right one. Asked at most twice, then owner."""
+    from dataclasses import asdict
+
+    n = th.asked.get("voice_readback", 0)
+    if n >= 2:
+        th.status = "handed_to_owner"
+        th.voice_pending = None
+        return state, _record(state, th, Decision(
+            th.thread_id, "hold", "the rate in their voice notes was not confirmed after two read-backs: owner decides",
+            ["voice_unconfirmed"], [line.quote_line_id])), []
+    figs = {f: float(getattr(line, f)) for f in _VOICE_FIELDS if getattr(line, f, None) is not None}
+    th.voice_pending = {"line": asdict(line), "figures": figs, "rate": float(line.rate)}
+    th.asked["voice_readback"] = n + 1
+    rb = []
+    for f, v in figs.items():
+        rb.append([f, v, _rupees(v) if f == "rate" else f"{v:g}"])
+    th.asks += 1
+    th.status = "asked"
+    out = _out(state, th, "ask", {"item": svc.world.catalogue[state.requirement.sku].name, "readback": rb,
+                                  "unit": line.rate_unit or "", "heard_record": line.quote_line_id, "fields": ["readback"], "questions": [],
+                                  "written": False}, svc)
+    d = Decision(th.thread_id, "ask", "a rate heard in a voice note is read back before it counts", ["voice_readback"],
+                 [line.quote_line_id])
+    return state, _record(state, th, d), [out]
+
+
+def _resolve_voice_pending(th, m, event):
+    """The next message settles a pending read-back: a yes, or the same figure typed, confirms it (the held line is used);
+    a different rate typed replaces it. Returns the lines to use, or None to leave the event alone."""
+    vp = th.voice_pending
+    if not vp:
+        return None
+    txt = m.text or m.raw_text or ""
+    lines = [ln for ln in (event.lines or []) if ln is not None]
+    has_rate = any(ln.rate is not None for ln in lines)
+    nums = _rate_numbers(txt)
+    same = any(abs(vp["rate"] - x) <= 0.5 for x in nums)
+    if has_rate and not any(abs(vp["rate"] - float(ln.rate)) <= 0.5 for ln in lines if ln.rate is not None):
+        th.voice_pending = None  # they gave a different rate: that one is read as usual
+        return None
+    if (_YES_WORD.match(txt) and not has_rate) or same:
+        th.voice_pending = None
+        held = QuoteLine(**vp["line"])
+        held.spans = {**(held.spans or {}), "_voice_confirmed": True}
+        return [held]
+    return None
+
+
+def _rate_numbers(text: str) -> list[float]:
+    from molbhav.negotiate.grounded_intake import digit_stream
+
+    return list(digit_stream(text or ""))
+
+
+def _price_band(state, th, svc, item, line, m, wide: float | None = None):
     """FS11: a rate outside the fair-price band, a unit mismatch or a 5/6 swap is asked about, in the
     supplier's language, before any counter or accept. Asked once; if they repeat the rate it stands (flagged)."""
     from molbhav.match.band import ask as band_ask
     from molbhav.match.band import check_quote
 
-    band = _band_for(state, th, svc, item)
-    an = check_quote(line, item, band, written=(m.text or m.raw_text or None) and _rate_digits(line, m))
+    band = _band_for(state, th, svc, item, history_only=wide is not None)
+    if wide is not None:
+        an = _wide_anomaly(line, item, band, wide)
+    else:
+        an = check_quote(line, item, band, written=(m.text or m.raw_text or None) and _rate_digits(line, m))
     if an is None:
         return None
     if th.asked.get("price_band"):
         th.last_rules = [*th.last_rules, "price_band_confirmed"]
         return None  # asked once: their repeat stands, the owner sees the flag at approval
     th.asked["price_band"] = 1
-    text = band_ask(an, line, item.name, th.lang)
+    text = band_ask(an, line, item.name, th.lang) if wide is None else _range_ask(line, item.name, th.lang)  # the range check never tells them our band
     nums = [float(n.replace(",", "")) for n in _NUM_TOKENS.findall(text)]
     th.band = {"kind": an.kind, "numbers": nums, "text": text, "evidence": an.evidence, "lo": an.band.lo,
                "hi": an.band.hi, "median": an.band.median, "n": an.band.n, "basis": an.band.basis,
@@ -827,6 +907,35 @@ def _price_band(state, th, svc, item, line, m):
     d = Decision(th.thread_id, "ask", f"price check ({an.kind}): {an.evidence}", ["price_band", an.kind],
                  [line.quote_line_id])
     return state, _record(state, th, d), [out]
+
+
+_RANGE_ASK = {
+    "en": "{item}: Rs {rate} per {unit} is quite different from what we usually see. Is that right, and is it per {unit}, ex-GST?",
+    "hinglish": "{item}: Rs {rate} per {unit} hamare usual rate se kaafi alag hai. Kya ye sahi hai, aur per {unit}, GST alag?",
+    "hi": "{item}: Rs {rate} प्रति {unit} हमारे सामान्य रेट से काफ़ी अलग है। क्या यह सही है, और क्या यह प्रति {unit}, GST अलग है?",
+    "mr": "{item}: Rs {rate} प्रति {unit} आमच्या नेहमीच्या दरापेक्षा खूप वेगळा आहे. हे बरोबर आहे का, आणि प्रति {unit}, GST वेगळा?",
+}
+
+
+def _range_ask(line, item_name, lang):
+    return _RANGE_ASK.get(lang, _RANGE_ASK["en"]).format(item=item_name, rate=_rupees(float(line.rate)),
+                                                         unit=line.rate_unit or "unit")
+
+
+def _wide_anomaly(line, item, band, width):
+    """FA50: outside median +-width (a wide band), whatever the cause; None when there is no band or the rate is inside."""
+    from molbhav.match.band import Anomaly, ex_gst, to_item_unit
+
+    if band is None or line.rate is None or not line.rate_unit:
+        return None
+    v = to_item_unit(float(line.rate), line.rate_unit, item)
+    if v is None:
+        return None
+    x = ex_gst(v, line.gst_included, line.gst_rate, item)
+    if abs(x - band.median) <= width * band.median:
+        return None
+    return Anomaly("out_of_band", round(x, 2), band, evidence=f"{x:,.2f} per {item.unit} ex-GST vs the item's usual {band.median:,.2f} "
+                   f"(more than {width:.0%} away; {band.n} points)")
 
 
 def _rate_digits(line, m) -> str | None:
