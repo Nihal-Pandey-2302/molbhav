@@ -146,6 +146,7 @@ class HybridDrafter:
         self.llm = llm
         self.templated = 0
         self.speculative = False   # live: wording is fetched ahead, off the turn's critical path
+        self.template_only = None  # live: a callable that is true while the guard is down: no model wording, templates only
         self._ahead: dict = {}     # (purpose, lang) -> Future of (greeting, closing)
         self._pool = None
 
@@ -184,9 +185,10 @@ class HybridDrafter:
     def draft(self, purpose, lang, facts):
         from molbhav.negotiate.templates import compose, has_number, render
 
+        only = bool(self.template_only and self.template_only())
         if purpose in ("counter", "accept", "decline") and "item" in facts:
             greeting = closing = ""
-            if facts.get("attempt", 1) < 3 and hasattr(self.llm, "wording"):
+            if not only and facts.get("attempt", 1) < 3 and hasattr(self.llm, "wording"):
                 greeting, closing = self._wording(purpose, lang, facts)
                 if has_number(greeting) or has_number(closing):
                     raise ValueError("model wording contains a digit or number word")
@@ -200,6 +202,8 @@ class HybridDrafter:
         if r is not None:
             self.templated += 1
             return r
+        if only:  # the guard is down: no free-form model text
+            raise ValueError("guard down: template wording only")
         text, claims = self.llm.draft(purpose, lang, facts)
         if purpose == "accept" and facts.get("offer_value") is not None and not any(
                 (c.kind if hasattr(c, "kind") else c.get("kind")) == "own_offer" for c in claims):

@@ -137,8 +137,9 @@ def hardened_guard(guard, on_down, skip_model: bool = False):
         try:
             check("serverless_down")
             r = guard(text, lang, **kw)
-            if str(r[0]).startswith("none ("):  # the guard caught its own outage (classifier not resident) and failed closed: that is down
-                on_down("guard_down", str(r[0])[:160])
+            no_answer = r[1] == "block" and float(r[2] or 0) == 0.0 and not str(r[0]).startswith("rule")  # an empty answer from the classifier
+            if str(r[0]).startswith("none (") or no_answer:  # the guard caught its own outage / got no answer and failed closed: that is down
+                on_down("guard_down", (str(r[0]) if not no_answer else "classifier no answer")[:160])
                 return _rules_only(text, lang, kw.get("owner", False))
             _ok(on_down, "guard")
             return r
@@ -212,6 +213,10 @@ class HardenedIntake:
         try:
             check("serverless_down")
             r = self._inner.tag_intent(m, negotiating)
+            if getattr(r, "intent", None) == "other" and getattr(r, "intent_score", None) == 0.0:
+                # classify_intent swallowed an outage (classifier not loaded, or a failure) and answered "other" with no score
+                self._on_down("intent_down", "classifier not loaded")
+                return r
             _ok(self._on_down, "intent")
             return r
         except Exception as exc:  # noqa: BLE001

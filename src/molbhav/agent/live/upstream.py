@@ -32,7 +32,7 @@ def kind_of(detail: str) -> str:
         return "rate_limited"
     if "timeout" in d or "timed out" in d or "readtimeout" in d:
         return "timeout"
-    if any(x in d for x in ("503", "502", "500", "unavailable", "connection", "refused", "faultinjected", "overloaded", "down")):
+    if any(x in d for x in ("not loaded", "not resident", "503", "502", "500", "unavailable", "connection", "refused", "faultinjected", "overloaded", "down")):
         return "unavailable"
     return "error"
 
@@ -53,13 +53,14 @@ class Upstream:
         return {"service": ep["service"], "kind": ep["kind"], "since": ep["since"], "last_try_at": ep["last_try_at"],
                 "attempts": ep["attempts"], "retrying": True, "model": MODEL.get(ep["service"]),
                 "affects": sorted(ep["affects"]), "fallback": {s: FALLBACK[s] for s in sorted(ep["affects"])},
-                "waiting_threads": list(ep["waiting"]), "update": update, "run_id": self.run_id, "text": ep["text"]}
+                "waiting_threads": list(ep["waiting"]), "update": update,
+                "drafting": "template_only" if "guard" in ep["affects"] else None, "run_id": self.run_id, "text": ep["text"]}
 
     def degraded(self, code: str, detail: str = "") -> None:
         if code not in MAP:
             return
         service, step = MAP[code]
-        if code == "guard_down" and "classifier not loaded" in (detail or ""):
+        if code in ("guard_down", "intent_down") and ("classifier not loaded" in (detail or "") or "no answer" in (detail or "")):
             service = "sie_local"  # the local classifier is not resident (cold container, evicted): the local SIE, not Serverless
         import time
 
@@ -96,6 +97,18 @@ class Upstream:
                             "service": service, "since": ep["since"], "recovered_at": _now(),
                             "duration_s": round(time.time() - ep["t0"], 1), "waiting_threads": ep["waiting"],
                             "degraded_event_id": ep.get("event_id"), "run_id": self.run_id})
+
+    def guard_down(self) -> bool:
+        """True while a guard episode is open: our wording is template-only meanwhile (rules-only screening is weaker on free text)."""
+        with self.lock:
+            return any("guard" in ep["affects"] for ep in self.open.values())
+
+    def mark(self, service: str, step: str) -> None:
+        """A turn used a backup path that raised nothing (a photo read by the backup OCR): marked like a fallback, no episode."""
+        import time
+
+        with self.lock:
+            self.log.append((time.time(), service, step))
 
     def marks_since(self, t0: float) -> list[dict]:
         """What fell back during a turn that started at t0: [{service, step, fell_back_to}]."""

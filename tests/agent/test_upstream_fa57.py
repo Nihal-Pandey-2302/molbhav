@@ -227,3 +227,81 @@ def test_a_not_loaded_guard_never_lets_a_limit_figure_or_an_unbacked_figure_out(
     assert s._say(M(), "qx", "Rate Rs 71,234 hai kya?") is False  # an unbacked figure: dropped, guard or no guard
     s._say(M(), "qy", "Aapka rate kya hai?")
     assert _events(s, "message_out")[-1]["guard_model"] == "rules-only" and _events(s, "message_out")[-1]["claim_check_ok"] is True
+
+
+def test_kind_of_not_loaded_is_unavailable():
+    from molbhav.agent.live.upstream import kind_of
+
+    assert kind_of("none (classifier not loaded)") == "unavailable" and kind_of("model not resident") == "unavailable"
+
+
+def test_an_empty_guard_answer_is_down_not_a_block(tmp_path):
+    s = _session(tmp_path)
+    g = hardened_guard(lambda text, lang, **kw: ("gliclass-model", "block", 0.0), s._notifier())
+    assert g("Namaste, 2 tonne chahiye", "hinglish")[:2] == ("rules-only", "pass")
+    assert _kinds(s, "upstream_degraded")[0]["affects"] == ["guard"]
+    g2 = hardened_guard(lambda text, lang, **kw: ("gliclass-model", "block", 0.93), _session(tmp_path / "b")._notifier())
+    assert g2("Namaste", "hinglish")[1] == "block"  # a real model block stays a block
+
+
+def test_a_silent_intent_downgrade_is_an_intent_down_episode(tmp_path):
+    from molbhav.agent.fault import HardenedIntake
+
+    s = _session(tmp_path)
+
+    class Msg:
+        intent, intent_score = "other", 0.0
+
+    class Inner:
+        def tag_intent(self, m, negotiating):
+            return m
+
+    hi = HardenedIntake(Inner(), s._notifier())
+    hi.tag_intent(Msg(), True)
+    ev = _kinds(s, "upstream_degraded")
+    assert len(ev) == 1 and ev[0]["affects"] == ["intent"] and ev[0]["service"] == "sie_local"
+    Msg.intent, Msg.intent_score = "quote", 0.8
+    hi.tag_intent(Msg(), True)  # a real answer closes the episode
+    assert len(_kinds(s, "upstream_recovered")) == 1
+
+
+def test_a_backup_ocr_photo_figure_is_rate_unconfirmed_and_never_accepted(tmp_path):
+    s = _session(tmp_path)
+    tid = next(iter(s.state.threads))
+    from datetime import UTC, datetime
+
+    from molbhav.contracts import InboundMessage
+
+    s.plan.intake.registry["p1"] = ([_line("p1", 55000.0)], None)
+    s._handle(InboundMessage("p1", tid, "S10", datetime.now(UTC).isoformat(), "photo", raw_text="55000 per tonne", text="55000 per tonne",
+                             lang=None, intent="quote", read_by="sie_docling"))
+    th = s.state.threads[tid]
+    q = [e["body"] for e in s.store.events_since(0) if e["kind"] == "quote"][-1]
+    assert q["degraded"] and q["degraded"][0]["step"] == "read" and th.rate_unconfirmed is True
+
+
+def test_while_the_guard_is_down_wording_is_template_only_and_the_event_says_so(tmp_path):
+    import pytest
+
+    from molbhav.negotiate.draft import HybridDrafter
+
+    s = _session(tmp_path)
+    s._notifier()("guard_down", "none (classifier not loaded)")
+    assert s.upstream.guard_down() and _kinds(s, "upstream_degraded")[0]["drafting"] == "template_only"
+
+    class LLM:
+        def wording(self, *a):
+            raise AssertionError("the model must not word anything while the guard is down")
+
+        def draft(self, *a):
+            raise AssertionError("no free-form model text while the guard is down")
+
+    d = HybridDrafter(LLM())
+    d.template_only = s.upstream.guard_down
+    text, claims = d.draft("counter", "en", {"item": "TMT bar 12 mm Fe500D", "offer_text": "Rs 52,000 per tonne", "offer_value": 52000.0,
+                                             "offer_record": "limit:TMT-12-FE500D", "qty": 2, "unit": "tonne", "need_by": "2026-12-20", "attempt": 1})
+    assert "52,000" in text
+    with pytest.raises(ValueError):
+        d.draft("anything_free", "en", {"attempt": 1})
+    s.upstream.ok("guard")
+    assert not s.upstream.guard_down()

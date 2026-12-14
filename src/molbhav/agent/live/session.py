@@ -411,6 +411,8 @@ class LiveSession:
                     self.audit("line_dropped", {"msg_id": m.msg_id, "raw": [ln.raw_item for ln in lines
                                if ln not in keep]}, "a line with no item match is not a quote", "deny")
                 lines = keep
+            if m.kind == "photo" and getattr(m, "read_by", None) == "sie_docling":
+                self.upstream.mark("serverless", "read")  # the backup OCR answered with no error: its figure is not taken as confirmed
             degraded = self.upstream.marks_since(self._turn_t0.get(m.msg_id, time.time()))
             if any(d["step"] in ("model", "read") for d in degraded):
                 # a figure read on the backup model or after a failed read is never taken as confirmed: the existing
@@ -1783,6 +1785,7 @@ class LiveSession:
         self.svc = Services(pl.world, pl.drafter, pl.guard)
         self._load_memory()
         planmod.set_notifier(self._notifier(), self.run_id)
+        self._wire_template_only()
         self.handled = set(ck.get("handled", []))
         self.told = {tuple(x) for x in ck.get("told", [])}
         self.switch_asked = set(ck.get("switch_asked", []))
@@ -1820,6 +1823,11 @@ class LiveSession:
             self.last_in[tid] = now
             self.last_out[tid] = now  # supplier waits restart: nobody is judged late for our downtime
         return n
+
+    def _wire_template_only(self) -> None:
+        """While the guard is down the drafter writes template wording only (rules-only screening is weaker on free text)."""
+        if self.plan is not None and hasattr(self.plan.drafter, "template_only"):
+            self.plan.drafter.template_only = self.upstream.guard_down
 
     def _accept_sent(self) -> dict | None:
         """The accept that already went out for this need, from the store's sent rows (the record that survives a crash), or None."""
@@ -1905,6 +1913,7 @@ class LiveSession:
         """Build the state, start the thread for every supplier and send the enquiries."""
         pl = self.plan
         planmod.set_notifier(self._notifier(), self.run_id)
+        self._wire_template_only()
         self.state = State(self.run_id, "live", datetime.now(UTC).date().isoformat(),
                            pl.req, settings=self.settings)
         self.svc = Services(pl.world, pl.drafter, pl.guard)
