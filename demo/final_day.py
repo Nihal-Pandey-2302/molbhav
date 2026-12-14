@@ -3,10 +3,13 @@
     uv run python demo/final_day.py            # the day: preflight, warm, console on 127.0.0.1:8765
     uv run python demo/final_day.py --lan      # also reachable from judges' phones on the same Wi-Fi
     uv run python demo/final_day.py --dry      # rehearsal: no preflight, no warm, a throwaway live dir
+    uv run python demo/final_day.py --public   # the final with the judges' public link (FH47; the user's yes, 12-14)
 
-Ctrl-C stops the console and the warm loop (through warm's stop file). Nothing here opens a tunnel, sends a
-message to a real number, or publishes anything: the public judge proxy (`molbhav ui public`) and any tunnel
-in front of it are the owner's call, started by hand (see demo/final-runbook.md).
+Ctrl-C stops the console, the guard and the warm loop (through warm's stop file). Nothing here opens a tunnel, sends
+a message to a real number, or publishes anything. With --public it starts the guard (`molbhav ui public --follow`,
+127.0.0.1 only) and PRINTS the cloudflared command; the user runs it in a second terminal. When the tunnel's log
+shows its https name, this script hands the link to the console (QR on /try and the console) and prints the
+teardown. See demo/final-runbook.md.
 """
 
 from __future__ import annotations
@@ -14,12 +17,15 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
+import secrets
 import shutil
 import signal
 import socket
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.request
 from datetime import date
@@ -36,6 +42,25 @@ LAUNCH_SETTINGS = {"cascade": True, "combined_read": False, "guard_skip": False,
 LAUNCH_ENV = {"MOLBHAV_SIE_MODE": "live", "MOLBHAV_CASCADE": "on", "SIE_SERVERLESS_SUBSTITUTES": "rerank",
               "MOLBHAV_HEDGE_S": "6", "MOLBHAV_SERVERLESS_DEADLINE_S": "3", "SIE_STOP_USD": "10"}
 DAY_SHEET = REPO / "bench/results/sie-sheet-2026-12-14/SIE-DAY-SHEET.md"
+TUNNEL_NAME = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com")
+
+
+def tunnel_command(port: int, log: Path) -> str:
+    """The quick tunnel the user runs by hand (never this script): its log is where the https name is read back."""
+    return f"cloudflared tunnel --no-autoupdate --url http://127.0.0.1:{port} 2>&1 | tee {log}"
+
+
+def tunnel_name(log: Path) -> str | None:
+    try:
+        m = TUNNEL_NAME.search(log.read_text(errors="replace"))
+    except OSError:
+        return None
+    return m.group(0) if m else None
+
+
+def public_link(name: str, token: str) -> str:
+    """What the console's QR is built from: the tunnel's name and the guard's code (judge_link adds /judge and run)."""
+    return f"{name}/?t={token}"
 
 
 def say(tag: str, text: str) -> None:
@@ -73,6 +98,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--lan", action="store_true", help="bind 0.0.0.0 so phones on the same Wi-Fi can open /judge")
     ap.add_argument("--dry", action="store_true", help="rehearsal: skip preflight and warm, use a throwaway live dir")
     ap.add_argument("--force", action="store_true", help="start the console even if preflight says NO-GO")
+    ap.add_argument("--public", action="store_true", help="start the judges' guard and print the tunnel command")
+    ap.add_argument("--public-port", type=int, default=8780)
+    ap.add_argument("--budget-usd", type=float, default=10.0, help="frontier spend public use may cause (sets the cap)")
+    ap.add_argument("--tunnel-url", help="the tunnel's https name, if you'd rather paste it than have it read back")
     a = ap.parse_args(argv)
 
     env = dict(os.environ)
@@ -158,15 +187,62 @@ def main(argv: list[str] | None = None) -> int:
     say("GO", f"judge page   {phone}/judge?run=<run id>   (for your own check; judges only ever see the public link)")
     pub = os.environ.get("MOLBHAV_PUBLIC_URL", "").strip()
     say("GO" if pub else "info", f"judges' QR   from MOLBHAV_PUBLIC_URL={pub}" if pub else
+        "judges' QR   appears once the tunnel's name is read back (below)" if a.public else
         "judges' QR   hidden: MOLBHAV_PUBLIC_URL is not set, so the pages say \"We'll share the link in the call\"")
     say("GO", f"60-s card    {phone}/try?run=<run id>   (show it in the call before handing out the link)")
     say("GO", "reset between judges: Settings > Between judges > Reset for the next judge")
     say("GO", "plan B       press R in the console: the recorded replay of the same step; R again: back to live")
     say("GO", "fallback     docs/site/index.html (recorded replay), demo/demo-final.mp4")
-    say("GO", "Ctrl-C here stops the console and the warm loop")
+    link_file = live / "public_url.txt"
+    if a.public:
+        from molbhav.ui.public import cap_from_cost
+
+        link_file.unlink(missing_ok=True)  # a link from an earlier start is dead: no QR until today's tunnel is up
+        token = secrets.token_urlsafe(16)
+        genv = env | {"MOLBHAV_PUBLIC_TOKEN": token}  # not on the command line, where `ps` would show it
+        guard_log = open(live / "guard.log", "a")  # noqa: SIM115  # held while the guard runs
+        procs.append(subprocess.Popen([*PY, "ui", "public", "--follow", "--upstream", str(a.port), "--port",
+                                       str(a.public_port), "--budget-usd", str(a.budget_usd)], cwd=REPO, env=genv,
+                                      stdout=guard_log, stderr=subprocess.STDOUT))
+        gbase = f"http://127.0.0.1:{a.public_port}"
+        for _ in range(40):
+            try:
+                urllib.request.urlopen(gbase + "/static/molbhav.css", timeout=2)
+                break
+            except Exception:  # noqa: BLE001
+                time.sleep(0.5)
+        else:
+            say("NO-GO", f"the judges' guard did not answer on {gbase} (log {live / 'guard.log'}); no public link today")
+        sized = cap_from_cost(a.budget_usd)
+        say("public", f"guard        {gbase} (this laptop only): judge + supplier pages of the live negotiation, "
+                      "nothing else")
+        say("public", f"message cap  {sized['cap']} supplier messages for the session, all judges together "
+                      f"({sized['trail']}; {sized['source']})")
+        say("public", f"try it first {gbase}/judge?t={token}")
+        tlog = live / "tunnel.log"
+        tlog.unlink(missing_ok=True)
+        say("USER", "to open the public link, run this in a second terminal (this script never runs it):")
+        print("    " + tunnel_command(a.public_port, tlog), flush=True)
+        say("public", f"fallback     {base}/try?mode=fallback   (if the tunnel fails: judges say it, you type it)")
+
+        def hand_over(name: str) -> None:
+            link_file.write_text(public_link(name, token))
+            say("GO", f"public link  {name}/judge?t={token}   (QR on {base}/try and in the console)")
+            say("GO", "teardown     Ctrl-C in the cloudflared terminal (the link dies at once), then Ctrl-C here")
+
+        def watch() -> None:
+            name = a.tunnel_url.rstrip("/") if a.tunnel_url else None
+            while not name:
+                time.sleep(1)
+                name = tunnel_name(tlog)
+            hand_over(name)
+
+        threading.Thread(target=watch, daemon=True).start()
+    say("GO", "Ctrl-C here stops the console" + (", the judges' guard" if a.public else "") + " and the warm loop")
 
     def stop(*_):
         stop_file.touch()
+        link_file.unlink(missing_ok=True)  # the QR goes with the guard
         for p in reversed(procs):
             p.terminate()
         for p in procs:

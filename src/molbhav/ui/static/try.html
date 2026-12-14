@@ -26,6 +26,11 @@ ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:clamp(14px,1.8vw,30
 .note{margin-top:clamp(18px,2vw,32px);font-size:clamp(13px,1.1vw,19px);color:var(--ink-3)}
 .warn{margin-top:12px;font-size:clamp(13px,1vw,17px);color:var(--saffron);font-weight:600}
 @media (max-width:760px){.card60{grid-template-columns:1fr}}
+/* FH47 fallback: the public link failed, so the judges play by voice and the owner types */
+.fb .tag{display:inline-block;background:var(--saffron-bg);color:var(--saffron);border:1px solid #EFCB86;border-radius:999px;padding:4px 14px;font-weight:700;font-size:clamp(13px,1.1vw,19px)}
+.fb .sups{display:grid;gap:clamp(10px,1vw,16px)}.fb .sup{background:var(--paper);border:1px solid var(--line);border-radius:var(--r2);padding:clamp(10px,1vw,16px) clamp(14px,1.4vw,22px);text-align:left}
+.fb .sup b{display:block;font-size:clamp(17px,1.5vw,26px)}.fb .sup span{color:var(--ink-2);font-size:clamp(14px,1.1vw,19px)}
+.fb .sup.taken{opacity:.5}.fb .sup .who{color:var(--green-ink);font-weight:700}
 </style>
 </head>
 <body>
@@ -56,11 +61,32 @@ ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:clamp(14px,1.8vw,30
 </main>
 <script>
 const run=new URLSearchParams(location.search).get('run')||'';
+// FH47: /try?mode=fallback is the card for when the public link fails: judges say their reply in the call, the owner
+// types it into that supplier's chat on this laptop, word for word
+if(new URLSearchParams(location.search).get('mode')==='fallback'){const m=document.querySelector('main');m.classList.add('fb');m.innerHTML=`
+ <section>
+  <span class="tag">The link isn't working · play anyway</span>
+  <h1>Tell us what to say, and we'll type it.</h1>
+  <ol class="steps">
+   <li><div class="n">1</div><div><b>Pick a supplier from the list</b><span>Say its name in the call. Each judge plays a different one.</span></div></li>
+   <li><div class="n">2</div><div><b>Say your reply, or type it in the call chat</b><span>Any language: a price, a condition, a trick. Hold a rate slip up to the camera if you like.</span></div></li>
+   <li><div class="n">3</div><div><b>We type it word for word</b><span>Into your supplier's chat on this screen. We add nothing; the agent reads it like any other reply.</span></div></li>
+   <li><div class="n">4</div><div><b>Watch the agent answer</b><span>In your supplier's language, inside the owner's limits, and nothing is sent without the owner's approval.</span></div></li>
+  </ol>
+ </section>
+ <aside class="qrbox"><div class="scan">Suppliers in this negotiation</div><div class="sups" id="sups"><p class="later">Waiting for the owner to start one.</p></div></aside>`;
+ const LANG={hi:'Hindi',mr:'Marathi',en:'English',hinglish:'Hinglish'};
+ const draw=()=>fetch('/api/judge/personas'+(run?'?run='+encodeURIComponent(run):'')).then(r=>r.json()).then(r=>{const ps=(r.personas||[]).filter(p=>p.in_run);if(!ps.length)return;
+  document.getElementById('sups').replaceChildren(...ps.map(p=>{const d=document.createElement('div');d.className='sup'+(p.taken?' taken':'');
+   d.innerHTML='<b></b><span></span>';d.querySelector('b').textContent=p.firm;d.querySelector('span').textContent=p.taken?'Taken by a judge':'Free · writes in '+(LANG[p.language]||p.language);return d}))}).catch(()=>{});
+ draw();setInterval(draw,5000)}
+else{
 // the QR only for a public link the owner set (MOLBHAV_PUBLIC_URL); never this laptop's or the LAN's address
 fetch('/api/judge/link'+(run?'?run='+encodeURIComponent(run):'')).then(r=>r.json()).catch(()=>({})).then(({url})=>{
  if(!url){document.getElementById('scan').textContent='Play a supplier from your phone';document.getElementById('later').hidden=false;document.getElementById('step1').textContent='Open the link we share';return}
  const img=document.getElementById('qr');img.src='/api/qr?text='+encodeURIComponent(url);img.alt='QR code for '+url;img.hidden=false;
  document.getElementById('url').textContent=url});
+}
 </script>
 </body>
 </html>

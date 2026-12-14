@@ -1,71 +1,250 @@
+import http.client
 import json
 import threading
+import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from http.server import ThreadingHTTPServer
 
 import pytest
 
-from molbhav.ui import console, fixture
-from molbhav.ui.public import Limiter, make_guard
+from molbhav.ui import console, fixture, public
+from molbhav.ui.public import Limiter, SessionCap, cap_from_cost, make_guard, state_page
 from molbhav.ui.server import make_handler
 
 ROOT = console.ROOT
+HUMANS = {"S01": "human", "S02": "human", "S04": "human", "S13": "human"}  # personas J1, J2, J4, J5
+
+
+class Phone:
+    """One judge's browser: keeps the cookies the guard sets, like a phone would."""
+
+    def __init__(self, base):
+        self.base, self.jar = base, {}
+
+    def call(self, path, body=None, raw=None, headers=None):
+        data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
+        req = urllib.request.Request(self.base + path, data, method="POST" if data is not None else "GET")
+        if self.jar:
+            req.add_header("Cookie", "; ".join(f"{k}={v}" for k, v in self.jar.items()))
+        for k, v in (headers or {}).items():
+            req.add_header(k, v)
+        try:
+            r = urllib.request.urlopen(req, timeout=20)
+            code, hdrs, text = r.status, r.headers, r.read()
+        except urllib.error.HTTPError as e:
+            code, hdrs, text = e.code, e.headers, e.read()
+        for c in hdrs.get_all("set-cookie") or []:
+            k, _, v = c.split(";")[0].partition("=")
+            self.jar[k] = v
+        try:
+            return code, json.loads(text)
+        except ValueError:
+            return code, text.decode()
 
 
 @pytest.fixture
-def guard(tmp_path, monkeypatch):
+def world(tmp_path, monkeypatch):
+    pytest.importorskip("molbhav.world.judge")
     monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path / "live"))
-    monkeypatch.setattr(console, "_agent_live", lambda: None)
+    monkeypatch.setenv("MOLBHAV_PARSER", "rules")
+    monkeypatch.setattr(console, "_agent_live", lambda: None)  # the mock worker, never a real one
     db = tmp_path / "f.db"
     fixture.build(db)
     up = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(db, fixture.BUYER, fixture.CATALOGUE, ROOT, "fixture-run"))
     threading.Thread(target=up.serve_forever, daemon=True).start()
-    run = "live-pub-test"
-    (tmp_path / "live" / run).mkdir(parents=True)
-    (tmp_path / "live" / run / "request.json").write_text(json.dumps({"item": {"sku": "TMT-12-FE500D"},
-                                                                         "suppliers": {"S01": "human"}}))
-    g = ThreadingHTTPServer(("127.0.0.1", 0), make_guard(run, "sekret", ("127.0.0.1", up.server_port), Limiter(8, 2)))
-    threading.Thread(target=g.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{g.server_port}", run
-    g.shutdown()
+    ubase = f"http://127.0.0.1:{up.server_port}"
+    req = urllib.request.Request(ubase + "/api/console/start", json.dumps(
+        {"text": "x", "item": {"sku": "TMT-12-FE500D", "name": "TMT bar 12 mm Fe500D"}, "qty": 2,
+         "suppliers": HUMANS}).encode(), method="POST")
+    run = json.loads(urllib.request.urlopen(req).read())["run_id"]
+    for _ in range(50):
+        if (console.live_status(run) or {}).get("status"):
+            break
+        time.sleep(0.1)
+    guards = []
+
+    def guard(**kw):
+        kw.setdefault("limiter", Limiter(400, 100))
+        g = ThreadingHTTPServer(("127.0.0.1", 0), make_guard(kw.pop("run", run), "sekret",
+                                                             ("127.0.0.1", up.server_port), **kw))
+        threading.Thread(target=g.serve_forever, daemon=True).start()
+        guards.append(g)
+        return f"http://127.0.0.1:{g.server_port}"
+
+    yield guard, run, up
+    for g in guards:
+        g.shutdown()
     up.shutdown()
 
 
-def _code(url, body=None, cookie=None):
-    req = urllib.request.Request(url, json.dumps(body).encode() if body is not None else None,
-                                 method="POST" if body is not None else "GET")
-    if cookie:
-        req.add_header("Cookie", cookie)
-    try:
-        r = urllib.request.urlopen(req)
-        return r.status, r.headers.get("set-cookie")
-    except urllib.error.HTTPError as e:
-        return e.code, None
+def _phone(base, run):
+    p = Phone(base)
+    assert p.call(f"/judge?run={run}&t=sekret")[0] == 200
+    assert {"molbhav_t", "molbhav_j"} <= set(p.jar)
+    return p
 
 
-def test_guard_passes_only_the_supplier_side_of_one_run(guard):
-    base, run = guard
-    assert _code(f"{base}/judge?run={run}")[0] == 403  # no token
-    st, ck = _code(f"{base}/judge?run={run}&t=sekret")
-    assert st == 200 and "HttpOnly" in ck
-    cookie = ck.split(";")[0]
-    assert _code(f"{base}/api/judge/personas?run={run}", cookie=cookie)[0] == 200  # the page's own calls
-    assert _code(f"{base}/console?t=sekret")[0] == 404  # the owner's side never passes
-    assert _code(f"{base}/api/console/settings?t=sekret")[0] == 404
-    assert _code(f"{base}/api/judge/reset", {}, cookie=cookie)[0] == 404
-    assert _code(f"{base}/supplier?run=other&supplier=S01", cookie=cookie)[0] == 403  # another negotiation
-    assert _code(f"{base}/media?path=/etc/passwd", cookie=cookie)[0] == 403
+def test_guard_passes_only_the_supplier_side_of_one_run(world):
+    guard, run, _ = world
+    base = guard()
+    anon = Phone(base)
+    code, page = anon.call(f"/judge?run={run}")
+    assert code == 403 and "This link needs its code" in page and 'data-state="no_code"' in page  # a designed page
+    code, page = Phone(base).call(f"/judge?run={run}&t=old-token")
+    assert code == 403 and "This link has expired" in page
+    assert Phone(base).call(f"/api/judge/personas?run={run}", headers={"Cookie": "molbhav_t=stale"})[1]["state"] == "expired"
+    p = _phone(base, run)
+    assert p.call(f"/api/judge/personas?run={run}")[0] == 200  # the page's own calls, by cookie
+    assert p.call("/console?t=sekret")[0] == 404  # the owner's side never passes
+    assert p.call("/api/console/settings?t=sekret")[0] == 404
+    assert p.call("/api/judge/reset", {})[0] == 404
+    code, r = p.call("/api/supplier/thread?run=other&supplier=S01")
+    assert code == 410 and r["state"] == "other_run"
+    assert p.call("/supplier?run=other&supplier=S01")[1].count("This negotiation has ended") == 2  # title + h1
+    live = console.live_root() / run
+    assert p.call("/media?path=/etc/passwd")[0] == 403
+    assert p.call(f"/media?path={live}/../../../etc/passwd")[0] == 403  # ../ out of the run's folder
+    code, r = p.call("/api/supplier/say", {"run": "other", "supplier": "S01", "text": "hi"})
+    assert code == 410 and r["state"] == "other_run"  # the run in a JSON body is checked too, not only the query
 
 
-def test_guard_rate_limits_writes_and_reads(guard):
-    base, run = guard
-    cookie = "molbhav_t=sekret"
-    codes = [_code(f"{base}/api/supplier/say", {"run": run, "supplier": "S01", "text": "hi"}, cookie=cookie)[0]
-             for _ in range(3)]
-    assert codes[-1] == 429  # two writes a minute in this test
-    reads = [_code(f"{base}/supplier?run={run}&supplier=S01", cookie=cookie)[0] for _ in range(8)]
-    assert 429 in reads  # eight requests per 10 s, three already used
+def test_four_judges_at_once_each_hold_their_own_supplier(world):
+    guard, run, _ = world
+    base = guard()
+    phones = [_phone(base, run) for _ in range(4)]
+    code, r = phones[0].call("/api/supplier/say", {"run": run, "supplier": "S01", "text": "too early"})
+    assert code == 403 and r["state"] == "claim_first"  # nobody holds S01 yet: pick a supplier first
+    with ThreadPoolExecutor(4) as ex:  # four claims in the same instant
+        got = list(ex.map(lambda pj: pj[0].call("/api/judge/claim", {"run": run, "persona": pj[1]}),
+                          zip(phones, ["J1", "J2", "J4", "J5"], strict=True)))
+    assert [c for c, _ in got] == [200] * 4
+    sups = [r["card"]["supplier_id"] for _, r in got]
+    assert sups == ["S01", "S02", "S04", "S13"]
+    late = _phone(base, run)
+    code, r = late.call("/api/judge/claim", {"run": run, "persona": "J1"})
+    assert code == 409 and r["state"] == "taken" and "Another judge is playing Shree Ganesh" in r["error"]
+    code, r = late.call("/api/judge/claim", {"run": run, "persona": "J1", "holder": phones[0].jar["molbhav_j"]})
+    assert code == 409  # a holder id in the body is replaced by the phone's own cookie
+    ps = late.call(f"/api/judge/personas?run={run}")[1]["personas"]
+    assert {p["id"] for p in ps if p["taken"]} == {"J1", "J2", "J4", "J5"}
+    code, r = late.call("/api/supplier/say", {"run": run, "supplier": "S01", "text": "55000"})
+    assert code == 409 and r["state"] == "taken"  # holds nothing; S01 is another judge's
+    code, r = phones[0].call("/api/supplier/say", {"run": run, "supplier": "S02", "text": "as someone else"})
+    assert code == 409 and r["state"] == "taken"  # never writes as another judge's supplier
+    with ThreadPoolExecutor(4) as ex:  # four replies in the same instant
+        said = list(ex.map(lambda ps_: ps_[0].call("/api/supplier/say", {"run": run, "supplier": ps_[1],
+                                                                          "text": f"rate {ps_[1]} 55000"}),
+                           zip(phones, sups, strict=True)))
+    assert [c for c, _ in said] == [200] * 4
+    for ph, s in zip(phones, sups, strict=True):  # each landed in its own thread, once
+        msgs = ph.call(f"/api/supplier/thread?run={run}&supplier={s}")[1]["messages"]
+        assert [m["text"] for m in msgs if m["dir"] == "you"].count(f"rate {s} 55000") == 1
+    assert phones[0].call("/api/judge/release", {"run": run})[1]["released"] == ["J1"]
+    assert late.call("/api/judge/claim", {"run": run, "persona": "J1"})[0] == 200  # the freed supplier, next judge
+    assert phones[0].call("/api/supplier/say", {"run": run, "supplier": "S01", "text": "x"})[1]["state"] == "taken"
+
+
+def test_one_judge_one_supplier_and_a_reclaim_gives_the_card_back(world):
+    guard, run, _ = world
+    p = _phone(guard(), run)
+    assert p.call("/api/judge/claim", {"run": run, "persona": "J1"})[0] == 200
+    assert p.call("/api/judge/claim", {"run": run, "persona": "J1"})[0] == 200  # a reload: same judge, same card
+    assert p.call("/api/judge/claim", {"run": run, "persona": "J2"})[0] == 200  # picking another gives J1 back
+    claims = json.loads((console.live_root() / "judge_claims.json").read_text())[run]
+    assert list(claims) == ["J2"]
+
+
+def test_the_session_cap_stops_every_judge_and_says_so(world, tmp_path):
+    guard, run, _up = world
+    cap = SessionCap(3, tmp_path / "used.json")
+    base = guard(cap=cap)
+    a, b = _phone(base, run), _phone(base, run)
+    a.call("/api/judge/claim", {"run": run, "persona": "J1"})
+    b.call("/api/judge/claim", {"run": run, "persona": "J2"})
+    assert [a.call("/api/supplier/say", {"run": run, "supplier": "S01", "text": str(i)})[0] for i in range(2)] == [200] * 2
+    assert b.call("/api/supplier/say", {"run": run, "supplier": "S02", "text": "x"})[0] == 200
+    code, r = b.call("/api/supplier/say", {"run": run, "supplier": "S02", "text": "y"})
+    assert code == 429 and r["state"] == "cap" and r["cap"] == 3 and "3 supplier messages" in r["error"]
+    code, r = a.call(f"/api/supplier/upload?run={run}&supplier=S01&kind=photo&name=a.jpg", raw=b"\xff\xd8x")
+    assert r["state"] == "cap"  # uploads share the same budget
+    assert json.loads((tmp_path / "used.json").read_text()) == {"used": 3, "cap": 3}
+    assert SessionCap(3, tmp_path / "used.json").used == 3  # a restarted guard keeps the count
+    assert b"The demo is full for today" in state_page("cap", cap=3)
+
+
+def test_upstream_down_answers_a_designed_state_and_gives_the_message_back(world):
+    guard, run, up = world
+    cap = SessionCap(5)
+    base = guard(cap=cap)
+    p = _phone(base, run)
+    p.call("/api/judge/claim", {"run": run, "persona": "J1"})
+    up.shutdown()
+    up.server_close()
+    code, page = p.call(f"/judge?run={run}")
+    assert code == 502 and "Molbhav isn't answering" in page and 'http-equiv="refresh"' in page
+    code, r = p.call(f"/api/judge/personas?run={run}")
+    assert code == 502 and r["state"] == "upstream_down"
+
+
+def test_judge_claim_binding_survives_the_holder_check_when_down(world):
+    """The claim check reads the claims file, not the console server: posting while the console is down is the
+    upstream_down state (and the message counts nothing), not a crash."""
+    guard, run, up = world
+    cap = SessionCap(5)
+    base = guard(cap=cap)
+    p = _phone(base, run)
+    p.call("/api/judge/claim", {"run": run, "persona": "J1"})
+    up.shutdown()
+    up.server_close()
+    code, r = p.call("/api/supplier/say", {"run": run, "supplier": "S01", "text": "x"})
+    assert code == 502 and r["state"] == "upstream_down" and cap.used == 0
+
+
+def test_follow_mode_waits_then_sends_old_links_to_todays_run(world):
+    guard, run, _ = world
+    cur = {"run": None}
+    base = guard(run=None, follow=lambda: cur["run"])
+    p = Phone(base)
+    code, page = p.call("/judge?t=sekret")
+    assert code == 200 and "<title>Play a supplier" in page  # the judge page itself: it shows its waiting state
+    code, r = p.call("/api/judge/personas")
+    assert code == 200 and r["run"] is None
+    code, page = p.call("/supplier?supplier=S01")
+    assert "No negotiation yet" in page
+    assert p.call("/api/judge/claim", {"persona": "J1"})[1]["state"] == "no_run"
+    cur["run"] = run
+    time.sleep(2.1)  # the pin looks again every 2 s
+    host, port = base.removeprefix("http://").split(":")
+    c = http.client.HTTPConnection(host, int(port))
+    c.request("GET", "/judge?run=yesterdays-run", headers={"Cookie": "molbhav_t=sekret"})
+    r = c.getresponse()
+    assert r.status == 302 and r.getheader("location") == f"/judge?run={run}"
+    assert p.call("/api/judge/personas")[1]["run"] == run  # the page's poll finds today's run
+    assert p.call("/api/judge/claim", {"persona": "J1"})[0] == 200  # the run is filled in for the page
+
+
+def test_an_expired_code_is_refused_with_the_expired_page(world):
+    guard, run, _ = world
+    base = guard(expires_at=time.time() - 1)
+    code, page = Phone(base).call(f"/judge?run={run}&t=sekret")
+    assert code == 403 and "This link has expired" in page
+
+
+def test_guard_rate_limits_writes_and_reads(world):
+    guard, run, _ = world
+    base = guard(limiter=Limiter(8, 2))
+    p = Phone(base)
+    p.call(f"/judge?run={run}&t=sekret")
+    p.call("/api/judge/claim", {"run": run, "persona": "J1"})
+    assert p.call("/api/supplier/say", {"run": run, "supplier": "S01", "text": "hi"})[0] == 200
+    code, r = p.call("/api/supplier/say", {"run": run, "supplier": "S01", "text": "again"})
+    assert code == 429 and r["state"] == "slow" and r["retry_after"] >= 1  # two writes a minute: the claim was one
+    reads = [p.call(f"/api/supplier/thread?run={run}&supplier=S01")[0] for _ in range(8)]
+    assert 429 in reads  # eight requests per 10 s
+    code, page = p.call(f"/supplier?run={run}&supplier=S01")
+    assert code == 429 and "One moment" in page and 'http-equiv="refresh"' in page
 
 
 def test_limiter_windows_slide():
@@ -75,3 +254,48 @@ def test_limiter_windows_slide():
     assert lim.allow("a", False, 11.5) == 0  # the window slid
     assert lim.allow("a", True, 12.0) > 0  # one write a minute
     assert lim.allow("b", False, 2.0) == 0  # per client
+
+
+def test_the_cap_comes_from_the_measured_cost_file(tmp_path):
+    s = tmp_path / "SUMMARY.md"
+    s.write_text("Per negotiation: mean $0.231, median $0.230, p90 $0.306, max $0.400; LLM calls per negotiation mean 10.")
+    got = cap_from_cost(6.0, s)
+    assert got["per_post_usd"] == 0.12 and got["cap"] == 50 and "$0.400 max per negotiation / 10 LLM calls" in got["trail"]
+    real = cap_from_cost()  # eval's file as it stands
+    assert real["cap"] > 0 and real["source"].startswith("bench/results/cost-per-negotiation")
+
+
+def test_every_state_has_a_designed_phone_page():
+    for st, (title, _, again) in public.STATES.items():
+        page = state_page(st, retry=4, cap=50).decode()
+        assert f"<h1>{title}</h1>" in page and 'name="viewport"' in page
+        assert ('http-equiv="refresh"' in page) == bool(again)
+        assert "{" not in page.split("<h1>")[1]  # every placeholder filled
+
+
+def test_final_day_prints_the_tunnel_command_reads_its_name_back_and_hands_the_link_over(tmp_path, monkeypatch):
+    import ast
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("final_day", ROOT / "demo/final_day.py")
+    fd = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fd)
+    log = tmp_path / "tunnel.log"
+    assert fd.tunnel_command(8780, log) == f"cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8780 2>&1 | tee {log}"
+    assert fd.tunnel_name(log) is None
+    log.write_text("2026 INF |  https://quiet-river-12ab.trycloudflare.com                                  |\n")
+    name = fd.tunnel_name(log)
+    assert name == "https://quiet-river-12ab.trycloudflare.com"
+    # the console was started before the tunnel: it reads the link from the day's file (an env set by hand wins)
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path / "live"))
+    monkeypatch.delenv("MOLBHAV_PUBLIC_URL", raising=False)
+    console.public_url_path().parent.mkdir(parents=True)
+    console.public_url_path().write_text(fd.public_link(name, "tok"))
+    assert console.judge_link("r1") == "https://quiet-river-12ab.trycloudflare.com/judge?t=tok&run=r1"
+    monkeypatch.setenv("MOLBHAV_PUBLIC_URL", "https://other.example.com/?t=x")
+    assert console.judge_link(None) == "https://other.example.com/judge?t=x"
+    # never runs cloudflared: no subprocess call in final_day names it
+    tree = ast.parse((ROOT / "demo/final_day.py").read_text())
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and getattr(node.func, "attr", "") in ("Popen", "run", "call", "check_call"):
+            assert "cloudflared" not in ast.unparse(node)

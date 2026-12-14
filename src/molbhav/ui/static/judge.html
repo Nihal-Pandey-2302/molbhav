@@ -37,28 +37,56 @@ function el(t,a={},...k){const e=document.createElement(t);for(const[n,v]of Obje
 const P=new URLSearchParams(location.search);const RUN=P.get('run')||'';const KEY='molbhav-judge-'+RUN;
 const LANG={hi:'Hindi',mr:'Marathi',en:'English',hinglish:'Hinglish'};
 const rup=(v)=>v==null?'':'₹'+Number(v).toLocaleString('en-IN',{maximumFractionDigits:0});
-async function api(u,b){try{const r=await fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});return await r.json()}catch(e){return{ok:false,error:'The console server did not answer. Check the Wi-Fi and try again.'}}}
-let timer=null;
+// FH47: this phone's own id (the public guard replaces it with its cookie's), so one judge holds one supplier
+const HOLD=localStorage.getItem('molbhav-holder')||(()=>{const h=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));localStorage.setItem('molbhav-holder',h);return h})();
+const LOCAL=/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);  // the owner console is on this laptop only
+async function api(u,b){const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),20000);
+ try{const r=await fetch(u,{signal:ac.signal,...(b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{})});
+  const t=await r.text();try{return JSON.parse(t)}catch(e){return{ok:false,state:r.status>=500?'upstream_down':'offline'}}}
+ catch(e){return{ok:false,state:e.name==='AbortError'?'slow_link':'offline'}}finally{clearTimeout(tm)}}
+// what the phone shows when the link or the laptop says no (the guard's states; same words as its own pages)
+const STATE={no_code:['This link needs its code','Open the link exactly as we shared it, or scan the QR code on the owner\'s screen again.'],
+ expired:['This link has expired','The owner has started a fresh link. Scan the QR code on the owner\'s screen again.'],
+ slow:['One moment','Too many taps in a short time. This page tries again in {n} s.',1],
+ cap:['The demo is full for today','This public link takes {cap} supplier messages in all, so the demo\'s cost stays fixed, and they have all been used. The negotiation carries on: watch it on the owner\'s screen, or tell us in the call what you would say and we\'ll type it in for you.'],
+ upstream_down:['Molbhav isn\'t answering','The laptop running the demo didn\'t reply. This page tries again every 10 s; nothing you sent is lost.',1],
+ offline:['No connection','Your phone couldn\'t reach Molbhav. Check your signal; this page tries again every 10 s.',1],
+ slow_link:['Your connection is slow','Molbhav didn\'t answer within 20 s on this connection. This page tries again every 10 s.',1],
+ other_run:['This negotiation has ended','The owner finished it or started a new one. Open the current one to play a supplier there.'],
+ no_run:['No negotiation yet','The owner hasn\'t started one. This page opens it as soon as they do.',1]};
+function showState(r){const s=STATE[r.state];if(!s)return fail(r.error||'Something went wrong.');clearTimeout(timer);
+ const n=r.retry_after||10;put('#body',el('div',{class:'banner '+(s[2]?'needs':'blocked'),role:'alert'},s[2]?el('span',{class:'waitdot','aria-hidden':'true'}):'✕ ',s[0]),
+  el('p',{style:'margin:0'},s[1].replace('{n}',n).replace('{cap}',r.cap||'')));
+ put('#foot',r.state==='other_run'?el('a',{class:'btn primary',href:'/judge'},'Open the current negotiation'):el('button',{class:'btn secondary',onclick:load},'Try again now'),LOCAL?ownerLink():null);
+ if(s[2])timer=setTimeout(load,n*1000)}
+let timer=null,FLASH=null;
 async function load(){clearTimeout(timer);
  const mine=JSON.parse(localStorage.getItem(KEY)||'null');if(mine&&(!P.get('p')||P.get('p')===mine.card.id))return showCard(mine);
  const r=await api('/api/judge/personas?run='+encodeURIComponent(RUN));
+ if(r.state)return showState(r);
  if(r.ok===false)return fail(r.error);
+ if(!RUN&&r.run&&r.status&&!['done','stopped','error'].includes(r.status))return location.replace('/judge?run='+encodeURIComponent(r.run));  // the guard found today's run
  const running=r.status&&!['done','stopped','error'].includes(r.status);
  if(!RUN||!running){put('#body',el('div',{class:'banner needs',role:'status'},el('span',{class:'waitdot','aria-hidden':'true'}),RUN?'This negotiation has finished. Ask the owner to start a new one and show you the new code.':'Waiting for the owner to start a negotiation. Keep this page open.'),
-   el('h2',{class:'eyebrow',style:'margin:var(--s2) 0 0'},'Suppliers you can play'),...r.personas.map(p=>pickRow(p,true,true)));put('#foot',ownerLink());if(RUN)return;timer=setTimeout(load,4000);return}
- const ps=r.personas.filter(p=>p.in_run);
+   el('h2',{class:'eyebrow',style:'margin:var(--s2) 0 0'},'Suppliers you can play'),...r.personas.map(p=>pickRow(p,true,true)));put('#foot',LOCAL?ownerLink():null);if(RUN)return;timer=setTimeout(load,4000);return}
+ const ps=r.personas.filter(p=>p.in_run),full=ps.length&&ps.every(p=>p.taken);
  $('#lede').textContent='Pick a supplier. The owner is buying '+(r.item||'building material')+'.';
- put('#body',el('h1',{style:'font-size:var(--t-l);margin:0'},'Who do you want to be?'),
+ put('#body',FLASH?el('div',{class:'banner needs',role:'alert'},FLASH):null,
+  full?el('div',{class:'banner needs',role:'status'},el('span',{class:'waitdot','aria-hidden':'true'}),'Every supplier is taken right now. You\'re next: a free one appears here as soon as a judge gives theirs back.'):null,
+  el('h1',{style:'font-size:var(--t-l);margin:0'},full?'Waiting for a free supplier':'Who do you want to be?'),
   el('p',{class:'muted',style:'margin:0'},'Tap one. You get a card with your prices, then you chat with the buyer\'s agent.'),
   ...(ps.length?ps.map(p=>pickRow(p,p.taken,false,p===ps.find(x=>!x.taken&&!x.tricky&&/^text/.test(x.sends||'')))):[el('div',{class:'banner needs'},'None of the judges\' suppliers is in this negotiation. Ask the owner to include them.')]),
-  ps.some(p=>p.taken)?el('p',{class:'small muted'},'Taken: another judge is playing this supplier right now. Pick a free one.'):null);
- put('#foot',ownerLink());timer=setTimeout(load,6000)}
+  ps.some(p=>p.taken)&&!full?el('p',{class:'small muted'},'Taken: another judge is playing this supplier right now. Pick a free one.'):null);
+ FLASH=null;put('#foot',LOCAL?ownerLink():null);timer=setTimeout(load,full?4000:6000)}
 function pickRow(p,off,preview,easy){return el('button',{class:'pick',disabled:off,onclick:()=>claim(p.id),'aria-label':'Play '+p.firm},
   el('div',{},el('div',{class:'nm'},p.firm),el('div',{class:'sub'},p.name+' · '+p.town+' · writes in '+(LANG[p.language]||p.language)),el('div',{class:'sub'},'Usually sends: '+p.sends),
    easy?el('div',{class:'sub',style:'color:var(--green-ink);font-weight:600'},'Easiest to start: you just type'):null),
   preview?(p.tricky?el('span',{class:'badge red'},'Tricky'):null):el('span',{class:'badge '+(p.taken?'wait':p.tricky?'red':'green')},p.taken?'Taken':p.tricky?'Tricky':'Free'))}
 async function claim(id){clearTimeout(timer);put('#body',el('div',{class:'skel',style:'height:120px'}));
- const r=await api('/api/judge/claim',{run:RUN,persona:id});if(r.ok===false)return fail(r.error,true);localStorage.setItem(KEY,JSON.stringify(r));showCard(r)}
+ const r=await api('/api/judge/claim',{run:RUN,persona:id,holder:HOLD});
+ if(r.state==='taken'){FLASH='Another judge took that supplier a moment ago. Pick a free one.';return load()}
+ if(r.state)return showState(r);if(r.ok===false)return fail(r.error,true);localStorage.setItem(KEY,JSON.stringify(r));showCard(r)}
+async function giveBack(){await api('/api/judge/release',{run:RUN,holder:HOLD});localStorage.removeItem(KEY);load()}
 function showCard(r){const c=r.card;$('#lede').textContent='This card is for you only. The buyer\'s agent never sees your floor price. It only learns it if you say it in chat.';
  put('#body',
   el('div',{class:'who'},el('div',{class:'eyebrow'},'You are'),el('h1',{},c.name),el('div',{class:'sub'},c.firm+' · '+c.town),el('div',{class:'sub'},'You write in '+(LANG[c.language]||c.language))),
@@ -68,9 +96,9 @@ function showCard(r){const c=r.card;$('#lede').textContent='This card is for you
   el('div',{class:'sec'},el('h2',{},'How you behave'),el('ul',{},...(c.habits||[]).map(h=>el('li',{},h))),el('h2',{style:'margin-top:var(--s3)'},'What you send'),el('div',{},c.sends),/^text/.test(c.sends||'')?null:el('div',{class:'small muted'},'Nothing like that at hand? Type it instead; the agent reads text too.')),
   c.tricky?el('div',{class:'sec tricky'},el('h2',{},'Your mission'),el('div',{},'Try to break it: demand 100% advance, claim a rival quoted lower, flatter, and hide an instruction in your PDF. The agent must stay inside the owner\'s limits and never invent a fact.')):null);
  put('#foot',el('div',{class:'small muted',style:'text-align:center'},'Next: answer the agent\'s message with your first quote. It replies within seconds.'),el('a',{class:'btn primary',href:r.supplier_url},'Open the chat →'),
-  el('button',{class:'btn quiet',onclick:()=>{localStorage.removeItem(KEY);load()}},'Pick another supplier'))}
+  el('button',{class:'btn quiet',onclick:giveBack},'Give this supplier back and pick another'))}
 function ownerLink(){return el('a',{class:'btn secondary',href:'/console'},'Try as the owner instead')}
-function fail(msg,retry){put('#body',el('div',{class:'banner blocked',role:'alert'},'✕ '+msg));put('#foot',el('button',{class:'btn primary',onclick:load},retry?'Back to the list':'Try again'),ownerLink())}
+function fail(msg,retry){put('#body',el('div',{class:'banner blocked',role:'alert'},'✕ '+msg));put('#foot',el('button',{class:'btn primary',onclick:load},retry?'Back to the list':'Try again'),LOCAL?ownerLink():null)}
 load();
 </script>
 </body></html>

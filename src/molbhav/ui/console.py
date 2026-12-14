@@ -1386,9 +1386,34 @@ def judge_personas(run_id: str | None) -> dict:
             "personas": out}
 
 
-def judge_claim(run_id: str, persona: str) -> dict:
+class Taken(ValueError):
+    """Another judge holds this supplier (FH47): the page shows its "taken" state, not an error."""
+
+    code = "taken"
+
+
+_CLAIMS_LOCK = threading.Lock()
+
+
+def _holder_of(entry) -> str | None:
+    return entry.get("holder") if isinstance(entry, dict) else None  # an old claim (a bare time) has no holder
+
+
+def _save_claims(allc: dict) -> None:
+    p = _claims_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps(allc, indent=2))
+    tmp.replace(p)
+
+
+def judge_claim(run_id: str, persona: str, holder: str | None = None) -> dict:
     """Hand one persona to one judge. The card holds the supplier's floor: it is shown only on this judge's phone,
-    never to the agent side (the agent never reads world/sim)."""
+    never to the agent side (the agent never reads world/sim).
+
+    `holder` names the judge's phone (the public guard sets it from its own cookie; the local page from its storage).
+    A persona one judge holds is refused to every other (Taken); the same judge claiming again gets the card back,
+    and a judge who picks another supplier gives the first one back. One judge, one supplier."""
     mod = _judge_mod()
     if mod is None:
         raise ValueError("judge personas are not available")
@@ -1401,13 +1426,50 @@ def judge_claim(run_id: str, persona: str) -> dict:
         raise ValueError("no negotiation is running yet: ask the owner to start one")
     if card["supplier_id"] not in (req.get("suppliers") or {}):
         raise ValueError(f"{card['firm']} is not part of this negotiation: pick another supplier")
-    allc = _load(_claims_path(), {})
-    mine = allc.setdefault(run_id, {})
-    mine[persona] = datetime.now().isoformat(timespec="seconds")
-    _claims_path().parent.mkdir(parents=True, exist_ok=True)
-    _claims_path().write_text(json.dumps(allc, indent=2))
+    with _CLAIMS_LOCK:
+        allc = _load(_claims_path(), {})
+        mine = allc.setdefault(run_id, {})
+        if persona in mine and (holder is None or _holder_of(mine[persona]) != holder):
+            raise Taken(f"Another judge is playing {card['firm']} right now. Pick a free supplier.")
+        if holder:
+            for pid in [p for p, e in mine.items() if p != persona and _holder_of(e) == holder]:
+                del mine[pid]
+        mine[persona] = {"at": datetime.now().isoformat(timespec="seconds"), "holder": holder}
+        _save_claims(allc)
     return {"card": {k: v for k, v in card.items() if k != "sim"},
             "supplier_url": f"/supplier?run={run_id}&supplier={card['supplier_id']}"}
+
+
+def judge_release(run_id: str, holder: str | None) -> dict:
+    """The judge gives their supplier back ("Pick another supplier"). Only the holder's own claim goes."""
+    with _CLAIMS_LOCK:
+        allc = _load(_claims_path(), {})
+        mine = allc.get(run_id) or {}
+        gone = [p for p, e in mine.items() if holder and _holder_of(e) == holder]
+        for p in gone:
+            del mine[p]
+        if gone:
+            _save_claims(allc)
+    return {"ok": True, "released": gone}
+
+
+def judge_holder(run_id: str, supplier_id: str) -> tuple[bool, str | None]:
+    """(claimed, holder) for a supplier of a run: the public guard lets a judge post only as their own supplier."""
+    mod = _judge_mod()
+    by_sup = {c["id"]: c["supplier_id"] for c in mod.cards()} if mod else {}
+    for pid, e in (_load(_claims_path(), {}).get(run_id) or {}).items():
+        if by_sup.get(pid) == supplier_id:
+            return True, _holder_of(e)
+    return False, None
+
+
+def active_run() -> str | None:
+    """The newest live run that is still negotiating: the run the public guard follows on the day (FH47)."""
+    for r in live_runs():
+        if (live_status(r["run_id"]) or {}).get("status") in ("starting", "running", "waiting_supplier",
+                                                              "waiting_owner"):
+            return r["run_id"]
+    return None
 
 
 def judge_reset() -> dict:
@@ -1440,13 +1502,29 @@ def _local_host(host: str) -> bool:
     return ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_unspecified
 
 
+def public_url_path() -> Path:
+    return live_root() / "public_url.txt"
+
+
+def public_url() -> str:
+    """MOLBHAV_PUBLIC_URL, or the one final_day wrote for today's tunnel (FH47: the console is already running when
+    the user's tunnel prints its name, so final_day hands the URL over in this file; the env, set by hand, wins)."""
+    env = os.environ.get("MOLBHAV_PUBLIC_URL", "").strip()
+    if env:
+        return env
+    try:
+        return public_url_path().read_text().strip()
+    except OSError:
+        return ""
+
+
 def judge_link(run: str | None, base: str | None = None) -> str | None:
     """The judges' link, only from a public base URL the owner configured (MOLBHAV_PUBLIC_URL, e.g. the tunnel URL with
     its ?t= token). None when it isn't set or points at this laptop or the LAN: the judge pages then say the link is
     shared in the call, and never show a local address."""
     from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-    base = (base if base is not None else os.environ.get("MOLBHAV_PUBLIC_URL", "")).strip()
+    base = (base if base is not None else public_url()).strip()
     if not base:
         return None
     u = urlsplit(base)

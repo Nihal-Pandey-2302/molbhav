@@ -22,6 +22,9 @@ html,body{height:100%}body{display:flex;justify-content:center;background:var(--
 .attachmenu label{flex:1}.attachmenu .btn{width:100%}
 input[type=file]{display:none}.status{font-size:var(--t-xs);padding:4px var(--s4);min-height:22px;color:var(--ink-2);background:var(--surface)}
 .status.err{color:var(--red);font-weight:600}
+.statecard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s4);margin:var(--s4) var(--s1);display:flex;flex-direction:column;gap:var(--s3);box-shadow:var(--e1)}
+.statecard .banner{align-self:flex-start}.statecard h2{margin:0;font-size:var(--t-l);line-height:1.2}.statecard p{margin:0;line-height:1.45}.statecard .btn{justify-content:center;min-height:48px;text-decoration:none}
+#f[hidden]{display:none}
 .status{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}.status .en{display:block;font-weight:400;color:var(--ink-2)}
 .status .btn{min-height:32px;padding:4px 12px;font-size:var(--t-xs)}.status .prog{flex-basis:100%;height:4px;border-radius:2px;background:var(--sunk);overflow:hidden}
 .status .prog i{display:block;height:100%;background:var(--green);transition:width .2s}
@@ -59,7 +62,30 @@ const q=new URLSearchParams(location.search),RUN=q.get('run'),SUP=q.get('supplie
  if(mine&&mine.card&&mine.card.supplier_id===SUP){const a=document.createElement('a');a.href='/judge?run='+encodeURIComponent(RUN);a.textContent='Your card: first quote and secret floor →';a.style.cssText='display:block;margin-top:4px;color:inherit;font-weight:700';document.getElementById('role').append(a)}}
 const $=(s)=>document.querySelector(s);
 function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v===true?'':v)}for(const c of kids.flat())if(c!=null&&c!==false)e.append(c instanceof Node?c:document.createTextNode(c));return e}
-const j=(p,b)=>fetch(p,b?{method:'POST',body:JSON.stringify(b)}:{}).then(r=>r.json()).catch(()=>({ok:false,error:'No connection to the console. Check that it is running.'}));
+// FH47: every call times out after 20 s, and the public guard's refusals come back as a state the page designs for
+async function j(p,b){const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),20000);
+ try{const r=await fetch(p,{signal:ac.signal,...(b?{method:'POST',body:JSON.stringify(b)}:{})});const t=await r.text();
+  try{return JSON.parse(t)}catch(e){return{ok:false,state:r.status>=500?'upstream_down':'offline'}}}
+ catch(e){return{ok:false,state:e.name==='AbortError'?'slow_link':'offline'}}finally{clearTimeout(tm)}}
+const STATE={no_code:['This link needs its code','Open the link exactly as we shared it, or scan the QR code on the owner\'s screen again.'],
+ expired:['This link has expired','The owner has started a fresh link. Scan the QR code on the owner\'s screen again.'],
+ cap:['The demo is full for today','This public link takes {cap} supplier messages in all, so the demo\'s cost stays fixed, and they have all been used. The negotiation carries on: watch it on the owner\'s screen, or tell us in the call what you would say and we\'ll type it in for you.'],
+ other_run:['This negotiation has ended','The owner finished it or started a new one. Open the current one to play a supplier there.'],
+ no_run:['No negotiation yet','The owner hasn\'t started one yet. Open the judge page; it picks the negotiation up as soon as it starts.']};
+// a state that ends this chat on this phone: a card over the chat, the composer off
+function endState(r){const s=STATE[r.state];if(!s)return false;STOP=true;
+ $('#field').replaceChildren(el('div',{class:'statecard',role:'alert'},el('div',{class:'banner '+(r.state==='cap'?'needs':'blocked')},r.state==='cap'?'Message limit reached':r.state==='other_run'?'Finished':'Link problem'),
+  el('h2',{},s[0]),el('p',{},s[1].replace('{cap}',r.cap||'')),['other_run','no_run'].includes(r.state)?el('a',{class:'btn primary',href:'/judge'},'Open the judge page'):null));
+ $('#f').hidden=true;$('#menu').style.display='none';say('');return true}
+// a passing state: one line over the composer, the chat stays
+function passState(r,kept){const w={slow:'Too fast for a moment: try again in '+(r.retry_after||10)+' s.'+(kept?' Your message is still in the box.':''),
+  upstream_down:'Molbhav isn\'t answering right now. Trying again every few seconds; nothing you sent is lost.',
+  offline:'No connection. Check your signal; this page keeps trying.',
+  slow_link:'Your connection is slow.'+(kept?' Check the chat before sending again: it may have arrived.':' Still trying.'),
+  taken:'This supplier is being played on another phone now.',claim_first:'Pick your supplier first on the judge page.'}[r.state];
+ if(!w)return false;const m=$('#msg');m.classList.add('err');
+ m.replaceChildren(el('span',{},w),['taken','claim_first'].includes(r.state)?el('a',{class:'btn secondary',href:'/judge?run='+encodeURIComponent(RUN)},'Pick a supplier'):null);return true}
+let STOP=false;
 function say(t,err){$('#msg').textContent=t||'';$('#msg').classList.toggle('err',!!err)}
 // FH29: every upload and recording message in the supplier's language (English under Hindi and Marathi, for a judge)
 let LANG='en',HELD=null;
@@ -97,9 +123,11 @@ function note(key,v={},opt={}){const m=$('#msg');m.classList.toggle('err',!!opt.
  m.replaceChildren(...[txt,opt.prog!=null?el('div',{class:'prog','aria-hidden':'true'},el('i',{style:'width:'+opt.prog+'%'})):null,opt.btn].filter(Boolean))}
 const mmss=(s)=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 let last='',ended=false;
-async function load(){if(!RUN||!SUP){say('This link is missing the session or the supplier. Open it from the owner console.',true);$('#chat').replaceChildren();return}
+async function load(){if(STOP)return;if(!RUN||!SUP){say('This link is missing the session or the supplier. Open it from the owner console.',true);$('#chat').replaceChildren();return}
  const d=await j('/api/supplier/thread?run='+encodeURIComponent(RUN)+'&supplier='+encodeURIComponent(SUP));
+ if(d.state){if(!endState(d)&&!HELD)passState(d);return}
  if(d.error||d.ok===false){if(!HELD){say(d.error,true);$('#chat').replaceChildren()}return}
+ if($('#msg').classList.contains('err')&&!HELD)say('');  // back after a dropped connection
  $('#who').textContent=d.supplier||SUP;$('#av').textContent=(d.supplier||SUP).split(/\s+/).map(w=>w[0]).slice(0,2).join('');
  LANG=d.lang||'en';$('#sub').textContent='Buyer\'s agent for '+(d.buyer||'the buyer').replace(/\s*\(fictional\)\s*/i,'')+(/fictional/i.test(d.buyer||'')?' · demo business':'');
  ended=['stopped','done','error'].includes(d.session);if(ended){$('#role').textContent='This negotiation has ended. You can read it, but new messages will not be answered.'}
@@ -121,7 +149,9 @@ function workRow(w){const n=secsOf(w);return el('div',{class:'work',role:'status
  w.steps.length?el('ul',{},...w.steps.map(st=>el('li',{},el('span',{class:'ok'},'✓'),el('span',{},el('b',{},st.step==='read'?STEPW.read[w.kind]||'Read your file':STEPW[st.step]||st.step),el('span',{class:'m'},' · '+st.models.join(' + ')))))):null,
  el('div',{class:'bar','aria-hidden':'true'}),el('div',{class:'now'},(NOWW[w.phase]||'Working')+'…'))}
 function tick(w){const e=document.getElementById('worksecs');if(w&&e){const n=secsOf(w);if(isFinite(n))e.textContent=n+' s'}}
-$('#f').onsubmit=async(e)=>{e.preventDefault();const t=$('#t').value.trim();if(!t)return;$('#t').value='';say('Sending…');const r=await j('/api/supplier/say',{run:RUN,supplier:SUP,text:t});say(r.ok===false?r.error:'',r.ok===false);load()};
+$('#f').onsubmit=async(e)=>{e.preventDefault();const t=$('#t').value.trim();if(!t)return;$('#t').value='';say('Sending…');const r=await j('/api/supplier/say',{run:RUN,supplier:SUP,text:t});
+ if(r.state){if(r.state!=='slow_link'&&r.state!=='cap')$('#t').value=t;if(!endState(r))passState(r,true);return}  // a refused message stays in the box
+ say(r.ok===false?r.error:'',r.ok===false);load()};
 $('#t').onkeydown=(e)=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#f').requestSubmit()}};
 $('#plus').onclick=()=>{const m=$('#menu'),open=m.style.display==='none';m.style.display=open?'flex':'none';$('#plus').setAttribute('aria-expanded',String(open))};
 const MAXB=12*1024*1024,MAXREC=120;
@@ -144,6 +174,7 @@ async function upload(kind,file){$('#menu').style.display='none';$('#plus').setA
  if(file.size>MAXB)return note('size',{mb:(file.size/1048576).toFixed(1)},{err:1});
  note('sending',{k:kind,p:0},{prog:0});const r=await send(kind,file);
  if(r.ok){say('');load();return}
+ if(r.state){if(!endState(r))passState(r);return}
  const v={k:kind,mb:r.mb,dur:r.seconds!=null?mmss(r.seconds):''};
  if(!r.code&&r.error)return note('failed_why',{why:r.error},{err:1,btn:el('button',{class:'btn secondary',type:'button',onclick:()=>upload(kind,file)},tr(LANG,'retry'))});
  const code=L.en[r.code]?r.code:'failed';

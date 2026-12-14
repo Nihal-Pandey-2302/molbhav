@@ -199,7 +199,9 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
             if path == "/api/console/money":
                 return console.put_money(body, console.world_dir(repo_root))
             if path == "/api/judge/claim":
-                return console.judge_claim(body.get("run", ""), body.get("persona", ""))
+                return console.judge_claim(body.get("run", ""), body.get("persona", ""), body.get("holder") or None)
+            if path == "/api/judge/release":
+                return console.judge_release(body.get("run", ""), body.get("holder") or None)
             if path == "/api/judge/reset":
                 return console.judge_reset()
             raise ValueError("unknown console call")
@@ -255,6 +257,8 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
             if self.path.startswith(("/api/console/", "/api/supplier/", "/api/judge/")):
                 try:
                     self._json(self._console_post(self.path, body))
+                except console.Taken as exc:  # FH47: another judge holds this supplier; the page shows "taken"
+                    self._json({"ok": False, "state": "taken", "error": str(exc)}, 409)
                 except (KeyError, ValueError) as exc:
                     self._json({"ok": False, "error": str(exc)}, 400)
                 except Exception as exc:  # noqa: BLE001  (SIE down or busy: say so on the page, keep the console up)

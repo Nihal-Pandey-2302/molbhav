@@ -93,7 +93,9 @@ def _readme(a: argparse.Namespace) -> int:
 def _public(a: argparse.Namespace) -> int:
     from molbhav.ui.public import serve
 
-    serve(a.run, a.upstream, a.port, a.rate, a.posts)
+    if not a.run and not a.follow:
+        raise SystemExit("give --run <run_id> or --follow")
+    serve(a.run, a.upstream, a.port, a.rate, a.posts, follow=a.follow, budget_usd=a.budget_usd, hours=a.hours)
     return 0
 
 
@@ -110,7 +112,11 @@ def register(sub: argparse._SubParsersAction) -> None:
                    help="127.0.0.1 (default) or 0.0.0.0 so judges' phones on the same Wi-Fi can open /judge")
     v.set_defaults(func=_serve)
     g = s.add_parser("public", help="guard that passes only one negotiation's supplier side (no tunnel is started)")
-    g.add_argument("--run", required=True)
+    g.add_argument("--run", help="pin one negotiation")
+    g.add_argument("--follow", action="store_true", help="pass whichever live negotiation is running (final day)")
+    g.add_argument("--budget-usd", type=float, default=10.0,
+                   help="frontier spend the public link may cause; sets the session's message cap")
+    g.add_argument("--hours", type=float, default=8.0, help="the link's code expires after this long")
     g.add_argument("--upstream", type=int, default=8765, help="port of `molbhav ui serve`")
     g.add_argument("--port", type=int, default=8780)
     g.add_argument("--rate", type=int, default=40, help="requests per 10 s per client")
