@@ -300,6 +300,8 @@ def fill_missing(lines: list[dict], msg: InboundMessage, catalogue: list[Item] |
             continue
         for f in FILL_FIELDS:
             v = getattr(match, f, None)
+            if msg.kind == "pdf" and f in ("credit_days", "advance_pct") and v == 0:
+                continue  # "payment on delivery" in a document is not a stated 0 days / 0 % (the PDF labels leave them unstated)
             if ln.get(f) is None and v is not None:
                 ln[f] = v
                 filled.append({"field": f, "value": v, "raw_item": ln.get("raw_item")})
