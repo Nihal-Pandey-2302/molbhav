@@ -317,6 +317,9 @@ def record_spans(lines, m: InboundMessage, text: str) -> None:
             toks.append((float(mt.group().translate(_DEV).replace(",", "")), mt.start(), mt.end(), mt.group()))
         except ValueError:
             pass
+    from molbhav.intake.digits import digit_stream
+
+    toks += [(t.value, t.start, t.end, t.text) for t in digit_stream(text or "") if t.fuzzy]  # "SS,400" read as 55,400: the same span, after the exact ones
     for ln in lines:
         used: set[int] = set()
         for f in SPAN_FIELDS:
