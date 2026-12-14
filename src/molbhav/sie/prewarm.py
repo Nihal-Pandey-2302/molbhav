@@ -12,7 +12,9 @@ in a session, from the FH48 session card's `by_step`: cascade -> directed/intent
   3. bge-m3 embed + reranker substitute (Serverless)  item matching
   4. gliclass (LOCAL container)  the intent fallback; the only local call of a text session (FS36). Loaded by
      `warm.keep_warm`, which loads one model at a time under a cross-process flock
-  5. media, only with `--media`: docling (PDF), whisper (voice), PaddleOCR-VL (photo). Each is a rare input and the
+  5. the agent's drafter prompt (`molbhav.agent.live.prewarm.prewarm`): one throwaway metered wording call that primes the
+     model connection and the prompt cache the live drafter uses; its tokens are returned and written to the spend ledger
+  6. media, only with `--media`: docling (PDF), whisper (voice), PaddleOCR-VL (photo). Each is a rare input and the
      heaviest to warm, so they are off unless asked.
 
 Steps 1-3 are independent Serverless calls: they run together (the burst also brings several replicas up, as
@@ -42,6 +44,7 @@ STEPS = [
     ("gliner2 extract", "serverless", ["fastino/gliner2-large-v1"], False),
     ("bge-m3 embed + rerank", "serverless", ["BAAI/bge-m3", "BAAI/bge-reranker-v2-m3"], False),
     ("gliclass (local)", "local", ["knowledgator/gliclass-multilang-ultra"], False),
+    ("agent drafter prompt (LLM)", "llm", [], False),
     ("docling / whisper / photo OCR", "serverless", ["docling"], True),
 ]
 
@@ -106,8 +109,20 @@ def run(media: bool = False) -> dict:
         except Exception as e:  # noqa: BLE001 (RestartRefused: no room without a restart)
             took["local text set"] = f"FAILED: {type(e).__name__}"
 
+    def agent_side() -> None:  # the drafter's prompt cache and connection: one throwaway wording call (agent's prewarm())
+        t = time.time()
+        try:
+            from molbhav.agent.live.prewarm import prewarm as agent_prewarm
+
+            r = agent_prewarm()
+            took["agent drafter prompt"] = {**r, "wall_s": round(time.time() - t, 2)}
+        except Exception as e:  # noqa: BLE001
+            took["agent drafter prompt"] = f"FAILED: {type(e).__name__}"
+
     th = threading.Thread(target=local, daemon=True)
     th.start()
+    ag = threading.Thread(target=agent_side, daemon=True)
+    ag.start()
     calls = _serverless_calls(media)
 
     def one(item) -> tuple[str, object]:
@@ -126,6 +141,7 @@ def run(media: bool = False) -> dict:
     else:
         took["serverless"] = "skipped: no key"
     th.join(timeout=180)
+    ag.join(timeout=180)
     return took
 
 
