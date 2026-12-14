@@ -33,7 +33,7 @@ uv run molbhav sie cost <session dir> # credits and dollars of a finished sessio
 MOLBHAV_SIE_MODE=live                  # live session: Serverless routing on, local text set kept warm
 MOLBHAV_CASCADE=on                     # Gemma reads first, frontier only on a doubt (the final config: combined_read OFF, guard_skip OFF)
 # session settings (not env): engine real, combined_read off, guard_skip off (the defaults); judge_driver: --engine real
-SIE_SERVERLESS_SUBSTITUTES=rerank      # optional: Qwen3-Reranker-4B for matching (same quality, faster under load); ocr is on by default in live mode
+SIE_SERVERLESS_SUBSTITUTES=ocr,rerank   # ocr: photo reads on LightOnOCR (the var replaces the live default, so rerank alone leaves photos on the refused local OCR)
 MOLBHAV_HEDGE_S=6                      # frontier read starts if Gemma has not answered in this many seconds
 MOLBHAV_SERVERLESS_DEADLINE_S=3        # per-call limit on bge-m3 and GLiNER2 before the local container answers (0 = off)
 SIE_STOP_USD=10                         # Serverless spend stop in dollars
