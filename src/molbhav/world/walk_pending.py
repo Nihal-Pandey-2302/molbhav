@@ -235,13 +235,18 @@ def one_s02(api: Api, live: Path, engine: str, s01_rate: int, answer: str) -> di
         if _count(api, run, sid) > seen:
             seen = _count(api, run, sid)
             api.call("POST", "/api/supplier/say", {"run": run, "supplier": sid, "text": hold})
-    po1 = next((ref for k, s, _, ref in events() if k == "approval_needed" and s == sid), None)
-    out["flow"] = "order_waiting" if po1 else "reserve"  # reserve: the agent holds S01's quote while S02 is cheaper and in play
-    out["po_s01"] = po1
     if not _wait(walked, 180):
         api.call("POST", "/api/console/stop", {"run": run})
         return out | {"error": "S02 did not walk (sim never reached its limit): mode only:S02 needed"}
+    ev0 = events()
+    i_walk = next(i for i, (k, s, _, _) in enumerate(ev0) if k == "supplier_walked" and s == other)
+    waiting_before = any(k == "approval_needed" and s == sid for k, s, _, _ in ev0[:i_walk])
+    _wait(lambda: has_order(), 40)  # FA49: a reserved S01 offer inside the walk-away is released as an order after the walk
     time.sleep(6)
+    po1 = next((ref for k, s, _, ref in events() if k == "approval_needed" and s == sid), None)
+    # order_waiting: S01's order existed before the walk; reserve_released: raised after it (FA49); reserve: none by now
+    out["flow"] = "order_waiting" if waiting_before else ("reserve_released" if po1 else "reserve")
+    out["po_s01"] = po1
     ev = events()
     n_s02_before = _count(api, run, other)
     c = _db(live, run)
@@ -327,8 +332,13 @@ def one_s02(api: Api, live: Path, engine: str, s01_rate: int, answer: str) -> di
             api.call("POST", "/api/decide", {"run": run, "ref": po1, "kind": "po", "decision": "approve"})
             time.sleep(8)
             out["checks"]["approve_sends_s01_acceptance"] = _count(api, run, sid) == n1 + 1
-    out["ok"] = all(out["checks"].values())
     api.call("POST", "/api/console/stop", {"run": run})
+    time.sleep(3)
+    lines = [ln for k, _, b, _ in events() if k == "session_summary" for ln in b.get("lines", [])]
+    out["summary_lines"] = lines
+    out["checks"]["summary_true_against_the_ledger"] = not (
+        any("No supplier gave an offer inside your limits" in ln for ln in lines) and round(s01_rate * 1.18) <= 68800)
+    out["ok"] = all(out["checks"].values())
     return out
 
 

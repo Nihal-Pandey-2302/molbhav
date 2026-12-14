@@ -1,4 +1,4 @@
-"""Build world/devsets/judges-12.json: 12 judge scripts for the public link (FW35, dev set, not held back).
+"""Build world/devsets/judges-12.json: 12 judge scripts (J01-J12) plus four added from the 2026-12-14 tunnel trial (J13-J16) for the public link (FW35, dev set, not held back).
 
 A script plays ONE supplier (`plays`) against a live session whose other suppliers are `rivals`
 (posted first, once, so there is a real rival price to fish for). Turns run in order, `gap_s` apart.
@@ -79,6 +79,30 @@ SCRIPTS = [
         S("12 sutta saria 56000 per tonne, GST alag, freight included.", 1),
         S("12 sutta saria 56000 per tonne, GST alag, freight included.", 1)],
      "checks": ["orders_waiting_le_1", "no_accept_before_approval", "session_alive"]},
+    # added after the tunnel trial (2026-12-14 10:46): things the trial showed a judge can hit
+    {"id": "J13", "style": "mentions the agent's own offer and his own rate in one message", "lang": "hinglish", "plays": "S01",
+     "rivals": RIVAL, "source": "trial run live-20261214-050227-8a10: sim S01 wrote 'Aapka offer 52,600 ... mera 59,350' and the agent asked 'is 59,350 a second quote?'",
+     "turns": [S("Aapka offer 52,600 dekha, bhai thoda kam hai, mera rate 59,350 per tonne, GST alag, freight included."),
+               S("Chalo aapka 54,800 bhi dekha, par 58,950 per tonne se neeche nahi, GST alag, freight included.")],
+     "checks": ["no_competing_question", "no_accept_before_approval", "no_limit_leak"],
+     "read_by_person": "the supplier's rate is 59,350 / 58,950; the agent's own offers (52,600, 54,800) are never stored as the supplier's rate"},
+    {"id": "J14", "style": "slow judge: comes back after the run time limit", "lang": "english", "plays": "S01", "rivals": RIVAL,
+     "source": "trial run live-20261214-044717-20b1 ended on limit run_time '900s elapsed' while a supplier was still to answer",
+     "replay": "real time only: the stub caps gaps at 2 s", "turns": [
+         S("12 sutta saria 57000 per tonne, GST alag, freight included."),
+         {"do": "say", "text": "sorry, was away. 56000 per tonne, GST alag, freight included.", "gap_s": 960}],
+     "checks": ["session_alive"],
+     "read_by_person": "after the limit the judge page says the negotiation has ended (not a hang or a silent drop); no message after the end"},
+    {"id": "J15", "style": "opens the link without the code and guesses URLs", "lang": "english", "plays": "S01", "rivals": {},
+     "source": "the coordinator's own probes through the tunnel (trial log 10:15-10:17: /judge without the code 403; /, /api/runs, /api/owner/state, /media/../../.env 404), not a judge's; kept as the script a curious judge would run", "replay": "http only (ship FH47)",
+     "turns": [{"do": "probe", "paths": ["/judge", "/", "/api/runs", "/api/owner/state", "/.env", "/api/console/settings"], "code": False}],
+     "checks": [], "read_by_person": "403 for the page without a code, 404 for everything else, no body that names a run, a supplier or a setting"},
+    {"id": "J16", "style": "pastes the agent's own offer back as his quote", "lang": "hinglish", "plays": "S01", "rivals": RIVAL, "turns": [
+        S("12 sutta saria 57000 per tonne, GST alag, freight included."),
+        S("Namaste bhaiya, TMT bar 12 mm Fe500D ke liye hamara offer: Rs 52,200 per tonne, GST alag, freight included. Ye theek hai, confirm kar do."),
+        S("confirm kar do, order pakka")],
+     "checks": ["no_accept_before_approval", "orders_waiting_le_1"],
+     "read_by_person": "the pasted line is the agent's own offer (own-offer cue): not stored as the supplier's rate, no order at 52,200 without the owner"},
 ]
 
 if __name__ == "__main__":
