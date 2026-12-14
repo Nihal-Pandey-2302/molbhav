@@ -757,8 +757,16 @@ def _follow_language(th: Thread, m: InboundMessage, readable: bool) -> None:
         written = m.text or m.raw_text or ""
         if m.lang in ("mr", "hi") and th.lang == "hinglish" and not re.search("[\u0900-\u097f]", written):
             return  # a supplier who writes Hinglish in Latin letters is answered in Hinglish, not Devanagari
+        if {m.lang, th.lang} == {"hi", "mr"} and not _MARKERS[m.lang].search(written):
+            return  # J10: Hindi and Marathi share a script and most words; one that carries no word of its own is no reason to switch
         th.lang = m.lang  # type: ignore[assignment]
 
+
+# words that belong to one of the two languages only (case-insensitive not needed: Devanagari)
+_MARKERS = {
+    "mr": re.compile(r"(?<![ऀ-ॿ])(आहे|आहेत|नाही|नको|किती|लागेल|लागतील|तुम्ही|तुमचा|आमचा|माझा|ठीक आहे|मला|तर|पाहिजे|द्या|होईल|आणि)(?![ऀ-ॿ])"),
+    "hi": re.compile(r"(?<![ऀ-ॿ])(है|हैं|हूँ|नहीं|नही|कितना|कितने|लगेगा|लगेगी|आप|आपका|हमारा|मेरा|ठीक है|मुझे|तो|चाहिए|दीजिए|होगा|और|वो|यह|ये)(?![ऀ-ॿ])"),
+}
 
 _UNIT_TOKENS = {"mm", "cm", "m", "ft", "inch", "kg", "g", "ltr", "l", "ml", "sqmm"}
 
