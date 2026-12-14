@@ -15,6 +15,12 @@ def _warm(a) -> int:
     return main(a.every, a.once, a.stop_file)
 
 
+def _prewarm(a) -> int:
+    from molbhav.sie.prewarm import main
+
+    return main(a.run, a.media, a.measure, a.out)
+
+
 def _share(a) -> int:
     from molbhav.sie.share import main
 
@@ -38,6 +44,12 @@ def register(sub) -> None:
     w.add_argument("--once", action="store_true")
     w.add_argument("--stop-file")
     w.set_defaults(func=_warm)
+    pw = ss.add_parser("prewarm", help="FS50: judge-session cold-start warm-up plan; --run warms (or MOLBHAV_PREWARM=1 from the server)")
+    pw.add_argument("--run", action="store_true")
+    pw.add_argument("--media", action="store_true", help="also warm docling, whisper, photo OCR")
+    pw.add_argument("--measure", action="store_true", help="record container memory before and after (book the SIE lock first)")
+    pw.add_argument("--out")
+    pw.set_defaults(func=_prewarm)
     sh = ss.add_parser("share", help="SIE share of a session's steps as JSON, for the deck")
     sh.add_argument("session_dir")
     sh.add_argument("--out")
