@@ -11,10 +11,13 @@ seconds, SIE cost, message limits), by world (market) or by ship stay out. Every
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+# The engine whose holdout2 row fills the hold-out slots; decided at F4 (DECISIONS 2026-12-14 21:55). `live` or `all-sie`.
+FINAL_ENGINE = os.environ.get("MOLBHAV_FINAL_ENGINE", "live")
 R = ROOT / "bench" / "results"
 
 FROM_FILES = (
@@ -62,7 +65,7 @@ def holdout_figures() -> tuple[dict, dict]:
         return {}, {}
     if "DRY RUN" in t.split("\n", 1)[0] or "GATE FAILURES" in t:
         return {}, {}
-    m = re.search(r"^\| live \| \d+ \| \d+ \| (\d+)/(\d+) ", t, re.MULTILINE)
+    m = re.search(rf"^\| {re.escape(FINAL_ENGINE)} \| \d+ \| \d+ \| (\d+)/(\d+) ", t, re.MULTILINE)
     if not m:
         return {}, {}
     rel = str(p.relative_to(ROOT))

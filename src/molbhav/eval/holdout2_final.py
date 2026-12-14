@@ -278,6 +278,9 @@ def _run(arms: dict[str, str], reps: dict[str, int], out: Path, root: Path, dry:
     for r in ok_runs:
         score.score_dir(root / r)
     L += gates_section(root, arms, reps, ok_runs)
+    from molbhav.eval import reader_cells
+
+    L += reader_cells.section(root, arms, reps, ok_runs)
     arm_data: dict[str, list[dict[str, dict]]] = {}
     for a, p in arms.items():
         rs = [k for k in range(1, reps.get(a, 1) + 1) if f"{p}-r{k}" in ok_runs]
