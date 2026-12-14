@@ -26,7 +26,7 @@ REASON = {  # rule id -> short plain reason, per language
     "above_walk_away": {"en": "price stayed above your walk-away", "hinglish": "price aapke walk-away se upar raha",
                         "hi": "कीमत आपके वॉक-अवे से ऊपर रही", "mr": "किंमत तुमच्या वॉक-अवेपेक्षा वर राहिली"},
     "too_good_to_be_true": {"en": "price too good for a stranger", "hinglish": "anjaan supplier ka price shak wala",
-                            "hi": "अजनबी का भाव शक वाला", "mr": "अनोळखी पुरवठादाराचा दर संशयास्पद"},
+                            "hi": "अजनबी का भाव शक वाला", "mr": "अनोळखी सप्लायरचा दर संशयास्पद"},
     "min_history_large_order": {"en": "too few past orders for this size", "hinglish": "itne bade order ke liye history kam",
                                 "hi": "इतने बड़े ऑर्डर के लिए इतिहास कम", "mr": "एवढ्या मोठ्या ऑर्डरसाठी इतिहास कमी"},
     "need_by": {"en": "cannot deliver by your date", "hinglish": "aapki date tak delivery nahi",
@@ -46,7 +46,7 @@ DEFAULT_REASON = {"en": "needs your decision", "hinglish": "aapka faisla chahiye
 
 T = {
     "asked": {"en": "Asked {n} suppliers: {names}.", "hinglish": "{n} suppliers se poocha: {names}.",
-              "hi": "{n} सप्लायर्स से पूछा: {names}।", "mr": "{n} पुरवठादारांना विचारले: {names}."},
+              "hi": "{n} सप्लायर्स से पूछा: {names}।", "mr": "{n} सप्लायर्सना विचारले: {names}."},
     "answered": {"en": "{n} answered{silent}.", "hinglish": "{n} ne jawab diya{silent}.",
                  "hi": "{n} ने जवाब दिया{silent}।", "mr": "{n} जणांनी उत्तर दिले{silent}."},
     "silent": {"en": "; no answer from {names}", "hinglish": "; {names} ka jawab nahi aaya",
@@ -64,7 +64,7 @@ T = {
                      "hi": "सबसे अच्छा लैंडेड ऑफ़र: {name}, Rs {landed} प्रति {unit} (टार्गेट Rs {target}, {vs_target})।",
                      "mr": "सर्वोत्तम लँडेड ऑफर: {name}, Rs {landed} प्रति {unit} (टार्गेट Rs {target}, {vs_target})."},
     "no_best": {"en": "No supplier gave an offer inside your limits.", "hinglish": "Kisi supplier ne aapke limits ke andar offer nahi diya.",
-                "hi": "किसी सप्लायर ने आपकी सीमा के अंदर ऑफ़र नहीं दिया।", "mr": "कोणत्याही पुरवठादाराने तुमच्या मर्यादेत ऑफर दिली नाही."},
+                "hi": "किसी सप्लायर ने आपकी सीमा के अंदर ऑफ़र नहीं दिया।", "mr": "कोणत्याही सप्लायरने तुमच्या मर्यादेत ऑफर दिली नाही."},
     "in_limit_waiting": {"en": "Offers inside your limits (your decision): {items}.",
                          "hinglish": "Aapke limits ke andar ke offers (aapka faisla): {items}.",
                          "hi": "आपकी सीमा के अंदर के ऑफ़र (आपका फ़ैसला): {items}।",

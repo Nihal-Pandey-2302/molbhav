@@ -40,7 +40,7 @@ LINE = {  # one line for the owner, in their language
     "en": "{name} walked away ({why}). Nothing more is sent to them unless you reopen the thread.",
     "hinglish": "{name} ne baat band kar di ({why}). Aap reopen na karein tab tak unhe kuch nahi bhejenge.",
     "hi": "{name} ने बात बंद कर दी ({why})। आप दोबारा न खोलें तो उन्हें कुछ नहीं भेजा जाएगा।",
-    "mr": "{name} ने बोलणं थांबवलं ({why}). तुम्ही पुन्हा सुरू केलं नाही तर त्यांना काही पाठवलं जाणार नाही.",
+    "mr": "{name} यांनी बोलणं थांबवलं ({why}). तुम्ही पुन्हा सुरू केलं नाही तर त्यांना काही पाठवलं जाणार नाही.",
 }
 WHY = {"walked": {"en": "said the rate is final and ended the talk", "hinglish": "rate final bola aur baat khatam ki",
                   "hi": "भाव आख़िरी बताकर बात खत्म की", "mr": "रेट शेवटचा सांगून बोलणं संपवलं"},

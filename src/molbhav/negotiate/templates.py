@@ -38,7 +38,7 @@ Q = {
                   "hi": "रेट किस यूनिट पर है (किलो/टन/बैग)?",
                   "mr": "दर कोणत्या युनिटवर आहे (किलो/टन/बॅग)?"},
     "qty": {"en": "for what quantity is this rate?", "hinglish": "kitni quantity pe ye rate hai?",
-            "hi": "यह रेट कितनी मात्रा के लिए है?", "mr": "हा दर किती प्रमाणासाठी आहे?"},
+            "hi": "यह रेट कितने माल के लिए है?", "mr": "हा रेट किती मालासाठी आहे?"},
     "delivery_date": {"en": "by which date can you deliver?", "hinglish": "delivery kab tak hogi?",
                       "hi": "डिलीवरी कब तक हो जाएगी?", "mr": "डिलिव्हरी कधीपर्यंत होईल?"},
     "item": {"en": "which item, brand and size are you quoting?",
@@ -47,10 +47,10 @@ Q = {
              "mr": "तुम्ही कोणता माल, ब्रँड आणि साईज सांगितला आहे?"},
     "advance_pct": {"en": "how much advance are you asking for (percent)?",
                     "hinglish": "kitna advance chahiye (kitne percent)?",
-                    "hi": "आप कितना एडवांस मांग रहे हैं (कितने प्रतिशत)?",
+                    "hi": "आप कितना एडवांस मांग रहे हैं (कितने परसेंट)?",
                     "mr": "तुम्ही किती अॅडव्हान्स मागत आहात (किती टक्के)?"},
     "valid_until": {"en": "until when is this rate valid?", "hinglish": "ye rate kab tak valid hai?",
-                    "hi": "यह रेट कब तक वैध है?", "mr": "हा दर कधीपर्यंत वैध आहे?"},
+                    "hi": "यह रेट कब तक चलेगा?", "mr": "हा रेट कधीपर्यंत राहील?"},
 }
 Q["reading"] = {k: Q["item"][k] + " " + Q["rate"][k] for k in Q["item"]}
 WRITTEN = {
@@ -58,7 +58,7 @@ WRITTEN = {
           "a voice note, or a photo of the rate slip: ",
     "hinglish": "Aapka pichla message samajh nahi aaya. Kripya ye text message mein likh dijiye, "
                 "ya voice note ya rate slip ki photo bhej dijiye: ",
-    "hi": "आपका पिछला संदेश मुझे समझ नहीं आया। कृपया यह टेक्स्ट मैसेज में लिखिए, या वॉइस नोट या रेट "
+    "hi": "आपका पिछला मैसेज मुझे समझ नहीं आया। कृपया यह टेक्स्ट मैसेज में लिखिए, या वॉइस नोट या रेट "
           "स्लिप की फोटो भेज दीजिए: ",
     "mr": "तुमचा मागील मेसेज मला नीट समजला नाही. कृपया हे टेक्स्ट मेसेजमध्ये लिहा, किंवा व्हॉइस नोट "
           "किंवा रेट स्लिपचा फोटो पाठवा: ",
@@ -68,7 +68,7 @@ WRITTEN = {
 WRITTEN_TEXT = {  # reading voice notes and photos is down: only typing will work
     "en": "I could not read your last message. Please type the following as a text message: ",
     "hinglish": "Aapka pichla message padh nahi paaya. Kripya ye text message mein type karke bhej dijiye: ",
-    "hi": "आपका पिछला संदेश मैं पढ़ नहीं पाया। कृपया यह टेक्स्ट मैसेज में टाइप करके भेज दीजिए: ",
+    "hi": "आपका पिछला मैसेज मैं पढ़ नहीं पाया। कृपया यह टेक्स्ट मैसेज में टाइप करके भेज दीजिए: ",
     "mr": "तुमचा मागील मेसेज मला वाचता आला नाही. कृपया हे टेक्स्ट मेसेजमध्ये टाइप करून पाठवा: ",
 }
 
@@ -83,8 +83,8 @@ RATE_HEARD = {
 READBACK = {  # FA50: what we heard in a voice note, said back before it counts
     "en": "Confirming from your voice note: {what}. Is that right? Reply yes, or type the correct figure.",
     "hinglish": "Aapke voice note se confirm kar raha hoon: {what}. Kya ye sahi hai? Haan likhiye, ya sahi figure type kar dijiye.",
-    "hi": "आपके वॉइस नोट से पुष्टि कर रहा हूँ: {what}। क्या यह सही है? हाँ लिखें, या सही आँकड़ा टाइप करें।",
-    "mr": "तुमच्या व्हॉइस नोटवरून खात्री करतो: {what}. हे बरोबर आहे का? होय लिहा, किंवा योग्य आकडा टाइप करा.",
+    "hi": "आपके वॉइस नोट से पुष्टि कर रहा हूँ: {what}। क्या यह सही है? हाँ लिखें, या सही नंबर टाइप करें।",
+    "mr": "तुमच्या व्हॉइस नोटवरून खात्री करतो: {what}. हे बरोबर आहे का? होय लिहा, किंवा बरोबर आकडा टाइप करा.",
 }
 READBACK_LABEL = {
     "rate": {"en": "rate {v} per {u}", "hinglish": "rate {v} per {u}", "hi": "रेट {v} प्रति {u}", "mr": "दर {v} प्रति {u}"},
@@ -162,20 +162,20 @@ COUNTER = {
     "en": "Our offer for {item} is {offer}.",
     "hinglish": "{item} ke liye hamara offer {offer} hai.",
     "hi": "{item} के लिए हमारा ऑफर {offer} है।",
-    "mr": "{item} साठी आमचा प्रस्ताव {offer} आहे.",
+    "mr": "{item} साठी आमची ऑफर {offer} आहे.",
 }
 COUNTER_TERMS = {  # one terms line: rate and basis, quantity, date
     "en": "Our offer for {item}: {offer}, {terms}.",
     "hinglish": "{item} ke liye hamara offer: {offer}, {terms}.",
     "hi": "{item} के लिए हमारा ऑफर: {offer}, {terms}।",
-    "mr": "{item} साठी आमचा प्रस्ताव: {offer}, {terms}.",
+    "mr": "{item} साठी आमची ऑफर: {offer}, {terms}.",
 }
 CLOSING_SHORT = {"en": "Can you do this?", "hinglish": "Ho jayega?", "hi": "क्या हो पाएगा?", "mr": "होईल का?"}
 COMPETITOR = {
     "en": "Another supplier has quoted {comp}.",
     "hinglish": "Ek aur supplier ne {comp} quote kiya hai.",
     "hi": "एक और सप्लायर ने {comp} का कोटेशन दिया है।",
-    "mr": "आणखी एका पुरवठादाराने {comp} असा दर दिला आहे.",
+    "mr": "आणखी एका सप्लायरने {comp} असा रेट दिला आहे.",
 }
 CLOSING = {
     "en": "Can you do this? Please confirm.",
@@ -188,7 +188,7 @@ ACCEPT = {
     "hinglish": "{item} ke liye {offer} hamein manzoor hai. Order ki confirmation hamare owner ki "
                 "approval ke baad denge.",
     "hi": "{item} के लिए {offer} हमें मंज़ूर है। ऑर्डर की पुष्टि हमारे मालिक की मंज़ूरी के बाद करेंगे।",
-    "mr": "{item} साठी {offer} आम्हाला मान्य आहे. ऑर्डरची खात्री आमच्या मालकाच्या मंजुरीनंतर देऊ.",
+    "mr": "{item} साठी {offer} आम्हाला मान्य आहे. मालकांनी मंजूर केल्यावर ऑर्डर कन्फर्म करू.",
 }
 DELIVER_ASK = {  # FA40b: the buyer's delivery term, asked to be confirmed in the same message as the acceptance
     "en": "Delivery by {date} please; kindly confirm the date in your reply.",
@@ -200,7 +200,7 @@ DECLINE = {
     "en": "Thank you for your quote on {item}. We will not go ahead with it this time.",
     "hinglish": "{item} ke quote ke liye shukriya. Is baar hum aage nahi badh paayenge.",
     "hi": "{item} के कोटेशन के लिए धन्यवाद। इस बार हम आगे नहीं बढ़ पाएंगे।",
-    "mr": "{item} च्या दरपत्रकासाठी धन्यवाद. यावेळी आम्ही पुढे जाऊ शकणार नाही.",
+    "mr": "{item} च्या कोटेशनसाठी धन्यवाद. यावेळी आम्ही पुढे जाऊ शकणार नाही.",
 }
 GREETING = {"en": "Hello,", "hinglish": "Namaste,", "hi": "नमस्कार,", "mr": "नमस्कार,"}
 NUMBER_WORDS = re.compile(

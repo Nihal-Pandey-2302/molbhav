@@ -1382,7 +1382,7 @@ class LiveSession:
 
     PLAIN_RATES = {"en": "I see more than one rate in your message. Which one stands?",
                    "hinglish": "Aapke message mein ek se zyada rate hain. Kaun sa rate aapka hai?",
-                   "hi": "आपके संदेश में एक से ज़्यादा रेट हैं। आपका कौन सा रेट है?",
+                   "hi": "आपके मैसेज में एक से ज़्यादा रेट हैं। आपका कौन सा रेट है?",
                    "mr": "तुमच्या मेसेजमध्ये एकापेक्षा जास्त दर आहेत. तुमचा कोणता दर आहे?"}
 
     def _say(self, m, key: str, text: str, fixed: bool = False, plain: dict | None = None) -> bool:
@@ -1435,7 +1435,7 @@ class LiveSession:
             lang = (th0.lang if th0 is not None else None) or m.lang or "en"
             fb = {"en": "Your message has {n} different rates for {i}. Which one is your rate now?",
                   "hinglish": "Aapke message mein {i} ke {n} alag rate hain. Ab kaun sa rate aapka hai?",
-                  "hi": "आपके संदेश में {i} के {n} अलग रेट हैं। अब आपका कौन सा रेट है?",
+                  "hi": "आपके मैसेज में {i} के {n} अलग रेट हैं। अब आपका कौन सा रेट है?",
                   "mr": "तुमच्या मेसेजमध्ये {i} चे {n} वेगवेगळे दर आहेत. आता तुमचा कोणता दर आहे?"}
             q = competing.question(lines, lang) or fb.get(lang, fb["en"]).format(n=len(comp), i=comp[0].raw_item or "this item")
             th_q = self.state.threads.get(m.thread_id)

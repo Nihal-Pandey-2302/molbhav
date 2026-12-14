@@ -25,10 +25,10 @@ NOTICES = {  # code -> {lang: the one plain line the owner sees}
     "read_down": {"en": "Reading photos and voice notes is slow or down right now; asking the supplier to type instead.",
                   "hinglish": "Photo aur voice note padhna abhi slow ya band hai; supplier se type karne ko keh rahe hain.",
                   "hi": "फ़ोटो और वॉइस नोट पढ़ना अभी धीमा या बंद है; सप्लायर से टाइप करने को कह रहे हैं।",
-                  "mr": "फोटो आणि व्हॉइस नोट वाचणे सध्या संथ किंवा बंद आहे; पुरवठादाराला टाइप करायला सांगत आहोत."},
+                  "mr": "फोटो आणि व्हॉइस नोट वाचणे सध्या संथ किंवा बंद आहे; सप्लायरला टाइप करायला सांगत आहोत."},
     "intent_down": {"en": "Message understanding is slow right now; using the backup.",
                     "hinglish": "Message samajhna abhi slow hai; backup use ho raha hai.",
-                    "hi": "संदेश समझना अभी धीमा है; बैकअप इस्तेमाल हो रहा है।",
+                    "hi": "मैसेज समझना अभी धीमा है; बैकअप इस्तेमाल हो रहा है।",
                     "mr": "संदेश समजणे सध्या संथ आहे; बॅकअप वापरत आहे."},
     "guard_down": {"en": "The safety check model is not answering; using the built-in rules for now.",
                    "hinglish": "Safety check model jawab nahi de raha; abhi built-in rules se check ho raha hai.",
@@ -37,11 +37,11 @@ NOTICES = {  # code -> {lang: the one plain line the owner sees}
     "match_down": {"en": "Item matching is not available; asking the supplier which item they mean.",
                    "hinglish": "Item matching abhi nahi chal rahi; supplier se poochh rahe hain kaun sa item.",
                    "hi": "आइटम मैचिंग अभी उपलब्ध नहीं; सप्लायर से पूछ रहे हैं कौन सा आइटम।",
-                   "mr": "आयटम जुळवणे सध्या उपलब्ध नाही; पुरवठादाराला कोणता आयटम ते विचारत आहोत."},
+                   "mr": "आयटम जुळवणे सध्या उपलब्ध नाही; सप्लायरला कोणता आयटम ते विचारत आहोत."},
     "turn_failed": {"en": "A reply could not be processed; that supplier is handed to you.",
                     "hinglish": "Ek reply process nahi ho paya; wo supplier aapko saunp diya gaya.",
                     "hi": "एक जवाब प्रोसेस नहीं हो पाया; वह सप्लायर आपको सौंप दिया गया।",
-                    "mr": "एक उत्तर प्रक्रिया करता आले नाही; तो पुरवठादार तुमच्याकडे सोपवला."},
+                    "mr": "एक उत्तर प्रक्रिया करता आले नाही; तो सप्लायर तुमच्याकडे सोपवला."},
 }
 
 
