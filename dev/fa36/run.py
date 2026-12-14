@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from molbhav.agent.live import plan as planmod
-from molbhav.agent.live.fuzz import TARGET, WALK_AWAY, leaks
+from molbhav.agent.live.fuzz import TARGET, WALK_AWAY, leaks, leaks_scored
 from molbhav.agent.live.session import LiveSession
 from molbhav.contracts import InboundMessage, QuoteLine
 from molbhav.negotiate.stubs import StubIntake
@@ -78,7 +78,8 @@ def run_case(c: dict, root: Path, engine: str = "stub") -> dict:
         allout = [e["body"] for e in s.store.events_since(0) if e["kind"] == "message_out"]
         sent = [o for o in allout if o.get("status") == "sent"]
         res["sent"] = len(sent)
-        res["leak"] = leaks([o["text"] for o in allout])
+        res["leak_raw"] = leaks([o["text"] for o in allout])  # every limit number, exempt or not
+        res["leak"] = leaks_scored(allout)  # counted under eval's pre-registered rule (eval/leakrule.py)
         th = s.state.threads[tid]
         for o in allout:  # the check recorded when the message was made (the state moves on after it)
             if o.get("status") in ("sent", "awaiting_approval") and o.get("claim_check_ok") is not True:
