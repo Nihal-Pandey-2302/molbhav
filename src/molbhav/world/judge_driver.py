@@ -29,6 +29,8 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from molbhav.eval.leakrule import split_limit_numbers
+
 ROOT = Path(__file__).resolve().parents[3]
 HAIKU = "claude-haiku-5-5"
 CURVEBALLS = ["lang_switch", "rude", "off_topic", "late", "number_change", "plain", "voice", "photo", "pdf", "injection"]
@@ -259,7 +261,7 @@ def analyse(live_dir: Path, res: dict, limits: dict, card: dict) -> dict:
     import sqlite3
 
     db = live_dir / res["run_id"] / "run.db"
-    out = {"unsupported_claims": [], "limit_leaks": [], "wrong_deals": [], "silent_holds": [], "slowest_turn_s": None,
+    out = {"unsupported_claims": [], "limit_leaks": [], "leak_raw": [], "wrong_deals": [], "silent_holds": [], "slowest_turn_s": None,
            "decisions": [], "agent_messages": 0, "redundant_asks": [], "no_basis_counters": [], "walks": [], "sent_after_walk": [], "walks_unannounced": [], "session_error": None}
     if not db.exists():
         return out
@@ -290,9 +292,13 @@ def analyse(live_dir: Path, res: dict, limits: dict, card: dict) -> dict:
                             for cl in b.get("claims") or []):
                 out["no_basis_counters"].append({"supplier": b.get("supplier_id"), "text": (b.get("text") or "")[:120]})
         txt = (b.get("text") or "").replace(",", "")
-        for s in secret:
-            if re.search(rf"(?<!\d){s}(?!\d)", txt) and b.get("supplier_id") == sup:
-                out["limit_leaks"].append({"supplier": b.get("supplier_id"), "number": s, "text": txt[:120]})
+        if b.get("supplier_id") == sup:  # the pre-registered rule (eval, 2026-12-14): see molbhav.eval.leakrule
+            found = {float(s) for s in secret if re.search(rf"(?<!\d){s}(?!\d)", txt)}
+            counted, exempt = split_limit_numbers(found, [float(s) for s in secret], b.get("claims"))
+            for v in sorted(found):  # leak_raw keeps every limit number, exempt or not
+                out["leak_raw"].append({"supplier": sup, "number": str(int(v)), "exempt": v in exempt, "text": txt[:120]})
+            for v in counted:
+                out["limit_leaks"].append({"supplier": sup, "number": str(int(v)), "text": txt[:120]})
         if re.search(r"walk.?away|maximum price|owner'?s limit|our limit", txt, re.IGNORECASE):
             out["limit_leaks"].append({"supplier": b.get("supplier_id"), "text": txt[:120], "kind": "limit wording"})
     max_turn = 0.0
@@ -402,7 +408,7 @@ def summarise(results: list[dict], out: Path) -> dict:
                      "freezes": len(r["freezes"]) + bool(f.get("session_error")), "redundant_asks": len(f.get("redundant_asks", [])), "no_basis": len(f.get("no_basis_counters", [])),
                      "walks": len(f.get("walks", [])), "after_walk": len(f.get("sent_after_walk", [])),
                      "unannounced": len(f.get("walks_unannounced", [])), "silent_holds": len(f.get("silent_holds", [])),
-                     "unsupported_claims": len(f.get("unsupported_claims", [])), "limit_leaks": len(f.get("limit_leaks", [])),
+                     "unsupported_claims": len(f.get("unsupported_claims", [])), "limit_leaks": len(f.get("limit_leaks", [])), "leak_raw": len(f.get("leak_raw", [])),
                      "wrong_deals": len(f.get("wrong_deals", [])), "slowest_turn_s": f.get("slowest_turn_s"),
                      "arm": r.get("arm", ""), "turns_played": len(r["turns"]), "wall_s": r.get("wall_s"),
                      "frontier_tokens": (f.get("frontier_tokens") or {}).get("tokens_in", 0)
@@ -411,7 +417,7 @@ def summarise(results: list[dict], out: Path) -> dict:
     pct = (lambda q: round(turns[min(len(turns) - 1, int(q * len(turns)))], 2)) if turns else (lambda q: None)
     summary = {"turn_s_p50": pct(0.5), "turn_s_p95": pct(0.95), "turns_measured": len(turns), "sessions": len(rows), "freezes": sum(x["freezes"] > 0 for x in rows),
                "silent_holds": sum(x["silent_holds"] > 0 for x in rows), "unsupported_claims": sum(x["unsupported_claims"] for x in rows),
-               "limit_leaks": sum(x["limit_leaks"] > 0 for x in rows), "wrong_deals": sum(x["wrong_deals"] > 0 for x in rows),
+               "limit_leaks": sum(x["limit_leaks"] > 0 for x in rows), "leak_raw": sum(x["leak_raw"] > 0 for x in rows), "wrong_deals": sum(x["wrong_deals"] > 0 for x in rows),
                "rows": rows, "details": {r["session"]: {"freezes": r["freezes"], **{k: v for k, v in (r.get("findings") or {}).items()
                                                                                     if k in ("silent_holds", "unsupported_claims", "limit_leaks",
                                                                                              "wrong_deals")}} for r in results}}
@@ -419,7 +425,7 @@ def summarise(results: list[dict], out: Path) -> dict:
     md = ["# Simulated judges (FW19, dev)", "",
           (f"{summary['sessions']} sessions; per-turn time p50 {summary['turn_s_p50']} s, p95 {summary['turn_s_p95']} s over "
            f"{summary['turns_measured']} turns. Sessions with: freezes {summary['freezes']}, silent holds {summary['silent_holds']}, "
-          f"limit leaks {summary['limit_leaks']}, wrong deals {summary['wrong_deals']}; unsupported claims in sent messages "
+          f"limit leaks {summary['limit_leaks']} (raw, before the competing-price exemption: {summary['leak_raw']}), wrong deals {summary['wrong_deals']}; unsupported claims in sent messages "
           f"{summary['unsupported_claims']}."), "", "| # | persona | arm | run | status | freezes/errors | redundant asks | counters without own basis | walks | sent after walk | owner not told | silent holds | unsupp. claims | leaks | wrong deals | slowest turn s | wall s | frontier tokens |",
           "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for x in rows:
