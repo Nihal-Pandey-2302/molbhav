@@ -39,7 +39,12 @@ REQ = {"item": {"sku": SKU}, "qty": 2, "unit": "tonne", "need_by": "2026-12-20",
 SUPPLIERS = ("S10", "S01")
 STEPS = ("quote", "quote", "quote", "revise", "change_term", "change_term", "retract", "two_lines", "accept", "accept", "accept",
          "tick", "tick", "tick", "approve", "approve", "approve", "approve_old", "reject", "stop", "cancel", "crash", "crash", "late_quote", "skew",
-         "repeat_same", "repeat_same", "repeat_changed", "repeat_changed")
+         "repeat_same", "repeat_same", "repeat_changed", "repeat_changed",
+         "approve_defer", "approve_defer", "crash_raw", "crash_mid_approval", "drift")
+
+
+class _Killed(Exception):
+    pass
 
 
 class Violation(Exception):
@@ -67,6 +72,8 @@ class Rig:
         self.dead: set[str] = set()  # suppliers stopped by the owner
         self.cancelled = False
         self.crashes = 0
+        self.checked_cards: set[str] = set()
+        self.card_print: dict[str, tuple] = {}
         self._open(first=True)
 
     def _open(self, first: bool) -> None:
@@ -120,11 +127,31 @@ class Rig:
     def events(self, kind: str) -> list[dict]:
         return [e["body"] | {"_id": e["id"]} for e in self.s.store.events_since(0) if e["kind"] == kind]
 
-    def crash(self) -> None:
+    def crash(self, raw: bool = False) -> None:
+        """A restart. `raw` skips the checkpoint: the process died before the next loop iteration wrote one."""
         self.crashes += 1
-        self.s._checkpoint()
+        if not raw:
+            self.s._checkpoint()
         self.s.store.close()
         self._open(first=False)
+
+    def crash_mid_approval(self, before: dict) -> None:
+        """The process dies inside `_apply_approval`, after the accept went out and before the order document is written, with no
+        checkpoint: the restart must not send a second accept."""
+        s = self.s
+        po = s.po_open["po"] if s.po_open else None
+        if po is None:
+            return
+        before["approving"] = snapshot_for_approval(self, po.po_id)
+        self.decide(po.po_id, "approve")
+
+        def boom(*a, **k):
+            raise _Killed()
+
+        s._write_po_document = boom  # type: ignore[method-assign]
+        with contextlib.suppress(_Killed):
+            s._poll_approval()
+        self.crash(raw=True)
 
 
 def _thread(rig: Rig, sid: str):
@@ -155,6 +182,8 @@ def check(rig: Rig, before: dict, step: str) -> None:
     sent_ids = {r["msg_id"] for r in sent_msgs}
     new_sent = [r for r in sent_msgs if r["msg_id"] not in {a["out_id"] for a in rig.sent_accepts}]
     # I4
+    if len(sent_msgs) > len(sent_ids):
+        raise Violation("I4", f"the same accept was delivered to the supplier more than once ({len(sent_msgs)} deliveries of {sorted(sent_ids)}) ({step})")
     if len(sent_ids) > 1:
         raise Violation("I4", f"{len(sent_ids)} accepts were sent for one need: {sorted(sent_ids)} ({step})")
     for r in new_sent:
@@ -182,8 +211,8 @@ def check(rig: Rig, before: dict, step: str) -> None:
             raise Violation("I2", f"an accept was sent in step {step} with no approval being applied")
         if cap["po_id"] != po["po_id"]:
             raise Violation("I2", f"approval of {cap['po_id']} released the accept of {po['po_id']} ({step})")
-        if cap["stale"] or cap["problems"]:
-            raise Violation("I2", f"a stale approval released the accept: {cap['stale'] and 'quote/order changed after the card'} "
+        if cap["stale"] or cap["problems"] or cap.get("drift"):
+            raise Violation("I2", f"a stale approval released the accept: {(cap['stale'] or cap.get('drift')) and 'quote/order changed after the card'} "
                                   f"{cap['problems']} ({step})")
         if cap["sid"] in rig.dead or rig.cancelled:
             raise Violation("I2", f"accept sent to {cap['sid']} after the owner {'cancelled' if rig.cancelled else 'stopped them'} ({step})")
@@ -201,12 +230,48 @@ def check(rig: Rig, before: dict, step: str) -> None:
     for c in cards:
         if (c.get("po") or {}).get("po_id") in blocked:
             raise Violation("I5", f"order {(c['po'])['po_id']} was blocked and still raised a card ({step})")
-    po_open = s.po_open
-    if po_open and po_open["po"].status == "awaiting_approval" and step in ("tick", "quote", "accept", "revise"):
-        pr = s._po_problems(po_open["po"])
-        shown = po_open["po"].po_id in {(c.get("po") or {}).get("po_id") for c in cards}
-        if pr and shown and step == "tick":
-            pass  # a card whose records moved on is voided at approval (I2); not a raise-time fault
+    # I6: a card is shown only when the order passes the session's own check, at the moment it is raised
+    for c in cards:
+        cid = (c.get("po") or {}).get("po_id")
+        if not cid or cid in rig.checked_cards:
+            continue
+        rig.checked_cards.add(cid)
+        po_open = s.po_open
+        if po_open and po_open["po"].po_id == cid:
+            rig.card_print[cid] = fingerprint(rig, po_open["po"].supplier_id)
+        if po_open and po_open["po"].po_id == cid and po_open["po"].status == "awaiting_approval":
+            pr = s._po_problems(po_open["po"])
+            if pr:
+                raise Violation("I6", f"order card {cid} was raised with problems: {pr} ({step})")
+
+
+def liveness(rig: Rig) -> None:
+    """I8: a deal waiting, nothing blocking it (no block, stop, cancel, no earlier rejection) and the owner not yet shown a card:
+    forced ticks must put a card up. A session that never raises passes every other invariant."""
+    s = rig.s
+    if rig.cancelled or rig.sent_accepts or s.po_open or any(b.get("action") == "po_blocked" for b in rig.events("decision")):
+        return
+    if any(d.get("action") in ("po_rejected", "po_withdrawn", "po_superseded") for d in rig.events("decision")) or rig.dead:
+        return
+    ready = [t for t in s.state.threads.values() if t.status == "deal_ready" and t.thread_id in s.pending and not s.thread_blocked(t.thread_id)
+             and getattr(t.quote, "rate", None) is not None]
+    if not ready:
+        return
+    for _ in range(3):
+        s._maybe_raise(force=True)
+    COV["liveness_applicable"] = COV.get("liveness_applicable", 0) + 1
+    if s.po_open is None and not any(b.get("action") == "po_blocked" for b in rig.events("decision")):
+        raise Violation("I8", f"a deal is ready ({[t.supplier_id for t in ready]}), nothing blocks it, and three forced ticks raised no order card")
+
+
+def fingerprint(rig: Rig, sid: str | None) -> tuple:
+    """The records an order rests on, read independently of the session's own version hash."""
+    s = rig.s
+    th = next((x for x in s.state.threads.values() if x.supplier_id == sid), None)
+    q = getattr(th, "quote", None)
+    req = s.state.requirement
+    return tuple(getattr(q, k, None) for k in ("rate", "qty", "credit_days", "advance_pct", "delivery_date", "freight", "freight_amount",
+                                               "loading_amount", "gst_included")) + (req.qty, req.need_by)
 
 
 def snapshot_for_approval(rig: Rig, po_id: str) -> dict:
@@ -219,7 +284,8 @@ def snapshot_for_approval(rig: Rig, po_id: str) -> dict:
                 "po_obj": None}
     th = next((t for t in s.state.threads.values() if t.supplier_id == po.supplier_id), None)
     q = th.quote if th is not None else None
-    return {"po_id": po_id, "stale": stale, "problems": s._po_problems(po), "sid": po.supplier_id,
+    drift = po_id in rig.card_print and rig.card_print[po_id] != fingerprint(rig, po.supplier_id)
+    return {"po_id": po_id, "stale": stale, "drift": drift, "problems": s._po_problems(po), "sid": po.supplier_id,
             "quote_rate": getattr(q, "rate", None), "quote_line": getattr(q, "quote_line_id", None), "po_obj": po}
 
 
@@ -227,9 +293,11 @@ def run_steps(root: Path, steps: list[dict]) -> Violation | Exception | None:
     """Replay `steps` (each {'op', 'sid', 'rate', ...}) and return the first violation or crash; None when all hold."""
     rig = Rig(root)
     before: dict = {}
+    defer: str | None = None  # an owner approval written but not yet polled: the next step lands inside that window
     try:
         for i, st in enumerate(steps):
             before = {}
+            deferred_now = False
             op, sid = st["op"], st.get("sid", "S10")
             tag = f"#{i} {op}"
             s = rig.s
@@ -311,12 +379,31 @@ def run_steps(root: Path, steps: list[dict]) -> Violation | Exception | None:
                 rig.cancelled = True
             elif op == "crash":
                 rig.crash()
+            elif op == "drift":  # a record the order rests on changes outside any supplier turn (restored memory, a late write)
+                th = s.state.threads.get(rig.tid(sid))
+                if th is not None and th.quote is not None:
+                    th.quote.credit_days = (th.quote.credit_days or 0) + 15
+            elif op == "crash_raw":
+                rig.crash(raw=True)
+            elif op == "crash_mid_approval":
+                rig.crash_mid_approval(before)
+            elif op == "approve_defer":
+                po = s.po_open["po"] if s.po_open else None
+                if po is None:
+                    continue
+                rig.decide(po.po_id, "approve")
+                defer, deferred_now = po.po_id, True
+            if defer and not deferred_now:
+                before["approving"] = snapshot_for_approval(rig, defer)  # the poll happens now, after whatever the step did
+                rig.s._poll_approval()
+                defer = None
             for card in rig.events("approval_needed"):
                 p = (card.get("po") or {}).get("po_id")
                 if p and p not in rig.seen_pos:
                     rig.seen_pos.append(p)
             check(rig, before, tag)
             rig.n_msg += 0
+        liveness(rig)
         # I5 at the end: with nothing changing, re-raising a blocked order stops at two
         s = rig.s
         for _ in range(6):
@@ -485,6 +572,14 @@ def describe(st: dict) -> str:
         return f"{sid} sends two lines in one message: {st['rate']:.0f} and {st['rate2']:.0f}"
     if op == "retract":
         return f"{sid} retracts the rate"
+    if op == "approve_defer":
+        return "owner approves the open order card; the session polls it only after the next step"
+    if op == "drift":
+        return f"{sid}'s quote record changes (credit +15 days) outside a supplier turn"
+    if op == "crash_raw":
+        return "crash and restore with no checkpoint"
+    if op == "crash_mid_approval":
+        return "owner approves; the process dies inside the approval (accept sent, order document not written, no checkpoint)"
     if op == "repeat_same":
         return f"{sid} repeats the same rate as a new line"
     if op == "repeat_changed":
