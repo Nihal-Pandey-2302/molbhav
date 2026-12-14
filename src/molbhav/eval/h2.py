@@ -45,8 +45,21 @@ READER_FILES = (  # not covered by read_version(): they change what a read retur
     "src/molbhav/sie/serverless.py",
     "src/molbhav/intake/read.py",
     "src/molbhav/intake/lang.py",
+    "src/molbhav/intake/cascade.py",  # cascade / guard settings (guard_skip) live here
+    "src/molbhav/intake/turn_combined.py",  # the combined read
 )
-READER_ENV = ("SIE_SERVERLESS_SUBSTITUTES", "MOLBHAV_READ_LEGACY")
+READER_ENV = (  # every env var that changes routing or the cascade; unset is recorded as ""
+    "SIE_SERVERLESS_SUBSTITUTES",
+    "MOLBHAV_READ_LEGACY",
+    "MOLBHAV_HEDGE_S",
+    "MOLBHAV_CASCADE",
+    "MOLBHAV_CASCADE_ALWAYS",
+    "MOLBHAV_GUARD_MODEL",
+    "MOLBHAV_READ_STRICT",
+    "MOLBHAV_SERVERLESS_DEADLINE_S",
+    "SIE_SERVERLESS",
+    "SIE_BASE_URL_SERVERLESS",
+)
 READER_FREEZE = {
     "read_version": "auto-002547865781",
     "read_py_commit": "293b87d",

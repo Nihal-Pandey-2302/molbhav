@@ -1,4 +1,3 @@
-from pathlib import Path
 
 from molbhav.eval import h2
 
@@ -56,3 +55,34 @@ def test_reader_fingerprint_gate(tmp_path, monkeypatch):
     (wt / h2.READER_FILES[0]).write_text("x")
     monkeypatch.setenv("SIE_SERVERLESS_SUBSTITUTES", "ocr")
     assert "env SIE_SERVERLESS_SUBSTITUTES" in h2.verify_reader(wt, str(cache))
+
+
+def test_reader_gate_covers_every_file_and_routing_env(tmp_path, monkeypatch):
+    import json
+
+    for k in h2.READER_ENV:
+        monkeypatch.delenv(k, raising=False)
+    wt = tmp_path / "wt"
+    for f in h2.READER_FILES:
+        (wt / f).parent.mkdir(parents=True, exist_ok=True)
+        (wt / f).write_text("x")
+    cache = tmp_path / "c"
+    cache.mkdir()
+    (cache / "READER_FINGERPRINT.json").write_text(json.dumps(h2.reader_fingerprint(wt)))
+    for k in (
+        "SIE_SERVERLESS_SUBSTITUTES",
+        "MOLBHAV_HEDGE_S",
+        "MOLBHAV_CASCADE",
+        "MOLBHAV_GUARD_MODEL",
+    ):
+        assert k in h2.READER_ENV
+    for k in h2.READER_ENV:
+        monkeypatch.setenv(k, "changed")
+        assert f"env {k}" in h2.verify_reader(wt, str(cache))
+        monkeypatch.delenv(k)
+        assert h2.verify_reader(wt, str(cache)) == "ok"
+    for f in h2.READER_FILES:
+        (wt / f).write_text("y")
+        assert f.rsplit("/", 1)[1] in h2.verify_reader(wt, str(cache))
+        (wt / f).write_text("x")
+    assert {"cascade.py", "turn_combined.py"} <= {f.rsplit("/", 1)[1] for f in h2.READER_FILES}

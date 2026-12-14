@@ -93,6 +93,7 @@ def fill_provenance_passes(
     says the reads wanted of `roots`, how many have a cache file under that mode's keys, per kind which reader produced
     them, and the route and model ids snapshotted at the time of writing (run right after the fill). READ_VERSION is
     written beside it."""
+    from molbhav.eval.h2 import reader_fingerprint
     from molbhav.intake.fill_cache import MODES, mode_env, route_variant, wanted_jobs
     from molbhav.intake.read import cache_key
 
@@ -121,6 +122,7 @@ def fill_provenance_passes(
             f"- read version at fill time: {read_version}",
             f"- roots: {', '.join(str(r) for r in roots)}",
             f"- route snapshot: {json.dumps(snap, sort_keys=True, ensure_ascii=False)}",
+            f"- reader fingerprint (files sha256 + routing env): {json.dumps(reader_fingerprint(Path.cwd()), sort_keys=True)}",
             "",
             f"reads wanted {len(jobs)}, present {len(jobs) - miss}, missing {miss}",
             "",
