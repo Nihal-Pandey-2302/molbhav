@@ -166,7 +166,7 @@ def state_page(state: str, **facts) -> bytes:
     """A whole phone page, styles inline: the console (and its stylesheet) may be the thing that is down."""
     title, body, again = STATES[state]
     retry = int(facts.get("retry") or 10)
-    css = CSS.read_text() if CSS.exists() else ""
+    css = (CSS.read_text() if CSS.exists() else "").replace('url("fonts/', 'url("/static/fonts/')  # inlined: fonts from the root
     act = ('<a class="btn primary" href="/judge">Open the current negotiation</a>' if state in ("ended",) else
            '<a class="btn secondary" href="">Try again now</a>' if again else "")
     tone = {"cap": "needs", "slow": "needs", "waiting": "needs", "upstream_down": "blocked"}.get(state, "blocked")
@@ -176,13 +176,14 @@ def state_page(state: str, **facts) -> bytes:
 <title>{html.escape(title)} · Molbhav</title><style>{css}
 html,body{{min-height:100%}}body{{display:flex;justify-content:center;background:var(--sunk);margin:0}}
 .phone{{width:100%;max-width:430px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--paper)}}
-.top{{padding:var(--s4) var(--s4) var(--s3);background:var(--surface);border-bottom:1px solid var(--line)}}
-.top b{{font-weight:800}}.top span{{color:var(--ink-2);font-weight:600}}
+.top{{display:flex;align-items:center;gap:10px;padding:var(--s3) var(--s4);background:var(--surface);border-bottom:1px solid var(--line)}}
+.top b{{font-weight:700;font-size:var(--t-m)}}.top span{{color:var(--ink-3);font-weight:500;font-size:var(--t-xs)}}
+.top i{{width:32px;height:32px;border-radius:10px;background:var(--brand);color:var(--on-solid);display:grid;place-items:center;font:700 18px/1 var(--f);font-style:normal}}
 .body{{flex:1;padding:var(--s5,24px) var(--s4);display:flex;flex-direction:column;gap:var(--s3)}}
 .body h1{{font-size:var(--t-xl);line-height:1.15;margin:0}}.body p{{margin:0;font-size:var(--t-m);line-height:1.45}}
 .body .btn{{width:100%;justify-content:center;min-height:52px;text-decoration:none;margin-top:var(--s2)}}
 </style></head><body><main class="phone" data-state="{state}">
-<header class="top"><b>Molbhav</b> <span>मोल-भाव</span></header>
+<header class="top"><i aria-hidden="true">म</i><b>Molbhav</b> <span lang="hi">मोल-भाव</span></header>
 <section class="body" role="alert"><div class="banner {tone}" style="align-self:flex-start">{html.escape(_badge(state), quote=False)}</div>
 <h1>{html.escape(title, quote=False)}</h1><p>{html.escape(body.format(retry=retry, cap=facts.get("cap", "")), quote=False)}</p>{act}</section>
 </main></body></html>""".encode()
