@@ -215,7 +215,11 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
             continue  # the same draft, already listed from `outbound`
         blocked.append({"text": b_.get("text") or "(draft discarded before sending)", "thread_id": b_.get("thread"),
                         "claims": [{"text": f, "supported": False} for f in b_.get("failures", [])]})
-    table = _latest(table, pos)
+    # an order a newer offer replaced, or one withdrawn, no longer speaks for the supplier's price: its row shows the
+    # latest quote as read (coord, 390 px review: one state, one badge)
+    stale = {i["ref"]: ("price_changed" if i.get("superseded") else "withdrawn") for i in inbox
+             if i["kind"] == "po" and (i.get("superseded") or i.get("status") == "withdrawn")}
+    table = _latest(table, pos, stale)
     req = json.loads(run["requirement"]) if run["requirement"] else {}
     out = {"run": {k: run[k] for k in ("run_id", "scenario_id", "config")},
            "threads": list(threads.values()), "table": table, "inbox": inbox,
@@ -553,9 +557,12 @@ def sie_activity(msgs: list[dict], quotes: list[tuple[dict, str]], run_dir: Path
     return sie_counts(tr) | {"source": "store"}
 
 
-def _latest(table: list[dict], pos: list[dict]) -> list[dict]:
+def _latest(table: list[dict], pos: list[dict], stale: dict | None = None) -> list[dict]:
     """One row per (supplier, sku): the latest quote, with the first quote's total for comparison,
-    and the accepted PO line (the agent's authoritative figure) overriding the stored quote line."""
+    and the accepted PO line (the agent's authoritative figure) overriding the stored quote line, unless that PO is
+    in `stale` (ref -> "price_changed" or "withdrawn"): then the latest quote stands as read, and a replaced order
+    marks its row price_changed."""
+    stale = stale or {}
     out: dict[tuple, dict] = {}
     for r in table:
         if r["sku"] is None and not r["raw_item"]:
@@ -565,6 +572,12 @@ def _latest(table: list[dict], pos: list[dict]) -> list[dict]:
             r["landed"]["total"] if r["landed"] and r["landed"]["complete"] else None)
         out[key] = r | {"first_total": first}
     for po in pos:
+        if po.get("po_id") in stale:
+            for ln in po.get("lines") or []:
+                key = (po["supplier_id"], ln["sku"])
+                if key in out and stale[po["po_id"]] == "price_changed":
+                    out[key] = out[key] | {"price_changed": True}
+            continue
         for ln in po.get("lines") or []:
             key = (po["supplier_id"], ln["sku"])
             base = out.get(key, {"supplier_id": po["supplier_id"], "thread_id": None, "raw_item": "",

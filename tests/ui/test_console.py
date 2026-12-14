@@ -1145,3 +1145,22 @@ def test_a_took_price_card_says_what_order_actually_came_of_it():
     assert "waits for your approval like any other" not in s
     assert "No order to Jagdamba Iron & Steel was raised from it. The order waiting for you is to Shree Ganesh Steel Traders." in s
     assert "moot" in two["a"]["class"]
+
+
+def test_a_replaced_or_withdrawn_order_does_not_speak_for_the_offer_row():
+    """coord, 390 px review: the ranking said 'Deal ready, lowest landed ₹69,039' from po1 while po1 was replaced by
+    a quote with no unit. A stale order's line no longer overrides the latest quote; a replaced one marks the row."""
+    from molbhav.ui import data
+
+    q = {"supplier_id": "S01", "thread_id": "t1", "raw_item": "12mm", "sku": "TMT-12", "match_score": 1,
+         "match_margin": 1, "quote_line_id": "r5-q1", "band": None,
+         "landed": {"complete": False, "total": 0.0, "missing": ["rate_unit"]}}
+    po = {"po_id": "po1", "supplier_id": "S01", "lines": [{"sku": "TMT-12", "landed_per_unit": 69039.29, "unit": "tonne"}]}
+    live = data._latest([q], [po])[0]
+    assert live["accepted"] and live["landed"]["total"] == 69039.29
+    replaced = data._latest([q], [po], {"po1": "price_changed"})[0]
+    assert replaced["price_changed"] and not replaced.get("accepted") and replaced["landed"]["missing"] == ["rate_unit"]
+    gone = data._latest([q], [po], {"po1": "withdrawn"})[0]
+    assert not gone.get("accepted") and not gone.get("price_changed")
+    page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    assert "i.superseded&&i.po&&i.po.supplier_id===sid))return['saffron','! Price changed']" in page
