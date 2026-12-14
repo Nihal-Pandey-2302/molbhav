@@ -1576,7 +1576,8 @@ class LiveSession:
                     "hold_questions": {str(k): v for k, v in self.hold_questions.items()},
                     "sent_total": self.sent_total, "sent_thread": self.sent_thread, "po_raised": self.po_raised,
                     "po_open": self.po_open["po"].po_id if self.po_open else None,
-                    "po_version": self.po_open.get("version") if self.po_open else None, "turns": self.turns,
+                    "po_version": self.po_open.get("version") if self.po_open else None,
+                    "superseded": list(self._superseded), "turns": self.turns,
                     "stopped_threads": sorted(self.stopped_threads), "noticed": sorted(self._noticed)}
             blob = json.dumps(body, sort_keys=True, default=str)
             if blob != self._ckpt:
@@ -1617,6 +1618,7 @@ class LiveSession:
             n += 1
         for body in st.outbound_rows("sent"):
             self._delivered.add((body["out_id"], "sent"))
+        self._superseded = list(ck.get("superseded") or [])
         want = ck.get("po_open")
         po_d = next((p for p in (self.state.pos or []) if p.get("po_id") == want), None) if want else None
         if po_d is not None and po_d.get("status") == "awaiting_approval":
@@ -1885,7 +1887,8 @@ class LiveSession:
         acc = self.pending.get(th.thread_id)
         return json.dumps([th.supplier_id, [getattr(q, k, None) for k in ("quote_line_id", "rate", "qty", "credit_days", "advance_pct",
                                                                          "delivery_date", "freight", "freight_amount")] if q else None,
-                           getattr(acc, "out_id", None), len(getattr(acc, "claims", None) or [])], default=str)
+                           getattr(acc, "out_id", None), len(getattr(acc, "claims", None) or []),
+                           getattr(self.state.requirement, "qty", None), getattr(self.state.requirement, "need_by", None)], default=str)
 
     def _raise(self, th, answered: int, asked: int, late: list[str]) -> bool:
         from molbhav.negotiate.run import _finish
@@ -1910,11 +1913,11 @@ class LiveSession:
             self.store.save_state(self.state.to_dict())
             self.store.emit("decision", "", po.supplier_id, po.po_id, {"action": "po_blocked", "po_id": po.po_id,
                                                                         "reason": "; ".join(pre), "problems": pre, "stage": "raise"})
-            if self._raise_failed >= 2 and ("", "po_unverifiable") not in self.told:
+            if ("", "po_unverifiable") not in self.told:
                 self.told.add(("", "po_unverifiable"))
                 self.notice("po_unverifiable", "The order for the best offer does not match the supplier's own words, so it was not "
                             "offered for approval. Please check the conversation.")
-            return False
+            return True  # handled: the loop goes on (the cap stops a third try on the same records)
         self.po_open = {"po": po, "t0": time.time(), "version": self._po_version(po)}
         rate, landed = self._po_figures(po)
         th_p = next((t for t in self.state.threads.values() if t.supplier_id == po.supplier_id), None)

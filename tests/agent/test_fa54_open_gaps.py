@@ -142,3 +142,73 @@ def test_a_generic_site_word_means_the_saved_site(tmp_path):
 def test_a_blocked_draft_in_the_outs_list_is_skipped_not_a_crash(tmp_path):
     s = _session(tmp_path)
     s.deliver([None])  # FW39 seed 425
+
+
+def test_a_blocked_raise_keeps_the_loop_and_tells_the_owner_at_once(tmp_path):
+    s = _session(tmp_path)
+    _feed(s, "m1", "52000 per tonne", [_line("m1", 52000.0)])
+    _feed(s, "m2", "ok done", [], intent="accept")
+    s._po_problems = lambda po: ["order rate 1 is not the supplier's current rate 2"]
+    assert s._settle() is True  # the loop goes on; it does not end the session with no order
+    assert [e for e in s.store.events_since(0) if e["kind"] == "notice" and e["body"].get("code") == "po_unverifiable"]
+    results = [s._settle() for _ in range(4)]
+    assert results[-1] is False and len([b for b in _events(s, "decision") if b.get("action") == "po_blocked"]) == 2
+
+
+def test_a_basket_restart_never_reuses_a_voided_merged_id(tmp_path):
+    b, po = _basket(tmp_path)
+    b._raise_merged()
+    base = b.merged["S01"]["po"]["po_id"]
+    b.children[0]["po"] = po("c1-new", 90.0)
+    b._child_changed("S01")
+    for c in b.children:
+        c.setdefault("seen", 0)
+    b._checkpoint(True, {})
+    from molbhav.agent.live.basket import BasketSession
+
+    b2 = BasketSession(b.dir, b.request, poll_s=0.05)
+    b2.children = b.children
+    b2._restore()
+    b2._raise_merged({})
+    assert b2.merged["S01"]["po"]["po_id"] != base
+
+
+def test_a_persistent_mismatch_through_the_real_loop_tells_the_owner_and_ends_without_an_order(tmp_path, monkeypatch):
+    from test_live_session import REQ as LREQ
+
+    from molbhav.store import Store
+
+    monkeypatch.setattr(LiveSession, "_po_problems", lambda self, po: ["order rate 1 is not the supplier's current rate 2"])
+    req = {**LREQ, "settings": {**LREQ["settings"], "approve": "ask", "approval_timeout_s": 5, "answer_wait_s": 3}}
+    LiveSession(tmp_path / "blk", req).run()  # in this process: the patch must apply to the real loop
+    st = Store(tmp_path / "blk" / "run.db", "blk", live=True)
+    ev = st.events_since(0)
+    sess = st.session()
+    st.close()
+    assert sess["status"] in ("done", "stopped", "error")
+    assert not [e for e in ev if e["kind"] == "approval_needed"]
+    assert [e for e in ev if e["kind"] == "notice" and e["body"].get("code") == "po_unverifiable"]
+    assert len([e for e in ev if e["kind"] == "decision" and e["body"].get("action") == "po_blocked"]) == 2
+
+
+def test_a_drafted_accept_without_an_own_offer_claim_gets_one_from_the_facts():
+    from molbhav.negotiate.draft import HybridDrafter
+
+    class NoClaims:
+        def draft(self, purpose, lang, facts):
+            return "ok", []
+
+    t, claims = HybridDrafter(NoClaims()).draft("accept", "en", {"offer_text": "Rs 52,000 per tonne", "offer_value": 52000.0, "offer_record": "x"})
+    assert any(c.kind == "own_offer" and c.value == 52000.0 for c in claims)
+
+
+def test_the_superseded_list_survives_a_restart(tmp_path):
+    s = _session(tmp_path)
+    s._superseded = ["old-po"]
+    s._checkpoint()
+    s.store.close()
+    r = LiveSession(tmp_path / "fa51", REQ)
+    r.store.set_session(status="running")
+    r.plan = planmod.build(r.request, r.settings, "fa51")
+    r._restore()
+    assert r._superseded == ["old-po"]

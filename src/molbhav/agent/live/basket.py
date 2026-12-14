@@ -248,7 +248,7 @@ class BasketSession:
                 "alternatives": {str(c["n"]): c.get("alternatives", []) for c in self.children if c["po"]},
                 "merged": {sid: e["po"] for sid, e in self.merged.items()},
                 "qmap": {str(pid): [ch["n"], cq] for pid, (ch, cq) in self.qmap.items()},
-                "raised": raised, "decided": decided}
+                "raised": raised, "decided": decided, "vn": dict(self._vn), "voided": {k: list(v) for k, v in self._voided.items()}}
         if body != getattr(self, "_ckpt", None):
             self._ckpt = body
             self.store.put_checkpoint(body)
@@ -269,6 +269,8 @@ class BasketSession:
         for sid, po in (ck.get("merged") or {}).items():
             chs = [c for c in self.children if c["po"] and c["po"]["supplier_id"] == sid]
             self.merged[sid] = {"po": po, "children": chs}
+        self._vn = {k: int(v) for k, v in (ck.get("vn") or {}).items()}  # a re-raised card never gets an id a stored approval could match
+        self._voided = {k: list(v) for k, v in (ck.get("voided") or {}).items()}
         self._ckpt = ck
         return bool(ck.get("raised")), dict(ck.get("decided") or {})
 
@@ -359,6 +361,7 @@ class BasketSession:
             self.store.set_session(status="running", phase="approval")
             self.store.emit("approval_needed", "", po["supplier_id"], po["po_id"], {
                 "po": po, "alternatives": [], "items": po["items"], "supersedes": replaced,
+                "missing": [c["sku"] for c in self.children if not c["po"]],
                 "split": len({c["po"]["supplier_id"] for c in self.children if c["po"]}) > 1})
 
     def _last_reason(self, ch: dict) -> str:

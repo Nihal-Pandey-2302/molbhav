@@ -200,4 +200,10 @@ class HybridDrafter:
         if r is not None:
             self.templated += 1
             return r
-        return self.llm.draft(purpose, lang, facts)
+        text, claims = self.llm.draft(purpose, lang, facts)
+        if purpose == "accept" and facts.get("offer_value") is not None and not any(
+                (c.kind if hasattr(c, "kind") else c.get("kind")) == "own_offer" for c in claims):
+            from molbhav.contracts import Claim
+
+            claims = [*claims, Claim(facts.get("offer_text", ""), "own_offer", facts["offer_value"], facts.get("offer_record"))]
+        return text, claims
