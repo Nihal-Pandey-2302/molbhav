@@ -189,6 +189,8 @@ Sources: [`bench/results/g3-full/SUMMARY.md`](bench/results/g3-full/SUMMARY.md),
 
 ## How it works
 
+The one-page version, with each step's file in `src/` and where it runs: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
 ### SIE models and where they are used
 
 #### In the finals build
