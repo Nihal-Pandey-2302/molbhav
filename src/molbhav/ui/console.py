@@ -355,12 +355,25 @@ def _defaults() -> dict:
     return dict(getattr(mod, "DEFAULTS", DEFAULT_SETTINGS)) if mod else dict(DEFAULT_SETTINGS)
 
 
+def day_settings_path() -> Path:
+    return live_root() / "day_settings.json"
+
+
 def get_settings() -> dict:
-    return _defaults() | _load(settings_path(), {})
+    """The agent's defaults, then the day's baseline (final_day's launch config), then the owner's own changes."""
+    return _defaults() | _load(day_settings_path(), {}) | _load(settings_path(), {})
 
 
-def put_settings(new: dict) -> dict:
-    cur = get_settings()
+def put_day_settings(new: dict) -> dict:
+    """final_day's launch config as the day's baseline: "Reset for the next judge" clears the owner's changes
+    (settings.json) and lands back here, not on the agent's bare defaults (FH47: a reset used to drop run_s 2700)."""
+    _check_settings(new)
+    day_settings_path().parent.mkdir(parents=True, exist_ok=True)
+    day_settings_path().write_text(json.dumps(new, indent=2))
+    return get_settings()
+
+
+def _check_settings(new: dict) -> None:
     for k, v in new.items():
         if k not in _defaults():
             raise ValueError(f"unknown setting {k}")
@@ -385,10 +398,16 @@ def put_settings(new: dict) -> dict:
             raise ValueError("quote_valid_days must be a whole number of days, 1 or more")
         elif v is not None and (not isinstance(v, (int, float)) or v <= 0):
             raise ValueError(f"{k} must be a positive number or empty")
+
+
+def put_settings(new: dict) -> dict:
+    _check_settings(new)
+    cur = _load(settings_path(), {})  # only the owner's own changes; the defaults and the day's baseline stay beneath
+    for k, v in new.items():
         cur[k] = int(v) if k == "quote_valid_days" and v is not None else v
     settings_path().parent.mkdir(parents=True, exist_ok=True)
     settings_path().write_text(json.dumps(cur, indent=2))
-    return cur
+    return get_settings()
 
 
 # ------------------------------------------------------------------ the owner's money limits
@@ -994,6 +1013,25 @@ def answer_question(run_id: str, qid: int, answer: str) -> bool:
 
 
 # ------------------------------------------------------------------ the supplier page (a person answers as a supplier)
+def _ends_at(c) -> str | None:
+    """The session's hard stop, as the worker wrote it at start: the phones count down its last minutes."""
+    try:
+        lim = c.execute("select body from events where kind='limits' order by id desc limit 1").fetchone()
+        return (json.loads(lim[0]) if lim and lim[0] else {}).get("hard_stop_at")
+    except (sqlite3.OperationalError, ValueError):
+        return None
+
+
+def session_ends_at(run_id: str | None) -> str | None:
+    c = _connect_live(run_id) if run_id else None
+    if c is None:
+        return None
+    try:
+        return _ends_at(c)
+    finally:
+        c.close()
+
+
 def supplier_thread(run_id: str, supplier_id: str) -> dict:
     c = _connect_live(run_id)
     if c is None:
@@ -1019,13 +1057,14 @@ def supplier_thread(run_id: str, supplier_id: str) -> dict:
                 for x in _arrivals(c, run_id, ws, supplier_id)]
         w = next(iter(ws), None)
         st = c.execute("select status from sessions where run_id=?", (run_id,)).fetchone()
+        ends_at = _ends_at(c)
         sups = {s["supplier_id"]: s for s in _load(world_dir() / "suppliers.json", [])}
         names = {k: v["name"] for k, v in sups.items()}
         buyer = _load(world_dir() / "buyer.json", {}).get("name")
         return {"supplier_id": supplier_id, "supplier": names.get(supplier_id, supplier_id), "buyer": buyer,
                 "lang": (sups.get(supplier_id) or {}).get("lang") or "en",
                 "messages": msgs + pend, "session": st["status"] if st else None,
-                "working": w}
+                "working": w, "ends_at": ends_at}
     finally:
         c.close()
 
@@ -1394,7 +1433,7 @@ def judge_personas(run_id: str | None) -> dict:
                                           "tricky")}
                    | {"in_run": c["supplier_id"] in in_run, "taken": c["id"] in claims})
     return {"run": run_id, "status": st, "item": (req.get("item") or {}).get("name"),
-            "personas": out}
+            "ends_at": session_ends_at(run_id) if st else None, "personas": out}
 
 
 class Taken(ValueError):

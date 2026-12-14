@@ -1016,3 +1016,33 @@ def test_a_browser_webm_without_a_duration_is_stored_as_ogg_and_still_capped(srv
     assert not list((console.run_dir(run) / "uploads").glob("*.webm"))  # the original is not kept beside it
     r = up(webm(console.MAX_VOICE_S + 10))
     assert r["code"] == "too_long" and r["seconds"] >= console.MAX_VOICE_S
+
+
+def test_the_days_launch_settings_survive_a_reset_and_phones_get_the_end_time(srv):
+    """final_day's baseline (put_day_settings) stays under "Reset for the next judge"; only the owner's own changes go.
+    Both judge pages get the session's hard stop to count down its last 5 minutes."""
+    console.put_day_settings({"run_s": 2700, "cascade": True})
+    _post(srv + "/api/console/settings", {"run_s": 600, "max_rounds": 5})
+    assert _get(srv + "/api/console/settings")["run_s"] == 600
+    _post(srv + "/api/judge/reset", {})
+    s = _get(srv + "/api/console/settings")
+    assert s["run_s"] == 2700 and s["max_rounds"] != 5  # back to the day's baseline, not the agent's 900
+    with pytest.raises(ValueError):
+        console.put_day_settings({"run_s": -1})
+    run = _post(srv + "/api/console/start", {"text": "x", "item": {"sku": "TMT-12-FE500D", "name": "TMT bar 12 mm Fe500D"},
+                                             "qty": 2, "suppliers": {"S01": "human"}})["run_id"]
+    for _ in range(50):
+        if (console.run_dir(run) / "run.db").exists():
+            break
+        time.sleep(0.1)
+    c = sqlite3.connect(console.run_dir(run) / "run.db")
+    with c:
+        c.execute("create table if not exists events(id integer primary key, ts text, kind text, thread_id text, "
+                  "supplier_id text, ref text, body text)")
+        c.execute("insert into events(ts, kind, body) values(?,?,?)",
+                  ("t", "limits", json.dumps({"hard_stop_at": "2026-12-14T11:00:00+05:30", "limits": []})))
+    c.close()
+    assert _get(srv + f"/api/supplier/thread?run={run}&supplier=S01")["ends_at"] == "2026-12-14T11:00:00+05:30"
+    assert _get(srv + f"/api/judge/personas?run={run}")["ends_at"] == "2026-12-14T11:00:00+05:30"
+    for page in ("supplier.html", "judge.html"):
+        assert "closes in" in (ROOT / "src/molbhav/ui/static" / page).read_text()

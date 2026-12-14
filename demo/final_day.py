@@ -41,6 +41,7 @@ LAUNCH_SETTINGS = {"cascade": True, "combined_read": False, "guard_skip": False,
 # setting decides the cascade; both are set here as well so the printed config reads exactly like the sheet.
 LAUNCH_ENV = {"MOLBHAV_SIE_MODE": "live", "MOLBHAV_CASCADE": "on", "SIE_SERVERLESS_SUBSTITUTES": "ocr,rerank",
               "MOLBHAV_HEDGE_S": "6", "MOLBHAV_SERVERLESS_DEADLINE_S": "3", "SIE_STOP_USD": "10"}
+JUDGES_RUN_S = 2700  # 45 min
 DAY_SHEET = REPO / "bench/results/sie-sheet-2026-12-14/SIE-DAY-SHEET.md"
 TUNNEL_NAME = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com")
 
@@ -118,9 +119,12 @@ def main(argv: list[str] | None = None) -> int:
     os.environ["MOLBHAV_LIVE_DIR"] = str(live)
     from molbhav.ui import console
 
-    cur = console.put_settings(LAUNCH_SETTINGS)
+    # the day's baseline, kept through "Reset for the next judge"; with the public link the judges' negotiation runs
+    # JUDGES_RUN_S (coord: it must outlive the Q&A; the session's message cap bounds the spend)
+    cur = console.put_day_settings(LAUNCH_SETTINGS | ({"run_s": JUDGES_RUN_S} if a.public else {}))
     say("config", "settings " + ", ".join(f"{k} {'on' if cur[k] is True else 'off' if cur[k] is False else cur[k]}"
-                                          for k in LAUNCH_SETTINGS))
+                                          for k in LAUNCH_SETTINGS)
+        + (f", run limit {cur['run_s'] // 60} min" if a.public else ""))
 
     problems = headroom()
     try:  # sie: was the read cache filled by the reader we run now? WARN for the demo: replies may be read afresh

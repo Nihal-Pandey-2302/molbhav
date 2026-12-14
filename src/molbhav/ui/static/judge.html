@@ -71,7 +71,9 @@ async function load(){clearTimeout(timer);
    el('h2',{class:'eyebrow',style:'margin:var(--s2) 0 0'},'Suppliers you can play'),...r.personas.map(p=>pickRow(p,true,true)));put('#foot',LOCAL?ownerLink():null);if(RUN)return;timer=setTimeout(load,4000);return}
  const ps=r.personas.filter(p=>p.in_run),full=ps.length&&ps.every(p=>p.taken);
  $('#lede').textContent='Pick a supplier. The owner is buying '+(r.item||'building material')+'.';
+ const left=r.ends_at?(new Date(String(r.ends_at).replace(/([+-]\d\d)(\d\d)$/,'$1:$2'))-Date.now())/1000:NaN;  // FH47: the last 5 minutes
  put('#body',FLASH?el('div',{class:'banner needs',role:'alert'},FLASH):null,
+  left<=300?el('div',{class:'banner needs',role:'status'},left>60?'This negotiation closes in '+Math.ceil(left/60)+' min. Pick a supplier now, or wait for the next one.':'This negotiation is about to close. The next one starts soon.'):null,
   full?el('div',{class:'banner needs',role:'status'},el('span',{class:'waitdot','aria-hidden':'true'}),'Every supplier is taken right now. You\'re next: a free one appears here as soon as a judge gives theirs back.'):null,
   el('h1',{style:'font-size:var(--t-l);margin:0'},full?'Waiting for a free supplier':'Who do you want to be?'),
   el('p',{class:'muted',style:'margin:0'},full?'Keep this page open. The list updates by itself.':'Tap one. You get a card with your prices, then you chat with the buyer\'s agent.'),
