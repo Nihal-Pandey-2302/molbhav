@@ -208,8 +208,12 @@ def _in_run(path: str, run: str) -> bool:
 
 
 def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: Limiter | None = None,
-               cap: SessionCap | None = None, follow=None, expires_at: float | None = None, holder_of=None):
+               cap: SessionCap | None = None, follow=None, expires_at: float | None = None, holder_of=None,
+               log: Path | None = None):
+    """`log`: one JSON line per request a judge's phone makes (time, method, path, status, state, a short phone id,
+    the supplier, the run): never the query string or the cookie, which carry the code."""
     lim = limiter or Limiter()
+    log_lock = threading.Lock()
     pin = Pin(run, follow)
     budget = cap or SessionCap(10**9)
 
@@ -217,8 +221,23 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
         return (holder_of or _console().judge_holder)(r, sup)
 
     class G(BaseHTTPRequestHandler):
-        def log_message(self, fmt, *args):  # no request log: query strings carry the token
+        def log_message(self, fmt, *args):  # no stock request log: query strings carry the token
             pass
+
+        def _note(self, status: int, state: str = "") -> None:
+            if not log:
+                return
+            u = urlparse(self.path)
+            q = parse_qs(u.query)
+            who = (self._cookies().get(HOLDER) or getattr(self, "new_holder", "") or "")[:6]
+            line = {"t": time.strftime("%H:%M:%S"), "m": self.command, "path": u.path, "status": status,
+                    "state": state, "phone": who,
+                    "supplier": q.get("supplier", [""])[0] or getattr(self, "hint", {}).get("supplier", ""),
+                    "persona": getattr(self, "hint", {}).get("persona", ""),
+                    "run": (q.get("run") or [pin.run or ""])[0],
+                    "via": "tunnel" if self.headers.get("CF-Connecting-IP") else "local"}
+            with log_lock, log.open("a") as f:
+                f.write(json.dumps(line) + "\n")
 
         def _cookies(self) -> dict:
             out = {}
@@ -237,6 +256,7 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
                 ctype = "application/json"
             else:
                 body, ctype = state_page(state, retry=int(retry or 0) + 1 if retry else None, **facts), "text/html"
+            self._note(code, state)
             self.send_response(code)
             self.send_header("content-type", ctype + "; charset=utf-8")
             self.send_header("cache-control", "no-store")
@@ -287,6 +307,7 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
                     return self._deny(400, "not_here", "not JSON")
                 if not isinstance(body, dict):
                     return self._deny(400, "not_here", "not JSON")
+                self.hint = {k: str(body.get(k) or "")[:12] for k in ("supplier", "persona")}
             asked = (body or {}).get("run") if body is not None else q.get("run", [None])[0]
             if cur is None:
                 if u.path == "/judge" or u.path == "/api/judge/personas" or u.path == "/api/judge/breakit":
@@ -327,6 +348,7 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
             return u.path + ("?" + urlencode(q, doseq=True) if q else ""), body
 
         def _redirect(self, where: str):
+            self._note(302, "redirect")
             self.send_response(302)
             self.send_header("location", where)
             self._cookie_headers()
@@ -358,6 +380,7 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
                 if getattr(self, "took", 0):
                     budget.give_back(self.took)
                 return self._deny(502, "upstream_down", STATES["upstream_down"][1])
+            self._note(r.status)
             self.send_response(r.status)
             for k, v in r.getheaders():
                 if k.lower() in ("content-type", "cache-control", "retry-after", "accept-ranges", "content-range"):
@@ -398,10 +421,12 @@ def serve(run: str | None, upstream_port: int, port: int, rate: int = 40, posts:
     cap = SessionCap(sized["cap"], c.live_root() / "public_used.json")
     srv = ThreadingHTTPServer(("127.0.0.1", port), make_guard(
         None if follow else run, token, ("127.0.0.1", upstream_port), Limiter(rate, posts), cap,
-        follow=c.active_run if follow else None, expires_at=time.time() + hours * 3600))
+        follow=c.active_run if follow else None, expires_at=time.time() + hours * 3600,
+        log=c.live_root() / "judge-side.jsonl"))
     which = "whichever negotiation is live" if follow else run
     print(f"guard for {which}: only the judge and supplier pages pass, everything else is 404", flush=True)
     print(f"message cap {cap.cap} for the session ({cap.used} used): {sized['trail']} [{sized['source']}]", flush=True)
+    print(f"judge-side log (no codes in it): {c.live_root() / 'judge-side.jsonl'}", flush=True)
     print(f"local link (try it first): http://127.0.0.1:{port}/judge?t={token}", flush=True)
     print("to publish it, the user would run (NOT run by this script):", flush=True)
     print(f"  cloudflared tunnel --no-autoupdate --url http://127.0.0.1:{port}", flush=True)

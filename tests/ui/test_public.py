@@ -110,9 +110,10 @@ def test_guard_passes_only_the_supplier_side_of_one_run(world):
     assert code == 410 and r["state"] == "other_run"  # the run in a JSON body is checked too, not only the query
 
 
-def test_four_judges_at_once_each_hold_their_own_supplier(world):
+def test_four_judges_at_once_each_hold_their_own_supplier(world, tmp_path):
     guard, run, _ = world
-    base = guard()
+    log = tmp_path / "judge-side.jsonl"
+    base = guard(log=log)
     phones = [_phone(base, run) for _ in range(4)]
     code, r = phones[0].call("/api/supplier/say", {"run": run, "supplier": "S01", "text": "too early"})
     assert code == 403 and r["state"] == "claim_first"  # nobody holds S01 yet: pick a supplier first
@@ -144,6 +145,9 @@ def test_four_judges_at_once_each_hold_their_own_supplier(world):
     assert phones[0].call("/api/judge/release", {"run": run})[1]["released"] == ["J1"]
     assert late.call("/api/judge/claim", {"run": run, "persona": "J1"})[0] == 200  # the freed supplier, next judge
     assert phones[0].call("/api/supplier/say", {"run": run, "supplier": "S01", "text": "x"})[1]["state"] == "taken"
+    lines = [json.loads(x) for x in log.read_text().splitlines()]  # the judge side, live, with no code in it
+    assert "sekret" not in log.read_text() and any(x["state"] == "taken" for x in lines)
+    assert {x["supplier"] for x in lines if x["path"] == "/api/supplier/say" and x["status"] == 200} == set(sups)
 
 
 def test_one_judge_one_supplier_and_a_reclaim_gives_the_card_back(world):
