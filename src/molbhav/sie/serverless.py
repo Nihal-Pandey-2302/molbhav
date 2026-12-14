@@ -58,6 +58,9 @@ def route() -> dict[str, str]:
     )  # live mode: photo OCR on LightOnOCR (reads more numbers)
     raw = os.environ.get("SIE_SERVERLESS_SUBSTITUTES", default)
     want = {x.strip() for x in raw.split(",") if x.strip()}
+    if live_mode() and "-ocr" not in want:
+        want.add("ocr")  # the variable replaces the default: "rerank" alone must not move photo reads to the local OCR a live session refuses
+    want.discard("-ocr")
     chosen = {
         SUBSTITUTE_ALIAS.get(w, w): SUBSTITUTE[SUBSTITUTE_ALIAS.get(w, w)]
         for w in want
