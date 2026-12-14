@@ -152,6 +152,14 @@ class Seat:
         self.state, self.next_at = "gap", now + self.s["turns"][self.i].get("gap_s", 2)
 
 
+def _head() -> str:
+    """HEAD when a batch's workers spawn (they import the shared tree as it stands; other roles commit meanwhile)."""
+    r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True, text=True, check=False)
+    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", "src"], cwd=REPO,
+                           capture_output=True, text=True, check=False).stdout.strip()
+    return r.stdout.strip() + ("+dirty-src" if dirty else "")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default="")
@@ -198,6 +206,7 @@ def main(argv: list[str] | None = None) -> int:
     br = Browser(a.port + 600, Path(tempfile.mkdtemp(prefix="molbhav-fh48-")) / "prof")
     files = Path(tempfile.mkdtemp(prefix="molbhav-fh48-files-"))
     rows: list[dict] = []
+    heads: list[dict] = []
     jm = _judge_mod()
     try:
         for b0 in range(0, len(scripts), a.batch):
@@ -210,7 +219,9 @@ def main(argv: list[str] | None = None) -> int:
                     "suppliers": {**{s: "sim" for s in req["suppliers"]}, **{s: "human" for _, s in seats_used}},
                     "settings": {**_get(ubase + "/api/console/settings"), **req["settings"]}}
             run = _get(ubase + "/api/console/start", body)["run_id"]
-            print(f"batch {b0 // a.batch + 1}: run {run}, scripts {[s['id'] for s in batch]}", flush=True)
+            heads.append({"batch": b0 // a.batch + 1, "run": run, "head": _head()})  # workers import the tree as it is now
+            print(f"batch {b0 // a.batch + 1}: run {run}, head {heads[-1]['head']}, scripts {[s['id'] for s in batch]}",
+                  flush=True)
             time.sleep(3)  # the guard looks for the live run every 2 s
             seats = [Seat(br, gbase, pid, sup, s, files) for (pid, sup), s in zip(seats_used, batch, strict=True)]
             for st in seats:
@@ -267,6 +278,7 @@ def main(argv: list[str] | None = None) -> int:
                        "mean": round(statistics.mean(replies), 1) if replies else None},
            "progress_s": {"n": len(prog), "p50": q(prog, 0.5), "p95": q(prog, 0.95)},
            "no_reply": sum(1 for r in rows for t in r["turns"] if t.get("note", "").startswith("no reply")),
+           "heads": heads, "one_head": len({h["head"] for h in heads}) <= 1,
            "scripts": rows, "passed": sum(r["pass"] for r in rows), "total": len(rows)}
     (out / "report.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
     L = [f"# FH48 real-engine public drill, {res['date']}", "",
@@ -276,6 +288,8 @@ def main(argv: list[str] | None = None) -> int:
          (f"Tap to reply on the phone: n {res['reply_s']['n']}, p50 {res['reply_s']['p50']} s, p95 {res['reply_s']['p95']} s, "
          f"max {res['reply_s']['max']} s. Tap to first visible progress: p50 {res['progress_s']['p50']} s. "
          f"No reply within {REPLY_WAIT_S} s: {res['no_reply']}. Spend: ${res['spend_usd']} (estimate ${res['estimate_usd']})."),
+         "", ("Code per batch (HEAD when its workers spawned): " + ", ".join(f"{h['batch']} {h['head']}" for h in heads)
+              + ("." if res["one_head"] else "; **the batches ran different code** (other roles committed during the drill)")),
          "", "| id | style | as | replies (s) | flags | owner questions | notices | world checks | shot |",
          "|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
