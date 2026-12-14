@@ -854,7 +854,7 @@ function sp(text,m,title){return el('button',{class:'sie',type:'button',title:(t
 function bubble(m){const us=m.direction==='out';const b=el('div',{class:'bubble '+(us?'us':'them'),lang:{hi:'hi',mr:'mr'}[m.lang]||null});
  if(STATIC&&m.media_withheld)b.append(el('div',{class:'small muted',style:'margin-bottom:4px'},'🎤 Voice note. The audio is not in this replay: its synthetic voice is licensed for development only. The text below is what SIE heard.'));
  if(m.raw_path&&mediaUrl(m)){const u=mediaUrl(m);
-  if(m.kind==='photo')b.append(el('div',{class:'attach'},el('img',{src:u,alt:'Photo from the supplier: open it larger',role:'button',tabindex:'0',onclick:()=>zoom(u),onkeydown:(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom(u)}}})));
+  if(m.kind==='photo')b.append(el('div',{class:'attach'},el('img',{src:u,alt:'Photo from the supplier: open it larger',role:'button',tabindex:'0',onerror:(e)=>e.target.replaceWith(el('span',{class:'small muted'},'The photo could not be loaded here.')),onclick:()=>zoom(u),onkeydown:(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoom(u)}}})));
   if(m.kind==='voice')b.append(el('div',{class:'attach'},el('audio',{'aria-label':'Voice note',controls:'',src:u,preload:'metadata'})));
   if(m.kind==='pdf')b.append(el('div',{class:'attach'},el('a',{href:u,target:'_blank',class:'badge red'},'PDF quotation')))}
  const showText=!(m.raw_path&&m.kind!=='text');if(showText||us)b.append(el('div',{},m.text||m.raw_text||''));

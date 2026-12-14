@@ -98,6 +98,7 @@ textarea.input{resize:vertical}.input:focus{outline:none;border-color:var(--bran
 .bubble.blocked{align-self:flex-end;background:var(--red-bg);border:1px dashed var(--red-dash);color:var(--ink-2)}
 .bubble .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:var(--t-xs);color:var(--ink-3)}
 .sysline{align-self:center;font-size:var(--t-xs);color:var(--ink-2);background:var(--sunk);border-radius:var(--pill);padding:5px 12px;text-align:center;max-width:92%}
+.sysline.workrow{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .sysline.flag{background:var(--red-bg);color:var(--red);font-weight:600}
 @keyframes arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .attach{display:block;margin:2px 0 6px}.attach img{display:block;max-width:100%;max-height:220px;border-radius:var(--r1);background:var(--sunk);cursor:zoom-in}

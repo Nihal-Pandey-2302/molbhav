@@ -540,6 +540,8 @@ def main(argv: list[str] | None = None) -> int:
                     time.sleep(2.5 + 3 * name.startswith("replay-"))  # replay states press keys over ~3 s
                     if name.startswith("drawer-evidence") and not c.ev("!!document.querySelector('.evtext')"):
                         print(f"  {name} {w}px: no evidence section")
+                # settle entrance animations so the audit and the shot see final colours (infinite ones keep running)
+                c.ev("document.getAnimations().forEach(x=>{try{if(x.effect.getComputedTiming().iterations!==Infinity)x.finish()}catch(e){}})")
                 if a.a11y:
                     audit.setdefault(name, {})[w] = json.loads(c.ev(A11Y_JS) or "{}")
                 wide = c.ev(OVERFLOW_JS % w)  # anything wider than the screen is a finding
