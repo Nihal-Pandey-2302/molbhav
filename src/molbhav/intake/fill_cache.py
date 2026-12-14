@@ -12,6 +12,7 @@ with the hint, into the hinted cache key. Run: uv run python -m molbhav.intake.f
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import time
@@ -76,6 +77,8 @@ def hinted_languages(path: Path, suppliers: dict[str, str]) -> set[str]:
 
 
 def main(argv: list[str]) -> None:
+    # a fill must make NEW-key files: an old-version entry served by the legacy fallback would end a job in 0.0 s with nothing written
+    os.environ["MOLBHAV_READ_LEGACY"] = "off"
     roots = [Path(argv[i + 1]) for i, a in enumerate(argv) if a == "--root"] or [
         Path("world/scenarios")
     ]
@@ -97,6 +100,7 @@ def main(argv: list[str]) -> None:
     )
     report = {"date": date.today().isoformat(), "total": len(jobs), "reads": []}
     out = Path(f"bench/results/read-cache-{date.today().isoformat()}.json")
+    out.parent.mkdir(parents=True, exist_ok=True)
     if todo:
         with exclusive():
             if "--no-restart" not in argv:
@@ -116,16 +120,26 @@ def main(argv: list[str]) -> None:
                 except Exception as e:  # noqa: BLE001 - record and carry on
                     rec = {"file": str(path), "kind": kind, "hint": hint, "ok": False, "error": str(e)[:200],
                            "s": round(time.time() - t, 1)}  # fmt: skip
+                rec["written"] = bool(rec["ok"]) and _cached(path, kind, read_variant(kind, hint))
                 report["reads"].append(rec)
                 out.write_text(json.dumps(report, ensure_ascii=False, indent=1))
                 print(rec, flush=True)
     failed = [r for r in report["reads"] if not r["ok"]]
-    if not failed:
+    served = [r for r in report["reads"] if r["ok"] and not r["written"]]  # read fine, but no new-key file appeared
+    report["written"] = sum(1 for r in report["reads"] if r["written"])
+    report["served_not_written"] = len(served)
+    if todo:
+        out.write_text(json.dumps(report, ensure_ascii=False, indent=1))
+    if not failed and not served:
         from molbhav.sie.cache_audit import write_stamp
 
         print("version stamp:", write_stamp(len(jobs)), flush=True)
-    print(f"done: {len(report['reads'])} read, {len(failed)} failed -> {out}", flush=True)
-    sys.exit(1 if failed else 0)
+    print(
+        f"done: {len(report['reads'])} jobs, {report['written']} written, {len(served)} served without a new-key file, "
+        f"{len(failed)} failed -> {out}",
+        flush=True,
+    )
+    sys.exit(1 if failed or served else 0)
 
 
 def _cached(path: Path, kind: str, variant: str = "") -> bool:
