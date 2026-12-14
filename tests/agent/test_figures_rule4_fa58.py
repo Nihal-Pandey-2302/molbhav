@@ -109,3 +109,18 @@ def test_the_owners_own_price_below_the_walk_away_is_allowed_and_stamped_uncheck
     _feed(s, "m1", "52000 per tonne", [_line("m1", 52000.0)])
     _owner(s, "Rate 58000 bol raha hoon")
     assert _outs(s)[-1]["claim_check_ok"] is None and not _events(s, "owner_confirm_needed")
+
+
+def test_lakh_and_k_forms_read_as_the_full_value():
+    assert figures.figs("0.64211 lakh mein de do") == [64211.0]
+    assert figures.figs("64.211k, 64 hazaar, 2 lac, 5 kg, ६४.२११k") == [64211.0, 64000.0, 200000.0, 5.0, 64.211 * 1000]
+    assert figures.figs("१.५ लाख") == [150000.0]
+
+
+def test_the_owners_target_in_lakh_or_k_form_is_never_sent_even_with_a_yes(tmp_path):
+    s = _session(tmp_path)
+    _feed(s, "m1", "52000 per tonne", [_line("m1", 52000.0)])
+    n = len(_outs(s))
+    for t in ("Bhai 0.642 lakh mein de do", "Bhai 64.2k mein de do", "Bhai 64.2 hazaar mein de do"):
+        _owner(s, t, confirm_figures=[0.642, 64.2])
+    assert len(_outs(s)) == n and len(_events(s, "owner_action_rejected")) == 3 and not _events(s, "owner_confirm_needed")

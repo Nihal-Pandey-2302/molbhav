@@ -6,18 +6,21 @@ from __future__ import annotations
 
 import re
 
-NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
+NUM = re.compile(r"(\d[\d,]*(?:\.\d+)?)(?:\s*(lakhs?|lacs?|lac|hazaa?r|thousand|k(?![a-z])|लाख|हजार|हज़ार)(?![a-z]))?", re.IGNORECASE)
+MULT = {"lakh": 1e5, "lakhs": 1e5, "lac": 1e5, "lacs": 1e5, "लाख": 1e5, "k": 1e3, "thousand": 1e3, "hazar": 1e3, "hazaar": 1e3, "हजार": 1e3, "हज़ार": 1e3}
 DEV = str.maketrans("०१२३४५६७८९", "0123456789")
 EPS = 0.5  # an OCR'd or rounded rate is the same figure within half a rupee
 
 
 def figs(text) -> list[float]:
+    """The figures in a text, "64.2k" / "0.64 lakh" / "64 hazaar" read as the full value they say (never the bare 0.64)."""
     out = []
-    for m in NUM.findall(str(text or "").translate(DEV)):
+    for num, mult in NUM.findall(str(text or "").translate(DEV)):
         try:
-            out.append(float(m.replace(",", "")))
+            v = float(num.replace(",", ""))
         except ValueError:
-            pass
+            continue
+        out.append(round(v * MULT[mult.lower()], 6) if mult else v)
     return out
 
 
