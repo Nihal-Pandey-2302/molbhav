@@ -181,6 +181,7 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
     # appear, read-only, when no PO exists.
     inbox = []
     withdrawn = _withdrawn_pos(c)
+    asked_at = _approval_ids(c)
     for po in pos:
         why = next((d["reason"] for d in reversed(decisions) if d.get("action") == "accept_pending_approval"
                     and str(d.get("thread_id", "")).endswith(str(po.get("supplier_id")))), None)
@@ -191,6 +192,8 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
                       "message": msg["text"] if msg else None, "why": why,
                       # a withdrawn order was never sent, whatever was clicked on it later
                       "decision": None if status == "withdrawn" else approvals.get(po["po_id"], {}).get("decision")})
+        inbox[-1] |= {"shown": po_lines_shown(po), "superseded": None if inbox[-1]["decision"] or status == "withdrawn"
+                      else po_superseded(c, po, asked_at.get(po["po_id"], 0))}
     if not pos:
         for o in pending:
             inbox.append({"kind": "message", "ref": o["out_id"], "thread_id": o["thread_id"],
@@ -566,9 +569,80 @@ def _latest(table: list[dict], pos: list[dict]) -> list[dict]:
     return list(out.values())
 
 
+def po_lines_shown(po: dict) -> list[dict]:
+    """What the approval card states for each line: the supplier's rate and the landed cost per unit, from the PO
+    version being approved (never recomputed here)."""
+    return [{"sku": ln.get("sku"), "rate": ln.get("supplier_rate", ln.get("rate")), "rate_unit": ln.get("rate_unit"),
+             "landed_per_unit": ln.get("landed_per_unit"), "unit": ln.get("unit"),
+             "quote_line_id": (ln.get("quote") or {}).get("quote_line_id")} for ln in po.get("lines") or []]
+
+
+def po_superseded(c: sqlite3.Connection, po: dict, after_id: int) -> dict | None:
+    """A PO waiting for approval is out of date when a later accept for the same supplier rests on a different quote
+    (14 Dec rehearsal: po1 at 58,950 was approved while the accept that went out said 58,600). Agent's FA51 binds
+    approvals to PO versions; until then, and as a second check after it, the console reads it from the events.
+    Returns the newer offer {quote_line_id, rate, rate_unit} or None."""
+    if po.get("superseded_by") or po.get("status") == "superseded":  # FA51's own mark, when it sets one
+        return {"quote_line_id": po.get("superseded_by"), "rate": None, "rate_unit": None}
+    sup = po.get("supplier_id")
+    mine = {x["quote_line_id"] for x in po_lines_shown(po) if x["quote_line_id"]}
+    if not sup or not mine:
+        return None
+    try:
+        rows = c.execute("select body from events where kind='decision' and supplier_id=? and id>? order by id",
+                         (sup, after_id)).fetchall()
+    except sqlite3.OperationalError:
+        return None
+    newer = None
+    for (body,) in rows:
+        b = json.loads(body or "{}")
+        ids = set(b.get("quote_line_ids") or [])
+        if b.get("action") == "accept_pending_approval" and ids and not ids & mine:
+            newer = sorted(ids)[0]
+    if newer is None:
+        return None
+    out = {"quote_line_id": newer, "rate": None, "rate_unit": None}
+    try:
+        row = c.execute("select body from quote_lines where quote_line_id=?", (newer,)).fetchone()
+        q = json.loads(row[0]) if row and row[0] else {}
+        out |= {"rate": q.get("rate"), "rate_unit": q.get("rate_unit")}
+    except (sqlite3.OperationalError, ValueError):
+        pass
+    return out
+
+
+def _approval_ids(c: sqlite3.Connection) -> dict:
+    """PO ref -> the id of the event that asked the owner to approve it (newer accepts are looked for after it)."""
+    try:
+        return {ref: i for i, ref in c.execute("select id, ref from events where kind='approval_needed' order by id")}
+    except sqlite3.OperationalError:
+        return {}
+
+
+def _po_for(c: sqlite3.Connection, ref: str) -> dict:
+    """The PO version the owner is approving: the approval event's own copy, else the session's saved state."""
+    try:
+        row = c.execute("select body from events where kind='approval_needed' and ref=? order by id desc limit 1",
+                        (ref,)).fetchone()
+        po = (json.loads(row[0] or "{}").get("po") or {}) if row else {}
+        if po:
+            return po
+        for (st,) in c.execute("select state from runs where state is not null"):
+            for p in (json.loads(st or "{}").get("pos") or []):
+                if p.get("po_id") == ref:
+                    return p
+    except (sqlite3.OperationalError, ValueError):
+        pass
+    return {}
+
+
 def decide(c: sqlite3.Connection, run_id: str, ref: str, kind: str, decision: str, ts: str) -> None:
     if decision not in ("approve", "reject"):
         raise ValueError("decision must be approve or reject")
+    if decision == "approve" and kind == "po":  # never approve a price the agent is no longer sending
+        po = _po_for(c, ref)
+        if po and po_superseded(c, po, _approval_ids(c).get(ref, 0)):
+            raise ValueError("Price changed: a newer offer replaced this order. Please approve again when it is shown.")
     c.execute("insert or ignore into approvals values(?,?,?,?,?,?)",
               (run_id, ref, kind, decision, ts, "human"))
     c.commit()
@@ -666,16 +740,18 @@ def basket_view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list
     try:
         for ref, dec in c.execute("select ref, decision from approvals where run_id=?", (run_id,)):
             decided[ref] = dec
-        evs = c.execute("select ref, body from events where kind='approval_needed' order by id").fetchall()
+        evs = c.execute("select id, ref, body from events where kind='approval_needed' order by id").fetchall()
     except sqlite3.OperationalError:
         evs = []
     split = False
-    for ref, body in evs:
+    for ev_id, ref, body in evs:
         b = json.loads(body or "{}")
         po = b.get("po") or {}
         split = split or bool(b.get("split"))
+        dec = decided.get(ref or po.get("po_id"))
         out["inbox"].append({"kind": "po", "ref": ref or po.get("po_id"), "po": po, "status": po.get("status"),
-                             "message": None, "why": None, "decision": decided.get(ref or po.get("po_id"))})
+                             "message": None, "why": None, "decision": dec, "shown": po_lines_shown(po),
+                             "superseded": None if dec else po_superseded(c, po, ev_id)})
         lines = []
         for ln in po.get("lines") or []:
             per, sk = ln.get("landed_per_unit"), ln.get("sku")

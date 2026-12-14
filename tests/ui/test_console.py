@@ -1052,3 +1052,44 @@ def test_the_days_launch_settings_survive_a_reset_and_phones_get_the_end_time(sr
     assert _get(srv + f"/api/judge/personas?run={run}")["ends_at"] == "2026-12-14T11:00:00+05:30"
     for page in ("supplier.html", "judge.html"):
         assert "closes in" in (ROOT / "src/molbhav/ui/static" / page).read_text()
+
+
+def test_an_order_replaced_by_a_newer_accept_says_price_changed_and_cannot_be_approved(tmp_path):
+    """14 Dec rehearsal: po1 (58,950, quote r4) waited for approval while a newer accept (58,600, quote r5) was
+    pending; approving po1 sent the 58,600 message. The card shows the version's rate and landed cost, says
+    'Price changed', and the server refuses the approve."""
+    import sqlite3
+
+    from molbhav.ui import data
+
+    c = sqlite3.connect(tmp_path / "run.db")
+    c.execute("create table events(id integer primary key, ts text, kind text, thread_id text, supplier_id text, "
+              "ref text, body text)")
+    c.execute("create table quote_lines(run_id text, quote_line_id text, thread_id text, supplier_id text, body text)")
+    c.execute("create table approvals(run_id text, ref text, kind text, decision text, ts text, by text, "
+              "primary key(run_id, ref))")
+    po = {"po_id": "r-po1", "supplier_id": "S01", "status": "awaiting_approval",
+          "lines": [{"sku": "TMT-12-FE500D", "qty": 2.0, "unit": "tonne", "supplier_rate": 58950, "rate_unit": "tonne",
+                     "landed_per_unit": 69039.29, "quote": {"quote_line_id": "S01-r4-q1"}}]}
+    ev = lambda kind, ref, body, sup="S01": c.execute(  # noqa: E731
+        "insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t',?,?,?,?,?)",
+        (kind, "th", sup, ref, json.dumps(body)))
+    ev("decision", "", {"action": "accept_pending_approval", "quote_line_ids": ["S01-r4-q1"]})
+    ev("approval_needed", "r-po1", {"po": po})
+    pid = c.execute("select max(id) from events").fetchone()[0]
+    assert data.po_superseded(c, po, pid) is None  # nothing newer yet: approvable
+    assert data.po_lines_shown(po)[0] == {"sku": "TMT-12-FE500D", "rate": 58950, "rate_unit": "tonne",
+                                               "landed_per_unit": 69039.29, "unit": "tonne", "quote_line_id": "S01-r4-q1"}
+    ev("decision", "", {"action": "counter", "quote_line_ids": ["S02-r1-q1"]}, sup="S02")  # another supplier: no effect
+    assert data.po_superseded(c, po, pid) is None
+    c.execute("insert into quote_lines values('r','S01-r5-q1','th','S01',?)", (json.dumps({"rate": 58600, "rate_unit": "tonne"}),))
+    ev("decision", "", {"action": "accept_pending_approval", "quote_line_ids": ["S01-r5-q1"]})
+    c.commit()
+    assert data.po_superseded(c, po, pid) == {"quote_line_id": "S01-r5-q1", "rate": 58600, "rate_unit": "tonne"}
+    with pytest.raises(ValueError, match="Price changed"):
+        data.decide(c, "r", "r-po1", "po", "approve", "t")
+    assert c.execute("select count(*) from approvals").fetchone()[0] == 0
+    data.decide(c, "r", "r-po1", "po", "reject", "t")  # rejecting the old one is still allowed
+    assert data.po_superseded(c, po | {"status": "superseded"}, 10**6)  # FA51's own mark
+    page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    assert "Price changed: please approve again" in page and "po.superseded" in page
