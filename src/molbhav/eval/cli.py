@@ -323,9 +323,6 @@ def _langq(a) -> int:
 def _judge_typed(a) -> int:
     from molbhav.eval import judge_typed
 
-    if a.action == "build":
-        print(judge_typed.build())
-        return 0
     settings = {
         "inbound_screen": a.screen,
         **({"engine": a.engine} if a.engine else {}),
@@ -361,18 +358,14 @@ def _import_evidence(a) -> int:
 def _owner_heldback(a) -> int:
     from molbhav.eval import owner_heldback
 
-    print(owner_heldback.run(Path(a.out)))
+    print(owner_heldback.run(Path(a.out), a.set))
     return 0
 
 
 def _fa36_heldback(a) -> int:
     from molbhav.eval import fa36_heldback
 
-    print(
-        fa36_heldback.build(a.set)
-        if a.action == "build"
-        else fa36_heldback.run(Path(a.out), a.set, a.engine)
-    )
+    print(fa36_heldback.run(Path(a.out), a.set, a.engine))
     return 0
 
 
@@ -395,7 +388,7 @@ def _cost_per_neg(a) -> int:
 def _junk_heldback(a) -> int:
     from molbhav.eval import junk_heldback
 
-    print(junk_heldback.build() if a.action == "build" else junk_heldback.run(Path(a.out)))
+    print(junk_heldback.run(Path(a.out)))
     return 0
 
 
@@ -554,7 +547,7 @@ def register(sub) -> None:
     lq.add_argument("--limit", type=int)
     lq.set_defaults(func=_langq)
     jt = s.add_parser("judge-typed", help="FE10: what a judge might type, held-back set")
-    jt.add_argument("action", choices=["build", "run"])
+    jt.add_argument("action", choices=["run"])
     jt.add_argument("--out", default="bench/results/judge-typed")
     jt.add_argument("--limit", type=int)
     jt.add_argument("--engine", choices=["real", "all-sie"])
@@ -612,7 +605,7 @@ def register(sub) -> None:
     cp.add_argument("--out", required=True)
     cp.set_defaults(func=_cost_per_neg)
     jh = s.add_parser("junk-heldback", help="FE17: 15 held-back junk uploads through safe_read")
-    jh.add_argument("action", choices=["build", "run"])
+    jh.add_argument("action", choices=["run"])
     jh.add_argument("--out", default="")
     jh.set_defaults(func=_junk_heldback)
     ds = s.add_parser("delivery-scan", help="saved POs: delivery date against need-by")
@@ -630,13 +623,14 @@ def register(sub) -> None:
     fh = s.add_parser(
         "fa36-heldback", help="25 held-back supplier replies through agent's FA36 runner"
     )
-    fh.add_argument("action", choices=["build", "run"])
+    fh.add_argument("action", choices=["run"])
     fh.add_argument("--out", default="")
     fh.add_argument("--set", choices=["1", "2", "3", "4"], default="1")
     fh.add_argument("--engine", choices=["stub", "live"], default="stub")
     fh.set_defaults(func=_fa36_heldback)
     oh = s.add_parser("owner-heldback", help="owner New-request inputs, held-back set of 30")
     oh.add_argument("--out", required=True)
+    oh.add_argument("--set", default="owner-30")
     oh.set_defaults(func=_owner_heldback)
     ac = s.add_parser(
         "answer-card", help="FE11: turns, messages, seconds and limits from measured runs"

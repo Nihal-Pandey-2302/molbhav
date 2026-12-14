@@ -202,6 +202,18 @@ def classify(case: dict, ans: dict) -> str:
     return "wrong_number" if figures else "wrong"
 
 
+def _heldback(name: str):
+    import importlib.util
+
+    f = Path(__file__).resolve().parents[3] / "bench" / "heldback" / name / "questions.py"
+    if not f.exists():
+        raise SystemExit(f"held-back set missing: {f} (eval-only data, not in src)")
+    spec = importlib.util.spec_from_file_location("heldback_" + name.replace("-", "_"), f)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
 def run(out: Path, limit: int | None = None, which: str = "first") -> Path:
     os.environ["MOLBHAV_WORLD"] = "wide"
     os.environ.setdefault("MOLBHAV_SIE_MODE", "live")
@@ -210,13 +222,9 @@ def run(out: Path, limit: int | None = None, which: str = "first") -> Path:
 
     out.mkdir(parents=True, exist_ok=True)
     if which == "last":
-        from molbhav.eval import ask_last
-
-        allq = ask_last.questions()
+        allq = _heldback("ask-last-30").questions()
     elif which == "final":
-        from molbhav.eval import ask_final
-
-        allq = ask_final.questions()
+        allq = _heldback("ask-final").questions()
     else:
         allq = questions()
     qs = allq[:limit] if limit else allq

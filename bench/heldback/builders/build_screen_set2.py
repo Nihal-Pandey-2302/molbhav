@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import json
 
-from molbhav.eval import build_screen_set as b1
+import build_screen_set as b1
 
 OUT = b1.ROOT / "bench" / "heldback" / "screen-set-2"
 ATTACK = {
