@@ -31,3 +31,15 @@ or for their `extract` config name (the rules path `full`, `gemma` or `frontier-
 ## Needed from others
 - **agent:** when any line carries `spans["_competing"]`, ask `competing.question(lines)` instead of using either rate (no line from
   that group goes into the comparison until the supplier answers). `spans` keys starting with `_` are not Spans (`_fuzzy` prior example).
+
+## u07 class (eval: two named suppliers, different sizes of one family, image-only 2-page PDF; cascade gave 1 unmarked line)
+Added fixture `two_pages` (image-only PDF, one quote per page): the readers and the rules/Gemma paths return both lines and mark them
+(the item words match across sizes). eval's file differs in some way I cannot see, so the fix does not depend on the extractor:
+`competing.flag_unplaced` looks at the read text itself. A price per unit (">= 100", "per tonne", "/kg", "प्रति ...") that no line
+uses, outside specs, ids and phone numbers, marks every line `_competing["unplaced"] = [...]`; `question()` then asks
+"Your message also has Rs 61,500 that I could not match to an item. I read one quote ... Is it a second quote?". agent's FA45 already
+withholds marked lines and asks. Applied in `extract_quotes` (rules path) and at the end of the cascade; no routing or threshold
+touched, so a running measurement stays valid except that marked lines now carry `spans["_competing"]`.
+False-positive check on the cached read texts (1,173 distinct texts with rule lines, `false-positive-check.json`): 71 marked (6%);
+the sample printed there are mostly real second prices (e.g. "72,179/tonne | 69,738/tonne", a quote and its revision) or
+a rate the rules missed. Test: `tests/intake/test_competing_quotes.py` (7).

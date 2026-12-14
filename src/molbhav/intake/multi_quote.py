@@ -23,8 +23,13 @@ REVISION = [
     ["Shree Ganesh Steel Traders", "Quotation Q-101", "TMT bar 12 mm Fe500D, 2 tonne", "Rate Rs 58,000 per tonne + GST 18%", "Delivery free",
      "", "REVISED QUOTATION Q-101/R1 (replaces Q-101)", "TMT bar 12 mm Fe500D, 2 tonne", "Rate Rs 57,000 per tonne + GST 18%", "Delivery free"],
 ]
-CASES = {"two_suppliers": TWO_SUPPLIERS, "two_dated": TWO_DATED, "revision": REVISION}
-EXPECT_RATES = {"two_suppliers": {58000.0, 56500.0}, "two_dated": {58000.0, 57200.0}, "revision": {58000.0, 57000.0}}
+# u07 class (eval's capability description): two named suppliers, different sizes of one product family, one quote per page
+TWO_PAGES = [
+    ["QUOTATION", "Shree Ganesh Steel Traders, Pune", "TMT bar 10 mm Fe500D, 1 tonne", "Rate Rs 59,000 per tonne + GST 18%", "Delivery free, 7 days credit"],
+    ["QUOTATION", "Om Sai Metals, Pimpri", "TMT bar 16 mm Fe500D, 1 tonne", "Rate Rs 61,500 per tonne + GST 18%", "Freight Rs 1,500 extra, advance 50%"],
+]
+CASES = {"two_suppliers": TWO_SUPPLIERS, "two_dated": TWO_DATED, "revision": REVISION, "two_pages": TWO_PAGES}
+EXPECT_RATES = {"two_suppliers": {58000.0, 56500.0}, "two_dated": {58000.0, 57200.0}, "revision": {58000.0, 57000.0}, "two_pages": {59000.0, 61500.0}}
 
 
 def make() -> list[tuple[str, str, Path]]:
@@ -35,7 +40,11 @@ def make() -> list[tuple[str, str, Path]]:
     out = []
     for name, pages in CASES.items():
         p = OUT / f"{name}.pdf"
-        _pdf(p, pages)
+        if name == "two_pages":  # image-only, one quote per page (the u07 class)
+            ims = [slip(pg, size=(900, 600)) for pg in pages]
+            ims[0].save(p, "PDF", save_all=True, append_images=ims[1:])
+        else:
+            _pdf(p, pages)
         out.append((name, "pdf", p))
         im = slip(pages[0], size=(900, 1000))
         q = OUT / f"{name}.jpg"
@@ -79,6 +88,13 @@ def probe() -> list[dict]:
             row["final_both_kept"] = EXPECT_RATES[name] <= set(row["final_rates"])
             row["final_marked"] = all(x.get("spans", {}).get("_competing") for x in final)
             row["ask"] = competing.question(final)
+            row["rules_lines"] = [(q.raw_item, q.rate) for q in rules]
+            try:
+                from molbhav.intake.extract import extract as gliner
+
+                row["gliner_lines"] = len(gliner(m2))
+            except Exception as e:  # noqa: BLE001
+                row["gliner_lines"] = f"{type(e).__name__}"
         rows.append(row)
         print({k: row[k] for k in ("case", "kind", "outcome", "rates_in_text", "rates_extracted", "both_kept", "final_both_kept", "final_marked", "ask") if k in row}, flush=True)
     return rows

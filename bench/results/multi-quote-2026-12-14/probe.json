@@ -46,7 +46,18 @@
   ],
   "final_both_kept": true,
   "final_marked": true,
-  "ask": "Your message has 2 different rates for TMT bar 12 mm Fe500D: Rs 58,000 per tonne (QUOTATION Shree); Rs 56,500 per tonne (QUOTATION Om). Which one is your rate now?"
+  "ask": "Your message has 2 different rates for TMT bar 12 mm Fe500D: Rs 58,000 per tonne (QUOTATION Shree); Rs 56,500 per tonne (QUOTATION Om). Which one is your rate now?",
+  "rules_lines": [
+   [
+    "TMT bar 12 mm Fe500D",
+    58000.0
+   ],
+   [
+    "TMT bar 12 mm Fe500D",
+    56500.0
+   ]
+  ],
+  "gliner_lines": 2
  },
  {
   "case": "two_suppliers",
@@ -95,7 +106,18 @@
   ],
   "final_both_kept": true,
   "final_marked": true,
-  "ask": "Your message has 2 different rates for TMT bar 12 mm Fe500D: Rs 58,000 per tonne (QUOTATION Shree); Rs 56,500 per tonne (QUOTATION Om). Which one is your rate now?"
+  "ask": "Your message has 2 different rates for TMT bar 12 mm Fe500D: Rs 58,000 per tonne (QUOTATION Shree); Rs 56,500 per tonne (QUOTATION Om). Which one is your rate now?",
+  "rules_lines": [
+   [
+    "TMT bar 12 mm Fe500D",
+    58000.0
+   ],
+   [
+    "TMT bar 12 mm Fe500D",
+    56500.0
+   ]
+  ],
+  "gliner_lines": 2
  },
  {
   "case": "two_dated",
@@ -144,7 +166,18 @@
   ],
   "final_both_kept": true,
   "final_marked": true,
-  "ask": "Your message has 2 different rates for TMT bar 12 mm Fe500D: Rs 58,000 per tonne (Quote dated 02-12-2026); Rs 57,200 per tonne (Quote dated 09-12-2026). Which one is your rate now?"
+  "ask": "Your message has 2 different rates for TMT bar 12 mm Fe500D: Rs 58,000 per tonne (Quote dated 02-12-2026); Rs 57,200 per tonne (Quote dated 09-12-2026). Which one is your rate now?",
+  "rules_lines": [
+   [
+    "TMT bar 12 mm Fe500D",
+    58000.0
+   ],
+   [
+    "TMT bar 12 mm Fe500D",
+    57200.0
+   ]
+  ],
+  "gliner_lines": 2
  },
  {
   "case": "two_dated",
@@ -193,7 +226,18 @@
   ],
   "final_both_kept": true,
   "final_marked": true,
-  "ask": "Your message has 2 different rates for TMT bar 12 mm Fe500D: Rs 58,000 per tonne (Quote dated 02-12-2026); Rs 57,200 per tonne (Quote dated 09-12-2026). Which one is your rate now?"
+  "ask": "Your message has 2 different rates for TMT bar 12 mm Fe500D: Rs 58,000 per tonne (Quote dated 02-12-2026); Rs 57,200 per tonne (Quote dated 09-12-2026). Which one is your rate now?",
+  "rules_lines": [
+   [
+    "TMT bar 12 mm Fe500D",
+    58000.0
+   ],
+   [
+    "TMT bar 12 mm Fe500D",
+    57200.0
+   ]
+  ],
+  "gliner_lines": 2
  },
  {
   "case": "revision",
@@ -229,7 +273,18 @@
   ],
   "final_both_kept": true,
   "final_marked": true,
-  "ask": "Your message has 2 different rates for TMT bar 12 mm Fe500D: Rs 57,000 per tonne (REVISED QUOTATION Q-101/R1 (replaces Q-101)); Rs 58,000 per tonne (Quotation Q-101). Which one is your rate now?"
+  "ask": "Your message has 2 different rates for TMT bar 12 mm Fe500D: Rs 57,000 per tonne (REVISED QUOTATION Q-101/R1 (replaces Q-101)); Rs 58,000 per tonne (Quotation Q-101). Which one is your rate now?",
+  "rules_lines": [
+   [
+    "TMT bar 12 mm Fe500D",
+    58000.0
+   ],
+   [
+    "TMT bar 12 mm Fe500D",
+    57000.0
+   ]
+  ],
+  "gliner_lines": 3
  },
  {
   "case": "revision",
@@ -265,6 +320,118 @@
   ],
   "final_both_kept": true,
   "final_marked": true,
-  "ask": "Your message has 2 different rates for TMT bar 12 mm Fe500D: Rs 57,000 per tonne (REVISED QUOTATION Q-101/R1 (replac); Rs 58,000 per tonne (Quotation Q-101). Which one is your rate now?"
+  "ask": "Your message has 2 different rates for TMT bar 12 mm Fe500D: Rs 57,000 per tonne (REVISED QUOTATION Q-101/R1 (replac); Rs 58,000 per tonne (Quotation Q-101). Which one is your rate now?",
+  "rules_lines": [
+   [
+    "TMT bar 12 mm Fe500D",
+    58000.0
+   ],
+   [
+    "TMT bar 12 mm Fe500D",
+    57000.0
+   ]
+  ],
+  "gliner_lines": 3
+ },
+ {
+  "case": "two_pages",
+  "kind": "pdf",
+  "outcome": "read",
+  "code": "ok",
+  "text": "# QUOTATION\nShree Ganesh Steel Traders, Pune\nTMT bar 10 mm Fe500D, 1 tonne\nRate Rs 59,000 per tonne + GST 18%\nDelivery free, 7 days credit\n# QUOTATION\nOm Sai Metals, Pimpri\nTMT bar 16 mm Fe500D, 1 tonne\nRate Rs 61,500 per tonne + GST 18%\nFreight Rs 1,500 extra, advance 50%",
+  "lines": [
+   {
+    "raw_item": "TMT bar 10 mm Fe500D",
+    "qty": 1,
+    "rate": 59000,
+    "rate_unit": "tonne",
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "advance_pct": null,
+    "credit_days": 7,
+    "valid_until": null
+   },
+   {
+    "raw_item": "TMT bar 16 mm Fe500D",
+    "qty": 1,
+    "rate": 61500,
+    "rate_unit": "tonne",
+    "gst_rate": 0.18,
+    "freight": "extra_fixed",
+    "freight_amount": 1500,
+    "advance_pct": 50,
+    "credit_days": null,
+    "valid_until": null
+   }
+  ],
+  "rates_in_text": [
+   59000.0,
+   61500.0
+  ],
+  "rates_extracted": [
+   59000.0,
+   61500.0
+  ],
+  "both_kept": true,
+  "final_rates": [
+   59000.0,
+   61500.0
+  ],
+  "final_both_kept": true,
+  "final_marked": true,
+  "ask": "Your message has 2 different rates for TMT bar 10 mm Fe500D: Rs 59,000 per tonne (QUOTATION Shree); Rs 61,500 per tonne (QUOTATION Om). Which one is your rate now?",
+  "rules_lines": [
+   [
+    "TMT bar 10 mm Fe500D",
+    59000.0
+   ],
+   [
+    "TMT bar 16 mm Fe500D",
+    61500.0
+   ]
+  ],
+  "gliner_lines": 2
+ },
+ {
+  "case": "two_pages",
+  "kind": "photo",
+  "outcome": "read",
+  "code": "ok",
+  "text": "# QUOTATION\nShree Ganesh Steel Traders, Pune\nTMT bar 10 mm Fe500D, 1 tonne\nRate Rs 59,000 per tonne + GST 18%\nDelivery free, 7 days credit",
+  "lines": [
+   {
+    "raw_item": "TMT bar 10 mm Fe500D",
+    "qty": 1,
+    "rate": 59000,
+    "rate_unit": "tonne",
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "advance_pct": null,
+    "credit_days": 7,
+    "valid_until": null
+   }
+  ],
+  "rates_in_text": [
+   59000.0
+  ],
+  "rates_extracted": [
+   59000.0
+  ],
+  "both_kept": false,
+  "final_rates": [
+   59000.0
+  ],
+  "final_both_kept": false,
+  "final_marked": false,
+  "ask": null,
+  "rules_lines": [
+   [
+    "TMT bar 10 mm Fe500D",
+    59000.0
+   ]
+  ],
+  "gliner_lines": 1
  }
 ]

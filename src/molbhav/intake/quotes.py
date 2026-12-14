@@ -89,7 +89,7 @@ def extract_quotes(
     lines = _merge_headers(lines)
     from molbhav.intake import competing, evidence
 
-    competing.mark(lines, msg.text or "")  # FS41: two quotes for one item are marked, never picked between
+    competing.flag_unplaced(competing.mark(lines, msg.text or ""), msg.text or "")  # FS41: two quotes for one item are marked, never picked between
 
     evidence.attach(lines, msg)  # FS16: cached layout only (no model call); live reads prefetch it
     return lines

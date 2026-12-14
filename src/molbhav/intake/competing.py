@@ -66,6 +66,13 @@ def mark(lines: list, text: str) -> list:
 
 def question(lines: list) -> str | None:
     """The one question that resolves a competing group, or None when there is none."""
+    for ln in lines:
+        c = (_get(ln, "spans") or {}).get("_competing") or {}
+        if c.get("unplaced"):
+            ps = ", ".join(f"Rs {p:,.0f}" for p in c["unplaced"])
+            have = _get(ln, "rate")
+            mine = f" for {_get(ln, 'raw_item')} at Rs {float(have):,.0f}" if have is not None and _get(ln, "raw_item") else ""
+            return f"Your message also has {ps} that I could not match to an item. I read one quote{mine}. Is {ps} a second quote? Please tell me the item and rate."
     for ix in groups(lines):
         parts = []
         for i in ix:
@@ -97,7 +104,7 @@ def finish(out: list, rules: list | None, text: str) -> list:
     """The cascade's last step: restore a quote the model dropped, mark every competing group, copy the sheet's labels (a date, a
     "REVISED") from the rules lines, which know where each quote sits in the text."""
     if not rules:
-        return mark(out, text)
+        return flag_unplaced(mark(out, text), text)
     mark(rules, text)
     out = restore(out, rules)
     mark(out, text)
@@ -106,4 +113,56 @@ def finish(out: list, rules: list | None, text: str) -> list:
         c = (ln.get("spans") or {}).get("_competing") if isinstance(ln, dict) else None
         if c and ln.get("rate") is not None and not c["label"]:
             c["label"] = label.get(float(ln["rate"]), "")
+    return flag_unplaced(out, text)
+
+
+# ---- a price in the text that no line explains (the second quote of a two-quote sheet that an extractor did not return)
+
+_PER_UNIT = re.compile(
+    r"^\W{0,12}(?:per|प्रति|प्रती|/|@)\s*(?:1\s*)?(?:kg|ton|tonne|tons|mt|quintal|qtl|bag|bags|piece|pc|nos?|rod|bundle|brass|cft|litre|ltr|टन|किलो|क्विंटल|बॅग|बैग|नग|ब्रास)",
+    re.IGNORECASE)
+_USED = ("rate", "qty", "freight_amount", "loading_amount", "advance_pct", "credit_days")
+
+
+def unplaced_prices(text: str, lines: list) -> list[float]:
+    """Price-sized numbers (>= 100) in the text that no extracted line uses, outside specs (12 mm, Fe500, %), ids and phone numbers.
+    Used only when there is at least one line: a text with nothing extracted already goes to the owner as unreadable."""
+    from molbhav.intake.cascade import _SPEC
+    from molbhav.intake.numbers import parse_numbers
+
+    if not lines or not text:
+        return []
+    used = {float(v) for ln in lines for f in _USED if (v := _get(ln, f)) is not None}
+    for ln in lines:
+        gr = _get(ln, "gst_rate")
+        if gr:
+            used.add(round(gr * 100, 2))
+    out: list[float] = []
+    for n in parse_numbers(text):
+        v = float(n.value)
+        near = text[max(0, n.start - 10): n.end + 14]
+        before = text[max(0, n.start - 2): n.start]
+        if v < 100 or v in used or any(abs(v - u) < 0.01 for u in used) or _SPEC.search(near):
+            continue
+        if not _PER_UNIT.search(text[n.end: n.end + 24]):
+            continue  # only a price per unit ("... per tonne", "/kg") can be a second quote's rate; freight, loading and advance are other fields
+        if re.search(r"[A-Za-z/#-]$", before) or (v >= 100000 and "," not in text[n.start:n.end]):
+            continue  # an id such as Q-101 or a 6+ digit code (pin code, phone), not a price
+        if v not in out:
+            out.append(v)
     return out
+
+
+def flag_unplaced(lines: list, text: str) -> list:
+    """Tag every line `spans["_competing"]` with `unplaced=[...]` when the text carries prices no line explains: the sheet may hold a second
+    quote the extractor did not return. Never leaves one unmarked line standing for a two-quote document."""
+    prices = unplaced_prices(text, lines)
+    if not prices:
+        return lines
+    for ln in lines:
+        spans = ln.setdefault("spans", {}) if isinstance(ln, dict) else ln.spans
+        if not isinstance(spans, dict):
+            continue
+        c = spans.setdefault("_competing", {"group": 0, "n": 1, "of": 1, "label": ""})
+        c["unplaced"] = prices
+    return lines

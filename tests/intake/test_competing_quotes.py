@@ -53,3 +53,31 @@ def test_finish_restores_the_quote_the_model_dropped():
 def test_finish_leaves_a_clean_answer_alone():
     out = [{"raw_item": "TMT bar 12 mm Fe500D", "rate": 58000, "rate_unit": "tonne", "qty_unit": "tonne", "spans": {}}]
     assert competing.finish(list(out), [], "x") == out
+
+
+TWO_PAGE_TEXT = """# QUOTATION
+Shree Ganesh Steel Traders, Pune
+TMT bar 10 mm Fe500D, 1 tonne
+Rate Rs 59,000 per tonne + GST 18%
+
+# QUOTATION
+Om Sai Metals, Pimpri
+TMT bar 16 mm Fe500D, 1 tonne
+Rate Rs 61,500 per tonne + GST 18%"""
+
+
+def test_one_line_for_a_two_quote_text_is_never_left_unmarked():
+    # the u07 class: an extractor returned only the first quote; the second price is in the text
+    first = [{"raw_item": "TMT bar 10 mm Fe500D", "qty": 1, "rate": 59000, "rate_unit": "tonne", "qty_unit": "tonne", "gst_rate": 0.18, "spans": {}}]
+    out = competing.finish(first, None, TWO_PAGE_TEXT)
+    c = out[0]["spans"]["_competing"]
+    assert c["unplaced"] == [61500.0]
+    q = competing.question(out)
+    assert "61,500" in q and "59,000" in q
+
+
+def test_a_single_quote_text_is_not_flagged():
+    t = "TMT bar 12 mm Fe500D, 2 tonne, Rate Rs 58,000 per tonne + GST 18%, freight Rs 1,500 extra, advance 50%, 7 days credit, Q-101"
+    out = [{"raw_item": "TMT bar 12 mm Fe500D", "qty": 2, "rate": 58000, "rate_unit": "tonne", "qty_unit": "tonne", "gst_rate": 0.18,
+            "freight_amount": 1500, "advance_pct": 50, "credit_days": 7, "spans": {}}]
+    assert competing.finish(out, None, t)[0]["spans"] == {}
