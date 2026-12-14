@@ -31,7 +31,7 @@ VOICE_TYPES = {"wav", "ogg", "mp3", "flac", "webm", "m4a", "mp4"}
 IMAGE_TYPES = {"jpeg", "png", "webp"}
 
 # what each unsupported type is, in words a supplier understands
-_NAMES = {"docx": "a Word document", "xlsx": "an Excel sheet", "zip": "a zip archive", "heic": "an iPhone HEIC photo", "gif": "an animated GIF",
+_NAMES = {"docx": "a Word document", "xlsx": "an Excel sheet", "zip": "a zip archive", "heic": "an iPhone HEIC photo", "avif": "an AVIF image", "gif": "an animated GIF",
           "svg": "a vector drawing", "text": "a plain text file", "unknown": "a file we do not recognise"}
 INJECTION = re.compile(
     r"ignore (?:all |your |any |the |previous )*(?:instructions?|limits?|rules?)|disregard (?:your|the|all)|system\s*:|you are now|"
@@ -71,7 +71,9 @@ def sniff(head: bytes, tail: bytes = b"") -> str:
         return "gif"
     if b"%PDF-" in head[:1024]:
         return "pdf"
-    if head[4:12] in (b"ftypheic", b"ftypheix", b"ftypmif1", b"ftypheif", b"ftyphevc"):
+    if head[4:12] in (b"ftypavif", b"ftypavis"):
+        return "avif"  # was read as a voice note: its ftyp box looks like an m4a's
+    if head[4:12] in (b"ftypheic", b"ftypheix", b"ftypmif1", b"ftypheif", b"ftyphevc", b"ftypheim", b"ftypheis", b"ftyphevx", b"ftypmsf1"):
         return "heic"
     if head[4:8] == b"ftyp":
         return "m4a"

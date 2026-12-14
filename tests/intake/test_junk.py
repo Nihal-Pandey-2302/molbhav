@@ -139,3 +139,10 @@ def test_an_ocr_image_placeholder_is_not_a_price():
     assert v is not None and v.code == "no_number"
     m.text = "Rate 58,000 ![image](image_1.png)"
     assert junk.after_read(m) is None
+
+
+def test_sniff_avif_is_not_a_voice_note():
+    # an AVIF photo's ftyp box looked like an m4a: it went to the speech model
+    assert junk.sniff(b"\x00\x00\x00\x1cftypavif\x00\x00\x00\x00mif1avif") == "avif"
+    assert junk.sniff(b"\x00\x00\x00\x18ftypheic\x00\x00\x00\x00mif1heic") == "heic"
+    assert junk.sniff(b"\x00\x00\x00\x1cftypM4A \x00\x00\x00\x00M4A mp42") == "m4a"

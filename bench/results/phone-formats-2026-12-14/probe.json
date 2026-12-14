@@ -1,0 +1,233 @@
+[
+ {
+  "file": "IMG_0001.JPG",
+  "kind": "photo",
+  "page": "ok",
+  "server_gate": "accepted (gate passed; no live session x)",
+  "sniff": "jpeg",
+  "screen": "pass→read",
+  "kind_after": "photo",
+  "ffprobe_s": null,
+  "size": 14976
+ },
+ {
+  "file": "PTT-0001.opus",
+  "kind": "voice",
+  "page": "ok",
+  "server_gate": "accepted (gate passed; no live session x)",
+  "sniff": "ogg",
+  "screen": "pass→read",
+  "kind_after": "voice",
+  "ffprobe_s": 5.0065,
+  "size": 53361
+ },
+ {
+  "file": "live.m4a",
+  "kind": "voice",
+  "page": "ok",
+  "server_gate": "accepted (gate passed; no live session x)",
+  "sniff": "m4a",
+  "screen": "pass→read",
+  "kind_after": "voice",
+  "ffprobe_s": 5.02322,
+  "size": 46209
+ },
+ {
+  "file": "live.webm",
+  "kind": "voice",
+  "page": "ok",
+  "server_gate": "accepted (gate passed; no live session x)",
+  "sniff": "webm",
+  "screen": "pass→read",
+  "kind_after": "voice",
+  "ffprobe_s": null,
+  "size": 55086
+ },
+ {
+  "file": "long.webm",
+  "kind": "voice",
+  "page": "ok",
+  "server_gate": "accepted (gate passed; no live session x)",
+  "sniff": "webm",
+  "screen": "pass→read",
+  "kind_after": "voice",
+  "ffprobe_s": 160.008,
+  "size": 1923706
+ },
+ {
+  "file": "note.aac",
+  "kind": "voice",
+  "page": "page-type-refusal",
+  "server_gate": "refused:type: voice files must be one of .m4a, .mp3, .ogg, .opus, .wav, .webm",
+  "sniff": "unknown",
+  "screen": "refused:type: This is a file we do not recognise, which we cannot read. Please send a photo (JPEG or PNG), a PDF or a voice ",
+  "kind_after": "voice",
+  "ffprobe_s": 4.970312,
+  "size": 45077
+ },
+ {
+  "file": "note.m4a",
+  "kind": "voice",
+  "page": "ok",
+  "server_gate": "accepted (gate passed; no live session x)",
+  "sniff": "m4a",
+  "screen": "pass→read",
+  "kind_after": "voice",
+  "ffprobe_s": 5.0,
+  "size": 45232
+ },
+ {
+  "file": "note.mp3",
+  "kind": "voice",
+  "page": "ok",
+  "server_gate": "accepted (gate passed; no live session x)",
+  "sniff": "mp3",
+  "screen": "pass→read",
+  "kind_after": "voice",
+  "ffprobe_s": 5.0,
+  "size": 40559
+ },
+ {
+  "file": "note.ogg",
+  "kind": "voice",
+  "page": "ok",
+  "server_gate": "accepted (gate passed; no live session x)",
+  "sniff": "ogg",
+  "screen": "pass→read",
+  "kind_after": "voice",
+  "ffprobe_s": 5.0065,
+  "size": 53361
+ },
+ {
+  "file": "note.wav",
+  "kind": "voice",
+  "page": "ok",
+  "server_gate": "accepted (gate passed; no live session x)",
+  "sniff": "wav",
+  "screen": "pass→read",
+  "kind_after": "voice",
+  "ffprobe_s": 5.0,
+  "size": 441078
+ },
+ {
+  "file": "note.weba",
+  "kind": "voice",
+  "page": "page-type-refusal",
+  "server_gate": "refused:type: voice files must be one of .m4a, .mp3, .ogg, .opus, .wav, .webm",
+  "sniff": "webm",
+  "screen": "pass→read",
+  "kind_after": "voice",
+  "ffprobe_s": 5.008,
+  "size": 55134
+ },
+ {
+  "file": "note.webm",
+  "kind": "voice",
+  "page": "ok",
+  "server_gate": "accepted (gate passed; no live session x)",
+  "sniff": "webm",
+  "screen": "pass→read",
+  "kind_after": "voice",
+  "ffprobe_s": 5.008,
+  "size": 55134
+ },
+ {
+  "file": "shot.avif",
+  "kind": "photo",
+  "page": "page-type-refusal",
+  "server_gate": "refused:type: photo files must be one of .jpeg, .jpg, .png, .webp",
+  "sniff": "avif",
+  "screen": "refused:type: This is an AVIF image, which we cannot read. Please send a photo (JPEG or PNG), a PDF or a voice note.",
+  "kind_after": "photo",
+  "ffprobe_s": null,
+  "size": 3445
+ },
+ {
+  "file": "shot.bmp",
+  "kind": "photo",
+  "page": "page-type-refusal",
+  "server_gate": "refused:type: photo files must be one of .jpeg, .jpg, .png, .webp",
+  "sniff": "unknown",
+  "screen": "refused:type: This is a file we do not recognise, which we cannot read. Please send a photo (JPEG or PNG), a PDF or a voice ",
+  "kind_after": "photo",
+  "ffprobe_s": null,
+  "size": 20346
+ },
+ {
+  "file": "shot.gif",
+  "kind": "photo",
+  "page": "page-type-refusal",
+  "server_gate": "refused:type: photo files must be one of .jpeg, .jpg, .png, .webp",
+  "sniff": "gif",
+  "screen": "refused:type: This is an animated GIF, which we cannot read. Please send a photo (JPEG or PNG), a PDF or a voice note.",
+  "kind_after": "photo",
+  "ffprobe_s": null,
+  "size": 7975
+ },
+ {
+  "file": "shot.jpg",
+  "kind": "photo",
+  "page": "ok",
+  "server_gate": "accepted (gate passed; no live session x)",
+  "sniff": "jpeg",
+  "screen": "pass→read",
+  "kind_after": "photo",
+  "ffprobe_s": null,
+  "size": 14976
+ },
+ {
+  "file": "shot.pdf",
+  "kind": "pdf",
+  "page": "ok",
+  "server_gate": "accepted (gate passed; no live session x)",
+  "sniff": "pdf",
+  "screen": "pass→read",
+  "kind_after": "pdf",
+  "ffprobe_s": null,
+  "size": 8030
+ },
+ {
+  "file": "shot.png",
+  "kind": "photo",
+  "page": "ok",
+  "server_gate": "accepted (gate passed; no live session x)",
+  "sniff": "png",
+  "screen": "pass→read",
+  "kind_after": "photo",
+  "ffprobe_s": null,
+  "size": 8090
+ },
+ {
+  "file": "shot.tiff",
+  "kind": "photo",
+  "page": "page-type-refusal",
+  "server_gate": "refused:type: photo files must be one of .jpeg, .jpg, .png, .webp",
+  "sniff": "unknown",
+  "screen": "refused:type: This is a file we do not recognise, which we cannot read. Please send a photo (JPEG or PNG), a PDF or a voice ",
+  "kind_after": "photo",
+  "ffprobe_s": null,
+  "size": 800258
+ },
+ {
+  "file": "shot.webp",
+  "kind": "photo",
+  "page": "ok",
+  "server_gate": "accepted (gate passed; no live session x)",
+  "sniff": "webp",
+  "screen": "pass→read",
+  "kind_after": "photo",
+  "ffprobe_s": null,
+  "size": 5188
+ },
+ {
+  "file": "synthetic.heic",
+  "kind": "photo",
+  "page": "page-needs-convert(photo)",
+  "server_gate": "refused:type: photo files must be one of .jpeg, .jpg, .png, .webp",
+  "sniff": "heic",
+  "screen": "refused:type: This is an iPhone HEIC photo, which we cannot read. Please send a photo (JPEG or PNG), a PDF or a voice note.",
+  "kind_after": "photo",
+  "ffprobe_s": null,
+  "size": 4024
+ }
+]
