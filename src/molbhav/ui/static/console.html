@@ -454,7 +454,8 @@ function render(v,openQs){if(SESSION&&['done','stopped','error'].includes(SESSIO
  const pend=cxl?[]:v.inbox.filter(i=>i.kind==='po'&&i.status==='awaiting_approval'&&!i.decision&&!i.blocked&&!(i.superseded&&i.superseded.po_id&&v.inbox.some(j=>j.ref===i.superseded.po_id)));const po=pend[0];const needs=[];
  for(const q of openQs)needs.push(qBanner(q));
  for(const q of DONEQS){const d=qDone(q);if(d)needs.push(d)}
- for(const b of cxl?[]:v.inbox.filter(i=>i.kind==='po'&&i.blocked&&!i.decision&&i.status!=='withdrawn'))needs.push(blockedCard(b));
+ const POS=v.inbox.filter(i=>i.kind==='po');  // a blocked try stays up only until a newer order for that supplier exists (FA52: the next raise starts afresh)
+ for(const b of cxl?[]:POS.filter((i,k)=>i.blocked&&!i.decision&&i.status!=='withdrawn'&&!POS.slice(k+1).some(j=>j.po&&i.po&&j.po.supplier_id===i.po.supplier_id&&!j.blocked)))needs.push(blockedCard(b));
  for(const po of pend){const st=(v.story&&v.story.po[po.ref])||{};needs.push(el('div',{class:'banner needs'+(po.superseded||po.accept_matches===false?' stale-po':'')},el('div',{class:'po'},
   el('div',{},el('div',{class:'eyebrow'},'Approve this purchase?'),money(po.po.total,null,'hero'),(po.po.lines||[]).some(x=>x.lower_bound)?el('div',{class:'badge saffron',style:'margin-top:4px',title:'The supplier charges freight at actual; the amount is not known yet, so this total leaves it out.'},'+ freight at actual, not in this total'):null,(po.po.lines||[]).some(x=>x.basis_not_firm)?el('div',{class:'badge saffron provisional',style:'margin-top:4px;white-space:normal;height:auto'},'Provisional: GST/freight terms not confirmed in writing; landed cost may change'):null),
   el('div',{class:'facts'},el('b',{},SUPN(po.po.supplier_id)),...(po.po.lines||[]).map(ln=>el('span',{class:'small'},QU(ln.qty,ln.unit)+' of '+ITEM(ln.sku))),

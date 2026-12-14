@@ -1251,4 +1251,5 @@ def test_an_order_the_agents_checks_stopped_is_shown_as_stopped_not_dropped(tmp_
     with pytest.raises(ValueError, match="stopped by the agent's checks"):
         data.decide(c, "r", "po1", "po", "approve", "t")
     page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    assert "po_unverifiable" in data.OWNER_NOTICES
     assert "needs.push(blockedCard(b))" in page and "&&!i.blocked&&" in page and "'Order stopped by a check'" in page

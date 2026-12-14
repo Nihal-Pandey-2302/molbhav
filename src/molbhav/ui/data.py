@@ -327,7 +327,7 @@ def _live_extras(c: sqlite3.Connection, run_dir: Path | None) -> dict:
 
 
 SUPPLIER_FACING = {"competing_quotes"}
-OWNER_NOTICES = {"request_refused", "approval_voided"}  # no supplier, but about the owner's own actions: not outages
+OWNER_NOTICES = {"request_refused", "approval_voided", "po_unverifiable"}  # no supplier, but about the owner's own actions: not outages
 
 
 def _live_marks(c: sqlite3.Connection) -> tuple[dict, dict, dict, set]:
