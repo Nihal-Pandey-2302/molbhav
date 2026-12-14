@@ -274,6 +274,10 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                     self.send_error(404)
                     return
                 self._json({"ok": True})
+            except data.NotRaised as exc:  # sie FS49: no pre-approving a card that was never shown
+                self._json({"ok": False, "error": str(exc)}, 404)
+            except data.AlreadyDecided as exc:  # sie FS49: another tab decided first; say what stands
+                self._json({"ok": False, "error": str(exc), "decision": exc.decision}, 409)
             except (KeyError, ValueError) as exc:
                 self._json({"ok": False, "error": str(exc)}, 400)
             finally:

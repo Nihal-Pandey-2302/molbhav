@@ -692,7 +692,8 @@ function bubble(m){const us=m.direction==='out';const b=el('div',{class:'bubble 
  if(meta.childNodes.length)b.append(meta);return b}
 async function buyAgain(o){const r=await api('/api/console/buy_again',{po_id:o.order_id});if(!r.ok){toast('✕ '+(r.error||'Could not start'));return}
  toast('Asking '+o.supplier+' and the others again'+((r.notes||[]).length?': '+r.notes[0]:''));RUN=r.run_id;LASTV='';show('neg');poll()}
-async function decide(po,d){const r=await api('/api/decide',{run:RUN,ref:po.ref,kind:'po',decision:d});if(r&&r.ok===false){toast(r.error||'Not done.');return}toast(d==='approve'?'Approved. The agent sends the acceptance.':'Rejected. Nothing is sent.');LASTV='';poll()}
+// the card is always re-read from the server after a click: another tab, or a changed order, decides what it shows
+async function decide(po,d){const r=await api('/api/decide',{run:RUN,ref:po.ref,kind:'po',decision:d});if(r&&r.ok===false)toast(r.error||'Not done.');else toast(d==='approve'?'Approved. The agent sends the acceptance.':'Rejected. Nothing is sent.');LASTV='';poll()}
 $('#playbtn').onclick=(e)=>{e.stopPropagation();document.querySelector('.pop')?.remove();if(!VIEW)return;const modes=(SESSION&&SESSION.request&&SESSION.request.suppliers)||{};
  const ids=VIEW.threads.map(t=>t.supplier_id).sort((a,b)=>(modes[b]==='human')-(modes[a]==='human'));
  const pop=el('div',{class:'pop',role:'menu',style:'right:0;top:52px'},el('div',{class:'small muted',style:'padding:6px 12px'},'Opens a phone chat in a new tab. Answer as that supplier: text, a photo, a voice note or a PDF.'),

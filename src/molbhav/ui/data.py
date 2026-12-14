@@ -9,6 +9,7 @@ import json
 import re
 import sqlite3
 from dataclasses import asdict, fields
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from molbhav.contracts import Buyer, Item, QuoteLine
@@ -725,6 +726,9 @@ def _po_for(c: sqlite3.Connection, ref: str) -> dict:
         po = (json.loads(row[0] or "{}").get("po") or {}) if row else {}
         if po:
             return po
+    except (sqlite3.OperationalError, ValueError):
+        pass  # no events table (a recorded run): the saved state below
+    try:
         for (st,) in c.execute("select state from runs where state is not null"):
             for p in (json.loads(st or "{}").get("pos") or []):
                 if p.get("po_id") == ref:
@@ -734,9 +738,58 @@ def _po_for(c: sqlite3.Connection, ref: str) -> dict:
     return {}
 
 
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+class NotRaised(ValueError):
+    """The ref names no card the owner has been shown (sie FS49: a future po id must not be pre-approved). HTTP 404."""
+
+
+class AlreadyDecided(ValueError):
+    """Another tab decided this card first; the stored decision stands (sie FS49). HTTP 409."""
+
+    def __init__(self, msg: str, decision: str):
+        super().__init__(msg)
+        self.decision = decision
+
+
+def _raised_po(c: sqlite3.Connection, ref: str) -> dict:
+    """The order card `ref` as raised: its approval event, the session state, or the po.json the runner writes beside
+    run.db. {} when no such card was raised."""
+    po = _po_for(c, ref)
+    if po:
+        return po
+    try:
+        db = next((r[2] for r in c.execute("pragma database_list") if r[1] == "main"), "")
+        f = Path(db).parent / "po.json" if db else None
+        if f and f.exists():
+            p = json.loads(f.read_text())
+            if p.get("po_id") == ref:
+                return p
+    except (sqlite3.OperationalError, ValueError, OSError):
+        pass
+    return {}
+
+
+def _ist_hm(ts: str) -> str:
+    try:
+        return datetime.fromisoformat(ts).astimezone(IST).strftime("%H:%M")
+    except (TypeError, ValueError):
+        return str(ts)
+
+
 def decide(c: sqlite3.Connection, run_id: str, ref: str, kind: str, decision: str, ts: str) -> None:
     if decision not in ("approve", "reject"):
         raise ValueError("decision must be approve or reject")
+    if kind == "po" and not _raised_po(c, ref):
+        raise NotRaised(f"No order {ref} has been shown to approve or reject.")
+    if kind == "message":
+        try:
+            known = c.execute("select 1 from outbound where out_id=?", (ref,)).fetchone()
+        except sqlite3.OperationalError:
+            known = None
+        if not known:
+            raise NotRaised(f"No message {ref} is waiting for a decision.")
     if decision == "approve" and kind == "po":  # never approve a price the agent is no longer sending
         po = _po_for(c, ref)
         if po and po_superseded(c, po, _approval_ids(c).get(ref, 0)):
@@ -749,6 +802,11 @@ def decide(c: sqlite3.Connection, run_id: str, ref: str, kind: str, decision: st
     c.execute("insert or ignore into approvals values(?,?,?,?,?,?)",
               (run_id, ref, kind, decision, ts, "human"))
     c.commit()
+    row = c.execute("select decision, ts from approvals where run_id=? and ref=?", (run_id, ref)).fetchone()
+    if row and row[0] != decision:  # the first decision stands: say which, never appear to have done the opposite
+        raise AlreadyDecided(f"Already {'approved' if row[0] == 'approve' else 'rejected'} at {_ist_hm(row[1])}"
+                             f"{' IST' if _ist_hm(row[1]) != str(row[1]) else ''}, in another tab. That decision stands.",
+                             row[0])
 
 
 def say(c: sqlite3.Connection, run_id: str, thread_id: str, text: str, ts: str, kind: str = "text",

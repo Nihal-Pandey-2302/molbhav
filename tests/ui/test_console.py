@@ -1253,3 +1253,38 @@ def test_an_order_the_agents_checks_stopped_is_shown_as_stopped_not_dropped(tmp_
     page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
     assert "po_unverifiable" in data.OWNER_NOTICES
     assert "needs.push(blockedCard(b))" in page and "&&!i.blocked&&" in page and "'Order stopped by a check'" in page
+
+
+def test_decide_refuses_a_card_never_shown_and_reports_another_tabs_decision(tmp_path):
+    """sie FS49: a ref with no raised card cannot be pre-approved (the agent would release po3 the moment it is
+    raised); and when another tab decided first, the opposite click says what stands instead of seeming to work."""
+    import sqlite3
+
+    from molbhav.ui import data
+
+    c = sqlite3.connect(tmp_path / "run.db")
+    c.execute("create table events(id integer primary key, ts text, kind text, thread_id text, supplier_id text, "
+              "ref text, body text)")
+    c.execute("create table approvals(run_id text, ref text, kind text, decision text, ts text, by text, "
+              "primary key(run_id, ref))")
+    with pytest.raises(data.NotRaised):
+        data.decide(c, "r", "r-po3", "po", "approve", "2026-12-14T13:00:00+00:00")
+    with pytest.raises(data.NotRaised):
+        data.decide(c, "r", "o-9", "message", "approve", "2026-12-14T13:00:00+00:00")
+    assert c.execute("select count(*) from approvals").fetchone()[0] == 0
+    po = {"po_id": "r-po1", "supplier_id": "S01", "lines": [{"sku": "TMT-12", "supplier_rate": 58600}]}
+    c.execute("insert into events(kind, ref, body) values('approval_needed','r-po1',?)", (json.dumps({"po": po}),))
+    c.commit()
+    data.decide(c, "r", "r-po1", "po", "reject", "2026-12-14T13:05:00+00:00")
+    data.decide(c, "r", "r-po1", "po", "reject", "2026-12-14T13:06:00+00:00")  # the same click again: harmless
+    with pytest.raises(data.AlreadyDecided, match=r"Already rejected at 18:35 IST, in another tab") as e:
+        data.decide(c, "r", "r-po1", "po", "approve", "2026-12-14T13:07:00+00:00")
+    assert e.value.decision == "reject"
+    assert c.execute("select decision from approvals").fetchall() == [("reject",)]
+    # a runner's po.json beside run.db counts as a raised card (the gate's single-session path)
+    (tmp_path / "po.json").write_text(json.dumps({"po_id": "g-po1", "supplier_id": "S01", "lines": []}))
+    data.decide(c, "r", "g-po1", "po", "approve", "2026-12-14T13:08:00+00:00")
+    src = (ROOT / "src/molbhav/ui/server.py").read_text()
+    assert "except data.NotRaised" in src and ", 404)" in src and "except data.AlreadyDecided" in src and ", 409)" in src
+    page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    assert "if(r&&r.ok===false)toast(r.error||'Not done.');else toast(" in page  # and the card is re-read either way

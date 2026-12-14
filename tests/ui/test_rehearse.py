@@ -27,7 +27,7 @@ def test_a_dropped_quantity_or_wrong_friday_fails_at_once():
 
 
 def test_basket_money_needs_a_stamped_accept_at_the_orders_and_the_approved_rate(tmp_path):
-    """coord/sie (FA54): approving the merged card must release each item's accept at the rate the owner saw."""
+    """FA54 (coord and sie): approving the merged card must release each item's accept at the rate the owner saw."""
     import sqlite3
 
     def child(name, accepts, po_rate=58600):
