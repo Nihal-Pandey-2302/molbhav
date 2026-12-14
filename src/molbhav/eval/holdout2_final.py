@@ -68,6 +68,53 @@ def fill_provenance(cache_dir: Path, sha: str, read_version: str, routes: dict[s
     return out
 
 
+def fill_provenance_passes(cache_dir: Path, roots: list[Path], sha: str, read_version: str) -> Path:
+    """PROVENANCE.md for the two-pass fill: per pass (live = Serverless routes for the live and all-sie arms, local = the
+    container for full and baseline), the reads wanted of `roots`, how many have a cache file under that pass's keys, and
+    per kind which reader produced them. Written next to the cache, with READ_VERSION."""
+    from molbhav.intake.fill_cache import MODES, mode_env, route_variant, wanted_jobs
+    from molbhav.intake.read import cache_key
+
+    L = [
+        "# Read cache provenance (script-generated, two-pass fill)",
+        "",
+        f"- sha: {sha}",
+        f"- read version at fill time: {read_version}",
+        f"- roots: {', '.join(str(r) for r in roots)}",
+        "- live pass serves the `live` and `all-sie` arms; local pass serves `full` and `baseline` (cache keys differ per route)",
+        "",
+    ]
+    for mode in MODES:
+        with mode_env(mode):
+            jobs = wanted_jobs(roots)
+            have: dict[str, dict[str, int]] = {}
+            miss = 0
+            for kind, path, hint in jobs:
+                f = cache_dir / f"{cache_key(path, kind, route_variant(kind, hint))}.json"
+                if not f.exists():
+                    miss += 1
+                    continue
+                by = json.loads(f.read_text()).get("read_by") or "unknown"
+                have.setdefault(kind, {})[by] = have.setdefault(kind, {}).get(by, 0) + 1
+        L += [
+            f"## {mode} pass",
+            "",
+            f"reads wanted {len(jobs)}, present {len(jobs) - miss}, missing {miss}",
+            "",
+            "| kind | reader (read_by) : count |",
+            "|---|---|",
+            *[
+                f"| {k} | {', '.join(f'{r}: {n}' for r, n in sorted(v.items()))} |"
+                for k, v in sorted(have.items())
+            ],
+            "",
+        ]
+    (cache_dir / "READ_VERSION").write_text(read_version + "\n")
+    out = cache_dir / "PROVENANCE.md"
+    out.write_text("\n".join(L) + "\n")
+    return out
+
+
 def _arm_rows(root: Path, prefix: str, reps: int) -> list[dict[str, dict]]:
     return [strategy_f3.load(root, prefix, k) for k in range(1, reps + 1)]
 

@@ -413,6 +413,13 @@ def _guard_probe(a) -> int:
     return 0
 
 
+def _fillcheck(a) -> int:
+    from molbhav.eval import holdout2_fillcheck
+
+    print(holdout2_fillcheck.run([Path(r) for r in a.root], Path(a.out)))
+    return 0
+
+
 def _fa38_heldback(a) -> int:
     from molbhav.eval import fa38_heldback
 
@@ -614,6 +621,12 @@ def register(sub) -> None:
     gp = s.add_parser("guard-probe", help="FE18: attack the public guard on localhost")
     gp.add_argument("--out", required=True)
     gp.set_defaults(func=_guard_probe)
+    fc = s.add_parser(
+        "holdout2-fillcheck", help="FE20: audit, strict probe and provenance of a two-pass fill"
+    )
+    fc.add_argument("--root", action="append", required=True)
+    fc.add_argument("--out", required=True)
+    fc.set_defaults(func=_fillcheck)
     fh = s.add_parser(
         "fa36-heldback", help="25 held-back supplier replies through agent's FA36 runner"
     )
