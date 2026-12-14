@@ -1,0 +1,37 @@
+{
+ "window": [
+  "2026-12-14T11:49:02+05:30",
+  "2026-12-14T12:21:12+05:30"
+ ],
+ "uncached_calls": 387,
+ "docling_calls": 16,
+ "prefetch_calls": 8,
+ "prefetch_overlapping_a_read": 5,
+ "prefetch_serverless": {
+  "n": 8,
+  "p50": 1.25,
+  "p95": 4.23,
+  "max": 4.2326
+ },
+ "prefetch_local": {
+  "n": 0,
+  "p50": null,
+  "p95": null,
+  "max": null
+ },
+ "pdf_read_serverless": {
+  "n": 8,
+  "p50": 1.69,
+  "p95": 11.84,
+  "max": 11.8355
+ },
+ "pdf_read_local": {
+  "n": 0,
+  "p50": null,
+  "p95": null,
+  "max": null
+ },
+ "log_hits": {
+  "demo/out/public-drill/2026-12-14-real/run.log": 0
+ }
+}

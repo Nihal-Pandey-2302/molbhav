@@ -24,17 +24,19 @@ def main() -> None:
     ap.add_argument("--since", required=True)
     ap.add_argument("--until", required=True)
     ap.add_argument("--log", action="append", default=[])
+    ap.add_argument("--usage", action="append", default=[], help="sie_usage.jsonl files (default bench/sie_usage.jsonl); a drill's live dirs each have their own")
     ap.add_argument("--out", default="bench/results/fs44-measure-2026-12-14")
     a = ap.parse_args()
     lo, hi = datetime.fromisoformat(a.since), datetime.fromisoformat(a.until)
     rows = []
-    for line in open("bench/sie_usage.jsonl"):
-        r = json.loads(line)
-        t = datetime.fromisoformat(r["ts"])
-        if lo <= t <= hi and not r.get("cached"):
-            r["end"] = t.timestamp()
-            r["start"] = r["end"] - float(r.get("latency_s") or 0)
-            rows.append(r)
+    for f in a.usage or ["bench/sie_usage.jsonl"]:
+        for line in open(f):
+            r = json.loads(line)
+            t = datetime.fromisoformat(r["ts"])
+            if lo <= t <= hi and not r.get("cached"):
+                r["end"] = t.timestamp()
+                r["start"] = r["end"] - float(r.get("latency_s") or 0)
+                rows.append(r)
     dl = [r for r in rows if "docling" in str(r.get("model"))]
     pre = [r for r in dl if r.get("step") != "read"]
     reads = [r for r in rows if r.get("step") == "read"]
