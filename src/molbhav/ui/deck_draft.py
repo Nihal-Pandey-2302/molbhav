@@ -84,6 +84,8 @@ def numbers(session: Path = SESSION) -> tuple[dict, dict]:
     p = R / "ask-last-2026-12-14" / "SUMMARY.md"
     m = _grab(p, r"^\| correct \| (\d+)/(\d+) \((\d+)%")
     put("ask_acc", f"{m[1]} of {m[2]}" if m else None, p)
+    m = _grab(p, r"^\| declined without a figure \| (\d+)/(\d+)")  # the questions it had no data for
+    put("ask_declined", f"{m[1]} of {m[2]}" if m else None, p)
     # eval, reply intent on the held-back set (Gemma on SIE Serverless, the live reader)
     p = R / "intent-heldback-2026-12-13" / "SUMMARY.md"
     m = _grab(p, r"^\| gemma_serverless \| (\d+)/(\d+) \((\d+)%")
@@ -206,9 +208,9 @@ def notes(n: dict, src: dict) -> list[dict]:
                 f"${v('sie_cost_usd')}.",
          "sources": files("cascade_sie_share", "sie_cost_usd"), "time": "35 s"},
         {"say": f"Proof. Held-back sets are written only by our eval role: Ask got {v('ask_acc')} past-purchase questions "
-                f"right, reply intent {v('intent_acc')}. Development sets are marked dev: matching went "
+                f"right and declined {v('ask_declined')} it had no data for, reply intent {v('intent_acc')}. Development sets are marked dev: matching went "
                 f"{v('match_acc')}. {v('load_sessions')} negotiations ran at once. Hold-out negotiation figures arrive at "
-                f"freeze 2.", "sources": files("ask_acc", "intent_acc", "match_acc", "load_sessions", "judge_typed"),
+                f"freeze 2.", "sources": files("ask_acc", "ask_declined", "intent_acc", "match_acc", "load_sessions", "judge_typed"),
          "time": "40 s"},
         {"say": "What it checks before acting. Each line is a check in code that blocks the action, pinned by a test, "
                 "with the number of misses from the hold-out run we never tuned on.", "click": "Only if asked after the try-to-break panel; "

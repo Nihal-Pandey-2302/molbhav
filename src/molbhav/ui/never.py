@@ -6,12 +6,16 @@ read from the scorer's SUMMARY.md or left OPEN. No number is typed here.
 """
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 FINAL = ROOT / "bench" / "results" / "holdout2-final" / "SUMMARY.md"  # eval's hold-out 2 verdict (freeze2 input)
-CONFIG = "live"  # the scorer row of the configuration we present
+# coord, DECISIONS 21:55: the engine is chosen at F4, after hold-out 2 has run both arms. One setting names the scorer
+# row every finals figure reads (deck, README, Q&A, eval's deck-numbers); switching is this line or the env.
+FINAL_ENGINE = os.environ.get("MOLBHAV_FINAL_ENGINE", "live")
+CONFIG = FINAL_ENGINE  # the scorer row of the configuration we present
 TITLE = "What Molbhav checks before acting"
 INTRO = ("Five checks in code that apply whatever limits you set above. Each one blocks the action when it fails. "
          "Where our scorer counts misses, the number is from the final hold-out run (hold-out 2).")

@@ -128,7 +128,7 @@ def facts() -> tuple[dict, dict]:
         note, r"made (\d+) SIE calls .*? cost (\d+) credits = \$([\d.]+)", 3)
     # hold-out 1's absolute figures are not quoted (DECISIONS 04:15: media replies went unread, an infra gap); the
     # frontier cost per negotiation and the simulated results wait for eval's hold-out 2
-    h2 = never.scorer_row(H2)  # eval's hold-out 2 'live' row, or None until it is written
+    h2 = never.scorer_row(H2)  # eval's hold-out 2 row for never.FINAL_ENGINE, or None until it is written
     src["cost"] = [rel(note)]
     f["cost2"] = cost_h2()
     if f["cost2"]:
@@ -327,7 +327,7 @@ def cost_h2() -> dict | None:
         d = json.loads(COST2.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    arm = os.environ.get("MOLBHAV_COST_ARM", "live")
+    arm = os.environ.get("MOLBHAV_COST_ARM", never.FINAL_ENGINE)  # the presented engine's arm (DECISIONS 21:55)
     a = d.get(arm) if isinstance(d, dict) else None
     if not a or a.get("frontier_usd_median") is None or a.get("sie_usd_per_neg_run_avg") is None:
         PENDING["cost"] = f"{rel(COST2)} has no '{arm}' arm with frontier and SIE medians yet"

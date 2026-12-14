@@ -25,6 +25,8 @@ MARKET = ROOT / "world" / "market" / "dispersion-2026-12.json"  # world FW26: pu
 GUARD = ROOT / "bench" / "results" / "guard-heldback-2026-12-14" / "results.json"  # eval's held-back guard set
 CSS = ROOT / "src" / "molbhav" / "ui" / "static" / "molbhav.css"
 
+# coord, DECISIONS 21:55: no cascade rerun after freeze 2; the cascade figures say what they were measured on
+CASCADE_SRC = "eval cascade run, development set, measured before d374001 (rules-only PDF refill change, 6 cells on 3 PDFs)"
 # slot key -> (what it is, where it comes from)
 SLOTS = {
     "turn_median_s": ("median seconds per supplier reply", "the recorded finals session, live turn times"),
@@ -53,14 +55,16 @@ SLOTS = {
                                "eval's all-SIE run, the session's own spend.jsonl"),
     "judge_typed": ("odd judge inputs handled with no leak, bluff, freeze or corruption", "eval FE10 held-back set"),
     "fuzz_clean": ("development fuzz cases with no crash, leak or unsupported claim", "agent FA9 set (development)"),
-    "ask_acc": ("Purchases Ask questions answered right", "eval FE12 held-back questions"),
+    "ask_acc": ("Purchases Ask questions answered right", "eval FE12 held-back questions, a fresh set of 30 measured once"),
+    "ask_declined": ("Purchases Ask questions with no data that it declined instead of giving a figure",
+                     "eval FE12 held-back questions, a fresh set of 30 measured once"),
     "load_sessions": ("sessions run at once, all finished", "agent FA15 load test"),
     "load_turn_p50": ("median seconds per turn under load", "agent FA15 load test"),
-    "cascade_sie_share": ("quotes read by SIE alone, no frontier model", "eval cascade run, development inputs"),
-    "cascade_token_cut": ("fewer frontier-model tokens with the cascade", "eval cascade run, development inputs"),
-    "cascade_acc_frontier": ("field accuracy reading with the frontier model alone", "eval cascade run, development inputs"),
-    "cascade_acc": ("field accuracy reading with the cascade", "eval cascade run, development inputs"),
-    "cascade_p": ("exact McNemar test, cascade against frontier alone", "eval cascade run, development inputs"),
+    "cascade_sie_share": ("quotes read by SIE alone, no frontier model", CASCADE_SRC),
+    "cascade_token_cut": ("fewer frontier-model tokens with the cascade", CASCADE_SRC),
+    "cascade_acc_frontier": ("field accuracy reading with the frontier model alone", CASCADE_SRC),
+    "cascade_acc": ("field accuracy reading with the cascade", CASCADE_SRC),
+    "cascade_p": ("exact McNemar test, cascade against frontier alone", CASCADE_SRC),
     "sie_cost_usd": ("SIE Serverless cost of one negotiation, USD", "the recorded session's own SIE log"),
     "sie_card": ("this negotiation: SIE calls, share of steps done by SIE, cost",
                  "sie's session card for the recorded finals session (molbhav.sie.session_card)"),
@@ -323,7 +327,7 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   in the laptop's SIE container; the heavy ones run on SIE Serverless, because the laptop has no GPU.</p>
   <p class="note"><b>SIE first:</b> on our development inputs, {s("cascade_sie_share")} of quotes are read by SIE alone;
   the frontier model sees only the rest, for {s("cascade_token_cut")} fewer frontier tokens, and field accuracy rises from
-  {s("cascade_acc_frontier")} to {s("cascade_acc")} ({s("cascade_p")}, dev). SIE Serverless cost of this whole negotiation:
+  {s("cascade_acc_frontier")} to {s("cascade_acc")} ({s("cascade_p")}; development set, measured before d374001 (rules-only PDF refill change, 6 cells on 3 PDFs)). SIE Serverless cost of this whole negotiation:
   {s("sie_cost_usd", "${}")}.</p>
   <p class="note"><b>One negotiation:</b> {s("sie_card")} <b>With and without SIE</b>, step by step:
   {s("sie_ablation")}.</p>
@@ -340,7 +344,7 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   <div class="k"><div class="v">{s("match_acc", short=True)}</div><div class="l">messy item names matched to the catalogue</div></div>
   <div class="k"><div class="v">{s("landed_saving", short=True)}</div><div class="l">landed saving against the first quote</div></div>
   <div class="k"><div class="v">{s("judge_typed", short=True)}</div><div class="l">odd judge inputs handled cleanly (held-back)</div></div>
-  <div class="k"><div class="v">{s("ask_acc", short=True)}</div><div class="l">questions about past purchases answered right (held-back)</div></div>
+  <div class="k"><div class="v">{s("ask_acc", short=True)}</div><div class="l">questions about past purchases answered right (held-back); declined {s("ask_declined", short=True)} it had no data for</div></div>
   <div class="k"><div class="v">{s("cascade_sie_share", short=True)} dev</div><div class="l">quotes read by SIE alone; field
   accuracy {s("cascade_acc_frontier", short=True)} → {s("cascade_acc", short=True)}</div></div>
   <div class="k"><div class="v">{s("load_sessions", short=True)}</div><div class="l">negotiations at once, all finished; median

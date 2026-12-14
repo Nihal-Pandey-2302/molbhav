@@ -175,7 +175,8 @@ def steps(a, scratch: Path | None) -> list[tuple[str, list[str]]]:
 
 
 def report(fin, refs, slots, pend, ran) -> str:
-    out = [f"# Freeze 2 check, {datetime.now().strftime('%d %b %H:%M')} (FW30 arm: {os.environ.get('MOLBHAV_FINAL_ARM')})", ""]
+    out = [f"# Freeze 2 check, {datetime.now().strftime('%d %b %H:%M')} (FW30 arm: {os.environ.get('MOLBHAV_FINAL_ARM')}; engine: {os.environ.get('MOLBHAV_FINAL_ENGINE', 'live')}, "
+           "the hold-out row every finals figure reads, DECISIONS 21:55)", ""]
     out += ["## Final input files", "", "| input | state | file | owner | read by |", "|---|---|---|---|---|"]
     out += [f"| {r['what']} | **{r['state']}** | `{r['file']}`{' (' + r['when'] + ')' if r['when'] else ''} | "
             f"{r['owner']} | {r['reads']} |" for r in fin]

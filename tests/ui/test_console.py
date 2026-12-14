@@ -1602,3 +1602,24 @@ def test_fa58_an_owner_figure_on_no_record_asks_send_anyway_or_edit(monkeypatch,
     assert "act('message',{text:txt,confirm_figures:figs},a.supplier_id)" in page and ">'Send anyway')" not in page
     assert "'Send anyway')" in page and "'Edit')" in page
     assert "is your own figure: it is in no quote, and you chose to send it." in page  # the sent one says so
+
+
+def test_finals_engine_ask_declines_and_cascade_label(monkeypatch, tmp_path):
+    """coord, DECISIONS 21:55: one FINAL_ENGINE setting names the hold-out row every finals figure reads; Ask's
+    correct count travels with what it declined; the cascade slots say they predate d374001."""
+    import importlib
+
+    from molbhav.ui import deck_draft, deck_finals, never
+
+    assert never.FINAL_ENGINE == "live" and never.CONFIG == "live"
+    monkeypatch.setenv("MOLBHAV_FINAL_ENGINE", "all_sie")
+    n2 = importlib.reload(never)
+    assert n2.CONFIG == "all_sie"
+    s = tmp_path / "S.md"
+    s.write_text("| config | deals |\n|---|---|\n| live | 7 |\n| all_sie | 8 |\n")
+    assert n2.scorer_row(s)["deals"] == "8"
+    monkeypatch.delenv("MOLBHAV_FINAL_ENGINE")
+    importlib.reload(never)
+    vals, src = deck_draft.numbers()
+    assert vals.get("ask_acc") and vals.get("ask_declined") and "ask-last-2026-12-14" in src["ask_declined"]
+    assert "ask_declined" in deck_finals.SLOTS and "before d374001" in deck_finals.SLOTS["cascade_acc"][1]
