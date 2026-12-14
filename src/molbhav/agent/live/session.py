@@ -1378,8 +1378,14 @@ class LiveSession:
             self.store.save_state(self.state.to_dict())
         return True
 
-    def _say(self, m, key: str, text: str, fixed: bool = False) -> bool:
-        """A fixed reply with no numbers and no claims (the upload check's own wording), once per thread and key."""
+    PLAIN_RATES = {"en": "I see more than one rate in your message. Which one stands?",
+                   "hinglish": "Aapke message mein ek se zyada rate hain. Kaun sa rate aapka hai?",
+                   "hi": "आपके संदेश में एक से ज़्यादा रेट हैं। आपका कौन सा रेट है?",
+                   "mr": "तुमच्या मेसेजमध्ये एकापेक्षा जास्त दर आहेत. तुमचा कोणता दर आहे?"}
+
+    def _say(self, m, key: str, text: str, fixed: bool = False, plain: dict | None = None) -> bool:
+        """A fixed reply with no claims, once per thread and key. Rule 4 still holds: a figure in it must be on record (the
+        thread's inbound text, a quote line, the requirement); otherwise the figure-free `plain` wording goes instead, or nothing."""
         from molbhav.contracts import OutboundMessage
 
         th = self.state.threads.get(m.thread_id)
@@ -1389,10 +1395,21 @@ class LiveSession:
         if why:
             self.audit("say_dropped", {"thread": m.thread_id, "key": key, "why": why}, f"fixed reply not sent: {why}", "allow")
             return False
+        from molbhav.agent.live import figures
+
+        with self.lock:
+            bad = figures.unbacked(self, th, text)
+        if bad:
+            fb = (plain or {}).get(th.lang) or (plain or {}).get("en")
+            self.audit("say_figure_blocked", {"thread": m.thread_id, "key": key, "figures": bad},
+                       f"figure(s) {bad} in a fixed reply are on no record" + ("; sent the figure-free wording" if fb else "; not sent"), "block")
+            if not fb:
+                return False
+            text = fb
         self.told.add(k)
         out = OutboundMessage(out_id=f"{self.run_id}-{key}-{m.msg_id}", thread_id=th.thread_id,
                               supplier_id=th.supplier_id, lang=self._text_lang(text, th.lang), text=text,  # type: ignore[arg-type]
-                              purpose="other", claim_check_ok=True)
+                              purpose="other", claim_check_ok=True)  # every figure in `text` was found on record above (or there is none)
         if self.svc.guard is not None and (re.search(r"\d", text) or not fixed):  # our own fixed wording with no figure needs no model guard
             model, verdict, score = self.svc.guard(text, th.lang)
             out.guard_model, out.guard_verdict, out.guard_score = model, verdict, score  # type: ignore[assignment]
@@ -1419,6 +1436,13 @@ class LiveSession:
                   "hi": "आपके संदेश में {i} के {n} अलग रेट हैं। अब आपका कौन सा रेट है?",
                   "mr": "तुमच्या मेसेजमध्ये {i} चे {n} वेगवेगळे दर आहेत. आता तुमचा कोणता दर आहे?"}
             q = competing.question(lines, lang) or fb.get(lang, fb["en"]).format(n=len(comp), i=comp[0].raw_item or "this item")
+            th_q = self.state.threads.get(m.thread_id)
+            if th_q is not None:
+                from molbhav.agent.live import figures
+
+                with self.lock:
+                    if figures.unbacked(self, th_q, q):  # rule 4: the owner is shown what is really sent
+                        q = self.PLAIN_RATES.get(th_q.lang) or self.PLAIN_RATES["en"]
             ids = [ln.quote_line_id for ln in comp]
             sig = "|".join(sorted(f"{ln.rate}:{ln.rate_unit}" for ln in comp))
             lines = [ln for ln in lines if ln not in comp]
@@ -1438,7 +1462,7 @@ class LiveSession:
                         {"code": "competing_quotes", "detail": m.msg_id, "text": q})
         import hashlib
 
-        sent = self._say(m, "competing-" + hashlib.sha1(sig.encode()).hexdigest()[:8], q)
+        sent = self._say(m, "competing-" + hashlib.sha1(sig.encode()).hexdigest()[:8], q, plain=self.PLAIN_RATES)
         if not sent and th.status == "asked":  # never leave a thread waiting on a question that went nowhere
             th.status = "held"
             self.store.emit("notice", m.thread_id, m.supplier_id, "ask_not_sent",
@@ -1517,7 +1541,10 @@ class LiveSession:
         res = {"ok": ok, "text": text, **extra}
         with self.lock:
             self.store.finish_owner_action(r["id"], res)
-            if not ok:
+            if not ok and extra.get("confirm_needed"):  # not a rejection: the console asks the owner and re-sends with confirm_figures
+                self.store.emit("owner_confirm_needed", f"{self.run_id}-{r.get('supplier_id') or ''}", r.get("supplier_id") or "",
+                                str(r["id"]), {"action": r["kind"], "question": text, **extra["confirm_needed"]})
+            elif not ok:
                 self.store.emit("owner_action_rejected", f"{self.run_id}-{r.get('supplier_id') or ''}",
                                 r.get("supplier_id") or "", str(r["id"]),
                                 {"action": r["kind"], "reason": text})
@@ -1604,23 +1631,17 @@ class LiveSession:
                         {"question": text, "answer": reply, "by": "records"})
         self._owner_done(r, True, reply, answer=True)
 
-    def owner_text_problems(self, text: str, th) -> list[str]:
-        """Numbers in the owner's own message must be ones the agent could say itself: the
-        quantity, the need-by date, sizes in the item name or the site, our own latest offer,
-        this supplier's own quote, or a price below the walk-away. Never the target or
-        walk-away, never another supplier's figures."""
+    def owner_figure_problems(self, text: str, th) -> tuple[list[str], list[float], bool]:
+        """(hard problems, figures on no record that the owner may confirm, owner's own price below the walk-away used).
+        Never sendable: the target or walk-away, another supplier's figures. Confirmable: a figure on no record."""
         import re
 
-        from molbhav.negotiate.claims import EPS, _nums
+        from molbhav.agent.live import figures
+        from molbhav.negotiate.claims import EPS
 
         req = self.state.requirement
         lim = self.svc.world.limits(req.sku)
-        item = self.svc.world.catalogue[req.sku].name
-        ok = [req.qty, *_nums(req.need_by or ""), *_nums(item), *_nums(req.site or "")]
-        if th.offer:
-            ok.append(th.offer.rate)
-        if th.quote and th.quote.rate:
-            ok.append(float(th.quote.rate))
+        ok = figures.on_record(self, th)
         others = []
         for o in self.state.threads.values():
             if o is th:
@@ -1631,15 +1652,24 @@ class LiveSession:
                     others.append(float(v))
         secrets = [lim.target, lim.walk_away]
         days = {float(n) for n in re.findall(r"(\d+)\s*(?:days?|din|\u0926\u093f\u0928)", text, re.IGNORECASE)}
-        bad = []
-        for n in _nums(text):
+        hard, soft, own_price = [], [], False
+        for n in figures.figs(text):
             if any(abs(n - v) <= EPS for v in secrets):
-                bad.append(f"{n:g} is one of your own limits and is never sent")
+                hard.append(f"{n:g} is one of your own limits and is never sent")
             elif any(abs(n - v) <= EPS for v in others):
-                bad.append(f"{n:g} is another supplier's figure")
-            elif not (any(abs(n - v) <= EPS for v in ok) or n in days or 1000 <= n < lim.walk_away):
-                bad.append(f"{n:g} has no record behind it")
-        return bad
+                hard.append(f"{n:g} is another supplier's figure")
+            elif any(abs(n - v) <= figures.EPS for v in ok) or n in days:
+                continue
+            elif 1000 <= n < lim.walk_away:
+                own_price = True  # the owner's own offer below their walk-away: allowed, but not on any record
+            else:
+                soft.append(n)
+        return hard, soft, own_price
+
+    def owner_text_problems(self, text: str, th) -> list[str]:
+        """Everything that stops an owner-typed message: the hard problems, and each figure on no record."""
+        hard, soft, _ = self.owner_figure_problems(text, th)
+        return hard + [f"{n:g} has no record behind it" for n in soft]
 
     @staticmethod
     def _text_lang(text: str, fallback: str) -> str:
@@ -1657,12 +1687,19 @@ class LiveSession:
         if self.thread_blocked(th.thread_id):
             return self._owner_done(r, False, "this thread is stopped: resume it first")
         with self.lock:
-            problems = self.owner_text_problems(text, th)
-        if problems:
-            return self._owner_done(r, False, "not sent: " + "; ".join(problems))
+            hard, soft, own_price = self.owner_figure_problems(text, th)
+        if hard:
+            return self._owner_done(r, False, "not sent: " + "; ".join(hard))
+        confirmed = {float(x) for x in ((r.get("body") or {}).get("confirm_figures") or []) if isinstance(x, int | float)}
+        if soft and not all(any(abs(n - c) <= 0.5 for c in confirmed) for n in soft):
+            shown = ", ".join(f"₹{n:,.0f}" if float(n).is_integer() else f"₹{n:,.2f}" for n in soft)
+            return self._owner_done(r, False, f"{shown} isn't in any quote we have. Send anyway?",
+                                    confirm_needed={"figures": soft, "text": text, "supplier_id": th.supplier_id})
+        # rule 4, stamped honestly: True = every figure is on record; None = it carries the owner's own price below their
+        # walk-away (no record to check it against); False = the owner confirmed a figure that is on no record
         msg = OutboundMessage(out_id=f"{self.run_id}-owner{r['id']}", thread_id=th.thread_id,
                               supplier_id=th.supplier_id, lang=self._text_lang(text, th.lang), text=text,  # type: ignore[arg-type]
-                              purpose="other", claim_check_ok=True)
+                              purpose="other", claim_check_ok=False if soft else (None if own_price else True))
         if self.svc.guard is not None:
             try:  # the language rule is for our drafts: the owner writes in their own words
                 model, verdict, score = self.svc.guard(text, th.lang, owner=True)
@@ -1675,6 +1712,11 @@ class LiveSession:
         with self.lock:
             msg.approved_by = "human"
             self.state.step += 1
+            if soft:
+                self.store.emit("owner_confirmed_figure", th.thread_id, th.supplier_id, msg.out_id,
+                                {"figures": soft, "text": text, "by": "owner"})
+                self.audit("owner_confirmed_figure", {"out_id": msg.out_id, "figures": soft},
+                           f"owner sent figure(s) {soft} that are on no record, after confirming", "allow", "owner", "owner")
             self.deliver([msg])
         self._owner_done(r, True, "sent", out_id=msg.out_id)
 

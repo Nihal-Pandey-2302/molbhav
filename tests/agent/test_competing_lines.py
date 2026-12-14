@@ -42,7 +42,7 @@ def _out(s):
 def test_competing_rates_are_asked_once_and_kept_out_of_the_comparison(tmp_path):
     s = _session(tmp_path)
     ls = [_line("m1", 61000.0, "quote dated 10-12-2026", 1), _line("m1", 59000.0, "REVISED", 2)]
-    tid = _feed(s, "m1", "Quote 61000 per tonne. REVISED 59000 per tonne", ls)
+    tid = _feed(s, "m1", "Quote 61000 per tonne dated 10-12-2026. REVISED 59000 per tonne", ls)  # the dates in the question are in their text (rule 4)
     asks = [o for o in _out(s) if o.get("status") == "sent" and "different rates" in o["text"]]
     assert len(asks) == 1 and "61,000" in asks[0]["text"] and "59,000" in asks[0]["text"]
     th = s.state.threads[tid]
