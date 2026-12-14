@@ -336,6 +336,8 @@ class BasketSession:
                         self.store.emit("decision", "", sid, entry["po"]["po_id"],
                                         {"action": f"po_{entry['po']['status']}", "reason": "owner decision",
                                          "items": entry["po"]["items"]})
+                if decided:
+                    self._partial_notice(decided)  # an item held back after the approval is told at once, not at the close
                 if not alive:
                     break
                 if raised and len(decided) == len(self.merged):
@@ -389,9 +391,27 @@ class BasketSession:
                               "document": f"items/{c['dir'].name}/{doc}" if doc else None})
         return {"items": items} if items else None
 
-    def _partial_notice(self, decided: dict) -> None:
+    PARTIAL_TEXT = {
+        "en": ("Sent {k} of {n}{sent}. {held} not sent: its price or terms changed after you approved, or its acceptance was "
+               "withdrawn. Approve it again if the deal still stands."),
+        "hinglish": ("{n} mein se {k} bhej diye{sent}. {held} nahi gaya: approve ke baad iska rate ya terms badal gaye, ya acceptance "
+                     "wapas liya gaya. Deal ab bhi theek lage to dobara approve kijiye."),
+        "hi": ("{n} में से {k} भेजे गए{sent}। {held} नहीं भेजा गया: आपकी मंज़ूरी के बाद इसका रेट या शर्तें बदल गईं, या स्वीकृति वापस ली गई। "
+               "सौदा अब भी ठीक लगे तो दोबारा मंज़ूरी दें।"),
+        "mr": ("{n} पैकी {k} पाठवले{sent}. {held} पाठवले नाही: तुमच्या मंजुरीनंतर त्याचा दर किंवा अटी बदलल्या, किंवा स्वीकृती मागे घेतली. "
+               "व्यवहार अजूनही योग्य वाटत असेल तर पुन्हा मंजुरी द्या."),
+    }
+
+    def _display(self, sku: str) -> str:
+        try:
+            return self.children[0]["session"].plan.world.catalogue[sku].name
+        except (KeyError, AttributeError, IndexError):
+            return sku
+
+    def _partial_notice(self, decided: dict, final: bool = False) -> None:
         """The owner approved the basket but some items' accepts did not go out (an item's price moved after the approval, its
-        acceptance was withdrawn, ...): one plain line, with a cause per item, so nothing is left unsaid."""
+        acceptance was withdrawn, ...): one plain line with a cause per item, emitted as soon as an item is held back (so the owner
+        can approve it again while the supplier is still there) and again at close only if something changed."""
         if not any(d == "approve" for d in decided.values()):
             return
         sent, not_sent = [], []
@@ -407,18 +427,30 @@ class BasketSession:
                 sent.append(c["sku"])
                 continue
             causes = [e["body"].get("cause") for e in ev if e["kind"] == "notice" and e["body"].get("code") == "approval_voided"]
-            not_sent.append({"sku": c["sku"], "cause": causes[-1] if causes else "not_released"})
+            if causes or final:  # before the close an item that has not gone out and has no voided approval is still being released
+                not_sent.append({"sku": c["sku"], "cause": causes[-1] if causes else "not_released"})
         if not not_sent:
             return
-        names = lambda xs: ", ".join(xs)  # noqa: E731
+        sig = json.dumps([sent, not_sent], sort_keys=True)
+        if sig == getattr(self, "_partial_sig", None):
+            return
+        self._partial_sig = sig
+        from molbhav.agent.live.session import LiveSession  # noqa: F401
+
+        try:
+            lang = self.children[0]["session"].owner_lang()
+        except (AttributeError, IndexError):
+            lang = "en"
+        tpl = self.PARTIAL_TEXT.get(lang, self.PARTIAL_TEXT["en"])
+        names = lambda xs: ", ".join(self._display(x) for x in xs)  # noqa: E731
         self.store.emit("notice", "", "", "", {
-            "code": "basket_partial", "cause": "partial_release", "sent": sent, "not_sent": not_sent,
-            "text": (f"Sent {len(sent)} of {len(sent) + len(not_sent)}" + (f": {names(sent)}" if sent else "") + ". "
-                     + names([n["sku"] for n in not_sent]) + " was not sent: its price or terms changed after you approved, "
-                     "or its acceptance was withdrawn. Approve it again if the deal still stands.")})
+            "code": "basket_partial", "cause": "partial_release", "sent": sent, "not_sent": not_sent, "final": final,
+            "sent_names": [self._display(x) for x in sent], "not_sent_names": [self._display(n["sku"]) for n in not_sent],
+            "text": tpl.format(k=len(sent), n=len(sent) + len(not_sent), sent=(": " + names(sent)) if sent else "",
+                               held=names([n["sku"] for n in not_sent]))})
 
     def _close(self, decided: dict) -> str:
-        self._partial_notice(decided)
+        self._partial_notice(decided, final=True)
         results = [{"sku": c["sku"], "status": c["status"], "error": c["error"],
                     "supplier": (c["po"] or {}).get("supplier_id"), "po": (c["po"] or {}).get("po_id"),
                     "outcome": None if c["po"] else self._last_reason(c)} for c in self.children]

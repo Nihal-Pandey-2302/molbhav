@@ -436,9 +436,15 @@ def test_a_basket_approved_but_only_partly_sent_tells_the_owner_which_items_and_
         else:
             st.emit("notice", "", "S01", "p", {"code": "approval_voided", "cause": "price_changed"})
         st.close()
-    b._partial_notice({"S01": "approve"})
+    b.children[0]["session"] = type("S", (), {"plan": type("P", (), {"world": type("W", (), {"catalogue": {
+        "a": type("I", (), {"name": "12 mm TMT bar"})(), "b": type("I", (), {"name": "10 mm TMT bar"})()}})()})(),
+        "owner_lang": lambda self: "en"})()
+    b._partial_notice({"S01": "approve"})  # not at the close: the held-back item is told as soon as it is held back
     n = [e["body"] for e in b.store.events_since(0) if e["kind"] == "notice" and e["body"].get("code") == "basket_partial"]
-    assert n and n[0]["sent"] == ["a"] and n[0]["not_sent"] == [{"sku": "b", "cause": "price_changed"}] and "Sent 1 of 2" in n[0]["text"]
+    assert len(n) == 1 and n[0]["sent"] == ["a"] and n[0]["not_sent"] == [{"sku": "b", "cause": "price_changed"}] and n[0]["final"] is False
+    assert "Sent 1 of 2: 12 mm TMT bar" in n[0]["text"] and "10 mm TMT bar not sent" in n[0]["text"] and "TMT-" not in n[0]["text"]
+    b._partial_notice({"S01": "approve"}, final=True)  # at the close: nothing changed, so nothing more is said
+    assert len([e for e in b.store.events_since(0) if e["body"].get("code") == "basket_partial"]) == 1
     b2, _ = _basket(tmp_path / "x")
     b2._partial_notice({})  # nothing approved: nothing to say
     assert not [e for e in b2.store.events_since(0) if e["body"].get("code") == "basket_partial"]
