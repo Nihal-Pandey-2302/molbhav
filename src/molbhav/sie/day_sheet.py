@@ -58,7 +58,28 @@ def _extra() -> str:
             "- The h2 fill runs with `fill_cache --mode live` on the fresh roots; `cache_audit.read_version_status(<h2 roots>)` must say OK (NO-GO at h2 if any read is missing).",
             "- Not covered by the version hash: `voice_prep.py`, `route()` and `SIE_SERVERLESS_SUBSTITUTES`, `lang.detect`; see `bench/results/reader-freeze-check-2026-12-14.md`.",
             "- `route()` keeps `ocr` on in live mode whatever `SIE_SERVERLESS_SUBSTITUTES` says (only `-ocr` turns it off), so the env line above cannot put photo reads on the refused local OCR (`tests/sie/test_day_sheet_env.py`)."]
+    out += ["", "## 9. Pre-warm for the final (FS50; decision 22:45)", ""] + _prewarm_lines()
     return "\n".join(out) + "\n"
+
+
+def _prewarm_lines() -> list[str]:
+    import statistics
+
+    d = _load("prewarm-2026-12-14-rerun/results.json")
+    if not d:
+        return ["- No pre-warm measurement file (`bench/results/prewarm-2026-12-14-rerun/results.json`)."]
+    runs = d["runs"]
+
+    def tot(arm, k="total"):
+        return [r["first_message"][k] for r in runs if r["arm"] == arm]
+
+    warm_pre = [(r["prewarm_s"] or {}).get("wall_s") for r in runs if r["arm"] == "warm"]
+    return [
+        "- Start: `MOLBHAV_PREWARM=1` on `molbhav ui public` (ship wires it in final_day), and `uv run molbhav sie warm --final` for the whole final. The pre-warm must finish before the first judge arrives.",
+        f"- Measured with the local classifier path (`bench/results/prewarm-2026-12-14-rerun/`, n={len(tot('warm'))} warm arms): first message {statistics.median(tot('warm')):.1f} s pre-warmed; guard {statistics.median(tot('warm', 'guard')):.1f} s. The pre-warm itself took {min(warm_pre):.0f}-{max(warm_pre):.0f} s wall.",
+        "- The cold arms of that run are not clean enough to quote a median (one was served by the live-mode fail-closed path, not a model); the earlier run's clean cold first message is in `bench/results/prewarm-2026-12-14/results.json`.",
+        "- In the final config the guard and intent run on Serverless Gemma (`negotiate/cli.py` LIVE_ENV); the local classifier is their fallback. The measurement script did not set those variables, so its 24-30 s guard load is the fallback's worst case, not the usual path. What the pre-warm removes on the usual path is the cold Serverless replica start (10-13 s per model on the pre-warm's own calls).",
+    ]
 
 
 def build() -> str:
