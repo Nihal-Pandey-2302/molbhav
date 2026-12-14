@@ -1,0 +1,25 @@
+[
+  {
+    "run_id": "live-20261214-050340-0fa6",
+    "engine": "real",
+    "s01_rate": 57000,
+    "answer": "switch",
+    "checks": {
+      "nothing_sent_to_walked_after_walk": true,
+      "s01_order_not_withdrawn_by_the_walk": true,
+      "cheaper_walked_asks_keep_or_switch": false,
+      "no_second_order_before_the_answer": true,
+      "switch_raises_order_for_walked": false,
+      "switch_withdraws_s01_order": false
+    },
+    "flow": "order_waiting",
+    "po_s01": "live-20261214-050340-0fa6-po1",
+    "owner_questions_for_walked": [
+      "walk_last_price"
+    ],
+    "owner_question_texts": [
+      "Jagdamba Iron & Steel walked away, but their last price, ₹66,437 per tonne landed, is within your limit (₹68,800). Accept it anyway?"
+    ],
+    "ok": false
+  }
+]

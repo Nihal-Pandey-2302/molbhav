@@ -1,0 +1,42 @@
+[
+  {
+    "run_id": "live-20261214-050205-9be6",
+    "engine": "real",
+    "s01_rate": 57000,
+    "answer": "keep",
+    "checks": {
+      "nothing_sent_to_walked_after_walk": true,
+      "walked_asks_last_price": true,
+      "owner_offered_s01_as_well": false,
+      "no_order_before_the_answer": true,
+      "exactly_one_order_for_the_chosen_supplier": true,
+      "nothing_sent_to_walked_before_approve": true,
+      "acceptance_sent_only_on_approval": true,
+      "nothing_sent_to_walked_after_approve": true,
+      "summary_true_against_the_ledger": true
+    },
+    "flow": "reserve",
+    "po_s01": null,
+    "owner_questions_for_walked": [
+      "walk_last_price"
+    ],
+    "owner_question_texts": [
+      "Jagdamba Iron & Steel walked away, but their last price, ₹66,437 per tonne landed, is within your limit (₹68,800). Accept it anyway?"
+    ],
+    "answer_sent": "leave",
+    "orders_after_answer": [
+      [
+        "S01",
+        "live-20261214-050205-9be6-po1"
+      ]
+    ],
+    "summary_lines": [
+      "Asked 2 suppliers: Shree Ganesh Steel Traders, Jagdamba Iron & Steel.",
+      "2 answered.",
+      "Best landed offer: Shree Ganesh Steel Traders at ₹67,260 per tonne (target ₹64,200, ₹3,060 over target).",
+      "Held: Jagdamba Iron & Steel (they walked away).",
+      "Ordered: Shree Ganesh Steel Traders, total ₹1,34,520."
+    ],
+    "ok": false
+  }
+]

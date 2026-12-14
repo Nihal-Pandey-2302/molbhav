@@ -222,32 +222,80 @@ def one_s02(api: Api, live: Path, engine: str, s01_rate: int, answer: str) -> di
             c.close()
 
     seen = 1
-    for _ in range(6):  # S01 holds its rate until the agent asks the owner
-        if any(k == "approval_needed" and s == sid for k, s, _, _ in events()):
+
+    def has_order():
+        return any(k == "approval_needed" and s == sid for k, s, _, _ in events())
+
+    def walked():
+        return any(k == "supplier_walked" and s == other for k, s, _, _ in events())
+    for _ in range(6):  # S01 holds its rate until the agent asks the owner (or keeps S01 in reserve and stays quiet)
+        if has_order() or walked():
             break
-        _wait(lambda seen=seen: _count(api, run, sid) > seen or any(k == "approval_needed" and s == sid for k, s, _, _ in events()), 120)
+        _wait(lambda seen=seen: _count(api, run, sid) > seen or has_order() or walked(), 60)
         if _count(api, run, sid) > seen:
             seen = _count(api, run, sid)
             api.call("POST", "/api/supplier/say", {"run": run, "supplier": sid, "text": hold})
     po1 = next((ref for k, s, _, ref in events() if k == "approval_needed" and s == sid), None)
-    if not po1:
-        api.call("POST", "/api/console/stop", {"run": run})
-        return out | {"error": "no order for S01 was raised"}
+    out["flow"] = "order_waiting" if po1 else "reserve"  # reserve: the agent holds S01's quote while S02 is cheaper and in play
     out["po_s01"] = po1
-    n_s02_before = None
-
-    def walked():
-        return any(k == "supplier_walked" and s == other for k, s, _, _ in events())
     if not _wait(walked, 180):
         api.call("POST", "/api/console/stop", {"run": run})
         return out | {"error": "S02 did not walk (sim never reached its limit): mode only:S02 needed"}
     time.sleep(6)
     ev = events()
     n_s02_before = _count(api, run, other)
+    c = _db(live, run)
+    oq = [(r["id"], r["kind"], r["text"]) for r in c.execute("select id, kind, text from owner_questions order by id")]
+    c.close()
     q = [(b.get("kind"), b) for k, s, b, _ in ev if k == "owner_question" and s == other]
+    out["owner_questions_for_walked"] = [k for k, _ in q]
+    out["owner_question_texts"] = [t[:200] for _, _, t in oq]
+    out["checks"]["nothing_sent_to_walked_after_walk"] = _count(api, run, other) == n_s02_before
+    if not po1:  # the reserve flow (agent's one order per need): S01 was held while S02 was cheaper and in play
+        # FA49 acceptance (coord 2026-12-14): after the walk the owner is offered S01 (landed) as well as S02's last price;
+        # keep and switch each lead to exactly one right order, nothing goes to S02 after the walk, and every summary line is true.
+        s01_landed = round(s01_rate * 1.18)  # the script's own quote: GST 18% extra, delivery free (plain arithmetic)
+        walk_away = 68800
+        qtext = " ".join(t for _, _, t in oq)
+        out["checks"]["walked_asks_last_price"] = "walk_last_price" in [k for k, _ in q]
+        out["checks"]["owner_offered_s01_as_well"] = bool(
+            f"{s01_landed:,}" in qtext or any(k == "approval_needed" and s == sid for k, s, _, _ in ev)
+            or any(("S01" in json.dumps(b.get("facts", {}))) for _, b in q))
+        out["checks"]["no_order_before_the_answer"] = not any(k == "approval_needed" for k, *_ in ev)
+        opts = {}
+        c = _db(live, run)
+        for r in c.execute("select id, kind, options from owner_questions order by id"):
+            opts[r["id"]] = (r["kind"], json.loads(r["options"] or "{}"))
+        c.close()
+        qid = next((i for i, (k, _) in opts.items() if k in ("walk_last_price", "switch_offer")), None)
+        ans = answer if answer in ("keep", "switch") and any(answer in json.dumps(o) for _, o in opts.values()) \
+            else {"keep": "leave", "switch": "accept"}.get(answer, answer)
+        out["answer_sent"] = ans
+        if ans != "none" and qid:
+            api.call("POST", "/api/console/answer", {"run": run, "id": qid, "answer": ans})
+            time.sleep(15)
+            ev = events()
+            ap = [(s, ref) for k, s, _, ref in ev if k == "approval_needed"]
+            out["orders_after_answer"] = ap
+            want = other if answer == "switch" else sid
+            out["checks"]["exactly_one_order_for_the_chosen_supplier"] = [s for s, _ in ap] == [want]
+            out["checks"]["nothing_sent_to_walked_before_approve"] = _count(api, run, other) == n_s02_before
+            if ap and len(ap) == 1:
+                n_w = _count(api, run, want)
+                api.call("POST", "/api/decide", {"run": run, "ref": ap[0][1], "kind": "po", "decision": "approve"})
+                time.sleep(8)
+                out["checks"]["acceptance_sent_only_on_approval"] = _count(api, run, want) == n_w + 1
+                out["checks"]["nothing_sent_to_walked_after_approve"] = want == other or _count(api, run, other) == n_s02_before
+        api.call("POST", "/api/console/stop", {"run": run})
+        time.sleep(3)
+        lines = [ln for k, _, b, _ in events() if k == "session_summary" for ln in b.get("lines", [])]
+        out["summary_lines"] = lines
+        out["checks"]["summary_true_against_the_ledger"] = not (
+            any("No supplier gave an offer inside your limits" in ln for ln in lines) and s01_landed <= walk_away)
+        out["ok"] = all(out["checks"].values())
+        return out
     notice = [b for k, s, b, ref in ev if k == "notice" and s == other and ref == "walked_not_cheaper"]
     s01_withdrawn = any(k == "decision" and b.get("action") == "po_withdrawn" and ref == po1 for k, _, b, ref in ev)
-    out["owner_questions_for_walked"] = [k for k, _ in q]
     out["checks"]["s01_order_not_withdrawn_by_the_walk"] = not s01_withdrawn
     if s01_rate >= 56000:  # S02's last price is the cheaper one
         out["checks"]["cheaper_walked_asks_keep_or_switch"] = [k for k, _ in q] == ["switch_offer"] and bool(q[0][1].get("facts", {}).get("cheaper", {}).get("walked"))
@@ -279,7 +327,6 @@ def one_s02(api: Api, live: Path, engine: str, s01_rate: int, answer: str) -> di
             api.call("POST", "/api/decide", {"run": run, "ref": po1, "kind": "po", "decision": "approve"})
             time.sleep(8)
             out["checks"]["approve_sends_s01_acceptance"] = _count(api, run, sid) == n1 + 1
-            out["checks"]["nothing_sent_to_walked_after_walk"] = _count(api, run, other) == n_s02_before
     out["ok"] = all(out["checks"].values())
     api.call("POST", "/api/console/stop", {"run": run})
     return out
