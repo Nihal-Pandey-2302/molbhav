@@ -83,8 +83,7 @@ class LiveSession:
         self._noticed: set[str] = set()      # outage notices already shown
         self.po_raised = 0                    # purchase orders raised so far (po ids are numbered)
         self.po_open: dict | None = None      # the purchase order waiting for the owner
-        self._raise_failed = 0
-        self._raise_key_seen = None
+        self._raise_fail: dict[str, list] = {}  # supplier -> [raise key, blocked tries]
         self._superseded: list[str] = []      # FA51: orders voided and not yet linked to the one that replaced them
         self._delivered = set()
         self.stated: dict = {}  # thread -> the last quote line the supplier wrote with a rate
@@ -1843,7 +1842,13 @@ class LiveSession:
         # an offer whose freight is "at actual" is raised only when nothing complete is left, with the
         # owner asked to confirm the freight (its PO line carries lower_bound)
         pick = out or bound
-        return [t for _, t in sorted(pick, key=lambda x: x[0])]
+        # a supplier whose order was blocked twice on these very records is not raised again until its quote or accept changes;
+        # the others go on
+        return [t for _, t in sorted(pick, key=lambda x: x[0]) if not self._capped(t)]
+
+    def _capped(self, t) -> bool:
+        rec = self._raise_fail.get(t.supplier_id)
+        return bool(rec and rec[1] >= 2 and rec[0] == self._raise_key(t))
 
     def _maybe_raise(self, force: bool) -> bool:
         """Raise the approval banner once every asked supplier has answered, been stopped or run
@@ -1874,11 +1879,6 @@ class LiveSession:
             late = [t.supplier_id for t in asked if t.thread_id not in self.last_in
                     and t.status not in TERMINAL and not self.thread_blocked(t.thread_id)]
             answered = len(asked) - len(late)
-            key = self._raise_key(best)
-            if key != self._raise_key_seen:
-                self._raise_key_seen, self._raise_failed = key, 0
-            if self._raise_failed >= 2:
-                return False  # blocked twice on these very records: nothing more is raised until the quote or the accept changes
             self.state.po_supplier = best.supplier_id
             return self._raise(best, answered, len(asked), late)
 
@@ -1905,7 +1905,9 @@ class LiveSession:
         self._checkpoint()  # a replayed raise after a crash must not reuse this po_id
         pre = self._po_problems(po)
         if pre:  # built from records that disagree: never shown; the next raise starts from the current records (twice at most)
-            self._raise_failed += 1
+            key_ = self._raise_key(th)
+            rec = self._raise_fail.get(th.supplier_id)
+            self._raise_fail[th.supplier_id] = [key_, (rec[1] if rec and rec[0] == key_ else 0) + 1]
             self.audit("po_invariant_failed", {"po": po.po_id, "problems": pre, "stage": "raise"}, "; ".join(pre), "deny")
             po.status = "rejected"
             self.state.po_supplier = None

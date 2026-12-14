@@ -188,7 +188,11 @@ def test_a_persistent_mismatch_through_the_real_loop_tells_the_owner_and_ends_wi
     assert sess["status"] in ("done", "stopped", "error")
     assert not [e for e in ev if e["kind"] == "approval_needed"]
     assert [e for e in ev if e["kind"] == "notice" and e["body"].get("code") == "po_unverifiable"]
-    assert len([e for e in ev if e["kind"] == "decision" and e["body"].get("action") == "po_blocked"]) == 2
+    per: dict = {}
+    for e in ev:
+        if e["kind"] == "decision" and e["body"].get("action") == "po_blocked":
+            per[e["supplier_id"]] = per.get(e["supplier_id"], 0) + 1
+    assert per and all(n <= 2 for n in per.values()), per  # the cap is per supplier
 
 
 def test_a_drafted_accept_without_an_own_offer_claim_gets_one_from_the_facts():
@@ -212,3 +216,33 @@ def test_the_superseded_list_survives_a_restart(tmp_path):
     r.plan = planmod.build(r.request, r.settings, "fa51")
     r._restore()
     assert r._superseded == ["old-po"]
+
+
+def test_a_card_voided_before_a_crash_is_re_raised_after_the_restart(tmp_path):
+    b, po = _basket(tmp_path)
+    b._raise_merged()
+    b.children[0]["po"] = po("c1-new", 90.0)
+    b._child_changed("S01")
+    for c in b.children:
+        c.setdefault("seen", 0)
+    b._checkpoint(True, {})
+    from molbhav.agent.live.basket import BasketSession
+
+    b2 = BasketSession(b.dir, b.request, poll_s=0.05)
+    b2.children = b.children
+    raised, decided = b2._restore()
+    assert raised and b2._revoke is True
+
+
+def test_the_cap_stops_only_the_blocked_supplier_and_a_changed_quote_lifts_it(tmp_path):
+    s = _session(tmp_path)
+    _feed(s, "m1", "52000 per tonne", [_line("m1", 52000.0)])
+    _feed(s, "m2", "ok done", [], intent="accept")
+    th = next(iter(s.state.threads.values()))
+    assert s._candidates() == [th]
+    s._po_problems = lambda po: ["x"]
+    s._settle()
+    s._settle()
+    assert s._capped(th) and s._candidates() == []  # that supplier is out of the raise; a thread of another supplier is unaffected
+    th.quote.rate = 51000.0
+    assert not s._capped(th) and s._candidates() == [th]

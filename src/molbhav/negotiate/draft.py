@@ -203,7 +203,11 @@ class HybridDrafter:
         text, claims = self.llm.draft(purpose, lang, facts)
         if purpose == "accept" and facts.get("offer_value") is not None and not any(
                 (c.kind if hasattr(c, "kind") else c.get("kind")) == "own_offer" for c in claims):
-            from molbhav.contracts import Claim
+            if facts.get("offer_text") and facts["offer_text"] in text and "item" not in facts:
+                claims = [*claims, Claim(facts["offer_text"], "own_offer", facts["offer_value"], facts.get("offer_record"))]
+            else:  # the figure is not written as given: the template's own wording (which carries the claim) stands in
+                from molbhav.negotiate.templates import compose
 
-            claims = [*claims, Claim(facts.get("offer_text", ""), "own_offer", facts["offer_value"], facts.get("offer_record"))]
+                self.templated += 1
+                return compose("accept", lang, {"item": facts.get("item", ""), **facts}, "", "")
         return text, claims
