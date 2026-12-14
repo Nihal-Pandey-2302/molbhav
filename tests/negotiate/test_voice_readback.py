@@ -94,3 +94,15 @@ def test_a_rate_far_outside_history_is_asked_once_for_any_source():
         import pytest
         pytest.skip("stub history gives no band")
     assert d.action == "ask" and outs
+
+
+def test_the_out_of_band_ask_never_tells_the_supplier_our_range():
+    st, svc = _setup({"voice_readback": False, "price_band": True})
+    st, d, outs = send(st, svc, "text", "rate 90,000", ql(rate=90000.0))
+    if "out_of_band" not in d.rules:
+        import pytest
+        pytest.skip("stub history gives no band")
+    th = st.threads["r-s1"]
+    assert th.band and "90,000" in outs[0].text
+    for edge in (th.band["lo"], th.band["hi"], th.band["median"]):
+        assert f"{edge:,.0f}" not in outs[0].text

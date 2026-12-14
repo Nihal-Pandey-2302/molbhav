@@ -895,7 +895,7 @@ def _price_band(state, th, svc, item, line, m, wide: float | None = None):
         th.last_rules = [*th.last_rules, "price_band_confirmed"]
         return None  # asked once: their repeat stands, the owner sees the flag at approval
     th.asked["price_band"] = 1
-    text = band_ask(an, line, item.name, th.lang) if wide is None else _range_ask(line, item.name, th.lang)  # the range check never tells them our band
+    text = band_ask(an, line, item.name, th.lang) if (wide is None and an.kind != "out_of_band") else _range_ask(line, item.name, th.lang)  # never tell a supplier our usual range (its top can sit above the walk-away)
     nums = [float(n.replace(",", "")) for n in _NUM_TOKENS.findall(text)]
     th.band = {"kind": an.kind, "numbers": nums, "text": text, "evidence": an.evidence, "lo": an.band.lo,
                "hi": an.band.hi, "median": an.band.median, "n": an.band.n, "basis": an.band.basis,
