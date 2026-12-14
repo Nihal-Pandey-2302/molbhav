@@ -38,8 +38,15 @@ DEFAULT_SETTINGS = {
     "max_rounds": None, "max_messages_thread": None, "max_messages_run": 40, "turn_s": None, "run_s": None,
     "approve": "ask",
 }
-UPLOAD_KINDS = {"photo": {".jpg", ".jpeg", ".png", ".webp"}, "voice": {".ogg", ".opus", ".wav", ".mp3", ".m4a", ".webm"},
+UPLOAD_KINDS = {"photo": {".jpg", ".jpeg", ".png", ".webp"},
+                "voice": {".ogg", ".opus", ".wav", ".mp3", ".m4a", ".webm", ".weba", ".3gp", ".aac", ".amr"},
                 "pdf": {".pdf"}}
+# sie FS39: these come from phone recorders and are kept only if ffmpeg can decode them into a voice note
+VOICE_MUST_DECODE = {".weba", ".3gp", ".aac", ".amr"}
+# the type the bytes say (junk.sniff), for a file whose name has no usable extension (Android shares "image" or no name)
+SNIFFED = {"jpeg": ("photo", ".jpg"), "png": ("photo", ".png"), "webp": ("photo", ".webp"), "pdf": ("pdf", ".pdf"),
+           "ogg": ("voice", ".ogg"), "wav": ("voice", ".wav"), "mp3": ("voice", ".mp3"), "m4a": ("voice", ".m4a"),
+           "webm": ("voice", ".webm")}
 MAX_UPLOAD = 12 * 1024 * 1024
 MAX_VOICE_S = 150  # the supplier page stops a recording at 2 minutes; a longer file is refused with a reason
 
@@ -1113,7 +1120,15 @@ def save_upload(run_id: str, supplier_id: str, kind: str, filename: str, payload
         raise UploadRefused("type", "kind must be photo, voice or pdf")
     ext = Path(filename).suffix.lower()
     if ext not in UPLOAD_KINDS[kind]:
-        raise UploadRefused("type", f"{kind} files must be one of {', '.join(sorted(UPLOAD_KINDS[kind]))}")
+        try:  # sie FS39: accept by what the bytes are, not only by the name
+            from molbhav.intake import junk
+
+            real = SNIFFED.get(junk.sniff(payload[:4096]))
+        except ImportError:
+            real = None
+        if not real or real[0] != kind:
+            raise UploadRefused("type", f"{kind} files must be one of {', '.join(sorted(UPLOAD_KINDS[kind]))}")
+        ext = real[1]
     if not payload:
         raise UploadRefused("empty", "the file is empty")
     if len(payload) > MAX_UPLOAD:
@@ -1138,6 +1153,9 @@ def save_upload(run_id: str, supplier_id: str, kind: str, filename: str, payload
                 prepped, secs = voice_prep.prepare(dest, junk.sniff(payload[:4096]))
             except ImportError:
                 prepped, secs = dest, _duration(dest)
+            if prepped == dest and ext in VOICE_MUST_DECODE and secs is None:
+                dest.unlink(missing_ok=True)  # FS39: kept only if it decodes
+                raise UploadRefused("type", "this voice file could not be played")
             if prepped != dest:
                 dest.unlink(missing_ok=True)
                 dest = prepped

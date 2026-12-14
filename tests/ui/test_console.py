@@ -293,6 +293,16 @@ def test_uploads_are_checked(srv):
             r = _upload(srv, run, "S10", "voice", "long.mp3", mp3.read_bytes())
         assert (r["code"], r["seconds"]) == ("too_long", 200) and "3:20" in r["error"]
         assert not any(f.suffix == ".mp3" for f in (console.live_root() / run / "uploads").iterdir())
+        # sie FS39: an .aac that does not decode is refused, not stored
+        bad = _upload(srv, run, "S10", "voice", "rec.aac", b"not audio at all" * 20)
+        assert bad["code"] == "type" and "could not be played" in bad["error"]
+        assert not any(f.suffix == ".aac" for f in (console.live_root() / run / "uploads").iterdir())
+    # sie FS39: a file shared with no usable name is accepted by what its bytes are, and stored under our extension
+    ok = _upload(srv, run, "S10", "pdf", "document", b"%PDF-1.4\n%%EOF")
+    assert ok.get("ok") and ok["raw_path"].endswith(".pdf")
+    assert _upload(srv, run, "S10", "photo", "image", b"%PDF-1.4\n%%EOF")["code"] == "type"  # a PDF is not a photo
+    page = (ROOT / "src/molbhav/ui/static/supplier.html").read_text()
+    assert page.count("photo_heic:") == 4 and "'photo_heic':'photo_big'" in page  # every language says what to do
 
 
 def test_every_example_request_is_understood_without_questions():

@@ -176,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
     try:  # sie: was the read cache filled by the reader we run now? WARN for the demo: replies may be read afresh
         from molbhav.sie.cache_audit import read_version_status
 
-        rv = read_version_status()
+        rv = read_version_status(mode="live")  # sie FS40: the day reads through the live route
         say("GO" if rv.get("level") == "OK" else "warn", "read cache   " + str(rv.get("line", "")))
     except Exception as e:  # noqa: BLE001 - a check that can't run is reported, never fatal on the day
         say("warn", f"read cache   version check could not run ({type(e).__name__})")
