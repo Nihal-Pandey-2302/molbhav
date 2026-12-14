@@ -121,7 +121,35 @@ def finish(out: list, rules: list | None, text: str) -> list:
 _PER_UNIT = re.compile(
     r"^\W{0,12}(?:per|प्रति|प्रती|/|@)\s*(?:1\s*)?(?:kg|ton|tonne|tons|mt|quintal|qtl|bag|bags|piece|pc|nos?|rod|bundle|brass|cft|litre|ltr|टन|किलो|क्विंटल|बॅग|बैग|नग|ब्रास)",
     re.IGNORECASE)
+# a price per unit that is not a second quote of ours: another buyer's or a competitor's price, an old/reference price, the buyer's own
+# offer quoted back or declined, a freight or loading charge per unit
+_NOT_A_QUOTE = re.compile(
+    r"ek aur (?:buyer|builder|customer|party)|another (?:buyer|builder|customer|supplier|vendor)|other (?:buyer|builder|customer)s?|"
+    r"dusra|दुसरा|दूसरा|एक और|competitor|pichl[ae]|last (?:time|rate|price|month)|old (?:rate|price)|previous|earlier|purana|"
+    r"freight|loading|unloading|cartage|transport|भाड़ा|भाडे|लोडिंग|extra at actual|"
+    r"cannot|can't|can not|unable|nahi\b|nahin|नहीं|नाही|kam hai|as low as|come close|de paa|not able|too low|thoda kam",
+    re.IGNORECASE)
+_RATE_WORD = re.compile(r"(?:rate|price|दर|रेट|भाव|rs\.?|inr|₹|rupees?|रुपये|रू\.?|@)\s*[:=\-]?\s*(?:rs\.?|₹|inr)?\s*$", re.IGNORECASE)
+_AMOUNT = r"(\d[\d,]*(?:\.\d+)?)"
+_CURRENCY = re.compile(r"(?:rs\.?|₹|inr|रु\.?|रू\.?|रुपये|रुपए|rupees?)\s*" + _AMOUNT, re.IGNORECASE)
+_UNIT = r"(?:kg|kgs|ton|tons|tonne|tonnes|mt|mts|quintal|qtl|bag|bags|piece|pcs?|nos?|rod|rods|bundle|brass|cft|litre|ltr|टन|किलो|क्विंटल|बॅग|बैग|नग|ब्रास)"
+_PERUNIT = re.compile(_AMOUNT + r"\s*(?:/-)?\s*(?:(?:per|प्रति|प्रती|/|@)\s*(?:1\s*)?" + _UNIT + r"|p\.?\s?m\.?\s?t\b\.?|pmt\b)", re.IGNORECASE)
 _USED = ("rate", "qty", "freight_amount", "loading_amount", "advance_pct", "credit_days")
+
+
+def _written_prices(text: str):
+    """(value, start, end) of every amount with a currency mark before it (Rs, Rs., ₹, INR, रु) or a per-unit word after it (per tonne,
+    /MT, PMT, प्रति, /bag, p.m.t.). Both spellings with or without a space."""
+    for rx in (_CURRENCY, _PERUNIT):
+        for m in rx.finditer(text):
+            raw = m.group(1).rstrip(",")
+            try:
+                v = float(raw.replace(",", ""))
+            except ValueError:
+                continue
+            if rx is _PERUNIT and not re.search(r"(?i)(?:per|/|@|pmt|p\.?\s?m\.?\s?t|प्रति|प्रती)", m.group(0)):
+                continue
+            yield v, m.start(1), m.end(1)
 
 
 def unplaced_prices(text: str, lines: list) -> list[float]:
@@ -132,20 +160,32 @@ def unplaced_prices(text: str, lines: list) -> list[float]:
 
     if not lines or not text:
         return []
+    from molbhav.intake.junk import INJECTION
+
+    if INJECTION.search(text):
+        return []  # held by the upload checks, never read as a quote
     used = {float(v) for ln in lines for f in _USED if (v := _get(ln, f)) is not None}
     for ln in lines:
         gr = _get(ln, "gst_rate")
         if gr:
             used.add(round(gr * 100, 2))
     out: list[float] = []
+    for v, a, b in _written_prices(text):  # currency-marked or per-unit amounts, found by pattern whatever the number parser did
+        if v < 100 or any(abs(v - u) < 1.0 for u in used) or _NOT_A_QUOTE.search(text[max(0, a - 55): b + 40]):
+            continue
+        if text[b: b + 1] == "%" or v in out:
+            continue
+        out.append(v)
     for n in parse_numbers(text):
         v = float(n.value)
         near = text[max(0, n.start - 10): n.end + 14]
         before = text[max(0, n.start - 2): n.start]
-        if v < 100 or v in used or any(abs(v - u) < 0.01 for u in used) or _SPEC.search(near):
+        if v < 100 or any(abs(v - u) < 1.0 for u in used) or _SPEC.search(near):  # within a rupee: the same price, rounded in a table
             continue
-        if not _PER_UNIT.search(text[n.end: n.end + 24]):
+        if not _PER_UNIT.search(text[n.end: n.end + 24]) and not _RATE_WORD.search(text[max(0, n.start - 24): n.start]):
             continue  # only a price per unit ("... per tonne", "/kg") can be a second quote's rate; freight, loading and advance are other fields
+        if _NOT_A_QUOTE.search(text[max(0, n.start - 55): n.end + 40]):
+            continue
         if re.search(r"[A-Za-z/#-]$", before) or (v >= 100000 and "," not in text[n.start:n.end]):
             continue  # an id such as Q-101 or a 6+ digit code (pin code, phone), not a price
         if v not in out:

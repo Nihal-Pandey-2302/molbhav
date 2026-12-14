@@ -43,3 +43,13 @@ touched, so a running measurement stays valid except that marked lines now carry
 False-positive check on the cached read texts (1,173 distinct texts with rule lines, `false-positive-check.json`): 71 marked (6%);
 the sample printed there are mostly real second prices (e.g. "72,179/tonne | 69,738/tonne", a quote and its revision) or
 a rate the rules missed. Test: `tests/intake/test_competing_quotes.py` (7).
+
+## Update: precision and wider scan (false-positive-check.json, all marked texts labelled)
+Texts with rule lines: 1,173. Marked by the unplaced-price scan: 62 at first (many were the same price rounded in a table, freight, another
+buyer's price, the buyer's own counter-offer, injection amounts); after narrowing (1-rupee tolerance, skip freight/loading, competitor and
+reference words, texts the upload check holds as injection) 6; after widening to any currency-marked (Rs, Rs., Rs61, ₹, INR, रु, रुपये)
+or per-unit amount (per tonne, /MT, PMT, p.m.t., /qtl, /bag, प्रति) 24 = 2.0%. Labels of the 24: 15 rate the rules missed or misread (the
+line's rate was wrong, e.g. 12 from "12 mm", 1450 from "1 hazaar 450"; asking is right), 1 real second quote, 3 old/reference price
+(the buyer's own offer quoted back), 3 pressure or instruction amounts, 2 spoken numbers with no recoverable context. Charges and
+competitor prices: 0. Reference + competitor + charges = 3 of 24 (12.5%), under the one-fifth bar.
+Not verified: eval's u07 file (see eval's re-check at the new sha).

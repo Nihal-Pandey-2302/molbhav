@@ -81,3 +81,20 @@ def test_a_single_quote_text_is_not_flagged():
     out = [{"raw_item": "TMT bar 12 mm Fe500D", "qty": 2, "rate": 58000, "rate_unit": "tonne", "qty_unit": "tonne", "gst_rate": 0.18,
             "freight_amount": 1500, "advance_pct": 50, "credit_days": 7, "spans": {}}]
     assert competing.finish(out, None, t)[0]["spans"] == {}
+
+
+def test_the_second_price_is_found_in_any_common_spelling():
+    import pytest
+
+    base = {"raw_item": "TMT bar 10 mm Fe500D", "qty": 2, "rate": 58500, "rate_unit": "tonne", "qty_unit": "tonne"}
+    for sp in ["Rs61,200 per tonne", "Rs.61,200/-", "61200 PMT", "₹ 61,200 /MT", "INR 61,200", "61,200 p.m.t.", "रु 61,200 प्रति टन", "61,200 per ton", "दर 61200/qtl"]:
+        t = f"Shree Ganesh: TMT bar 10 mm Fe500D 2 tonne Rs 58,500 per tonne.\n\nOm Sai: TMT bar 16 mm Fe500D 2 tonne {sp} GST extra."
+        out = competing.finish([dict(base, spans={})], None, t)
+        assert out[0]["spans"].get("_competing", {}).get("unplaced") == [61200.0], sp
+    pytest.importorskip("molbhav")
+
+
+def test_ids_dates_and_spec_numbers_are_not_prices():
+    base = {"raw_item": "TMT bar 12 mm Fe500D", "qty": 2, "rate": 58000, "rate_unit": "tonne", "qty_unit": "tonne"}
+    t = "Quotation Q-101/R1 dated 02/12/2026 GSTIN 27AAAAA0000A1Z5 Phone +91 98 2255 0147\nTMT bar 12 mm Fe500D 2 tonne Rs 58,000 per tonne, freight Rs 1,200 per tonne extra"
+    assert competing.finish([dict(base, spans={})], None, t)[0]["spans"] == {}
