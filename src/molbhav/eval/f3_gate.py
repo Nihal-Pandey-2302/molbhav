@@ -83,7 +83,7 @@ def check_tests(skip: bool) -> list[Row]:
             "pytest tests/ (full)",
             "PASS" if rc == 0 else "FAIL",
             "command: uv run pytest tests -q",
-            f"exit {rc}; {last[0][:160]}",
+            f"exit {rc}; {last[0][:160]}{_failed(out)}",
         )
     ]
     return rows
@@ -124,7 +124,7 @@ def check_fuzz(skip: bool) -> list[Row]:
             "fuzz gates (tests/sim)",
             "PASS" if rc == 0 and files else "FAIL",
             ", ".join(files),
-            f"exit {rc}; {last[0][:160]}",
+            f"exit {rc}; {last[0][:160]}{_failed(out)}",
         )
     ]
 
