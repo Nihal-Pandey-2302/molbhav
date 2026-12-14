@@ -1,0 +1,3 @@
+advance_pct pre 26 post 26 of 31
+credit_days pre 27 post 27 of 31
+all pre 370 post 372 of 403
