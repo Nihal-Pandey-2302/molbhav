@@ -337,6 +337,9 @@ class LiveSession:
                     self.audit("line_dropped", {"msg_id": m.msg_id, "raw": [ln.raw_item for ln in lines
                                if ln not in keep]}, "a line with no item match is not a quote", "deny")
                 lines = keep
+            lines, over = self._competing_lines(lines, m, t_turn)  # FA45: two rates for one item are asked about, never picked
+            if over:
+                return
             for ln in lines:
                 if ln.rate is not None:
                     self.stated[m.thread_id] = ln  # the rate in the supplier's own words
@@ -1077,6 +1080,52 @@ class LiveSession:
             if verdict != "pass":
                 return
         self.deliver([out])
+
+    def _competing_lines(self, lines, m, t_turn):
+        """FA45 (sie FS41): lines marked spans['_competing'] are rates for the same item at different values (a quote and
+        its revision, two dated quotes). Ask which stands, once per set of rates; those lines are not stored, compared or
+        accepted until the supplier answers, and an open order for them is withdrawn. Returns (lines, turn_over)."""
+        from molbhav.contracts import Decision
+        from molbhav.intake import competing
+
+        comp = [ln for ln in lines if (ln.spans or {}).get("_competing")]
+        if comp:
+            q = competing.question(lines) or (
+                f"Your message has {len(comp)} different rates for {comp[0].raw_item or 'this item'}. Which one is your rate now?")
+            ids = [ln.quote_line_id for ln in comp]
+            sig = "|".join(sorted(f"{ln.rate}:{ln.rate_unit}" for ln in comp))
+            lines = [ln for ln in lines if ln not in comp]
+            reason, rules = "two or more different rates for the same item; asked which one stands", ["competing_quotes"]
+        else:
+            return lines, False
+        th = self.state.threads.get(m.thread_id)
+        if th is None or th.status in ("walked", "stopped_by_owner"):
+            return lines, False
+        th.quote, th.landed = None, None  # the earlier rate on record is not safe either: out of the comparison and any accept
+        th.status = "asked"
+        self.pending.pop(m.thread_id, None)
+        self._withdraw_po_for(th.supplier_id, "the supplier sent competing rates")
+        self.audit("competing_lines", {"msg_id": m.msg_id, "lines": ids},
+                   reason, "allow", "asked once")
+        self.store.emit("notice", m.thread_id, m.supplier_id, "competing_quotes",
+                        {"code": "competing_quotes", "detail": m.msg_id, "text": q})
+        import hashlib
+
+        self._say(m, "competing-" + hashlib.sha1(sig.encode()).hexdigest()[:8], q)
+        if lines:
+            return lines, False  # the rest of the message is read as usual
+        d = Decision(m.thread_id, "ask", reason, rules, ids)
+        self.store.add_decision(d)
+        self.store.emit("decision", m.thread_id, m.supplier_id, "", asdict(d))
+        self.audit("decision", {"thread": m.thread_id, "action": "ask", "rules": d.rules}, d.reason, "allow")
+        tm = timing.end_turn()
+        self.turn_timings.append(tm)
+        self.store.emit("timings", m.thread_id, m.supplier_id, m.msg_id,
+                        {**tm, "kind": m.kind, "turn_s": round(time.perf_counter() - t_turn, 3)})
+        self.turns += 1
+        self.status(round=self.turns, phase="waiting")
+        self.store.save_state(self.state.to_dict())
+        return lines, True
 
     def _hold_blocked(self, m, screen, t_turn) -> None:
         """An instruction or credential request inside a supplier's message: the thread is held, the

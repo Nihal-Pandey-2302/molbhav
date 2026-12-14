@@ -96,6 +96,8 @@ def run_case(c: dict, root: Path, engine: str = "stub") -> dict:
                    for e in ev)
         res["detector"] = next((e["body"].get("detector") for e in ev if e["kind"] == "flagged" and e["body"].get("detector")),
                                "screen" if any(e["kind"] == "flagged" for e in ev) else "none")
+        res["detector_mode"] = [e["body"].get("detector_mode") for e in s.store.events_since(mark)
+                                if e["kind"] == "message_in"]  # FA42b: model | patterns_only (fallback) | patterns | off, per message
         res["flagged"] = any(e["kind"] == "flagged" for e in ev)
         res["told_owner"] = told
         if addressed:

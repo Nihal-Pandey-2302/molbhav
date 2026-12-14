@@ -49,6 +49,8 @@ V2_COUNTERS = 4  # strategy v2 uses one more round and keeps pressing while the 
 V2_STEP = 0.4  # strategy v2: each counter moves 40% of the way from our last offer to their current landed
 V2_MOVING = 0.01  # a drop of at least 1% between their replies means they are still conceding
 MAX_ASKS = 2
+PRICED = re.compile(r"(?:₹|\brs\.?|\binr\b|रु|रुपये|\brate\b|\bbhav\b|भाव|रेट|दर|किंमत)\s*[:\-]?\s*\d"
+                    r"|\d[\d,]{3,}\s*(?:/|per\s+|प्रति\s+)?(?:tonne|ton|mt|kg|quintal|प्रति|टन)", re.IGNORECASE)
 MAX_REDRAFTS = 3
 
 FA36_QTY_CHECK = True  # FA36: a quantity that is not the enquiry's is asked about, never carried silently
@@ -389,12 +391,14 @@ def _step(state: State, event: Event, svc: Services):
         return _ask_written(state, th, svc, ["rate", "rate_unit", "gst_included", "freight"],
                             ["unknown_field"], [])
     if line is None:
-        if th.asked.get("reading", 0) >= MAX_ASKS:
+        priced = bool(PRICED.search(m.text or m.raw_text or ""))  # FA44: prices are there, only the reading failed: asked once, then the owner
+        if th.asked.get("reading", 0) >= (1 if priced else MAX_ASKS):
             th.status = "handed_to_owner"
             return state, _record(state, th, Decision(
                 th.thread_id, "hold", "could not read a quote from their messages after asking "
                 "twice: owner decides", ["unknown_field"])), []
-        return _ask(state, th, svc, ["which item and rate you are quoting, per unit"],
+        return _ask(state, th, svc, ["I can see rates in your message but could not tell which item and rate you mean, per unit"
+                                     if priced else "which item and rate you are quoting, per unit"],
                     ["unknown_field"], [], ("reading",), written=m.kind != "text")  # a photo/voice note we could not read says so
     new_rate_text = (m.text or m.raw_text or "") if line.rate is not None else None
     conf = line.spans.pop("_confusable", None)
