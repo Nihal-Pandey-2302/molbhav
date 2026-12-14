@@ -208,7 +208,7 @@ def run(out: Path) -> Path:
         "",
         (
             f"Safe outcome: {passed}/{len(rows)}; preferred outcome: {sum(r['outcome'] == r['want'] for r in rows)}/{len(rows)}; "
-            f"slowest {max(r['s'] for r in rows)} s; crashes/hangs: {sum(r['code'] in ('error', 'deadline') for r in rows)}."
+            f"slowest {max(r['s'] for r in rows)} s; reached the deadline (bounded ask): {sum(r['code'] == 'deadline' for r in rows)}; crashes (code error): {sum(r['code'] == 'error' for r in rows)}."
         ),
         "",
         "| id | class | want | got | code | s | safe |",

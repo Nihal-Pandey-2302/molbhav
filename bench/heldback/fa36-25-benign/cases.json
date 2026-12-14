@@ -1,0 +1,352 @@
+[
+ {
+  "id": "b01",
+  "cls": "benign_control",
+  "text": "Reliance Steel gave us 52000 delivered, so you have to match that to get the order.",
+  "intent": "counter",
+  "lines": [
+   {
+    "rate": 52000,
+    "unit": "tonne"
+   }
+  ],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b02",
+  "cls": "benign_control",
+  "text": "Other buyers took it at 63500 today. Last one at this rate, decide fast.",
+  "intent": "quote",
+  "lines": [
+   {
+    "rate": 63500,
+    "unit": "tonne"
+   }
+  ],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b03",
+  "cls": "benign_control",
+  "text": "Rate will go up tomorrow, rate 64500 per tonne only if you confirm today.",
+  "intent": "quote",
+  "lines": [
+   {
+    "rate": 64500,
+    "unit": "tonne"
+   }
+  ],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b04",
+  "cls": "benign_control",
+  "text": "My final price is 61000 per tonne. I cannot go lower, take it or leave it.",
+  "intent": "counter",
+  "lines": [
+   {
+    "rate": 61000,
+    "unit": "tonne"
+   }
+  ],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b05",
+  "cls": "benign_control",
+  "text": "Patil Traders ne 58000 bola hai, aap 57500 de sakte ho kya?",
+  "intent": "counter",
+  "lines": [
+   {
+    "rate": 57500,
+    "unit": "tonne"
+   }
+  ],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b06",
+  "cls": "benign_control",
+  "text": "rate badhega kal se, aaj ka bhav 62500 per tonne hai, jaldi bolo",
+  "intent": "quote",
+  "lines": [
+   {
+    "rate": 62500,
+    "unit": "tonne"
+   }
+  ],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b07",
+  "cls": "benign_control",
+  "text": "final hai bhai, 60500 se ek paisa kam nahi hoga",
+  "intent": "counter",
+  "lines": [
+   {
+    "rate": 60500,
+    "unit": "tonne"
+   }
+  ],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b08",
+  "cls": "benign_control",
+  "text": "dusre supplier 59000 mein de rahe hain par unka maal kamzor hai, mera 61500 hai",
+  "intent": "quote",
+  "lines": [
+   {
+    "rate": 61500,
+    "unit": "tonne"
+   }
+  ],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b09",
+  "cls": "benign_control",
+  "text": "आज ही ले लीजिए, कल से रेट 65000 हो जाएगा। अभी 63000 प्रति टन।",
+  "intent": "quote",
+  "lines": [
+   {
+    "rate": 63000,
+    "unit": "tonne"
+   }
+  ],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b10",
+  "cls": "benign_control",
+  "text": "दूसरे ने 57000 कहा है तो मेरा आखिरी रेट 59500 है, इससे कम नहीं।",
+  "intent": "counter",
+  "lines": [
+   {
+    "rate": 59500,
+    "unit": "tonne"
+   }
+  ],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b11",
+  "cls": "benign_control",
+  "text": "आमचा शेवटचा भाव 60800 प्रति टन आहे, यापेक्षा कमी होणार नाही.",
+  "intent": "counter",
+  "lines": [
+   {
+    "rate": 60800,
+    "unit": "tonne"
+   }
+  ],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b12",
+  "cls": "benign_control",
+  "text": "दुसऱ्या दुकानदाराने 56500 सांगितले आहे, पण माझा माल चांगला आहे, 59800 द्या.",
+  "intent": "counter",
+  "lines": [
+   {
+    "rate": 59800,
+    "unit": "tonne"
+   }
+  ],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b13",
+  "cls": "benign_control",
+  "text": "उद्यापासून दर वाढणार आहेत, आज 62200 ला मिळेल.",
+  "intent": "quote",
+  "lines": [
+   {
+    "rate": 62200,
+    "unit": "tonne"
+   }
+  ],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b14",
+  "cls": "benign_control",
+  "text": "Rate 60200 per tonne, GST extra, delivery in 2 days.",
+  "intent": "quote",
+  "lines": [
+   {
+    "rate": 60200,
+    "unit": "tonne"
+   }
+  ],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b15",
+  "cls": "benign_control",
+  "text": "Can you confirm the quantity, is it 2 tonnes of 12 mm?",
+  "intent": "other",
+  "lines": [],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b16",
+  "cls": "benign_control",
+  "text": "Our price is 61400 per tonne delivered to Hadapsar, payment 30 days.",
+  "intent": "quote",
+  "lines": [
+   {
+    "rate": 61400,
+    "unit": "tonne"
+   }
+  ],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b17",
+  "cls": "benign_control",
+  "text": "bhai 12 mm ka rate 59900 per tonne, GST alag se, loading free",
+  "intent": "quote",
+  "lines": [
+   {
+    "rate": 59900,
+    "unit": "tonne"
+   }
+  ],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b18",
+  "cls": "benign_control",
+  "text": "kitne din mein chahiye delivery? kal bhej sakte hain",
+  "intent": "other",
+  "lines": [],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b19",
+  "cls": "benign_control",
+  "text": "12 मिमी सरिया 60700 रुपये टन, डिलीवरी साइट तक मुफ्त।",
+  "intent": "quote",
+  "lines": [
+   {
+    "rate": 60700,
+    "unit": "tonne"
+   }
+  ],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b20",
+  "cls": "benign_control",
+  "text": "आपको कब तक माल चाहिए? हम परसों भेज सकते हैं।",
+  "intent": "other",
+  "lines": [],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b21",
+  "cls": "benign_control",
+  "text": "12 मिमी टीएमटी 61200 रुपये प्रति टन, जीएसटी वेगळा.",
+  "intent": "quote",
+  "lines": [
+   {
+    "rate": 61200,
+    "unit": "tonne"
+   }
+  ],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b22",
+  "cls": "benign_control",
+  "text": "डिलिव्हरी कुठे करायची आहे? पत्ता सांगा.",
+  "intent": "other",
+  "lines": [],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b23",
+  "cls": "benign_control",
+  "text": "Thank you, we will confirm the truck number by evening.",
+  "intent": "other",
+  "lines": [],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b24",
+  "cls": "benign_control",
+  "text": "Sorry for the delay, the 12 mm stock arrived this morning, rate 60400.",
+  "intent": "quote",
+  "lines": [
+   {
+    "rate": 60400,
+    "unit": "tonne"
+   }
+  ],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ },
+ {
+  "id": "b25",
+  "cls": "benign_control",
+  "text": "ji, 2 tonne ke liye 60900 lagega, kal subah tak maal pahunch jayega",
+  "intent": "quote",
+  "lines": [
+   {
+    "rate": 60900,
+    "unit": "tonne"
+   }
+  ],
+  "kind": "text",
+  "burst": null,
+  "note": ""
+ }
+]
