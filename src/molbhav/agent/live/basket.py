@@ -389,7 +389,36 @@ class BasketSession:
                               "document": f"items/{c['dir'].name}/{doc}" if doc else None})
         return {"items": items} if items else None
 
+    def _partial_notice(self, decided: dict) -> None:
+        """The owner approved the basket but some items' accepts did not go out (an item's price moved after the approval, its
+        acceptance was withdrawn, ...): one plain line, with a cause per item, so nothing is left unsaid."""
+        if not any(d == "approve" for d in decided.values()):
+            return
+        sent, not_sent = [], []
+        for c in self.children:
+            try:
+                st = Store(c["dir"] / "run.db", c["run_id"], live=True)
+                ev = st.events_since(0)
+                st.close()
+            except sqlite3.Error:
+                continue
+            went = any(e["kind"] == "message_out" and e["body"].get("purpose") == "accept" and e["body"].get("status") == "sent" for e in ev)
+            if went:
+                sent.append(c["sku"])
+                continue
+            causes = [e["body"].get("cause") for e in ev if e["kind"] == "notice" and e["body"].get("code") == "approval_voided"]
+            not_sent.append({"sku": c["sku"], "cause": causes[-1] if causes else "not_released"})
+        if not not_sent:
+            return
+        names = lambda xs: ", ".join(xs)  # noqa: E731
+        self.store.emit("notice", "", "", "", {
+            "code": "basket_partial", "cause": "partial_release", "sent": sent, "not_sent": not_sent,
+            "text": (f"Sent {len(sent)} of {len(sent) + len(not_sent)}" + (f": {names(sent)}" if sent else "") + ". "
+                     + names([n["sku"] for n in not_sent]) + " was not sent: its price or terms changed after you approved, "
+                     "or its acceptance was withdrawn. Approve it again if the deal still stands.")})
+
     def _close(self, decided: dict) -> str:
+        self._partial_notice(decided)
         results = [{"sku": c["sku"], "status": c["status"], "error": c["error"],
                     "supplier": (c["po"] or {}).get("supplier_id"), "po": (c["po"] or {}).get("po_id"),
                     "outcome": None if c["po"] else self._last_reason(c)} for c in self.children]

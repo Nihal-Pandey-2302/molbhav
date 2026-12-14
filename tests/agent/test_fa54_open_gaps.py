@@ -419,3 +419,26 @@ def test_a_valid_until_that_is_not_iso_never_counts_as_expired(tmp_path):
     po = _order(s)
     next(iter(s.state.threads.values())).quote.valid_until = "15 Dec"
     assert not any("valid until" in p for p in s._po_problems(po))
+
+
+def test_a_basket_approved_but_only_partly_sent_tells_the_owner_which_items_and_why(tmp_path):
+    from molbhav.store import Store
+
+    b, po = _basket(tmp_path)
+    dirs = []
+    for i, c in enumerate(b.children, 1):
+        d = tmp_path / f"item{i}"
+        d.mkdir()
+        c["dir"], c["run_id"] = d, f"bk-i{i}"
+        st = Store(d / "run.db", c["run_id"], live=True)
+        if i == 1:
+            st.emit("message_out", "t", "S01", "o1", {"purpose": "accept", "status": "sent"})
+        else:
+            st.emit("notice", "", "S01", "p", {"code": "approval_voided", "cause": "price_changed"})
+        st.close()
+    b._partial_notice({"S01": "approve"})
+    n = [e["body"] for e in b.store.events_since(0) if e["kind"] == "notice" and e["body"].get("code") == "basket_partial"]
+    assert n and n[0]["sent"] == ["a"] and n[0]["not_sent"] == [{"sku": "b", "cause": "price_changed"}] and "Sent 1 of 2" in n[0]["text"]
+    b2, _ = _basket(tmp_path / "x")
+    b2._partial_notice({})  # nothing approved: nothing to say
+    assert not [e for e in b2.store.events_since(0) if e["body"].get("code") == "basket_partial"]
