@@ -305,6 +305,8 @@ def _live_extras(c: sqlite3.Connection, run_dir: Path | None) -> dict:
             out["notices"].append({"code": code, "text": b.get("text") or "", "ts": ts, "msg_id": b.get("detail"),
                                    # FA56b approval_voided: which order, why, and the quote's end date
                                    "po_id": b.get("po_id"), "cause": b.get("cause"), "valid_until": b.get("valid_until"),
+                                   # agent basket_partial: which items' accepts went out and why the others did not
+                                   "sent": b.get("sent"), "not_sent": b.get("not_sent"),
                                    "supplier_id": sid or None,
                                    # the competing-rates text is the question that went to the supplier, in their
                                    # language; every other notice is written for the owner
@@ -334,7 +336,7 @@ def _live_extras(c: sqlite3.Connection, run_dir: Path | None) -> dict:
 
 
 SUPPLIER_FACING = {"competing_quotes"}
-OWNER_NOTICES = {"request_refused", "approval_voided", "po_unverifiable"}  # no supplier, but about the owner's own actions: not outages
+OWNER_NOTICES = {"request_refused", "approval_voided", "po_unverifiable", "basket_partial"}  # no supplier, but about the owner's own actions: not outages
 
 
 def _live_marks(c: sqlite3.Connection) -> tuple[dict, dict, dict, set]:
@@ -970,4 +972,6 @@ def basket_view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list
         out["owner_summary"] = {"items": [{"item": names.get(x.get("sku"), x.get("sku")), "lines": x.get("lines") or [],
                                            "document": str(run_dir / x["document"]) if x.get("document") else None}
                                           for x in osum]}
+    # the parent's own notices (approval_voided on a merged card, agent's basket_partial at close)
+    out["notices"] = _live_extras(c, run_dir)["notices"]
     return out

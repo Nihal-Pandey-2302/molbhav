@@ -1400,3 +1400,26 @@ def test_fa56b_void_cause_and_price_validity_reach_the_owner(tmp_path):
     assert "stale&&voidFor(stale.ref)?DT(voidFor(stale.ref).text)" in page
     src = (ROOT / "src/molbhav/ui/data.py").read_text()
     assert src.count('"valid_until_unknown": bool(') == 2  # both the single-order and the merged-card paths
+
+
+def test_basket_partial_is_told_from_its_fields_with_item_names(tmp_path):
+    """agent basket_partial (close of an approved basket where some accepts did not go out): its own owner box, open
+    on a phone, item names from the catalogue and one reason per item from not_sent[].cause, never the SKU text."""
+    from molbhav.ui import data
+
+    db = tmp_path / "f.db"
+    run = fixture.build(db)
+    c = data.connect(db)
+    _events(c)
+    body = {"code": "basket_partial", "cause": "partial_release", "sent": ["TMT-12-FE500D"],
+            "not_sent": [{"sku": "CEM-ULTRATECH-OPC53", "cause": "quote_expired"}],
+            "text": "Sent 1 of 2: TMT-12-FE500D. CEM-ULTRATECH-OPC53 was not sent."}
+    c.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t','notice','','','basket_partial',?)",
+              (json.dumps(body),))
+    c.commit()
+    n = next(x for x in data.view(c, run, fixture.BUYER, fixture.CATALOGUE, tmp_path)["notices"] if x["code"] == "basket_partial")
+    assert n["backup"] is False and n["sent"] == ["TMT-12-FE500D"] and n["not_sent"][0]["cause"] == "quote_expired"
+    page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    assert "n.code==='basket_partial'?partialHead(n):n.text" in page and "ITEM(x.sku)+' was not sent: '" in page
+    assert "'basket_partial']);" in page  # needs the owner: stays open on a phone
+    assert 'out["notices"] = _live_extras(c, run_dir)["notices"]' in (ROOT / "src/molbhav/ui/data.py").read_text()
