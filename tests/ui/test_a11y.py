@@ -52,7 +52,7 @@ def test_tap_targets_are_44_px_on_a_phone():
 
 def test_voice_note_players_show_the_focus_ring():
     for page in ("console.html", "supplier.html"):
-        assert "audio:focus-visible{outline:3px solid var(--green)" in _page(page), page
+        assert re.search(r"audio:focus-visible\{outline:3px solid var\(--(green|brand)\)", _page(page)), page  # FH54: neel ring
 
 
 def test_review_script_audits_targets_and_live_regions():
