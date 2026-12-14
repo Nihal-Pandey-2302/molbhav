@@ -59,7 +59,7 @@ def main(argv: list[str]) -> int:
         "match": ("matches a messy item name to the owner's catalogue (dense retrieval, then rerank, then size/name fit in code)", "bge-m3, bge-reranker-v2-m3"),
         "extract": ("pulls typed quote lines (rate, unit, GST, freight, dates) from the text", "GLiNER2-large, Gemma-4-31B-it"),
         "intent": ("classifies what the supplier is doing (counter, accept, ask, refuse)", "Gemma-4-31B-it, GLiClass"),
-        "guard": ("screens every inbound and outgoing message (injection, threats, private data, wrong language)", "Gemma-4-31B-it, GLiClass"),
+        "guard": ("screens every outgoing message (injection, threats, private data, wrong language)", "Gemma-4-31B-it, GLiClass"),
     }
     for k, (w, m) in what.items():
         v = steps.get(k)
