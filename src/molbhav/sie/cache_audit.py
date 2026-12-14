@@ -73,26 +73,36 @@ def write_stamp(reads: int) -> dict:
     return rec
 
 
-def read_version_status() -> dict:
-    """Is the cache still the one the current reader filled? level: OK | WARN | NO-GO.
-    WARN for the demo (a live read replaces a missing one), NO-GO for h2 (strict, no live read).
-    ship's final_day / freeze2 call this and print `line`."""
+DEV_ROOTS = ("world/scenarios", "bench/heldback", "bench/dryrun")
+
+
+def read_version_status(roots: list[str] | None = None) -> dict:
+    """Is the read cache complete and filled by the current reader? level: OK | WARN (the demo); h2_level: OK | NO-GO (h2).
+    Either the reader changed since the fill, or any read of `roots` (default: the dev roots) has no new-key file -> WARN / NO-GO.
+    ship's final_day / freeze2 and eval's h2 gate all call this and print `line`; pass the h2 roots (the fresh holdout2 directory) for h2."""
+    from pathlib import Path as P
+
+    from molbhav.intake.fill_cache import missing_jobs
     from molbhav.intake.read import read_version
 
     cur = read_version()
+    rec, why = None, []
     f = _stamp_path()
-    if not f.exists():
-        return {"level": "WARN", "current": cur, "recorded": None,
-                "line": f"read cache has no fill stamp (current reader {cur}): run fill_cache"}  # fmt: skip
-    rec = json.loads(f.read_text())
-    if rec.get("read_version") == cur:
-        return {"level": "OK", "current": cur, "recorded": rec["read_version"],
-                "line": f"read cache filled by the current reader {cur} ({rec.get('filled_at')})"}  # fmt: skip
-    return {
-        "level": "WARN", "h2_level": "NO-GO", "current": cur, "recorded": rec.get("read_version"),
-        "line": f"reader changed since the cache fill ({rec.get('read_version')} -> {cur}): "
-                "WARN for the demo, NO-GO for h2 until fill_cache is rerun",
-    }  # fmt: skip
+    if f.exists():
+        rec = json.loads(f.read_text())
+        if rec.get("read_version") != cur:
+            why.append(f"reader changed since the fill ({rec.get('read_version')} -> {cur})")
+    else:
+        why.append(f"no fill stamp (current reader {cur})")
+    use = list(roots) if roots else [r for r in DEV_ROOTS if P(r).exists()]
+    miss = missing_jobs([P(r) for r in use])
+    if miss:
+        why.append(f"{len(miss)} reads of {', '.join(use)} have no cache file for this reader")
+    out = {"current": cur, "recorded": rec.get("read_version") if rec else None, "missing": len(miss), "roots": use,
+           "missing_examples": [f"{k}:{p}" + (f":{h}" if h else "") for k, p, h in miss[:3]]}  # fmt: skip
+    if not why:
+        return {**out, "level": "OK", "h2_level": "OK", "line": f"read cache complete for {', '.join(use)}, filled by the current reader {cur} ({rec.get('filled_at')})"}
+    return {**out, "level": "WARN", "h2_level": "NO-GO", "line": "; ".join(why) + ": WARN for the demo, NO-GO for h2 until fill_cache is rerun"}
 
 
 def main(argv: list[str]) -> None:

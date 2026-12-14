@@ -76,23 +76,33 @@ def hinted_languages(path: Path, suppliers: dict[str, str]) -> set[str]:
     return langs
 
 
+def wanted_jobs(roots: list[Path]) -> list[tuple[str, Path, str | None]]:
+    """(kind, path, hint) for every read a fill of these roots makes: the plain read of everything, plus the Marathi-hinted
+    read of every voice input the frozen code would read with language=mr (its cache key differs, see read_variant)."""
+    files = [kp for r in roots for kp in collect(r)]
+    suppliers = {
+        s["supplier_id"]: s["lang"] for s in json.loads(Path("world/suppliers.json").read_text())
+    }
+    jobs = [(k, p, None) for k, p in files]
+    jobs += [
+        (k, p, "mr") for k, p in files if k == "voice" and "mr" in hinted_languages(p, suppliers)
+    ]
+    jobs.sort(key=lambda j: ORDER[j[0]])
+    return jobs
+
+
+def missing_jobs(roots: list[Path]) -> list[tuple[str, Path, str | None]]:
+    """The reads of these roots that have no new-key cache file."""
+    return [(k, p, h) for k, p, h in wanted_jobs(roots) if not _cached(p, k, read_variant(k, h))]
+
+
 def main(argv: list[str]) -> None:
     # a fill must make NEW-key files: an old-version entry served by the legacy fallback would end a job in 0.0 s with nothing written
     os.environ["MOLBHAV_READ_LEGACY"] = "off"
     roots = [Path(argv[i + 1]) for i, a in enumerate(argv) if a == "--root"] or [
         Path("world/scenarios")
     ]
-    files = [kp for r in roots for kp in collect(r)]
-    suppliers = {
-        s["supplier_id"]: s["lang"] for s in json.loads(Path("world/suppliers.json").read_text())
-    }
-    # (kind, path, hint): the plain read of everything, plus the Marathi-hinted read of every voice
-    # input the frozen code would read with language=mr (its cache key differs, see read_variant)
-    jobs = [(k, p, None) for k, p in files]
-    jobs += [
-        (k, p, "mr") for k, p in files if k == "voice" and "mr" in hinted_languages(p, suppliers)
-    ]
-    jobs.sort(key=lambda j: ORDER[j[0]])
+    jobs = wanted_jobs(roots)
     todo = [(k, p, h) for k, p, h in jobs if not _cached(p, k, read_variant(k, h))]
     print(
         f"{len(jobs)} reads wanted ({sum(1 for j in jobs if j[2])} hinted), {len(todo)} not cached",

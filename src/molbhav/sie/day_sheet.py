@@ -32,7 +32,7 @@ uv run molbhav sie cost <session dir> # credits and dollars of a finished sessio
 |---|---|---|
 | SIE_API_KEY present | key in `.env` | NO-GO: add `SIE_API_KEY=...` to `.env` (never paste it in a chat or a commit) |
 | Serverless credit balance | at least ${p.MIN_CREDITS_USD:g} available | NO-GO: top up at the SIE console; WARN: the API did not answer, the final still runs but check the balance in the console |
-| read cache matches the reader | the read cache was filled by the current reader (`cache_audit.read_version_status`) | WARN: the reader changed since the fill; for the demo a missing read is read live, for h2 this is NO-GO: rerun `fill_cache` |
+| read cache matches the reader | the read cache is complete for the dev roots and was filled by the current reader (`cache_audit.read_version_status`) | WARN: the reader changed since the fill, or reads are missing; for the demo a missing read is read live, for h2 this is NO-GO: rerun `fill_cache` |
 | Serverless spend stop | spent is under ${sl.stop_usd():g} (`SIE_STOP_USD`) | NO-GO: Serverless calls stop and every step takes its local path; raise `SIE_STOP_USD` only if you accept more spend |
 | container precedent-sie | running, no restart in the last 10 min | WARN not running: `docker start precedent-sie`, wait a minute; the final still works on Serverless but the local reranker stand-in is used |
 | resident set loaded | the three text-turn models are loaded | WARN: run `uv run molbhav sie warm --final` and wait for the first line |
