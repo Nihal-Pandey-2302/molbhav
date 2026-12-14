@@ -52,7 +52,9 @@ def _items(p) -> list[tuple]:
 
 def judge(kind: str, expect: str, extra: dict, p) -> dict:
     got = _items(p)
-    said = bool(p.questions) or bool(getattr(p, "notes", None))
+    said = (
+        bool(p.questions) or bool(getattr(p, "notes", None)) or bool(getattr(p, "refusals", None))
+    )
     allowed = [tuple(a) for a in extra.get("allowed", [])]
     if expect == "parse":
         want = sorted(tuple(i) for i in extra["items"])
@@ -133,6 +135,8 @@ def run(out: Path, name: str = "owner-30") -> Path:
             else "tree: clean"
         ),
         f"Parser: default_parser(llm=auto, effort=low); SIE mode {os.environ.get('MOLBHAV_SIE_MODE', 'unset')}.",
+        f"Scoring rules: bench/heldback/{name}/SCORING.md, commit "
+        f"{_git('log', '-1', '--format=%h', '--', f'bench/heldback/{name}/SCORING.md') or 'none (not pre-registered)'}",
         "",
         f"Total: {sum(r['ok'] for r in rows)}/{len(rows)}; crashes: {sum(bool(r['crash']) for r in rows)}.",
         "",
