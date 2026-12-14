@@ -16,7 +16,7 @@ import re
 import shutil
 from pathlib import Path
 
-from molbhav.ui import data
+from molbhav.ui import assets, data
 
 ROOT = Path(__file__).resolve().parents[3]
 STATIC = Path(__file__).parent / "static" / "console.html"
@@ -182,4 +182,7 @@ def export(out: Path, runs: list[Path] | None = None, root: Path = ROOT, banner:
         raise SystemExit("could not switch the page to static mode")
     (out / "index.html").write_text(page)
     shutil.copyfile(CSS, out / "molbhav.css")
+    for f in assets.fonts():  # FH54: the stylesheet loads them as url("fonts/…"), relative to itself
+        (out / "fonts").mkdir(exist_ok=True)
+        shutil.copyfile(f, out / "fonts" / f.name)
     return [x["run_id"] for x in listing]

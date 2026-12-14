@@ -38,6 +38,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlparse
 
+from molbhav.ui import assets
+
 PAGES = ("/judge", "/supplier", "/static/molbhav.css")
 GETS = ("/api/supplier/thread", "/api/judge/personas", "/api/judge/breakit", "/media")
 POSTS = ("/api/supplier/say", "/api/supplier/upload", "/api/judge/claim", "/api/judge/release")
@@ -293,7 +295,7 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
                 return self._deny(400, "not_here", "bad length")
             u = urlparse(self.path)
             q = parse_qs(u.query)
-            if not write and u.path == "/static/molbhav.css":  # the stylesheet carries nothing of the run
+            if not write and assets.is_asset(u.path):  # the stylesheet and fonts carry nothing of the run
                 return u.path, None
             if u.path not in (POSTS if write else PAGES + GETS):
                 return self._deny(404, "not_here", "not here")

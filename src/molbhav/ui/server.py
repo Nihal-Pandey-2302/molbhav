@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from molbhav.ui import console, data
+from molbhav.ui import assets, console, data
 
 STATIC = Path(__file__).parent / "static" / "index.html"
 CONSOLE = Path(__file__).parent / "static" / "console.html"
@@ -71,12 +71,16 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 self._json({"actions": console.owner_actions(run)})
             elif u.path == "/api/console/questions":
                 self._json({"questions": console.owner_questions(run)})
-            elif u.path == "/static/molbhav.css":
+            elif assets.is_asset(u.path):  # the stylesheet and the vendored fonts (FH54)
+                got = assets.load(u.path)
+                if got is None:
+                    return False
+                body, ctype, cache = got
                 self.send_response(200)
-                self.send_header("content-type", "text/css; charset=utf-8")
-                self.send_header("cache-control", "no-cache")
+                self.send_header("content-type", ctype)
+                self.send_header("cache-control", cache)
                 self.end_headers()
-                self.wfile.write((STATIC.parent / "molbhav.css").read_bytes())
+                self.wfile.write(body)
             elif u.path == "/supplier":
                 self.send_response(200)
                 self.send_header("content-type", "text/html; charset=utf-8")
@@ -121,7 +125,7 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
             u = urlparse(self.path)
             q = parse_qs(u.query)
             if u.path.startswith(("/api/console", "/api/supplier", "/api/judge", "/api/qr")) or u.path in (
-                    "/console", "/supplier", "/judge", "/try", "/static/molbhav.css"):
+                    "/console", "/supplier", "/judge", "/try") or assets.is_asset(u.path):
                 if not self._console_get(u, q):
                     self.send_error(404)
                 return
