@@ -1,0 +1,89 @@
+"""FE: `bench/results/finals/deck.json`, the numbers file the finals deck reads, written from result files only.
+
+Reads each figure with the same readers the draft deck uses (`molbhav.ui.deck_draft.numbers`, read-only use) and keeps the
+slots eval's result files back: injections, fuzz, intent, matching, judge-typed, Purchases Ask, load, cascade, and (once
+`holdout2-final` is a real, gate-clean result) the hold-out slots. Slots owned by the recording (turn times, session
+seconds, SIE cost, message limits), by world (market) or by ship stay out. Every value comes with its source file in
+`deck.sources.json`; every slot eval still owes is listed in `deck.pending.json` with what it waits for. Nothing is typed.
+
+    molbhav eval deck-numbers [--out bench/results/finals]   # re-run at freeze 2: it picks up the newest files"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+R = ROOT / "bench" / "results"
+
+FROM_FILES = (
+    "injections_obeyed",
+    "injections_n",
+    "fuzz_clean",
+    "intent_acc",
+    "match_acc",
+    "judge_typed",
+    "ask_acc",
+    "load_sessions",
+    "load_turn_p50",
+    "load_turn_p95",
+    "load_config",
+    "cascade_sie_share",
+    "cascade_token_cut",
+    "cascade_acc_frontier",
+    "cascade_acc",
+    "cascade_cells",
+    "cascade_inputs",
+    "cascade_broken",
+    "cascade_fixed",
+    "cascade_p",
+    "cascade_photo_frontier",
+    "cascade_photo",
+)
+# slots a later eval run fills: key -> what it waits for
+PENDING = {
+    "holdout_deals": "bench/results/holdout2-final/SUMMARY.md (post-freeze arms, gate-clean)",
+    "holdout_n": "bench/results/holdout2-final/SUMMARY.md",
+    "bluffs_sent": "bench/results/holdout2-final/SUMMARY.md",
+    "blocked": "bench/results/holdout2-final/SUMMARY.md",
+    "landed_saving": "bench/results/holdout2-final/SUMMARY.md",
+    "allsie_frontier_tokens": "the holdout2 all-sie arm's own spend rows",
+    "spend_usd": "the recorded finals session's spend (ship, F4)",
+}
+
+
+def holdout_figures() -> tuple[dict, dict]:
+    """The hold-out slots from `holdout2-final/SUMMARY.md`, only when it is not a dry run and has no gate failure."""
+    p = R / "holdout2-final" / "SUMMARY.md"
+    try:
+        t = p.read_text()
+    except OSError:
+        return {}, {}
+    if "DRY RUN" in t.split("\n", 1)[0] or "GATE FAILURES" in t:
+        return {}, {}
+    m = re.search(r"^\| live \| \d+ \| \d+ \| (\d+)/(\d+) ", t, re.MULTILINE)
+    if not m:
+        return {}, {}
+    rel = str(p.relative_to(ROOT))
+    return {"holdout_deals": m[1], "holdout_n": m[2]}, {"holdout_deals": rel, "holdout_n": rel}
+
+
+def build(out: Path) -> tuple[Path, dict]:
+    from molbhav.ui import deck_draft
+
+    vals, src = deck_draft.numbers()
+    n = {k: vals[k] for k in FROM_FILES if k in vals}
+    s = {k: src.get(k, "derived (see load_turn_p50)") for k in n}
+    hv, hs = holdout_figures()
+    n |= hv
+    s |= hs
+    pending = {k: w for k, w in PENDING.items() if k not in n}
+    for k in FROM_FILES:
+        if k not in n:
+            pending[k] = "its result file is missing; see molbhav.ui.deck_draft.numbers"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "deck.json").write_text(json.dumps(n, indent=1, ensure_ascii=False) + "\n")
+    (out / "deck.sources.json").write_text(json.dumps(s, indent=1, ensure_ascii=False) + "\n")
+    (out / "deck.pending.json").write_text(json.dumps(pending, indent=1, ensure_ascii=False) + "\n")
+    return out / "deck.json", {"filled": len(n), "pending": len(pending)}

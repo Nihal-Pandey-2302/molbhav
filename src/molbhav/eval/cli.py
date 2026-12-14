@@ -144,6 +144,14 @@ def _f3_gate(a) -> int:
     return rc
 
 
+def _deck_numbers(a) -> int:
+    from molbhav.eval import deck_numbers
+
+    path, c = deck_numbers.build(Path(a.out))
+    print(f"wrote {path}: {c['filled']} slots filled from files, {c['pending']} pending")
+    return 0
+
+
 def _audit_judge(a) -> int:
     from molbhav.eval import audit, run
 
@@ -504,6 +512,9 @@ def register(sub) -> None:
     cv = s.add_parser("codever", help="which commit each scenario of a run started on")
     cv.add_argument("run_ids", nargs="+")
     cv.set_defaults(func=_codever)
+    dn = s.add_parser("deck-numbers", help="write finals/deck.json from result files only")
+    dn.add_argument("--out", default="bench/results/finals")
+    dn.set_defaults(func=_deck_numbers)
     fg = s.add_parser("f3-gate", help="FE22: one pass/fail report for gate F3 and freeze 2")
     fg.add_argument("--out", required=True)
     fg.add_argument("--skip-tests", action="store_true")
