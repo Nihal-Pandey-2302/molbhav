@@ -47,6 +47,9 @@ READER_FILES = (  # not covered by read_version(): they change what a read retur
     "src/molbhav/intake/lang.py",
     "src/molbhav/intake/cascade.py",  # cascade / guard settings (guard_skip) live here
     "src/molbhav/intake/turn_combined.py",  # the combined read
+    "src/molbhav/agent/live/settings.py",  # defaults of combined_read / guard_skip (per-request session settings)
+    "src/molbhav/agent/live/plan.py",  # reads cascade / combined_read / guard_skip from the request
+    "src/molbhav/negotiate/cli.py",  # resolve_named: what live / all-sie arms run with
 )
 READER_ENV = (  # every env var that changes routing or the cascade; unset is recorded as ""
     "SIE_SERVERLESS_SUBSTITUTES",
@@ -64,6 +67,45 @@ READER_FREEZE = {
     "read_version": "auto-002547865781",
     "read_py_commit": "293b87d",
 }  # sie, reader-freeze-check-2026-12-14
+
+
+# Pre-registered in bench/holdout2/RUN-PLAN.md ("Resolved settings"): what each live-family arm runs with.
+PREREG_SETTINGS = {
+    "live": {"cascade": True, "combined_read": False, "guard_skip": False, "engine": "real"},
+    "all-sie": {"cascade": True, "combined_read": False, "guard_skip": False, "engine": "all-sie"},
+}
+
+
+def resolved_settings(config: str, extra: str = "") -> dict | None:
+    """The {cascade, combined_read, guard_skip, engine} an arm will run with: `negotiate.cli.resolve_named` applied to
+    the arm's own flags (EXTRA plus `extra`); combined_read / guard_skip are off unless a --setting turns them on.
+    None for configs that are not live-family."""
+    import shlex
+    from types import SimpleNamespace
+
+    if config not in PREREG_SETTINGS:
+        return None
+    from molbhav.negotiate.cli import resolve_named
+
+    toks = shlex.split(f"{EXTRA.get(config, '')} {extra}")
+    sets = [
+        t.split("=", 1)[1] if t.startswith("--setting=") else toks[i + 1]
+        for i, t in enumerate(toks)
+        if t.startswith("--setting") and (t.startswith("--setting=") or i + 1 < len(toks))
+    ]
+    args = SimpleNamespace(config=config, no_cascade="--no-cascade" in toks, setting=sets, llm=None)
+    env = dict(os.environ)
+    try:
+        st = resolve_named(args)["settings"]  # type: ignore[index]
+    finally:
+        os.environ.clear()
+        os.environ.update(env)  # resolve_named setdefaults the live env; leave ours untouched
+    return {
+        "cascade": bool(st.get("cascade")),
+        "combined_read": bool(st.get("combined_read", False)),
+        "guard_skip": bool(st.get("guard_skip", False)),
+        "engine": st.get("engine"),
+    }
 
 
 def reader_fingerprint(tree: Path) -> dict:
@@ -174,6 +216,22 @@ def go(
         raise SystemExit(
             "refusing to run: MOLBHAV_CAST / a cast setting is set (a hold-out arm must run unscripted)"
         )
+    settings: dict = {}
+    if split == "holdout2":
+        for c in configs:
+            r = resolved_settings(c, extra)
+            if r is not None:
+                settings[c] = r
+        bad_s = {
+            c: {"got": v, "pre_registered": PREREG_SETTINGS[c]}
+            for c, v in settings.items()
+            if v != PREREG_SETTINGS[c]
+        }
+        if bad_s and not os.environ.get("MOLBHAV_ALLOW_NO_FINGERPRINT"):
+            raise SystemExit(
+                f"refusing to run: resolved settings differ from the pre-registered ones in RUN-PLAN: {bad_s} "
+                "(MOLBHAV_ALLOW_NO_FINGERPRINT=1 for a pilot; its runs are not scored)"
+            )
     ids = g3.holdout_ids(ROOT / "bench" / split)
     if only:
         ids = [i for i in ids if i in only]
@@ -226,6 +284,7 @@ def go(
                 "Refill, or rerun the fill check at this SHA (MOLBHAV_ALLOW_NO_FINGERPRINT=1 for a pilot; its runs are not scored)"
             )
     out = {
+        "resolved_settings": settings,
         "reader_check": reader,
         "sha": sha,
         "sim_fingerprint": sim_fp,
@@ -242,6 +301,9 @@ def go(
             (run.RESULTS / rid / "READ_VERSION").write_text(read_version + "\n")
             (run.RESULTS / rid / "SIM_FINGERPRINT").write_text(sim_fp + "\n")
             (run.RESULTS / rid / "READER_CHECK").write_text(reader.get(c, "n/a") + "\n")
+            (run.RESULTS / rid / "RESOLVED_SETTINGS.json").write_text(
+                json.dumps(settings.get(c, "n/a"), sort_keys=True) + "\n"
+            )
             cmd = [
                 py,
                 "-m",

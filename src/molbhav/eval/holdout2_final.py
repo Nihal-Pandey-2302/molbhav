@@ -93,7 +93,7 @@ def fill_provenance_passes(
     says the reads wanted of `roots`, how many have a cache file under that mode's keys, per kind which reader produced
     them, and the route and model ids snapshotted at the time of writing (run right after the fill). READ_VERSION is
     written beside it."""
-    from molbhav.eval.h2 import reader_fingerprint
+    from molbhav.eval.h2 import PREREG_SETTINGS, reader_fingerprint
     from molbhav.intake.fill_cache import MODES, mode_env, route_variant, wanted_jobs
     from molbhav.intake.read import cache_key
 
@@ -113,6 +113,7 @@ def fill_provenance_passes(
                 by = json.loads(f.read_text()).get("read_by") or "unknown"
                 have.setdefault(kind, {})[by] = have.setdefault(kind, {}).get(by, 0) + 1
         arms = "live, all-sie" if mode == "live" else "full, baseline"
+        arms_list = [a.strip() for a in arms.split(",")]
         L = [
             f"# Read cache provenance: {mode} pass (script-generated)",
             "",
@@ -122,6 +123,7 @@ def fill_provenance_passes(
             f"- read version at fill time: {read_version}",
             f"- roots: {', '.join(str(r) for r in roots)}",
             f"- route snapshot: {json.dumps(snap, sort_keys=True, ensure_ascii=False)}",
+            f"- resolved settings the arms run with (pre-registered, RUN-PLAN; h2-run refuses a difference): {json.dumps({a: PREREG_SETTINGS[a] for a in arms_list if a in PREREG_SETTINGS}, sort_keys=True)}",
             f"- reader fingerprint (files sha256 + routing env): {json.dumps(reader_fingerprint(Path.cwd()), sort_keys=True)}",
             "",
             f"reads wanted {len(jobs)}, present {len(jobs) - miss}, missing {miss}",

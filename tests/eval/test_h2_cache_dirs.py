@@ -1,3 +1,4 @@
+from pathlib import Path
 
 from molbhav.eval import h2
 
@@ -86,3 +87,34 @@ def test_reader_gate_covers_every_file_and_routing_env(tmp_path, monkeypatch):
         assert f.rsplit("/", 1)[1] in h2.verify_reader(wt, str(cache))
         (wt / f).write_text("x")
     assert {"cascade.py", "turn_combined.py"} <= {f.rsplit("/", 1)[1] for f in h2.READER_FILES}
+
+
+def test_resolved_settings_prereg_and_refusal(monkeypatch):
+    import pytest
+
+    plan = Path("bench/holdout2/RUN-PLAN.md").read_text()
+    assert "{cascade: true, combined_read: false, guard_skip: false, engine: real}" in plan
+    assert "{cascade: true, combined_read: false, guard_skip: false, engine: all-sie}" in plan
+    for c in ("live", "all-sie"):
+        assert h2.resolved_settings(c) == h2.PREREG_SETTINGS[c]
+    assert h2.resolved_settings("full") is None
+    assert h2.resolved_settings("live", "--setting combined_read=on")["combined_read"] is True
+    assert h2.resolved_settings("live", "--setting=guard_skip=on")["guard_skip"] is True
+    assert h2.resolved_settings("live", "--no-cascade")["cascade"] is False
+    assert {"agent/live/settings.py", "agent/live/plan.py"} <= {
+        f.split("molbhav/")[1] for f in h2.READER_FILES
+    }
+    monkeypatch.delenv("MOLBHAV_ALLOW_NO_FINGERPRINT", raising=False)
+    monkeypatch.delenv("MOLBHAV_CAST", raising=False)
+    with pytest.raises(SystemExit, match="resolved settings differ"):
+        h2.go(
+            ["live"],
+            None,
+            None,
+            1,
+            "abc1234",
+            extra="--setting guard_skip=on",
+            runner=lambda *a, **k: (_ for _ in ()).throw(
+                AssertionError("must refuse before running")
+            ),
+        )
