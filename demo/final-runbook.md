@@ -82,7 +82,7 @@ and is screen-shared. Nothing here starts a tunnel by itself.
 | just before slide 9 | presenter | Start the judges' negotiation (a fresh request, judges' suppliers set to "A person answers on the supplier page"). With `--public` it runs up to 45 minutes, so it outlives the Q&A; a negotiation started earlier ends on its own and phones then say it has finished. Phones count down its last 5 minutes. |
 | slide 9 | judges | Scan the QR on `/try`. Each judge picks a different supplier; a supplier one judge holds shows **Taken** to the others; when all are taken the page says so and waits, and picks up the next one a judge gives back. |
 | between judge groups | presenter | Settings > Between judges > Reset for the next judge. Picks and your own Settings changes are cleared; the launch settings and the 45-minute limit stay. The guard follows the next run by itself. The message cap is **not** reset (it is for the whole session). |
-| after the slot | presenter | **Teardown:** run the `kill <PID>` line `final_day.py` printed (or Ctrl-C in the cloudflared terminal) first; the link dies at once. Never `pkill -f cloudflared`: it also kills the shell running it, then Ctrl-C in the `final_day.py` terminal (console, guard and warm loop stop; the link file is removed, so the QR disappears). |
+| after the slot | presenter | **Teardown:** run the `kill <PID>` line `final_day.py` printed (or Ctrl-C in the cloudflared terminal) first; the link dies at once. Never `pkill -f cloudflared`: it also kills the shell running it, then Ctrl-C in the `final_day.py` terminal (console, guard and warm loop stop; the link file is removed, so the QR disappears). Negotiations still running are kept for a restart, and the terminal lists them; at the end of the day, `uv run python demo/final_day.py --end` stops them. |
 
 **What keeps it safe.** Every rule is in `src/molbhav/ui/public.py` and tested in `tests/ui/test_public.py`:
 - The link's code lives in a cookie. A code from an earlier start, or one older than 8 hours, gets "This link has expired".
@@ -180,7 +180,7 @@ request with a voice note. Run the day itself without `MOLBHAV_FAULT`.
 
 ## After the slot
 
-If the public link is up, close it first: run the printed `kill <PID>` line, or press Ctrl-C in the cloudflared terminal. Then press Ctrl-C in the `final_day.py` terminal. It writes warm's stop file and stops the console and the guard. Session folders stay under `~/.cache/molbhav/live-<date>/` for anyone who asks to see a run again.
+If the public link is up, close it first: run the printed `kill <PID>` line, or press Ctrl-C in the cloudflared terminal. Then press Ctrl-C in the `final_day.py` terminal. It writes warm's stop file and stops the console and the guard. Negotiations still running keep going so a restart picks them up; `uv run python demo/final_day.py --end` stops them when the day is over. Session folders stay under `~/.cache/molbhav/live-<date>/` for anyone who asks to see a run again.
 
 ## Timed dry run
 

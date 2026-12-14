@@ -114,6 +114,25 @@ def lan_ip() -> str:
         s.close()
 
 
+def running_sessions(live: Path) -> list[str]:
+    """Sessions under the day's live dir whose worker is still running. Workers outlive Ctrl-C on purpose: a restart
+    of this script picks them up again (resume_all), so the runbook's 'Ctrl-C, run it again' loses nothing."""
+    from molbhav.agent import live as agent_live
+
+    return [d.name for d in sorted(live.glob("live-*")) if d.is_dir() and agent_live._alive(d)]
+
+
+def end_day(live: Path) -> list[str]:
+    """--end: ask every running session in the day's live dir to stop (agent's own stop flag; the worker finishes its
+    turn and exits). For the end of the day, after the console is stopped."""
+    from molbhav.agent import live as agent_live
+
+    runs = running_sessions(live)
+    for r in runs:
+        agent_live.stop(r, live)
+    return runs
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8765)
@@ -124,6 +143,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--public-port", type=int, default=8780)
     ap.add_argument("--budget-usd", type=float, default=10.0, help="frontier spend public use may cause (sets the cap)")
     ap.add_argument("--tunnel-url", help="the tunnel's https name, if you'd rather paste it than have it read back")
+    ap.add_argument("--end", action="store_true", help="end of day: stop the negotiations still running in today's "
+                                                       "live dir (Ctrl-C leaves them running for a restart)")
     a = ap.parse_args(argv)
 
     env = dict(os.environ)
@@ -133,6 +154,10 @@ def main(argv: list[str] | None = None) -> int:
     live = Path(env.get("MOLBHAV_LIVE_DIR") or Path.home() / f".cache/molbhav/live-{date.today().isoformat()}")
     env["MOLBHAV_LIVE_DIR"] = str(live)
     live.mkdir(parents=True, exist_ok=True)
+    if a.end:
+        runs = end_day(live)
+        say("stop", f"asked {len(runs)} running negotiation(s) to stop: {', '.join(runs) or 'none'} ({live})")
+        return 0
     say("live", f"session folders in {live}")
     for k, v in LAUNCH_ENV.items():  # coord's launch config (DECISIONS 04:30); an env already set by hand wins
         env.setdefault(k, v)
@@ -283,8 +308,13 @@ def main(argv: list[str] | None = None) -> int:
             except subprocess.TimeoutExpired:
                 p.kill()
         if a.dry:
+            end_day(live)  # a throwaway dir's workers would otherwise run on in a deleted folder
             shutil.rmtree(live, ignore_errors=True)  # the rehearsal's throwaway sessions
         say("stop", "console and warm loop stopped")
+        left = running_sessions(live)
+        if left:
+            say("stop", f"{len(left)} negotiation(s) still running, kept for a restart: {', '.join(left)}. "
+                        f"End of day: uv run python demo/final_day.py --end (live dir {live})")
         sys.exit(0)
 
     signal.signal(signal.SIGINT, stop)

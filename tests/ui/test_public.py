@@ -7,6 +7,7 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from http.server import ThreadingHTTPServer
+from pathlib import Path
 
 import pytest
 
@@ -318,3 +319,22 @@ def test_final_day_prints_the_tunnel_command_reads_its_name_back_and_hands_the_l
     for node in ast.walk(tree):
         if isinstance(node, ast.Call) and getattr(node.func, "attr", "") in ("Popen", "run", "call", "check_call"):
             assert "cloudflared" not in ast.unparse(node)
+
+
+def test_final_day_end_stops_only_the_days_running_sessions(tmp_path, monkeypatch):
+    """Ctrl-C keeps workers for a restart (resume_all); --end asks the running ones to stop through agent's stop flag."""
+    import importlib.util
+    from molbhav.agent import live as agent_live
+    spec = importlib.util.spec_from_file_location("final_day", ROOT / "demo/final_day.py")
+    fd = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fd)
+    for name in ("live-20261214-050227-aaaa", "live-20261214-050228-bbbb"):
+        (tmp_path / name).mkdir()
+    (tmp_path / "live-20261214-050227-aaaa" / "worker.pid").write_text(str(os.getpid()))  # alive
+    (tmp_path / "live-20261214-050228-bbbb" / "worker.pid").write_text("999999999")  # gone
+    stopped = []
+    monkeypatch.setattr(agent_live, "stop", lambda run, root=None: stopped.append((run, Path(root))))
+    assert fd.running_sessions(tmp_path) == ["live-20261214-050227-aaaa"]
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path))
+    assert fd.main(["--end"]) == 0
+    assert stopped == [("live-20261214-050227-aaaa", tmp_path)]  # the dead one is left alone

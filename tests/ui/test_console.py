@@ -1031,14 +1031,20 @@ def test_the_days_launch_settings_survive_a_reset_and_phones_get_the_end_time(sr
         console.put_day_settings({"run_s": -1})
     run = _post(srv + "/api/console/start", {"text": "x", "item": {"sku": "TMT-12-FE500D", "name": "TMT bar 12 mm Fe500D"},
                                              "qty": 2, "suppliers": {"S01": "human"}})["run_id"]
-    for _ in range(50):
-        if (console.run_dir(run) / "run.db").exists():
-            break
+    # wait for the worker's own schema (events and sessions tables): creating the table here first raced the worker
+    # (a table with this test's columns broke the server's thread query about one run in three)
+    for _ in range(100):
+        try:
+            c = sqlite3.connect(f"file:{console.run_dir(run) / 'run.db'}?mode=ro", uri=True)
+            if c.execute("select count(*) from sqlite_master where name in ('events', 'sessions')").fetchone()[0] == 2:
+                c.close()
+                break
+            c.close()
+        except sqlite3.OperationalError:
+            pass
         time.sleep(0.1)
-    c = sqlite3.connect(console.run_dir(run) / "run.db")
+    c = sqlite3.connect(console.run_dir(run) / "run.db", timeout=5)
     with c:
-        c.execute("create table if not exists events(id integer primary key, ts text, kind text, thread_id text, "
-                  "supplier_id text, ref text, body text)")
         c.execute("insert into events(ts, kind, body) values(?,?,?)",
                   ("t", "limits", json.dumps({"hard_stop_at": "2026-12-14T11:00:00+05:30", "limits": []})))
     c.close()
