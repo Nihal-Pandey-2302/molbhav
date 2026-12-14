@@ -5,8 +5,6 @@ import json
 import sqlite3
 import sys
 
-import re
-
 from molbhav.negotiate.grounded_intake import FREIGHT_IN, FREIGHT_OUT, FREIGHT_WORD
 
 
@@ -39,7 +37,9 @@ bad = [r for r in rows if r["refilled_as"] == "included" and r["text_says_extra"
 reach = [r for r in bad if r["saved_freight"] == "included"]
 rep = {"freight_refills": len(rows), "refilled_included": sum(r["refilled_as"] == "included" for r in rows),
        "included_but_text_says_extra": len(bad), "reached_saved_line_as_included": len(reach), "rows": bad}
-json.dump(rep, open(sys.argv[1] if len(sys.argv) > 1 else "dev/fa46/freight_refill.json", "w"), ensure_ascii=False, indent=1)
+from pathlib import Path
+
+Path(sys.argv[1] if len(sys.argv) > 1 else "dev/fa46/freight_refill.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1))
 print({k: v for k, v in rep.items() if k != "rows"})
 for r in bad[:8]:
     print(r["msg"], r["saved_freight"], "|", r["text"])
