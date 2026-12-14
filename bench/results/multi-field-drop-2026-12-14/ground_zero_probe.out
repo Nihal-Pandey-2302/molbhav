@@ -1,0 +1,3 @@
+Marathi stated zero -> dropped ['advance_pct', 'credit_days']
+25% advance + credit 0 -> dropped []
+no zero anywhere -> dropped ['advance_pct', 'credit_days']
