@@ -65,6 +65,10 @@ T = {
                      "mr": "सर्वोत्तम लँडेड ऑफर: {name}, Rs {landed} प्रति {unit} (टार्गेट Rs {target}, {vs_target})."},
     "no_best": {"en": "No supplier gave an offer inside your limits.", "hinglish": "Kisi supplier ne aapke limits ke andar offer nahi diya.",
                 "hi": "किसी सप्लायर ने आपकी सीमा के अंदर ऑफ़र नहीं दिया।", "mr": "कोणत्याही पुरवठादाराने तुमच्या मर्यादेत ऑफर दिली नाही."},
+    "in_limit_waiting": {"en": "Offers inside your limits (your decision): {items}.",
+                         "hinglish": "Aapke limits ke andar ke offers (aapka faisla): {items}.",
+                         "hi": "आपकी सीमा के अंदर के ऑफ़र (आपका फ़ैसला): {items}।",
+                         "mr": "तुमच्या मर्यादेतील ऑफर (तुमचा निर्णय): {items}."},
     "under": {"en": "Rs {d} under target", "hinglish": "target se Rs {d} neeche", "hi": "टार्गेट से Rs {d} नीचे",
               "mr": "टार्गेटपेक्षा Rs {d} खाली"},
     "over": {"en": "Rs {d} over target", "hinglish": "target se Rs {d} upar", "hi": "टार्गेट से Rs {d} ऊपर",
@@ -97,7 +101,7 @@ def _pct(a: float, b: float) -> float:
 
 
 def facts_from(state, world, po, last_in: set, last_out: set, held: list[dict], open_questions: int,
-               qty_iu: float, target: float) -> dict:
+               qty_iu: float, target: float, walk_away: float | None = None) -> dict:
     """Plain numbers and names. `held`: [{"supplier", "rules"}] for threads that ended held, declined or handed to the owner."""
     th_by = {t.thread_id: t for t in state.threads.values()}
     name = lambda sid: world.suppliers[sid].name
@@ -106,7 +110,7 @@ def facts_from(state, world, po, last_in: set, last_out: set, held: list[dict], 
     silent = [t for t in asked if t.thread_id not in last_in]
     best = None
     cand = [t for t in state.threads.values() if t.landed is not None and t.landed.complete and t.quote is not None
-            and t.status in ("deal_ready", "quoted", "countered", "asked", "alt_only")]
+            and t.status in ("deal_ready", "quoted", "countered", "asked", "alt_only", "standby")]
     if po is not None:
         pick = next((t for t in state.threads.values() if t.supplier_id == po.supplier_id), None)
     else:
@@ -120,7 +124,13 @@ def facts_from(state, world, po, last_in: set, last_out: set, held: list[dict], 
                 "pct": _pct(first - landed, first) if first and first > landed else None,
                 "target": round(target, 2), "vs_target": round(landed - target, 2),
                 "lower_bound": bool(pick.lower_bound)}
-    return {"asked": [name(t.supplier_id) for t in asked], "answered": len(answered),
+    in_limit = []  # FA49: every complete offer on the ledger inside the walk-away, whatever happened to its thread since
+    if walk_away is not None:
+        in_limit = [{"supplier": name(t.supplier_id), "landed": round(t.landed.total, 2), "status": t.status}
+                    for t in sorted(state.threads.values(), key=lambda x: x.landed.total if x.landed else 0)
+                    if t.landed is not None and t.landed.complete and t.quote is not None and not t.lower_bound
+                    and t.landed.total <= walk_away]
+    return {"in_limit": in_limit, "asked": [name(t.supplier_id) for t in asked], "answered": len(answered),
             "silent": [name(t.supplier_id) for t in silent], "best": best,
             "held": [{"supplier": name(h["supplier"]), "rules": h["rules"]} for h in held],
             "approval": name(po.supplier_id) if po is not None and po.status == "awaiting_approval" else None,
@@ -147,7 +157,10 @@ def render(facts: dict, lang: str = "en", whole: bool = False) -> list[str]:
     silent = T["silent"][lang].format(names=", ".join(facts["silent"])) if facts["silent"] else ""
     lines.append(T["answered"][lang].format(n=facts["answered"], silent=silent))
     b = facts["best"]
-    if not b:
+    if not b and facts.get("in_limit"):  # never "no offer inside your limits" while the ledger holds one
+        items = "; ".join(f"{o['supplier']} at Rs {inr(o['landed'])}" for o in facts["in_limit"])
+        lines.append(T["in_limit_waiting"][lang].format(items=items))
+    elif not b:
         lines.append(T["no_best"][lang])
     else:
         d = b["vs_target"]
@@ -196,6 +209,7 @@ _NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
 def allowed_numbers(facts: dict) -> set[float]:
     out: set[float] = {float(len(facts["asked"])), float(facts["answered"]), float(facts["open_questions"])}
+    out |= {float(o["landed"]) for o in facts.get("in_limit", [])}
     b = facts["best"]
     if b:
         for k in ("landed", "first", "save", "pct", "target"):
@@ -207,6 +221,15 @@ def allowed_numbers(facts: dict) -> set[float]:
     return out
 
 
+def statements_ok(lines: list[str], facts: dict) -> list[str]:
+    """FA49: sentences that the ledger contradicts. "No supplier gave an offer inside your limits" is false whenever any complete
+    offer on the ledger is inside the walk-away; the facts say which."""
+    bad = []
+    if facts.get("in_limit") and any(ln.strip() in {v for v in T["no_best"].values()} for ln in lines):
+        bad.append("no_best")
+    return bad
+
+
 def numbers_ok(lines: list[str], facts: dict) -> list[float]:
     """Numbers in the text that are not facts (empty = fine). Supplier names may carry digits: they are removed first."""
     ok = allowed_numbers(facts)
@@ -216,6 +239,7 @@ def numbers_ok(lines: list[str], facts: dict) -> list[float]:
         names.append(facts["best"]["supplier"])
     if facts.get("ordered"):
         names.append(facts["ordered"]["supplier"])
+    names += [o["supplier"] for o in facts.get("in_limit", [])]
     bad = []
     for ln in lines:
         for n in sorted(names, key=len, reverse=True):

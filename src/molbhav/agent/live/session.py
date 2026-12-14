@@ -1586,6 +1586,7 @@ class LiveSession:
                     break
             elif self._maybe_raise(force=False):
                 idle_since = None
+            self._release_reserves()  # FA49: an in-limit offer held in reserve comes back when its reason ends
             busy = bool(self.inflight)
             if self.hold_questions and not self.po_open:
                 # an owner question (hold_decision, confirm_rate, switch_offer, walk_last_price ...) is still open: the
@@ -1731,6 +1732,38 @@ class LiveSession:
             return True
         return False
 
+    def _release_reserves(self) -> None:
+        """FA49: an offer inside the owner's limits was parked (cheaper_elsewhere) because another supplier looked cheaper. When that
+        supplier walks, declines, is stopped or is held, nothing cheaper is in play and the reserve must not be forgotten, even
+        while an owner question (the walked supplier's last price) is still open. It is raised like any other deal: one purchase
+        order waits for the owner, who also sees the walked supplier's last price as a switch (`_offer_switch`)."""
+        from molbhav.negotiate.engine import _accept, _cheaper_elsewhere
+
+        with self.lock:
+            if self.po_open or self.state.done or self.stop_requested():
+                return
+            sku = self.state.requirement.sku
+            try:
+                walk = self.svc.world.limits(sku).walk_away
+            except KeyError:
+                return
+            reserved = [t for t in self.state.threads.values()
+                        if t.status == "standby" and "cheaper_elsewhere" in t.last_rules and t.quote is not None
+                        and t.landed is not None and t.landed.complete and not t.lower_bound
+                        and t.landed.total <= walk and t.thread_id not in self.pending
+                        and not self.thread_blocked(t.thread_id)]
+            for t in sorted(reserved, key=lambda x: x.landed.total):
+                if _cheaper_elsewhere(self.state, t, self.svc) is not None:
+                    continue  # something cheaper is still in play: the reserve stays
+                self.audit("reserve_released", {"thread": t.thread_id, "landed": round(t.landed.total, 2)},
+                           "the reason this offer was held in reserve has ended", "allow")
+                self.state, d, outs = _accept(self.state, t, self.svc, "the cheaper supplier is out; this reserved offer is "
+                                              f"inside your walk-away ({t.landed.total:,.2f} <= {walk:,.2f})")
+                self.store.add_decision(d)
+                self.store.emit("decision", d.thread_id, t.supplier_id, "", asdict(d))
+                self.deliver(outs)
+                return
+
     def _settle(self) -> bool:
         """Nothing is running: park what is left, then raise the best deal. True = keep looping."""
         with self.lock:
@@ -1856,9 +1889,10 @@ class LiveSession:
                     if t.status in ("held", "handed_to_owner", "declined", "stopped_by_owner", "walked")]
             open_q = self.store.db.execute("select count(*) from owner_questions where answer is null or answer=''").fetchone()[0]
             facts = sm.facts_from(st, w, po, set(self.last_in), set(self.last_out), held, int(open_q),
-                                  _qty_iu(st, item), w.limits(st.requirement.sku).target)
+                                  _qty_iu(st, item), w.limits(st.requirement.sku).target,
+                                  w.limits(st.requirement.sku).walk_away)
             lines = sm.render(facts, lang, whole=bool(self.settings.get("whole_rupees", True)))
-            bad = sm.numbers_ok(lines, facts)
+            bad = sm.numbers_ok(lines, facts) or sm.statements_ok(lines, facts)
             if bad:
                 self.audit("summary_blocked", {"numbers": bad}, "a number in the summary is not a fact", "deny")
                 return None
