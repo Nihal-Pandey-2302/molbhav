@@ -136,6 +136,14 @@ def _codever(a) -> int:
     return 0
 
 
+def _f3_gate(a) -> int:
+    from molbhav.eval import f3_gate
+
+    path, rc = f3_gate.run(Path(a.out), a.skip_tests)
+    print(f"wrote {path}")
+    return rc
+
+
 def _audit_judge(a) -> int:
     from molbhav.eval import audit, run
 
@@ -496,6 +504,10 @@ def register(sub) -> None:
     cv = s.add_parser("codever", help="which commit each scenario of a run started on")
     cv.add_argument("run_ids", nargs="+")
     cv.set_defaults(func=_codever)
+    fg = s.add_parser("f3-gate", help="FE22: one pass/fail report for gate F3 and freeze 2")
+    fg.add_argument("--out", required=True)
+    fg.add_argument("--skip-tests", action="store_true")
+    fg.set_defaults(func=_f3_gate)
     aj = s.add_parser("audit-judge", help="judge landed vs world landed, per supplier")
     aj.add_argument("--out", help="output directory (default: the old g1-stress-audit)")
     aj.set_defaults(func=_audit_judge)
