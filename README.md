@@ -203,7 +203,7 @@ A full negotiation session made 68 SIE calls (59 on SIE Serverless, the rest on 
 | read | reads the supplier's photo, PDF or voice note into text, and keeps the evidence box or word time for each field | docling, PaddleOCR-VL / LightOnOCR, Whisper-large-v3-turbo | 16 | 254 |
 | match | matches a messy item name to the owner's catalogue (dense retrieval, then rerank, then size/name fit in code) | bge-m3, bge-reranker-v2-m3 | 24 | 24 |
 | intent | classifies what the supplier is doing (counter, accept, ask, refuse) | Gemma-4-31B-it, GLiClass | 13 | 79 |
-| guard | screens every inbound and outgoing message (injection, threats, private data, wrong language) | Gemma-4-31B-it, GLiClass | 15 | 143 |
+| guard | screens every outgoing message (injection, threats, private data, wrong language) | Gemma-4-31B-it, GLiClass | 15 | 143 |
 
 Money is never computed by a model: landed cost, totals and limits are plain Python. SIE reads and classifies; code decides.
 
