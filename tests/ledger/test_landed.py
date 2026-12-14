@@ -121,3 +121,14 @@ def test_freight_at_actual_can_be_excluded_as_a_flagged_lower_bound():
     assert r.lower_bound is True  # the flag, not the trail wording
     assert landed_cost(ql(freight="included"), BUYER, TMT).lower_bound is False
     assert landed_cost(ql(freight="extra_fixed", freight_amount=6000), BUYER, TMT).lower_bound is False
+
+
+def test_a_unit_conversion_reads_as_multiplication_when_it_is_a_whole_number():
+    # 59 per kg x 1,000 kg per tonne = 59,000 per tonne (not "/ 0.001")
+    r = landed_cost(ql(rate=59, rate_unit="kg", qty=2000, qty_unit="kg"), BUYER, TMT)
+    line = next(t for t in r.trail if t.startswith("rate 59"))
+    assert line == "rate 59 per kg x 1,000 kg per tonne = 59000.00 per tonne"
+    assert "/ 0.001" not in " ".join(r.trail)
+    # a factor that is not a whole number keeps the division
+    r2 = landed_cost(ql(rate=700, rate_unit="rod", qty=100, qty_unit="rod"), BUYER, TMT)
+    assert any("/ 0.01066" in t for t in r2.trail)

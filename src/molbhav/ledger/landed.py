@@ -38,6 +38,15 @@ def _factor(unit: str, item: Item) -> Decimal | None:
     return D(str(f)) if f else None
 
 
+def _conv(f: Decimal, unit: str, item_unit: str) -> str:
+    """A unit conversion as a reader would do it: multiply by how many of this unit are in one item unit
+    ("x 1,000 kg per tonne") when that is a whole number, else divide by the factor."""
+    m = Decimal(1) / f
+    if m == m.to_integral_value():
+        return f"x {int(m):,} {unit} per {item_unit}"
+    return f"/ {f}"
+
+
 def landed_cost(line: QuoteLine, buyer: Buyer, item: Item, today: str | None = None,
                 allow_actual_freight: bool = False) -> LandedCost:
     trail: list[str] = []
@@ -62,7 +71,7 @@ def landed_cost(line: QuoteLine, buyer: Buyer, item: Item, today: str | None = N
 
     rate = D(str(line.rate)) / rate_f  # type: ignore[operator]
     if line.rate_unit != item.unit:
-        trail.append(f"rate {line.rate} per {line.rate_unit} / {rate_f} = {_q(rate)} per {item.unit}")
+        trail.append(f"rate {line.rate} per {line.rate_unit} {_conv(rate_f, line.rate_unit, item.unit)} = {_q(rate)} per {item.unit}")
     else:
         trail.append(f"rate {_q(rate)} per {item.unit}")
     g = D(str(line.gst_rate if line.gst_rate is not None else item.gst_rate))
@@ -89,7 +98,7 @@ def landed_cost(line: QuoteLine, buyer: Buyer, item: Item, today: str | None = N
                 missing.append(f"unit_conversion:{basis['unit']}->{item.unit}")
                 return None
             per = _q(D(str(amount)) / f)
-            trail.append(f"{label} {amount} per {basis['unit']} / {f} = {per} per {item.unit}")
+            trail.append(f"{label} {amount} per {basis['unit']} {_conv(f, basis['unit'], item.unit)} = {per} per {item.unit}")
             return per
         if qty_iu is None or qty_iu <= 0:
             missing.append("qty")
