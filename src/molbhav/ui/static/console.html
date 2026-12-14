@@ -786,11 +786,11 @@ async function replayToggle(){if(STATIC)return;
  REPLAY={beats:r.beats,i:r.start??0,live:RUN,recorded:r.recorded};replayGo(0)}
 function replayGo(d){REPLAY.i=Math.max(0,Math.min(REPLAY.beats.length-1,REPLAY.i+d));RUN=REPLAY.beats[REPLAY.i].run_id;replayBar();show('neg')}
 function replayBar(){const b=REPLAY.beats[REPLAY.i],n=REPLAY.beats.length;
- $('#replaybar').replaceChildren(el('div',{class:'banner replay',role:'status'},el('div',{},el('b',{},'⏵ Recorded replay'),' · rehearsal of '+day(REPLAY.recorded)+' · step '+(REPLAY.i+1)+' of '+n+': '+b.label),
-  el('span',{class:'small muted keys'},'← → step · R '+(REPLAY.live?'back to live':'closes')),
+ $('#replaybar').replaceChildren(el('div',{class:'banner replay',role:'status'},el('div',{class:'rtext'},el('b',{},'⏵ Recorded replay'),' · rehearsal of '+day(REPLAY.recorded)+' · step '+(REPLAY.i+1)+' of '+n+': '+b.label),
+  el('div',{class:'racts'},el('span',{class:'small muted keys'},'← → step · R '+(REPLAY.live?'back to live':'closes')),
   el('button',{class:'btn secondary',onclick:()=>replayGo(-1),disabled:REPLAY.i===0,'aria-label':'Previous step'},'← Previous'),
   el('button',{class:'btn secondary',onclick:()=>replayGo(1),disabled:REPLAY.i===n-1,'aria-label':'Next step'},'Next →'),
-  el('button',{class:'btn primary',onclick:replayToggle},REPLAY.live?'Back to live':'Close replay')))}
+  el('button',{class:'btn primary',onclick:replayToggle},REPLAY.live?'Back to live':'Close replay'))))}
 document.addEventListener('keydown',(e)=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&(t.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(t.tagName)))return;
  if(e.key==='r'||e.key==='R'){e.preventDefault();replayToggle()}else if(REPLAY&&e.key==='ArrowRight'){e.preventDefault();replayGo(1)}else if(REPLAY&&e.key==='ArrowLeft'){e.preventDefault();replayGo(-1)}});
 function panel(label,...kids){document.querySelector('.trail')?.remove();const d=el('aside',{class:'trail insp',role:'dialog','aria-label':label},
