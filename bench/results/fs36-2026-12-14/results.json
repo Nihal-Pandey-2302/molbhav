@@ -1,0 +1,163 @@
+{
+ "arms": {
+  "final-r2": {
+   "sessions": 5,
+   "calls": 242,
+   "credits": 4026.0,
+   "usd": 0.0403
+  },
+  "final-r3": {
+   "sessions": 5,
+   "calls": 297,
+   "credits": 5094.0,
+   "usd": 0.0509
+  },
+  "gskip-r1": {
+   "sessions": 5,
+   "calls": 214,
+   "credits": 3651.0,
+   "usd": 0.0365
+  },
+  "gskip-r2": {
+   "sessions": 5,
+   "calls": 165,
+   "credits": 2638.0,
+   "usd": 0.0264
+  }
+ },
+ "by_call": {
+  "extract | google/gemma-4-31B-it:h100-96k-hires-out8k | serverless": {
+   "n": 167,
+   "p50": 3.443,
+   "p90": 3.929,
+   "p95": 4.074,
+   "max": 7.972,
+   "credits": 7454.0,
+   "lock_wait_p90": null
+  },
+  "extract | docling | serverless": {
+   "n": 28,
+   "p50": 2.682,
+   "p90": 14.421,
+   "p95": 14.768,
+   "max": 16.999,
+   "credits": 2580.0,
+   "lock_wait_p90": null
+  },
+  "extract | openai/whisper-large-v3-turbo | serverless": {
+   "n": 16,
+   "p50": 10.705,
+   "p90": 19.312,
+   "p95": 19.87,
+   "max": 19.87,
+   "credits": 2090.0,
+   "lock_wait_p90": null
+  },
+  "intent | google/gemma-4-31B-it:h100-96k-hires-out8k | serverless": {
+   "n": 168,
+   "p50": 1.021,
+   "p90": 1.268,
+   "p95": 1.8,
+   "max": 6.179,
+   "credits": 1650.0,
+   "lock_wait_p90": null
+  },
+  "guard | google/gemma-4-31B-it:h100-96k-hires-out8k | serverless": {
+   "n": 106,
+   "p50": 0.929,
+   "p90": 1.035,
+   "p95": 1.07,
+   "max": 1.361,
+   "credits": 1224.0,
+   "lock_wait_p90": null
+  },
+  "extract | fastino/gliner2-large-v1 | serverless": {
+   "n": 64,
+   "p50": 2.087,
+   "p90": 8.458,
+   "p95": 10.725,
+   "max": 14.787,
+   "credits": 193.0,
+   "lock_wait_p90": null
+  },
+  "score | BAAI/bge-reranker-v2-m3 | serverless": {
+   "n": 78,
+   "p50": 0.343,
+   "p90": 0.969,
+   "p95": 3.803,
+   "max": 4.634,
+   "credits": 82.0,
+   "lock_wait_p90": null
+  },
+  "encode | BAAI/bge-m3 | serverless": {
+   "n": 78,
+   "p50": 1.236,
+   "p90": 5.19,
+   "p95": 5.396,
+   "max": 7.293,
+   "credits": 78.0,
+   "lock_wait_p90": null
+  },
+  "lang-check | google/gemma-4-31B-it:h100-96k-hires-out8k | serverless": {
+   "n": 13,
+   "p50": 0.915,
+   "p90": 0.964,
+   "p95": 0.99,
+   "max": 0.99,
+   "credits": 58.0,
+   "lock_wait_p90": null
+  },
+  "extract | knowledgator/gliclass-multilang-ultra | local": {
+   "n": 5,
+   "p50": 7.284,
+   "p90": 7.531,
+   "p95": 7.531,
+   "max": 7.531,
+   "credits": 0.0,
+   "lock_wait_p90": 6.175
+  },
+  "extract-cascade | google/gemma-4-31B-it:h100-96k-hires-out8k | local": {
+   "n": 129,
+   "p50": 5.807,
+   "p90": 15.719,
+   "p95": 18.287,
+   "max": 21.692,
+   "credits": 0.0,
+   "lock_wait_p90": null
+  },
+  "extract-cascade | frontier | local": {
+   "n": 38,
+   "p50": 8.131,
+   "p90": 16.424,
+   "p95": 18.04,
+   "max": 19.958,
+   "credits": 0.0,
+   "lock_wait_p90": null
+  },
+  "extract | docling | local": {
+   "n": 22,
+   "p50": null,
+   "p90": null,
+   "p95": null,
+   "max": null,
+   "credits": 0.0,
+   "lock_wait_p90": null
+  },
+  "extract | PaddlePaddle/PaddleOCR-VL-1.5:transformers | local": {
+   "n": 6,
+   "p50": null,
+   "p90": null,
+   "p95": null,
+   "max": null,
+   "credits": 0.0,
+   "lock_wait_p90": null
+  }
+ },
+ "errors": {},
+ "total": {
+  "sessions": 20,
+  "credits": 15409.0,
+  "usd": 0.1541,
+  "credits_per_session": 770.5
+ }
+}
