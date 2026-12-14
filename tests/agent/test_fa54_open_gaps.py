@@ -246,3 +246,24 @@ def test_the_cap_stops_only_the_blocked_supplier_and_a_changed_quote_lifts_it(tm
     assert s._capped(th) and s._candidates() == []  # that supplier is out of the raise; a thread of another supplier is unaffected
     th.quote.rate = 51000.0
     assert not s._capped(th) and s._candidates() == [th]
+
+
+def test_a_freight_only_fragment_updates_the_threads_one_quote_instead_of_a_re_ask(tmp_path):
+    """J10 (a): "freight not included, that's 1500 extra" has no rate and no item: it belongs to the thread's one quote."""
+    s = _session(tmp_path)
+    tid = _feed(s, "m1", "55000 per tonne, GST alag, freight included", [_line("m1", 55000.0)])
+    th = s.state.threads[tid]
+    assert th.quote.freight == "included"
+    n_out = len(_events(s, "message_out"))
+    _feed(s, "m2", "भाड़ा शामिल नहीं है, वो 1500 अलग लगेगा", [])
+    assert th.quote.rate == 55000.0 and th.quote.freight == "extra_fixed"  # the quote is kept and updated
+    last = [e["body"] for e in s.store.events_since(0) if e["kind"] == "decision"][-1]
+    assert "freight_amount_basis_unclear" in last["rules"]  # what is asked is the freight basis (per tonne or in all), not the item or rate
+    assert "kaun sa item" not in " ".join(b.get("text") or "" for b in _events(s, "message_out")[n_out:]).lower()
+
+
+def test_a_freight_fragment_with_two_figures_or_a_rate_cue_is_not_attached(tmp_path):
+    s = _session(tmp_path)
+    tid = _feed(s, "m1", "55000 per tonne, GST alag, freight included", [_line("m1", 55000.0)])
+    _feed(s, "m2", "freight 1500 alag, aur loading 200 alag", [])
+    assert s.state.threads[tid].quote.freight == "included"

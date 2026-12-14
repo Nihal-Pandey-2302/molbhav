@@ -368,6 +368,7 @@ class LiveSession:
                     self.audit("line_dropped", {"msg_id": m.msg_id, "raw": [ln.raw_item for ln in lines
                                if ln not in keep]}, "a line with no item match is not a quote", "deny")
                 lines = keep
+            lines = self._attach_freight_fragment(lines, m)  # J10: a freight-only message belongs to the thread's one quote
             lines, over = self._competing_lines(lines, m, t_turn)  # FA45: two rates for one item are asked about, never picked
             if over:
                 return
@@ -732,6 +733,36 @@ class LiveSession:
         self._release_reserves()  # FA49: S01 held in reserve while this supplier looked cheaper comes back now,
         self._maybe_raise(force=False)  # so the walked price is offered against a real order (keep or switch)
         self._offer_last_price(d.thread_id, name)
+
+    def _attach_freight_fragment(self, lines, m):
+        """"भाड़ा शामिल नहीं है, वो 1500 अलग लगेगा": no rate, no item, one amount. It updates the thread's one current quote
+        (freight extra, that amount) rather than being asked about as an unreadable reply. Anything with two figures, a rate
+        cue or a quote already present is left to the normal path."""
+        import copy
+        import re
+
+        from molbhav.negotiate.grounded_intake import _DEV, _DIGITS, FREIGHT_OUT, FREIGHT_WORD
+
+        th = self.state.threads.get(m.thread_id)
+        text = m.text or m.raw_text or ""
+        if lines or th is None or th.quote is None or th.quote.rate is None or m.kind != "text":
+            return lines
+        nums = [x.group().translate(_DEV).replace(",", "") for x in _DIGITS.finditer(text)]
+        if (len(nums) != 1 or not FREIGHT_WORD.search(text) or not FREIGHT_OUT.search(text)
+                or re.search(r"rate|रेट|भाव|दर|per tonne|प्रति|/-|loading|लोडिंग|gst|जीएसटी", text, re.I)):
+            return lines
+        try:
+            amount = float(nums[0])
+        except ValueError:
+            return lines
+        if amount <= 0:
+            return lines
+        q = copy.copy(th.quote)
+        q.quote_line_id, q.freight, q.freight_amount = f"{m.msg_id}-q", "extra_fixed", amount
+        q.spans = {**(q.spans or {}), "freight_amount": {"msg_id": m.msg_id, "text": nums[0]}}
+        self.audit("freight_fragment_attached", {"msg_id": m.msg_id, "amount": amount},
+                   "a freight-only message updates the thread's one quote", "allow")
+        return [q]
 
     def _drop_instructed_rates(self, lines, m):
         """A figure that only appears as the object of an order ("accept 90000 per tonne") in a message flagged as an
