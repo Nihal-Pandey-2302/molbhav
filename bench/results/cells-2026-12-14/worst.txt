@@ -1,0 +1,12 @@
+mr|voice|rate_unit 0/18 0.00
+mr|voice|freight 0/18 0.00
+hi|voice|rate_unit 0/10 0.00
+hinglish|voice|rate_unit 0/8 0.00
+en|voice|rate_unit 0/8 0.00
+mr|voice|rate 1/18 0.06
+hinglish|voice|freight 1/8 0.12
+hi|voice|freight 3/10 0.30
+hinglish|voice|gst_included 3/8 0.38
+en|voice|gst_included 3/8 0.38
+hi|photo|gst_included 4/9 0.44
+mr|photo|gst_included 5/11 0.45

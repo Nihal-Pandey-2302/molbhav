@@ -50,9 +50,10 @@ FIELD_OF = {
 
 _UNITS = [  # (regex, unit)
     (r"\b(?:kg|kgs|kilo|kilos|kilogram)\b|किलो|किग्रा|किलोग्राम", "kg"),
-    (r"\b(?:tonnes?|tons?|ton|mt)\b|टन", "tonne"),
+    # whisper's spellings of "per tonne" after a price word ("प्रतीतन", "सतीकन", "रुपाईटन", "प्रती टेन"): the price word is required
+    (r"\b(?:tonnes?|tons?|ton|mt)\b|टन|(?:प्रती|प्रति|सती|रुपाई|रुपई|रुपए|रुपये|रुपे|लुपय|रुपय)\s*(?:तन|टेन|कन)(?![\u0900-\u097F])", "tonne"),
     (r"\bquintals?\b|क्विंटल|क्विन्टल", "quintal"),
-    (r"\b(?:bags?|bori|boris|bhari)\b|बोरी|गोणी|गोण|बैग|बॅग", "bag"),
+    (r"\b(?:bags?|bori|boris|bhari)\b|बोरी|गोणी|गोण|बैग|बॅग|(?:प्रती|प्रति)\s*गए(?![\u0900-\u097F])", "bag"),
     (r"\b(?:pcs|pc|pieces?|piece|nos?|nag)\b|नग|पीस", "piece"),
     (r"\b(?:rods?)\b|सळई|छड़|छड", "rod"),
     (r"\bbundles?\b|बंडल", "bundle"),
@@ -66,10 +67,10 @@ _GST_INCL = re.compile(
     re.IGNORECASE,
 )
 _FREE = re.compile(
-    r"free|included|inclusive|फ्री|मोफत|फ़्री|शामिल|धरून|देऊ|देतो|देणार|समाविष्ट|सामील|samavisht|samaavisht|shamil|shaamil|sahit|सहित|(?<![\u0900-\u097F])प्री(?![\u0900-\u097F])",  # प्री: whisper's फ्री
+    r"free|included|inclusive|फ्री|मोफत|फ़्री|शामिल|धरून|देऊ|देतो|देणार|समाविष्ट|सामील|samavisht|samaavisht|shamil|shaamil|sahit|सहित|(?<![\u0900-\u097F])प्री(?![\u0900-\u097F])|फिर्ट|प्रेट",  # प्री, फिर्ट, प्रेट: whisper's फ्री
     re.IGNORECASE,
 )
-_EXTRA = re.compile(r"extra|alag|separate|actual|अलग|वेगळे|वेगळा|वेगळं|ऊपर", re.IGNORECASE)
+_EXTRA = re.compile(r"extra|alag|separate|actual|अलग|वेगळे|वेगळा|वेगळं|वेगल|वेगा|ऊपर", re.IGNORECASE)
 _PICKUP = re.compile(
     r"pick ?up|ex[- ]?works|ex[- ]?godown|buyer arranges|arrange (?:your |own )?vehicle|aap uthao|आप उठा|तुम्ही उचला|खुद उठा",
     re.IGNORECASE,
@@ -368,7 +369,7 @@ def _terms(ql: QuoteLine, text: str, lo: int, hi: int, msg: InboundMessage) -> N
                 break
     if ql.freight is None:
         kw = (
-            r"freight|bhada|bhaada|bhade|transport(?:ation)?|delivery|delivered|वाहतूक|भाड़ा|भाड़े|भाडा|भाडे|भाडं|ढुलाई|डिल[ीि](?:व|व्ह|ह|च्ह|झ)र[ीि]|पोहोच"
+            r"freight|bhada|bhaada|bhade|transport(?:ation)?|delivery|delivered|वाहतूक|भाड़ा|भाड़े|भाडा|भाडे|भाडं|भड़ा|भारा|भाडव|घाडव|ढुलाई|[डद]िल[ीि](?:व|व्ह|ह|च्ह|झ)र[ीि]|पोहोच"
             r"|पहुँच|पहुंच|साइट तक|साईटवर|site (?:tak|pe)|गाडी|ex[- ]?godown|vehicle"
         )
         for m in re.finditer(kw, seg, re.IGNORECASE):

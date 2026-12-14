@@ -1,0 +1,15 @@
+advance_pct pre 41 post 41 of 44
+credit_days pre 38 post 39 of 44
+delivery_date pre 44 post 44 of 44
+freight pre 8 post 17 of 44
+freight_amount pre 44 post 44 of 44
+gst_included pre 20 post 22 of 44
+gst_rate pre 30 post 30 of 44
+loading_amount pre 44 post 44 of 44
+qty pre 36 post 36 of 44
+qty_unit pre 44 post 44 of 44
+rate pre 23 post 23 of 44
+rate_unit pre 0 post 22 of 44
+valid_until pre 44 post 44 of 44
+all pre 416 post 450 of 572
+{('freight', 0, False): 16, ('freight', 0, True): 11, ('freight', 1, False): 11, ('freight', 1, True): 6, ('rate_unit', 0, False): 17, ('rate_unit', 0, True): 10, ('rate_unit', 1, False): 5, ('rate_unit', 1, True): 12}
