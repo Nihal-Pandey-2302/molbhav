@@ -1,0 +1,146 @@
+{
+ "runs": [
+  {
+   "round": 0,
+   "arm": "cold",
+   "idle_s": 180.0,
+   "prewarm_s": null,
+   "first_message": {
+    "guard": 0.51,
+    "intent": 0.01,
+    "extract": 0.93,
+    "match": 1.6,
+    "gemma": 1.28,
+    "draft": 3.32,
+    "total": 7.65
+   },
+   "mem_before_msg": [
+    233451520.0,
+    15032385536.0
+   ],
+   "mem_after_msg": [
+    328359936.0,
+    15032385536.0
+   ]
+  },
+  {
+   "round": 0,
+   "arm": "warm",
+   "idle_s": 180.0,
+   "prewarm_s": {
+    "took": {
+     "local text set": "FAILED: LiveNotResident",
+     "agent drafter prompt": {
+      "ok": true,
+      "seconds": 14.09,
+      "tokens_in": 294,
+      "tokens_out": 53,
+      "skipped": null,
+      "wall_s": 14.09
+     },
+     "bge-m3 embed": 15.47,
+     "gliner2 extract": 15.44,
+     "gemma chat": 14.7
+    },
+    "wall_s": 15.52
+   },
+   "first_message": {
+    "guard": 24.0,
+    "intent": 4.41,
+    "extract": 0.9,
+    "match": 2.7,
+    "gemma": 1.06,
+    "draft": 2.15,
+    "total": 35.22
+   },
+   "mem_before_msg": [
+    247685120.0,
+    15032385536.0
+   ],
+   "mem_after_msg": [
+    7524388864.0,
+    15032385536.0
+   ]
+  },
+  {
+   "round": 1,
+   "arm": "cold",
+   "idle_s": 180.0,
+   "prewarm_s": null,
+   "first_message": {
+    "guard": 30.17,
+    "intent": 4.77,
+    "extract": 0.87,
+    "match": 2.64,
+    "gemma": 1.18,
+    "draft": 2.64,
+    "total": 42.27
+   },
+   "mem_before_msg": [
+    232759296.0,
+    15032385536.0
+   ],
+   "mem_after_msg": [
+    7536582656.0,
+    15032385536.0
+   ]
+  },
+  {
+   "round": 1,
+   "arm": "warm",
+   "idle_s": 180.0,
+   "prewarm_s": {
+    "took": {
+     "agent drafter prompt": {
+      "ok": true,
+      "seconds": 11.24,
+      "tokens_in": 294,
+      "tokens_out": 51,
+      "skipped": null,
+      "wall_s": 11.24
+     },
+     "local text set": "FAILED: LiveNotResident",
+     "bge-m3 embed": 13.33,
+     "gliner2 extract": 13.54,
+     "gemma chat": 13.02
+    },
+    "wall_s": 13.59
+   },
+   "first_message": {
+    "guard": 18.58,
+    "intent": 4.06,
+    "extract": 0.83,
+    "match": 2.98,
+    "gemma": 1.05,
+    "draft": 1.76,
+    "total": 29.26
+   },
+   "mem_before_msg": [
+    233381888.0,
+    15032385536.0
+   ],
+   "mem_after_msg": [
+    7525232640.0,
+    15032385536.0
+   ]
+  }
+ ],
+ "cold": {
+  "n": 2,
+  "median_s": 24.96,
+  "max_s": 42.27,
+  "all_s": [
+   7.65,
+   42.27
+  ]
+ },
+ "warm": {
+  "n": 2,
+  "median_s": 32.24,
+  "max_s": 35.22,
+  "all_s": [
+   35.22,
+   29.26
+  ]
+ }
+}

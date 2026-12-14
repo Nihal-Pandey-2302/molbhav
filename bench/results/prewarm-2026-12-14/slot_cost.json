@@ -1,0 +1,54 @@
+{
+ "rows": 212,
+ "cost": {
+  "usage_file": "bench/results/prewarm-2026-12-14/slot_usage.jsonl",
+  "calls": 212,
+  "serverless_calls": 178,
+  "credits": 178,
+  "usd": 0.0018,
+  "models": {
+   "BAAI/bge-m3": {
+    "calls": 87,
+    "serverless_calls": 87,
+    "credits": 87,
+    "usd": 0.00087,
+    "p50_s": 0.36
+   },
+   "BAAI/bge-reranker-v2-m3": {
+    "calls": 85,
+    "serverless_calls": 85,
+    "credits": 85,
+    "usd": 0.00085,
+    "p50_s": 0.38
+   },
+   "fastino/gliner2-large-v1": {
+    "calls": 8,
+    "serverless_calls": 6,
+    "credits": 6,
+    "usd": 6e-05,
+    "p50_s": 1.33
+   },
+   "google/gemma-4-31B-it": {
+    "calls": 21,
+    "serverless_calls": 0,
+    "credits": 0,
+    "usd": 0.0,
+    "p50_s": 0.0
+   },
+   "knowledgator/gliclass-multilang-ultra": {
+    "calls": 9,
+    "serverless_calls": 0,
+    "credits": 0,
+    "usd": 0.0,
+    "p50_s": 18.58
+   },
+   "openai/whisper-large-v3-turbo": {
+    "calls": 2,
+    "serverless_calls": 0,
+    "credits": 0,
+    "usd": 0.0,
+    "p50_s": 0.0
+   }
+  }
+ }
+}

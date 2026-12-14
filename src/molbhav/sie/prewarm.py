@@ -102,6 +102,7 @@ def run(media: bool = False) -> dict:
     took: dict = {}
 
     def local() -> None:
+        c._warming.on = True  # thread-local: it must be set in the thread that loads (live mode refuses loads otherwise: LiveNotResident)
         t = time.time()
         try:
             keep_warm(Sie(timeout_s=120), TEXT_TURN_MODELS)
