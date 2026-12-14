@@ -1,0 +1,5 @@
+20261214-042503: first n=5 median=9.9s max=13.2s | later n=10 median=7.8s max=12.6s
+20261214-051656: first n=5 median=17.6s max=36.8s | later n=11 median=9.1s max=25.8s
+20261214-122653: first n=5 median=8.7s max=10.2s | later n=12 median=8.0s max=14.8s
+20261214-191643: first n=5 median=46.5s max=54.5s | later n=15 median=11.9s max=22.4s
+/home/nihal/.cache/molbhav/rehearse/20261214-191643/live-20261214-140229-6f69/run.db: first only
