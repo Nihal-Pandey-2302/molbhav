@@ -1574,5 +1574,31 @@ def test_fh50_review_fixes_are_wired():
     assert "e.open?(runs?upBox(e):upEnded(e)):upDone(e)" in con  # no 'carries on' once it has stopped
     assert "document.body.style.paddingBottom=pb&&pb.offsetHeight?(pb.offsetHeight+24)+'px':''" in con
     sup = (ROOT / "src/molbhav/ui/static/supplier.html").read_text()
-    assert 'id="tband"' in sup and "max-height:calc(2 * 1.35em + 10px)" in sup and "function band()" in sup
+    assert 'id="tband"' in sup and ".tband:not(.open)>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" in sup and "function band()" in sup
     assert "$('#role').classList.add('mini')" in sup and "new ResizeObserver(" in sup
+
+
+def test_fa58_an_owner_figure_on_no_record_asks_send_anyway_or_edit(monkeypatch, tmp_path):
+    """agent FA58: the owner's own words carry a figure that is in no quote; the agent sends nothing and asks. The
+    console shows the question with Send anyway (the same words, the figure confirmed) and Edit."""
+    from molbhav.ui import console, data
+
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path))
+    run = "live-20261214-150000-abcd"
+    (tmp_path / run).mkdir()
+    c = data.connect(tmp_path / run / "run.db")
+    data.ensure_live(c)
+    q = {"figures": [99999.0], "text": "Rs 99,999 final", "supplier_id": "S02"}
+    c.execute("insert into owner_actions(ts, kind, supplier_id, body, consumed, result) values('t','message','S02',?,1,?)",
+              (json.dumps({"text": "Rs 99,999 final"}),
+               json.dumps({"ok": False, "text": "₹99,999 isn't in any quote we have. Send anyway?", "confirm_needed": q})))
+    c.execute("insert into owner_actions(ts, kind, supplier_id, body, consumed, result) values('t','message','S02',?,1,?)",
+              (json.dumps({"text": "hello"}), json.dumps({"ok": True, "text": "sent"})))
+    c.commit()
+    a = console.owner_actions(run)
+    assert a[0]["confirm_needed"] == q and a[0]["result_ok"] is False and a[1]["confirm_needed"] is None
+    page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    assert "if(a.kind==='message'&&a.confirm_needed)return confirmBubble(a);" in page
+    assert "act('message',{text:txt,confirm_figures:figs},a.supplier_id)" in page and ">'Send anyway')" not in page
+    assert "'Send anyway')" in page and "'Edit')" in page
+    assert "is your own figure: it is in no quote, and you chose to send it." in page  # the sent one says so

@@ -1387,6 +1387,8 @@ def owner_actions(run_id: str) -> list[dict]:
             except ValueError:  # plain text from an older worker
                 res = {"ok": not res.lower().startswith("blocked"), "text": res}
             r["result_ok"], r["result_text"] = (res.get("ok"), res.get("text")) if isinstance(res, dict) else (None, None)
+            # agent FA58: a figure the owner typed is on no record; the agent asks before sending (not a rejection)
+            r["confirm_needed"] = res.get("confirm_needed") if isinstance(res, dict) else None
         return rows
     finally:
         c.close()
