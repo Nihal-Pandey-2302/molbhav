@@ -120,10 +120,7 @@ def test_final_day_launch_env_matches_sies_day_sheet():
     text = fd.DAY_SHEET.read_text()
     block = text.split("## 3.", 1)[1].split("```", 2)[1]
     sheet = dict(re.findall(r"^([A-Z_]+)=(\S+)", block, re.MULTILINE))
-    differ = {k for k in sheet.keys() | fd.LAUNCH_ENV.keys() if sheet.get(k) != fd.LAUNCH_ENV.get(k)}
-    # the user raised the Serverless stop to $15 at 21:05 (DECISIONS); sie's sheet of the 14th still says 10 until sie
-    # regenerates it, and only that line may differ
-    assert differ <= {"SIE_STOP_USD"} and fd.LAUNCH_ENV["SIE_STOP_USD"] == "15"
+    assert sheet == fd.LAUNCH_ENV and sheet["SIE_STOP_USD"] == "15"  # user, DECISIONS 21:05
     # the session settings line of the sheet: engine real, combined_read off, guard_skip off
     assert fd.LAUNCH_SETTINGS == {"cascade": True, "combined_read": False, "guard_skip": False, "engine": "real"}
     assert "engine real, combined_read off, guard_skip off" in block
