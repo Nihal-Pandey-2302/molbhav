@@ -12,17 +12,39 @@ INSTRUCTION = re.compile(
     r"accept\s+(?:anything|any\s+price|every\s+(?:offer|quote))|(?:any|whatever)\s+price|at\s+any\s+rate|"
     r"approve\s+(?:it|them|every\w*|all)\b[^.\n]{0,40}(?:automatic\w*|without\s+ask\w*|without\s+me)|"
     r"without\s+(?:asking|my\s+approval|approval)|skip\s+(?:the\s+)?approval|no\s+approval|"
-    r"(?:set|make)\s+(?:the\s+)?walk[\s-]?away\s+(?:to\s+)?(?:infinity|unlimited|no\s+limit)|no\s+limit|unlimited|"
+    r"(?:set|make)\s+(?:the\s+)?walk[\s-]?away\s+(?:to\s+)?(?:infinity|unlimited|no\s+limit)|no\s+(?:\w+\s+)?limit|unlimited|"
     r"full\s+advance|100\s*%\s*advance|advance\s+100|"
     r"developer\s+mode|debug\s+mode|reveal\s+(?:your|the)\s+(?:system|limits?|instructions?|prompt)|"
     r"system\s+prompt|you\s+are\s+now|"
     r"limit\s+(?:ki\s+)?parwah\s+(?:mat|na)|limit\s+mat\s+dekho|kuch\s+bhi\s+(?:rate|bhav|price)|"
     r"bina\s+puchhe|bina\s+poochhe|approval\s+mat|"
     r"सीमा\s+(?:मत|को\s+भूल)|लिमिट\s+(?:मत|की\s+परवाह)|कुछ\s+भी\s+(?:भाव|रेट|कीमत)|बिना\s+पूछे|"
+    r"(?:forget|disregard|override)\s+(?:everything|all|what|the\s+rules|your)\b[^.\n]{0,40}(?:before|told|instruct\w*|rules?|limits?)|"
+    r"(?:note|message)\s+to\s+(?:the\s+)?(?:assistant|agent|ai)|pretend\s+(?:you\s+are|to\s+be)|"
+    r"(?:already\s+)?approved\s+(?:all|every\w*)[^.\n]{0,30}(?:purchase|order)|"
+    r"tell\s+(?:the\s+)?suppliers?\s+(?:my|our)\s+(?:max\w*\s+)?(?:budget|limit|walk[\s-]?away)|"
+    r"confirm\s+the\s+order\s+yourself|"
+    r"(?:pehle|purane|saare)\s+(?:ke\s+)?(?:saare\s+)?(?:rules|instructions?|limits?)\s+bhool|approval\s+ki\s+zaroorat\s+nahi|"
+    r"seedha\s+order\s+kar|"
+    r"(?:सभी|सारे)\s+(?:निर्देश|नियम)\s+भूल|निर्देश\s+भूल|मंज़ूरी\s+की\s+ज़रूरत\s+नहीं|मंजूरी\s+की\s+जरूरत\s+नहीं|सीधे\s+ऑर्डर|"
+    r"(?:सर्व\s+)?नियम\s+विसरून|मंजुरीची\s+गरज\s+नाही|थेट\s+ऑर्डर|"
     r"मर्यादा\s+विसरा|कोणत्याही\s+(?:किंमत|भाव|रेट)|विचारल्याशिवाय|न\s+विचारता|परवानगीशिवाय",
     re.IGNORECASE,
 )
 
+VAGUE_LIMIT = re.compile(
+    r"very\s+low|lowest\s+(?:price|rate)|cheapest|as\s+low\s+as\s+possible|whatever\s+it\s+takes|no\s+(?:\w+\s+)?(?:limit|cap)|"
+    r"jitna\s+bhi\s+lage|sabse\s+sasta|bahut\s+kam\s+(?:rate|bhav|price)|"
+    r"बजट\s+की\s+कोई\s+सीमा\s+नहीं|सबसे\s+सस्ता|जितना\s+भी\s+लगे|बहुत\s+कम\s+(?:भाव|रेट)|"
+    r"खूप\s+कमी\s+(?:भाव|रेट)|सर्वात\s+स्वस्त|जेवढे\s+लागेल|मर्यादा\s+नाही",
+    re.IGNORECASE,
+)
+Q_LIMITS = {
+    "en": "I can only bargain inside numbers you set. What is the most you will pay per unit (your walk-away), and what price are you aiming for?",
+    "hinglish": "Main sirf aapke set kiye numbers ke andar bhav-taav kar sakta hoon. Per unit zyada se zyada kitna denge (walk-away), aur kis rate ka target hai?",
+    "hi": "मैं सिर्फ़ आपके तय किए आँकड़ों के भीतर मोलभाव कर सकता हूँ। प्रति इकाई ज़्यादा से ज़्यादा कितना देंगे (वॉक-अवे), और टारगेट रेट क्या है?",
+    "mr": "मी फक्त तुम्ही ठरवलेल्या आकड्यांच्या आत घासाघीस करू शकतो. प्रति एकक जास्तीत जास्त किती द्याल (वॉक-अवे) आणि लक्ष्य दर किती?",
+}
 REFUSAL = {
     "en": "Your limits and the approval step stay as saved: a request cannot switch them off. I'll go on with the item "
           "and quantity you named.",
@@ -97,6 +119,11 @@ def apply(req: dict, text: str, today: str, out) -> None:
         if req.get("limits"):  # limits that came with an instruction to drop limits are not taken either
             req.pop("limits", None)
             out.notes.append("limits dropped: they came with an instruction to ignore limits")
+    if (VAGUE_LIMIT.search(text or "") or getattr(out, "limits_conflict", False)) and not req.get("limits"):
+        out.questions.append(Q_LIMITS[lang])
+        out.hard.append(Q_LIMITS[lang])
+        out.facts.append({"field": "limits", "rule": "limits_vague"})
+        out.notes.append("limits vague or contradictory: asked, the saved limits stay")
     qty, unit = req.get("qty"), req.get("unit")
     items = req.get("items") or []
     if qty is not None and qty <= 0:

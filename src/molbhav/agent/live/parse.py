@@ -45,6 +45,7 @@ class Parsed:
     facts: list[dict] = field(default_factory=list)  # structured facts for each question
     refusals: list[str] = field(default_factory=list)  # lines for the owner: something typed cannot be done (FA27)
     hard: list[str] = field(default_factory=list)  # questions asked even when the request is otherwise complete
+    limits_conflict: bool = False  # target and walk-away contradict each other
 
 
 def _numbers(text: str) -> list[float]:
@@ -274,6 +275,7 @@ def parse_request(text: str, today: str, backend, matcher, catalogue: dict,
             req["limits"] = lim
         else:
             out.notes.append("walk-away below target: ignored")
+            out.limits_conflict = True
     elif lim["walk_away"]:
         req["limits"] = {"walk_away": lim["walk_away"]}  # their ceiling; the saved target is kept (capped by it)
     elif lim["target"]:
@@ -318,11 +320,40 @@ def _resolve_site(words: str, path=None) -> str | None:
     return resolve_site(words, path)
 
 
+_DEV = {"क": "k", "ख": "k", "ग": "g", "घ": "g", "च": "c", "छ": "c", "ज": "j", "झ": "j", "ट": "t", "ठ": "t", "ड": "d",
+        "ढ": "d", "त": "t", "थ": "t", "द": "d", "ध": "d", "न": "n", "ण": "n", "प": "p", "फ": "p", "ब": "b", "भ": "b",
+        "म": "m", "य": "y", "र": "r", "ल": "l", "ळ": "l", "व": "v", "श": "s", "ष": "s", "स": "s", "ह": "h"}
+_SITE_STOP = ("site", "project", "godown", "साइट", "साईट", "साईटला", "गोदाम", "प्रोजेक्ट")
+
+
+def _skeleton(tok: str) -> str:
+    """Consonant skeleton, so a name written in Devanagari and in Latin compare (हडपसर / Hadapsar -> hdpsr)."""
+    if re.search(r"[\u0900-\u097f]", tok):
+        return "".join(_DEV.get(ch, "") for ch in tok)
+    t = tok.lower().replace("ph", "p").replace("sh", "s").replace("th", "t").replace("dh", "d").replace("bh", "b")
+    t = t.replace("kh", "k").replace("gh", "g").replace("ch", "c").replace("jh", "j")
+    t = re.sub(r"[aeiouw]", "", t).replace("x", "ks").replace("z", "j").replace("q", "k")
+    return re.sub(r"(.)\1+", r"\1", t)
+
+
 def _known_site(words: str, buyer) -> bool:
-    """Do the words name the buyer's saved site (an address part or the city)?"""
+    """Do the words name the buyer's saved site (an address part or the city)? Devanagari spellings count."""
     addr = (getattr(buyer, "site_address", "") or "").lower()
-    toks = [t for t in re.split(r"\W+", words.lower()) if len(t) > 3 and t not in ("site", "project", "godown")]
-    return bool(toks) and all(t in addr for t in toks)
+    toks = [t for t in re.split(r"[^\w\u0900-\u097f]+", words.lower())
+            if len(t) > 3 and t not in _SITE_STOP and not any(t.startswith(s) and len(t) <= len(s) + 3 for s in _SITE_STOP)]
+    if not toks:
+        return False
+    skel = {_skeleton(t) for t in re.split(r"[^\w\u0900-\u097f]+", addr) if len(t) > 3}
+    for t in toks:
+        if t in addr:
+            continue
+        if re.search(r"[\u0900-\u097f]", t):
+            # strip a trailing postposition/matra suffix (हडपसरला, हडपसरमध्ये)
+            cands = {_skeleton(t)} | {_skeleton(t[:-n]) for n in (1, 2, 3, 4) if len(t) - n > 2}
+            if cands & skel and any(len(c) > 2 for c in cands & skel):
+                continue
+        return False
+    return True
 
 
 def units_known() -> list[str]:

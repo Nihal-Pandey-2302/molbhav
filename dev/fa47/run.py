@@ -32,7 +32,7 @@ class Matcher:
         r = (raw or "").lower()
         if "12" in r and "tmt" in r:
             return MatchResult(raw, "TMT-12-FE500D", 0.9, 0.5)
-        if "ultratech" in r or "cement" in r:
+        if "ultratech" in r or "cement" in r or "अल्ट्राटेक" in r:
             return MatchResult(raw, "CEM-ULTRATECH-PPC", 0.9, 0.5)
         return MatchResult(raw, None, 0.2, 0.0)
 

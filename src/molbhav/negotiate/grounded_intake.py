@@ -18,7 +18,7 @@ UNIT_WORDS = {
     "piece": ["piece", "pieces", "pcs", "pc", "nos", "नग", "पीस"],
     "rod": ["rod", "rods", "सळई", "छड़"],
     "bundle": ["bundle", "बंडल", "गठ्ठा", "बण्डल"],
-    "bag": ["bag", "bags", "बैग", "बॅग", "गोणी", "गोण"],
+    "bag": ["bag", "bags", "बैग", "बॅग", "गोणी", "गोण", "पोती", "पोते", "बोरी", "बोरा"],
     "brass": ["brass", "ब्रास"],
     "cft": ["cft", "cubic feet", "सीएफटी"],
     "litre": ["litre", "liter", "ltr", "लीटर"],
