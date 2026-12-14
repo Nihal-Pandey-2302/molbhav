@@ -479,7 +479,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-h", type=int, default=MAX_H, help="cut a full-page shot at this many viewport heights")
     ap.add_argument("--only", default="", help="comma-separated state names")
     ap.add_argument("--a11y", default="", help="also write a contrast and accessible-name audit per state to this JSON file")
+    ap.add_argument("--sizes", default="", help="comma-separated WxH viewports, e.g. 1440x900,390x844 (default: 1920x1080,1280x720,390x844)")
     a = ap.parse_args(argv)
+    sizes = [tuple(int(n) for n in v.split("x")) for v in a.sizes.split(",")] if a.sizes else SIZES
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="molbhav-fh14-"))
@@ -515,7 +517,7 @@ def main(argv: list[str] | None = None) -> int:
         audit: dict = {}
         for name, path, js in states:
             shots = []
-            for w, h in SIZES:
+            for w, h in sizes:
                 c.call("Emulation.setDeviceMetricsOverride", width=w, height=h, deviceScaleFactor=1, mobile=w < 500)
                 c.call("Page.navigate", url=base + path)
                 time.sleep(3)
