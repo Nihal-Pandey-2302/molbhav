@@ -89,6 +89,56 @@ def is_replay(run_id: str) -> bool:
     return bool(run_id) and run_dir(run_id).parent == replay_root()
 
 
+# FH50 (coord): the live root's index of record. Every session this console starts is written here with the folder it
+# was started in; only those are ever resumed after a restart, and a root that has an index serves any other session
+# folder (a copy dropped in, a whole root copied elsewhere) read-only. A folder with no index at all resumes nothing.
+INDEX = "runs-index.jsonl"
+
+
+def _index_add(run_id: str) -> None:
+    root = live_root()
+    root.mkdir(parents=True, exist_ok=True)
+    with (root / INDEX).open("a") as f:
+        f.write(json.dumps({"run_id": run_id, "dir": str((root / run_id).resolve()),
+                            "started": datetime.now(UTC).isoformat()}) + "\n")
+
+
+def index_of_record(root: Path | None = None) -> dict[str, str] | None:
+    """{run_id: folder it was started in} from the root's index; None when the root has no index."""
+    f = (root or live_root()) / INDEX
+    if not f.exists():
+        return None
+    out: dict[str, str] = {}
+    for line in f.read_text().splitlines():
+        try:
+            r = json.loads(line)
+            out[str(r["run_id"])] = str(r["dir"])
+        except (ValueError, KeyError, TypeError):
+            continue
+    return out
+
+
+def of_record(run_id: str, root: Path | None = None) -> bool:
+    """This session was started by a console in this very folder: listed in the root's index, same path."""
+    idx = index_of_record(root)
+    d = (root or live_root()) / run_id
+    return bool(idx) and run_id in idx and idx[run_id] == str(d.resolve())
+
+
+def read_only(run_id: str) -> str | None:
+    """The plain reason a session cannot be changed from this console, or None. A recorded replay never is; in a live
+    root that keeps an index, a session folder that is not in it (or was moved since) is a copy and never is."""
+    if not run_id:
+        return None
+    if is_replay(run_id):
+        return "This is the recorded replay: nothing in it can be changed."
+    d = live_root() / run_id
+    if (d / "run.db").exists() and index_of_record() is not None and not of_record(run_id):
+        return ("This is a copy of a negotiation, not one started here: it is shown as it was and nothing in it "
+                "can be changed or restarted.")
+    return None
+
+
 def live_db(run_id: str) -> Path | None:
     p = run_dir(run_id) / "run.db"
     return p if p.exists() else None
@@ -896,8 +946,11 @@ def live_start(request: dict) -> dict:
     request = {k: v for k, v in request.items() if k != "limits"} | ({"limits": lim} if lim else {})
     mod = _agent_live()
     if mod is not None:
-        return {"run_id": mod.start(request, live_root()), "worker": "agent"}
+        rid = mod.start(request, live_root())
+        _index_add(rid)
+        return {"run_id": rid, "worker": "agent"}
     run_id = f"live-{time.strftime('%Y%m%d-%H%M%S', time.gmtime())}-{uuid.uuid4().hex[:4]}"  # UTC, as the agent's
+    _index_add(run_id)
     folder = live_root() / run_id
     (folder / "uploads").mkdir(parents=True, exist_ok=True)
     (folder / "request.json").write_text(json.dumps(request | {"run_id": run_id}, indent=2, ensure_ascii=False))

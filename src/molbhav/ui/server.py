@@ -220,8 +220,9 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                             "error": "the file is larger than 12 MB"}, 413)
                 return
             payload = self.rfile.read(n)
-            if console.is_replay(q.get("run", [""])[0]):
-                self._json({"ok": False, "error": "This is the recorded replay: nothing in it can be changed."}, 409)
+            ro = console.read_only(q.get("run", [""])[0])
+            if ro:
+                self._json({"ok": False, "error": ro, "code": "read_only"}, 409)
                 return
             try:
                 self._json(console.save_upload(q["run"][0], q["supplier"][0], q["kind"][0], q.get("name", [""])[0],
@@ -251,8 +252,9 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 self.send_error(400)
                 return
             now = datetime.now(UTC).isoformat()
-            if console.is_replay(str(body.get("run") or "")):  # FH25: a recorded beat is never written to
-                self._json({"ok": False, "error": "This is the recorded replay: nothing in it can be changed."}, 409)
+            ro = console.read_only(str(body.get("run") or ""))  # FH25 replay, FH50 a copied session: never written to
+            if ro:
+                self._json({"ok": False, "error": ro, "code": "read_only"}, 409)
                 return
             if self.path.startswith(("/api/console/", "/api/supplier/", "/api/judge/")):
                 try:
@@ -305,8 +307,33 @@ def resume_sessions() -> list[str]:
     import sqlite3
     import time as _time
     root = console.live_root()
+    # FH50 (coord): only sessions this root's index says were started in this very folder are ever resumed. No index:
+    # not the day's root of record (a scratch copy, a review folder), so nothing is. One going session that is not of
+    # record (a copy dropped into the day's root) and agent's resume_all cannot be told to skip it: resume nothing.
+    idx = console.index_of_record(root)
+    if idx is None:
+        if _going(root):
+            print(f"note: not resuming: {root} has no {console.INDEX}, so it is not a live root this console started "
+                  f"sessions in (a copy?); its sessions are shown read-only where an index exists", flush=True)
+        RESUMED.clear()
+        return RESUMED
+    strays = [n for n in _going(root) if not console.of_record(n, root)]
+    params = inspect.signature(resume_all).parameters
+    if "only" in params:
+        try:
+            RESUMED[:] = resume_all(root, max_age_s=RESUME_MAX_AGE_S,
+                                    only=[n for n in idx if console.of_record(n, root)])
+        except Exception as e:  # noqa: BLE001
+            print(f"note: could not resume live sessions: {type(e).__name__}", flush=True)
+            RESUMED.clear()
+        return _said(RESUMED)
+    if strays:
+        print(f"note: not resuming: {len(strays)} session(s) here were not started in this folder "
+              f"({', '.join(strays[:3])}); they are shown read-only", flush=True)
+        RESUMED.clear()
+        return RESUMED
     try:
-        if "max_age_s" in inspect.signature(resume_all).parameters:
+        if "max_age_s" in params:
             RESUMED[:] = resume_all(root, max_age_s=RESUME_MAX_AGE_S)
             return _said(RESUMED)
         # until agent's resume_all takes an age limit: resume nothing if an old session is still marked as going,
@@ -337,6 +364,24 @@ def resume_sessions() -> list[str]:
         print(f"note: could not resume live sessions: {type(e).__name__}", flush=True)
         RESUMED.clear()
     return _said(RESUMED)
+
+
+def _going(root: Path) -> list[str]:
+    """Session folders under root whose run.db still says the negotiation is going (what a resume would restart)."""
+    import sqlite3
+    out = []
+    for d in sorted(root.glob("live-*")) if root.is_dir() else []:
+        if not (d / "run.db").exists():
+            continue
+        try:
+            c = sqlite3.connect(f"file:{d / 'run.db'}?mode=ro", uri=True, timeout=2)
+            row = c.execute("select status from sessions limit 1").fetchone()
+            c.close()
+        except sqlite3.Error:
+            continue
+        if row and row[0] in ("starting", "running", "waiting_owner", "warming models"):
+            out.append(d.name)
+    return out
 
 
 def _said(runs: list[str]) -> list[str]:
