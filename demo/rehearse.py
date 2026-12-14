@@ -80,6 +80,8 @@ def main() -> int:
     ap.add_argument("--video-out", default=str(ROOT / "demo" / "out" / f"draft-video-{date.today().isoformat()}"))
     ap.add_argument("--fps", type=float, default=4.0)
     ap.add_argument("--compose-only", action="store_true", help="re-make the video from --video-out's frames and meta.json")
+    ap.add_argument("--basket", action="store_true", help="after the storyboard (not filmed): a two-item basket, approve the "
+                    "merged card, then check each item's sent accept against its order and the merged card (coord, FA54)")
     a = ap.parse_args()
     if a.compose_only:
         print(compose(Path(a.video_out)))
@@ -325,6 +327,12 @@ def main() -> int:
         shot(con, "v2-9-never")
         if a.record:
             time.sleep(4)
+        if a.basket:
+            for r in recs:  # the basket is checked, not filmed
+                r.stop.set()
+            res = basket_stage(a.port, live, note)
+            if not res["ok"]:
+                note("ERROR", {"basket money": res})
     except Exception:  # noqa: BLE001 (any failure: log it, keep what was captured)
         import traceback
         note("ERROR", traceback.format_exc()[-1500:])
@@ -378,6 +386,82 @@ def golden_check(port: int, today: date | None = None) -> dict:
             "problems": golden(f, p.get("candidates") or [], today or date.today())
             + ([f"the console fell back to {p['parser']}: {p.get('fallback_reason')}"]
                if str(p.get("parser", "")).startswith("rules") else [])}
+
+
+def _api(port: int, path: str, body: dict | None = None, timeout: float = 60):
+    req = urllib.request.Request(f"http://127.0.0.1:{port}{path}", data=None if body is None else json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json"}, method="GET" if body is None else "POST")
+    return json.load(urllib.request.urlopen(req, timeout=timeout))
+
+
+BASKET = {"items": [{"sku": "TMT-12-FE500D", "qty": 2, "unit": "tonne"}, {"sku": "CEM-ULTRATECH-OPC53", "qty": 100, "unit": "bag"}],
+          "site": "Hadapsar site", "suppliers": {"S02": "sim", "S03": "sim", "S04": "sim", "S10": "sim"},
+          "settings": {"basket": True, "approve": "ask", "run_s": 600, "answer_wait_s": 30}}
+
+
+def basket_stage(port: int, live: Path, note, timeout: float = 600) -> dict:
+    """A two-item basket on the rehearsal's server: answer any owner question with its first choice, approve the merged
+    card as shown, wait for the end, then basket_money() over the item sessions."""
+    req = BASKET | {"need_by": (date.today() + timedelta(days=4)).isoformat()}
+    run = _api(port, "/api/console/start", req)["run_id"]
+    note("basket started", run)
+    end, merged, answered = time.time() + timeout, None, set()
+    while time.time() < end and merged is None:
+        for q in (_api(port, f"/api/console/questions?run={run}").get("questions") or []):
+            if q.get("answer") is not None or q["id"] in answered:
+                continue
+            f = (q.get("options") or {}).get("facts") if isinstance(q.get("options"), dict) else None
+            ch = [(c if isinstance(c, str) else c.get("id")) for c in ((f or {}).get("choices") or [])]
+            ans = ch[0] if ch else ("yes" if q.get("kind") == "confirm_rate" else (q.get("options") or ["OK"])[0])
+            _api(port, "/api/console/answer", {"run": run, "id": q["id"], "answer": ans}); answered.add(q["id"])
+            note("basket owner question", {"kind": q.get("kind"), "answer": ans})
+        v = _api(port, f"/api/view?run={run}")
+        merged = next((i for i in v.get("inbox") or [] if i.get("kind") == "po" and i.get("status") == "awaiting_approval"
+                       and not i.get("decision") and not i.get("superseded") and not i.get("blocked")), None)
+        if merged is None and _api(port, f"/api/console/session?run={run}").get("status") in ("done", "error", "stopped"):
+            break
+        time.sleep(5)
+    if merged is None:
+        return {"ok": False, "run": run, "why": "no merged card to approve"}
+    shown = {ln.get("sku"): ln.get("rate") for ln in merged.get("shown") or []}
+    note("basket merged card", {"ref": merged["ref"], "total": merged["po"].get("total"), "rates": shown})
+    note("basket approve", _api(port, "/api/decide", {"run": run, "ref": merged["ref"], "kind": "po", "decision": "approve"}))
+    while time.time() < end and _api(port, f"/api/console/session?run={run}").get("status") not in ("done", "error", "stopped"):
+        time.sleep(5)
+    rows = basket_money(live / run, shown)
+    out = {"ok": bool(rows) and all(r["ok"] for r in rows), "run": run, "rows": rows}
+    note("basket money", out)
+    return out
+
+
+def basket_money(run_dir: Path, shown: dict) -> list[dict]:
+    """Per item session: every sent accept carries its order's stamp (po_id, rate), the stamped rate is that order's
+    rate, and it is the rate the owner approved on the merged card. One row per sent accept (none sent: a failed row)."""
+    import sqlite3
+
+    from molbhav.ui import data
+
+    rows = []
+    for d in sorted((run_dir / "items").glob("*")):
+        c = sqlite3.connect(d / "run.db")
+        try:
+            sent = [json.loads(b or "{}") for (b,) in c.execute("select body from events where kind='message_out' order by id")]
+            acc = [m for m in sent if m.get("purpose") == "accept" and m.get("sent", True) and m.get("status") != "blocked"]
+            if not acc:
+                rows.append({"item": d.name, "ok": False, "why": "no accept was sent"})
+            for m in acc:
+                po = data._po_for(c, m["po_id"]) if m.get("po_id") else {}
+                lines = data.po_lines_shown(po) if po else []
+                po_rate = lines[0]["rate"] if lines else None
+                sku = lines[0]["sku"] if lines else None
+                ok = (m.get("rate") is not None and po_rate is not None and abs(float(m["rate"]) - float(po_rate)) < 0.005
+                      and sku in shown and shown[sku] is not None and abs(float(shown[sku]) - float(m["rate"])) < 0.005)
+                rows.append({"item": d.name, "po_id": m.get("po_id"), "sent_rate": m.get("rate"), "po_rate": po_rate,
+                             "approved_rate": shown.get(sku), "sku": sku, "ok": bool(ok),
+                             **({} if m.get("po_id") else {"why": "accept not stamped with its order"})})
+        finally:
+            c.close()
+    return rows
 
 
 def stop_workers(live: Path) -> list[str]:

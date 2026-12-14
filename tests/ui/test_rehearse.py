@@ -1,5 +1,6 @@
 """rehearse.py checks the storyboard request against agent's golden fields before filming (14 Dec: a parser
 regression dropped the quantity and the rehearsal sat 13 minutes before anyone saw it)."""
+import json
 import importlib.util
 from datetime import date
 from pathlib import Path
@@ -23,3 +24,31 @@ def test_a_dropped_quantity_or_wrong_friday_fails_at_once():
     bad = R.golden(f, CANDS, MON)
     assert any(b.startswith("qty None") for b in bad) and any("2026-12-18" in b for b in bad)
     assert R.golden(f | {"qty": 2.0, "unit": "tonne", "need_by": "2026-12-18"}, CANDS[:1], MON)  # one grade only
+
+
+def test_basket_money_needs_a_stamped_accept_at_the_orders_and_the_approved_rate(tmp_path):
+    """coord/sie (FA54): approving the merged card must release each item's accept at the rate the owner saw."""
+    import sqlite3
+
+    def child(name, accepts, po_rate=58600):
+        d = tmp_path / "run" / "items" / name
+        d.mkdir(parents=True)
+        c = sqlite3.connect(d / "run.db")
+        c.execute("create table events(id integer primary key, ts text, kind text, thread_id text, supplier_id text, "
+                  "ref text, body text)")
+        po = {"po_id": f"{name}-po2", "supplier_id": "S02",
+              "lines": [{"sku": "TMT-12", "supplier_rate": po_rate, "rate_unit": "tonne", "landed_per_unit": 1.0}]}
+        c.execute("insert into events(kind, ref, body) values('approval_needed', ?, ?)", (po["po_id"], json.dumps({"po": po})))
+        for m in accepts:
+            c.execute("insert into events(kind, body) values('message_out', ?)", (json.dumps(m),))
+        c.commit(); c.close()
+
+    child("i1", [{"purpose": "accept", "sent": True, "po_id": "i1-po2", "rate": 58600}])
+    rows = R.basket_money(tmp_path / "run", {"TMT-12": 58600})
+    assert [r["ok"] for r in rows] == [True]
+    assert not R.basket_money(tmp_path / "run", {"TMT-12": 58950})[0]["ok"]  # the card said another rate
+    child("i2", [{"purpose": "accept", "sent": True, "rate": 58600}])  # an accept with no order stamp
+    rows = {r["item"]: r for r in R.basket_money(tmp_path / "run", {"TMT-12": 58600})}
+    assert rows["i1"]["ok"] and not rows["i2"]["ok"] and rows["i2"]["why"] == "accept not stamped with its order"
+    child("i3", [{"purpose": "counter", "sent": True}])
+    assert R.basket_money(tmp_path / "run", {"TMT-12": 58600})[-1]["why"] == "no accept was sent"
