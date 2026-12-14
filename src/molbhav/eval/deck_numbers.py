@@ -28,6 +28,7 @@ FROM_FILES = (
     "match_acc",
     "judge_typed",
     "ask_acc",
+    "ask_declined",
     "load_sessions",
     "load_turn_p50",
     "load_turn_p95",

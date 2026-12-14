@@ -6,6 +6,7 @@
  "match_acc": "46% → 97% dev",
  "judge_typed": "40 of 40",
  "ask_acc": "24 of 25",
+ "ask_declined": "3 of 5",
  "load_sessions": "5 of 5",
  "load_turn_p50": "9.18",
  "load_turn_p95": "22.58",

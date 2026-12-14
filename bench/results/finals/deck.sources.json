@@ -6,6 +6,7 @@
  "match_acc": "bench/results/wide-match-2026-12-13-before/results.json → bench/results/wide-match-2026-12-13-after3/results.json",
  "judge_typed": "bench/results/judge-typed-2026-12-14/SUMMARY.md + bench/results/judge-typed-voice-2026-12-14/SUMMARY.md",
  "ask_acc": "bench/results/ask-last-2026-12-14/SUMMARY.md",
+ "ask_declined": "bench/results/ask-last-2026-12-14/SUMMARY.md",
  "load_sessions": "world/results/fw30-2026-12-14/SUMMARY.md",
  "load_turn_p50": "world/results/fw30-2026-12-14/SUMMARY.md",
  "load_turn_p95": "world/results/fw30-2026-12-14/SUMMARY.md",
