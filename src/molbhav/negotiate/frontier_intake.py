@@ -146,6 +146,9 @@ class CascadeFrontier:
 
         mid = self._text_msg.get(text)
         intent, lines, dropped = read_combined(text, bool(self._neg.get(mid, False)))
+        from molbhav.intake.gemma_extract import fix_years
+
+        fix_years(lines, text, kw.get("ref"))  # a date without a year takes the message's year (sie's rule), as the separate read does
         if mid:
             self._intent[mid] = intent
             self._event(mid).set()

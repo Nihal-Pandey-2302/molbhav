@@ -286,6 +286,9 @@ def _best_other(state: State, th: Thread, svc: Services | None = None) -> Thread
     for t in state.threads.values():
         if t is th or t.status in {"declined", "held", "handed_to_owner", "walked"} or not _citable_quote(t):
             continue
+        dd = t.quote.delivery_date if t.quote else None
+        if dd and (dd < state.today or (state.requirement.need_by and dd > state.requirement.need_by)):
+            continue  # FA40: an offer whose delivery date is in the past or misses need-by is not the one to compare against
         if t.landed and t.landed.complete:
             v = t.landed.total
         elif svc is not None:
@@ -498,7 +501,7 @@ def _step(state: State, event: Event, svc: Services):
             # writing, rather than repeat the question into another recording
             return _ask_written(state, th, svc, list(fields), ids, ql)
         limit = 1 if th.asked.get("written") else MAX_ASKS  # after the written ask, one miss is it
-        again = [f for f in fields if th.asked.get(f, 0) >= limit]
+        again = [f for f in fields if th.asked.get(f, 0) >= (1 if f == "delivery_date" else limit)]  # FA40: a date is asked once
         if again:  # the same question twice without an answer: stop pestering the supplier
             th.status = "handed_to_owner"
             return state, _record(state, th, Decision(
@@ -1204,6 +1207,14 @@ def _accept(state, th, svc, why):
         d = Decision(th.thread_id, "hold", "cannot accept: no matched, complete, plausible rate "
                      "on record", ["implausible_rate"], [q.quote_line_id] if q else [])
         return state, _record(state, th, d), []
+    dd, nb = q.delivery_date, state.requirement.need_by  # FA40: a delivery date is never carried into a deal unchecked
+    if dd and (dd < state.today or (nb and dd > nb)):
+        th.status = "handed_to_owner"
+        why_d = (f"their delivery date {dd} is before today ({state.today}): probably misread" if dd < state.today
+                 else f"their delivery date {dd} is after your need-by {nb}")
+        return state, _record(state, th, Decision(
+            th.thread_id, "hold", why_d + "; the owner decides", ["delivery_date_past" if dd < state.today else "need_by"],
+            [q.quote_line_id])), []
     if th.lower_bound:
         held = _lower_bound_check(state, th, svc, item, lim)
         if held is not None:

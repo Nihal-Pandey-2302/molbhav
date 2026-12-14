@@ -457,12 +457,24 @@ class LiveSession:
                         "intent_fallback": bool(fb), "intent_fallback_reason": fb}
         return {}
 
+    # words that only say "this is my price" (English, Hinglish, Marathi): a line made of these names no item
+    PRICE_WORDS = frozenset(
+        ["best", "final", "last", "lowest", "lowest-rate", "rate", "rates", "price", "prices", "per", "ton", "tons", "tonne", "tonnes", "mt", "kg", "kgs", "quintal", "piece", "pc", "bag", "bags", "rs", "rupee", "rupees", "rupaye", "rupay", "only", "ok", "okay", "sir", "bhai", "ji", "saheb", "dada", "ata", "aaj", "abhi", "today", "now", "kilo", "kilogram", "bhav", "bhaav", "dar", "daam", "kimat", "kimmat", "bas", "hi", "ye", "yeh", "hai", "he", "aahe", "cash", "net", "ex-gst", "gst", "plus", "extra", "रेट", "भाव", "दर", "किंमत", "किलो", "टन", "रुपये", "रुपया", "फायनल", "फाइनल", "बेस्ट", "लास्ट"])
+
+    def _no_item_words(self, raw) -> bool:
+        """FA39c: a rate line with no item words ("best rate 59,350 per tonne", "58 rupaye kilo, last") is about the
+        item this one-item thread asked for. A line that names anything else still goes to the matcher."""
+        import re
+
+        toks = [t for t in re.split(r"[\s,.;:!?/()\"'|]+", (raw or "").lower()) if t and t != "-"]
+        return all(w in self.PRICE_WORDS for w in toks if not any(c.isdigit() for c in w))
+
     def _match(self, lines, m):
         from molbhav.negotiate.engine import attach_candidates
 
         pl = self.plan
         for ln in lines:
-            if ln.sku is None and ln.rate is not None and not (ln.raw_item or "").strip():
+            if ln.sku is None and ln.rate is not None and self._no_item_words(ln.raw_item):
                 # a one-item thread: a rate with no item words in it is about the item we asked for
                 ln.sku, ln.match_score, ln.match_margin = self.plan.req.sku, 0.9, 0.5
                 ln.spans["_item_from_thread"] = True

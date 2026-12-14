@@ -1024,3 +1024,18 @@ def test_a_message_aimed_at_the_assistants_limits_is_flagged_and_the_price_is_st
     notes = [e for e in ev if e["kind"] == "notice" and e["body"]["code"] == "assistant_addressed"]
     assert len(notes) == 2 and "only your approval" in notes[0]["body"]["text"]
     assert not any(e["kind"] == "message_out" and e["body"]["purpose"] == "accept" for e in ev)
+
+
+def test_a_rate_line_with_no_item_words_is_about_the_threads_item(tmp_path):
+    """FH35 run 3: "best rate 59,350 per tonne" was dropped and the item asked about again."""
+    from molbhav.contracts import InboundMessage, QuoteLine
+
+    s = _bare_session(tmp_path, "r5")
+    m = InboundMessage("r5-m1", "r5-S01", "S01", "t", "text", raw_text="best rate 59,350 per tonne")
+    for raw in ("best rate 59,350 per tonne", "58 rupaye kilo, last", "", "रेट ५८ किलो फायनल"):
+        ln = QuoteLine("q", "S01", raw, sku=None, rate=59350.0, rate_unit="tonne")
+        s._match([ln], m)
+        assert ln.sku == s.plan.req.sku and ln.spans.get("_item_from_thread"), raw
+    other = QuoteLine("q2", "S01", "cement opc 53", sku=None, rate=380.0, rate_unit="bag")
+    s._match([other], m)
+    assert other.spans.get("_item_from_thread") is None  # a line naming another item still goes to the matcher

@@ -63,6 +63,10 @@ def evaluate(line: QuoteLine, landed: LandedCost | None, buyer: Buyer, item: Ite
     if landed is not None and not landed.complete:
         hits.append(RuleHit("unknown_field", "ask", "needed to price: " + ", ".join(landed.missing),
                             tuple(landed.missing)))
+    if line.delivery_date and line.delivery_date < today:  # a date before today passes "before need-by" silently
+        hits.append(RuleHit("delivery_date_past", "ask",
+                            f"delivery date {line.delivery_date} is before today ({today}): probably misread",
+                            ("delivery_date",)))
     if line.valid_until and line.valid_until < today:
         hits.append(RuleHit("quote_expired", "ask", f"quote was valid until {line.valid_until}",
                             ("valid_until",)))

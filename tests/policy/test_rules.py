@@ -60,3 +60,9 @@ def test_need_by_holds_late_delivery():
 
 def test_above_walk_away_noted():
     assert ev(line(rate=70000))["above_walk_away"].effect == "note"
+
+
+def test_a_delivery_date_before_today_is_asked_not_passed():  # FH35 run 3: "24 Dec" read as 2024-12-24
+    h = ev(line(delivery_date="2024-12-24"))
+    assert h["delivery_date_past"].effect == "ask" and "delivery_date" in h["delivery_date_past"].fields
+    assert "delivery_date_past" not in ev(line(delivery_date="2099-01-01"))
