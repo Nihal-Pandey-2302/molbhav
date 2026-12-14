@@ -26,7 +26,7 @@ def out(sid, text="Please quote 2 units, delivery Friday."):
 
 
 def test_matching_simulators_send_what_the_card_says(tmp_path):
-    for pid, kind in (("J1", "text"), ("J2", "photo"), ("J4", "pdf"), ("J5", "text"), ("J7", "pdf")):
+    for pid, kind in (("J1", "text"), ("J2", "photo"), ("J4", "photo"), ("J5", "text"), ("J7", "pdf")):
         sc = sim_cast(pid)
         r = live_sims(sc["sku"], backend="scripted", cast=sc["cast"], supplier_ids=[sc["supplier_id"]],
                       out_dir=tmp_path, mix=0.0)

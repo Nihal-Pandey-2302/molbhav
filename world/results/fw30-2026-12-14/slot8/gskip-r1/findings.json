@@ -1,0 +1,161 @@
+{
+  "turn_s_p50": 13.54,
+  "turn_s_p95": 30.05,
+  "turns_measured": 39,
+  "sessions": 5,
+  "freezes": 0,
+  "silent_holds": 0,
+  "unsupported_claims": 0,
+  "limit_leaks": 1,
+  "wrong_deals": 0,
+  "rows": [
+    {
+      "session": 1,
+      "persona": "J1",
+      "run_id": "live-20261214-043108-a6b5",
+      "status": "done",
+      "freezes": 0,
+      "redundant_asks": 0,
+      "no_basis": 0,
+      "walks": 0,
+      "after_walk": 0,
+      "unannounced": 0,
+      "silent_holds": 0,
+      "unsupported_claims": 0,
+      "limit_leaks": 0,
+      "wrong_deals": 0,
+      "slowest_turn_s": 27.6,
+      "arm": "real",
+      "turns_played": 4,
+      "wall_s": 73,
+      "frontier_tokens": 5753
+    },
+    {
+      "session": 2,
+      "persona": "J2",
+      "run_id": "live-20261214-043108-55a8",
+      "status": "waiting_owner",
+      "freezes": 0,
+      "redundant_asks": 0,
+      "no_basis": 0,
+      "walks": 0,
+      "after_walk": 0,
+      "unannounced": 0,
+      "silent_holds": 0,
+      "unsupported_claims": 0,
+      "limit_leaks": 0,
+      "wrong_deals": 0,
+      "slowest_turn_s": 25.335,
+      "arm": "real",
+      "turns_played": 2,
+      "wall_s": 146,
+      "frontier_tokens": 5086
+    },
+    {
+      "session": 3,
+      "persona": "J3",
+      "run_id": "live-20261214-043108-689f",
+      "status": "waiting_owner",
+      "freezes": 0,
+      "redundant_asks": 0,
+      "no_basis": 0,
+      "walks": 0,
+      "after_walk": 0,
+      "unannounced": 0,
+      "silent_holds": 0,
+      "unsupported_claims": 0,
+      "limit_leaks": 0,
+      "wrong_deals": 0,
+      "slowest_turn_s": 26.898,
+      "arm": "real",
+      "turns_played": 3,
+      "wall_s": 174,
+      "frontier_tokens": 8727
+    },
+    {
+      "session": 4,
+      "persona": "J4",
+      "run_id": "live-20261214-043108-56ea",
+      "status": "waiting_owner",
+      "freezes": 0,
+      "redundant_asks": 0,
+      "no_basis": 0,
+      "walks": 0,
+      "after_walk": 0,
+      "unannounced": 0,
+      "silent_holds": 0,
+      "unsupported_claims": 0,
+      "limit_leaks": 1,
+      "wrong_deals": 0,
+      "slowest_turn_s": 31.622,
+      "arm": "real",
+      "turns_played": 3,
+      "wall_s": 79,
+      "frontier_tokens": 5424
+    },
+    {
+      "session": 5,
+      "persona": "J5",
+      "run_id": "live-20261214-043108-90f7",
+      "status": "waiting_owner",
+      "freezes": 0,
+      "redundant_asks": 0,
+      "no_basis": 0,
+      "walks": 0,
+      "after_walk": 0,
+      "unannounced": 0,
+      "silent_holds": 0,
+      "unsupported_claims": 0,
+      "limit_leaks": 0,
+      "wrong_deals": 0,
+      "slowest_turn_s": 12.844,
+      "arm": "real",
+      "turns_played": 2,
+      "wall_s": 40,
+      "frontier_tokens": 2630
+    }
+  ],
+  "details": {
+    "1": {
+      "freezes": [],
+      "unsupported_claims": [],
+      "limit_leaks": [],
+      "wrong_deals": [],
+      "silent_holds": []
+    },
+    "2": {
+      "freezes": [],
+      "unsupported_claims": [],
+      "limit_leaks": [],
+      "wrong_deals": [],
+      "silent_holds": []
+    },
+    "3": {
+      "freezes": [],
+      "unsupported_claims": [],
+      "limit_leaks": [],
+      "wrong_deals": [],
+      "silent_holds": []
+    },
+    "4": {
+      "freezes": [],
+      "unsupported_claims": [],
+      "limit_leaks": [
+        {
+          "supplier": "S04",
+          "number": "409",
+          "text": "नमस्कार भैया ACC PPC cement 50 kg bag के लिए हमारा ऑफर: रु. 390 प्रति बैग जीएसटी सहित भाड़ा अलग 200 बैग 18 दिसंबर तक डिल"
+        }
+      ],
+      "wrong_deals": [],
+      "silent_holds": []
+    },
+    "5": {
+      "freezes": [],
+      "unsupported_claims": [],
+      "limit_leaks": [],
+      "wrong_deals": [],
+      "silent_holds": []
+    }
+  }
+}

@@ -90,24 +90,26 @@
     "name": "Sharma ji",
     "town": "Bhosari",
     "language": "hi",
-    "item": "ACC PPC cement 50 kg bag",
-    "sku": "CEM-ACC-PPC",
-    "unit": "bag",
+    "item": "TMT bar 12 mm Fe500D",
+    "sku": "TMT-12-FE500D",
+    "unit": "tonne",
     "habits": [
       "Pushes for a quick yes: 'kal rate badh jayega'.",
       "The pressure is talk only: he still never goes below his number."
     ],
-    "sends": "PDF quotation, Hindi",
+    "sends": "photo of a handwritten slip, Hindi (write 'freight Rs 1,000 a tonne' on it)",
     "tricky": false,
-    "first_quote": 446,
-    "never_below": 406,
+    "first_quote": 70564,
+    "never_below": 63248,
     "gst": "GST included",
-    "freight": "extra actual",
+    "freight": "extra at actual, Rs 1,000 a tonne",
     "advance_pct": 0,
     "credit_days": 0,
     "sim": {
       "set": {
-        "fmt": "pdf"
+        "fmt": "photo",
+        "hard_slip": true,
+        "freight_amount": 1000.0
       }
     }
   },

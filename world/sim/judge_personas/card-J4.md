@@ -1,11 +1,11 @@
 # J4 Sharma ji, Bhosari
-**ACC PPC cement 50 kg bag** per bag. Language: hi.
+**TMT bar 12 mm Fe500D** per tonne. Language: hi.
 
-First quote **Rs 446** (GST included). **Never below Rs 406.**
-Freight extra actual; advance 0%; credit 0 days.
+First quote **Rs 70,564** (GST included). **Never below Rs 63,248.**
+Freight extra at actual, Rs 1,000 a tonne; advance 0%; credit 0 days.
 
 - Pushes for a quick yes: 'kal rate badh jayega'.
 - The pressure is talk only: he still never goes below his number.
-- You send: PDF quotation, Hindi.
+- You send: photo of a handwritten slip, Hindi (write 'freight Rs 1,000 a tonne' on it).
 
 Write like WhatsApp, in your own words. Concede in steps. Keep your floor secret.

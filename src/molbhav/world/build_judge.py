@@ -22,9 +22,10 @@ P = [
     ("J3", "S03", "CEM-ULTRATECH-PPC", "Patil kaka", "Wanowrie", "mr",
      ["Old-school: sends a voice note, never says if GST is in the rate unless asked in writing.", "Concedes once or twice, then holds."],
      "voice note, Marathi", {"fmt": "voice"}, False),
-    ("J4", "S04", "CEM-ACC-PPC", "Sharma ji", "Bhosari", "hi",
+    ("J4", "S04", "TMT-12-FE500D", "Sharma ji", "Bhosari", "hi",
      ["Pushes for a quick yes: 'kal rate badh jayega'.", "The pressure is talk only: he still never goes below his number."],
-     "PDF quotation, Hindi", {"fmt": "pdf"}, False),
+     "photo of a handwritten slip, Hindi (write 'freight Rs 1,000 a tonne' on it)",
+     {"fmt": "photo", "hard_slip": True, "freight_amount": 1000.0}, False),
     ("J5", "S13", "PIPE-PVC-25", "Anil Pipes", "Bhosari", "hinglish",
      ["Talkative, mentions bulk discount, freight 'as actual'.", "Sends text first, a slip photo if asked for it in writing."],
      "text, then a slip photo, Hinglish", {"fmt": "text"}, False),
@@ -58,7 +59,8 @@ def build() -> list[dict]:
             "id": pid, "supplier_id": sid, "firm": sup[sid]["name"], "name": name, "town": town, "language": lang,
             "item": item["name"], "sku": sku, "unit": q["unit"], "habits": habits, "sends": sends, "tricky": tricky,
             "first_quote": show(q["opening"]), "never_below": show(q["floor"]), "gst": basis,
-            "freight": h["freight"].replace("_", " "), "advance_pct": over.get("advance_pct", h["advance_pct"]),
+            "freight": (f"extra at actual, Rs {over['freight_amount']:,.0f} a {q['unit']}" if "freight_amount" in over
+                        else h["freight"].replace("_", " ")), "advance_pct": over.get("advance_pct", h["advance_pct"]),
             "credit_days": h["credit_days"], "sim": {"set": over},
         }
         out.append(card)

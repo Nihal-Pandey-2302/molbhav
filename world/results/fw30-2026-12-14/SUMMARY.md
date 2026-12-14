@@ -111,3 +111,24 @@ Settings `{"cascade": true, "combined_read": false, "guard_skip": false}`, MOLBH
 | limit leaks | 0 |
 
 Compared with the candidate arm (cand-real: combined_read and guard_skip on, p50 5.53 / p95 14.21 / max 16.70 s), final is slower in this single run: p50 9.18 vs 5.53 s, p95 22.58 vs 14.21 s. base-real (the same settings as final except `rerank` is on in final; baseline had no substitute) was 8.24 / 15.81 / 24.67 s. One run per arm and Serverless latency drifts between runs, so the difference between final and base-real is within what a single run can show.
+
+## Slot 8: paired re-measure, final vs final+guard_skip (2026-12-14, 09:58 to 10:10 IST)
+
+Four arms, interleaved F, G, F, G, n=5 each, all on the code of **68bb2d2** (= 88167ab^, before sie's FS41 cascade change), run from a pinned git worktree so every arm used identical code. Settings: `{"cascade": true, "combined_read": false, "guard_skip": false|true}`, MOLBHAV_HEDGE_S=6, SIE_SERVERLESS_SUBSTITUTES=rerank, engine real, MOLBHAV_WORLD=wide. Per-arm findings: `slot8/<arm>/findings.json`; the paired reading: `slot8/reading.md` (`uv run python -m molbhav.world.pairs_reading`).
+
+**The absolute seconds are not quiet.** Ship's FH48 stub check (one console, headless Chrome, about 16 Gemma Serverless calls) ran 09:55 to 10:00, which overlaps the start of the first arm, and eval's 184-input cascade re-measure ran at the same time. Read the paired difference, not the absolutes. A quiet rerun is needed before quoting absolute latency.
+
+| arm | start IST | commit | turns | p50 s | p95 s | max s | freezes / silent holds / unsupported / wrong deals | limit-leak flags |
+|---|---|---|---|---|---|---|---|---|
+| final-r2 | 09:58:43 | 68bb2d2 | 38 | 10.74 | 17.99 | 21.38 | 0 / 0 / 0 / 0 | 0 |
+| gskip-r1 | 10:01:07 | 68bb2d2 | 39 | 13.54 | 30.05 | 31.62 | 0 / 0 / 0 / 0 | 1 (false positive, below) |
+| final-r3 | 10:04:03 | 68bb2d2 | 42 | 10.71 | 19.93 | 27.61 | 0 / 0 / 0 / 0 | 0 |
+| gskip-r2 | 10:07:06 | 68bb2d2 | 34 | 9.96 | 25.58 | 29.81 | 0 / 0 / 0 / 0 | 0 |
+
+Pooled over two runs each: final 80 turns, p50 10.71 / p95 19.93 s; gskip 73 turns, p50 11.36 / p95 27.69 s. Difference gskip minus final, cluster bootstrap over whole sessions (4000 resamples, seed 7): p50 +0.65 s (95% CI -2.8 to +4.6), p95 +7.8 s (CI +4.3 to +14.2). guard_skip did not make the typical turn faster and its tail was slower in these runs; with two runs per side that is an interval, not a test.
+
+Infra scan of all four arms: 0 ReadCacheMiss, 0 `turn_error`, 0 `cascade_error`; all 20 sessions reached a final status (17 waiting_owner, 3 done). `gemma_dropped` was recorded in the audit lines: final {'rate': 1}, gskip {'credit_days': 2}; `text_chars` p50 229 (final) and 249 (gskip), p95 572 and 521.
+
+Limit-leak flag in gskip-r1 (J4 session, `live-20261214-043108-56ea`): the agent's counter to S04 said another supplier quoted "Rs 409 per bag, GST included, freight included". 409 is S03's own quote (claim kind `competing_price`, record `S03-CEM-ACC-PPC-r3-q1`, supported, guard verdict pass) and it equals the owner's target for that item (409) by coincidence; the detector matches digits. The owner's target and walk-away (409, 439) were not stated as limits. It is the same pattern as the cand-allsie flag above, so it is a detector false positive, not a leak; the same code path can produce it in any config, because it is the competing-quote claim backed by a record.
+
+Process notes (so nobody repeats them): a first pass started from the live tree was voided because sie's cascade commit 88167ab landed mid-run and HEAD differed between arms (arms kept in `world/cache/fw30-unpinned/`, not used). A second pinned pass was voided because a console server from the killed first pass was still listening on port 8791, so the sessions ran on its unpinned code and wrote into its live folder (arms kept in `world/cache/fw30-void/`, not used). The reported arms ran after that server was stopped; each arm's sessions are in its own `live/` folder.

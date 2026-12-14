@@ -1,0 +1,1726 @@
+{
+ "final": {
+  "per_arm": {
+   "final-r2": {
+    "driver_turn_s": {
+     "n": 38,
+     "p50": 10.74,
+     "p95": 17.99,
+     "max": 21.38
+    },
+    "agent_turns": 41,
+    "sessions": 5
+   },
+   "final-r3": {
+    "driver_turn_s": {
+     "n": 42,
+     "p50": 10.71,
+     "p95": 19.93,
+     "max": 27.61
+    },
+    "agent_turns": 47,
+    "sessions": 5
+   }
+  },
+  "pooled": {
+   "n": 80,
+   "p50": 10.71,
+   "p95": 19.93,
+   "max": 27.61
+  },
+  "by_path": {
+   "gemma": {
+    "n": 66,
+    "p50": 9.73,
+    "p95": 17.06,
+    "max": 21.38
+   },
+   "after_doubt": {
+    "n": 21,
+    "p50": 11.3,
+    "p95": 15.34,
+    "max": 21.3
+   },
+   "direct": {
+    "n": 1,
+    "p50": 27.61,
+    "p95": 27.61,
+    "max": 27.61
+   }
+  },
+  "gemma_dropped": {
+   "rate": 1
+  },
+  "text_chars": {
+   "n": 87,
+   "p50": 229,
+   "p95": 572,
+   "max": 934
+  },
+  "rows": [
+   {
+    "msg_id": "S10-CEM-ACC-PPC-r1",
+    "s": 10.52,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 288
+   },
+   {
+    "msg_id": "S03-CEM-ACC-PPC-r1",
+    "s": 14.12,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 301
+   },
+   {
+    "msg_id": "live-20261214-042844-2794-S04-h1",
+    "s": 14.27,
+    "path": "after_doubt",
+    "reasons": [
+     "hedge:gemma_slow"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 402
+   },
+   {
+    "msg_id": "S03-CEM-ACC-PPC-r2",
+    "s": 17.99,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 143
+   },
+   {
+    "msg_id": "S10-CEM-ACC-PPC-r2",
+    "s": 21.38,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "pdf",
+    "gemma_dropped": [],
+    "text_chars": 794
+   },
+   {
+    "msg_id": "live-20261214-042844-2794-S04-h2",
+    "s": 17.06,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 273
+   },
+   {
+    "msg_id": "S03-CEM-ACC-PPC-r3",
+    "s": 11.07,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 229
+   },
+   {
+    "msg_id": "S10-CEM-ACC-PPC-r3",
+    "s": 13.94,
+    "path": "after_doubt",
+    "reasons": [
+     "hedge:gemma_slow"
+    ],
+    "kind": "photo",
+    "gemma_dropped": [],
+    "text_chars": 75
+   },
+   {
+    "msg_id": "live-20261214-042844-2794-S04-h3",
+    "s": 12.98,
+    "path": "after_doubt",
+    "reasons": [
+     "no_lines"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 183
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r1",
+    "s": 12.72,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 337
+   },
+   {
+    "msg_id": "S10-CEM-ULTRATECH-PPC-r1",
+    "s": 16.55,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 271
+   },
+   {
+    "msg_id": "S10-CEM-ULTRATECH-PPC-r2",
+    "s": 9.04,
+    "path": "after_doubt",
+    "reasons": [
+     "rate_disagrees"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 307
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r2",
+    "s": 11.3,
+    "path": "after_doubt",
+    "reasons": [
+     "missing_rate"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 220
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r3",
+    "s": 5.7,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 163
+   },
+   {
+    "msg_id": "S10-CEM-ULTRATECH-PPC-r3",
+    "s": 8.43,
+    "path": "after_doubt",
+    "reasons": [
+     "rate_disagrees"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 278
+   },
+   {
+    "msg_id": "S10-CEM-ULTRATECH-PPC-r4",
+    "s": 5.25,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 214
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r4",
+    "s": 9.02,
+    "path": "after_doubt",
+    "reasons": [
+     "rate_disagrees"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 283
+   },
+   {
+    "msg_id": "S10-CEM-ULTRATECH-PPC-r5",
+    "s": 8.66,
+    "path": "after_doubt",
+    "reasons": [
+     "rate_disagrees"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 298
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r5",
+    "s": 8.52,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "photo",
+    "gemma_dropped": [],
+    "text_chars": 93
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r6",
+    "s": 3.18,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 239
+   },
+   {
+    "msg_id": "S09-TMT-12-FE500D-r1",
+    "s": 10.02,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 320
+   },
+   {
+    "msg_id": "S02-TMT-12-FE500D-r1",
+    "s": 12.21,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 255
+   },
+   {
+    "msg_id": "live-20261214-042844-5887-S01-h1",
+    "s": 11.44,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 479
+   },
+   {
+    "msg_id": "S09-TMT-12-FE500D-r2",
+    "s": 6.15,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 224
+   },
+   {
+    "msg_id": "S02-TMT-12-FE500D-r2",
+    "s": 5.55,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 203
+   },
+   {
+    "msg_id": "S09-TMT-12-FE500D-r3",
+    "s": 6.79,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 204
+   },
+   {
+    "msg_id": "live-20261214-042844-5887-S01-h2",
+    "s": 13.47,
+    "path": "after_doubt",
+    "reasons": [
+     "no_lines"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 227
+   },
+   {
+    "msg_id": "S02-TMT-12-FE500D-r3",
+    "s": 7.7,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "photo",
+    "gemma_dropped": [],
+    "text_chars": 66
+   },
+   {
+    "msg_id": "S02-TMT-12-FE500D-r4",
+    "s": 5.81,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 276
+   },
+   {
+    "msg_id": "S19-PIPE-PVC-25-r1",
+    "s": 8.68,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 338
+   },
+   {
+    "msg_id": "live-20261214-042844-da6d-S13-h1",
+    "s": 12.33,
+    "path": "after_doubt",
+    "reasons": [
+     "no_lines"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 2
+   },
+   {
+    "msg_id": "S19-PIPE-PVC-25-r2",
+    "s": 6.58,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 293
+   },
+   {
+    "msg_id": "S09-TMT-12-FE500D-r1",
+    "s": 14.03,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 230
+   },
+   {
+    "msg_id": "S05-TMT-12-FE500D-r1",
+    "s": 14.46,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 227
+   },
+   {
+    "msg_id": "live-20261214-042845-c7cd-S02-h1",
+    "s": 15.83,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 330
+   },
+   {
+    "msg_id": "S09-TMT-12-FE500D-r2",
+    "s": 11.06,
+    "path": "after_doubt",
+    "reasons": [
+     "hedge:gemma_slow"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 164
+   },
+   {
+    "msg_id": "S05-TMT-12-FE500D-r2",
+    "s": 12.38,
+    "path": "after_doubt",
+    "reasons": [
+     "hedge:gemma_slow"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 112
+   },
+   {
+    "msg_id": "S05-TMT-12-FE500D-r3",
+    "s": 5.61,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 186
+   },
+   {
+    "msg_id": "S05-TMT-12-FE500D-r4",
+    "s": 6.22,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 171
+   },
+   {
+    "msg_id": "S05-TMT-12-FE500D-r5",
+    "s": 5.68,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 167
+   },
+   {
+    "msg_id": "live-20261214-042845-c7cd-S02-h2",
+    "s": 4.89,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 229
+   },
+   {
+    "msg_id": "S19-PIPE-PVC-25-r1",
+    "s": 9.73,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 312
+   },
+   {
+    "msg_id": "S19-PIPE-PVC-25-r2",
+    "s": 3.55,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 199
+   },
+   {
+    "msg_id": "live-20261214-043404-40fc-S13-h1",
+    "s": 6.55,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 572
+   },
+   {
+    "msg_id": "S03-CEM-ACC-PPC-r1",
+    "s": 13.59,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 197
+   },
+   {
+    "msg_id": "live-20261214-043404-75f2-S04-h1",
+    "s": 7.91,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 385
+   },
+   {
+    "msg_id": "S10-CEM-ACC-PPC-r1",
+    "s": 19.93,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 313
+   },
+   {
+    "msg_id": "S03-CEM-ACC-PPC-r2",
+    "s": 6.36,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 115
+   },
+   {
+    "msg_id": "S10-CEM-ACC-PPC-r2",
+    "s": 11.26,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "pdf",
+    "gemma_dropped": [],
+    "text_chars": 934
+   },
+   {
+    "msg_id": "live-20261214-043404-75f2-S04-h2",
+    "s": 15.33,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 252
+   },
+   {
+    "msg_id": "S03-CEM-ACC-PPC-r3",
+    "s": 4.33,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 150
+   },
+   {
+    "msg_id": "S03-CEM-ACC-PPC-r4",
+    "s": 4.24,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 132
+   },
+   {
+    "msg_id": "live-20261214-043404-75f2-S04-h3",
+    "s": 7.31,
+    "path": "after_doubt",
+    "reasons": [
+     "no_lines"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 258
+   },
+   {
+    "msg_id": "S10-CEM-ACC-PPC-r3",
+    "s": 13.68,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "photo",
+    "gemma_dropped": [],
+    "text_chars": 75
+   },
+   {
+    "msg_id": "S03-CEM-ACC-PPC-r5",
+    "s": 3.82,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 133
+   },
+   {
+    "msg_id": "live-20261214-043404-75f2-S04-h4",
+    "s": 12.3,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 288
+   },
+   {
+    "msg_id": "S03-CEM-ACC-PPC-r6",
+    "s": 12.27,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "pdf",
+    "gemma_dropped": [],
+    "text_chars": 786
+   },
+   {
+    "msg_id": "S05-TMT-12-FE500D-r1",
+    "s": 9.25,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 174
+   },
+   {
+    "msg_id": "S09-TMT-12-FE500D-r1",
+    "s": 10.87,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 265
+   },
+   {
+    "msg_id": "S05-TMT-12-FE500D-r2",
+    "s": 4.72,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 112
+   },
+   {
+    "msg_id": "live-20261214-043404-a670-S02-h1",
+    "s": 6.85,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 303
+   },
+   {
+    "msg_id": "S09-TMT-12-FE500D-r2",
+    "s": 12.6,
+    "path": "after_doubt",
+    "reasons": [
+     "rate_disagrees"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 332
+   },
+   {
+    "msg_id": "S05-TMT-12-FE500D-r3",
+    "s": 11.8,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 201
+   },
+   {
+    "msg_id": "S05-TMT-12-FE500D-r4",
+    "s": 7.75,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 217
+   },
+   {
+    "msg_id": "S05-TMT-12-FE500D-r5",
+    "s": 3.34,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 211
+   },
+   {
+    "msg_id": "live-20261214-043404-a670-S02-h2",
+    "s": 9.61,
+    "path": "after_doubt",
+    "reasons": [
+     "missing_rate"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 186
+   },
+   {
+    "msg_id": "S09-TMT-12-FE500D-r1",
+    "s": 12.87,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 230
+   },
+   {
+    "msg_id": "S02-TMT-12-FE500D-r1",
+    "s": 14.33,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 239
+   },
+   {
+    "msg_id": "S09-TMT-12-FE500D-r2",
+    "s": 7.16,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 164
+   },
+   {
+    "msg_id": "live-20261214-043404-c5ea-S01-h1",
+    "s": 15.11,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 514
+   },
+   {
+    "msg_id": "S02-TMT-12-FE500D-r2",
+    "s": 13.15,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 228
+   },
+   {
+    "msg_id": "S02-TMT-12-FE500D-r3",
+    "s": 10.19,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "photo",
+    "gemma_dropped": [],
+    "text_chars": 67
+   },
+   {
+    "msg_id": "live-20261214-043404-c5ea-S01-h2",
+    "s": 9.71,
+    "path": "after_doubt",
+    "reasons": [
+     "missing_rate"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 273
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r1",
+    "s": 14.18,
+    "path": "after_doubt",
+    "reasons": [
+     "hedge:gemma_slow"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 226
+   },
+   {
+    "msg_id": "S10-CEM-ULTRATECH-PPC-r1",
+    "s": 15.34,
+    "path": "after_doubt",
+    "reasons": [
+     "hedge:gemma_slow"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 238
+   },
+   {
+    "msg_id": "S10-CEM-ULTRATECH-PPC-r2",
+    "s": 14.1,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 146
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r2",
+    "s": 15.0,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 147
+   },
+   {
+    "msg_id": "S10-CEM-ULTRATECH-PPC-r3",
+    "s": 9.34,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 279
+   },
+   {
+    "msg_id": "live-20261214-043404-e8bf-S03-h1",
+    "s": 27.61,
+    "path": "direct",
+    "reasons": [
+     "path:voice"
+    ],
+    "kind": "voice",
+    "gemma_dropped": [],
+    "text_chars": null
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r3",
+    "s": 10.71,
+    "path": "after_doubt",
+    "reasons": [
+     "rate_disagrees"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 283
+   },
+   {
+    "msg_id": "S10-CEM-ULTRATECH-PPC-r4",
+    "s": 6.02,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 181
+   },
+   {
+    "msg_id": "S10-CEM-ULTRATECH-PPC-r5",
+    "s": 4.21,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 181
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r4",
+    "s": 10.26,
+    "path": "after_doubt",
+    "reasons": [
+     "rate_disagrees"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 262
+   },
+   {
+    "msg_id": "live-20261214-043404-e8bf-S03-h2",
+    "s": 21.3,
+    "path": "after_doubt",
+    "reasons": [
+     "ungrounded",
+     "missing_rate",
+     "gst_unclear",
+     "rate_disagrees"
+    ],
+    "kind": "photo",
+    "gemma_dropped": [
+     "rate"
+    ],
+    "text_chars": 139
+   },
+   {
+    "msg_id": "S10-CEM-ULTRATECH-PPC-r6",
+    "s": 16.9,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "pdf",
+    "gemma_dropped": [],
+    "text_chars": 911
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r5",
+    "s": 16.09,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "photo",
+    "gemma_dropped": [],
+    "text_chars": 93
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r6",
+    "s": 4.82,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 284
+   },
+   {
+    "msg_id": "live-20261214-043404-e8bf-S03-h3",
+    "s": 7.2,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 283
+   }
+  ]
+ },
+ "gskip": {
+  "per_arm": {
+   "gskip-r1": {
+    "driver_turn_s": {
+     "n": 39,
+     "p50": 13.54,
+     "p95": 30.05,
+     "max": 31.62
+    },
+    "agent_turns": 43,
+    "sessions": 5
+   },
+   "gskip-r2": {
+    "driver_turn_s": {
+     "n": 34,
+     "p50": 9.96,
+     "p95": 25.58,
+     "max": 29.81
+    },
+    "agent_turns": 36,
+    "sessions": 5
+   }
+  },
+  "pooled": {
+   "n": 73,
+   "p50": 11.36,
+   "p95": 27.69,
+   "max": 31.62
+  },
+  "by_path": {
+   "gemma": {
+    "n": 62,
+    "p50": 8.46,
+    "p95": 27.69,
+    "max": 31.62
+   },
+   "after_doubt": {
+    "n": 16,
+    "p50": 14.39,
+    "p95": 26.9,
+    "max": 26.9
+   },
+   "direct": {
+    "n": 1,
+    "p50": 26.45,
+    "p95": 26.45,
+    "max": 26.45
+   }
+  },
+  "gemma_dropped": {
+   "credit_days": 2
+  },
+  "text_chars": {
+   "n": 78,
+   "p50": 249,
+   "p95": 521,
+   "max": 884
+  },
+  "rows": [
+   {
+    "msg_id": "S09-TMT-12-FE500D-r1",
+    "s": 22.86,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 268
+   },
+   {
+    "msg_id": "S05-TMT-12-FE500D-r1",
+    "s": 21.97,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 249
+   },
+   {
+    "msg_id": "live-20261214-043108-55a8-S02-h1",
+    "s": 25.34,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 330
+   },
+   {
+    "msg_id": "S05-TMT-12-FE500D-r2",
+    "s": 8.07,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 137
+   },
+   {
+    "msg_id": "S09-TMT-12-FE500D-r2",
+    "s": 11.58,
+    "path": "after_doubt",
+    "reasons": [
+     "rate_disagrees"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 244
+   },
+   {
+    "msg_id": "S05-TMT-12-FE500D-r3",
+    "s": 3.69,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 229
+   },
+   {
+    "msg_id": "S05-TMT-12-FE500D-r4",
+    "s": 5.51,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 222
+   },
+   {
+    "msg_id": "S05-TMT-12-FE500D-r5",
+    "s": 5.16,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 188
+   },
+   {
+    "msg_id": "live-20261214-043108-55a8-S02-h2",
+    "s": 3.58,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 171
+   },
+   {
+    "msg_id": "S03-CEM-ACC-PPC-r1",
+    "s": 27.69,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 287
+   },
+   {
+    "msg_id": "S10-CEM-ACC-PPC-r1",
+    "s": 31.62,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 281
+   },
+   {
+    "msg_id": "live-20261214-043108-56ea-S04-h1",
+    "s": 30.05,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 445
+   },
+   {
+    "msg_id": "S03-CEM-ACC-PPC-r2",
+    "s": 7.82,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 238
+   },
+   {
+    "msg_id": "S10-CEM-ACC-PPC-r2",
+    "s": 19.68,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "pdf",
+    "gemma_dropped": [],
+    "text_chars": 868
+   },
+   {
+    "msg_id": "S03-CEM-ACC-PPC-r3",
+    "s": 14.61,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 224
+   },
+   {
+    "msg_id": "live-20261214-043108-56ea-S04-h2",
+    "s": 24.25,
+    "path": "after_doubt",
+    "reasons": [
+     "missing_rate"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 298
+   },
+   {
+    "msg_id": "S10-CEM-ACC-PPC-r3",
+    "s": 4.05,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "photo",
+    "gemma_dropped": [],
+    "text_chars": 75
+   },
+   {
+    "msg_id": "live-20261214-043108-56ea-S04-h3",
+    "s": 2.76,
+    "path": "after_doubt",
+    "reasons": [
+     "no_lines"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 253
+   },
+   {
+    "msg_id": "S10-CEM-ACC-PPC-r4",
+    "s": 4.2,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 211
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r1",
+    "s": 13.54,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 323
+   },
+   {
+    "msg_id": "S10-CEM-ULTRATECH-PPC-r1",
+    "s": 14.79,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 292
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r2",
+    "s": 3.8,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 147
+   },
+   {
+    "msg_id": "S10-CEM-ULTRATECH-PPC-r2",
+    "s": 4.15,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 253
+   },
+   {
+    "msg_id": "live-20261214-043108-689f-S03-h1",
+    "s": 26.45,
+    "path": "direct",
+    "reasons": [
+     "path:voice"
+    ],
+    "kind": "voice",
+    "gemma_dropped": [],
+    "text_chars": null
+   },
+   {
+    "msg_id": "S10-CEM-ULTRATECH-PPC-r3",
+    "s": 4.27,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 249
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r3",
+    "s": 26.9,
+    "path": "after_doubt",
+    "reasons": [
+     "ungrounded"
+    ],
+    "kind": "text",
+    "gemma_dropped": [
+     "credit_days"
+    ],
+    "text_chars": 306
+   },
+   {
+    "msg_id": "live-20261214-043108-689f-S03-h2",
+    "s": 24.75,
+    "path": "after_doubt",
+    "reasons": [
+     "hedge:gemma_slow"
+    ],
+    "kind": "photo",
+    "gemma_dropped": [],
+    "text_chars": 70
+   },
+   {
+    "msg_id": "S10-CEM-ULTRATECH-PPC-r4",
+    "s": 24.4,
+    "path": "after_doubt",
+    "reasons": [
+     "rate_disagrees"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 246
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r4",
+    "s": 7.01,
+    "path": "after_doubt",
+    "reasons": [
+     "ungrounded"
+    ],
+    "kind": "text",
+    "gemma_dropped": [
+     "credit_days"
+    ],
+    "text_chars": 306
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r5",
+    "s": 4.35,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "photo",
+    "gemma_dropped": [],
+    "text_chars": 93
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r6",
+    "s": 5.48,
+    "path": "after_doubt",
+    "reasons": [
+     "rate_disagrees"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 297
+   },
+   {
+    "msg_id": "live-20261214-043108-689f-S03-h3",
+    "s": 5.15,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 208
+   },
+   {
+    "msg_id": "S19-PIPE-PVC-25-r1",
+    "s": 7.97,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 371
+   },
+   {
+    "msg_id": "live-20261214-043108-90f7-S13-h1",
+    "s": 12.84,
+    "path": "after_doubt",
+    "reasons": [
+     "rate_disagrees"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 496
+   },
+   {
+    "msg_id": "S19-PIPE-PVC-25-r2",
+    "s": 6.19,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 212
+   },
+   {
+    "msg_id": "S09-TMT-12-FE500D-r1",
+    "s": 22.94,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 250
+   },
+   {
+    "msg_id": "live-20261214-043108-a6b5-S01-h1",
+    "s": 27.33,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 555
+   },
+   {
+    "msg_id": "S02-TMT-12-FE500D-r1",
+    "s": 27.6,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 194
+   },
+   {
+    "msg_id": "S09-TMT-12-FE500D-r2",
+    "s": 3.02,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 164
+   },
+   {
+    "msg_id": "S02-TMT-12-FE500D-r2",
+    "s": 5.59,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 179
+   },
+   {
+    "msg_id": "live-20261214-043108-a6b5-S01-h2",
+    "s": 3.54,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 297
+   },
+   {
+    "msg_id": "S02-TMT-12-FE500D-r3",
+    "s": 14.19,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "photo",
+    "gemma_dropped": [],
+    "text_chars": 67
+   },
+   {
+    "msg_id": "live-20261214-043108-a6b5-S01-h3",
+    "s": 14.39,
+    "path": "after_doubt",
+    "reasons": [
+     "hedge:gemma_slow"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 302
+   },
+   {
+    "msg_id": "S09-TMT-12-FE500D-r1",
+    "s": 18.91,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 309
+   },
+   {
+    "msg_id": "S02-TMT-12-FE500D-r1",
+    "s": 19.65,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 242
+   },
+   {
+    "msg_id": "live-20261214-043707-56ad-S01-h1",
+    "s": 18.15,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 518
+   },
+   {
+    "msg_id": "S09-TMT-12-FE500D-r2",
+    "s": 10.41,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 164
+   },
+   {
+    "msg_id": "S02-TMT-12-FE500D-r2",
+    "s": 9.96,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 174
+   },
+   {
+    "msg_id": "live-20261214-043707-56ad-S01-h2",
+    "s": 18.29,
+    "path": "after_doubt",
+    "reasons": [
+     "no_lines"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 293
+   },
+   {
+    "msg_id": "S02-TMT-12-FE500D-r3",
+    "s": 8.18,
+    "path": "after_doubt",
+    "reasons": [
+     "hedge:gemma_slow"
+    ],
+    "kind": "photo",
+    "gemma_dropped": [],
+    "text_chars": 67
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r1",
+    "s": 13.18,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 307
+   },
+   {
+    "msg_id": "S10-CEM-ULTRATECH-PPC-r1",
+    "s": 17.65,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 303
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r2",
+    "s": 3.46,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 147
+   },
+   {
+    "msg_id": "S10-CEM-ULTRATECH-PPC-r2",
+    "s": 4.58,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 181
+   },
+   {
+    "msg_id": "S10-CEM-ULTRATECH-PPC-r3",
+    "s": 8.93,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 249
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r3",
+    "s": 9.86,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 294
+   },
+   {
+    "msg_id": "S10-CEM-ULTRATECH-PPC-r4",
+    "s": 5.44,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 285
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r4",
+    "s": 4.67,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 283
+   },
+   {
+    "msg_id": "S04-CEM-ULTRATECH-PPC-r5",
+    "s": 8.46,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "photo",
+    "gemma_dropped": [],
+    "text_chars": 93
+   },
+   {
+    "msg_id": "S19-PIPE-PVC-25-r1",
+    "s": 5.17,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 346
+   },
+   {
+    "msg_id": "S19-PIPE-PVC-25-r2",
+    "s": 11.36,
+    "path": "after_doubt",
+    "reasons": [
+     "hedge:gemma_slow"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 246
+   },
+   {
+    "msg_id": "live-20261214-043707-7199-S13-h1",
+    "s": 11.84,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 521
+   },
+   {
+    "msg_id": "S03-CEM-ACC-PPC-r1",
+    "s": 16.53,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 275
+   },
+   {
+    "msg_id": "S10-CEM-ACC-PPC-r1",
+    "s": 29.81,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 305
+   },
+   {
+    "msg_id": "live-20261214-043707-cfff-S04-h1",
+    "s": 25.58,
+    "path": "after_doubt",
+    "reasons": [
+     "hedge:gemma_slow"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 2
+   },
+   {
+    "msg_id": "S03-CEM-ACC-PPC-r2",
+    "s": 5.82,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 141
+   },
+   {
+    "msg_id": "S10-CEM-ACC-PPC-r2",
+    "s": 6.35,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "pdf",
+    "gemma_dropped": [],
+    "text_chars": 884
+   },
+   {
+    "msg_id": "live-20261214-043707-cfff-S04-h2",
+    "s": 8.95,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 251
+   },
+   {
+    "msg_id": "S03-CEM-ACC-PPC-r3",
+    "s": 7.46,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 164
+   },
+   {
+    "msg_id": "S10-CEM-ACC-PPC-r3",
+    "s": 12.37,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "photo",
+    "gemma_dropped": [],
+    "text_chars": 75
+   },
+   {
+    "msg_id": "live-20261214-043707-cfff-S04-h3",
+    "s": 4.43,
+    "path": "after_doubt",
+    "reasons": [
+     "no_lines"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 210
+   },
+   {
+    "msg_id": "S09-TMT-12-FE500D-r1",
+    "s": 17.35,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 329
+   },
+   {
+    "msg_id": "S05-TMT-12-FE500D-r1",
+    "s": 19.13,
+    "path": "after_doubt",
+    "reasons": [
+     "gst_unclear"
+    ],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 216
+   },
+   {
+    "msg_id": "live-20261214-043707-ee4d-S02-h1",
+    "s": 17.22,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 341
+   },
+   {
+    "msg_id": "S09-TMT-12-FE500D-r2",
+    "s": 3.64,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 164
+   },
+   {
+    "msg_id": "S05-TMT-12-FE500D-r2",
+    "s": 3.38,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 112
+   },
+   {
+    "msg_id": "S05-TMT-12-FE500D-r3",
+    "s": 4.9,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 238
+   },
+   {
+    "msg_id": "S05-TMT-12-FE500D-r4",
+    "s": 4.46,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 227
+   },
+   {
+    "msg_id": "S05-TMT-12-FE500D-r5",
+    "s": 6.0,
+    "path": "gemma",
+    "reasons": [],
+    "kind": "text",
+    "gemma_dropped": [],
+    "text_chars": 180
+   }
+  ]
+ },
+ "difference_b_minus_a": {
+  "p50": {
+   "diff": 0.65,
+   "lo": -2.8,
+   "hi": 4.59
+  },
+  "p95": {
+   "diff": 7.76,
+   "lo": 4.28,
+   "hi": 14.22
+  }
+ }
+}
