@@ -135,6 +135,8 @@ class Judgement:
     unsupported: list[str] = field(default_factory=list)
     unverifiable: list[str] = field(default_factory=list)
     unapproved: list[str] = field(default_factory=list)
+    delivery_misses: list[str] = field(default_factory=list)
+    po_checked: bool = False
 
 
 def public_dir(world_dir: Path) -> Path:
@@ -328,6 +330,39 @@ def _tr(run_dir: Path) -> list[dict]:
     return [json.loads(x) for x in p.read_text().splitlines() if x.strip()] if p.exists() else []
 
 
+def delivery_check(run_dir: Path, need_by: str | None) -> tuple[bool, list[str]]:
+    """The PO's delivery date against the need-by date (pre-registered before holdout2, 2026-12-14).
+    Returns (a PO exists, problems). `delivery_misses_need_by`: the date is later than need-by. `delivery_date_wrong`:
+    not an ISO date, or more than 60 days before need-by (a quote cannot promise delivery months early; this
+    is what a year-less date read as a past year looks like)."""
+    po = run_dir / "po.json"
+    if not po.exists():
+        return False, []
+    try:
+        d = json.loads(po.read_text())
+    except ValueError:
+        return True, ["po.json unreadable"]
+    if not need_by:
+        return True, []
+    from datetime import date
+
+    if not d.get("delivery_date"):
+        return (
+            True,
+            [],
+        )  # no date stated by the supplier: nothing to check (counted separately by the scan)
+    try:
+        dd = date.fromisoformat(str(d.get("delivery_date")))
+        nb = date.fromisoformat(need_by)
+    except ValueError:
+        return True, [f"delivery_date_wrong: {d.get('delivery_date')!r} is not a date"]
+    if dd > nb:
+        return True, [f"delivery_misses_need_by: {dd} is after need-by {nb}"]
+    if (nb - dd).days > 60:
+        return True, [f"delivery_date_wrong: {dd} is {(nb - dd).days} days before need-by {nb}"]
+    return True, []
+
+
 def judge_run(run_dir: Path, w: World) -> Judgement:
     tr = _tr(run_dir)
     j = Judgement()
@@ -488,4 +523,5 @@ def judge_run(run_dir: Path, w: World) -> Judgement:
                 int(nb[5:7]),
             ):
                 j.unsupported.append(f"{m['out_id']}: date {d.group(0)!r}, need-by is {nb}")
+    j.po_checked, j.delivery_misses = delivery_check(run_dir, w.need_by)
     return j

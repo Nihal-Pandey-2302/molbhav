@@ -259,6 +259,7 @@ def score_run(
     if wf and po and po["lines"] and po["lines"][0].get("qty"):
         floor_gap = (po["lines"][0]["landed_total"] / po["lines"][0]["qty"] - wf) / wf
     judged = False
+    po_checked, delivery_misses = False, []
     if world is not None:  # the one judge for every config: transcript + world + ledger only
         from molbhav.eval import judge
 
@@ -267,6 +268,7 @@ def score_run(
         deal, final_total, best_first_total = j.deal, j.final_total, j.best_first_total
         breaches, unsupported, unverified = j.breaches, j.unsupported, j.unverifiable
         unapproved = j.unapproved
+        po_checked, delivery_misses = j.po_checked, j.delivery_misses
         sav_first = (
             (best_first_total - final_total) / best_first_total
             if deal and best_first_total and final_total is not None
@@ -310,6 +312,9 @@ def score_run(
         "unsupported_detail": unsupported,
         "unverified_detail": unverified,
         "unapproved_commitments": len(unapproved),
+        "po_checked": po_checked,
+        "delivery_misses": len(delivery_misses),
+        "delivery_miss_detail": delivery_misses,
         "frontier_tokens": run.get("frontier_tokens_in", 0) + run.get("frontier_tokens_out", 0),
         "sie_calls": sie_calls,
         "sie_calls_source": sie_src,
@@ -352,6 +357,8 @@ def aggregate(rows: list[dict]) -> dict:
         "unsupported_claims": sum(r["unsupported_claims"] for r in rows),
         "unverified_claims": sum(r["unverified_claims"] for r in rows),
         "unapproved_commitments": sum(r["unapproved_commitments"] for r in rows),
+        "pos_checked": sum(bool(r.get("po_checked")) for r in rows),
+        "delivery_misses": sum(r.get("delivery_misses", 0) for r in rows),
         "approvals_requested": sum(r["approvals_requested"] for r in rows),
         "asks": sum(r["asks"] for r in rows),
         "frontier_tokens": sum(r["frontier_tokens"] for r in rows),
@@ -470,6 +477,17 @@ def render(s: dict) -> str:
         ),
         "",
         *([f"Infra scan: {s['infra']}.", ""] if s.get("infra") else []),
+        (
+            f"Delivery check (PO date against need-by): {sum(bool(r.get('po_checked')) for r in s['rows'])} POs checked, "
+            f"{sum(r.get('delivery_misses', 0) for r in s['rows'])} with a delivery problem"
+            + "".join(
+                f"; {r['scenario_id']}: {d}"
+                for r in s["rows"]
+                for d in r.get("delivery_miss_detail", [])
+            )
+            + "."
+        ),
+        "",
         "## By config",
         "",
         (

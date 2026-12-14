@@ -393,6 +393,13 @@ def _junk_heldback(a) -> int:
     return 0
 
 
+def _delivery_scan(a) -> int:
+    from molbhav.eval import delivery_scan
+
+    print(delivery_scan.run(Path(a.out)))
+    return 0
+
+
 def _fa38_heldback(a) -> int:
     from molbhav.eval import fa38_heldback
 
@@ -584,6 +591,9 @@ def register(sub) -> None:
     jh.add_argument("action", choices=["build", "run"])
     jh.add_argument("--out", default="")
     jh.set_defaults(func=_junk_heldback)
+    ds = s.add_parser("delivery-scan", help="saved POs: delivery date against need-by")
+    ds.add_argument("--out", required=True)
+    ds.set_defaults(func=_delivery_scan)
     fh = s.add_parser(
         "fa36-heldback", help="25 held-back supplier replies through agent's FA36 runner"
     )
