@@ -118,7 +118,7 @@ button.sie{border:0;cursor:pointer;font-family:inherit}button.sie:hover{box-shad
 .sie::before{white-space:nowrap;flex:none}
 #pobar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3) calc(var(--s2) + env(safe-area-inset-bottom));background:var(--surface);border-top:2px solid var(--saffron);box-shadow:0 -6px 20px var(--hair)}
 #pobar .t{flex:1;min-width:0;line-height:1.2}#pobar .t b{font-size:var(--t-l);font-variant-numeric:tabular-nums}#pobar .t div{font-size:var(--t-xs);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pobar .btn{min-height:48px}
-@media (max-width:700px){#pobar{display:flex}}
+@media (max-width:700px){#pobar{display:flex;transition:transform var(--d) var(--ease),visibility var(--d)}#pobar.away{transform:translateY(110%);visibility:hidden}}@media (prefers-reduced-motion:reduce){#pobar{transition:none}}
 mark.ev{background:var(--indigo-bg);color:inherit;border-bottom:2px solid var(--indigo);border-radius:3px;padding:0 2px}
 .evfig{position:relative;display:inline-block;max-width:100%;margin:var(--s2) 0}.evfig img{display:block;max-width:100%;border-radius:8px}
 .evbox{position:absolute;border:2px solid var(--indigo);border-radius:4px;background:var(--indigo-wash)}.evbox.approx{border-style:dashed}
@@ -139,7 +139,8 @@ audio:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-rad
 .brand .mark{width:34px;height:34px;border-radius:10px;background:var(--brand);color:var(--on-solid);display:grid;place-items:center;font:700 19px/1 var(--f)}
 .tabs{align-items:center;gap:4px}.tabs button{height:44px;border:0;border-radius:var(--r1);font-weight:500}.tabs button:hover{background:var(--sunk)}
 .tabs button.on{color:var(--brand);font-weight:700;background:var(--brand-soft);border:0}
-@media (max-width:700px){.appbar .tabs{display:flex;width:100%;height:auto;overflow-x:auto;scrollbar-width:none;padding:var(--s1) 0 var(--s2);gap:2px}.appbar .tabs::-webkit-scrollbar{display:none}.appbar .tabs button{flex:1 0 auto;padding:0 10px;font-size:14px}#navsel{display:none!important}body.static .appbar .tabs{display:none}}  /* FH54 review: pill tabs on phones too, not a native select; the static replay has one screen, so no tab row */
+@media (max-width:700px){.appbar .tabs{display:flex;width:100%;height:auto;overflow-x:auto;scrollbar-width:none;padding:var(--s1) 0 var(--s2);gap:2px}.appbar .tabs::-webkit-scrollbar{display:none}.appbar .tabs button{flex:1 0 auto;padding:0 10px;font-size:14px}#navsel{display:none!important}body.static .appbar .tabs{display:none}}
+@media (max-width:520px){.runpick .btn{flex:1 1 0;min-width:0;padding-inline:8px;font-size:14px}.runpick .ph-hide{display:none}.runpick select,.runpick select.input{order:9}}  /* FH54 review: one row of actions above the money on phones; the run picker after them */  /* FH54 review: pill tabs on phones too, not a native select; the static replay has one screen, so no tab row */
 .appbar .state .badge.green{background:var(--brand);color:var(--on-solid)}
 .guide .step.on{background:var(--brand-soft)}.guide .step.on .n{background:var(--brand)}
 .sup.on{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}.sup input[type=checkbox]{accent-color:var(--brand)}
@@ -151,7 +152,7 @@ audio:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-rad
 .banner.ledger .eyebrow{color:var(--ink-3)}.banner.ledger .money.hero{color:var(--brand);font-weight:800;letter-spacing:-.02em}
 .banner.ledger .facts b{font-size:var(--t-m)}.banner.ledger .why{padding:12px 14px;border-radius:var(--r1);background:var(--green-bg);color:var(--green-ink)}
 .banner.ledger .why:empty,.banner.ledger .why:has(b:empty:only-child){display:none}
-.banner.ledger .acts .btn.primary{min-width:170px}
+.banner.ledger .acts .btn.primary{min-width:170px}.banner.ledger .po{grid-template-columns:minmax(0,auto) minmax(16rem,1fr) auto}.banner.ledger .po .badge{white-space:normal;height:auto;max-width:15rem;line-height:1.3;padding-block:4px}  /* FH54 review: the chip no longer squeezes the supplier column */
 .banner.ledger.stale-po{border-color:var(--saffron-line);box-shadow:var(--e2)}
 .cmp{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);box-shadow:var(--e1);padding:var(--s4) var(--s5);margin-bottom:var(--s4)}
 .cmp .crow{display:grid;grid-template-columns:minmax(9rem,13rem) minmax(0,1fr);gap:var(--s4);align-items:center;width:100%;padding:12px 0;border:0;border-top:1px dashed var(--line-2);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
@@ -261,7 +262,7 @@ audio:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-rad
   <div id="replaybar"></div>
   <div class="statusline"><div class="stitle"><span class="sentence-text" id="negstate">No negotiation open</span><span id="negbadge"></span></div>
    <div class="meters" id="meters"></div>
-   <div class="runpick rel"><button class="btn secondary" id="playbtn" style="display:none" aria-haspopup="true"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Play a supplier</button><select class="input" id="runpick" aria-label="Open a run" style="width:auto;min-height:40px"></select><button class="btn secondary" id="chgbtn" style="display:none" aria-haspopup="dialog">Change</button><button class="btn secondary" id="limitsbtn" style="display:none">Limits</button><button class="btn danger" id="stopbtn" disabled>Stop</button></div></div>
+   <div class="runpick rel"><button class="btn secondary" id="playbtn" style="display:none" aria-haspopup="true" aria-label="Play a supplier"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Play<span class="ph-hide"> a supplier</span></button><select class="input" id="runpick" aria-label="Open a run" style="width:auto;min-height:40px"></select><button class="btn secondary" id="chgbtn" style="display:none" aria-haspopup="dialog">Change</button><button class="btn secondary" id="limitsbtn" style="display:none">Limits</button><button class="btn danger" id="stopbtn" disabled>Stop</button></div></div>
   <div id="needs"></div>
   <div id="probs"></div>
   <section aria-label="Offers"><div class="eyebrow mb-2">Offers, ranked by landed cost per unit (GST, freight and terms included, computed in code)<span class="hi" lang="hi">साइट तक का भाव</span></div><div class="small muted m-0 mb-2" id="stripnote" hidden></div><div id="cmp"></div><div class="strip" id="strip"></div></section>
@@ -459,12 +460,12 @@ let LASTOK=0,LOST=0;
 // the owner summary is written in the language the owner asked in (agent _owner_summary); say so when that isn't English
 const SMLANG={hi:['Hindi','hi'],mr:['Marathi','mr'],hinglish:['Hinglish','en']};
 function smHead(sm){const l=SMLANG[sm&&sm.lang];return el('div',{class:'eyebrow',lang:'en'},'What happened',l?el('span',{class:'smlang'},'in '+l[0]+', as you asked'):null)}
-function lostConn(){if(!LOST)LOST=Date.now();document.body.classList.add('frozen');for(const x of ['#needs','#pobar'])$(x)?.setAttribute('inert','');  // the banner says Approve and Reject are off: keyboard too
+function lostConn(){if(!LOST)LOST=Date.now();document.body.classList.add('frozen');for(const x of ['#needs','#pobar'])$(x)?.setAttribute('inert','');document.querySelectorAll('#needs button,#pobar button').forEach(b=>{if(!b.disabled){b.disabled=true;b.dataset.lost='1'}});  // the banner says Approve and Reject are off: keyboard too
 let b=$('#lost');
  if(!b){b=el('div',{id:'lost',class:'banner blocked',role:'alert'});document.querySelector('.appbar').after(b)}
  const hm=(t)=>t?new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'}):'';
  b.replaceChildren('! ',el('div',{},el('b',{},'Lost contact with Molbhav at '+hm(LOST)+'.'),' What you see is as of '+(LASTOK?hm(LASTOK):hm(LOST))+' and is not updating. Approve and Reject are off until it is back. Nothing is lost: the negotiation keeps its records, and this page keeps trying.'))}
-function backConn(){if(!LOST)return;LOST=0;document.body.classList.remove('frozen');for(const x of ['#needs','#pobar'])$(x)?.removeAttribute('inert');const b=$('#lost');if(b)b.remove();LASTV=''}
+function backConn(){if(!LOST)return;LOST=0;document.body.classList.remove('frozen');for(const x of ['#needs','#pobar'])$(x)?.removeAttribute('inert');document.querySelectorAll('[data-lost]').forEach(b=>{b.disabled=false;delete b.dataset.lost});const b=$('#lost');if(b)b.remove();LASTV=''}
 // FH52 accessibility. (1) A poll that re-renders keeps the keyboard where it was: the focused control is found again
 // by its label and the stamp of the card it sits in. (2) One live region says each new notice, question or "Send
 // anyway?" once; the re-rendered banners themselves are not live, so nothing is read twice.
@@ -594,7 +595,7 @@ const reasonW=(r)=>String(r||'').split(/;\s*/).filter(Boolean).map(s=>{for(const
 function blockedCard(po){return el('div',{class:'banner blocked',role:'alert'},el('div',{class:'po'},
   el('div',{},el('div',{class:'eyebrow'},'Order stopped by a check'),money(po.po.total,null,'hero')),
   el('div',{class:'facts'},el('b',{},SUPN(po.po.supplier_id)),...(po.po.lines||[]).map(ln=>el('span',{class:'small'},QU(ln.qty,ln.unit)+' of '+ITEM(ln.sku))),
-   ...(po.shown||[]).map(x=>el('span',{class:'small'},(x.rate!=null?rup(x.rate)+'/'+(x.rate_unit||x.unit||'unit'):'rate not stated')+(x.landed_per_unit!=null?' · landed '+rup(x.landed_per_unit)+'/'+(x.unit||'unit'):'')))),
+   ...(po.shown||[]).map(x=>el('span',{class:'small'},(x.rate!=null&&x.landed_per_unit!=null&&String(x.rate)===String(x.landed_per_unit)&&(x.rate_unit||x.unit)===x.unit?rup(x.rate)+'/'+(x.unit||'unit')+' landed':(x.rate!=null?rup(x.rate)+'/'+(x.rate_unit||x.unit||'unit'):'rate not stated')+(x.landed_per_unit!=null?' · landed '+rup(x.landed_per_unit)+'/'+(x.unit||'unit'):''))))),
   el('div',{class:'acts'},el('span',{class:'badge red'},'Cannot be approved')),
   el('div',{class:'why'},el('b',{},'Nothing was sent to '+SUPN(po.po.supplier_id)+'. '),po.blocked.reason?reasonW(po.blocked.reason):'The order did not match what the agent would send.',
    SESSION&&['done','stopped','error'].includes(SESSION.status)?el('div',{class:'small mt-1'},'The negotiation ended without an order. Read the conversation, then start again if you still need it.'):null)))}
@@ -617,7 +618,7 @@ function render(v,openQs){if(SESSION&&['done','stopped','error'].includes(SESSIO
  for(const po of pend){const st=(v.story&&v.story.po[po.ref])||{};needs.push(el('div',{class:'banner needs ledger'+(po.superseded||po.accept_matches===false?' stale-po':'')},el('div',{class:'po'},
   el('div',{},el('div',{class:'eyebrow'},'Approve this purchase?',el('span',{class:'hi',lang:'hi'},'मंज़ूरी')),money(po.po.total,null,'hero'),(po.po.lines||[]).some(x=>x.lower_bound)?el('div',{class:'badge saffron mt-1',title:'The supplier charges freight at actual; the amount is not known yet, so this total leaves it out.'},'+ freight at actual, not in this total'):null,(po.po.lines||[]).some(x=>x.basis_not_firm)?el('div',{class:'badge saffron provisional',style:'margin-top:4px;white-space:normal;height:auto'},'Provisional: GST/freight terms not confirmed in writing; landed cost may change'):null),
   el('div',{class:'facts'},el('b',{},SUPN(po.po.supplier_id)),...(po.po.lines||[]).map(ln=>el('span',{class:'small'},QU(ln.qty,ln.unit)+' of '+ITEM(ln.sku))),
-   ...(po.shown||[]).map(x=>el('span',{class:'small',title:'The price in this order, exactly as you approve it'},(x.rate!=null?rup(x.rate)+'/'+(x.rate_unit||x.unit||'unit'):'rate not stated')+(x.landed_per_unit!=null?' · landed '+rup(x.landed_per_unit)+'/'+(x.unit||'unit'):''))),
+   ...(po.shown||[]).map(x=>el('span',{class:'small',title:'The price in this order, exactly as you approve it'},(x.rate!=null&&x.landed_per_unit!=null&&String(x.rate)===String(x.landed_per_unit)&&(x.rate_unit||x.unit)===x.unit?rup(x.rate)+'/'+(x.unit||'unit')+' landed':(x.rate!=null?rup(x.rate)+'/'+(x.rate_unit||x.unit||'unit'):'rate not stated')+(x.landed_per_unit!=null?' · landed '+rup(x.landed_per_unit)+'/'+(x.unit||'unit'):'')))),
    el('span',{class:'small muted'},st.terms||''),...(po.po.lines||[]).map(DELIV),
    (po.supersedes||[]).length?el('span',{class:'small'},'Replaces the order you were shown before: its price changed.'):null,
    po.valid_until?el('span',{class:'small'},'Price valid until '+dayY(po.valid_until)):po.valid_until_unknown?el('span',{class:'deliv wait'},'Validity unclear: the supplier did not give a date'):null,
@@ -669,6 +670,9 @@ const TK=tookSids();const nl=(v.notices||[]).filter(n=>!INFO_N.has(n.code)&&!THR
  else if(po&&!STATIC&&!dead()&&!po.superseded&&po.accept_matches!==false)document.body.append(el('div',{id:'pobar',role:'region','aria-label':'Approve this purchase'},el('div',{class:'t'},el('b',{},rup(po.po.total)+((po.po.lines||[]).some(x=>x.lower_bound)?' + freight':'')+((po.po.lines||[]).some(x=>x.basis_not_firm)?' · provisional':'')),el('div',{},SUPN(po.po.supplier_id))),
   el('button',{class:'btn danger',onclick:()=>decide(po,'reject'),'aria-label':'Reject this purchase'},'✕'),el('button',{class:'btn primary',onclick:()=>decide(po,'approve')},(po.missing||[]).length?'✓ Approve listed':'✓ Approve')));
  {const pb=document.getElementById('pobar');document.body.style.paddingBottom=pb&&pb.offsetHeight?(pb.offsetHeight+24)+'px':''}  // FH50 review: the bar never covers the last notice or card
+ // FH54 review: the phone bar repeats the hero's Approve, so it shows only once the approval card has scrolled out of view
+ {const pb=document.getElementById('pobar');if(window.HOBS)HOBS.disconnect();const hero=document.querySelector('#needs .banner.ledger')||document.querySelector('#needs .po')||$('#needs');
+  if(pb&&hero&&'IntersectionObserver' in window){pb.classList.add('away');window.HOBS=new IntersectionObserver((es)=>{for(const e of es)pb.classList.toggle('away',e.isIntersecting)},{threshold:0.15});HOBS.observe(hero)}}
  // offers, ranked
  // the inbound screen is off for live sessions (coord 2026-12-13 19:30): no red flag there; recorded runs keep theirs
  const liveRun=SESSION&&SESSION.status&&SESSION.status!=='recorded';
