@@ -52,3 +52,15 @@ def test_a_dropped_accept_is_not_restored_after_a_restart(tmp_path):
     assert any(r["out_id"] == out_id for r in s.store.outbound_rows("awaiting_approval"))
     s._drop_pending(tid)
     assert not any(r["out_id"] == out_id for r in s.store.outbound_rows("awaiting_approval"))
+
+
+def test_a_date_in_the_accept_that_is_not_the_orders_delivery_or_the_need_fails_the_check(tmp_path):
+    s = _session(tmp_path)
+    po = _order(s)
+    tid = next(iter(s.state.threads))
+    assert s._po_problems(po) == []
+    s.pending[tid].claims = [*s.pending[tid].claims, {"kind": "date", "value": "2026-12-31", "text": "31 Dec"}]
+    assert any("date" in p for p in s._po_problems(po))
+    s.pending[tid].claims = [c for c in s.pending[tid].claims if c.get("kind") != "date"]
+    s.pending[tid].text += " Delivery by 2026-12-28."
+    assert any("date" in p for p in s._po_problems(po))

@@ -786,6 +786,20 @@ class LiveSession:
                 problems.append(f"the accept says {said}, the order says {rate}")
             if rate is not None and not said and hasattr(msg, "claims") and getattr(msg, "purpose", "") == "accept":
                 problems.append("the accept carries no own_offer claim to check the order against")
+        if msg is not None and getattr(msg, "purpose", "") == "accept" and hasattr(msg, "claims"):
+            import re
+
+            need = getattr(getattr(self.state, "requirement", None), "need_by", None)
+            ok_dates = {str(x)[:10] for x in (po.delivery_date, need) if x}
+            said_d = [str(c["value"])[:10] for c in (msg.claims or []) if c.get("kind") == "date" and c.get("value")]
+            said_d += re.findall(r"\d{4}-\d{2}-\d{2}", getattr(msg, "text", "") or "")
+            bad = sorted({d for d in said_d if ok_dates and d not in ok_dates})
+            if bad:
+                problems.append(f"the accept names the date {bad}, the order's delivery is {po.delivery_date} (needed by {need})")
+            pq_ = (po.lines or [{}])[0].get("qty")
+            said_q = [float(c["value"]) for c in (msg.claims or []) if c.get("kind") == "quantity" and isinstance(c.get("value"), (int, float))]
+            if pq_ is not None and any(abs(x - float(pq_)) > 1e-6 for x in said_q):
+                problems.append(f"the accept names the quantity {said_q}, the order is for {pq_}")
         rq = getattr(getattr(self.state, "requirement", None), "qty", None)
         pq = ln.get("qty")
         if rq is not None and pq is not None and abs(float(pq) - float(rq)) > 1e-6:
