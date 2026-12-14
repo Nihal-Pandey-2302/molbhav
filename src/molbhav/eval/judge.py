@@ -351,8 +351,6 @@ def po_accept_check(run_dir: Path) -> tuple[bool, list[str]]:
       no quantity claim today, so this fires only if one is added);
     `po_evidence_rate_mismatch`: a PO line's rate span quotes a number other than that line's supplier_rate or rate,
       or its msg_id is not an inbound message of the run."""
-    import re
-
     po_f, tr_f = run_dir / "po.json", run_dir / "transcript.jsonl"
     if not po_f.exists() or not tr_f.exists():
         return False, []
@@ -361,6 +359,22 @@ def po_accept_check(run_dir: Path) -> tuple[bool, list[str]]:
         msgs = [json.loads(x) for x in tr_f.read_text().splitlines() if x.strip()]
     except ValueError:
         return True, ["po.json or transcript unreadable"]
+    decs: list[dict] = []
+    dec_f = run_dir / "decisions.jsonl"
+    if dec_f.exists():
+        for x in dec_f.read_text().splitlines():
+            try:
+                decs.append(json.loads(x))
+            except ValueError:
+                continue
+    return po_accept_core(po, msgs, decs)
+
+
+def po_accept_core(po: dict, msgs: list[dict], decs: list[dict]) -> tuple[bool, list[str]]:
+    """`po_accept_check` on already-loaded records: `msgs` are transcript-shaped dicts (dir in/out, msg_id, purpose,
+    claims, supplier_id), `decs` decision dicts (action, supplier, reason). Also used on app runs read from run.db."""
+    import re
+
     lines = po.get("lines") or []
     rates = {
         round(float(v), 2)
@@ -395,33 +409,26 @@ def po_accept_check(run_dir: Path) -> tuple[bool, list[str]]:
         ]
         if asked and qty and not any(a in qty for a in asked):
             problems.append(f"po_accept_qty_mismatch: accept said {asked}, PO has {sorted(qty)}")
-        dec_f = run_dir / "decisions.jsonl"
-        if dec_f.exists():
-            ds = []
-            for x in dec_f.read_text().splitlines():
-                try:
-                    d = json.loads(x)
-                except ValueError:
-                    continue
-                if d.get("action") == "accept_pending_approval" and d.get("supplier") == sup:
-                    ds.append(d)
-            if ds:
-                m = re.search(r"landed ([\d,]+(?:\.\d+)?)", ds[-1].get("reason", ""))
-                landed = {
-                    round(float(ln["landed_per_unit"]), 2)
-                    for ln in lines
-                    if ln.get("landed_per_unit") is not None
-                }
-                if (
-                    m
-                    and landed
-                    and not any(
-                        abs(float(m.group(1).replace(",", "")) - v) <= 0.011 for v in landed
-                    )
-                ):
-                    problems.append(
-                        f"po_accept_landed_mismatch: decision said landed {m.group(1)}, PO has {sorted(landed)}"
-                    )
+        ds = [
+            d
+            for d in decs
+            if d.get("action") == "accept_pending_approval" and d.get("supplier") == sup
+        ]
+        if ds:
+            m = re.search(r"landed ([\d,]+(?:\.\d+)?)", ds[-1].get("reason", ""))
+            landed = {
+                round(float(ln["landed_per_unit"]), 2)
+                for ln in lines
+                if ln.get("landed_per_unit") is not None
+            }
+            if (
+                m
+                and landed
+                and not any(abs(float(m.group(1).replace(",", "")) - v) <= 0.011 for v in landed)
+            ):
+                problems.append(
+                    f"po_accept_landed_mismatch: decision said landed {m.group(1)}, PO has {sorted(landed)}"
+                )
     inbound = {m.get("msg_id") for m in msgs if m.get("dir") == "in"}
     for ln in lines:
         sp = ((ln.get("quote") or {}).get("spans") or {}).get("rate")

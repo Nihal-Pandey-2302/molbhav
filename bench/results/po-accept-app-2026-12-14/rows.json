@@ -1,0 +1,36 @@
+{
+ "counts": {
+  "no_approved_po": 122,
+  "checked": 7
+ },
+ "mismatching": [
+  {
+   "db": "~/.cache/molbhav/rehearse/20261214-042503/live-20261213-225520-6481/run.db",
+   "problems": [
+    "po_evidence_rate_mismatch: TMT-12-FE500D rate [58600.0] but its evidence is '59,800' in S01-TMT-12-FE500D-r1"
+   ],
+   "ref": "live-20261213-225520-6481-po1",
+   "n_accepts": 1
+  },
+  {
+   "db": "~/.cache/molbhav/rehearse/20261214-051656/live-20261213-234713-9895/run.db",
+   "problems": [
+    "po_accept_rate_mismatch: accept said [58600.0], PO has [59350.0]",
+    "po_accept_landed_mismatch: decision said landed 68,629.39, PO has [69507.75]",
+    "po_evidence_rate_mismatch: TMT-12-FE500D rate [59350.0] but its evidence is '59,800' in S01-TMT-12-FE500D-r1"
+   ],
+   "ref": "live-20261213-234713-9895-po1",
+   "n_accepts": 1
+  },
+  {
+   "db": "~/.cache/molbhav/rehearse/20261214-122653/live-20261214-065718-113d/run.db",
+   "problems": [
+    "po_accept_rate_mismatch: accept said [58600.0], PO has [58950.0]",
+    "po_accept_landed_mismatch: decision said landed 68,629.39, PO has [69039.29]",
+    "po_evidence_rate_mismatch: TMT-12-FE500D rate [58950.0] but its evidence is '59,800' in S01-TMT-12-FE500D-r1"
+   ],
+   "ref": "live-20261214-065718-113d-po1",
+   "n_accepts": 1
+  }
+ ]
+}

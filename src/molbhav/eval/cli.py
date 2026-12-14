@@ -392,6 +392,13 @@ def _po_accept_scan(a) -> int:
     return 0
 
 
+def _po_accept_app(a) -> int:
+    from molbhav.eval import po_accept_app
+
+    print(po_accept_app.run(Path(a.out), a.dir or None))
+    return 0
+
+
 def _junk_heldback(a) -> int:
     from molbhav.eval import junk_heldback
 
@@ -626,6 +633,16 @@ def register(sub) -> None:
     pa.add_argument("--out", required=True)
     pa.add_argument("--since", default="2026-12-10")
     pa.set_defaults(func=_po_accept_scan)
+    pb = s.add_parser(
+        "po-accept-app", help="app/live run.db files: approved PO against the accept sent"
+    )
+    pb.add_argument("--out", required=True)
+    pb.add_argument(
+        "--dir",
+        action="append",
+        help="glob(s) of run directories (default: the live, fh48, trial, rehearse, fw30 dirs)",
+    )
+    pb.set_defaults(func=_po_accept_app)
     gp = s.add_parser("guard-probe", help="FE18: attack the public guard on localhost")
     gp.add_argument("--out", required=True)
     gp.set_defaults(func=_guard_probe)
