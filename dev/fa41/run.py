@@ -11,9 +11,9 @@ import json
 import os
 import sqlite3
 import tempfile
-from datetime import UTC, datetime
 import threading
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 
 from molbhav.agent.live import stop
@@ -95,7 +95,7 @@ def run(rounds=5, sups=SUPS, inject=True, root=None, timeout=120) -> dict:
         bar = threading.Barrier(len(sups))
         errs: list = []
 
-        def post(i, sid, text):
+        def post(i, sid, text, bar=bar, errs=errs):
             try:
                 c = sqlite3.connect(db, timeout=30)
                 bar.wait()
@@ -117,8 +117,8 @@ def run(rounds=5, sups=SUPS, inject=True, root=None, timeout=120) -> dict:
         [t.join() for t in ts]
         assert not errs, errs
         want = {s: len(v) for s, v in posted.items()}
-        wait(lambda ev: all(sum(1 for e in ev if e["kind"] == "message_in" and e["supplier_id"] == s) >= n
-                            for s, n in want.items()), f"round {rnd} turns")
+        wait(lambda ev, want=want: all(sum(1 for e in ev if e["kind"] == "message_in" and e["supplier_id"] == s) >= n
+                                             for s, n in want.items()), f"round {rnd} turns")
         time.sleep(0.4)
     try:
         wait(lambda ev: any(e["kind"] == "approval_needed" for e in ev), "the order waiting for the owner")
