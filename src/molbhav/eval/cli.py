@@ -139,7 +139,7 @@ def _codever(a) -> int:
 def _audit_judge(a) -> int:
     from molbhav.eval import audit, run
 
-    print(f"wrote {audit.write(run.RESULTS / 'g1-stress-audit')}")
+    print(f"wrote {audit.write(Path(a.out) if a.out else run.RESULTS / 'g1-stress-audit')}")
     return 0
 
 
@@ -497,6 +497,7 @@ def register(sub) -> None:
     cv.add_argument("run_ids", nargs="+")
     cv.set_defaults(func=_codever)
     aj = s.add_parser("audit-judge", help="judge landed vs world landed, per supplier")
+    aj.add_argument("--out", help="output directory (default: the old g1-stress-audit)")
     aj.set_defaults(func=_audit_judge)
     g = s.add_parser("g3", help="freeze, pin a worktree and run the hold-out in all configs")
     g.add_argument("--sha", help="commit to freeze (default HEAD)")
