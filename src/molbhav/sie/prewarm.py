@@ -174,7 +174,7 @@ def _container_mem() -> float | None:
 
     try:
         o = subprocess.run(["docker", "stats", "--no-stream", "--format", "{{.MemUsage}}", "precedent-sie"],
-                           capture_output=True, text=True, timeout=20).stdout.split("/")[0].strip()
+                           check=False, capture_output=True, text=True, timeout=20).stdout.split("/")[0].strip()
     except (OSError, subprocess.SubprocessError):
         return None
     for unit, mul in (("GiB", 1024), ("MiB", 1), ("KiB", 1 / 1024)):
