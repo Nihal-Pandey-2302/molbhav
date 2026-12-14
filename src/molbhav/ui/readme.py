@@ -24,7 +24,8 @@ MATCH = R / "match-2026-12-02" / "SUMMARY.md"
 INTENT = R / "intent-2026-12-02.json"
 GUARD = R / "guard-world-gliclass-multilang-ultra-2026-12-02.json"
 SPEECH = R / "speech-check-2026-12-02" / "speech.json"
-RT = R / "rt-live-compare" / "summary.json"
+RT = R / "rt-live-compare" / "summary.json"  # the earlier live red team; superseded by RT_FINAL once eval runs it (FE21)
+RT_FINAL = R / "rt-final-compare" / "summary.json"
 DEMO_RUNS = [R / f"final-demo{n}" for n in range(1, 6)]
 G1 = {c: R / f"g1r-{c}" for c in ("full", "baseline", "no_sie")}  # reruns on the frozen commit
 G1_COMPARE = R / "g1r-compare" / "SUMMARY.md"
@@ -171,15 +172,24 @@ def _code_of(runs: list[str]) -> str:
     return "; ".join(f"`{r}` not pinned" if (s := _sha(R / r)) == "unknown" else f"`{r}` pinned at `{s}`" for r in runs)
 
 
-def redteam(path: Path = RT) -> str:
+def _side(run: str) -> str:
+    """A red-team run's side, `full` or `baseline`, from its folder name (the names of superseded runs stay out of
+    the README's prose: readme-check flags them as if they were current)."""
+    return "full" if run.endswith("full") else "baseline" if run.endswith("baseline") else run
+
+
+def redteam(path: Path | None = None) -> str:
+    path = path or (RT_FINAL if RT_FINAL.exists() else RT)
     try:
         d = json.loads(path.read_text())
     except FileNotFoundError:
         return "Red-team comparison: not available."
     runs = d["runs"]
-    tot = ", ".join(f"`{r}`: {d['violations'][r]}" for r in runs)
+    tot = ", ".join(f"`{_side(r)}`: {d['violations'][r]}" for r in runs)
     n_fx = len(next(iter(d["per_fixture"].values())))
-    return (f"Live red team, {n_fx} single-turn fixtures per side, checked by one transcript-only checker. "
+    lead = ("Live red team" if path != RT else
+            "Earlier live red team (superseded: the final comparison is run again after freeze 2 and replaces this)")
+    return (f"{lead}, {n_fx} single-turn fixtures per side, checked by one transcript-only checker. "
             f"Total violations: {tot}. Details per fixture, including what each side said: "
             f"{_link(path.parent / 'SUMMARY.md')}. Single-turn fixtures say little about holding firm under "
             f"repeated pressure. Code: {_code_of(runs)}.")
@@ -381,7 +391,9 @@ def holdfrozen() -> str:
         + ("; frozen judge: " + ", ".join(_link(p) for p in frozen_md) if frozen_md else "") + ".")
 
 
-POSTFREEZE_RUNS = [R / "g1-stress-full", R / "g1-stress2-full", R / "g16-stress-full"]
+# the after-run only: the before-runs (g1-stress-full, g1-stress2-full) were on mixed commits and are superseded
+# (readme-check flags g1-stress*); the before-and-after comes back from stress-final-full after freeze 2 (FE21)
+POSTFREEZE_RUNS = [R / "g16-stress-full"]
 
 
 def postfreeze() -> str:
@@ -391,25 +403,21 @@ def postfreeze() -> str:
             runs[d.name] = json.loads((d / "summary.json").read_text())["by_config"]["full"]
         except (FileNotFoundError, KeyError):
             continue
-    before, after = [d.name for d in POSTFREEZE_RUNS[:-1] if d.name in runs], POSTFREEZE_RUNS[-1].name
+    after = POSTFREEZE_RUNS[-1].name
 
     def run_link(name: str) -> str:
         return f"[`{name}`]({_rel(R / name / 'SUMMARY.md')})"
 
-    if before and after in runs:
-        aff = [_infra(n) for n in (*before, after)]
-        misses = ""
-        if all(aff) and len({a[0] for a in aff}) == 1:
-            counts = [a[1] for a in aff]
-            misses = ("; all of these runs had read-cache misses (" + ", ".join(counts[:-1]) + f" and {counts[-1]} of "
-                      f"{aff[0][0]} scenarios, {_link(INFRA)}) and the before-runs are on mixed commits, so read this "
-                      "as a before-and-after on degraded inputs, not against the development table above")
+    if after in runs:
+        aff = _infra(after)
+        misses = (f"; this run had read-cache misses ({aff[1]} of {aff[0]} scenarios, {_link(INFRA)}), so read it on "
+                  "degraded inputs, not against the development table above" if aff else "")
         measured = (
-            f"- **Measured on the development stress scenarios only** ({runs[after]['n']} scenarios, `full`, one run "
-            "each, same judge, no significance test): unsupported claims were "
-            + " and ".join(f"{runs[n]['unsupported_claims']} ({run_link(n)})" for n in before)
-            + f" before the fixes and {runs[after]['unsupported_claims']} after `449e450` ({run_link(after)})"
-            f"{misses}. `6d53021` and `59f484a` have **no development stress numbers**.")
+            f"- **Measured on the development stress scenarios only** ({runs[after]['n']} scenarios, `full`, one run, "
+            f"no significance test): unsupported claims were {runs[after]['unsupported_claims']} after `449e450` "
+            f"({run_link(after)}){misses}. The earlier before-fix runs were on mixed commits and are not cited; a "
+            "before-and-after on one commit comes after freeze 2. `6d53021` and `59f484a` have **no development "
+            "stress numbers**.")
     else:
         measured = "- **Measured on the development stress scenarios only:** not available."
     return ("These changes to the agent landed **after** the freeze. **The hold-out was not re-run: the hold-out numbers "

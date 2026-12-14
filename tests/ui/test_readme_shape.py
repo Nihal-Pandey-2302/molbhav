@@ -307,3 +307,11 @@ def test_finals_rows_come_from_the_result_files_and_say_which_set(text):
             assert (readme.ROOT / f).is_file(), f
         assert all(str(n[k]).removesuffix(" dev").split()[0] in row for k in keys)
     assert "held-back" in block and "development" in block
+
+
+def test_generated_blocks_name_no_superseded_run():
+    """readme-check flags superseded runs named as current: the red-team and post-freeze blocks cite none (F3 gate)."""
+    from molbhav.eval.readme_check import SUPERSEDED
+    assert not SUPERSEDED.search(readme.redteam()) and not SUPERSEDED.search(readme.postfreeze())
+    if not readme.RT_FINAL.exists():
+        assert readme.redteam().startswith("Earlier live red team (superseded")
