@@ -140,6 +140,7 @@ def check_all(b: BRig, befores: list[dict], step: str) -> None:
                 raise
             raise
     check_card(b, step)
+    check_partial(b, step)
     # B2: an accept sent for an order that no approved live card named
     for i, r in enumerate(b.rigs):
         for a in r.sent_accepts:
@@ -147,6 +148,28 @@ def check_all(b: BRig, befores: list[dict], step: str) -> None:
             pid = ev[-1].get("po_id") if ev else None
             if pid and not any(pid in cp.values() for cp in b.approved_cards):
                 raise Violation("B2", f"item{i + 1} sent an accept for order {pid} that no live approved merged card named ({step})")
+
+
+def check_partial(b: BRig, step: str) -> None:
+    """P1/P2: once the owner approved the basket and some items' accepts went out while another item was held back (its approval was
+    voided and no accept left), exactly one basket_partial notice with final=false says so, at that moment."""
+    if not any(d == "approve" for d in b.decided.values()):
+        return
+    sent = [r for r in b.rigs if r.sent_accepts]
+    held = [r for r in b.rigs if not r.sent_accepts and any(
+        e.get("code") == "approval_voided" for e in r.events("notice"))]
+    partial = [e for e in b.events("notice") if e.get("code") == "basket_partial"]
+    live = [e for e in partial if e.get("final") is False]
+    if sent and held:
+        b.partial_seen = True
+        if not live:
+            b.pump()  # the parent reads the items on its next turn
+            live = [e for e in b.events("notice") if e.get("code") == "basket_partial" and e.get("final") is False]
+        if not live:
+            raise Violation("P1", f"the basket was partly released (sent {len(sent)}, held back {len(held)}) and no basket_partial notice with final=false was raised ({step})")
+    sigs = [json.dumps([e.get("sent"), [n.get("sku") for n in e.get("not_sent") or []]], sort_keys=True) for e in live]
+    if len(sigs) != len(set(sigs)):
+        raise Violation("P2", f"the same basket_partial notice was raised more than once while nothing changed ({step})")
 
 
 def run_steps(root: Path, steps: list[dict], qtys: list[float], skus: list[str] | None = None) -> Violation | Exception | None:
@@ -189,6 +212,11 @@ def run_steps(root: Path, steps: list[dict], qtys: list[float], skus: list[str] 
                     b.parent.store.db.execute("insert or ignore into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)",
                                               (b.parent.run_id, live[0]["po"]["po_id"], "po", "approve", "t"))
                     b.parent.store.db.commit()
+                # the card was live when the owner approved it: the orders it named may legitimately be released (an item that
+                # changed afterwards must not be: the item's own stale-approval guard, I2, checks that one)
+                cp0 = dict(live[0]["po"].get("child_pos") or {})
+                if all(ch["po"] and ch["po"]["po_id"] in cp0.values() for ch in live[0]["children"]):
+                    b.approved_cards.append(cp0)
                 r.feed(sid, [r.line(sid, st["rate"] + 300.0, credit_days=st["credit"])], f"{st['rate'] + 300.0:.0f} per tonne")
             elif op == "approve_old_merged":
                 olds = [c for c in b.card_ids if c not in {e["po"]["po_id"] for e in b.parent.merged.values()}]
@@ -225,6 +253,7 @@ def run_steps(root: Path, steps: list[dict], qtys: list[float], skus: list[str] 
             COV["merged_cards"] = COV.get("merged_cards", 0) + len(b.card_ids)
             COV["cards_approved_live"] = COV.get("cards_approved_live", 0) + len(b.approved_cards)
             COV["cards_voided"] = COV.get("cards_voided", 0) + len([1 for e in b.events("decision") if e.get("action") == "po_superseded"])
+            COV["partial_release_seeds"] = COV.get("partial_release_seeds", 0) + (1 if getattr(b, "partial_seen", False) else 0)
             COV["accepts_sent"] = COV.get("accepts_sent", 0) + sum(len(r.sent_accepts) for r in b.rigs)
             for r in b.rigs:
                 r.s.store.close()

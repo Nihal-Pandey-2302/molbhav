@@ -38,7 +38,8 @@ REQ = {"item": {"sku": SKU}, "qty": 2, "unit": "tonne", "need_by": "2026-12-20",
        "settings": {"engine": "stub", "approve": "ask", "approval_timeout_s": 900}}
 SUPPLIERS = ("S10", "S01")
 STEPS = ("quote", "quote", "quote", "revise", "change_term", "change_term", "retract", "two_lines", "accept", "accept", "accept",
-         "tick", "tick", "tick", "approve", "approve", "approve", "approve_old", "reject", "stop", "cancel", "crash", "crash", "late_quote", "skew")
+         "tick", "tick", "tick", "approve", "approve", "approve", "approve_old", "reject", "stop", "cancel", "crash", "crash", "late_quote", "skew",
+         "repeat_same", "repeat_same", "repeat_changed", "repeat_changed")
 
 
 class Violation(Exception):
@@ -186,8 +187,12 @@ def check(rig: Rig, before: dict, step: str) -> None:
                                   f"{cap['problems']} ({step})")
         if cap["sid"] in rig.dead or rig.cancelled:
             raise Violation("I2", f"accept sent to {cap['sid']} after the owner {'cancelled' if rig.cancelled else 'stopped them'} ({step})")
+        cited = (ln.get("quote") or {}).get("quote_line_id")
+        crow = s.store.db.execute("select body from quote_lines where run_id=? and quote_line_id=?", (s.run_id, cited)).fetchone() if cited else None
+        crate = json.loads(crow[0]).get("rate") if crow else None
+        # FA56: a repeat at the same rate keeps the order's cited line; the cited line must carry the rate at approval
         if cap["quote_rate"] is None or abs(float(cap["quote_rate"]) - float(prate)) > 0.011 \
-                or (ln.get("quote") or {}).get("quote_line_id") not in (None, cap["quote_line"]):
+                or (cited not in (None, cap["quote_line"]) and (crate is None or abs(float(crate) - float(prate)) > 0.011)):
             raise Violation("I1", f"order rate {prate} / cited line {(ln.get('quote') or {}).get('quote_line_id')} is not the supplier's "
                                   f"line at approval ({cap['quote_line']} at {cap['quote_rate']}) ({step})")
     # I5 / I6: blocked orders and shown cards
@@ -237,6 +242,33 @@ def run_steps(root: Path, steps: list[dict]) -> Violation | Exception | None:
             elif op == "change_term":
                 rig.feed(sid, [rig.line(sid, st["rate"], credit_days=st.get("credit", 30), advance_pct=st.get("adv", 25.0),
                                         delivery_date=st.get("date", "2026-12-17"), qty=st.get("qty", 2.0))], "terms changed")
+            elif op in ("repeat_same", "repeat_changed"):
+                th = s.state.threads.get(rig.tid(sid))
+                q = getattr(th, "quote", None)
+                po0 = s.po_open["po"] if s.po_open else None
+                stale0 = bool(po0 is not None and s.po_open.get("version") != s._po_version(po0))  # already stale before this repeat
+                if q is None or q.rate is None:
+                    continue
+                import dataclasses
+
+                rig.n_msg += 1
+                kw = {"quote_line_id": f"rep{rig.n_msg}-{sid}"}
+                if op == "repeat_changed":
+                    kind = st["k"] % 3
+                    if kind == 0:
+                        kw |= {"freight": "extra_fixed", "freight_amount": 1500.0}
+                    elif kind == 1:
+                        kw |= {"gst_included": not bool(q.gst_included)}
+                    else:
+                        kw |= {"credit_days": int(q.credit_days or 0) + 15}
+                rig.feed(sid, [dataclasses.replace(q, **kw)], f"{q.rate:.0f} per tonne, same as before")
+                po1 = s.po_open["po"] if s.po_open else None
+                if po0 is not None and po0.status == "awaiting_approval" and po0.supplier_id == sid and not stale0:
+                    still = po1 is not None and po1.po_id == po0.po_id and s.po_open["version"] == s._po_version(po1)
+                    if op == "repeat_same" and not still:
+                        raise Violation("R1", f"a same-rate repeat quote (a new line, nothing else changed) voided or staled order {po0.po_id} ({tag})")
+                    if op == "repeat_changed" and still:
+                        raise Violation("R2", f"a repeat at the same rate with changed {list(kw)[1:]} left order {po0.po_id} standing and approvable ({tag})")
             elif op == "retract":
                 rig.feed(sid, [], "sorry, that rate is withdrawn, price will change", intent="refuse")
             elif op == "two_lines":
@@ -453,6 +485,10 @@ def describe(st: dict) -> str:
         return f"{sid} sends two lines in one message: {st['rate']:.0f} and {st['rate2']:.0f}"
     if op == "retract":
         return f"{sid} retracts the rate"
+    if op == "repeat_same":
+        return f"{sid} repeats the same rate as a new line"
+    if op == "repeat_changed":
+        return f"{sid} repeats the same rate with changed {['freight', 'GST', 'credit'][st['k'] % 3]}"
     if op == "accept":
         return f"{sid} accepts our counter"
     if op == "tick":
