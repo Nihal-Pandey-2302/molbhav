@@ -14,7 +14,6 @@ Needs SIE Serverless (Gemma, bge-m3 embeddings) and the local reranker only thro
 from __future__ import annotations
 
 import json
-import os
 import re
 import time
 from datetime import datetime
@@ -92,8 +91,13 @@ def _heldback(name: str):
 
 
 def run(out: Path, limit: int | None = None, which: str = "first") -> Path:
-    os.environ["MOLBHAV_WORLD"] = "wide"
-    os.environ.setdefault("MOLBHAV_SIE_MODE", "live")
+    from molbhav.eval import envscope
+
+    with envscope.scoped({"MOLBHAV_WORLD": "wide"}, {"MOLBHAV_SIE_MODE": "live"}):
+        return _run(out, limit, which)
+
+
+def _run(out: Path, limit: int | None, which: str) -> Path:
     from molbhav.sie import memory, memory_answer
     from molbhav.ui import console
 

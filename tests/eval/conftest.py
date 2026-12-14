@@ -12,3 +12,16 @@ def _no_real_live_dir(tmp_path, monkeypatch):
     from molbhav.eval import spend
 
     spend._CACHE.clear()
+
+
+@pytest.fixture(autouse=True)
+def _env_not_leaked():
+    """An eval command run in-process must not change the process environment for the next test (a leaked
+    MOLBHAV_WORLD=wide once made tests/sim load the wide world)."""
+    import os
+
+    keys = ("MOLBHAV_WORLD", "MOLBHAV_SIE_MODE")
+    before = {k: os.environ.get(k) for k in keys}
+    yield
+    after = {k: os.environ.get(k) for k in keys}
+    assert after == before, f"test leaked environment variables: {before} -> {after}"

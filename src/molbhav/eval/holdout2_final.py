@@ -209,9 +209,15 @@ def run(
     root: Path = ROOT / "bench" / "results",
     dry: bool = False,
 ) -> Path:
-    os.environ.setdefault(
-        "MOLBHAV_WORLD", "wide"
-    )  # the holdout2 world; scoring from the main tree needs it too
+    from molbhav.eval import envscope
+
+    with envscope.scoped(
+        default={"MOLBHAV_WORLD": "wide"}
+    ):  # the holdout2 world; scoring needs it too
+        return _run(arms, reps, out, root, dry)
+
+
+def _run(arms: dict[str, str], reps: dict[str, int], out: Path, root: Path, dry: bool) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     all_runs = [f"{p}-r{k}" for a, p in arms.items() for k in range(1, reps.get(a, 1) + 1)]
     bad = gate(root, all_runs)

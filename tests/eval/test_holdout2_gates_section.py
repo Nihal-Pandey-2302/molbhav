@@ -1,4 +1,3 @@
-import contextlib
 import json
 
 from molbhav.eval import holdout2_final as hf
@@ -35,13 +34,27 @@ def test_gates_pass_and_fail(tmp_path):
     )
 
 
-def test_final_defaults_to_wide_world(monkeypatch, tmp_path):
+def test_final_defaults_to_wide_world_and_restores(monkeypatch, tmp_path):
     import os
 
+    seen = {}
+    monkeypatch.setattr(
+        hf, "_run", lambda *a, **k: seen.setdefault("w", os.environ.get("MOLBHAV_WORLD"))
+    )
     monkeypatch.delenv("MOLBHAV_WORLD", raising=False)
-    with contextlib.suppress(
-        Exception
-    ):  # nothing to score; only the environment default matters here
-        hf.run({}, {}, tmp_path / "o", root=tmp_path / "none", dry=True)
-    assert os.environ.get("MOLBHAV_WORLD") == "wide"
-    monkeypatch.delenv("MOLBHAV_WORLD")
+    hf.run({}, {}, tmp_path / "o", root=tmp_path / "none", dry=True)
+    assert seen["w"] == "wide"
+    assert "MOLBHAV_WORLD" not in os.environ
+
+
+def test_envscope_restores(monkeypatch):
+    import os
+
+    from molbhav.eval import envscope
+
+    monkeypatch.delenv("MOLBHAV_WORLD", raising=False)
+    monkeypatch.setenv("MOLBHAV_SIE_MODE", "stub")
+    with envscope.scoped({"MOLBHAV_WORLD": "wide"}, {"MOLBHAV_SIE_MODE": "live"}):
+        assert os.environ["MOLBHAV_WORLD"] == "wide"
+        assert os.environ["MOLBHAV_SIE_MODE"] == "stub"  # default does not override
+    assert "MOLBHAV_WORLD" not in os.environ and os.environ["MOLBHAV_SIE_MODE"] == "stub"

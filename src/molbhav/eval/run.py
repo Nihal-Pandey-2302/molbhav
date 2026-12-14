@@ -35,7 +35,7 @@ def scenario_ids(
     return ids[:limit] if limit else ids
 
 
-def run(
+def _run(
     config: str,
     split: str,
     limit: int | None = None,
@@ -58,8 +58,7 @@ def run(
     ):  # the wide world: runner subprocess and scorer both see MOLBHAV_WORLD=wide
         import os
 
-        os.environ["MOLBHAV_WORLD"] = "wide"
-        holdout = HOLDOUT2
+        holdout = HOLDOUT2  # MOLBHAV_WORLD=wide is set by `run` for the duration of the call
         env = dict(os.environ)
     run_dir = results / run_id
     ids = scenario_ids(split, limit, only, dev, holdout)
@@ -108,3 +107,12 @@ def run(
         score_kw.setdefault("exp_dir", holdout / "_hidden_expected")
     score.score_dir(run_dir, **score_kw)
     return run_dir
+
+
+def run(*args, **kw) -> Path:
+    """`_run` with MOLBHAV_WORLD=wide scoped to the call for holdout2 (runner subprocess and scorer both see it)."""
+    from molbhav.eval import envscope
+
+    split = kw.get("split", args[1] if len(args) > 1 else None)
+    with envscope.scoped({"MOLBHAV_WORLD": "wide"} if split == "holdout2" else {}):
+        return _run(*args, **kw)
