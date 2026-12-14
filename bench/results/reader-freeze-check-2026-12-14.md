@@ -31,9 +31,9 @@ Not read path (intake, after the read; cannot change a cached read's text, only 
 - extraction/cascade: ba10191 (Gemma year), 81fe982 (zero words), 82e80d5 (`zero_supported`), 88167ab/9ab8738/27eaeff/60e6c9d (competing quotes),
   26794fc (rules: declined figure), c923ba2 + 05ac3ee (extract.py: brand must be catalogue, Whisper cue spellings), af03d28 (offline fallback study);
 - junk: fcd0878, 55e15b6, 15d99f4, e04352e (avif sniff);
-- cache tooling: 0782128, ebf3563, 89587d2, 8e75419-family `fill_cache`/audit (mode-aware per FS40);
+- cache tooling: 0782128, ebf3563, 89587d2, 8f0a793 `fill_cache`/audit (mode-aware per FS40);
 - prefetch: b9896cb (evidence prefetch single flight; reads nothing new, not covered);
-- voice_prep: e1b86d6 (FS39) - NOT covered by the hash, see above; it only affects odd containers (no-duration webm), none of the cached dev audio;
+- voice_prep: e1b86d6 (FS39) - NOT covered by the hash, see above; it re-encodes only odd containers (no-duration webm and the like); I did not check which cached dev audio goes through it;
 - new/study files: voice_numbers.py, whisper_hints.py, competing text (ff01453).
 
 Verdict: nothing committed today changes the covered set after 293b87d; the read freeze holds.
