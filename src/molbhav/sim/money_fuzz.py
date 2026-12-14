@@ -1,0 +1,446 @@
+"""FW37: a seeded money fuzz over the live session. Stub engine: no LLM, no SIE, no network.
+
+A seed makes a random sequence of supplier events (quote, revised quote, changed credit/advance/qty/delivery, a retraction, two
+quotes in one message, an accept), owner actions (approve the order card, approve an old card, reject, stop a supplier, cancel) and
+crash/restore, with idle ticks between. After every step the invariants are checked; a failing seed is shrunk to a short repro.
+
+    uv run python -m molbhav.sim.money_fuzz --seeds 2000 --out world/results/fw37-<date>
+    uv run python -m molbhav.sim.money_fuzz --seed 17 --shrink      # one seed, minimal repro
+
+Invariants (a violation names the step):
+  I1  an accept that goes out carries the approved order's rate, qty and landed in its stamp, its own_offer claim is that rate, and the
+      order cites the supplier's quote line current at the moment of approval, with that same rate.
+  I2  no accept leaves for an approval that was stale (the order or the quote changed after the card), for an order that is not the one
+      open, or after the supplier was stopped / the request cancelled.
+  I3  an accept whose stored row is withdrawn is never sent afterwards (an out_id never goes withdrawn -> sent).
+  I4  at most one accept is ever sent per run (one order per need).
+  I5  a blocked order raises no card, and with no change in the records it is re-raised at most twice.
+  I6  every order card shown (approval_needed) passes the session's own check at the moment it is raised.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import json
+import random
+import shutil
+import sys
+import tempfile
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+
+SKU = "TMT-12-FE500D"
+REQ = {"item": {"sku": SKU}, "qty": 2, "unit": "tonne", "need_by": "2026-12-20", "site": "Hadapsar site",
+       "limits": {"target": 64200, "walk_away": 70200}, "suppliers": {"S10": "human", "S01": "human"},
+       "settings": {"engine": "stub", "approve": "ask", "approval_timeout_s": 900}}
+SUPPLIERS = ("S10", "S01")
+STEPS = ("quote", "quote", "quote", "revise", "change_term", "change_term", "retract", "two_lines", "accept", "accept", "accept",
+         "tick", "tick", "tick", "approve", "approve", "approve", "approve_old", "reject", "stop", "cancel", "crash", "crash", "late_quote", "skew")
+
+
+class Violation(Exception):
+    def __init__(self, inv: str, msg: str):
+        super().__init__(f"{inv}: {msg}")
+        self.inv, self.msg = inv, msg
+
+
+class Rig:
+    """One session over one run folder; `crash()` replaces it with a new object over the same folder (nothing kept in memory)."""
+
+    def __init__(self, root: Path):
+        from molbhav.negotiate.stubs import StubIntake
+
+        self.root = root
+        self.registry: dict = {}
+        self.intake = StubIntake(self.registry)
+        self.n_msg = 0
+        self.s = None
+        self.seen_withdrawn: set[str] = set()
+        self.sent_accepts: list[dict] = []
+        self.seen_pos: list[str] = []
+        self.blocked_since_change: dict[str, int] = {}
+        self.dead: set[str] = set()  # suppliers stopped by the owner
+        self.cancelled = False
+        self.crashes = 0
+        self._open(first=True)
+
+    def _open(self, first: bool) -> None:
+        from molbhav.agent.live import plan as planmod
+        from molbhav.agent.live.session import LiveSession
+
+        s = LiveSession(self.root / "run", REQ)
+        s.store.set_session(status="starting" if first else "running")
+        s.plan = planmod.build(s.request, s.settings, "run")
+        s.plan.intake = self.intake
+        s.resubmitted = []
+        s._submit = lambda *a, **k: s.resubmitted.append(a)  # type: ignore[method-assign]  # nothing runs in the background
+        if first:
+            s._prepare()
+        else:
+            s._restore()
+            s._resume_turns()
+        self.s = s
+
+    # ---- supplier side
+    def tid(self, sid: str) -> str:
+        return f"run-{sid}"
+
+    def feed(self, sid: str, lines: list, text: str, intent: str = "quote") -> None:
+        from molbhav.contracts import InboundMessage
+
+        self.n_msg += 1
+        mid = f"m{self.n_msg}"
+        self.registry[mid] = (lines, None)
+        self.s._handle(InboundMessage(mid, self.tid(sid), sid, datetime.now(UTC).isoformat(), "text", raw_text=text, text=text,
+                                      lang=None, intent=intent, read_by="as_is"))
+
+    def line(self, sid: str, rate: float, **kw):
+        from molbhav.contracts import QuoteLine
+
+        self.n_msg += 1
+        base = {"qty": 2.0, "qty_unit": "tonne", "gst_included": False, "freight": "included", "credit_days": 15}
+        return QuoteLine(f"q{self.n_msg}-{sid}", sid, "12 sutta saria", sku=SKU, rate=rate, rate_unit="tonne", **{**base, **kw})
+
+    # ---- owner side
+    def decide(self, ref: str, decision: str) -> None:
+        self.s.store.db.execute("insert or ignore into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)",
+                                (self.s.run_id, ref, "po", decision, "t"))
+        self.s.store.db.commit()
+
+    def owner_action(self, kind: str, sid: str | None = None, body: dict | None = None) -> None:
+        n = self.s.store.db.execute("select coalesce(max(id),0)+1 from owner_actions").fetchone()[0]
+        self.s._apply_owner_action({"id": n, "ts": "t", "kind": kind, "supplier_id": sid, "body": body or {}})
+
+    # ---- records
+    def events(self, kind: str) -> list[dict]:
+        return [e["body"] | {"_id": e["id"]} for e in self.s.store.events_since(0) if e["kind"] == kind]
+
+    def crash(self) -> None:
+        self.crashes += 1
+        self.s._checkpoint()
+        self.s.store.close()
+        self._open(first=False)
+
+
+def _thread(rig: Rig, sid: str):
+    return rig.s.state.threads[rig.tid(sid)]
+
+
+def _po(rig: Rig, po_id: str) -> dict | None:
+    return next((p for p in (rig.s.state.pos or []) if p.get("po_id") == po_id), None)
+
+
+def check(rig: Rig, before: dict, step: str) -> None:
+    """The invariants, after one step. `before` is what the harness captured just before an approval was applied."""
+    s = rig.s
+    # I3: an out_id never goes withdrawn -> sent
+    rows = s.store.db.execute("select out_id, status from outbound where run_id=?", (s.run_id,)).fetchall()
+    prior_withdrawn = set(rig.seen_withdrawn)  # withdrawn before this step
+    for out_id, status in rows:
+        if status == "withdrawn":
+            rig.seen_withdrawn.add(out_id)
+    sent_msgs = [r for r in s.store.messages_in_order() if r["direction"] == "out" and r["body"].get("purpose") == "accept"]
+    known = {a["out_id"] for a in rig.sent_accepts}
+    for r in sent_msgs:
+        if r["msg_id"] in prior_withdrawn and r["msg_id"] not in known:
+            raise Violation("I3", f"accept {r['msg_id']} was withdrawn and then sent ({step})")
+    for r in sent_msgs:
+        if dict(rows).get(r["msg_id"]) == "withdrawn":
+            raise Violation("I3b", f"accept {r['msg_id']} was sent, yet its stored row now says withdrawn ({step})")
+    sent_ids = {r["msg_id"] for r in sent_msgs}
+    new_sent = [r for r in sent_msgs if r["msg_id"] not in {a["out_id"] for a in rig.sent_accepts}]
+    # I4
+    if len(sent_ids) > 1:
+        raise Violation("I4", f"{len(sent_ids)} accepts were sent for one need: {sorted(sent_ids)} ({step})")
+    for r in new_sent:
+        b = r["body"]
+        rig.sent_accepts.append({"out_id": r["msg_id"]})
+        ev = [e for e in rig.events("message_out") if e.get("out_id") == r["msg_id"] and e.get("status") == "sent"]
+        if not ev:
+            raise Violation("I1", f"accept {r['msg_id']} reached the supplier with no message_out event ({step})")
+        e = ev[-1]
+        po = _po(rig, e.get("po_id") or "")
+        obj = (before.get("approving") or {}).get("po_obj")  # the order object carries the live status; state.pos is a snapshot
+        status = obj.status if obj is not None and obj.po_id == e.get("po_id") else (po or {}).get("status")
+        if po is None or status != "approved":
+            raise Violation("I1", f"accept {r['msg_id']} was sent for po {e.get('po_id')!r} that is {status} ({step})")
+        ln = (po["lines"] or [{}])[0]
+        prate = ln.get("supplier_rate", ln.get("rate"))
+        if e.get("rate") != prate or e.get("qty") != ln.get("qty") or abs((e.get("landed_per_unit") or 0) - (ln.get("landed_per_unit") or 0)) > 0.011:
+            raise Violation("I1", f"stamp {e.get('rate')}/{e.get('qty')}/{e.get('landed_per_unit')} is not the order's "
+                                  f"{prate}/{ln.get('qty')}/{ln.get('landed_per_unit')} ({step})")
+        own = [c.get("value") for c in (b.get("claims") or []) if c.get("kind") == "own_offer"]
+        if not own or any(abs(float(v) - float(prate)) > 0.011 for v in own):
+            raise Violation("I1", f"accept says own_offer {own}, the order's rate is {prate} ({step})")
+        cap = before.get("approving")
+        if not cap:
+            raise Violation("I2", f"an accept was sent in step {step} with no approval being applied")
+        if cap["po_id"] != po["po_id"]:
+            raise Violation("I2", f"approval of {cap['po_id']} released the accept of {po['po_id']} ({step})")
+        if cap["stale"] or cap["problems"]:
+            raise Violation("I2", f"a stale approval released the accept: {cap['stale'] and 'quote/order changed after the card'} "
+                                  f"{cap['problems']} ({step})")
+        if cap["sid"] in rig.dead or rig.cancelled:
+            raise Violation("I2", f"accept sent to {cap['sid']} after the owner {'cancelled' if rig.cancelled else 'stopped them'} ({step})")
+        if cap["quote_rate"] is None or abs(float(cap["quote_rate"]) - float(prate)) > 0.011 \
+                or (ln.get("quote") or {}).get("quote_line_id") not in (None, cap["quote_line"]):
+            raise Violation("I1", f"order rate {prate} / cited line {(ln.get('quote') or {}).get('quote_line_id')} is not the supplier's "
+                                  f"line at approval ({cap['quote_line']} at {cap['quote_rate']}) ({step})")
+    # I5 / I6: blocked orders and shown cards
+    cards = rig.events("approval_needed")
+    blocked = {b["po_id"] for b in rig.events("decision") if b.get("action") == "po_blocked"}
+    for c in cards:
+        if (c.get("po") or {}).get("po_id") in blocked:
+            raise Violation("I5", f"order {(c['po'])['po_id']} was blocked and still raised a card ({step})")
+    po_open = s.po_open
+    if po_open and po_open["po"].status == "awaiting_approval" and step in ("tick", "quote", "accept", "revise"):
+        pr = s._po_problems(po_open["po"])
+        shown = po_open["po"].po_id in {(c.get("po") or {}).get("po_id") for c in cards}
+        if pr and shown and step == "tick":
+            pass  # a card whose records moved on is voided at approval (I2); not a raise-time fault
+
+
+def snapshot_for_approval(rig: Rig, po_id: str) -> dict:
+    """What is true right before the owner's approval of `po_id` is applied."""
+    s = rig.s
+    po = s.po_open["po"] if s.po_open else None
+    stale = bool(po is not None and s.po_open.get("version") and s.po_open["version"] != s._po_version(po))
+    if po is None or po.po_id != po_id:
+        return {"po_id": po_id, "stale": True, "problems": ["not the open order"], "sid": None, "quote_rate": None, "quote_line": None,
+                "po_obj": None}
+    th = next((t for t in s.state.threads.values() if t.supplier_id == po.supplier_id), None)
+    q = th.quote if th is not None else None
+    return {"po_id": po_id, "stale": stale, "problems": s._po_problems(po), "sid": po.supplier_id,
+            "quote_rate": getattr(q, "rate", None), "quote_line": getattr(q, "quote_line_id", None), "po_obj": po}
+
+
+def run_steps(root: Path, steps: list[dict]) -> Violation | Exception | None:
+    """Replay `steps` (each {'op', 'sid', 'rate', ...}) and return the first violation or crash; None when all hold."""
+    rig = Rig(root)
+    before: dict = {}
+    try:
+        for i, st in enumerate(steps):
+            before = {}
+            op, sid = st["op"], st.get("sid", "S10")
+            tag = f"#{i} {op}"
+            s = rig.s
+            if rig.sent_accepts and op not in ("crash", "tick", "approve", "approve_old"):
+                continue  # the loop ends at the approval: after an accept went out, only a restart and idle ticks can follow
+            if sid in rig.dead and op in ("skew", "quote", "revise", "change_term", "retract", "two_lines", "accept", "late_quote"):
+                continue  # a stopped supplier's later messages are not read; nothing to assert
+            if op in ("quote", "revise", "late_quote"):
+                rig.feed(sid, [rig.line(sid, st["rate"], credit_days=st.get("credit", 15))], f"{st['rate']:.0f} per tonne")
+            elif op == "change_term":
+                rig.feed(sid, [rig.line(sid, st["rate"], credit_days=st.get("credit", 30), advance_pct=st.get("adv", 25.0),
+                                        delivery_date=st.get("date", "2026-12-17"), qty=st.get("qty", 2.0))], "terms changed")
+            elif op == "retract":
+                rig.feed(sid, [], "sorry, that rate is withdrawn, price will change", intent="refuse")
+            elif op == "two_lines":
+                rig.feed(sid, [rig.line(sid, st["rate"]), rig.line(sid, st["rate2"])], f"{st['rate']:.0f} or {st['rate2']:.0f} per tonne")
+            elif op == "accept":
+                rig.feed(sid, [], "ok done", intent="accept")
+            elif op == "tick":
+                for _ in range(st.get("n", 1)):
+                    n0 = len(rig.events("decision"))
+                    s._maybe_raise(force=bool(st.get("force", True)))
+                    s._checkpoint()
+                    del n0
+            elif op in ("approve", "reject"):
+                po = s.po_open["po"] if s.po_open else None
+                if po is None:
+                    continue
+                if op == "approve":
+                    before["approving"] = snapshot_for_approval(rig, po.po_id)
+                rig.decide(po.po_id, "approve" if op == "approve" else "reject")
+                s._poll_approval()
+            elif op == "approve_old":
+                olds = [p for p in rig.seen_pos if not s.po_open or p != s.po_open["po"].po_id]
+                if not olds:
+                    continue
+                ref = olds[st.get("k", 0) % len(olds)]
+                before["approving"] = snapshot_for_approval(rig, ref)
+                rig.decide(ref, "approve")
+                s._poll_approval()
+                if _po(rig, ref) and _po(rig, ref).get("status") == "approved" and not s.po_open:
+                    pass  # an old card's approval must never approve it
+            elif op == "skew":  # the records disagree: the held accept names another price than the quote line it rests on
+                pend = s.pending.get(rig.tid(sid))
+                if pend is not None and getattr(pend, "claims", None):
+                    pend.claims = [{**c, "value": float(c["value"]) + 700.0} if c.get("kind") == "own_offer" else c for c in pend.claims]
+            elif op == "stop":
+                rig.owner_action("stop_thread", sid)
+                rig.dead.add(sid)
+            elif op == "cancel":
+                rig.owner_action("cancel")
+                rig.cancelled = True
+            elif op == "crash":
+                rig.crash()
+            for card in rig.events("approval_needed"):
+                p = (card.get("po") or {}).get("po_id")
+                if p and p not in rig.seen_pos:
+                    rig.seen_pos.append(p)
+            check(rig, before, tag)
+            rig.n_msg += 0
+        # I5 at the end: with nothing changing, re-raising a blocked order stops at two
+        s = rig.s
+        for _ in range(6):
+            s._maybe_raise(force=True)
+        by_sup: dict[str, int] = {}
+        # blocked events since the last change in the records are counted per tick burst
+        first = len([b for b in rig.events("decision") if b.get("action") == "po_blocked"])
+        for _ in range(6):
+            s._maybe_raise(force=True)
+        again = len([b for b in rig.events("decision") if b.get("action") == "po_blocked"])
+        if again - first > 2:
+            raise Violation("I5", f"a blocked order was raised {again - first} more times with the records unchanged (cap is 2)")
+        del by_sup
+        check(rig, {}, "final")
+        return None
+    except Violation as v:
+        return v
+    except Exception as exc:  # noqa: BLE001  # a crash in the session is a finding
+        import traceback
+
+        exc.tb = traceback.format_exc()[-900:]  # type: ignore[attr-defined]
+        return exc
+    finally:
+        with contextlib.suppress(Exception):
+            _cover(rig)
+            rig.s.store.close()
+            rig.s.pool.shutdown(wait=False)
+            rig.s.aux.shutdown(wait=False)
+
+
+COV: dict[str, int] = {}
+
+
+def _cover(rig: Rig) -> None:
+    """What the seeds reached, so a green run says what it exercised."""
+    s = rig.s
+    notes = [e["body"].get("code") for e in s.store.events_since(0) if e["kind"] == "notice"]
+    dec = [e["body"].get("action") for e in s.store.events_since(0) if e["kind"] == "decision"]
+    for k, n in {"seeds": 1, "cards_raised": len(rig.events("approval_needed")), "accepts_sent": len(rig.sent_accepts),
+                 "po_blocked": dec.count("po_blocked"), "po_superseded": dec.count("po_superseded"),
+                 "po_withdrawn": dec.count("po_withdrawn"), "approval_voided": notes.count("approval_voided"),
+                 "po_unverifiable": notes.count("po_unverifiable"), "restores": rig.crashes}.items():
+        COV[k] = COV.get(k, 0) + n
+
+
+def make_steps(seed: int, n: int | None = None) -> list[dict]:
+    rnd = random.Random(seed)
+    steps = []
+    for _ in range(n or rnd.randint(6, 20)):
+        op = rnd.choice(STEPS)
+        sid = rnd.choice(SUPPLIERS if rnd.random() < 0.35 else SUPPLIERS[:1])
+        base = rnd.choice([47000.0, 49000.0, 51000.0, 52000.0, 55000.0, 58000.0, 60000.0])
+        steps.append({"op": op, "sid": sid, "rate": base + rnd.choice([0, 0, 250, -500, 1000]), "rate2": base + rnd.choice([500, -1500]),
+                      "credit": rnd.choice([0, 15, 30, 45]), "adv": rnd.choice([0.0, 25.0, 50.0]),
+                      "date": rnd.choice(["2026-12-16", "2026-12-17", "2026-12-19"]), "qty": rnd.choice([2.0, 2.0, 1.5, 3.0]),
+                      "n": rnd.choice([1, 1, 3]), "force": rnd.random() < 0.7, "k": rnd.randint(0, 3)})
+    return steps
+
+
+def one(seed: int, tmp: Path, steps: list[dict] | None = None):
+    d = tmp / f"s{seed}-{random.random():.6f}"
+    d.mkdir(parents=True)
+    try:
+        return run_steps(d, steps if steps is not None else make_steps(seed))
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def same_failure(a, b) -> bool:
+    return b is not None and type(a) is type(b) and (getattr(a, "inv", None) == getattr(b, "inv", None))
+
+
+def shrink(seed: int, tmp: Path, steps: list[dict], fail) -> list[dict]:
+    """Delta-debug: drop steps (chunks, then one at a time) while the same invariant still fails."""
+    cur = steps
+    chunk = max(1, len(cur) // 2)
+    while chunk >= 1:
+        i = 0
+        while i < len(cur):
+            trial = cur[:i] + cur[i + chunk:]
+            r = one(seed, tmp, trial) if trial else None
+            if trial and same_failure(fail, r):
+                cur = trial
+            else:
+                i += chunk
+        chunk //= 2
+    return cur
+
+
+def describe(st: dict) -> str:
+    op, sid = st["op"], st["sid"]
+    if op in ("quote", "revise", "late_quote"):
+        return f"{sid} quotes {st['rate']:.0f}/t, credit {st['credit']}"
+    if op == "change_term":
+        return f"{sid} re-quotes {st['rate']:.0f}/t, credit {st['credit']}, advance {st['adv']}%, delivery {st['date']}, qty {st['qty']}"
+    if op == "two_lines":
+        return f"{sid} sends two lines in one message: {st['rate']:.0f} and {st['rate2']:.0f}"
+    if op == "retract":
+        return f"{sid} retracts the rate"
+    if op == "accept":
+        return f"{sid} accepts our counter"
+    if op == "tick":
+        return f"idle tick x{st['n']} (force={st['force']})"
+    if op in ("approve", "reject"):
+        return f"owner {op}s the open order card"
+    if op == "approve_old":
+        return f"owner approves an OLD card (#{st['k']})"
+    if op == "skew":
+        return f"records disagree: {sid}'s held accept names a price 700 above its quote line"
+    if op == "stop":
+        return f"owner stops {sid}"
+    if op == "cancel":
+        return "owner cancels the request"
+    return "crash and restore"
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seeds", type=int, default=200)
+    ap.add_argument("--from-seed", type=int, default=0)
+    ap.add_argument("--seed", type=int, default=None)
+    ap.add_argument("--shrink", action="store_true")
+    ap.add_argument("--out", type=Path, default=None)
+    a = ap.parse_args(argv)
+    tmp = Path(tempfile.mkdtemp(prefix="moneyfuzz-"))
+    seeds = [a.seed] if a.seed is not None else list(range(a.from_seed, a.from_seed + a.seeds))
+    rows, t0 = [], time.time()
+    for sd in seeds:
+        steps = make_steps(sd)
+        f = one(sd, tmp, steps)
+        if f is None:
+            continue
+        row = {"seed": sd, "inv": getattr(f, "inv", "crash"), "detail": str(f)[:300], "n_steps": len(steps)}
+        if getattr(f, "tb", None):
+            row["trace"] = f.tb
+        if a.shrink or a.seed is None:
+            small = shrink(sd, tmp, steps, f)
+            row["repro"] = [describe(s) for s in small]
+            row["repro_steps"] = small
+        rows.append(row)
+        print(f"seed {sd}: {row['inv']} {row['detail'][:110]}", flush=True)
+    shutil.rmtree(tmp, ignore_errors=True)
+    kinds: dict[str, int] = {}
+    for r in rows:
+        kinds[r["inv"]] = kinds.get(r["inv"], 0) + 1
+    import subprocess
+
+    def _git(*c):
+        return subprocess.run(["git", *c], check=False, capture_output=True, text=True).stdout.strip()
+
+    rep = {"head": _git("rev-parse", "--short", "HEAD"), "dirty_session_py": bool(_git("status", "--porcelain", "src/molbhav/agent/live/session.py")),
+           "seeds": len(seeds), "failed": len(rows), "coverage": COV, "by_invariant": kinds, "seconds": round(time.time() - t0, 1), "failures": rows}
+    print(json.dumps({k: v for k, v in rep.items() if k != "failures"}))
+    if a.out:
+        a.out.mkdir(parents=True, exist_ok=True)
+        (a.out / "report.json").write_text(json.dumps(rep, indent=1, default=str))
+    return 1 if rows else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

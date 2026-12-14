@@ -1,0 +1,20 @@
+{
+ "head": "26d8a43",
+ "dirty_session_py": true,
+ "seeds": 2000,
+ "failed": 0,
+ "coverage": {
+  "seeds": 2000,
+  "cards_raised": 502,
+  "accepts_sent": 57,
+  "po_blocked": 49,
+  "po_superseded": 124,
+  "po_withdrawn": 42,
+  "approval_voided": 18,
+  "po_unverifiable": 21,
+  "restores": 2056
+ },
+ "by_invariant": {},
+ "seconds": 52.7,
+ "failures": []
+}

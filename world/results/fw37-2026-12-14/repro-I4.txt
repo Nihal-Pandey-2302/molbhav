@@ -1,0 +1,7 @@
+S10 sends two lines in one message: 55250 and 53500
+S10 quotes 52000/t, credit 30
+S10 quotes 52000/t, credit 0
+idle tick (force)
+owner approves the open order card  -> accept 1 sent
+crash and restore
+owner approves the open order card  -> accept 2 sent (I4)
