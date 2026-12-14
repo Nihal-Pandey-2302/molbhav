@@ -365,6 +365,10 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         *([("walk-accepted", neg + wacc_run, "show('neg')")] if wacc_run else []),
         *([("walk-left", neg + wlv_run, "show('neg')")] if wlv_run else []),
         ("neg-error", neg + err_run, "show('neg')"),
+        ("neg-photo", neg + hold_run,  # FH54: the supplier photo laid as a slip in the thread (opens the first thread with one)
+         "show('neg');setTimeout(async()=>{for(const c of document.querySelectorAll('.offer')){c.click();"
+         "await new Promise(r=>setTimeout(r,350));const i=document.querySelector('.bubble .attach img');"
+         "if(i){i.scrollIntoView({block:'center'});break}}},900)"),
         ("neg-lost", neg + hold_run,  # FH50: the server stops answering; RUN=null stops the poll so the frozen state stays
          "show('neg');setTimeout(()=>{RUN=null;lostConn()},2000)"),
         ("neg-done-withdrawn", neg + done_run, "show('neg')"),

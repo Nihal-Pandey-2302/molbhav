@@ -131,3 +131,5 @@ textarea.input{resize:vertical}.input:focus{outline:none;border-color:var(--bran
 .confirm-box.confirm-box{padding:var(--s2) var(--s3);border-left:4px solid var(--saffron);background:var(--saffron-bg);border-radius:var(--r1);color:var(--ink)}
 .ok-linkbtn.ok-linkbtn{min-height:auto;padding:0;font:inherit;font-weight:600;color:var(--brand)}
 .eyebrow .smlang{margin-left:var(--s2);text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink-2)}
+/* Haat: a supplier's photo in the thread sits like a paper slip laid on the page (tilt in the thread only; the zoomed photo and the evidence panel stay straight) */
+.bubble .attach{padding:4px 2px 8px}.bubble .attach img{background:var(--surface);padding:6px;border:1px solid var(--line);box-shadow:var(--e2);transform:rotate(-1.5deg);transform-origin:20% 50%;transition:transform var(--d) var(--ease)}.bubble .attach img:hover,.bubble .attach img:focus-visible{transform:none}@media (prefers-reduced-motion:reduce){.bubble .attach img{transition:none}}

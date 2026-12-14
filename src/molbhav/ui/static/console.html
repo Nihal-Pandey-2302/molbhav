@@ -139,7 +139,7 @@ audio:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-rad
 .brand .mark{width:34px;height:34px;border-radius:10px;background:var(--brand);color:var(--on-solid);display:grid;place-items:center;font:700 19px/1 var(--f)}
 .tabs{align-items:center;gap:4px}.tabs button{height:44px;border:0;border-radius:var(--r1);font-weight:500}.tabs button:hover{background:var(--sunk)}
 .tabs button.on{color:var(--brand);font-weight:700;background:var(--brand-soft);border:0}
-@media (max-width:700px){.appbar .tabs{display:flex;width:100%;height:auto;overflow-x:auto;scrollbar-width:none;padding:var(--s1) 0 var(--s2);gap:2px}.appbar .tabs::-webkit-scrollbar{display:none}.appbar .tabs button{flex:1 0 auto;padding:0 10px;font-size:14px}#navsel{display:none!important}}  /* FH54 review: pill tabs on phones too, not a native select */
+@media (max-width:700px){.appbar .tabs{display:flex;width:100%;height:auto;overflow-x:auto;scrollbar-width:none;padding:var(--s1) 0 var(--s2);gap:2px}.appbar .tabs::-webkit-scrollbar{display:none}.appbar .tabs button{flex:1 0 auto;padding:0 10px;font-size:14px}#navsel{display:none!important}body.static .appbar .tabs{display:none}}  /* FH54 review: pill tabs on phones too, not a native select; the static replay has one screen, so no tab row */
 .appbar .state .badge.green{background:var(--brand);color:var(--on-solid)}
 .guide .step.on{background:var(--brand-soft)}.guide .step.on .n{background:var(--brand)}
 .sup.on{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}.sup input[type=checkbox]{accent-color:var(--brand)}
@@ -349,7 +349,7 @@ function guideStep(s){const done=SESSION&&(['done','stopped'].includes(SESSION.s
  const g=s==='neg'?((done||document.querySelector('#needs .btn'))?'ok':'neg'):s;
  document.querySelectorAll('#guide .step').forEach(x=>{x.classList.toggle('on',x.dataset.g===g);x.querySelector('.n').textContent=(done&&s==='neg'&&x.dataset.g!=='ok')||(done&&x.dataset.g==='ok')?'✓':{req:1,neg:2,ok:3}[x.dataset.g]})}
 function guide(){if(STATIC||localStorage.getItem('molbhav.guide')==='hidden'||new URLSearchParams(location.search).get('guide')==='0')return;$('#guide').style.display='';$('#guideclose').onclick=()=>{localStorage.setItem('molbhav.guide','hidden');$('#guide').style.display='none'}}
-async function init(){guide();$('#f-need').addEventListener('input',needW);if(STATIC){document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.s!=='neg')b.remove()});$('#navsel').replaceChildren(el('option',{value:'neg'},'Negotiation'));
+async function init(){guide();$('#f-need').addEventListener('input',needW);if(STATIC){document.body.classList.add('static');document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.s!=='neg')b.remove()});$('#navsel').replaceChildren(el('option',{value:'neg'},'Negotiation'));
   document.querySelector('.appbar').after(el('div',{class:'banner info',style:'border-radius:0;border-width:0 0 1px;padding:10px 24px'},el('span',{class:'badge wait'},'Replay'),el('div',{},STATIC,el('div',{class:'small muted',id:'credits'}))));fetch('data/runs.json').then(r=>r.json()).then(j=>{if((j.credits||[]).length)$('#credits').textContent='Voice clips: '+j.credits.join('; ')}).catch(()=>{});}
 CFG=await api('/api/console/config');if(CFG.ok===false){$('#owner').replaceChildren(el('div',{class:'banner blocked'},'✕ ',CFG.error));return}
  const sel=$('#f-item');sel.append(el('option',{value:'',disabled:true},'Choose the item…'));for(const i of CFG.catalogue)sel.append(el('option',{value:i.sku},i.name));
