@@ -965,7 +965,7 @@ def test_an_upload_that_cannot_be_used_is_asked_about_and_nothing_is_read(tmp_pa
         junk.safe_read = real
     ev = s.store.events_since(0)
     out = [e["body"] for e in ev if e["kind"] == "message_out" and e["body"]["purpose"] == "other"]
-    assert out and "type the rate" in out[-1]["text"] and not [x for x in intake.seen if x.endswith('-u1')]
+    assert out and ("type the rate" in out[-1]["text"] or "type karke" in out[-1]["text"]) and not [x for x in intake.seen if x.endswith('-u1')]
     assert any(e["kind"] == "read_failed" for e in ev)
 
 

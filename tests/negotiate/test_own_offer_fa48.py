@@ -50,3 +50,11 @@ def test_the_only_other_priced_figure_becomes_the_rate():
     ln = line(405.0)
     ground(ln, MAR)
     assert ln.rate == 409.0
+
+
+def test_a_rate_after_aapke_2_tonne_ke_liye_is_the_suppliers_own():  # FA51 rehearsal: the cue must sit next to the figure
+    r3 = ("Namaste ji! Aap itne ache se bhav kar rahe ho, toh main bhi seedha bolta hoon. Aapke 2 tonne ke liye hum 58,950 per tonne "
+          "de sakte hain, GST extra, freight Hadapsar site tak included, aur 15 din credit bhi milega.")
+    assert not own_offer_only(58950, r3)
+    ln = line(58950.0)
+    assert "rate" not in ground(ln, r3) and ln.rate == 58950.0

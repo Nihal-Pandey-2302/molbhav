@@ -63,3 +63,21 @@ def test_a_refused_upload_is_told_to_the_supplier_even_when_the_model_guard_woul
     assert any("type the rate" in o["text"] for o in _out(s))
     m2 = InboundMessage("u2", tid, "S10", datetime.now(UTC).isoformat(), "pdf", raw_text=None, text=None, lang=None)
     assert s._say(m2, "upload-type-pdf", "This is a file we do not recognise. Please type the rate.", fixed=True)  # another kind: told again
+
+
+def test_the_awaiting_and_upload_lines_exist_in_every_thread_language_without_figures():
+    from molbhav.agent.live.session import AWAITING_LINE, RESERVE_LINE, UPLOAD_LINE
+
+    for d in (AWAITING_LINE, RESERVE_LINE):
+        assert set(d) == {"en", "hinglish", "hi", "mr"} and all(not any(c.isdigit() for c in t) for t in d.values())
+    assert set(UPLOAD_LINE) == {"hinglish", "hi", "mr"}
+
+
+def test_a_supplier_message_while_their_order_waits_for_the_owner_gets_a_holding_line(tmp_path):
+    s = _session(tmp_path)
+    tid = _feed(s, "m1", "12 sutta saria 52000 per tonne, GST alag, freight included", [_line("m1", 52000.0)])
+    n = len(_out(s))
+    s.po_open = {"po": {"supplier_id": "S10"}, "t0": 0}
+    _feed(s, "m2", "52000 confirm kar do", [_line("m2", 52000.0)], intent="quote")
+    assert any("owner" in o["text"].lower() for o in _out(s)[n:]), [o["text"] for o in _out(s)[n:]]
+    _ = tid

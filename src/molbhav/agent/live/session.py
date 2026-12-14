@@ -33,6 +33,17 @@ def _now() -> str:
 
 from molbhav.negotiate.engine import NO_RANGE_ASK  # noqa: E402
 
+AWAITING_LINE = {
+    "en": "Thank you. Our owner is approving this now; we will confirm to you shortly.",
+    "hinglish": "Shukriya. Hamare owner approval de rahe hain, jaldi hi aapko confirm karte hain.",
+    "hi": "धन्यवाद। हमारे मालिक अभी मंज़ूरी दे रहे हैं, जल्दी ही आपको पुष्टि करेंगे।",
+    "mr": "धन्यवाद. आमचे मालक आत्ता मंजुरी देत आहेत, लवकरच तुम्हाला खात्री देऊ.",
+}
+UPLOAD_LINE = {  # the unreadable-file notice in the thread's language (the check's own English stays for English threads)
+    "hinglish": "Yeh file hum padh nahi paaye. Kripya rate text message mein type karke bhej dijiye.",
+    "hi": "यह फ़ाइल हम पढ़ नहीं पाए। कृपया रेट टेक्स्ट मैसेज में टाइप करके भेज दीजिए।",
+    "mr": "ही फाइल आम्हाला वाचता आली नाही. कृपया दर टेक्स्ट मेसेजमध्ये टाइप करून पाठवा.",
+}
 RESERVE_LINE = {  # a holding line, no figures and no claim beyond "we will check with our owner"
     "en": "Noted, thank you. We will check with our owner and get back to you.",
     "hinglish": "Theek hai, shukriya. Owner se confirm karke aapko batate hain.",
@@ -72,6 +83,7 @@ class LiveSession:
         self._noticed: set[str] = set()      # outage notices already shown
         self.po_raised = 0                    # purchase orders raised so far (po ids are numbered)
         self.po_open: dict | None = None      # the purchase order waiting for the owner
+        self._superseded: list[str] = []      # FA51: orders voided and not yet linked to the one that replaced them
         self._delivered = set()
         self.stated: dict = {}  # thread -> the last quote line the supplier wrote with a rate
         self.rounds: dict = {}  # (supplier, round) -> what they quoted, for the owner's memory
@@ -137,6 +149,7 @@ class LiveSession:
                 continue  # FA28: a resumed session never sends the same message twice
             if o.needs_approval:  # commits money: waits for the owner, never sent unattended
                 o.sent = False
+                self._supersede_if_changed(o)  # FA51: an order built on an older accept is voided, never kept beside it
                 self.pending[o.thread_id] = o
                 self.store.add_outbound(o, "awaiting_approval", _now())
                 self.store.emit("message_out", o.thread_id, o.supplier_id, o.out_id,
@@ -370,6 +383,15 @@ class LiveSession:
                     "filled_by_rules": [f for f in (getattr(pl.intake, "report", {}).get(m.msg_id) or {})
                                         .get("filled_by_rules", []) if f.get("raw_item") == ln.raw_item]})
             th1 = self.state.threads.get(m.thread_id)
+            if (th1 is not None and m.thread_id in self.pending and th1.status == "deal_ready" and m.kind == "text"
+                    and not any(ln.rate is not None for ln in lines)
+                    and not any(ch.isdigit() for ch in (m.text or m.raw_text or ""))):
+                # "ok" / "thanks" after our acceptance is with the owner: not a quote to read or ask about again;
+                # they are told once that the owner is approving
+                self.audit("ack_while_awaiting", {"msg_id": m.msg_id}, "a figure-free reply while their price waits for the owner: no re-ask", "allow")
+                self._say(m, f"awaiting-{m.thread_id}", AWAITING_LINE.get(th1.lang, AWAITING_LINE["hinglish"]), fixed=True)
+                timing.end_turn()
+                return
             pre_round = th1.counters if th1 else 0
             gap = time.time() - self.last_out[m.thread_id] if m.thread_id in self.last_out else None
             with timing.exclusive("decide"):
@@ -403,6 +425,10 @@ class LiveSession:
             self.deliver(outs)
             if not outs and th_b is not None and th_b.status == "standby":  # kept in reserve: the supplier is not left in silence
                 self._say(m, f"reserve-{m.msg_id}", RESERVE_LINE.get(th_b.lang, RESERVE_LINE["hinglish"]), fixed=True)
+            elif th_b is not None and (any(getattr(o, "purpose", "") == "accept" for o in outs)
+                                       or (not outs and self.po_open and (self.po_open["po"].get("supplier_id") if isinstance(self.po_open.get("po"), dict) else getattr(self.po_open.get("po"), "supplier_id", None)) == th_b.supplier_id)):
+                # their price is with the owner for approval: a figure-free line per message, so the supplier is not left waiting in silence
+                self._say(m, f"awaiting-{m.thread_id}", AWAITING_LINE.get(th_b.lang, AWAITING_LINE["hinglish"]), fixed=True)
             self._rate_question(d, m)
             self._hold_question(d, m, outs)
             self._walked(d, m)
@@ -701,6 +727,69 @@ class LiveSession:
         self._release_reserves()  # FA49: S01 held in reserve while this supplier looked cheaper comes back now,
         self._maybe_raise(force=False)  # so the walked price is offered against a real order (keep or switch)
         self._offer_last_price(d.thread_id, name)
+
+    # ---- FA51: one order per need, bound to the version the owner saw; what is approved is what is sent
+    @staticmethod
+    def _po_figures(po) -> tuple[float | None, float | None]:
+        ln = (po.lines or [{}])[0]
+        rate = ln.get("supplier_rate", ln.get("rate"))
+        return (None if rate is None else float(rate)), (None if ln.get("landed_per_unit") is None else float(ln["landed_per_unit"]))
+
+    def _po_version(self, po) -> str:
+        import hashlib
+
+        ln = (po.lines or [{}])[0]
+        q = ln.get("quote") or {}
+        key = json.dumps([po.supplier_id, ln.get("sku"), ln.get("qty"), ln.get("unit"), ln.get("supplier_rate", ln.get("rate")),
+                          ln.get("landed_per_unit"), po.advance_pct, po.credit_days, po.delivery_date, q.get("quote_line_id")],
+                         sort_keys=True, default=str)
+        return hashlib.sha1(key.encode()).hexdigest()[:12]
+
+    def _po_problems(self, po) -> list[str]:
+        """PO rate = the pending accept's rate = the rate in the quote line the PO cites (and the thread's current one);
+        landed likewise. Anything else must not be sent."""
+        th = next((t for t in self.state.threads.values() if t.supplier_id == po.supplier_id), None)
+        if th is None or th.quote is None:
+            return ["no quote on record for the order's supplier"]
+        rate, landed = self._po_figures(po)
+        ln = (po.lines or [{}])[0]
+        problems = []
+        if rate is None or th.quote.rate is None or abs(rate - float(th.quote.rate)) > 0.011:
+            problems.append(f"order rate {rate} is not the supplier's current rate {th.quote.rate}")
+        cited = (ln.get("quote") or {}).get("quote_line_id")
+        if cited and cited != th.quote.quote_line_id:
+            problems.append(f"order cites {cited}, the current quote is {th.quote.quote_line_id}")
+        if th.landed is not None and th.landed.complete and landed is not None and abs(landed - th.landed.total) > 0.011:
+            problems.append(f"order landed {landed} is not the current landed {round(th.landed.total, 2)}")
+        msg = self.pending.get(th.thread_id)
+        if msg is not None:
+            said = [float(c["value"]) for c in (getattr(msg, "claims", None) or []) if c.get("kind") == "own_offer" and isinstance(c.get("value"), (int, float))]
+            if rate is not None and said and not any(abs(x - rate) <= 0.011 for x in said):
+                problems.append(f"the accept says {said}, the order says {rate}")
+        return problems
+
+    def _supersede_po(self, po, why: str) -> None:
+        """The order the owner is looking at is no longer what would be sent: it is voided (no Approve works on it), and a new
+        order is raised from the current records, with a new id."""
+        with self.lock:
+            if self.po_open and self.po_open["po"].po_id == po.po_id:
+                self.po_open = None
+            po.status = "rejected"
+            self.state.po_supplier = None
+            self.state.pos = [{**p, "status": "superseded"} if p.get("po_id") == po.po_id else p for p in (self.state.pos or [])]
+            self._superseded.append(po.po_id)
+            self.store.save_state(self.state.to_dict())
+            self.store.emit("decision", "", po.supplier_id, po.po_id, {"action": "po_superseded", "po_id": po.po_id, "reason": why})
+            self.audit("po_superseded", {"po": po.po_id, "why": why}, "the order no longer matches the accept: voided, re-issued", "deny")
+
+    def _supersede_if_changed(self, o) -> None:
+        open_ = self.po_open
+        if not open_ or getattr(open_["po"], "status", None) != "awaiting_approval" or open_["po"].supplier_id != o.supplier_id:
+            return
+        said = [float(c["value"]) for c in (getattr(o, "claims", None) or []) if c.get("kind") == "own_offer" and isinstance(c.get("value"), (int, float))]
+        rate, _ = self._po_figures(open_["po"])
+        if rate is not None and said and not any(abs(x - rate) <= 0.011 for x in said):
+            self._supersede_po(open_["po"], f"a newer accept at {said[-1]:,.2f} replaced the order's {rate:,.2f}")
 
     def _withdraw_po_for(self, sid: str, why: str) -> None:
         """An order waiting for approval whose supplier just walked is withdrawn: Approve then has nothing to send."""
@@ -1075,7 +1164,9 @@ class LiveSession:
                 self.store.emit("read_failed", m.thread_id, m.supplier_id, m.msg_id, {
                     "kind": m.kind, "reason": f"{v.outcome}: {v.code}", "refused": v.outcome == "refused",
                     "text": "Could not use the file; the supplier was told what to send instead"})
-                self._say(m, f"upload-{v.code}-{m.kind}", text, fixed=True)
+                th_u = self.state.threads.get(m.thread_id)
+                lang_u = getattr(th_u, "lang", "en")
+                self._say(m, f"upload-{v.code}-{m.kind}", UPLOAD_LINE.get(lang_u, text) if lang_u != "en" else text, fixed=True)
             tm = timing.end_turn()
             self.turn_timings.append(tm)
             self.store.emit("timings", m.thread_id, m.supplier_id, m.msg_id,
@@ -1732,10 +1823,24 @@ class LiveSession:
             self.state.po_supplier = None
             return
         self.po_raised += 1
-        self.po_open = {"po": po, "t0": time.time()}
+        self.po_open = {"po": po, "t0": time.time(), "version": self._po_version(po)}
+        rate, landed = self._po_figures(po)
+        th_p = next((t for t in self.state.threads.values() if t.supplier_id == po.supplier_id), None)
+        acc = self.pending.get(th_p.thread_id) if th_p else None
+        replaced = list(self._superseded)
+        self._superseded.clear()
         self.store.emit("approval_needed", "", po.supplier_id, po.po_id, {
             "po": asdict(po), "alternatives": self.state.pos[0].get("alternatives", [])
-            if self.state.pos else [], "answered": answered, "asked": asked, "late": late})
+            if self.state.pos else [], "answered": answered, "asked": asked, "late": late,
+            "version": self.po_open["version"], "supersedes": replaced,
+            "accept": {"out_id": getattr(acc, "out_id", None), "rate": rate, "landed_per_unit": landed,
+                       "qty": (po.lines[0] or {}).get("qty")} if acc is not None else None})
+        for old_id in replaced:  # the earlier card says so, whatever the owner has open
+            self.store.emit("decision", "", po.supplier_id, old_id,
+                            {"action": "po_superseded", "po_id": old_id, "reason": "replaced by a new order", "superseded_by": po.po_id})
+        problems = self._po_problems(po)
+        if problems:  # built from records that disagree: never offered for approval as it stands
+            self.audit("po_invariant_failed", {"po": po.po_id, "problems": problems}, "; ".join(problems), "deny")
 
     def _poll_approval(self) -> bool:
         """True when the order is decided (approved, auto-denied or timed out): the session ends.
@@ -1757,6 +1862,16 @@ class LiveSession:
             self._apply_approval(po, None)
             return True
         d = self.store.approval(po.po_id)
+        if d == "approve":
+            problems = self._po_problems(po)
+            stale = open_.get("version") and open_["version"] != self._po_version(po)
+            if problems or stale:  # the approval was for another version of this order: void it, tell the owner, issue a new card
+                self.audit("po_invariant_failed", {"po": po.po_id, "problems": problems, "stale": bool(stale)},
+                           "approval not applied: " + ("; ".join(problems) or "the order changed after it was shown"), "deny")
+                self.notice("approval_voided", "The price changed after you were shown the order, so that approval was not used. "
+                            "A new order card is up: please approve it again.")
+                self._supersede_po(po, "; ".join(problems) or "the order changed")
+                return False
         if d in ("approve", "reject"):
             self._apply_approval(po, d)
             if d == "approve":
@@ -1874,8 +1989,10 @@ class LiveSession:
                     msg.sent, msg.approved_by = True, "human"
                     self.sent_total += 1
                     self.store.add_outbound(msg, "sent", _now())
+                    rate_s, landed_s = self._po_figures(po)
                     self.store.emit("message_out", msg.thread_id, msg.supplier_id, msg.out_id,
-                                    {**asdict(msg), "status": "sent"})
+                                    {**asdict(msg), "status": "sent", "po_id": po.po_id, "rate": rate_s,
+                                     "qty": (po.lines[0] or {}).get("qty"), "landed_per_unit": landed_s})
                     self.status(messages=self.sent_total)
                 for tid, other in list(self.pending.items()):  # holds on the threads not chosen
                     if other is not msg:

@@ -667,10 +667,17 @@ def _merge(prev: QuoteLine | None, new: QuoteLine) -> QuoteLine:
     if prev is None:
         return new
     merged = copy.copy(prev)
+    merged.spans = dict(prev.spans)
     for k, v in vars(new).items():
         if v is not None and k not in {"quote_line_id", "spans"}:
             setattr(merged, k, v)
     merged.quote_line_id = new.quote_line_id
+    for k, v in vars(new).items():  # FA51: a replaced field's evidence is the new message's, never the old one's
+        if v is not None and k not in {"quote_line_id", "spans"} and not k.startswith("_"):
+            if k in new.spans:
+                merged.spans[k] = new.spans[k]
+            else:
+                merged.spans.pop(k, None)
     clash = [k for k in ("gst_included", "freight") if getattr(prev, k) is not None
              and getattr(new, k) is not None and getattr(prev, k) != getattr(new, k)]
     if clash:

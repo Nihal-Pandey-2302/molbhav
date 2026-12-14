@@ -25,7 +25,7 @@ UNIT_WORDS = {
 }
 GST_WORD = re.compile(r"gst|g\.s\.t|जीएसटी|जी\.एस\.टी|tax|टॅक्स|टैक्स", re.IGNORECASE)
 GST_IN = re.compile(
-    r"includ|incl|inclusive|सहित|धरून|धरलेला|समेत|शामिल|सामील|समाविष्ट|समावेश|samavesh|samaavesh|"
+    r"includ|incl|inclusive|सहित|धरून|धरलेला|समेत|शामिल(?!\s+न(?:हीं|ही))|सामील(?!\s+न(?:ाही|हीं))|समाविष्ट|समावेश|samavesh|samaavesh|"
     r"samavisht|sahit|dharun|dharla|dharle|dharlel|shamil|shaamil|with gst|all[- ]in|"
     r"सह(?![\u093e-\u094d\u0902\u0903])", re.IGNORECASE)
 GST_OUT = re.compile(
@@ -35,10 +35,12 @@ FREIGHT_WORD = re.compile(r"freight|bhada|bhaada|bhade|भाड़ा|भाड
                           r"gaadi|vehicle|godown|गोदाम|गोडाउन|pickup|pick up|uthana|उठाना|न्यावं|"
                           r"ex[- ]works|loading", re.IGNORECASE)
 FREIGHT_IN = re.compile(
-    r"free|includ|incl|सहित|फ्री|मोफत|mofat|धरून|dharun|samavesh|समावेश|sahit|delivered|site tak|पोहोच",
+    r"free|(?<!not )(?<!n't )includ(?!ed nahi)|(?<!not )incl\b|सहित|फ्री|मोफत|mofat|धरून|dharun|samavesh|समावेश|sahit|delivered|site tak|पोहोच|"
+    r"शामिल(?!\s+न(?:हीं|ही))|सामील(?!\s+न(?:ाही|हीं))|समाविष्ट|shamil(?!\s+nahi)|shaamil(?!\s+nahi)",
     re.IGNORECASE)
 FREIGHT_OUT = re.compile(
-    r"extra|alag|अलग|वेगळ|vegla|vegle|vegali|actual|jitna|जो लगेगा|जसं लागेल|separate|ऊपर", re.IGNORECASE)
+    r"extra|alag|अलग|वेगळ|vegla|vegle|vegali|actual|jitna|जो लगेगा|जसं लागेल|separate|ऊपर|"
+    r"शामिल\s+न(?:हीं|ही)|सामील\s+नाही|समाविष्ट\s+नाही|not\s+included|included\s+nahi|shamil\s+nahi|excluded", re.IGNORECASE)
 FREIGHT_PICKUP = re.compile(r"godown|गोदाम|गोडाउन|uthana|उठाना|न्यावं|pickup|pick up|ex[- ]works",
                             re.IGNORECASE)
 CREDIT_WORD = re.compile(r"credit|udhaar|udhar|उधार|उधारी|क्रेडिट|din|दिन|days|baad|बाद", re.IGNORECASE)
@@ -147,7 +149,7 @@ WINDOW = 40
 # supplier's rate. Cue before the figure, in the same clause; or an offer word after it followed by a refusal.
 _OFFER_BEFORE = re.compile(
     r"(?:\baap(?:ka|ki|ke)\b|\byour\b|\btum(?:ch[aeiy]|hara|hari)\b|आपका|आपकी|आपके|तुमचा|तुमची|तुमचे|तुमचं|तुम्हारा|तुम्हारी|"
-    r"\bbuyer.s\b)[^.;।\n]{0,24}$", re.IGNORECASE)
+    r"\bbuyer.s\b)(?:\s*(?:rs\.?|₹|inr|rate|price|bhav|offer|of|ka|ki|ke|का|की|के|रेट|भाव|दर|ऑफर|प्रस्ताव)){0,3}\s*$", re.IGNORECASE)
 _OFFER_AFTER = re.compile(
     r"^\W{0,3}(?:(?:per|प्रति|प्रती|/)\s*\w+\s*)?(?:offer|ऑफर|प्रस्ताव|counter)\b[^.;।\n]{0,45}?"
     r"(?:शक्य\s+नाही|नाही|नहीं|nahi|not\s+possible|cannot|can.t|too\s+low|नामंजूर|मंजूर\s+नाही|decline|not\s+(?:able|workable))", re.IGNORECASE)
