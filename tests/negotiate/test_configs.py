@@ -104,7 +104,8 @@ def test_named_configs_resolve_to_what_a_live_session_sets(monkeypatch):
     from molbhav.negotiate.cli import resolve_named
 
     for k in ("MOLBHAV_SIE_MODE", "MOLBHAV_INTENT_MODEL", "MOLBHAV_GUARD_MODEL", "MOLBHAV_PDF_OCR"):
-        monkeypatch.delenv(k, raising=False)
+        monkeypatch.setenv(k, "x")  # registers the undo, so resolve_named's os.environ writes do not leak into other tests
+        monkeypatch.delenv(k)
     a = argparse.Namespace(config="all-sie", sie="stub", drafter="template", llm=None, cascade=False)
     r = resolve_named(a)
     assert (a.config, a.sie, a.drafter, a.llm) == ("full", "real", "llm", "sie-chat")

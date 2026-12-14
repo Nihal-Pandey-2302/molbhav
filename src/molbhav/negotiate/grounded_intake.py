@@ -143,6 +143,36 @@ OWN_WORD = {"advance_pct": ADV_WORD, "credit_days": CREDIT_WORD, "freight_amount
 WINDOW = 40
 
 
+# FA48: a figure that is the BUYER's own offer quoted back ("Aapka Rs 360 per bag offer", "₹405 प्रस्ताव ... शक्य नाही") is not the
+# supplier's rate. Cue before the figure, in the same clause; or an offer word after it followed by a refusal.
+_OFFER_BEFORE = re.compile(
+    r"(?:\baap(?:ka|ki|ke)\b|\byour\b|\btum(?:ch[aeiy]|hara|hari)\b|आपका|आपकी|आपके|तुमचा|तुमची|तुमचे|तुमचं|तुम्हारा|तुम्हारी|"
+    r"\bbuyer.s\b)[^.;।\n]{0,24}$", re.IGNORECASE)
+_OFFER_AFTER = re.compile(
+    r"^\W{0,3}(?:(?:per|प्रति|प्रती|/)\s*\w+\s*)?(?:offer|ऑफर|प्रस्ताव|counter)\b[^.;।\n]{0,45}?"
+    r"(?:शक्य\s+नाही|नाही|नहीं|nahi|not\s+possible|cannot|can.t|too\s+low|नामंजूर|मंजूर\s+नाही|decline|not\s+(?:able|workable))", re.IGNORECASE)
+
+
+def own_offer_only(value: float, text: str) -> bool:
+    """True when every place `value` appears in `text` is the buyer's own offer being quoted back (and it appears at least once)."""
+    seen = 0
+    for d in _DIGITS.finditer(text):
+        try:
+            n = float(d.group().translate(_DEV).replace(",", ""))
+        except ValueError:
+            continue
+        if abs(n - value) > EPS:
+            continue
+        seen += 1
+        before = text[max(0, d.start() - 40): d.start()]
+        # the clause: nothing after the last sentence break counts
+        before = re.split(r"[.;।\n]", before)[-1]
+        after = text[d.end(): d.end() + 70]
+        if not (_OFFER_BEFORE.search(before) or _OFFER_AFTER.search(after)):
+            return False
+    return seen > 0
+
+
 def _own_evidence(field: str, value: float, text: str) -> bool:
     """FA46: the value is written next to its own field word ("25% advance", "credit days 0", "30 din udhaar"), or, for a zero,
     stated in words ("advance नाही", "no credit"). A '0' or a 25 elsewhere in the text is not evidence for this field."""
@@ -198,6 +228,19 @@ def ground(line: QuoteLine, text: str) -> list[str]:
                 else any(abs(float(v) - n) <= EPS for n in nums)):
             continue
         drop(f)
+    if line.rate is not None and own_offer_only(float(line.rate), text):
+        line.spans.setdefault("_own_offer", []).append(line.rate)  # FA48: the buyer's offer read back at us, not their rate
+        drop("rate")
+        try:  # the supplier's own rate is usually in the same message: take it when it is the only priced figure left
+            from molbhav.intake.competing import _written_prices
+
+            left = {v for v, _a, _b in _written_prices(text) if not own_offer_only(v, text)}
+            if len(left) == 1:
+                line.rate = left.pop()
+                line.spans["_rate_replaced_own_offer"] = line.rate
+                dropped.remove("rate")
+        except Exception:  # noqa: BLE001  # never blocks grounding
+            pass
     for f in ("rate_unit", "qty_unit"):
         u = getattr(line, f)
         if u is not None and not _has_unit(text, u):
