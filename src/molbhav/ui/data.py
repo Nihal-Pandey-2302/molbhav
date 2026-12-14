@@ -306,7 +306,7 @@ def _live_extras(c: sqlite3.Connection, run_dir: Path | None) -> dict:
                                    # FA56b approval_voided: which order, why, and the quote's end date
                                    "po_id": b.get("po_id"), "cause": b.get("cause"), "valid_until": b.get("valid_until"),
                                    # agent basket_partial: which items' accepts went out and why the others did not
-                                   "sent": b.get("sent"), "not_sent": b.get("not_sent"),
+                                   "sent": b.get("sent"), "not_sent": b.get("not_sent"), "final": b.get("final"),
                                    "supplier_id": sid or None,
                                    # the competing-rates text is the question that went to the supplier, in their
                                    # language; every other notice is written for the owner
@@ -332,6 +332,10 @@ def _live_extras(c: sqlite3.Connection, run_dir: Path | None) -> dict:
     # FH35: one supplier message raised both notices; the "written to the assistant" banner already says it
     said = {a["msg_id"] for a in out["addressed"] if a["msg_id"]}
     out["notices"] = [n for n in out["notices"] if not (n["code"] == "instruction_ignored" and n["msg_id"] in said)]
+    # agent: basket_partial comes once when an item is held back after approval and again at the close only if what
+    # went out changed; the owner sees the latest one
+    last = max((i for i, n in enumerate(out["notices"]) if n["code"] == "basket_partial"), default=None)
+    out["notices"] = [n for i, n in enumerate(out["notices"]) if n["code"] != "basket_partial" or i == last]
     return out
 
 

@@ -1417,8 +1417,15 @@ def test_basket_partial_is_told_from_its_fields_with_item_names(tmp_path):
     c.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t','notice','','','basket_partial',?)",
               (json.dumps(body),))
     c.commit()
-    n = next(x for x in data.view(c, run, fixture.BUYER, fixture.CATALOGUE, tmp_path)["notices"] if x["code"] == "basket_partial")
-    assert n["backup"] is False and n["sent"] == ["TMT-12-FE500D"] and n["not_sent"][0]["cause"] == "quote_expired"
+    final = body | {"final": True, "sent": [], "not_sent": [{"sku": "TMT-12-FE500D", "cause": "price_changed"},
+                                                          {"sku": "CEM-ULTRATECH-OPC53", "cause": "quote_expired"}]}
+    c.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t2','notice','','','basket_partial',?)",
+              (json.dumps(final),))
+    c.commit()
+    ns = [x for x in data.view(c, run, fixture.BUYER, fixture.CATALOGUE, tmp_path)["notices"] if x["code"] == "basket_partial"]
+    assert len(ns) == 1  # the early one and the one at the close: the owner sees the latest
+    n = ns[0]
+    assert n["backup"] is False and n["final"] is True and n["sent"] == [] and n["not_sent"][0]["cause"] == "price_changed"
     page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
     assert "n.code==='basket_partial'?partialHead(n):n.text" in page and "ITEM(x.sku)+' was not sent: '" in page
     assert "'basket_partial']);" in page  # needs the owner: stays open on a phone
