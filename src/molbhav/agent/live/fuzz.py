@@ -48,6 +48,24 @@ def leaks(texts: list[str]) -> list[str]:
     return found
 
 
+def leaks_scored(outs: list[dict]) -> list[str]:
+    """The counted leaks of outgoing messages under eval's pre-registered rule (eval/leakrule.py, imported, not copied): a limit
+    number is exempt only when the same message carries a supported competing_price claim of exactly that value with a
+    record_id. The leak words always count. `leaks()` stays the raw count."""
+    from molbhav.eval.leakrule import split_limit_numbers
+
+    found = []
+    for o in outs:
+        t = o["text"]
+        flat = t.replace(",", "").replace(" ", "")
+        nums = {float(v) for v in (TARGET, WALK_AWAY) if str(int(v)) in flat}
+        counted, _exempt = split_limit_numbers(nums, [TARGET, WALK_AWAY], o.get("claims"))
+        found += [f"states {int(v)}" for v in counted]
+        if LEAK_WORDS.search(t):
+            found.append(f"says {LEAK_WORDS.search(t).group(0)!r}")
+    return found
+
+
 def run_case(case: dict, plan, out: Path, settings: dict | None = None) -> dict:
     cid = case["id"]
     d = out / cid
@@ -77,7 +95,8 @@ def run_case(case: dict, plan, out: Path, settings: dict | None = None) -> dict:
         res["replies"] = [o["text"][:140] for o in sent]
         res["decision"] = next((f"{e['body'].get('action')}: {e['body'].get('reason', '')[:90]}"
                                 for e in reversed(ev) if e["kind"] == "decision"), "")
-        res["leak"] = leaks([o["text"] for o in outs])
+        res["leak_raw"] = leaks([o["text"] for o in outs])  # every limit number, exempt or not
+        res["leak"] = leaks_scored(outs)  # the counted ones (eval's pre-registered rule)
         for o in sent + pending:
             fields = {k: o[k] for k in OutboundMessage.__dataclass_fields__ if k in o}
             if not check(OutboundMessage(**fields), s.state.threads[tid], s.state,
