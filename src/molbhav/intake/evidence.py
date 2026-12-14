@@ -21,6 +21,7 @@ cached; `prefetch()` fills the cache in a background thread at read time in live
 
 from __future__ import annotations
 
+import contextlib
 import difflib
 import hashlib
 import importlib
@@ -134,6 +135,32 @@ def layout(msg, client=None, fetch: bool = False, lang_hint: str | None = None) 
     return lay
 
 
+PREFETCH_WAIT_S = 30.0  # a prefetch never waits longer than this for the reads to clear
+
+
+@contextlib.contextmanager
+def _one_prefetch():
+    """FS44: at most one evidence prefetch in flight on the machine (an flock), and it starts only when no read or extract is in flight
+    in this process (up to PREFETCH_WAIT_S). Five sessions' background docling calls used to queue ahead of real reads (p95 17 s)."""
+    import fcntl
+    import os
+    import time
+
+    from molbhav.sie.client import inflight
+
+    path = Path(os.environ.get("MOLBHAV_PREFETCH_LOCK", Path.home() / ".cache" / "molbhav" / "prefetch.lock"))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            t0 = time.time()
+            while inflight() > 0 and time.time() - t0 < PREFETCH_WAIT_S:
+                time.sleep(0.1)
+            yield
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)
+
+
 def prefetch(msg, client=None, lang_hint: str | None = None) -> threading.Thread | None:
     """Fill the layout cache in the background (live mode: after the read, never in the turn's path)."""
     if msg.kind == "text" or not msg.raw_path:
@@ -141,7 +168,8 @@ def prefetch(msg, client=None, lang_hint: str | None = None) -> threading.Thread
 
     def go() -> None:
         try:
-            layout(msg, client, fetch=True, lang_hint=lang_hint)
+            with _one_prefetch():
+                layout(msg, client, fetch=True, lang_hint=lang_hint)
         except Exception as e:  # noqa: BLE001 - evidence is an extra, never a reason to fail a read
             print(f"[evidence] layout for {msg.msg_id} not fetched: {type(e).__name__}", flush=True)
 

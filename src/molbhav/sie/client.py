@@ -526,6 +526,30 @@ def _credits(result: Any) -> int | None:
     return req.get("credits_debited")
 
 
+_INFLIGHT = {"n": 0}
+_INFLIGHT_LOCK = threading.Lock()
+
+
+@contextlib.contextmanager
+def busy(count: bool = True):
+    """Mark a read or extract call as in flight in this process (background evidence prefetch is not counted)."""
+    if not count:
+        yield
+        return
+    with _INFLIGHT_LOCK:
+        _INFLIGHT["n"] += 1
+    try:
+        yield
+    finally:
+        with _INFLIGHT_LOCK:
+            _INFLIGHT["n"] -= 1
+
+
+def inflight() -> int:
+    """Reads and extracts in flight in this process right now."""
+    return _INFLIGHT["n"]
+
+
 class Sie:
     def __init__(
         self,
@@ -762,12 +786,13 @@ class Sie:
             }.items()
             if v is not None
         }
-        if single:
-            res = self._do("extract", model, items, **kw)
-            self._meter("extract", model, 1, t0, res, labels=labels)
-        else:
-            res, credits = self._chunked("extract", model, items, **kw)
-            self._meter("extract", model, len(texts), t0, None, credits=credits, labels=labels)
+        with busy():
+            if single:
+                res = self._do("extract", model, items, **kw)
+                self._meter("extract", model, 1, t0, res, labels=labels)
+            else:
+                res, credits = self._chunked("extract", model, items, **kw)
+                self._meter("extract", model, len(texts), t0, None, credits=credits, labels=labels)
         return res
 
     def extract_item(
@@ -791,7 +816,8 @@ class Sie:
             }.items()
             if v is not None
         }
-        res = self._do("extract", model, Item(**item), **kw)
+        with busy(tag != "evidence"):  # the background evidence prefetch yields to every other read, so it is not counted
+            res = self._do("extract", model, Item(**item), **kw)
         self._meter("extract", model, 1, t0, res, input=tag or ",".join(item))
         return res
 
