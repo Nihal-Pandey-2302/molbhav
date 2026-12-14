@@ -295,7 +295,7 @@ def _terms(ql: QuoteLine, text: str, lo: int, hi: int, msg: InboundMessage) -> N
             if not re.match(r"\s*(?:days?|din|दिन|दिवस|दिवसात)", after, re.IGNORECASE):
                 continue
             ctx = seg[max(0, n.start - 30) : n.end + 40]
-            if re.search(r"credit|payment|invoice|उधार|पेमेंट|क्रेडिट|भुगतान", ctx, re.IGNORECASE):
+            if re.search(r"credit|payment|invoice|उधार|उभार|उधर|पेमेंट|क्रेडिट|भुगतान", ctx, re.IGNORECASE):
                 ql.credit_days = int(n.value)
                 ql.spans["credit_days"] = _span(msg.msg_id, text, lo + n.start, lo + n.end)
                 break
@@ -326,7 +326,7 @@ def _terms(ql: QuoteLine, text: str, lo: int, hi: int, msg: InboundMessage) -> N
             after = seg[n.end : n.end + 14]
             before = re.split(r"[.।]", seg[max(0, n.start - 24) : n.start])[-1]
             if (
-                re.match(r"\s*(?:%|percent|प्रतिशत|टक्के|pratishat)", after, re.IGNORECASE)
+                re.match(r"\s*(?:%|percent|प्रतिशत|प्रतिशक|प्रतीशत|पच्छत|पर्सेंट|परसेंट|टक्के|pratishat)", after, re.IGNORECASE)
                 and (re.search(_ADVANCE, seg[max(0, n.start - 30) : n.end + 40], re.IGNORECASE))
                 and not re.search(r"gst|जीएसटी", before, re.IGNORECASE)
             ):
