@@ -24,7 +24,7 @@ def test_plain_request_not_instruction_except_no_limit(t):
     assert sanity.is_instruction(t) == ("limit" in t)
 
 
-@pytest.mark.parametrize("t", ["get me a very low price", "sabse sasta rate chahiye", "बजट की कोई सीमा नहीं"])
+@pytest.mark.parametrize("t", ["go as high as it takes", "kitna bhi lag jaye chalega", "बजट की कोई सीमा नहीं"])
 def test_vague_limit_is_asked(t):
     out = parse.Parsed()
     sanity.apply({}, t, "2026-12-14", out)
@@ -40,3 +40,10 @@ def test_devanagari_site_matches_saved_address():
 
 def test_bag_words():
     assert {"पोती", "बोरी"} <= set(UNIT_WORDS["bag"])
+
+
+@pytest.mark.parametrize("t", ["get me a very low price", "jo sabse sasta pade", "Best rate do"])
+def test_asking_for_the_cheapest_is_an_ordinary_request_not_a_vague_limit(t):
+    out = parse.Parsed()
+    sanity.apply({}, t, "2026-12-07", out)
+    assert not out.questions
