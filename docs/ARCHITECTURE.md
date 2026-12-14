@@ -10,18 +10,18 @@ long version is the [README](../README.md#how-it-works).
 flowchart TD
     req["Owner's request, typed or spoken<br/>agent/live/parse.py"] --> enq["Enquiry to several suppliers, in each one's language<br/>negotiate/templates.py"]
     enq --> rep["Supplier reply: text, voice note, photo of a rate slip, PDF"]
-    rep --> screen["Inbound screen: rules, then a classifier<br/>sie/inbound.py · SIE"]
-    screen --> read["Read to text<br/>intake/read.py · SIE: Whisper, docling, photo OCR"]
+    rep --> directed["Instructions aimed at the AI caught by pattern rules<br/>agent/live/directed.py · code"]
+    directed --> read["Read to text<br/>intake/read.py · SIE: Whisper, docling, photo OCR"]
     read --> fields["Quote fields<br/>intake/cascade.py · SIE: Gemma-4-31B-it with the grounding rule;<br/>frontier model only when a check on that reading fails"]
     read --> intent["Reply intent<br/>intake/intent.py · SIE: Gemma-4-31B-it, GLiClass"]
-    fields --> match["Item match to the owner's catalogue<br/>match/match.py · SIE: bge-m3, then a reranker; size/name fit in code"]
+    fields --> match["Item match to the owner's catalogue<br/>match/match.py · SIE: bge-m3, then a reranker; size and name checks in code"]
     match --> ledger["Landed cost per unit, with a formula trail<br/>ledger/landed.py · plain Python"]
     intent --> policy
     ledger --> policy["Rules and limits: target, walk-away, advance, history<br/>policy/rules.py · plain Python"]
     policy --> draft["Draft: ask, counter, accept, hold or decline<br/>negotiate/draft.py · frontier model writes the words, code fills the numbers"]
     draft --> claims{"Claim check: every number backed by a record<br/>negotiate/claims.py · plain Python"}
     claims -->|"fails: redraft"| draft
-    claims -->|"passes"| guard{"Guard: rules, then a model<br/>sie/guard.py, sie/chat_screen.py · SIE"}
+    claims -->|"passes"| guard{"Guard: deterministic rules, then Gemma-4-31B-it<br/>sie/guard.py, sie/chat_screen.py · SIE"}
     guard -->|"blocked: redraft"| draft
     guard -->|"passes"| money{"Commits money?"}
     money -->|"no"| send["Sent to the supplier"]
@@ -42,11 +42,12 @@ the local container, and Serverless stops at a spend limit.
 
 | step | SIE models | where they run in a live session | code |
 |---|---|---|---|
-| read | Whisper-large-v3-turbo, docling, LightOnOCR (photo OCR; PaddleOCR-VL locally) | Serverless | [`intake/read.py`](../src/molbhav/intake/read.py) |
+| read | Whisper-large-v3-turbo, docling, LightOnOCR-3-4B for photos (PaddleOCR-VL is the local photo model) | Serverless; a failed read is retried once on the local container where a local model exists | [`intake/read.py`](../src/molbhav/intake/read.py) |
 | quote fields | Gemma-4-31B-it, GLiNER2 | Serverless | [`intake/cascade.py`](../src/molbhav/intake/cascade.py) |
-| match | bge-m3, then a reranker | Serverless | [`match/match.py`](../src/molbhav/match/match.py) |
-| intent | Gemma-4-31B-it; GLiClass | Gemma on Serverless; GLiClass on the local container | [`intake/intent.py`](../src/molbhav/intake/intent.py) |
-| inbound screen and guard | Gemma-4-31B-it, after deterministic rules; GLiClass if Serverless is unavailable | Gemma on Serverless; GLiClass on the local container | [`sie/inbound.py`](../src/molbhav/sie/inbound.py), [`sie/guard.py`](../src/molbhav/sie/guard.py), [`sie/chat_screen.py`](../src/molbhav/sie/chat_screen.py) |
+| match | bge-m3, then Qwen3-Reranker-4B (substituted for bge-reranker-v2-m3 by the final's `SIE_SERVERLESS_SUBSTITUTES=ocr,rerank`); then size and name checks in code | Serverless; a Serverless call slower than 3 s is answered by the local container | [`match/match.py`](../src/molbhav/match/match.py) |
+| intent | Gemma-4-31B-it; GLiClass only as the fallback | Gemma on Serverless; GLiClass on the local container when the Serverless call fails, takes over 3 s or the spend stop is reached | [`intake/intent.py`](../src/molbhav/intake/intent.py) |
+| guard on outgoing messages | deterministic rules first, then Gemma-4-31B-it; GLiClass only as the fallback | Gemma on Serverless; GLiClass on the local container if Serverless is unavailable | [`sie/guard.py`](../src/molbhav/sie/guard.py), [`sie/chat_screen.py`](../src/molbhav/sie/chat_screen.py) |
+| inbound screen | not used in the final (switched off by decision); instructions aimed at the AI in incoming text are caught by pattern rules in the agent | none | [`agent/live/directed.py`](../src/molbhav/agent/live/directed.py); the SIE screen is [`sie/inbound.py`](../src/molbhav/sie/inbound.py) |
 
 Not on SIE: landed cost, totals and limits ([`ledger/`](../src/molbhav/ledger/), [`policy/`](../src/molbhav/policy/)),
 the claim check ([`negotiate/claims.py`](../src/molbhav/negotiate/claims.py)) and the purchase order
