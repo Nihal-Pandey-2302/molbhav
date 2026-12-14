@@ -35,6 +35,20 @@ def live_env(run_id: str, local: bool = False) -> None:
     sie_live.start(run_id=run_id, background=False)
 
 
+def live_read_mode(request: dict) -> bool:
+    """A session with a human supplier (a judge or the owner replying through the console) reads what they upload: a photo, voice note
+    or PDF written under the live folder has no cached read, so strict mode (cache only, used by eval and the pinned runs, whose suppliers
+    are simulated) is lifted for this worker. Returns True when it was lifted. A request with only simulated suppliers keeps it."""
+    import os
+
+    sup = request.get("suppliers") or {}
+    human = any(v == "human" for v in sup.values()) or any((it or {}).get("suppliers") == "human" for it in (request.get("items") or []))
+    if human and os.environ.get("MOLBHAV_READ_STRICT") == "1":
+        os.environ.pop("MOLBHAV_READ_STRICT")
+        return True
+    return False
+
+
 def main(argv: list[str] | None = None) -> int:
     from molbhav.agent.live.session import LiveSession
 
@@ -50,6 +64,7 @@ def main(argv: list[str] | None = None) -> int:
     d = Path(args[0])
     (d / "worker.pid").write_text(str(os.getpid()))
     request = json.loads((d / "request.json").read_text())
+    live_read_mode(request)
     if (request.get("settings") or {}).get("sie_local"):
         os.environ["SIE_SERVERLESS"] = "off"  # the request says local
     from molbhav.sie import live as sie_live
