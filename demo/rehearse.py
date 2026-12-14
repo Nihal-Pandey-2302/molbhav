@@ -447,8 +447,19 @@ def basket_money(run_dir: Path, shown: dict) -> list[dict]:
         try:
             sent = [json.loads(b or "{}") for (b,) in c.execute("select body from events where kind='message_out' order by id")]
             acc = [m for m in sent if m.get("purpose") == "accept" and m.get("sent", True) and m.get("status") != "blocked"]
-            if not acc:
-                rows.append({"item": d.name, "ok": False, "why": "no accept was sent"})
+            try:
+                req = json.loads((d / "request.json").read_text())
+                item_sku = (req.get("item") or {}).get("sku") or req.get("sku")
+            except (OSError, ValueError):
+                item_sku = None
+            on_card = item_sku in shown if item_sku else None
+            if not acc:  # an item the approved card did not cover must send nothing; one it covered must send its accept
+                rows.append({"item": d.name, "sku": item_sku, "ok": on_card is False,
+                             "why": "not on the approved card; nothing sent" if on_card is False else "no accept was sent"})
+            elif on_card is False:
+                rows.append({"item": d.name, "sku": item_sku, "ok": False,
+                             "why": "an accept went out for an item not on the approved card"})
+                continue
             for m in acc:
                 po = data._po_for(c, m["po_id"]) if m.get("po_id") else {}
                 lines = data.po_lines_shown(po) if po else []

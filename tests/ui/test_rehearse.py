@@ -52,3 +52,10 @@ def test_basket_money_needs_a_stamped_accept_at_the_orders_and_the_approved_rate
     assert rows["i1"]["ok"] and not rows["i2"]["ok"] and rows["i2"]["why"] == "accept not stamped with its order"
     child("i3", [{"purpose": "counter", "sent": True}])
     assert R.basket_money(tmp_path / "run", {"TMT-12": 58600})[-1]["why"] == "no accept was sent"
+    # FA55: an item the merged card left out ('missing') sends nothing, and that is right; sending for it is wrong
+    (tmp_path / "run" / "items" / "i3" / "request.json").write_text(json.dumps({"item": {"sku": "CEM-53"}}))
+    assert R.basket_money(tmp_path / "run", {"TMT-12": 58600})[-1] == {
+        "item": "i3", "sku": "CEM-53", "ok": True, "why": "not on the approved card; nothing sent"}
+    child("i4", [{"purpose": "accept", "sent": True, "po_id": "i4-po2", "rate": 58600}])
+    (tmp_path / "run" / "items" / "i4" / "request.json").write_text(json.dumps({"item": {"sku": "CEM-53"}}))
+    assert R.basket_money(tmp_path / "run", {"TMT-12": 58600})[-1]["why"] == "an accept went out for an item not on the approved card"
