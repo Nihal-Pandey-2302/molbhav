@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from molbhav.ui import breakit, never
+from molbhav.ui import breakit, deck_draft, never
 from molbhav.ui import deck_finals as D
 
 R = ROOT / "bench" / "results"
@@ -107,10 +107,14 @@ def facts() -> tuple[dict, dict]:
     # 3 how long
     f["conv_turns"] = card_row("turns per conversation (supplier replies)")
     f["conv_s"] = card_row("seconds per conversation (first to last event)")
-    ld = R / "fa15-load5" / "SUMMARY.md"
-    f["turn_p50"] = grab(ld, r"^\| turn seconds p50 / p95 / max \| ([\d.]+) /")
-    src["long"] = [rel(card)]
-    PENDING["long"] = "regenerate from world's FW30 judge sessions; don't quote a turn time until then"
+    # the agent's own turn under load: world FW30, five judge sessions at once on the final config (freeze2.FINAL_ARM)
+    arm = deck_draft.fw30_arm()
+    m = re.search(r"^\| turn seconds p50 / p95 / max \| ([\d.]+) / ([\d.]+) /", arm or "", re.MULTILINE)
+    n5 = re.search(r"^\| sessions \| (\d+) \(", arm or "", re.MULTILINE)
+    f["turn_p50"], f["turn_p95"], f["turn_n"] = (float(m[1]), float(m[2]), int(n5[1])) if m and n5 else (None, None, None)
+    src["long"] = [rel(card)] + ([rel(deck_draft.FW30)] if m and n5 else [])
+    if not (m and n5):
+        PENDING["long"] = "world's FW30 final arm is missing; don't quote a turn time until it exists"
 
     # 4 message limits
     f["max_rounds"], f["max_asks"] = limit("max_rounds"), limit("MAX_ASKS")
@@ -155,6 +159,7 @@ def facts() -> tuple[dict, dict]:
     src["privacy"] = [rel(gh), rel(wa)]
 
     # 10 scale
+    ld = R / "fa15-load5" / "SUMMARY.md"
     f["load_n"] = grab(ld, r"^\| sessions \| (\d+) \(")
     f["load_turns"] = grab(ld, r"^\| turns handled \| (\d+) \|")
     f["load_cross"] = grab(ld, r"^\| events from another session's thread \| (\d+) \|")
@@ -206,8 +211,10 @@ def qa(f: dict) -> list[tuple[str, str, str]]:
          f"messages and {f['guard_good']} of {f['guard_good_n']} good ones on eval's held-back set.")),
         ("long", "How long does a negotiation take?",
          (f"A supplier conversation takes a median {ct['p50']:g} replies and {cs['p50']:.0f} seconds from first to last "
-         f"event in our live sessions, waits for people included (p90 {cs['p90']:.0f} s). How long the agent's own turn takes is "
-         f"being re-measured on the final config.")),
+         f"event in our live sessions, waits for people included (p90 {cs['p90']:.0f} s). "
+         + (f"With {f['turn_n']} simulated judge sessions at once on the final config, the agent answers a supplier in a median "
+            f"{f['turn_p50']:.1f} s (p95 {f['turn_p95']:.1f} s)." if f["turn_p50"] is not None
+            else "How long the agent's own turn takes is being re-measured on the final config."))),
         ("limits", "What stops it from messaging forever?",
          (f"Each supplier gets at most {f['max_rounds']} counter-offers and {f['max_asks']} clarifying questions, a "
          f"session handles at most {f['max_turns_run']} supplier replies, and a blocked draft is redrafted at most "
