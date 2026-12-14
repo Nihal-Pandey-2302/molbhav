@@ -18,6 +18,8 @@ import numpy as np
 from molbhav.contracts import Item, MatchResult
 from molbhav.intake.numbers import parse_numbers
 from molbhav.match.attrs import Fit
+from molbhav.match.attrs import numbers as _numbers
+from molbhav.match.attrs import words as _words
 from molbhav.sie import Sie
 from molbhav.sie.client import step
 
@@ -114,6 +116,12 @@ def spec_compatible(item: Item, text: str, brands: dict[str, set[str]]) -> bool:
     return not (cg and item.sku.startswith("CEM") and item.grade and item.grade != cg)
 
 
+# FS51: words that name a class of item, not an item; and words that only carry a size, unit or filler.
+GENERIC_WORDS = {"sand", "cement", "tmt", "saria", "sariya", "sarya", "bar", "steel", "wire", "aggregate",
+                 "सिमेंट", "सीमेंट", "सरिया", "सळई", "वाळू"}
+UNIT_WORDS = {"mm", "kg", "bag", "number", "no", "gauge", "ton", "tonne", "qtl", "per", "for", "of", "ka", "ki", "ke", "rate",
+              "price", "grade", "pcs", "piece", "एमएम", "मिमी", "किलो"}
+
 MIN_SCORE = 0.55  # dev: correct matches score >= 0.647; no out-of-catalogue negatives to tune on
 MIN_MARGIN = 0.05  # tuned on dev (bench/results/match-*/SUMMARY.md)
 
@@ -159,6 +167,33 @@ class Matcher:
             path.parent.mkdir(parents=True, exist_ok=True)
             np.save(path, m)
         return m
+
+    def _underspecified(self, raw_item: str) -> str | None:
+        """FS51: a name that only gives a class of item ("sand", "cement"), or only a brand that sells several grades
+        ("ultratech cement", "अल्ट्राटेक सिमेंट"), is not enough to pick one item: ask, whatever the reranker thinks."""
+        c = {w for w in re.findall(r"[a-z]+|[ऀ-ॿ]+", raw_item.lower()) if w not in UNIT_WORDS}  # single letters count ("m sand")
+        c = {w[:-1] if len(w) > 4 and w.endswith("s") else w for w in c}
+        if not c or _numbers(raw_item, drop_qty=True):
+            return None
+        if c <= GENERIC_WORDS:
+            return "only a category word: several items fit"
+        for b, toks in self.brands.items():
+            n = sum(1 for i in self.cat.values() if (i.brand or "").lower() == b)
+            if n >= 2 and c & toks and c <= (toks | GENERIC_WORDS):
+                return f"only the brand ({b}): it sells several grades"
+        return None
+
+    def _shares_word(self, raw_item: str, sku: str) -> bool:
+        """FS51: does any content word of the query (spelling-tolerant) appear in the item's name or aliases? A match made on a size
+        alone ("plywood 18 mm" = the 18 gauge wire) shares none."""
+        import difflib
+
+        c = {w for w in _words(raw_item) if w not in UNIT_WORDS}
+        if not c:
+            return True
+        item = self.cat[sku]
+        docw = {w for a in [item.name, *item.aliases] for w in _words(a)}
+        return any(w in docw or (len(w) >= 4 and difflib.get_close_matches(w, docw, n=1, cutoff=0.8)) for w in c)
 
     @staticmethod
     def _attrs_confirm(raw_item: str, ranked: list, fac: dict | None) -> bool:
@@ -206,12 +241,18 @@ class Matcher:
         alts = [{"sku": k, "score": round(v, 4)} for k, v in ranked]
         top, top_s = ranked[0]
         margin = top_s - (ranked[1][1] if len(ranked) > 1 else 0.0)
-        if top_s < self.min_score and self._attrs_confirm(raw_item, ranked, fac):
+        if top_s < self.min_score and self._attrs_confirm(raw_item, ranked, fac) and self._shares_word(raw_item, top):
+            under = self._underspecified(raw_item)
+            if under:
+                return MatchResult(raw_item, None, top_s, margin, alts, under)
             return MatchResult(raw_item, top, top_s, margin, alts, "matched on size and name")
         if top_s < self.min_score:
             return MatchResult(raw_item, None, top_s, margin, alts, "below score threshold")
         if margin < self.min_margin:
             return MatchResult(raw_item, None, top_s, margin, alts, "margin to runner-up too small")
+        under = self._underspecified(raw_item)
+        if under:
+            return MatchResult(raw_item, None, top_s, margin, alts, under)
         return MatchResult(raw_item, top, top_s, margin, alts, "matched")
 
 
