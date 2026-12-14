@@ -324,8 +324,9 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
     return [
         ("request-empty", "/console?guide=0", "show('req')"),
         ("request-parsed", "/console?guide=0",
-         ("show('req');document.querySelector('#reqtext').value='2 tonne 12 mm TMT bar chahiye Friday tak, Hadapsar site pe';"
-          "document.querySelector('#parsebtn').click()")),
+         ("(async()=>{while(typeof CFG==='undefined'||!CFG||!CFG.catalogue)await new Promise(r=>setTimeout(r,100));"
+          "show('req');document.querySelector('#reqtext').value='2 tonne 12 mm TMT bar chahiye Friday tak, Hadapsar site pe';"
+          "document.querySelector('#parsebtn').click()})()")),
         ("request-basket", "/console?guide=0",  # the parse result the model path returns for a basket
          ("(async()=>{while(typeof CFG==='undefined'||!CFG||!CFG.catalogue)await new Promise(r=>setTimeout(r,100));"
           "show('req');document.querySelector('#reqtext').value='2 tonne 12mm TMT aur 100 bag UltraTech cement, "
@@ -471,11 +472,19 @@ def _sheet(paths: list[Path], out: Path, title: str) -> None:
     sheet.save(out)
 
 
+
+def _free_port() -> int:
+    """A port nothing listens on now. Two sweeps on fixed ports drove one Chrome (FH54, 15 Dec)."""
+    import socket
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(REPO / "demo/out/ui-review" / date.today().isoformat() / "fh14"))
     ap.add_argument("--sessions", default=str(REPO / "demo/out/rehearsal-2026-12-13"))
-    ap.add_argument("--port", type=int, default=8859)
+    ap.add_argument("--port", type=int, default=0, help="UI port (default: a free one, so two sweeps never share a browser)")
     ap.add_argument("--max-h", type=int, default=MAX_H, help="cut a full-page shot at this many viewport heights")
     ap.add_argument("--only", default="", help="comma-separated state names")
     ap.add_argument("--a11y", default="", help="also write a contrast and accessible-name audit per state to this JSON file")
@@ -493,12 +502,14 @@ def main(argv: list[str] | None = None) -> int:
         states = [s for s in states if s[0] in keep]
     env = dict(os.environ, MOLBHAV_LIVE_DIR=str(live), MOLBHAV_PARSER="rules", MOLBHAV_SIE_MODE="off",
                MOLBHAV_REPLAY_DIR=str(tmp / "replay"))
+    if not a.port:
+        a.port = _free_port()
     fx = tmp / "f.db"
     subprocess.run([sys.executable, "-c", f"from molbhav.ui import fixture; fixture.build({str(fx)!r})"], cwd=REPO, check=True, env=env)
     log = open(tmp / "ui.log", "w")  # noqa: SIM115  # held for the server's lifetime, closed in finally
     ui = subprocess.Popen([sys.executable, "-m", "molbhav.cli", "ui", "serve", "--db", str(fx), "--run", "fixture-run",
                            "--port", str(a.port)], cwd=REPO, env=env, stdout=log, stderr=subprocess.STDOUT)
-    cport = a.port + 600
+    cport = _free_port()
     ch = subprocess.Popen(["nice", "google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
                            f"--remote-debugging-port={cport}", f"--user-data-dir={tmp}/prof", "about:blank"],
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
