@@ -1385,7 +1385,8 @@ def judge_personas(run_id: str | None) -> dict:
     if mod is None:
         return {"ok": False, "error": "judge personas are not available"}
     st, req = _judge_run(run_id)
-    in_run = set((req.get("suppliers") or {}).keys())
+    # only the suppliers a person plays: a simulated one already has its own voice (FH48 trial: J1 offered for sim S01)
+    in_run = {s for s, mode in (req.get("suppliers") or {}).items() if mode == "human"}
     claims = _load(_claims_path(), {}).get(run_id or "", {})
     out = []
     for c in mod.cards():
@@ -1436,6 +1437,8 @@ def judge_claim(run_id: str, persona: str, holder: str | None = None) -> dict:
         raise ValueError("no negotiation is running yet: ask the owner to start one")
     if card["supplier_id"] not in (req.get("suppliers") or {}):
         raise ValueError(f"{card['firm']} is not part of this negotiation: pick another supplier")
+    if (req.get("suppliers") or {}).get(card["supplier_id"]) != "human":
+        raise ValueError(f"{card['firm']} is played by the simulator in this negotiation: pick another supplier")
     with _CLAIMS_LOCK:
         allc = _load(_claims_path(), {})
         mine = allc.setdefault(run_id, {})

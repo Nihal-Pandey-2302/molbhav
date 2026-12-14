@@ -586,9 +586,10 @@ def test_judge_mode_hands_out_free_personas_qr_and_reset(srv):
     assert len(p["personas"]) == 7 and not any(x["in_run"] for x in p["personas"])
     assert "no negotiation" in _post(srv + "/api/judge/claim", {"run": "", "persona": "J1"})["error"]
     run = _post(srv + "/api/console/start", {"text": "x", "item": {"sku": "TMT-12-FE500D", "name": "TMT bar 12 mm Fe500D"},
-                                             "qty": 2, "suppliers": {"S01": "human", "S02": "sim"}})["run_id"]
+                                             "qty": 2, "suppliers": {"S01": "human", "S02": "human", "S09": "sim"}})["run_id"]
     p = _get(srv + f"/api/judge/personas?run={run}")
-    assert {x["id"] for x in p["personas"] if x["in_run"]} == {"J1", "J2"}
+    assert {x["id"] for x in p["personas"] if x["in_run"]} == {"J1", "J2"}  # S09 (J7) is simulated: nobody plays it
+    assert "played by the simulator" in _post(srv + "/api/judge/claim", {"run": run, "persona": "J7"})["error"]
     assert "not part of this negotiation" in _post(srv + "/api/judge/claim", {"run": run, "persona": "J3"})["error"]
     c = _post(srv + "/api/judge/claim", {"run": run, "persona": "J2"})
     assert c["card"]["supplier_id"] == "S02" and c["supplier_url"] == f"/supplier?run={run}&supplier=S02"
