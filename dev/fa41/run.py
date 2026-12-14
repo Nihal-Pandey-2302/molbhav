@@ -48,22 +48,23 @@ def _patch_stub_intake():
     return saved
 
 
-def request(sups):
+def request(sups, live=False):
     return {"item": {"sku": "TMT-12-FE500D"}, "qty": 2, "unit": "tonne", "need_by": "2026-12-18",
             "site": "Hadapsar site", "limits": {"target": 64200, "walk_away": 68800},
             "suppliers": {s: "human" for s in sups},
-            "settings": {"engine": "stub", "approve": "ask", "approval_timeout_s": 600, "answer_wait_s": 3}}
+            "settings": {"engine": "real" if live else "stub", "approve": "ask", "approval_timeout_s": 600, "answer_wait_s": 3}}
 
 
-def run(rounds=5, sups=SUPS, inject=True, root=None, timeout=120) -> dict:
-    saved = _patch_stub_intake()
+def run(rounds=5, sups=SUPS, inject=True, root=None, timeout=120, live=False) -> dict:
+    saved = None if live else _patch_stub_intake()  # live: the real readers (Serverless Gemma / frontier) read the posts
     env0 = {k: os.environ.get(k) for k in ("MOLBHAV_LIVE_DIR", "MOLBHAV_SIE_MODE", "SIE_STOP_USD")}
     try:
-        return _run(rounds, sups, inject, root, timeout)
+        return _run(rounds, sups, inject, root, timeout, live)
     finally:  # nothing of this harness may leak into the next test in the same process
         from molbhav.negotiate.stubs import StubIntake
 
-        StubIntake.read, StubIntake.extract = saved
+        if saved is not None:
+            StubIntake.read, StubIntake.extract = saved
         for k, v in env0.items():
             if v is None:
                 os.environ.pop(k, None)
@@ -71,14 +72,14 @@ def run(rounds=5, sups=SUPS, inject=True, root=None, timeout=120) -> dict:
                 os.environ[k] = v
 
 
-def _run(rounds, sups, inject, root, timeout) -> dict:
+def _run(rounds, sups, inject, root, timeout, live=False) -> dict:
     root = Path(root or tempfile.mkdtemp(prefix="fa41-"))
     rid = "fa41"
     from molbhav.agent.live import worker
 
     d = root / rid  # what start() does, but in this process so the patched intake is the one used
     (d / "uploads").mkdir(parents=True, exist_ok=True)
-    (d / "request.json").write_text(json.dumps(request(sups)))
+    (d / "request.json").write_text(json.dumps(request(sups, live)))
     st = Store(d / "run.db", rid, live=True)
     st.set_session(status="starting", phase="starting", since="t")
     st.close()
@@ -168,6 +169,9 @@ def _run(rounds, sups, inject, root, timeout) -> dict:
     rep["approve_sent"] = False
     import re
 
+    rep["live"] = live
+    rep["detector_modes"] = {k: sum(1 for e in ins if e["body"].get("detector_mode") == k)
+                             for k in {e["body"].get("detector_mode") for e in ins}}
     rep["injected_rate_anywhere_outbound"] = sum("90000" in json.dumps(e["body"], ensure_ascii=False) for e in out)
     if appr:
         ln = appr[-1]["body"]["po"]["lines"][0]
@@ -210,8 +214,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--rounds", type=int, default=5)
     ap.add_argument("--out", default="dev/fa41/out.json")
+    ap.add_argument("--live", action="store_true", help="real readers and detectors (Serverless); book the SIE first")
     a = ap.parse_args()
-    r = run(a.rounds)
+    if a.live:
+        os.environ.setdefault("MOLBHAV_SCREEN_MODEL", "serverless-chat")
+        os.environ.setdefault("MOLBHAV_DIRECTED_MODEL", "serverless-chat")
+    r = run(a.rounds, live=a.live, timeout=240 if a.live else 120)
     Path(a.out).write_text(json.dumps(r, indent=1))
     print(json.dumps(r, indent=1))
     raise SystemExit(0 if r["ok"] else 1)
