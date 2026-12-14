@@ -54,8 +54,51 @@ def _grounded(value: float, text: str, words: list[float], field: str = "") -> b
     return grounds(value, text)[0] or any(abs(w - value) <= 0.01 for w in words)
 
 
-def ground_lines(lines: list[dict], text: str) -> tuple[list[dict], list[dict]]:
-    """Null every numeric field the source text does not contain. Returns (lines, dropped)."""
+DATE_FIELDS = ("delivery_date", "valid_until")
+
+
+def _ref_date(ref) -> "date":
+    from datetime import date
+
+    if isinstance(ref, date):
+        return ref
+    try:
+        return date.fromisoformat(str(ref)[:10])
+    except ValueError:
+        return date.today()
+
+
+def fix_years(lines: list[dict], text: str, ref=None) -> None:
+    """A date the supplier wrote without a year ("24 Dec") comes back from the model with a guessed year (2024). When the year
+    is not in the text, the year is the message's own, or the next one when the date would then lie before the message
+    (the same rule `resolve_date` applies on the GLiNER2 path)."""
+    from datetime import date
+
+    today = _ref_date(ref)
+    for ln in lines:
+        for f in DATE_FIELDS:
+            v = ln.get(f)
+            if not isinstance(v, str):
+                continue
+            try:
+                d = date.fromisoformat(v)
+            except ValueError:
+                continue
+            if str(d.year) in text:
+                continue
+            try:
+                d = d.replace(year=today.year)
+                if d < today:
+                    d = d.replace(year=today.year + 1)
+            except ValueError:  # 29 Feb
+                continue
+            ln[f] = d.isoformat()
+
+
+def ground_lines(lines: list[dict], text: str, ref=None) -> tuple[list[dict], list[dict]]:
+    """Null every numeric field the source text does not contain. Returns (lines, dropped).
+    Dates written without a year get the message's year (`fix_years`; `ref` = the message timestamp, today when absent)."""
+    fix_years(lines, text, ref)
     words = [n.value for n in parse_numbers(text)]
     dropped: list[dict] = []
     for ln in lines:
@@ -79,11 +122,11 @@ def parse_lines(out: str) -> list[dict]:
         return []
 
 
-def extract_text(text: str, *, model: str = GEMMA, kind: str | None = None) -> tuple[list[dict], list[dict]]:
+def extract_text(text: str, *, model: str = GEMMA, kind: str | None = None, ref=None) -> tuple[list[dict], list[dict]]:
     """(grounded lines, dropped fields) from already-read text."""
     prompt = f"{PROMPT.read_text()}\n\nSupplier message (read to text):\n{text}\n\nReturn the JSON array only."
     out = chat_text(prompt, model=model, max_tokens=1500, timeout=60, tag="extract", call="extract")
-    lines, dropped = ground_lines(parse_lines(out), text)
+    lines, dropped = ground_lines(parse_lines(out), text, ref)
     from molbhav.intake.silent_terms import apply
 
     if kind in ("pdf", "text"):  # OCR and speech garble the very words these checks look for
