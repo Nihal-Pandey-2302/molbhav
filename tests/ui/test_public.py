@@ -108,6 +108,16 @@ def test_guard_passes_only_the_supplier_side_of_one_run(world):
     assert p.call(f"/media?path={live}/../../../etc/passwd")[0] == 403  # ../ out of the run's folder
     code, r = p.call("/api/supplier/say", {"run": "other", "supplier": "S01", "text": "hi"})
     assert code == 410 and r["state"] == "other_run"  # the run in a JSON body is checked too, not only the query
+    host, port = base.removeprefix("http://").split(":")
+    for path, length, want in (("/api/supplier/say", "-5", 400), ("/api/supplier/say", "x", 400)):
+        # eval FE18: answered, never a dropped connection (a leading // is folded to / by http.server itself)
+        c = http.client.HTTPConnection(host, int(port), timeout=5)
+        c.putrequest("POST", path)
+        c.putheader("Cookie", "; ".join(f"{k}={v}" for k, v in p.jar.items()))
+        c.putheader("Content-Length", length)
+        c.endheaders()
+        assert c.getresponse().status == want
+        c.close()
 
 
 def test_four_judges_at_once_each_hold_their_own_supplier(world, tmp_path):

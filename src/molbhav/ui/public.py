@@ -279,8 +279,18 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
                 return "expired"
             return ""
 
+        def _length(self) -> int | None:
+            """The request's Content-Length, or None when it is missing-but-needed, negative or not a number."""
+            try:
+                n = int(self.headers.get("content-length") or 0)
+            except ValueError:
+                return None
+            return n if n >= 0 else None
+
         def _check(self, write: bool):
             """(path to forward, JSON body to forward or None), or None after a refusal was sent."""
+            if write and self._length() is None:  # eval FE18: a negative length used to drop the connection
+                return self._deny(400, "not_here", "bad length")
             u = urlparse(self.path)
             q = parse_qs(u.query)
             if not write and u.path == "/static/molbhav.css":  # the stylesheet carries nothing of the run
@@ -298,7 +308,7 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
             cur = pin.current()
             body = None
             if write and u.path != "/api/supplier/upload":
-                n = int(self.headers.get("content-length") or 0)
+                n = self._length() or 0
                 if n > 64 * 1024:
                     return self._deny(413, "too_big", "too large")
                 try:
@@ -339,7 +349,7 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
                     return self._deny(403, "claim_first", "Pick your supplier first: open the judge page.")
                 if h != me:
                     return self._deny(409, "taken", "Another judge is playing this supplier.")
-                if u.path == "/api/supplier/upload" and int(self.headers.get("content-length") or 0) > MAX_BODY:
+                if u.path == "/api/supplier/upload" and (self._length() or 0) > MAX_BODY:
                     return self._deny(413, "too_big", "file too large")
                 if not budget.take(WRITES[u.path]):
                     return self._deny(429, "cap", STATES["cap"][1].format(cap=budget.cap), cap=budget.cap)
@@ -404,7 +414,7 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
             path, body = got
             if body is not None:
                 return self._forward("POST", path, json.dumps(body).encode())
-            n = int(self.headers.get("content-length") or 0)
+            n = self._length() or 0
             self._forward("POST", path, self.rfile.read(n) if n else b"")
 
     return G
