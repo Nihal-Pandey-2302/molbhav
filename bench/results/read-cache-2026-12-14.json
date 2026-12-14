@@ -1,0 +1,152 @@
+{
+ "date": "2026-12-14",
+ "total": 12,
+ "reads": [
+  {
+   "file": "bench/cache/fe20-dry/world-like/dry/inputs/J003.ogg",
+   "kind": "voice",
+   "hint": null,
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "en",
+   "chars": 244,
+   "n_numbers": 5,
+   "s": 95.6,
+   "written": true
+  },
+  {
+   "file": "bench/cache/fe20-dry/world-like/dry/inputs/J023.ogg",
+   "kind": "voice",
+   "hint": null,
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "en",
+   "chars": 64,
+   "n_numbers": 0,
+   "s": 96.3,
+   "written": true
+  },
+  {
+   "file": "bench/cache/fe20-dry/world-like/dry/inputs/L17.ogg",
+   "kind": "voice",
+   "hint": null,
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "hi",
+   "chars": 100,
+   "n_numbers": 2,
+   "s": 80.4,
+   "written": true
+  },
+  {
+   "file": "bench/cache/fe20-dry/world-like/dry/inputs/J023.ogg",
+   "kind": "voice",
+   "hint": "mr",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "mr",
+   "chars": 301,
+   "n_numbers": 0,
+   "s": 108.1,
+   "written": true
+  },
+  {
+   "file": "bench/cache/fe20-dry/world-like/dry/inputs/L17.ogg",
+   "kind": "voice",
+   "hint": "mr",
+   "ok": true,
+   "read_by": "sie_whisper",
+   "lang": "mr",
+   "chars": 118,
+   "n_numbers": 0,
+   "s": 46.8,
+   "written": true
+  },
+  {
+   "file": "bench/cache/fe20-dry/world-like/dry/inputs/J005.jpg",
+   "kind": "photo",
+   "hint": null,
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "en",
+   "chars": 261,
+   "n_numbers": 4,
+   "s": 85.2,
+   "written": true
+  },
+  {
+   "file": "bench/cache/fe20-dry/world-like/dry/inputs/L13.jpg",
+   "kind": "photo",
+   "hint": null,
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "hi",
+   "chars": 83,
+   "n_numbers": 1,
+   "s": 78.8,
+   "written": true
+  },
+  {
+   "file": "bench/cache/fe20-dry/world-like/dry/inputs/L15.jpg",
+   "kind": "photo",
+   "hint": null,
+   "ok": true,
+   "read_by": "sie_ocr",
+   "lang": "en",
+   "chars": 91,
+   "n_numbers": 3,
+   "s": 79.7,
+   "written": true
+  },
+  {
+   "file": "bench/cache/fe20-dry/world-like/dry/inputs/D2-S10.pdf",
+   "kind": "pdf",
+   "hint": null,
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 718,
+   "n_numbers": 0,
+   "s": 13.9,
+   "written": true
+  },
+  {
+   "file": "bench/cache/fe20-dry/world-like/dry/inputs/L10.pdf",
+   "kind": "pdf",
+   "hint": null,
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 793,
+   "n_numbers": 0,
+   "s": 4.2,
+   "written": true
+  },
+  {
+   "file": "bench/cache/fe20-dry/world-like/dry/inputs/L11.pdf",
+   "kind": "pdf",
+   "hint": null,
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 699,
+   "n_numbers": 0,
+   "s": 3.7,
+   "written": true
+  },
+  {
+   "file": "bench/cache/fe20-dry/world-like/dry/inputs/L12.pdf",
+   "kind": "pdf",
+   "hint": null,
+   "ok": true,
+   "read_by": "sie_docling",
+   "lang": "en",
+   "chars": 770,
+   "n_numbers": 0,
+   "s": 3.7,
+   "written": true
+  }
+ ],
+ "written": 12,
+ "served_not_written": 0
+}
