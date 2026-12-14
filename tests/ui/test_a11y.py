@@ -55,3 +55,15 @@ def test_voice_note_players_show_the_focus_ring():
 def test_review_script_audits_targets_and_live_regions():
     src = (ROOT / "demo" / "review_states.py").read_text(encoding="utf-8")
     assert "return JSON.stringify({contrast:out,unnamed,order,small,live})" in src
+
+
+def test_supplier_copy_reads_the_way_a_pune_or_delhi_supplier_writes():
+    """FH52(3): no formal or machine-translated words in the supplier page's fixed strings, the brand in Latin (in
+    Devanagari it reads as the word 'haggling'), and the failure line the same for a photo, a PDF or a voice note."""
+    html = _page("supplier.html")
+    block = html[html.index("const L={"):html.index("}};", html.index("const L={"))]
+    for formal in ("संदेश", "कनेक्शन", "मोलभाव", "अनुमति", "परवानगी", "उपलब्ध", "सामान्य से", "{k} nahi gaya", "{k} गेला नाही", "{k} नहीं गया"):
+        assert formal not in block, formal
+    for line in ("{k} भेजने में दिक्कत: नेटवर्क नहीं है।", "{k} पाठवताना अडचण: नेटवर्क नाही.", "{k} bhejne mein dikkat: network nahi hai.",
+                 "आपके मैसेज पहुँच गए हैं।", "तुमचे मेसेज पोहोचले आहेत."):
+        assert line in block, line
