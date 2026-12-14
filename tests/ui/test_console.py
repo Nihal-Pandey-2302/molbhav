@@ -1429,4 +1429,82 @@ def test_basket_partial_is_told_from_its_fields_with_item_names(tmp_path):
     page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
     assert "n.code==='basket_partial'?partialHead(n):n.text" in page and "ITEM(x.sku)+' was not sent: '" in page
     assert "'basket_partial']);" in page  # needs the owner: stays open on a phone
-    assert 'out["notices"] = _live_extras(c, run_dir)["notices"]' in (ROOT / "src/molbhav/ui/data.py").read_text()
+    assert 'out["notices"], out["upstream"] = ex["notices"], ex["upstream"]' in (ROOT / "src/molbhav/ui/data.py").read_text()
+
+
+# FH50 (2): degraded states from agent FA57's typed events (shapes as of agent 79a82fc)
+def _up(c, kind, body, ts):
+    c.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values(?,?,?,?,?,?)",
+              (ts, kind, "", "", body.get("service", ""), json.dumps(body)))
+
+
+def test_upstream_episodes_merge_updates_and_close_on_recovery(tmp_path):
+    from molbhav.ui import console, data
+
+    db = tmp_path / "f.db"
+    run = fixture.build(db)
+    c = data.connect(db)
+    _events(c)
+    s1 = "2026-12-14T13:55:02+00:00"
+    _up(c, "upstream_degraded", {"service": "serverless", "kind": "rate_limited", "since": s1, "attempts": 1,
+                                 "retrying": True, "model": "SIE Serverless", "affects": ["read"],
+                                 "fallback": {"read": "ask_to_type"}, "update": False,
+                                 "waiting_threads": [{"thread_id": "t4", "supplier_id": "S04"}]}, s1)
+    _up(c, "upstream_degraded", {"service": "serverless", "kind": "rate_limited", "since": s1, "attempts": 3,
+                                 "retrying": True, "affects": ["read", "match"], "update": True,
+                                 "fallback": {"read": "ask_to_type", "match": "ask_which_item"},
+                                 "waiting_threads": [{"thread_id": "t4", "supplier_id": "S04"}]}, "t2")
+    s2 = "2026-12-14T13:57:10+00:00"
+    _up(c, "upstream_degraded", {"service": "anthropic", "kind": "error", "since": s2, "attempts": 1, "retrying": True,
+                                 "affects": ["model"], "fallback": {"model": "backup_model"}}, s2)
+    c.commit()
+    assert console.upstream_for_supplier(c) == {"slow": True, "reading_down": True}
+    ups = data.view(c, run, fixture.BUYER, fixture.CATALOGUE, tmp_path)["upstream"]
+    assert [(u["service"], u["open"]) for u in ups] == [("serverless", True), ("anthropic", True)]
+    assert ups[0]["attempts"] == 3 and ups[0]["affects"] == ["read", "match"] and ups[0]["model"] == "SIE Serverless"
+    _up(c, "upstream_recovered", {"service": "serverless", "since": s1, "recovered_at": "2026-12-14T14:01:00+00:00",
+                                  "duration_s": 358, "waiting_threads": [{"thread_id": "t4", "supplier_id": "S04"}]},
+        "t3")
+    c.commit()
+    ups = data.view(c, run, fixture.BUYER, fixture.CATALOGUE, tmp_path)["upstream"]
+    assert ups[0]["open"] is False and ups[0]["duration_s"] == 358 and len(ups[0]["resolved_threads"]) == 1
+    assert ups[1]["open"] is True  # the other service is still down
+    assert console.upstream_for_supplier(c) == {"slow": True, "reading_down": False}
+
+
+def test_a_rate_read_on_a_backup_is_marked_on_its_offer(tmp_path):
+    from molbhav.ui import data
+
+    db = tmp_path / "f.db"
+    run = fixture.build(db)
+    c = data.connect(db)
+    _events(c)
+    v = data.view(c, run, fixture.BUYER, fixture.CATALOGUE, tmp_path)
+    row = next(r for r in v["table"] if r.get("quote_line_id") and not r.get("accepted"))
+    mark = [{"service": "serverless", "step": "read", "fell_back_to": "ask_to_type"}]
+    c.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t','quote','',?,?,?)",
+              (row["supplier_id"], row["quote_line_id"], json.dumps({"quote_line_id": row["quote_line_id"],
+                                                                     "degraded": mark})))
+    c.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t','quote','','','other',?)",
+              (json.dumps({"quote_line_id": "other", "degraded": None}),))  # FA57: null when the turn did not fall back
+    c.commit()
+    v = data.view(c, run, fixture.BUYER, fixture.CATALOGUE, tmp_path)
+    got = {r.get("quote_line_id"): r.get("degraded") for r in v["table"]}
+    assert got[row["quote_line_id"]] == mark and not any(d for k, d in got.items() if k != row["quote_line_id"])
+
+
+def test_degraded_states_are_wired_on_both_pages():
+    con = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    # an open outage stays open on a phone and says what to do and when it was last tried
+    assert "function upBox(e)" in con and "b.dataset.act='1'" in con and "'last tried '+HMI(e.last_try_at)" in con
+    assert "backup_model:" in con and "ask_to_type:" in con and "Nothing for you to do" in con
+    # a rate read on a backup is never ranked as the lowest and says why
+    assert "if(r.degraded){best=false;" in con
+    # the server or the link gone: figures greyed, decisions off, the time they are from
+    assert "function lostConn()" in con and "body.frozen #pobar .btn{pointer-events:none" in con
+    assert "if(s&&s.down){lostConn();return}" in con
+    sup = (ROOT / "src/molbhav/ui/static/supplier.html").read_text()
+    for lang in ("en", "hinglish", "hi", "mr"):
+        block = sup.split(f"\n {lang}:{{", 1)[1].split("\n }", 1)[0] if f"\n {lang}:{{" in sup else ""
+        assert all(f"{k}:" in block for k in ("reading_down", "slow", "down", "offline", "asof")), lang
+    assert "function connNote(key)" in sup and "$('#chat').classList.add('stale')" in sup and "svcLine(d)" in sup

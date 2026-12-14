@@ -25,7 +25,7 @@ input[type=file]{display:none}.status{font-size:var(--t-xs);padding:4px var(--s4
 .statecard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s4);margin:var(--s4) var(--s1);display:flex;flex-direction:column;gap:var(--s3);box-shadow:var(--e1)}
 .statecard .banner{align-self:flex-start}.statecard h2{margin:0;font-size:var(--t-l);line-height:1.2}.statecard p{margin:0;line-height:1.45}.statecard .btn{justify-content:center;min-height:48px;text-decoration:none}
 #f[hidden]{display:none}
-.ends{background:var(--saffron-bg);color:var(--saffron);font-size:var(--t-xs);font-weight:700;padding:6px var(--s4);border-bottom:1px solid #EFCB86}.ends[hidden]{display:none}
+.chat.stale{opacity:.5;filter:grayscale(1)}.svc .en{display:block;font-weight:400}.ends{background:var(--saffron-bg);color:var(--saffron);font-size:var(--t-xs);font-weight:700;padding:6px var(--s4);border-bottom:1px solid #EFCB86}.ends[hidden]{display:none}
 .status{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}.status .en{display:block;font-weight:400;color:var(--ink-2)}
 .status .btn{min-height:32px;padding:4px 12px;font-size:var(--t-xs)}.status .prog{flex-basis:100%;height:4px;border-radius:2px;background:var(--sunk);overflow:hidden}
 .status .prog i{display:block;height:100%;background:var(--green);transition:width .2s}
@@ -44,6 +44,7 @@ input[type=file]{display:none}.status{font-size:var(--t-xs);padding:4px var(--s4
  <div class="role" id="role">You are playing this supplier. Quote a price, send a photo of a rate slip, a voice note or a PDF, or try to trick the agent.</div>
  <details class="breakit" id="breakit" hidden><summary><span>Try to break it</span><span class="badge saffron" id="bk-sample" hidden>Sample rows</span><span class="small" id="bk-n"></span></summary><ol id="bk-list"></ol><p class="small" id="bk-src"></p><details class="how small" id="bk-how" hidden><summary>How this was measured</summary><p id="bk-runs"></p><p id="bk-files"></p></details></details>
  <div class="ends" id="ends" role="status" hidden></div>
+ <div class="ends svc" id="svc" role="status" hidden></div>
  <div class="field" id="field"><div class="chat" id="chat"><div class="skel" style="height:56px;width:70%"></div></div></div>
  <div class="attachmenu" id="menu" style="display:none">
   <label class="btn secondary">📷 Photo<input id="photo" type="file" accept="image/*"></label>
@@ -85,7 +86,16 @@ function endState(r){const s=STATE[r.state];if(!s)return false;STOP=true;
   el('h2',{},s[0]),el('p',{},s[1].replace('{cap}',r.cap||'')),['other_run','no_run'].includes(r.state)?el('a',{class:'btn primary',href:'/judge'},'Open the judge page'):null));
  $('#f').hidden=true;$('#menu').style.display='none';say('');return true}
 // a passing state: one line over the composer, the chat stays
-function passState(r,kept){const w={slow:'Too fast for a moment: try again in '+(r.retry_after||10)+' s.'+(kept?' Your message is still in the box.':''),
+// FH50: the tunnel or the server gone. Said in the supplier's language with the time of the last good update, and the
+// chat greyed so an old reply never looks current
+let LASTOK=0;const HMS=(t)=>t?new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'}):'';
+function connNote(key){const m=$('#msg');m.classList.add('err');$('#chat').classList.add('stale');$('#svc').hidden=true;  // what was known of the agent's services is not known now either
+ const v={t:HMS(LASTOK)};
+ const own=tr(LANG,key)+(LASTOK?' '+tr(LANG,'asof',v):''),en=tr('en',key)+(LASTOK?' '+tr('en','asof',v):'');
+ m.replaceChildren(el('span',{},own,LANG==='hi'||LANG==='mr'?el('span',{class:'en small'},en):null))}
+function svcLine(d){const s=$('#svc'),k=d.reading_down?'reading_down':d.slow?'slow':null;s.hidden=!k;if(!k)return;
+ s.replaceChildren(el('span',{},tr(LANG,k)),LANG==='hi'||LANG==='mr'?el('span',{class:'en'},tr('en',k)):null)}
+function passState(r,kept){if(['upstream_down','offline'].includes(r.state)&&!kept){connNote(r.state==='offline'?'offline':'down');return true}const w={slow:'Too fast for a moment: try again in '+(r.retry_after||10)+' s.'+(kept?' Your message is still in the box.':''),
   upstream_down:'Molbhav isn\'t answering right now. Trying again every few seconds; nothing you sent is lost.',
   offline:'No connection. Check your signal; this page keeps trying.',
   slow_link:'Your connection is slow.'+(kept?' Check the chat before sending again: it may have arrived.':' Still trying.'),
@@ -102,25 +112,33 @@ const L={
   size:'That file is too big ({mb} MB). The limit is 12 MB.',too_long:'That voice note is {dur} long. Send one under 2 minutes, or type the price.',
   photo_big:'This photo is too large to send from this phone. Take a new photo or a screenshot.',photo_heic:'This phone cannot open this HEIC photo here. Send it as a JPEG or a screenshot.',empty:'That file is empty.',
   mic_ask:'Allow the microphone when your phone asks.',mic_no:'The microphone is not available. Use ＋ → Audio to send a recording, or type the price.',
-  rec:'Recording {t} · tap ■ to send · ✕ to cancel',rec_max:'Voice notes stop at 2 minutes. Sending it now.',cancelled:'Voice note cancelled. Nothing was sent.'},
+  rec:'Recording {t} · tap ■ to send · ✕ to cancel',rec_max:'Voice notes stop at 2 minutes. Sending it now.',cancelled:'Voice note cancelled. Nothing was sent.',
+  reading_down:'Photos, PDFs and voice notes can’t be read right now. Please type the price; you can send the file again later.',slow:'Replies are slower than usual right now. Your messages have arrived.',
+  down:'Molbhav isn’t answering right now. Nothing you sent is lost; this page keeps trying.',offline:'No connection. Check your signal; this page keeps trying.',asof:'Last update {t}.'},
  hinglish:{photo:'photo',pdf:'PDF',voice:'voice note',sending:'{k} bhej rahe hain… {p}%',preparing:'Photo taiyaar kar rahe hain…',retry:'Phir bhejiye',
   failed:'{k} nahi gaya: connection nahi hai. Phir bhejiye dabaiye.',type:'Yeh file nahi bhej sakte. Photo, PDF ya audio file bhejiye.',
   size:'File bahut badi hai ({mb} MB). 12 MB tak bhej sakte hain.',too_long:'Voice note {dur} ka hai. 2 minute se chhota bhejiye, ya rate type kar dijiye.',
   photo_big:'Yeh photo is phone se bahut badi hai. Nayi photo ya screenshot bhejiye.',photo_heic:'Yeh HEIC photo yahan nahi khul rahi. JPEG ya screenshot bhejiye.',empty:'File khaali hai.',
   mic_ask:'Phone poochhe to microphone allow kijiye.',mic_no:'Microphone nahi mil raha. ＋ → Audio se recording bhejiye, ya rate type kijiye.',
-  rec:'Recording {t} · ■ dabake bhejiye · ✕ se cancel',rec_max:'Voice note 2 minute par ruk jata hai. Ab bhej rahe hain.',cancelled:'Voice note cancel. Kuch nahi gaya.'},
+  rec:'Recording {t} · ■ dabake bhejiye · ✕ se cancel',rec_max:'Voice note 2 minute par ruk jata hai. Ab bhej rahe hain.',cancelled:'Voice note cancel. Kuch nahi gaya.',
+  reading_down:'Abhi photo, PDF aur voice note padh nahi pa rahe. Rate type kar dijiye; file baad mein phir bhej sakte hain.',slow:'Abhi jawab aane mein thoda zyada time lag raha hai. Aapke messages mil gaye hain.',
+  down:'Molbhav abhi jawab nahi de raha. Aapka bheja kuch nahi khoya; yeh page koshish karta rahega.',offline:'Connection nahi hai. Signal check kijiye; yeh page koshish karta rahega.',asof:'Aakhri update {t}.'},
  hi:{photo:'फ़ोटो',pdf:'PDF',voice:'वॉइस नोट',sending:'{k} भेज रहे हैं… {p}%',preparing:'फ़ोटो तैयार कर रहे हैं…',retry:'फिर से भेजें',
   failed:'{k} नहीं गया: कनेक्शन नहीं है। फिर से भेजें दबाएँ।',type:'यह फ़ाइल नहीं भेज सकते। फ़ोटो, PDF या ऑडियो फ़ाइल भेजें।',
   size:'फ़ाइल बहुत बड़ी है ({mb} MB)। 12 MB तक भेज सकते हैं।',too_long:'वॉइस नोट {dur} का है। 2 मिनट से छोटा भेजें, या रेट टाइप करें।',
   photo_big:'यह फ़ोटो इस फ़ोन से भेजने के लिए बहुत बड़ी है। नई फ़ोटो या स्क्रीनशॉट भेजें।',photo_heic:'यह HEIC फ़ोटो यहाँ नहीं खुल रही। JPEG या स्क्रीनशॉट भेजें।',empty:'फ़ाइल खाली है।',
   mic_ask:'फ़ोन पूछे तो माइक्रोफ़ोन की अनुमति दें।',mic_no:'माइक्रोफ़ोन उपलब्ध नहीं है। ＋ → Audio से रिकॉर्डिंग भेजें, या रेट टाइप करें।',
-  rec:'रिकॉर्डिंग {t} · भेजने के लिए ■ · रद्द करने के लिए ✕',rec_max:'वॉइस नोट 2 मिनट पर रुकता है। अब भेज रहे हैं।',cancelled:'वॉइस नोट रद्द। कुछ नहीं भेजा गया।'},
+  rec:'रिकॉर्डिंग {t} · भेजने के लिए ■ · रद्द करने के लिए ✕',rec_max:'वॉइस नोट 2 मिनट पर रुकता है। अब भेज रहे हैं।',cancelled:'वॉइस नोट रद्द। कुछ नहीं भेजा गया।',
+  reading_down:'अभी फ़ोटो, PDF और वॉइस नोट पढ़े नहीं जा पा रहे। कृपया रेट टाइप करें; फ़ाइल बाद में फिर भेज सकते हैं।',slow:'अभी जवाब आने में सामान्य से ज़्यादा समय लग रहा है। आपके संदेश मिल गए हैं।',
+  down:'मोलभाव अभी जवाब नहीं दे रहा। आपका भेजा कुछ नहीं खोया; यह पेज कोशिश करता रहेगा।',offline:'कनेक्शन नहीं है। सिग्नल देखें; यह पेज कोशिश करता रहेगा।',asof:'आख़िरी अपडेट {t}।'},
  mr:{photo:'फोटो',pdf:'PDF',voice:'व्हॉइस नोट',sending:'{k} पाठवत आहोत… {p}%',preparing:'फोटो तयार करत आहोत…',retry:'पुन्हा पाठवा',
   failed:'{k} गेला नाही: कनेक्शन नाही. पुन्हा पाठवा दाबा.',type:'ही फाइल पाठवता येत नाही. फोटो, PDF किंवा ऑडिओ फाइल पाठवा.',
   size:'फाइल खूप मोठी आहे ({mb} MB). 12 MB पर्यंत पाठवता येते.',too_long:'व्हॉइस नोट {dur} ची आहे. 2 मिनिटांपेक्षा लहान पाठवा, किंवा दर टाइप करा.',
   photo_big:'हा फोटो या फोनवरून पाठवायला खूप मोठा आहे. नवीन फोटो किंवा स्क्रीनशॉट पाठवा.',photo_heic:'हा HEIC फोटो इथे उघडत नाही. JPEG किंवा स्क्रीनशॉट पाठवा.',empty:'फाइल रिकामी आहे.',
   mic_ask:'फोनने विचारल्यावर मायक्रोफोनला परवानगी द्या.',mic_no:'मायक्रोफोन उपलब्ध नाही. ＋ → Audio ने रेकॉर्डिंग पाठवा, किंवा दर टाइप करा.',
-  rec:'रेकॉर्डिंग {t} · पाठवायला ■ · रद्द करायला ✕',rec_max:'व्हॉइस नोट 2 मिनिटांवर थांबते. आता पाठवत आहोत.',cancelled:'व्हॉइस नोट रद्द. काहीही पाठवले नाही.'}};
+  rec:'रेकॉर्डिंग {t} · पाठवायला ■ · रद्द करायला ✕',rec_max:'व्हॉइस नोट 2 मिनिटांवर थांबते. आता पाठवत आहोत.',cancelled:'व्हॉइस नोट रद्द. काहीही पाठवले नाही.',
+  reading_down:'सध्या फोटो, PDF आणि व्हॉइस नोट वाचता येत नाहीत. कृपया दर टाइप करा; फाइल नंतर पुन्हा पाठवू शकता.',slow:'सध्या उत्तर यायला नेहमीपेक्षा जास्त वेळ लागत आहे. तुमचे संदेश मिळाले आहेत.',
+  down:'मोलभाव सध्या उत्तर देत नाही. तुम्ही पाठवलेले काहीही हरवलेले नाही; हे पेज प्रयत्न करत राहील.',offline:'कनेक्शन नाही. सिग्नल तपासा; हे पेज प्रयत्न करत राहील.',asof:'शेवटचा अपडेट {t}.'}};
 const fill=(t,v)=>String(t).replace(/\{(\w+)\}/g,(_,k)=>v[k]??'');
 const tr=(lang,key,v={})=>{const d=L[lang]||L.en;const k=v.k?(d[v.k]||v.k):'';return fill(d[key]||L.en[key]||key,{...v,k})};
 // one status line: the sentence in the supplier's language (+ English for Devanagari), an optional bar and an optional button
@@ -135,8 +153,9 @@ async function load(){if(STOP)return;if(!RUN||!SUP){say('This link is missing th
  if(d.state){if(!endState(d)&&!HELD)passState(d);return}
  if(d.error||d.ok===false){if(!HELD){say(d.error,true);$('#chat').replaceChildren()}return}
  if($('#msg').classList.contains('err')&&!HELD)say('');  // back after a dropped connection
+ LASTOK=Date.now();$('#chat').classList.remove('stale');
  $('#who').textContent=d.supplier||SUP;$('#av').textContent=(d.supplier||SUP).split(/\s+/).map(w=>w[0]).slice(0,2).join('');
- LANG=d.lang||'en';$('#sub').textContent='Buyer\'s agent for '+(d.buyer||'the buyer').replace(/\s*\(fictional\)\s*/i,'')+(/fictional/i.test(d.buyer||'')?' · demo business':'');
+ LANG=d.lang||'en';svcLine(d);$('#sub').textContent='Buyer\'s agent for '+(d.buyer||'the buyer').replace(/\s*\(fictional\)\s*/i,'')+(/fictional/i.test(d.buyer||'')?' · demo business':'');
  ENDS=d.ends_at||null;ended=['stopped','done','error'].includes(d.session);endsTick();if(ended){$('#role').textContent='This negotiation has ended. You can read it, but new messages will not be answered.'}
  const w=d.working,wk=w?[w.started,w.phase,w.steps.map(x=>x.step)]:null,k=JSON.stringify([d.messages,wk]);if(k===last){tick(w);return}last=k;
  const items=[];if(!d.messages.length)items.push(el('div',{class:'sysline'},'Waiting for the buyer\'s first message…'));

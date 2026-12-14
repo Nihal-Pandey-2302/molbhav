@@ -1124,9 +1124,30 @@ def supplier_thread(run_id: str, supplier_id: str) -> dict:
         return {"supplier_id": supplier_id, "supplier": names.get(supplier_id, supplier_id), "buyer": buyer,
                 "lang": (sups.get(supplier_id) or {}).get("lang") or "en",
                 "messages": msgs + pend, "session": st["status"] if st else None,
-                "working": w, "ends_at": ends_at}
+                "working": w, "ends_at": ends_at, **upstream_for_supplier(c)}
     finally:
         c.close()
+
+
+def upstream_for_supplier(c) -> dict:
+    """FH50: what a supplier's phone needs to know of an outage (agent FA57's typed events): that replies are slow, and
+    whether photos, PDFs and voice notes can be read at all right now. No service names and no internals."""
+    open_: dict[tuple, dict] = {}
+    try:
+        rows = c.execute("select kind, body from events where kind in ('upstream_degraded','upstream_recovered') "
+                         "order by id").fetchall()
+    except sqlite3.OperationalError:
+        return {"slow": False, "reading_down": False}
+    for kind, body in rows:
+        b = json.loads(body or "{}")
+        if kind == "upstream_degraded":
+            open_[(b.get("service"), b.get("since"))] = b
+        else:
+            k = (b.get("service"), b.get("since"))
+            if k not in open_:
+                k = next((x for x in reversed(list(open_)) if x[0] == b.get("service")), k)
+            open_.pop(k, None)
+    return {"slow": bool(open_), "reading_down": any("read" in (b.get("affects") or []) for b in open_.values())}
 
 
 def _arrivals(c, run_id: str, ws: list[dict], supplier_id: str | None = None) -> list[dict]:

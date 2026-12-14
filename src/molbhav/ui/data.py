@@ -233,15 +233,18 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
                         if i.get("superseded") else "withdrawn" if i.get("status") == "withdrawn" else "rejected")
              for i in inbox if i["kind"] == "po" and (i.get("superseded") or i.get("status") == "withdrawn"
                                                      or i.get("decision") == "reject" or i.get("blocked"))}
+    ex = _live_extras(c, run_dir)
+    # agent FA57: a figure read while a service was down (a backup reader) is marked on its row, never silently shown
+    table = [r | {"degraded": ex["degraded_q"][r.get("quote_line_id")]} if r.get("quote_line_id") in ex["degraded_q"]
+             else r for r in table]
     table = _latest(table, pos, stale)
     req = json.loads(run["requirement"]) if run["requirement"] else {}
     out = {"run": {k: run[k] for k in ("run_id", "scenario_id", "config")},
            "threads": list(threads.values()), "table": table, "inbox": inbox,
            "audit": audit, "blocked": blocked, "decisions": decisions,
            "sie": sie_activity(msgs, quotes, run_dir), "per_msg": per_message(audit)}
-    ex = _live_extras(c, run_dir)
     out |= {"notices": ex["notices"], "owner_summary": ex["summary"], "changes": ex["changes"],
-            "addressed": ex["addressed"]}
+            "addressed": ex["addressed"], "upstream": ex["upstream"]}
     for t in out["threads"]:
         for m in t["messages"]:
             w = ex["why"].get(m.get("out_id") or "")
@@ -282,17 +285,37 @@ def _live_extras(c: sqlite3.Connection, run_dir: Path | None) -> dict:
     end (FA20), the purchase-order document written on approval (FA19) and the "why this price" record of each
     counter or accept (FA22), tied to the message that decision sent (the next message_out on that thread)."""
     out: dict = {"notices": [], "summary": None, "docs": {}, "why": {}, "walks": {}, "withdrawn": {}, "resumed": {},
-                 "changes": [], "addressed": []}
+                 "changes": [], "addressed": [], "upstream": [], "degraded_q": {}}
     try:
         rows = c.execute("select ts, kind, thread_id, ref, body, supplier_id from events where kind in "
                          "('notice','session_summary','po_document','decision','message_out','supplier_walked',"
-                         "'thread_resumed','requirement_changed','supplier_dropped','supplier_added','cancelled') "
+                         "'thread_resumed','requirement_changed','supplier_dropped','supplier_added','cancelled',"
+                         "'upstream_degraded','upstream_recovered','quote') "
                          "order by id").fetchall()
     except sqlite3.OperationalError:
         return out
     pending: dict[str, dict] = {}
+    eps: dict[tuple, dict] = {}  # agent FA57: one outage episode per (service, since), updates merged in
     for ts, kind, tid, ref, body, sid in rows:
         b = json.loads(body or "{}")
+        if kind == "quote":
+            if b.get("degraded"):
+                out["degraded_q"][ref or b.get("quote_line_id")] = b["degraded"]
+            continue
+        if kind == "upstream_degraded":
+            k = (b.get("service"), b.get("since") or ts)
+            ep = eps.get(k) or {"service": b.get("service"), "since": b.get("since") or ts, "open": True}
+            eps[k] = ep | {f: b[f] for f in ("kind", "retrying", "last_try_at", "attempts", "model", "affects",
+                                             "fallback", "waiting_threads", "text") if f in b} | {"ts": ts}
+            continue
+        if kind == "upstream_recovered":
+            k = (b.get("service"), b.get("since"))
+            if k not in eps:  # no matching since: the service's newest open episode
+                k = next((x for x in reversed(list(eps)) if x[0] == b.get("service") and eps[x]["open"]), k)
+            eps[k] = (eps.get(k) or {"service": b.get("service"), "since": b.get("since")}) | {
+                "open": False, "recovered_at": b.get("recovered_at") or ts, "duration_s": b.get("duration_s"),
+                "resolved_threads": b.get("waiting_threads") or [], "ts": ts}
+            continue
         if kind in ("requirement_changed", "supplier_dropped", "supplier_added", "cancelled"):  # FA38: owner changes
             out["changes"].append({"kind": kind, "at": b.get("at") or ts, "supplier_id": sid or None,
                                    "thread_id": tid or None}
@@ -332,6 +355,7 @@ def _live_extras(c: sqlite3.Connection, run_dir: Path | None) -> dict:
     # FH35: one supplier message raised both notices; the "written to the assistant" banner already says it
     said = {a["msg_id"] for a in out["addressed"] if a["msg_id"]}
     out["notices"] = [n for n in out["notices"] if not (n["code"] == "instruction_ignored" and n["msg_id"] in said)]
+    out["upstream"] = sorted(eps.values(), key=lambda e: str(e.get("since") or ""))
     # agent: basket_partial comes once when an item is held back after approval and again at the close only if what
     # went out changed; the owner sees the latest one
     last = max((i for i, n in enumerate(out["notices"]) if n["code"] == "basket_partial"), default=None)
@@ -977,5 +1001,6 @@ def basket_view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list
                                            "document": str(run_dir / x["document"]) if x.get("document") else None}
                                           for x in osum]}
     # the parent's own notices (approval_voided on a merged card, agent's basket_partial at close)
-    out["notices"] = _live_extras(c, run_dir)["notices"]
+    ex = _live_extras(c, run_dir)
+    out["notices"], out["upstream"] = ex["notices"], ex["upstream"]
     return out
