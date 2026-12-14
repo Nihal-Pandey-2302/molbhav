@@ -112,7 +112,7 @@ def build_doc(po: dict, buyer, supplier: dict, catalogue: dict, agreed_on: str, 
             "base": float(base), "gst": float(gst), "freight": float(freight), "loading": float(loading),
             "total": float(total), "freight_at_actual": bool(ln.get("lower_bound")),
             "terms_adjustment": float(_r2(Decimal(str(lc.terms_adjustment)) * qty)),
-            "ledger_landed_total": ln.get("landed_total"), "trail": lc.trail,
+            "ledger_landed_total": ln.get("landed_total"), "trail": lc.trail, "trail_rows": getattr(lc, "trail_rows", []),
         })
         mid = _msg_id(q.quote_line_id)
         if mid and mid not in ids:

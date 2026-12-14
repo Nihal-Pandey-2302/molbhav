@@ -436,7 +436,7 @@ class LiveSession:
                 self.store.emit("quote", m.thread_id, m.supplier_id, ln.quote_line_id, {
                     **asdict(ln), "landed_per_unit": lc.total if lc and lc.complete else None,
                     "landed_missing": lc.missing if lc else ["sku"],
-                    "trail": lc.trail if lc else [],
+                    "trail": lc.trail if lc else [], "trail_rows": getattr(lc, "trail_rows", []) if lc else [],
                     "read_by": ln.extracted_by,
                     "degraded": degraded or None,
                     "cascade": (getattr(pl.intake, "report", {}).get(m.msg_id) or {}).get("cascade"),
@@ -1029,7 +1029,7 @@ class LiveSession:
                 return
             facts = {"supplier_id": th.supplier_id, "supplier": name, "thread_id": tid,
                      "landed_per_unit": round(lc.total, 2), "unit": lc.unit, "walk_away": lim.walk_away,
-                     "target": lim.target, "quote_line_id": th.quote.quote_line_id, "trail": lc.trail,
+                     "target": lim.target, "quote_line_id": th.quote.quote_line_id, "trail": lc.trail, "trail_rows": getattr(lc, "trail_rows", []),
                      "lower_bound": False,
                      "choices": [{"id": "accept", "label": f"Accept {name}'s last price"},
                                  {"id": "leave", "label": "Leave it"}]}
@@ -1060,7 +1060,7 @@ class LiveSession:
                              "landed_per_unit": cur, "total": po.total,
                              "lower_bound": any((ln or {}).get("lower_bound") for ln in po.lines)},
                  "cheaper": {"supplier_id": th.supplier_id, "supplier": name, "landed_per_unit": round(lc.total, 2),
-                             "unit": lc.unit, "quote_line_id": th.quote.quote_line_id, "trail": lc.trail,
+                             "unit": lc.unit, "quote_line_id": th.quote.quote_line_id, "trail": lc.trail, "trail_rows": getattr(lc, "trail_rows", []),
                              "lower_bound": False, "walked": True},
                  "saving_per_unit": round(cur - lc.total, 2),
                  "choices": [{"id": "keep", "label": f"Keep the order with {names[po.supplier_id].name}"},
@@ -1142,7 +1142,7 @@ class LiveSession:
                                 "lower_bound": any((ln or {}).get("lower_bound") for ln in po.lines)},
                     "cheaper": {"supplier_id": t.supplier_id, "supplier": names[t.supplier_id].name,
                                 "landed_per_unit": round(lc.total, 2), "unit": lc.unit,
-                                "quote_line_id": t.quote.quote_line_id, "trail": lc.trail, "lower_bound": False},
+                                "quote_line_id": t.quote.quote_line_id, "trail": lc.trail, "trail_rows": getattr(lc, "trail_rows", []), "lower_bound": False},
                     "saving_per_unit": round(cur - lc.total, 2),
                     "choices": [{"id": "keep", "label": f"Keep the order with {names[po.supplier_id].name}"},
                                 {"id": "switch", "label": f"Switch to {names[t.supplier_id].name}"}]}

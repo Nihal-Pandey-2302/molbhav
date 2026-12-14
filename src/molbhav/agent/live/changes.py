@@ -177,7 +177,7 @@ def _ask_fits(s, th, lc, lim) -> None:
     name = s.plan.world.suppliers[th.supplier_id].name
     facts = {"supplier_id": th.supplier_id, "supplier": name, "thread_id": th.thread_id,
              "landed_per_unit": round(lc.total, 2), "unit": lc.unit, "walk_away": lim.walk_away, "target": lim.target,
-             "quote_line_id": th.quote.quote_line_id, "trail": lc.trail, "lower_bound": False,
+             "quote_line_id": th.quote.quote_line_id, "trail": lc.trail, "trail_rows": getattr(lc, "trail_rows", []), "lower_bound": False,
              "choices": [{"id": "accept", "label": f"Take {name}'s price"}, {"id": "leave", "label": "Leave it"}]}
     text = (f"With your new limit (₹{round(lim.walk_away):,}), {name}'s price of ₹{round(lc.total):,} per {lc.unit} landed "
             "now fits. Take it? Nothing is accepted until you say so.")

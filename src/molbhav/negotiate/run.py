@@ -267,7 +267,7 @@ def _finish(state: State, world, req, res: RunResult, approve, store: Store, pen
         po_id=f"{state.run_id}-po{po_n}", supplier_id=th.supplier_id,
         lines=[{"sku": req.sku, "qty": req.qty, "unit": req.unit, "rate": lc.base, "supplier_rate": th.quote.rate,
                 "rate_unit": th.quote.rate_unit, "landed_per_unit": lc.total,
-                "landed_total": round(lc.total * qty_iu, 2), "trail": lc.trail,
+                "landed_total": round(lc.total * qty_iu, 2), "trail": lc.trail, "trail_rows": getattr(lc, "trail_rows", []),
                 "complete": lc.complete, "lower_bound": th.lower_bound, "freight_allowance": th.freight_allowance, "basis_not_firm": not th.basis_firm,
                 "claimed_landed_per_unit": claimed,
                 "deliver_by": req.need_by,  # FA40b: the buyer's term; "Deliver by <need-by>" on every order

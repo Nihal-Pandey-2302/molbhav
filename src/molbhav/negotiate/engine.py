@@ -1241,7 +1241,7 @@ def alternatives(state: State, winner: Thread | None = None) -> list[dict]:
         if t.status in {"declined", "held", "handed_to_owner", "walked"}:
             continue
         out.append({"supplier_id": t.supplier_id, "landed_per_unit_lower_bound": t.landed.total,
-                    "missing": "freight amount (extra at actual)", "trail": t.landed.trail})
+                    "missing": "freight amount (extra at actual)", "trail": t.landed.trail, "trail_rows": getattr(t.landed, "trail_rows", [])})
     return out
 
 
