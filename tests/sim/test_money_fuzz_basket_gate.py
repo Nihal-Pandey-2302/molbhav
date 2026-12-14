@@ -2,8 +2,6 @@
 a seed in the first 150 fails."""
 import sqlite3
 
-import pytest
-
 from molbhav.agent.live import basket as bk
 from molbhav.agent.live.session import LiveSession
 from molbhav.sim import money_fuzz_basket as mb
@@ -30,8 +28,6 @@ def test_the_basket_fuzz_notices_removed_guards(tmp_path, monkeypatch):
     assert any(mb.one(s, tmp_path) is not None for s in range(150)), "no seed noticed the removed guards"
 
 
-@pytest.mark.xfail(reason="BasketSession._merge keys child_pos by SKU: the same bar twice (two sites) cannot be approved; agent to key by need line",
-                   strict=True)
 def test_a_basket_with_the_same_sku_twice_can_be_approved_and_sends_both_accepts(tmp_path):
     d = tmp_path / "same"
     d.mkdir()

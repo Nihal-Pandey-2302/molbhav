@@ -299,6 +299,7 @@ def run_steps(root: Path, steps: list[dict]) -> Violation | Exception | None:
             raise Violation("I5", f"a blocked order was raised {again - first} more times with the records unchanged (cap is 2)")
         del by_sup
         check(rig, {}, "final")
+        end_loop(rig)  # last: the real loop ends the run and closes it, so nothing may use the old session after this
         return None
     except Violation as v:
         return v
@@ -309,13 +310,81 @@ def run_steps(root: Path, steps: list[dict]) -> Violation | Exception | None:
         return exc
     finally:
         with contextlib.suppress(Exception):
-            _cover(rig)
+            if not getattr(rig, "covered", False):
+                _cover(rig)
             rig.s.store.close()
             rig.s.pool.shutdown(wait=False)
             rig.s.aux.shutdown(wait=False)
 
 
 COV: dict[str, int] = {}
+
+
+def end_loop(rig: Rig) -> None:
+    """I7: a run whose order was blocked at raise must not end through the real loop with no order and no word to the owner."""
+    s = rig.s
+    evs = s.store.events_since(0)
+    blocks = [e["id"] for e in evs if e["kind"] == "decision" and e["body"].get("action") == "po_blocked"]
+    if not blocks or rig.sent_accepts or rig.cancelled or s.po_open or s.cancelled:
+        return
+    if any(e["kind"] == "approval_needed" and e["id"] > blocks[-1] for e in evs):
+        return
+    _cover(rig)  # the run is about to end and its store to close
+    rig.covered = True
+    s.settings["run_s"] = 4
+    s.poll_s = 0.01
+    s.t0 = time.time()
+    s.store.set_session(status="running")
+    s._loop()  # ends the run: the session closes its store (a finished run is terminal)
+    run_id, dirp = s.run_id, s.dir
+    from molbhav.store import Store
+
+    st = Store(dirp / "run.db", run_id, live=True)
+    evs = st.events_since(0)
+    told = [e for e in evs if e["id"] > blocks[0] and e["kind"] in ("notice", "owner_question", "approval_needed")]
+    open_orders = [p for p in (json.loads(st.load_state() and json.dumps(st.load_state())) or {}).get("pos", []) if p.get("status") == "awaiting_approval"]
+    st.close()
+    COV["i7_applicable"] = COV.get("i7_applicable", 0) + 1
+    if not (told or open_orders):
+        raise Violation("I7", "the session ended through its loop after a blocked order with no order and no notice to the owner")
+    # a finished run is terminal, but an owner decision and a restore after the end must not crash or send anything
+    sent_before = len(rig.sent_accepts)
+    rig._open(first=False)
+    rig.decide("run-po1", "approve")
+    for pid in rig.seen_pos or []:
+        rig.decide(pid, "approve")
+    rig.s._poll_approval()
+    rig.s._maybe_raise(force=True)
+    rig.s._checkpoint()
+    n = len([r for r in rig.s.store.messages_in_order() if r["direction"] == "out" and r["body"].get("purpose") == "accept"])
+    if n > sent_before:
+        raise Violation("I2", "an owner approval after the run had ended released an accept")
+
+
+def blocked_loop(root: Path, two: bool) -> dict:
+    """S10's records disagree (its held accept names a price 700 above its quote line) so its order is blocked at raise; with `two`, S01 has a
+    clean deal. The real loop runs. Returns what was raised, blocked and told to the owner, and how the run ended."""
+    from molbhav.store import Store
+
+    rig = Rig(root)
+    for sid, rate in (("S10", 52000.0), ("S01", 53000.0))[: 2 if two else 1]:
+        rig.feed(sid, [rig.line(sid, rate)], f"{rate:.0f} per tonne")
+        rig.feed(sid, [], "ok done", intent="accept")
+    s = rig.s
+    pend = s.pending[rig.tid("S10")]
+    pend.claims = [{**c, "value": float(c["value"]) + 700.0} if c.get("kind") == "own_offer" else c for c in pend.claims]
+    for t in s.state.threads:  # they have answered
+        s.last_out[t], s.last_in[t] = time.time() - 5, time.time()
+    s.settings["run_s"], s.poll_s, s.t0 = 4, 0.01, time.time()
+    s.store.set_session(status="running")
+    res = s._loop()
+    st = Store(s.dir / "run.db", s.run_id, live=True)
+    ev = st.events_since(0)
+    out = {"result": res, "blocked": [e["body"].get("po_id") for e in ev if e["kind"] == "decision" and e["body"].get("action") == "po_blocked"],
+           "cards": [e["body"]["po"]["supplier_id"] for e in ev if e["kind"] == "approval_needed"],
+           "notices": [e["body"].get("code") for e in ev if e["kind"] == "notice"], "session": (st.session() or {}).get("status")}
+    st.close()
+    return out
 
 
 def _cover(rig: Rig) -> None:

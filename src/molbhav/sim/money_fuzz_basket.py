@@ -30,7 +30,7 @@ from pathlib import Path
 from molbhav.sim.money_fuzz import Rig, Violation, check, snapshot_for_approval
 
 OPS = ("quote", "quote", "revise", "accept", "accept", "tick", "tick", "approve_merged", "approve_merged", "approve_old_merged",
-       "reject_merged", "crash_parent", "crash_item", "change_term")
+       "reject_merged", "crash_parent", "crash_parent", "crash_item", "change_term", "approve_then_change", "approve_then_change")
 COV: dict[str, int] = {}
 SKUS = ["TMT-12-FE500D", "TMT-16-FE500D", "TMT-10-FE500D"]
 
@@ -149,8 +149,8 @@ def check_all(b: BRig, befores: list[dict], step: str) -> None:
                 raise Violation("B2", f"item{i + 1} sent an accept for order {pid} that no live approved merged card named ({step})")
 
 
-def run_steps(root: Path, steps: list[dict], qtys: list[float]) -> Violation | Exception | None:
-    b = BRig(root, qtys)
+def run_steps(root: Path, steps: list[dict], qtys: list[float], skus: list[str] | None = None) -> Violation | Exception | None:
+    b = BRig(root, qtys, skus)
     try:
         for i, st in enumerate(steps):
             op, n, sid = st["op"], st["n"] % len(qtys), "S10"
@@ -181,6 +181,15 @@ def run_steps(root: Path, steps: list[dict], qtys: list[float]) -> Violation | E
                     match = all(ch["po"] and ch["po"]["po_id"] in cp.values() for ch in entry["children"])
                     if match:
                         b.approved_cards.append(cp)
+            elif op == "approve_then_change":  # the owner approves the card, then an item's price moves before the parent reads it
+                live = list(b.parent.merged.values())
+                if not live:
+                    continue
+                with contextlib.suppress(Exception):
+                    b.parent.store.db.execute("insert or ignore into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)",
+                                              (b.parent.run_id, live[0]["po"]["po_id"], "po", "approve", "t"))
+                    b.parent.store.db.commit()
+                r.feed(sid, [r.line(sid, st["rate"] + 300.0, credit_days=st["credit"])], f"{st['rate'] + 300.0:.0f} per tonne")
             elif op == "approve_old_merged":
                 olds = [c for c in b.card_ids if c not in {e["po"]["po_id"] for e in b.parent.merged.values()}]
                 if not olds:
@@ -239,13 +248,13 @@ def make(seed: int) -> tuple[list[float], list[dict]]:
     return qtys, steps
 
 
-def one(seed: int, tmp: Path, qtys=None, steps=None):
+def one(seed: int, tmp: Path, qtys=None, steps=None, skus: list[str] | None = None):
     if steps is None:
         qtys, steps = make(seed)
     d = tmp / f"b{seed}-{random.random():.6f}"
     d.mkdir(parents=True)
     try:
-        return run_steps(d, steps, qtys)
+        return run_steps(d, steps, qtys, skus)
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
