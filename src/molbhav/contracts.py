@@ -185,6 +185,9 @@ class LandedCost:
     missing: list[str] = field(default_factory=list)
     trail: list[str] = field(default_factory=list)  # human-readable formula steps
     lower_bound: bool = False  # True when a cost (e.g. freight at actual) is excluded: the total is a floor
+    # One dict per `trail` line, for display only (FH54 receipt). Amounts are str() of the ledger's own
+    # Decimal; nothing downstream may re-derive money from them. `trail` stays the record.
+    trail_rows: list[dict] = field(default_factory=list)
 
 
 @dataclass
