@@ -103,8 +103,9 @@ def test_brief_table_comes_right_after_what_it_does(text):
     rows = [r for r in section(text, "How this meets the Track 1 brief").splitlines() if r.startswith("|")][2:]
     groups = [r for r in rows if re.match(r"^\| \*\*[^|]+\*\* \| \|$", r)]
     items = [r for r in rows if r not in groups]
-    # the brief: seven "your agent must" items, five "your demo must show" items, and the closest product
-    assert (len(groups), len(items)) == (2, 13)
+    # the brief: seven "your agent must" items, five "your demo must show" items, the closest product, and (FH52)
+    # "also in the brief": no retyping, and hooked up to something real
+    assert (len(groups), len(items)) == (3, 15)
     assert all(LINK.search(r) or "`" in r.split("|")[2] for r in items), "each row points somewhere"
 
 

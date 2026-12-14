@@ -70,7 +70,8 @@ uv run molbhav ui serve --db /tmp/molbhav-ui-fixture/fixture.db --run fixture-ru
 
 A live session needs an `ANTHROPIC_API_KEY` and an `SIE_API_KEY` in `.env` (see [`.env.example`](.env.example)) and a
 local SIE container ([Start the local SIE container](#start-the-local-sie-container)); `uv run molbhav live run --help`
-lists its options. More ways to run it: [Reproduce](#reproduce).
+lists its options. The finals build with the supplier's phone page: [Run the finals build live](#run-the-finals-build-live).
+More ways to run it: [Reproduce](#reproduce).
 
 ## Results at a glance
 
@@ -136,6 +137,9 @@ message and quote line), `decisions.jsonl`, `audit.jsonl`, `po.json` and `run.js
 | One case it holds back because of a rule | [Demo 4](bench/results/final-demo4/demo4-stranger-full-advance/): a supplier with no history asks for a full advance, and the owner's rules hold it |
 | The final output and messages | Each run folder's `transcript.jsonl` and `po.json`; the same on the owner's screen in the replay |
 | **Name the closest product** | Pactum, and what Molbhav handles that it doesn't: [Prior art](#prior-art), [`docs/prior-art.md`](docs/prior-art.md) |
+| **Also in the brief** | |
+| A transaction ready to approve, without anyone retyping anything | The owner types the request once. Every supplier reply (text, voice note, photo, PDF) is read into quote lines by the agent, and the purchase order is drafted from those lines; the owner approves or rejects it. When a reading is unclear, the agent asks the supplier to confirm it in writing instead of having anyone key it in: [What it does](#what-it-does) |
+| Hooked up to something real | The SIE calls are real (the local container and SIE Serverless: [a recorded session](bench/results/sie-live-2026-12-05/console.txt)); the voice set is real Hindi and Marathi speech ([Voice](#voice-whisper-on-real-hindi-and-marathi-speech)); in the finals build a person plays any supplier from their own phone ([Run the finals build live](#run-the-finals-build-live)). WhatsApp is not connected: suppliers are simulated or played by a person on the phone page, and no message goes to a real number |
 
 ## Headline result: held-out negotiations
 
@@ -719,6 +723,22 @@ MOLBHAV_READ_STRICT=1 uv run molbhav run demo1-hinglish-tmt-counter --sie real -
   options.
 - **Time:** about 18 minutes on the development laptop (CPU only) for this one scenario; most of it is loading the
   heavy SIE models after the client restarts the container.
+
+### Run the finals build live
+
+The owner's console, with a phone page from which a person plays any supplier. Prerequisites: the SIE container
+above, and `ANTHROPIC_API_KEY` and `SIE_API_KEY` in `.env`.
+
+```bash
+uv run python demo/final_day.py          # checks SIE, keeps it warm, serves the console on 127.0.0.1:8765
+uv run python demo/final_day.py --lan    # the same, and reachable from phones on the same Wi-Fi
+```
+
+- **Owner:** type a request in the console (`/console`); the agent sends the enquiry to the suppliers.
+- **Supplier:** open the judge page the script prints (`/judge?run=<run id>`) on a phone, pick a supplier and reply
+  with text, a voice note, a photo of a rate slip or a PDF.
+- **Settings:** the launch settings the script uses are `LAUNCH_ENV` in [`demo/final_day.py`](demo/final_day.py).
+- **Stop:** Ctrl-C stops the console and the warm loop. Nothing opens a tunnel or messages a real number.
 
 ### Benchmark commands
 
