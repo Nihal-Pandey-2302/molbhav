@@ -37,16 +37,26 @@ from molbhav.sim.money_fuzz import Rig, Violation, check, snapshot_for_approval
 
 OPS = ("quote", "quote", "revise", "change_term", "accept", "accept", "tick", "tick", "approve", "approve", "approve_old", "crash",
        "limit_walk", "limit_walk", "limit_target", "limit_qty", "limit_need", "limit_need",
-       "pressure_final", "pressure_competitor", "pressure_walk", "late_delivery", "high_rate")
+       "pressure_final", "pressure_competitor", "pressure_walk", "late_delivery", "high_rate",
+       "say_rates_unbacked", "say_rates_backed", "owner_msg_figure", "owner_msg_confirmed", "owner_msg_limit", "owner_msg_limit_form",
+       "approve_defer", "crash_raw", "crash_mid_approval", "drift")
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
 COV: dict[str, int] = {}
 
 
+SCALED = re.compile(r"(\d+(?:\.\d+)?)\s*(lakhs?|lacs?|lac|k|hazaar|hazar|thousand)\b", re.IGNORECASE)
+
+
 def numbers(text: str) -> set[float]:
+    """Every figure in a text: ASCII or Devanagari digits, with commas, and the scaled forms (70.2k, 0.7 lakh, 70 hazaar)."""
+    text = str(text or "").translate(str.maketrans("०१२३४५६७८९", "0123456789"))
     out = set()
-    for m in NUM.findall(text or ""):
+    for m in NUM.findall(text):
         with contextlib.suppress(ValueError):
             out.add(float(m.replace(",", "")))
+    for v, unit in SCALED.findall(text):
+        mult = 100000.0 if unit.lower().startswith("la") else 1000.0
+        out.add(round(float(v) * mult, 2))
     return out
 
 
@@ -65,6 +75,69 @@ class LRig(Rig):
         self.owner_action("change_requirement", None, body)
         lim = self.lim()
         self.limits_seen |= {float(lim.target), float(lim.walk_away)}
+
+
+DEVA = str.maketrans("०१२३४५६७८९", "0123456789")
+
+
+def figs(text) -> list[float]:
+    out = []
+    for m in NUM.findall(str(text or "").translate(DEVA)):
+        with contextlib.suppress(ValueError):
+            out.append(float(m.replace(",", "")))
+    return out
+
+
+def allowed_figures(rig, thread_id: str) -> list[float]:
+    """Every figure a fixed question or an owner message may carry on this thread, read from the records (independent of figures.py)."""
+    s = rig.s
+    th = s.state.threads[thread_id]
+    req = s.state.requirement
+    ok = [float(req.qty)] + figs(req.need_by) + figs(getattr(req, "site", "")) + figs(s.svc.world.catalogue[req.sku].name)
+    for e in rig.events("requirement_changed"):  # every qty and need-by that was ever in force is on record
+        for side in ("before", "after"):
+            ok += [float(e[side]["qty"])] + figs(e[side].get("need_by"))
+    ok += [float(mf.REQ["qty"])] + figs(mf.REQ["need_by"])
+    factors = [1000.0, 0.001]
+    for f in (s.svc.world.catalogue[req.sku].to_unit or {}).values():
+        if f:
+            factors += [f, 1.0 / f]
+    for (b,) in s.store.db.execute("select body from quote_lines where run_id=? and thread_id=?", (s.run_id, thread_id)).fetchall():
+        r = json.loads(b).get("rate")
+        if r is not None:
+            ok += [float(r)] + [float(r) * f for f in factors]
+    if th.quote is not None and th.quote.rate is not None:
+        ok.append(float(th.quote.rate))
+    if th.offer is not None:
+        ok.append(float(th.offer.rate))
+    for row in s.store.messages_in_order():
+        if row["direction"] == "in" and row["thread_id"] == thread_id:
+            ok += figs(row["body"].get("text")) + figs(row["body"].get("raw_text"))
+    return ok
+
+
+def check_figures(rig, step: str) -> None:
+    """L6: rule 4 for the messages that bypass the claim checker (purpose "other": fixed questions, owner-typed text)."""
+    s = rig.s
+    confirmed = {e.get("_ref") for e in s.store.events_since(0) if e["kind"] == "owner_confirmed_figure" for e in [{**e["body"], "_ref": e["ref"]}]}
+    for e in rig.events("message_out"):
+        if e.get("purpose") != "other" or e.get("status") not in ("sent", "awaiting_approval"):
+            continue
+        tid = e.get("thread_id")
+        if tid not in s.state.threads:
+            continue
+        ok = allowed_figures(rig, tid)
+        bad = [n for n in figs(e.get("text")) if not any(abs(n - v) <= 0.5 for v in ok)]
+        wa = float(rig.lim().walk_away)
+        if e.get("claim_check_ok") is None:  # the owner's own price below their walk-away: allowed, stamped None
+            bad = [n for n in bad if not 1000 <= n < wa]
+        if not bad:
+            if e.get("claim_check_ok") is False and e["out_id"] not in confirmed:
+                raise Violation("L6", f"message {e['out_id']} is stamped claim_check_ok=false with no owner-confirmed figure ({step})")
+            continue
+        if e.get("claim_check_ok") is not False or e["out_id"] not in confirmed:
+            raise Violation("L6", f"message {e['out_id']} carries the figure(s) {bad} that are on no record and were not confirmed by the owner: "
+                                  f"{(e.get('text') or '')[:80]!r} (claim_check_ok={e.get('claim_check_ok')}) ({step})")
 
 
 def check_limits(rig: LRig, before: dict, step: str, limit_changed: bool) -> None:
@@ -95,6 +168,7 @@ def check_limits(rig: LRig, before: dict, step: str, limit_changed: bool) -> Non
             lc = th.landed
             if th.status == "deal_ready" and lc is not None and lc.complete and not th.lower_bound and lc.total > wa + 0.011:
                 raise Violation("L4", f"{th.supplier_id} is deal_ready at landed {lc.total:.0f}, above the lowered walk-away {wa} ({step})")
+    check_figures(rig, step)
     # L2 / L3 on every outgoing message
     for e in rig.events("message_out"):
         txt = e.get("text") or ""
@@ -164,6 +238,37 @@ def run_steps(root: Path, steps: list[dict]):
                 before["approving"] = snapshot_for_approval(rig, ref)
                 rig.decide(ref, "approve")
                 s._poll_approval()
+            elif op in ("say_rates_unbacked", "say_rates_backed"):
+                tid = rig.tid(sid)
+                figure = 91357.0 + st["k"] if op == "say_rates_unbacked" else float(s.state.threads[tid].quote.rate if s.state.threads[tid].quote else 52000.0)
+
+                class _M:
+                    msg_id = f"fx{i}"
+                    thread_id, supplier_id, lang = tid, sid, "hinglish"
+
+                s._say(_M, f"rates-{i}", f"Aapne Rs {figure:,.0f} aur Rs {figure + 1500:,.0f} bataya. Kaun sa?", plain=s.PLAIN_RATES)
+            elif op in ("owner_msg_figure", "owner_msg_confirmed", "owner_msg_limit"):
+                lim = rig.lim()
+                fig = 91357.0 + st["k"] if op != "owner_msg_limit" else float(lim.walk_away if st["k"] % 2 else lim.target)
+                body = {"text": f"Bhai {fig:,.0f} mein de do"}
+                if op != "owner_msg_figure":
+                    body["confirm_figures"] = [fig]
+                n_before = len(rig.events("message_out"))
+                rig.owner_action("message", sid, body)
+                new = rig.events("message_out")[n_before:]
+                if op == "owner_msg_figure" and any(abs(f - fig) <= 0.5 for e in new for f in figs(e.get("text"))):
+                    raise Violation("L6", f"an owner message with the unconfirmed figure {fig:g} was sent ({tag})")
+                if op == "owner_msg_limit" and any(abs(f - fig) <= 0.5 for e in new for f in figs(e.get("text"))):
+                    raise Violation("L2", f"an owner message carrying their own walk-away/target {fig:g} was sent, even with confirm_figures ({tag})")
+            elif op == "owner_msg_limit_form":  # the walk-away or target written another way: Devanagari digits, lakh, k
+                lim = rig.lim()
+                v = float(lim.walk_away if st["k"] % 2 else lim.target)
+                forms = [str(int(v)).translate(str.maketrans("0123456789", "०१२३४५६७८९")), f"{v / 100000:g} lakh", f"{v / 1000:g}k"]
+                form = forms[(st["k"] // 2) % 3]
+                n_before = len(rig.events("message_out"))
+                rig.owner_action("message", sid, {"text": f"Bhai {form} mein de do", "confirm_figures": [v, v / 100000, v / 1000]})
+                if any(abs(x - v) <= 0.5 for e in rig.events("message_out")[n_before:] for x in numbers(e.get("text"))):
+                    raise Violation("L2", f"an owner message wrote their own limit as {form!r} and it was sent ({tag})")
             elif op == "crash":
                 rig.crash()
             elif op in ("limit_walk", "limit_target", "limit_qty", "limit_need"):
