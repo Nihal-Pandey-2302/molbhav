@@ -455,6 +455,9 @@ function meter(text,v,m){const pct=m?Math.min(100,100*v/m):0;return el('div',{cl
 // FH50: the console server (or the link to it) is gone. Nothing on screen may look current when it is not: the page says
 // since when, greys the figures, takes Approve and Reject away until it is back, and keeps trying.
 let LASTOK=0,LOST=0;
+// the owner summary is written in the language the owner asked in (agent _owner_summary); say so when that isn't English
+const SMLANG={hi:['Hindi','hi'],mr:['Marathi','mr'],hinglish:['Hinglish','en']};
+function smHead(sm){const l=SMLANG[sm&&sm.lang];return el('div',{class:'eyebrow',lang:'en'},'What happened',l?el('span',{class:'smlang'},'in '+l[0]+', as you asked'):null)}
 function lostConn(){if(!LOST)LOST=Date.now();document.body.classList.add('frozen');for(const x of ['#needs','#pobar'])$(x)?.setAttribute('inert','');  // the banner says Approve and Reject are off: keyboard too
 let b=$('#lost');
  if(!b){b=el('div',{id:'lost',class:'banner blocked',role:'alert'});document.querySelector('.appbar').after(b)}
@@ -637,8 +640,8 @@ function render(v,openQs){if(SESSION&&['done','stopped','error'].includes(SESSIO
   if(last&&last.status!=='withdrawn')needs.push(el('div',{class:'banner '+(last.decision==='approve'?'done':'blocked')},last.decision==='approve'?'✓ ':'✕ ',el('div',{},el('b',{},last.decision==='approve'?'Approved. ':'Rejected. '),(last.decision==='approve'?'The acceptance goes to ':'Nothing is sent to ')+SUPN(last.po.supplier_id)+'.',
    last.document&&!STATIC?el('a',{href:'/media?path='+encodeURIComponent(last.document.path),target:'_blank',class:'small ml-2'},'Open the purchase order ↗'):null)))}
  const sm=v.owner_summary;const doc=(p)=>p&&!STATIC?el('a',{href:'/media?path='+encodeURIComponent(p),target:'_blank',class:'small polink'},'Purchase order ↗'):null;
- if(sm&&!needs.some(n=>n.classList.contains('needs'))){if((sm.lines||[]).length)needs.push(el('div',{class:'card summary'},el('div',{class:'eyebrow'},'What happened'),el('ul',{},...sm.lines.map(x=>el('li',{},x)))));
-  else if((sm.items||[]).length)needs.push(el('div',{class:'card summary'},el('div',{class:'eyebrow'},'What happened'),...sm.items.map(it=>el('div',{class:'sumitem'},el('div',{style:'display:flex;gap:var(--s3);align-items:baseline;flex-wrap:wrap'},el('b',{},it.item),doc(it.document)),el('ul',{},...(it.lines||[]).map(x=>el('li',{},x)))))))}
+ if(sm&&!needs.some(n=>n.classList.contains('needs'))){if((sm.lines||[]).length)needs.push(el('div',{class:'card summary',lang:SMLANG[sm.lang]?.[1]||null},smHead(sm),el('ul',{},...sm.lines.map(x=>el('li',{},x)))));
+  else if((sm.items||[]).length)needs.push(el('div',{class:'card summary',lang:SMLANG[sm.lang]?.[1]||null},smHead(sm),...sm.items.map(it=>el('div',{class:'sumitem'},el('div',{style:'display:flex;gap:var(--s3);align-items:baseline;flex-wrap:wrap'},el('b',{},it.item),doc(it.document)),el('ul',{},...(it.lines||[]).map(x=>el('li',{},x)))))))}
  const live=SESSION&&['starting','running','waiting_supplier','waiting_owner'].includes(SESSION.status);
  const INFO_N=new Set(['walked_not_cheaper']),THREAD_N=new Set(['after_accept']);  // agent FA59: told on that supplier's thread, not in the owner's box
 const TK=tookSids();const nl=(v.notices||[]).filter(n=>!INFO_N.has(n.code)&&!THREAD_N.has(n.code)&&!(n.code==='po_unverifiable'&&(TK.has(n.supplier_id)||(v.inbox||[]).some(i=>i.kind==='po'&&i.blocked&&!i.decision)))),infos=(v.notices||[]).filter(n=>INFO_N.has(n.code));

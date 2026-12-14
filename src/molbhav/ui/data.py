@@ -995,9 +995,10 @@ def basket_view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list
                     "saving": round(singles[best] - cmp["split_total"], 2)}
     out["compare"] = cmp
     # agent FA20/FA19: at the end, five plain lines per item and each item's purchase-order document
-    osum = (_load_json(run_dir / "summary.json").get("owner_summary") or {}).get("items") or []
+    osum_all = _load_json(run_dir / "summary.json").get("owner_summary") or {}
+    osum = osum_all.get("items") or []
     if osum:
-        out["owner_summary"] = {"items": [{"item": names.get(x.get("sku"), x.get("sku")), "lines": x.get("lines") or [],
+        out["owner_summary"] = {"lang": osum_all.get("lang") or osum[0].get("lang"), "items": [{"item": names.get(x.get("sku"), x.get("sku")), "lines": x.get("lines") or [],
                                            "document": str(run_dir / x["document"]) if x.get("document") else None}
                                           for x in osum]}
     # the parent's own notices (approval_voided on a merged card, agent's basket_partial at close)

@@ -1647,3 +1647,12 @@ def test_fa59_after_accept_on_the_thread_and_already_accepted_voids(tmp_path):
     assert "THREAD_N=new Set(['after_accept'])" in page and "!THREAD_N.has(n.code)" in page
     assert "n.code==='after_accept'&&n.supplier_id===th.supplier_id" in page
     assert "!(n.code==='approval_voided'&&n.cause==='already_accepted')" in page and "already_accepted:'" in page
+
+
+def test_owner_summary_names_its_language_when_not_english():
+    """agent's owner summary follows the owner's request language (agent _owner_summary); the console says so (FH54 #10)."""
+    con = (ROOT / "src" / "molbhav" / "ui" / "static" / "console.html").read_text(encoding="utf-8")
+    assert "const SMLANG={hi:['Hindi','hi'],mr:['Marathi','mr'],hinglish:['Hinglish','en']};" in con
+    assert con.count("smHead(sm),") == 2 and "'in '+l[0]+', as you asked'" in con
+    data = (ROOT / "src" / "molbhav" / "ui" / "data.py").read_text(encoding="utf-8")
+    assert '"lang": osum_all.get("lang") or osum[0].get("lang")' in data

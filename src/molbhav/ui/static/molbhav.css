@@ -130,3 +130,4 @@ textarea.input{resize:vertical}.input:focus{outline:none;border-color:var(--bran
 .ask-text.ask-text{font-weight:600;color:var(--saffron)}.ok-text.ok-text{font-weight:700;color:var(--green-ink)}
 .confirm-box.confirm-box{padding:var(--s2) var(--s3);border-left:4px solid var(--saffron);background:var(--saffron-bg);border-radius:var(--r1);color:var(--ink)}
 .ok-linkbtn.ok-linkbtn{min-height:auto;padding:0;font:inherit;font-weight:600;color:var(--brand)}
+.eyebrow .smlang{margin-left:var(--s2);text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink-2)}
