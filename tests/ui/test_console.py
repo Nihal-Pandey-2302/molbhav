@@ -1312,3 +1312,38 @@ def test_no_offer_row_is_both_ranked_and_not_placed():
     assert "n.code==='po_unverifiable'&&TK.has(n.supplier_id)" in page  # told once, on the took card
     assert "function stackNotes(xs){if(!matchMedia('(max-width: 600px)').matches" in page
     assert "'No complete offer yet: '+owe+(owe===1?' supplier owes':' suppliers owe')+' an answer.'" in page
+
+
+def test_a_repeated_rate_or_an_fa51_order_is_not_called_price_changed(tmp_path):
+    """14 Dec 19:16 rehearsal: po1 (58,600/tonne, quote r4, FA51 version set) was valid in the agent; the supplier
+    repeated 58,600 as quote r5 and the agent logged a second accept citing r5. The console's pre-FA51 check called
+    po1 'Price changed', hid Approve, and the storyboard timed out. With FA51's version, only the agent's own marks
+    void an order; without it, the same rate repeated is not a change."""
+    import sqlite3
+
+    from molbhav.ui import data
+
+    c = sqlite3.connect(tmp_path / "run.db")
+    c.execute("create table events(id integer primary key, ts text, kind text, thread_id text, supplier_id text, "
+              "ref text, body text)")
+    c.execute("create table quote_lines(run_id text, quote_line_id text, thread_id text, supplier_id text, body text)")
+    po = {"po_id": "po1", "supplier_id": "S01", "status": "awaiting_approval",
+          "lines": [{"sku": "TMT-12", "supplier_rate": 58600, "rate_unit": "tonne", "landed_per_unit": 68629.39,
+                     "quote": {"quote_line_id": "r4-q1"}}]}
+    ev = lambda kind, ref, body: c.execute(  # noqa: E731
+        "insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t',?,'th','S01',?,?)",
+        (kind, ref, json.dumps(body)))
+    ev("approval_needed", "po1", {"po": po})  # no FA51 version: the console's own check applies
+    ev("decision", "", {"action": "accept_pending_approval", "quote_line_ids": ["r5-q1"]})
+    c.execute("insert into quote_lines values('r','r5-q1','th','S01',?)", (json.dumps({"rate": 58600, "rate_unit": "tonne"}),))
+    c.commit()
+    assert data.po_superseded(c, po, 1) is None  # the same rate repeated
+    c.execute("update quote_lines set body=?", (json.dumps({"rate": 58000, "rate_unit": "tonne"}),))
+    c.commit()
+    assert data.po_superseded(c, po, 1)["rate"] == 58000  # a real change is still caught before FA51
+    ev("approval_needed", "po1", {"po": po, "version": "1a8180070435", "accept": {"rate": 58600}})
+    c.commit()
+    assert data.po_superseded(c, po, 1) is None  # FA51: the agent decides what is stale
+    ev("decision", "po1", {"action": "po_superseded", "po_id": "po1", "reason": "newer accept"})
+    c.commit()
+    assert data.po_superseded(c, po, 1)  # ...and its mark is read

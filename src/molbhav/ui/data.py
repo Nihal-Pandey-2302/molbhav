@@ -624,6 +624,11 @@ def po_superseded(c: sqlite3.Connection, po: dict, after_id: int) -> dict | None
     fa51 = _fa51_superseded(c, po)
     if fa51 is not None:
         return fa51
+    if _approval_body(c, po.get("po_id") or "").get("version"):
+        # FA51 binds approvals to a version and voids stale orders itself: its marks are the authority. The check below
+        # (written before FA51) flagged the 14 Dec 19:16 rehearsal's valid po1 when the supplier repeated the same rate
+        # as a new quote line, hid Approve, and the storyboard ran out of time.
+        return None
     sup = po.get("supplier_id")
     mine = {x["quote_line_id"] for x in po_lines_shown(po) if x["quote_line_id"]}
     if not sup or not mine:
@@ -648,6 +653,10 @@ def po_superseded(c: sqlite3.Connection, po: dict, after_id: int) -> dict | None
         out |= {"rate": q.get("rate"), "rate_unit": q.get("rate_unit")}
     except (sqlite3.OperationalError, ValueError):
         pass
+    shown = (po_lines_shown(po) or [{}])[0]
+    if (out["rate"] is not None and shown.get("rate") is not None and abs(float(out["rate"]) - float(shown["rate"])) < 0.005
+            and (out["rate_unit"] or shown.get("rate_unit")) == (shown.get("rate_unit") or out["rate_unit"])):
+        return None  # the same rate repeated in a newer message is not a price change
     return out
 
 
