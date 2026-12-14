@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import html as _html
 import re
+from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
 from molbhav.contracts import QuoteLine
@@ -127,10 +128,30 @@ def build_doc(po: dict, buyer, supplier: dict, catalogue: dict, agreed_on: str, 
                      "city": supplier.get("city")},
         "lines": lines, "total": float(total), "total_words": words_inr(float(total)),
         "delivery_site": site or buyer.site_address, "delivery_date": po.get("delivery_date") or need_by,
+        "deliver_by": need_by or ((po.get("lines") or [{}])[0].get("deliver_by")), "delivery_confirm": _confirm_line(po),
         "payment_terms": terms, "message_ids": ids,
         "agreed_line": AGREED.get(lang, AGREED["en"]).format(date=agreed_on, ids=", ".join(ids) or "-"),
         "demo": "Demo values (fictional GSTIN, no phone). Not a tax invoice.",
     }
+
+
+def _pretty_date(iso: str | None) -> str | None:
+    try:
+        d = date.fromisoformat(str(iso)[:10])
+    except ValueError:
+        return None
+    return f"{d.day} {d.strftime('%b %Y')}"
+
+
+def _confirm_line(po: dict) -> str:
+    """FA40b: what the supplier has confirmed about delivery, from the line's `delivery` record (never a guess)."""
+    dv = ((po.get("lines") or [{}])[0] or {}).get("delivery") or {}
+    st, stated = dv.get("confirmed_by_supplier"), _pretty_date(dv.get("stated"))
+    if st == "yes" and stated:
+        return f"Confirmed by the supplier: {stated}"
+    if st == "they_said" and stated:
+        return f"The supplier said {stated}"
+    return "Not yet confirmed by the supplier"
 
 
 CSS = """
@@ -169,7 +190,7 @@ def render_html(doc: dict) -> str:
 <th>Freight</th><th>Loading</th><th>Line total (Rs)</th></tr></thead><tbody>{''.join(rows)}</tbody>
 <tfoot><tr><td colspan="8" class="l">Total (Rs)</td><td>{inr(doc['total'])}{lb}</td></tr></tfoot></table>
 <div class="words">{e(doc['total_words'])}</div>
-<div class="row"><div class="box"><b>Deliver to</b>{e(str(doc['delivery_site']))}<br>By {e(str(doc['delivery_date'] or 'as agreed'))}</div>
+<div class="row"><div class="box"><b>Deliver to</b>{e(str(doc['delivery_site']))}<br><b>Deliver by</b> {e(_pretty_date(doc['deliver_by']) or 'as agreed')}{('<br>' + e(doc['delivery_confirm'])) if doc['deliver_by'] else ''}</div>
 <div class="box"><b>Payment terms</b>{e(doc['payment_terms'])}</div></div>
 <div>{e(doc['agreed_line'])}</div>
 <div class="note">{e(doc['demo'])} Amounts are computed by the ledger from the supplier's quote; the owner's approval is on record.</div>

@@ -54,3 +54,21 @@ def test_the_page_carries_the_numbers_and_the_supplier_language_title():
     page = render_html(doc)
     assert "खरेदी आदेश" in page and inr(doc["total"]) in page and doc["total_words"] in page
     assert "m-out-1" in page and "S04-m1" in page and "Demo values" in page
+
+
+def test_the_page_prints_the_buyers_deliver_by_term_not_the_suppliers_date():  # FA40b: run 3 printed "By 2024-12-24"
+    po, _ = _po()
+    po["delivery_date"] = "2024-12-24"
+    po["lines"][0]["delivery"] = {"confirmed_by_supplier": "not_yet_stated", "stated": None, "need_by": "2026-12-18"}
+    doc = build_doc(po, BUYER, asdict(SUP["S04"]), CAT, "2026-12-14", today="2026-12-14", need_by="2026-12-18")
+    page = render_html(doc)
+    assert "Deliver by" in page and "18 Dec 2026" in page and "Not yet confirmed by the supplier" in page
+    assert "2024" not in page.split("Deliver to")[1].split("Payment terms")[0]
+    po["lines"][0]["delivery"] = {"confirmed_by_supplier": "yes", "stated": "2026-12-16", "need_by": "2026-12-18"}
+    page = render_html(build_doc(po, BUYER, asdict(SUP["S04"]), CAT, "2026-12-14", today="2026-12-14", need_by="2026-12-18"))
+    assert "Confirmed by the supplier: 16 Dec 2026" in page
+    po["lines"][0]["delivery"] = {"confirmed_by_supplier": "they_said", "stated": "2026-12-24", "need_by": "2026-12-18"}
+    page = render_html(build_doc(po, BUYER, asdict(SUP["S04"]), CAT, "2026-12-14", today="2026-12-14", need_by="2026-12-18"))
+    assert "The supplier said 24 Dec 2026" in page
+    page = render_html(build_doc(po, BUYER, asdict(SUP["S04"]), CAT, "2026-12-14", today="2026-12-14"))
+    assert "as agreed" in page  # no need-by: nothing invented

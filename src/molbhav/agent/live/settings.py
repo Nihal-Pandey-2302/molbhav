@@ -54,7 +54,7 @@ def merge(user: dict | None) -> dict:
 # ids the audit log and the `limit` events use. `on_hit` says what happens, in words a judge can read.
 _LIMITS: list[tuple[str, str, str, str, str]] = [
     ("max_rounds", "Counter-offers per supplier", "counters", "per supplier",
-     "After this many counters the agent accepts an offer inside your limits or declines; it never offers past walk-away."),
+     "After this many counters the agent accepts an offer inside your limits or declines; every offer is checked against your walk-away."),
     ("max_messages_thread", "Messages we send to one supplier", "messages", "per supplier",
      "Sending to that supplier stops and the owner sees which limit fired; other suppliers carry on."),
     ("max_messages_run", "Messages we send in the whole session", "messages", "per session",
