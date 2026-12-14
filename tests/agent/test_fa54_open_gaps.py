@@ -282,3 +282,14 @@ def test_a_same_rate_repeat_neither_voids_nor_blocks_the_order_and_approval_send
     s._poll_approval()
     sent = [b for b in _accepts(s) if b.get("status") == "sent"]
     assert len(sent) == 1 and sent[0]["po_id"] == po.po_id and abs(sent[0]["rate"] - 49900.0) < 0.01
+
+
+def test_a_same_rate_repeat_with_different_terms_still_voids_the_approval(tmp_path):
+    s = _session(tmp_path)
+    po = _order(s)
+    _feed(s, "m3", "49900 per tonne, credit 60 din", [_line("m3", 49900.0, )])
+    th = next(iter(s.state.threads.values()))
+    th.quote.credit_days = 60  # same rate, different terms
+    s.store.db.execute("insert into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)", (s.run_id, po.po_id, "po", "approve", "t"))
+    s._poll_approval()
+    assert not any(b.get("status") == "sent" for b in _accepts(s))
