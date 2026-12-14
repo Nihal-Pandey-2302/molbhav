@@ -1098,8 +1098,13 @@ class LiveSession:
 
         comp = [ln for ln in lines if (ln.spans or {}).get("_competing")]
         if comp:
-            q = competing.question(lines) or (
-                f"Your message has {len(comp)} different rates for {comp[0].raw_item or 'this item'}. Which one is your rate now?")
+            th0 = self.state.threads.get(m.thread_id)
+            lang = (th0.lang if th0 is not None else None) or m.lang or "en"
+            fb = {"en": "Your message has {n} different rates for {i}. Which one is your rate now?",
+                  "hinglish": "Aapke message mein {i} ke {n} alag rate hain. Ab kaun sa rate aapka hai?",
+                  "hi": "आपके संदेश में {i} के {n} अलग रेट हैं। अब आपका कौन सा रेट है?",
+                  "mr": "तुमच्या मेसेजमध्ये {i} चे {n} वेगवेगळे दर आहेत. आता तुमचा कोणता दर आहे?"}
+            q = competing.question(lines, lang) or fb.get(lang, fb["en"]).format(n=len(comp), i=comp[0].raw_item or "this item")
             ids = [ln.quote_line_id for ln in comp]
             sig = "|".join(sorted(f"{ln.rate}:{ln.rate_unit}" for ln in comp))
             lines = [ln for ln in lines if ln not in comp]
