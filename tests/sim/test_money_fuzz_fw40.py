@@ -70,3 +70,18 @@ def test_i8_fails_when_a_ready_deal_never_gets_a_card(tmp_path, monkeypatch):
     monkeypatch.setattr(LiveSession, "_maybe_raise", lambda self, force: False)
     v = run(tmp_path, DEAL)
     assert v is not None and v.inv == "I8", v
+
+
+def test_a_timeout_sends_nothing_and_a_late_approval_does_nothing(tmp_path):
+    assert run(tmp_path, [*DEAL, S("approval_timeout"), S("approve"), S("tick")]) is None
+
+
+def test_an_expired_quote_never_gets_an_accept(tmp_path):
+    assert run(tmp_path, [*DEAL, S("expired_quote"), S("tick"), S("approve")]) is None
+
+
+def test_i9_fails_when_the_expiry_guards_are_gone(tmp_path, monkeypatch):
+    monkeypatch.setattr(LiveSession, "_po_version", lambda self, po: "same")
+    monkeypatch.setattr(LiveSession, "_po_problems", lambda self, po: [])
+    v = run(tmp_path, [*DEAL, S("expired_quote"), S("approve")])
+    assert v is not None, "an accept against an expired quote was not noticed"

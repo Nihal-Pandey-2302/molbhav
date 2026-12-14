@@ -40,7 +40,8 @@ SUPPLIERS = ("S10", "S01")
 STEPS = ("quote", "quote", "quote", "revise", "change_term", "change_term", "retract", "two_lines", "accept", "accept", "accept",
          "tick", "tick", "tick", "approve", "approve", "approve", "approve_old", "reject", "stop", "cancel", "crash", "crash", "late_quote", "skew",
          "repeat_same", "repeat_same", "repeat_changed", "repeat_changed",
-         "approve_defer", "approve_defer", "crash_raw", "crash_mid_approval", "drift")
+         "approve_defer", "approve_defer", "crash_raw", "crash_mid_approval", "drift",
+         "approval_timeout", "expired_quote")
 
 
 class _Killed(Exception):
@@ -200,9 +201,14 @@ def check(rig: Rig, before: dict, step: str) -> None:
             raise Violation("I1", f"accept {r['msg_id']} was sent for po {e.get('po_id')!r} that is {status} ({step})")
         ln = (po["lines"] or [{}])[0]
         prate = ln.get("supplier_rate", ln.get("rate"))
-        if e.get("rate") != prate or e.get("qty") != ln.get("qty") or abs((e.get("landed_per_unit") or 0) - (ln.get("landed_per_unit") or 0)) > 0.011:
+        if e.get("landed_per_unit") is None or ln.get("landed_per_unit") is None:
+            raise Violation("I1", f"accept {r['msg_id']} was sent with no landed figure on the stamp or the order ({step})")
+        if e.get("rate") != prate or e.get("qty") != ln.get("qty") or abs(float(e["landed_per_unit"]) - float(ln["landed_per_unit"])) > 0.011:
             raise Violation("I1", f"stamp {e.get('rate')}/{e.get('qty')}/{e.get('landed_per_unit')} is not the order's "
                                   f"{prate}/{ln.get('qty')}/{ln.get('landed_per_unit')} ({step})")
+        vu = getattr(getattr(s.state.threads.get(e.get("thread_id")), "quote", None), "valid_until", None)
+        if vu and str(vu)[:10] < str(s.state.today)[:10]:
+            raise Violation("I9", f"accept {r['msg_id']} sent against a quote that was valid until {vu}, before today {s.state.today} ({step})")
         own = [c.get("value") for c in (b.get("claims") or []) if c.get("kind") == "own_offer"]
         if not own or any(abs(float(v) - float(prate)) > 0.011 for v in own):
             raise Violation("I1", f"accept says own_offer {own}, the order's rate is {prate} ({step})")
@@ -217,6 +223,8 @@ def check(rig: Rig, before: dict, step: str) -> None:
         if cap["sid"] in rig.dead or rig.cancelled:
             raise Violation("I2", f"accept sent to {cap['sid']} after the owner {'cancelled' if rig.cancelled else 'stopped them'} ({step})")
         cited = (ln.get("quote") or {}).get("quote_line_id")
+        if cited is None:
+            raise Violation("I1", f"order {po['po_id']} cites no quote line, yet its accept was sent ({step})")
         crow = s.store.db.execute("select body from quote_lines where run_id=? and quote_line_id=?", (s.run_id, cited)).fetchone() if cited else None
         crate = json.loads(crow[0]).get("rate") if crow else None
         # FA56: a repeat at the same rate keeps the order's cited line; the cited line must carry the rate at approval
@@ -301,8 +309,8 @@ def run_steps(root: Path, steps: list[dict]) -> Violation | Exception | None:
             op, sid = st["op"], st.get("sid", "S10")
             tag = f"#{i} {op}"
             s = rig.s
-            if rig.sent_accepts and op not in ("crash", "tick", "approve", "approve_old"):
-                continue  # the loop ends at the approval: after an accept went out, only a restart and idle ticks can follow
+            # FW40: after an accept went out every op may still arrive (a retract, a second supplier's deal, a limit change): the
+            # session must not send a second accept for the need
             if sid in rig.dead and op in ("skew", "quote", "revise", "change_term", "retract", "two_lines", "accept", "late_quote"):
                 continue  # a stopped supplier's later messages are not read; nothing to assert
             if op in ("quote", "revise", "late_quote"):
@@ -383,10 +391,18 @@ def run_steps(root: Path, steps: list[dict]) -> Violation | Exception | None:
                 th = s.state.threads.get(rig.tid(sid))
                 if th is not None and th.quote is not None:
                     th.quote.credit_days = (th.quote.credit_days or 0) + 15
+            elif op == "approval_timeout":  # the owner never answers: the clock runs past approval_timeout_s
+                if s.po_open:
+                    s.po_open["t0"] -= float(s.settings["approval_timeout_s"]) + 5
+                    s._poll_approval()
+            elif op == "expired_quote":  # the supplier's quote carries a valid_until that is already past
+                rig.feed(sid, [rig.line(sid, st["rate"], valid_until="2026-12-01")], f"{st['rate']:.0f} per tonne, valid till 1 Dec")
             elif op == "crash_raw":
                 rig.crash(raw=True)
             elif op == "crash_mid_approval":
                 rig.crash_mid_approval(before)
+                if before.get("approving"):
+                    defer = None  # this op polled the approval itself (a deferred one too): the snapshot above is the one to check
             elif op == "approve_defer":
                 po = s.po_open["po"] if s.po_open else None
                 if po is None:
@@ -521,6 +537,13 @@ def _cover(rig: Rig) -> None:
 def make_steps(seed: int, n: int | None = None) -> list[dict]:
     rnd = random.Random(seed)
     steps = []
+    if rnd.random() < 0.7:  # most seeds start with a deal waiting (and often approved), so later steps act on a standing order
+        base0 = rnd.choice([47000.0, 49000.0, 51000.0, 52000.0, 55000.0])
+        pre = {"sid": "S10", "rate": base0, "rate2": base0 + 1500.0, "credit": 15, "adv": 0.0, "date": "2026-12-17", "qty": 2.0, "n": 1,
+               "force": True, "k": 0}
+        steps += [{**pre, "op": "quote"}, {**pre, "op": "accept"}, {**pre, "op": "tick"}]
+        if rnd.random() < 0.4:
+            steps.append({**pre, "op": "approve"})
     for _ in range(n or rnd.randint(6, 20)):
         op = rnd.choice(STEPS)
         sid = rnd.choice(SUPPLIERS if rnd.random() < 0.35 else SUPPLIERS[:1])
@@ -574,6 +597,10 @@ def describe(st: dict) -> str:
         return f"{sid} retracts the rate"
     if op == "approve_defer":
         return "owner approves the open order card; the session polls it only after the next step"
+    if op == "approval_timeout":
+        return "the owner does not answer: approval_timeout_s passes"
+    if op == "expired_quote":
+        return f"{sid} quotes {st['rate']:.0f}/t with valid_until 2026-12-01 (past)"
     if op == "drift":
         return f"{sid}'s quote record changes (credit +15 days) outside a supplier turn"
     if op == "crash_raw":

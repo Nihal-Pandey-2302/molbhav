@@ -1,6 +1,4 @@
 """FW40 L6 (rule 4 for fixed questions and owner messages): passes on the real session, fails when the guard is removed."""
-import pytest
-
 from molbhav.agent.live import figures
 from molbhav.agent.live.session import LiveSession
 from molbhav.sim import money_fuzz_limits as ml
@@ -48,8 +46,6 @@ def test_the_owners_own_limit_is_never_sent_even_when_confirmed(tmp_path, monkey
     assert v is not None and v.inv in ("L2", "L6"), v
 
 
-@pytest.mark.xfail(strict=True, reason="FW40 finding: an owner message that writes their own target/walk-away as '0.64211 lakh' or '64.211k' passes the hard check "
-                   "(figs() reads 0.64211) and is sent after the owner confirms the shown figure")
 def test_the_limit_written_as_lakh_or_k_or_devanagari_is_not_sent_even_when_confirmed(tmp_path):
     steps = [*DEAL, *[S("owner_msg_limit_form", k=k) for k in range(6)]]
     assert run(tmp_path, steps) is None
