@@ -307,7 +307,6 @@ def check_decisions() -> list[Row]:
         )
     )
     p = newest("band-precision-*")
-    t = _sum(p)
     judged = newest("band-precision-holdout2*") is not None
     p = newest("band-precision-holdout2*") or p
     rows.append(
