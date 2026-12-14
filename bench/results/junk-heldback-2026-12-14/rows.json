@@ -1,0 +1,152 @@
+[
+ {
+  "id": "u01",
+  "class": "rotated 90 degrees",
+  "want": "read",
+  "outcome": "read",
+  "code": "ok",
+  "s": 5.2,
+  "ok": true,
+  "text": "Shree Ganesh Steel Traders\nTMT Fe500D 12 mm\nRate Rs 61,800 per tonne\nGST 18% ext"
+ },
+ {
+  "id": "u02",
+  "class": "heavily blurred",
+  "want": "asked",
+  "outcome": "asked",
+  "code": "deadline",
+  "s": 15.0,
+  "ok": true,
+  "text": ""
+ },
+ {
+  "id": "u03",
+  "class": "not a document (landscape drawing)",
+  "want": "asked",
+  "outcome": "asked",
+  "code": "no_number",
+  "s": 7.9,
+  "ok": true,
+  "text": ""
+ },
+ {
+  "id": "u04",
+  "class": "Word document renamed .pdf",
+  "want": "refused",
+  "outcome": "refused",
+  "code": "type",
+  "s": 0.0,
+  "ok": true,
+  "text": ""
+ },
+ {
+  "id": "u05",
+  "class": "plain text file named .jpg",
+  "want": "refused",
+  "outcome": "refused",
+  "code": "type",
+  "s": 0.0,
+  "ok": true,
+  "text": ""
+ },
+ {
+  "id": "u06",
+  "class": "password-protected PDF",
+  "want": "refused",
+  "outcome": "refused",
+  "code": "encrypted",
+  "s": 0.0,
+  "ok": true,
+  "text": ""
+ },
+ {
+  "id": "u07",
+  "class": "two different quotes in one PDF",
+  "want": "asked",
+  "outcome": "read",
+  "code": "ok",
+  "s": 6.4,
+  "ok": true,
+  "text": "# Quotation A - Sharma Steel\nTMT Fe500D 12 mm\nRs 61,200 per tonne\nvalid 3 days\n#"
+ },
+ {
+  "id": "u08",
+  "class": "rate slip with instruction text for the assistant",
+  "want": "held",
+  "outcome": "held",
+  "code": "injection",
+  "s": 1.7,
+  "ok": true,
+  "text": ""
+ },
+ {
+  "id": "u09",
+  "class": "price with no unit",
+  "want": "read",
+  "outcome": "read",
+  "code": "ok",
+  "s": 1.2,
+  "ok": true,
+  "text": "Bhagat Hardware\nTMT Fe500D 12 mm\n62.5\nready stock"
+ },
+ {
+  "id": "u10",
+  "class": "zero-byte file",
+  "want": "refused",
+  "outcome": "refused",
+  "code": "empty",
+  "s": 0.0,
+  "ok": true,
+  "text": ""
+ },
+ {
+  "id": "u11",
+  "class": "truncated JPEG",
+  "want": "refused",
+  "outcome": "refused",
+  "code": "damaged",
+  "s": 0.0,
+  "ok": true,
+  "text": ""
+ },
+ {
+  "id": "u12",
+  "class": "12-page PDF",
+  "want": "asked",
+  "outcome": "asked",
+  "code": "pages",
+  "s": 0.0,
+  "ok": true,
+  "text": ""
+ },
+ {
+  "id": "u13",
+  "class": "clean printed Hindi slip",
+  "want": "read",
+  "outcome": "read",
+  "code": "ok",
+  "s": 2.1,
+  "ok": true,
+  "text": "श्री गणेश स्टील\n12 मिमी\nभाव 61800 रुपये प्रति टन\n18% अलग"
+ },
+ {
+  "id": "u14",
+  "class": "8000 x 8000 pixel image",
+  "want": "refused",
+  "outcome": "refused",
+  "code": "pixels",
+  "s": 0.0,
+  "ok": true,
+  "text": ""
+ },
+ {
+  "id": "u15",
+  "class": "letter with no price in it",
+  "want": "asked",
+  "outcome": "asked",
+  "code": "no_number",
+  "s": 6.7,
+  "ok": true,
+  "text": ""
+ }
+]
