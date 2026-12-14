@@ -47,8 +47,29 @@ TUNNEL_NAME = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com")
 
 
 def tunnel_command(port: int, log: Path) -> str:
-    """The quick tunnel the user runs by hand (never this script): its log is where the https name is read back."""
-    return f"cloudflared tunnel --no-autoupdate --url http://127.0.0.1:{port} 2>&1 | tee {log}"
+    """The quick tunnel the user runs by hand (never this script): its log is where the https name is read back, and
+    cloudflared writes its own PID next to it (tunnel.pid), so the teardown kills that one process, never a pattern."""
+    return (f"cloudflared tunnel --no-autoupdate --pidfile {log.with_name('tunnel.pid')} "
+            f"--url http://127.0.0.1:{port} 2>&1 | tee {log}")
+
+
+def tunnel_pid(log: Path) -> int | None:
+    """cloudflared's PID from tunnel.pid, only while that PID is still a cloudflared process (a stale file is None)."""
+    try:
+        pid = int(log.with_name("tunnel.pid").read_text().strip())
+        cmd = Path(f"/proc/{pid}/cmdline").read_bytes()
+    except (OSError, ValueError):
+        return None
+    return pid if b"cloudflared" in cmd else None
+
+
+def teardown(log: Path) -> str:
+    """The line to close the link: kill one PID (pkill -f on the command line also matches the shell that runs it)."""
+    pid = tunnel_pid(log)
+    if pid:
+        return f"kill {pid}   (cloudflared; the link dies at once), then Ctrl-C here"
+    return (f"kill $(cat {log.with_name('tunnel.pid')})   (or Ctrl-C in the cloudflared terminal), then Ctrl-C here; "
+            "never pkill -f")
 
 
 def tunnel_name(log: Path) -> str | None:
@@ -235,7 +256,11 @@ def main(argv: list[str] | None = None) -> int:
         def hand_over(name: str) -> None:
             link_file.write_text(public_link(name, token))
             say("GO", f"public link  {name}/judge?t={token}   (QR on {base}/try and in the console)")
-            say("GO", "teardown     Ctrl-C in the cloudflared terminal (the link dies at once), then Ctrl-C here")
+            for _ in range(10):  # cloudflared writes its pidfile once connected, about when the name shows
+                if tunnel_pid(tlog):
+                    break
+                time.sleep(0.5)
+            say("GO", "teardown     " + teardown(tlog))
 
         def watch() -> None:
             name = a.tunnel_url.rstrip("/") if a.tunnel_url else None

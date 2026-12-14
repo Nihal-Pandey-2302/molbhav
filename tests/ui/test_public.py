@@ -1,3 +1,4 @@
+import os
 import http.client
 import json
 import threading
@@ -295,7 +296,11 @@ def test_final_day_prints_the_tunnel_command_reads_its_name_back_and_hands_the_l
     fd = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(fd)
     log = tmp_path / "tunnel.log"
-    assert fd.tunnel_command(8780, log) == f"cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8780 2>&1 | tee {log}"
+    assert fd.tunnel_command(8780, log) == (f"cloudflared tunnel --no-autoupdate --pidfile {tmp_path / 'tunnel.pid'} "
+                                            f"--url http://127.0.0.1:8780 2>&1 | tee {log}")
+    assert fd.tunnel_pid(log) is None and "pkill" not in fd.teardown(log).replace("never pkill -f", "")
+    (tmp_path / "tunnel.pid").write_text(str(os.getpid()))  # a live PID that is not cloudflared: a stale file
+    assert fd.tunnel_pid(log) is None and f"cat {tmp_path / 'tunnel.pid'}" in fd.teardown(log)
     assert fd.tunnel_name(log) is None
     log.write_text("2026 INF |  https://quiet-river-12ab.trycloudflare.com                                  |\n")
     name = fd.tunnel_name(log)
