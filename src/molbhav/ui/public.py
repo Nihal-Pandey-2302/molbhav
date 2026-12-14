@@ -404,6 +404,8 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
         def do_GET(self):
             got = self._check(False)
             if got:
+                if not got[0].startswith("/api/"):
+                    _prewarm()  # the first page load (idempotent after that)
                 self._forward("GET", got[0], None)
 
         def do_POST(self):
@@ -418,6 +420,20 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
             self._forward("POST", path, self.rfile.read(n) if n else b"")
 
     return G
+
+
+def _prewarm():
+    """sie FS50: warm the SIE models before the first judge's turn, only when MOLBHAV_PREWARM=1 (off by default; final_day
+    turns it on once sie's measurement shows it helps). Called at start and from every page load; sie's
+    start_background runs once per process. Never fails the guard."""
+    if os.environ.get("MOLBHAV_PREWARM", "").lower() not in ("1", "true", "yes", "on"):
+        return None
+    try:
+        from molbhav.sie import prewarm
+
+        return prewarm.start_background()
+    except Exception:  # noqa: BLE001 - a warm-up that can't start is not worth a judge's error page
+        return None
 
 
 def serve(run: str | None, upstream_port: int, port: int, rate: int = 40, posts: int = 12, follow: bool = False,
@@ -440,4 +456,6 @@ def serve(run: str | None, upstream_port: int, port: int, rate: int = 40, posts:
     print(f"local link (try it first): http://127.0.0.1:{port}/judge?t={token}", flush=True)
     print("to publish it, the user would run (NOT run by this script):", flush=True)
     print(f"  cloudflared tunnel --no-autoupdate --url http://127.0.0.1:{port}", flush=True)
+    if _prewarm() is not None:
+        print("SIE pre-warm started (MOLBHAV_PREWARM=1)", flush=True)
     srv.serve_forever()

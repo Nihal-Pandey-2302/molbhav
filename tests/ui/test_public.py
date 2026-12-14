@@ -338,3 +338,20 @@ def test_final_day_end_stops_only_the_days_running_sessions(tmp_path, monkeypatc
     monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path))
     assert fd.main(["--end"]) == 0
     assert stopped == [("live-20261214-050227-aaaa", tmp_path)]  # the dead one is left alone
+
+
+def test_sie_prewarm_is_off_unless_asked(monkeypatch):
+    """sie FS50 / coord: the guard starts sie's pre-warm only with MOLBHAV_PREWARM=1, at start and on page loads."""
+    from molbhav.sie import prewarm
+    from molbhav.ui import public
+
+    calls = []
+    monkeypatch.setattr(prewarm, "start_background", lambda *a, **k: calls.append(1) or "thread")
+    monkeypatch.delenv("MOLBHAV_PREWARM", raising=False)
+    assert public._prewarm() is None and calls == []
+    monkeypatch.setenv("MOLBHAV_PREWARM", "1")
+    assert public._prewarm() == "thread" and calls == [1]
+    src = (Path(public.__file__)).read_text()
+    assert "_prewarm()  # the first page load" in src and "if _prewarm() is not None:" in src
+    fd = (Path(public.__file__).parents[3] / "demo/final_day.py").read_text()
+    assert "MOLBHAV_PREWARM" not in fd  # on for the day only after sie's measurement says it helps
