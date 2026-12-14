@@ -14,8 +14,9 @@ in a session, from the FH48 session card's `by_step`: cascade -> directed/intent
      `warm.keep_warm`, which loads one model at a time under a cross-process flock
   5. the agent's drafter prompt (`molbhav.agent.live.prewarm.prewarm`): one throwaway metered wording call that primes the
      model connection and the prompt cache the live drafter uses; its tokens are returned and written to the spend ledger
-  6. media, only with `--media`: docling (PDF), whisper (voice), PaddleOCR-VL (photo). Each is a rare input and the
-     heaviest to warm, so they are off unless asked.
+  6. photo OCR (PaddleOCR-VL route, LightOnOCR in live mode): always warmed. The photo read has no deadline, and a cold
+     first photo took 7-136 s in the logs; the call costs 26 credits.
+  7. media, only with `--media`: docling (PDF) and whisper (voice). Rare inputs, so off unless asked.
 
 Steps 1-3 are independent Serverless calls: they run together (the burst also brings several replicas up, as
 `warm_final` does). The local step runs beside them in its own thread. Nothing here restarts the container
@@ -45,7 +46,8 @@ STEPS = [
     ("bge-m3 embed + rerank", "serverless", ["BAAI/bge-m3", "BAAI/bge-reranker-v2-m3"], False),
     ("gliclass (local)", "local", ["knowledgator/gliclass-multilang-ultra"], False),
     ("agent drafter prompt (LLM)", "llm", [], False),
-    ("docling / whisper / photo OCR", "serverless", ["docling"], True),
+    ("photo OCR", "serverless", ["PaddlePaddle/PaddleOCR-VL-1.5:transformers"], False),
+    ("docling / whisper", "serverless", ["docling"], True),
 ]
 
 _started = threading.Lock()
@@ -85,8 +87,8 @@ def _serverless_calls(media: bool) -> list[tuple[str, object]]:
     if not key:
         return []
     keep = ("gemma chat", "gliner2 extract", "bge-m3 embed", "rerank (Serverless)")
-    media_names = ("whisper", "photo OCR")
-    return [(n, f) for n, f in warm_calls(key) if n in keep or (media and n in media_names)]
+    media_names = ("whisper",)  # photo OCR is always warmed (a cold first photo has no deadline: 7-136 s observed), 26 credits
+    return [(n, f) for n, f in warm_calls(key) if n in keep or n == "photo OCR" or (media and n in media_names)]
 
 
 def run(media: bool = False) -> dict:

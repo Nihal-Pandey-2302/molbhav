@@ -2,7 +2,7 @@
 
 Every `--every` seconds (default 240): any text-turn model that is not loaded is loaded in the background way
 live mode does (never a restart: if there is no room it logs that and moves on), and one tiny call goes to each
-Serverless model so none goes cold (embedding, extraction, Gemma chat; the photo and voice models once at start,
+Serverless model so none goes cold (embedding, extraction, Gemma chat, photo OCR; the voice model once at start,
 then every fifth round). Stops on Ctrl-C, on `--once`, or when the file named by --stop-file appears.
 """
 
@@ -39,7 +39,7 @@ def main(every: float = 240.0, once: bool = False, stop_file: str | None = None)
         remote = []
         if key:
             for name, fn in warm_calls(key):
-                if name in ("whisper", "photo OCR") and n % 5:
+                if name == "whisper" and n % 5:
                     continue
                 burst = BURST if name in BURST_MODELS and n == 0 else 1  # at start: several at once, so several replicas are up
                 try:
