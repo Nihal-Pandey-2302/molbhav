@@ -383,6 +383,8 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         ("drawer-formula-rows", neg + appr_run,  # layout staging for agent's trail_rows (contracts LandedCost): sample rows, the prose trail kept
          "show('neg');const _t=trail;trail=(r)=>_t({...r,landed:{...r.landed,trail_rows:(r.landed.trail||[]).length===7?[{step:'rate',label:'Rate',detail:null,amount:'66375.00',op:null,unit:'tonne'},{step:'gst',label:'GST 18% included',detail:'base 66,375.00 / 1.18 = 56,250.00',amount:'10125.00',op:'+',unit:'tonne'},{step:'freight',label:'Freight extra at actual, amount not known: left out, so this landed cost is a lower bound',detail:null,amount:null,op:null,unit:null},{step:'loading',label:'Loading: none quoted, taken as 0',detail:null,amount:'0',op:'+',unit:'tonne'},{step:'subtotal',label:'Before terms',detail:'56,250.00 + 10,125.00 + 0 + 0',amount:'66375.00',op:'=',unit:'tonne'},{step:'terms',label:'Terms not stated: treated as payment on delivery',detail:null,amount:'0',op:'+',unit:'tonne'},{step:'landed',label:'Landed',detail:'66,375.00 + (0)',amount:'66375.00',op:'=',unit:'tonne'}]:[]}});"
          "setTimeout(()=>" + click.format("See the formula") + ",1500)"),
+        ("drawer-formula-live", neg + "fixture-run",  # FA63 rows from a live recompute (the fixture's quotes, no stored order)
+         "show('neg');setTimeout(()=>" + click.format("See the formula") + ",1500)"),
         ("drawer-why", neg + appr_run, "show('neg');setTimeout(()=>" + click.format("Why this price?") + ",1500)"),
         ("siecard-none", neg + appr_run, "show('neg');setTimeout(()=>siecard({card:null}),2500)"),
         ("siecard-error", neg + appr_run,
