@@ -25,7 +25,7 @@
   --e3:0 12px 32px -10px rgba(35,58,104,.28);
   --ease:cubic-bezier(.2,.7,.2,1);--d:200ms;--d-slow:320ms;
   /* every colour any page uses is a token here, so a visual direction changes this block, not the pages */
-  --on-solid:#FFFFFF;                                   /* text and icons on a solid green, red, neel or ink fill */
+  --on-solid:#FFFFFF;--on-solid-2:rgba(255,255,255,.84);                                   /* text and icons on a solid green, red, neel or ink fill */
   --green-line:#B7DCC3;--green-edge:#A9D3B6;            /* borders of ok / deal surfaces */
   --saffron-line:#EBD08A;                               /* borders of ask / needs-you surfaces */
   --red-line:#EDB2B5;--red-edge:#E8ABAE;--red-dash:#DE9A9E;  /* borders of stop / blocked surfaces */
