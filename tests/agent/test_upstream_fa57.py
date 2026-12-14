@@ -305,3 +305,36 @@ def test_while_the_guard_is_down_wording_is_template_only_and_the_event_says_so(
         d.draft("anything_free", "en", {"attempt": 1})
     s.upstream.ok("guard")
     assert not s.upstream.guard_down()
+
+
+def _approve_with_guard_down(tmp_path, model, verdict):
+    from test_po_equals_accept_fa51 import _order
+
+    s = _session(tmp_path)
+    po = _order(s)
+    th = next(iter(s.state.threads.values()))
+    held = s.pending[th.thread_id]
+    held.guard_model, held.guard_verdict = model, verdict  # what the guard said when it was drafted
+    s.store.add_outbound(held, "awaiting_approval", "t")
+    s._notifier()("guard_down", "timeout")
+    assert s.upstream.guard_down()
+    s.store.db.execute("insert into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)", (s.run_id, po.po_id, "po", "approve", "t"))
+    s._poll_approval()
+    sent = [b for b in _events(s, "message_out") if b.get("purpose") == "accept" and b.get("status") == "sent"]
+    return s, held, sent
+
+
+def test_a_held_accept_screened_by_the_real_model_is_sent_as_written_during_the_outage(tmp_path):
+    s, held, sent = _approve_with_guard_down(tmp_path, "google/gemma-4-31B-it", "pass")
+    assert len(sent) == 1 and sent[0]["out_id"] == held.out_id and sent[0]["text"] == held.text
+    assert sent[0]["guard_model"] == "google/gemma-4-31B-it" and sent[0]["guard_verdict"] == "pass"  # the verdict is stored with the message
+
+
+def test_a_held_accept_with_no_real_model_verdict_is_reworded_from_the_template_when_the_guard_is_down(tmp_path):
+    s, held, sent = _approve_with_guard_down(tmp_path, "rules-only", "pass")
+    assert len(sent) == 1 and sent[0]["out_id"] != held.out_id
+    assert sent[0]["rate"] == held.claims[0]["value"] if held.claims else True
+    own = [c["value"] for c in sent[0]["claims"] if c["kind"] == "own_offer"]
+    assert own and abs(float(own[0]) - float(sent[0]["rate"])) < 0.011  # same price, claim-checked
+    assert s.store.outbound_status(held.out_id) == "withdrawn" and s.store.outbound_status(sent[0]["out_id"]) == "sent"
+    assert any(a for a in s.store.db.execute("select 1 from audit where tool='redraft_template_only'").fetchall())

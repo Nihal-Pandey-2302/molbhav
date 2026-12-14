@@ -1824,6 +1824,40 @@ class LiveSession:
             self.last_out[tid] = now  # supplier waits restart: nobody is judged late for our downtime
         return n
 
+    @staticmethod
+    def _real_guard_verdict(msg) -> bool:
+        """A pass from the real guard model at draft time (not 'none (', rules-only, a rule, or no verdict)."""
+        model = str(getattr(msg, "guard_model", "") or "")
+        return getattr(msg, "guard_verdict", None) == "pass" and bool(model) and not model.startswith(("none (", "rule"))
+
+    def _redraft_template_only(self, old, th, po):
+        """The guard went down after this acceptance was held, and its wording was never screened by the real model: it is written
+        again from the template (same rate and terms, claim-checked, rules-only screened) and the owner's approval sends that."""
+        from molbhav.negotiate import human
+        from molbhav.negotiate.engine import _fmt_rate, _out
+
+        q = th.quote if th is not None else None
+        if q is None or q.rate is None or getattr(old, "claims", None) is None:
+            return None
+        item = self.svc.world.catalogue[self.state.requirement.sku]
+        facts = {"item": item.name, "offer_text": _fmt_rate(q.rate, q.rate_unit), "offer_value": q.rate, "offer_record": f"limit:{item.sku}"}
+        nb = self.state.requirement.need_by
+        if nb and not q.delivery_date and human.date_text(nb, th.lang):
+            facts.update(deliver_by_text=human.date_text(nb, th.lang), deliver_by_iso=nb)
+        self.state.step += 1
+        new = _out(self.state, th, "accept", facts, self.svc)
+        if new is None:
+            return None
+        said = [float(c["value"]) for c in (new.claims or []) if c.get("kind") == "own_offer" and isinstance(c.get("value"), int | float)]
+        rate = self._po_figures(po)[0]
+        if not said or rate is None or any(abs(x - rate) > 0.011 for x in said):
+            return None
+        self.store.add_outbound(old, "withdrawn", _now())
+        self.pending[th.thread_id] = new
+        self.audit("redraft_template_only", {"po": po.po_id, "old": old.out_id, "new": new.out_id},
+                   "the guard is down and the held acceptance was not model-screened: re-worded from the template", "allow")
+        return new
+
     def _wire_template_only(self) -> None:
         """While the guard is down the drafter writes template wording only (rules-only screening is weaker on free text)."""
         if self.plan is not None and hasattr(self.plan.drafter, "template_only"):
@@ -2346,6 +2380,19 @@ class LiveSession:
         th = next((t for t in self.state.threads.values() if t.supplier_id == po.supplier_id), None)
         msg = self.pending.get(th.thread_id if th else "")
         with self.lock:
+            if decision == "approve" and msg is not None and po.status != "approved" and self.upstream.guard_down() \
+                    and not self._real_guard_verdict(msg):
+                new = self._redraft_template_only(msg, th, po)
+                if new is None:  # could not be worded safely: nothing is sent, the owner is told
+                    self.store.add_outbound(msg, "withdrawn", _now())
+                    self._drop_pending(msg.thread_id)
+                    self.store.emit("notice", "", po.supplier_id, po.po_id, {
+                        "code": "approval_voided", "cause": "no_accept",
+                        "text": "That approval was not used: the safety check is down and the acceptance could not be re-worded safely. Nothing was sent."})
+                    po.status = "rejected"
+                    self.state.po_supplier = None
+                    return
+                msg = new
             if decision == "approve":
                 already = po.status == "approved"  # FA28: approving twice (a restart, a double click) sends nothing twice
                 po.status = "approved"
