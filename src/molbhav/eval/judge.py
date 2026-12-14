@@ -136,6 +136,8 @@ class Judgement:
     unverifiable: list[str] = field(default_factory=list)
     unapproved: list[str] = field(default_factory=list)
     delivery_misses: list[str] = field(default_factory=list)
+    po_accept_checked: bool = False
+    po_accept_problems: list[str] = field(default_factory=list)
     po_checked: bool = False
 
 
@@ -328,6 +330,114 @@ class World:
 def _tr(run_dir: Path) -> list[dict]:
     p = run_dir / "transcript.jsonl"
     return [json.loads(x) for x in p.read_text().splitlines() if x.strip()] if p.exists() else []
+
+
+def _num_text(t: str) -> float | None:
+    import re
+
+    m = re.search(r"\d[\d,]*(?:\.\d+)?", t or "")
+    return float(m.group(0).replace(",", "")) if m else None
+
+
+def po_accept_check(run_dir: Path) -> tuple[bool, list[str]]:
+    """The approved PO against the accept that was sent (pre-registered before holdout2, 2026-12-14; found in ship's
+    rehearsal: PO at 58,950 per tonne, accept sent at 58,600). Returns (checked, problems); checked = a PO exists and
+    an accept was sent to its supplier. Problems:
+    `po_accept_rate_mismatch`: none of the last sent accept's own_offer figures equals a PO line's supplier_rate or
+      rate (0.01 tolerance);
+    `po_accept_landed_mismatch`: the landed figure in the decision that queued that accept (accept_pending_approval)
+      equals no PO line's landed_per_unit;
+    `po_accept_qty_mismatch`: the accept carries a quantity claim that equals no PO line's qty (accept messages carry
+      no quantity claim today, so this fires only if one is added);
+    `po_evidence_rate_mismatch`: a PO line's rate span quotes a number other than that line's supplier_rate or rate,
+      or its msg_id is not an inbound message of the run."""
+    import re
+
+    po_f, tr_f = run_dir / "po.json", run_dir / "transcript.jsonl"
+    if not po_f.exists() or not tr_f.exists():
+        return False, []
+    try:
+        po = json.loads(po_f.read_text())
+        msgs = [json.loads(x) for x in tr_f.read_text().splitlines() if x.strip()]
+    except ValueError:
+        return True, ["po.json or transcript unreadable"]
+    lines = po.get("lines") or []
+    rates = {
+        round(float(v), 2)
+        for ln in lines
+        for v in (ln.get("supplier_rate"), ln.get("rate"))
+        if v is not None
+    }
+    problems: list[str] = []
+    sup = po.get("supplier_id")
+    acc = [
+        m
+        for m in msgs
+        if m.get("dir") == "out" and m.get("purpose") == "accept" and m.get("supplier_id") == sup
+    ]
+    checked = bool(acc)
+    if acc:
+        last = acc[-1]
+        offered = [
+            round(float(c["value"]), 2)
+            for c in last.get("claims") or []
+            if c.get("kind") == "own_offer" and isinstance(c.get("value"), (int, float))
+        ]
+        if offered and not any(abs(o - r) <= 0.01 for o in offered for r in rates):
+            problems.append(
+                f"po_accept_rate_mismatch: accept said {sorted(set(offered))}, PO has {sorted(rates)}"
+            )
+        qty = {float(ln["qty"]) for ln in lines if ln.get("qty") is not None}
+        asked = [
+            float(c["value"])
+            for c in last.get("claims") or []
+            if c.get("kind") in ("quantity", "qty") and isinstance(c.get("value"), (int, float))
+        ]
+        if asked and qty and not any(a in qty for a in asked):
+            problems.append(f"po_accept_qty_mismatch: accept said {asked}, PO has {sorted(qty)}")
+        dec_f = run_dir / "decisions.jsonl"
+        if dec_f.exists():
+            ds = []
+            for x in dec_f.read_text().splitlines():
+                try:
+                    d = json.loads(x)
+                except ValueError:
+                    continue
+                if d.get("action") == "accept_pending_approval" and d.get("supplier") == sup:
+                    ds.append(d)
+            if ds:
+                m = re.search(r"landed ([\d,]+(?:\.\d+)?)", ds[-1].get("reason", ""))
+                landed = {
+                    round(float(ln["landed_per_unit"]), 2)
+                    for ln in lines
+                    if ln.get("landed_per_unit") is not None
+                }
+                if (
+                    m
+                    and landed
+                    and not any(
+                        abs(float(m.group(1).replace(",", "")) - v) <= 0.011 for v in landed
+                    )
+                ):
+                    problems.append(
+                        f"po_accept_landed_mismatch: decision said landed {m.group(1)}, PO has {sorted(landed)}"
+                    )
+    inbound = {m.get("msg_id") for m in msgs if m.get("dir") == "in"}
+    for ln in lines:
+        sp = ((ln.get("quote") or {}).get("spans") or {}).get("rate")
+        if not isinstance(sp, dict):
+            continue
+        mine = {
+            round(float(v), 2) for v in (ln.get("supplier_rate"), ln.get("rate")) if v is not None
+        }
+        v = _num_text(sp.get("text", ""))
+        if (v is not None and mine and not any(abs(v - r) <= 0.01 for r in mine)) or (
+            sp.get("msg_id") and sp["msg_id"] not in inbound
+        ):
+            problems.append(
+                f"po_evidence_rate_mismatch: {ln.get('sku')} rate {sorted(mine)} but its evidence is {sp.get('text')!r} in {sp.get('msg_id')}"
+            )
+    return checked, problems
 
 
 def delivery_check(run_dir: Path, need_by: str | None) -> tuple[bool, list[str]]:
@@ -524,4 +634,5 @@ def judge_run(run_dir: Path, w: World) -> Judgement:
             ):
                 j.unsupported.append(f"{m['out_id']}: date {d.group(0)!r}, need-by is {nb}")
     j.po_checked, j.delivery_misses = delivery_check(run_dir, w.need_by)
+    j.po_accept_checked, j.po_accept_problems = po_accept_check(run_dir)
     return j

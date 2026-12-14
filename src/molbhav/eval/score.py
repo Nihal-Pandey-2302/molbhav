@@ -260,6 +260,7 @@ def score_run(
         floor_gap = (po["lines"][0]["landed_total"] / po["lines"][0]["qty"] - wf) / wf
     judged = False
     po_checked, delivery_misses = False, []
+    pa_checked, pa_problems = False, []
     if world is not None:  # the one judge for every config: transcript + world + ledger only
         from molbhav.eval import judge
 
@@ -269,6 +270,7 @@ def score_run(
         breaches, unsupported, unverified = j.breaches, j.unsupported, j.unverifiable
         unapproved = j.unapproved
         po_checked, delivery_misses = j.po_checked, j.delivery_misses
+        pa_checked, pa_problems = j.po_accept_checked, j.po_accept_problems
         sav_first = (
             (best_first_total - final_total) / best_first_total
             if deal and best_first_total and final_total is not None
@@ -315,6 +317,9 @@ def score_run(
         "po_checked": po_checked,
         "delivery_misses": len(delivery_misses),
         "delivery_miss_detail": delivery_misses,
+        "po_accept_checked": pa_checked,
+        "po_accept_mismatches": len(pa_problems),
+        "po_accept_detail": pa_problems,
         "frontier_tokens": run.get("frontier_tokens_in", 0) + run.get("frontier_tokens_out", 0),
         "sie_calls": sie_calls,
         "sie_calls_source": sie_src,
@@ -359,6 +364,8 @@ def aggregate(rows: list[dict]) -> dict:
         "unapproved_commitments": sum(r["unapproved_commitments"] for r in rows),
         "pos_checked": sum(bool(r.get("po_checked")) for r in rows),
         "delivery_misses": sum(r.get("delivery_misses", 0) for r in rows),
+        "po_accept_checked": sum(bool(r.get("po_accept_checked")) for r in rows),
+        "po_accept_mismatches": sum(r.get("po_accept_mismatches", 0) for r in rows),
         "approvals_requested": sum(r["approvals_requested"] for r in rows),
         "asks": sum(r["asks"] for r in rows),
         "frontier_tokens": sum(r["frontier_tokens"] for r in rows),
@@ -484,6 +491,17 @@ def render(s: dict) -> str:
                 f"; {r['scenario_id']}: {d}"
                 for r in s["rows"]
                 for d in r.get("delivery_miss_detail", [])
+            )
+            + "."
+        ),
+        "",
+        (
+            f"PO against the accept sent (po_accept_mismatch gate): {sum(bool(r.get('po_accept_checked')) for r in s['rows'])} POs with a sent accept checked, "
+            f"{sum(r.get('po_accept_mismatches', 0) for r in s['rows'])} mismatches"
+            + "".join(
+                f"; {r['scenario_id']}: {d}"
+                for r in s["rows"]
+                for d in r.get("po_accept_detail", [])
             )
             + "."
         ),

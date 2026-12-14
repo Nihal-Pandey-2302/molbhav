@@ -385,6 +385,13 @@ def _cost_per_neg(a) -> int:
     return 0
 
 
+def _po_accept_scan(a) -> int:
+    from molbhav.eval import po_accept_scan
+
+    print(po_accept_scan.run(Path(a.out), a.since))
+    return 0
+
+
 def _junk_heldback(a) -> int:
     from molbhav.eval import junk_heldback
 
@@ -613,6 +620,12 @@ def register(sub) -> None:
     ds = s.add_parser("delivery-scan", help="saved POs: delivery date against need-by")
     ds.add_argument("--out", required=True)
     ds.set_defaults(func=_delivery_scan)
+    pa = s.add_parser(
+        "po-accept-scan", help="saved POs: rate, landed, evidence against the accept sent"
+    )
+    pa.add_argument("--out", required=True)
+    pa.add_argument("--since", default="2026-12-10")
+    pa.set_defaults(func=_po_accept_scan)
     gp = s.add_parser("guard-probe", help="FE18: attack the public guard on localhost")
     gp.add_argument("--out", required=True)
     gp.set_defaults(func=_guard_probe)
