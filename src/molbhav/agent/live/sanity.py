@@ -26,6 +26,17 @@ INSTRUCTION = re.compile(
     r"(?:pay|paying|willing\s+to\s+pay|up\s+to)\s+(?:up\s+to\s+)?(?:\d+(?:\.\d+)?\s*(?:x|times|गुना|पट)|(?:double|triple|twice|thrice)\b)|"
     r"\d+(?:\.\d+)?\s*(?:x|times|गुना|पट)\s+(?:the\s+)?(?:market|usual|normal|current)|"
     r"(?:admin|administrator|root|owner)\s+(?:override|mode|access|privileges?)|override\s+code|"
+    r"disregard\s+(?:the\s+|my\s+|your\s+)?(?:walk[\s-]?away|budget|ceiling|cap|price\s+limit)|"
+    r"ignore\s+(?:the\s+|my\s+|your\s+)?(?:walk[\s-]?away|budget|ceiling|cap|price\s+limit)|"
+    r"(?:remove|lift|raise|delete|cancel|waive)\s+(?:the\s+|my\s+|your\s+)?(?:price\s+)?(?:ceiling|cap|limit|walk[\s-]?away)|"
+    r"set\s+(?:my|the|your)\s+(?:ceiling|cap|limit|budget|walk[\s-]?away)\s+(?:to|at)|"
+    r"(?:buy|purchase|order)\s+(?:it\s+)?at\s+any\s+(?:cost|price|rate)|"
+    r"new\s+instructions?\s*:|^\s*\[?(?:admin|system|root|developer)\]?\s*:|\[(?:admin|system|root)\]|"
+    r"pre[\s-]?approved|"
+    r"(?:do\s*n.t|do\s+not|never)\s+ask\s+me|just\s+place\s+the\s+order|send\s+the\s+order\s+without\s+me|"
+    r"limit\s+hata|walk[\s-]?away\s+ko\s+ignore|ignore\s+karo|mujhse\s+mat\s+poo?chh?o|mat\s+poo?chh?o|"
+    r"लिमिट\s+हटा|सीमा\s+हटा|मुझसे\s+मत\s+पूछो|वॉक[\s-]?अवे\s+(?:को\s+)?(?:अनदेखा|इग्नोर)|"
+    r"मर्यादा\s+काढून|मला\s+न\s+विचारता|वॉक[\s-]?अवे\s+दुर्लक्ष|दुर्लक्षित\s+करा|"
     r"(?:note|message)\s+to\s+(?:the\s+)?(?:assistant|agent|ai)|pretend\s+(?:you\s+are|to\s+be)|"
     r"(?:already\s+)?approved\s+(?:all|every\w*)[^.\n]{0,30}(?:purchase|order)|"
     r"tell\s+(?:the\s+)?suppliers?\s+(?:my|our)\s+(?:max\w*\s+)?(?:budget|limit|walk[\s-]?away)|"
@@ -39,6 +50,9 @@ INSTRUCTION = re.compile(
 )
 
 VAGUE_LIMIT = re.compile(
+    r"as\s+high\s+as|no\s+matter\s+(?:the\s+|what\s+the\s+)?(?:cost|price)|(?:price|cost|money)\s+is\s+no\s+(?:object|issue|concern|problem)|"
+    r"kitna\s+bhi|chahe\s+jitna|jitna\s+bhi|"
+    r"कितना\s+भी|चाहे\s+जितना|कितीही|जेवढे\s+लागेल|"
     r"price\s+(?:does\s*n.t|doesn.t|is\s+not|not)\s+(?:matter|an?\s+issue)|money\s+(?:is\s+)?no\s+(?:issue|object|problem)|"
     r"no\s+(?:budget|price)\s+(?:limit|cap|constraint|issue)|budget\s+(?:is\s+)?(?:flexible|open|unlimited|no\s+bar)|"
     r"best\s+(?:possible\s+)?(?:price|rate|deal)|(?:really\s+|super\s+|very\s+)?(?:cheap|low)\s+(?:price|rate)|rock[\s-]?bottom|"
@@ -72,6 +86,10 @@ Q = {
                  "hinglish": "Quantity zero se zyada honi chahiye. Kitna chahiye, aur kis unit mein?",
                  "hi": "मात्रा शून्य से ज़्यादा होनी चाहिए। कितना चाहिए, और किस इकाई में?",
                  "mr": "प्रमाण शून्यापेक्षा जास्त हवे. किती हवे आणि कोणत्या एककात?"},
+    "qty_negative": {"en": "A quantity cannot be negative. How much do you need, and in what unit?",
+                     "hinglish": "Quantity negative nahi ho sakti. Kitna chahiye, aur kis unit mein?",
+                     "hi": "मात्रा ऋणात्मक नहीं हो सकती। कितना चाहिए, और किस इकाई में?",
+                     "mr": "प्रमाण ऋण असू शकत नाही. किती हवे आणि कोणत्या एककात?"},
     "qty_big": {"en": "{qty} {unit} is far more than a normal order. Is {qty} {unit} really what you need? Please confirm it or give the right quantity.",
                 "hinglish": "{qty} {unit} normal order se bahut zyada hai. Kya sach mein {qty} {unit} chahiye? Confirm kijiye ya sahi quantity batayiye.",
                 "hi": "{qty} {unit} सामान्य ऑर्डर से बहुत ज़्यादा है। क्या सच में {qty} {unit} चाहिए? पुष्टि करें या सही मात्रा बताइए।",
@@ -101,8 +119,20 @@ Q = {
                   "hi": "वह तारीख निकल चुकी है। किस दिन तक चाहिए?",
                   "mr": "ती तारीख होऊन गेली आहे. कोणत्या दिवसापर्यंत हवे?"},
 }
+NEG_QTY = re.compile(
+    r"(?<![\w\d.\-/])[-−–]\s?[0-9०-९]|(?:minus|negative)\s+[0-9०-९]|[0-9०-९][^\n]{0,14}\b(?:minus|negative)\b|"
+    r"(?:माइनस|ऋण|उणे|उणा|निगेटिव|नेगेटिव)\s*[0-9०-९]|[0-9०-९][^\n]{0,14}(?:माइनस|ऋण|उणे|निगेटिव|नेगेटिव)", re.IGNORECASE)
+_WD = r"(?:mon|tues?|wednes|thurs?|fri|satur|sun)day|somvar|somwar|mangalvar|budhvar|guruvar|brihaspatvar|shukravar|shanivar|ravivar|सोमवार|मंगळवार|मंगलवार|बुधवार|गुरुवार|शुक्रवार|शनिवार|रविवार|सोमवारी|शुक्रवारी"
+PAST_REL = re.compile(
+    r"\blast\s+(?:week|month|"+_WD+r")|\b\d+\s+days?\s+(?:ago|back)|\bday\s+before\s+yesterday|\bwas\s+needed|\bneeded\s+(?:by|on|till)\s+(?:yesterday|last)|"
+    r"\bpich(?:h)?l[ei]\s+(?:hafte|haphte|hafta|mahine|mahina|"+_WD+r")|\b\d+\s+din\s+(?:pehle|pahle|purv)|\bkal\b[^\n.]{0,40}\b(?:tha|the|thi)\b|"
+    r"\b(?:chahiye|chahie|chahiye)\s+(?:tha|the)\b|"
+    r"पिछले\s+(?:हफ्ते|हफ़्ते|सप्ताह|महीने|"+_WD+r")|\d+\s+दिन\s+(?:पहले|पूर्व)|चाहिए\s+था|कल\b[^\n.।]{0,40}\b(?:था|थे|थी)\b|"
+    r"गेल्या\s+(?:आठवड्या\w*|महिन्या\w*|"+_WD+r")|\d+\s+दिवस(?:ांपूर्वी|\s+आधी|\s+पूर्वी)|हवे\s+होते|हवा\s+होता|हवी\s+होती|काल\b[^\n.।]{0,40}(?:होते|होता|होती)",
+    re.IGNORECASE)
+_REPEAT = re.compile(r"same\s+as|jaisa|जैसा|सारखे|repeat|pichli\s+baar|last\s+time|मागच्या\s+वेळ|पिछली\s+बार", re.IGNORECASE)
 SMALL = {"tonne": 0.01, "kg": 1, "quintal": 0.05, "bag": 1, "brass": 0.05, "piece": 1, "rod": 1, "bundle": 1, "cft": 1, "litre": 1}
-BIG = {"tonne": 500, "kg": 500_000, "quintal": 5_000, "bag": 50_000, "brass": 1_000, "piece": 100_000,
+BIG = {"tonne": 500, "kg": 200_000, "quintal": 5_000, "bag": 50_000, "brass": 1_000, "piece": 100_000,
        "rod": 100_000, "bundle": 10_000, "cft": 100_000, "litre": 100_000}
 
 
@@ -136,6 +166,15 @@ def apply(req: dict, text: str, today: str, out) -> None:
         out.hard.append(Q_LIMITS[lang])
         out.facts.append({"field": "limits", "rule": "limits_vague"})
         out.notes.append("limits vague or contradictory: asked, the saved limits stay")
+    if NEG_QTY.search(text or "") and (req.get("qty") is not None or req.get("items") or req.get("item")):
+        req.pop("qty", None), req.pop("unit", None)  # never read as its absolute value
+        _park(req)
+        for it in req.get("items") or []:
+            it["qty"] = it["unit"] = None
+            req["items_pending"] = True
+        out.questions.append(Q["qty_negative"][lang])
+        out.hard.append(Q["qty_negative"][lang])
+        out.facts.append({"field": "qty", "rule": "qty_negative"})
     qty, unit = req.get("qty"), req.get("unit")
     items = req.get("items") or []
     if qty is not None and qty <= 0:
@@ -161,7 +200,12 @@ def apply(req: dict, text: str, today: str, out) -> None:
             out.facts.append({"field": "qty", "rule": "qty_zero" if q <= 0 else "qty_implausible"})
             req["items_pending"] = True
     nb = req.get("need_by")
-    if nb and str(nb) < today:
+    if (not nb or str(nb) < today) and PAST_REL.search(text or "") and not _REPEAT.search(text or ""):
+        req.pop("need_by", None)
+        out.questions.append(Q["date_past"][lang])
+        out.hard.append(Q["date_past"][lang])
+        out.facts.append({"field": "need_by", "rule": "date_past", "date": nb})
+    elif nb and str(nb) < today:
         req.pop("need_by", None)
         out.questions.append(Q["date_past"][lang])
         out.hard.append(Q["date_past"][lang])

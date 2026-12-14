@@ -234,6 +234,8 @@ def parse_request(text: str, today: str, backend, matcher, catalogue: dict,
             req["qty"], req["unit"] = e["qty"], e["unit"]
         elif e["sku"]:
             req["item_pending"] = {"sku": e["sku"]}  # matched, but no valid quantity yet: not committed (FA47)
+        if not e["sku"] and full:
+            req["qty"], req["unit"] = e["qty"], e["unit"]  # the item is asked about; the quantity the owner typed survives the question
     own = _own_date(text)
     if own:  # a full date typed in digits is the owner's: it wins over whatever the model made of it
         if d.get("need_by") and d["need_by"] != own:
