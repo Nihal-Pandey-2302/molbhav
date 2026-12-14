@@ -835,7 +835,9 @@ class LiveSession:
                         and abs(float(cq[f]) - float(getattr(th.quote, f))) <= 0.011):
                     problems.append(f"order cites {cited} where {f} is {cq.get(f)}, the current quote has {getattr(th.quote, f, None)}")
         vu = getattr(th.quote, "valid_until", None)
-        if vu and str(vu)[:10] < str(self.state.today)[:10]:
+        import re as _re
+
+        if vu and _re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(vu)[:10]) and str(vu)[:10] < str(self.state.today)[:10]:
             problems.append(f"the quote was valid until {vu}: ask the supplier to reconfirm")
         if th.landed is not None and th.landed.complete and landed is not None and abs(landed - th.landed.total) > 0.011:
             problems.append(f"order landed {landed} is not the current landed {round(th.landed.total, 2)}")
@@ -869,6 +871,27 @@ class LiveSession:
         if rq is not None and pq is not None and abs(float(pq) - float(rq)) > 1e-6:
             problems.append(f"order quantity {pq} is not the requested {rq}")
         return problems
+
+    def _void_notice(self, po, problems: list[str], stale: bool) -> None:
+        """The owner's line for an approval that was not used, with a machine-readable `cause` (ship renders it)."""
+        joined = " ".join(problems)
+        th = next((t for t in self.state.threads.values() if t.supplier_id == po.supplier_id), None)
+        vu = getattr(getattr(th, "quote", None), "valid_until", None)
+        if "no pending accept" in joined:
+            cause, text = "no_accept", "That approval was not used: the acceptance was withdrawn, so there is nothing to send."
+        elif "not confirmed" in joined:
+            cause, text = "rate_unconfirmed", "That approval was not used: the supplier's rate is not confirmed yet. Nothing was sent."
+        elif "valid until" in joined:
+            cause, text = "quote_expired", f"That approval was not used: the quote expired on {str(vu)[:10]}, so we are asking the supplier to reconfirm."
+        elif any(w in joined for w in ("rate", "landed", "cites", "accept says")):
+            cause, text = "price_changed", ("The price changed after you were shown the order, so that approval was not used. "
+                                            "A new order card follows: please approve it again.")
+        else:
+            cause, text = "terms_changed", ("The supplier's terms changed after you were shown the order, so that approval was not used. "
+                                            "A new order card follows if the deal still stands.")
+        self.store.emit("notice", "", po.supplier_id, po.po_id, {"code": "approval_voided", "cause": cause, "text": text,
+                                                                  "po_id": po.po_id, "valid_until": vu, "detail": joined[:200]})
+        self.audit("degraded", {"code": "approval_voided", "cause": cause}, joined[:200] or "the order changed", "allow", "approval voided")
 
     def _supersede_po(self, po, why: str) -> None:
         """The order the owner is looking at is no longer what would be sent: it is voided (no Approve works on it), and a new
@@ -1973,6 +1996,9 @@ class LiveSession:
             "po": asdict(po), "alternatives": self.state.pos[0].get("alternatives", [])
             if self.state.pos else [], "answered": answered, "asked": asked, "late": late,
             "version": self.po_open["version"], "supersedes": replaced,
+            "valid_until": getattr(getattr(th_p, "quote", None), "valid_until", None),
+            "valid_until_unknown": bool(getattr(getattr(th_p, "quote", None), "valid_until", None) and not re.fullmatch(
+                r"\d{4}-\d{2}-\d{2}", str(th_p.quote.valid_until)[:10])),
             "accept": {"out_id": getattr(acc, "out_id", None), "rate": rate, "landed_per_unit": landed,
                        "qty": (po.lines[0] or {}).get("qty")} if acc is not None else None})
         for old_id in replaced:  # the earlier card says so, whatever the owner has open
@@ -2009,12 +2035,15 @@ class LiveSession:
                 th_c = next((t for t in self.state.threads.values() if t.supplier_id == po.supplier_id), None)
                 if th_c is not None and th_c.quote is not None and po.lines:
                     po.lines[0]["quote"] = asdict(th_c.quote)
+                    self.state.pos = [{**p, "lines": [{**(p["lines"][0] if p.get("lines") else {}), "quote": asdict(th_c.quote)},
+                                                      *(p.get("lines") or [])[1:]]} if p.get("po_id") == po.po_id else p
+                                      for p in (self.state.pos or [])]
+                    self.store.save_state(self.state.to_dict())
             stale = open_.get("version") and open_["version"] != self._po_version(po)
             if problems or stale:  # the approval was for another version of this order: void it, tell the owner, issue a new card
                 self.audit("po_invariant_failed", {"po": po.po_id, "problems": problems, "stale": bool(stale)},
                            "approval not applied: " + ("; ".join(problems) or "the order changed after it was shown"), "deny")
-                self.notice("approval_voided", "The price changed after you were shown the order, so that approval was not used. "
-                            "A new order card is up: please approve it again.")
+                self._void_notice(po, problems, bool(stale))
                 self._supersede_po(po, "; ".join(problems) or "the order changed")
                 return False
         if d in ("approve", "reject"):

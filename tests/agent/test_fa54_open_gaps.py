@@ -363,3 +363,59 @@ def test_a_cited_line_with_another_unit_or_freight_is_a_problem_even_at_the_same
     th.quote.quote_line_id = "other-q"
     th.quote.freight = "extra_fixed"
     assert any("freight" in p for p in s._po_problems(po))
+
+
+def test_the_voided_notice_names_the_real_cause(tmp_path):
+    s = _session(tmp_path)
+    po = _order(s)
+    s._drop_pending(next(iter(s.state.threads)))
+    s.store.db.execute("insert into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)", (s.run_id, po.po_id, "po", "approve", "t"))
+    s._poll_approval()
+    ns = [e["body"] for e in s.store.events_since(0) if e["kind"] == "notice" and e["body"].get("code") == "approval_voided"]
+    assert ns and ns[-1]["cause"] == "no_accept" and "withdrawn" in ns[-1]["text"] and "price changed" not in ns[-1]["text"]
+
+
+def _void_cause(tmp_path, mutate):
+    s = _session(tmp_path)
+    po = _order(s)
+    mutate(s, next(iter(s.state.threads.values())))
+    s.store.db.execute("insert into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)", (s.run_id, po.po_id, "po", "approve", "t"))
+    s._poll_approval()
+    return [e["body"] for e in s.store.events_since(0) if e["kind"] == "notice" and e["body"].get("code") == "approval_voided"][-1]
+
+
+def test_the_voided_notice_carries_a_cause_for_each_reason(tmp_path):
+    def rate(s, th):
+        th.quote.rate = 48000.0
+
+    def terms(s, th):
+        th.quote.credit_days = 60
+
+    def unconfirmed(s, th):
+        th.rate_unconfirmed = True
+
+    def expired(s, th):
+        th.quote.valid_until = "2020-01-01"
+
+    assert _void_cause(tmp_path / "a", rate)["cause"] == "price_changed"
+    assert _void_cause(tmp_path / "b", terms)["cause"] == "terms_changed"
+    assert _void_cause(tmp_path / "c", unconfirmed)["cause"] == "rate_unconfirmed"
+    n = _void_cause(tmp_path / "d", expired)
+    assert n["cause"] == "quote_expired" and "2020-01-01" in n["text"]
+
+
+def test_a_non_iso_valid_until_is_marked_unknown_on_the_card_and_does_not_block(tmp_path):
+    s = _session(tmp_path)
+    po = _order(s)
+    next(iter(s.state.threads.values())).quote.valid_until = "15 Dec"
+    s._supersede_po(po, "test")  # a fresh card from the same records
+    s._maybe_raise(force=True)
+    card = _events(s, "approval_needed")[-1]
+    assert card["valid_until"] == "15 Dec" and card["valid_until_unknown"] is True
+
+
+def test_a_valid_until_that_is_not_iso_never_counts_as_expired(tmp_path):
+    s = _session(tmp_path)
+    po = _order(s)
+    next(iter(s.state.threads.values())).quote.valid_until = "15 Dec"
+    assert not any("valid until" in p for p in s._po_problems(po))
