@@ -4,9 +4,61 @@ sheet cannot drift from what the tools do."""
 
 from __future__ import annotations
 
+import json
 import sys
 from datetime import date
 from pathlib import Path
+
+RES = Path("bench/results")
+
+
+def _load(rel: str) -> dict | None:
+    try:
+        return json.loads((RES / rel).read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def _extra() -> str:
+    """Sections 5-8: figures come from the result files the scripts wrote (rule 2); a missing file says so instead of a number."""
+    from molbhav.intake.read import read_version
+
+    vn = (_load("voice-numbers-2026-12-14/results.json") or {}).get("classes", {})
+    vn = f"{vn.get('whisper', '?')} of {sum(vn.values()) or '?'}"
+    fs36, fs43, fs44 = _load("fs36-2026-12-14/results.json"), _load("fs43-2026-12-14/results.json"), _load("fs44-measure-2026-12-14/results.json")
+    out = ["", "## 5. Cost per session and the five-judge projection (FS36)", ""]
+    if fs36:
+        t = fs36["total"]
+        per = t["credits_per_session"]
+        out += [f"Measured on {t['sessions']} simulated sessions on the final routes: {t['credits']:,.0f} credits = ${t['usd']:.4f}, **{per:,.0f} credits (${per * 1e-5:.4f}) per session**"
+                " (`bench/results/fs36-2026-12-14/results.json`; the frontier's Anthropic spend is separate). Five judges:", "",
+                "| sessions per judge | sessions | credits | USD |", "|---|---|---|---|"]
+        out += [f"| {k} | {5 * k} | {per * 5 * k:,.0f} | ${per * 5 * k * 1e-5:.2f} |" for k in (2, 4, 8)]
+        out += ["", "Voice and PDF uploads cost the most per call (per-call credits in `bench/results/fs36-2026-12-14/results.json`), so a day of mostly uploads costs more than this mix."]
+    else:
+        out.append("(bench/results/fs36-2026-12-14/results.json is missing: rerun `uv run python -m molbhav.sie.final_routes`)")
+    out += ["", "## 6. Latency notes (FS43, FS44)", ""]
+    if fs43:
+        out.append(f"- FS43 (`bench/results/fs43-2026-12-14/`): the gliner2 and docling tails are queueing under concurrency (3+ same-model calls in flight), not cold start;"
+                   f" a warm-up or a hedge would not help. The docling tail is the background evidence prefetch, not a turn's path.")
+    if fs44:
+        pr, rd = fs44.get("prefetch_serverless") or {}, fs44.get("pdf_read_serverless") or {}
+        out.append(f"- FS44 (the evidence prefetch is one in flight machine-wide and waits while a read runs), measured on the FH48 drill (`bench/results/fs44-measure-2026-12-14/results.json`):"
+                   f" PDF reads p50 {rd.get('p50')} s (max {rd.get('max')} s, the first cold read), prefetch p50 {pr.get('p50')} s / max {pr.get('max')} s,"
+                   f" {fs44.get('prefetch_overlapping_a_read')} of {fs44.get('prefetch_calls')} prefetches overlapped a read, {sum((fs44.get('log_hits') or {}).values())} lines with 429/503/scale-out in the drill log.")
+    out += ["- The one local call a judge can feel in live mode is `gliclass-multilang-ultra` (about 7 s per call in the FS36 table; the warm command loads it).",
+            "- Serverless scale-out under a real five-judge burst has not been shown; the drills ran up to five simulated sessions at once.", "",
+            "## 7. Whisper limits (voice notes)", "",
+            f"- Voice quality is Whisper's: on the dev voice inputs, {vn} wrong numbers were mishearings (`bench/results/voice-numbers-2026-12-14/`); intake's number-word parser had no errors there.",
+            "- A language hint does not fix them (no fix in the 11 inputs tried before the study was stopped, `bench/results/whisper-hints-2026-12-14/partial.log`) and SIE's Whisper has no vocabulary prompt (it accepts only `language`, `temperature`, `timestamp_granularities`).",
+            "- The safeguard is the agent's read-back of the number to the supplier, not a better transcript. Whisper is also the slowest Serverless call (latencies in the FS36 table).", "",
+            "## 8. Reader freeze: checks at h2 and freeze 2", "",
+            f"- `uv run python -c \"from molbhav.intake.read import read_version as r; print(r())\"` must print `{read_version()}` (derived from the reader's source, models and route maps).",
+            "- `git status --short src/molbhav/intake/read.py src/molbhav/sie/serverless.py` is empty, and `git log --oneline -1 -- src/molbhav/intake/read.py` is `293b87d`.",
+            "- The h2 fill runs with `fill_cache --mode live` on the fresh roots; `cache_audit.read_version_status(<h2 roots>)` must say OK (NO-GO at h2 if any read is missing).",
+            "- Not covered by the version hash: `voice_prep.py`, `route()` and `SIE_SERVERLESS_SUBSTITUTES`, `lang.detect`; see `bench/results/reader-freeze-check-2026-12-14.md`.",
+            "- `route()` keeps `ocr` on in live mode whatever `SIE_SERVERLESS_SUBSTITUTES` says (only `-ocr` turns it off), so the env line above cannot put photo reads on the refused local OCR (`tests/sie/test_day_sheet_env.py`)."]
+    return "\n".join(out) + "\n"
 
 
 def build() -> str:
@@ -67,7 +119,7 @@ SIE_STOP_USD={sl.stop_usd():g}                         # Serverless spend stop i
 | intent and guard | Gemma; if unavailable, GLiClass locally and the rule checks (language, claims) still run: an unclear message is held, not sent |
 | Purchases Ask | facts come from code; if Gemma is unavailable the answer is a code-written template with the same numbers |
 | money | never a model: plain Python in every case |
-"""
+""" + _extra()
 
 
 def main(argv: list[str]) -> int:

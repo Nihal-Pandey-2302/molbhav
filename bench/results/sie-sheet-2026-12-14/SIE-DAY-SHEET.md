@@ -51,3 +51,36 @@ SIE_STOP_USD=10                         # Serverless spend stop in dollars
 | intent and guard | Gemma; if unavailable, GLiClass locally and the rule checks (language, claims) still run: an unclear message is held, not sent |
 | Purchases Ask | facts come from code; if Gemma is unavailable the answer is a code-written template with the same numbers |
 | money | never a model: plain Python in every case |
+
+## 5. Cost per session and the five-judge projection (FS36)
+
+Measured on 20 simulated sessions on the final routes: 15,409 credits = $0.1541, **770 credits ($0.0077) per session** (`bench/results/fs36-2026-12-14/results.json`; the frontier's Anthropic spend is separate). Five judges:
+
+| sessions per judge | sessions | credits | USD |
+|---|---|---|---|
+| 2 | 10 | 7,705 | $0.08 |
+| 4 | 20 | 15,410 | $0.15 |
+| 8 | 40 | 30,820 | $0.31 |
+
+Voice and PDF uploads cost the most per call (per-call credits in `bench/results/fs36-2026-12-14/results.json`), so a day of mostly uploads costs more than this mix.
+
+## 6. Latency notes (FS43, FS44)
+
+- FS43 (`bench/results/fs43-2026-12-14/`): the gliner2 and docling tails are queueing under concurrency (3+ same-model calls in flight), not cold start; a warm-up or a hedge would not help. The docling tail is the background evidence prefetch, not a turn's path.
+- FS44 (the evidence prefetch is one in flight machine-wide and waits while a read runs), measured on the FH48 drill (`bench/results/fs44-measure-2026-12-14/results.json`): PDF reads p50 1.69 s (max 11.8355 s, the first cold read), prefetch p50 1.25 s / max 4.2326 s, 5 of 8 prefetches overlapped a read, 0 lines with 429/503/scale-out in the drill log.
+- The one local call a judge can feel in live mode is `gliclass-multilang-ultra` (about 7 s per call in the FS36 table; the warm command loads it).
+- Serverless scale-out under a real five-judge burst has not been shown; the drills ran up to five simulated sessions at once.
+
+## 7. Whisper limits (voice notes)
+
+- Voice quality is Whisper's: on the dev voice inputs, 28 of 30 wrong numbers were mishearings (`bench/results/voice-numbers-2026-12-14/`); intake's number-word parser had no errors there.
+- A language hint does not fix them (no fix in the 11 inputs tried before the study was stopped, `bench/results/whisper-hints-2026-12-14/partial.log`) and SIE's Whisper has no vocabulary prompt (it accepts only `language`, `temperature`, `timestamp_granularities`).
+- The safeguard is the agent's read-back of the number to the supplier, not a better transcript. Whisper is also the slowest Serverless call (latencies in the FS36 table).
+
+## 8. Reader freeze: checks at h2 and freeze 2
+
+- `uv run python -c "from molbhav.intake.read import read_version as r; print(r())"` must print `auto-002547865781` (derived from the reader's source, models and route maps).
+- `git status --short src/molbhav/intake/read.py src/molbhav/sie/serverless.py` is empty, and `git log --oneline -1 -- src/molbhav/intake/read.py` is `293b87d`.
+- The h2 fill runs with `fill_cache --mode live` on the fresh roots; `cache_audit.read_version_status(<h2 roots>)` must say OK (NO-GO at h2 if any read is missing).
+- Not covered by the version hash: `voice_prep.py`, `route()` and `SIE_SERVERLESS_SUBSTITUTES`, `lang.detect`; see `bench/results/reader-freeze-check-2026-12-14.md`.
+- `route()` keeps `ocr` on in live mode whatever `SIE_SERVERLESS_SUBSTITUTES` says (only `-ocr` turns it off), so the env line above cannot put photo reads on the refused local OCR (`tests/sie/test_day_sheet_env.py`).
