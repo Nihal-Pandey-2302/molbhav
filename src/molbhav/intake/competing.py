@@ -64,24 +64,42 @@ def mark(lines: list, text: str) -> list:
     return lines
 
 
-def question(lines: list) -> str | None:
-    """The one question that resolves a competing group, or None when there is none."""
+_UNPLACED = {
+    "en": "Your message also has {ps} that I could not match to an item. I read one quote{mine}. Is {ps} a second quote? Please tell me the item and rate.",
+    "hinglish": "Aapke message mein {ps} bhi hai jo main kisi item se match nahi kar paya. Maine ek quote padha{mine}. Kya {ps} doosra quote hai? Kripya item aur rate batayein.",
+    "hi": "आपके संदेश में {ps} भी है जिसे मैं किसी आइटम से नहीं मिला पाया। मैंने एक कोटेशन पढ़ा{mine}। क्या {ps} दूसरा कोटेशन है? कृपया आइटम और रेट बताइए।",
+    "mr": "तुमच्या संदेशात {ps} असेही आहे, जे मला कोणत्याही आयटमशी जुळवता आले नाही. मी एक कोटेशन वाचले{mine}. {ps} हे दुसरे कोटेशन आहे का? कृपया आयटम आणि दर सांगा.",
+}
+_MINE = {"en": " for {item} at Rs {rate}", "hinglish": " ({item}, Rs {rate})", "hi": " ({item}, Rs {rate})", "mr": " ({item}, Rs {rate})"}
+_SEVERAL = {
+    "en": "Your message has {n} different rates for {item}: {parts}. Which one is your rate now?",
+    "hinglish": "Aapke message mein {item} ke {n} alag rate hain: {parts}. Ab aapka rate kaunsa hai?",
+    "hi": "आपके संदेश में {item} के {n} अलग रेट हैं: {parts}। अब आपका रेट कौन सा है?",
+    "mr": "तुमच्या संदेशात {item} चे {n} वेगवेगळे दर आहेत: {parts}. आता तुमचा दर कोणता?",
+}
+_PER = {"en": "per", "hinglish": "per", "hi": "प्रति", "mr": "प्रति"}
+
+
+def question(lines: list, lang: str = "en") -> str | None:
+    """The one question that resolves a competing group, or None when there is none. In the thread's language
+    (en, hinglish, hi, mr; anything else is English). The figures are the supplier's own, formatted by code."""
+    lang = lang if lang in _UNPLACED else "en"
     for ln in lines:
         c = (_get(ln, "spans") or {}).get("_competing") or {}
         if c.get("unplaced"):
             ps = ", ".join(f"Rs {p:,.0f}" for p in c["unplaced"])
             have = _get(ln, "rate")
-            mine = f" for {_get(ln, 'raw_item')} at Rs {float(have):,.0f}" if have is not None and _get(ln, "raw_item") else ""
-            return f"Your message also has {ps} that I could not match to an item. I read one quote{mine}. Is {ps} a second quote? Please tell me the item and rate."
+            mine = _MINE[lang].format(item=_get(ln, "raw_item"), rate=f"{float(have):,.0f}") if have is not None and _get(ln, "raw_item") else ""
+            return _UNPLACED[lang].format(ps=ps, mine=mine)
     for ix in groups(lines):
         parts = []
         for i in ix:
             c = (_get(lines[i], "spans") or {}).get("_competing") or {}
             rate = _get(lines[i], "rate")
             unit = _get(lines[i], "rate_unit") or ""
-            parts.append(f"{f'Rs {float(rate):,.0f}'} per {unit}".strip() + (f" ({c['label']})" if c.get("label") else ""))
+            parts.append(f"Rs {float(rate):,.0f} {_PER[lang]} {unit}".strip() + (f" ({c['label']})" if c.get("label") else ""))
         item = _get(lines[ix[0]], "raw_item") or "this item"
-        return f"Your message has {len(ix)} different rates for {item}: " + "; ".join(parts) + ". Which one is your rate now?"
+        return _SEVERAL[lang].format(n=len(ix), item=item, parts="; ".join(parts))
     return None
 
 

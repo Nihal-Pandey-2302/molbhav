@@ -138,3 +138,14 @@ def test_a_declined_figure_is_not_the_suppliers_rate():
     assert [q.rate for q in qs] == [59350.0]
     only = extract_quotes(_msg("TMT bar 12 mm Fe500D 52,600 per tonne mein margin nahi bachta"), _cat())
     assert [q.rate for q in only] == [52600.0]  # nothing else to choose: the old behaviour
+
+
+def test_question_in_thread_language():
+    from molbhav.intake import competing
+
+    ln = {"spans": {"_competing": {"unplaced": [59350.0]}}, "rate": 58000.0, "raw_item": "12 mm TMT"}
+    en = competing.question([ln])
+    assert en.startswith("Your message also has Rs 59,350")
+    assert "Rs 59,350" in competing.question([ln], "hinglish") and "Aapke" in competing.question([ln], "hinglish")
+    assert "आपके" in competing.question([ln], "hi") and "तुमच्या" in competing.question([ln], "mr")
+    assert competing.question([ln], "xx") == en
