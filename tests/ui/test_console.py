@@ -1623,3 +1623,23 @@ def test_finals_engine_ask_declines_and_cascade_label(monkeypatch, tmp_path):
     vals, src = deck_draft.numbers()
     assert vals.get("ask_acc") and vals.get("ask_declined") and "ask-last-2026-12-14" in src["ask_declined"]
     assert "ask_declined" in deck_finals.SLOTS and "before d374001" in deck_finals.SLOTS["cascade_acc"][1]
+
+
+def test_fa59_after_accept_on_the_thread_and_already_accepted_voids(tmp_path):
+    """agent FA59: a new price after our acceptance went out is an info line on that supplier's thread (nothing raised
+    or sent); an old card approved after the accept went out is voided with cause already_accepted and asks nothing."""
+    from molbhav.ui import data
+
+    db = tmp_path / "f.db"
+    run = fixture.build(db)
+    c = data.connect(db)
+    _events(c)
+    c.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t','notice','','S02','after_accept',?)",
+              (json.dumps({"code": "after_accept", "text": "Their new price came after our acceptance; nothing was changed."}),))
+    c.commit()
+    n = next(x for x in data.view(c, run, fixture.BUYER, fixture.CATALOGUE, tmp_path)["notices"] if x["code"] == "after_accept")
+    assert n["supplier_id"] == "S02" and n["text"]
+    page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    assert "THREAD_N=new Set(['after_accept'])" in page and "!THREAD_N.has(n.code)" in page
+    assert "n.code==='after_accept'&&n.supplier_id===th.supplier_id" in page
+    assert "!(n.code==='approval_voided'&&n.cause==='already_accepted')" in page and "already_accepted:'" in page
