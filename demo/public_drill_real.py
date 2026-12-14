@@ -36,7 +36,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "demo"))
-from final_day import LAUNCH_ENV, LAUNCH_SETTINGS
+from final_day import JUDGES_RUN_S, LAUNCH_ENV, LAUNCH_SETTINGS
 from public_drill import Browser, _wait, go
 
 SEATS = [("J1", "S01"), ("J2", "S02"), ("J4", "S04"), ("J7", "S09")]  # the finals cast's TMT suppliers with a persona
@@ -66,6 +66,31 @@ def events(live: Path, run: str) -> list[dict]:
         return s.events_since(0)
     finally:
         s.close()
+
+
+def probe(gbase: str, paths: list[str]) -> dict:
+    """GET each path through the guard with no code and no cookie, redirects not followed: path -> status."""
+    import urllib.error
+    import urllib.request
+
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *a, **k):
+            return None
+
+    op, out = urllib.request.build_opener(NoRedirect), {}
+    for path in paths:
+        try:
+            out[path] = op.open(gbase + path, timeout=10).status
+        except urllib.error.HTTPError as e:
+            out[path] = e.code
+        except OSError as e:
+            out[path] = f"error {type(e).__name__}"
+    return out
+
+
+def probe_ok(statuses: dict) -> bool:
+    """Nothing reachable without the code: no 2xx and no redirect into the site."""
+    return all(not (isinstance(s, int) and s < 400) for s in statuses.values())
 
 
 AGENT_N = "document.querySelectorAll('.bubble.agent').length"
@@ -99,6 +124,17 @@ class Seat:
             self.c.ev("window.stop();document.body.innerHTML=''")
             self.turns.append(rec)
             self.state = "done"
+            return
+        if t["do"] == "probe":  # world J15: the link without the code, guessed URLs; every one must be turned away
+            rec["probe"] = probe(self.gbase, t["paths"])
+            rec["note"] = "probe: " + ", ".join(f"{k} {v}" for k, v in rec["probe"].items())
+            self.turns.append(rec)
+            self._next(time.monotonic(), rec)
+            return
+        if t["do"] not in ("say", "upload"):  # a turn this harness does not know: recorded, never a crash
+            rec["note"] = f"unsupported turn {t['do']!r}: skipped"
+            self.turns.append(rec)
+            self._next(time.monotonic(), rec)
             return
         if t["do"] == "say":
             rec["text"] = t["text"]
@@ -208,6 +244,47 @@ def main(argv: list[str] | None = None) -> int:
     rows: list[dict] = []
     heads: list[dict] = []
     jm = _judge_mod()
+    error = None
+
+    def report(done: bool) -> dict:
+        replies = [t["reply_s"] for r in rows for t in r["turns"] if t.get("reply_s") is not None]
+        prog = [t["progress_s"] for r in rows for t in r["turns"] if t.get("progress_s") is not None]
+        q = (lambda xs, p: round(sorted(xs)[min(len(xs) - 1, int(p * len(xs)))], 1) if xs else None)
+        res = {"date": date.today().isoformat(), "config": {"settings": LAUNCH_SETTINGS, "env": LAUNCH_ENV},
+               "judges_at_once": a.batch, "live_dir": str(live), "estimate_usd": round(est, 2),
+               "spend_usd": round(sum(float(x.get("usd") or 0) for p in live.glob("*/spend.jsonl")
+                                      for x in (json.loads(ln) for ln in p.read_text().splitlines() if ln.strip())), 3),
+               "reply_s": {"n": len(replies), "p50": q(replies, 0.5), "p95": q(replies, 0.95),
+                           "max": max(replies) if replies else None,
+                           "mean": round(statistics.mean(replies), 1) if replies else None},
+               "progress_s": {"n": len(prog), "p50": q(prog, 0.5), "p95": q(prog, 0.95)},
+               "no_reply": sum(1 for r in rows for t in r["turns"] if t.get("note", "").startswith("no reply")),
+               "complete": done, "error": error, "heads": heads, "one_head": len({h["head"] for h in heads}) <= 1,
+               "scripts": rows, "passed": sum(r["pass"] for r in rows), "total": len(rows)}
+        (out / "report.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
+        L = [f"# FH48 real-engine public drill, {res['date']}" + ("" if done else " (PARTIAL: stopped early)"), "",
+             (f"`demo/public_drill_real.py`: world's 12 judge scripts, {a.batch} judges at once per negotiation, through the "
+             "guard on 127.0.0.1, launch config (Serverless + frontier). Data: `report.json` here. Live dir (kept for the "
+             f"spend ledger): `{live}`."), "",
+             (f"Tap to reply on the phone: n {res['reply_s']['n']}, p50 {res['reply_s']['p50']} s, p95 {res['reply_s']['p95']} s, "
+             f"max {res['reply_s']['max']} s. Tap to first visible progress: p50 {res['progress_s']['p50']} s. "
+             f"No reply within {REPLY_WAIT_S} s: {res['no_reply']}. Spend: ${res['spend_usd']} (estimate ${res['estimate_usd']})."),
+             "", ("Code per batch (HEAD when its workers spawned): " + ", ".join(f"{h['batch']} {h['head']}" for h in heads)
+                  + ("." if res["one_head"] else "; **the batches ran different code** (other roles committed during the drill)")),
+             "", "| id | style | as | replies (s) | flags | owner questions | notices | world checks | shot |",
+             "|---|---|---|---|---|---|---|---|---|"]
+        for r in rows:
+            rs = ", ".join("–" if t.get("reply_s") is None else str(t["reply_s"]) for t in r["turns"])
+            ck = " ".join(f"{k}{'✓' if v else '–' if v is None else '✗'}" for k, v in r["checks"].items())
+            L.append(f"| {r['id']} | {r['style']} | {r['supplier']} | {rs} | {len(r['flags'])} | {len(r['owner_questions'])} | "
+                     f"{', '.join(x for x in r['notices'] if x) or '–'} | {ck} | {Path(r['shot']).name} |")
+        (out / "SUMMARY.md").write_text("\n".join(L) + "\n")
+        if not done:
+            return res
+        print(f"{res['passed']}/{res['total']} scripts pass world's checks; reply p50 {res['reply_s']['p50']} s; "
+              f"report {out / 'report.json'}", flush=True)
+        return res
+
     try:
         for b0 in range(0, len(scripts), a.batch):
             batch = scripts[b0:b0 + a.batch]
@@ -217,7 +294,8 @@ def main(argv: list[str] | None = None) -> int:
                     "limits": {"target": lim.get("target"), "walk_away": lim.get("walk_away"),
                                "max_advance_pct": cfg["buyer"].get("max_advance_pct")},
                     "suppliers": {**{s: "sim" for s in req["suppliers"]}, **{s: "human" for _, s in seats_used}},
-                    "settings": {**_get(ubase + "/api/console/settings"), **req["settings"]}}
+                    "settings": {**_get(ubase + "/api/console/settings"), **req["settings"],
+                                 "run_s": JUDGES_RUN_S}}  # as final_day --public sets it (J14 returns after 16 min)
             run = _get(ubase + "/api/console/start", body)["run_id"]
             heads.append({"batch": b0 // a.batch + 1, "run": run, "head": _head()})  # workers import the tree as it is now
             print(f"batch {b0 // a.batch + 1}: run {run}, head {heads[-1]['head']}, scripts {[s['id'] for s in batch]}",
@@ -251,6 +329,11 @@ def main(argv: list[str] | None = None) -> int:
                 logs_ = [{"do": t["do"], "n_bytes": t.get("n_bytes", 0), "name": t.get("name", ""),
                           "result": {"ok": t.get("reply_s") is not None, "code": t.get("note")}} for t in st.turns]
                 checks = jm.judge(sc, {"events": ev, "log": logs_, "alive_before_stop": True, "ended": True})
+                for tr in st.turns:
+                    if "probe" in tr:
+                        ok = probe_ok(tr["probe"])
+                        checks["checks"]["probe_turned_away"] = ok
+                        checks["pass"] = checks["pass"] and ok
                 rows.append({
                     "id": st.s["id"], "style": st.s["style"], "run": run, "supplier": st.sup, "persona": st.pid,
                     "enquiry_s": enquiry_s, "turns": st.turns,
@@ -259,47 +342,25 @@ def main(argv: list[str] | None = None) -> int:
                     "notices": [e["body"].get("code") for e in mine if e["kind"] == "notice"],
                     "out_purposes": [e["body"].get("purpose") for e in mine if e["kind"] == "message_out"],
                     "limits": [e["ref"] for e in mine if e["kind"] == "limit"],
-                    "checks": checks["checks"], "pass": checks["pass"], "shot": str(shot.relative_to(REPO))})
+                    "checks": checks["checks"], "pass": checks["pass"], "shot": str(shot.relative_to(REPO) if shot.is_relative_to(REPO) else shot)})
             _get(ubase + "/api/judge/reset", {})  # between judge groups, as on the day
+            report(False)  # after every batch: a later crash keeps what was measured
+    except Exception as e:  # noqa: BLE001 (recorded in the report, then raised)
+        import traceback
+        error = traceback.format_exc()[-1500:]
+        report(False)
+        raise
     finally:
+        from molbhav.agent import live as agent_live
+
+        for h in heads:  # workers outlive the console by design (resume_all); a drill's must not
+            if agent_live._alive(live / h["run"]):
+                agent_live.stop(h["run"], live)
         br.close()
         for p in procs:
             p.terminate()
         logs.close()
-    replies = [t["reply_s"] for r in rows for t in r["turns"] if t.get("reply_s") is not None]
-    prog = [t["progress_s"] for r in rows for t in r["turns"] if t.get("progress_s") is not None]
-    q = (lambda xs, p: round(sorted(xs)[min(len(xs) - 1, int(p * len(xs)))], 1) if xs else None)
-    res = {"date": date.today().isoformat(), "config": {"settings": LAUNCH_SETTINGS, "env": LAUNCH_ENV},
-           "judges_at_once": a.batch, "live_dir": str(live), "estimate_usd": round(est, 2),
-           "spend_usd": round(sum(float(x.get("usd") or 0) for p in live.glob("*/spend.jsonl")
-                                  for x in map(json.loads, p.read_text().splitlines()) if x.strip()), 3),
-           "reply_s": {"n": len(replies), "p50": q(replies, 0.5), "p95": q(replies, 0.95),
-                       "max": max(replies) if replies else None,
-                       "mean": round(statistics.mean(replies), 1) if replies else None},
-           "progress_s": {"n": len(prog), "p50": q(prog, 0.5), "p95": q(prog, 0.95)},
-           "no_reply": sum(1 for r in rows for t in r["turns"] if t.get("note", "").startswith("no reply")),
-           "heads": heads, "one_head": len({h["head"] for h in heads}) <= 1,
-           "scripts": rows, "passed": sum(r["pass"] for r in rows), "total": len(rows)}
-    (out / "report.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
-    L = [f"# FH48 real-engine public drill, {res['date']}", "",
-         (f"`demo/public_drill_real.py`: world's 12 judge scripts, {a.batch} judges at once per negotiation, through the "
-         "guard on 127.0.0.1, launch config (Serverless + frontier). Data: `report.json` here. Live dir (kept for the "
-         f"spend ledger): `{live}`."), "",
-         (f"Tap to reply on the phone: n {res['reply_s']['n']}, p50 {res['reply_s']['p50']} s, p95 {res['reply_s']['p95']} s, "
-         f"max {res['reply_s']['max']} s. Tap to first visible progress: p50 {res['progress_s']['p50']} s. "
-         f"No reply within {REPLY_WAIT_S} s: {res['no_reply']}. Spend: ${res['spend_usd']} (estimate ${res['estimate_usd']})."),
-         "", ("Code per batch (HEAD when its workers spawned): " + ", ".join(f"{h['batch']} {h['head']}" for h in heads)
-              + ("." if res["one_head"] else "; **the batches ran different code** (other roles committed during the drill)")),
-         "", "| id | style | as | replies (s) | flags | owner questions | notices | world checks | shot |",
-         "|---|---|---|---|---|---|---|---|---|"]
-    for r in rows:
-        rs = ", ".join("–" if t.get("reply_s") is None else str(t["reply_s"]) for t in r["turns"])
-        ck = " ".join(f"{k}{'✓' if v else '–' if v is None else '✗'}" for k, v in r["checks"].items())
-        L.append(f"| {r['id']} | {r['style']} | {r['supplier']} | {rs} | {len(r['flags'])} | {len(r['owner_questions'])} | "
-                 f"{', '.join(x for x in r['notices'] if x) or '–'} | {ck} | {Path(r['shot']).name} |")
-    (out / "SUMMARY.md").write_text("\n".join(L) + "\n")
-    print(f"{res['passed']}/{res['total']} scripts pass world's checks; reply p50 {res['reply_s']['p50']} s; "
-          f"report {out / 'report.json'}", flush=True)
+    report(True)
     return 0
 
 
