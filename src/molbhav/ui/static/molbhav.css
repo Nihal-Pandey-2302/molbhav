@@ -1,31 +1,45 @@
 /* Molbhav design system: one file, used by every page (console, supplier page).
    Direction: light "paper and ink". Green = our side / go. Saffron = needs you. Red = blocked or flagged.
    Indigo = SIE did this. Money is the hero: tabular figures, Indian grouping. */
+/* FH54 Haat (हाट): a weekly market kept in a ledger. Warm paper, neel-blue ink, a sindoor margin line.
+   Anek Latin + Anek Devanagari (Ek Type, SIL OFL 1.1, licences in fonts/), vendored and loaded relative to this file */
+@font-face{font-family:"Anek Latin";font-style:normal;font-weight:400 800;font-stretch:100%;font-display:swap;src:url("fonts/AnekLatin-latin.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Anek Latin";font-style:normal;font-weight:400 800;font-stretch:100%;font-display:swap;src:url("fonts/AnekLatin-latinext.woff2") format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Anek Devanagari";font-style:normal;font-weight:400 800;font-stretch:100%;font-display:swap;src:url("fonts/AnekDevanagari-devanagari.woff2") format("woff2");
+  unicode-range:U+0900-097F,U+1CD0-1CF4,U+1CF7-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF}
 :root{
-  --paper:#F6F3EC;--surface:#FFFFFF;--sunk:#EFEBE2;--ink:#16191D;--ink-2:#4A525B;--ink-3:#5F676F;--line:#DDD7CB;--line-2:#C9C2B3;
-  --green:#0B7A55;--green-ink:#075E41;--green-bg:#DCF2E4;--saffron:#965A00;--saffron-bg:#FFF1D6;--red:#B42318;--red-bg:#FDE7E4;
-  --indigo:#3F3FB8;--indigo-bg:#ECECFB;--wait:#55667A;--wait-bg:#E8EDF2;
-  --f:"Noto Sans","Noto Sans Devanagari",system-ui,sans-serif;
-  --t-xs:14px;--t-s:16px;--t-m:18px;--t-l:22px;--t-xl:28px;--t-hero:40px;
+  --paper:#F8F1E4;--surface:#FFFDF8;--sunk:#F1E7D3;--ink:#2B2118;--ink-2:#5C4C3C;--ink-3:#6E5D4B;--line:#E3D6BE;--line-2:#D2C2A3;
+  /* brand: neel ink; haldi marks attention (never text); sindoor is the ledger's margin line */
+  --brand:#233A68;--brand-2:#1A2C50;--brand-soft:#E4E9F4;--brand-line:#C4CEE6;--haldi:#E8891A;--haldi-soft:#FCE9CC;--margin:#C4452F;
+  /* state names kept from FS: green = ok / deal, saffron = ask / needs you, red = stop / blocked, indigo = SIE, wait = neutral */
+  --green:#1E6A43;--green-ink:#14482E;--green-bg:#DDF0E3;--saffron:#7F5200;--saffron-bg:#FFF0C9;--red:#A3232B;--red-bg:#F9DADB;
+  --warn:#9C410D;--warn-bg:#FBE1D1;--warn-line:#EDBFA3;
+  --indigo:#233A68;--indigo-bg:#E4E9F4;--wait:#5C4C3C;--wait-bg:#EFE5D2;
+  --f:"Anek Latin","Anek Devanagari","Noto Sans","Noto Sans Devanagari",system-ui,sans-serif;
+  --t-xs:14px;--t-s:16px;--t-m:18px;--t-l:22px;--t-xl:28px;--t-hero:44px;
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
-  --r1:8px;--r2:12px;--r3:20px;--pill:999px;
-  --e1:0 1px 2px rgba(22,25,29,.06),0 1px 1px rgba(22,25,29,.04);--e2:0 6px 24px rgba(22,25,29,.10),0 2px 6px rgba(22,25,29,.06);
+  --r1:8px;--r2:14px;--r3:20px;--pill:999px;
+  --e1:0 1px 0 rgba(43,33,24,.06),0 1px 2px rgba(43,33,24,.06);--e2:0 1px 0 rgba(43,33,24,.05),0 6px 18px -6px rgba(43,33,24,.18);
+  --e3:0 12px 32px -10px rgba(35,58,104,.28);
   --ease:cubic-bezier(.2,.7,.2,1);--d:200ms;--d-slow:320ms;
-  /* FH54: every colour any page uses is a token here, so a new visual direction changes this block, not the pages */
-  --on-solid:#FFFFFF;                                   /* text and icons on a solid green, red, indigo or ink fill */
-  --green-line:#BFE3CC;--green-edge:#A9D9BD;            /* borders of ok / deal surfaces */
-  --saffron-line:#EFCB86;                               /* borders of ask / needs-you surfaces */
-  --red-line:#EDB9B2;--red-edge:#E8B4AE;--red-dash:#E3A39B;  /* borders of stop / blocked surfaces */
-  --indigo-surface:#F7F7FE;--indigo-line:#DFDFF7;--indigo-wash:rgba(75,79,209,.08);  /* SIE surfaces */
-  --thread:#EFEADF;                                     /* the conversation well */
-  --shimmer:#F5F2EA;                                    /* loading skeleton highlight */
-  --glass:rgba(246,243,236,.94);                        /* paper behind a sticky bar */
-  --hair:rgba(0,0,0,.08);                               /* hairline shadow */
-  --scrim:rgba(22,25,29,.82);                           /* behind a zoomed photo */
+  /* every colour any page uses is a token here, so a visual direction changes this block, not the pages */
+  --on-solid:#FFFFFF;                                   /* text and icons on a solid green, red, neel or ink fill */
+  --green-line:#B7DCC3;--green-edge:#A9D3B6;            /* borders of ok / deal surfaces */
+  --saffron-line:#EBD08A;                               /* borders of ask / needs-you surfaces */
+  --red-line:#EDB2B5;--red-edge:#E8ABAE;--red-dash:#DE9A9E;  /* borders of stop / blocked surfaces */
+  --indigo-surface:#F3F5FA;--indigo-line:#C4CEE6;--indigo-wash:rgba(35,58,104,.08);  /* SIE surfaces */
+  --rule:rgba(196,69,47,.08);--rule-blue:rgba(35,58,104,.16);--margin-line:rgba(196,69,47,.45);  /* bahi-khata ruling */
+  --thread:#F4EBDA;                                     /* the conversation well */
+  --shimmer:#FBF6EC;                                    /* loading skeleton highlight */
+  --glass:rgba(248,241,228,.94);                        /* paper behind a sticky bar */
+  --hair:rgba(43,33,24,.08);                            /* hairline shadow */
+  --scrim:rgba(43,33,24,.82);                           /* behind a zoomed photo */
   --f-mono:ui-monospace,"SFMono-Regular",Menlo,monospace;
 }
 *{box-sizing:border-box}
-html{background:var(--paper);color:var(--ink);font:400 var(--t-s)/1.5 var(--f);-webkit-font-smoothing:antialiased}
+html{background:var(--paper);color:var(--ink);font:400 var(--t-s)/1.5 var(--f);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 body{margin:0}
 :lang(hi),:lang(mr),.deva{font-size:1.06em;line-height:1.6}
 h1,h2,h3,h4{margin:0;font-weight:700;letter-spacing:-.01em}
@@ -33,26 +47,26 @@ h1{font-size:var(--t-xl)}h2{font-size:var(--t-l)}h3{font-size:var(--t-m)}
 .eyebrow{font-size:var(--t-xs);font-weight:600;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
 .muted{color:var(--ink-2)}.small{font-size:var(--t-xs)}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
-a{color:var(--green-ink)}
-:focus-visible{outline:3px solid var(--green);outline-offset:2px;border-radius:var(--r1)}
+a{color:var(--brand)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:var(--r1)}
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);font:600 var(--t-s)/1 var(--f);padding:12px 18px;border-radius:var(--r1);border:1px solid transparent;cursor:pointer;transition:background var(--d) var(--ease),box-shadow var(--d) var(--ease),transform 80ms;min-height:44px}
 .btn:active{transform:translateY(1px)}.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.primary{background:var(--green);color:var(--on-solid);box-shadow:var(--e1)}.btn.primary:hover{background:var(--green-ink)}
-.btn.secondary{background:var(--surface);color:var(--ink);border-color:var(--line-2)}.btn.secondary:hover{border-color:var(--ink-3)}
+.btn.primary{background:var(--brand);color:var(--on-solid);box-shadow:var(--e1)}.btn.primary:hover{background:var(--brand-2);box-shadow:var(--e3)}
+.btn.secondary{background:var(--surface);color:var(--ink);border-color:var(--line-2)}.btn.secondary:hover{background:var(--sunk);border-color:var(--ink-3)}
 .btn.quiet{background:transparent;color:var(--ink-2)}.btn.quiet:hover{background:var(--sunk);color:var(--ink)}
 .btn.danger{background:var(--surface);color:var(--red);border-color:var(--red-edge)}.btn.danger:hover{background:var(--red-bg)}
 .btn.big{font-size:var(--t-m);padding:16px 26px;min-height:54px;border-radius:var(--r2)}
 /* inputs */
 .input,textarea.input,select.input{width:100%;font:400 var(--t-s)/1.4 var(--f);color:var(--ink);background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r1);padding:11px 13px;min-height:44px}
-textarea.input{resize:vertical}.input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px var(--green-bg)}.input:focus-visible{box-shadow:0 0 0 1px var(--green),0 0 0 4px var(--green-bg)}
+textarea.input{resize:vertical}.input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}.input:focus-visible{box-shadow:0 0 0 1px var(--brand),0 0 0 4px var(--brand-soft)}
 .field>label{display:block;font-size:var(--t-xs);font-weight:600;color:var(--ink-2);margin-bottom:var(--s1)}
 /* chips, badges, pills */
 .chip{display:inline-flex;align-items:baseline;gap:var(--s2);background:var(--surface);border:1px solid var(--line);border-radius:var(--pill);padding:9px 16px;font:400 var(--t-s)/1.35 var(--f);color:var(--ink);cursor:pointer;text-align:left;transition:border-color var(--d),box-shadow var(--d)}
-.chip:hover{border-color:var(--green);box-shadow:var(--e1)}.chip .tag{font-size:var(--t-xs);font-weight:700;color:var(--green-ink)}
+.chip:hover{border-color:var(--brand);box-shadow:var(--e1)}.chip .tag{font-size:var(--t-xs);font-weight:700;color:var(--brand)}
 .badge{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-xs);font-weight:600;line-height:1;padding:6px 10px;border-radius:var(--pill);background:var(--sunk);color:var(--ink-2);white-space:nowrap}
 .badge.green{background:var(--green-bg);color:var(--green-ink)}.badge.saffron{background:var(--saffron-bg);color:var(--saffron)}
-.badge.red{background:var(--red-bg);color:var(--red)}.badge.indigo{background:var(--indigo-bg);color:var(--indigo)}.badge.wait{background:var(--wait-bg);color:var(--wait)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}.badge.red{background:var(--red-bg);color:var(--red)}.badge.indigo{background:var(--indigo-bg);color:var(--indigo)}.badge.wait{background:var(--wait-bg);color:var(--wait)}
 .dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
 .dot.live{animation:pulse 1.6s var(--ease) infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
@@ -72,7 +86,7 @@ textarea.input{resize:vertical}.input:focus{outline:none;border-color:var(--gree
 .money.hero{font-size:var(--t-hero);line-height:1.05}.money.l{font-size:var(--t-xl)}.money .unit{font-size:.45em;font-weight:600;color:var(--ink-2);margin-left:4px;letter-spacing:0}
 /* meter */
 .meter{display:inline-flex;flex-direction:column;gap:4px;min-width:110px}.meter .lab{font-size:var(--t-xs);color:var(--ink-2)}
-.meter .bar{height:6px;border-radius:var(--pill);background:var(--sunk);overflow:hidden}.meter .bar i{display:block;height:100%;background:var(--green);border-radius:inherit;transition:width 400ms var(--ease)}
+.meter .bar{height:6px;border-radius:var(--pill);background:var(--sunk);overflow:hidden}.meter .bar i{display:block;height:100%;background:var(--brand);border-radius:inherit;transition:width 400ms var(--ease)}
 .meter.warn .bar i{background:var(--saffron)}
 /* table */
 .table{width:100%;border-collapse:collapse;font-size:var(--t-s)}.table th{font-size:var(--t-xs);font-weight:600;color:var(--ink-2);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
@@ -80,7 +94,7 @@ textarea.input{resize:vertical}.input:focus{outline:none;border-color:var(--gree
 /* chat */
 .chat{display:flex;flex-direction:column;gap:var(--s2)}
 .bubble{max-width:78%;padding:10px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--e1);align-self:flex-start;word-wrap:anywhere;animation:arrive var(--d) var(--ease)}
-.bubble.us{align-self:flex-end;background:var(--green-bg);border-color:var(--green-line);border-bottom-right-radius:6px}.bubble.them{border-bottom-left-radius:6px}
+.bubble.us{align-self:flex-end;background:var(--brand-soft);border-color:var(--brand-line);border-top-right-radius:4px}.bubble.them{border-top-left-radius:4px}
 .bubble.blocked{align-self:flex-end;background:var(--red-bg);border:1px dashed var(--red-dash);color:var(--ink-2)}
 .bubble .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:var(--t-xs);color:var(--ink-3)}
 .sysline{align-self:center;font-size:var(--t-xs);color:var(--ink-2);background:var(--sunk);border-radius:var(--pill);padding:5px 12px;text-align:center;max-width:92%}
