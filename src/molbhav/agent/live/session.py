@@ -1813,12 +1813,43 @@ class LiveSession:
                 self.audit("po_invariant_failed", {"po": po.po_id, "stale": True}, "restored order no longer matches its quote", "deny")
                 self._supersede_po(po, "the quote changed before the restart")
             n += 1
+        n += self._reconcile_sent_accept(PurchaseOrder)
         n += len(self.hold_questions)
         now = time.time()
         for tid in self.state.threads:
             self.last_in[tid] = now
             self.last_out[tid] = now  # supplier waits restart: nobody is judged late for our downtime
         return n
+
+    def _accept_sent(self) -> dict | None:
+        """The accept that already went out for this need, from the store's sent rows (the record that survives a crash), or None."""
+        for body in self.store.outbound_rows("sent"):
+            if body.get("purpose") == "accept":
+                return body
+        return None
+
+    def _reconcile_sent_accept(self, PurchaseOrder) -> int:
+        """One order per need, across a crash: a checkpoint older than the accept sent must not bring its card back. The order the sent
+        accept belongs to is approved and the run is done; any other open card or held accept is void."""
+        sent = self._accept_sent()
+        if sent is None:
+            return 0
+        po_id = next((e["body"].get("po_id") for e in reversed(self.store.events_since(0))
+                      if e["kind"] == "message_out" and e["body"].get("out_id") == sent.get("out_id") and e["body"].get("status") == "sent"), None)
+        self.state.pos = [{**p, "status": "approved"} if p.get("po_id") == po_id and po_id else p for p in (self.state.pos or [])]
+        if self.po_open is not None and self.po_open["po"].po_id == po_id:
+            self.po_open["po"].status = "approved"
+        elif self.po_open is not None:
+            self.audit("po_invariant_failed", {"po": self.po_open["po"].po_id, "stale": True},
+                       "an accept was already sent for this need: the restored card is void", "deny")
+            self._supersede_po(self.po_open["po"], "an accept was already sent for this need")
+        for tid, other in list(self.pending.items()):
+            if other.out_id != sent.get("out_id"):
+                self.store.add_outbound(other, "withdrawn", _now())
+                self._drop_pending(tid)
+        self.state.done = True
+        self.store.save_state(self.state.to_dict())
+        return 1
 
     def _resume_turns(self) -> int:
         """Replies that were stored but whose turn did not finish are handled again; a supplier that was written to and
@@ -2041,6 +2072,15 @@ class LiveSession:
         from molbhav.negotiate.engine import _cheaper_elsewhere
 
         with self.lock:
+            sent = self._accept_sent()
+            if sent is not None:  # one order per need: after an accept went out nothing is raised; a re-quote is told to the owner
+                th_a = self.state.threads.get(sent.get("thread_id"))
+                rate_a = next((e["body"].get("rate") for e in reversed(self.store.events_since(0))
+                               if e["kind"] == "message_out" and e["body"].get("out_id") == sent.get("out_id") and e["body"].get("status") == "sent"), None)
+                if th_a is not None and th_a.quote is not None and th_a.quote.rate is not None and rate_a is not None \
+                        and abs(float(th_a.quote.rate) - float(rate_a)) > 0.011:
+                    self._after_accept_notice(th_a)
+                return False
             if self.po_open and self.po_open["po"].status in ("awaiting_approval", "approved"):
                 # invariant: one open or approved order per need; a later deal is a keep/switch question, never a 2nd PO
                 self._offer_switch()
@@ -2067,6 +2107,19 @@ class LiveSession:
             self.state.po_supplier = best.supplier_id
             return self._raise(best, answered, len(asked), late)
 
+    def _after_accept_notice(self, th) -> None:
+        """Once per (supplier, quote): the supplier sent something new after our accept went out. Nothing is raised or sent; the owner is told."""
+        q = th.quote
+        key = "after_accept:" + th.supplier_id + json.dumps([getattr(q, k, None) for k in ("rate", "qty", "credit_days", "advance_pct", "delivery_date")], default=str)
+        if key in self._noticed:
+            return
+        self._noticed.add(key)
+        self.store.emit("notice", th.thread_id, th.supplier_id, "after_accept",
+                        {"code": "after_accept", "text": f"{th.supplier_id} sent a new price or terms after our acceptance went out. "
+                                                         "The order stands as accepted; nothing new was raised or sent. "
+                                                         "If you want to renegotiate, tell the supplier yourself."})
+        self.audit("after_accept", {"supplier": th.supplier_id}, "a re-quote after an accept: no second order", "block")
+
     def _raise_key(self, th) -> str:
         q = th.quote
         acc = self.pending.get(th.thread_id)
@@ -2077,6 +2130,10 @@ class LiveSession:
 
     def _raise(self, th, answered: int, asked: int, late: list[str]) -> bool:
         from molbhav.negotiate.run import _finish
+
+        if self._accept_sent() is not None:  # one order per need: after an accept went out, a re-quote opens no second order
+            self._after_accept_notice(th)
+            return False
 
         res = RunResult(self.run_id, "live", "full")  # type: ignore[arg-type]
         self.status("waiting_owner", "approval")
@@ -2148,6 +2205,13 @@ class LiveSession:
             self._apply_approval(po, None)
             return True
         d = self.store.approval(po.po_id)
+        if d == "approve" and po.status != "approved" and self._accept_sent() is not None:
+            # one accept per need: an approval of another order after one went out sends nothing
+            self.audit("po_invariant_failed", {"po": po.po_id, "stale": True}, "an accept was already sent for this need", "deny")
+            self.store.emit("notice", "", po.supplier_id, po.po_id, {"code": "approval_voided", "cause": "already_accepted", "po_id": po.po_id,
+                            "text": "That approval was not used: an acceptance was already sent for this need, so nothing more was sent."})
+            self._supersede_po(po, "an accept was already sent for this need")
+            return False
         if d == "approve":
             problems = self._po_problems(po)
             if not problems:  # same figures: the order cites the line they now come from

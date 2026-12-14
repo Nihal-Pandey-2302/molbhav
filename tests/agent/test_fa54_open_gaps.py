@@ -489,3 +489,57 @@ def test_a_parent_restart_does_not_repeat_the_partial_release_notice(tmp_path):
     b2.children = b.children
     b2._restore()
     assert b2._partial_sig == b._partial_sig
+
+
+# ---- FA59: one accept per need, across a re-quote and a crash
+def test_a_requote_after_a_sent_accept_raises_no_second_order_and_tells_the_owner(tmp_path):
+    from test_po_equals_accept_fa51 import _accepts, _events, _feed, _line, _order, _session
+
+    s = _session(tmp_path)
+    po = _order(s)
+    s.store.db.execute("insert into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)", (s.run_id, po.po_id, "po", "approve", "t"))
+    s._poll_approval()
+    assert len([b for b in _accepts(s) if b.get("status") == "sent"]) == 1
+    _feed(s, "m9", "54500 per tonne", [_line("m9", 54500.0)])
+    s._maybe_raise(force=True)
+    assert s.po_open is None or s.po_open["po"].po_id == po.po_id
+    assert len(_events(s, "approval_needed")) == 1
+    assert any(e["body"].get("code") == "after_accept" for e in s.store.events_since(0) if e["kind"] == "notice")
+
+
+def test_an_old_card_approved_after_the_accept_went_out_sends_nothing(tmp_path):
+    from test_po_equals_accept_fa51 import _accepts, _order, _session
+
+    s = _session(tmp_path)
+    po = _order(s)
+    s.store.db.execute("insert into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)", (s.run_id, po.po_id, "po", "approve", "t"))
+    s._poll_approval()
+    po.status = "awaiting_approval"  # a stale copy of the card comes back (a restart from an older checkpoint)
+    s.po_open = {"po": po, "t0": 0.0, "version": s._po_version(po)}
+    s._poll_approval()
+    assert len([b for b in _accepts(s) if b.get("status") == "sent"]) == 1
+
+
+def test_a_crash_that_restores_a_checkpoint_from_before_the_accept_does_not_raise_the_card_again(tmp_path):
+    from test_po_equals_accept_fa51 import _accepts, _order, _session
+
+    from molbhav.agent.live import plan as planmod
+    from molbhav.agent.live.session import LiveSession
+    from molbhav.negotiate.stubs import StubIntake
+
+    s = _session(tmp_path)
+    po = _order(s)
+    s._checkpoint()  # the checkpoint is taken while the card waits
+    s.store.db.execute("insert into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)", (s.run_id, po.po_id, "po", "approve", "t"))
+    s._poll_approval()  # the accept goes out; the crash comes before the next checkpoint
+    d = s.dir
+    s.store.close()
+    s2 = LiveSession(d, {**s.request})
+    s2.plan = planmod.build(s2.request, s2.settings, "fa51")
+    s2.plan.intake = StubIntake({})
+    s2._restore()
+    assert s2.state.done is True and (s2.po_open is None or s2.po_open["po"].status == "approved")
+    s2._maybe_raise(force=True)
+    s2.store.db.execute("insert or ignore into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)", (s2.run_id, po.po_id, "po", "approve", "t"))
+    s2._poll_approval()
+    assert len([b for b in _accepts(s2) if b.get("status") == "sent"]) == 1
