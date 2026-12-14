@@ -121,3 +121,76 @@ def test_a_figure_read_on_the_backup_model_is_marked_and_never_accepted(tmp_path
     assert not any(b.get("purpose") == "accept" for b in _events(s, "message_out"))
     s._maybe_raise(force=True)
     assert s.po_open is None and not _events(s, "approval_needed")  # no order from a degraded read
+
+
+def test_intent_down_opens_a_serverless_episode_and_the_message_is_other(tmp_path):
+    from molbhav.agent.fault import HardenedIntake
+
+    s = _session(tmp_path)
+
+    class Inner:
+        fail = True
+
+        def tag_intent(self, m, negotiating):
+            if self.fail:
+                raise TimeoutError("read timeout")
+            m.intent = "accept"
+            return m
+
+    class Msg:
+        intent = "accept"
+
+    inner = Inner()
+    hi = HardenedIntake(inner, s._notifier())
+    assert hi.tag_intent(Msg(), True).intent == "other"
+    ev = _kinds(s, "upstream_degraded")
+    assert len(ev) == 1 and ev[0]["service"] == "serverless" and ev[0]["affects"] == ["intent"] and ev[0]["fallback"] == {"intent": "rules"}
+    assert ev[0]["run_id"] == s.run_id
+    inner.fail = False
+    assert hi.tag_intent(Msg(), True).intent == "accept"
+    assert _kinds(s, "upstream_recovered")[0]["run_id"] == s.run_id
+
+
+def test_read_down_only_for_non_text_under_the_serverless_fault(tmp_path, monkeypatch):
+    import pytest
+
+    from molbhav.agent.fault import FaultInjected, HardenedIntake
+
+    s = _session(tmp_path)
+
+    class Inner:
+        def read_text(self, m):
+            return "t"
+
+        def read(self, m):
+            return "r"
+
+    class Msg:
+        kind = "text"
+
+    hi = HardenedIntake(Inner(), s._notifier())
+    monkeypatch.setenv("MOLBHAV_FAULT", "serverless_down")
+    assert hi.read_text(Msg()) == "t" and not _kinds(s, "upstream_degraded")  # plain text never needs the reader
+    m = Msg()
+    m.kind = "image"
+    with pytest.raises(FaultInjected):
+        hi.read_text(m)
+    with pytest.raises(FaultInjected):
+        hi.read(m)
+    ev = _kinds(s, "upstream_degraded")
+    assert len(ev) == 1 and ev[0]["affects"] == ["read"] and ev[0]["fallback"] == {"read": "ask_to_type"}
+    monkeypatch.delenv("MOLBHAV_FAULT")
+    assert hi.read(m) == "r"
+    assert len(_kinds(s, "upstream_recovered")) == 1
+
+
+def test_two_sessions_in_one_process_keep_their_own_notifier(tmp_path):
+    from molbhav.agent.live import plan as planmod
+
+    a, b = _session(tmp_path / "a"), _session(tmp_path / "b")
+    planmod.set_notifier(a._notifier(), "run-a")
+    planmod.set_notifier(b._notifier(), "run-b")
+    planmod._notify("run-a", "guard_down", "timeout")
+    assert _kinds(a, "upstream_degraded") and not _kinds(b, "upstream_degraded")
+    planmod._notify("run-b", "match_down", "refused")
+    assert _kinds(b, "upstream_degraded")[0]["affects"] == ["match"]

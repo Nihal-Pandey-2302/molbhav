@@ -71,7 +71,7 @@ class LiveSession:
         self._turn_threads: dict[str, int] = {}  # FA57: threads with a turn in progress (who an outage is holding up)
         from molbhav.agent.live.upstream import Upstream
 
-        self.upstream = Upstream(self.store, self._waiting_threads, lambda code: self._notice_text(code))
+        self.upstream = Upstream(self.store, self._waiting_threads, lambda code: self._notice_text(code), self.run_id)
         self.t0 = time.time()
         self.turns = 0
         self.sent_total = 0
@@ -1740,7 +1740,7 @@ class LiveSession:
         self.state = State.from_dict(st.load_state())
         self.svc = Services(pl.world, pl.drafter, pl.guard)
         self._load_memory()
-        planmod.set_notifier(self._notifier())
+        planmod.set_notifier(self._notifier(), self.run_id)
         self.handled = set(ck.get("handled", []))
         self.told = {tuple(x) for x in ck.get("told", [])}
         self.switch_asked = set(ck.get("switch_asked", []))
@@ -1831,7 +1831,7 @@ class LiveSession:
     def _prepare(self) -> None:
         """Build the state, start the thread for every supplier and send the enquiries."""
         pl = self.plan
-        planmod.set_notifier(self._notifier())
+        planmod.set_notifier(self._notifier(), self.run_id)
         self.state = State(self.run_id, "live", datetime.now(UTC).date().isoformat(),
                            pl.req, settings=self.settings)
         self.svc = Services(pl.world, pl.drafter, pl.guard)

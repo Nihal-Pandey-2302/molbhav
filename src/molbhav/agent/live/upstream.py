@@ -1,9 +1,9 @@
 """FA57: typed events for an upstream outage, one episode per service, so the console's degraded screens are data.
 
-  upstream_degraded {service: sie_local|serverless|anthropic, kind: timeout|rate_limited|unavailable|error, since, last_try_at,
+  upstream_degraded {run_id (the session: a basket child), service: sie_local|serverless|anthropic, kind: timeout|rate_limited|unavailable|error, since, last_try_at,
                      attempts, retrying, model, affects: [step], fallback: {step: key}, waiting_threads: [{thread_id, supplier_id}],
                      update: bool (same episode, the waiting list or affects changed), text}
-  upstream_recovered {service, since, recovered_at, duration_s, waiting_threads, degraded_event_id}
+  upstream_recovered {run_id, service, since, recovered_at, duration_s, waiting_threads, degraded_event_id}
 
 Steps: read, intent, guard, match, model. Fallback keys (fixed, worded by the console): read -> ask_to_type, intent -> rules,
 guard -> rules, match -> ask_which_item, model -> backup_model. Nothing here changes a decision: the wrappers in `agent.fault`
@@ -42,7 +42,8 @@ def _now() -> str:
 
 
 class Upstream:
-    def __init__(self, store, waiting, text_for=None):
+    def __init__(self, store, waiting, text_for=None, run_id=""):
+        self.run_id = run_id
         self.store, self._waiting, self._text_for = store, waiting, text_for or (lambda code: "")
         self.open: dict[str, dict] = {}
         self.log: list[tuple[float, str, str]] = []  # (monotonic-ish time, service, step): what fell back, for marking turns
@@ -52,7 +53,7 @@ class Upstream:
         return {"service": ep["service"], "kind": ep["kind"], "since": ep["since"], "last_try_at": ep["last_try_at"],
                 "attempts": ep["attempts"], "retrying": True, "model": MODEL.get(ep["service"]),
                 "affects": sorted(ep["affects"]), "fallback": {s: FALLBACK[s] for s in sorted(ep["affects"])},
-                "waiting_threads": list(ep["waiting"]), "update": update, "text": ep["text"]}
+                "waiting_threads": list(ep["waiting"]), "update": update, "run_id": self.run_id, "text": ep["text"]}
 
     def degraded(self, code: str, detail: str = "") -> None:
         if code not in MAP:
@@ -92,7 +93,7 @@ class Upstream:
                         self.store.emit("upstream_recovered", "", "", service, {
                             "service": service, "since": ep["since"], "recovered_at": _now(),
                             "duration_s": round(time.time() - ep["t0"], 1), "waiting_threads": ep["waiting"],
-                            "degraded_event_id": ep.get("event_id")})
+                            "degraded_event_id": ep.get("event_id"), "run_id": self.run_id})
 
     def marks_since(self, t0: float) -> list[dict]:
         """What fell back during a turn that started at t0: [{service, step, fell_back_to}]."""

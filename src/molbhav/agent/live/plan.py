@@ -29,15 +29,23 @@ class Plan:
     screen: object = None  # screen(text, lang) -> InboundScreen (SIE), or None
 
 
-_NOTIFY = [lambda code, detail: None]  # the live session sets this: one plain line for the owner per outage
+_NOTIFY: dict = {}  # run_id -> notifier: one plain line for the owner per outage (a basket runs several sessions in one process)
 
 
-_OK = [lambda step: None]  # FA57: a call of this step succeeded (the live session closes an upstream episode)
+_OK: dict = {}  # FA57: run_id -> "a call of this step succeeded" (the live session closes an upstream episode)
 
 
-def set_notifier(fn) -> None:
-    _NOTIFY[0] = fn
-    _OK[0] = getattr(fn, "ok", None) or (lambda step: None)
+def set_notifier(fn, run_id: str = "") -> None:
+    _NOTIFY[run_id] = fn
+    _OK[run_id] = getattr(fn, "ok", None) or (lambda step: None)
+
+
+def _notify(run_id: str, code, detail) -> None:
+    (_NOTIFY.get(run_id) or (lambda c, d: None))(code, detail)
+
+
+def _ok(run_id: str, step) -> None:
+    (_OK.get(run_id) or (lambda s: None))(step)
 
 
 def _backend(settings: dict, run_id: str):
@@ -62,9 +70,9 @@ def _backend(settings: dict, run_id: str):
         chain.append(ClaudeCLIBackend("sonnet", run_id=run_id, label="live"))
     chain.append(SieChatBackend(None, run_id=run_id, label="live"))  # Gemma on SIE: no frontier tokens
     def _cb(c, d):
-        _NOTIFY[0](c, d)
+        _notify(run_id, c, d)
 
-    _cb.ok = lambda step: _OK[0](step)  # type: ignore[attr-defined]
+    _cb.ok = lambda step: _ok(run_id, step)  # type: ignore[attr-defined]
     fb = FallbackBackend(chain, on_fallback=_cb)
     return fb
 
@@ -159,9 +167,9 @@ def build(request: dict, settings: dict, run_id: str, run_dir=None) -> Plan:
     from molbhav.agent.fault import HardenedIntake, HardenedMatcher, hardened_guard
 
     def down(code, detail):
-        _NOTIFY[0](code, detail)
+        _notify(run_id, code, detail)
 
-    down.ok = lambda step: _OK[0](step)  # type: ignore[attr-defined]
+    down.ok = lambda step: _ok(run_id, step)  # type: ignore[attr-defined]
 
     plan.intake = HardenedIntake(plan.intake, down)
     plan.matcher, plan.guard = HardenedMatcher(SieMatcher(), down), hardened_guard(sie_guard(), down, skip_model=bool(settings.get("guard_skip")))
