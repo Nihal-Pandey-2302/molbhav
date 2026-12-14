@@ -343,8 +343,8 @@ def _known_site(words: str, buyer) -> bool:
     addr = (getattr(buyer, "site_address", "") or "").lower()
     toks = [t for t in re.split(r"[^\w\u0900-\u097f]+", words.lower())
             if len(t) > 3 and t not in _SITE_STOP and not any(t.startswith(s) and len(t) <= len(s) + 3 for s in _SITE_STOP)]
-    if not toks:
-        return False
+    if not toks:  # only a generic site word ("site", "godown", "साईटवर"): the saved site is meant
+        return any(sw in words.lower() for sw in _SITE_STOP if sw not in ("godown", "गोदाम", "project", "प्रोजेक्ट"))  # a bare "godown" is a nickname to save
     skel = {_skeleton(t) for t in re.split(r"[^\w\u0900-\u097f]+", addr) if len(t) > 3}
     for t in toks:
         if t in addr:

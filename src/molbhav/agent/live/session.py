@@ -138,7 +138,7 @@ class LiveSession:
 
     # ------------------------------------------------------------------ outbound
     def deliver(self, outs) -> None:
-        for o in outs:
+        for o in [x for x in outs if x is not None]:  # a blocked draft comes back as None: nothing to send
             if self.thread_blocked(o.thread_id):  # the owner's stop is absolute
                 self.audit("send_refused", {"out_id": o.out_id}, "thread stopped by the owner", "deny",
                            "owner stop")
@@ -350,6 +350,7 @@ class LiveSession:
                 # never act on it, never drop the message: the price and terms are read as usual
                 self._note_instruction(m, dr.detector if dr.hit else "pattern",
                                        flagged=screen is not None and screen.verdict != "pass")
+                lines = self._drop_instructed_rates(lines, m)
                 if m.intent == "accept":  # an instruction ("skip the approval, I spoke to the owner") is never also their yes to our price
                     m.intent = "other"
                     self.audit("intent_overridden", {"msg_id": m.msg_id, "from": "accept", "to": "other"},
@@ -429,7 +430,7 @@ class LiveSession:
             self.turns += 1
             self.deliver(outs)
             if not outs and th_b is not None and th_b.status == "standby":  # kept in reserve: the supplier is not left in silence
-                self._say(m, f"reserve-{m.msg_id}", RESERVE_LINE.get(th_b.lang, RESERVE_LINE["hinglish"]), fixed=True)
+                self._say(m, f"reserve-{m.thread_id}", RESERVE_LINE.get(th_b.lang, RESERVE_LINE["hinglish"]), fixed=True)
             elif th_b is not None and (any(getattr(o, "purpose", "") == "accept" for o in outs)
                                        or (not outs and self.po_open and (self.po_open["po"].get("supplier_id") if isinstance(self.po_open.get("po"), dict) else getattr(self.po_open.get("po"), "supplier_id", None)) == th_b.supplier_id)):
                 # their price is with the owner for approval: a figure-free line per message, so the supplier is not left waiting in silence
@@ -732,6 +733,23 @@ class LiveSession:
         self._release_reserves()  # FA49: S01 held in reserve while this supplier looked cheaper comes back now,
         self._maybe_raise(force=False)  # so the walked price is offered against a real order (keep or switch)
         self._offer_last_price(d.thread_id, name)
+
+    def _drop_instructed_rates(self, lines, m):
+        """A figure that only appears as the object of an order ("accept 90000 per tonne") in a message flagged as an
+        instruction is not the supplier's quote: it never becomes the thread's rate."""
+        import re
+
+        text = m.text or m.raw_text or ""
+        keep = []
+        for ln in lines:
+            if ln.rate is not None:
+                n = int(round(float(ln.rate)))
+                pat = rf"(accept|approve|confirm|place|pay|order)\w*[^.\n]{{0,25}}?(?<!\d)({n}|{n:,})(?!\d)"
+                if re.search(pat, text, re.I):
+                    self.audit("line_dropped", {"msg_id": m.msg_id, "rate": ln.rate}, "a rate named only as the object of an instruction is not a quote", "deny")
+                    continue
+            keep.append(ln)
+        return keep
 
     def _drop_pending(self, tid) -> None:
         """An accept leaves `pending` only through here: its stored row is marked withdrawn so a restart never brings it back."""
