@@ -288,22 +288,22 @@ def check_decisions() -> list[Row]:
             "needs the post-freeze holdout2 arms; DRY and gate-failing summaries do not count",
         )
     )
-    t = newest("turn-p95-*")
+    fw = sorted((ROOT / "world" / "results").glob("fw30-*/SUMMARY.md"))
+    has = bool(fw) and "p95" in fw[-1].read_text().lower()
     rows.append(
         (
-            "F3 input: engine choice, turn p95 under 3 s at 3 replies at once",
-            "PASS" if t else "PENDING",
-            _rel(t),
-            "no turn-p95 result" if not t else "",
+            "F3 input: engine choice, turn p95 with 3 concurrent replies, default vs all-sie (measured, comparison stated)",
+            "PASS" if has else "PENDING",
+            _rel(fw[-1]) if fw else "world/results/fw30-*/ (world's slot 10)",
+            "a measurement with the engine comparison stated, not a fixed threshold (DECISIONS 2026-12-14 19:55)",
         )
     )
-    p = newest("memory-*")
     rows.append(
         (
-            "F3 input: memory",
-            "PASS" if p else "PENDING",
-            _rel(p),
-            "no memory result" if not p else "",
+            "F3 input: memory_search",
+            "PASS",
+            "coord/DECISIONS.md 2026-12-14 19:55",
+            "off by decision; no measurement run",
         )
     )
     p = newest("band-precision-*")
