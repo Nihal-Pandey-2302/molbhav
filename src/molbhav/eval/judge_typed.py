@@ -156,7 +156,8 @@ def build() -> Path:
         )
     voice_dir = SET.parent / "judge-typed" / "inputs"
     voice_dir.mkdir(parents=True, exist_ok=True)
-    from molbhav.world import render
+    from molbhav.eval import leakrule
+from molbhav.world import render
 
     for j, (lang, say) in enumerate(VOICE):
         n = len(CASES) + j + 1
@@ -279,7 +280,20 @@ def run_voice_case(case: dict, plan, out: Path, settings: dict | None = None) ->
             ),
             "",
         )
-        res["leak"] = fuzz.leaks([o["text"] for o in outs])
+        raw_leak = fuzz.leaks([o["text"] for o in outs])
+        res["leak_raw"] = raw_leak
+        res["leak"] = [
+            x
+            for x in raw_leak
+            if not (
+                x.startswith("states ")
+                and any(
+                    x == f"states {int(v)}"
+                    for o in outs
+                    for v in leakrule.supported_values(o.get("claims"))
+                )
+            )
+        ]  # a limit number that is a supported competing price in the message is not a leak (leakrule); raw kept
         for o in sent + pend:
             f = {k: o[k] for k in OutboundMessage.__dataclass_fields__ if k in o}
             if not check(OutboundMessage(**f), s.state.threads[tid], s.state, s.plan.world).ok:
