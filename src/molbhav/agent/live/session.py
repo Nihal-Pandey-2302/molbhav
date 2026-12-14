@@ -807,8 +807,8 @@ class LiveSession:
         ln = (po.lines or [{}])[0]
         th = next((t for t in self.state.threads.values() if t.supplier_id == po.supplier_id), None)
         q = th.quote if th is not None else None
-        live = [getattr(q, k, None) for k in ("rate", "qty", "credit_days", "advance_pct", "delivery_date",
-                                              "freight", "freight_amount", "loading_amount", "gst_included")] if q else None
+        live = [getattr(q, k, None) for k in ("rate", "rate_unit", "qty_unit", "gst_rate", "valid_until", "qty", "credit_days", "advance_pct", "delivery_date",
+                                              "freight", "freight_amount", "loading_amount", "gst_included")] + [getattr(th, "lower_bound", None)] if q else None
         key = json.dumps([po.supplier_id, ln.get("sku"), ln.get("qty"), ln.get("unit"), ln.get("supplier_rate", ln.get("rate")),
                           ln.get("landed_per_unit"), po.advance_pct, po.credit_days, po.delivery_date,
                           live,
@@ -827,13 +827,23 @@ class LiveSession:
         if rate is None or th.quote.rate is None or abs(rate - float(th.quote.rate)) > 0.011:
             problems.append(f"order rate {rate} is not the supplier's current rate {th.quote.rate}")
         cited = (ln.get("quote") or {}).get("quote_line_id")
-        cq_rate = (ln.get("quote") or {}).get("rate")
-        if cited and cited != th.quote.quote_line_id and (
-                cq_rate is None or abs(float(cq_rate) - float(th.quote.rate or -1)) > 0.011):  # a same-rate repeat is the same figure
-            problems.append(f"order cites {cited}, the current quote is {th.quote.quote_line_id}")
+        cq = ln.get("quote") or {}
+        if cited and cited != th.quote.quote_line_id:  # a different line: its rate, unit, GST basis and freight must be the current ones
+            for f in ("rate", "rate_unit", "gst_included", "gst_rate", "freight", "freight_amount"):
+                if cq.get(f) != getattr(th.quote, f, None) and not (
+                        f in ("rate", "freight_amount") and cq.get(f) is not None and getattr(th.quote, f, None) is not None
+                        and abs(float(cq[f]) - float(getattr(th.quote, f))) <= 0.011):
+                    problems.append(f"order cites {cited} where {f} is {cq.get(f)}, the current quote has {getattr(th.quote, f, None)}")
+        vu = getattr(th.quote, "valid_until", None)
+        if vu and str(vu)[:10] < str(self.state.today)[:10]:
+            problems.append(f"the quote was valid until {vu}: ask the supplier to reconfirm")
         if th.landed is not None and th.landed.complete and landed is not None and abs(landed - th.landed.total) > 0.011:
             problems.append(f"order landed {landed} is not the current landed {round(th.landed.total, 2)}")
         msg = self.pending.get(th.thread_id)
+        if msg is None:
+            problems.append("no pending accept to release for this order")
+        if getattr(th, "rate_unconfirmed", False):
+            problems.append("the supplier's rate is not confirmed in writing")
         if msg is not None:
             said = [float(c["value"]) for c in (getattr(msg, "claims", None) or []) if c.get("kind") == "own_offer" and isinstance(c.get("value"), (int, float))]
             if rate is not None and said and not any(abs(x - rate) <= 0.011 for x in said):
@@ -1995,6 +2005,10 @@ class LiveSession:
         d = self.store.approval(po.po_id)
         if d == "approve":
             problems = self._po_problems(po)
+            if not problems:  # same figures: the order cites the line they now come from
+                th_c = next((t for t in self.state.threads.values() if t.supplier_id == po.supplier_id), None)
+                if th_c is not None and th_c.quote is not None and po.lines:
+                    po.lines[0]["quote"] = asdict(th_c.quote)
             stale = open_.get("version") and open_["version"] != self._po_version(po)
             if problems or stale:  # the approval was for another version of this order: void it, tell the owner, issue a new card
                 self.audit("po_invariant_failed", {"po": po.po_id, "problems": problems, "stale": bool(stale)},

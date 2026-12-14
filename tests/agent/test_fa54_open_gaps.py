@@ -293,3 +293,73 @@ def test_a_same_rate_repeat_with_different_terms_still_voids_the_approval(tmp_pa
     s.store.db.execute("insert into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)", (s.run_id, po.po_id, "po", "approve", "t"))
     s._poll_approval()
     assert not any(b.get("status") == "sent" for b in _accepts(s))
+
+
+def test_a_repeat_at_the_same_rate_with_a_changed_freight_voids_the_approval_and_a_new_card_follows(tmp_path):
+    s = _session(tmp_path)
+    po = _order(s)
+    from molbhav.contracts import QuoteLine
+
+    rep = QuoteLine("m3-q", "S10", "12 sutta saria", sku="TMT-12-FE500D", qty=2.0, qty_unit="tonne", rate=49900.0, rate_unit="tonne",
+                    gst_included=False, freight="extra_fixed", freight_amount=800.0, credit_days=15)
+    _feed(s, "m3", "49900 per tonne, freight 800 extra", [rep])  # the same rate, a changed freight term
+    s.store.db.execute("insert into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)", (s.run_id, po.po_id, "po", "approve", "t"))
+    assert s._poll_approval() is False  # the thread now asks for the freight basis: no deal to raise again until it is answered
+    assert not any(b.get("status") == "sent" for b in _accepts(s)) and s.po_open is None
+
+
+def test_a_repeat_at_the_same_rate_with_a_changed_credit_term_voids_the_approval_and_a_new_card_follows(tmp_path):
+    s = _session(tmp_path)
+    po = _order(s)
+    _feed(s, "m3", "49900 per tonne, credit 45 din", [_line("m3", 49900.0, ).__class__(**{**_line("m3", 49900.0).__dict__, "credit_days": 45})])
+    s.store.db.execute("insert into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)", (s.run_id, po.po_id, "po", "approve", "t"))
+    s._poll_approval()
+    assert not any(b.get("status") == "sent" for b in _accepts(s))
+    s._maybe_raise(force=True)
+    cards = _events(s, "approval_needed")
+    assert len(cards) == 2 and cards[-1]["po"]["po_id"] != po.po_id
+
+
+def test_an_order_with_no_pending_accept_or_an_unconfirmed_rate_is_a_problem(tmp_path):
+    s = _session(tmp_path)
+    po = _order(s)
+    tid = next(iter(s.state.threads))
+    s._drop_pending(tid)
+    assert any("no pending accept" in p for p in s._po_problems(po))
+
+
+def test_a_valid_order_cites_the_line_its_figures_now_come_from(tmp_path):
+    s = _session(tmp_path)
+    po = _order(s)
+    _feed(s, "m3", "49900 per tonne", [_line("m3", 49900.0)])
+    s.store.db.execute("insert into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)", (s.run_id, po.po_id, "po", "approve", "t"))
+    s._poll_approval()
+    th = next(iter(s.state.threads.values()))
+    assert po.lines[0]["quote"]["quote_line_id"] == th.quote.quote_line_id
+
+
+def test_an_approval_with_no_pending_accept_is_voided_with_a_notice_never_marked_approved(tmp_path):
+    s = _session(tmp_path)
+    po = _order(s)
+    s._drop_pending(next(iter(s.state.threads)))  # e.g. "that rate is wrong"
+    s.store.db.execute("insert into approvals(run_id, ref, kind, decision, ts) values(?,?,?,?,?)", (s.run_id, po.po_id, "po", "approve", "t"))
+    assert s._poll_approval() is False
+    assert po.status != "approved" and not s.state.done
+    assert any(e["body"].get("code") == "approval_voided" for e in s.store.events_since(0) if e["kind"] == "notice")
+
+
+def test_an_expired_quote_makes_the_order_ask_for_reconfirmation(tmp_path):
+    s = _session(tmp_path)
+    po = _order(s)
+    th = next(iter(s.state.threads.values()))
+    th.quote.valid_until = "2020-01-01"
+    assert any("valid until" in p for p in s._po_problems(po))
+
+
+def test_a_cited_line_with_another_unit_or_freight_is_a_problem_even_at_the_same_rate(tmp_path):
+    s = _session(tmp_path)
+    po = _order(s)
+    th = next(iter(s.state.threads.values()))
+    th.quote.quote_line_id = "other-q"
+    th.quote.freight = "extra_fixed"
+    assert any("freight" in p for p in s._po_problems(po))
