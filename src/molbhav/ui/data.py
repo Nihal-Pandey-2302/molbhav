@@ -636,7 +636,7 @@ def _latest(table: list[dict], pos: list[dict], stale: dict | None = None) -> li
             out[key] = base | {"landed": {
                 "quote_line_id": base["quote_line_id"], "sku": ln["sku"], "unit": ln.get("unit"),
                 "total": ln["landed_per_unit"], "complete": ln.get("complete", True), "missing": [],
-                "trail": ln.get("trail", []), "lower_bound": bool(ln.get("lower_bound")),
+                "trail": ln.get("trail", []), "trail_rows": ln.get("trail_rows", []), "lower_bound": bool(ln.get("lower_bound")),
                 "basis_not_firm": bool(ln.get("basis_not_firm"))}, "accepted": True}
     return list(out.values())
 

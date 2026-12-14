@@ -174,6 +174,7 @@ audio:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-rad
 .trail{background:var(--surface);top:64px;box-shadow:var(--e3);border-left:1px solid var(--line-2)}@media (max-width:700px){.trail{top:0;z-index:40;border-left:0}}
 .trail ol.receipt{list-style:none;counter-reset:r;margin:var(--s4) 0;padding:0 0 0 44px;position:relative;line-height:40px;background-image:repeating-linear-gradient(to bottom,transparent 0 39px,var(--rule-blue) 39px 40px)}
 .trail ol.receipt::before{content:"";position:absolute;left:24px;top:0;bottom:0;width:2px;background:var(--margin-line)}
+.trail ol.receipt.rows li{display:flex;align-items:baseline;gap:var(--s3)}.trail ol.receipt .rlab{flex:1;min-width:0}.trail ol.receipt .rdet{display:block;font-size:var(--t-xs);font-weight:400;color:var(--ink-3)}.trail ol.receipt .ramt{margin-left:auto;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.trail ol.receipt li.rtotal{border-top:3px double var(--ink);font-weight:700}.trail ol.receipt li.rtotal .ramt{font-size:var(--t-m)}.trail ol.receipt li.rnote .rlab{color:var(--ink-2)}
 .trail ol.receipt li{counter-increment:r;line-height:1.35;padding:11px 0 8px;min-height:40px}.trail ol.receipt li::before{content:counter(r)'.';position:absolute;left:0;width:18px;text-align:right;color:var(--ink-3);font-size:var(--t-xs)}
 .trail .money.hero{color:var(--brand);border-bottom:4px double var(--brand);padding-bottom:2px}
 .threadbox{background:var(--thread)}
@@ -781,10 +782,18 @@ function compareCard(c){if(!c||!c.complete)return el('p',{class:'small muted m-0
  const head=one?'One supplier is cheapest for everything: '+SUPN(c.single_supplier)+', '+rup(c.split_total)+'.':'Cheapest by item: '+by+', '+rup(c.split_total)+'.';
  const tail=one?'':c.single_supplier?(c.saving>0?' That is '+rup(c.saving)+' less than buying everything from '+SUPN(c.single_supplier)+' ('+rup(c.single_total)+').':''):' No single supplier priced every item.';
  return el('div',{class:'banner info mb-3'},'⇄ ',el('div',{},el('b',{},head),tail,el('div',{class:'small muted'},'Landed price per unit × quantity for each item, computed in code from the latest quotes.')))}
+// the receipt: agent's trail_rows (contracts LandedCost) put each computed amount in a right-hand column; the amounts are the
+// ledger's own Decimal strings, only formatted here (₹, Indian grouping, paise kept), never added up again. Older runs: the prose trail.
+const PAISA=new Intl.NumberFormat('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+function receipt(l){const rows=l.trail_rows||[],prose=l.trail||[];
+ if(!rows.length||rows.length!==prose.length)return el('ol',{class:'receipt'},...(prose.length?prose:['No quote matched to a catalogue item yet.']).map(x=>el('li',{},x)));
+ const amt=(r)=>{if(r.amount==null)return null;const n=Number(r.amount);return Number.isFinite(n)?el('span',{class:'ramt num'},(r.op==='-'?'− ':r.op==='+'?'+ ':'')+'₹'+PAISA.format(Math.abs(n))):el('span',{class:'ramt num'},String(r.amount))};
+ return el('ol',{class:'receipt rows'},...rows.map((r,i)=>el('li',{class:(r.op==='='?'rtotal':'')+(r.amount==null?' rnote':''),title:prose[i]},
+  el('span',{class:'rlab'},r.label||prose[i],r.detail?el('span',{class:'rdet'},r.detail):null),amt(r))))}
 function trail(r){document.querySelector('.trail')?.remove();const l=r.landed||{};
  const d=el('aside',{class:'trail',role:'dialog','aria-label':'Formula'},el('div',{class:'row-between ai-c'},el('div',{class:'eyebrow'},'How the landed cost is computed',el('span',{class:'hi',lang:'hi'},'हिसाब')),el('button',{class:'btn quiet nw',onclick:()=>d.remove()},'Close ✕')),
   el('h2',{class:'my-2'},SUPN(r.supplier_id)),el('div',{class:'small muted'},ITEM(r.sku)+' · '+r.sku),l.complete?money(l.total,l.unit,'hero'):el('div',{class:'missing'},'Not complete: '+(l.missing||[]).join(', ')),
-  el('ol',{class:'receipt'},...(l.trail||['No quote matched to a catalogue item yet.']).map(x=>el('li',{},x))),
+  receipt(l),
   el('p',{class:'small muted'},'Plain Python with the owner\'s cost of money. No language model does this arithmetic.'));document.body.append(d);d.querySelector('button').focus()}
 document.addEventListener('keydown',(e)=>{if(e.key==='Escape')document.querySelector('.trail')?.remove()});
 // FH25 plan B: R switches to the recorded replay at the beat the live session had not reached, and back; ← → step

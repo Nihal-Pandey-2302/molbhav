@@ -1656,3 +1656,13 @@ def test_owner_summary_names_its_language_when_not_english():
     assert con.count("smHead(sm),") == 2 and "'in '+l[0]+', as you asked'" in con
     data = (ROOT / "src" / "molbhav" / "ui" / "data.py").read_text(encoding="utf-8")
     assert '"lang": osum_all.get("lang") or osum[0].get("lang")' in data
+
+
+def test_receipt_uses_trail_rows_only_as_formatting_and_falls_back_to_the_prose_trail():
+    """contracts LandedCost.trail_rows: the amounts are the ledger's own Decimal strings; the console formats, never adds."""
+    con = (ROOT / "src" / "molbhav" / "ui" / "static" / "console.html").read_text(encoding="utf-8")
+    body = con[con.index("function receipt(l){"):con.index("function trail(r){")]
+    assert "rows.length!==prose.length" in body  # older runs, or a mismatch: the prose trail as before
+    assert "PAISA.format(Math.abs(n))" in body and "reduce(" not in body and "+=" not in body  # no sums in the browser
+    data = (ROOT / "src" / "molbhav" / "ui" / "data.py").read_text(encoding="utf-8")
+    assert '"trail_rows": ln.get("trail_rows", [])' in data
