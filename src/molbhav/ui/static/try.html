@@ -9,18 +9,20 @@
 /* FH21: the judges' 60-second card, shown on the shared screen before the link goes out */
 html,body{height:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f)}
+/* FH54 Haat: the 60-second card as a ledger page: a sindoor margin line, ruled steps, the QR on a slip */
 .card60{box-sizing:border-box;min-height:100vh;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:clamp(24px,4vw,72px);
  align-items:center;padding:clamp(24px,5vw,88px) clamp(20px,6vw,110px)}
-.eyebrow{font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green);font-size:clamp(13px,1.2vw,20px)}
-h1{font-size:clamp(30px,3.6vw,64px);line-height:1.1;margin:.3em 0 .7em;letter-spacing:-.015em}
+.card60>section{position:relative;padding-left:clamp(28px,3vw,56px)}.card60>section::before{content:"";position:absolute;left:0;top:-8px;bottom:-8px;width:2px;background:var(--margin-line)}
+.eyebrow{font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--margin);font-size:clamp(13px,1.2vw,20px)}
+h1{font-size:clamp(30px,3.6vw,64px);line-height:1.1;margin:.3em 0 .7em;letter-spacing:-.02em;font-weight:800;color:var(--brand)}
 ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:clamp(14px,1.8vw,30px)}
-.steps li{display:grid;grid-template-columns:auto 1fr;gap:clamp(12px,1.4vw,24px);align-items:start}
-.steps .n{width:clamp(34px,3vw,54px);height:clamp(34px,3vw,54px);border-radius:50%;background:var(--ink);color:var(--on-solid);display:flex;align-items:center;
+.steps li{display:grid;grid-template-columns:auto 1fr;gap:clamp(12px,1.4vw,24px);align-items:start;padding-bottom:clamp(14px,1.8vw,30px);border-bottom:1px dashed var(--line-2)}.steps li:last-child{border-bottom:0;padding-bottom:0}
+.steps .n{width:clamp(34px,3vw,54px);height:clamp(34px,3vw,54px);border-radius:50%;background:var(--brand);color:var(--on-solid);display:flex;align-items:center;
  justify-content:center;font-weight:800;font-size:clamp(16px,1.5vw,26px)}
 .steps b{display:block;font-size:clamp(18px,1.8vw,32px);margin-bottom:2px}
 .steps span{color:var(--ink-2);font-size:clamp(15px,1.35vw,24px);line-height:1.4}
-.qrbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);box-shadow:var(--e2);padding:clamp(18px,2vw,36px);text-align:center}
-.qrbox img{width:min(100%,360px);aspect-ratio:1;display:block;margin:0 auto 14px;border-radius:10px}
+.qrbox{background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r3);box-shadow:var(--e3);padding:clamp(18px,2vw,36px);text-align:center;border-top:4px solid var(--haldi)}
+.qrbox img{width:min(100%,360px);aspect-ratio:1;display:block;margin:0 auto 14px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);padding:8px}
 .qrbox code{font-size:clamp(12px,1vw,17px);word-break:break-all}
 .qrbox [hidden]{display:none}.qrbox .later{font-size:clamp(18px,1.6vw,28px);margin:0}.qrbox .scan{font-weight:700;font-size:clamp(18px,1.6vw,28px);margin-bottom:12px}
 .note{margin-top:clamp(18px,2vw,32px);font-size:clamp(13px,1.1vw,19px);color:var(--ink-3)}

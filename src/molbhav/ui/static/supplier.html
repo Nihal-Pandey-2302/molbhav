@@ -3,45 +3,83 @@
 <title>Supplier phone · Molbhav</title>
 <link rel="stylesheet" href="/static/molbhav.css">
 <style>
-/* the person playing a supplier: a phone chat. Layout only; colours and components come from molbhav.css */
+/* FH54 Haat, the supplier's phone: neel header, paper thread, a ledger slip for a photo, the composer as a pill. Layout only; colours and
+   components come from molbhav.css tokens. Icons are inline SVG (Lucide-style, 24 px grid, 1.75 stroke), never emoji. */
 html,body{height:100%}body{display:flex;justify-content:center;background:var(--sunk)}
 .phone{width:100%;max-width:430px;height:100%;display:flex;flex-direction:column;background:var(--paper);box-shadow:var(--e2)}
 @media (min-width:600px){body{align-items:center;padding:var(--s4)}.phone{height:min(860px,calc(100vh - 32px));border-radius:28px;overflow:hidden;border:1px solid var(--line)}}
-.ph-head{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);background:var(--surface);border-bottom:1px solid var(--line)}
-.avatar{width:42px;height:42px;border-radius:50%;background:var(--green-bg);color:var(--green-ink);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
-.ph-head .who{font-weight:700;line-height:1.2}.ph-head .sub{font-size:var(--t-xs);color:var(--ink-2)}
-.role{background:var(--saffron-bg);color:var(--saffron);font-size:var(--t-xs);font-weight:600;padding:8px var(--s4);border-bottom:1px solid var(--saffron-line)}
-.field{flex:1;overflow:auto;padding:var(--s4) var(--s3);background:var(--thread)}
-.bubble.me{align-self:flex-end;background:var(--green-bg);border-color:var(--green-line);border-bottom-right-radius:6px}.bubble.agent{border-bottom-left-radius:6px}
-.bubble .who{font-size:12px;font-weight:700;color:var(--indigo);margin-bottom:2px}
+.ph-head,.role,.tband,.breakit,.status,.composer,.attachmenu{flex:none}
+.ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}.ic.sm{width:16px;height:16px}
+.ph-head{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4) 14px;background:var(--brand);color:var(--on-solid)}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--haldi-soft);color:var(--brand);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:var(--t-m);flex:none}
+.ph-head .who{font-weight:700;font-size:var(--t-m);line-height:1.2}.ph-head .sub{font-size:var(--t-xs);color:var(--brand-line);line-height:1.3;margin-top:2px}
+.role{margin:var(--s3) var(--s3) 0;background:var(--surface);color:var(--ink);font-size:var(--t-xs);line-height:1.45;padding:10px 14px;border:1px solid var(--line);border-left:4px solid var(--haldi);border-radius:var(--r2);box-shadow:var(--e1)}
+.role a{color:var(--brand)}
+.role.mini{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;padding-top:6px;padding-bottom:6px}.role.mini a{display:inline!important;margin-left:6px}
+.field{flex:1;overflow:auto;padding:var(--s4) var(--s3);background:var(--paper)}
+.chat{gap:var(--s3)}
+.bubble{max-width:86%;border-radius:16px;padding:11px 14px;font-size:var(--t-m);line-height:1.55}
+.bubble.me{align-self:flex-end;background:var(--haldi-soft);border-color:var(--saffron-line);border-bottom-right-radius:16px;border-top-right-radius:4px}
+.bubble.agent{border-bottom-left-radius:16px;border-top-left-radius:4px}
+.bubble .who{font-size:var(--t-xs);font-weight:600;color:var(--ink-3);letter-spacing:.03em;margin-bottom:2px}
+.bubble .meta{color:var(--green-ink);font-weight:600}.bubble .meta .ic{color:var(--green)}
+.attach{display:block;margin:2px 0 6px}
+.attach.slip{background:var(--surface);border:1px solid var(--line-2);border-radius:6px;padding:8px;box-shadow:var(--e2);transform:rotate(1.2deg);margin:6px 4px 10px;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 21px,var(--rule-blue) 21px 22px)}
+.attach.slip img{border-radius:3px;max-height:240px;background:var(--sunk)}
+.attach .kind{display:flex;align-items:center;gap:6px;font-size:var(--t-xs);font-weight:600;color:var(--brand);margin-bottom:6px}
+.attach audio{display:block;width:100%;min-width:220px;height:44px}
+.attach .badge.red{min-height:32px;padding:8px 12px}
 .composer{display:flex;align-items:flex-end;gap:var(--s2);padding:var(--s2) var(--s3) calc(var(--s2) + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
-.composer .input{border-radius:22px;min-height:46px;padding:11px 16px;resize:none;max-height:120px}
-.icon{width:46px;height:46px;flex:none;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;color:var(--ink)}
-.icon:hover{background:var(--sunk)}.icon.send{background:var(--green);border-color:var(--green);color:var(--on-solid)}.icon.rec{background:var(--red);border-color:var(--red);color:var(--on-solid);animation:pulse 1.2s infinite}
+.composer .input{border-radius:24px;min-height:48px;padding:12px 18px;resize:none;max-height:120px;background:var(--paper)}
+.icon{width:48px;height:48px;flex:none;border-radius:50%;border:1px solid var(--line-2);background:var(--sunk);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-2)}
+.icon:hover{background:var(--line)}.icon.send{background:var(--brand);border-color:var(--brand);color:var(--on-solid)}.icon.send:hover{background:var(--brand-2)}
+.icon.rec{background:var(--red);border-color:var(--red);color:var(--on-solid);animation:pulse 1.2s infinite}
 .attachmenu{display:flex;gap:var(--s2);padding:var(--s2) var(--s3);background:var(--surface);border-top:1px solid var(--line)}
-.attachmenu label{flex:1}.attachmenu .btn{width:100%}
-input[type=file]{display:none}.status{font-size:var(--t-xs);padding:4px var(--s4);min-height:22px;color:var(--ink-2);background:var(--surface)}
-.status.err{color:var(--red);font-weight:600}
-.statecard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s4);margin:var(--s4) var(--s1);display:flex;flex-direction:column;gap:var(--s3);box-shadow:var(--e1)}
-.statecard .banner{align-self:flex-start}.statecard h2{margin:0;font-size:var(--t-l);line-height:1.2}.statecard p{margin:0;line-height:1.45}.statecard .btn{justify-content:center;min-height:48px;text-decoration:none}
-#f[hidden]{display:none}
-.chat.stale{opacity:.5;filter:grayscale(1)}.svc .en,#warm .en{display:block;font-weight:400}.tband{position:relative;background:var(--saffron-bg);color:var(--saffron);font-size:var(--t-xs);font-weight:700;line-height:1.35;padding:5px 28px 5px var(--s4);border-bottom:1px solid var(--saffron-line);cursor:pointer}.tband[hidden],.tband [hidden]{display:none}.tband:not(.open)>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tband:not(.open) .en{display:none}.tband.more::after{content:'▾';position:absolute;right:10px;top:5px}.tband.open::after{content:'▴'}.tband>div+div{margin-top:2px}.role.mini{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;padding-top:5px;padding-bottom:5px}.role.mini a{display:inline!important;margin-left:6px}
-.status{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}.status .en{display:block;font-weight:400;color:var(--ink-2)}
+.attachmenu label{flex:1}.attachmenu .btn{width:100%;min-height:48px;gap:6px}
+input[type=file]{display:none}
+.status{font-size:var(--t-xs);padding:4px var(--s4);min-height:22px;color:var(--ink-2);background:var(--surface);display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}
+.status.err{color:var(--red);font-weight:600}.status .en{display:block;font-weight:400;color:var(--ink-2)}
 .status .btn{min-height:32px;padding:4px 12px;font-size:var(--t-xs)}.status .prog{flex-basis:100%;height:4px;border-radius:2px;background:var(--sunk);overflow:hidden}
-.status .prog i{display:block;height:100%;background:var(--green);transition:width .2s}
-.icon.rec{background:var(--red);color:var(--on-solid);border-color:var(--red)}#cancelrec[hidden],#plus[hidden]{display:none}
-.breakit{background:var(--surface);border-bottom:1px solid var(--line);font-size:var(--t-xs)}
-.breakit summary{display:flex;align-items:center;gap:var(--s2);padding:8px var(--s4);cursor:pointer;font-weight:700;color:var(--ink);list-style:none}
+.status .prog i{display:block;height:100%;background:var(--brand);transition:width .2s}
+.statecard{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--margin);border-radius:var(--r2);padding:var(--s4);margin:var(--s4) var(--s1);display:flex;flex-direction:column;gap:var(--s3);box-shadow:var(--e1)}
+.statecard .banner{align-self:flex-start}.statecard h2{margin:0;font-size:var(--t-l);line-height:1.2}.statecard p{margin:0;line-height:1.45}.statecard .btn{justify-content:center;min-height:48px;text-decoration:none}
+#f[hidden],#cancelrec[hidden],#plus[hidden]{display:none}
+.chat.stale{opacity:.5;filter:grayscale(1)}.svc .en,#warm .en{display:block;font-weight:400}
+.tband{position:relative;background:var(--saffron-bg);color:var(--saffron);font-size:var(--t-xs);font-weight:700;line-height:1.35;padding:8px 32px 8px var(--s4);margin-top:var(--s2);border-top:1px solid var(--saffron-line);border-bottom:1px solid var(--saffron-line);cursor:pointer;overflow:hidden}
+.tband[hidden],.tband [hidden]{display:none}.tband:not(.open)>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tband:not(.open) .en{display:none}
+.tband.more::after{content:'▾';position:absolute;right:12px;top:8px}.tband.open::after{content:'▴'}.tband>div+div{margin-top:2px}
+.tband::before{content:"";position:absolute;left:0;bottom:0;height:2px;width:30%;background:var(--saffron);animation:slide 2s var(--ease) infinite}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+/* try to break it: a numbered card per row */
+.breakit{margin:var(--s2) var(--s3) 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2);font-size:var(--t-xs);box-shadow:var(--e1)}
+.breakit[open]{max-height:58vh;overflow:auto}
+.breakit summary{display:flex;align-items:center;gap:var(--s2);min-height:48px;padding:0 var(--s4);cursor:pointer;font-weight:700;color:var(--ink);list-style:none;font-size:var(--t-s)}
 .breakit summary::-webkit-details-marker{display:none}.breakit summary::before{content:'▸';color:var(--ink-2)}.breakit[open]>summary::before,.breakit .how[open]>summary::before{content:'▾'}
 .breakit summary .small{margin-left:auto;font-weight:400;color:var(--ink-2)}
-.breakit ol{list-style:none;margin:0;padding:0 var(--s4) var(--s2);max-height:44vh;overflow:auto;display:flex;flex-direction:column;gap:var(--s2)}
-.breakit li{border:1px solid var(--line);border-radius:var(--r1);padding:8px 10px;background:var(--paper)}
-.breakit li b{display:block;color:var(--ink)}.breakit li .does{color:var(--ink-2)}.breakit li .chk{display:block;margin-top:3px;font-family:ui-monospace,monospace;font-size:11px;color:var(--ink-2)}
-.breakit [hidden]{display:none}.breakit li .tag{margin-left:6px}.breakit li .res{display:block;margin-top:3px;font-weight:600;color:var(--green-ink)}.breakit li .res.part{color:var(--saffron)}.breakit li .res.fail{color:var(--red)}.breakit .how{padding:0 var(--s4) var(--s3);color:var(--ink-2)}.breakit .how summary{padding:4px 0;font-weight:600;color:var(--ink-2)}.breakit .how p{padding:0;margin-top:4px}.breakit p{margin:0;padding:0 var(--s4) var(--s2);color:var(--ink-2)}
+.breakit ol{list-style:none;counter-reset:bk;margin:0;padding:0 var(--s3) var(--s2);display:flex;flex-direction:column;gap:var(--s2)}
+.breakit li{counter-increment:bk;position:relative;border:1px solid var(--line);border-radius:var(--r1);padding:10px 12px 10px 44px;background:var(--paper)}
+.breakit li::before{content:counter(bk);position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--brand);color:var(--on-solid);font-weight:700;font-size:var(--t-xs);display:flex;align-items:center;justify-content:center}
+.breakit li b{display:block;color:var(--ink)}.breakit li .does{color:var(--ink-2)}
+.breakit li .chk{display:block;margin-top:3px;font-family:var(--f-mono);font-size:12px;color:var(--ink-2)}
+.breakit [hidden]{display:none}.breakit li .tag{margin-left:6px}.breakit li .res{display:block;margin-top:3px;font-weight:600;color:var(--green-ink)}.breakit li .res.part{color:var(--saffron)}.breakit li .res.fail{color:var(--red)}
+.breakit .how{padding:0 var(--s4) var(--s3);color:var(--ink-2)}.breakit .how summary{padding:4px 0;font-weight:600;color:var(--ink-2);min-height:44px;font-size:var(--t-xs)}.breakit .how p{padding:0;margin-top:var(--s1)}
+.breakit>p.small{padding:0 var(--s4);margin:0 0 var(--s2)}
 @media (max-width:520px){summary{min-height:44px;padding-block:10px}}  /* FH52: 44 px tap targets */
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 audio:focus-visible{outline:3px solid var(--green);outline-offset:2px;border-radius:var(--r1)}  /* FH52: the voice-note player shows where the keyboard is */
 </style></head><body><div id="sr" class="sr" aria-live="polite"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect width="14" height="14" x="5" y="5" rx="2"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+<symbol id="i-pdf" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</defs></svg>
 <div class="phone">
  <div class="ph-head"><div class="avatar" id="av">?</div><div><div class="who" id="who">Supplier</div><div class="sub" id="sub">Chat with the buyer's agent</div></div></div>
  <div class="role" id="role">You are playing this supplier. Quote a price, send a photo of a rate slip, a voice note or a PDF, or try to trick the agent.</div>
@@ -49,16 +87,16 @@ audio:focus-visible{outline:3px solid var(--green);outline-offset:2px;border-rad
  <div class="tband" id="tband" role="status" hidden tabindex="0" aria-expanded="false"><div id="warm" hidden></div><div id="ends" hidden></div><div class="svc" id="svc" hidden></div></div>
  <div class="field" id="field"><div class="chat" id="chat"><div class="skel" style="height:56px;width:70%"></div></div></div>
  <div class="attachmenu" id="menu" style="display:none">
-  <label class="btn secondary">📷 Photo<input id="photo" type="file" accept="image/*"></label>
-  <label class="btn secondary">📄 PDF<input id="pdf" type="file" accept="application/pdf"></label>
-  <label class="btn secondary">🎵 Audio<input id="audio" type="file" accept="audio/*"></label></div>
+  <label class="btn secondary"><svg class="ic sm" aria-hidden="true"><use href="#i-image"/></svg>Photo<input id="photo" type="file" accept="image/*"></label>
+  <label class="btn secondary"><svg class="ic sm" aria-hidden="true"><use href="#i-pdf"/></svg>PDF<input id="pdf" type="file" accept="application/pdf"></label>
+  <label class="btn secondary"><svg class="ic sm" aria-hidden="true"><use href="#i-music"/></svg>Audio<input id="audio" type="file" accept="audio/*"></label></div>
  <div class="status" id="msg" role="status"></div>
  <form class="composer" id="f">
-  <button type="button" class="icon" id="plus" aria-label="Attach a photo, PDF or audio file" aria-expanded="false">＋</button>
+  <button type="button" class="icon" id="plus" aria-label="Attach a photo, PDF or audio file" aria-expanded="false"><svg class="ic " aria-hidden="true"><use href="#i-plus"/></svg></button>
   <textarea class="input" id="t" rows="1" placeholder="Message" aria-label="Your message"></textarea>
-  <button type="button" class="icon" id="cancelrec" hidden aria-label="Cancel the voice note">✕</button>
-  <button type="button" class="icon" id="mic" aria-label="Record a voice note">🎤</button>
-  <button class="icon send" aria-label="Send">➤</button>
+  <button type="button" class="icon" id="cancelrec" hidden aria-label="Cancel the voice note"><svg class="ic " aria-hidden="true"><use href="#i-x"/></svg></button>
+  <button type="button" class="icon" id="mic" aria-label="Record a voice note"><svg class="ic " aria-hidden="true"><use href="#i-mic"/></svg></button>
+  <button class="icon send" aria-label="Send"><svg class="ic " aria-hidden="true"><use href="#i-send"/></svg></button>
  </form>
 </div>
 <script>
@@ -66,6 +104,7 @@ const q=new URLSearchParams(location.search),RUN=q.get('run'),SUP=q.get('supplie
 {const mine=JSON.parse(localStorage.getItem('molbhav-judge-'+RUN)||'null');  // a judge can look at their card again
  if(mine&&mine.card&&mine.card.supplier_id===SUP){const a=document.createElement('a');a.href='/judge?run='+encodeURIComponent(RUN);a.textContent='Your card: first quote and secret floor →';a.style.cssText='display:block;margin-top:4px;color:inherit;font-weight:700';document.getElementById('role').append(a)}}
 const $=(s)=>document.querySelector(s);
+function ico(n,c=''){const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),u=document.createElementNS('http://www.w3.org/2000/svg','use');s.setAttribute('class','ic '+c);s.setAttribute('aria-hidden','true');u.setAttribute('href','#i-'+n);s.append(u);return s}
 function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v===true?'':v)}for(const c of kids.flat())if(c!=null&&c!==false)e.append(c instanceof Node?c:document.createTextNode(c));return e}
 // FH47: every call times out after 20 s, and the public guard's refusals come back as a state the page designs for
 async function j(p,b){const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),20000);
@@ -177,18 +216,18 @@ async function load(){if(STOP)return;if(!RUN||!SUP){say('This link is missing th
  const items=[];if(!d.messages.length)items.push(el('div',{class:'sysline'},'Waiting for the buyer\'s first message…'));
  for(const m of d.messages){const me=m.dir==='you';const b=el('div',{class:'bubble '+(me?'me':'agent')});if(!me)b.append(el('div',{class:'who'},'Buyer\'s agent'));
   if(m.raw_path){const u='/media?path='+encodeURIComponent(m.raw_path);
-   if(m.kind==='photo')b.append(el('div',{class:'attach'},el('img',{src:u,alt:'Your photo',onload:()=>{const f=$('#field');f.scrollTop=f.scrollHeight}})));  // a photo loads after the scroll
-   else if(m.kind==='voice')b.append(el('div',{class:'attach'},el('audio',{'aria-label':'Voice note',controls:'',src:u,preload:'metadata'})));
-   else if(m.kind==='pdf')b.append(el('div',{class:'attach'},el('a',{href:u,target:'_blank',class:'badge red'},'PDF')))}
+   if(m.kind==='photo')b.append(el('div',{class:'attach slip'},el('img',{src:u,alt:'Your photo',onload:()=>{const f=$('#field');f.scrollTop=f.scrollHeight}})));  // a photo loads after the scroll
+   else if(m.kind==='voice')b.append(el('div',{class:'attach'},el('div',{class:'kind'},ico('mic','sm'),'Voice note'),el('audio',{'aria-label':'Voice note',controls:'',src:u,preload:'metadata'})));
+   else if(m.kind==='pdf')b.append(el('div',{class:'attach'},el('a',{href:u,target:'_blank',class:'badge red'},ico('pdf','sm'),'PDF')))}
   if(m.text&&!(m.raw_path&&/^\[.*\]$/.test(m.text)))b.append(el('div',{},m.text));
-  b.append(el('div',{class:'meta'},m.pending?'✓ Sent · waiting for the agent to read it':m.in_hand?'✓ Received · being read now':(me&&m.kind!=='text'?'✓ Received · '+m.kind:'')));items.push(b)}
+  {const mt=m.pending?'Sent · waiting for the agent to read it':m.in_hand?'Received · being read now':(me&&m.kind!=='text'?'Received · '+m.kind:'');b.append(el('div',{class:'meta'},mt?ico('check','sm'):null,mt))}items.push(b)}
  if(w)items.push(workRow(w));$('#chat').replaceChildren(...items);const f=$('#field');f.scrollTop=f.scrollHeight}
 // FH22: what the buyer's agent has done with your reply so far: each step listed when its SIE call returns.
 const STEPW={read:{voice:'Listened to your voice note',photo:'Read your photo',pdf:'Read your PDF'},intent:'Understood your reply',extract:'Took out your price and terms',match:'Matched the item',guard:'Checked its answer before sending'};
 const NOWW={reading:'Reading your reply',deciding:'Deciding',drafting:'Writing its answer',sending:'Sending'};
 const secsOf=(w)=>Math.max(0,Math.round((Date.now()-new Date(String(w.started||'').replace(/([+-]\d\d)(\d\d)$/,'$1:$2')))/1000));
 function workRow(w){const n=secsOf(w);return el('div',{class:'work',role:'status','aria-live':'polite'},el('div',{class:'wh'},el('span',{class:'dot live'}),'The buyer’s agent is on it',el('span',{class:'small muted num',id:'worksecs'},isFinite(n)?n+' s':'')),
- w.steps.length?el('ul',{},...w.steps.map(st=>el('li',{},el('span',{class:'ok'},'✓'),el('span',{},el('b',{},st.step==='read'?STEPW.read[w.kind]||'Read your file':STEPW[st.step]||st.step),el('span',{class:'m'},' · '+st.models.join(' + ')))))):null,
+ w.steps.length?el('ul',{},...w.steps.map(st=>el('li',{},el('span',{class:'ok'},ico('check','sm')),el('span',{},el('b',{},st.step==='read'?STEPW.read[w.kind]||'Read your file':STEPW[st.step]||st.step),el('span',{class:'m'},' · '+st.models.join(' + ')))))):null,
  el('div',{class:'bar','aria-hidden':'true'}),el('div',{class:'now'},(NOWW[w.phase]||'Working')+'…'))}
 function tick(w){const e=document.getElementById('worksecs');if(w&&e){const n=secsOf(w);if(isFinite(n))e.textContent=n+' s'}}
 $('#f').onsubmit=async(e)=>{e.preventDefault();const t=$('#t').value.trim();if(!t)return;$('#t').value='';say('Sending…');const r=await j('/api/supplier/say',{run:RUN,supplier:SUP,text:t});
@@ -223,7 +262,7 @@ async function upload(kind,file){$('#menu').style.display='none';$('#plus').setA
  note(code,v,{err:1,btn:code==='failed'?el('button',{class:'btn secondary',type:'button',onclick:()=>upload(kind,file)},tr(LANG,'retry')):null})}
 for(const[id,kind]of[['photo','photo'],['pdf','pdf'],['audio','voice']])$('#'+id).onchange=(e)=>{if(e.target.files[0])upload(kind,e.target.files[0]);e.target.value=''};
 let rec=null,chunks=[],recT0=0,recTimer=null,recCancel=false;
-function recUi(on){$('#mic').classList.toggle('rec',on);$('#mic').textContent=on?'■':'🎤';$('#mic').setAttribute('aria-label',on?'Send the voice note':'Record a voice note');
+function recUi(on){$('#mic').classList.toggle('rec',on);$('#mic').replaceChildren(ico(on?'stop':'mic'));$('#mic').setAttribute('aria-label',on?'Send the voice note':'Record a voice note');
  $('#cancelrec').hidden=!on;$('#plus').hidden=on;$('#t').disabled=on;clearInterval(recTimer);
  if(on)recTimer=setInterval(()=>{const s=(Date.now()-recT0)/1000;if(s>=MAXREC){note('rec_max');rec&&rec.stop();return}note('rec',{t:mmss(s)})},250)}
 $('#cancelrec').onclick=()=>{if(!rec)return;recCancel=true;rec.stop()};
