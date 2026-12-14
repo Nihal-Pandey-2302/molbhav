@@ -25,7 +25,7 @@ import sys
 import threading
 import time
 import urllib.request
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -151,6 +151,11 @@ def main() -> int:
                 break
             except Exception:  # noqa: BLE001 (browser or server not up yet)
                 time.sleep(0.5)
+        if a.request == REQ:  # the storyboard's own words must parse to agent's golden fields before anything is filmed
+            got = golden_check(a.port)
+            note("golden parse", got)
+            if got["problems"]:
+                raise RuntimeError(f"the storyboard request no longer parses to its golden fields: {got['problems']}")
         con = Cdp(page["webSocketDebuggerUrl"])
         con.call("Emulation.setDeviceMetricsOverride", width=1920, height=1080, deviceScaleFactor=1, mobile=False)
         con.call("Page.navigate", url=f"http://127.0.0.1:{a.port}/console?guide=0"); time.sleep(3)
@@ -340,6 +345,39 @@ def main() -> int:
         note("video", str(compose(vout)))
         shutil.rmtree(live / "chrome", ignore_errors=True)
     return 0 if not any(k == "ERROR" for _, k, _ in log) else 1
+
+
+TMT12 = {"TMT-12-FE500D", "TMT-12-FE550D", "TMT-12-FE500"}
+
+
+def golden(fields: dict, candidates: list, today: date) -> list[str]:
+    """agent's golden "storyboard" case (tests/agent/test_golden_requests.py): 2 tonne, the coming Friday, a site, and
+    either the 12 mm Fe500D or the three 12 mm grades offered as candidates. Returns what is off, empty when it holds."""
+    friday = today + timedelta(days=(4 - today.weekday()) % 7 or 7)
+    bad = []
+    if fields.get("qty") != 2.0 or fields.get("unit") != "tonne":
+        bad.append(f"qty {fields.get('qty')!r} {fields.get('unit')!r}, want 2.0 tonne")
+    if fields.get("need_by") != friday.isoformat():
+        bad.append(f"need_by {fields.get('need_by')!r}, want {friday.isoformat()} (Friday)")
+    if "hadapsar" not in str(fields.get("site") or "").lower():
+        bad.append(f"site {fields.get('site')!r}, want the Hadapsar site")
+    sku = (fields.get("item") or {}).get("sku")
+    if sku != "TMT-12-FE500D" and {c.get("sku") for c in candidates} != TMT12:
+        bad.append(f"item {sku!r}, candidates {[c.get('sku') for c in candidates]}, want the three 12 mm grades")
+    return bad
+
+
+def golden_check(port: int, today: date | None = None) -> dict:
+    """The console's own parse of the storyboard request (one parser call), checked against golden()."""
+    req = urllib.request.Request(f"http://127.0.0.1:{port}/api/console/parse", data=json.dumps({"text": REQ}).encode(),
+                                 headers={"Content-Type": "application/json"}, method="POST")
+    p = json.load(urllib.request.urlopen(req, timeout=60))
+    f = p.get("fields") or {}
+    return {"parser": p.get("parser"), "fields": {k: f.get(k) for k in ("item", "qty", "unit", "need_by", "site")},
+            "candidates": [c.get("sku") for c in p.get("candidates") or []],
+            "problems": golden(f, p.get("candidates") or [], today or date.today())
+            + ([f"the console fell back to {p['parser']}: {p.get('fallback_reason')}"]
+               if str(p.get("parser", "")).startswith("rules") else [])}
 
 
 def stop_workers(live: Path) -> list[str]:
