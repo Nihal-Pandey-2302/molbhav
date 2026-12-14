@@ -38,7 +38,10 @@ input[type=file]{display:none}.status{font-size:var(--t-xs);padding:4px var(--s4
 .breakit li{border:1px solid var(--line);border-radius:var(--r1);padding:8px 10px;background:var(--paper)}
 .breakit li b{display:block;color:var(--ink)}.breakit li .does{color:var(--ink-2)}.breakit li .chk{display:block;margin-top:3px;font-family:ui-monospace,monospace;font-size:11px;color:var(--ink-2)}
 .breakit [hidden]{display:none}.breakit li .tag{margin-left:6px}.breakit li .res{display:block;margin-top:3px;font-weight:600;color:var(--green-ink)}.breakit li .res.part{color:var(--saffron)}.breakit li .res.fail{color:var(--red)}.breakit .how{padding:0 var(--s4) var(--s3);color:var(--ink-2)}.breakit .how summary{padding:4px 0;font-weight:600;color:var(--ink-2)}.breakit .how p{padding:0;margin-top:4px}.breakit p{margin:0;padding:0 var(--s4) var(--s2);color:var(--ink-2)}
-</style></head><body>
+@media (max-width:520px){summary{min-height:44px;padding-block:10px}}  /* FH52: 44 px tap targets */
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+audio:focus-visible{outline:3px solid var(--green);outline-offset:2px;border-radius:var(--r1)}  /* FH52: the voice-note player shows where the keyboard is */
+</style></head><body><div id="sr" class="sr" aria-live="polite"></div>
 <div class="phone">
  <div class="ph-head"><div class="avatar" id="av">?</div><div><div class="who" id="who">Supplier</div><div class="sub" id="sub">Chat with the buyer's agent</div></div></div>
  <div class="role" id="role">You are playing this supplier. Quote a price, send a photo of a rate slip, a voice note or a PDF, or try to trick the agent.</div>
@@ -159,6 +162,7 @@ document.getElementById('role').addEventListener('click',(e)=>{if(e.target.tagNa
  new ResizeObserver(()=>{if(atEnd)f.scrollTop=f.scrollHeight}).observe(f)}
 const mmss=(s)=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 let last='',ended=false;
+let HEARD=-1;  // FH52: agent messages already on screen; -1 until the first load, which is not read out
 async function load(){if(STOP)return;if(!RUN||!SUP){say('This link is missing the session or the supplier. Open it from the owner console.',true);$('#chat').replaceChildren();return}
  const d=await j('/api/supplier/thread?run='+encodeURIComponent(RUN)+'&supplier='+encodeURIComponent(SUP));
  if(d.state){if(!endState(d)&&!HELD)passState(d);return}
@@ -169,6 +173,7 @@ async function load(){if(STOP)return;if(!RUN||!SUP){say('This link is missing th
  LANG=d.lang||'en';svcLine(d);if(d.messages.some(m=>m.dir==='you'))$('#role').classList.add('mini');$('#sub').textContent='Buyer\'s agent for '+(d.buyer||'the buyer').replace(/\s*\(fictional\)\s*/i,'')+(/fictional/i.test(d.buyer||'')?' · demo business':'');
  ENDS=d.ends_at||null;ended=['stopped','done','error'].includes(d.session);endsTick();if(ended){$('#role').textContent='This negotiation has ended. You can read it, but new messages will not be answered.'}
  const w=d.working,wk=w?[w.started,w.phase,w.steps.map(x=>x.step)]:null,k=JSON.stringify([d.messages,wk]);if(k===last){tick(w);return}last=k;
+ {const ag=d.messages.filter(m=>m.dir!=='you');if(HEARD>=0&&ag.length>HEARD)$('#sr').textContent='Buyer\'s agent: '+ag.slice(HEARD).map(m=>m.text||m.kind).join(' · ');HEARD=ag.length}  // FH52: a new message from the agent is read out once
  const items=[];if(!d.messages.length)items.push(el('div',{class:'sysline'},'Waiting for the buyer\'s first message…'));
  for(const m of d.messages){const me=m.dir==='you';const b=el('div',{class:'bubble '+(me?'me':'agent')});if(!me)b.append(el('div',{class:'who'},'Buyer\'s agent'));
   if(m.raw_path){const u='/media?path='+encodeURIComponent(m.raw_path);

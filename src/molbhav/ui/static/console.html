@@ -122,7 +122,15 @@ mark.ev{background:var(--indigo-bg,#e8e9fb);color:inherit;border-bottom:2px soli
 .evbox{position:absolute;border:2px solid var(--indigo,#4b4fd1);border-radius:4px;background:rgba(75,79,209,.08)}.evbox.approx{border-style:dashed}
 .evbox span.below{top:auto;bottom:-22px}.evbox span{position:absolute;left:-2px;top:-22px;font-size:var(--t-xs);font-weight:600;background:var(--indigo,#4b4fd1);color:#fff;padding:1px 6px;border-radius:4px;white-space:nowrap}
 .evlist.read .arrow,.evlist .arrow{color:var(--muted,#6b6b6b)}.evlist{list-style:none;padding:0;margin:var(--s2) 0;display:grid;gap:6px}.evlist .btn{min-height:32px;padding:2px 10px}
-</style></head><body>
+.sup .ckhit{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-12px;cursor:pointer}
+/* FH52 accessibility: on a phone every control is at least 44 px tall; the small SIE chips under a message keep their
+   look and get a 44 px tap area from an invisible frame */
+@media (max-width:520px){.btn{min-height:44px!important}.sup select,.input,.input.sm,select{min-height:44px}
+ summary{min-height:44px;padding-block:10px}
+ button.sie{position:relative}button.sie::after{content:'';position:absolute;top:-8px;bottom:-8px;left:0;right:0}}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+audio:focus-visible{outline:3px solid var(--green);outline-offset:2px;border-radius:var(--r1)}  /* FH52: the voice-note player shows where the keyboard is */
+</style></head><body><div id="sr" class="sr" aria-live="polite"></div>
 <header class="appbar">
  <div class="brand">Molbhav <span class="deva">मोल-भाव</span></div>
  <nav class="tabs" id="nav" aria-label="Screens"><button data-s="req" class="on">New request</button><button data-s="neg">Negotiation</button><button data-s="pur">Purchases</button><button data-s="set">Settings</button></nav>
@@ -315,7 +323,7 @@ function suppliers(){$('#sups').replaceChildren(...CFG.suppliers.map((s,i)=>{con
  const card=el('div',{class:'sup'+(i<3?' on':''),id:'card-'+s.supplier_id});ck.onchange=()=>{card.classList.toggle('on',ck.checked);startLabel()};
  const hist=s.past_orders>0?el('span',{class:'badge green'},'✓ '+s.past_orders+' orders'):el('span',{class:'badge saffron'},'★ New');
  const sel=el('select',{'data-id':s.supplier_id,'aria-label':'Who answers for '+s.name},el('option',{value:'sim'},'A simulated supplier answers'),el('option',{value:'human'},'A person answers on the supplier page'));
- card.append(ck,el('span',{class:'nm'},s.name),hist,el('span',{class:'sub'},s.city+' · writes in '+(LANGN[s.lang]||s.lang),el('span',{class:'shows'})),sel);return card}));startLabel()}
+ card.append(el('label',{class:'ckhit'},ck),el('span',{class:'nm'},s.name),hist,el('span',{class:'sub'},s.city+' · writes in '+(LANGN[s.lang]||s.lang),el('span',{class:'shows'})),sel);return card}));startLabel()}
 // why each supplier: sie's discovery reason (FS10, from the owner's records) and agent's memory line (FA14, computed from past rounds)
 function why(p){const d=(p.discovery&&p.discovery.rows)||[],by=Object.fromEntries(d.map((r,i)=>[r.supplier_id,{...r,rank:i+1}])),mem=p.memory||{};
  for(const s of CFG.suppliers){const card=$('#card-'+s.supplier_id);if(!card)continue;card.querySelector('.why')?.remove();const r=by[s.supplier_id],m=mem[s.supplier_id];if(!r&&!m)continue;
@@ -377,6 +385,20 @@ function lostConn(){if(!LOST)LOST=Date.now();document.body.classList.add('frozen
  const hm=(t)=>t?new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'}):'';
  b.replaceChildren('! ',el('div',{},el('b',{},'Lost contact with Molbhav at '+hm(LOST)+'.'),' What you see is as of '+(LASTOK?hm(LASTOK):hm(LOST))+' and is not updating. Approve and Reject are off until it is back. Nothing is lost: the negotiation keeps its records, and this page keeps trying.'))}
 function backConn(){if(!LOST)return;LOST=0;document.body.classList.remove('frozen');const b=$('#lost');if(b)b.remove();LASTV=''}
+// FH52 accessibility. (1) A poll that re-renders keeps the keyboard where it was: the focused control is found again
+// by its label and the stamp of the card it sits in. (2) One live region says each new notice, question or "Send
+// anyway?" once; the re-rendered banners themselves are not live, so nothing is read twice.
+function focusKey(){const a=document.activeElement;if(!a||a===document.body||!a.matches('button,a[href],summary,select'))return null;
+ const box=a.closest('[data-ts],[id]');return [a.tagName,(a.getAttribute('aria-label')||a.textContent||'').trim().slice(0,60),box?(box.dataset.ts||box.id):'']}
+function refocus(k){if(!k||(document.activeElement&&document.activeElement!==document.body))return;
+ for(const e of document.querySelectorAll(k[0])){const box=e.closest('[data-ts],[id]');
+  if((e.getAttribute('aria-label')||e.textContent||'').trim().slice(0,60)===k[1]&&(box?(box.dataset.ts||box.id):'')===k[2]){e.focus({preventScroll:true});return}}}
+const HEARD=new Set();let HEARD0=false;
+function announceNew(){const say=[];
+ for(const e of document.querySelectorAll('#needs .banner,#needs .card.needs,#probs .banner,#chat .confirmq')){e.removeAttribute('role');e.removeAttribute('aria-live');
+  const txt=(e.innerText||'').replace(/\s+/g,' ').trim(),k=(e.closest('[data-ts]')?.dataset.ts||e.dataset.k||'')+'|'+txt.slice(0,120);
+  if(!HEARD.has(k)){HEARD.add(k);if(HEARD0)say.push(txt.slice(0,240))}}
+ HEARD0=true;if(say.length)$('#sr').textContent=say.join(' · ')}
 async function poll(){if(!RUN)return;
  const s=await api('/api/console/session?run='+encodeURIComponent(RUN));if(s&&s.down){lostConn();return}backConn();LASTOK=Date.now();SESSION=s;const live=s.status&&s.status!=='recorded';const going=live&&!REPLAY&&!['done','stopped','error'].includes(s.status)&&!RUNSTOP[s.limit_fired];$('#playbtn').style.display=going?'':'none';$('#limitsbtn').style.display=going?'':'none';$('#chgbtn').style.display=going?'':'none';$('#ownerbar').style.display=going?'':'none';guideStep('neg');const cfg=s.settings||{};
  const cxl=s.ended==='cancelled'||((VIEW&&VIEW.changes)||[]).some(c=>c.kind==='cancelled')&&['done','stopped'].includes(s.status);const lstop=live&&RUNSTOP[s.limit_fired]&&!cxl&&s.status!=='error';  // FH50 review: a run a limit stopped never reads 'Negotiating'
@@ -395,9 +417,9 @@ async function poll(){if(!RUN)return;
  if(s.status==='stopped')probs.push(el('div',{class:'banner info'},'■ Stopped by the owner.'));$('#probs').replaceChildren(...probs);
  const v=await api('/api/view?run='+encodeURIComponent(RUN));if(v.down){lostConn();return}if(v.error){if(!live)$('#strip').replaceChildren(el('div',{class:'banner blocked'},'✕ ',v.error));return}
  const qs=live?(await api('/api/console/questions?run='+encodeURIComponent(RUN))).questions||[]:[];ACTIONS=live?((await api('/api/console/actions?run='+encodeURIComponent(RUN))).actions||[]):[];
- const key=JSON.stringify([v,qs,ACTIONS]);if(key!==LASTV){LASTV=key;VIEW=v;DONEQS=qs.filter(x=>x.answer!=null).slice(-2);render(v,qs.filter(x=>x.answer==null));
+ const key=JSON.stringify([v,qs,ACTIONS]);if(key!==LASTV){LASTV=key;VIEW=v;DONEQS=qs.filter(x=>x.answer!=null).slice(-2);{const fk=focusKey();render(v,qs.filter(x=>x.answer==null));refocus(fk)}
   const want=new URLSearchParams(location.search).get('inspect');if(want&&!INSPECTED){INSPECTED=1;for(const t of v.threads)for(const m of t.messages)if((m.msg_id||m.out_id)===want)inspect(m)}}
- workStrip();sie()}
+ workStrip();sie();announceNew()}
 const cap=(t)=>t?t[0].toUpperCase()+t.slice(1):t;
 // what the agent is doing, in words; 'negotiating' would repeat the badge, so it has none
 const LIMITW=(k,c)=>({run_time:'the time for the whole negotiation'+(c.run_s?' ('+Math.round(c.run_s/60)+' minutes)':''),turn_time:'the time for one reply'+(c.turn_s?' ('+c.turn_s+' s)':''),max_rounds:'counter-offers per supplier'+(c.max_rounds?' ('+c.max_rounds+')':''),max_messages_thread:'messages per supplier'+(c.max_messages_thread?' ('+c.max_messages_thread+')':''),max_messages_run:'messages in total'+(c.max_messages_run?' ('+c.max_messages_run+')':''),max_turns_run:'turns in total'+(c.max_turns_run?' ('+c.max_turns_run+')':'')}[k]||String(k).replace(/_/g,' '));
@@ -781,7 +803,7 @@ function confirmBubble(a){const c=a.confirm_needed||{},figs=c.figures||[],txt=c.
  const done=EDITED.has(a.id)||ACTIONS.some(b=>b.id>a.id&&b.kind==='message'&&b.supplier_id===a.supplier_id&&(b.body.text===txt||(b.body.confirm_figures||[]).length));
  return el('div',{class:'bubble us',style:'border-style:dashed'},el('div',{class:'small',style:'font-weight:700;color:var(--green-ink)'},'You, in your own words'),el('div',{},a.body.text),
   done?el('div',{class:'meta'},el('span',{class:'badge wait'},EDITED.has(a.id)?'Not sent: you are editing it':'Not sent as first written')):
-  el('div',{role:'alert',style:'margin-top:6px;padding:var(--s2) var(--s3);border-left:4px solid var(--saffron);background:var(--saffron-bg);border-radius:8px;color:var(--ink)'},el('b',{},(figs.length?figs.map(f=>rup(f)).join(', ')+(figs.length===1?' isn’t':' aren’t')+' in any quote we have. ':'')+'Send anyway?'),
+  el('div',{class:'confirmq','data-k':'confirm-'+a.id,style:'margin-top:6px;padding:var(--s2) var(--s3);border-left:4px solid var(--saffron);background:var(--saffron-bg);border-radius:8px;color:var(--ink)'},el('b',{},(figs.length?figs.map(f=>rup(f)).join(', ')+(figs.length===1?' isn’t':' aren’t')+' in any quote we have. ':'')+'Send anyway?'),
    el('div',{class:'small'},'Nothing has been sent yet. If you send it, the supplier sees your figure as written, and it is marked as yours, not checked against a quote.'),
    el('div',{style:'display:flex;gap:var(--s2);flex-wrap:wrap;margin-top:4px'},
     el('button',{class:'btn primary',type:'button',onclick:()=>{EDITED.add(a.id);$('#ownertext').value=txt;$('#ownertext').focus();LASTV='';render(VIEW,OPENQS)}},'Edit'),

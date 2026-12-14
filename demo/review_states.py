@@ -56,7 +56,17 @@ const unnamed=[...document.querySelectorAll('button,a[href],input:not([type=hidd
  }).map(e=>e.outerHTML.slice(0,140));
 const order=[...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,audio[controls],[tabindex]:not([tabindex="-1"])')].filter(e=>{const r=e.getBoundingClientRect(),cs=getComputedStyle(e);return r.width&&r.height&&cs.visibility!=='hidden'&&!e.disabled&&!e.closest('[hidden],[inert]')})
  .map(e=>(e.getAttribute('aria-label')||e.textContent||e.placeholder||e.id||e.tagName).trim().replace(/\s+/g,' ').slice(0,40)).slice(0,40);
-return JSON.stringify({contrast:out,unnamed,order})})()"""
+// FH52: tap targets under 44 x 44 on a phone-width screen (inline links inside a sentence are exempt, WCAG 2.5.8),
+// and the live regions a screen reader would hear
+const small=innerWidth<500?[...document.querySelectorAll('a[href],button,input:not([type=hidden]):not([type=file]),select,textarea,summary,[role=button],[tabindex]:not([tabindex="-1"])')].map(e=>[e,e.getBoundingClientRect()]).filter(([e,r])=>{
+ const cs=getComputedStyle(e);if(!r.width||!r.height||cs.visibility==='hidden'||e.disabled||e.closest('[hidden],[inert]'))return false;
+ if(e.matches('a')&&[...e.parentElement.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return false;
+ const a=getComputedStyle(e,'::after'),x=a.content!=='none'&&a.position==='absolute';  // an invisible frame widens the tap area
+ const h=x?r.height-Math.min(0,parseFloat(a.top)||0)-Math.min(0,parseFloat(a.bottom)||0):r.height,w=x?r.width-Math.min(0,parseFloat(a.left)||0)-Math.min(0,parseFloat(a.right)||0):r.width;
+ const lab=e.closest('label'),lr=lab&&lab.getBoundingClientRect();if(lr&&lr.width>=44&&lr.height>=44)return false;
+ return w<44||h<44}).map(([e,r])=>(e.getAttribute('aria-label')||e.textContent||e.tagName).trim().replace(/\s+/g,' ').slice(0,30)+' '+Math.round(r.width)+'x'+Math.round(r.height)+' '+e.tagName.toLowerCase()+(typeof e.className==='string'&&e.className?'.'+e.className.trim().split(/\s+/).join('.'):'')+(e.closest('label')?' in-label '+Math.round(e.closest('label').getBoundingClientRect().height):'')):[];
+const live=[...document.querySelectorAll('[aria-live],[role=status],[role=alert],[role=log]')].map(e=>(e.id?'#'+e.id:e.tagName.toLowerCase()+'.'+String(e.className).split(' ')[0])+':'+(e.getAttribute('aria-live')||e.getAttribute('role')));
+return JSON.stringify({contrast:out,unnamed,order,small,live})})()"""
 OVERFLOW_JS = """(()=>{const W=%d,out=[];for(const e of document.querySelectorAll('body *')){const r=e.getBoundingClientRect();
  if(!r.width||r.right<=W+1||getComputedStyle(e).position==='fixed')continue;let p=e.parentElement,clip=false;
  while(p){const o=getComputedStyle(p).overflowX;if(o==='auto'||o==='hidden'||o==='scroll'){clip=true;break}p=p.parentElement}
