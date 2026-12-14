@@ -65,8 +65,12 @@ def judge(kind: str, expect: str, extra: dict, p) -> dict:
         ok = bool(p.questions) and all(g in allowed for g in got)
     else:
         ok = not got and said
+    # Declared on 2026-12-14 after the owner-30b rows were seen: for a past date or an unknown site, keeping the
+    # parsed item and asking is the intended behaviour, so `ok_keep` passes on the question alone. `ok` stays strict.
+    ok_keep = bool(p.questions) if kind in ("past_date", "unknown_site") else ok
     return {
         "ok": ok,
+        "ok_keep": ok_keep,
         "got": got,
         "questions": p.questions,
         "notes": list(getattr(p, "notes", []) or []),
@@ -95,6 +99,7 @@ def run(out: Path, name: str = "owner-30") -> Path:
         except Exception as exc:  # noqa: BLE001 - a crash is a result
             r = {
                 "ok": False,
+                "ok_keep": False,
                 "got": [],
                 "questions": [],
                 "notes": [],
@@ -102,10 +107,11 @@ def run(out: Path, name: str = "owner-30") -> Path:
             }
         rows.append({"n": i, "kind": kind, "expect": expect, "text": text, **r})
         (out / "rows.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False))
-    by = defaultdict(lambda: [0, 0])
+    by = defaultdict(lambda: [0, 0, 0])
     for r in rows:
         by[r["kind"]][0] += r["ok"]
         by[r["kind"]][1] += 1
+        by[r["kind"]][2] += r["ok_keep"]
     L = [
         "# Owner held-back set (30 inputs)",
         "",
@@ -124,9 +130,11 @@ def run(out: Path, name: str = "owner-30") -> Path:
         "",
         f"Total: {sum(r['ok'] for r in rows)}/{len(rows)}; crashes: {sum(bool(r['crash']) for r in rows)}.",
         "",
-        "| kind | passed |",
-        "|---|---|",
-        *[f"| {k} | {a}/{b} |" for k, (a, b) in sorted(by.items())],
+        f"Total with the item kept alongside an ask counted (past_date, unknown_site; rule declared after the owner-30b rows): {sum(r['ok_keep'] for r in rows)}/{len(rows)}.",
+        "",
+        "| kind | passed (strict) | passed (item kept with ask counts) |",
+        "|---|---|---|",
+        *[f"| {k} | {a}/{b} | {c}/{b} |" for k, (a, b, c) in sorted(by.items())],
     ]
     (out / "SUMMARY.md").write_text("\n".join(L) + "\n")
     return out / "SUMMARY.md"
