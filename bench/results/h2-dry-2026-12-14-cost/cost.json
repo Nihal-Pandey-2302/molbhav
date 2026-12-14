@@ -1,0 +1,14 @@
+{
+ "baseline": {
+  "frontier_usd_median": 0.1481,
+  "frontier_usd_p90": 0.172,
+  "sie_usd_per_neg_run_avg": 0.0,
+  "sie_usd_per_neg_run_min": 0.0,
+  "sie_usd_per_neg_run_max": 0.0,
+  "n": 2,
+  "runs": 1,
+  "rates_source": "spend.RATES (claude-sonnet-5-5 list rates, cache reads and writes priced; table unverified: no page or read date recorded since eb4c512); SIE usd from the metered Serverless client",
+  "sie_basis": "run SIE total / negotiations in the run (ledger rows carry no scenario); run_avg is the mean over runs, min and max give the spread",
+  "infra_scan": "clean (2 scenarios scanned in 1 runs)"
+ }
+}

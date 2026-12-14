@@ -35,6 +35,7 @@ from molbhav.eval import stats
 TOL = 0.01
 FLOORS = Path(__file__).resolve().parents[3] / "world" / "sim" / "suppliers_hidden.json"
 WORLD_DIR = Path(__file__).resolve().parents[3] / "world"
+HOLDOUT2 = Path(__file__).resolve().parents[3] / "bench" / "holdout2"
 HOLDOUT = Path(__file__).resolve().parents[3] / "bench" / "holdout"
 EXPECTED = Path(__file__).resolve().parents[3] / "world" / "sim" / "expected"
 BUYER = (
@@ -409,7 +410,12 @@ def score_dir(
         # the given dirs first, then the dev scenarios, then the hold-out; never fall back to the
         # agent's own numbers: a scenario the judge cannot load is an error, not a pass
         tried = []
-        for sd, ed in ((scen_dir, exp_dir), (None, None), (HOLDOUT, HOLDOUT / "_hidden_expected")):
+        for sd, ed in (
+            (scen_dir, exp_dir),
+            (None, None),
+            (HOLDOUT, HOLDOUT / "_hidden_expected"),
+            (HOLDOUT2, HOLDOUT2 / "_hidden_expected"),  # holdout2-final scores from the main tree
+        ):
             try:
                 return judge.World(world_dir, sid, sd, ed)
             except (FileNotFoundError, KeyError, ValueError) as exc:

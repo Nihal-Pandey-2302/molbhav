@@ -146,6 +146,62 @@ def _arm_rows(root: Path, prefix: str, reps: int) -> list[dict[str, dict]]:
     return [strategy_f3.load(root, prefix, k) for k in range(1, reps + 1)]
 
 
+def gates_section(
+    root: Path, arms: dict[str, str], reps: dict[str, int], runs: list[str]
+) -> list[str]:
+    """Per-run gates h2-run and `eval score` recorded: reader check, resolved settings against the pre-registered dict,
+    and the PO-against-accept check. Anything but ok / equal / 0 mismatches is listed as a failure."""
+    import re
+
+    from molbhav.eval.h2 import PREREG_SETTINGS
+
+    arm_of = {f"{p}-r{k}": a for a, p in arms.items() for k in range(1, reps.get(a, 1) + 1)}
+    fails, rows = [], []
+    for r in runs:
+        d = root / r
+        rc = (
+            (d / "READER_CHECK").read_text().strip()
+            if (d / "READER_CHECK").exists()
+            else "unrecorded"
+        )
+        try:
+            rs = json.loads((d / "RESOLVED_SETTINGS.json").read_text())
+        except (OSError, ValueError):
+            rs = "unrecorded"
+        pre = PREREG_SETTINGS.get(arm_of.get(r, ""))
+        m = re.search(
+            r"(\d+) POs with a sent accept checked, (\d+) mismatches",
+            (d / "SUMMARY.md").read_text() if (d / "SUMMARY.md").exists() else "",
+        )
+        chk, mis = (int(m.group(1)), int(m.group(2))) if m else (None, None)
+        ok_set = (rs == pre) if pre is not None else rs in ("n/a", "unrecorded")
+        if rc != "ok":  # every holdout2 arm reads through a fingerprinted cache directory
+            fails.append(f"`{r}`: reader check {rc}")
+        if not ok_set:
+            fails.append(f"`{r}`: resolved settings {rs} against pre-registered {pre}")
+        if mis is None:
+            fails.append(f"`{r}`: no po_accept line in its SUMMARY")
+        elif mis:
+            fails.append(f"`{r}`: {mis} PO/accept mismatches")
+        rows.append(
+            f"| {r} | {rc} | {json.dumps(rs, sort_keys=True)} | {chk if chk is not None else 'n/a'} | {mis if mis is not None else 'n/a'} |"
+        )
+    return [
+        "## Run gates (h2-run and `eval score`)",
+        "",
+        "| run | reader check | resolved settings | POs with a sent accept | mismatches |",
+        "|---|---|---|---|---|",
+        *rows,
+        "",
+        (
+            "All gates ok."
+            if not fails
+            else "GATE FAILURES, rerun before scoring: " + "; ".join(fails)
+        ),
+        "",
+    ]
+
+
 def run(
     arms: dict[str, str],
     reps: dict[str, int],
@@ -153,6 +209,9 @@ def run(
     root: Path = ROOT / "bench" / "results",
     dry: bool = False,
 ) -> Path:
+    os.environ.setdefault(
+        "MOLBHAV_WORLD", "wide"
+    )  # the holdout2 world; scoring from the main tree needs it too
     out.mkdir(parents=True, exist_ok=True)
     all_runs = [f"{p}-r{k}" for a, p in arms.items() for k in range(1, reps.get(a, 1) + 1)]
     bad = gate(root, all_runs)
@@ -212,6 +271,7 @@ def run(
     ok_runs = [r for r in all_runs if dry or r not in bad]
     for r in ok_runs:
         score.score_dir(root / r)
+    L += gates_section(root, arms, reps, ok_runs)
     arm_data: dict[str, list[dict[str, dict]]] = {}
     for a, p in arms.items():
         rs = [k for k in range(1, reps.get(a, 1) + 1) if f"{p}-r{k}" in ok_runs]
