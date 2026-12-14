@@ -10,7 +10,10 @@ the live session calls it after any heavy read and at start.
 
 from __future__ import annotations
 
+import contextlib
+import os
 import time
+from pathlib import Path
 
 from molbhav.sie import Sie
 
@@ -40,6 +43,24 @@ def keep_warm(s: Sie | None = None, models: list[str] | None = None) -> dict[str
     for m in models or TEXT_TURN_MODELS:
         t = time.time()
         if not is_resident(m):
-            _probe(s, m)
+            with _one_warmer():  # five sessions start together: the first loads the model, the rest find it resident
+                if not is_resident(m):
+                    _probe(s, m)
         out[m] = time.time() - t
     return out
+
+
+@contextlib.contextmanager
+def _one_warmer():
+    """One warm-up at a time across processes (an flock). Without it every session probed the model while the first was still
+    loading, and four of five waited about 6 s in the container's queue (FS36: the five "gliclass" calls at session start)."""
+    import fcntl
+
+    path = Path(os.environ.get("MOLBHAV_WARM_LOCK", Path.home() / ".cache" / "molbhav" / "warm.lock"))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)

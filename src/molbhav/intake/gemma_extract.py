@@ -49,19 +49,25 @@ def zero_in_words(field: str, text: str) -> bool:
 
 
 def zero_digit_near(field: str, text: str) -> bool:
-    """A written zero that belongs to the field: the field word, then within 30 characters a bare 0 ("credit days 0", "advance: 0%"),
-    or a bare 0 and then the field word within 15 ("0 din credit", "0% advance"). A 0 with another field's word between it and this
-    field's word belongs to that other field and does not count."""
+    """A written zero that belongs to the field: for each bare 0, the field word within 30 characters before it ("credit days 0",
+    "advance: 0%") or within 15 after it ("0 din credit", "0% advance"), with no other field's word in between."""
     key = _ZERO_KEYS.get(field)
     if not key:
         return False
     others = "|".join(v for k, v in _ZERO_KEYS.items() if k != field)
     t = text.lower()
-    zero = r"(?<![\d.,])[0०](?![\d.,]*\d)"
-    for m in re.finditer(rf"(?:{key})([^\n\d]{{0,30}}){zero}|{zero}\s*(?:%|din|days?|दिन)?([^\n\d]{{0,15}})(?:{key})", t):
-        gap = m.group(1) if m.group(1) is not None else m.group(2)
-        if not re.search(others, gap or ""):
-            return True
+    for z in re.finditer(r"(?<![\d.,])[0०](?![\d.,]*\d)", t):
+        before = t[max(0, z.start() - 40): z.start()]
+        for m in re.finditer(key, before):
+            gap = before[m.end():]
+            if len(gap) <= 30 and "\n" not in gap and not re.search(r"\d", gap) and not re.search(others, gap):
+                return True
+        after = t[z.end(): z.end() + 30]
+        m = re.search(key, after)
+        if m:
+            gap = after[: m.start()]
+            if len(gap) <= 15 + 8 and "\n" not in gap and not re.search(r"\d", gap) and not re.search(others, gap):
+                return True
     return False
 
 

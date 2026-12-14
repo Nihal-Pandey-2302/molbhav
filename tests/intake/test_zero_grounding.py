@@ -46,3 +46,13 @@ def test_zero_supported_needs_the_fields_own_word():
     assert not zero_supported("credit_days", "0% advance, 15 din credit")
     assert not zero_supported("advance_pct", "TMT 12 mm Fe500D rate 59,250 per tonne, 25% advance.")
     assert not zero_supported("credit_days", "credit days 30, advance 10")
+
+
+def test_zero_first_form_next_to_another_fields_word():
+    from molbhav.intake.gemma_extract import zero_supported
+
+    assert zero_supported("credit_days", "0% advance, credit 0 days")
+    assert zero_supported("advance_pct", "0% advance, credit 0 days")
+    assert zero_supported("credit_days", "advance 0%, credit 0 days")
+    assert not zero_supported("advance_pct", "25% advance, credit 0 days")
+    assert not zero_supported("credit_days", "0% advance, credit 15 days")

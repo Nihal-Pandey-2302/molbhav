@@ -98,3 +98,33 @@ def test_ids_dates_and_spec_numbers_are_not_prices():
     base = {"raw_item": "TMT bar 12 mm Fe500D", "qty": 2, "rate": 58000, "rate_unit": "tonne", "qty_unit": "tonne"}
     t = "Quotation Q-101/R1 dated 02/12/2026 GSTIN 27AAAAA0000A1Z5 Phone +91 98 2255 0147\nTMT bar 12 mm Fe500D 2 tonne Rs 58,000 per tonne, freight Rs 1,200 per tonne extra"
     assert competing.finish([dict(base, spans={})], None, t)[0]["spans"] == {}
+
+
+def test_a_rateless_model_line_does_not_make_the_price_a_second_quote():
+    # world's scenario B: the frontier returned the line with no rate (grounding refilled it from the rules reader)
+    t = "TMT bar 12 mm Fe500D चा रेट 57,600 रुपये प्रति टन + 18% जीएसटी वेगळा. साईटवर पोहोच फ्री. 7 दिन उधार."
+    rules = extract_quotes(_msg(t), _cat())
+    out = [{"raw_item": "TMT bar 12 mm Fe500D", "rate": None, "rate_unit": None, "spans": {}}]
+    assert competing.finish(out, rules, t)[0]["spans"] == {}
+    full = [{"raw_item": "TMT bar 12 mm Fe500D", "rate": 57600, "rate_unit": "tonne", "spans": {}}]
+    assert competing.finish(full, rules, t)[0]["spans"] == {}
+
+
+def test_the_same_price_in_another_unit_or_with_gst_is_placed():
+    t = "TMT bar 12 mm Fe500D 2 tonne Rs 57,600 per tonne, that is Rs 57.6 per kg, or Rs 67,968 per tonne with 18% GST"
+    out = [{"raw_item": "TMT bar 12 mm Fe500D", "rate": 57600, "rate_unit": "tonne", "spans": {}}]
+    assert competing.finish(out, None, t)[0]["spans"] == {}
+    out2 = [{"raw_item": "x", "rate": 57.6, "rate_unit": "kg", "spans": {}}]
+    assert competing.finish(out2, None, "Rs 57,600 per tonne")[0]["spans"] == {}
+
+
+def test_buyers_offer_other_buyers_and_totals_are_not_second_quotes():
+    cases = [
+        ("Aapka offer Rs 52,200 hai, lekin hamara rate ₹57,500 per tonne hai, freight included.", 57500),
+        ("हमारा रेट ₹72,157 प्रति tonne है, और इस समय दूसरे खरीदार ₹76,486 प्रति tonne दे रहे हैं।", 72157),
+        ("ACC PPC चा दर ₹440 प्रति bag आहे. 200 bag साठी एकूण ₹88,000 होतील.", 440),
+        ("Our rate is Rs 352 per bag. Your offer of Rs 350 per bag is too low.", 352),
+    ]
+    for t, rate in cases:
+        out = [{"raw_item": "x", "rate": rate, "rate_unit": "tonne", "qty": 200 if "88,000" in t else None, "spans": {}}]
+        assert competing.finish(out, None, t)[0]["spans"] == {}, t

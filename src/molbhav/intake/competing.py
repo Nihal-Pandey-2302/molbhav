@@ -113,7 +113,7 @@ def finish(out: list, rules: list | None, text: str) -> list:
         c = (ln.get("spans") or {}).get("_competing") if isinstance(ln, dict) else None
         if c and ln.get("rate") is not None and not c["label"]:
             c["label"] = label.get(float(ln["rate"]), "")
-    return flag_unplaced(out, text)
+    return flag_unplaced(out, text, rules)  # a price the rules reader placed on a line is not unplaced
 
 
 # ---- a price in the text that no line explains (the second quote of a two-quote sheet that an extractor did not return)
@@ -127,6 +127,9 @@ _NOT_A_QUOTE = re.compile(
     r"ek aur (?:buyer|builder|customer|party)|another (?:buyer|builder|customer|supplier|vendor)|other (?:buyer|builder|customer)s?|"
     r"dusra|दुसरा|दूसरा|एक और|competitor|pichl[ae]|last (?:time|rate|price|month)|old (?:rate|price)|previous|earlier|purana|"
     r"freight|loading|unloading|cartage|transport|भाड़ा|भाडे|लोडिंग|extra at actual|"
+    r"\baap(?:ka|ki|ke)?\b|\byour\b|\btum(?:ch[aeiy]|hara|hari)\b|आपका|आपकी|आपके|आप\b|तुमच[ाीे]|तुमचं|तुम्हारा|"
+    r"खरीदार|खरेदीदार|दूसरे|दुसऱ्या|buyers?\s+(?:ka|ke|ki|wale|ne)|(?:wale|other)\s+buyers?|\btotal\b|एकूण|कुल|कमी आहे|खूप कमी|"
+    r"offer|प्रस्ताव|ऑफर|counter|wala rate|वाला रेट|"
     r"cannot|can't|can not|unable|nahi\b|nahin|नहीं|नाही|kam hai|as low as|come close|de paa|not able|too low|thoda kam",
     re.IGNORECASE)
 _RATE_WORD = re.compile(r"(?:rate|price|दर|रेट|भाव|rs\.?|inr|₹|rupees?|रुपये|रू\.?|@)\s*[:=\-]?\s*(?:rs\.?|₹|inr)?\s*$", re.IGNORECASE)
@@ -152,7 +155,22 @@ def _written_prices(text: str):
             yield v, m.start(1), m.end(1)
 
 
-def unplaced_prices(text: str, lines: list) -> list[float]:
+_UNIT_FACTORS = (1.0, 1000.0, 1 / 1000.0, 10.0, 0.1, 100.0, 0.01)  # kg/tonne/quintal
+_GST_FACTORS = (1.0, 1.05, 1.12, 1.18, 1.28, 1 / 1.05, 1 / 1.12, 1 / 1.18, 1 / 1.28)
+
+
+def _same_price(v: float, rates: set[float]) -> bool:
+    """v is a line's rate in another unit (kg, quintal, tonne) or with GST added or taken off, within rounding."""
+    for r in rates:
+        for u in _UNIT_FACTORS:
+            for g in _GST_FACTORS:
+                w = r * u * g
+                if w and abs(v - w) <= max(1.0, 0.001 * w):
+                    return True
+    return False
+
+
+def unplaced_prices(text: str, lines: list, known: list | None = None) -> list[float]:
     """Price-sized numbers (>= 100) in the text that no extracted line uses, outside specs (12 mm, Fe500, %), ids and phone numbers.
     Used only when there is at least one line: a text with nothing extracted already goes to the owner as unreadable."""
     from molbhav.intake.cascade import _SPEC
@@ -160,11 +178,16 @@ def unplaced_prices(text: str, lines: list) -> list[float]:
 
     if not lines or not text:
         return []
+    if any(_get(ln, "rate") is None for ln in lines):
+        return []  # a line without a rate may own the price (the model missed it; the rules or the owner's ask fill it): not a second quote
     from molbhav.intake.junk import INJECTION
 
     if INJECTION.search(text):
         return []  # held by the upload checks, never read as a quote
-    used = {float(v) for ln in lines for f in _USED if (v := _get(ln, f)) is not None}
+    used = {float(v) for ln in [*lines, *(known or [])] for f in _USED if (v := _get(ln, f)) is not None}
+    rates = {float(r) for ln in [*lines, *(known or [])] if (r := _get(ln, "rate")) is not None}
+    rates |= {float(_get(ln, "rate")) * float(_get(ln, "qty")) for ln in [*lines, *(known or [])]
+              if _get(ln, "rate") is not None and _get(ln, "qty")}  # the total (rate x quantity) is not a second quote
     for ln in lines:
         gr = _get(ln, "gst_rate")
         if gr:
@@ -173,14 +196,14 @@ def unplaced_prices(text: str, lines: list) -> list[float]:
     for v, a, b in _written_prices(text):  # currency-marked or per-unit amounts, found by pattern whatever the number parser did
         if v < 100 or any(abs(v - u) < 1.0 for u in used) or _NOT_A_QUOTE.search(text[max(0, a - 55): b + 40]):
             continue
-        if text[b: b + 1] == "%" or v in out:
+        if text[b: b + 1] == "%" or v in out or _same_price(v, rates):
             continue
         out.append(v)
     for n in parse_numbers(text):
         v = float(n.value)
         near = text[max(0, n.start - 10): n.end + 14]
         before = text[max(0, n.start - 2): n.start]
-        if v < 100 or any(abs(v - u) < 1.0 for u in used) or _SPEC.search(near):  # within a rupee: the same price, rounded in a table
+        if v < 100 or any(abs(v - u) < 1.0 for u in used) or _same_price(v, rates) or _SPEC.search(near):  # within a rupee: the same price, rounded in a table
             continue
         if not _PER_UNIT.search(text[n.end: n.end + 24]) and not _RATE_WORD.search(text[max(0, n.start - 24): n.start]):
             continue  # only a price per unit ("... per tonne", "/kg") can be a second quote's rate; freight, loading and advance are other fields
@@ -193,10 +216,10 @@ def unplaced_prices(text: str, lines: list) -> list[float]:
     return out
 
 
-def flag_unplaced(lines: list, text: str) -> list:
+def flag_unplaced(lines: list, text: str, known: list | None = None) -> list:
     """Tag every line `spans["_competing"]` with `unplaced=[...]` when the text carries prices no line explains: the sheet may hold a second
     quote the extractor did not return. Never leaves one unmarked line standing for a two-quote document."""
-    prices = unplaced_prices(text, lines)
+    prices = unplaced_prices(text, lines, known)
     if not prices:
         return lines
     for ln in lines:
