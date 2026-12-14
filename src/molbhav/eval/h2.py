@@ -133,6 +133,10 @@ def verify_reader(wt: Path, cache_dir: str) -> str:
     return "ok" if not bad else "MISMATCH: " + ", ".join(bad)
 
 
+# Pre-registered in RUN-PLAN: scenarios that ran before the freeze on pre-freeze code and sat in a shared path
+# (the 2026-12-14 offline dry run). Never run or scored; the headline n excludes them.
+RETIRED = ("hy6282cbfa-000", "hy6282cbfa-001")
+
 EXTRA = {  # per config: extra `molbhav run` flags; the simulator is claude -p (Haiku-class), as in g3
     "full": g3.EXTRA,
     "baseline": g3.EXTRA,
@@ -233,6 +237,8 @@ def go(
                 "(MOLBHAV_ALLOW_NO_FINGERPRINT=1 for a pilot; its runs are not scored)"
             )
     ids = g3.holdout_ids(ROOT / "bench" / split)
+    if split == "holdout2":
+        ids = [i for i in ids if i not in RETIRED]
     if only:
         ids = [i for i in ids if i in only]
     if first:
