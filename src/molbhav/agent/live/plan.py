@@ -32,8 +32,12 @@ class Plan:
 _NOTIFY = [lambda code, detail: None]  # the live session sets this: one plain line for the owner per outage
 
 
+_OK = [lambda step: None]  # FA57: a call of this step succeeded (the live session closes an upstream episode)
+
+
 def set_notifier(fn) -> None:
     _NOTIFY[0] = fn
+    _OK[0] = getattr(fn, "ok", None) or (lambda step: None)
 
 
 def _backend(settings: dict, run_id: str):
@@ -57,7 +61,11 @@ def _backend(settings: dict, run_id: str):
     if name == "anthropic":
         chain.append(ClaudeCLIBackend("sonnet", run_id=run_id, label="live"))
     chain.append(SieChatBackend(None, run_id=run_id, label="live"))  # Gemma on SIE: no frontier tokens
-    fb = FallbackBackend(chain, on_fallback=lambda c, d: _NOTIFY[0](c, d))
+    def _cb(c, d):
+        _NOTIFY[0](c, d)
+
+    _cb.ok = lambda step: _OK[0](step)  # type: ignore[attr-defined]
+    fb = FallbackBackend(chain, on_fallback=_cb)
     return fb
 
 
@@ -152,6 +160,8 @@ def build(request: dict, settings: dict, run_id: str, run_dir=None) -> Plan:
 
     def down(code, detail):
         _NOTIFY[0](code, detail)
+
+    down.ok = lambda step: _OK[0](step)  # type: ignore[attr-defined]
 
     plan.intake = HardenedIntake(plan.intake, down)
     plan.matcher, plan.guard = HardenedMatcher(SieMatcher(), down), hardened_guard(sie_guard(), down, skip_model=bool(settings.get("guard_skip")))

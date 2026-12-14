@@ -45,6 +45,16 @@ NOTICES = {  # code -> {lang: the one plain line the owner sees}
 }
 
 
+def _ok(cb, step: str) -> None:
+    """FA57: a call of this step succeeded; the callback (the session's) may close an upstream episode."""
+    f = getattr(cb, "ok", None)
+    if f is not None:
+        try:
+            f(step)
+        except Exception:  # noqa: BLE001, S110
+            pass
+
+
 class FaultInjected(RuntimeError):
     """A rehearsal fault: behaves like the real outage it stands in for."""
 
@@ -82,6 +92,8 @@ class FallbackBackend:
                 r = b.complete(system, messages, images) if images else b.complete(system, messages)
                 if i:
                     self.used = i
+                else:
+                    _ok(self.on_fallback, "model")
                 return r
             except Exception as exc:  # noqa: BLE001  (any outage on this route: try the next one)
                 last = exc
@@ -124,7 +136,9 @@ def hardened_guard(guard, on_down, skip_model: bool = False):
                 return ("rules", "pass", 1.0)
         try:
             check("serverless_down")
-            return guard(text, lang, **kw)
+            r = guard(text, lang, **kw)
+            _ok(on_down, "guard")
+            return r
         except Exception as exc:  # noqa: BLE001
             on_down("guard_down", f"{type(exc).__name__}: {exc}"[:160])
             return _rules_only(text, lang, kw.get("owner", False))
@@ -141,7 +155,9 @@ class HardenedMatcher:
 
         try:
             check("local_down")
-            return self.inner.match(raw_item, catalogue)
+            r = self.inner.match(raw_item, catalogue)
+            _ok(self.on_down, "match")
+            return r
         except Exception as exc:  # noqa: BLE001
             self.on_down("match_down", f"{type(exc).__name__}: {exc}"[:160])
             return MatchResult(raw_item, None, 0.0, 0.0, [], "matcher unavailable")
@@ -170,7 +186,10 @@ class HardenedIntake:
             except FaultInjected:
                 self._on_down("read_down", "MOLBHAV_FAULT=serverless_down")
                 raise
-        return self._inner.read_text(m)
+        r = self._inner.read_text(m)
+        if m.kind != "text":
+            _ok(self._on_down, "read")
+        return r
 
     def read(self, m):
         if m.kind != "text":
@@ -181,12 +200,17 @@ class HardenedIntake:
             except FaultInjected:
                 self._on_down("read_down", "MOLBHAV_FAULT=serverless_down")
                 raise
-        return self._inner.read(m)
+        r = self._inner.read(m)
+        if m.kind != "text":
+            _ok(self._on_down, "read")
+        return r
 
     def tag_intent(self, m, negotiating):
         try:
             check("serverless_down")
-            return self._inner.tag_intent(m, negotiating)
+            r = self._inner.tag_intent(m, negotiating)
+            _ok(self._on_down, "intent")
+            return r
         except Exception as exc:  # noqa: BLE001
             self._on_down("intent_down", f"{type(exc).__name__}: {exc}"[:160])
             m.intent = "other"

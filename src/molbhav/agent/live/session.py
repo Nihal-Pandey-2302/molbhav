@@ -67,6 +67,11 @@ class LiveSession:
         self.pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="turn")
         self.aux = ThreadPoolExecutor(max_workers=8, thread_name_prefix="aux")
         self.inflight: set = set()
+        self._turn_t0: dict[str, float] = {}
+        self._turn_threads: dict[str, int] = {}  # FA57: threads with a turn in progress (who an outage is holding up)
+        from molbhav.agent.live.upstream import Upstream
+
+        self.upstream = Upstream(self.store, self._waiting_threads, lambda code: self._notice_text(code))
         self.t0 = time.time()
         self.turns = 0
         self.sent_total = 0
@@ -212,7 +217,34 @@ class LiveSession:
             lang = d if d in LANGS else "en"  # never a supplier's language or the buyer file's default
         return lang if lang in LANGS else "en"
 
+    def _notifier(self):
+        s = self
+
+        class _N:
+            def __call__(self, code, detail=""):
+                s.notice(code, detail)
+
+            @staticmethod
+            def ok(step):
+                s.upstream.ok(step)
+
+        return _N()
+
+    def _waiting_threads(self) -> list[dict]:
+        out = []
+        for tid in list(self._turn_threads):
+            th = self.state.threads.get(tid) if getattr(self, "state", None) else None
+            out.append({"thread_id": tid, "supplier_id": th.supplier_id if th else ""})
+        return out
+
+    def _notice_text(self, code: str) -> str:
+        from molbhav.agent.fault import NOTICES
+
+        lang = self.owner_lang()
+        return NOTICES.get(code, {}).get(lang) or NOTICES.get(code, {}).get("en") or code
+
     def notice(self, code: str, detail: str = "") -> None:
+        self.upstream.degraded(code, detail)  # FA57: one typed episode per service (the plain line below stays once per kind)
         """FA23: one plain line for the owner per kind of outage, in their language; the detail goes to the audit."""
         from molbhav.agent.fault import NOTICES
 
@@ -260,8 +292,18 @@ class LiveSession:
     def _handle(self, m: InboundMessage, waited: float = 0.0) -> None:
         from molbhav.sie.client import usage_context
 
-        with usage_context(msg_id=m.msg_id):  # SIE usage lines name the message they served
-            self._handle_msg(m, waited)
+        self._turn_t0[m.msg_id] = time.time()
+        self._turn_threads[m.thread_id] = self._turn_threads.get(m.thread_id, 0) + 1
+        try:
+            with usage_context(msg_id=m.msg_id):  # SIE usage lines name the message they served
+                self._handle_msg(m, waited)
+        finally:
+            n = self._turn_threads.get(m.thread_id, 1) - 1
+            if n > 0:
+                self._turn_threads[m.thread_id] = n
+            else:
+                self._turn_threads.pop(m.thread_id, None)
+            self._turn_t0.pop(m.msg_id, None)
         self.handled.add(m.msg_id)
 
     def _handle_msg(self, m: InboundMessage, waited: float = 0.0) -> None:
@@ -271,6 +313,7 @@ class LiveSession:
         timing.begin_turn()
         timing.add("wait_supplier", waited)
         t_turn = time.perf_counter()
+        degraded: list = []  # FA57: what fell back during this turn, marked on its events
         pl = self.plan
         self.status(phase="reading")
         if self._check_upload(m, t_turn):
@@ -368,6 +411,14 @@ class LiveSession:
                     self.audit("line_dropped", {"msg_id": m.msg_id, "raw": [ln.raw_item for ln in lines
                                if ln not in keep]}, "a line with no item match is not a quote", "deny")
                 lines = keep
+            degraded = self.upstream.marks_since(self._turn_t0.get(m.msg_id, time.time()))
+            if any(d["step"] in ("model", "read") for d in degraded):
+                # a figure read on the backup model or after a failed read is never taken as confirmed: the existing
+                # unconfirmed-rate path asks the supplier to confirm it in writing and blocks any accept
+                for ln in lines:
+                    if ln.rate is not None:
+                        ln.spans["_confusable"] = {"fields": sorted({*((ln.spans.get("_confusable") or {}).get("fields", [])), "rate"})}
+                self.audit("degraded_read", {"msg_id": m.msg_id, "degraded": degraded}, "figure read on a fallback: asked to confirm", "allow")
             lines = self._attach_freight_fragment(lines, m)  # J10: a freight-only message belongs to the thread's one quote
             lines, over = self._competing_lines(lines, m, t_turn)  # FA45: two rates for one item are asked about, never picked
             if over:
@@ -385,6 +436,7 @@ class LiveSession:
                     "landed_missing": lc.missing if lc else ["sku"],
                     "trail": lc.trail if lc else [],
                     "read_by": ln.extracted_by,
+                    "degraded": degraded or None,
                     "cascade": (getattr(pl.intake, "report", {}).get(m.msg_id) or {}).get("cascade"),
                     "filled_by_rules": [f for f in (getattr(pl.intake, "report", {}).get(m.msg_id) or {})
                                         .get("filled_by_rules", []) if f.get("raw_item") == ln.raw_item]})
@@ -424,6 +476,8 @@ class LiveSession:
                 body["why"] = th_b.why  # FA22: the record for the inspector
             if th_b is not None and th_b.band and "price_band" in d.rules:
                 body["band"] = {k: th_b.band[k] for k in ("kind", "lo", "hi", "median", "n", "basis", "evidence")}
+            if degraded:
+                body["degraded"] = degraded
             self.store.emit("decision", d.thread_id, m.supplier_id, "", body)
             self.audit("decision", {"thread": d.thread_id, "action": d.action, "rules": d.rules},
                        d.reason, "allow" if d.action not in ("hold", "decline") else "deny")
@@ -443,7 +497,7 @@ class LiveSession:
             self.turn_timings.append(tm)
             took = time.perf_counter() - t_turn
             self.store.emit("timings", d.thread_id, m.supplier_id, m.msg_id,
-                            {**tm, "kind": m.kind, "turn_s": round(took, 3), "spans": sp})
+                            {**tm, "kind": m.kind, "turn_s": round(took, 3), "spans": sp, **({"degraded": degraded} if degraded else {})})
             self.audit("timings", {"thread": d.thread_id, "msg_id": m.msg_id, "kind": m.kind, **tm},
                        f"turn {took:.2f}s")
             if self.settings["turn_s"] and took > self.settings["turn_s"]:
@@ -1686,7 +1740,7 @@ class LiveSession:
         self.state = State.from_dict(st.load_state())
         self.svc = Services(pl.world, pl.drafter, pl.guard)
         self._load_memory()
-        planmod.set_notifier(self.notice)
+        planmod.set_notifier(self._notifier())
         self.handled = set(ck.get("handled", []))
         self.told = {tuple(x) for x in ck.get("told", [])}
         self.switch_asked = set(ck.get("switch_asked", []))
@@ -1777,7 +1831,7 @@ class LiveSession:
     def _prepare(self) -> None:
         """Build the state, start the thread for every supplier and send the enquiries."""
         pl = self.plan
-        planmod.set_notifier(self.notice)
+        planmod.set_notifier(self._notifier())
         self.state = State(self.run_id, "live", datetime.now(UTC).date().isoformat(),
                            pl.req, settings=self.settings)
         self.svc = Services(pl.world, pl.drafter, pl.guard)
