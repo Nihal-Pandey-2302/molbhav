@@ -14,7 +14,7 @@ HOW OTHER ROLES CALL IT
 `check` raises `BudgetExceeded` if the running total plus the estimate would pass the cap. Wrap
 every LLM call site in check/record, or use `spend.metered(...)` below. `record` never raises on
 the cap (the money is already spent), it only logs. Local SIE calls cost nothing and need not be
-recorded; SIE Serverless calls must be, because the stop point is $10 until the grant lands (`SIE_STOP_USD`).
+recorded; SIE Serverless calls must be, because the stop point is $15 (the user set it 2026-12-14; post-freeze runs set SIE_STOP_USD=11) (`SIE_STOP_USD`).
 `claude -p` (headless) runs are recorded with model "claude-cli": tokens logged, USD 0, because
 they are not billed to the API credit.
 
@@ -42,8 +42,8 @@ from pathlib import Path
 
 CAP_USD = 180.0
 SIE_STOP_USD = float(
-    os.environ.get("SIE_STOP_USD", "10")
-)  # $10 until the grant lands (coord 2026-12-13)
+    os.environ.get("SIE_STOP_USD", "15")
+)  # 15 (user, 2026-12-14); post-freeze runs set SIE_STOP_USD=11
 DEFAULT_MODEL = "claude-sonnet-5-5"
 CLI_MODEL = "claude-cli"
 # model: (input, output, cache_read, cache_write), USD per MTok
