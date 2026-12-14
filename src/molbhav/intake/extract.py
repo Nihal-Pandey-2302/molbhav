@@ -153,10 +153,6 @@ def _num(ent_text: str, base: int):
     return (ns[0], base + ns[0].start, base + ns[0].end) if ns else (None, 0, 0)
 
 
-def _flag_after(text: str, kw: re.Pattern, window: int = 40) -> str:
-    return text
-
-
 def extract(msg: InboundMessage, client: Sie | None = None) -> list[QuoteLine]:
     text = msg.text or msg.raw_text or ""
     if not text.strip():

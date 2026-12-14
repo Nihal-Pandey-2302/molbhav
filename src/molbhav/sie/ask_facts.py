@@ -27,50 +27,6 @@ from pathlib import Path
 from molbhav.sie import ask_guard, ask_scope, llm
 
 # item families: SKU prefix -> words that name it (lower case; Devanagari as written)
-FAMILIES: dict[str, list[str]] = {
-    "CEM": ["cement", "सीमेंट", "सिमेंट", "सिमेन्ट"],
-    "TMT": [
-        "steel",
-        "tmt",
-        "saria",
-        "sariya",
-        "sariye",
-        "saliya",
-        "rod",
-        "rebar",
-        "bar",
-        "bars",
-        "iron",
-        "loha",
-        "लोहा",
-        "सरिया",
-        "सळई",
-        "सळया",
-        "स्टील",
-        "लोखंड",
-    ],
-    "AGG": ["aggregate", "gitti", "grit", "metal", "गिट्टी", "खडी", "कपची"],
-    "SAND": ["sand", "ret", "reti", "baalu", "balu", "msand", "m-sand", "रेत", "वाळू", "बालू"],
-    "WIRE": ["binding wire", "wire", "tar", "तार"],
-    "COVER": ["cover block", "cover", "कवर"],
-}
-FAMILY_NAME = {
-    "CEM": "cement",
-    "TMT": "steel",
-    "AGG": "aggregate",
-    "SAND": "sand",
-    "WIRE": "binding wire",
-    "COVER": "cover blocks",
-}
-BRANDS = {
-    "ambuja": "AMBUJA",
-    "ultratech": "ULTRATECH",
-    "acc": "ACC",
-    "jk": "JKLAKSHMI",
-    "dalmia": "DALMIA",
-    "अंबुजा": "AMBUJA",
-    "अल्ट्राटेक": "ULTRATECH",
-}
 
 INTENT_WORDS = {
     "max": r"\b(biggest|largest|highest|maximum|max)\b.*\border|\border.*\b(biggest|largest)\b|सबसे बड़ा|सबसे बड़ी|सर्वात मोठ|sabse bad[ae]",
@@ -170,31 +126,6 @@ def _j(p: Path, default):
 # ---------------------------------------------------------------- understanding the question
 def _words(q: str) -> str:
     return " " + re.sub(r"[^\wऀ-ॿ ]+", " ", q.lower()) + " "
-
-
-def find_family(q: str) -> str | None:
-    w = _words(q)
-    best = None
-    for fam, names in FAMILIES.items():
-        for n in names:
-            hit = f" {n} " in w or (re.search(r"[ऀ-ॿ]", n) and n in w)
-            if hit and (best is None or len(n) > best[1]):
-                best = (fam, len(n))
-    return best[0] if best else None
-
-
-def find_brand(q: str) -> str | None:
-    w = _words(q)
-    return next(
-        (v for k, v in BRANDS.items() if f" {k} " in w or (re.search(r"[ऀ-ॿ]", k) and k in w)), None
-    )
-
-
-def find_size(q: str) -> str | None:
-    m = re.search(r"\b(\d{1,2})\s*(?:mm|एमएम)\b", q.lower()) or re.search(
-        r"\b(\d{1,2})\s*(?:mm|number|no)\b", q.lower()
-    )
-    return m.group(1) if m else None
 
 
 SUPPLIER_STOP = {"traders", "trader", "agency", "building", "materials", "corporation", "supplies", "enterprises", "company",
@@ -365,16 +296,6 @@ def select_skus(
     if rng:
         rows = [r for r in rows if rng[0] <= r["date"] <= rng[1]]
     return rows
-
-
-def _scope(fam, brand, size, supplier_name) -> str:
-    parts = [
-        brand.title() if brand else "",
-        (size + " mm ") if size else "",
-        FAMILY_NAME.get(fam, "") if fam else "purchases",
-    ]
-    s = " ".join(p for p in parts if p).strip()
-    return s + (f" from {supplier_name}" if supplier_name else "")
 
 
 def order_values(rows: list[dict]) -> tuple[dict[str, float], int]:

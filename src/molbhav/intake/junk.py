@@ -51,12 +51,6 @@ class Verdict:
     flags: list = field(default_factory=list)
 
 
-class Unreadable(Exception):
-    def __init__(self, v: Verdict):
-        super().__init__(f"{v.outcome}:{v.code}")
-        self.verdict = v
-
-
 def sniff(head: bytes, tail: bytes = b"") -> str:
     """The real type from the first bytes (the name an upload carries is not trusted)."""
     if head.startswith(b"\xff\xd8\xff"):
