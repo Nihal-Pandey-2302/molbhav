@@ -240,6 +240,26 @@ def _grounded_both(field: str, a, b, text: str) -> bool:
     return all(probes)
 
 
+def says_extra(text: str, word: re.Pattern = FREIGHT_WORD) -> bool:
+    """The field word is followed (25 chars) by an 'extra / alag / वेगळा / separate' cue and not by an 'included' cue. GST's
+    "alag" two words earlier is not freight's ("GST वेगळा, भाडे समाविष्ट" says freight is included)."""
+    for m in word.finditer(text):
+        w = text[m.end(): m.end() + 25]
+        if FREIGHT_OUT.search(w) and not FREIGHT_IN.search(w):
+            return True
+    return False
+
+
+def refill_contradicts(field: str, value, text: str) -> bool:
+    """FA46: a rules-reader refill that the text itself contradicts: freight "included" where the supplier wrote freight extra,
+    or a loading charge of 0 where they wrote loading extra."""
+    if field == "freight" and value == "included":
+        return says_extra(text, FREIGHT_WORD)
+    if field == "loading_amount" and value == 0:
+        return says_extra(text, OWN_WORD["loading_amount"])
+    return False
+
+
 SPAN_FIELDS = ("rate", "qty", "freight_amount", "loading_amount", "advance_pct", "credit_days")
 
 
@@ -428,6 +448,12 @@ class GroundedIntake:
             held = set((ln.spans.get("_disputed") or {}).get("fields", []))
             for f in FILL_FIELDS:
                 if f not in held and getattr(ln, f, None) is None and row.get(f) is not None:
+                    if refill_contradicts(f, row[f], m.text or m.raw_text or ""):
+                        # the text says the opposite of what the rules reader filled: never stored, the supplier is asked
+                        ln.spans["_disputed"] = {"fields": sorted({*held, f, *(ln.spans.get("_disputed") or {}).get("fields", [])})}
+                        ln.spans["_unverified"] = sorted({*ln.spans.get("_unverified", []), f})
+                        filled.append({"field": f, "value": row[f], "refused": "the text contradicts it"})
+                        continue
                     setattr(ln, f, row[f])
         return filled
 

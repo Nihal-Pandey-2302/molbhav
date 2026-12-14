@@ -5,17 +5,7 @@ import json
 import sqlite3
 import sys
 
-from molbhav.negotiate.grounded_intake import FREIGHT_IN, FREIGHT_OUT, FREIGHT_WORD
-
-
-def says_extra(t: str) -> bool:
-    """The freight word is followed (25 chars) by an 'extra' cue and not by an 'included' cue: GST's 'alag' two words earlier is not it."""
-    for m in FREIGHT_WORD.finditer(t):
-        w = t[m.end(): m.end() + 25]
-        if FREIGHT_OUT.search(w) and not FREIGHT_IN.search(w):
-            return True
-    return False
-
+from molbhav.negotiate.grounded_intake import says_extra
 
 rows = []
 for arm in ("final-r2", "final-r3", "gskip-r1", "gskip-r2"):

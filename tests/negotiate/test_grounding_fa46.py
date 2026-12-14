@@ -87,3 +87,36 @@ def test_two_grounded_rates_that_differ_are_asked_not_picked():
     rules = QuoteLine("b", "S", "TMT", rate=58900.0, rate_unit="tonne")
     line, rep = _read(front, rules, text)
     assert line.rate is None and "rate" in line.spans["_unverified"] and rep["disputed"]
+
+
+def _fill(monkeypatch, text, row_updates):
+    from molbhav.intake import cascade
+
+    def fake(rows, m, cat):
+        return [{**r, **row_updates} for r in rows], [{"field": k, "value": v} for k, v in row_updates.items()]
+
+    monkeypatch.setattr(cascade, "fill_missing", fake)
+    gi = GroundedIntake(_Sie(QuoteLine("b", "S", "x")), _Frontier(QuoteLine("a", "S", "x")))
+    gi.fill_missing = object()
+    line = QuoteLine("a", "S", "TMT", rate=59250.0, rate_unit="tonne")
+    m = InboundMessage("m1", "t", "S", "2026-12-14T10:00:00", "text", raw_text=text, text=text)
+    gi._fill_missing([line], m)
+    return line
+
+
+def test_a_freight_included_refill_is_kept_when_the_text_says_included_even_with_gst_alag(monkeypatch):
+    line = _fill(monkeypatch, "दर ₹57,600 प्रति टन, GST वेगळा, भाडे समाविष्ट", {"freight": "included"})
+    assert line.freight == "included" and "_disputed" not in line.spans
+
+
+def test_a_freight_included_refill_the_text_contradicts_is_asked_not_stored(monkeypatch):
+    for t in ("rate 59,250 per tonne, GST included, freight extra", "दर 57,600, भाडे वेगळे लागेल", "rate 59250, freight alag"):
+        line = _fill(monkeypatch, t, {"freight": "included"})
+        assert line.freight is None and "freight" in line.spans["_unverified"] and "freight" in line.spans["_disputed"]["fields"], t
+
+
+def test_a_zero_loading_refill_the_text_contradicts_is_asked_not_stored(monkeypatch):
+    line = _fill(monkeypatch, "rate 59250 per tonne, loading alag", {"loading_amount": 0})
+    assert line.loading_amount is None and "loading_amount" in line.spans["_disputed"]["fields"]
+    ok = _fill(monkeypatch, "rate 59250 per tonne, loading hamari taraf se", {"loading_amount": 0})
+    assert ok.loading_amount == 0
