@@ -30,6 +30,7 @@ import tempfile
 import time
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import ClassVar
 
 SKU = "TMT-12-FE500D"
 REQ = {"item": {"sku": SKU}, "qty": 2, "unit": "tonne", "need_by": "2026-12-20", "site": "Hadapsar site",
@@ -47,6 +48,7 @@ class Violation(Exception):
 
 
 class Rig:
+    req_extra: ClassVar[dict] = {}  # a subclass can change the request (limits, ...)
     """One session over one run folder; `crash()` replaces it with a new object over the same folder (nothing kept in memory)."""
 
     def __init__(self, root: Path, name: str = "run", qty: float = 2.0, subdir: str = "", sku: str = SKU):
@@ -70,7 +72,7 @@ class Rig:
         from molbhav.agent.live import plan as planmod
         from molbhav.agent.live.session import LiveSession
 
-        s = LiveSession(self.root / self.subdir / self.name, {**REQ, "item": {"sku": self.sku}, "qty": self.qty})
+        s = LiveSession(self.root / self.subdir / self.name, {**REQ, **self.req_extra, "item": {"sku": self.sku}, "qty": self.qty})
         s.store.set_session(status="starting" if first else "running")
         s.plan = planmod.build(s.request, s.settings, self.name)
         s.plan.intake = self.intake

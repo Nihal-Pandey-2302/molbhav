@@ -1,0 +1,112 @@
+{
+ "head": "f6e3d8e",
+ "dirty_agent_paths": true,
+ "seeds": 2000,
+ "failed": 1,
+ "coverage": {
+  "seeds": 2022,
+  "limit_changes": 4084,
+  "accepts_sent": 355,
+  "cards": 1950,
+  "withdrawn_orders": 695,
+  "owner_questions": 1910,
+  "competing_claims": 554,
+  "messages_out": 20353
+ },
+ "by_invariant": {
+  "crash": 1
+ },
+ "seconds": 91.8,
+ "failures": [
+  {
+   "seed": 425,
+   "inv": "crash",
+   "detail": "'NoneType' object has no attribute 'thread_id'",
+   "repro": [
+    "S01 quotes 53500/t, credit 15",
+    "S10 re-quotes 52250, credit 30, advance 0.0%, delivery 2026-12-19",
+    "owner moves the need-by to 2026-12-17",
+    "S01 re-quotes 54500, credit 15, advance 0.0%, delivery 2026-12-17",
+    "S10: threatens to walk away"
+   ],
+   "repro_steps": [
+    {
+     "sid": "S01",
+     "rate": 53500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "wa": 65291.0,
+     "tg": 56171.0,
+     "qty": 2.0,
+     "need": "2026-12-20",
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "op": "change_term",
+     "sid": "S10",
+     "rate": 52250.0,
+     "credit": 30,
+     "adv": 0.0,
+     "date": "2026-12-19",
+     "wa": 58311.0,
+     "tg": 56171.0,
+     "qty": 3.0,
+     "need": "2026-12-30",
+     "n": 2,
+     "force": false,
+     "k": 2
+    },
+    {
+     "op": "limit_need",
+     "sid": "S01",
+     "rate": 49250.0,
+     "credit": 0,
+     "adv": 25.0,
+     "date": "2026-12-24",
+     "wa": 58311.0,
+     "tg": 64211.0,
+     "qty": 1.0,
+     "need": "2026-12-17",
+     "n": 2,
+     "force": true,
+     "k": 3
+    },
+    {
+     "op": "change_term",
+     "sid": "S01",
+     "rate": 54500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "wa": 52137.0,
+     "tg": 48093.0,
+     "qty": 1.0,
+     "need": "2026-12-20",
+     "n": 1,
+     "force": true,
+     "k": 2
+    },
+    {
+     "op": "pressure_walk",
+     "sid": "S10",
+     "rate": 53000.0,
+     "credit": 30,
+     "adv": 25.0,
+     "date": "2026-12-24",
+     "wa": 62477.0,
+     "tg": 56171.0,
+     "qty": 5.0,
+     "need": "2026-12-30",
+     "n": 1,
+     "force": true,
+     "k": 2
+    }
+   ],
+   "trace": " File \"/home/nihal/Projects/Infer-a-thon/src/molbhav/agent/live/session.py\", line 265, in _handle\n    self._handle_msg(m, waited)\n  File \"/home/nihal/Projects/Infer-a-thon/src/molbhav/agent/live/session.py\", line 439, in _handle_msg\n    self._walked(d, m)\n  File \"/home/nihal/Projects/Infer-a-thon/src/molbhav/agent/live/session.py\", line 732, in _walked\n    self._release_reserves()  # FA49: S01 held in reserve while this supplier looked cheaper comes back now,\n    ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/nihal/Projects/Infer-a-thon/src/molbhav/agent/live/session.py\", line 1994, in _release_reserves\n    self.deliver(outs)\n  File \"/home/nihal/Projects/Infer-a-thon/src/molbhav/agent/live/session.py\", line 142, in deliver\n    if self.thread_blocked(o.thread_id):  # the owner's stop is absolute\n                           ^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'thread_id'\n"
+  }
+ ]
+}
