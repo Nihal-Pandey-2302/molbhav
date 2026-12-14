@@ -1,5 +1,5 @@
 """FS46: re-score the voice rows of eval's cascade run after the rules refill (`cascade.fill_missing`, rules-only, no SIE), on the stored transcripts; halves by md5 of the file stem (0 = fitted on, 1 = held out). Output in bench/results/cells-2026-12-14/refill.txt"""
-import json, copy
+import json, copy, os
 from collections import Counter
 from molbhav.eval.extraction import load_labels, score_input, to_message
 import molbhav.intake.cascade as C
@@ -15,7 +15,7 @@ import hashlib
 tot=Counter()
 half=Counter()
 for r in rows:
-    if r["error"] or r["kind"]!="voice": continue
+    if r["error"] or r["kind"]!=os.environ.get("KIND","voice"): continue
     it=L[r["input_id"]]; m=to_message(it); t=transcript(it)
     if not t: continue
     m.text=t
@@ -36,7 +36,7 @@ print("all pre",sum(v for k,v in tot.items() if k[0]=="pre" and k[2]),"post",sum
 
 half2=Counter()
 for r in rows:
-    if r["error"] or r["kind"]!="voice": continue
+    if r["error"] or r["kind"]!=os.environ.get("KIND","voice"): continue
     it=L[r["input_id"]]; m=to_message(it); t=transcript(it)
     if not t: continue
     m.text=t; lines=copy.deepcopy(r["pred_today"]); lines,_=fill_missing(lines,m,cat)
