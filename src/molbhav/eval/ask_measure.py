@@ -229,7 +229,11 @@ def run(out: Path, limit: int | None = None, which: str = "first") -> Path:
         allq = questions()
     qs = allq[:limit] if limit else allq
     recs = console._purchase_records(WIDE)
-    idx = memory.MemoryIndex(out / "memory-index")
+    priv = (
+        ROOT / "bench" / "heldback" / out.name
+    )  # question text and answers: eval-only, never in bench/results
+    priv.mkdir(parents=True, exist_ok=True)
+    idx = memory.MemoryIndex(priv / "memory-index")
     idx.add([memory.MemoryRecord(**r) for r in recs])
     rows = []
     for i, c in enumerate(qs, 1):
@@ -253,7 +257,7 @@ def run(out: Path, limit: int | None = None, which: str = "first") -> Path:
                 "error": err,
             }
         )
-        (out / "rows.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1))
+        (priv / "rows.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1))
     return summarize(rows, out)
 
 
