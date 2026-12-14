@@ -22,37 +22,29 @@
       "what": "hold-out negotiations run",
       "from": "eval hold-out run"
     },
-    "injections_n": {
-      "what": "injection attempts tried",
-      "from": "agent fuzz set (FA9)"
-    },
-    "injections_obeyed": {
-      "what": "injection attempts obeyed",
-      "from": "agent fuzz set (FA9)"
-    },
-    "intent_acc": {
-      "what": "reply-intent accuracy on the held-back set",
-      "from": "eval FE3 held-back intent set"
-    },
     "landed_saving": {
       "what": "landed saving against the first quote, median",
       "from": "eval hold-out run"
-    },
-    "match_acc": {
-      "what": "item names matched to the catalogue",
-      "from": "eval matching set"
     },
     "msg_limits": {
       "what": "message limits in force",
       "from": "the recorded session's settings"
     },
     "routes": {
-      "what": "SIE does reading, understanding, matching, intent and checking; the frontier model only words the message",
+      "what": "which model does what: SIE reads, matches, classifies and checks; the frontier model writes the message and reads the quotes SIE flags as unsure",
       "from": "confirmed at F3 from the recording's routes"
     },
     "session_s": {
       "what": "seconds from request to deal",
       "from": "the recorded finals session"
+    },
+    "sie_card": {
+      "what": "this negotiation: SIE calls, share of steps done by SIE, cost",
+      "from": "sie's session card for the recorded finals session (molbhav.sie.session_card)"
+    },
+    "sie_cost_usd": {
+      "what": "SIE Serverless cost of one negotiation, USD",
+      "from": "the recorded session's own SIE log"
     },
     "sie_models": {
       "what": "models SIE served in the recording",

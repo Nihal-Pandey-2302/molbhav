@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import html
 import json
+import shutil
 from datetime import date
 from pathlib import Path
 
@@ -411,12 +412,14 @@ def never_slide(card: dict | None = None, n: int | None = None) -> str:
 STYLE = """@page{size:1920px 1080px;margin:0}
 .qr svg{width:240px;height:240px;display:block;margin:0 0 16px}
 body{margin:0;background:#d9d4c8;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.slide{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--paper);padding:80px 110px 70px;
+.slide{position:relative;width:1920px;height:1080px;overflow:hidden;padding:80px 110px 70px;
+ background:linear-gradient(90deg,transparent 76px,var(--margin-line) 76px,var(--margin-line) 78px,transparent 78px),var(--paper);
  font-size:28px;line-height:1.4;break-after:page;page-break-after:always}
 .slide:last-child{break-after:auto}
 @media screen{body{padding:24px 0}.slide{zoom:var(--z,.5);margin:0 auto 24px;box-shadow:var(--e2)}}
-.kicker{font-size:22px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green);margin-bottom:12px}
-.slide h1{font-size:60px;line-height:1.12;margin:0 0 44px;letter-spacing:-.015em;max-width:1500px}
+.kicker{font-size:22px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin-bottom:12px}
+.kicker::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--haldi);margin-right:14px;vertical-align:1px}
+.slide h1{font-size:60px;line-height:1.12;margin:0 0 44px;letter-spacing:-.02em;font-weight:800;color:var(--ink);max-width:1500px}
 .pn{position:absolute;right:56px;bottom:34px;font-size:20px;color:var(--ink-3)}
 .foot{position:absolute;left:110px;bottom:34px;font-size:20px;color:var(--ink-3)}
 .ph{display:inline-block;border:2px dashed var(--saffron);background:var(--saffron-bg);color:var(--saffron);border-radius:10px;
@@ -433,7 +436,9 @@ code{font:500 21px/1.4 "Noto Sans Mono",ui-monospace,monospace;background:var(--
 .chip.g{background:var(--green-bg);color:var(--green-ink)}.chip.s{background:var(--saffron-bg);color:var(--saffron)}
 .chip.i{background:var(--indigo-bg);color:var(--indigo)}
 .tr{min-width:0}.tr img{width:100%;border-radius:18px;box-shadow:var(--e2);border:1px solid var(--line)}
-.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.ev .bigv{font-size:56px;font-weight:700;line-height:1;margin:4px 0 14px;color:var(--ink)}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.ev .bigv{font-size:56px;font-weight:800;line-height:1.05;margin:4px 0 14px;color:var(--brand-2);letter-spacing:-.02em}
+.ev .bigv,.k .v:not(:has(.ph)),.nv.ok,.nv.bad{background:linear-gradient(transparent 64%,var(--haldi-soft) 64%);padding:0 8px;margin-left:-8px}
+.ev .bigv,.k .v{display:block;width:fit-content;max-width:100%}
 .ev .bigv.sm{font-size:44px;white-space:nowrap}.ev .extag{font-size:17px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--saffron);background:var(--saffron-bg);border-radius:999px;padding:3px 10px;vertical-align:middle;margin-left:6px}
 .ev .evp.share{border-top:1px solid var(--line-2);padding-top:14px;margin-top:16px;font-size:21px}.ev .evp{margin:0 0 16px;font-size:23px;line-height:1.35;color:var(--ink)}.ev .eh{font-weight:700;font-size:30px;margin-bottom:12px}
 blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19px;color:var(--ink-3)}
@@ -451,13 +456,13 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
  border-radius:16px;padding:20px;font-size:21px;color:var(--ink-2)}.st b{display:block;font-size:27px;color:var(--ink);margin-bottom:4px}
 .st.fs{border-color:var(--indigo);background:var(--indigo-bg)}.st.llm{border-style:dashed}.st.own{border-color:var(--green);background:var(--green-bg)}
 .ar{align-self:center;text-align:center;font-size:34px;color:var(--ink-3)}
-.flowsplit{font-size:24px;margin:-30px 0 34px}.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}.qa .q{font-weight:700;font-size:28px;margin-bottom:10px}.qa p{margin:0;font-size:23px;color:var(--ink-2)}.fb{font-size:18px;color:var(--saffron);font-weight:600}.link{font:700 34px/1.3 var(--f);color:var(--green-ink);margin:10px 0 28px;word-break:break-all}.link.soft{color:var(--ink);font-weight:600}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:44px}.grid3 h3{font-size:30px;margin-bottom:8px}.grid3 p{margin:0;font-size:24px;color:var(--ink-2)}
-.t{width:100%;border-collapse:collapse;background:var(--surface);border-radius:var(--r3);overflow:hidden;box-shadow:var(--e1);font-size:25px}
-.t th{text-align:left;font-size:19px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);padding:16px 24px;border-bottom:2px solid var(--line)}
-.t td{padding:14px 24px;border-bottom:1px solid var(--line)}.t .r{text-align:right;font-variant-numeric:tabular-nums}
-.t tr td:first-child{color:var(--indigo)}.note{font-size:22px;color:var(--ink-2);margin-top:26px;max-width:1500px}
-.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}.k{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);
- padding:22px 24px;box-shadow:var(--e1)}.k .v{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:6px}
+.flowsplit{font-size:24px;margin:-30px 0 34px}.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}.qa .q{font-weight:700;font-size:28px;margin-bottom:10px}.qa p{margin:0;font-size:23px;color:var(--ink-2)}.fb{font-size:18px;color:var(--saffron);font-weight:600}.link{font:700 34px/1.3 var(--f);color:var(--brand);margin:10px 0 28px;word-break:break-all}.link.soft{color:var(--ink);font-weight:600}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:44px}.grid3 h3{font-size:30px;margin-bottom:8px}.grid3 p{margin:0;font-size:24px;color:var(--ink-2)}
+.t{width:100%;border-collapse:collapse;background:var(--surface);border-radius:var(--r2);overflow:hidden;box-shadow:inset 3px 0 0 var(--margin-line),var(--e1);font-size:25px}
+.t th{text-align:left;font-size:19px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);padding:16px 24px 16px 30px;border-bottom:2px solid var(--brand)}
+.t td{padding:14px 24px 14px 30px;border-bottom:1px solid var(--rule-blue)}.t tr:last-child td{border-bottom:0}.t .r{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.t tr td:first-child{color:var(--brand)}.note{font-size:22px;color:var(--ink-2);margin-top:26px;max-width:1500px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}.k{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--brand);border-radius:var(--r3);
+ padding:22px 24px;box-shadow:var(--e1)}.k .v{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;margin-bottom:6px;color:var(--brand-2)}
 .k .l{font-size:20px;color:var(--ink-2)}.k .v .ph{font-size:30px}
 .lim{margin:0;padding-left:34px;display:grid;gap:24px;font-size:27px;color:var(--ink-2);max-width:1550px}.lim b{color:var(--ink)}
 .nev td{vertical-align:top;padding:18px 24px}.t.nev tr td:first-child{color:var(--ink)}.nev b{display:block;font-size:30px}
@@ -519,6 +524,7 @@ def build(out: Path = OUT, pdf: Path | None = None) -> tuple[Path, list[str]]:
     page, open_slots = render()
     index = out / "index.html"
     index.write_text(page)
+    shutil.copytree(CSS.parent / "fonts", out / "fonts", dirs_exist_ok=True)  # molbhav.css loads fonts/ relative to the page
     (out / "placeholders.json").write_text(json.dumps(
         {"numbers_file": NUMBERS.relative_to(ROOT).as_posix(), "usage_file": _rel(USAGE),
          "open": {k: {"what": SLOTS[k][0], "from": SLOTS[k][1]} for k in open_slots}}, indent=2, ensure_ascii=False))
