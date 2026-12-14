@@ -171,7 +171,7 @@ class Seat:
                 rec |= {"progress_s": self.progress, "reply_s": round(el, 1),
                         "reply": (self.c.ev("[...document.querySelectorAll('.bubble.agent')].pop().innerText") or "")[:300]}
                 self._next(now, rec)
-            elif err and el > 3 and self.progress is None:
+            elif err and el > 3:  # the phone shows a refusal (empty, too big, wrong type): no turn follows
                 rec |= {"reply_s": None, "note": "refused on the phone"}  # e.g. an empty or giant file: no turn
                 self._next(now, rec)
             elif el > REPLY_WAIT_S:
