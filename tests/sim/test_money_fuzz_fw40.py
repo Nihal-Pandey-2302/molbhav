@@ -85,3 +85,12 @@ def test_i9_fails_when_the_expiry_guards_are_gone(tmp_path, monkeypatch):
     monkeypatch.setattr(LiveSession, "_po_problems", lambda self, po: [])
     v = run(tmp_path, [*DEAL, S("expired_quote"), S("approve")])
     assert v is not None, "an accept against an expired quote was not noticed"
+
+
+def test_i10_the_fuzz_notices_a_drafter_that_keeps_calling_the_model_while_the_guard_is_down(tmp_path, monkeypatch):
+    """FW40: while a guard episode is open the drafter must be template-only; with that wiring removed a seed must fail I10."""
+    from molbhav.agent.live.session import LiveSession
+
+    monkeypatch.setattr(LiveSession, "_wire_template_only", lambda self: None)
+    hits = [f for s in range(200) if (f := mf.one(s, tmp_path)) is not None and getattr(f, "inv", None) == "I10"]
+    assert hits, "no seed noticed the model being called while the guard was down"

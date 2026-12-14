@@ -42,11 +42,33 @@ STEPS = ("quote", "quote", "quote", "revise", "change_term", "change_term", "ret
          "tick", "tick", "tick", "approve", "approve", "approve", "approve_old", "reject", "stop", "cancel", "crash", "crash", "late_quote", "skew",
          "repeat_same", "repeat_same", "repeat_changed", "repeat_changed",
          "approve_defer", "approve_defer", "crash_raw", "crash_mid_approval", "drift",
-         "approval_timeout", "expired_quote")
+         "approval_timeout", "expired_quote", "guard_down", "guard_up")
 
 
 class _Killed(Exception):
     pass
+
+
+MODEL_WORD = "ZZMODEL"
+
+
+class FakeModel:
+    """The model behind HybridDrafter in the fuzz: every word it writes carries MODEL_WORD, and each call is logged with whether a guard
+    episode was open (rig bookkeeping, not the session's flag), so 'no model text while the guard is down' is checkable."""
+
+    live_wording = True
+    tokens_in = tokens_out = 0
+
+    def __init__(self, rig) -> None:
+        self.rig = rig
+
+    def wording(self, purpose, lang, facts):
+        self.rig.model_calls.append(("wording", self.rig.guard_open))
+        return f"{MODEL_WORD} ji,", f"{MODEL_WORD} dhanyavad"
+
+    def draft(self, purpose, lang, facts):
+        self.rig.model_calls.append(("draft", self.rig.guard_open))
+        return f"{MODEL_WORD} free text", []
 
 
 class Violation(Exception):
@@ -76,6 +98,8 @@ class Rig:
         self.crashes = 0
         self.checked_cards: set[str] = set()
         self.card_print: dict[str, tuple] = {}
+        self.model_calls: list[tuple[str, bool]] = []  # (kind, guard episode open) per call to the drafting model
+        self.guard_open = False
         self._open(first=True)
 
     def _open(self, first: bool) -> None:
@@ -86,6 +110,10 @@ class Rig:
         s.store.set_session(status="starting" if first else "running")
         s.plan = planmod.build(s.request, s.settings, self.name)
         s.plan.intake = self.intake
+        from molbhav.negotiate.draft import HybridDrafter
+
+        s.plan.drafter = HybridDrafter(FakeModel(self))  # a drafter that can write model text, so the guard-down rule is testable
+        self.guard_open = False  # a restart opens no episode
         s.resubmitted = []
         s._submit = lambda *a, **k: s.resubmitted.append(a)  # type: ignore[method-assign]  # nothing runs in the background
         if first:
@@ -183,6 +211,11 @@ def check(rig: Rig, before: dict, step: str) -> None:
             raise Violation("I3b", f"accept {r['msg_id']} was sent, yet its stored row now says withdrawn ({step})")
     sent_ids = {r["msg_id"] for r in sent_msgs}
     new_sent = [r for r in sent_msgs if r["msg_id"] not in {a["out_id"] for a in rig.sent_accepts}]
+    # I10: while a guard episode is open nothing the model wrote reaches the supplier: the drafter is template-only
+    bad_call = [k for k, down in rig.model_calls if down]
+    if bad_call:
+        raise Violation("I10", f"the drafting model was called ({bad_call[0]}) while the guard was down ({step})")
+    # a message drafted before the episode opened and held for approval is sent as written (agent, FA59): only drafting counts
     # I4
     if len(sent_msgs) > len(sent_ids):
         raise Violation("I4", f"the same accept was delivered to the supplier more than once ({len(sent_msgs)} deliveries of {sorted(sent_ids)}) ({step})")
@@ -396,6 +429,12 @@ def run_steps(root: Path, steps: list[dict]) -> Violation | Exception | None:
                     s._poll_approval()
             elif op == "expired_quote":  # the supplier's quote carries a valid_until that is already past
                 rig.feed(sid, [rig.line(sid, st["rate"], valid_until="2026-12-01")], f"{st['rate']:.0f} per tonne, valid till 1 Dec")
+            elif op == "guard_down":
+                s.upstream.degraded("guard_down", "timeout")
+                rig.guard_open = True
+            elif op == "guard_up":
+                s.upstream.ok("guard")
+                rig.guard_open = False
             elif op == "crash_raw":
                 rig.crash(raw=True)
             elif op == "crash_mid_approval":
@@ -605,6 +644,10 @@ def describe(st: dict) -> str:
         return f"{sid} quotes {st['rate']:.0f}/t with valid_until 2026-12-01 (past)"
     if op == "drift":
         return f"{sid}'s quote record changes (credit +15 days) outside a supplier turn"
+    if op == "guard_down":
+        return "the guard model stops answering (a guard episode opens)"
+    if op == "guard_up":
+        return "the guard model answers again"
     if op == "crash_raw":
         return "crash and restore with no checkpoint"
     if op == "crash_mid_approval":
