@@ -89,3 +89,15 @@ def test_approval_timeout_s_lapses_the_order_unapproved(tmp_path):
     assert (summary["po"] or {}).get("status") != "approved"
     assert not any(e["kind"] == "message_out" and e["body"]["purpose"] == "accept" and e["body"].get("status") == "sent"
                    for e in ev)
+
+
+def test_turn_time_is_a_record_and_never_hides_a_later_real_stop(tmp_path):
+    from test_live_session import _bare_session
+
+    s = _bare_session(tmp_path, "tt")
+    s.limit("turn_time", "tt-S01", "29.8 s")
+    assert s.limit_fired is None or s.limit_fired == ""
+    s.limit("run_time", "", "900 s elapsed")
+    assert s.limit_fired == "run_time"
+    kinds = [e["body"]["rule"] for e in s.store.events_since(0) if e["kind"] == "limit"]
+    assert kinds == ["turn_time", "run_time"]  # both stay in the log

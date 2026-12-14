@@ -90,16 +90,20 @@ class LiveSession:
         with self.lock:
             self.store.audit(AuditEvent(_now(), step_no, actor, tool, args, policy, reason, digest))  # type: ignore[arg-type]
 
+    RECORD_ONLY = frozenset({"turn_time"})
+
     def limit(self, rule: str, thread_id: str = "", text: str = "") -> None:
         """A limit fired: say which one, once per thread."""
         key = f"{rule}:{thread_id}"
         if key in self.stopped_threads:
             return
         self.stopped_threads.add(key)
-        self.limit_fired = self.limit_fired or rule
+        if rule not in self.RECORD_ONLY:  # turn_time is a record, not a stop: it never hides a later real stop
+            self.limit_fired = self.limit_fired or rule
         self.store.emit("limit", thread_id, "", rule, {"rule": rule, "text": text})
         self.audit("limit", {"rule": rule, "thread": thread_id}, text, "deny", rule)
-        self.status(limit_fired=self.limit_fired)
+        if self.limit_fired:
+            self.status(limit_fired=self.limit_fired)
 
     def stop_requested(self) -> bool:
         with self.lock:
