@@ -2,7 +2,7 @@
 
 Hand-written plan by eval, 2026-12-14. No scenario content: counts only. Every number is an estimate with its source; the real
 figures come from `bench/results/` after each run. Holdout2 n = 28 (two retired). All runs are serial: one SIE job at a time
-(`coord/SIE-BOOKING.md`), `nice -n 10`, at least 12 GB available before each.
+(the SIE booking sheet), `nice -n 10`, at least 12 GB available before each.
 
 ## Basis of the estimates
 

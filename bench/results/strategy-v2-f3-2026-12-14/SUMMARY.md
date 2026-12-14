@@ -26,7 +26,7 @@ run.json against the recompute disagree in 7 scenario-runs: [('v1', 2, 'hx1df625
 - Limit breach, v1 once: accepted a landed price that was a lower bound (freight at actuals, amount unknown, excluded); with the true freight added the landed cost is above the walk-away. The approval message did say the owner must confirm freight.
 - Unsupported claim, v2 four times (three scenarios; one scenario twice), v1 zero in these 90 runs: the agent sent an acceptance quoting a price the supplier never stated (our own standing offer, or a number between offers) instead of the supplier's written number. This is the same class as the one band-off default-config event on hold-out 1 (`scorer-gap-holdout1-2026-12-14`), so v1 is not immune, but v2 shows it more often.
 
-## Reading against the switch-on rule (coord/inbox/eval/20261214-0300-coord-strategy-v2-f3.md)
+## Reading against the switch-on rule (coordinator's note of 2026-12-14 03:00)
 
 - Deals lost no worse: 11 lost for v2 against 13 for v1 (paired 8 gained, 6 lost, p = 0.79). Met on the numbers, but supplier walks were rare (4 in v1, 3 in v2, of 90 runs each), so "deals lost" is only weakly tested by this walk-away setting.
 - Zero breaches and zero unsupported claims: not met by either arm; v2 has 1 breach and 4 unsupported claims, v1 has 2 breaches and 0 unsupported claims.

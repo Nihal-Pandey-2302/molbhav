@@ -304,7 +304,7 @@ def check_decisions() -> list[Row]:
             "F3 input: cascade (final-config rerun)",
             "PASS" if p else "PENDING",
             _rel(p),
-            "decided 2026-12-13 23:25 (DECISIONS); final rerun present" if p else "no rerun",
+            "decided 2026-12-13 23:25 (team decision); final rerun present" if p else "no rerun",
         )
     )
     p = newest("inbound-screen-f3-media")
@@ -333,14 +333,14 @@ def check_decisions() -> list[Row]:
             "F3 input: engine choice, turn p95 with 3 concurrent replies, default vs all-sie (measured, comparison stated)",
             "PASS" if has else "PENDING",
             _rel(fw[-1]) if fw else "world/results/fw30-*/ (world's slot 10)",
-            "a measurement with the engine comparison stated, not a fixed threshold (DECISIONS 2026-12-14 19:55)",
+            "a measurement with the engine comparison stated, not a fixed threshold (team decision of 2026-12-14 19:55)",
         )
     )
     rows.append(
         (
             "F3 input: memory_search",
             "PASS",
-            "coord/DECISIONS.md 2026-12-14 19:55",
+            "team decision of 2026-12-14 19:55",
             "off by decision; no measurement run",
         )
     )
