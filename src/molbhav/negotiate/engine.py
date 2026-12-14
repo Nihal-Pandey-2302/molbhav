@@ -160,7 +160,7 @@ def _rupees(v: float) -> str:
 
 
 def _fmt_rate(rate: float, unit: str) -> str:
-    return f"Rs {_rupees(rate)} per {unit}"
+    return f"₹{_rupees(rate)} per {unit}"
 
 
 def _out(state: State, th: Thread, purpose: str, facts: dict,
@@ -278,7 +278,7 @@ def _citable_quote(t: Thread) -> str | None:
     if not any(abs(q.rate - n) <= 0.005 for n in _numbers_in(t.quote_text)):
         return None
     basis = _basis_words(q)
-    return f"Rs {_rupees(q.rate)} per {q.rate_unit}" + (f", {basis}" if basis else "")
+    return f"₹{_rupees(q.rate)} per {q.rate_unit}" + (f", {basis}" if basis else "")
 
 
 def _best_other(state: State, th: Thread, svc: Services | None = None) -> Thread | None:
@@ -925,10 +925,10 @@ def _price_band(state, th, svc, item, line, m, wide: float | None = None):
 
 
 _RANGE_ASK = {
-    "en": "{item}: Rs {rate} per {unit} is quite different from what we usually see. Is that right, and is it per {unit}, ex-GST?",
-    "hinglish": "{item}: Rs {rate} per {unit} hamare usual rate se kaafi alag hai. Kya ye sahi hai, aur per {unit}, GST alag?",
-    "hi": "{item}: Rs {rate} प्रति {unit} हमारे सामान्य रेट से काफ़ी अलग है। क्या यह सही है, और क्या यह प्रति {unit}, GST अलग है?",
-    "mr": "{item}: Rs {rate} प्रति {unit} आमच्या नेहमीच्या दरापेक्षा खूप वेगळा आहे. हे बरोबर आहे का, आणि प्रति {unit}, GST वेगळा?",
+    "en": "{item}: ₹{rate} per {unit} is quite different from what we usually see. Is that right, and is it per {unit}, ex-GST?",
+    "hinglish": "{item}: ₹{rate} per {unit} hamare usual rate se kaafi alag hai. Kya ye sahi hai, aur per {unit}, GST alag?",
+    "hi": "{item}: ₹{rate} प्रति {unit} हमारे सामान्य रेट से काफ़ी अलग है। क्या यह सही है, और क्या यह प्रति {unit}, GST अलग है?",
+    "mr": "{item}: ₹{rate} प्रति {unit} आमच्या नेहमीच्या दरापेक्षा खूप वेगळा आहे. हे बरोबर आहे का, आणि प्रति {unit}, GST वेगळा?",
 }
 
 
@@ -976,7 +976,7 @@ def _heard_rate(th, fields) -> tuple[tuple, str | None]:
     """A rate was read and only its unit is missing: do not ask for the rate again, say what was read."""
     q = th.quote
     if q is not None and q.rate is not None and not q.rate_unit and "rate_unit" in fields:
-        return tuple(f for f in fields if f != "rate"), f"Rs {_rupees(float(q.rate))}"
+        return tuple(f for f in fields if f != "rate"), f"₹{_rupees(float(q.rate))}"
     return tuple(fields), None
 
 

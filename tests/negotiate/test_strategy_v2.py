@@ -90,4 +90,4 @@ def test_a_competitor_is_cited_in_the_unit_of_the_supplier_we_are_writing_to():
     line = ql(rate=70.0, rate_unit="kg", n=1)
     st, d, outs = step(st, Event("reply", m1, [line]), svc)
     assert d.action == "counter" and outs, d
-    assert "Rs 58 per kg" in outs[0].text and "per tonne" not in outs[0].text
+    assert "₹58 per kg" in outs[0].text and "per tonne" not in outs[0].text

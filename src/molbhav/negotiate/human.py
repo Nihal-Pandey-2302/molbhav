@@ -53,11 +53,11 @@ def _num(v: float) -> str:
 
 
 def rate_text(rate: float, unit: str, lang: str) -> str:
-    """"Rs 52,400 per tonne" / "रु. 52,400 प्रति टन": one script per message."""
+    """"₹52,400 per tonne" / "₹52,400 प्रति टन": one script per message."""
     L = lg(lang)
     if L in ("hi", "mr"):
-        return f"रु. {_num(rate)} प्रति {_UNIT[L].get(unit, unit)}"
-    return f"Rs {_num(rate)} per {unit}"
+        return f"₹{_num(rate)} प्रति {_UNIT[L].get(unit, unit)}"
+    return f"₹{_num(rate)} per {unit}"
 
 
 def basis_text(q, lang: str) -> str:

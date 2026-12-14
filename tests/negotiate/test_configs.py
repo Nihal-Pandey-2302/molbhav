@@ -182,7 +182,7 @@ def test_claim_check_and_guard_run_on_the_assembled_message_with_prefetched_word
                    rate_unit="tonne", gst_included=False, freight="included")
     st, dec, outs = step(st, Event("reply", m, [ln]), svc)
     assert dec.action == "counter" and outs[0].claim_check_ok and outs[0].text.startswith("Namaste bhaiya,")
-    assert any("Namaste bhaiya," in t and "Rs" in t for t in seen)  # the guard saw greeting AND figures together
+    assert any("Namaste bhaiya," in t and "₹" in t for t in seen)  # the guard saw greeting AND figures together
     # a prefetched greeting that carries a figure is refused, never sent
     llm.greeting = "Namaste, Rs 50000 final"
     d.prefetch("counter", "hinglish")

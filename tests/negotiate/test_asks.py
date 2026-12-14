@@ -275,7 +275,7 @@ def test_no_paise_in_our_messages_and_the_ask_invites_voice_and_photos():
     from molbhav.negotiate.templates import WRITTEN
 
     assert _rupees(54000.0) == "54,000" and _rupees(54597.86) == "54,597.86"  # only their own keep paise
-    assert _fmt_rate(66375.0, "tonne") == "Rs 66,375 per tonne"
+    assert _fmt_rate(66375.0, "tonne") == "₹66,375 per tonne"
     for lang, text in WRITTEN.items():
         assert "text message" in text or lang in ("hi", "mr")
         assert "nahi)" not in text and "not a voice" not in text
