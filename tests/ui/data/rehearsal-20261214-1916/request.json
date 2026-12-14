@@ -1,0 +1,63 @@
+{
+  "text": "2 tonne 12 mm TMT bar chahiye Friday tak, Hadapsar site pe",
+  "item": {
+    "sku": "TMT-12-FE500D",
+    "name": "TMT bar 12 mm Fe500D"
+  },
+  "qty": 2,
+  "unit": "tonne",
+  "need_by": "2026-12-24",
+  "site": "Hadapsar site",
+  "suppliers": {
+    "S01": "sim",
+    "S02": "human",
+    "S04": "sim",
+    "S09": "sim",
+    "S10": "sim"
+  },
+  "settings": {
+    "max_rounds": 3,
+    "max_messages_thread": 8,
+    "max_messages_run": 30,
+    "max_messages_hour": 40,
+    "max_turns_run": 40,
+    "turn_s": 20,
+    "run_s": 900,
+    "quote_valid_days": 7,
+    "candidate_ask": true,
+    "voice_readback": true,
+    "rate_range": true,
+    "price_band": false,
+    "cascade": true,
+    "fill_missing": true,
+    "drop_unmatched_lines": true,
+    "supplier_memory": "show",
+    "memory_search": false,
+    "basket": false,
+    "speculative_wording": true,
+    "whole_rupees": true,
+    "combined_read": false,
+    "guard_skip": false,
+    "safe_uploads": true,
+    "human_step": true,
+    "defer_accept": true,
+    "answer_wait_s": 120,
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "engine": "real",
+    "llm": "auto",
+    "model": null,
+    "effort": "low",
+    "inbound_screen": false,
+    "cast": "finals",
+    "sie_local": false,
+    "use_history": true,
+    "sim": "haiku",
+    "sim_mix": 0
+  },
+  "limits": {
+    "target": 64200,
+    "walk_away": 68800,
+    "max_advance_pct": 30
+  }
+}
