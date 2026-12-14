@@ -125,7 +125,7 @@ mark.ev{background:var(--indigo-bg);color:inherit;border-bottom:2px solid var(--
 .sup .ckhit{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-12px;cursor:pointer}
 /* FH52 accessibility: on a phone every control is at least 44 px tall; the small SIE chips under a message keep their
    look and get a 44 px tap area from an invisible frame */
-@media (max-width:520px){.btn{min-height:44px!important}.sup select,.input,.input.sm,select,select.input,#navsel,.sentence .input{min-height:44px!important}
+@media (max-width:520px){.btn{min-height:44px!important}.chip,.linkbtn,a.polink{min-height:44px;display:inline-flex;align-items:center}.sup select,.input,.input.sm,select,select.input,#navsel,.sentence .input{min-height:44px!important}
  summary{min-height:44px;padding-block:10px}
  button.sie{position:relative}button.sie::after{content:'';position:absolute;top:-10px;bottom:-10px;left:0;right:0}
  .appbar{padding-bottom:var(--s2)}}
@@ -630,7 +630,7 @@ function render(v,openQs){if(SESSION&&['done','stopped','error'].includes(SESSIO
  if(!pend.length&&!(v.basket&&appr.length>1)){const last=[...v.inbox].reverse().find(i=>i.kind==='po'&&(i.decision||i.status==='withdrawn'));
   if(last&&last.status!=='withdrawn')needs.push(el('div',{class:'banner '+(last.decision==='approve'?'done':'blocked')},last.decision==='approve'?'✓ ':'✕ ',el('div',{},el('b',{},last.decision==='approve'?'Approved. ':'Rejected. '),(last.decision==='approve'?'The acceptance goes to ':'Nothing is sent to ')+SUPN(last.po.supplier_id)+'.',
    last.document&&!STATIC?el('a',{href:'/media?path='+encodeURIComponent(last.document.path),target:'_blank',class:'small ml-2'},'Open the purchase order ↗'):null)))}
- const sm=v.owner_summary;const doc=(p)=>p&&!STATIC?el('a',{href:'/media?path='+encodeURIComponent(p),target:'_blank',class:'small'},'Purchase order ↗'):null;
+ const sm=v.owner_summary;const doc=(p)=>p&&!STATIC?el('a',{href:'/media?path='+encodeURIComponent(p),target:'_blank',class:'small polink'},'Purchase order ↗'):null;
  if(sm&&!needs.some(n=>n.classList.contains('needs'))){if((sm.lines||[]).length)needs.push(el('div',{class:'card summary'},el('div',{class:'eyebrow'},'What happened'),el('ul',{},...sm.lines.map(x=>el('li',{},x)))));
   else if((sm.items||[]).length)needs.push(el('div',{class:'card summary'},el('div',{class:'eyebrow'},'What happened'),...sm.items.map(it=>el('div',{class:'sumitem'},el('div',{style:'display:flex;gap:var(--s3);align-items:baseline;flex-wrap:wrap'},el('b',{},it.item),doc(it.document)),el('ul',{},...(it.lines||[]).map(x=>el('li',{},x)))))))}
  const live=SESSION&&['starting','running','waiting_supplier','waiting_owner'].includes(SESSION.status);
@@ -1063,7 +1063,7 @@ async function loadPur(){const p=await api('/api/console/purchases');if(p.ok===f
  const live=p.orders.filter(o=>o.source==='live');$('#livebox').replaceChildren(...(live.length?[el('h3',{style:'margin:var(--s5) 0 var(--s2)'},'Bought in Molbhav'),el('div',{class:'sgrid'},...live.map(o=>el('div',{class:'card'},
   el('div',{class:'row-between gap-2'},el('b',{},o.supplier),el('span',{class:'badge '+(o.status==='approved'?'green':'wait')},(o.status==='approved'?'✓ ':'• ')+(o.status||'').replace(/_/g,' '))),
   money(o.total),el('div',{class:'small muted'},day(o.date)+' · '+o.lines.map(x=>x.replace(/[A-Z][A-Z0-9-]{4,}/g,(k)=>ITEM(k))).join(', ')),o.run_id&&!STATIC?el('div',{style:'display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);align-items:center;margin-top:var(--s2)'},el('a',{href:'#',class:'small',onclick:(e)=>{e.preventDefault();RUN=o.run_id;show('neg')}},'Open the negotiation →'),
-   o.document?el('a',{href:'/media?path='+encodeURIComponent(o.document),target:'_blank',class:'small'},'Purchase order ↗'):null,
+   o.document?el('a',{href:'/media?path='+encodeURIComponent(o.document),target:'_blank',class:'small polink'},'Purchase order ↗'):null,
    o.status==='approved'?el('button',{class:'btn secondary',style:'min-height:auto;padding:4px 10px',onclick:()=>buyAgain(o)},'Buy again'):null):null)))]:[]));
  const hist=p.orders.filter(o=>o.source!=='live');
  $('#purtab').replaceChildren(el('tr',{},...['Date','Supplier','Items','Terms','Delivery'].map(h=>el('th',{},h)),el('th',{class:'r'},'Total')),...(hist.length?hist.map(o=>el('tr',{},el('td',{class:'num'},day(o.date)),el('td',{},o.supplier),el('td',{},o.lines.map(x=>x.replace(/[A-Z][A-Z0-9-]{4,}/g,(k)=>ITEM(k))).join(', ')),el('td',{class:'small'},cap(o.terms||'')),
