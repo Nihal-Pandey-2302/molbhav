@@ -1309,7 +1309,7 @@ def test_no_offer_row_is_both_ranked_and_not_placed():
     assert not rejected.get("accepted") and not rejected["landed"]["complete"]  # the no-unit quote stands, unranked
     page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
     assert "blk?'Its order was stopped by a price check (below), so nothing was sent to them.'" in page
-    assert "n.code==='po_unverifiable'&&TK.has(n.supplier_id)" in page  # told once, on the took card
+    assert "n.code==='po_unverifiable'&&(TK.has(n.supplier_id)" in page  # told once, on the took card
     assert "function stackNotes(xs){if(!matchMedia('(max-width: 600px)').matches" in page
     assert "'No complete offer yet: '+owe+(owe===1?' supplier owes':' suppliers owe')+' an answer.'" in page
 
@@ -1347,3 +1347,32 @@ def test_a_repeated_rate_or_an_fa51_order_is_not_called_price_changed(tmp_path):
     ev("decision", "po1", {"action": "po_superseded", "po_id": "po1", "reason": "newer accept"})
     c.commit()
     assert data.po_superseded(c, po, 1)  # ...and its mark is read
+
+
+def test_a_stopped_orders_reasons_are_said_in_plain_words_and_a_merged_card_names_what_it_leaves_out():
+    """FH49: agent's _po_problems reasons reach the owner as sentences with rupees, never quote ids; a merged basket
+    card names the items it does not cover (FA55 `missing`) and its Approve says it covers only the listed ones."""
+    import shutil
+    import subprocess
+
+    page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    assert "'Not in this order: '+po.missing.map(ITEM).join(', ')+', no valid offer yet'" in page
+    assert "'✓ Approve the listed items'" in page and "'✓ Approve listed'" in page
+    assert "i.blocked&&!i.decision)))" in page  # the generic notice is not repeated beside the red card
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    code = page[page.index("const RSN="):page.index("function blockedCard(")]
+    js = ("const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];"
+          "const DT=(t)=>String(t??'').replace(/\\b(20\\d\\d)-(\\d\\d)-(\\d\\d)\\b/g,(_,y,m,d)=>+d+' '+MON[+m-1]);"
+          "const SUPN=(id)=>({S01:'Shree Ganesh Steel Traders'})[id]||id;"
+          "const rup=(x)=>'₹'+Math.round(x).toLocaleString('en-IN');" + code +
+          ";console.log(JSON.stringify(["
+          "reasonW('the accept says 58600.0, the order says 58950.0; order cites S01-TMT-12-FE500D-r4-q1, the current quote is S01-TMT-12-FE500D-r5-q1'),"
+          "reasonW('the accept names the date 2026-12-26, the order\\'s delivery is 2026-12-24 (needed by 2026-12-24)'),"
+          "reasonW('order quantity 3.0 is not the requested 2.0'),reasonW('something new from S01')]))")
+    a, b, c, d = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert a == ("The acceptance would say ₹58,600, but the order says ₹58,950. "
+                 "The order rests on an older message than the supplier’s latest.")
+    assert b == "The acceptance names 26 Dec, but the order’s delivery is 24 Dec."
+    assert c == "The order is for 3, but you asked for 2."
+    assert d == "something new from Shree Ganesh Steel Traders"

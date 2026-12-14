@@ -439,12 +439,24 @@ function qBanner(q){const hf=qfacts(q);const opts=hf&&(hf.choices||[]).length?hf
  return el('div',{class:'banner needs'},el('span',{class:'bicon',style:'font-size:24px'},'!'),el('div',{},el('div',{class:'eyebrow'},'Molbhav needs you'),el('div',{class:'q'},qText(q)),QNEXT[q.kind]&&!qText(q).endsWith(QNEXT[q.kind])?el('div',{class:'small muted qnext'},QNEXT[q.kind]):null),
   el('div',{class:'acts'+(EVEN[q.kind]?' even':'')},...(opts.length?opts:[{id:'OK',label:'OK'}]).map((o,i)=>el('button',{class:'btn '+(EVEN[q.kind]||i?'secondary':'primary'),onclick:async()=>{await api('/api/console/answer',{run:RUN,id:q.id,answer:o.id});toast('Answer sent: '+o.label);poll()}},o.label))))}
 // FA52: an order the agent's own checks stopped stays on screen as stopped, with the reason; nothing to approve
+// agent's _po_problems reasons, said to the owner: one sentence each, rupees formatted, no quote ids
+const RSN=(x)=>{const n=Number(x);return isFinite(n)&&n>=100?rup(n):DT(String(x))};const QTY=(x)=>{const n=Number(x);return isFinite(n)?String(+n.toFixed(3)):String(x)};
+const PROBW=[[/^order rate (\S+) is not the supplier's current rate (\S+)$/,(m)=>'The order’s rate, '+RSN(m[1])+', is not the supplier’s current rate, '+RSN(m[2])+'.'],
+ [/^order cites \S+, the current quote is \S+$/,()=>'The order rests on an older message than the supplier’s latest.'],
+ [/^order landed (\S+) is not the current landed (\S+)$/,(m)=>'The order’s landed cost, '+RSN(m[1])+', is not the current one, '+RSN(m[2])+'.'],
+ [/^the accept says (\S+), the order says (\S+)$/,(m)=>'The acceptance would say '+RSN(m[1])+', but the order says '+RSN(m[2])+'.'],
+ [/^the accept carries no own_offer claim/,()=>'The acceptance does not state the price, so it cannot be checked against the order.'],
+ [/^the accept names the date (\S+), the order's delivery is (\S+)/,(m)=>'The acceptance names '+DT(m[1])+', but the order’s delivery is '+DT(m[2])+'.'],
+ [/^the accept names the quantity (\S+), the order is for (\S+)$/,(m)=>'The acceptance names '+QTY(m[1])+', but the order is for '+QTY(m[2])+'.'],
+ [/^order quantity (\S+) is not the requested (\S+)$/,(m)=>'The order is for '+QTY(m[1])+', but you asked for '+QTY(m[2])+'.']];
+const reasonW=(r)=>String(r||'').split(/;\s*/).filter(Boolean).map(s=>{for(const[re,f]of PROBW){const m=s.match(re);if(m)return f(m)}return DT(s.replace(/\b(S\d{2})\b/g,(id)=>SUPN(id)))}).join(' ');
 function blockedCard(po){return el('div',{class:'banner blocked',role:'alert'},el('div',{class:'po'},
   el('div',{},el('div',{class:'eyebrow'},'Order stopped by a check'),money(po.po.total,null,'hero')),
   el('div',{class:'facts'},el('b',{},SUPN(po.po.supplier_id)),...(po.po.lines||[]).map(ln=>el('span',{class:'small'},QU(ln.qty,ln.unit)+' of '+ITEM(ln.sku))),
    ...(po.shown||[]).map(x=>el('span',{class:'small'},(x.rate!=null?rup(x.rate)+'/'+(x.rate_unit||x.unit||'unit'):'rate not stated')+(x.landed_per_unit!=null?' · landed '+rup(x.landed_per_unit)+'/'+(x.unit||'unit'):'')))),
   el('div',{class:'acts'},el('span',{class:'badge red'},'Cannot be approved')),
-  el('div',{class:'why'},el('b',{},'Nothing was sent to '+SUPN(po.po.supplier_id)+'. '),po.blocked.reason?DT(String(po.blocked.reason).replace(/\b(S\d{2})\b/g,(id)=>SUPN(id))):'The order did not match what the agent would send.')))}
+  el('div',{class:'why'},el('b',{},'Nothing was sent to '+SUPN(po.po.supplier_id)+'. '),po.blocked.reason?reasonW(po.blocked.reason):'The order did not match what the agent would send.',
+   SESSION&&['done','stopped','error'].includes(SESSION.status)?el('div',{class:'small',style:'margin-top:4px'},'The negotiation ended without an order. Read the conversation, then start again if you still need it.'):null)))}
 function withdrawnCard(po){const by=(po.withdrawn&&po.withdrawn.by)||'owner';
  return el('div',{class:'banner info withdrawn'},el('div',{class:'po'},
   el('div',{},el('div',{class:'eyebrow'},'Order withdrawn before approval'),money(po.po.total,null,'hero')),
@@ -467,6 +479,7 @@ function render(v,openQs){if(SESSION&&['done','stopped','error'].includes(SESSIO
    ...(po.shown||[]).map(x=>el('span',{class:'small',title:'The price in this order, exactly as you approve it'},(x.rate!=null?rup(x.rate)+'/'+(x.rate_unit||x.unit||'unit'):'rate not stated')+(x.landed_per_unit!=null?' · landed '+rup(x.landed_per_unit)+'/'+(x.unit||'unit'):''))),
    el('span',{class:'small muted'},st.terms||''),...(po.po.lines||[]).map(DELIV),
    (po.supersedes||[]).length?el('span',{class:'small'},'Replaces the order you were shown before: its price changed.'):null,
+   (po.missing||[]).length?el('span',{class:'deliv wait missing'},'Not in this order: '+po.missing.map(ITEM).join(', ')+', no valid offer yet'):null,
    po.accept_matches===true?el('span',{class:'deliv ok',title:'Checked in code against the message approving this order sends'},'✓ Same rate as the acceptance it sends to '+SUPN(po.po.supplier_id)):null),
   po.superseded?el('div',{class:'acts stale',role:'alert',style:'max-width:20rem'},el('b',{},'Price changed: please approve again'),
     el('div',{class:'small'},SUPN(po.po.supplier_id)+(po.superseded.rate!=null&&po.superseded.rate_unit?' now offers '+rup(po.superseded.rate)+'/'+po.superseded.rate_unit:' sent a newer offer')+'. This order is no longer what the agent would send, so it cannot be approved. A new order comes here when the agent has it.'),
@@ -476,7 +489,7 @@ function render(v,openQs){if(SESSION&&['done','stopped','error'].includes(SESSIO
     STATIC||dead()?null:el('button',{class:'btn danger',onclick:()=>decide(po,'reject')},'✕ Reject this one'))
   :STATIC?el('div',{class:'acts small muted',style:'max-width:16rem'},'Waiting for the owner. In the live app the order goes out only after they press Approve.')
    :dead()?el('div',{class:'acts small muted',style:'max-width:16rem'},'■ This session stopped with a problem, so the order cannot be sent from here.')
-   :el('div',{class:'acts'},el('button',{class:'btn primary big',onclick:()=>decide(po,'approve')},'✓ Approve'),el('button',{class:'btn danger',onclick:()=>decide(po,'reject')},'✕ Reject')),
+   :el('div',{class:'acts'},el('button',{class:'btn primary big',onclick:()=>decide(po,'approve')},(po.missing||[]).length?'✓ Approve the listed items':'✓ Approve'),el('button',{class:'btn danger',onclick:()=>decide(po,'reject')},'✕ Reject')),
   el('div',{class:'why'},el('b',{},st.why||''),st.bargain?el('div',{},st.bargain):null))))}
  // only the current state sits at the top: what needs the owner now, else the latest outcome; older outcomes stay in the threads
  const lastPo=[...v.inbox].reverse().find(i=>i.kind==='po');if(lastPo&&lastPo.status==='withdrawn')needs.push(withdrawnCard(lastPo));
@@ -489,7 +502,7 @@ function render(v,openQs){if(SESSION&&['done','stopped','error'].includes(SESSIO
  if(sm&&!needs.some(n=>n.classList.contains('needs'))){if((sm.lines||[]).length)needs.push(el('div',{class:'card summary'},el('div',{class:'eyebrow'},'What happened'),el('ul',{},...sm.lines.map(x=>el('li',{},x)))));
   else if((sm.items||[]).length)needs.push(el('div',{class:'card summary'},el('div',{class:'eyebrow'},'What happened'),...sm.items.map(it=>el('div',{class:'sumitem'},el('div',{style:'display:flex;gap:var(--s3);align-items:baseline;flex-wrap:wrap'},el('b',{},it.item),doc(it.document)),el('ul',{},...(it.lines||[]).map(x=>el('li',{},x)))))))}
  const live=SESSION&&['starting','running','waiting_supplier','waiting_owner'].includes(SESSION.status);
- const INFO_N=new Set(['walked_not_cheaper']);const TK=tookSids();const nl=(v.notices||[]).filter(n=>!INFO_N.has(n.code)&&!(n.code==='po_unverifiable'&&TK.has(n.supplier_id))),infos=(v.notices||[]).filter(n=>INFO_N.has(n.code));
+ const INFO_N=new Set(['walked_not_cheaper']);const TK=tookSids();const nl=(v.notices||[]).filter(n=>!INFO_N.has(n.code)&&!(n.code==='po_unverifiable'&&(TK.has(n.supplier_id)||(v.inbox||[]).some(i=>i.kind==='po'&&i.blocked&&!i.decision)))),infos=(v.notices||[]).filter(n=>INFO_N.has(n.code));
  const backs=nl.filter(n=>n.backup!==false),about=nl.filter(n=>n.backup===false);
  // FA23 outages: one box. A notice about one supplier: its own box, the owner's line in plain English, and what went to
  // the supplier (in their language) quoted under it, never merged into one bold block
@@ -508,7 +521,7 @@ function render(v,openQs){if(SESSION&&['done','stopped','error'].includes(SESSIO
  if(pend.length>1&&!STATIC&&!dead())document.body.append(el('div',{id:'pobar',role:'region','aria-label':'Orders to approve'},el('div',{class:'t'},el('b',{},pend.length+' orders · '+rup(pend.reduce((a,p)=>a+(p.po.total||0),0))),el('div',{},pend.map(p=>SUPN(p.po.supplier_id)).join(' + '))),
   el('button',{class:'btn primary',onclick:()=>{$('#needs').scrollIntoView({behavior:'smooth',block:'start'})}},'Review')));
  else if(po&&!STATIC&&!dead()&&!po.superseded&&po.accept_matches!==false)document.body.append(el('div',{id:'pobar',role:'region','aria-label':'Approve this purchase'},el('div',{class:'t'},el('b',{},rup(po.po.total)+((po.po.lines||[]).some(x=>x.lower_bound)?' + freight':'')+((po.po.lines||[]).some(x=>x.basis_not_firm)?' · provisional':'')),el('div',{},SUPN(po.po.supplier_id))),
-  el('button',{class:'btn danger',onclick:()=>decide(po,'reject'),'aria-label':'Reject this purchase'},'✕'),el('button',{class:'btn primary',onclick:()=>decide(po,'approve')},'✓ Approve')));
+  el('button',{class:'btn danger',onclick:()=>decide(po,'reject'),'aria-label':'Reject this purchase'},'✕'),el('button',{class:'btn primary',onclick:()=>decide(po,'approve')},(po.missing||[]).length?'✓ Approve listed':'✓ Approve')));
  // offers, ranked
  // the inbound screen is off for live sessions (coord 2026-12-13 19:30): no red flag there; recorded runs keep theirs
  const liveRun=SESSION&&SESSION.status&&SESSION.status!=='recorded';

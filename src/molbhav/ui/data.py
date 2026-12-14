@@ -931,7 +931,9 @@ def basket_view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list
                              "shown": po_lines_shown(po), "superseded": sup_, "blocked": po_blocked(c, po),
                              "version": b.get("version"),
                              "supersedes": b.get("supersedes") or [], "accept": b.get("accept"),
-                             "accept_matches": accept_check(po, b)})
+                             "accept_matches": accept_check(po, b),
+                             # FA55: items of the basket this merged order does not cover (no valid offer yet)
+                             "missing": b.get("missing") or po.get("missing") or []})
         lines = []
         for ln in po.get("lines") or []:
             per, sk = ln.get("landed_per_unit"), ln.get("sku")
