@@ -114,3 +114,16 @@ def test_voice_rules_mark_fuzzy_numbers():
     m2 = InboundMessage("v1", "t", "s", "2026-12-02T10:00:00", "text", raw_text=t, text=t)
     (q2,) = extract_rules(m2, [])
     assert q2.rate != 420 and "_fuzzy" not in q2.spans  # typed text is not read tolerantly
+
+
+def test_brand_must_be_a_catalogue_brand_not_a_letterhead():
+    from molbhav.contracts import InboundMessage, QuoteLine
+    from molbhav.intake import extract as ex
+
+    text = "Raj Infra Supplies: ACC PPC cement 50 kg bag Rs 440 per bag"
+    msg = InboundMessage("m", "t", "S01", "2026-12-14T10:00:00+05:30", "text", text=text)
+    ql = QuoteLine("m-q1", "S01", "ACC PPC cement")
+    ex._apply(ql, {"label": "brand", "text": "Raj Infra Supplies", "start": 0, "end": 18}, text, msg)
+    assert ql.brand is None
+    ex._apply(ql, {"label": "brand", "text": "acc", "start": 19, "end": 22}, text, msg)
+    assert ql.brand == "ACC"

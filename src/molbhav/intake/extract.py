@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 from dataclasses import asdict
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
 from molbhav.contracts import InboundMessage, QuoteLine, Span
 from molbhav.intake.numbers import parse_numbers
@@ -242,11 +243,31 @@ def _apply(ql: QuoteLine, e: dict, text: str, msg: InboundMessage) -> None:
             setattr(ql, f, d)
             ql.spans[f] = sp
     elif f in ("brand", "grade"):
+        if f == "brand":
+            # GLiNER's "brand" also fires on a letterhead ("Raj Infra Supplies"): keep only a brand of the catalogue
+            et = next((b for b in _known_brands() if b.lower() in et.lower()), None)
+            if et is None:
+                return
         if getattr(ql, f) is None:
             setattr(ql, f, et)
             ql.spans[f] = sp
     elif f == "gst":
         _gst(ql, et, st, text, msg)
+
+
+def _known_brands() -> list[str]:
+    import json
+    from functools import lru_cache
+
+    @lru_cache(maxsize=1)
+    def load() -> list[str]:
+        root = Path(__file__).resolve().parents[3] / "world" / "catalogue.json"
+        try:
+            return sorted({x["brand"] for x in json.loads(root.read_text()) if x.get("brand")}, key=len, reverse=True)
+        except (OSError, ValueError, KeyError):
+            return []
+
+    return load()
 
 
 def _gst(ql: QuoteLine, et: str, st: int, text: str, msg: InboundMessage) -> None:
