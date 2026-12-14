@@ -46,7 +46,7 @@ FINAL = {
              ["world/results/fw30-2026-12-14/SUMMARY.md"],
              "Q&A Q3 (how long a reply takes); README and deck load row (replaces FA15)"),
     "cascade_rerun": ("cascade rerun on the final config", "eval", ["bench/results/cascade-eval-final-*/SUMMARY.md"],
-                      "README finals row; deck cascade_sie_share/cascade_token_cut"),
+                      "README finals row; deck cascade_sie_share/cascade_token_cut/cascade_acc/cascade_p; narration slide 5"),
     "sie_note": ("sie's note, with the SIE's advisor table", "sie", ["bench/results/sie-note-*/SIE-IN-MOLBHAV.md"],
                  "README SIE block; deck slide 7; Q&A Q5/Q6"),
     "sie_ablation": ("Molbhav with and without SIE", "sie", ["bench/results/sie-ablation-*/TABLE.md"],

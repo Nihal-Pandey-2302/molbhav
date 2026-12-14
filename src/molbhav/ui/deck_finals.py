@@ -58,6 +58,9 @@ SLOTS = {
     "load_turn_p50": ("median seconds per turn under load", "agent FA15 load test"),
     "cascade_sie_share": ("quotes read by SIE alone, no frontier model", "eval cascade run, development inputs"),
     "cascade_token_cut": ("fewer frontier-model tokens with the cascade", "eval cascade run, development inputs"),
+    "cascade_acc_frontier": ("field accuracy reading with the frontier model alone", "eval cascade run, development inputs"),
+    "cascade_acc": ("field accuracy reading with the cascade", "eval cascade run, development inputs"),
+    "cascade_p": ("exact McNemar test, cascade against frontier alone", "eval cascade run, development inputs"),
     "sie_cost_usd": ("SIE Serverless cost of one negotiation, USD", "the recorded session's own SIE log"),
     "sie_card": ("this negotiation: SIE calls, share of steps done by SIE, cost",
                  "sie's session card for the recorded finals session (molbhav.sie.session_card)"),
@@ -319,7 +322,8 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   <p class="note">Every model the recorded session used, from its own SIE log ({html.escape(src)}). Light models run
   in the laptop's SIE container; the heavy ones run on SIE Serverless, because the laptop has no GPU.</p>
   <p class="note"><b>SIE first:</b> on our development inputs, {s("cascade_sie_share")} of quotes are read by SIE alone;
-  the frontier model sees only the rest, for {s("cascade_token_cut")} fewer frontier tokens (dev). SIE Serverless cost of this whole negotiation:
+  the frontier model sees only the rest, for {s("cascade_token_cut")} fewer frontier tokens, and field accuracy rises from
+  {s("cascade_acc_frontier")} to {s("cascade_acc")} ({s("cascade_p")}, dev). SIE Serverless cost of this whole negotiation:
   {s("sie_cost_usd", "${}")}.</p>
   <p class="note"><b>One negotiation:</b> {s("sie_card")} <b>With and without SIE</b>, step by step:
   {s("sie_ablation")}.</p>
@@ -337,8 +341,8 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   <div class="k"><div class="v">{s("landed_saving", short=True)}</div><div class="l">landed saving against the first quote</div></div>
   <div class="k"><div class="v">{s("judge_typed", short=True)}</div><div class="l">odd judge inputs handled cleanly (held-back)</div></div>
   <div class="k"><div class="v">{s("ask_acc", short=True)}</div><div class="l">questions about past purchases answered right (held-back)</div></div>
-  <div class="k"><div class="v">{s("cascade_sie_share", short=True)} dev</div><div class="l">quotes read by SIE alone, no
-  frontier model</div></div>
+  <div class="k"><div class="v">{s("cascade_sie_share", short=True)} dev</div><div class="l">quotes read by SIE alone; field
+  accuracy {s("cascade_acc_frontier", short=True)} → {s("cascade_acc", short=True)}</div></div>
   <div class="k"><div class="v">{s("load_sessions", short=True)}</div><div class="l">negotiations at once, all finished; median
   turn {s("load_turn_p50", "{} s")}</div></div></div>
   <div class="foot">Held-back and hold-out sets are written and read only by the eval role; “dev” marks development sets.

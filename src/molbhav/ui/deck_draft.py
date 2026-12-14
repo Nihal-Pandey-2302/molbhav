@@ -35,6 +35,12 @@ def _rel(p: Path) -> str:
     return p.relative_to(ROOT).as_posix() if p.is_relative_to(ROOT) else str(p)
 
 
+def cascade_file() -> Path:
+    """eval's cascade measurement: the newest rerun on the final config (cascade-eval-final-*), else the 12-13 run."""
+    finals = sorted(R.glob("cascade-eval-final-*/SUMMARY.md"))
+    return finals[-1] if finals else R / "cascade-eval-2026-12-13" / "SUMMARY.md"
+
+
 def _grab(path: Path, pattern: str) -> re.Match | None:
     try:
         return re.search(pattern, path.read_text(), re.MULTILINE)
@@ -120,12 +126,28 @@ def numbers(session: Path = SESSION) -> tuple[dict, dict]:
                              f"{m['tmt_median']}, {m['n']} points)", D.MARKET)
         put("market_example", f"{m['low_rate']} {m['low_gst']} lands at {m['low_landed']}; {m['best_rate']} "
                               f"{m['best_gst']} lands at {m['best_landed']} (example)", D.MARKET)
-    # eval cascade (development inputs)
-    p = R / "cascade-eval-2026-12-13" / "SUMMARY.md"
+    # eval cascade (development inputs): the rerun on the final config when it exists, else the 12-13 run
+    p = cascade_file()
     m = _grab(p, r"handled by SIE alone: \d+ of \d+ \((\d+)%\)")
     put("cascade_sie_share", f"{m[1]}%" if m else None, p)
     m = _grab(p, r"\((\d+)% fewer\)")
     put("cascade_token_cut", f"{m[1]}%" if m else None, p)
+    m = _grab(p, r"field accuracy, all inputs: today (\d+)/(\d+) \(([\d.]+)%[^;]*; cascade \d+/\d+ \(([\d.]+)%")
+    if m:
+        put("cascade_acc_frontier", f"{m[3]}%", p)
+        put("cascade_acc", f"{m[4]}%", p)
+        put("cascade_cells", f"{int(m[2]):,}", p)
+    m = _grab(p, r"(\d+) read without error of \d+")
+    put("cascade_inputs", m[1] if m else None, p)
+    m = _grab(p, r"right under today and not under the cascade (\d+); the reverse (\d+); exact McNemar p = (\d+(?:\.\d+)?)")
+    if m:
+        put("cascade_broken", m[1], p)
+        put("cascade_fixed", m[2], p)
+        put("cascade_p", "p < 0.001" if float(m[3]) < 0.001 else f"p = {m[3]}", p)
+    m = _grab(p, r"^\| photo \| \d+ \| \d+ \| \d+/\d+ \(([\d.]+)%[^|]*\| \d+/\d+ \(([\d.]+)%")
+    if m:
+        put("cascade_photo_frontier", f"{m[1]}%", p)
+        put("cascade_photo", f"{m[2]}%", p)
     # the recorded session: its own SIE log, summary and settings
     u = session / "sie_usage.jsonl"
     if u.exists():
@@ -179,7 +201,9 @@ def notes(n: dict, src: dict) -> list[dict]:
          "sources": files("guard_bad_blocked", "judge_typed", "msg_limits"), "time": "35 s"},
         {"say": f"Superlinked SIE does the reading and understanding. This table is the recorded session's own SIE log. "
                 f"SIE reads {v('cascade_sie_share')} of quotes alone, which cuts frontier tokens by "
-                f"{v('cascade_token_cut')}; the SIE Serverless cost of the whole negotiation was ${v('sie_cost_usd')}.",
+                f"{v('cascade_token_cut')}, and field accuracy went up, from {v('cascade_acc_frontier')} to "
+                f"{v('cascade_acc')} on development inputs; the SIE Serverless cost of the whole negotiation was "
+                f"${v('sie_cost_usd')}.",
          "sources": files("cascade_sie_share", "sie_cost_usd"), "time": "35 s"},
         {"say": f"Proof. Held-back sets are written only by our eval role: Ask got {v('ask_acc')} past-purchase questions "
                 f"right, reply intent {v('intent_acc')}. Development sets are marked dev: matching went "

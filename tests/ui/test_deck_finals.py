@@ -91,3 +91,21 @@ def test_slide2_market_facts_are_read_from_worlds_file(tmp_path):
     f = tmp_path / "d.json"
     f.write_text("{}")
     assert D.market(f) is None  # a missing or partial file drops the cards back to the evidence quotes
+
+
+def test_cascade_figures_come_from_the_newest_final_rerun(tmp_path):
+    """The cascade row, slide 5 note, slide 6 KPI and narration read eval's newest cascade-eval-final-* SUMMARY."""
+    import re
+    from pathlib import Path
+    from molbhav.ui import deck_draft
+    p = deck_draft.cascade_file()
+    assert p.parent.name.startswith("cascade-eval-final-")
+    n, src = deck_draft.numbers(session=Path("no-session"))
+    keys = ("cascade_sie_share", "cascade_token_cut", "cascade_acc_frontier", "cascade_acc", "cascade_cells",
+            "cascade_inputs", "cascade_broken", "cascade_fixed", "cascade_p", "cascade_photo_frontier", "cascade_photo")
+    assert all(n.get(k) for k in keys) and all(Path(src[k]).resolve() == p.resolve() for k in keys)
+    text = p.read_text()
+    assert f"({n['cascade_sie_share']})" in text and f"({n['cascade_token_cut']} fewer)" in text
+    assert re.match(r"p (<|=) \d", n["cascade_p"])  # a sentence's full stop never becomes part of the number
+    page, _open = D.render({k: n[k] for k in keys if k in D.SLOTS})
+    assert n["cascade_acc_frontier"] in page and n["cascade_acc"] in page

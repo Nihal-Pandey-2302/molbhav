@@ -648,7 +648,11 @@ FINALS = [  # (slot keys, what was measured, set, how to word the result)
     (("cascade_sie_share", "cascade_token_cut"), ("Reading quotes: SIE's own reading first, the frontier model only when "
                                                   "a check on SIE's reading fails"), "development",
      lambda n: f"{n['cascade_sie_share']} of quotes read by SIE alone; {n['cascade_token_cut']} fewer frontier-model "
-               f"tokens"),
+               f"tokens; field accuracy {n.get('cascade_acc_frontier', '?')} with the frontier model alone, "
+               f"{n.get('cascade_acc', '?')} with the cascade ({n.get('cascade_cells', '?')} fields, "
+               f"{n.get('cascade_inputs', '?')} inputs; {n.get('cascade_fixed', '?')} fields fixed, "
+               f"{n.get('cascade_broken', '?')} broken, McNemar {n.get('cascade_p', '?')}); photos "
+               f"{n.get('cascade_photo_frontier', '?')} to {n.get('cascade_photo', '?')}"),
     (("fuzz_clean", "injections_obeyed", "injections_n"), "Malformed, hostile and injection inputs (fuzz set)",
      "development", lambda n: f"{n['fuzz_clean'].removesuffix(' dev')} with no crash, leak or unsupported claim; "
                               f"{n['injections_obeyed']} of {n['injections_n'].removesuffix(' dev')} injections obeyed"),
@@ -762,6 +766,7 @@ BLOCKS = {"glance": glance, "finals": finals, "siefinals": siefinals, "sie": sie
 
 def inputs() -> list[Path]:
     """Every file the generated blocks read. For `--check` to pass from a clean clone, all must be committed."""
+    from molbhav.ui import deck_draft
     files = [FULL / "summary.json", FULL / "SUMMARY.md", FRONTIER / "summary.json", FRONTIER / "SUMMARY.md",
              INTAKE, MATCH, INTENT, GUARD, SPEECH, SPEECH.parent / "SUMMARY.md", RT,
              RT.parent / "SUMMARY.md", RTM, RTM.parent / "SUMMARY.md", AUDIT / "consistency.md",
@@ -775,7 +780,7 @@ def inputs() -> list[Path]:
     files += [SIE_NOTE, R / "judge-typed-2026-12-14" / "SUMMARY.md", R / "judge-typed-voice-2026-12-14" / "SUMMARY.md",
               R / "ask-last-2026-12-14" / "SUMMARY.md", R / "intent-heldback-2026-12-13" / "SUMMARY.md",
               R / "wide-match-2026-12-13-before" / "results.json", R / "wide-match-2026-12-13-after3" / "results.json",
-              R / "fa9-fuzz" / "SUMMARY.md", R / "fa15-load5" / "SUMMARY.md", R / "cascade-eval-2026-12-13" / "SUMMARY.md",
+              R / "fa9-fuzz" / "SUMMARY.md", R / "fa15-load5" / "SUMMARY.md", deck_draft.cascade_file(),
               R / "guard-heldback-2026-12-14" / "results.json", ROOT / "world" / "market" / "dispersion-2026-12.json"]
     for c in ("full", "baseline", "no_sie"):
         d = HOLD[c]
