@@ -1163,4 +1163,53 @@ def test_a_replaced_or_withdrawn_order_does_not_speak_for_the_offer_row():
     gone = data._latest([q], [po], {"po1": "withdrawn"})[0]
     assert not gone.get("accepted") and not gone.get("price_changed")
     page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
-    assert "i.superseded&&i.po&&i.po.supplier_id===sid))return['saffron','! Price changed']" in page
+    assert "i.superseded&&!i.superseded.po_id&&i.po&&i.po.supplier_id===sid))return['saffron','! Price changed']" in page
+    replaced_by_new = data._latest([q], [po], {"po1": "replaced"})[0]  # FA51 raised the replacement: no badge
+    assert not replaced_by_new.get("price_changed") and not replaced_by_new.get("accepted")
+
+
+def test_fa51_marks_a_voided_order_names_its_replacement_and_checks_the_accept(tmp_path):
+    """Agent's FA51 field names (13:55 message): a decision {action: po_superseded, superseded_by} on the old po_id,
+    and a new approval_needed with version, supersedes and accept {rate, ...}. The console reads the replacement,
+    checks the new order's rate against the accept it releases, and refuses an order whose rate is not the accept's."""
+    import sqlite3
+
+    from molbhav.ui import data
+
+    c = sqlite3.connect(tmp_path / "run.db")
+    c.execute("create table events(id integer primary key, ts text, kind text, thread_id text, supplier_id text, "
+              "ref text, body text)")
+    c.execute("create table approvals(run_id text, ref text, kind text, decision text, ts text, by text, "
+              "primary key(run_id, ref))")
+    ln = {"sku": "TMT-12", "qty": 2.0, "unit": "tonne", "rate_unit": "tonne", "quote": {"quote_line_id": "q4"}}
+    po1 = {"po_id": "po1", "supplier_id": "S01", "status": "awaiting_approval",
+           "lines": [ln | {"supplier_rate": 58950, "landed_per_unit": 69039.29}]}
+    po2 = {"po_id": "po2", "supplier_id": "S01", "status": "awaiting_approval",
+           "lines": [ln | {"supplier_rate": 58600, "landed_per_unit": 68626.0, "quote": {"quote_line_id": "q5"}}]}
+    ev = lambda kind, ref, body: c.execute(  # noqa: E731
+        "insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t',?,'th','S01',?,?)",
+        (kind, ref, json.dumps(body)))
+    ev("approval_needed", "po1", {"po": po1, "version": 1, "accept": {"rate": 58950}})
+    assert data._fa51_superseded(c, po1) is None
+    ev("decision", "po1", {"action": "po_superseded", "reason": "newer accept"})
+    assert data._fa51_superseded(c, po1)["po_id"] is None  # voided, replacement not raised yet
+    ev("approval_needed", "po2", {"po": po2, "version": 2, "supersedes": ["po1"], "accept": {"rate": 58600}})
+    ev("decision", "po1", {"action": "po_superseded", "superseded_by": "po2"})
+    c.commit()
+    s = data._fa51_superseded(c, po1)
+    assert s == {"quote_line_id": "q5", "rate": 58600, "rate_unit": "tonne", "po_id": "po2", "supplier_id": "S01"}
+    assert data.po_superseded(c, po1, 0) == s
+    assert data.accept_check(po2, data._approval_body(c, "po2")) is True
+    with pytest.raises(ValueError, match="Price changed"):
+        data.decide(c, "r", "po1", "po", "approve", "t")
+    # an order whose rate is not the accept's (the 14 Dec mismatch) cannot be approved, whatever raised it
+    ev("approval_needed", "po3", {"po": po2 | {"po_id": "po3"}, "accept": {"rate": 58950}})
+    c.commit()
+    with pytest.raises(ValueError, match="not the rate in the message"):
+        data.decide(c, "r", "po3", "po", "approve", "t")
+    data.decide(c, "r", "po2", "po", "approve", "t")
+    assert c.execute("select ref from approvals").fetchall() == [("po2",)]
+    assert "approval_voided" in data.OWNER_NOTICES
+    page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    assert "!(i.superseded&&i.superseded.po_id&&v.inbox.some(j=>j.ref===i.superseded.po_id))" in page
+    assert "po.accept_matches===false?" in page and "'Rate does not match the message'" in page

@@ -192,8 +192,15 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
                       "message": msg["text"] if msg else None, "why": why,
                       # a withdrawn order was never sent, whatever was clicked on it later
                       "decision": None if status == "withdrawn" else approvals.get(po["po_id"], {}).get("decision")})
-        inbox[-1] |= {"shown": po_lines_shown(po), "superseded": None if inbox[-1]["decision"] or status == "withdrawn"
-                      else po_superseded(c, po, asked_at.get(po["po_id"], 0))}
+        ab = _approval_body(c, po["po_id"])
+        sup_ = None if status == "withdrawn" else po_superseded(c, po, asked_at.get(po["po_id"], 0))
+        if sup_ and inbox[-1]["decision"] and _fa51_superseded(c, po) is None:
+            sup_ = None  # decided before a newer offer came: the console's own check does not reopen it
+        if sup_ and _fa51_superseded(c, po) is not None:
+            inbox[-1]["decision"] = None  # FA51 voided an approval given to a stale version: it was not used
+        inbox[-1] |= {"shown": po_lines_shown(po), "superseded": sup_, "version": ab.get("version"),
+                      "supersedes": ab.get("supersedes") or [], "accept": ab.get("accept"),
+                      "accept_matches": accept_check(po, ab)}
     if not pos:
         for o in pending:
             inbox.append({"kind": "message", "ref": o["out_id"], "thread_id": o["thread_id"],
@@ -217,7 +224,8 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
                         "claims": [{"text": f, "supported": False} for f in b_.get("failures", [])]})
     # an order a newer offer replaced, or one withdrawn, no longer speaks for the supplier's price: its row shows the
     # latest quote as read (coord, 390 px review: one state, one badge)
-    stale = {i["ref"]: ("price_changed" if i.get("superseded") else "withdrawn") for i in inbox
+    stale = {i["ref"]: ("price_changed" if i.get("superseded") and not i["superseded"].get("po_id") else "replaced"
+                        if i.get("superseded") else "withdrawn") for i in inbox
              if i["kind"] == "po" and (i.get("superseded") or i.get("status") == "withdrawn")}
     table = _latest(table, pos, stale)
     req = json.loads(run["requirement"]) if run["requirement"] else {}
@@ -294,7 +302,7 @@ def _live_extras(c: sqlite3.Connection, run_dir: Path | None) -> dict:
                                    # language; every other notice is written for the owner
                                    "audience": "supplier" if code in SUPPLIER_FACING else "owner",
                                    # outage notices (FA23) carry no supplier: those are the "backups" box
-                                   "backup": not sid and code not in ("request_refused",)})
+                                   "backup": not sid and code not in OWNER_NOTICES})
         elif kind == "session_summary":
             out["summary"] = b
         elif kind == "po_document" and run_dir is not None:
@@ -318,6 +326,7 @@ def _live_extras(c: sqlite3.Connection, run_dir: Path | None) -> dict:
 
 
 SUPPLIER_FACING = {"competing_quotes"}
+OWNER_NOTICES = {"request_refused", "approval_voided"}  # no supplier, but about the owner's own actions: not outages
 
 
 def _live_marks(c: sqlite3.Connection) -> tuple[dict, dict, dict, set]:
@@ -604,8 +613,9 @@ def po_superseded(c: sqlite3.Connection, po: dict, after_id: int) -> dict | None
     (14 Dec rehearsal: po1 at 58,950 was approved while the accept that went out said 58,600). Agent's FA51 binds
     approvals to PO versions; until then, and as a second check after it, the console reads it from the events.
     Returns the newer offer {quote_line_id, rate, rate_unit} or None."""
-    if po.get("superseded_by") or po.get("status") == "superseded":  # FA51's own mark, when it sets one
-        return {"quote_line_id": po.get("superseded_by"), "rate": None, "rate_unit": None}
+    fa51 = _fa51_superseded(c, po)
+    if fa51 is not None:
+        return fa51
     sup = po.get("supplier_id")
     mine = {x["quote_line_id"] for x in po_lines_shown(po) if x["quote_line_id"]}
     if not sup or not mine:
@@ -631,6 +641,51 @@ def po_superseded(c: sqlite3.Connection, po: dict, after_id: int) -> dict | None
     except (sqlite3.OperationalError, ValueError):
         pass
     return out
+
+
+def _fa51_superseded(c: sqlite3.Connection, po: dict) -> dict | None:
+    """Agent's FA51 marks a voided order three ways: state.pos status "superseded", a decision event
+    {action: po_superseded}, and once the replacement exists a decision event on the old po_id with superseded_by.
+    Returns {quote_line_id, rate, rate_unit, po_id, supplier_id} of the replacement (Nones until it exists), else
+    None when this order is not voided."""
+    pid = po.get("po_id")
+    marked, by = po.get("status") == "superseded", po.get("superseded_by")
+    try:
+        for ref, body in c.execute("select ref, body from events where kind='decision' order by id"):
+            b = json.loads(body or "{}")
+            if b.get("action") == "po_superseded" and pid and pid in (ref, b.get("po_id"), b.get("ref")):
+                marked, by = True, b.get("superseded_by") or by
+    except (sqlite3.OperationalError, ValueError):
+        pass
+    if not marked and not by:
+        return None
+    out = {"quote_line_id": None, "rate": None, "rate_unit": None, "po_id": by, "supplier_id": None}
+    new = _po_for(c, by) if by else {}
+    if new:
+        ln = (po_lines_shown(new) or [{}])[0]
+        out |= {"quote_line_id": ln.get("quote_line_id"), "rate": ln.get("rate"), "rate_unit": ln.get("rate_unit"),
+                "supplier_id": new.get("supplier_id")}
+    return out
+
+
+def _approval_body(c: sqlite3.Connection, ref: str) -> dict:
+    """FA51's approval_needed body for this PO: version, supersedes and the accept it releases."""
+    try:
+        row = c.execute("select body from events where kind='approval_needed' and ref=? order by id desc limit 1",
+                        (ref,)).fetchone()
+        return json.loads(row[0] or "{}") if row else {}
+    except (sqlite3.OperationalError, ValueError):
+        return {}
+
+
+def accept_check(po: dict, body: dict) -> bool | None:
+    """Does the order's rate equal the rate in the accept that approving it releases? (14 Dec rehearsal: po1 said
+    58,950, the accept 58,600.) None when the approval event carries no accept to check against."""
+    acc = body.get("accept") or {}
+    rates = [x["rate"] for x in po_lines_shown(po) if x.get("rate") is not None]
+    if acc.get("rate") is None or not rates:
+        return None
+    return all(abs(float(r) - float(acc["rate"])) < 0.005 for r in rates)
 
 
 def _approval_ids(c: sqlite3.Connection) -> dict:
@@ -665,6 +720,9 @@ def decide(c: sqlite3.Connection, run_id: str, ref: str, kind: str, decision: st
         po = _po_for(c, ref)
         if po and po_superseded(c, po, _approval_ids(c).get(ref, 0)):
             raise ValueError("Price changed: a newer offer replaced this order. Please approve again when it is shown.")
+        if po and accept_check(po, _approval_body(c, ref)) is False:
+            raise ValueError("This order's rate is not the rate in the message that approving it would send, so it "
+                             "cannot be approved.")
     c.execute("insert or ignore into approvals values(?,?,?,?,?,?)",
               (run_id, ref, kind, decision, ts, "human"))
     c.commit()
@@ -771,9 +829,12 @@ def basket_view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list
         po = b.get("po") or {}
         split = split or bool(b.get("split"))
         dec = decided.get(ref or po.get("po_id"))
+        sup_ = _fa51_superseded(c, po) or (None if dec else po_superseded(c, po, ev_id))
         out["inbox"].append({"kind": "po", "ref": ref or po.get("po_id"), "po": po, "status": po.get("status"),
-                             "message": None, "why": None, "decision": dec, "shown": po_lines_shown(po),
-                             "superseded": None if dec else po_superseded(c, po, ev_id)})
+                             "message": None, "why": None, "decision": None if sup_ else dec,
+                             "shown": po_lines_shown(po), "superseded": sup_, "version": b.get("version"),
+                             "supersedes": b.get("supersedes") or [], "accept": b.get("accept"),
+                             "accept_matches": accept_check(po, b)})
         lines = []
         for ln in po.get("lines") or []:
             per, sk = ln.get("landed_per_unit"), ln.get("sku")

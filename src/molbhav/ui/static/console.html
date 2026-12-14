@@ -353,7 +353,7 @@ const tstate0=(s)=>TSTATE[s]||['wait','• '+(s||'waiting').replace(/_/g,' ')];
 // who was bought from: a supplier, or in a basket a supplier for one item ("S02:TMT-12-FE500D")
 const bought=()=>{const B=new Set();for(const i of (VIEW&&VIEW.inbox)||[])if(i.kind==='po'&&i.decision==='approve')for(const l of (i.po.lines||[{}]))B.add(VIEW.basket?i.po.supplier_id+':'+l.sku:i.po.supplier_id);return B};
 const tstate=(s,sid,item)=>{if(sid&&!['walked','stopped_by_owner'].includes(s)&&((VIEW&&VIEW.changes)||[]).some(c=>c.kind==='cancelled')&&!bought().has(VIEW&&VIEW.basket?sid+':'+item:sid))return['wait','■ Closed: you cancelled'];if(s==='stopped_by_owner'&&sid&&((VIEW&&VIEW.changes)||[]).some(c=>c.kind==='supplier_dropped'&&c.supplier_id===sid))return['wait','■ Dropped by you'];const B=sid?bought():new Set();if(B.size){if(B.has(VIEW&&VIEW.basket?sid+':'+item:sid))return['green','✓ Bought'];if(s==='deal_ready')return['wait','Not chosen']}
- if(sid&&((VIEW&&VIEW.inbox)||[]).some(i=>i.kind==='po'&&i.superseded&&i.po&&i.po.supplier_id===sid))return['saffron','! Price changed'];  // the order waiting on this supplier was replaced: not 'Deal ready'
+ if(sid&&((VIEW&&VIEW.inbox)||[]).some(i=>i.kind==='po'&&i.superseded&&!i.superseded.po_id&&i.po&&i.po.supplier_id===sid))return['saffron','! Price changed'];  // the order waiting on this supplier was replaced: not 'Deal ready'
  return tstate0(s)};
 const SSTATE={starting:['wait','Starting'],running:['green','Negotiating'],waiting_supplier:['wait','Waiting for suppliers'],waiting_owner:['saffron','Needs you'],stopped:['red','Stopped'],done:['green','Finished'],error:['red','Problem'],recorded:['wait','Recorded run']};
 let RESUMED=null;async function loadRuns(){const r=await api('/api/runs');if(RESUMED===null){RESUMED=r.resumed||[];if(RESUMED.length)toast('↻ Resumed '+RESUMED.length+(RESUMED.length===1?' negotiation':' negotiations')+' after a restart')}const p=$('#runpick');p.replaceChildren(...(r.runs||[]).map(x=>el('option',{value:x.run_id},runLabel(x))));p.dataset.n=String((r.runs||[]).length);
@@ -425,8 +425,8 @@ function qDone(q){const hf=qfacts(q);if(q.kind==='walk_last_price'&&hf)return wa
 function tookDone(q,hf){const t=String(q.answer)==='accept';const pos=(VIEW&&VIEW.inbox||[]).filter(i=>i.kind==='po'&&i.po);
  const mine=pos.filter(i=>i.po.supplier_id===hf.supplier_id),live=mine.find(i=>i.status!=='withdrawn'&&!i.superseded),stale=mine.find(i=>i.superseded),gone=mine.find(i=>i.status==='withdrawn');
  const other=pos.find(i=>i.po.supplier_id!==hf.supplier_id&&i.status!=='withdrawn'&&!i.superseded&&!i.decision);
- const after=!t?'Nothing was accepted from '+SWN(hf)+'.':live?(live.decision?'':'The order waits for your approval like any other.'):stale?'Their offer changed after you took it, so that order must be approved again.':gone?'That order was withdrawn before approval, so nothing was sent to them.':other?'No order to '+SWN(hf)+' was raised from it. The order waiting for you is to '+SUPN(other.po.supplier_id)+'.':SESSION&&['done','stopped','error'].includes(SESSION.status)?'No order came from it.':'No order has come up from it yet.';
- const moot=t&&!live&&!stale&&(gone||other);
+ const after=!t?'Nothing was accepted from '+SWN(hf)+'.':live?(live.decision?'':'The order waits for your approval like any other.'):stale&&stale.superseded.po_id&&stale.superseded.supplier_id&&stale.superseded.supplier_id!==hf.supplier_id?'Its order was replaced by the order to '+SUPN(stale.superseded.supplier_id)+', which waits for your approval.':stale?'Their offer changed after you took it, so that order must be approved again.':gone?'That order was withdrawn before approval, so nothing was sent to them.':other?'No order to '+SWN(hf)+' was raised from it. The order waiting for you is to '+SUPN(other.po.supplier_id)+'.':SESSION&&['done','stopped','error'].includes(SESSION.status)?'No order came from it.':'No order has come up from it yet.';
+ const moot=t&&!live&&((!stale&&(gone||other))||(stale&&stale.superseded.supplier_id&&stale.superseded.supplier_id!==hf.supplier_id));
  return el('div',{class:'banner info'+(moot?' moot':''),role:'status'},t?'✓ ':'■ ',el('div',{},el('b',{},t?'You took '+POSS(SWN(hf))+' price. ':'You left it. '),after))}
 function walkDone(q,hf){const acc=String(q.answer).startsWith('accept');const later=(VIEW&&VIEW.inbox||[]).find(i=>i.kind==='po'&&i.po&&i.po.supplier_id===hf.supplier_id&&i.status!=='withdrawn');
  return el('div',{class:'banner info',role:'status'},acc?'✓ ':'■ ',el('div',{},el('b',{},acc?'You accepted '+POSS(SWN(hf))+' last price. ':'You left it. '),acc?(later?(later.decision?'':'The order waits for your approval.'):'No new order has come up yet.'):'Nothing more is sent to '+SWN(hf)+'.'))}
@@ -444,16 +444,21 @@ function render(v,openQs){if(SESSION&&['done','stopped','error'].includes(SESSIO
  OPENQS=openQs;
  // needs you: an owner question, or a purchase order waiting for approval
  const cxl=(v.changes||[]).some(c=>c.kind==='cancelled');  // after a cancel nothing can be approved, whatever a stale row says
- const pend=cxl?[]:v.inbox.filter(i=>i.kind==='po'&&i.status==='awaiting_approval'&&!i.decision);const po=pend[0];const needs=[];
+ const pend=cxl?[]:v.inbox.filter(i=>i.kind==='po'&&i.status==='awaiting_approval'&&!i.decision&&!(i.superseded&&i.superseded.po_id&&v.inbox.some(j=>j.ref===i.superseded.po_id)));const po=pend[0];const needs=[];
  for(const q of openQs)needs.push(qBanner(q));
  for(const q of DONEQS){const d=qDone(q);if(d)needs.push(d)}
- for(const po of pend){const st=(v.story&&v.story.po[po.ref])||{};needs.push(el('div',{class:'banner needs'+(po.superseded?' stale-po':'')},el('div',{class:'po'},
+ for(const po of pend){const st=(v.story&&v.story.po[po.ref])||{};needs.push(el('div',{class:'banner needs'+(po.superseded||po.accept_matches===false?' stale-po':'')},el('div',{class:'po'},
   el('div',{},el('div',{class:'eyebrow'},'Approve this purchase?'),money(po.po.total,null,'hero'),(po.po.lines||[]).some(x=>x.lower_bound)?el('div',{class:'badge saffron',style:'margin-top:4px',title:'The supplier charges freight at actual; the amount is not known yet, so this total leaves it out.'},'+ freight at actual, not in this total'):null,(po.po.lines||[]).some(x=>x.basis_not_firm)?el('div',{class:'badge saffron provisional',style:'margin-top:4px;white-space:normal;height:auto'},'Provisional: GST/freight terms not confirmed in writing; landed cost may change'):null),
   el('div',{class:'facts'},el('b',{},SUPN(po.po.supplier_id)),...(po.po.lines||[]).map(ln=>el('span',{class:'small'},QU(ln.qty,ln.unit)+' of '+ITEM(ln.sku))),
    ...(po.shown||[]).map(x=>el('span',{class:'small',title:'The price in this order, exactly as you approve it'},(x.rate!=null?rup(x.rate)+'/'+(x.rate_unit||x.unit||'unit'):'rate not stated')+(x.landed_per_unit!=null?' · landed '+rup(x.landed_per_unit)+'/'+(x.unit||'unit'):''))),
-   el('span',{class:'small muted'},st.terms||''),...(po.po.lines||[]).map(DELIV)),
+   el('span',{class:'small muted'},st.terms||''),...(po.po.lines||[]).map(DELIV),
+   (po.supersedes||[]).length?el('span',{class:'small'},'Replaces the order you were shown before: its price changed.'):null,
+   po.accept_matches===true?el('span',{class:'deliv ok',title:'Checked in code against the message approving this order sends'},'✓ Same rate as the acceptance it sends to '+SUPN(po.po.supplier_id)):null),
   po.superseded?el('div',{class:'acts stale',role:'alert',style:'max-width:20rem'},el('b',{},'Price changed: please approve again'),
     el('div',{class:'small'},SUPN(po.po.supplier_id)+(po.superseded.rate!=null&&po.superseded.rate_unit?' now offers '+rup(po.superseded.rate)+'/'+po.superseded.rate_unit:' sent a newer offer')+'. This order is no longer what the agent would send, so it cannot be approved. A new order comes here when the agent has it.'),
+    STATIC||dead()?null:el('button',{class:'btn danger',onclick:()=>decide(po,'reject')},'✕ Reject this one'))
+  :po.accept_matches===false?el('div',{class:'acts stale',role:'alert',style:'max-width:20rem'},el('b',{},'Rate does not match the message'),
+    el('div',{class:'small'},'This order says '+rup(((po.shown||[])[0]||{}).rate)+', but the acceptance it would send to '+SUPN(po.po.supplier_id)+' says '+rup((po.accept||{}).rate)+'. It cannot be approved.'),
     STATIC||dead()?null:el('button',{class:'btn danger',onclick:()=>decide(po,'reject')},'✕ Reject this one'))
   :STATIC?el('div',{class:'acts small muted',style:'max-width:16rem'},'Waiting for the owner. In the live app the order goes out only after they press Approve.')
    :dead()?el('div',{class:'acts small muted',style:'max-width:16rem'},'■ This session stopped with a problem, so the order cannot be sent from here.')
@@ -483,10 +488,10 @@ function render(v,openQs){if(SESSION&&['done','stopped','error'].includes(SESSIO
  const ch=changesBox(v),cx=(v.changes||[]).find(c=>c.kind==='cancelled');
  $('#needs').replaceChildren(...(cx?[cancelledBanner(cx)]:[]),...addrBanners(v),...notes,...needs,...(ch?[ch]:[]));
  // phones: the decision stays under the thumb while the owner scrolls the offers and the chat
- document.getElementById('pobar')?.remove();document.body.classList.toggle('haspo',!!(po&&!STATIC&&!dead()&&!po.superseded));document.body.classList.toggle('hasq',!!(openQs&&openQs.length));
+ document.getElementById('pobar')?.remove();document.body.classList.toggle('haspo',!!(po&&!STATIC&&!dead()&&!po.superseded&&po.accept_matches!==false));document.body.classList.toggle('hasq',!!(openQs&&openQs.length));
  if(pend.length>1&&!STATIC&&!dead())document.body.append(el('div',{id:'pobar',role:'region','aria-label':'Orders to approve'},el('div',{class:'t'},el('b',{},pend.length+' orders · '+rup(pend.reduce((a,p)=>a+(p.po.total||0),0))),el('div',{},pend.map(p=>SUPN(p.po.supplier_id)).join(' + '))),
   el('button',{class:'btn primary',onclick:()=>{$('#needs').scrollIntoView({behavior:'smooth',block:'start'})}},'Review')));
- else if(po&&!STATIC&&!dead()&&!po.superseded)document.body.append(el('div',{id:'pobar',role:'region','aria-label':'Approve this purchase'},el('div',{class:'t'},el('b',{},rup(po.po.total)+((po.po.lines||[]).some(x=>x.lower_bound)?' + freight':'')+((po.po.lines||[]).some(x=>x.basis_not_firm)?' · provisional':'')),el('div',{},SUPN(po.po.supplier_id))),
+ else if(po&&!STATIC&&!dead()&&!po.superseded&&po.accept_matches!==false)document.body.append(el('div',{id:'pobar',role:'region','aria-label':'Approve this purchase'},el('div',{class:'t'},el('b',{},rup(po.po.total)+((po.po.lines||[]).some(x=>x.lower_bound)?' + freight':'')+((po.po.lines||[]).some(x=>x.basis_not_firm)?' · provisional':'')),el('div',{},SUPN(po.po.supplier_id))),
   el('button',{class:'btn danger',onclick:()=>decide(po,'reject'),'aria-label':'Reject this purchase'},'✕'),el('button',{class:'btn primary',onclick:()=>decide(po,'approve')},'✓ Approve')));
  // offers, ranked
  // the inbound screen is off for live sessions (coord 2026-12-13 19:30): no red flag there; recorded runs keep theirs
