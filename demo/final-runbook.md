@@ -13,8 +13,11 @@ For whoever presents Molbhav at the Infer-a-Thon final. The slot is assumed to b
 
 ```bash
 cd ~/Projects/Infer-a-thon
-uv run python demo/final_day.py          # add --lan if judges' phones are on the same Wi-Fi as the laptop
+uv run python demo/final_day.py --public   # the judges' public link (the user said yes on 14 Dec); see "Judges playing suppliers"
 ```
+
+Without `--public` there is no guard and no link: judges then play through the fallback card (below). `--lan` instead
+of `--public` only lets phones on the laptop's own Wi-Fi open `/judge`.
 
 `final_day.py` does, in order:
 
@@ -64,9 +67,36 @@ Spare beats if one is skipped: write one line to a supplier from the owner bar, 
 
 ## Judges playing suppliers
 
-- The console's Judges panel and the 60-second card (`/try`) show a QR only when `MOLBHAV_PUBLIC_URL` holds the public link (for example the tunnel URL with its `?t=` code). Without it they say "We'll share the link in the call"; a laptop or Wi-Fi address is never shown or encoded. `--lan` still lets your own phone open `/judge` for a check. Over the internet, the owner decides whether to put the guard proxy (`uv run molbhav ui public --run <run id>`) behind a tunnel. That command only prints the tunnel command; it never runs it.
-- Each judge picks a free supplier, reads their card (what they sell, first quote, secret floor) and opens the chat.
-- **Between judges:** Settings, then Between judges, then Reset for the next judge. This stops running sessions and clears settings, money limits and the judges' picks. Past negotiations stay listed.
+Judges play suppliers from their own phones over one public link. Only the supplier side goes out: the judge page, a
+supplier's chat, its uploads and its media, for the negotiation that is live. The owner console stays on this laptop
+and is screen-shared. Nothing here starts a tunnel by itself.
+
+**Who runs what, and when**
+
+| When | Who | What |
+|---|---|---|
+| 30 min before | presenter | `uv run python demo/final_day.py --public`. Besides the console it starts the guard on `127.0.0.1:8780` (`molbhav ui public --follow`: it follows whichever negotiation is live, so a new run after a reset needs nothing). It prints the guard's message cap with its formula, a "try it first" link, and **the cloudflared command**. |
+| 25 min before | presenter | Open the "try it first" link on the laptop: the judge page loads. |
+| 10 min before | presenter | Paste the printed command into a **second terminal**: `cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8780 2>&1 \| tee ~/.cache/molbhav/live-<date>/tunnel.log`. Within a few seconds `final_day.py` prints `GO public link https://<name>.trycloudflare.com/judge?t=…`; the QR on `/try` and in the console's Judges panel now shows it. If the name is not read back, run `final_day.py` with `--tunnel-url https://<name>.trycloudflare.com`. |
+| 5 min before | presenter | Open the public link on your own phone over mobile data (not the venue Wi-Fi), pick a supplier, send one line, then tap "Give this supplier back". |
+| slide 9 | judges | Scan the QR on `/try`. Each judge picks a different supplier; a supplier one judge holds shows **Taken** to the others; when all are taken the page says so and waits, and picks up the next one a judge gives back. |
+| between judge groups | presenter | Settings > Between judges > Reset for the next judge. Picks are cleared; the guard follows the next run by itself. The message cap is **not** reset (it is for the whole session). |
+| after the slot | presenter | **Teardown:** Ctrl-C in the cloudflared terminal first (the link dies at once), then Ctrl-C in the `final_day.py` terminal (console, guard and warm loop stop; the link file is removed, so the QR disappears). |
+
+**What keeps it safe.** Every rule is in `src/molbhav/ui/public.py` and tested in `tests/ui/test_public.py`:
+- The link's code lives in a cookie. A code from an earlier start, or one older than 8 hours, gets "This link has expired".
+- One phone holds one supplier, and a message or upload goes through only for the phone's own supplier.
+- Per phone: 40 requests per 10 s and 12 messages per minute ("One moment", the page retries by itself).
+- One message cap for the whole session, all judges together. It is sized from eval's measured cost per negotiation; `final_day.py` prints the number and its formula. When it is used up the phones say "The demo is full for today" and point to the call. Uploads count double.
+- If the laptop stops answering, phones say "Molbhav isn't answering" and retry every 10 s; nothing is lost.
+
+**Drill.** `uv run python demo/public_drill.py` runs four judges at once through the guard on this laptop (mock
+worker, nothing spent), checks every state and writes `demo/out/public-drill/<date>/report.json`, plus a 390 px sheet
+in `demo/out/ui-review/<date>/fh47/`.
+
+**If the tunnel fails** (no name printed, or phones can't open it): open `/try?mode=fallback` on the shared screen,
+"Tell us what to say, and we'll type it". Each judge names a supplier from the list and says their reply in the call.
+You open that supplier's page from the console ("Play a supplier") and type it word for word.
 
 ## Fallbacks
 
@@ -78,6 +108,7 @@ Spare beats if one is skipped: write one line to a supplier from the owner bar, 
 | A session stops with "The session stopped with a problem" | Start a new request (about 30 s). If it happens again, switch to the replay. |
 | A supplier reply takes over 20 s | Keep talking over the SIE pane. Turns took 3–8 s in rehearsals 3 and 4 (pre-cascade rehearsal, 13 Dec; the FH35 rehearsal replaces this), and a turn over 20 s is marked slow. |
 | The phone can't reach the laptop | Use "Play a supplier" in the console instead; it opens the same supplier page in a new tab. |
+| The public link fails (no tunnel name, or phones get errors) | Show `/try?mode=fallback`: judges say their reply in the call and you type it into their supplier's page. |
 | Anything else | Ctrl-C in the terminal, run `final_day.py` again (about 15 s), or go to the replay. |
 
 ## If the console or a worker dies: restart the console
@@ -148,7 +179,7 @@ request with a voice note. Run the day itself without `MOLBHAV_FAULT`.
 
 ## After the slot
 
-Press Ctrl-C in the `final_day.py` terminal. It writes warm's stop file and stops the console. Session folders stay under `~/.cache/molbhav/live-<date>/` for anyone who asks to see a run again.
+If the public link is up, press Ctrl-C in the cloudflared terminal first. Then press Ctrl-C in the `final_day.py` terminal. It writes warm's stop file and stops the console and the guard. Session folders stay under `~/.cache/molbhav/live-<date>/` for anyone who asks to see a run again.
 
 ## Timed dry run
 
