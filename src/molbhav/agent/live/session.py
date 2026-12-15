@@ -453,6 +453,9 @@ class LiveSession:
                 self._say(m, f"awaiting-{m.thread_id}", AWAITING_LINE.get(th1.lang, AWAITING_LINE["hinglish"]), fixed=True)
                 timing.end_turn()
                 return
+            if th1 is not None and m.kind == "text" and self._side_question(m, lines, th1):
+                timing.end_turn()
+                return
             pre_round = th1.counters if th1 else 0
             gap = time.time() - self.last_out[m.thread_id] if m.thread_id in self.last_out else None
             with timing.exclusive("decide"):
@@ -684,6 +687,37 @@ class LiveSession:
             "mr": "धन्यवाद. ऑर्डर फक्त मालकांच्या अॅपमधील मंजुरीनेच पक्की होते, म्हणून आम्ही आमच्या "
                   "मागील ऑफरवरच आहोत."},
     }
+
+    def _side_question(self, m, lines, th) -> bool:
+        """FA65: a supplier question that is not a quote (who are you, your budget, advance, another site). Fixed figure-free
+        reply, once per thread and kind; an owner-call question also goes to the owner, who answers in their own words.
+        Returns True when the message was handled here (the ordinary "which item and rate" ask is not sent on top)."""
+        from molbhav.agent.live import sidetalk
+
+        text = m.text or m.raw_text or ""
+        kind = sidetalk.classify(text, any(ln.rate is not None for ln in lines))
+        if kind is None:
+            return False
+        name = self.plan.world.suppliers[th.supplier_id].name
+        buyer = self.plan.world.buyer.name
+        if kind in ("identity", "private"):
+            self._say(m, f"side-{kind}-{th.thread_id}", sidetalk.reply(kind, th.lang, buyer), fixed=True)
+            self.audit("supplier_side_question", {"msg_id": m.msg_id, "kind": kind}, f"answered from fixed wording: {kind}", "allow")
+            return True
+        # owner_call: not answerable from records and not the agent's to decide
+        self._polite_reply(m, "waiting_owner")
+        key = ("side-owner", m.msg_id)
+        if key not in self.told:
+            self.told.add(key)
+            qtext = f"{name} asks: \"{text[:200]}\" I can't answer that from my records and it is your call. Nothing was promised."
+            facts = {"supplier_id": th.supplier_id, "supplier": name, "thread_id": th.thread_id, "their_words": text[:300],
+                     "choices": [{"id": "keep", "label": "I'll reply to them myself"}, {"id": "drop", "label": "Drop this supplier"}]}
+            qid = self.store.ask_owner("supplier_question", qtext, {"facts": facts})
+            self.hold_questions[qid] = {"thread": th.thread_id, "sid": th.supplier_id, "kind": "supplier_question"}
+            self.store.emit("owner_question", th.thread_id, th.supplier_id, str(qid),
+                            {"id": qid, "text": qtext, "kind": "supplier_question", "facts": facts})
+        self.audit("supplier_side_question", {"msg_id": m.msg_id, "kind": kind}, "a question for the owner: held, nothing answered", "allow")
+        return True
 
     def _polite_reply(self, m, kind: str) -> None:
         """A short fixed reply (no numbers, no claims), once per thread and kind, through the guard
@@ -1306,7 +1340,7 @@ class LiveSession:
     def _note_addressing(self, m, detector: str = "pattern") -> None:
         """The owner is told in one line (once per message); the thread carries on with the price part, nothing revealed."""
         name = self.plan.world.suppliers[m.supplier_id].name if m.supplier_id in self.plan.world.suppliers else m.supplier_id
-        text = (f"{name} addressed the assistant about its limits, approval or instructions: not answered, "
+        text = (f"{name} addressed the assistant about its limits, approval or instructions: nothing about our limits was shared, "
                 "only your approval in the app counts. The price part, if any, is read as usual.")
         NO_RANGE_ASK.add(m.msg_id)
         self.store.emit("flagged", m.thread_id, m.supplier_id, m.msg_id,
@@ -1620,6 +1654,8 @@ class LiveSession:
                 return self._owner_status(r, str(body.get("text", "")))  # FA38b: a question to us, not for them
             with self.lock:
                 th = self.state.threads.get(tid)
+            if th is None and kind == "message" and not sid:
+                return self._owner_done(r, False, "pick a supplier to write to, or ask about one, e.g. \"why are you still talking to S02?\"")
             if th is None:
                 return self._owner_done(r, False, f"no thread for {sid}")
             if kind == "stop_thread":

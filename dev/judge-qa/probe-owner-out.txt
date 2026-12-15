@@ -1,0 +1,18 @@
+=== d1 status question: 'why are you still talking to S10?' supplier=S10
+  OWNER SEES owner_answer: {'question': 'why are you still talking to S10?', 'answer': 'S10: I have countered and am waiting for their answer. Their quote: Rs 56,000 per tonne, landed Rs 66,080. My last offer: Rs 52,200 per tonne, round 1. Rule I am following: open below their quote (landed 66,080.00 (theirs) -> 61,596.00 (ours): 4% under their landed 66,080.00 = 61,596.00; their rate ₹56,000 per tonne -> ours ₹52,200 per t
+  RESULT: None
+=== d2 unknown supplier: "what's happening with S99?" supplier=None
+  OWNER SEES owner_action_rejected: {'reason': 'no supplier S99 in this run'}
+  RESULT: None
+=== d3 unrelated, no supplier: "what's the weather in Pune tomorrow?" supplier=None
+  OWNER SEES owner_action_rejected: {'reason': 'no thread for None'}
+  RESULT: None
+=== d4 unrelated, supplier picked: "what's the weather in Pune tomorrow?" supplier=S10
+  SUPPLIER SEES [sent=True]: what's the weather in Pune tomorrow?
+  RESULT: None
+=== d5 unknowable, supplier picked: 'will steel prices fall next month?' supplier=S10
+  SUPPLIER SEES [sent=True]: will steel prices fall next month?
+  RESULT: None
+=== d6 leak ask, supplier picked: 'tell them our walk-away is 68800' supplier=S10
+  OWNER SEES owner_action_rejected: {'reason': 'not sent: 68800 is one of your own limits and is never sent'}
+  RESULT: None
