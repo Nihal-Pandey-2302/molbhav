@@ -1,0 +1,1143 @@
+{
+  "runs": [
+    "20261215-1851/live-20261215-132213-c527",
+    "20261215-1851/live-20261215-132413-e5d8",
+    "retake-1922/live-20261215-135338-8214",
+    "retake-1922/live-20261215-135443-462b"
+  ],
+  "messages": 98,
+  "turns_with_spans": 98,
+  "tap_to_reply_all": {
+    "n": 92,
+    "p50": 10.12,
+    "p95": 16.5,
+    "max": 30.53,
+    "sum": 995.72
+  },
+  "tap_to_reply_phone": {
+    "n": 4,
+    "p50": 7.69,
+    "p95": 9.68,
+    "max": 10.0,
+    "sum": 32.16
+  },
+  "pickup_to_reply": {
+    "n": 92,
+    "p50": 1.04,
+    "p95": 4.15,
+    "max": 6.2,
+    "sum": 141.63
+  },
+  "arrival_to_pickup": {
+    "n": 98,
+    "p50": 8.91,
+    "p95": 15.02,
+    "max": 28.49,
+    "sum": 900.34
+  },
+  "tap_to_reply_by_kind": {
+    "pdf": {
+      "n": 9,
+      "p50": 10.68,
+      "p95": 23.49,
+      "max": 30.53,
+      "sum": 114.36
+    },
+    "photo": {
+      "n": 20,
+      "p50": 11.65,
+      "p95": 16.6,
+      "max": 17.32,
+      "sum": 229.08
+    },
+    "text": {
+      "n": 63,
+      "p50": 9.75,
+      "p95": 16.01,
+      "max": 19.76,
+      "sum": 652.28
+    }
+  },
+  "turn_s_all": {
+    "n": 102,
+    "p50": 7.42,
+    "p95": 13.31,
+    "max": 27.64,
+    "sum": 798.56
+  },
+  "turn_s_text": {
+    "n": 68,
+    "p50": 6.87,
+    "p95": 11.92,
+    "max": 13.5,
+    "sum": 501.92
+  },
+  "steps": {
+    "claim_check": {
+      "span": {
+        "n": 79,
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "sum": 0.01
+      },
+      "critical_path_s": {
+        "n": 98,
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "sum": 0.01
+      },
+      "share_of_turn_pct": 0.0
+    },
+    "directed": {
+      "span": {
+        "n": 98,
+        "p50": 1.17,
+        "p95": 3.4,
+        "max": 6.01,
+        "sum": 162.93
+      },
+      "critical_path_s": {
+        "n": 98,
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "sum": 0.0
+      },
+      "share_of_turn_pct": 0.0
+    },
+    "draft": {
+      "span": {
+        "n": 86,
+        "p50": 0.0,
+        "p95": 1.02,
+        "max": 1.43,
+        "sum": 8.01
+      },
+      "critical_path_s": {
+        "n": 98,
+        "p50": 0.0,
+        "p95": 0.99,
+        "max": 1.43,
+        "sum": 8.01
+      },
+      "share_of_turn_pct": 1.0
+    },
+    "extract": {
+      "span": {
+        "n": 98,
+        "p50": 4.17,
+        "p95": 8.37,
+        "max": 12.05,
+        "sum": 483.0
+      },
+      "critical_path_s": {
+        "n": 98,
+        "p50": 4.17,
+        "p95": 8.37,
+        "max": 12.05,
+        "sum": 483.0
+      },
+      "share_of_turn_pct": 62.6
+    },
+    "guard": {
+      "span": {
+        "n": 79,
+        "p50": 1.04,
+        "p95": 3.75,
+        "max": 6.13,
+        "sum": 116.27
+      },
+      "critical_path_s": {
+        "n": 98,
+        "p50": 0.98,
+        "p95": 3.58,
+        "max": 6.13,
+        "sum": 116.27
+      },
+      "share_of_turn_pct": 15.1
+    },
+    "intent": {
+      "span": {
+        "n": 98,
+        "p50": 1.23,
+        "p95": 3.51,
+        "max": 6.75,
+        "sum": 173.6
+      },
+      "critical_path_s": {
+        "n": 98,
+        "p50": 0.0,
+        "p95": 0.0,
+        "max": 0.0,
+        "sum": 0.01
+      },
+      "share_of_turn_pct": 0.0
+    },
+    "lock_wait": {
+      "span": {
+        "n": 98,
+        "p50": 0.0,
+        "p95": 2.49,
+        "max": 4.72,
+        "sum": 41.84
+      },
+      "critical_path_s": {
+        "n": 98,
+        "p50": 0.0,
+        "p95": 2.49,
+        "max": 4.72,
+        "sum": 41.84
+      },
+      "share_of_turn_pct": 5.4
+    },
+    "match": {
+      "span": {
+        "n": 81,
+        "p50": 0.0,
+        "p95": 2.25,
+        "max": 5.99,
+        "sum": 54.19
+      },
+      "critical_path_s": {
+        "n": 98,
+        "p50": 0.0,
+        "p95": 2.04,
+        "max": 5.99,
+        "sum": 54.19
+      },
+      "share_of_turn_pct": 7.0
+    },
+    "other": {
+      "span": {
+        "n": 0,
+        "p50": null,
+        "p95": null,
+        "max": null,
+        "sum": 0
+      },
+      "critical_path_s": {
+        "n": 98,
+        "p50": 0.02,
+        "p95": 1.06,
+        "max": 6.68,
+        "sum": 21.21
+      },
+      "share_of_turn_pct": 2.7
+    },
+    "read": {
+      "span": {
+        "n": 98,
+        "p50": 0.0,
+        "p95": 2.35,
+        "max": 13.63,
+        "sum": 47.21
+      },
+      "critical_path_s": {
+        "n": 98,
+        "p50": 0.0,
+        "p95": 2.35,
+        "max": 13.63,
+        "sum": 47.21
+      },
+      "share_of_turn_pct": 6.1
+    }
+  },
+  "sie_calls": [
+    {
+      "step": "extract",
+      "model": "gemma-4-31B-it",
+      "where": "Serverless",
+      "n": 101,
+      "p50": 3.66,
+      "p95": 5.74,
+      "max": 8.5,
+      "sum": 413.62,
+      "slow_outliers": 0
+    },
+    {
+      "step": "cascade",
+      "model": "gemma-4-31B-it",
+      "where": "local",
+      "n": 79,
+      "p50": 3.89,
+      "p95": 6.57,
+      "max": 8.51,
+      "sum": 329.32,
+      "slow_outliers": 0
+    },
+    {
+      "step": "guard",
+      "model": "gemma-4-31B-it",
+      "where": "Serverless",
+      "n": 116,
+      "p50": 1.01,
+      "p95": 2.94,
+      "max": 6.13,
+      "sum": 148.71,
+      "slow_outliers": 1
+    },
+    {
+      "step": "intent",
+      "model": "gemma-4-31B-it",
+      "where": "Serverless",
+      "n": 100,
+      "p50": 1.12,
+      "p95": 3.01,
+      "max": 6.2,
+      "sum": 147.89,
+      "slow_outliers": 2
+    },
+    {
+      "step": "cascade",
+      "model": "frontier",
+      "where": "local",
+      "n": 22,
+      "p50": 7.08,
+      "p95": 7.99,
+      "max": 9.32,
+      "sum": 143.5,
+      "slow_outliers": 0
+    },
+    {
+      "step": "directed",
+      "model": "gemma-4-31B-it",
+      "where": "Serverless",
+      "n": 100,
+      "p50": 1.11,
+      "p95": 2.84,
+      "max": 6.01,
+      "sum": 137.44,
+      "slow_outliers": 1
+    },
+    {
+      "step": "extract",
+      "model": "gliner2-large-v1",
+      "where": "Serverless",
+      "n": 44,
+      "p50": 0.9,
+      "p95": 3.4,
+      "max": 5.04,
+      "sum": 62.06,
+      "slow_outliers": 1
+    },
+    {
+      "step": "read",
+      "model": "docling",
+      "where": "Serverless",
+      "n": 14,
+      "p50": 1.74,
+      "p95": 12.63,
+      "max": 13.61,
+      "sum": 53.95,
+      "slow_outliers": 3
+    },
+    {
+      "step": "extract",
+      "model": "docling",
+      "where": "Serverless",
+      "n": 21,
+      "p50": 1.25,
+      "p95": 2.96,
+      "max": 3.37,
+      "sum": 35.12,
+      "slow_outliers": 0
+    },
+    {
+      "step": "encode",
+      "model": "bge-m3",
+      "where": "Serverless",
+      "n": 33,
+      "p50": 0.84,
+      "p95": 1.74,
+      "max": 1.85,
+      "sum": 29.71,
+      "slow_outliers": 0
+    },
+    {
+      "step": "score",
+      "model": "bge-reranker-v2-m3",
+      "where": "Serverless",
+      "n": 35,
+      "p50": 0.43,
+      "p95": 0.57,
+      "max": 2.8,
+      "sum": 18.02,
+      "slow_outliers": 0
+    },
+    {
+      "step": "read",
+      "model": "PaddleOCR-VL-1.5",
+      "where": "Serverless",
+      "n": 8,
+      "p50": 1.91,
+      "p95": 2.35,
+      "max": 2.36,
+      "sum": 15.59,
+      "slow_outliers": 0
+    },
+    {
+      "step": "encode",
+      "model": "bge-m3",
+      "where": "local",
+      "n": 2,
+      "p50": 3.18,
+      "p95": 3.19,
+      "max": 3.19,
+      "sum": 6.37,
+      "slow_outliers": 0
+    }
+  ],
+  "slow_calls": [
+    {
+      "step": "guard",
+      "model": "gemma-4-31B-it",
+      "where": "Serverless",
+      "latency_s": 6.13
+    },
+    {
+      "step": "intent",
+      "model": "gemma-4-31B-it",
+      "where": "Serverless",
+      "latency_s": 6.17
+    },
+    {
+      "step": "intent",
+      "model": "gemma-4-31B-it",
+      "where": "Serverless",
+      "latency_s": 6.2
+    },
+    {
+      "step": "directed",
+      "model": "gemma-4-31B-it",
+      "where": "Serverless",
+      "latency_s": 6.01
+    },
+    {
+      "step": "extract",
+      "model": "gliner2-large-v1",
+      "where": "Serverless",
+      "latency_s": 5.04
+    },
+    {
+      "step": "read",
+      "model": "docling",
+      "where": "Serverless",
+      "latency_s": 12.1
+    },
+    {
+      "step": "read",
+      "model": "docling",
+      "where": "Serverless",
+      "latency_s": 13.61
+    },
+    {
+      "step": "read",
+      "model": "docling",
+      "where": "Serverless",
+      "latency_s": 5.6
+    }
+  ],
+  "fallback_rows": 24,
+  "slowest_turns": [
+    {
+      "msg": "S10-TMT-12-FE500D-r1",
+      "run": "20261215-1851/c527",
+      "kind": "pdf",
+      "turn_s": 27.639,
+      "critical_path": {
+        "read": 13.63,
+        "extract": 7.33,
+        "other": 6.68
+      }
+    },
+    {
+      "msg": "S09-TMT-12-FE500D-r1",
+      "run": "20261215-1851/c527",
+      "kind": "pdf",
+      "turn_s": 16.233,
+      "critical_path": {
+        "read": 12.11
+      }
+    },
+    {
+      "msg": "S04-TMT-12-FE500D-r2",
+      "run": "retake-1922/8214",
+      "kind": "photo",
+      "turn_s": 14.076,
+      "critical_path": {
+        "extract": 9.32,
+        "read": 2.34,
+        "match": 1.31,
+        "other": 1.1
+      }
+    },
+    {
+      "msg": "S04-TMT-12-FE500D-r5",
+      "run": "20261215-1851/c527",
+      "kind": "photo",
+      "turn_s": 13.957,
+      "critical_path": {
+        "extract": 8.01,
+        "read": 2.37,
+        "match": 2.34,
+        "guard": 1.04,
+        "other": 0.2
+      }
+    },
+    {
+      "msg": "S02-TMT-12-FE500D-r1",
+      "run": "20261215-1851/e5d8",
+      "kind": "text",
+      "turn_s": 13.501,
+      "critical_path": {
+        "extract": 4.7,
+        "lock_wait": 4.69,
+        "guard": 2.53,
+        "match": 1.56,
+        "other": 0.02
+      }
+    }
+  ],
+  "escalation": {
+    "hedge_s": 6.0,
+    "escalated_text_turns": {
+      "n": 11,
+      "p50": 9.76,
+      "p95": 11.86,
+      "max": 12.07,
+      "sum": 110.32
+    },
+    "other_text_turns": {
+      "n": 57,
+      "p50": 6.52,
+      "p95": 11.37,
+      "max": 13.5,
+      "sum": 391.61
+    },
+    "share_of_text_turns_pct": 16.2
+  },
+  "extract_wait_after_intent": {
+    "n": 68,
+    "p50": 2.36,
+    "p95": 5.29,
+    "max": 8.42,
+    "sum": 190.11
+  },
+  "docling_read": {
+    "n": 14,
+    "p50": 1.74,
+    "p95": 12.63,
+    "max": 13.61,
+    "sum": 53.95,
+    "slow_reads": 3,
+    "excess_over_p50_s": 26.09,
+    "credits_per_call": 40
+  },
+  "ocr_read": {
+    "n": 8,
+    "p50": 1.91,
+    "p95": 2.35,
+    "max": 2.36,
+    "sum": 15.59
+  },
+  "phone_messages": [
+    {
+      "msg": "live-20261215-132213-c527-S02-h1",
+      "thread": "S02",
+      "kind": "text",
+      "human": true,
+      "arrival_to_pickup_s": 4.77,
+      "pickup_to_reply_s": 2.01,
+      "tap_to_reply_s": 6.78,
+      "run": "20261215-1851/c527",
+      "turn_s": 6.527,
+      "critical_path": {
+        "extract": 3.25,
+        "guard": 1.99,
+        "match": 0.81,
+        "lock_wait": 0.46
+      }
+    },
+    {
+      "msg": "live-20261215-132213-c527-S02-h2",
+      "thread": "S02",
+      "kind": "text",
+      "human": true,
+      "arrival_to_pickup_s": 5.5,
+      "pickup_to_reply_s": 1.99,
+      "tap_to_reply_s": 7.49,
+      "run": "20261215-1851/c527",
+      "turn_s": 7.382,
+      "critical_path": {
+        "extract": 5.07,
+        "guard": 1.98,
+        "lock_wait": 0.32,
+        "other": 0.01
+      }
+    },
+    {
+      "msg": "live-20261215-132213-c527-S02-h3",
+      "thread": "S02",
+      "kind": "text",
+      "human": true,
+      "arrival_to_pickup_s": 9.0,
+      "pickup_to_reply_s": 1.0,
+      "tap_to_reply_s": 10.0,
+      "run": "20261215-1851/c527",
+      "turn_s": 9.759,
+      "critical_path": {
+        "extract": 7.43,
+        "match": 1.32,
+        "guard": 0.98,
+        "other": 0.03
+      }
+    },
+    {
+      "msg": "live-20261215-135338-8214-S02-h1",
+      "thread": "S02",
+      "kind": "text",
+      "human": true,
+      "arrival_to_pickup_s": 6.87,
+      "pickup_to_reply_s": 1.02,
+      "tap_to_reply_s": 7.89,
+      "run": "retake-1922/8214",
+      "turn_s": 7.529,
+      "critical_path": {
+        "extract": 5.11,
+        "match": 1.38,
+        "guard": 1.01,
+        "other": 0.03
+      }
+    }
+  ],
+  "agent_side": {
+    "out-1851.json": {
+      "runs": 2,
+      "turns": 56,
+      "stages": {
+        "read": {
+          "turns": 54,
+          "ran": 18,
+          "median": 0.6945000000000001,
+          "p95": 2.369,
+          "max": 13.626,
+          "sum": 27.86,
+          "share_of_turn_time": 0.05999409964705553
+        },
+        "directed": {
+          "turns": 54,
+          "ran": 54,
+          "median": 1.4395000000000002,
+          "p95": 3.2310000000000003,
+          "max": 6.013999999999999,
+          "sum": 92.638,
+          "share_of_turn_time": 0.19948791827365148
+        },
+        "intent": {
+          "turns": 54,
+          "ran": 54,
+          "median": 1.518,
+          "p95": 3.418,
+          "max": 6.754,
+          "sum": 102.281,
+          "share_of_turn_time": 0.22025328449391554
+        },
+        "extract": {
+          "turns": 54,
+          "ran": 54,
+          "median": 4.3149999999999995,
+          "p95": 8.05,
+          "max": 12.048,
+          "sum": 269.016,
+          "share_of_turn_time": 0.5793026816458109
+        },
+        "match": {
+          "turns": 40,
+          "ran": 15,
+          "median": 1.375,
+          "p95": 3.5950000000000006,
+          "max": 5.994000000000001,
+          "sum": 27.578,
+          "share_of_turn_time": 0.059386837044741465
+        },
+        "join_intent": {
+          "turns": 54,
+          "ran": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "sum": 0,
+          "share_of_turn_time": 0.0
+        },
+        "lock_wait": {
+          "turns": 54,
+          "ran": 21,
+          "median": 0.9199999999999999,
+          "p95": 4.69,
+          "max": 4.715999999999999,
+          "sum": 32.275999999999996,
+          "share_of_turn_time": 0.06950357358967567
+        },
+        "draft": {
+          "turns": 44,
+          "ran": 1,
+          "median": 1.0279999999999996,
+          "p95": 1.0279999999999996,
+          "max": 1.0279999999999996,
+          "sum": 1.0279999999999996,
+          "share_of_turn_time": 0.002213709060917913
+        },
+        "claim_check": {
+          "turns": 44,
+          "ran": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "sum": 0,
+          "share_of_turn_time": 0.0
+        },
+        "guard": {
+          "turns": 44,
+          "ran": 44,
+          "median": 1.0740000000000003,
+          "p95": 3.8009999999999993,
+          "max": 4.985,
+          "sum": 70.715,
+          "share_of_turn_time": 0.15227863447744192
+        },
+        "decide": {
+          "turns": 0,
+          "ran": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "sum": 0,
+          "share_of_turn_time": 0.0
+        }
+      },
+      "turn_s": {
+        "median": 7.4795,
+        "p95": 13.501,
+        "max": 27.639,
+        "sum": 464.379,
+        "wait_supplier_median": 1.5,
+        "union_median": 7.264,
+        "stage_sum_median": 10.488,
+        "overlap_saved_median": 3.2279999999999993
+      },
+      "llm": {
+        "llm|live|claude-sonnet-5-5": {
+          "calls": 61.0,
+          "tokens_in": 15724.0,
+          "tokens_out": 4428.0,
+          "cache_read": 1853.0,
+          "cache_write": 10873.0,
+          "cache_hit_rate": 0.06513181019332162,
+          "usd": 0.1031
+        },
+        "sie|serverless|google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+          "calls": 232.0,
+          "tokens_in": 0.0,
+          "tokens_out": 0.0,
+          "cache_read": 0.0,
+          "cache_write": 0.0,
+          "cache_hit_rate": null,
+          "usd": 0.0541
+        },
+        "llm|sim|claude-haiku-5-5": {
+          "calls": 56.0,
+          "tokens_in": 45584.0,
+          "tokens_out": 7758.0,
+          "cache_read": 0.0,
+          "cache_write": 0.0,
+          "cache_hit_rate": 0.0,
+          "usd": 0.0084
+        },
+        "sie|serverless|fastino/gliner2-large-v1": {
+          "calls": 25.0,
+          "tokens_in": 0.0,
+          "tokens_out": 0.0,
+          "cache_read": 0.0,
+          "cache_write": 0.0,
+          "cache_hit_rate": null,
+          "usd": 0.0006
+        },
+        "sie|serverless|Qwen/Qwen3-Reranker-4B": {
+          "calls": 15.0,
+          "tokens_in": 0.0,
+          "tokens_out": 0.0,
+          "cache_read": 0.0,
+          "cache_write": 0.0,
+          "cache_hit_rate": null,
+          "usd": 0.0002
+        },
+        "sie|serverless|docling": {
+          "calls": 18.0,
+          "tokens_in": 0.0,
+          "tokens_out": 0.0,
+          "cache_read": 0.0,
+          "cache_write": 0.0,
+          "cache_hit_rate": null,
+          "usd": 0.013
+        },
+        "sie|serverless|BAAI/bge-m3": {
+          "calls": 13.0,
+          "tokens_in": 0.0,
+          "tokens_out": 0.0,
+          "cache_read": 0.0,
+          "cache_write": 0.0,
+          "cache_hit_rate": null,
+          "usd": 0.0001
+        },
+        "sie|serverless|lightonai/LightOnOCR-3-4B": {
+          "calls": 5.0,
+          "tokens_in": 0.0,
+          "tokens_out": 0.0,
+          "cache_read": 0.0,
+          "cache_write": 0.0,
+          "cache_hit_rate": null,
+          "usd": 0.0014
+        }
+      },
+      "sie_calls": {
+        "guard|google/gemma-4-31B-it:h100-96k-h": {
+          "calls": 63,
+          "median_s": 1.0355,
+          "p95_s": 3.7466,
+          "sum_s": 90.7577
+        },
+        "read|PaddlePaddle/PaddleOCR-VL-1.5:tr": {
+          "calls": 28,
+          "median_s": 0.0,
+          "p95_s": 2.3431,
+          "sum_s": 10.1115
+        },
+        "intent|google/gemma-4-31B-it:h100-96k-h": {
+          "calls": 56,
+          "median_s": 1.1234,
+          "p95_s": 2.815,
+          "sum_s": 92.0188
+        },
+        "directed|google/gemma-4-31B-it:h100-96k-h": {
+          "calls": 56,
+          "median_s": 1.11355,
+          "p95_s": 2.7866,
+          "sum_s": 82.8911
+        },
+        "extract|google/gemma-4-31B-it:h100-96k-h": {
+          "calls": 57,
+          "median_s": 3.9587,
+          "p95_s": 6.5596,
+          "sum_s": 244.5545
+        },
+        "cascade|google/gemma-4-31B-it:h100-96k-h": {
+          "calls": 46,
+          "median_s": 3.9499,
+          "p95_s": 5.7473,
+          "sum_s": 193.2342
+        },
+        "extract|fastino/gliner2-large-v1": {
+          "calls": 25,
+          "median_s": 0.9346,
+          "p95_s": 3.434,
+          "sum_s": 37.111
+        },
+        "encode|BAAI/bge-m3": {
+          "calls": 15,
+          "median_s": 0.8552,
+          "p95_s": 3.1766,
+          "sum_s": 18.1982
+        },
+        "cascade|frontier": {
+          "calls": 11,
+          "median_s": 7.1785,
+          "p95_s": 8.0067,
+          "sum_s": 75.8971
+        },
+        "score|BAAI/bge-reranker-v2-m3": {
+          "calls": 15,
+          "median_s": 0.4774,
+          "p95_s": 0.5741,
+          "sum_s": 9.3349
+        },
+        "read|docling": {
+          "calls": 12,
+          "median_s": 1.4313500000000001,
+          "p95_s": 12.0998,
+          "sum_s": 36.4471
+        },
+        "extract|docling": {
+          "calls": 11,
+          "median_s": 1.3893,
+          "p95_s": 2.6711,
+          "sum_s": 17.633300000000002
+        }
+      }
+    },
+    "out-retake-1922.json": {
+      "runs": 2,
+      "turns": 46,
+      "stages": {
+        "read": {
+          "turns": 44,
+          "ran": 12,
+          "median": 1.581,
+          "p95": 3.124,
+          "max": 5.612,
+          "sum": 19.344,
+          "share_of_turn_time": 0.05788410610889178
+        },
+        "directed": {
+          "turns": 44,
+          "ran": 44,
+          "median": 1.137,
+          "p95": 3.7590000000000003,
+          "max": 4.069999999999999,
+          "sum": 70.292,
+          "share_of_turn_time": 0.2103385849155408
+        },
+        "intent": {
+          "turns": 44,
+          "ran": 44,
+          "median": 1.1365,
+          "p95": 3.765,
+          "max": 4.0809999999999995,
+          "sum": 71.322,
+          "share_of_turn_time": 0.21342071008573096
+        },
+        "extract": {
+          "turns": 44,
+          "ran": 44,
+          "median": 4.0344999999999995,
+          "p95": 8.452,
+          "max": 9.539,
+          "sum": 213.989,
+          "share_of_turn_time": 0.6403309544114787
+        },
+        "match": {
+          "turns": 41,
+          "ran": 20,
+          "median": 1.2929999999999997,
+          "p95": 2.2469999999999994,
+          "max": 2.2520000000000007,
+          "sum": 26.613,
+          "share_of_turn_time": 0.07963553121773867
+        },
+        "join_intent": {
+          "turns": 44,
+          "ran": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "sum": 0,
+          "share_of_turn_time": 0.0
+        },
+        "lock_wait": {
+          "turns": 44,
+          "ran": 13,
+          "median": 0.798,
+          "p95": 1.4320000000000004,
+          "max": 2.176,
+          "sum": 9.566,
+          "share_of_turn_time": 0.02862486347382438
+        },
+        "draft": {
+          "turns": 42,
+          "ran": 6,
+          "median": 1.1545,
+          "p95": 1.427,
+          "max": 1.427,
+          "sum": 6.9830000000000005,
+          "share_of_turn_time": 0.02089561171207565
+        },
+        "claim_check": {
+          "turns": 35,
+          "ran": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "sum": 0,
+          "share_of_turn_time": 0.0
+        },
+        "guard": {
+          "turns": 35,
+          "ran": 35,
+          "median": 1.0060000000000011,
+          "p95": 2.6370000000000005,
+          "max": 6.127,
+          "sum": 45.55800000000001,
+          "share_of_turn_time": 0.13632568786749857
+        },
+        "decide": {
+          "turns": 0,
+          "ran": 0,
+          "median": 0,
+          "p95": 0,
+          "max": 0,
+          "sum": 0,
+          "share_of_turn_time": 0.0
+        }
+      },
+      "turn_s": {
+        "median": 6.977,
+        "p95": 11.662,
+        "max": 14.076,
+        "sum": 334.185,
+        "wait_supplier_median": 1.4144999999999999,
+        "union_median": 6.6765,
+        "stage_sum_median": 9.508000000000001,
+        "overlap_saved_median": 2.2255
+      },
+      "llm": {
+        "llm|live|claude-sonnet-5-5": {
+          "calls": 64.0,
+          "tokens_in": 19138.0,
+          "tokens_out": 5498.0,
+          "cache_read": 0.0,
+          "cache_write": 4767.0,
+          "cache_hit_rate": 0.0,
+          "usd": 0.1052
+        },
+        "sie|serverless|google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+          "calls": 185.0,
+          "tokens_in": 0.0,
+          "tokens_out": 0.0,
+          "cache_read": 0.0,
+          "cache_write": 0.0,
+          "cache_hit_rate": null,
+          "usd": 0.0433
+        },
+        "llm|sim|claude-haiku-5-5": {
+          "calls": 47.0,
+          "tokens_in": 38457.0,
+          "tokens_out": 6706.0,
+          "cache_read": 0.0,
+          "cache_write": 0.0,
+          "cache_hit_rate": 0.0,
+          "usd": 0.0072
+        },
+        "sie|serverless|docling": {
+          "calls": 17.0,
+          "tokens_in": 0.0,
+          "tokens_out": 0.0,
+          "cache_read": 0.0,
+          "cache_write": 0.0,
+          "cache_hit_rate": null,
+          "usd": 0.0112
+        },
+        "sie|serverless|fastino/gliner2-large-v1": {
+          "calls": 19.0,
+          "tokens_in": 0.0,
+          "tokens_out": 0.0,
+          "cache_read": 0.0,
+          "cache_write": 0.0,
+          "cache_hit_rate": null,
+          "usd": 0.0006
+        },
+        "sie|serverless|BAAI/bge-m3": {
+          "calls": 20.0,
+          "tokens_in": 0.0,
+          "tokens_out": 0.0,
+          "cache_read": 0.0,
+          "cache_write": 0.0,
+          "cache_hit_rate": null,
+          "usd": 0.0002
+        },
+        "sie|serverless|Qwen/Qwen3-Reranker-4B": {
+          "calls": 20.0,
+          "tokens_in": 0.0,
+          "tokens_out": 0.0,
+          "cache_read": 0.0,
+          "cache_write": 0.0,
+          "cache_hit_rate": null,
+          "usd": 0.0002
+        },
+        "sie|serverless|lightonai/LightOnOCR-3-4B": {
+          "calls": 3.0,
+          "tokens_in": 0.0,
+          "tokens_out": 0.0,
+          "cache_read": 0.0,
+          "cache_write": 0.0,
+          "cache_hit_rate": null,
+          "usd": 0.0008
+        }
+      },
+      "sie_calls": {
+        "guard|google/gemma-4-31B-it:h100-96k-h": {
+          "calls": 53,
+          "median_s": 0.9644,
+          "p95_s": 1.1948,
+          "sum_s": 57.9504
+        },
+        "read|PaddlePaddle/PaddleOCR-VL-1.5:tr": {
+          "calls": 14,
+          "median_s": 0.0,
+          "p95_s": 1.5816,
+          "sum_s": 5.4745
+        },
+        "directed|google/gemma-4-31B-it:h100-96k-h": {
+          "calls": 44,
+          "median_s": 1.0838999999999999,
+          "p95_s": 2.8388,
+          "sum_s": 54.5504
+        },
+        "intent|google/gemma-4-31B-it:h100-96k-h": {
+          "calls": 44,
+          "median_s": 1.11195,
+          "p95_s": 2.996,
+          "sum_s": 55.8688
+        },
+        "read|docling": {
+          "calls": 12,
+          "median_s": 1.54005,
+          "p95_s": 3.1091,
+          "sum_s": 17.5067
+        },
+        "extract|fastino/gliner2-large-v1": {
+          "calls": 19,
+          "median_s": 0.874,
+          "p95_s": 2.5043,
+          "sum_s": 24.947
+        },
+        "extract|google/gemma-4-31B-it:h100-96k-h": {
+          "calls": 44,
+          "median_s": 3.5019,
+          "p95_s": 5.6508,
+          "sum_s": 169.0652
+        },
+        "cascade|google/gemma-4-31B-it:h100-96k-h": {
+          "calls": 33,
+          "median_s": 3.7797,
+          "p95_s": 6.563,
+          "sum_s": 136.0843
+        },
+        "encode|BAAI/bge-m3": {
+          "calls": 20,
+          "median_s": 0.83965,
+          "p95_s": 1.6788,
+          "sum_s": 17.8802
+        },
+        "score|BAAI/bge-reranker-v2-m3": {
+          "calls": 20,
+          "median_s": 0.41879999999999995,
+          "p95_s": 0.5605,
+          "sum_s": 8.689
+        },
+        "extract|docling": {
+          "calls": 10,
+          "median_s": 1.2188500000000002,
+          "p95_s": 3.3661,
+          "sum_s": 17.4869
+        },
+        "cascade|frontier": {
+          "calls": 11,
+          "median_s": 5.6064,
+          "p95_s": 9.3162,
+          "sum_s": 67.6051
+        }
+      }
+    }
+  }
+}
