@@ -1041,8 +1041,8 @@ def test_a_rate_line_with_no_item_words_is_about_the_threads_item(tmp_path):
     assert other.spans.get("_item_from_thread") is None  # a line naming another item still goes to the matcher
 
 
-def test_taking_a_dearer_price_while_a_cheaper_accept_waits_is_not_a_second_pending_accept(tmp_path):
-    """Rehearsal 15 Dec: Take on S02 (₹69,620) while S04's accept (₹65,192) waited left a held accept with no order card."""
+def test_an_owner_take_on_a_dearer_price_replaces_the_cheaper_pending_accept_and_says_so(tmp_path):
+    """15 Dec storyboard beat: the owner Takes S02 (dearer) while S04's cheaper accept waits. The Take wins."""
     from molbhav.contracts import QuoteLine
 
     s = _bare_session(tmp_path, "r20")
@@ -1056,11 +1056,14 @@ def test_taking_a_dearer_price_while_a_cheaper_accept_waits_is_not_a_second_pend
 
     quote(a, 55000.0, "deal_ready")  # cheaper, accept pending
     s.pending[a.thread_id] = object()
-    quote(b, 59000.0, "walked")
+    quote(b, 57000.0, "walked")
     s._accept_last_price(b.thread_id, allow=("walked",))
-    assert list(s.pending) == [a.thread_id] and b.status == "walked"
-    notes = [e["body"] for e in s.store.events_since(0) if e["kind"] == "notice"]
-    assert any(n["code"] == "take_not_cheaper" for n in notes)
+    assert a.thread_id not in s.pending and a.status == "quoted"
+    n = next(e["body"] for e in s.store.events_since(0) if e["kind"] == "notice" and e["body"]["code"] == "take_replaces_pending")
+    assert n["difference_per_unit"] == round(57000 * 1.18 - 55000 * 1.18, 2) and "more" in n["text"] and n["text"].startswith("Replaces ")
+    assert s.po_open is not None and s.po_open["po"].supplier_id == b.supplier_id
+    card = [e["body"] for e in s.store.events_since(0) if e["kind"] == "approval_needed"][-1]
+    assert card["replaces_pending"]["text"] == n["text"]
 
 
 def test_taking_a_cheaper_price_replaces_the_other_pending_accept(tmp_path):
@@ -1081,6 +1084,8 @@ def test_taking_a_cheaper_price_replaces_the_other_pending_accept(tmp_path):
     s._accept_last_price(b.thread_id, allow=("walked",))
     assert a.thread_id not in s.pending and a.status == "quoted"
     assert s.po_open is not None and s.po_open["po"].supplier_id == b.supplier_id  # the order card is for the one taken
+    n = next(e["body"] for e in s.store.events_since(0) if e["body"].get("code") == "take_replaces_pending")
+    assert "less" in n["text"]
 
 
 # ---- FA64 (15 Dec rehearsal): a Take on a "now fits" question

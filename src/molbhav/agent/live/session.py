@@ -83,6 +83,7 @@ class LiveSession:
         self.cancelled = False  # FA38: the owner cancelled the request (summary status "cancelled")
         self._directed: dict[str, object] = {}  # FA36c: msg_id -> directed.Directed, filled beside the screen
         self.pending: dict[str, object] = {}  # thread -> accept message waiting for the owner
+        self.take_replaces: dict[str, dict] = {}  # supplier -> the pending accept the owner's Take replaced (shown on its card)
         self.last_out: dict[str, float] = {}  # thread -> when we last sent something
         self.last_in: dict[str, float] = {}   # thread -> when they last wrote
         self._noticed: set[str] = set()      # outage notices already shown
@@ -1125,8 +1126,9 @@ class LiveSession:
 
     def _rival_accept_pending(self, th) -> bool:
         """The owner took a price while another supplier's accept for the same need is already waiting. One need allows one
-        pending accept: if the other is as cheap or cheaper (landed) this take is not used and the owner is told; if this one
-        is cheaper the other's accept is dropped and this one goes on. True when this take must stop here."""
+        pending accept, and the owner's explicit Take wins, dearer or cheaper (delivery, trust, credit are theirs to weigh):
+        the other's held accept is withdrawn (it was never sent, so that supplier has heard nothing), and the notice and the
+        new order card say what is replaced and the landed difference, computed here. Always False: the take goes on."""
         from molbhav.ledger import landed_cost
 
         item = self.plan.world.catalogue[self.state.requirement.sku]
@@ -1139,18 +1141,20 @@ class LiveSession:
             lc = landed_cost(oth.quote, self.plan.world.buyer, item, self.state.today)
             if not lc.complete:
                 continue
-            if lc.total <= mine + 0.01:
-                self.store.emit("notice", th.thread_id, th.supplier_id, "take_not_cheaper", {
-                    "code": "take_not_cheaper", "detail": "",
-                    "text": f"{names[th.supplier_id].name}'s price, ₹{round(mine):,} per {lc.unit} landed, is not cheaper than "
-                            f"{names[oth.supplier_id].name}'s offer already waiting for your approval (₹{round(lc.total):,}): "
-                            "not taken, one order per need."})
-                self.audit("take_not_used", {"thread": th.thread_id, "rival": otid}, "another accept for this need is cheaper", "deny")
-                return True
+            diff = round(mine) - round(lc.total)
+            how = f"₹{abs(diff):,}/{lc.unit} more" if diff > 0 else f"₹{abs(diff):,}/{lc.unit} less" if diff < 0 else "the same price"
+            text = (f"Replaces {names[oth.supplier_id].name}'s pending order at ₹{round(lc.total):,}/{lc.unit} landed; "
+                    f"this one is {how}.")
+            info = {"replaced_supplier_id": oth.supplier_id, "replaced_supplier": names[oth.supplier_id].name,
+                    "replaced_landed_per_unit": round(lc.total, 2), "landed_per_unit": round(mine, 2),
+                    "difference_per_unit": round(mine - lc.total, 2), "unit": lc.unit, "text": text}
+            self.take_replaces[th.supplier_id] = info
+            self.store.emit("notice", th.thread_id, th.supplier_id, "take_replaces_pending",
+                            {"code": "take_replaces_pending", "detail": "", "text": text, **info})
             self._drop_pending(otid)
             oth.status = "quoted"
-            self.audit("pending_accept_replaced", {"dropped": otid, "by": th.thread_id},
-                       "the owner took a cheaper price: the other pending accept is withdrawn", "allow")
+            self.audit("pending_accept_replaced", {"dropped": otid, "by": th.thread_id, **info},
+                       "the owner's Take replaced the other pending accept", "allow", "owner", "owner")
         return False
 
     def _offer_switch(self) -> None:
@@ -2254,6 +2258,7 @@ class LiveSession:
             "po": asdict(po), "alternatives": self.state.pos[0].get("alternatives", [])
             if self.state.pos else [], "answered": answered, "asked": asked, "late": late,
             "version": self.po_open["version"], "supersedes": replaced,
+            "replaces_pending": self.take_replaces.pop(po.supplier_id, None),
             "valid_until": getattr(getattr(th_p, "quote", None), "valid_until", None),
             "valid_until_unknown": bool(getattr(getattr(th_p, "quote", None), "valid_until", None) and not re.fullmatch(
                 r"\d{4}-\d{2}-\d{2}", str(th_p.quote.valid_until)[:10])),
