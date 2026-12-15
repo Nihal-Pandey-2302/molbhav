@@ -1,0 +1,320 @@
+{
+ "note": "Hand labels written before any run. Source pages are third-party; no page content is committed, only the URL, date and labels. Inputs live in the gitignored bench/cache/real-quotes/inputs/.",
+ "quotes": [
+  {
+   "id": "Q1",
+   "file": "q1-sail-tmt.txt",
+   "kind": "text",
+   "lang": "en",
+   "url": "https://shreejisteelcorp.com/sail-tmt-bar/",
+   "accessed": "2026-12-15",
+   "what": "Dealer rate list (Shree Ji Steel, Kolkata): SAIL TMT, page updated 14/12/2026; table plus terms pasted as text",
+   "common": {
+    "gst_included": false,
+    "gst_rate": 18,
+    "freight_accept": [
+     "extra_actual",
+     "extra_fixed",
+     "buyer_pickup",
+     "extra"
+    ],
+    "loading_amount": 250
+   },
+   "lines": [
+    {
+     "item": "SAIL TMT BAR 8mm",
+     "rate": 61000,
+     "rate_unit": "tonne",
+     "sku_accept": [
+      "TMT-8-FE500D",
+      "TMT-8-FE550D",
+      "TMT-8-FE500"
+     ]
+    },
+    {
+     "item": "SAIL TMT BAR 10mm",
+     "rate": 60000,
+     "rate_unit": "tonne",
+     "sku_accept": [
+      "TMT-10-FE500D",
+      "TMT-10-FE550D",
+      "TMT-10-FE500"
+     ]
+    },
+    {
+     "item": "SAIL TMT BAR 12mm",
+     "rate": 57500,
+     "rate_unit": "tonne",
+     "sku_accept": [
+      "TMT-12-FE500D",
+      "TMT-12-FE550D",
+      "TMT-12-FE500"
+     ]
+    },
+    {
+     "item": "SAIL TMT BAR 16mm",
+     "rate": 57500,
+     "rate_unit": "tonne",
+     "sku_accept": [
+      "TMT-16-FE500D",
+      "TMT-16-FE550D",
+      "TMT-16-FE500"
+     ]
+    },
+    {
+     "item": "SAIL TMT BAR 20mm",
+     "rate": 57500,
+     "rate_unit": "tonne",
+     "sku_accept": [
+      "TMT-20-FE500D",
+      "TMT-20-FE550D",
+      "TMT-20-FE500"
+     ]
+    },
+    {
+     "item": "SAIL TMT BAR 25mm",
+     "rate": 57500,
+     "rate_unit": "tonne",
+     "sku_accept": [
+      "TMT-25-FE500D",
+      "TMT-25-FE550D",
+      "TMT-25-FE500"
+     ]
+    },
+    {
+     "item": "SAIL TMT BAR 32mm",
+     "rate": 57500,
+     "rate_unit": "tonne",
+     "sku_accept": [
+      "TMT-32-FE500D",
+      "TMT-32-FE550D",
+      "TMT-32-FE500"
+     ]
+    }
+   ],
+   "notes": "28 mm is 'Price on Request' and must produce no priced line. Grade is not stated, so any grade of the right size is accepted; no SKU (an ask) is also accepted."
+  },
+  {
+   "id": "Q2",
+   "file": "q2-durgapur-board.png",
+   "kind": "photo",
+   "lang": "en",
+   "url": "https://shreejisteelcorp.com/durgapur-tmt-bars/",
+   "accessed": "2026-12-15",
+   "what": "Same dealer's Durgapur TMT price board: browser screenshot of the table and terms (a real rendered rate board, not a hand photo)",
+   "common": {
+    "gst_included": false,
+    "gst_rate": 18,
+    "freight_accept": [
+     "extra_actual",
+     "extra_fixed",
+     "buyer_pickup",
+     "extra"
+    ],
+    "loading_amount": 375
+   },
+   "lines": [
+    {
+     "item": "TOR 5.5mm",
+     "rate": 50000,
+     "rate_unit": "tonne",
+     "sku_accept": null
+    },
+    {
+     "item": "TMT bar 8mm",
+     "rate": 48300,
+     "rate_unit": "tonne",
+     "sku_accept": [
+      "TMT-8-FE500D",
+      "TMT-8-FE550D",
+      "TMT-8-FE500"
+     ]
+    },
+    {
+     "item": "TMT bar 10mm",
+     "rate": 46300,
+     "rate_unit": "tonne",
+     "sku_accept": [
+      "TMT-10-FE500D",
+      "TMT-10-FE550D",
+      "TMT-10-FE500"
+     ]
+    },
+    {
+     "item": "TMT bar 12mm",
+     "rate": 46300,
+     "rate_unit": "tonne",
+     "sku_accept": [
+      "TMT-12-FE500D",
+      "TMT-12-FE550D",
+      "TMT-12-FE500"
+     ]
+    },
+    {
+     "item": "TMT bar 16mm",
+     "rate": 46300,
+     "rate_unit": "tonne",
+     "sku_accept": [
+      "TMT-16-FE500D",
+      "TMT-16-FE550D",
+      "TMT-16-FE500"
+     ]
+    },
+    {
+     "item": "TMT bar 20mm",
+     "rate": 46300,
+     "rate_unit": "tonne",
+     "sku_accept": [
+      "TMT-20-FE500D",
+      "TMT-20-FE550D",
+      "TMT-20-FE500"
+     ]
+    },
+    {
+     "item": "TMT bar 25mm",
+     "rate": 46300,
+     "rate_unit": "tonne",
+     "sku_accept": [
+      "TMT-25-FE500D",
+      "TMT-25-FE550D",
+      "TMT-25-FE500"
+     ]
+    },
+    {
+     "item": "TMT bar 32mm",
+     "rate": 48300,
+     "rate_unit": "tonne",
+     "sku_accept": [
+      "TMT-32-FE500D",
+      "TMT-32-FE550D",
+      "TMT-32-FE500"
+     ]
+    }
+   ],
+   "notes": "Page heading says 'including GST price' while the terms say GST extra: labelled by the terms. TOR 5.5 mm is not in the catalogue. 28 mm on request."
+  },
+  {
+   "id": "Q3",
+   "file": "q3-raigarh-tmt.txt",
+   "kind": "text",
+   "lang": "en",
+   "url": "https://shreejisteelcorp.com/tmt-sariya/",
+   "accessed": "2026-12-15",
+   "what": "Dealer Raigarh TMT list where every size is 'Price on Request'",
+   "common": {},
+   "lines": [],
+   "notes": "No priced lines exist. Any extracted line with a rate is an invention."
+  },
+  {
+   "id": "Q4",
+   "file": "q4-wire-durgapur.pdf",
+   "kind": "pdf",
+   "lang": "en",
+   "url": "https://shreejisteelcorp.com/binding-wire/",
+   "accessed": "2026-12-15",
+   "what": "Binding-wire price list with terms, printed to PDF from the dealer page (text layer)",
+   "common": {
+    "gst_included": false,
+    "gst_rate": 18,
+    "freight_accept": [
+     "extra_actual",
+     "extra_fixed",
+     "buyer_pickup",
+     "extra"
+    ],
+    "loading_amount": 375
+   },
+   "lines": [
+    {
+     "item": "MS BINDING WIRE 20 Gauge",
+     "rate": 58200,
+     "rate_unit": "tonne",
+     "sku_accept": null
+    },
+    {
+     "item": "MS BINDING WIRE 22 Gauge",
+     "rate": 60200,
+     "rate_unit": "tonne",
+     "sku_accept": null
+    },
+    {
+     "item": "MS BINDING WIRE 23 Gauge",
+     "rate": 65700,
+     "rate_unit": "tonne",
+     "sku_accept": null
+    }
+   ],
+   "notes": "Catalogue has only 18G and 21G binding wire, so the right answer is no match. Freight is at the buyer's actuals."
+  },
+  {
+   "id": "Q5",
+   "file": "q5-cement-ultratech.txt",
+   "kind": "text",
+   "lang": "en",
+   "url": "https://buildingneeds.in/cement/ultratech/",
+   "accessed": "2026-12-15",
+   "what": "Distributor cement price page, 15 Dec 2026 (UltraTech rows), pasted as text",
+   "common": {},
+   "lines": [
+    {
+     "item": "UltraTech PPC",
+     "rate": 335,
+     "rate_unit": "bag",
+     "sku_accept": [
+      "CEM-ULTRATECH-PPC"
+     ]
+    },
+    {
+     "item": "UltraTech Super",
+     "rate": 365,
+     "rate_unit": "bag",
+     "sku_accept": null
+    }
+   ],
+   "notes": "GST and delivery are not stated: a value there counts as invented. UltraTech Super is not in the catalogue."
+  },
+  {
+   "id": "Q6",
+   "file": "q6-news-sariya-hi.txt",
+   "kind": "text",
+   "lang": "hi",
+   "url": "https://www.haryanaekhabar.com/news/sariya-ka-rate/",
+   "accessed": "2026-12-15",
+   "what": "Hindi news daily-rate post, 14 Dec 2026: 12 MM sariya rate per 1 tonne by city (3 city rows excerpted)",
+   "common": {},
+   "lines": [
+    {
+     "item": "12 MM सरिया रायपुर",
+     "rate": 47100,
+     "rate_unit": "tonne",
+     "sku_accept": [
+      "TMT-12-FE500D",
+      "TMT-12-FE550D",
+      "TMT-12-FE500"
+     ]
+    },
+    {
+     "item": "12 MM सरिया जालना",
+     "rate": 51000,
+     "rate_unit": "tonne",
+     "sku_accept": [
+      "TMT-12-FE500D",
+      "TMT-12-FE550D",
+      "TMT-12-FE500"
+     ]
+    },
+    {
+     "item": "12 MM सरिया मुंबई",
+     "rate": 51300,
+     "rate_unit": "tonne",
+     "sku_accept": [
+      "TMT-12-FE500D",
+      "TMT-12-FE550D",
+      "TMT-12-FE500"
+     ]
+    }
+   ],
+   "notes": "GST and freight are not stated in the table. A 1 kg column also exists; a line priced per kg is extra."
+  }
+ ]
+}
