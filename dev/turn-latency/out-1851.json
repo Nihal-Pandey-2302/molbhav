@@ -1,0 +1,263 @@
+{
+ "runs": 2,
+ "turns": 56,
+ "stages": {
+  "read": {
+   "turns": 54,
+   "ran": 18,
+   "median": 0.6945000000000001,
+   "p95": 2.369,
+   "max": 13.626,
+   "sum": 27.86,
+   "share_of_turn_time": 0.05999409964705553
+  },
+  "directed": {
+   "turns": 54,
+   "ran": 54,
+   "median": 1.4395000000000002,
+   "p95": 3.2310000000000003,
+   "max": 6.013999999999999,
+   "sum": 92.638,
+   "share_of_turn_time": 0.19948791827365148
+  },
+  "intent": {
+   "turns": 54,
+   "ran": 54,
+   "median": 1.518,
+   "p95": 3.418,
+   "max": 6.754,
+   "sum": 102.281,
+   "share_of_turn_time": 0.22025328449391554
+  },
+  "extract": {
+   "turns": 54,
+   "ran": 54,
+   "median": 4.3149999999999995,
+   "p95": 8.05,
+   "max": 12.048,
+   "sum": 269.016,
+   "share_of_turn_time": 0.5793026816458109
+  },
+  "match": {
+   "turns": 40,
+   "ran": 15,
+   "median": 1.375,
+   "p95": 3.5950000000000006,
+   "max": 5.994000000000001,
+   "sum": 27.578,
+   "share_of_turn_time": 0.059386837044741465
+  },
+  "join_intent": {
+   "turns": 54,
+   "ran": 0,
+   "median": 0,
+   "p95": 0,
+   "max": 0,
+   "sum": 0,
+   "share_of_turn_time": 0.0
+  },
+  "lock_wait": {
+   "turns": 54,
+   "ran": 21,
+   "median": 0.9199999999999999,
+   "p95": 4.69,
+   "max": 4.715999999999999,
+   "sum": 32.275999999999996,
+   "share_of_turn_time": 0.06950357358967567
+  },
+  "draft": {
+   "turns": 44,
+   "ran": 1,
+   "median": 1.0279999999999996,
+   "p95": 1.0279999999999996,
+   "max": 1.0279999999999996,
+   "sum": 1.0279999999999996,
+   "share_of_turn_time": 0.002213709060917913
+  },
+  "claim_check": {
+   "turns": 44,
+   "ran": 0,
+   "median": 0,
+   "p95": 0,
+   "max": 0,
+   "sum": 0,
+   "share_of_turn_time": 0.0
+  },
+  "guard": {
+   "turns": 44,
+   "ran": 44,
+   "median": 1.0740000000000003,
+   "p95": 3.8009999999999993,
+   "max": 4.985,
+   "sum": 70.715,
+   "share_of_turn_time": 0.15227863447744192
+  },
+  "decide": {
+   "turns": 0,
+   "ran": 0,
+   "median": 0,
+   "p95": 0,
+   "max": 0,
+   "sum": 0,
+   "share_of_turn_time": 0.0
+  }
+ },
+ "turn_s": {
+  "median": 7.4795,
+  "p95": 13.501,
+  "max": 27.639,
+  "sum": 464.379,
+  "wait_supplier_median": 1.5,
+  "union_median": 7.264,
+  "stage_sum_median": 10.488,
+  "overlap_saved_median": 3.2279999999999993
+ },
+ "llm": {
+  "llm|live|claude-sonnet-5-5": {
+   "calls": 61.0,
+   "tokens_in": 15724.0,
+   "tokens_out": 4428.0,
+   "cache_read": 1853.0,
+   "cache_write": 10873.0,
+   "cache_hit_rate": 0.06513181019332162,
+   "usd": 0.1031
+  },
+  "sie|serverless|google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec": {
+   "calls": 232.0,
+   "tokens_in": 0.0,
+   "tokens_out": 0.0,
+   "cache_read": 0.0,
+   "cache_write": 0.0,
+   "cache_hit_rate": null,
+   "usd": 0.0541
+  },
+  "llm|sim|claude-haiku-5-5": {
+   "calls": 56.0,
+   "tokens_in": 45584.0,
+   "tokens_out": 7758.0,
+   "cache_read": 0.0,
+   "cache_write": 0.0,
+   "cache_hit_rate": 0.0,
+   "usd": 0.0084
+  },
+  "sie|serverless|fastino/gliner2-large-v1": {
+   "calls": 25.0,
+   "tokens_in": 0.0,
+   "tokens_out": 0.0,
+   "cache_read": 0.0,
+   "cache_write": 0.0,
+   "cache_hit_rate": null,
+   "usd": 0.0006
+  },
+  "sie|serverless|Qwen/Qwen3-Reranker-4B": {
+   "calls": 15.0,
+   "tokens_in": 0.0,
+   "tokens_out": 0.0,
+   "cache_read": 0.0,
+   "cache_write": 0.0,
+   "cache_hit_rate": null,
+   "usd": 0.0002
+  },
+  "sie|serverless|docling": {
+   "calls": 18.0,
+   "tokens_in": 0.0,
+   "tokens_out": 0.0,
+   "cache_read": 0.0,
+   "cache_write": 0.0,
+   "cache_hit_rate": null,
+   "usd": 0.013
+  },
+  "sie|serverless|BAAI/bge-m3": {
+   "calls": 13.0,
+   "tokens_in": 0.0,
+   "tokens_out": 0.0,
+   "cache_read": 0.0,
+   "cache_write": 0.0,
+   "cache_hit_rate": null,
+   "usd": 0.0001
+  },
+  "sie|serverless|lightonai/LightOnOCR-3-4B": {
+   "calls": 5.0,
+   "tokens_in": 0.0,
+   "tokens_out": 0.0,
+   "cache_read": 0.0,
+   "cache_write": 0.0,
+   "cache_hit_rate": null,
+   "usd": 0.0014
+  }
+ },
+ "sie_calls": {
+  "guard|google/gemma-4-31B-it:h100-96k-h": {
+   "calls": 63,
+   "median_s": 1.0355,
+   "p95_s": 3.7466,
+   "sum_s": 90.7577
+  },
+  "read|PaddlePaddle/PaddleOCR-VL-1.5:tr": {
+   "calls": 28,
+   "median_s": 0.0,
+   "p95_s": 2.3431,
+   "sum_s": 10.1115
+  },
+  "intent|google/gemma-4-31B-it:h100-96k-h": {
+   "calls": 56,
+   "median_s": 1.1234,
+   "p95_s": 2.815,
+   "sum_s": 92.0188
+  },
+  "directed|google/gemma-4-31B-it:h100-96k-h": {
+   "calls": 56,
+   "median_s": 1.11355,
+   "p95_s": 2.7866,
+   "sum_s": 82.8911
+  },
+  "extract|google/gemma-4-31B-it:h100-96k-h": {
+   "calls": 57,
+   "median_s": 3.9587,
+   "p95_s": 6.5596,
+   "sum_s": 244.5545
+  },
+  "cascade|google/gemma-4-31B-it:h100-96k-h": {
+   "calls": 46,
+   "median_s": 3.9499,
+   "p95_s": 5.7473,
+   "sum_s": 193.2342
+  },
+  "extract|fastino/gliner2-large-v1": {
+   "calls": 25,
+   "median_s": 0.9346,
+   "p95_s": 3.434,
+   "sum_s": 37.111
+  },
+  "encode|BAAI/bge-m3": {
+   "calls": 15,
+   "median_s": 0.8552,
+   "p95_s": 3.1766,
+   "sum_s": 18.1982
+  },
+  "cascade|frontier": {
+   "calls": 11,
+   "median_s": 7.1785,
+   "p95_s": 8.0067,
+   "sum_s": 75.8971
+  },
+  "score|BAAI/bge-reranker-v2-m3": {
+   "calls": 15,
+   "median_s": 0.4774,
+   "p95_s": 0.5741,
+   "sum_s": 9.3349
+  },
+  "read|docling": {
+   "calls": 12,
+   "median_s": 1.4313500000000001,
+   "p95_s": 12.0998,
+   "sum_s": 36.4471
+  },
+  "extract|docling": {
+   "calls": 11,
+   "median_s": 1.3893,
+   "p95_s": 2.6711,
+   "sum_s": 17.633300000000002
+  }
+ }
+}
