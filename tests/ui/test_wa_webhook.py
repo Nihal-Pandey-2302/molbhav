@@ -189,3 +189,35 @@ def test_the_console_says_when_the_bridge_is_on_and_nothing_more(srv, mock, monk
     assert json.loads(_req(srv + "/api/console/config")[1])["wa"] == {"on": False}
     page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
     assert "CFG.wa&&CFG.wa.on" in page and "'WhatsApp on'" in page
+
+
+def test_end_to_end_the_bridge_sends_the_phone_replies_and_the_window_opens(srv, mock):
+    """world's bridge sends a run's 'sent' rows to the mock phone, the phone answers through /wa/webhook, and the reply
+    lands in that run's thread with its real arrival time, which is what opens the bridge's 24 h text window."""
+    from datetime import UTC, datetime
+
+    from molbhav.world.transport.bridge import Bridge
+
+    m, t = mock
+    old = _session(srv)
+    _session(srv)  # a newer run that also lists S10: the routes file, not the fallback, must decide
+    b = Bridge(console.live_db(old), t, old)
+    r = b.step()  # nothing heard from the phone yet: one template, the enquiry waits
+    assert (r.templates, r.sent) == (1, 0) and [x["type"] for x in m.sent] == ["template"]
+    assert wa.route("S10") == old
+    before = datetime.now(UTC)
+    raw, sig = m.webhook([m.text(NUM, "haan ji, rate bhejta hoon", "wamid.E2E1")])
+    assert _hook(srv, raw, sig)[0] == 200
+    after = datetime.now(UTC)
+    c = sqlite3.connect(console.live_db(old))
+    try:
+        rows = c.execute("select thread_id, ts from human_inbound where run_id=? and text=?",
+                         (old, "haan ji, rate bhejta hoon")).fetchall()
+    finally:
+        c.close()
+    assert len(rows) == 1 and rows[0][0] == f"{old}-S10"
+    assert before <= datetime.fromisoformat(rows[0][1]) <= after  # the arrival time, not Meta's message timestamp
+    assert b.step().sent >= 1  # the window is open: the waiting enquiry now goes as text
+    texts = [x["text"]["body"] for x in m.sent if x["type"] == "text"]
+    assert texts and texts[0].startswith("Namaste")
+    assert all(x["to"] == NUM for x in m.sent)
