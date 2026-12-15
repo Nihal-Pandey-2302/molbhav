@@ -92,6 +92,24 @@ recipient list and the person reads you the code WhatsApp sends them. Unregister
 A slot only plays if its supplier is a person in the run: use "add supplier" as a person. If a slot changes hands, what waited
 for the old person is dropped and the new person starts with a template. Judges' own phones stay on the web page.
 
+## The 20-minute version (keys already in `.env`)
+Commands for the session running it (`world/wa_dryrun.sh`, `MOLBHAV_WA_ENABLED=1` only on the processes it starts, `.env` untouched):
+`up` (seeds, starts console and guard, about 10 s) → `tunnel` (prints the callback URL) → you paste it in Meta → `bridge` (the
+first thing that sends: one `hello_world` template to your phone) → your phone actions → `show` → `down` (stops only its own pids,
+deletes `/tmp/wa-dry`). `up` already checks locally, without Meta, that the handshake answers 200 for the right verify token, 403
+for a wrong one, and 403 for an unsigned POST, and that other paths through the guard are 404.
+
+**Your part, about 15 minutes:**
+1. (3 min) Meta console, WhatsApp, Configuration, Webhook: Callback URL = the printed URL, Verify token = yours from `.env`; Verify and
+   save; subscribe to **messages**. Tell the session "verified".
+2. (1 min) Your phone gets the `hello_world` template. Reply `haan bolo`. Within seconds two messages follow (enquiry, then a rate question).
+3. (2 min) Reply with text: `12 mm ka rate 59 rupaye kilo, GST alag`.
+4. (2 min) Send a **voice note** (5 seconds, any words).
+5. (2 min) Send a **photo** (a handwritten line, or anything), then a PDF if you have one.
+6. (1 min) Say "done". The session runs `show`, then `down`; then rotate nothing (keys never left `.env`).
+Expected: 4 to 6 reply rows (text, text, voice, photo, optional pdf) and matching files under `uploads/`; no duplicate on your phone after a
+bridge restart (the session restarts it once).
+
 ## Dry run (about 1.5 hours, after the keys are in `.env`; no model, no SIE)
 Uses a throwaway folder and two scripted messages, so nothing is negotiated and no model is called. Do it in this order and stop
 at the first thing that fails; `uv run python world/wa_dryrun.py show` prints what has arrived at any point.
