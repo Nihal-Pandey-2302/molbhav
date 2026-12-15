@@ -398,6 +398,15 @@ def _holdout2_final(a) -> int:
     return 0
 
 
+def _plan_estimate(a) -> int:
+    from molbhav.eval import plan_estimate
+
+    reps = {k: int(v) for k, v in (x.split("=") for x in a.reps.split(","))}
+    e = plan_estimate.run(reps, a.scenarios, Path(a.out))
+    print("wrote", Path(a.out) / "ESTIMATE.md", f"{e['total']['wall_h']:.2f} h")
+    return 0
+
+
 def _cost_per_neg(a) -> int:
     from molbhav.eval import cost_per_neg
 
@@ -648,6 +657,14 @@ def register(sub) -> None:
     cp.add_argument("--arms", nargs="+", required=True, help="name=<run id prefix>")
     cp.add_argument("--out", required=True)
     cp.set_defaults(func=_cost_per_neg)
+    pe = s.add_parser(
+        "plan-estimate",
+        help="holdout2 arm estimate (wall, claude-cli tokens, Serverless) from recorded runs",
+    )
+    pe.add_argument("--reps", required=True, help="live=3,all-sie=3,full=2,baseline=2")
+    pe.add_argument("--scenarios", type=int, default=28)
+    pe.add_argument("--out", required=True)
+    pe.set_defaults(func=_plan_estimate)
     jh = s.add_parser("junk-heldback", help="FE17: 15 held-back junk uploads through safe_read")
     jh.add_argument("action", choices=["run"])
     jh.add_argument("--out", default="")

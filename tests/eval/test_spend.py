@@ -35,7 +35,7 @@ def test_check_refuses_over_cap(tmp_path):
 def test_sie_stop(tmp_path, monkeypatch):
     monkeypatch.setattr(
         spend, "SIE_STOP_USD", 10.0
-    )  # the stop is env-driven (default 15); pin it for the test
+    )  # the stop is env-driven (default 60); pin it for the test
     led = tmp_path / "s.jsonl"
     spend.record_sie("r", "m", 9.99, ledger=led)
     assert not spend.sie_stop_reached(led)
@@ -43,11 +43,11 @@ def test_sie_stop(tmp_path, monkeypatch):
     assert spend.sie_stop_reached(led)
 
 
-def test_sie_stop_default_is_15():
+def test_sie_stop_default_is_60():
     import os
 
     if "SIE_STOP_USD" not in os.environ:
-        assert spend.SIE_STOP_USD == 15.0
+        assert spend.SIE_STOP_USD == 60.0
 
 
 def test_usage_object(tmp_path):

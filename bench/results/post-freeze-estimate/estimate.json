@@ -1,0 +1,79 @@
+{
+ "scenarios": 28,
+ "sources": {
+  "live": {
+   "runs": [
+    "h2-pilot-live-r1"
+   ],
+   "n": 3,
+   "wall_s": 71.33,
+   "tokens": 71778.33333333333,
+   "serverless_usd": 0.0
+  },
+  "all-sie": {
+   "runs": [
+    "h2-pilot-all-sie-r1"
+   ],
+   "n": 3,
+   "wall_s": 43.54666666666666,
+   "tokens": 22949.333333333332,
+   "serverless_usd": 0.0014800000000000002
+  },
+  "full": {
+   "runs": [
+    "h1-band-off-live-r1",
+    "h1-f1-live-r1",
+    "h1-f2-live-r1"
+   ],
+   "n": 90,
+   "wall_s": 131.1726666666667,
+   "tokens": 129248.92222222222,
+   "serverless_usd": 0.0
+  },
+  "baseline": {
+   "runs": [
+    "h2-dry1-baseline-r1"
+   ],
+   "n": 2,
+   "wall_s": 33.705,
+   "tokens": 55534.5,
+   "serverless_usd": 0.0
+  }
+ },
+ "arms": {
+  "live": {
+   "reps": 3,
+   "scenario_runs": 84,
+   "wall_h": 1.6643666666666668,
+   "claude_cli_tokens": 6029380.0,
+   "serverless_usd": 0.12432000000000001
+  },
+  "all-sie": {
+   "reps": 3,
+   "scenario_runs": 84,
+   "wall_h": 1.0160888888888888,
+   "claude_cli_tokens": 1927744.0,
+   "serverless_usd": 0.12432000000000001
+  },
+  "full": {
+   "reps": 2,
+   "scenario_runs": 56,
+   "wall_h": 2.040463703703704,
+   "claude_cli_tokens": 7237939.644444444,
+   "serverless_usd": 0.0
+  },
+  "baseline": {
+   "reps": 2,
+   "scenario_runs": 56,
+   "wall_h": 0.5243,
+   "claude_cli_tokens": 3109932.0,
+   "serverless_usd": 0.0
+  }
+ },
+ "total": {
+  "scenario_runs": 280,
+  "wall_h": 5.24521925925926,
+  "claude_cli_tokens": 18304995.644444443,
+  "serverless_usd": 0.24864000000000003
+ }
+}
