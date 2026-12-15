@@ -106,7 +106,7 @@ def usd(credits: int | None) -> float | None:
 
 def stop_usd() -> float:
     """The Serverless stop: SIE_STOP_USD if set (a run can lower or raise it), else the ledger's default
-    (`eval.spend.SIE_STOP_USD`, which coord sets; see coord/DECISIONS.md)."""
+    (`eval.spend.SIE_STOP_USD`, set by the team's decision log)."""
     try:
         from molbhav.eval import spend
 
