@@ -643,6 +643,18 @@ Multi-turn:
 
 ## Reproduce
 
+### Repository map
+
+| folder | what is in it |
+|---|---|
+| `src/molbhav/` | the agent: `intake/` reads replies, `match/` matches item names, `ledger/` computes landed cost, `policy/` holds the owner's rules, `negotiate/` drafts and checks messages, `agent/` runs live sessions, `sie/` is the SIE client, `ui/` is the owner's console and the supplier page, `eval/` scores runs |
+| `tests/` | the test suite, one folder per part of `src/molbhav/` |
+| `world/` | the made-up market: catalogue, suppliers, scenarios, voice notes, photos and PDFs, and the supplier simulator's settings |
+| `bench/` | every measured result (`bench/results/`), the hold-out sets and the read cache |
+| `demo/` | the scripts that run, rehearse and record the demo, and the final-day runbook |
+| `docs/` | architecture, the screen, prior art, the judge Q&A, the slides and the static replay site |
+| `dev/` | one-off probes behind some results under `bench/results/`; not needed to run anything |
+
 Needs Python 3.12 and [uv](https://docs.astral.sh/uv/). uv reads the pinned version from `.python-version` and
 fetches it if it is missing; the demo video build and one test use `pdftotext` (poppler-utils), and that test is
 skipped without it.
