@@ -144,7 +144,7 @@ def test_competitor_slide_reads_sies_table_verbatim_or_claims_nothing(tmp_path, 
     f.write_text("# x\n\n| Company | For whom | Source |\n|---|---|---|\n| ExampleCo | large buyers | https://example.com |\n\nafter\n")
     monkeypatch.setattr(D, "COMPETITORS", f)
     page, open_slots = D.render({})
-    assert "competitors" not in open_slots and "<td>ExampleCo</td>" in page and "https://example.com" in page
+    assert "competitors" not in open_slots and "<td>ExampleCo</td>" in page and ">example.com</td>" in page
 
 
 def test_speaker_notes_for_the_talk_come_from_the_run_of_show():
@@ -155,3 +155,16 @@ def test_speaker_notes_for_the_talk_come_from_the_run_of_show():
     assert "₹X" in talk[1]["say"] and "⟨F4" not in talk[1]["say"] and "(open: holdout_n)" in talk[4]["say"]
     nt = deck_draft.notes({}, {})
     assert len(nt) == D.N_SLIDES + 5 + 1 and nt[0]["say"] == deck_draft.pitch({})[1]["say"]
+
+
+def test_competitor_slide_cites_sites_and_the_talk_reads_sies_line(tmp_path, monkeypatch):
+    from molbhav.ui import deck_draft
+
+    f = tmp_path / "j.md"
+    f.write_text("| Company | For | Source |\n|---|---|---|\n| ExampleCo | big | https://www.example.com/a ; https://g2.com/x |\n"
+                 "| Molbhav | small | docs/judge-qa.md |\n\n**Competitor line:** Others serve big firms.\n")
+    monkeypatch.setattr(D, "COMPETITORS", f)
+    page, _ = D.render({})
+    assert "example.com, g2.com" in page and "https://www.example.com/a" not in page and "Others serve big firms." in page
+    assert '<td class=me>small</td>' in page
+    assert "Others serve big firms." in deck_draft.notes({}, {})[5]["say"]

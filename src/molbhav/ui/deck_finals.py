@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 import shutil
 from datetime import date
 from pathlib import Path
@@ -73,11 +74,11 @@ SLOTS = {
     "market_spread": ("spread of public price pages for one item in one fortnight (slide 2)", "world FW26 market check"),
     # DECISIONS 2026-12-15 21:45, the final's numbers slide (definitions agreed with the eval role)
     "headline_not_cheapest": ("negotiations where the lowest quoted rate was not the cheapest landed", "eval hold-out 2, first quotes"),
-    "landed_pick_saving_inr": ("₹ per order saved by picking the lowest landed cost instead of the lowest quoted rate, "
-                               "average per order across all scenarios (first quotes)",
+    "landed_pick_saving_inr": (("₹ per order saved by picking the lowest landed cost instead of the lowest quoted rate, "
+                               "average per order across all scenarios (first quotes)"),
                                "eval hold-out 2, first quotes"),
-    "landed_pick_saving_pct": ("% saved by picking by landed cost instead of the lowest quoted rate, average per order "
-                               "across all scenarios (first quotes)",
+    "landed_pick_saving_pct": (("% saved by picking by landed cost instead of the lowest quoted rate, average per order "
+                               "across all scenarios (first quotes)"),
                                "eval hold-out 2, first quotes"),
     "final_vs_headline_inr": ("₹, the final deal against taking the lowest quoted rate, median per closed order", "eval hold-out 2"),
     "saved_vs_best_first_inr": ("₹ saved per order against the cheapest first quote, median", "eval hold-out 2"),
@@ -302,6 +303,16 @@ def competitors(path: Path | None = None) -> tuple[list[str], list[list[str]]] |
     return (head, rows) if head and rows else None
 
 
+def competitor_line(path: Path | None = None) -> str | None:
+    """sie's one sentence for the talk: the text after "**Competitor line:**" in the same file."""
+    try:
+        md = (path or COMPETITORS).read_text(encoding="utf-8")
+    except OSError:
+        return None
+    m = re.search(r"\*\*Competitor line:\*\*\s*(.+)", md)
+    return m[1].strip() if m else None
+
+
 def numbers_slide(s: Slots) -> str:
     """Slide 4: the organisers asked for cost savings, efficiency and cost (DECISIONS 21:45). Every figure is a slot
     eval fills from hold-out 2; owner minutes appear only if eval measured them (no estimate stands in)."""
@@ -349,10 +360,22 @@ def competitor_slide(s: Slots) -> str:
     c = competitors()
     if c:
         head, rows = c
-        th = "".join(f"<th>{html.escape(h)}</th>" for h in head)
-        tr = "".join("<tr>" + "".join(f"<td>{html.escape(x)}</td>" for x in r) + "</tr>" for r in rows)
-        body = f'<table class="t comp"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table>'
-        src = f'<div class="foot">From {html.escape(_rel(COMPETITORS))}, each row with its sources.</div>'
+        srcc = next((i for i, h in enumerate(head) if h.lower().startswith("source")), None)
+
+        def cell(i, x, r):
+            if i == srcc:  # cited by site in small type; the full URLs are in the file the footer names
+                from urllib.parse import urlsplit
+
+                sites = [urlsplit(u.strip()).hostname or u.strip() for u in x.split(";") if u.strip()]
+                return f'<td class="srcc">{html.escape(", ".join(h.removeprefix("www.") for h in sites))}</td>'
+            return f'<td{" class=me" if r[0].startswith("Molbhav") else ""}>{html.escape(x)}</td>'
+        th = "".join(f'<th{" class=srcc" if i == srcc else ""}>{html.escape(h)}</th>' for i, h in enumerate(head))
+        tr = "".join("<tr>" + "".join(cell(i, x, r) for i, x in enumerate(r)) + "</tr>" for r in rows)
+        line = competitor_line()
+        body = ((f'<p class="lead cl">{html.escape(line)}</p>' if line else "")
+                + f'<table class="t comp"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table>')
+        src = (f'<div class="foot">From {html.escape(_rel(COMPETITORS))}, with full source links. Prices are the sources\', '
+               'not verified by us; “not stated” means the pages we read are silent.</div>')
     else:
         body, src = f'<p class="lead">{s("competitors")}</p>', ""
     return _slide(6, "Keeping pace", "Built for the owner who buys on WhatsApp", body +
@@ -602,7 +625,10 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
 .ment{display:grid;grid-template-columns:1fr 600px;gap:44px;align-items:start}.asked{display:grid;grid-template-columns:1fr 1fr;gap:26px 34px}
 .qa1 .q{font-weight:700;font-size:27px;margin-bottom:8px;color:var(--ink)}.qa1 p{margin:0;font-size:23px;color:var(--ink-2)}
 .also ul{margin:0;padding-left:26px;display:grid;gap:16px;font-size:23px;color:var(--ink-2)}.also b{color:var(--ink)}
-.comp{font-size:21px}.comp td{vertical-align:top}.s6 .note{margin-top:30px}.phone{width:420px;border-radius:36px;border:10px solid var(--ink);box-shadow:var(--e2)}"""
+.s6 h1{margin-bottom:20px}.s6 .lead.cl{font-size:26px;margin:0 0 22px;color:var(--ink)}
+.t.comp{font-size:20px;line-height:1.3}.comp th{font-size:15px;padding:11px 14px}.comp td{vertical-align:top;padding:9px 14px}
+.comp .srcc{font-size:15px;color:var(--ink-3);width:230px;overflow-wrap:anywhere}.t.comp tr td:first-child{font-weight:700;white-space:nowrap}
+.comp td.me{background:var(--haldi-soft);color:var(--ink)}.s6 .note{margin-top:18px;font-size:20px}.phone{width:420px;border-radius:36px;border:10px solid var(--ink);box-shadow:var(--e2)}"""
 
 
 DRAFT_STYLE = """.slide::after{content:attr(data-draft);position:absolute;right:56px;top:30px;font:700 22px/1 var(--f);

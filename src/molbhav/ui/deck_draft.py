@@ -215,7 +215,8 @@ def notes(n: dict, src: dict) -> list[dict]:
     def files(*keys):
         return sorted({src[k] for k in keys if k in src})
 
-    talk = pitch(n)
+    cl = D.competitor_line()  # sie's sentence for slide 6, read from its research file
+    talk = pitch(n | ({"competitor_line": cl} if cl else {}))
     main = [{"say": talk[i]["say"], "click": talk[i]["click"], "time": talk[i]["time"],
              "sources": files(*talk[i]["keys"])} if i in talk else {"say": "(missing in docs/pitch-draft.md)"}
             for i in range(1, D.N_SLIDES + 1)]
