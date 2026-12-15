@@ -129,9 +129,18 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
             self.end_headers()
             self.wfile.write(body)
 
+        def _wa_admin(self, method: str, path: str, body: dict | None = None) -> None:
+            from molbhav.ui import wa_admin
+
+            st, out = wa_admin.handle(method, path, self.headers, self.client_address[0], body)
+            self._wa_answer(st, json.dumps(out, ensure_ascii=False).encode(), "application/json; charset=utf-8")
+
         def do_GET(self):
             u = urlparse(self.path)
             q = parse_qs(u.query)
+            if u.path == "/api/wa/phones":  # the owner's WhatsApp phones panel: local only, password (DECISIONS 22:30)
+                self._wa_admin("GET", u.path)
+                return
             if u.path == "/wa/webhook":  # the WhatsApp bridge's handshake (DECISIONS 2026-12-15 20:45); 404 while it is off
                 st, text = wa.verify(q)
                 self._wa_answer(st, text.encode(), "text/plain; charset=utf-8")
@@ -260,6 +269,17 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                     return
                 st, out = wa.receive(self.rfile.read(n), self.headers.get("X-Hub-Signature-256", ""))
                 self._wa_answer(st, json.dumps(out).encode(), "application/json")
+                return
+            if u.path in ("/api/wa/phones", "/api/wa/phones/remove"):
+                try:
+                    n = int(self.headers.get("content-length") or 0)
+                    body = json.loads(self.rfile.read(min(n, 4096)) or b"{}") if 0 <= n <= 4096 else None
+                except (ValueError, json.JSONDecodeError):
+                    body = None
+                if not isinstance(body, dict):
+                    self._wa_answer(400, b'{"ok": false}', "application/json")
+                    return
+                self._wa_admin("POST", u.path, body)
                 return
             if u.path == "/api/supplier/upload":
                 self._upload(u, parse_qs(u.query))

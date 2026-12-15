@@ -55,8 +55,10 @@ def use(transport) -> None:
 
 
 def status() -> dict:
-    """For the console's line: on or off, and never a number, token or name."""
-    return {"on": cloud() is not None}
+    """For the console's line: on or off, whether the local phones panel is set up; never a number, token or name."""
+    from molbhav.ui import wa_admin
+
+    return {"on": cloud() is not None, "admin": wa_admin.available()}
 
 
 def verify(params: dict) -> tuple[int, str]:
@@ -107,7 +109,59 @@ def route(supplier_id: str) -> str | None:
             continue
         if supplier_id in (req.get("suppliers") or {}) and _usable(d.name):
             return d.name
+        if _usable(d.name) and supplier_id in _added(d.name):  # added mid-run by the owner (add_supplier)
+            return d.name
     return None
+
+
+def _added(run_id: str) -> set[str]:
+    """Suppliers the owner added to a run after it started; read-only, so a worker that is starting is never locked."""
+    import sqlite3
+
+    from molbhav.ui import console
+
+    db = console.live_db(run_id)
+    if db is None:
+        return set()
+    try:
+        c = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=2)
+        try:
+            return {r[0] for r in c.execute("select supplier_id from events where kind='supplier_added'")}
+        finally:
+            c.close()
+    except sqlite3.Error:
+        return set()
+
+
+def open_run() -> str | None:
+    """The newest live run that still takes supplier replies, or None."""
+    from molbhav.ui import console
+
+    root = console.live_root()
+    for d in sorted(root.glob("live-*"), reverse=True) if root.is_dir() else []:
+        if (d / "request.json").exists() and _usable(d.name):
+            return d.name
+    return None
+
+
+def mapped() -> list[str]:
+    """Supplier slots with a phone in the directory (the bridge's own copy, re-read if the panel changed it)."""
+    t = cloud()
+    if t is None:
+        return []
+    if hasattr(t, "refresh"):
+        t.refresh()
+    return sorted(t.directory)
+
+
+def as_human(request: dict) -> dict:
+    """coord 15 Dec: a run started while phones are mapped takes those slots as people (added if missing), so a
+    phone's reply reaches a thread a person plays. Untouched when the bridge is off or the request names no suppliers."""
+    sup = request.get("suppliers")
+    slots = mapped() if isinstance(sup, dict) else []
+    if not slots:
+        return request
+    return request | {"suppliers": {**sup, **{s: "human" for s in slots}}}
 
 
 def _deliver(m, t) -> str:

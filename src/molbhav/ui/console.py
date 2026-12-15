@@ -944,6 +944,9 @@ def live_start(request: dict) -> dict:
     which writes exactly the FA2 table shapes."""
     lim = request_limits(request)
     request = {k: v for k, v in request.items() if k != "limits"} | ({"limits": lim} if lim else {})
+    from molbhav.ui import wa
+
+    request = wa.as_human(request)  # phones mapped in the WhatsApp panel play their slots as people
     mod = _agent_live()
     if mod is not None:
         rid = mod.start(request, live_root())

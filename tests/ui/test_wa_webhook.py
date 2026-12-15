@@ -23,6 +23,7 @@ NUM = "919800000010"  # a made-up number in the mock's directory
 def srv(tmp_path, monkeypatch):
     monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path / "live"))
     monkeypatch.setenv("MOLBHAV_PARSER", "rules")
+    monkeypatch.setenv("MOLBHAV_WA_ADMIN_PASSWORD", "")  # the phones panel off unless a test sets it (never the user's .env)
     monkeypatch.setattr(console, "_agent_live", lambda: None)  # the mock worker, never the real one
     db = tmp_path / "f.db"
     fixture.build(db)
@@ -82,14 +83,14 @@ def test_the_webhook_is_not_there_while_the_bridge_is_off(srv, monkeypatch):
     wa.use(None)
     assert _req(srv + "/wa/webhook?hub.mode=subscribe&hub.verify_token=x&hub.challenge=1")[0] == 404
     assert _hook(srv, b"{}", "sha256=00")[0] == 404
-    assert wa.status() == {"on": False}
+    assert wa.status() == {"on": False, "admin": False}
 
 
 def test_handshake_checks_the_verify_token(srv, mock):
     ok = _req(srv + "/wa/webhook?hub.mode=subscribe&hub.verify_token=verify-me&hub.challenge=4242")
     assert ok == (200, b"4242")
     assert _req(srv + "/wa/webhook?hub.mode=subscribe&hub.verify_token=wrong&hub.challenge=4242")[0] == 403
-    assert wa.status() == {"on": True}
+    assert wa.status() == {"on": True, "admin": False}
 
 
 def test_text_reaches_the_suppliers_thread_and_a_bad_signature_is_refused(srv, mock):
@@ -184,9 +185,9 @@ def test_the_public_guard_lets_through_the_webhook_only(srv, mock, monkeypatch):
 
 def test_the_console_says_when_the_bridge_is_on_and_nothing_more(srv, mock, monkeypatch):
     cfg = json.loads(_req(srv + "/api/console/config")[1])
-    assert cfg["wa"] == {"on": True} and NUM not in json.dumps(cfg) and "verify-me" not in json.dumps(cfg)
+    assert cfg["wa"] == {"on": True, "admin": False} and NUM not in json.dumps(cfg) and "verify-me" not in json.dumps(cfg)
     monkeypatch.delenv("MOLBHAV_WA_ENABLED")
-    assert json.loads(_req(srv + "/api/console/config")[1])["wa"] == {"on": False}
+    assert json.loads(_req(srv + "/api/console/config")[1])["wa"] == {"on": False, "admin": False}
     page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
     assert "CFG.wa&&CFG.wa.on" in page and "'WhatsApp on'" in page
 

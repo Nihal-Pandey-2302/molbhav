@@ -411,6 +411,23 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
             "m.direction==='out'&&m.claims") + ",1500)"),
         ("purchases", "/console?guide=0", "show('pur')"),
         ("settings", "/console?guide=0", "show('set')"),
+        # layout staging for the WhatsApp phones panel (DECISIONS 22:30): the API answer is a made-up sample, masked as the server masks
+        *[(f"settings-waphones-{k}", "/console?guide=0",
+           "CFG.wa={on:true,admin:true};WAPW=" + ("'x'" if k != "locked" else "''") + ";const _f=window.fetch;window.fetch=(u,o)=>String(u).startsWith('/api/wa/')?"
+           "Promise.resolve(new Response(JSON.stringify(" + body + "),{status:200,headers:{'content-type':'application/json'}})):_f(u,o);"
+           "show('set');setTimeout(()=>{for(const e of document.querySelectorAll('#setgroups>*:not(#waphones),#never,#limitsbox,#models'))e.style.display='none'},1500)")
+          for k, body in (("locked", "{}"),
+                          ("two", json.dumps({"ok": True, "cap": 5, "used": 2, "free": ["S05", "S06", "S07"],
+                                              "steps": ["In Meta's developer console, open your app, then WhatsApp, then API Setup.",
+                                                        "Under \u201cTo\u201d, choose \u201cManage phone number list\u201d and add the person's number with its country code.",
+                                                        "WhatsApp sends that phone a code. The person reads it out, and you type it into Meta's console.",
+                                                        "Then add the same number here, to a supplier slot. Meta's test number reaches at most 5 phones."],
+                                              "mapped": [{"slot": "S02", "name": "Asha", "number": "\u2022\u2022\u2022\u2022 3210", "run": "live-x"},
+                                                         {"slot": "S03", "name": "Ravi", "number": "\u2022\u2022\u2022\u2022 7781", "run": None}]})),
+                          ("full", json.dumps({"ok": True, "cap": 5, "used": 5, "free": [], "steps": [],
+                                               "mapped": [{"slot": f"S0{i}", "name": n, "number": "\u2022\u2022\u2022\u2022 " + d, "run": None}
+                                                          for i, n, d in ((2, "Asha", "3210"), (3, "Ravi", "7781"), (5, "Meena", "1102"),
+                                                                          (6, "Imran", "5540"), (7, "Joseph", "9093"))]})))],
         # FH42 (agent FA38): owner changes mid-run, staged on the live run (polling stopped so the staging stays)
         ("fh42-change", neg + live_run, FH42.format("$('#chgbtn').style.display='';$('#chgbtn').click()")),
         ("fh42-change-refused", neg + live_run, FH42.format(

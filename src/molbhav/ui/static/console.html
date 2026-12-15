@@ -190,6 +190,14 @@ audio:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-rad
 .bubble.us.u-dashed .ok-text.ok-text{color:var(--brand)}.bubble.us.u-dashed .meta{color:var(--ink-3)}
 .bubble.us .reading{color:var(--ink-2)}
 .bubble.us .btn.quiet{color:var(--on-solid)}.bubble.us .btn.quiet:hover{background:var(--brand-2);color:var(--on-solid)}
+.waadd{display:grid;grid-template-columns:1fr 1.2fr 8rem auto;gap:var(--s3);align-items:end;margin-top:var(--s4)}.waadd .field{margin:0}
+@media (max-width:700px){.waadd{grid-template-columns:1fr}}
+@media (max-width:520px){#waphones thead{display:none}#waphones tr{display:grid;grid-template-columns:3rem 1fr auto;column-gap:var(--s2);padding:var(--s2) 0;border-bottom:1px solid var(--line)}
+ #waphones tr:last-child{border-bottom:0}#waphones td{border:0;padding:2px 12px}#waphones td:nth-child(1){grid-row:1/span 3}#waphones td:nth-child(5){grid-column:3;grid-row:1/span 3;align-self:center}
+ #waphones td:nth-child(2),#waphones td:nth-child(3),#waphones td:nth-child(4){grid-column:2}}#waphones .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.walock{display:grid;grid-template-columns:minmax(0,22rem) auto;justify-content:start;gap:var(--s3);align-items:end}.walock .field{margin:0}
+.wasteps{margin-top:var(--s4);border-top:1px solid var(--line);padding-top:var(--s3)}.wasteps summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.wasteps ol{margin:var(--s2) 0 0;padding-left:1.4em;display:grid;gap:var(--s2);color:var(--ink-2);font-size:var(--t-s)}
 .appbar #wabadge{margin-left:auto;margin-right:var(--s2);align-self:center}.appbar #wabadge+.state{margin-left:0}@media (max-width:520px){.appbar #wabadge{display:none}}
 </style></head><body><svg width="0" height="0" class="sr" aria-hidden="true" focusable="false"><defs>
 <!-- FH54: inline icons, Lucide-style paths (ISC licence), 24 px grid, 1.75 stroke -->
@@ -1142,6 +1150,37 @@ async function moneyGroup(){const m=await api('/api/console/money');MONEY=m;for(
  return el('div',{class:'card mb-4'},el('h3',{},'Money'),el('p',{class:'small muted',style:'margin:var(--s1) 0 var(--s3)'},'Prices are landed per unit with GST, freight and terms included, worked out in code. The agent opens at or below the target, and every acceptance is checked against the walk-away. A new request starts from these.'),
   q,el('div',{style:'height:var(--s2)'}),tab,el('div',{class:'help small mt-2'},'Target: where the agent opens and what it aims for. Walk-away: the most it will accept. ',el('code',{class:'small'},'rule: above_walk_away'),' · '+m.items.length+' items'),el('h4',{style:'margin:var(--s4) 0 var(--s2)'},'Every supplier'),rules,
   el('h4',{style:'margin:var(--s4) 0 var(--s2)'},'Always on'),el('ul',{class:'fixed'},...m.fixed.map(f=>el('li',{},f.text+' ',el('code',{class:'small'},'rule: '+f.rule)))))}
+// DECISIONS 22:30: the owner's WhatsApp phones (local console only, password from .env). The password lives in memory
+// for this page only; numbers come back masked to their last 4 digits and the number box is cleared after each add.
+let WAPW='';
+function waPhones(){const box=el('div',{class:'card mt-4',id:'waphones'});
+ const call=async(method,path,body)=>{try{const r=await fetch(path,{method,headers:{'x-molbhav-admin':WAPW,...(body?{'content-type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({ok:false}));return {status:r.status,...j}}catch(e){return {status:0,ok:false,error:'The console is not answering.'}}};
+ const steps=(open)=>el('details',{class:'wasteps',...(open?{open:''}:{})},el('summary',{},'Verify a new phone with Meta first'),el('ol',{},...(LASTWA.steps||[]).map(t=>el('li',{},t))));
+ let LASTWA={};
+ const locked=(msg)=>{const pw=el('input',{class:'input',type:'password',id:'wapw',autocomplete:'off'});
+  const f=el('form',{class:'walock mt-3',onsubmit:async(e)=>{e.preventDefault();WAPW=pw.value;pw.value='';const r=await call('GET','/api/wa/phones');if(r.ok){LASTWA=r;draw()}else{WAPW='';locked(r.error||'Could not open the panel.')}}},
+   el('div',{class:'field'},el('label',{for:'wapw'},'Panel password'),pw),el('button',{class:'btn primary'},'Unlock'));
+  box.replaceChildren(...[el('h3',{},'WhatsApp phones'),el('p',{class:'small muted',style:'margin:var(--s1) 0 0'},'Pre-verified phones that answer as suppliers on WhatsApp. Judges use the web phone page instead. Enter the panel password from .env.'),f,
+   msg?el('div',{class:'small mt-2',role:'alert',style:'color:var(--red)'},'✕ '+msg):null].filter(Boolean))};
+ const draw=(msg,ok)=>{const st=LASTWA,full=st.used>=st.cap;
+  const rows=(st.mapped||[]).map(m=>el('tr',{},el('td',{},el('b',{},m.slot)),el('td',{},m.name||'—'),el('td',{class:'mono'},m.number),el('td',{},m.run?el('span',{class:'badge ok',title:m.run},'Playing '+m.slot+(m.run===RUN?' here':' now')):el('span',{class:'small muted'},'Next negotiation')),
+   el('td',{class:'r'},el('button',{class:'btn quiet',type:'button',onclick:async()=>{if(!confirm('Take '+(m.name||m.slot)+' off '+m.slot+'? Their WhatsApp messages stop reaching Molbhav.'))return;const r=await call('POST','/api/wa/phones/remove',{slot:m.slot});
+    if(r.ok){LASTWA=r;draw('Removed '+(m.name||m.slot)+'.',true)}else if(r.status===403){WAPW='';locked(r.error)}else draw(r.error||'Could not remove.')}},'Remove'))));
+  const nm=el('input',{class:'input',id:'wa-name',maxlength:'40',autocomplete:'off',placeholder:'Asha'}),num=el('input',{class:'input',id:'wa-num',inputmode:'tel',autocomplete:'off',placeholder:'91 98xxx xxxxx'});
+  const sl=el('select',{class:'input',id:'wa-slot'},...(st.free||[]).map(x=>el('option',{value:x},x)));
+  const add=el('form',{class:'waadd',onsubmit:async(e)=>{e.preventDefault();const r=await call('POST','/api/wa/phones',{name:nm.value,number:num.value,slot:sl.value||null});num.value='';
+   if(r.ok){LASTWA=r;draw('Added to '+r.slot+'. '+((r.joined||{}).text||''),true)}else if(r.status===403){WAPW='';locked(r.error)}else draw(r.error||'Could not add.')}},
+   el('div',{class:'field'},el('label',{for:'wa-name'},'Name'),nm),el('div',{class:'field'},el('label',{for:'wa-num'},'Number, with country code'),num),
+   el('div',{class:'field'},el('label',{for:'wa-slot'},'Supplier slot'),sl),el('button',{class:'btn primary',disabled:full||!(st.free||[]).length?'':null},'Add phone'));
+  box.replaceChildren(...[el('div',{class:'row',style:'justify-content:space-between;align-items:center;gap:var(--s2)'},el('div',{class:'row',style:'align-items:center;gap:var(--s2)'},el('h3',{},'WhatsApp phones'),
+    el('span',{class:'badge '+(full?'warn':'neutral'),id:'wacount'},st.used+' of '+st.cap+' phones')),el('button',{class:'btn quiet',type:'button',onclick:()=>{WAPW='';LASTWA={};locked()}},'Lock')),
+   el('p',{class:'small muted',style:'margin:var(--s1) 0 var(--s3)'},'Each phone plays one supplier slot as a person. Numbers show only their last 4 digits. Giving a slot a new phone drops anything still waiting for the old one.'),
+   rows.length?el('div',{class:'tablewrap'},el('table',{class:'table'},el('thead',{},el('tr',{},el('th',{},'Slot'),el('th',{},'Name'),el('th',{},'Number'),el('th',{},'In a negotiation'),el('th',{},''))),el('tbody',{},...rows))):el('p',{class:'small muted'},'No phones yet.'),
+   full?el('p',{class:'small mt-3'},'All '+st.cap+' places are used. Meta, not Molbhav, limits its free test number to '+st.cap+' phones. Remove one to add another.'):add,
+   msg?el('div',{class:'small mt-2',role:ok?'status':'alert',style:'color:'+(ok?'var(--green-ink)':'var(--red)')},(ok?'✓ ':'✕ ')+msg):null,steps(!rows.length)].filter(Boolean))};
+ if(WAPW)call('GET','/api/wa/phones').then(r=>{if(r.ok){LASTWA=r;draw()}else{WAPW='';locked()}});else locked();
+ return box}
 async function loadSet(){$('#never').replaceChildren(...[neverBox()].filter(Boolean));limitsBox().then(b=>$('#limitsbox').replaceChildren(...[b].filter(Boolean)));const s=await api('/api/console/settings');SETS=s;if(s.ok===false){$('#setgroups').replaceChildren(el('div',{class:'banner blocked'},'✕ '+s.error));return}
  const groups=SETG.map(([g,fields])=>el('div',{class:'card mb-4'},el('h3',{class:'mb-3'},g),el('div',{class:'setgrid'},...fields.filter(([k])=>k in s).map(([k,n,h])=>{
   const inp=el('input',{class:'input num',id:'s-'+k,type:'number',min:'1',value:s[k]??'',placeholder:'No limit'});const hint=el('span',{class:'small muted nw'},k.endsWith('_s')?mins(s[k]):'');
@@ -1152,6 +1191,7 @@ async function loadSet(){$('#never').replaceChildren(...[neverBox()].filter(Bool
  const eng=s.engine||'real',es=el('select',{class:'input',id:'s-engine'},el('option',{value:'real'},'A frontier model reads and writes; SIE does the rest'),el('option',{value:'all-sie'},'All on SIE: no frontier model at all'),eng==='stub'?el('option',{value:'stub'},'Stub (tests only)'):null);es.value=eng;
  const ehelp=el('div',{class:'help'});const eh=()=>ehelp.replaceChildren(es.value==='all-sie'?'Gemma 4 31B on SIE Serverless drafts the messages, reads the quotes and understands your request. Voice notes, photos, item matching and the guard stay on SIE as before. ':(s.cascade===false?'Claude Sonnet drafts the messages and reads the quotes. ':'Claude Sonnet drafts the messages. Gemma on SIE reads each quote first; Claude reads it only when that reading is in doubt. ')+'SIE reads voice notes and photos, matches items and guards every message. ','Prices and limits are worked out in code either way. ',el('code',{class:'small'},'setting: engine'));eh();es.onchange=eh;
  groups.push(el('div',{class:'card mt-4'},el('h3',{class:'mb-3'},'Models'),el('div',{class:'field'},el('label',{for:'s-engine'},'Who writes the messages'),es,ehelp)));
+ if(CFG.wa&&CFG.wa.admin)groups.push(waPhones());
  groups.push(el('div',{class:'card mt-4'},el('h3',{class:'mb-2'},'Between judges'),el('p',{class:'small muted m-0 mb-3'},'Stops every running negotiation and puts settings, money limits and the judges\' supplier picks back to their defaults. Past negotiations stay in the list.'),
   el('button',{class:'btn danger',id:'judgereset',onclick:async()=>{if(!confirm('Stop running negotiations and reset settings, money limits and supplier picks?'))return;const r=await api('/api/judge/reset',{});if(r.ok===false){$('#setmsg').textContent='✕ '+r.error;return}
    toast((r.stopped.length?'Stopped '+r.stopped.length+' negotiation'+(r.stopped.length>1?'s':'')+'. ':'')+'Settings, money limits and supplier picks are back to defaults.');CFG=await api('/api/console/config');loadSet()}},'Reset for the next judge')));
