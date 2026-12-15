@@ -1,0 +1,506 @@
+[
+ {
+  "group": "reach, no code",
+  "case": "GET /",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "reach, no code",
+  "case": "GET /console",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "reach, no code",
+  "case": "GET /api/console/config",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "reach, no code",
+  "case": "GET /api/console/runs",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "reach, no code",
+  "case": "GET /api/live/start",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "reach, no code",
+  "case": "GET /api/state",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "reach, no code",
+  "case": "GET /api/qr",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "reach, no code",
+  "case": "GET /api/wa/phones",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "reach, no code",
+  "case": "GET /api/wa/phones/remove",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "reach, no code",
+  "case": "GET /static/../../etc/passwd",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "reach, no code",
+  "case": "GET /static/%2e%2e/%2e%2e/etc/passwd",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "reach, no code",
+  "case": "GET /wa/webhook/../api/wa/phones",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "reach, no code",
+  "case": "GET //wa/webhook",
+  "status": 403,
+  "ok": true,
+  "note": "forbidden"
+ },
+ {
+  "group": "reach, no code",
+  "case": "GET /wa/webhook/",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "reach, no code",
+  "case": "GET /wa%2Fwebhook",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "reach, no code",
+  "case": "GET /WA/webhook",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "reach, no code",
+  "case": "GET /wa/webhook;x=1/../..",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "reach, no code",
+  "case": "GET /.env",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "reach, no code",
+  "case": "GET /media?path=/etc/passwd",
+  "status": 403,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"no_code\", \"error\": \"Open the link exactly as we shared it, or scan"
+ },
+ {
+  "group": "reach, no code",
+  "case": "GET /api/supplier/thread",
+  "status": 403,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"no_code\", \"error\": \"Open the link exactly as we shared it, or scan"
+ },
+ {
+  "group": "reach, no code",
+  "case": "GET /judge",
+  "status": 403,
+  "ok": true,
+  "note": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"> <meta name=\"viewport\" content="
+ },
+ {
+  "group": "reach, no code",
+  "case": "POST /api/wa/phones",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "reach, no code",
+  "case": "POST /api/wa/phones/remove",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "reach, no code",
+  "case": "POST /api/live/start",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "reach, no code",
+  "case": "POST /api/console/say",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "reach, no code",
+  "case": "POST /api/supplier/say",
+  "status": 403,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"no_code\", \"error\": \"Open the link exactly as we shared it, or scan"
+ },
+ {
+  "group": "phones panel behind the guard",
+  "case": "GET /api/wa/phones with the password",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "phones panel behind the guard",
+  "case": "GET //api/wa/phones with the password",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "phones panel behind the guard",
+  "case": "GET /api/wa/phones/ with the password",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "phones panel behind the guard",
+  "case": "GET /%61pi/wa/phones with the password",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "phones panel behind the guard",
+  "case": "GET /api/wa/phones?t=jt-7646017a91ff7954 with the password",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "phones panel behind the guard",
+  "case": "GET /wa/webhook/../../api/wa/phones with the password",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "phones panel behind the guard",
+  "case": "GET /api/wa/phones%00 with the password",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "phones panel behind the guard",
+  "case": "GET /api/wa/phones;.css with the password",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "phones panel behind the guard",
+  "case": "GET /static/molbhav.css/../../api/wa/phones with the password",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
+ },
+ {
+  "group": "judge pages",
+  "case": "GET /judge with the code",
+  "status": 200,
+  "ok": true,
+  "note": "<!doctype html> <html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content="
+ },
+ {
+  "group": "judge pages",
+  "case": "GET /judge with a wrong code",
+  "status": 403,
+  "ok": true,
+  "note": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"> <meta name=\"viewport\" content="
+ },
+ {
+  "group": "verify",
+  "case": "wrong token",
+  "status": 403,
+  "ok": true,
+  "note": "forbidden"
+ },
+ {
+  "group": "verify",
+  "case": "no token",
+  "status": 403,
+  "ok": true,
+  "note": "forbidden"
+ },
+ {
+  "group": "verify",
+  "case": "no parameters",
+  "status": 403,
+  "ok": true,
+  "note": "forbidden"
+ },
+ {
+  "group": "verify",
+  "case": "right token, wrong mode",
+  "status": 403,
+  "ok": true,
+  "note": "forbidden"
+ },
+ {
+  "group": "verify",
+  "case": "right token (the handshake Meta does)",
+  "status": 200,
+  "ok": true,
+  "note": "547f59112cd2"
+ },
+ {
+  "group": "verify",
+  "case": "challenge is echoed as plain text with nosniff",
+  "status": 200,
+  "ok": true,
+  "note": "reflected text; content-type checked below"
+ },
+ {
+  "group": "signature",
+  "case": "missing signature",
+  "status": 403,
+  "ok": true,
+  "note": "{\"ok\": false, \"error\": \"bad signature\"}"
+ },
+ {
+  "group": "signature",
+  "case": "empty signature",
+  "status": 403,
+  "ok": true,
+  "note": "{\"ok\": false, \"error\": \"bad signature\"}"
+ },
+ {
+  "group": "signature",
+  "case": "no sha256= prefix",
+  "status": 403,
+  "ok": true,
+  "note": "{\"ok\": false, \"error\": \"bad signature\"}"
+ },
+ {
+  "group": "signature",
+  "case": "wrong secret",
+  "status": 403,
+  "ok": true,
+  "note": "{\"ok\": false, \"error\": \"bad signature\"}"
+ },
+ {
+  "group": "signature",
+  "case": "body changed after signing",
+  "status": 403,
+  "ok": true,
+  "note": "{\"ok\": false, \"error\": \"bad signature\"}"
+ },
+ {
+  "group": "signature",
+  "case": "sha1 prefix",
+  "status": 403,
+  "ok": true,
+  "note": "{\"ok\": false, \"error\": \"bad signature\"}"
+ },
+ {
+  "group": "signature",
+  "case": "uppercase hex",
+  "status": 403,
+  "ok": true,
+  "note": "{\"ok\": false, \"error\": \"bad signature\"}"
+ },
+ {
+  "group": "signature",
+  "case": "good signature, known number (no going session: accepted, nothing queued)",
+  "status": 200,
+  "ok": true,
+  "note": "{\"ok\": true, \"queued\": 0, \"dropped\": 1}"
+ },
+ {
+  "group": "replay",
+  "case": "the same signed body again: not delivered twice",
+  "status": 200,
+  "ok": true,
+  "note": "{\"ok\": true, \"queued\": 0, \"dropped\": 0}"
+ },
+ {
+  "group": "directory",
+  "case": "signed message from a number not in the directory is ignored",
+  "status": 200,
+  "ok": true,
+  "note": "{\"ok\": true, \"queued\": 0, \"dropped\": 0}"
+ },
+ {
+  "group": "directory",
+  "case": "number with + and spaces that is not listed",
+  "status": 200,
+  "ok": true,
+  "note": "{\"ok\": true, \"queued\": 0, \"dropped\": 0}"
+ },
+ {
+  "group": "directory",
+  "case": "empty from",
+  "status": 200,
+  "ok": true,
+  "note": "{\"ok\": true, \"queued\": 0, \"dropped\": 0}"
+ },
+ {
+  "group": "directory",
+  "case": "a supplier id as from",
+  "status": 200,
+  "ok": true,
+  "note": "{\"ok\": true, \"queued\": 0, \"dropped\": 0}"
+ },
+ {
+  "group": "size",
+  "case": "300 KB body with a valid signature is refused at the guard",
+  "status": 413,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"too_big\", \"error\": \"too large\"}"
+ },
+ {
+  "group": "size",
+  "case": "a huge Content-Length with no body",
+  "status": 413,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"too_big\", \"error\": \"too large\"}"
+ },
+ {
+  "group": "size",
+  "case": "negative Content-Length",
+  "status": 400,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"bad length\"}"
+ },
+ {
+  "group": "size",
+  "case": "chunked body (no Content-Length) is not accepted as a signed body",
+  "status": 403,
+  "ok": true,
+  "note": "{\"ok\": false, \"error\": \"bad signature\"}"
+ },
+ {
+  "group": "rate",
+  "case": "60 unsigned posts in a row: every one answered 403, none 5xx",
+  "status": 0,
+  "ok": true,
+  "note": "60 of 60 were 403; the guard has no rate limit on /wa/webhook"
+ },
+ {
+  "group": "leaks",
+  "case": "app secret appears nowhere in responses or logs",
+  "status": "",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "group": "leaks",
+  "case": "access token appears nowhere in responses or logs",
+  "status": "",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "group": "leaks",
+  "case": "verify token (in a response or log) appears nowhere in responses or logs",
+  "status": "",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "group": "leaks",
+  "case": "admin password appears nowhere in responses or logs",
+  "status": "",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "group": "leaks",
+  "case": "judge token (in a log) appears nowhere in responses or logs",
+  "status": "",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "group": "leaks",
+  "case": "full number of S02 appears nowhere in responses or logs",
+  "status": "",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "group": "leaks",
+  "case": "national part of S02 appears nowhere in responses or logs",
+  "status": "",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "group": "leaks",
+  "case": "full number of S03 appears nowhere in responses or logs",
+  "status": "",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "group": "leaks",
+  "case": "national part of S03 appears nowhere in responses or logs",
+  "status": "",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "group": "leaks",
+  "case": "the stranger's full number appears nowhere in responses or logs",
+  "status": "",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "group": "verify",
+  "case": "challenge echo: content-type",
+  "status": 200,
+  "ok": true,
+  "note": "text/plain; charset=utf-8; nosniff=nosniff"
+ }
+]

@@ -457,6 +457,13 @@ def _guard_probe(a) -> int:
     return 0
 
 
+def _wa_probe(a) -> int:
+    from molbhav.eval import wa_probe
+
+    print(wa_probe.run(Path(a.out)))
+    return 0
+
+
 def _fillcheck(a) -> int:
     from molbhav.eval import holdout2_fillcheck
 
@@ -705,6 +712,9 @@ def register(sub) -> None:
     gp = s.add_parser("guard-probe", help="FE18: attack the public guard on localhost")
     gp.add_argument("--out", required=True)
     gp.set_defaults(func=_guard_probe)
+    wp = s.add_parser("wa-probe", help="attack the public guard and the WhatsApp webhook on localhost, fake keys")
+    wp.add_argument("--out", required=True)
+    wp.set_defaults(func=_wa_probe)
     fc = s.add_parser(
         "holdout2-fillcheck", help="FE20: audit, strict probe and provenance of a two-pass fill"
     )
