@@ -45,18 +45,23 @@ Money, bluffing and approval questions are in [judge-qa.md](judge-qa.md). These 
 
 ## 3. Competitors
 
-Prices are the source's and vary by source; none was verified by us. "Not stated" means the pages we read are silent.
+Prices are the source's, vary by source and were not verified by us. "Not stated" means the pages we read are silent.
 Deeper notes and more products are in [prior-art.md](prior-art.md).
 
-| Product | What it does | For whom | Pricing (public) | What Molbhav handles that it, as far as the pages say, does not |
-|---|---|---|---|---|
-| [Pactum](https://pactum.com/) | AI negotiation of supplier contracts; "Autonomous procurement" digital workers, human makes the final call ([Fortune](https://fortune.com/2021/04/27/a-i-startup-pactum-negotiating-software-saving-walmart-money/)) | Large enterprises: Walmart, Wesco, Maersk named; "50+ global enterprises" | Contact sales ([Toolradar](https://toolradar.com/tools/pactum-ai/pricing)) | WhatsApp, Indian languages, voice/photo/PDF quotes, small buyers: not stated on pages we read |
-| [Procol](https://www.procol.ai/) (India) | Buyer-side agents, including a Negotiation Agent, supplier discovery, approval routing; Gmail, Outlook, Teams, Slack integrations | Indian mid/large enterprises | No plan prices found ([TrustRadius](https://www.trustradius.com/products/procol/pricing)) | WhatsApp is not on its integration list; photo/voice/PDF quote reading and local languages: not stated |
-| [Peakflo](https://peakflo.co/) | Payables and receivables automation; WhatsApp AI agent and vendor portal; bills as photos; approval hierarchies | Finance teams, India and SEA | Listed from US$499 a month ([G2](https://www.g2.com/products/peakflo/pricing)); one review says its page now routes to sales ([xpay](https://www.xpay.sh/saas-pricing/peakflo-co/)) | It handles invoices after the buy; it does not say it asks suppliers for quotes or bargains |
-| [Hostinger procurement agent](https://www.hostinger.com/pk/procurement-ai-agent) | Drafts RFQs, compares quotes, gives negotiation talking points; WhatsApp connectable | Small buyers | Not read | Prepares; does not say it negotiates or computes landed cost with GST, freight and credit |
-| [Infra.Market](https://inc42.com/startups/how-infra-market-is-using-tech-to-bring-the-unorganized-real-estate-and-construction-materials-industry-online) | B2B construction-materials marketplace and own brands (profile dated about 2019) | Contractors, developers | Not stated | It sells material; Molbhav compares the quotes a buyer's own suppliers send and negotiates with them |
-| [Meta Business AI on WhatsApp](https://about.fb.com/news/2026/05/introducing-business-ai-on-whatsapp-for-small-businesses-in-india/), [Haptik](https://www.businesstoday.in/technology/news/story/haptik-launches-whatsapp-ai-agents-for-smbs-starting-at-rs10000-492296-2025-09-04) | WhatsApp agents answering customers; Haptik from ₹10,000, "22 Indian languages" | Sellers | Haptik per its launch article | These sit on the sell side; Molbhav is the buyer's agent |
-| [IndiaMART](https://www.indiamart.com/) | Marketplace, "Post Your Requirement" | Buyers and sellers | Not stated | Discovery, not quote reading, comparison or bargaining |
+| Company | Who it is for | What it handles | Languages / WhatsApp | Price (public) | Source |
+|---|---|---|---|---|---|
+| Pactum | Large enterprises (Walmart, Wesco, Maersk named) | AI negotiation of supplier contracts; human makes final call | Not stated | Contact sales | https://pactum.com/ ; https://toolradar.com/tools/pactum-ai/pricing |
+| Procol (India) | Indian mid and large enterprises | Buyer agents: negotiation, supplier discovery, approval routing | Gmail, Outlook, Teams, Slack; WhatsApp not listed | No plan prices found | https://www.procol.ai/ |
+| Peakflo | Finance teams, India and SEA | Payables and receivables automation; vendor portal, bills as photos | WhatsApp AI agent | From US$499 a month (G2); one review says contact sales | https://peakflo.co/ ; https://www.g2.com/products/peakflo/pricing |
+| Hostinger procurement agent | Small buyers | Drafts RFQs, compares quotes, writes negotiation talking points | WhatsApp connectable; languages not stated | Not read | https://www.hostinger.com/pk/procurement-ai-agent |
+| Infra.Market | Contractors and developers | Construction-materials marketplace and own brands | Not stated | Not stated | https://inc42.com/startups/how-infra-market-is-using-tech-to-bring-the-unorganized-real-estate-and-construction-materials-industry-online |
+| Haptik / Meta Business AI | Sellers answering customers | Customer-query agents on WhatsApp | Haptik: "22 Indian languages"; Meta: Indian languages | Haptik from ₹10,000 | https://www.businesstoday.in/technology/news/story/haptik-launches-whatsapp-ai-agents-for-smbs-starting-at-rs10000-492296-2025-09-04 ; https://about.fb.com/news/2026/05/introducing-business-ai-on-whatsapp-for-small-businesses-in-india/ |
+| IndiaMART | Buyers and sellers | Marketplace; post a requirement | Hindi site; WhatsApp not stated | Not stated | https://www.indiamart.com/ |
+| Molbhav | Small Indian business owners buying from strangers | Reads text, voice, photo, PDF quotes; one landed cost; bargains within limits; owner approves | English, Hinglish, Hindi, Marathi on WhatsApp | Not priced (hackathon entry) | docs/judge-qa.md ; docs/ARCHITECTURE.md |
+
+**Competitor line:** Others negotiate or automate for large enterprises, or sell to customers; none we read reads photo and voice quotes and bargains in Indian languages for small buyers.
+
+What Molbhav handles that these pages do not state: WhatsApp bargaining in Hindi and Marathi, photo, voice and PDF quote reading, and a landed cost with GST, freight and credit. "Not stated" is not "absent"; we did not trial any product.
 
 Gaps in this research: no source named the judges; Zetwerk, BuildersMART and Material Depot returned nothing useful;
 we did not trial any product. One Substack post describes an AI marketplace that delivers construction materials
