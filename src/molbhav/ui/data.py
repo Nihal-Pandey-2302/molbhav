@@ -203,7 +203,8 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
                       "valid_until": ab.get("valid_until"), "valid_until_unknown": bool(ab.get("valid_until_unknown")),
                       "version": ab.get("version"),
                       "supersedes": ab.get("supersedes") or [], "accept": ab.get("accept"),
-                      "accept_matches": accept_check(po, ab)}
+                      "accept_matches": accept_check(po, ab),
+                      "replaces_pending": ab.get("replaces_pending")}  # FA64b: the owner's Take replaced another order
     if not pos:
         for o in pending:
             inbox.append({"kind": "message", "ref": o["out_id"], "thread_id": o["thread_id"],
@@ -995,7 +996,9 @@ def basket_view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list
                              "valid_until": b.get("valid_until"),
                              "valid_until_unknown": bool(b.get("valid_until_unknown")),
                              # FA55: items of the basket this merged order does not cover (no valid offer yet)
-                             "missing": b.get("missing") or po.get("missing") or []})
+                             "missing": b.get("missing") or po.get("missing") or [],
+                             # FA64b: the owner's Take replaced another pending order; agent's own text, figures computed in code
+                             "replaces_pending": b.get("replaces_pending")})
         lines = []
         for ln in po.get("lines") or []:
             per, sk = ln.get("landed_per_unit"), ln.get("sku")

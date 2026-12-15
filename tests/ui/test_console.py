@@ -1714,3 +1714,27 @@ def test_a_basket_order_is_not_superseded_by_the_same_rate_repeated(tmp_path):
     c.commit()
     assert data.po_superseded(c, po, pid) == {"quote_line_id": "S04-r7-q1", "rate": 65000, "rate_unit": "tonne"}
     assert data._quote_body(c, "nope") == {}
+
+
+def test_a_taken_order_says_which_pending_order_it_replaces(tmp_path):
+    """agent FA64b (1b7f20a6): the owner's Take always wins and its card carries replaces_pending (text and figures
+    computed in code). The view passes it through and the card shows agent's text as is, with no arithmetic."""
+    from molbhav.ui import data
+
+    db = tmp_path / "f.db"
+    run = fixture.build(db)
+    c = data.connect(db)
+    _events(c)
+    rp = {"text": "Replaces Sharma Building Materials's pending order at ₹65,192/tonne landed; this one is ₹4,428/tonne more.",
+          "replaced_supplier": "Sharma Building Materials", "replaced_supplier_id": "S04", "replaced_landed_per_unit": 65192.0,
+          "landed_per_unit": 69620.0, "difference_per_unit": 4428.0, "unit": "tonne"}
+    po = next(i for i in data.view(c, run, fixture.BUYER, fixture.CATALOGUE, tmp_path)["inbox"] if i["kind"] == "po")["po"]
+    assert data.view(c, run, fixture.BUYER, fixture.CATALOGUE, tmp_path)["inbox"][0]["replaces_pending"] is None
+    c.execute("insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t','approval_needed','th',?,?,?)",
+              (po["supplier_id"], po["po_id"], json.dumps({"po": po, "replaces_pending": rp})))
+    c.commit()
+    item = next(i for i in data.view(c, run, fixture.BUYER, fixture.CATALOGUE, tmp_path)["inbox"] if i["ref"] == po["po_id"])
+    assert item["replaces_pending"] == rp
+    page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    seg = page[page.index("po.replaces_pending&&"):][:400]
+    assert "po.replaces_pending.text" in seg and "+(" not in seg.split("po.replaces_pending.text):null")[0].split("},")[-1]
