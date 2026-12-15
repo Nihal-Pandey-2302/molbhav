@@ -57,11 +57,11 @@ Deeper notes and more products are in [prior-art.md](prior-art.md).
 | Infra.Market | Contractors and developers | Construction-materials marketplace and own brands | Not stated | Not stated | https://inc42.com/startups/how-infra-market-is-using-tech-to-bring-the-unorganized-real-estate-and-construction-materials-industry-online |
 | Haptik / Meta Business AI | Sellers answering customers | Customer-query agents on WhatsApp | Haptik: "22 Indian languages"; Meta: Indian languages | Haptik from ₹10,000 | https://www.businesstoday.in/technology/news/story/haptik-launches-whatsapp-ai-agents-for-smbs-starting-at-rs10000-492296-2025-09-04 ; https://about.fb.com/news/2026/05/introducing-business-ai-on-whatsapp-for-small-businesses-in-india/ |
 | IndiaMART | Buyers and sellers | Marketplace; post a requirement | Hindi site; WhatsApp not stated | Not stated | https://www.indiamart.com/ |
-| Molbhav | Small Indian business owners buying from strangers | Reads text, voice, photo, PDF quotes; one landed cost; bargains within limits; owner approves | English, Hinglish, Hindi, Marathi on WhatsApp | Not priced (hackathon entry) | docs/judge-qa.md ; docs/ARCHITECTURE.md |
+| Molbhav | Small Indian business owners buying from strangers | Reads text, photo, PDF quotes (voice: Hindi, English); one landed cost; bargains within limits; owner approves | English, Hinglish, Hindi, Marathi; WhatsApp-style chat (simulated suppliers), bridge for test numbers | Not priced (hackathon entry) | docs/judge-qa.md ; docs/ARCHITECTURE.md |
 
-**Competitor line:** Others negotiate or automate for large enterprises, or serve sellers; none we read reads photo and voice quotes and bargains in Indian languages.
+**Competitor line:** Others negotiate or automate for large enterprises, or serve sellers; none we read reads photo and PDF quotes and bargains in Indian languages.
 
-What Molbhav handles that these pages do not state: WhatsApp bargaining in Hindi and Marathi, photo, voice and PDF quote reading, and a landed cost with GST, freight and credit. "Not stated" is not "absent"; we did not trial any product.
+What Molbhav handles that these pages do not state: WhatsApp-style bargaining in Hindi and Marathi (simulated suppliers by default), photo and PDF quote reading, voice notes in Hindi and English, and a landed cost with GST, freight and credit. "Not stated" is not "absent"; we did not trial any product.
 
 Gaps in this research: no source named the judges; Zetwerk, BuildersMART and Material Depot returned nothing useful;
 we did not trial any product. One Substack post describes an AI marketplace that delivers construction materials
