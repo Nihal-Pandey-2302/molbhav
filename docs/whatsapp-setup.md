@@ -106,7 +106,7 @@ at the first thing that fails; `uv run python world/wa_dryrun.py show` prints wh
    in the real run); it proves the audio arrived and passed the checks.
 7. (10 min) Send a **photo** (a handwritten line is ideal). Expected: a row of kind photo and a file in uploads/. A PDF the same way.
 8. (10 min) Send a message from a **second, unregistered** phone if you have one: expected nothing in `show` (ignored). Send a
-   12 MB+ file or a `.exe`: expected a line like `[document could not be used: ...]` as a text row.
+   12 MB+ file or a `.exe`: expected a text row like `[pdf could not be fetched: ...]` or `[... could not be used: ...]`.
 9. (5 min) Try to break the idempotence: kill the bridge with Ctrl-C mid-run, restart it, `show`'s bridge lines must not change,
    and your phone must not get a duplicate.
 10. (10 min) Tear down: Ctrl-C bridge, console and guard; `kill` the tunnel PID; `rm -rf /tmp/wa-dry`; unset
