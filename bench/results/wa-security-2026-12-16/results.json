@@ -211,7 +211,7 @@
  },
  {
   "group": "phones panel behind the guard",
-  "case": "GET /api/wa/phones?t=jt-72b18c78f0a7e71d with the password",
+  "case": "GET /api/wa/phones?t=jt-c6db00ea76a9cffa with the password",
   "status": 404,
   "ok": true,
   "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
@@ -291,7 +291,7 @@
   "case": "right token (the handshake Meta does)",
   "status": 200,
   "ok": true,
-  "note": "defc4a1d56f5"
+  "note": "b172437c1de9"
  },
  {
   "group": "verify",
@@ -421,10 +421,80 @@
  },
  {
   "group": "rate",
-  "case": "60 unsigned posts in a row: every one answered 403, none 5xx",
+  "case": "60 unsigned posts from one address: the first 30 get 403, the rest 429",
   "status": 0,
   "ok": true,
-  "note": "60 of 60 were 403; the guard has no rate limit on /wa/webhook"
+  "note": "30 x 403 then 30 x 429"
+ },
+ {
+  "group": "rate",
+  "case": "a verify GET from the same address is in the same window (429)",
+  "status": 429,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"slow\", \"error\": \"Too many taps in a short time. This page tries ag"
+ },
+ {
+  "group": "rate",
+  "case": "another address is not limited by the first one's burst",
+  "status": 403,
+  "ok": true,
+  "note": "{\"ok\": false, \"error\": \"bad signature\"}"
+ },
+ {
+  "group": "replay",
+  "case": "first delivery before the restart (accepted, no going session so dropped)",
+  "status": 200,
+  "ok": true,
+  "note": "{\"ok\": true, \"queued\": 0, \"dropped\": 1}"
+ },
+ {
+  "group": "replay",
+  "case": "the same signed body after a console restart is not delivered again",
+  "status": 200,
+  "ok": true,
+  "note": "{\"ok\": true, \"queued\": 0, \"dropped\": 0}"
+ },
+ {
+  "group": "guard marker",
+  "case": "control: the phones panel answers a local request with the password and no marker",
+  "status": 200,
+  "ok": true,
+  "note": "{\"ok\": true, \"cap\": 5, \"used\": 2, \"mapped\": [{\"slot\": \"S02\", \"name\": \"Fake\", \"number\": \"••"
+ },
+ {
+  "group": "guard marker",
+  "case": "the phones panel refuses a request that carries the guard marker, password or not",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"error\": \"not here\"}"
+ },
+ {
+  "group": "guard marker",
+  "case": "an owner route (console config) refuses the marker",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"error\": \"not here\"}"
+ },
+ {
+  "group": "guard marker",
+  "case": "control: the same route answers without the marker",
+  "status": 200,
+  "ok": true,
+  "note": "{\"buyer\": {\"name\": \"Kulkarni Constructions (fictional)\", \"city\": \"Pune\", \"site_address\": \""
+ },
+ {
+  "group": "guard marker",
+  "case": "a judge page still passes with the marker",
+  "status": 200,
+  "ok": true,
+  "note": "<!doctype html> <html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content="
+ },
+ {
+  "group": "guard marker",
+  "case": "a forged marker and the password sent to the guard: still 404",
+  "status": 404,
+  "ok": true,
+  "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
  },
  {
   "group": "leaks",
