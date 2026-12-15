@@ -35,7 +35,8 @@ def _run(tmp_path, approved_sup, sent):
 
 def test_retake_passes_only_for_the_phone_suppliers_order(tmp_path):
     m = _mod()
-    assert m.retake_check(_run(tmp_path / "a", "S02", [("S02", "po2")]) if (tmp_path / "a").mkdir() is None else None, "S02")["ok"]
+    (tmp_path / "a").mkdir()
+    assert m.retake_check(_run(tmp_path / "a", "S02", [("S02", "po2")]), "S02")["ok"]
     (tmp_path / "b").mkdir()
     bad = m.retake_check(_run(tmp_path / "b", "S04", [("S04", "po1")]), "S02")  # the 15 Dec rehearsal's outcome
     assert not bad["ok"] and bad["approved"] == [("po1", "S04", None)]
