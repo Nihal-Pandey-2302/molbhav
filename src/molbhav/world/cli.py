@@ -154,3 +154,6 @@ def register(sub) -> None:
     a = p.add_parser("audio-licences", help="write world/AUDIO-LICENCES.md: licence of every audio file in git")
     a.add_argument("--out", default=None, help="output path relative to the repo (default world/AUDIO-LICENCES.md)")
     a.set_defaults(func=_audio_licences)
+    from molbhav.world.transport.bridge import register as _bridge
+
+    _bridge(sub)

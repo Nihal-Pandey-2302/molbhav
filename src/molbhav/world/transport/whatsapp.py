@@ -118,13 +118,23 @@ class WhatsAppCloud:
 
     def send(self, out: OutboundMessage) -> SendResult:
         sid = out.supplier_id
+        self._threads[sid] = out.thread_id
+        return self._post(sid, {"type": "text", "text": {"preview_url": False, "body": out.text}})
+
+    def send_template(self, supplier_id: str, thread_id: str, name: str = "hello_world",
+                      language: str = "en_US") -> SendResult:
+        """A pre-approved template: the only thing WhatsApp accepts to a phone that has not written in the last 24 h.
+        The template carries no negotiation content (no parameters); the text goes once the phone replies."""
+        self._threads[supplier_id] = thread_id
+        return self._post(supplier_id, {"type": "template",
+                                        "template": {"name": name, "language": {"code": language}}})
+
+    def _post(self, sid: str, part: dict) -> SendResult:
         number = self.directory.get(sid)
         if not number:
             self.log.append({"event": "refused", "supplier": sid, "why": "not in the directory"})
             return SendResult(False, self.name, reason=f"supplier {sid} is not in the WhatsApp directory")
-        self._threads[sid] = out.thread_id
-        body = {"messaging_product": "whatsapp", "recipient_type": "individual", "to": number,
-                "type": "text", "text": {"preview_url": False, "body": out.text}}
+        body = {"messaging_product": "whatsapp", "recipient_type": "individual", "to": number, **part}
         try:
             r = self.client.post(self._url(f"{self.s.phone_number_id}/messages"), json=body,
                                  headers=self._auth())
