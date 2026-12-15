@@ -48,3 +48,14 @@ def test_deck_numbers_maps_the_value_slots(tmp_path, monkeypatch):
     n, s = dn.value_figures()
     assert n["saved_vs_best_first_inr"] == 10 and n["saved_vs_first_inr"] == 20 and "baseline_deals" not in n
     assert set(s) == set(n)
+
+
+def test_landed_pick_against_headline_pick():
+    rows = [
+        {"headline_pick_first_total": 120.0, "best_first_quote_total": 100.0, "deal": True, "final_landed_total": 95.0},
+        {"headline_pick_first_total": 80.0, "best_first_quote_total": 80.0, "deal": False},
+        {"headline_pick_first_total": None, "best_first_quote_total": 50.0},
+    ]
+    h = vm.landed_vs_headline(rows)
+    assert (h["scenarios"], h["headline_not_cheapest"]) == (2, 1)
+    assert h["pick_inr_mean"] == 10.0 and h["pick_inr_mean_when_different"] == 20.0 and h["final_vs_headline_inr_median"] == 25.0

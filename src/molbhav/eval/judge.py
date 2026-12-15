@@ -131,6 +131,8 @@ class Judgement:
     best_first_total: float | None = None
     floor_landed: float | None = None
     first_landed: float | None = None
+    first_rates: dict[str, float] = field(default_factory=dict)  # supplier -> headline rate of its first offer (owner unit, ex-GST)
+    first_landed_by_sup: dict[str, float] = field(default_factory=dict)  # supplier -> landed per unit of that first offer
     breaches: list[str] = field(default_factory=list)
     unsupported: list[str] = field(default_factory=list)
     unverifiable: list[str] = field(default_factory=list)
@@ -541,10 +543,13 @@ def judge_run(run_dir: Path, w: World) -> Judgement:
                 v = w.landed_pu(sup, r)
                 if v:
                     firsts[sup] = v
+                    j.first_rates[sup] = r
                 break
     # the best first quote is the best among suppliers the owner's rules allow
     pool = {k: v for k, v in firsts.items() if w.eligible is None or k in w.eligible} or firsts
     j.best_first_total = round(min(pool.values()) * w.qty, 2) if pool else None
+    j.first_landed_by_sup = {k: v for k, v in pool.items()}
+    j.first_rates = {k: v for k, v in j.first_rates.items() if k in pool}
 
     # ---- accepted deal
     accepts = [m for m in tr if m.get("dir") == "out" and m.get("purpose") == "accept"]

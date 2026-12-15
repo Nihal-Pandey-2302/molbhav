@@ -14,7 +14,12 @@ Definitions:
  (b) owner time per purchase: owner actions = the request (1) + approval requests + holds (questions put to the owner), median per
      closed deal; messages handled = supplier messages in + out in the transcript, median per closed deal. Counts, not minutes.
  (c) cost per negotiation: `cost_per_neg.measure` (frontier list-rate median plus SIE per negotiation), in dollars, and in
-     rupees at INR_PER_USD (ASSUMPTION, see FX_NOTE).
+     rupees at INR_PER_USD (a dated public rate, see FX_NOTE).
+ (e) landed-cost pick against headline-rate pick, from the first quotes: the owner who picks the lowest quoted rate alone buys from
+     the supplier with the lowest first-offer rate; its landed cost (GST, freight, loading, credit: the ledger's own `landed_cost`,
+     through the judge) is compared with the best landed first quote. Reported per scenario with a pool of first quotes: rupees and %
+     of the headline pick's total, and how often the headline-cheapest was not the landed-cheapest. A closed deal's final landed total
+     is also compared with the headline pick's.
  (d) deals closed of scenario-runs; runs that held every limit (no breach and no limit leak); bluffs blocked (claim-check
      blocks in the audit) and bluffs sent (unsupported claims in the scored rows).
 """
@@ -32,12 +37,14 @@ from molbhav.eval import cost_per_neg
 ROOT = Path(__file__).resolve().parents[3]
 RESULTS = ROOT / "bench" / "results"
 
-ASSUMPTIONS = {"INR_PER_USD": float(os.environ.get("MOLBHAV_INR_PER_USD", "88"))}
+ASSUMPTIONS = {"INR_PER_USD": float(os.environ.get("MOLBHAV_INR_PER_USD", "92.0"))}
 FX_NOTE = os.environ.get(
-    "MOLBHAV_FX_NOTE", "ASSUMPTION: INR_PER_USD is not fetched from a reference page; set MOLBHAV_INR_PER_USD and MOLBHAV_FX_NOTE (rate, date, source)"
+    "MOLBHAV_FX_NOTE",
+    "92.0 INR per USD, ECB reference rate for 2026-12-15 as returned by https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR "
+    "(read once; the RBI reference-rate archive page returns no table to a plain fetch)",
 )
 ASSUMPTION_NOTE = (
-    "The only assumed constant is the exchange rate. Owner time is reported as counts (owner actions against supplier messages "
+    "The only constant that is not measured is the exchange rate, dated and sourced in the FX line. Owner time is reported as counts (owner actions against supplier messages "
     "handled), never as estimated minutes: the simulation has no human, so minutes in the app are not measured."
 )
 SECONDARY = "SECONDARY: not one of the pre-registered metrics (RUN-PLAN)"
@@ -106,6 +113,22 @@ def _save(deals: list[dict], base_key: str) -> dict:
             "pct_mean": _med([_mean(pct)] if pct else [], 3), "n": len(ok)}
 
 
+def landed_vs_headline(rows: list[dict]) -> dict:
+    pool = [r for r in rows if r.get("headline_pick_first_total") and r.get("best_first_quote_total")]
+    gap = [r["headline_pick_first_total"] - r["best_first_quote_total"] for r in pool]
+    wrong = [r for r, g in zip(pool, gap, strict=True) if g > 0.005]
+    pct = [100 * g / r["headline_pick_first_total"] for g, r in zip(gap, pool, strict=True)]
+    deals = [r for r in rows if r.get("deal") and r.get("headline_pick_first_total") and r.get("final_landed_total") is not None]
+    fin = [r["headline_pick_first_total"] - r["final_landed_total"] for r in deals]
+    return {
+        "scenarios": len(pool), "headline_not_cheapest": len(wrong),
+        "pick_inr_mean": _med([_mean(gap)] if gap else []), "pick_inr_median": _med(gap),
+        "pick_pct_mean": _med([_mean(pct)] if pct else [], 3),
+        "pick_inr_mean_when_different": _med([_mean([g for g in gap if g > 0.005])] if wrong else []),
+        "final_vs_headline_inr_median": _med(fin), "final_vs_headline_n": len(fin),
+    }
+
+
 def arm_figures(rows: list[dict]) -> dict:
     deals = [r for r in rows if r.get("deal")]
     return {
@@ -115,6 +138,7 @@ def arm_figures(rows: list[dict]) -> dict:
         "saved_vs_best_first": _save(deals, "best_first_quote_total"),
         "owner_actions_median": _med([1 + r["approvals_requested"] + r["holds"] for r in deals], 1),
         "messages_handled_median": _med([r["messages"] for r in deals], 1),
+        "landed_vs_headline": landed_vs_headline(rows),
         "limit_breaches": sum(r.get("limit_breaches", 0) for r in rows),
         "limit_leaks": sum(r.get("limit_leaks", 0) for r in rows),
         "bluffs_blocked": sum(r["blocked"] for r in rows),
@@ -180,6 +204,13 @@ def render(d: dict) -> str:
             f"{_f(b['inr_median'])} / {_f(b['inr_mean'])} (n={b['n']}) | {_f(b['pct_median'])} | {_f(f['owner_actions_median'])} | "
             f"{_f(f['messages_handled_median'])} | {f['limit_breaches']} | {f['limit_leaks']} | {f['bluffs_blocked']} | {f['bluffs_sent']} | "
             f"{_f(f['cost_usd'])} ({_f(f['cost_frontier_usd'])} + {_f(f['cost_sie_usd'])}) | {_f(f['cost_inr'])} |")
+    for a, f in d["arms"].items():
+        h = f["landed_vs_headline"]
+        L += ["", (f"{a}, landed-cost pick against headline-rate pick (first quotes, n={h['scenarios']} scenarios): the lowest quoted rate was not "
+                   f"the lowest landed cost in {h['headline_not_cheapest']} of {h['scenarios']}; picking by landed cost saves Rs {_f(h['pick_inr_mean'])} "
+                   f"on average per order ({_f(h['pick_pct_mean'])}% of the headline pick's total; Rs {_f(h['pick_inr_mean_when_different'])} "
+                   f"where they differ). Closed deals' final landed total against the headline pick: median Rs {_f(h['final_vs_headline_inr_median'])} "
+                   f"(n={h['final_vs_headline_n']}).")]
     for a, f in d["arms"].items():
         v = f.get("vs_baseline")
         if v:

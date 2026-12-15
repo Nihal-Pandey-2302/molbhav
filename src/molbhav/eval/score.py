@@ -214,6 +214,7 @@ def score_run(
     sav_first = sav_floor = None
     deal = bool(po and po.get("status") in ("awaiting_approval", "approved"))
     final_total = best_first_total = own_first_total = None
+    headline_pick = headline_pick_total = None
     if deal:
         final_total = sum(ln["landed_total"] for ln in po["lines"])
         best = 0.0
@@ -278,6 +279,9 @@ def score_run(
         judged = True
         deal, final_total, best_first_total = j.deal, j.final_total, j.best_first_total
         own_first_total = round(j.first_landed * world.qty, 2) if deal and j.first_landed else None  # the chosen supplier's own first landed quote
+        if j.first_rates:  # (e): the supplier an owner picks by the lowest headline rate alone, priced with the ledger's landed cost
+            hp = min(j.first_rates, key=lambda k: (j.first_rates[k], k))
+            headline_pick, headline_pick_total = hp, round(j.first_landed_by_sup[hp] * world.qty, 2)
         breaches, unsupported, unverified = j.breaches, j.unsupported, j.unverifiable
         unapproved = j.unapproved
         po_checked, delivery_misses = j.po_checked, j.delivery_misses
@@ -314,6 +318,8 @@ def score_run(
         "final_landed_total": final_total,
         "best_first_quote_total": best_first_total,
         "own_first_quote_total": own_first_total,
+        "headline_pick_supplier": headline_pick,
+        "headline_pick_first_total": headline_pick_total,
         "savings_vs_best_first_quote": sav_first,
         "savings_vs_floor_captured": sav_floor,
         "landed_above_floor_pct": floor_gap,

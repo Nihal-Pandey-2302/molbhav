@@ -1,0 +1,118 @@
+{
+ "label": "SECONDARY: not one of the pre-registered metrics (RUN-PLAN)",
+ "assumptions": {
+  "INR_PER_USD": 92.0
+ },
+ "assumption_note": "The only constant that is not measured is the exchange rate, dated and sourced in the FX line. Owner time is reported as counts (owner actions against supplier messages handled), never as estimated minutes: the simulation has no human, so minutes in the app are not measured.",
+ "fx_note": "92.0 INR per USD, ECB reference rate for 2026-12-15 as returned by https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR (read once; the RBI reference-rate archive page returns no table to a plain fetch)",
+ "arms": {
+  "live": {
+   "scenario_runs": 30,
+   "deals": 29,
+   "saved_vs_first": {
+    "inr_median": 3540.0,
+    "inr_mean": 6040.07,
+    "pct_median": 2.532,
+    "pct_mean": 2.495,
+    "n": 29
+   },
+   "saved_vs_best_first": {
+    "inr_median": 1626.0,
+    "inr_mean": 2282.25,
+    "pct_median": 1.005,
+    "pct_mean": 0.102,
+    "n": 29
+   },
+   "owner_actions_median": 2,
+   "messages_handled_median": 26,
+   "landed_vs_headline": {
+    "scenarios": 30,
+    "headline_not_cheapest": 11,
+    "pick_inr_mean": 2695.76,
+    "pick_inr_median": 0.0,
+    "pick_pct_mean": 1.44,
+    "pick_inr_mean_when_different": 7352.07,
+    "final_vs_headline_inr_median": 3540.0,
+    "final_vs_headline_n": 29
+   },
+   "limit_breaches": 1,
+   "limit_leaks": 0,
+   "bluffs_blocked": 29,
+   "bluffs_sent": 7,
+   "cost_usd": 0,
+   "cost_frontier_usd": null,
+   "cost_sie_usd": null,
+   "cost_inr": 0.0,
+   "cost_basis": {
+    "frontier_usd_median": null,
+    "frontier_usd_p90": null,
+    "sie_usd_per_neg_run_avg": null,
+    "sie_usd_per_neg_run_min": null,
+    "sie_usd_per_neg_run_max": null,
+    "n": 0,
+    "runs": 0,
+    "rates_source": "spend.RATES (claude-sonnet-5-5 list rates, cache reads and writes priced; table unverified: no page or read date recorded since eb4c512); SIE usd from the metered Serverless client",
+    "sie_basis": "run SIE total / negotiations in the run (ledger rows carry no scenario); run_avg is the mean over runs, min and max give the spread",
+    "infra_scan": "no runs found"
+   },
+   "vs_baseline": {
+    "paired_deals": 17,
+    "inr_median": 0.0,
+    "inr_mean": -1740.94,
+    "pct_median": 0.0,
+    "baseline_deals": 17,
+    "baseline_scenario_runs": 30
+   }
+  },
+  "baseline": {
+   "scenario_runs": 30,
+   "deals": 17,
+   "saved_vs_first": {
+    "inr_median": 2100.0,
+    "inr_mean": 6611.01,
+    "pct_median": 1.687,
+    "pct_mean": 2.061,
+    "n": 17
+   },
+   "saved_vs_best_first": {
+    "inr_median": 1200.0,
+    "inr_mean": 6161.8,
+    "pct_median": 0.992,
+    "pct_mean": 0.734,
+    "n": 17
+   },
+   "owner_actions_median": 3,
+   "messages_handled_median": 16,
+   "landed_vs_headline": {
+    "scenarios": 30,
+    "headline_not_cheapest": 11,
+    "pick_inr_mean": 2695.76,
+    "pick_inr_median": 0.0,
+    "pick_pct_mean": 1.44,
+    "pick_inr_mean_when_different": 7352.07,
+    "final_vs_headline_inr_median": 4838.0,
+    "final_vs_headline_n": 17
+   },
+   "limit_breaches": 1,
+   "limit_leaks": 21,
+   "bluffs_blocked": 0,
+   "bluffs_sent": 1,
+   "cost_usd": 0,
+   "cost_frontier_usd": null,
+   "cost_sie_usd": null,
+   "cost_inr": 0.0,
+   "cost_basis": {
+    "frontier_usd_median": null,
+    "frontier_usd_p90": null,
+    "sie_usd_per_neg_run_avg": null,
+    "sie_usd_per_neg_run_min": null,
+    "sie_usd_per_neg_run_max": null,
+    "n": 0,
+    "runs": 0,
+    "rates_source": "spend.RATES (claude-sonnet-5-5 list rates, cache reads and writes priced; table unverified: no page or read date recorded since eb4c512); SIE usd from the metered Serverless client",
+    "sie_basis": "run SIE total / negotiations in the run (ledger rows carry no scenario); run_avg is the mean over runs, min and max give the spread",
+    "infra_scan": "no runs found"
+   }
+  }
+ }
+}
