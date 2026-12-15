@@ -40,7 +40,7 @@ LAUNCH_SETTINGS = {"cascade": True, "combined_read": False, "guard_skip": False,
 # tests/ui/test_console.py checks the two agree. The live worker sets SIE mode live itself and the session's cascade
 # setting decides the cascade; both are set here as well so the printed config reads exactly like the sheet.
 LAUNCH_ENV = {"MOLBHAV_SIE_MODE": "live", "MOLBHAV_CASCADE": "on", "SIE_SERVERLESS_SUBSTITUTES": "ocr,rerank",
-              "MOLBHAV_HEDGE_S": "6", "MOLBHAV_SERVERLESS_DEADLINE_S": "3", "SIE_STOP_USD": "15",
+              "MOLBHAV_HEDGE_S": "6", "MOLBHAV_SERVERLESS_DEADLINE_S": "3", "SIE_STOP_USD": "60",
               "MOLBHAV_PREWARM": "1"}  # user, DECISIONS 21:05: post-freeze runs stop at $11, so the judges' days have about $4
 JUDGES_RUN_S = 2700  # 45 min
 DAY_SHEET = REPO / "bench/results/sie-sheet-2026-12-14/SIE-DAY-SHEET.md"

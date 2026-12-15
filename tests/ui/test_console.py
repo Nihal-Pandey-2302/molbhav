@@ -120,7 +120,7 @@ def test_final_day_launch_env_matches_sies_day_sheet():
     text = fd.DAY_SHEET.read_text()
     block = text.split("## 3.", 1)[1].split("```", 2)[1]
     sheet = dict(re.findall(r"^([A-Z_]+)=(\S+)", block, re.MULTILINE))
-    assert sheet["SIE_STOP_USD"] == "15"  # user, DECISIONS 21:05
+    assert sheet["SIE_STOP_USD"] == "60"  # user, DECISIONS 2026-12-15 10:40 (was 15)
     # DECISIONS 22:45: the sheet gives MOLBHAV_PREWARM=1 in its section 9 (pre-warm), or in section 3 if sie moves it
     env = {k: v for k, v in fd.LAUNCH_ENV.items() if k != "MOLBHAV_PREWARM"}
     assert fd.LAUNCH_ENV["MOLBHAV_PREWARM"] == "1" and "MOLBHAV_PREWARM=1" in text.split("## 9.", 1)[1]
@@ -1554,7 +1554,7 @@ def test_the_serverless_stop_reads_locally_and_says_so(monkeypatch):
     spec = importlib.util.spec_from_file_location("final_day", ROOT / "demo/final_day.py")
     fd = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(fd)
-    assert fd.LAUNCH_ENV["SIE_STOP_USD"] == "15"
+    assert fd.LAUNCH_ENV["SIE_STOP_USD"] == "60"
     monkeypatch.setenv("MOLBHAV_SIE_MODE", "live")
     monkeypatch.setattr(serverless, "budget_ok", lambda: False)
     assert console.serverless_stopped() is True
