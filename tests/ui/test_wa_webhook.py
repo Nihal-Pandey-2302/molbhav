@@ -106,7 +106,7 @@ def test_text_reaches_the_suppliers_thread_and_a_bad_signature_is_refused(srv, m
 
 
 def test_a_photo_goes_through_the_phone_pages_checks_into_the_runs_uploads(srv, mock, tmp_path):
-    m, t = mock
+    m, _ = mock
     run = _session(srv)
     jpg = b"\xff\xd8\xff\xe0" + b"0" * 2048
     m.add_media("MID1", jpg, "image/jpeg")
@@ -171,7 +171,7 @@ def test_the_public_guard_lets_through_the_webhook_only(srv, mock, monkeypatch):
         raw, sig = m.webhook([m.text(NUM, "guard se aaya", "wamid.G1")])
         assert _hook(gb, raw, sig)[0] == 200
         assert ("text", "guard se aaya", None) in _inbound(run)
-        raw2, sig2 = m.webhook([m.text(NUM, "nakli", "wamid.G2")])
+        raw2, _ = m.webhook([m.text(NUM, "nakli", "wamid.G2")])
         assert _hook(gb, raw2, "sha256=" + "0" * 64)[0] == 403
         assert _hook(gb, b"x" * (wa.MAX_BODY + 1), sig)[0] == 413
         for path in ("/console", "/api/console/settings", f"/api/supplier/thread?run={run}&supplier=S10", "/wa/other"):
