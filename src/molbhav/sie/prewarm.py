@@ -11,7 +11,7 @@ in a session, from the FH48 session card's `by_step`: cascade -> directed/intent
   2. gliner2 extract (Serverless)  the text reader's entity pass
   3. bge-m3 embed + reranker substitute (Serverless)  item matching
   4. gliclass (LOCAL container)  the intent fallback; the only local call of a text session (FS36). Loaded by
-     `warm.keep_warm`, which loads one model at a time under a cross-process flock
+     `warm.touch_local`, which calls each local copy directly (not through Serverless routing) one at a time under a cross-process flock
   5. the agent's drafter prompt (`molbhav.agent.live.prewarm.prewarm`): one throwaway metered wording call that primes the
      model connection and the prompt cache the live drafter uses; its tokens are returned and written to the spend ledger
   6. photo OCR (PaddleOCR-VL route, LightOnOCR in live mode): always warmed. The photo read has no deadline, and a cold
@@ -98,7 +98,7 @@ def run(media: bool = False) -> dict:
     os.environ["MOLBHAV_SIE_MODE"] = "live"
     from molbhav.sie import Sie
     from molbhav.sie import client as c
-    from molbhav.sie.warm import TEXT_TURN_MODELS, keep_warm
+    from molbhav.sie.warm import TEXT_TURN_MODELS, touch_local
 
     c._warming.on = True  # light loads only, never a restart
     took: dict = {}
@@ -107,7 +107,7 @@ def run(media: bool = False) -> dict:
         c._warming.on = True  # thread-local: it must be set in the thread that loads (live mode refuses loads otherwise: LiveNotResident)
         t = time.time()
         try:
-            keep_warm(Sie(timeout_s=120), TEXT_TURN_MODELS)
+            touch_local(Sie(timeout_s=120, local_only=True), TEXT_TURN_MODELS)  # local copies directly: keep_warm would probe bge-m3 and the reranker on Serverless in live routing
             took["local text set"] = round(time.time() - t, 2)
         except Exception as e:  # noqa: BLE001 (RestartRefused: no room without a restart)
             took["local text set"] = f"FAILED: {type(e).__name__}"

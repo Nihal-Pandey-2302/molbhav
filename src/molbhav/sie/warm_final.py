@@ -1,7 +1,8 @@
 """`molbhav sie warm --final`: hold the resident set loaded and the Serverless models warm for the whole final.
 
-Every `--every` seconds (default 240): any text-turn model that is not loaded is loaded in the background way
-live mode does (never a restart: if there is no room it logs that and moves on), and one tiny call goes to each
+Every `--every` seconds (default 240, under the container's 600 s idle evictor): a real tiny call goes to each LOCAL
+text-turn model (gliclass, bge-m3, reranker) on a local-only client, loading it in the background way live mode does if
+it is not loaded (never a restart: if there is no room it logs that and moves on), and one tiny call goes to each
 Serverless model so none goes cold (embedding, extraction, Gemma chat, photo OCR; the voice model once at start,
 then every fifth round). Stops on Ctrl-C, on `--once`, or when the file named by --stop-file appears.
 """
@@ -23,7 +24,7 @@ def main(every: float = 240.0, once: bool = False, stop_file: str | None = None)
     os.environ["MOLBHAV_SIE_MODE"] = "live"
     from molbhav.sie import Sie
     from molbhav.sie import client as c
-    from molbhav.sie.warm import TEXT_TURN_MODELS, keep_warm
+    from molbhav.sie.warm import TEXT_TURN_MODELS, touch_local
 
     c._warming.on = True  # allowed to load light models, never to restart
     key = c._load_dotenv_key()
@@ -32,7 +33,7 @@ def main(every: float = 240.0, once: bool = False, stop_file: str | None = None)
     while True:
         t = time.time()
         try:
-            took = keep_warm(s, TEXT_TURN_MODELS)
+            took = touch_local(Sie(timeout_s=120, local_only=True), TEXT_TURN_MODELS)  # a real call to each local copy, every tick: the evictor unloads a model idle for 600 s
             local = ", ".join(f"{m.split('/')[-1]} {v:.1f}s" for m, v in took.items())
         except Exception as e:  # noqa: BLE001 - e.g. RestartRefused: no room without a restart
             local = f"local warm-up skipped: {type(e).__name__}"

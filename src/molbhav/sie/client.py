@@ -557,6 +557,7 @@ class Sie:
         api_key: str | None = None,
         timeout_s: float = 600,
         remote: Any = None,
+        local_only: bool = False,
     ):
         self.url = (url or base_url()).rstrip("/")
         self.serverless = is_serverless(self.url)
@@ -573,7 +574,7 @@ class Sie:
         # exists, and it is not switched off. `remote` lets tests inject a mock.
         key = _load_dotenv_key()
         self._remote = remote
-        if self._remote is None and not self.serverless and key and sl.enabled():
+        if self._remote is None and not self.serverless and key and sl.enabled() and not local_only:
             self._remote = SIEClient(sl.SERVERLESS_URL, api_key=key, timeout_s=timeout_s)
         self._served = threading.local()  # how the last call was served, read by _meter
 

@@ -33,6 +33,27 @@ def _probe(s: Sie, model: str) -> None:
         s.extract(model, "warm", labels=["quote", "counter"])
 
 
+def touch_local(local: Sie | None = None, models: list[str] | None = None) -> dict[str, float]:
+    """Keep the LOCAL copies of the text-turn models loaded and un-evicted. In live routing `keep_warm` goes through
+    the routed client, so bge-m3 and the reranker are probed on Serverless and their local copies (the fallback behind
+    the Serverless deadline) never load; and the container's idle evictor (600 s) unloads a model nobody calls, which a
+    residency check does not count as a call. So every tick makes one real tiny call to each model on a local-only
+    client. Local calls are free; about 5 s each when a model has to load, milliseconds when it is warm."""
+    local = local or Sie(local_only=True)
+    out: dict[str, float] = {}
+    for m in models or TEXT_TURN_MODELS:
+        t = time.time()
+        try:
+            with _one_warmer():  # several sessions start together: one warm-up at a time
+                _probe(local, m)
+        except Exception as e:  # noqa: BLE001 - e.g. no room without a restart: the tick goes on to the next model
+            out[m] = -1.0
+            print(f"[warm] local {m.split('/')[-1]} not touched: {type(e).__name__}", flush=True)
+            continue
+        out[m] = time.time() - t
+    return out
+
+
 def keep_warm(s: Sie | None = None, models: list[str] | None = None) -> dict[str, float]:
     """Make each model resident (a tiny call; the client's admission check makes room first).
     Returns {model: seconds}; a model already resident costs a few milliseconds."""
