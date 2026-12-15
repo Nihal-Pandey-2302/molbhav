@@ -1039,3 +1039,96 @@ def test_a_rate_line_with_no_item_words_is_about_the_threads_item(tmp_path):
     other = QuoteLine("q2", "S01", "cement opc 53", sku=None, rate=380.0, rate_unit="bag")
     s._match([other], m)
     assert other.spans.get("_item_from_thread") is None  # a line naming another item still goes to the matcher
+
+
+def test_taking_a_dearer_price_while_a_cheaper_accept_waits_is_not_a_second_pending_accept(tmp_path):
+    """Rehearsal 15 Dec: Take on S02 (₹69,620) while S04's accept (₹65,192) waited left a held accept with no order card."""
+    from molbhav.contracts import QuoteLine
+
+    s = _bare_session(tmp_path, "r20")
+    sku = s.state.requirement.sku
+    a, b = list(s.state.threads.values())[:2]
+
+    def quote(th, rate, status):
+        th.quote = QuoteLine(f"q-{th.supplier_id}", th.supplier_id, "tmt", sku=sku, qty=2, qty_unit="tonne",
+                             rate=rate, rate_unit="tonne", gst_included=False, freight="included")
+        th.status = status
+
+    quote(a, 55000.0, "deal_ready")  # cheaper, accept pending
+    s.pending[a.thread_id] = object()
+    quote(b, 59000.0, "walked")
+    s._accept_last_price(b.thread_id, allow=("walked",))
+    assert list(s.pending) == [a.thread_id] and b.status == "walked"
+    notes = [e["body"] for e in s.store.events_since(0) if e["kind"] == "notice"]
+    assert any(n["code"] == "take_not_cheaper" for n in notes)
+
+
+def test_taking_a_cheaper_price_replaces_the_other_pending_accept(tmp_path):
+    from molbhav.contracts import QuoteLine
+
+    s = _bare_session(tmp_path, "r21")
+    sku = s.state.requirement.sku
+    a, b = list(s.state.threads.values())[:2]
+
+    def quote(th, rate, status):
+        th.quote = QuoteLine(f"q-{th.supplier_id}", th.supplier_id, "tmt", sku=sku, qty=2, qty_unit="tonne",
+                             rate=rate, rate_unit="tonne", gst_included=False, freight="included")
+        th.status = status
+
+    quote(a, 59000.0, "deal_ready")
+    s.pending[a.thread_id] = object()
+    quote(b, 55000.0, "walked")
+    s._accept_last_price(b.thread_id, allow=("walked",))
+    assert a.thread_id not in s.pending and a.status == "quoted"
+    assert s.po_open is not None and s.po_open["po"].supplier_id == b.supplier_id  # the order card is for the one taken
+
+
+# ---- FA64 (15 Dec rehearsal): a Take on a "now fits" question
+def _fa64_q(s, th, rate, status):
+    from molbhav.contracts import QuoteLine
+
+    th.quote = QuoteLine(f"q-{th.supplier_id}-{int(rate)}", th.supplier_id, "tmt", sku=s.state.requirement.sku, qty=2,
+                         qty_unit="tonne", rate=rate, rate_unit="tonne", gst_included=False, freight="included")
+    th.status = status
+
+
+def test_a_take_on_a_question_whose_price_has_moved_is_not_used(tmp_path):
+    s = _bare_session(tmp_path, "t2")
+    a = list(s.state.threads.values())[0]
+    _fa64_q(s, a, 58000.0, "walked")
+    lim = s.plan.world.limits(s.state.requirement.sku)
+    lc = __import__("molbhav.ledger", fromlist=["landed_cost"]).landed_cost(
+        a.quote, s.plan.world.buyer, s.plan.world.catalogue[s.state.requirement.sku], s.state.today)
+    from molbhav.agent.live import changes
+    changes._ask_fits(s, a, lc, lim)
+    qid = next(iter(s.hold_questions))
+    _fa64_q(s, a, 57000.0, "walked")  # a newer quote arrives while the question waits
+    s.store.db.execute("update owner_questions set answer=? where id=?", ("accept", qid))
+    s.store.db.commit()
+    s._hold_answers()
+    assert not s.pending
+    assert any(e["kind"] == "notice" and e["body"]["code"] == "take_price_changed" for e in s.store.events_since(0))
+
+
+def test_two_rates_on_a_slip_are_told_apart_from_an_unreadable_one():
+    from molbhav.negotiate.engine import _slip_has_two_rates
+
+    assert _slip_has_two_rates("66,439 / tonne  64,192 / tonne")
+    assert _slip_has_two_rates("TMT 12mm 66439 per ton\ncorrected 64192 per ton")
+    assert not _slip_has_two_rates("TMT 12mm 64,192 / tonne")
+    assert not _slip_has_two_rates("SS,400 / ton")
+
+
+def test_a_limit_change_asks_no_fits_question_for_a_thread_whose_accept_already_waits(tmp_path):
+    from molbhav.agent.live import changes
+
+    s = _bare_session(tmp_path, "r24")
+    a, b = list(s.state.threads.values())[:2]
+    for th in (a, b):
+        _fa64_q(s, th, 58000.0, "countered")
+    s.pending[a.thread_id] = object()
+    lim = s.plan.world.limits(s.state.requirement.sku)
+    lim.walk_away = 99999.0
+    changes._recheck(s, ["walk_away"])
+    asked = [i["thread"] for i in s.hold_questions.values() if i.get("kind") == "limit_changed_offer"]
+    assert asked == [b.thread_id]

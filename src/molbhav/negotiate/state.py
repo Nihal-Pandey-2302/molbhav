@@ -48,6 +48,7 @@ class Thread:
     quote_text: str = ""  # the message text the current rate was read from (competitor claims quote it)
     rate_unconfirmed: bool = False  # the rate is grounded only by an OCR confusable reading
     unread_price: bool = False  # their latest voice/photo reply carried a price we could not read
+    two_rates: bool = False  # ... and it was read: the slip shows two different rates (a corrected rate), so which one is asked
     lower_bound: bool = False  # landed excludes "freight at actual" (amount never given)
     basis_firm: bool = True  # FA34: False when their GST/freight basis changed between messages and was not settled
     basis_from_doc: bool = False  # FA34: their GST/freight basis was stated in a document, photo or voice note

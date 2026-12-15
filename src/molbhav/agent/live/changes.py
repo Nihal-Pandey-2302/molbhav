@@ -166,7 +166,8 @@ def _recheck(s, changed: list[str]) -> list[str]:
             s._drop_pending(th.thread_id)
             notes.append(f"{th.supplier_id}: no longer accepted")
         elif th.status in ("declined", "handed_to_owner", "quoted", "standby", "asked", "countered") and lc.total <= lim.walk_away + 1e-9 \
-                and not stale and ("fits", th.thread_id, lim.walk_away) not in s.told and "walk_away" in changed:
+                and not stale and ("fits", th.thread_id, lim.walk_away) not in s.told and "walk_away" in changed \
+                and th.thread_id not in s.pending:  # an accept on their newer quote is already waiting: never ask about an older price
             s.told.add(("fits", th.thread_id, lim.walk_away))
             _ask_fits(s, th, lc, lim)
             notes.append(f"{th.supplier_id}: now inside your limit, you decide")
@@ -182,7 +183,8 @@ def _ask_fits(s, th, lc, lim) -> None:
     text = (f"With your new limit (₹{round(lim.walk_away):,}), {name}'s price of ₹{round(lc.total):,} per {lc.unit} landed "
             "now fits. Take it? Nothing is accepted until you say so.")
     qid = s.store.ask_owner("limit_changed_offer", text, {"facts": facts})
-    s.hold_questions[qid] = {"kind": "limit_changed_offer", "sid": th.supplier_id, "thread": th.thread_id}
+    s.hold_questions[qid] = {"kind": "limit_changed_offer", "sid": th.supplier_id, "thread": th.thread_id,
+                             "qline": th.quote.quote_line_id}
     s.store.emit("owner_question", th.thread_id, th.supplier_id, str(qid),
                  {"id": qid, "text": text, "kind": "limit_changed_offer", "facts": facts})
 

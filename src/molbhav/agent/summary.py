@@ -37,6 +37,8 @@ REASON = {  # rule id -> short plain reason, per language
                    "hi": "रेट सामान्य दायरे से बाहर था", "mr": "दर नेहमीच्या मर्यादेबाहेर होता"},
     "latest_voice_unread": {"en": "their last voice note could not be read", "hinglish": "unka aakhri voice note padha nahi gaya",
                             "hi": "उनका आख़िरी वॉइस नोट पढ़ा नहीं गया", "mr": "त्यांचा शेवटचा व्हॉइस नोट वाचता आला नाही"},
+    "slip_two_rates": {"en": "their slip shows two different rates", "hinglish": "unki slip mein do alag rate hain",
+                       "hi": "उनकी पर्ची में दो अलग रेट हैं", "mr": "त्यांच्या स्लिपवर दोन वेगळे दर आहेत"},
     "injection_like": {"en": "the message tried to give orders", "hinglish": "message order dene ki koshish thi",
                        "hi": "संदेश ऑर्डर देने की कोशिश था", "mr": "संदेश आदेश देण्याचा प्रयत्न होता"},
     "owner_stop": {"en": "you stopped it", "hinglish": "aapne rok diya", "hi": "आपने रोक दिया", "mr": "तुम्ही थांबवले"},

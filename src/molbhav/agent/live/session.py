@@ -748,6 +748,13 @@ class LiveSession:
                     self._accept_last_price(tid)
                 continue
             if info.get("kind") == "limit_changed_offer":
+                th_q = self.state.threads.get(tid)
+                if str(ans).lower().startswith(("accept", "yes", "take")) and th_q is not None and th_q.quote is not None \
+                        and info.get("qline") and th_q.quote.quote_line_id != info["qline"]:
+                    self.store.emit("notice", tid, info["sid"], "take_price_changed", {
+                        "code": "take_price_changed", "detail": "",
+                        "text": "Their price changed after you were asked, so that Take was not used."})
+                    continue  # the question quoted an older price than the one on record now
                 if str(ans).lower().startswith(("accept", "yes", "take")):
                     self._accept_last_price(tid, allow=("walked", "declined", "handed_to_owner", "quoted", "standby", "asked", "countered"))
                 continue
@@ -1107,12 +1114,44 @@ class LiveSession:
                                     self.plan.world.catalogue[self.state.requirement.sku], self.state.today)
             if not checked and self._walked_vs_open_order(th, self.plan.world.suppliers[th.supplier_id].name, th.landed):
                 return  # an order was raised while the question waited: asked again as keep/switch, never a second buy
+            if self._rival_accept_pending(th):
+                return  # one pending accept per need: the cheaper one stands, the owner is told which
             th.status = "quoted"
             self.state, d, outs = _accept(self.state, th, self.svc, "owner accepted their last price after a walk")
             self.store.add_decision(d)
             self.store.emit("decision", d.thread_id, th.supplier_id, "", asdict(d))
             self.deliver(outs)
         self._maybe_raise(force=True)
+
+    def _rival_accept_pending(self, th) -> bool:
+        """The owner took a price while another supplier's accept for the same need is already waiting. One need allows one
+        pending accept: if the other is as cheap or cheaper (landed) this take is not used and the owner is told; if this one
+        is cheaper the other's accept is dropped and this one goes on. True when this take must stop here."""
+        from molbhav.ledger import landed_cost
+
+        item = self.plan.world.catalogue[self.state.requirement.sku]
+        mine = th.landed.total
+        names = self.plan.world.suppliers
+        for otid in [t for t in self.pending if t != th.thread_id]:
+            oth = self.state.threads.get(otid)
+            if oth is None or oth.quote is None:
+                continue
+            lc = landed_cost(oth.quote, self.plan.world.buyer, item, self.state.today)
+            if not lc.complete:
+                continue
+            if lc.total <= mine + 0.01:
+                self.store.emit("notice", th.thread_id, th.supplier_id, "take_not_cheaper", {
+                    "code": "take_not_cheaper", "detail": "",
+                    "text": f"{names[th.supplier_id].name}'s price, ₹{round(mine):,} per {lc.unit} landed, is not cheaper than "
+                            f"{names[oth.supplier_id].name}'s offer already waiting for your approval (₹{round(lc.total):,}): "
+                            "not taken, one order per need."})
+                self.audit("take_not_used", {"thread": th.thread_id, "rival": otid}, "another accept for this need is cheaper", "deny")
+                return True
+            self._drop_pending(otid)
+            oth.status = "quoted"
+            self.audit("pending_accept_replaced", {"dropped": otid, "by": th.thread_id},
+                       "the owner took a cheaper price: the other pending accept is withdrawn", "allow")
+        return False
 
     def _offer_switch(self) -> None:
         """A late answer that lands cheaper than the order waiting for approval is never ignored: the owner is asked,

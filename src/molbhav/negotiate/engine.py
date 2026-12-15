@@ -383,6 +383,7 @@ def _step(state: State, event: Event, svc: Services):
         unverified += fuzzy
     if line is not None:
         th.unread_price = m.kind != "text" and ("rate" in unverified or line.rate is None)
+        th.two_rates = th.unread_price and _slip_has_two_rates(m.text or m.raw_text or "")
     if (line is not None and m.kind != "text" and ("rate" in unverified or line.rate is None)
             and th.quote is not None
             and th.quote.rate is not None and not th.asked.get("written_rate")):
@@ -747,6 +748,20 @@ _Q = {
     "valid_until": "ye rate abhi bhi valid hai? kab tak?",
     "advance_pct": "kitna advance chahiye (kitne percent)?",
 }
+
+
+_RATE_PER = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(?:/|per|प्रति)\s*(?:-\s*)?(?:ton|tonne|mt|टन|kg|किलो|bag|बैग)", re.IGNORECASE)
+
+
+def _slip_has_two_rates(text: str) -> bool:
+    """Two different "<number> / tonne" figures in one slip: a corrected or alternative rate, not an unreadable one."""
+    vals = set()
+    for mt in _RATE_PER.finditer(text or ""):
+        try:
+            vals.add(float(mt.group(1).replace(",", "")))
+        except ValueError:
+            pass
+    return len(vals) >= 2
 
 
 def _follow_language(th: Thread, m: InboundMessage, readable: bool) -> None:
@@ -1319,6 +1334,12 @@ def _accept(state, th, svc, why):
         return state, _record(state, th, Decision(
             th.thread_id, "hold", "the rate is unconfirmed (read from a photo or scan); the owner "
             "decides", ["rate_unconfirmed"], [th.quote.quote_line_id] if th.quote else [])), []
+    if th.unread_price and th.two_rates:  # a slip that was read but shows two rates: asked which, never "could not be read"
+        th.status = "handed_to_owner"
+        return state, _record(state, th, Decision(
+            th.thread_id, "hold", "their latest slip shows two different rates, so the price on record may be stale; "
+            "the owner decides whether to ask which one applies, drop them or keep the last confirmed price",
+            ["slip_two_rates"], [th.quote.quote_line_id] if th.quote else [])), []
     if th.unread_price:  # their latest voice/photo reply is unread: no deal is raised or kept on it
         th.status = "handed_to_owner"
         return state, _record(state, th, Decision(
