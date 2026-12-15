@@ -23,7 +23,8 @@ import time
 KEY = "MOLBHAV_WA_ADMIN_PASSWORD"
 HEADER = "x-molbhav-admin"
 PATHS = ("/api/wa/phones", "/api/wa/phones/remove")
-PROXY = ("x-forwarded-for", "x-forwarded-host", "forwarded", "x-real-ip", "cf-connecting-ip", "cf-ray")
+PROXY = ("x-forwarded-for", "x-forwarded-host", "forwarded", "x-real-ip", "cf-connecting-ip", "cf-ray",
+         "x-molbhav-via-guard")
 LOOPBACK = ("127.0.0.1", "::1", "::ffff:127.0.0.1")
 MAX_FAILS, LOCK_S = 5, 60
 _fails = {"n": 0, "until": 0.0}

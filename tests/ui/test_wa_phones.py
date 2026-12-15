@@ -103,6 +103,57 @@ def test_a_request_through_a_proxy_never_reaches_the_panel(srv):
     assert wa_admin.local("10.0.0.5", {}) is False and wa_admin.local("127.0.0.1", {}) is True
 
 
+def test_the_console_refuses_owner_routes_that_came_through_the_guard(srv):
+    """Defence in depth: the guard marks what it forwards; the console then serves only the guard's own allow-list."""
+    from molbhav.ui import public
+    from molbhav.ui.server import via_guard_ok
+
+    via = {public.VIA: "1"}
+    assert _req(srv + "/api/wa/phones", headers=via)[0] == 404
+    assert _req(srv + "/api/wa/phones", {"name": "X", "number": NUM}, headers=via)[0] == 404
+    assert _req(srv + "/api/wa/phones")[0] == 200  # the same request straight from this machine still works
+    for path in ("/console", "/api/console/config", "/api/runs", "/", "/api/qr?text=x"):
+        assert _req(srv + path, pw=None, headers=via)[0] == 404, path
+        assert _req(srv + path, pw=None)[0] == 200, path
+    assert _req(srv + "/api/console/settings", {"x": 1}, pw=None, headers=via)[0] == 404
+    assert _req(srv + "/judge", pw=None, headers=via)[0] == 200  # the judge side stays reachable through the guard
+    assert all(via_guard_ok("GET", p) for p in public.PAGES + public.GETS + (public.WA_HOOK,))
+    assert all(via_guard_ok("POST", p) for p in public.POSTS + (public.WA_HOOK,))
+    assert not via_guard_ok("POST", "/api/wa/phones") and not via_guard_ok("GET", "/api/console/live")
+    assert wa_admin.local("127.0.0.1", via) is False
+
+
+def test_the_guard_marks_every_request_it_forwards_and_drops_a_forged_mark(tmp_path):
+    """The guard sets its own header (a client's copy is never passed on) on the requests it forwards."""
+    from http.server import BaseHTTPRequestHandler
+
+    from molbhav.ui import public
+
+    seen = []
+
+    class Up(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            seen.append(self.headers.get_all(public.VIA))
+            self.send_response(200)
+            self.send_header("content-type", "text/css")
+            self.end_headers()
+            self.wfile.write(b"x")
+
+    up = ThreadingHTTPServer(("127.0.0.1", 0), Up)
+    threading.Thread(target=up.serve_forever, daemon=True).start()
+    g = ThreadingHTTPServer(("127.0.0.1", 0), public.make_guard("r", "sekret", ("127.0.0.1", up.server_port)))
+    threading.Thread(target=g.serve_forever, daemon=True).start()
+    try:
+        st, _ = _req(f"http://127.0.0.1:{g.server_port}/static/molbhav.css", pw=None, headers={public.VIA: "0"})
+        assert st == 200 and seen == [["1"]]
+    finally:
+        g.shutdown()
+        up.shutdown()
+
+
 def test_the_public_guard_never_forwards_the_panel(srv):
     from molbhav.ui.public import make_guard
 

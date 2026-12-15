@@ -44,6 +44,8 @@ PAGES = ("/judge", "/supplier", "/static/molbhav.css")
 GETS = ("/api/supplier/thread", "/api/judge/personas", "/api/judge/breakit", "/media")
 POSTS = ("/api/supplier/say", "/api/supplier/upload", "/api/judge/claim", "/api/judge/release")
 WA_HOOK = "/wa/webhook"  # the only path a request without the judges' code may reach, and only while the bridge is on
+HOOK_PER_MIN = 30  # per address on WA_HOOK; Meta's real traffic for a 5-phone test number is far below it
+VIA = "x-molbhav-via-guard"  # set on every forwarded request; the console refuses owner routes that carry it
 WRITES = {"/api/supplier/say": 1, "/api/supplier/upload": 2}  # cap units: an upload may be read by the frontier
 COOKIE, HOLDER = "molbhav_t", "molbhav_j"
 MAX_BODY = 12 * 1024 * 1024
@@ -93,6 +95,18 @@ class Limiter:
             self.hits[(who, "all")].append(now)
             if write:
                 self.hits[(who, "post")].append(now)
+            return 0.0
+
+    def window(self, who: str, kind: str, cap: int, win: float, now: float | None = None) -> float:
+        """One sliding window of its own (`kind` keeps it apart from the judges' ones): 0 when allowed, else wait."""
+        now = time.monotonic() if now is None else now
+        with self.lock:
+            q = self.hits[(who, kind)]
+            while q and now - q[0] > win:
+                q.popleft()
+            if len(q) >= cap:
+                return round(win - (now - q[0]), 1)
+            q.append(now)
             return 0.0
 
 
@@ -251,7 +265,7 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
             return out
 
         def _api(self) -> bool:
-            return urlparse(self.path).path.startswith(("/api/", "/media"))
+            return urlparse(self.path).path.startswith(("/api/", "/media", WA_HOOK))
 
         def _deny(self, code: int, state: str, text: str, retry: float | None = None, **facts):
             if self._api() or state in ("taken", "claim_first", "not_here", "too_big", "other_run", "no_run"):
@@ -303,6 +317,10 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
                 # verify token (GET) and the HMAC signature (POST) are checked upstream. Nothing else is exempt.
                 if not wa.enabled():
                     return self._deny(404, "not_here", "not here")
+                addr = self.headers.get("CF-Connecting-IP") or self.client_address[0]  # no judge cookie here
+                wait = lim.window(addr, "wa_hook", HOOK_PER_MIN, 60.0)
+                if wait:
+                    return self._deny(429, "slow", STATES["slow"][1].format(retry=int(wait) + 1), wait)
                 if write and (self._length() or 0) > wa.MAX_BODY:
                     return self._deny(413, "too_big", "too large")
                 return self.path, None
@@ -392,6 +410,7 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
                 c = http.client.HTTPConnection(*upstream, timeout=60)
                 keep = ("content-type", "range") + (("x-hub-signature-256",) if urlparse(path).path == WA_HOOK else ())
                 hdrs = {k: v for k, v in self.headers.items() if k.lower() in keep}
+                hdrs[VIA] = "1"  # ours, never the client's (not in `keep`): the console refuses owner routes with it
                 if body is not None:
                     hdrs["content-length"] = str(len(body))
                 c.request(method, path, body=body, headers=hdrs)

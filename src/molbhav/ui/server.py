@@ -12,13 +12,24 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from molbhav.ui import assets, console, data, wa
+from molbhav.ui import assets, console, data, public, wa
 
 STATIC = Path(__file__).parent / "static" / "index.html"
 CONSOLE = Path(__file__).parent / "static" / "console.html"
 SUPPLIER = Path(__file__).parent / "static" / "supplier.html"
 JUDGE = Path(__file__).parent / "static" / "judge.html"
 TRY = Path(__file__).parent / "static" / "try.html"  # FH21: the judges' 60-second card
+
+
+def via_guard_ok(method: str, path: str) -> bool:
+    """A request the public guard forwarded (it sets `public.VIA`) may reach only what the guard allow-lists: the
+    judge and supplier side and the WhatsApp hook. Owner routes, the phones panel included, refuse it even if the
+    guard's own list were ever wrong (defence in depth)."""
+    if path == public.WA_HOOK:
+        return True
+    if method == "POST":
+        return path in public.POSTS
+    return path in public.PAGES + public.GETS or assets.is_asset(path)
 
 
 def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: Path,
@@ -135,9 +146,17 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
             st, out = wa_admin.handle(method, path, self.headers, self.client_address[0], body)
             self._wa_answer(st, json.dumps(out, ensure_ascii=False).encode(), "application/json; charset=utf-8")
 
+        def _via_refused(self, method: str, path: str) -> bool:
+            if self.headers.get(public.VIA) is None or via_guard_ok(method, path):
+                return False
+            self._wa_answer(404, b'{"ok": false, "error": "not here"}', "application/json")
+            return True
+
         def do_GET(self):
             u = urlparse(self.path)
             q = parse_qs(u.query)
+            if self._via_refused("GET", u.path):
+                return
             if u.path == "/api/wa/phones":  # the owner's WhatsApp phones panel: local only, password (DECISIONS 22:30)
                 self._wa_admin("GET", u.path)
                 return
@@ -258,6 +277,9 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
 
         def do_POST(self):
             u = urlparse(self.path)
+            if self._via_refused("POST", u.path):
+                self.close_connection = True  # the body is left unread
+                return
             if u.path == "/wa/webhook":  # raw body and signature header passed on untouched; the HMAC check is world's
                 try:
                     n = int(self.headers.get("content-length") or 0)

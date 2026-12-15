@@ -183,6 +183,35 @@ def test_the_public_guard_lets_through_the_webhook_only(srv, mock, monkeypatch):
         g.shutdown()
 
 
+def test_the_guard_limits_the_webhook_per_address(srv, mock):
+    """An unsigned flood at the public link stops at the guard: HOOK_PER_MIN per address, then 429 with retry-after."""
+    from molbhav.ui import public
+
+    _session(srv)
+    port = int(srv.rsplit(":", 1)[1])
+    lim = public.Limiter()
+    g = ThreadingHTTPServer(("127.0.0.1", 0), public.make_guard(None, "sekret", ("127.0.0.1", port), limiter=lim))
+    threading.Thread(target=g.serve_forever, daemon=True).start()
+    gb = f"http://127.0.0.1:{g.server_port}"
+    try:
+        codes = [_hook(gb, b"{}", "sha256=" + "0" * 64)[0] for _ in range(public.HOOK_PER_MIN)]
+        assert set(codes) == {403}  # reached the console, which refused the signature
+        st, body = _hook(gb, b"{}", "sha256=" + "0" * 64)
+        assert st == 429 and json.loads(body)["state"] == "slow"
+        other = urllib.request.Request(gb + "/wa/webhook", b"{}", {"content-type": "application/json",
+                                       "X-Hub-Signature-256": "sha256=" + "0" * 64, "CF-Connecting-IP": "198.51.100.7"})
+        try:
+            urllib.request.urlopen(other)
+            code = 200
+        except urllib.error.HTTPError as e:
+            code = e.code
+        assert code == 403  # another address has its own window
+        assert lim.window("a", "x", 2, 60.0, now=0) == 0 and lim.window("a", "x", 2, 60.0, now=1) == 0
+        assert lim.window("a", "x", 2, 60.0, now=2) > 0 and lim.window("a", "x", 2, 60.0, now=61.5) == 0
+    finally:
+        g.shutdown()
+
+
 def test_the_console_says_when_the_bridge_is_on_and_nothing_more(srv, mock, monkeypatch):
     cfg = json.loads(_req(srv + "/api/console/config")[1])
     assert cfg["wa"] == {"on": True, "admin": False} and NUM not in json.dumps(cfg) and "verify-me" not in json.dumps(cfg)
