@@ -112,7 +112,7 @@ def stop_usd() -> float:
 
         default = spend.SIE_STOP_USD
     except ImportError:
-        default = 15.0
+        default = 60.0
     return float(os.environ.get("SIE_STOP_USD", default))
 
 

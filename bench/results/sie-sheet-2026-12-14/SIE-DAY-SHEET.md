@@ -17,7 +17,7 @@ uv run molbhav sie cost <session dir> # credits and dollars of a finished sessio
 | SIE_API_KEY present | key in `.env` | NO-GO: add `SIE_API_KEY=...` to `.env` (never paste it in a chat or a commit) |
 | Serverless credit balance | at least $5 available | NO-GO: top up at the SIE console; WARN: the API did not answer, the final still runs but check the balance in the console |
 | read cache matches the reader | the read cache is complete for the dev roots and was filled by the current reader (`cache_audit.read_version_status`) | WARN: the reader changed since the fill, or reads are missing; for the demo a missing read is read live, for h2 this is NO-GO: rerun `fill_cache` |
-| Serverless spend stop | spent is under $15 (`SIE_STOP_USD`) | NO-GO: Serverless calls stop and every step takes its local path; raise `SIE_STOP_USD` only if you accept more spend |
+| Serverless spend stop | spent is under $60 (`SIE_STOP_USD`) | NO-GO: Serverless calls stop and every step takes its local path; raise `SIE_STOP_USD` only if you accept more spend |
 | container precedent-sie | running, no restart in the last 10 min | WARN not running: `docker start precedent-sie`, wait a minute; the final still works on Serverless but the local reranker stand-in is used |
 | resident set loaded | the three text-turn models are loaded | WARN: run `uv run molbhav sie warm --final` and wait for the first line |
 | job lock free | nobody holds the SIE job lock | WARN: someone is running a measurement; wait or ask which role holds it (`uv run python -m molbhav.sie.book status`) |
@@ -36,7 +36,7 @@ MOLBHAV_CASCADE=on                     # Gemma reads first, frontier only on a d
 SIE_SERVERLESS_SUBSTITUTES=ocr,rerank   # ocr: photo reads on LightOnOCR (the var replaces the live default, so rerank alone leaves photos on the refused local OCR)
 MOLBHAV_HEDGE_S=6                      # frontier read starts if Gemma has not answered in this many seconds
 MOLBHAV_SERVERLESS_DEADLINE_S=3        # per-call limit on bge-m3 and GLiNER2 before the local container answers (0 = off)
-SIE_STOP_USD=15                         # Serverless spend stop in dollars
+SIE_STOP_USD=60                         # Serverless spend stop in dollars
 ```
 
 ## 4. If Serverless fails, what each step does
