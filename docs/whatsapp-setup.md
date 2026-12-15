@@ -4,10 +4,10 @@ Molbhav's supplier conversations are simulated by default. This page is the step
 WhatsApp Cloud API test number**, so up to five phones you own can play suppliers. Nothing here is needed for the demo.
 Do not message real suppliers with this.
 
-**Status: the transport is written and tested against a mock only; the web server and the session are not wired to it
-yet.** The list of what is missing is at the end ("Code still missing"). Setting up Meta first gains nothing until that is
-built. Meta's console screens change often; where this page and the console differ, the console wins, and the wording here
-was not checked against the live Meta site.
+**Status: built and tested offline against a mock Meta (`tests/world/test_wa_bridge.py`, `tests/ui/test_wa_webhook.py`);
+never run against Meta yet.** The session is unchanged: WhatsApp is one more client of the same store the supplier phone page
+uses. Off unless `MOLBHAV_WA_ENABLED=1`. Meta's console screens change often; where this page and the console differ, the console
+wins (the Meta steps were not checked against the live site).
 
 ## What you need
 - A personal Facebook account, and one to five phones with WhatsApp (yours or people who agree to take part).
@@ -45,13 +45,29 @@ was not checked against the live Meta site.
     - `MOLBHAV_WA_DIRECTORY` (path of the file in step 9)
     - optional: `MOLBHAV_WA_API_VERSION` (default `v21.0`), `MOLBHAV_WA_MEDIA_DIR` (where inbound voice notes, photos and PDFs
       are saved)
-11. **Webhook through the tunnel (needs the server routes below).** Start the tunnel to the guard or server port, then in
-    Meta: WhatsApp, Configuration, Webhook, Edit: **Callback URL** `https://<name>.trycloudflare.com/wa/webhook` (the path we will
-    choose), **Verify token** from step 8, Verify and save. Then Manage, subscribe to the **messages** field. A quick tunnel's
-    name changes every time cloudflared restarts, so repeat this step after every restart (or set up a named tunnel). (10 min,
-    plus 5 min each restart)
-12. **First inbound test.** From a registered phone, send a message to the test number. It should appear as a supplier reply in
-    the console. (needs the code below)
+11. **Webhook through the tunnel.** The webhook is `/wa/webhook` on the console server, and the public guard (port **8780**)
+    lets that one path through without a judge code. Point the tunnel at the **guard, port 8780**, never at the console port 8765:
+    start the guard (`uv run molbhav ui public --follow --upstream 8765 --port 8780`, or `final_day.py --public`), then
+    `cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8780`. In Meta: WhatsApp, Configuration, Webhook, Edit:
+    **Callback URL** `https://<name>.trycloudflare.com/wa/webhook`, **Verify token** from step 8, Verify and save, then subscribe
+    to the **messages** field. A quick tunnel's name changes every time cloudflared restarts, so repeat this step after every
+    restart (or use a named tunnel). (10 min, plus 5 min each restart)
+12. **Choose the phone supplier.** In the storyboard the phone supplier is **S02** (`demo/final-runbook.md`, "New request":
+    set S02 to "A person answers on the supplier page"). Put S02 in the directory file from step 9 with your WhatsApp number.
+    The run must start with that supplier as a person; the directory alone does not select it.
+
+## How to run it
+1. `.env` has the keys from step 10 and the directory file maps `S02`. Start the console as usual (`final_day.py`, or
+   `uv run molbhav ui serve`), plus the guard and tunnel from step 11. The console shows a "WhatsApp on" badge when configured.
+2. Start the run from the console with S02 as a person.
+3. In a second terminal, start the bridge for that run: `uv run molbhav wa-bridge --run <run id>` (the run id is in the console
+   URL, `?run=...`). It prints what it sent. Ctrl-C stops it; start it again any time, nothing is sent twice.
+4. What the bridge does: it sends only messages the engine has really sent (after the claim check, the message caps and the owner's
+   stop); never a held accept or a blocked draft. If the phone has not written in the last 24 hours it sends one `hello_world`
+   template and holds the text. Reply to it from the phone and the held messages follow within about 3 seconds.
+5. What comes back: text, voice notes, photos and PDFs from the phone arrive at `/wa/webhook`, are checked like an upload on the
+   phone page, and go to the same place a typed reply goes. Anything from a number outside the directory is ignored.
+6. To stop everything: Ctrl-C the bridge, kill the tunnel (`kill <PID>`), remove `MOLBHAV_WA_ENABLED` from `.env`.
 
 ## Limits that matter on the day
 - **Recipients must be pre-registered** (step 4), at most **5**. Anything else fails at Meta. We also refuse any number not in
@@ -68,26 +84,36 @@ was not checked against the live Meta site.
 - Meta redelivers webhooks; the transport dedupes by message id. Webhooks must be answered within seconds with HTTP 200.
 - The token and app secret are keys: keep them in `.env` only. If one leaks, rotate it in Meta.
 
-## Code still missing, end to end
-What exists: `src/molbhav/world/transport/whatsapp.py` (`WhatsAppCloud`: `send`, `verify`, `handle_webhook` with
-signature check, media download, directory allow-list, dedupe) with `MockWhatsApp`, tested in `tests/world/test_transport.py`.
-What the session does today: `LiveSession` never calls a transport. It sends by recording the message and calling the
-simulator (`session.py` near line 194), or, for "human" suppliers, reads replies from a store table that the supplier page
-fills (`_human_replies`, `session.py:1560`).
+## Dry run (about 1.5 hours, after the keys are in `.env`; no model, no SIE)
+Uses a throwaway folder and two scripted messages, so nothing is negotiated and no model is called. Do it in this order and stop
+at the first thing that fails; `uv run python world/wa_dryrun.py show` prints what has arrived at any point.
 
-| # | Piece | What it is | Owner | Effort |
-|---|---|---|---|---|
-| 1 | Webhook routes | `GET /wa/webhook` calls `verify(params)`; `POST /wa/webhook` reads the raw body (before any JSON parsing) and the `X-Hub-Signature-256` header, calls `handle_webhook`, answers 200 fast. Added to `ui/server.py`. | ship | 2 h |
-| 2 | Expose only that route publicly | The guard (`ui/public.py`) lets only the supplier side through. Add `/wa/webhook` to its allow-list, nothing else. Do not point the tunnel at the console port. Raw body and signature header must pass through unchanged. | ship | 2 h |
-| 3 | Inbound into the session | Webhook messages become rows in the human-inbound store that `_human_replies` takes (like `say_as_supplier`), including `raw_path` for media, so they go through the same reading, screening and matching as a typed reply. The webhook handler needs the run id (the live run the supplier belongs to) and the directory's supplier id. | world (map) + agent (store/session side) | 4 h |
-| 4 | Outbound through the guard | A message to a `wa` supplier leaves only after it has passed the claim check and limits. Add one hook in `LiveSession.deliver` after `store.add_outbound(o, "sent")`: `transport.send(o)`, and on `ok=False` record a `send_failed` audit and tell the owner. The claim check, message caps and the owner's stop already run before that point. | agent | 4 h |
-| 5 | First-message template | `send` gains a template path (`type: "template"`, name and language) used when the 24 h window is closed or no inbound has been seen; the engine marks the supplier's window state. Free text otherwise. | world | 3 h |
-| 6 | Transport selection | `final_day.py` and `console` read `WhatsAppCloud.from_env()` (None when off) and mark which suppliers are `wa` mode; the plan's `modes` gets a `wa` value that behaves like `human` for waiting and lateness. A console badge says "WhatsApp (test number)" so a judge is never misled about what is simulated. | agent + ship | 4 h |
-| 7 | Tests | Webhook route test with `MockWhatsApp` (signature good, bad, replayed id, unknown number); an end-to-end session test that a mock inbound moves a thread and a refused claim is not sent. Offline only. | world | 3 h |
-| 8 | Dry run on real phones | Steps 1-12 above plus one scripted conversation. Needs the user and their phones; no model run is allowed before freeze 2 unless ship's rehearsal slot is used. | user + world | 2 h |
+1. (10 min) `export MOLBHAV_LIVE_DIR=/tmp/wa-dry`, then `uv run python world/wa_dryrun.py seed S02`. It creates the run
+   `live-wa-dry` with S02 as a person and two scripted messages marked sent.
+2. (10 min) In that same shell, start the console on that folder (`uv run molbhav ui serve`, port 8765) and the guard
+   (`uv run molbhav ui public --follow --upstream 8765 --port 8780`). Start the tunnel to 8780 and enter the callback in Meta
+   (step 11). Check Meta says the webhook verified. If it does not: the verify token differs, the tunnel points at the wrong
+   port, or `MOLBHAV_WA_ENABLED` is not 1.
+3. (5 min) Start the bridge in another shell with the same `MOLBHAV_LIVE_DIR`: `uv run molbhav wa-bridge --run live-wa-dry`.
+   Expected: your phone gets the **hello_world template** (not the enquiry, because you have not written in the last 24 h) and
+   the bridge prints `templates 1`. `wa_dryrun.py show` lists `routes` for S02.
+4. (5 min) From your phone, send the text `haan, bolo`. Expected within seconds: `show` lists a reply row (kind text), and the
+   bridge sends the enquiry and then the second message to your phone, in order, once each.
+5. (10 min) Reply with a line such as `12 mm ka rate 59 rupaye kilo, GST alag`. Expected: another reply row. Stop and restart the
+   bridge: nothing is resent.
+6. (10 min) Send a **voice note** (a few seconds, any words). Expected: a row of kind voice, a file under
+   `/tmp/wa-dry/live-wa-dry/uploads/`, `show` lists it. This dry run does **not** read it (that needs the SIE and is paid for
+   in the real run); it proves the audio arrived and passed the checks.
+7. (10 min) Send a **photo** (a handwritten line is ideal). Expected: a row of kind photo and a file in uploads/. A PDF the same way.
+8. (10 min) Send a message from a **second, unregistered** phone if you have one: expected nothing in `show` (ignored). Send a
+   12 MB+ file or a `.exe`: expected a line like `[document could not be used: ...]` as a text row.
+9. (5 min) Try to break the idempotence: kill the bridge with Ctrl-C mid-run, restart it, `show`'s bridge lines must not change,
+   and your phone must not get a duplicate.
+10. (10 min) Tear down: Ctrl-C bridge, console and guard; `kill` the tunnel PID; `rm -rf /tmp/wa-dry`; unset
+    `MOLBHAV_WA_ENABLED`. Rotate the Meta token if you pasted it anywhere by mistake.
 
-Total about 24 to 30 h of work across three roles, plus the user's 1 to 1.5 h of Meta setup. That does not fit before
-the freeze unless the coordinator re-scopes; the demo does not need it.
+A real negotiation over WhatsApp (S02 as a person in a live run) is the same as step 3-5 but with the engine's own messages; it
+uses the SIE and the models like any live run, so it counts against the day's budget and the freeze rules.
 
 ## Safety rules that stay on
 - Only numbers in the directory are ever messaged or heard from; the directory holds only phones you control.
