@@ -677,7 +677,7 @@ def po_superseded(c: sqlite3.Connection, po: dict, after_id: int) -> dict | None
         b = json.loads(body or "{}")
         ids = set(b.get("quote_line_ids") or [])
         if b.get("action") == "accept_pending_approval" and ids and not ids & mine:
-            newer = sorted(ids)[0]
+            newer = min(ids)
     if newer is None:
         return None
     out = {"quote_line_id": newer, "rate": None, "rate_unit": None}

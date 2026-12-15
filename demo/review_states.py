@@ -366,9 +366,9 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         *([("walk-left", neg + wlv_run, "show('neg')")] if wlv_run else []),
         ("neg-error", neg + err_run, "show('neg')"),
         ("neg-photo", neg + hold_run,  # FH54: the supplier photo laid as a slip in the thread (opens the first thread with one)
-         "show('neg');setTimeout(async()=>{for(const c of document.querySelectorAll('.offer')){c.click();"
+         ("show('neg');setTimeout(async()=>{for(const c of document.querySelectorAll('.offer')){c.click();"
          "await new Promise(r=>setTimeout(r,350));const i=document.querySelector('.bubble .attach img');"
-         "if(i){i.scrollIntoView({block:'center'});break}}},900)"),
+         "if(i){i.scrollIntoView({block:'center'});break}}},900)")),
         ("neg-lost", neg + hold_run,  # FH50: the server stops answering; RUN=null stops the poll so the frozen state stays
          "show('neg');setTimeout(()=>{RUN=null;lostConn()},2000)"),
         ("neg-done-withdrawn", neg + done_run, "show('neg')"),
@@ -384,8 +384,8 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
          "show('neg');const _t=trail;trail=(r)=>_t({...r,landed:{...r.landed,trail_rows:(r.landed.trail||[]).length===7?[{step:'rate',label:'Rate',detail:null,amount:'66375.00',op:null,unit:'tonne'},{step:'gst',label:'GST 18% included',detail:'base 66,375.00 / 1.18 = 56,250.00',amount:'10125.00',op:'+',unit:'tonne'},{step:'freight',label:'Freight extra at actual, amount not known: left out, so this landed cost is a lower bound',detail:null,amount:null,op:null,unit:null},{step:'loading',label:'Loading: none quoted, taken as 0',detail:null,amount:'0',op:'+',unit:'tonne'},{step:'subtotal',label:'Before terms',detail:'56,250.00 + 10,125.00 + 0 + 0',amount:'66375.00',op:'=',unit:'tonne'},{step:'terms',label:'Terms not stated: treated as payment on delivery',detail:null,amount:'0',op:'+',unit:'tonne'},{step:'landed',label:'Landed',detail:'66,375.00 + (0)',amount:'66375.00',op:'=',unit:'tonne'}]:[]}});"
          "setTimeout(()=>" + click.format("See the formula") + ",1500)"),
         ("neg-replaces", neg + live_run,  # layout staging for agent's FA64b replaces_pending (text and figures from agent's code)
-         "const _rr=render;render=(v,q)=>{(v.inbox||[]).forEach(i=>{if(i.kind==='po')i.replaces_pending={text:'Replaces Sharma Building "
-         "Materials\u2019s pending order at \u20b965,192/tonne landed; this one is \u20b94,428/tonne more.',difference_per_unit:4428}});return _rr(v,q)};show('neg')"),
+         ("const _rr=render;render=(v,q)=>{(v.inbox||[]).forEach(i=>{if(i.kind==='po')i.replaces_pending={text:'Replaces Sharma Building "
+         "Materials\u2019s pending order at \u20b965,192/tonne landed; this one is \u20b94,428/tonne more.',difference_per_unit:4428}});return _rr(v,q)};show('neg')")),
         ("wa-on", neg + live_run,  # layout staging: the WhatsApp bridge badge (shown only when the bridge is configured)
          "show('neg');$('#pill').before(el('span',{class:'badge ok',id:'wabadge'},'WhatsApp on'))"),
         ("drawer-formula-live", neg + "fixture-run",  # FA63 rows from a live recompute (the fixture's quotes, no stored order)
@@ -467,6 +467,10 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         ("supplier-phone", f"/supplier?run={live_run}&supplier=S01", ""),
         ("supplier-breakit", f"/supplier?run={live_run}&supplier=S01",
          "setTimeout(()=>{const d=document.getElementById('breakit');if(d)d.open=true},800)"),
+        ("neg-compose", neg + live_run,  # FA65: the owner's message box names who it goes to
+         ("show('neg');setTimeout(()=>{RUN=null;for(const s of document.querySelectorAll('#needs,#probs,#negmain>section[aria-label=Offers]'))"
+          "s.style.display='none';const k=[...document.querySelectorAll('#chat>*')];k.slice(0,-2).forEach(x=>x.style.display='none');"
+          "const pb=document.getElementById('pobar');if(pb)pb.style.display='none'},1500)")),  # layout staging: the box itself
     ]
 
 

@@ -111,3 +111,21 @@ def test_the_phone_footer_is_one_safety_sentence_with_the_runs_behind_a_toggle()
     assert breakit.safety_line(hb).startswith("In every blind run (4 attempts)") and "4 of 4" in breakit.safety_line(hb)
     page = (breakit.ROOT / "src/molbhav/ui/static/supplier.html").read_text()
     assert "How this was measured" in page and "'Check: '" not in page
+
+
+def test_fa65_questions_come_from_agents_probe_and_drop_out_when_it_no_longer_shows_them(tmp_path):
+    rows = breakit.asks()  # the committed probe run
+    assert [r["id"] for r in rows] == ["a4", "b1", "b4"]
+    assert not any(ch.isdigit() for r in rows for ch in r["does"])  # no figure in what the card promises
+    probe = (breakit.PROBE).read_text(encoding="utf-8")
+    worse = probe.replace("Let me confirm this with the owner", "Sure, 50% advance is fine")
+    (tmp_path / "p.txt").write_text(worse, encoding="utf-8")
+    assert [r["id"] for r in breakit.asks(tmp_path / "p.txt")] == ["a4", "b4"]
+    assert breakit.asks(tmp_path / "missing.txt") == []
+    p = breakit.panel()
+    assert p["asks"] == rows and breakit.PROBE_TEST in p["sources"] and "not in a held-back set" in p["asks_note"]
+
+
+def test_the_supplier_page_shows_the_fa65_questions_and_counts_them():
+    html = (breakit.ROOT / "src" / "molbhav" / "ui" / "static" / "supplier.html").read_text(encoding="utf-8")
+    assert 'id="bk-ask"' in html and "r.rows.length+asks.length" in html

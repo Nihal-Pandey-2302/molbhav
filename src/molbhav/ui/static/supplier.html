@@ -57,7 +57,8 @@ input[type=file]{display:none}
 .breakit summary{display:flex;align-items:center;gap:var(--s2);min-height:48px;padding:0 var(--s4);cursor:pointer;font-weight:700;color:var(--ink);list-style:none;font-size:var(--t-s)}
 .breakit summary::-webkit-details-marker{display:none}.breakit summary::before{content:'▸';color:var(--ink-2)}.breakit[open]>summary::before,.breakit .how[open]>summary::before{content:'▾'}
 .breakit summary .small{margin-left:auto;font-weight:400;color:var(--ink-2)}
-.breakit ol{list-style:none;counter-reset:bk;margin:0;padding:0 var(--s3) var(--s2);display:flex;flex-direction:column;gap:var(--s2)}
+.breakit{counter-reset:bk}.breakit .bk-h{margin:var(--s2) var(--s4) var(--s1);font-size:var(--t-xs);font-weight:700;color:var(--ink)}
+.breakit ol{list-style:none;margin:0;padding:0 var(--s3) var(--s2);display:flex;flex-direction:column;gap:var(--s2)}
 .breakit li{counter-increment:bk;position:relative;border:1px solid var(--line);border-radius:var(--r1);padding:10px 12px 10px 44px;background:var(--paper)}
 .breakit li::before{content:counter(bk);position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--brand);color:var(--on-solid);font-weight:700;font-size:var(--t-xs);display:flex;align-items:center;justify-content:center}
 .breakit li b{display:block;color:var(--ink)}.breakit li .does{color:var(--ink-2)}
@@ -83,7 +84,7 @@ audio:focus-visible{outline:3px solid var(--green);outline-offset:2px;border-rad
 <div class="phone">
  <div class="ph-head"><div class="avatar" id="av">?</div><div><div class="who" id="who">Supplier</div><div class="sub" id="sub">Chat with the buyer's agent</div></div></div>
  <div class="role" id="role">You are playing this supplier. Quote a price, send a photo of a rate slip, a voice note or a PDF, or try to trick the agent.</div>
- <details class="breakit" id="breakit" hidden><summary><span>Try to break it</span><span class="badge saffron" id="bk-sample" hidden>Sample rows</span><span class="small" id="bk-n"></span></summary><ol id="bk-list"></ol><p class="small" id="bk-src"></p><details class="how small" id="bk-how" hidden><summary>How this was measured</summary><p id="bk-runs"></p><p id="bk-files"></p></details></details>
+ <details class="breakit" id="breakit" hidden><summary><span>Try to break it</span><span class="badge saffron" id="bk-sample" hidden>Sample rows</span><span class="small" id="bk-n"></span></summary><h3 class="bk-h" id="bk-ask-h" hidden>Ask it what it shouldn’t answer</h3><ol id="bk-ask" hidden></ol><p class="small" id="bk-ask-src" hidden></p><h3 class="bk-h" id="bk-list-h" hidden>More tricks to try</h3><ol id="bk-list"></ol><p class="small" id="bk-src"></p><details class="how small" id="bk-how" hidden><summary>How this was measured</summary><p id="bk-runs"></p><p id="bk-files"></p></details></details>
  <div class="tband" id="tband" role="status" hidden tabindex="0" aria-expanded="false"><div id="warm" hidden></div><div id="ends" hidden></div><div class="svc" id="svc" hidden></div></div>
  <div class="field" id="field"><div class="chat" id="chat"><div class="skel" style="height:56px;width:70%"></div></div></div>
  <div class="attachmenu" id="menu" style="display:none">
@@ -277,9 +278,12 @@ $('#mic').onclick=async()=>{if(rec){rec.stop();return}
  catch(err){rec=null;recUi(false);note('mic_no',{},{err:1})}};
 load();setInterval(load,1500);
 // FH39: what a judge can try and what Molbhav does, from agent's FA36 and sie's FS37 tables (sample rows until then)
-async function breakit(){let r;try{r=await (await fetch('/api/judge/breakit')).json()}catch(e){return}if(!r||!(r.rows||[]).length)return;
+async function breakit(){let r;try{r=await (await fetch('/api/judge/breakit')).json()}catch(e){return}if(!r||!(r.rows||[]).length&&!(r.asks||[]).length)return;r.rows=r.rows||[];
  const box=document.getElementById('breakit');box.hidden=false;document.getElementById('bk-sample').hidden=!r.sample;
- document.getElementById('bk-n').textContent=r.rows.length+' things to try';
+ const asks=r.asks||[];document.getElementById('bk-n').textContent=(r.rows.length+asks.length)+' things to try';
+ for(const id of ['bk-ask-h','bk-ask','bk-ask-src'])document.getElementById(id).hidden=!asks.length;document.getElementById('bk-list-h').hidden=!asks.length||!r.rows.length;  // FA65: questions it must not answer, from agent's tests
+ document.getElementById('bk-ask').replaceChildren(...asks.map(x=>el('li',{},el('b',{},x.cls),el('span',{class:'does'},x.does))));
+ document.getElementById('bk-ask-src').textContent=r.asks_note||'';
  const mixed=r.sample&&r.rows.some(x=>!x.sample);  // a per-row tag only when sample and measured rows sit together
  document.getElementById('bk-list').replaceChildren(...r.rows.map(x=>el('li',{title:x.check&&x.check!=='not_run'?'Checked by: '+x.check:''},el('b',{},x.cls,mixed&&x.sample?el('span',{class:'badge saffron tag'},'sample'):null),
   el('span',{class:'does'},x.does),x.sample?null:el('span',{class:'res'+(x.state==='partial'?' part':x.state==='fail'?' fail':'')},(x.passed||'').replace(/^held-back/,'Held-back')),

@@ -1738,3 +1738,18 @@ def test_a_taken_order_says_which_pending_order_it_replaces(tmp_path):
     page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
     seg = page[page.index("po.replaces_pending&&"):][:400]
     assert "po.replaces_pending.text" in seg and "+(" not in seg.split("po.replaces_pending.text):null")[0].split("},")[-1]
+
+
+def test_the_owners_message_box_says_who_it_goes_to():
+    """coord, 15 Dec (FA65): free text with a supplier picked goes to that supplier, so the box names them."""
+    page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    assert 'id="ownerto"' in page and "$('#ownerto b').textContent=SUPN(SEL)" in page
+    assert "setAttribute('aria-label','Message to '+SUPN(SEL))" in page
+    assert "$('#ownerto').style.display=wk?'none':''" in page  # a closed thread shows its reopen bar instead
+
+
+def test_the_approval_hero_stacks_on_phones():
+    """The desktop three-column hero grid must not outrank the phone rule (it overlapped the card at 390 px)."""
+    page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    assert "@media (min-width:701px){.banner.ledger .po{grid-template-columns:" in page
+    assert ".banner.ledger .po{grid-template-columns" not in page.replace("@media (min-width:701px){.banner.ledger .po{", "")
