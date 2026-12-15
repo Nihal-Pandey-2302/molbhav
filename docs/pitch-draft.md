@@ -36,7 +36,7 @@ so on screen; nothing is pre-recorded.
 
 **Say:** A contractor in Pune needs two tonnes of steel by Friday. Today that means phoning five suppliers and
 taking the lowest rate. But the lowest rate is often not the cheapest steel. On our hold-out, picking by the real
-landed cost saved `⟨F4: landed_pick_saving_inr⟩` an order. Molbhav does that buying: it asks, reads every reply,
+landed cost saved `⟨F4: landed_pick_saving_inr⟩` an order on average. Molbhav does that buying: it asks, reads every reply,
 bargains inside the owner's limits, and orders nothing without approval.
 
 (58 words.) The savings headline is the landed-cost pick, (DECISIONS 2026-12-15 21:45, numbers
@@ -84,8 +84,8 @@ way they'd text a supplier, and the enquiries went out while I was talking.
 
 **Say:** These are from a hold-out set of `⟨F4: holdout_n⟩` negotiations that nobody tuned on. First, the money. In
 `⟨F4: headline_not_cheapest⟩` of them the lowest quoted rate was not the cheapest once GST, freight and credit were
-counted. Picking by landed cost saved `⟨F4: landed_pick_saving_inr⟩` an order. Bargaining added
-`⟨F4: saved_vs_first_inr⟩` more. Second, closing. Molbhav closed `⟨F4: holdout_deals⟩` inside the owner's limits,
+counted. Averaged over all of them, picking by landed cost saved `⟨F4: landed_pick_saving_inr⟩` an order.
+Bargaining added a median of `⟨F4: saved_vs_first_inr⟩` more. Second, closing. Molbhav closed `⟨F4: holdout_deals⟩` inside the owner's limits,
 against `⟨F4: baseline_deals⟩` for a plain frontier-model agent, with `⟨F4: limit_breaches⟩` past a limit and
 `⟨F4: bluffs_sent⟩` unsupported claims sent. The owner took `⟨F4: owner_actions⟩` actions instead of handling
 `⟨F4: messages_handled⟩` messages. One negotiation costs `⟨F4: cost_inr⟩`.
@@ -95,7 +95,9 @@ against the baseline (decided 15 Dec). eval defined the metrics with ship and co
 `eval deck-numbers` writes them once `holdout2-final` is real and passes the gate.
 
 - The landed-pick figures compare two picks from the first quotes: the lowest quoted rate and the lowest landed cost.
-  `final_vs_headline_inr` is on the slide: the final deal against simply taking the lowest rate.
+  `landed_pick_saving_*` are averages per order over all scenarios. Say "on average": in most scenarios the two picks
+  are the same supplier, so the median is ₹0 and only the average carries. `final_vs_headline_inr` is a median per
+  closed order: the final deal against simply taking the lowest rate.
 - The bargaining figures (`saved_vs_first_*`) are medians over closed deals.
 - The baseline comparison is paired by scenario, on the scenarios both arms closed.
 - Owner effort is counted, not timed. The simulation has no human, so there are no minutes and none are estimated.

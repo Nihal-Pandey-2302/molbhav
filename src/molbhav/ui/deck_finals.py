@@ -73,11 +73,13 @@ SLOTS = {
     "market_spread": ("spread of public price pages for one item in one fortnight (slide 2)", "world FW26 market check"),
     # DECISIONS 2026-12-15 21:45, the final's numbers slide (definitions agreed with the eval role)
     "headline_not_cheapest": ("negotiations where the lowest quoted rate was not the cheapest landed", "eval hold-out 2, first quotes"),
-    "landed_pick_saving_inr": ("₹ per order saved by picking the lowest landed cost instead of the lowest quoted rate",
+    "landed_pick_saving_inr": ("₹ per order saved by picking the lowest landed cost instead of the lowest quoted rate, "
+                               "average per order across all scenarios (first quotes)",
                                "eval hold-out 2, first quotes"),
-    "landed_pick_saving_pct": ("% per order saved by picking by landed cost instead of the lowest quoted rate",
+    "landed_pick_saving_pct": ("% saved by picking by landed cost instead of the lowest quoted rate, average per order "
+                               "across all scenarios (first quotes)",
                                "eval hold-out 2, first quotes"),
-    "final_vs_headline_inr": ("₹ per order, the final deal against taking the lowest quoted rate", "eval hold-out 2"),
+    "final_vs_headline_inr": ("₹, the final deal against taking the lowest quoted rate, median per closed order", "eval hold-out 2"),
     "saved_vs_best_first_inr": ("₹ saved per order against the cheapest first quote, median", "eval hold-out 2"),
     "saved_vs_best_first_pct": ("% saved against the cheapest first quote, median", "eval hold-out 2"),
     "saved_vs_first_inr": ("₹ saved per order against the chosen supplier's own first quote, median", "eval hold-out 2"),
@@ -306,10 +308,10 @@ def numbers_slide(s: Slots) -> str:
     mins = (f'<div class="sub">{s("owner_minutes")} min of the owner\'s time, against {s("manual_minutes")} by hand</div>'
             if s.n.get("owner_minutes") is not None and s.n.get("manual_minutes") is not None else "")
     return _slide(4, "The numbers", "Picking by landed cost is where the money is", f'''<div class="nums">
-  <div class="nk lead1"><div class="l">₹ saved per order by picking the lowest landed cost, not the lowest quoted rate</div>
+  <div class="nk lead1"><div class="l">₹ saved per order, on average, by picking the lowest landed cost instead of the lowest quoted rate</div>
   <div class="v">{s("landed_pick_saving_inr", short=True)}</div>
-  <div class="sub">The lowest rate was not the cheapest once GST, freight and credit were counted in {s("headline_not_cheapest", short=True)} negotiations ({s("landed_pick_saving_pct", short=True)} per order)</div>
-  <div class="sub">The final deal against simply taking the lowest rate: {s("final_vs_headline_inr", short=True)}; bargaining added {s("saved_vs_first_inr", short=True)} ({s("saved_vs_first_pct", short=True)})</div></div>
+  <div class="sub">The lowest rate was not the cheapest once GST, freight and credit were counted in {s("headline_not_cheapest", short=True)} negotiations; averaged over all of them, {s("landed_pick_saving_pct", short=True)} an order (first quotes)</div>
+  <div class="sub">The final deal against simply taking the lowest rate: {s("final_vs_headline_inr", short=True)} (median per closed order); bargaining added {s("saved_vs_first_inr", short=True)} ({s("saved_vs_first_pct", short=True)}, median)</div></div>
   <div class="nk"><div class="l">Deals closed inside the owner's limits</div><div class="v">{s("holdout_deals", short=True)} of {s("holdout_n", short=True)}</div>
   <div class="sub">A plain frontier-model agent: {s("baseline_deals", short=True)}; where both closed, {s("saved_vs_baseline_inr", short=True)} per order</div>
   <div class="sub">{s("limit_breaches", short=True)} past a limit · {s("bluffs_sent", short=True)} unsupported claims sent, {s("bluffs_blocked", short=True)} blocked before sending</div></div>

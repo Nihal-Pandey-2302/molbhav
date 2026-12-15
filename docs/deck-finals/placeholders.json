@@ -22,10 +22,6 @@
       "what": "messages sent with an unsupported claim",
       "from": "eval hold-out run, claim check log"
     },
-    "competitors": {
-      "what": "comparison with companies already in this space",
-      "from": "sie, docs/judges-and-competitors.md"
-    },
     "cost_frontier_usd": {
       "what": "frontier-model part of cost_usd",
       "from": "eval: bench/spend.jsonl"
@@ -43,7 +39,7 @@
       "from": "eval: bench/spend.jsonl plus the SIE log"
     },
     "final_vs_headline_inr": {
-      "what": "₹ per order, the final deal against taking the lowest quoted rate",
+      "what": "₹, the final deal against taking the lowest quoted rate, median per closed order",
       "from": "eval hold-out 2"
     },
     "fx_note": {
@@ -63,11 +59,11 @@
       "from": "eval hold-out run"
     },
     "landed_pick_saving_inr": {
-      "what": "₹ per order saved by picking the lowest landed cost instead of the lowest quoted rate",
+      "what": "₹ per order saved by picking the lowest landed cost instead of the lowest quoted rate, average per order across all scenarios (first quotes)",
       "from": "eval hold-out 2, first quotes"
     },
     "landed_pick_saving_pct": {
-      "what": "% per order saved by picking by landed cost instead of the lowest quoted rate",
+      "what": "% saved by picking by landed cost instead of the lowest quoted rate, average per order across all scenarios (first quotes)",
       "from": "eval hold-out 2, first quotes"
     },
     "landed_saving": {
