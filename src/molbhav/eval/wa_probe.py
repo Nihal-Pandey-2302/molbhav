@@ -252,14 +252,14 @@ def run(out: Path) -> Path:
         L += ["## Findings", "", *[f"- **{r['group']}: {r['case']}** (status {r['status']}): {r['note']}" for r in bad], ""]
     L += [
         "## Observations from reading the code (not failures; none is reachable through the guard today)", "",
-        "- **Replay**: a signed webhook replayed after the console restarts is accepted again. The only replay defence is the in-memory set "
+        ("- **Replay**: a signed webhook replayed after the console restarts is accepted again. The only replay defence is the in-memory set "
         "of message ids (`WhatsAppCloud._seen`), and the signature covers no timestamp. Within one run the replay is dropped (checked above). "
-        "Impact is low: a replayed message is one more line from a listed phone.",
-        "- **No rate limit on `/wa/webhook` at the guard**: the webhook path is handled before the per-phone limiter, so an unsigned flood "
-        "reaches the console, which refuses each with a cheap HMAC check (60 in a row above, all 403). A per-address limit in the guard would close it.",
-        "- **Defence in depth for the local phones panel**: the guard forwards only a short list of headers, so the console never sees "
+        "Impact is low: a replayed message is one more line from a listed phone."),
+        ("- **No rate limit on `/wa/webhook` at the guard**: the webhook path is handled before the per-phone limiter, so an unsigned flood "
+        "reaches the console, which refuses each with a cheap HMAC check (60 in a row above, all 403). A per-address limit in the guard would close it."),
+        ("- **Defence in depth for the local phones panel**: the guard forwards only a short list of headers, so the console never sees "
         "`CF-Connecting-IP` and its \"local only\" test (`wa_admin.local`) would pass for any request the guard let through. Today the guard "
-        "answers 404 for `/api/wa/phones` on every path variant tried above, so the panel is not reachable; a future guard path bug would leave only the panel password.",
+        "answers 404 for `/api/wa/phones` on every path variant tried above, so the panel is not reachable; a future guard path bug would leave only the panel password."),
         "- The Meta verify handshake echoes `hub.challenge` as `text/plain` with `nosniff` (checked above), so reflected markup is not rendered.",
         "",
         "## All checks", "", "| group | check | status | pass | note |", "|---|---|---|---|---|"]

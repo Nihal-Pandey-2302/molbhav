@@ -211,7 +211,7 @@
  },
  {
   "group": "phones panel behind the guard",
-  "case": "GET /api/wa/phones?t=jt-7646017a91ff7954 with the password",
+  "case": "GET /api/wa/phones?t=jt-72b18c78f0a7e71d with the password",
   "status": 404,
   "ok": true,
   "note": "{\"ok\": false, \"state\": \"not_here\", \"error\": \"not here\"}"
@@ -291,7 +291,7 @@
   "case": "right token (the handshake Meta does)",
   "status": 200,
   "ok": true,
-  "note": "547f59112cd2"
+  "note": "defc4a1d56f5"
  },
  {
   "group": "verify",
