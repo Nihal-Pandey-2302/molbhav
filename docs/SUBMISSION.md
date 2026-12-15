@@ -1,6 +1,7 @@
-# Submission kit (copy from here; nothing in this file submits anything)
+# Submission text
 
-Everything below is ready to paste. Numbers are copied from the files named next to them; if a file changes, the
+The text we entered in the organisers' submission form, kept in the repo so the record and the form agree. Nothing
+in this file submits anything. Numbers are copied from the files named next to them; if a file changes, the
 README's generated blocks (`uv run molbhav ui readme`) are the up-to-date version.
 
 ## Name

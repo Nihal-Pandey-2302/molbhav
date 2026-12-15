@@ -1,6 +1,8 @@
-# Publish kit (for the user; nothing here publishes anything)
+# Publishing checklist
 
-Publishing, pushing and submitting are yours. This file is the checklist.
+The checks we ran before publishing this repository: a secret scan over the tree and the whole history, the repo
+description, and the brief checked item by item. It is kept in the repo so the checks can be repeated. Nothing in
+this file publishes anything; publishing and submitting were done by hand.
 
 ## 1. Scan for secrets (run on the final tree)
 
