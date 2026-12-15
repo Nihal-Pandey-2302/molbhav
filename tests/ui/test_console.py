@@ -1672,3 +1672,45 @@ def test_cost_bars_start_at_zero():
     """world's repo walk: a bar axis starting near the cheapest offer made a small gap look large."""
     html = (ROOT / "src/molbhav/ui/static/console.html").read_text()
     assert "const lo=0," in html and "axis starts at" not in html
+
+
+def test_a_basket_order_is_not_superseded_by_the_same_rate_repeated(tmp_path):
+    """Rehearsal 2026-12-15: the basket's merged card (S04, quote r5 at 66,375) was refused with 'Price changed'
+    because the supplier repeated 66,375 as quote r6, and the parent run.db has no quote_lines: the rate was looked
+    up there, came back empty, and the repeat read as a change. Quote lines are now also read from the item sessions."""
+    import sqlite3
+
+    from molbhav.ui import data
+
+    def qtable(conn):
+        conn.execute("create table quote_lines(run_id text, quote_line_id text, thread_id text, supplier_id text, body text)")
+
+    c = sqlite3.connect(tmp_path / "run.db")
+    c.execute("create table events(id integer primary key, ts text, kind text, thread_id text, supplier_id text, "
+              "ref text, body text)")
+    c.execute("create table approvals(run_id text, ref text, kind text, decision text, ts text, by text, "
+              "primary key(run_id, ref))")
+    (tmp_path / "items" / "b-i1").mkdir(parents=True)
+    ic = sqlite3.connect(tmp_path / "items" / "b-i1" / "run.db")
+    qtable(ic)
+    for q, rate in (("S04-r5-q1", 66375), ("S04-r6-q1", 66375), ("S04-r7-q1", 65000)):
+        ic.execute("insert into quote_lines values('b-i1',?,'th','S04',?)", (q, json.dumps({"rate": rate, "rate_unit": "tonne"})))
+    ic.commit()
+    ic.close()
+    po = {"po_id": "b-po-S04", "supplier_id": "S04", "status": "awaiting_approval",
+          "lines": [{"sku": "TMT-12-FE500D", "qty": 2.0, "unit": "tonne", "supplier_rate": 66375, "rate_unit": "tonne",
+                     "landed_per_unit": 66375.0, "quote": {"quote_line_id": "S04-r5-q1"}}]}
+    ev = lambda kind, ref, body: c.execute(  # noqa: E731
+        "insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t',?,?,'S04',?,?)",
+        (kind, "th", ref, json.dumps(body)))
+    ev("decision", "", {"action": "accept_pending_approval", "quote_line_ids": ["S04-r5-q1"]})
+    ev("approval_needed", "b-po-S04", {"po": po})
+    pid = c.execute("select max(id) from events").fetchone()[0]
+    ev("decision", "", {"action": "accept_pending_approval", "quote_line_ids": ["S04-r6-q1"]})  # same rate, repeated
+    c.commit()
+    assert data._quote_body(c, "S04-r6-q1")["rate"] == 66375
+    assert data.po_superseded(c, po, pid) is None
+    ev("decision", "", {"action": "accept_pending_approval", "quote_line_ids": ["S04-r7-q1"]})  # a real change still counts
+    c.commit()
+    assert data.po_superseded(c, po, pid) == {"quote_line_id": "S04-r7-q1", "rate": 65000, "rate_unit": "tonne"}
+    assert data._quote_body(c, "nope") == {}

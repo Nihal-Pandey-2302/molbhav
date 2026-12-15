@@ -209,6 +209,13 @@ def main(argv: list[str] | None = None) -> int:
     procs: list[subprocess.Popen] = []
     stop_file = live / "warm.stop"
     if not a.dry:
+        # rehearsal 2026-12-15: preflight ran before the warm loop's first tick, so it always warned that the local
+        # fallbacks (gliclass, bge-m3, reranker) were not loaded; one warm tick first loads them, then preflight checks
+        say("sie", "warming once before preflight ...")
+        w1 = subprocess.run(["nice", "-n", "10", *PY, "sie", "warm", "--final", "--once"], cwd=REPO, env=env,
+                            capture_output=True, text=True, check=False)
+        for ln in (w1.stdout or "").splitlines()[-2:]:
+            say("sie", ln)
         say("sie", "preflight ...")
         pf = subprocess.run([*PY, "sie", "preflight"], cwd=REPO, env=env, capture_output=True, text=True, check=False)
         for ln in (pf.stdout or "").splitlines():

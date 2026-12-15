@@ -395,3 +395,11 @@ def test_prewarm_starts_with_the_guard_and_the_pages_say_warming(monkeypatch, tm
     (tmp_path / "warm.pid").write_text(str(__import__("os").getpid()))
     assert fd.stop_warm(tmp_path) is False  # a PID that is not the warm loop is never signalled
     _t.sleep(0)
+
+
+def test_final_day_warms_once_before_preflight():
+    """Rehearsal 2026-12-15: preflight ran before the warm loop's first tick and always warned that the local fallbacks
+    were not loaded. One warm tick now comes first."""
+    src = (ROOT / "demo/final_day.py").read_text()
+    once, pre, loop = src.index('"--final", "--once"'), src.index('[*PY, "sie", "preflight"]'), src.index('"--every", "240"')
+    assert once < pre < loop

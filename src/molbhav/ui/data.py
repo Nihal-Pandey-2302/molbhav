@@ -680,17 +680,44 @@ def po_superseded(c: sqlite3.Connection, po: dict, after_id: int) -> dict | None
     if newer is None:
         return None
     out = {"quote_line_id": newer, "rate": None, "rate_unit": None}
-    try:
-        row = c.execute("select body from quote_lines where quote_line_id=?", (newer,)).fetchone()
-        q = json.loads(row[0]) if row and row[0] else {}
-        out |= {"rate": q.get("rate"), "rate_unit": q.get("rate_unit")}
-    except (sqlite3.OperationalError, ValueError):
-        pass
+    q = _quote_body(c, newer)
+    out |= {"rate": q.get("rate"), "rate_unit": q.get("rate_unit")}
     shown = (po_lines_shown(po) or [{}])[0]
     if (out["rate"] is not None and shown.get("rate") is not None and abs(float(out["rate"]) - float(shown["rate"])) < 0.005
             and (out["rate_unit"] or shown.get("rate_unit")) == (shown.get("rate_unit") or out["rate_unit"])):
         return None  # the same rate repeated in a newer message is not a price change
     return out
+
+
+def _quote_body(c: sqlite3.Connection, qid: str) -> dict:
+    """A quote line by id: from this run's database, else (a basket) from its item sessions' databases, where the
+    quote lines live. Rehearsal 2026-12-15: the basket's parent run.db has no quote_lines, so a supplier repeating the
+    same rate read as a price change and Approve on the merged card was refused."""
+    def one(conn: sqlite3.Connection) -> dict:
+        try:
+            row = conn.execute("select body from quote_lines where quote_line_id=?", (qid,)).fetchone()
+            return json.loads(row[0]) if row and row[0] else {}
+        except (sqlite3.OperationalError, ValueError):
+            return {}
+    q = one(c)
+    if q:
+        return q
+    try:
+        main = next((r[2] for r in c.execute("pragma database_list") if r[1] == "main"), "")
+    except sqlite3.Error:
+        main = ""
+    for db in sorted((Path(main).parent / "items").glob("*/run.db")) if main else []:
+        try:
+            ic = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=2)
+        except sqlite3.Error:
+            continue
+        try:
+            q = one(ic)
+        finally:
+            ic.close()
+        if q:
+            return q
+    return {}
 
 
 def _fa51_superseded(c: sqlite3.Connection, po: dict) -> dict | None:
