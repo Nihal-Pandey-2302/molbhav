@@ -59,7 +59,7 @@ Deeper notes and more products are in [prior-art.md](prior-art.md).
 | IndiaMART | Buyers and sellers | Marketplace; post a requirement | Hindi site; WhatsApp not stated | Not stated | https://www.indiamart.com/ |
 | Molbhav | Small Indian business owners buying from strangers | Reads text, voice, photo, PDF quotes; one landed cost; bargains within limits; owner approves | English, Hinglish, Hindi, Marathi on WhatsApp | Not priced (hackathon entry) | docs/judge-qa.md ; docs/ARCHITECTURE.md |
 
-**Competitor line:** Others negotiate or automate for large enterprises, or sell to customers; none we read reads photo and voice quotes and bargains in Indian languages for small buyers.
+**Competitor line:** Others negotiate or automate for large enterprises, or serve sellers; none we read reads photo and voice quotes and bargains in Indian languages.
 
 What Molbhav handles that these pages do not state: WhatsApp bargaining in Hindi and Marathi, photo, voice and PDF quote reading, and a landed cost with GST, freight and credit. "Not stated" is not "absent"; we did not trial any product.
 
