@@ -47,9 +47,9 @@ and the last column says by whom and when.
 
 | The brief says | Where | Status |
 |---|---|---|
-| A finished transaction, or one ready for a person to approve, without anyone retyping anything | README brief table, row "A transaction ready to approve, without anyone retyping anything" (added in FH52) | met |
-| Mock APIs and synthetic data are fine; hooking it up to something real counts in your favour | README brief table, row "Hooked up to something real" (added in FH52): real SIE calls, real Hindi and Marathi speech, a person plays a supplier from a phone. WhatsApp is not connected, on purpose: no message goes to a real number | met, with WhatsApp stated as simulated |
-| How to run it | [Run it in three commands](../README.md#run-it-in-three-commands), [Reproduce](../README.md#reproduce), and (added in FH52) [Run the finals build live](../README.md#run-the-finals-build-live) | met |
+| A finished transaction, or one ready for a person to approve, without anyone retyping anything | README brief table, row "A transaction ready to approve, without anyone retyping anything" (added after round 1) | met |
+| Mock APIs and synthetic data are fine; hooking it up to something real counts in your favour | README brief table, row "Hooked up to something real" (added after round 1): real SIE calls, real Hindi and Marathi speech, a person plays a supplier from a phone. WhatsApp is not connected, on purpose: no message goes to a real number | met, with WhatsApp stated as simulated |
+| How to run it | [Run it in three commands](../README.md#run-it-in-three-commands), [Reproduce](../README.md#reproduce), and (added after round 1) [Run the finals build live](../README.md#run-the-finals-build-live) | met |
 | "Shows you it got it right" | [Headline result](../README.md#headline-result-held-out-negotiations) and the finals table; every figure traced to a file under `bench/results/` | met for round 1 and the finals component sets; the second hold-out is run after the freeze (eval) |
 
 ## Open items outside the README

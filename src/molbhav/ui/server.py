@@ -316,9 +316,9 @@ def resume_sessions() -> list[str]:
     # record (a copy dropped into the day's root) and agent's resume_all cannot be told to skip it: resume nothing.
     idx = console.index_of_record(root)
     if idx is None:
-        if _going(root):
-            print(f"note: not resuming: {root} has no {console.INDEX}, so it is not a live root this console started "
-                  f"sessions in (a copy?); its sessions are shown read-only where an index exists", flush=True)
+        if _going(root) and os.environ.get("MOLBHAV_LIVE_DIR"):  # the default root with no index: nothing to say
+            print(f"note: not resuming: {_tilde(root)} has no {console.INDEX}, so it is not a live root this console "
+                  f"started sessions in (a copy?); its sessions are shown read-only where an index exists", flush=True)
         RESUMED.clear()
         return RESUMED
     strays = [n for n in _going(root) if not console.of_record(n, root)]
@@ -370,6 +370,12 @@ def resume_sessions() -> list[str]:
     return _said(RESUMED)
 
 
+def _tilde(p: Path) -> str:
+    """A path as the owner would type it: the home folder as ~, so a printed note never shows the user's name."""
+    s, home = str(p), str(Path.home())
+    return "~" + s[len(home):] if s == home or s.startswith(home + os.sep) else s
+
+
 def _going(root: Path) -> list[str]:
     """Session folders under root whose run.db still says the negotiation is going (what a resume would restart)."""
     import sqlite3
@@ -401,5 +407,6 @@ def serve(db, buyer, catalogue, repo_root: Path, run: str | None, port: int = 87
     if host not in ("127.0.0.1", "localhost", "::1"):
         print(f"note: listening on {host}: anyone on this network can open the console and the supplier pages")
     resume_sessions()
-    print(f"http://{'127.0.0.1' if host in ('0.0.0.0', '::') else host}:{port}/")
+    base = f"http://{'127.0.0.1' if host in ('0.0.0.0', '::') else host}:{port}"
+    print(f"open {base}/console?run={run}" if run else f"open {base}/console")
     srv.serve_forever()

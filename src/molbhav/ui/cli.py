@@ -34,7 +34,8 @@ def _fixture(a: argparse.Namespace) -> int:
 
     run = fixture.build(a.db)
     fixture.media(a.db)
-    print(f"fixture run {run} in {a.db}; serve with: molbhav ui serve --db {a.db} --run {run}")
+    print(f"fixture run {run} in {a.db}; serve with: uv run molbhav ui serve --db {a.db} --run {run}\n"
+          f"then open http://127.0.0.1:8765/console?run={run}")
     return 0
 
 
@@ -87,6 +88,8 @@ def _readme(a: argparse.Namespace) -> int:
         if not ok:
             print("README generated blocks are stale; run `molbhav ui readme`")
             code = 1
+        if code == 0:
+            print("README generated blocks are current")
     return code
 
 

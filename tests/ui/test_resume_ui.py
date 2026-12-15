@@ -99,8 +99,26 @@ def test_a_copied_session_in_a_folder_with_no_index_is_not_resumed(monkeypatch, 
     monkeypatch.setattr(server.console, "live_root", lambda: tmp_path)
     monkeypatch.setattr(live, "resume_all", _never)
     _session(tmp_path, _rid(0.5), "running")
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path))
     assert server.resume_sessions() == []
     assert "has no runs-index.jsonl" in capsys.readouterr().out
+
+
+def test_the_default_root_with_no_index_says_nothing(monkeypatch, tmp_path, capsys):
+    """world's repo walk: a judge's first `ui serve` must not print a note naming the user's home folder."""
+    monkeypatch.delenv("MOLBHAV_NO_RESUME", raising=False)
+    monkeypatch.delenv("MOLBHAV_LIVE_DIR", raising=False)
+    monkeypatch.setattr(server.console, "live_root", lambda: tmp_path)
+    monkeypatch.setattr(live, "resume_all", _never)
+    _session(tmp_path, _rid(0.5), "running")
+    assert server.resume_sessions() == []
+    assert capsys.readouterr().out == ""
+
+
+def test_tilde_hides_the_home_folder():
+    from pathlib import Path
+    assert server._tilde(Path.home() / ".cache/molbhav/live") == "~/.cache/molbhav/live"
+    assert server._tilde(Path("/tmp/x")) == "/tmp/x"
 
 
 def test_a_copy_dropped_into_the_days_root_is_read_only_and_blocks_resume(monkeypatch, tmp_path, capsys):

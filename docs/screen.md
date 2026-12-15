@@ -1,16 +1,24 @@
 # The owner's screen
 
 `uv run molbhav ui fixture` writes a fake run (clearly fixture data) under the system temp directory;
-`uv run molbhav ui serve --db <db> --run <run_id>` serves it at http://127.0.0.1:8765/ (localhost only).
-Without `--db` it reads the agent's store (`MOLBHAV_DB`, default `bench/molbhav.db`).
+`uv run molbhav ui serve --db <db> --run <run_id>` serves it at http://127.0.0.1:8765/console?run=<run_id>
+(localhost only). Without `--db` it reads the agent's store (`MOLBHAV_DB`, default `bench/molbhav.db`).
 
-- Left: one WhatsApp-style thread per supplier. Voice notes play, photos and PDFs show inline, and each
-  inbound message shows how it was read (model, confidence, language, intent) and the quote lines taken
-  from it. A box under each thread inserts a row into `human_inbound` so a judge can play that supplier.
-- Middle: landed cost per unit for each item and supplier, recomputed by `molbhav.ledger` from the stored
-  quote lines. Click a cell for the formula trail. Cells the ledger can't compute say what is missing.
-- Right: the owner's inbox. Approve or Reject writes a row to `approvals`; the agent only proceeds when it
-  reads "approve". Blocked messages and denied tool calls are listed.
+The owner's console (`/console`) has four tabs:
+
+- **New request:** what to buy, how much, by when and where, in the owner's own words and language, plus the
+  suppliers to ask and the limits for this purchase.
+- **Negotiation:** the deal waiting for approval at the top (Approve or Reject), the offers ranked by landed
+  cost per unit with "See the formula" for each one's receipt, then one thread per supplier. Every incoming message
+  shows how it was read (text, voice, photo or PDF; language; the quote lines taken from it). Holds, questions
+  the agent asked, and blocked drafts appear as notices with the rule that fired. Landed cost is recomputed by
+  `molbhav.ledger` from the stored quote lines; an offer the ledger can't compute says what is missing.
+- **Purchases:** approved orders, and questions about past orders answered from the records with citations.
+- **Settings:** the owner's standing limits and, on the final day, "Reset for the next judge".
+
+Other pages: `/supplier` is the supplier's phone page, where a person plays a supplier; `/judge` is the judges'
+one-minute card; `/try` explains how to join. The old single-page screen at `/` is kept only for the recording
+tools.
 
 Built from the agent's store only (plus the buyer and catalogue JSON); the page escapes all text and
 files are served only from `world/`, `bench/` or the fixture's own media folder.

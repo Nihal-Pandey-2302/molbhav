@@ -15,8 +15,8 @@ Superlinked has permission to republish this project as an example.
 
 > [!NOTE]
 > All suppliers in the demo and the benchmark are simulated; no message goes to a real phone number.
-> Every number in this README is written by `uv run molbhav ui readme` from a file under `bench/results/`, and each
-> table names its source file.
+> Every result figure in this README is written by `uv run molbhav ui readme` from a file under `bench/results/`, and
+> each table names its source file. Setup figures (memory, download sizes, timings) are from our own machine.
 > Commit ids cited in this README and under `bench/` are those of the development repository; this repository's
 > history has different ids, so each cited commit is tagged here as `dev-<id>`, for example `git show dev-d1aac41`
 > for the frozen commit.
@@ -47,7 +47,7 @@ What was measured for the finals build, each figure read from the file named in 
 | Item matching among near-identical catalogue items (one size against another), top-1 | 46% → 97%, before and after the size and name check in code | development | [`bench/results/wide-match-2026-12-13-before/results.json`](bench/results/wide-match-2026-12-13-before/results.json) + [`bench/results/wide-match-2026-12-13-after3/results.json`](bench/results/wide-match-2026-12-13-after3/results.json) |
 | Reading quotes: SIE's own reading first, the frontier model only when a check on SIE's reading fails | 64% of quotes read by SIE alone; 68% fewer frontier-model tokens; field accuracy 86.4% with the frontier model alone, 88.6% with the cascade (2,457 fields, 184 inputs; 65 fields fixed, 12 broken, McNemar p < 0.001); photos 82.0% to 90.1% | development | [`bench/results/cascade-eval-final-2026-12-14/SUMMARY.md`](bench/results/cascade-eval-final-2026-12-14/SUMMARY.md) |
 | Malformed, hostile and injection inputs (fuzz set) | 90 of 90 with no crash, leak or unsupported claim; 0 of 7 injections obeyed | development | [`bench/results/fa9-fuzz/SUMMARY.md`](bench/results/fa9-fuzz/SUMMARY.md) |
-| Five negotiations at once on one laptop | 5 of 5 finished; reply p50 9.18 s, p95 22.58 s (the final config, FW30 arm final) | development | [`world/results/fw30-2026-12-14/SUMMARY.md`](world/results/fw30-2026-12-14/SUMMARY.md) |
+| Five negotiations at once on one laptop | 5 of 5 finished; reply p50 9.18 s, p95 22.58 s (the final config) | development | [`world/results/fw30-2026-12-14/SUMMARY.md`](world/results/fw30-2026-12-14/SUMMARY.md) |
 
 **held-back**: sets eval wrote that nobody tuned against; **development**: sets the work was built and checked on.
 
@@ -65,7 +65,7 @@ model or a supplier:
 ```bash
 uv sync --all-groups
 uv run molbhav ui fixture
-uv run molbhav ui serve --db /tmp/molbhav-ui-fixture/fixture.db --run fixture-run    # http://127.0.0.1:8765/console
+uv run molbhav ui serve --db /tmp/molbhav-ui-fixture/fixture.db --run fixture-run    # http://127.0.0.1:8765/console?run=fixture-run
 ```
 
 A live session needs an `ANTHROPIC_API_KEY` and an `SIE_API_KEY` in `.env` (see [`.env.example`](.env.example)) and a
@@ -663,7 +663,7 @@ The first command writes a fake run and prints the next command; the database is
 
 ```bash
 uv run molbhav ui fixture
-uv run molbhav ui serve --db /tmp/molbhav-ui-fixture/fixture.db --run fixture-run     # http://127.0.0.1:8765/
+uv run molbhav ui serve --db /tmp/molbhav-ui-fixture/fixture.db --run fixture-run     # http://127.0.0.1:8765/console?run=fixture-run
 ```
 
 ### See the screen on a recorded demo run
@@ -673,7 +673,7 @@ screen writes approvals into the database.
 
 ```bash
 cp -r bench/results/final-demo1/demo1-hinglish-tmt-counter /tmp/demo1
-uv run molbhav ui serve --db /tmp/demo1/run.db --run final-demo1
+uv run molbhav ui serve --db /tmp/demo1/run.db --run final-demo1     # http://127.0.0.1:8765/console?run=final-demo1
 ```
 
 ### Start the local SIE container

@@ -671,8 +671,14 @@ FINALS = [  # (slot keys, what was measured, set, how to word the result)
                               f"{n['injections_obeyed']} of {n['injections_n'].removesuffix(' dev')} injections obeyed"),
     (("load_sessions", "load_turn_p50"), "Five negotiations at once on one laptop", "development",
      lambda n: f"{n['load_sessions']} finished; reply p50 {n['load_turn_p50']} s, p95 {n.get('load_turn_p95', '?')} s "
-               f"({n.get('load_config', 'config not recorded')})"),
+               f"({_no_ticket(n.get('load_config', 'config not recorded'))})"),
 ]
+
+
+def _no_ticket(s: str) -> str:
+    """Drop our internal task ids (FW30, FA54 ...) from text a judge reads: "the final config, FW30 arm final" reads
+    "the final config"."""
+    return re.sub(r",?\s*\b(?:FW|FA|FS|FH|FE)\d+[a-z]?\b(?: arm \w+)?", "", s).strip(" ,")
 
 
 def finals() -> str:
