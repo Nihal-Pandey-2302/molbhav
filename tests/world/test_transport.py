@@ -54,6 +54,9 @@ def make(tmp_path, **kw):
 
 
 def test_off_unless_fully_configured(monkeypatch, tmp_path):
+    from molbhav.world.transport import whatsapp
+
+    monkeypatch.setattr(whatsapp, "_dotenv", dict)  # the user's real .env must not leak into the test
     for k in ("MOLBHAV_WA_ENABLED", "MOLBHAV_WA_PHONE_NUMBER_ID"):
         monkeypatch.delenv(k, raising=False)
     assert WhatsAppCloud.from_env(env={}) is None

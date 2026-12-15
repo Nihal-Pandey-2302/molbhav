@@ -15,6 +15,7 @@ only inside the 24 h window after the phone's last message, otherwise one templa
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sqlite3
@@ -28,6 +29,7 @@ from molbhav.world.transport.whatsapp import WhatsAppCloud
 WINDOW = timedelta(hours=24)
 LEDGER = "create table if not exists wa_out(out_id text primary key, thread_id text, supplier_id text, " \
          "state text, external_id text, reason text, ts text)"
+SLOTS = "create table if not exists wa_slot(supplier_id text primary key, fp text, since text)"
 TEMPLATE_KEY = "template:"  # ledger row id for a thread's window-opening template
 
 
@@ -62,6 +64,7 @@ class Bridge:
         led = Path(run_db).with_name("wa_bridge.db")
         self.led = sqlite3.connect(str(led), timeout=10, check_same_thread=False)
         self.led.execute(LEDGER)
+        self.led.execute(SLOTS)
         self.led.commit()
         live = os.environ.get("MOLBHAV_LIVE_DIR")
         self.routes = (Path(live).expanduser() if live else Path(run_db).resolve().parent.parent) / "wa-routes.json"
@@ -73,7 +76,7 @@ class Bridge:
         return r[0]
 
     # ------------------------------------------------------------------ reads
-    def _sent(self) -> list[tuple[str, str, str, str]]:
+    def _sent(self, all_suppliers: bool = False) -> list[tuple[str, str, str, str]]:
         """(out_id, thread_id, supplier_id, text) of every outbound row with status exactly 'sent', oldest first,
         for suppliers that have a phone in the directory."""
         rows = self.db.execute("select out_id, thread_id, body from outbound where run_id=? and status='sent' "
@@ -82,17 +85,43 @@ class Bridge:
         for oid, tid, body in rows:
             b = json.loads(body)
             sid = b.get("supplier_id") or ""
-            if sid in self.wa.directory and (b.get("text") or "").strip():
+            if (all_suppliers or sid in self.wa.directory) and (b.get("text") or "").strip():
                 out.append((oid, tid, sid, b["text"]))
         return out
 
-    def _last_inbound(self, thread_id: str) -> datetime | None:
+    def _last_inbound(self, thread_id: str, since: datetime | None = None) -> datetime | None:
+        """The phone's latest message in this thread, ignoring anything before `since` (a slot given to a new person)."""
         try:
-            r = self.db.execute("select max(ts) from human_inbound where run_id=? and thread_id=?",
-                                (self.run_id, thread_id)).fetchone()
+            rows = self.db.execute("select ts from human_inbound where run_id=? and thread_id=?",
+                                   (self.run_id, thread_id)).fetchall()
         except sqlite3.OperationalError:
             return None
-        return _parse(r[0]) if r else None
+        got = [d for d in (_parse(r[0]) for r in rows) if d and (since is None or d >= since)]
+        return max(got) if got else None
+
+    def _sync_slots(self) -> dict[str, datetime | None]:
+        """Notice a slot that now belongs to somebody else (or nobody): what was waiting for the old person is dropped,
+        never delivered to the new one, and the new person's 24 h window starts empty. Returns {supplier: since}."""
+        d = self.wa.directory
+        now = self.now().isoformat(timespec="seconds")
+        known = {r[0]: (r[1], r[2]) for r in self.led.execute("select supplier_id, fp, since from wa_slot")}
+        for sid in set(d) | set(known):
+            fp = hashlib.sha256(d[sid].encode()).hexdigest()[:16] if sid in d else ""
+            if sid not in known:
+                if fp:
+                    self.led.execute("insert into wa_slot values(?,?,?)", (sid, fp, ""))
+            elif known[sid][0] != fp:
+                if known[sid][0]:  # was somebody: nothing meant for them goes to the next person
+                    self._drop(sid)
+                self.led.execute("update wa_slot set fp=?, since=? where supplier_id=?", (fp, now, sid))
+        self.led.commit()
+        return {r[0]: _parse(r[1]) for r in self.led.execute("select supplier_id, since from wa_slot")}
+
+    def _drop(self, sid: str) -> None:
+        self.led.execute("delete from wa_out where supplier_id=? and out_id like 'template:%'", (sid,))
+        for oid, tid, osid, _text in self._sent(all_suppliers=True):
+            if osid == sid and self._state(oid) not in ("sent", "sending", "unknown"):
+                self._put(oid, tid, sid, "dropped", why="the slot's phone changed; not sent to the new person")
 
     def _state(self, key: str) -> str | None:
         r = self.led.execute("select state from wa_out where out_id=?", (key,)).fetchone()
@@ -118,14 +147,18 @@ class Bridge:
     # ------------------------------------------------------------------ one pass
     def step(self) -> Report:
         rep = Report()
+        self.wa.refresh()  # the owner's panel may have changed the directory
+        since = self._sync_slots()
         for oid, tid, sid, text in self._sent():
             st = self._state(oid)
+            if st == "dropped":
+                continue
             if st in ("sent", "sending", "unknown"):  # done, or a crash happened mid-call: never resend
                 if st == "sending":
                     self._put(oid, tid, sid, "unknown", why="interrupted during the send; not resent")
                 rep.skipped += 1
                 continue
-            last = self._last_inbound(tid)
+            last = self._last_inbound(tid, since.get(sid))
             if last is None or self.now() - last > WINDOW:  # outside the 24 h window: a template only
                 if self._state(TEMPLATE_KEY + tid) in (None, "failed"):
                     self._put(TEMPLATE_KEY + tid, tid, sid, "sending")

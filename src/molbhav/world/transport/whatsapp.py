@@ -73,6 +73,7 @@ class WaSettings:
     directory: dict = None  # supplier id -> digits
     api_version: str = "v21.0"
     media_dir: Path | None = None
+    directory_path: Path | None = None  # when set, the directory is re-read whenever the file changes
 
     def __repr__(self) -> str:  # secrets never appear in logs
         return f"WaSettings(phone_number_id={self.phone_number_id!r}, suppliers={sorted(self.directory or {})})"
@@ -83,8 +84,10 @@ class WhatsAppCloud:
 
     def __init__(self, settings: WaSettings, client: httpx.Client | None = None):
         self.s = settings
-        self.directory = {sid: digits(n) for sid, n in (settings.directory or {}).items()}
-        self._by_number = {n: sid for sid, n in self.directory.items()}
+        self.directory: dict[str, str] = {}
+        self._by_number: dict[str, str] = {}
+        self._dir_stamp: tuple | None = None
+        self._set_directory({sid: digits(n) for sid, n in (settings.directory or {}).items()})
         self.client = client or httpx.Client(timeout=15.0)
         self._threads: dict[str, str] = {}
         self._inbound: list[InboundMessage] = []
@@ -100,11 +103,45 @@ class WhatsAppCloud:
         e = {**_dotenv(), **(env if env is not None else os.environ)}
         if e.get("MOLBHAV_WA_ENABLED") != "1" or any(not e.get(k) for k in ENV_KEYS):
             return None
-        directory = json.loads(Path(e["MOLBHAV_WA_DIRECTORY"]).read_text())
+        from molbhav.world.transport.directory import numbers
+
+        dpath = Path(e["MOLBHAV_WA_DIRECTORY"]).expanduser()
+        directory = numbers(dpath)
         return cls(WaSettings(
             e["MOLBHAV_WA_PHONE_NUMBER_ID"], e["MOLBHAV_WA_ACCESS_TOKEN"], e["MOLBHAV_WA_APP_SECRET"],
             e["MOLBHAV_WA_VERIFY_TOKEN"], directory, e.get("MOLBHAV_WA_API_VERSION", "v21.0"),
-            Path(e["MOLBHAV_WA_MEDIA_DIR"]) if e.get("MOLBHAV_WA_MEDIA_DIR") else None), client)
+            Path(e["MOLBHAV_WA_MEDIA_DIR"]) if e.get("MOLBHAV_WA_MEDIA_DIR") else None,
+            directory_path=dpath), client)
+
+    def _set_directory(self, d: dict[str, str]) -> None:
+        self.directory = dict(d)
+        self._by_number = {n: sid for sid, n in self.directory.items()}
+
+    def refresh(self) -> bool:
+        """Re-read the directory file if it changed (atomic writes by the owner's panel). A broken file keeps the
+        last good directory. True when the mapping changed."""
+        p = self.s.directory_path
+        if p is None:
+            return False
+        try:
+            st = Path(p).stat()
+        except OSError:
+            return False
+        stamp = (st.st_mtime_ns, st.st_size, st.st_ino)  # a rename-over write gets a new inode
+        if stamp == self._dir_stamp:
+            return False
+        try:
+            raw = json.loads(Path(p).read_text())
+            assert isinstance(raw, dict)
+        except (OSError, ValueError, AssertionError):
+            return False
+        from molbhav.world.transport.directory import numbers
+
+        self._dir_stamp = stamp
+        new = numbers(Path(p))
+        changed = new != self.directory
+        self._set_directory(new)
+        return changed
 
     def _url(self, path: str) -> str:
         return f"{GRAPH}/{self.s.api_version}/{path.lstrip('/')}"
@@ -130,6 +167,7 @@ class WhatsAppCloud:
                                         "template": {"name": name, "language": {"code": language}}})
 
     def _post(self, sid: str, part: dict) -> SendResult:
+        self.refresh()
         number = self.directory.get(sid)
         if not number:
             self.log.append({"event": "refused", "supplier": sid, "why": "not in the directory"})
@@ -187,6 +225,7 @@ class WhatsAppCloud:
         return got
 
     def _message(self, m: dict) -> InboundMessage | None:
+        self.refresh()
         sid = self._by_number.get(digits(m.get("from", "")))
         if sid is None:
             self.log.append({"event": "ignored", "why": "number not in the directory"})

@@ -98,6 +98,9 @@ def test_crash_between_claim_and_record_is_never_resent(tmp_path):
 
 
 def test_off_unless_enabled(monkeypatch):
+    from molbhav.world.transport import whatsapp
+
+    monkeypatch.setattr(whatsapp, "_dotenv", dict)
     assert WhatsAppCloud.from_env(env={}) is None
     from molbhav.world.transport import bridge
 
@@ -107,3 +110,55 @@ def test_off_unless_enabled(monkeypatch):
     monkeypatch.delenv("MOLBHAV_WA_ENABLED", raising=False)
     monkeypatch.setattr(WhatsAppCloud, "from_env", classmethod(lambda cls, *a, **k: None))
     assert bridge.main(A()) == 2
+
+
+def test_a_slot_given_to_a_new_person_gets_nothing_meant_for_the_old_one(tmp_path):
+    from molbhav.world.transport import directory as dr
+
+    d = tmp_path / "dir.json"
+    dr.add("Asha", "+91 90000 00010", "S10", d, ("S10",))
+    store, mock, _mk = rig(tmp_path)
+    wa = WhatsAppCloud(WaSettings(mock.phone_number_id, mock.token, mock.app_secret, "vt", {},
+                                  media_dir=tmp_path / "m", directory_path=d), mock.client())
+    b = Bridge(tmp_path / "run1" / "run.db", wa, "run1", now=lambda: NOW)
+    store.add_outbound(om("o1"), "sent", NOW.isoformat())
+    assert b.step().templates == 1  # Asha has not written: template only, text waits
+    dr.remove("S10", d, ("S10",))
+    dr.add("Ravi", "+91 91111 11111", "S10", d, ("S10",))
+    hear(store, when=NOW)  # Asha's old reply: before Ravi's slot started, so it opens no window for Ravi
+    b2 = Bridge(tmp_path / "run1" / "run.db", wa, "run1", now=lambda: NOW + timedelta(seconds=5))
+    assert b2.step().sent == 0  # the swap is noticed: o1 is dropped, nothing goes to Ravi
+    store.add_outbound(om("o3", text="new question"), "sent", NOW.isoformat())
+    r = b2.step()
+    texts = [m["text"]["body"] for m in mock.sent if m["type"] == "text"]
+    assert texts == []  # o1 was meant for Asha: never sent to Ravi
+    assert r.templates == 1 and mock.sent[-1]["to"] == "919111111111"  # Ravi gets his own window-opening template
+
+
+def test_directory_reload_cap_and_masking(tmp_path):
+    import pytest
+
+    from molbhav.world.transport import directory as dr
+
+    d = tmp_path / "dir.json"
+    slots = ("S02", "S03", "S05", "S06", "S07")
+    for i, s in enumerate(slots):
+        out = dr.add(f"P{i}", f"+91 9000000000{i}", None, d, slots)
+        assert out["slot"] == s and "9000000000" not in str(out)  # numbers never come back
+    assert out["used"] == 5 and out["free"] == []
+    with pytest.raises(dr.DirectoryError, match="most Meta"):
+        dr.add("X", "+91 98000 00000", None, d, slots)
+    with pytest.raises(dr.DirectoryError, match="already"):
+        dr.remove("S02", d, slots)
+        dr.add("Dup", "+91 90000000001", None, d, slots)
+    assert (d.stat().st_mode & 0o777) == 0o600
+    mock = MockWhatsApp()
+    wa = WhatsAppCloud(WaSettings(mock.phone_number_id, mock.token, mock.app_secret, "vt", {},
+                                  media_dir=tmp_path / "m", directory_path=d), mock.client())
+    assert wa.refresh() and wa.directory["S03"] == "9190000000001" and "S02" not in wa.directory
+    dr.add("Back", "+91 90000000000", "S02", d, slots)
+    assert wa.refresh() and wa.directory["S02"] == "9190000000000"
+    raw, sig = mock.webhook([mock.text("9190000000000", "hello", "wamid.X")])  # heard from without a restart
+    assert [m.supplier_id for m in wa.handle_webhook(raw, sig)] == ["S02"]
+    d.write_text("{broken")
+    assert not wa.refresh() and "S02" in wa.directory  # a broken file keeps the last good directory
