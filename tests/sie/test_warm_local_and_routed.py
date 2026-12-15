@@ -34,13 +34,13 @@ def test_each_tick_touches_routed_and_local_copies(monkeypatch, tmp_path):
     monkeypatch.setattr(sie_pkg, "Sie", StubSie)
     monkeypatch.setattr(warm, "Sie", StubSie)
     monkeypatch.setattr(c, "_load_dotenv_key", lambda: "k")
-    monkeypatch.setattr(warm_final, "warm_calls", lambda key: [(n, lambda n=n: routed.append(n)) for n in ("bge-m3 embed", "gemma chat", "photo OCR", "whisper")])
+    monkeypatch.setattr(warm_final, "warm_calls", lambda key: [(n, lambda n=n: routed.append(n)) for n in ("bge-m3 embed", "gemma chat", "photo OCR", "docling PDF", "whisper")])
     monkeypatch.setenv("MOLBHAV_WARM_LOCK", str(tmp_path / "warm.lock"))
     warm_final.main(every=0, once=True)
     local = {m for m, w in StubSie.calls if w == "local"}
     assert local == set(TEXT_TURN_MODELS)  # all three local copies, on a local-only client
     assert not [m for m, w in StubSie.calls if w == "routed"]  # the local probe never goes through routing
-    assert {"bge-m3 embed", "gemma chat", "photo OCR"} <= set(routed)  # and the routed copies were warmed in the same tick
+    assert {"bge-m3 embed", "gemma chat", "photo OCR", "docling PDF"} <= set(routed)  # and the routed copies were warmed in the same tick
 
 
 def test_local_only_client_has_no_remote(monkeypatch):

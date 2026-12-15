@@ -4,8 +4,9 @@ from molbhav.sie import prewarm as P
 def test_plan_order_and_media_off(monkeypatch):
     p = P.plan()
     assert [s["step"] for s in p][:2] == ["gemma chat", "gliner2 extract"]
-    assert not any("docling" in s["step"] for s in p)
-    assert any("docling" in s["step"] for s in P.plan(media=True))
+    assert any("docling" in s["step"] for s in p)  # always warmed (cold PDF read: up to 13.6 s)
+    assert not any("whisper" in s["step"] for s in p)  # voice only with --media
+    assert any("whisper" in s["step"] for s in P.plan(media=True))
 
 
 def test_plan_credits_come_from_the_card():

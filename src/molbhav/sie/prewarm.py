@@ -16,7 +16,8 @@ in a session, from the FH48 session card's `by_step`: cascade -> directed/intent
      model connection and the prompt cache the live drafter uses; its tokens are returned and written to the spend ledger
   6. photo OCR (PaddleOCR-VL route, LightOnOCR in live mode): always warmed. The photo read has no deadline, and a cold
      first photo took 7-136 s in the logs; the call costs 26 credits.
-  7. media, only with `--media`: docling (PDF) and whisper (voice). Rare inputs, so off unless asked.
+  7. the Docling PDF read (a one-page PDF, 40 credits): always warmed, for the same reason as the photo.
+  8. media, only with `--media`: whisper (voice). A rare input, so off unless asked.
 
 Steps 1-3 are independent Serverless calls: they run together (the burst also brings several replicas up, as
 `warm_final` does). The local step runs beside them in its own thread. Nothing here restarts the container
@@ -47,7 +48,8 @@ STEPS = [
     ("gliclass (local)", "local", ["knowledgator/gliclass-multilang-ultra"], False),
     ("agent drafter prompt (LLM)", "llm", [], False),
     ("photo OCR", "serverless", ["PaddlePaddle/PaddleOCR-VL-1.5:transformers"], False),
-    ("docling / whisper", "serverless", ["docling"], True),
+    ("docling PDF", "serverless", ["docling"], False),
+    ("whisper", "serverless", ["openai/whisper-large-v3-turbo"], True),
 ]
 
 _started = threading.Lock()
@@ -87,8 +89,9 @@ def _serverless_calls(media: bool) -> list[tuple[str, object]]:
     if not key:
         return []
     keep = ("gemma chat", "gliner2 extract", "bge-m3 embed", "rerank (Serverless)")
-    media_names = ("whisper",)  # photo OCR is always warmed (a cold first photo has no deadline: 7-136 s observed), 26 credits
-    return [(n, f) for n, f in warm_calls(key) if n in keep or n == "photo OCR" or (media and n in media_names)]
+    media_names = ("whisper",)  # photo OCR and the Docling PDF read are always warmed: a cold read has no deadline (photo 7-136 s, PDF up to 13.6 s observed)
+    always = ("photo OCR", "docling PDF")
+    return [(n, f) for n, f in warm_calls(key) if n in keep or n in always or (media and n in media_names)]
 
 
 def run(media: bool = False) -> dict:

@@ -3,7 +3,7 @@
 Every `--every` seconds (default 240, under the container's 600 s idle evictor): a real tiny call goes to each LOCAL
 text-turn model (gliclass, bge-m3, reranker) on a local-only client, loading it in the background way live mode does if
 it is not loaded (never a restart: if there is no room it logs that and moves on), and one tiny call goes to each
-Serverless model so none goes cold (embedding, extraction, Gemma chat, photo OCR; the voice model once at start,
+Serverless model so none goes cold (embedding, extraction, Gemma chat, photo OCR, the Docling PDF read; the voice model once at start,
 then every fifth round). Stops on Ctrl-C, on `--once`, or when the file named by --stop-file appears.
 """
 

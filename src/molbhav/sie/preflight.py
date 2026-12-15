@@ -28,6 +28,7 @@ MIN_DISK_GB = 150
 MIN_RAM_GB = 10
 OWNER_CLIP = Path("world/owner_voice/owner_en.wav")
 SLIP = Path("world/scenarios/injection-dev/inputs/J005.jpg")
+WARM_PDF = Path("bench/dryrun/scenarios/DRY/inputs/quote_en.pdf")  # a one-page text PDF: the Docling replica's warm call (a cold PDF read took up to 13.6 s)
 
 
 def balance_usd(key: str) -> tuple[float, float] | None:
@@ -98,6 +99,17 @@ def warm_calls(key: str) -> list[tuple[str, object]]:
                         {"images": [{"data": SLIP.read_bytes(), "format": "jpg"}]},
                         tag="preflight",
                     )
+                ),
+            )
+        )
+    if WARM_PDF.exists():
+        from molbhav.intake.read import DOCLING
+
+        calls.append(
+            (
+                "docling PDF",
+                lambda: s.extract_item(
+                    DOCLING, {"document": {"data": WARM_PDF.read_bytes(), "format": "pdf"}}, tag="preflight"
                 ),
             )
         )
