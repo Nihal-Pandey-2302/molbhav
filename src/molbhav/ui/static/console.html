@@ -688,13 +688,13 @@ const TK=tookSids();const nl=(v.notices||[]).filter(n=>!INFO_N.has(n.code)&&!THR
   const quoted=new Set(rows.map(r=>r.supplier_id));const rest=rows.filter(r=>!(r.landed&&r.landed.complete)),waiting=threads.filter(t=>!quoted.has(t.supplier_id));
   const gone=new Set(threads.filter(t=>t.walked||/^(stopped|walked|declined)/.test(t.status||'')).map(t=>t.supplier_id));
   const vals=ok.map(r=>r.landed.total).concat(target!=null?[target]:[]),step=Math.pow(10,Math.max(0,Math.floor(Math.log10(Math.max(...vals)))-1));
-  const lo=Math.max(0,Math.floor(Math.min(...vals)*0.9/step)*step),hi=Math.ceil(Math.max(...vals)*1.02/step)*step,pc=x=>Math.max(2,Math.min(100,100*(x-lo)/Math.max(1,hi-lo)));
+  const lo=0,hi=Math.ceil(Math.max(...vals)*1.02/step)*step,pc=x=>Math.max(2,Math.min(100,100*(x-lo)/Math.max(1,hi-lo)));
   const u=unit||(ok[0].landed.unit)||'unit',tl=target!=null?[el('span',{class:'tline',style:'left:'+pc(target)+'%'}),null]:[];
   const row=(r,kids,label)=>{const pick=()=>{SEL=r.supplier_id;SELT=r.thread_id;render(VIEW,OPENQS)};return el('button',{type:'button',class:'crow'+(isSel(r)?' sel':''),'aria-label':label,onclick:pick},
     el('span',{class:'cn'},el('b',{},SUPN(r.supplier_id)),el('small',{},LANGN[SUPL(r.supplier_id)]||'')),el('span',{class:'ctrack'},...kids))};
   const first=ok[0];
   return el('section',{class:'cmp','aria-label':'Landed cost per '+u+' against your target'},
-   el('div',{class:'chead'},el('h3',{},'Landed cost per '+u),el('span',{class:'sub'},'GST, freight and credit included · computed in code · axis starts at '+rup(lo))),
+   el('div',{class:'chead'},el('h3',{},'Landed cost per '+u),el('span',{class:'sub'},'GST, freight and credit included · computed in code')),
    el('div',{class:'tpad'}),
    ...ok.map((r,i)=>row(r,[el('span',{class:'cbar'+(gone.has(r.supplier_id)?' out':''),style:'width:'+pc(r.landed.total)+'%'},rup(r.landed.total)),
       ...(target!=null?[el('span',{class:'tline',style:'left:'+pc(target)+'%'},r===first?el('span',{class:'tlab'},'Your target '+rup(target)):null)]:[])],

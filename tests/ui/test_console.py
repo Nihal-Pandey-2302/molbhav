@@ -1666,3 +1666,9 @@ def test_receipt_uses_trail_rows_only_as_formatting_and_falls_back_to_the_prose_
     assert "PAISA.format(Math.abs(n))" in body and "reduce(" not in body and "+=" not in body  # no sums in the browser
     data = (ROOT / "src" / "molbhav" / "ui" / "data.py").read_text(encoding="utf-8")
     assert '"trail_rows": ln.get("trail_rows", [])' in data
+
+
+def test_cost_bars_start_at_zero():
+    """world's repo walk: a bar axis starting near the cheapest offer made a small gap look large."""
+    html = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    assert "const lo=0," in html and "axis starts at" not in html
