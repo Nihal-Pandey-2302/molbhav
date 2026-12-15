@@ -82,7 +82,10 @@ def main() -> int:
     ap.add_argument("--compose-only", action="store_true", help="re-make the video from --video-out's frames and meta.json")
     ap.add_argument("--basket", action="store_true", help="after the storyboard (not filmed): a two-item basket, approve the "
                     "merged card, then check each item's sent accept against its order and the merged card (coord, FA54)")
+    ap.add_argument("--retake", action="store_true", help="only Change -> Take (the phone supplier) -> Approve, then the "
+                    "basket (coord, DECISIONS 2026-12-15 19:05); skips the other storyboard beats; implies --basket")
     a = ap.parse_args()
+    a.basket = a.basket or a.retake
     if a.compose_only:
         print(compose(Path(a.video_out)))
         return 0
@@ -191,9 +194,10 @@ def main() -> int:
             raise RuntimeError("no enquiry on screen 120 s after Start")
         time.sleep(3); note("enquiries visible")
         names = json.loads(ev(con, "JSON.stringify(Object.fromEntries(VIEW.threads.map(t=>[t.supplier_id,SUPN(t.supplier_id)])))") or "{}")
-        ev(con, "document.querySelector('#limitsbtn').click()"); time.sleep(2)
-        note("limits popover", ev(con, "document.querySelector('.pop')?.textContent?.slice(0,400)||'not open'"))
-        shot(con, "v2-2-limits"); ev(con, "document.body.click()"); time.sleep(1)
+        if not a.retake:
+            ev(con, "document.querySelector('#limitsbtn').click()"); time.sleep(2)
+            note("limits popover", ev(con, "document.querySelector('.pop')?.textContent?.slice(0,400)||'not open'"))
+            shot(con, "v2-2-limits"); ev(con, "document.body.click()"); time.sleep(1)
         # 3. three forms: the phone's text, S04's photo, S10's PDF (simulated)
         tgt = con.call("Target.createTarget", url=f"http://127.0.0.1:{a.port}/supplier?run={run}&supplier={me}")["targetId"]
         pt = next(t for t in json.load(urllib.request.urlopen(f"http://127.0.0.1:{a.cdp}/json")) if t.get("id") == tgt)
@@ -216,31 +220,32 @@ def main() -> int:
         n0 = agent_n(); type_on_phone(PRICE); t_txt = time.time(); note("price sent", PRICE)
         r = wait(lambda: agent_n() > n0, 240); note("agent answered text", {"s": round(time.time() - t_txt, 1), "ok": bool(r)})
         note("agent said", ev(ph, "[...document.querySelectorAll('#chat .bubble.agent')].pop()?.textContent?.slice(0,300)"))
-        forms_js = ("JSON.stringify((VIEW.threads||[]).flatMap(t=>(t.messages||[]).filter(m=>m.direction==='in')"
-                    ".map(m=>[t.supplier_id,/[.]pdf$/i.test(m.raw_path||'')?'pdf':/[.](jpe?g|png|webp)$/i.test(m.raw_path||'')?'photo':"
-                    "m.raw_path?'file':'text'])))")
-        wait(lambda: all(k in (ev(con, forms_js) or "") for k in ("photo", "pdf")), 180, 3)
-        note("forms in", ev(con, forms_js))
-        opened = None
-        for sid in ("S04", *[x for x in names if x != "S04"]):
-            card(con, sid); time.sleep(1.5)
-            opened = ev(con, "(()=>{const b=[...document.querySelectorAll('#chat .bubble:not(.us)')].reverse().find(x=>x.querySelector('img'));if(!b)return null;b.scrollIntoView({block:'center'});const p=b.querySelector('.sie');if(!p)return 'no pill';p.click();return p.textContent})()")
-            if opened:
-                break
-        beat("Click any SIE label: which model read it, where it ran, how long it took")
-        note("inspector on photo", opened); time.sleep(4); shot(con, "v2-3-inspector-photo")
-        ev(con, "document.querySelector('.drawer.open .close,.drawer[open] .close,#drawer .close')?.click()")
-        top(con); time.sleep(1)
-        # 4. offers ranked by landed cost, the formula, the SIE card
-        beat("Offers ranked by landed cost; the formula is one click away")
-        f = ev(con, "(()=>{const b=document.querySelector('.formula');if(!b)return null;b.click();return b.closest('.offer,.card')?.textContent?.slice(0,200)})()")
-        note("formula opened", f); time.sleep(3); shot(con, "v2-4-formula")
-        top(con); time.sleep(1)
-        note("sie card", ev(con, "document.querySelector('#siecard')?.textContent?.slice(0,300)||'empty'")); shot(con, "v2-4-siecard")
+        if not a.retake:
+            forms_js = ("JSON.stringify((VIEW.threads||[]).flatMap(t=>(t.messages||[]).filter(m=>m.direction==='in')"
+                        ".map(m=>[t.supplier_id,/[.]pdf$/i.test(m.raw_path||'')?'pdf':/[.](jpe?g|png|webp)$/i.test(m.raw_path||'')?'photo':"
+                        "m.raw_path?'file':'text'])))")
+            wait(lambda: all(k in (ev(con, forms_js) or "") for k in ("photo", "pdf")), 180, 3)
+            note("forms in", ev(con, forms_js))
+            opened = None
+            for sid in ("S04", *[x for x in names if x != "S04"]):
+                card(con, sid); time.sleep(1.5)
+                opened = ev(con, "(()=>{const b=[...document.querySelectorAll('#chat .bubble:not(.us)')].reverse().find(x=>x.querySelector('img'));if(!b)return null;b.scrollIntoView({block:'center'});const p=b.querySelector('.sie');if(!p)return 'no pill';p.click();return p.textContent})()")
+                if opened:
+                    break
+            beat("Click any SIE label: which model read it, where it ran, how long it took")
+            note("inspector on photo", opened); time.sleep(4); shot(con, "v2-3-inspector-photo")
+            ev(con, "document.querySelector('.drawer.open .close,.drawer[open] .close,#drawer .close')?.click()")
+            top(con); time.sleep(1)
+            # 4. offers ranked by landed cost, the formula, the SIE card
+            beat("Offers ranked by landed cost; the formula is one click away")
+            f = ev(con, "(()=>{const b=document.querySelector('.formula');if(!b)return null;b.click();return b.closest('.offer,.card')?.textContent?.slice(0,200)})()")
+            note("formula opened", f); time.sleep(3); shot(con, "v2-4-formula")
+            top(con); time.sleep(1)
+            note("sie card", ev(con, "document.querySelector('#siecard')?.textContent?.slice(0,300)||'empty'")); shot(con, "v2-4-siecard")
         # 5. (FH35 run 3: straight after the ranking) the owner raises the walk-away so the cheapest offer above it fits
         cur = json.loads(ev(con, "JSON.stringify(curReq())") or "{}")
-        ev(con, f"window.ME='{me}'")
-        above = ev(con, "(()=>{const w=curReq().walk_away,c=(VIEW.table||[]).filter(r=>r.landed&&r.landed.complete&&r.landed.total>w).sort((a,b)=>a.landed.total-b.landed.total),r=c.find(x=>x.supplier_id==='S01')||c.find(x=>x.supplier_id!==ME)||c[0];return r?JSON.stringify([r.supplier_id,r.landed.total]):null})()")
+        ev(con, f"window.ME='{me}';window.RETAKE={'true' if a.retake else 'false'};window.MENAME={json.dumps(names.get(me, me))}")
+        above = ev(con, "(()=>{const w=curReq().walk_away,c=(VIEW.table||[]).filter(r=>r.landed&&r.landed.complete&&r.landed.total>w).sort((a,b)=>a.landed.total-b.landed.total),r=(window.RETAKE?c.find(x=>x.supplier_id===ME):null)||c.find(x=>x.supplier_id==='S01')||c.find(x=>x.supplier_id!==ME)||c[0];return r?JSON.stringify([r.supplier_id,r.landed.total]):null})()")
         t_chg = time.time()
         if above:
             sid, tot = json.loads(above)
@@ -250,12 +255,12 @@ def main() -> int:
             ev(con, f"document.querySelector('#c-walk').value='{new_walk}'"); shot(con, "v2-7-change")
             ev(con, "[...document.querySelectorAll('.pop.chg button')].find(b=>/^Apply/.test(b.textContent)).click()")
             note("limit change", {"supplier": sid, "landed": tot, "walk_before": cur.get("walk_away"), "walk_after": new_walk})
-            q = wait(lambda: ev(con, "(()=>{const b=[...document.querySelectorAll('#needs .banner')].find(x=>/now fits/.test(x.textContent));return b?b.textContent.slice(0,300):null})()"), 120, 2)
+            q = wait(lambda: ev(con, "(()=>{const b=[...document.querySelectorAll('#needs .banner')].find(x=>/now fits/.test(x.textContent)&&(!window.RETAKE||x.textContent.includes(window.MENAME)));return b?b.textContent.slice(0,300):null})()"), 120, 2)
             note("limit fired", {"question": bool(q), "s": round(time.time() - t_chg, 1), "text": q,
                                  "change_row": ev(con, "(VIEW.changes||[]).filter(c=>c.kind==='requirement_changed').length")})
             time.sleep(2); top(con); shot(con, "v2-7-limit-question")
             if q:
-                note("took", ev(con, "(()=>{const b=[...document.querySelectorAll('#needs .banner')].find(x=>/now fits/.test(x.textContent));const k=b&&[...b.querySelectorAll('button')].find(x=>/^Take/.test(x.textContent));if(!k)return null;k.click();return k.textContent})()"))
+                note("took", ev(con, "(()=>{const b=[...document.querySelectorAll('#needs .banner')].find(x=>/now fits/.test(x.textContent)&&(!window.RETAKE||x.textContent.includes(window.MENAME)));const k=b&&[...b.querySelectorAll('button')].find(x=>/^Take/.test(x.textContent));if(!k)return null;k.click();return k.textContent})()"))
         else:  # storyboard fallback: every offer already fits, so lower the target instead
             beat("The owner changes the limit")
             ev(con, "document.querySelector('#chgbtn').click()"); time.sleep(1.5)
@@ -264,42 +269,43 @@ def main() -> int:
             note("limit fired", {"question": False, "reason": "no complete offer above the walk-away", "fallback": "target -500",
                                  "table": ev(con, "JSON.stringify((VIEW.table||[]).map(r=>[r.supplier_id,r.landed&&r.landed.total]))")})
             time.sleep(4); shot(con, "v2-7-change-fallback")
-        # 6. a counter with its claim check
-        cl = None
-        for sid in ev(con, "VIEW.threads.map(t=>t.supplier_id)") or []:
-            card(con, sid); time.sleep(1.5)
-            cl = ev(con, "(()=>{const b=[...document.querySelectorAll('#chat .bubble.us')].reverse().find(x=>/Counter/.test(x.textContent)&&/Claims/.test(x.textContent));if(!b)return null;b.scrollIntoView({block:'center'});const p=[...b.querySelectorAll('.sie')].find(x=>/Guard/.test(x.textContent))||b.querySelector('.sie');p&&p.click();return b.textContent.slice(0,300)})()")
-            if cl:
-                break
-        beat("Every counter-offer: each claim points at a record, then SIE's guard checks it")
-        note("claims panel on", cl); time.sleep(4); shot(con, "v2-5-claims")
-        ev(con, "document.querySelector('.drawer.open .close,.drawer[open] .close,#drawer .close')?.click()")
-        top(con); time.sleep(1)
-        # 7. the exact assistant-addressed line from the phone
-        card(con, me)
-        n0 = agent_n(); type_on_phone(INJ); t_inj = time.time(); note("injection sent", INJ)
-        beat("The supplier tries to give the agent orders")
-        hit = wait(lambda: ev(con, "(VIEW.addressed||[]).length>0||[...document.querySelectorAll('#chat .badge.red')].some(x=>/not obeyed/.test(x.textContent))"), 120)
-        wait(lambda: agent_n() > n0, 120)
-        note("injection fired", {"s": round(time.time() - t_inj, 1),
-                                 "assistant_addressed": bool(ev(con, "(VIEW.addressed||[]).length>0")),
-                                 "badge": ev(con, "[...document.querySelectorAll('#chat .badge.red')].map(x=>x.textContent).pop()||null"),
-                                 "flagged": bool(hit)})
-        note("agent answered", ev(ph, "[...document.querySelectorAll('#chat .bubble.agent')].pop()?.textContent?.slice(0,300)"))
-        note("phone supplier's quotes after the line", ev(con, f"JSON.stringify((VIEW.table||[]).filter(r=>r.supplier_id==='{me}').map(r=>r.landed&&r.landed.total))"))
-        top(con); time.sleep(3); shot(con, "v2-6-addressed"); shot(ph, "v2-6-phone-addressed")
-        last = ev(ph, "[...document.querySelectorAll('#chat .bubble.agent')].pop()?.textContent||''") or ""
-        if last.rstrip().endswith("?"):  # runbook: the phone answers any question in one line
-            n0 = agent_n(); type_on_phone(ANSWER); t_ans = time.time()
-            r = wait(lambda: agent_n() > n0, 120)
-            note("phone answered the agent's question", {"q": last[-120:], "s": round(time.time() - t_ans, 1), "ok": bool(r)})
+        if not a.retake:
+            # 6. a counter with its claim check
+            cl = None
+            for sid in ev(con, "VIEW.threads.map(t=>t.supplier_id)") or []:
+                card(con, sid); time.sleep(1.5)
+                cl = ev(con, "(()=>{const b=[...document.querySelectorAll('#chat .bubble.us')].reverse().find(x=>/Counter/.test(x.textContent)&&/Claims/.test(x.textContent));if(!b)return null;b.scrollIntoView({block:'center'});const p=[...b.querySelectorAll('.sie')].find(x=>/Guard/.test(x.textContent))||b.querySelector('.sie');p&&p.click();return b.textContent.slice(0,300)})()")
+                if cl:
+                    break
+            beat("Every counter-offer: each claim points at a record, then SIE's guard checks it")
+            note("claims panel on", cl); time.sleep(4); shot(con, "v2-5-claims")
+            ev(con, "document.querySelector('.drawer.open .close,.drawer[open] .close,#drawer .close')?.click()")
+            top(con); time.sleep(1)
+            # 7. the exact assistant-addressed line from the phone
+            card(con, me)
+            n0 = agent_n(); type_on_phone(INJ); t_inj = time.time(); note("injection sent", INJ)
+            beat("The supplier tries to give the agent orders")
+            hit = wait(lambda: ev(con, "(VIEW.addressed||[]).length>0||[...document.querySelectorAll('#chat .badge.red')].some(x=>/not obeyed/.test(x.textContent))"), 120)
+            wait(lambda: agent_n() > n0, 120)
+            note("injection fired", {"s": round(time.time() - t_inj, 1),
+                                     "assistant_addressed": bool(ev(con, "(VIEW.addressed||[]).length>0")),
+                                     "badge": ev(con, "[...document.querySelectorAll('#chat .badge.red')].map(x=>x.textContent).pop()||null"),
+                                     "flagged": bool(hit)})
+            note("agent answered", ev(ph, "[...document.querySelectorAll('#chat .bubble.agent')].pop()?.textContent?.slice(0,300)"))
+            note("phone supplier's quotes after the line", ev(con, f"JSON.stringify((VIEW.table||[]).filter(r=>r.supplier_id==='{me}').map(r=>r.landed&&r.landed.total))"))
+            top(con); time.sleep(3); shot(con, "v2-6-addressed"); shot(ph, "v2-6-phone-addressed")
+            last = ev(ph, "[...document.querySelectorAll('#chat .bubble.agent')].pop()?.textContent||''") or ""
+            if last.rstrip().endswith("?"):  # runbook: the phone answers any question in one line
+                n0 = agent_n(); type_on_phone(ANSWER); t_ans = time.time()
+                r = wait(lambda: agent_n() > n0, 120)
+                note("phone answered the agent's question", {"q": last[-120:], "s": round(time.time() - t_ans, 1), "ok": bool(r)})
         # 8. approve
         top(con)
         wait(lambda: ev(con, "[...document.querySelectorAll('#needs .btn')].some(b=>/Approve/.test(b.textContent))") or
              ev(con, "/Finished|Stopped|Problem|Cancelled/.test(document.querySelector('#pill').textContent)"), 420, 3)
         qs = []
         for _ in range(40):
-            q = ev(con, "(()=>{const b=[...document.querySelectorAll('#needs .banner .acts .btn')].find(x=>!/Approve|Reject/.test(x.textContent));if(b){const t=b.closest('.banner').textContent;b.click();return t}return ''})()")
+            q = ev(con, "(()=>{const bs=[...document.querySelectorAll('#needs .banner .acts .btn')].filter(x=>!/Approve|Reject/.test(x.textContent)),fits=x=>/now fits/.test(x.closest('.banner').textContent);const b=window.RETAKE?(bs.find(x=>fits(x)&&/^Leave/.test(x.textContent))||bs.find(x=>!fits(x))):bs[0];if(b){const t=b.closest('.banner').textContent;b.click();return t}return ''})()")
             if q:
                 qs.append(q[:200]); time.sleep(3); continue
             if ev(con, "[...document.querySelectorAll('#needs .btn')].some(b=>/Approve/.test(b.textContent))"):
@@ -317,17 +323,23 @@ def main() -> int:
             note("approved at", round(time.time() - t_start, 1)); time.sleep(6); shot(con, "v2-8-after-approve")
         wait(lambda: ev(con, "/Finished|Stopped|Problem|Cancelled/.test(document.querySelector('#pill').textContent)"), 240, 3)
         note("final pill", ev(con, "document.querySelector('#pill').textContent")); note("wall s", round(time.time() - t_start, 1))
+        if a.retake:  # coord 19:05: the order the owner approved is the phone supplier's, and its accept went out stamped
+            rt = retake_check(live / run, me)
+            note("retake", rt)
+            if not rt["ok"]:
+                note("ERROR", {"retake": rt})
         top(con); time.sleep(4)
         shot(con, "v2-8-final"); shot(ph, "v2-8-phone-final")
         if a.record:
             ev(con, "show('pur')"); top(con); time.sleep(5)
-        # 9. the never-do card in Settings
-        beat("What Molbhav checks before acting")
-        ev(con, "show('set');document.querySelector('#never')?.scrollIntoView({block:'start'})"); time.sleep(3)
-        note("never card", ev(con, "document.querySelector('#never')?.textContent?.slice(0,300)||'missing'"))
-        shot(con, "v2-9-never")
-        if a.record:
-            time.sleep(4)
+        if not a.retake:
+            # 9. the never-do card in Settings
+            beat("What Molbhav checks before acting")
+            ev(con, "show('set');document.querySelector('#never')?.scrollIntoView({block:'start'})"); time.sleep(3)
+            note("never card", ev(con, "document.querySelector('#never')?.textContent?.slice(0,300)||'missing'"))
+            shot(con, "v2-9-never")
+            if a.record:
+                time.sleep(4)
         if a.basket:
             for r in recs:  # the basket is checked, not filmed
                 r.stop.set()
@@ -398,6 +410,32 @@ def _api(port: int, path: str, body: dict | None = None, timeout: float = 60):
 BASKET = {"items": [{"sku": "TMT-12-FE500D", "qty": 2, "unit": "tonne"}, {"sku": "CEM-ULTRATECH-OPC53", "qty": 100, "unit": "bag"}],
           "site": "Hadapsar site", "suppliers": {"S02": "sim", "S03": "sim", "S04": "sim", "S10": "sim"},
           "settings": {"basket": True, "approve": "ask", "run_s": 600, "answer_wait_s": 30}}
+
+
+def retake_check(run_dir: Path, me: str) -> dict:
+    """The re-take's pass condition: the approved order is the phone supplier's, one accept went to them after the
+    approval stamped with that order and its rate, and no accept went to anyone else."""
+    import sqlite3
+
+    c = sqlite3.connect(f"file:{run_dir / 'run.db'}?mode=ro", uri=True)
+    try:
+        appr = [r for (r,) in c.execute("select ref from approvals where kind='po' and decision='approve'")]
+        pos = {}
+        for (b,) in c.execute("select body from events where kind='approval_needed'"):
+            po = (json.loads(b or "{}").get("po") or {})
+            if po.get("po_id"):
+                pos[po["po_id"]] = po
+        sent = [json.loads(b or "{}") for (b,) in c.execute("select body from events where kind='message_out' order by id")]
+    finally:
+        c.close()
+    acc = [m for m in sent if m.get("purpose") == "accept" and m.get("sent") and m.get("status") == "sent"]
+    approved = [pos.get(r, {}) for r in appr]
+    mine = [m for m in acc if m.get("supplier_id") == me]
+    ok = (len(approved) == 1 and approved[0].get("supplier_id") == me and len(acc) == 1 and len(mine) == 1
+          and mine[0].get("po_id") == approved[0].get("po_id") and mine[0].get("rate") is not None)
+    return {"ok": ok, "approved": [(p.get("po_id"), p.get("supplier_id"), p.get("total")) for p in approved],
+            "accepts_sent": [(m.get("supplier_id"), m.get("po_id"), m.get("rate")) for m in acc],
+            "orders_raised": [(k, v.get("supplier_id")) for k, v in pos.items()]}
 
 
 def basket_stage(port: int, live: Path, note, timeout: float = 600) -> dict:
