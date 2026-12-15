@@ -4,7 +4,7 @@
     from molbhav.sie.live import start; info = start()
 
 Live mode routes whisper, docling and photo OCR (LightOnOCR-3-4B) to SIE Serverless when SIE_API_KEY is
-in .env (metered, $10 stop, local fallback) and keeps the text-turn models (gliclass-ultra, bge-m3,
+in .env (metered, stops at `serverless.stop_usd()`, local fallback) and keeps the text-turn models (gliclass-ultra, bge-m3,
 bge-reranker) warm on the local container, so a supplier text turn never restarts it. `start()` warms
 that set once, registers the session (`run_id`) so measurements yield, and reports what runs where; call
 `stop(run_id)` at the end. In live mode a call to a resident light model takes no lock, and a heavy

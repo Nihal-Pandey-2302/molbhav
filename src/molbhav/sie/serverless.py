@@ -2,8 +2,8 @@
 
 With `SIE_API_KEY` set (in `.env`) and routing on (`MOLBHAV_SIE_MODE=live`, or SIE_SERVERLESS=on), the client sends the models in ROUTE to
 https://api.superlinked.com under the Serverless model id given here, meters every call (credits ->
-dollars at $0.00001 per credit, recorded with `eval.spend.record_sie`), stops sending at the $15 stop
-(`spend.sie_stop_reached`), and falls back to the local container when a Serverless call fails. A model
+dollars at $0.00001 per credit, recorded with `eval.spend.record_sie`), stops sending at the Serverless stop
+(`stop_usd()`, default from `eval.spend.SIE_STOP_USD`; `spend.sie_stop_reached`), and falls back to the local container when a Serverless call fails. A model
 not in ROUTE always runs locally. `SIE_SERVERLESS=off` turns routing off even in live mode; without live mode a key alone changes nothing.
 
 ROUTE comes from the public model catalogue (https://superlinked.com/models, "On Serverless", read
@@ -105,8 +105,8 @@ def usd(credits: int | None) -> float | None:
 
 
 def stop_usd() -> float:
-    """The Serverless stop: SIE_STOP_USD if set (the coordinator lowered it to $10 on the $20 starter
-    credit), else the ledger's default ($15, CLAUDE.md rule 9)."""
+    """The Serverless stop: SIE_STOP_USD if set (a run can lower or raise it), else the ledger's default
+    (`eval.spend.SIE_STOP_USD`, which coord sets; see coord/DECISIONS.md)."""
     try:
         from molbhav.eval import spend
 

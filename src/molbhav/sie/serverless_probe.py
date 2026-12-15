@@ -6,7 +6,7 @@
 Calls each model in `serverless.ROUTE` once with a small real input (voice note, slip photo, PDF, text),
 then the chat guard Qwen3Guard-Gen-4B, prints a table (answered or error, latency, credits, dollars) and
 writes bench/results/serverless-probe-<date>/{results.json,SUMMARY.md}. Every call is recorded in the
-spend ledger; the probe stops if the $15 stop is reached.
+spend ledger; the probe stops when the Serverless stop (`stop_usd()`) is reached.
 """
 
 from __future__ import annotations
