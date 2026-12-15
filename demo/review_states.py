@@ -386,6 +386,8 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         ("neg-replaces", neg + live_run,  # layout staging for agent's FA64b replaces_pending (text and figures from agent's code)
          "const _rr=render;render=(v,q)=>{(v.inbox||[]).forEach(i=>{if(i.kind==='po')i.replaces_pending={text:'Replaces Sharma Building "
          "Materials\u2019s pending order at \u20b965,192/tonne landed; this one is \u20b94,428/tonne more.',difference_per_unit:4428}});return _rr(v,q)};show('neg')"),
+        ("wa-on", neg + live_run,  # layout staging: the WhatsApp bridge badge (shown only when the bridge is configured)
+         "show('neg');$('#pill').before(el('span',{class:'badge ok',id:'wabadge'},'WhatsApp on'))"),
         ("drawer-formula-live", neg + "fixture-run",  # FA63 rows from a live recompute (the fixture's quotes, no stored order)
          "show('neg');setTimeout(()=>" + click.format("See the formula") + ",1500)"),
         ("drawer-why", neg + appr_run, "show('neg');setTimeout(()=>" + click.format("Why this price?") + ",1500)"),

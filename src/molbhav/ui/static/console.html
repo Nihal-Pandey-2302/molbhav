@@ -190,6 +190,7 @@ audio:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-rad
 .bubble.us.u-dashed .ok-text.ok-text{color:var(--brand)}.bubble.us.u-dashed .meta{color:var(--ink-3)}
 .bubble.us .reading{color:var(--ink-2)}
 .bubble.us .btn.quiet{color:var(--on-solid)}.bubble.us .btn.quiet:hover{background:var(--brand-2);color:var(--on-solid)}
+.appbar #wabadge{margin-left:auto;margin-right:var(--s2);align-self:center}.appbar #wabadge+.state{margin-left:0}@media (max-width:520px){.appbar #wabadge{display:none}}
 </style></head><body><svg width="0" height="0" class="sr" aria-hidden="true" focusable="false"><defs>
 <!-- FH54: inline icons, Lucide-style paths (ISC licence), 24 px grid, 1.75 stroke -->
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
@@ -355,6 +356,7 @@ function guide(){if(STATIC||localStorage.getItem('molbhav.guide')==='hidden'||ne
 async function init(){guide();$('#f-need').addEventListener('input',needW);if(STATIC){document.body.classList.add('static');document.querySelectorAll('#nav button').forEach(b=>{if(b.dataset.s!=='neg')b.remove()});$('#navsel').replaceChildren(el('option',{value:'neg'},'Negotiation'));
   document.querySelector('.appbar').after(el('div',{class:'banner info',style:'border-radius:0;border-width:0 0 1px;padding:10px 24px'},el('span',{class:'badge wait'},'Replay'),el('div',{},STATIC,el('div',{class:'small muted',id:'credits'}))));fetch('data/runs.json').then(r=>r.json()).then(j=>{if((j.credits||[]).length)$('#credits').textContent='Voice clips: '+j.credits.join('; ')}).catch(()=>{});}
 CFG=await api('/api/console/config');if(CFG.ok===false){$('#owner').replaceChildren(el('div',{class:'banner blocked'},'✕ ',CFG.error));return}
+ if(CFG.wa&&CFG.wa.on&&!$('#wabadge'))$('#pill').before(el('span',{class:'badge ok',id:'wabadge',title:'Supplier replies on WhatsApp come into this console. Nothing goes out without the usual checks, and orders still wait for your approval.'},'WhatsApp on'));  // DECISIONS 2026-12-15 20:45: the bridge, only when configured
  const sel=$('#f-item');sel.append(el('option',{value:'',disabled:true},'Choose the item…'));for(const i of CFG.catalogue)sel.append(el('option',{value:i.sku},i.name));
  owner();examples();suppliers();if(CFG.voice)$('#micbtn').style.display='';if(CFG.cast){$('#castbtn').style.display='';$('#castbtn').onclick=useCast}if(CFG.ask)$('#askbox').style.display='';
  const q=new URLSearchParams(location.search);if(STATIC){RUN=q.get('run')||null;show('neg');return}if(q.get('run')){RUN=q.get('run');show('neg')}else if(['pur','set','neg'].includes(q.get('tab')))show(q.get('tab'))}

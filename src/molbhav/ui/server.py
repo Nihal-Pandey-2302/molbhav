@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from molbhav.ui import assets, console, data
+from molbhav.ui import assets, console, data, wa
 
 STATIC = Path(__file__).parent / "static" / "index.html"
 CONSOLE = Path(__file__).parent / "static" / "console.html"
@@ -44,7 +44,7 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 self.end_headers()
                 self.wfile.write(CONSOLE.read_bytes())
             elif u.path == "/api/console/config":
-                self._json(console.config(console.world_dir(repo_root)))
+                self._json(console.config(console.world_dir(repo_root)) | {"wa": wa.status()})  # bridge on/off only
             elif u.path == "/api/console/settings":
                 self._json(console.get_settings())
             elif u.path == "/api/console/limits":
@@ -121,9 +121,21 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 return False
             return True
 
+        def _wa_answer(self, status: int, body: bytes, ctype: str) -> None:
+            self.send_response(status)
+            self.send_header("content-type", ctype)
+            self.send_header("content-length", str(len(body)))
+            self.send_header("cache-control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
         def do_GET(self):
             u = urlparse(self.path)
             q = parse_qs(u.query)
+            if u.path == "/wa/webhook":  # the WhatsApp bridge's handshake (DECISIONS 2026-12-15 20:45); 404 while it is off
+                st, text = wa.verify(q)
+                self._wa_answer(st, text.encode(), "text/plain; charset=utf-8")
+                return
             if u.path.startswith(("/api/console", "/api/supplier", "/api/judge", "/api/qr")) or u.path in (
                     "/console", "/supplier", "/judge", "/try") or assets.is_asset(u.path):
                 if not self._console_get(u, q):
@@ -237,6 +249,18 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
 
         def do_POST(self):
             u = urlparse(self.path)
+            if u.path == "/wa/webhook":  # raw body and signature header passed on untouched; the HMAC check is world's
+                try:
+                    n = int(self.headers.get("content-length") or 0)
+                except ValueError:
+                    n = -1
+                if n < 0 or n > wa.MAX_BODY:
+                    self.close_connection = True
+                    self._wa_answer(413 if n > 0 else 400, b'{"ok": false}', "application/json")
+                    return
+                st, out = wa.receive(self.rfile.read(n), self.headers.get("X-Hub-Signature-256", ""))
+                self._wa_answer(st, json.dumps(out).encode(), "application/json")
+                return
             if u.path == "/api/supplier/upload":
                 self._upload(u, parse_qs(u.query))
                 return

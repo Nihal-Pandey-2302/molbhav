@@ -38,11 +38,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlparse
 
-from molbhav.ui import assets
+from molbhav.ui import assets, wa
 
 PAGES = ("/judge", "/supplier", "/static/molbhav.css")
 GETS = ("/api/supplier/thread", "/api/judge/personas", "/api/judge/breakit", "/media")
 POSTS = ("/api/supplier/say", "/api/supplier/upload", "/api/judge/claim", "/api/judge/release")
+WA_HOOK = "/wa/webhook"  # the only path a request without the judges' code may reach, and only while the bridge is on
 WRITES = {"/api/supplier/say": 1, "/api/supplier/upload": 2}  # cap units: an upload may be read by the frontier
 COOKIE, HOLDER = "molbhav_t", "molbhav_j"
 MAX_BODY = 12 * 1024 * 1024
@@ -298,6 +299,13 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
             q = parse_qs(u.query)
             if not write and assets.is_asset(u.path):  # the stylesheet and fonts carry nothing of the run
                 return u.path, None
+            if u.path == WA_HOOK:  # the WhatsApp bridge (DECISIONS 2026-12-15 20:45): Meta has no judge token; the
+                # verify token (GET) and the HMAC signature (POST) are checked upstream. Nothing else is exempt.
+                if not wa.enabled():
+                    return self._deny(404, "not_here", "not here")
+                if write and (self._length() or 0) > wa.MAX_BODY:
+                    return self._deny(413, "too_big", "too large")
+                return self.path, None
             if u.path not in (POSTS if write else PAGES + GETS):
                 return self._deny(404, "not_here", "not here")
             bad = self._token(q)
@@ -382,7 +390,8 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
         def _forward(self, method: str, path: str, body: bytes | None):
             try:
                 c = http.client.HTTPConnection(*upstream, timeout=60)
-                hdrs = {k: v for k, v in self.headers.items() if k.lower() in ("content-type", "range")}
+                keep = ("content-type", "range") + (("x-hub-signature-256",) if urlparse(path).path == WA_HOOK else ())
+                hdrs = {k: v for k, v in self.headers.items() if k.lower() in keep}
                 if body is not None:
                     hdrs["content-length"] = str(len(body))
                 c.request(method, path, body=body, headers=hdrs)
