@@ -407,6 +407,14 @@ def _plan_estimate(a) -> int:
     return 0
 
 
+def _value_metrics(a) -> int:
+    from molbhav.eval import value_metrics
+
+    d = value_metrics.run(dict(x.split("=", 1) for x in a.arms), Path(a.out), a.engine, a.baseline)
+    print("wrote", Path(a.out) / "VALUE.md", ", ".join(f"{k}: {v['deals']}/{v['scenario_runs']} deals" for k, v in d["arms"].items()))
+    return 0
+
+
 def _cost_per_neg(a) -> int:
     from molbhav.eval import cost_per_neg
 
@@ -665,6 +673,12 @@ def register(sub) -> None:
     pe.add_argument("--scenarios", type=int, default=28)
     pe.add_argument("--out", required=True)
     pe.set_defaults(func=_plan_estimate)
+    vm = s.add_parser("value-metrics", help="secondary: saved per order, owner actions, cost per negotiation in $ and Rs, limits and bluffs")
+    vm.add_argument("--arms", nargs="+", required=True, help="name=<run id prefix>")
+    vm.add_argument("--engine", default="live")
+    vm.add_argument("--baseline", default="baseline")
+    vm.add_argument("--out", required=True)
+    vm.set_defaults(func=_value_metrics)
     jh = s.add_parser("junk-heldback", help="FE17: 15 held-back junk uploads through safe_read")
     jh.add_argument("action", choices=["run"])
     jh.add_argument("--out", default="")

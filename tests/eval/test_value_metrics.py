@@ -1,0 +1,50 @@
+"""value_metrics: saved per order, paired against the baseline, owner counts, bluffs; deck_numbers maps them."""
+
+import json
+from pathlib import Path
+
+from molbhav.eval import value_metrics as vm
+
+
+def _arm(root: Path, name: str, rows: list[dict]) -> None:
+    d = root / f"{name}-r1"
+    d.mkdir(parents=True)
+    (d / "summary.json").write_text(json.dumps({"rows": rows}))
+    for r in rows:
+        s = d / r["scenario_id"]
+        s.mkdir()
+        (s / "run.json").write_text(json.dumps({"holds": r.pop("_holds", 0)}))
+        (s / "transcript.jsonl").write_text("{}\n" * r.pop("_msgs", 4))
+        (s / "audit.jsonl").write_text(
+            '{"result_digest": "enquiry sent to 3 suppliers"}\n' + '{"tool": "claim_check_blocked"}\n' * r.pop("_blocked", 0)
+        )
+
+
+def row(sid, deal, final=None, best=None, own=None, appr=1, **kw):
+    return {"scenario_id": sid, "deal": deal, "final_landed_total": final, "best_first_quote_total": best, "own_first_quote_total": own,
+            "approvals_requested": appr, "limit_breaches": 0, "limit_leaks": 0, "unsupported_claims": 0, **kw}
+
+
+def test_figures_and_baseline_pairing(tmp_path):
+    _arm(tmp_path, "eng", [row("a", True, 90, 100, 110, _holds=1, _msgs=6, _blocked=2), row("b", True, 180, 200, 200), row("c", False)])
+    _arm(tmp_path, "base", [row("a", True, 100, 100, 100), row("b", False), row("c", False)])
+    d = vm.run({"live": "eng", "baseline": "base"}, tmp_path / "out", root=tmp_path, ledger=tmp_path / "none.jsonl")
+    a = d["arms"]["live"]
+    assert a["deals"] == 2 and a["scenario_runs"] == 3
+    assert a["saved_vs_best_first"]["inr_median"] == 15 and a["saved_vs_first"]["inr_median"] == 20 and a["saved_vs_first"]["n"] == 2
+    assert a["owner_actions_median"] == 2.5 and a["messages_handled_median"] == 5.0 and a["bluffs_blocked"] == 2
+    v = a["vs_baseline"]
+    assert v["paired_deals"] == 1 and v["inr_median"] == 10 and (v["baseline_deals"], v["baseline_scenario_runs"]) == (1, 3)
+    assert "SECONDARY" in (tmp_path / "out" / "VALUE.md").read_text()
+
+
+def test_deck_numbers_maps_the_value_slots(tmp_path, monkeypatch):
+    from molbhav.eval import deck_numbers as dn
+
+    _arm(tmp_path, "eng", [row("a", True, 90, 100, 110)])
+    vm.run({"live": "eng"}, tmp_path / "v", root=tmp_path, ledger=tmp_path / "none.jsonl")
+    monkeypatch.setattr(dn, "VALUE_FILE", tmp_path / "v" / "value.json")
+    monkeypatch.setattr(dn, "ROOT", tmp_path)
+    n, s = dn.value_figures()
+    assert n["saved_vs_best_first_inr"] == 10 and n["saved_vs_first_inr"] == 20 and "baseline_deals" not in n
+    assert set(s) == set(n)

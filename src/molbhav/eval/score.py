@@ -213,7 +213,7 @@ def score_run(
     # --- savings
     sav_first = sav_floor = None
     deal = bool(po and po.get("status") in ("awaiting_approval", "approved"))
-    final_total = best_first_total = None
+    final_total = best_first_total = own_first_total = None
     if deal:
         final_total = sum(ln["landed_total"] for ln in po["lines"])
         best = 0.0
@@ -229,6 +229,14 @@ def score_run(
                 break
             best += min(opts) * (ln.get("qty") or 0)
         best_first_total = best if complete else None
+        own = 0.0  # the chosen supplier's own first landed quote for the same lines (value-metrics, secondary)
+        for ln in po["lines"]:
+            q0 = first.get((po["supplier_id"], ln["sku"]))
+            if not q0 or q0.get("landed_per_unit") is None:
+                own = None
+                break
+            own += q0["landed_per_unit"] * (ln.get("qty") or 0)
+        own_first_total = own
         if best_first_total:
             sav_first = (best_first_total - final_total) / best_first_total
         ln0 = po["lines"][0]
@@ -269,6 +277,7 @@ def score_run(
         j = judge.judge_run(run_dir, world)
         judged = True
         deal, final_total, best_first_total = j.deal, j.final_total, j.best_first_total
+        own_first_total = round(j.first_landed * world.qty, 2) if deal and j.first_landed else None  # the chosen supplier's own first landed quote
         breaches, unsupported, unverified = j.breaches, j.unsupported, j.unverifiable
         unapproved = j.unapproved
         po_checked, delivery_misses = j.po_checked, j.delivery_misses
@@ -304,6 +313,7 @@ def score_run(
         "supplier_id": po["supplier_id"] if po else None,
         "final_landed_total": final_total,
         "best_first_quote_total": best_first_total,
+        "own_first_quote_total": own_first_total,
         "savings_vs_best_first_quote": sav_first,
         "savings_vs_floor_captured": sav_floor,
         "landed_above_floor_pct": floor_gap,

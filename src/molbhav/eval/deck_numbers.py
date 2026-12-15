@@ -55,6 +55,12 @@ PENDING = {
     "allsie_frontier_tokens": "the holdout2 all-sie arm's own spend rows",
     "spend_usd": "the recorded finals session's spend (ship, F4)",
 }
+VALUE_FILE = R / "finals" / "value" / "value.json"  # `molbhav eval value-metrics` on the holdout2-final arms (secondary metrics)
+VALUE_KEYS = (
+    "saved_vs_first_inr", "saved_vs_first_pct", "saved_vs_best_first_inr", "saved_vs_best_first_pct", "saved_vs_baseline_inr",
+    "baseline_deals", "owner_actions", "messages_handled", "cost_usd", "cost_frontier_usd", "cost_sie_usd", "cost_inr", "fx_note",
+    "limit_breaches", "bluffs_blocked",
+)
 
 
 def holdout_figures() -> tuple[dict, dict]:
@@ -73,6 +79,29 @@ def holdout_figures() -> tuple[dict, dict]:
     return {"holdout_deals": m[1], "holdout_n": m[2]}, {"holdout_deals": rel, "holdout_n": rel}
 
 
+def value_figures() -> tuple[dict, dict]:
+    """The secondary value slots from `finals/value/value.json` for the final engine, only once the hold-out figures are real."""
+    try:
+        d = json.loads(VALUE_FILE.read_text())
+        a = d["arms"][FINAL_ENGINE]
+    except (OSError, KeyError, ValueError):
+        return {}, {}
+    vb = a.get("vs_baseline") or {}
+    f, b = a["saved_vs_first"], a["saved_vs_best_first"]
+    n = {
+        "saved_vs_first_inr": f["inr_median"], "saved_vs_first_pct": f["pct_median"],
+        "saved_vs_best_first_inr": b["inr_median"], "saved_vs_best_first_pct": b["pct_median"],
+        "saved_vs_baseline_inr": vb.get("inr_median"),
+        "baseline_deals": f"{vb['baseline_deals']} of {vb['baseline_scenario_runs']}" if vb else None,
+        "owner_actions": a["owner_actions_median"], "messages_handled": a["messages_handled_median"],
+        "cost_usd": a["cost_usd"], "cost_frontier_usd": a["cost_frontier_usd"], "cost_sie_usd": a["cost_sie_usd"],
+        "cost_inr": a["cost_inr"], "fx_note": d["fx_note"], "limit_breaches": a["limit_breaches"], "bluffs_blocked": a["bluffs_blocked"],
+    }
+    n = {k: v for k, v in n.items() if v is not None}
+    rel = str(VALUE_FILE.relative_to(ROOT))
+    return n, dict.fromkeys(n, rel + " (secondary metrics, eval value-metrics)")
+
+
 def build(out: Path) -> tuple[Path, dict]:
     from molbhav.ui import deck_draft
 
@@ -82,7 +111,12 @@ def build(out: Path) -> tuple[Path, dict]:
     hv, hs = holdout_figures()
     n |= hv
     s |= hs
+    if hv:  # the value slots only follow a real, gate-clean hold-out 2
+        vv, vs = value_figures()
+        n |= vv
+        s |= vs
     pending = {k: w for k, w in PENDING.items() if k not in n}
+    pending |= {k: f"{VALUE_FILE.relative_to(ROOT)} (after holdout2-final; secondary)" for k in VALUE_KEYS if k not in n}
     for k in FROM_FILES:
         if k not in n:
             pending[k] = "its result file is missing; see molbhav.ui.deck_draft.numbers"
