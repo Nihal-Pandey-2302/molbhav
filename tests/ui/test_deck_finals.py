@@ -5,15 +5,15 @@ from molbhav.ui import deck_finals as D
 
 def test_every_number_is_a_slot_until_its_file_exists():
     page, open_slots = D.render({})
-    assert page.count('<section class="slide') == 9  # FH43: nine, never-do is slide 7
-    assert "7 / 9" in page and "What Molbhav checks before acting" in page and "One screen: who offered" not in page
+    assert page.count('<section class="slide') == 12  # the 7-minute talk, then backups B1-B5 (DECISIONS 2026-12-15 21:45)
+    assert "7 / 7" in page and ">B4<" in page and "What Molbhav checks before acting" in page and "One screen: who offered" not in page
     assert set(open_slots) <= set(D.SLOTS) and "holdout_deals" in open_slots
     assert 'class="ph"' in page
 
 
 def test_slots_fill_from_the_numbers_file_and_evidence_is_quoted_verbatim():
     _page, open_slots = D.render({k: 7 for k in D.SLOTS})
-    assert set(open_slots) <= {"sie_models"}  # the SIE table reads its own usage file, nothing else
+    assert set(open_slots) <= {"sie_models", "competitors"}  # the SIE table reads its usage file; slide 6 reads sie's research
     assert all(q in D.EVIDENCE.read_text() for _h, q, _s in D._evidence())
     assert len(D._evidence()) == 3
 
@@ -50,10 +50,10 @@ def test_draft_render_marks_every_slide_and_lists_sources():
 
     nums = {"ask_acc": "24 of 25", "judge_typed": "40 of 40"}
     src = {"ask_acc": "bench/results/ask/SUMMARY.md", "judge_typed": "bench/results/jt/SUMMARY.md"}
-    notes = [{"say": f"slide {i}", "click": "x" if i == 3 else None} for i in range(1, 11)]
+    notes = [{"say": f"slide {i}", "click": "x" if i == 3 else None} for i in range(1, 14)]
     page, open_slots = D.render(nums, draft="DRAFT · test", notes=notes, sources=src)
-    assert page.count('data-draft="DRAFT · test"') == 10  # nine slides and the appendix
-    assert page.count('<aside class="notes">') == 10 and "Click: x" in page
+    assert page.count('data-draft="DRAFT · test"') == 13  # twelve slides and the appendix
+    assert page.count('<aside class="notes">') == 13 and "Click: x" in page
     assert "bench/results/ask/SUMMARY.md" in page and "24 of 25" in page
     assert "ask_acc" not in open_slots and "holdout_n" in open_slots
     plain, _ = D.render(nums)
@@ -97,6 +97,7 @@ def test_cascade_figures_come_from_the_newest_final_rerun(tmp_path):
     """The cascade row, slide 5 note, slide 6 KPI and narration read eval's newest cascade-eval-final-* SUMMARY."""
     import re
     from pathlib import Path
+
     from molbhav.ui import deck_draft
     p = deck_draft.cascade_file()
     assert p.parent.name.startswith("cascade-eval-final-")
@@ -109,3 +110,48 @@ def test_cascade_figures_come_from_the_newest_final_rerun(tmp_path):
     assert re.match(r"p (<|=) \d", n["cascade_p"])  # a sentence's full stop never becomes part of the number
     page, _open = D.render({k: n[k] for k in keys if k in D.SLOTS})
     assert n["cascade_acc_frontier"] in page and n["cascade_acc"] in page
+
+
+def test_the_final_talk_runs_seven_slides_in_the_run_of_shows_order():
+    import re
+
+    page, _ = D.render({})
+    kick = re.findall(r'<div class="kicker">([^<]*)</div>', page)
+    assert kick[:6] == ["Problem", "Live", "The numbers", "Since mentoring", "Keeping pace", "Try it"]  # slide 1 has none
+    assert all(k.startswith("Backup") for k in kick[-5:])
+
+
+def test_numbers_slide_is_all_slots_and_minutes_appear_only_when_measured():
+    keys = ["holdout_deals", "holdout_n", "baseline_deals", "limit_breaches", "bluffs_sent", "bluffs_blocked",
+            "headline_not_cheapest", "landed_pick_saving_inr", "landed_pick_saving_pct", "final_vs_headline_inr",
+            "saved_vs_first_inr", "saved_vs_first_pct",
+            "saved_vs_baseline_inr", "owner_actions", "messages_handled", "cost_inr", "cost_usd", "cost_frontier_usd",
+            "cost_sie_usd", "fx_note"]
+    _, open_slots = D.render({})
+    assert set(keys) <= set(open_slots) <= set(D.SLOTS)
+    page, open_slots = D.render({k: f"v-{k}" for k in keys})
+    assert not set(keys) & set(open_slots) and "v-cost_inr" in page and "v-saved_vs_baseline_inr" in page
+    assert "min of the owner" not in page  # eval measures no minutes (the sim has no human): no estimate stands in
+    page, _ = D.render({k: f"v-{k}" for k in keys} | {"owner_minutes": 3, "manual_minutes": 40})
+    assert "min of the owner" in page
+
+
+def test_competitor_slide_reads_sies_table_verbatim_or_claims_nothing(tmp_path, monkeypatch):
+    monkeypatch.setattr(D, "COMPETITORS", tmp_path / "missing.md")
+    page, open_slots = D.render({})
+    assert "competitors" in open_slots and "Pactum" not in page
+    f = tmp_path / "j.md"
+    f.write_text("# x\n\n| Company | For whom | Source |\n|---|---|---|\n| ExampleCo | large buyers | https://example.com |\n\nafter\n")
+    monkeypatch.setattr(D, "COMPETITORS", f)
+    page, open_slots = D.render({})
+    assert "competitors" not in open_slots and "<td>ExampleCo</td>" in page and "https://example.com" in page
+
+
+def test_speaker_notes_for_the_talk_come_from_the_run_of_show():
+    from molbhav.ui import deck_draft
+
+    talk = deck_draft.pitch({"landed_pick_saving_inr": "₹X"})
+    assert sorted(talk) == list(range(1, D.N_SLIDES + 1))
+    assert "₹X" in talk[1]["say"] and "⟨F4" not in talk[1]["say"] and "(open: holdout_n)" in talk[4]["say"]
+    nt = deck_draft.notes({}, {})
+    assert len(nt) == D.N_SLIDES + 5 + 1 and nt[0]["say"] == deck_draft.pitch({})[1]["say"]

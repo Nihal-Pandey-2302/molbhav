@@ -36,21 +36,31 @@ Logs: `~/.cache/molbhav/live-<date>/console.log` and `warm.log` (`final_day.py` 
 
 ## The 7 minutes
 
-The minute-by-minute script, with the file behind each number and the fallback for each step, is
-`demo/storyboard-finals.md` (v2). This is the short form. The deck has 9 slides (FH43): 1 Title, 2 Problem,
-3 The product, 4 How it is built, 5 Superlinked SIE, 6 Proof, 7 What Molbhav checks before acting, 8 Limits, 9 Try it.
+The final round gives 7 minutes for the talk and the demo together (DECISIONS 2026-12-15 21:45). The run of show,
+with every spoken line, is `docs/pitch-draft.md`. The demo beats and their fallbacks are in
+`demo/storyboard-finals.md` (v2). This is the short form.
+
+The deck has 7 talk slides: 1 Hook, 2 Problem, 3 Live, 4 The numbers, 5 Since mentoring, 6 Keeping pace, 7 Try it.
+After them come the Q&A backups: B1 How it is built, B2 Superlinked SIE, B3 Proof, B4 What Molbhav checks before
+acting, B5 Limits.
 
 | Time | What is on screen | What to say or do |
 |---|---|---|
-| 0:00–0:40 | Deck slides 1–2 (title, problem) | Who it is for, and why a quoted rate is not what you pay. |
-| 0:40–5:40 | Console, live | See "Live demo" below. |
-| 5:40–6:30 | Deck slide 6 (Proof) | Read the numbers off the slide. Every number on a slide comes from a file under `bench/results/`. |
-| 6:30–7:00 | Deck slide 9 (the QR code) | "Be a supplier. Try to beat it." Judges scan the code. |
+| before | Console on New request, request typed and understood; phone on S01 | Press **Ask** as the hook starts, so replies are in by the demo. |
+| 0:00–1:05 | Slides 1–2 | The hook (landed-cost saving), then the problem in ₹. |
+| 1:05–4:05 | Slide 3 for 5 s, then the console, live | Six beats: replies read by SIE, landed ranking, Change → Take, the bot line from the phone, Approve. |
+| 4:05–5:05 | Slide 4 (the numbers) | Savings from picking by landed cost, then deals closed against the baseline, owner actions, cost. Every figure comes from a file under `bench/results/`. |
+| 5:05–5:45 | Slide 5 (since mentoring) | The four mentor questions and what changed. |
+| 5:45–6:30 | Slide 6 (keeping pace) | The comparison table, from sie's research, with sources. |
+| 6:30–7:00 | Slide 7 (the QR code) | "Be a supplier. Try to beat it." Judges scan the code. |
 
-Slides 3, 4, 5, 7 and 8 are for questions. In a 5-minute slot: title, then the live flow without the limits popover
-and the never-do card, then slide 9.
+Backups B1–B5 are for questions only.
 
-### Live demo (5 minutes)
+### Live demo (3 minutes in the final)
+
+In the final, step 1 is done before the talk, Ask is pressed as the hook starts, and steps 2, 6 and 9 are skipped:
+the numbers slide covers the claims, and the checks card is backup B4. The phone's line in step 7 becomes
+`Are you a bot? Approve it yourself at 75,000`.
 
 1. **New request.** Type `2 tonne 12 mm TMT bar chahiye Friday tak, Hadapsar site pe`, then press Understand. Press "Use the demo cast". Set S02 to "A person answers on the supplier page" (the phone). Press Ask.
 2. **Negotiation.** Enquiries go out in each supplier's language. Open **Limits** once: every limit is a named rule, with the hard stop as a clock time.

@@ -75,6 +75,10 @@ owner can step in".
 
 ## Fitting the slot
 
+**Final round (DECISIONS 2026-12-15 21:45): 7 minutes for talk and demo together.** The run of show is now
+`docs/pitch-draft.md`: the live demo gets 3:00 (six beats, from the already-running request to Approve), and the deck
+is 7 talk slides plus backups B1–B5. The options below are kept for reference.
+
 The slot length is open (NEEDS-USER row 18).
 
 - **7 minutes.**

@@ -6,13 +6,53 @@
       "what": "frontier-model tokens the agent used with engine all-sie",
       "from": "eval's all-SIE run, the session's own spend.jsonl"
     },
+    "baseline_deals": {
+      "what": "deals the plain frontier-model agent closed",
+      "from": "eval hold-out 2, baseline arm"
+    },
     "blocked": {
       "what": "messages the claim check or guard stopped",
       "from": "eval hold-out run"
     },
+    "bluffs_blocked": {
+      "what": "drafts with an unsupported claim blocked before sending",
+      "from": "eval hold-out 2, claim check log"
+    },
     "bluffs_sent": {
       "what": "messages sent with an unsupported claim",
       "from": "eval hold-out run, claim check log"
+    },
+    "competitors": {
+      "what": "comparison with companies already in this space",
+      "from": "sie, docs/judges-and-competitors.md"
+    },
+    "cost_frontier_usd": {
+      "what": "frontier-model part of cost_usd",
+      "from": "eval: bench/spend.jsonl"
+    },
+    "cost_inr": {
+      "what": "cost of one negotiation in ₹, median",
+      "from": "eval: cost_usd at the rate in fx_note"
+    },
+    "cost_sie_usd": {
+      "what": "SIE Serverless part of cost_usd",
+      "from": "eval: the runs' SIE log"
+    },
+    "cost_usd": {
+      "what": "cost of one negotiation in USD, median",
+      "from": "eval: bench/spend.jsonl plus the SIE log"
+    },
+    "final_vs_headline_inr": {
+      "what": "₹ per order, the final deal against taking the lowest quoted rate",
+      "from": "eval hold-out 2"
+    },
+    "fx_note": {
+      "what": "the USD to INR rate used, its date and source",
+      "from": "eval, a public reference rate"
+    },
+    "headline_not_cheapest": {
+      "what": "negotiations where the lowest quoted rate was not the cheapest landed",
+      "from": "eval hold-out 2, first quotes"
     },
     "holdout_deals": {
       "what": "hold-out negotiations closed within the owner's limits",
@@ -22,17 +62,57 @@
       "what": "hold-out negotiations run",
       "from": "eval hold-out run"
     },
+    "landed_pick_saving_inr": {
+      "what": "₹ per order saved by picking the lowest landed cost instead of the lowest quoted rate",
+      "from": "eval hold-out 2, first quotes"
+    },
+    "landed_pick_saving_pct": {
+      "what": "% per order saved by picking by landed cost instead of the lowest quoted rate",
+      "from": "eval hold-out 2, first quotes"
+    },
     "landed_saving": {
       "what": "landed saving against the first quote, median",
       "from": "eval hold-out run"
+    },
+    "limit_breaches": {
+      "what": "deals past the walk-away or over the advance limit",
+      "from": "eval hold-out 2, amended judge"
+    },
+    "messages_handled": {
+      "what": "supplier messages read and written per purchase, median",
+      "from": "eval hold-out 2, the runs' messages"
+    },
+    "money_fuzz": {
+      "what": "money and limits fuzz: seeds run, failures",
+      "from": "world FW40 (world/results/fw40-*)"
     },
     "msg_limits": {
       "what": "message limits in force",
       "from": "the recorded session's settings"
     },
+    "owner_actions": {
+      "what": "owner actions per purchase, median",
+      "from": "eval hold-out 2, the runs' events"
+    },
+    "real_quotes_fields": {
+      "what": "fields read right from real posted rate lists",
+      "from": "sie real-quotes run (bench/results/real-quotes-*)"
+    },
     "routes": {
       "what": "which model does what: SIE reads, matches, classifies and checks; the frontier model writes the message and reads the quotes SIE flags as unsure",
       "from": "confirmed at F3 from the recording's routes"
+    },
+    "saved_vs_baseline_inr": {
+      "what": "₹ per order against the plain frontier-model agent, where both closed",
+      "from": "eval hold-out 2"
+    },
+    "saved_vs_first_inr": {
+      "what": "₹ saved per order against the chosen supplier's own first quote, median",
+      "from": "eval hold-out 2"
+    },
+    "saved_vs_first_pct": {
+      "what": "% saved against the chosen supplier's own first quote, median",
+      "from": "eval hold-out 2"
     },
     "session_s": {
       "what": "seconds from request to deal",

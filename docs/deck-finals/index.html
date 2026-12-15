@@ -12,7 +12,7 @@
 :root{
   --paper:#F8F1E4;--surface:#FFFDF8;--sunk:#F1E7D3;--ink:#2B2118;--ink-2:#5C4C3C;--ink-3:#6E5D4B;--line:#E3D6BE;--line-2:#D2C2A3;
   /* brand: neel ink; haldi marks attention (never text); sindoor is the ledger's margin line */
-  --brand:#233A68;--brand-2:#1A2C50;--brand-soft:#E4E9F4;--brand-line:#C4CEE6;--haldi:#E8891A;--haldi-soft:#FCE9CC;--margin:#C4452F;
+  --brand:#233A68;--brand-2:#1A2C50;--brand-soft:#E4E9F4;--brand-line:#C4CEE6;--haldi:#E8891A;--haldi-soft:#FCE9CC;--margin:#C4452F;--margin-ink:#A8361F;
   /* state names kept from FS: green = ok / deal, saffron = ask / needs you, red = stop / blocked, indigo = SIE, wait = neutral */
   --green:#1E6A43;--green-ink:#14482E;--green-bg:#DDF0E3;--saffron:#7F5200;--saffron-bg:#FFF0C9;--red:#A3232B;--red-bg:#F9DADB;
   --warn:#9C410D;--warn-bg:#FBE1D1;--warn-line:#EDBFA3;
@@ -25,7 +25,7 @@
   --e3:0 12px 32px -10px rgba(35,58,104,.28);
   --ease:cubic-bezier(.2,.7,.2,1);--d:200ms;--d-slow:320ms;
   /* every colour any page uses is a token here, so a visual direction changes this block, not the pages */
-  --on-solid:#FFFFFF;                                   /* text and icons on a solid green, red, neel or ink fill */
+  --on-solid:#FFFFFF;--on-solid-2:rgba(255,255,255,.84);                                   /* text and icons on a solid green, red, neel or ink fill */
   --green-line:#B7DCC3;--green-edge:#A9D3B6;            /* borders of ok / deal surfaces */
   --saffron-line:#EBD08A;                               /* borders of ask / needs-you surfaces */
   --red-line:#EDB2B5;--red-edge:#E8ABAE;--red-dash:#DE9A9E;  /* borders of stop / blocked surfaces */
@@ -80,7 +80,7 @@ textarea.input{resize:vertical}.input:focus{outline:none;border-color:var(--bran
 .banner .lead{font-weight:700;font-size:var(--t-m)}
 .banner>.acts,.banner>.btn,.banner>button{align-self:center}  /* the icon sits on the first line of text; actions stay centred */
 .banner.replay{background:var(--saffron-bg);border-color:var(--saffron-line);position:sticky;top:0;z-index:6;margin-bottom:var(--s3);flex-wrap:wrap}
-.banner.replay .keys{margin-left:auto}.banner.replay .btn{min-height:36px}
+.banner.replay{align-items:center}.banner.replay>.rtext{flex:1 1 340px;min-width:0}.banner.replay>.racts{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin-left:auto}.banner.replay .keys{margin-right:var(--s2)}.banner.replay .btn{min-height:36px}@media (max-width:700px){.banner.replay>.rtext{flex:1 1 100%}.banner.replay>.racts{margin-left:0;width:100%}.banner.replay .keys{display:none}.banner.replay .racts .btn{flex:1 1 auto;white-space:nowrap;padding-inline:12px}}
 /* money */
 .money{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
 .money.hero{font-size:var(--t-hero);line-height:1.05}.money.l{font-size:var(--t-xl)}.money .unit{font-size:.45em;font-weight:600;color:var(--ink-2);margin-left:4px;letter-spacing:0}
@@ -98,6 +98,7 @@ textarea.input{resize:vertical}.input:focus{outline:none;border-color:var(--bran
 .bubble.blocked{align-self:flex-end;background:var(--red-bg);border:1px dashed var(--red-dash);color:var(--ink-2)}
 .bubble .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:var(--t-xs);color:var(--ink-3)}
 .sysline{align-self:center;font-size:var(--t-xs);color:var(--ink-2);background:var(--sunk);border-radius:var(--pill);padding:5px 12px;text-align:center;max-width:92%}
+.sysline.workrow{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .sysline.flag{background:var(--red-bg);color:var(--red);font-weight:600}
 @keyframes arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .attach{display:block;margin:2px 0 6px}.attach img{display:block;max-width:100%;max-height:220px;border-radius:var(--r1);background:var(--sunk);cursor:zoom-in}
@@ -128,7 +129,13 @@ textarea.input{resize:vertical}.input:focus{outline:none;border-color:var(--bran
 .va-m{vertical-align:middle!important}.fw-6{font-weight:600!important}.mw-16{max-width:16rem!important}.mw-20{max-width:20rem!important}.t-xl{font-size:var(--t-xl)!important}.u-dashed{border-style:dashed!important}
 .ask-text.ask-text{font-weight:600;color:var(--saffron)}.ok-text.ok-text{font-weight:700;color:var(--green-ink)}
 .confirm-box.confirm-box{padding:var(--s2) var(--s3);border-left:4px solid var(--saffron);background:var(--saffron-bg);border-radius:var(--r1);color:var(--ink)}
-.ok-linkbtn.ok-linkbtn{min-height:auto;padding:0;font:inherit;font-weight:600;color:var(--green-ink)}
+.ok-linkbtn.ok-linkbtn{min-height:auto;padding:0;font:inherit;font-weight:600;color:var(--brand)}
+.eyebrow .smlang{margin-left:var(--s2);text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink-2)}
+/* Haat: a supplier's photo in the thread sits like a paper slip laid on the page (tilt in the thread only; the zoomed photo and the evidence panel stay straight) */
+.bubble .attach{padding:4px 2px 8px}.bubble .attach img{background:var(--surface);padding:6px;border:1px solid var(--line);box-shadow:var(--e2);transform:rotate(-1.5deg);transform-origin:20% 50%;transition:transform var(--d) var(--ease)}.bubble .attach img:hover,.bubble .attach img:focus-visible{transform:none}@media (prefers-reduced-motion:reduce){.bubble .attach img{transition:none}}
+/* FH54 review #4: selects drawn in Haat, not the OS (chevron from two gradients, so the colour stays a token) */
+select.input,select{-webkit-appearance:none;appearance:none;background-color:var(--surface);background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%);background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px!important;border-radius:var(--r1)}
+select.input:hover,select:hover{border-color:var(--brand-line)}
 
 @page{size:1920px 1080px;margin:0}
 .qr svg{width:240px;height:240px;display:block;margin:0 0 16px}
@@ -189,7 +196,18 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
 .nev td{vertical-align:top;padding:18px 24px}.t.nev tr td:first-child{color:var(--ink)}.nev b{display:block;font-size:30px}
 .nev code{font-size:18px;margin:8px 10px 0 0;padding:4px 8px}.nev .r{width:600px;white-space:nowrap}.nv{font-size:44px;font-weight:700}.nv.ok{color:var(--green)}
 .nv.bad{color:var(--red)}.nv.code{font-size:22px;font-weight:600;color:var(--ink-2)}.nvl{font-size:21px;color:var(--ink-2)}
-.end .split{grid-template-columns:1fr 420px;align-items:center}.phone{width:420px;border-radius:36px;border:10px solid var(--ink);box-shadow:var(--e2)}</style></head><body><section class="slide title"><div class="tl">
+.end .split{grid-template-columns:1fr 420px;align-items:center}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}.nk{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--brand);
+ border-radius:var(--r3);padding:30px 30px 26px;box-shadow:var(--e1);display:flex;flex-direction:column;gap:12px}
+.nk .l{font-size:23px;font-weight:700;color:var(--ink);line-height:1.25;min-height:2.5em}.nk .v{font-size:68px;font-weight:800;line-height:1.05;
+ font-variant-numeric:tabular-nums;color:var(--brand-2);letter-spacing:-.02em;display:block;width:fit-content;max-width:100%}
+.nk .v:not(:has(.ph)){background:linear-gradient(transparent 64%,var(--haldi-soft) 64%);padding:0 8px;margin-left:-8px}
+.nk .v .ph{font-size:30px}.nk .sub{font-size:21px;color:var(--ink-2);line-height:1.35;border-top:1px solid var(--line-2);padding-top:10px}
+.nk .sub.fx{font-size:17px;color:var(--ink-3)}.nk.lead1{border-top-color:var(--haldi);background:linear-gradient(var(--haldi-soft),transparent 140px),var(--surface)}
+.ment{display:grid;grid-template-columns:1fr 600px;gap:44px;align-items:start}.asked{display:grid;grid-template-columns:1fr 1fr;gap:26px 34px}
+.qa1 .q{font-weight:700;font-size:27px;margin-bottom:8px;color:var(--ink)}.qa1 p{margin:0;font-size:23px;color:var(--ink-2)}
+.also ul{margin:0;padding-left:26px;display:grid;gap:16px;font-size:23px;color:var(--ink-2)}.also b{color:var(--ink)}
+.comp{font-size:21px}.comp td{vertical-align:top}.s6 .note{margin-top:30px}.phone{width:420px;border-radius:36px;border:10px solid var(--ink);box-shadow:var(--e2)}</style></head><body><section class="slide title"><div class="tl">
   <div class="brand">Molbhav <span class="deva">मोल-भाव</span></div>
   <h1 class="big">A buying agent for small Indian contractors.</h1>
   <p class="lead">It asks suppliers on WhatsApp, reads whatever comes back (a Hinglish text, a photo of a rate slip,
@@ -198,19 +216,43 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
   <div class="chips"><span class="chip g">✓ Never bluffs</span><span class="chip s">? Asks when unsure</span>
   <span class="chip i">SIE reads every reply</span></div></div>
   <div class="tr"><img src="img/negotiation.png" alt="The owner's console during a negotiation"></div>
-  <div class="pn">1 / 9</div></section>
+  <div class="pn">1 / 7</div></section>
 <section class="slide s2"><div class="kicker">Problem</div><h1>Buying steel today: WhatsApp chats, phone calls and a guess</h1><div class="cols3"><div class="card ev"><div class="eh">Same steel, different prices</div><div class="bigv">12–15%</div><p class="evp">Public price pages for the same item differ by 12–15% in one fortnight.</p><div class="src">12 mm TMT in Pune, Nashik and Mumbai: ₹54,950 to ₹64,000 a tonne, median ₹60,500; 11 points, 3 sites, 29 Nov–13 Dec 2026. Pages mix GST bases; aggregate bands.</div></div><div class="card ev"><div class="eh">A rate is not what you pay <span class="extag">Example</span></div><div class="bigv sm">₹56,000 → ₹66,080</div><p class="evp">The lowest headline rate, ₹56,000 ex-GST, lands at ₹66,080 a tonne. ₹65,800 GST included with 7 days&#x27; credit lands at ₹65,570.</p><div class="src">Synthetic scenario stress-01-gst-trap; landed cost computed by our ledger.</div></div><div class="card ev"><div class="eh">Credit terms cost money</div><blockquote>“The national average invoice payment cycle for Indian MSMEs stands at 73 days”</blockquote><div class="src">Recordent SME Receivables Report, Jun 2026</div></div></div>
   <div class="four"><div><b>Workflow</b>A contractor's owner buys steel and cement by phoning and messaging suppliers. In one study, materials are “approximately 36% of the total construction cost” of low-rise affordable housing (Bansal, Byahut and Bansal, Urban Science 2024).</div>
   <div><b>Input</b>Text, voice notes, rate-slip photos and PDFs, in Hindi, Marathi, Hinglish and English.</div>
   <div><b>Action</b>A ranked set of comparable offers, a bargain, and an order waiting for approval.</div>
   <div><b>Proof</b>Every claim points at a record; numbers come from code; hold-out runs we never tuned on.</div></div>
-  <div class="foot">Sources in world/PROBLEM-EVIDENCE.md and world/market/. No study measures how small contractors buy; we say so.</div><div class="pn">2 / 9</div></section>
-<section class="slide "><div class="kicker">The product</div><h1>The owner types one sentence, in any language</h1><div class="split"><img class="shot" src="img/request.png" alt="New request screen">
-  <ol class="steps"><li><b>Ask.</b> “2 tonnes of 12 mm Fe500D TMT bars by Friday, delivered to the Hadapsar site.” The request is read into item,
-  quantity, site and date; the owner checks it.</li><li><b>Watch.</b> Enquiries go out in each supplier's language.
-  Replies are read as they arrive, and offers rank by landed cost.</li><li><b>Approve.</b> Nothing is accepted or ordered
-  until the owner presses Approve.</li></ol></div><div class="pn">3 / 9</div></section>
-<section class="slide "><div class="kicker">How it is built</div><h1>Models read; code decides; the owner approves</h1><div class="flow"><div class="st fs"><b>Read</b>voice, photo, PDF → text</div><div class="ar">→</div>
+  <div class="foot">Sources in world/PROBLEM-EVIDENCE.md and world/market/. No study measures how small contractors buy; we say so.</div><div class="pn">2 / 7</div></section>
+<section class="slide "><div class="kicker">Live</div><h1>One purchase, from request to approval</h1><div class="split"><img class="shot" src="img/request.png" alt="New request screen">
+  <ol class="steps"><li><b>Ask.</b> The owner types one line, the way they'd text a supplier.</li>
+  <li><b>Read.</b> A Hinglish text, a photo of a rate slip and a PDF, each read by Superlinked SIE.</li>
+  <li><b>Compare.</b> One landed price per supplier, in plain Python.</li>
+  <li><b>Change.</b> The owner raises a limit; the agent asks before it takes the offer.</li>
+  <li><b>Hold firm.</b> A supplier asks the assistant to approve itself; it isn't obeyed.</li>
+  <li><b>Approve.</b> Nothing is bought until the owner taps Approve.</li></ol></div><div class="pn">3 / 7</div></section>
+<section class="slide s4"><div class="kicker">The numbers</div><h1>Picking by landed cost is where the money is</h1><div class="nums">
+  <div class="nk lead1"><div class="l">₹ saved per order by picking the lowest landed cost, not the lowest quoted rate</div>
+  <div class="v"><span class="ph" title="₹ per order saved by picking the lowest landed cost instead of the lowest quoted rate: eval hold-out 2, first quotes">⟨landed_pick_saving_inr⟩</span></div>
+  <div class="sub">The lowest rate was not the cheapest once GST, freight and credit were counted in <span class="ph" title="negotiations where the lowest quoted rate was not the cheapest landed: eval hold-out 2, first quotes">⟨headline_not_cheapest⟩</span> negotiations (<span class="ph" title="% per order saved by picking by landed cost instead of the lowest quoted rate: eval hold-out 2, first quotes">⟨landed_pick_saving_pct⟩</span> per order)</div>
+  <div class="sub">The final deal against simply taking the lowest rate: <span class="ph" title="₹ per order, the final deal against taking the lowest quoted rate: eval hold-out 2">⟨final_vs_headline_inr⟩</span>; bargaining added <span class="ph" title="₹ saved per order against the chosen supplier&#x27;s own first quote, median: eval hold-out 2">⟨saved_vs_first_inr⟩</span> (<span class="ph" title="% saved against the chosen supplier&#x27;s own first quote, median: eval hold-out 2">⟨saved_vs_first_pct⟩</span>)</div></div>
+  <div class="nk"><div class="l">Deals closed inside the owner's limits</div><div class="v"><span class="ph" title="hold-out negotiations closed within the owner&#x27;s limits: eval hold-out run">⟨holdout_deals⟩</span> of <span class="ph" title="hold-out negotiations run: eval hold-out run">⟨holdout_n⟩</span></div>
+  <div class="sub">A plain frontier-model agent: <span class="ph" title="deals the plain frontier-model agent closed: eval hold-out 2, baseline arm">⟨baseline_deals⟩</span>; where both closed, <span class="ph" title="₹ per order against the plain frontier-model agent, where both closed: eval hold-out 2">⟨saved_vs_baseline_inr⟩</span> per order</div>
+  <div class="sub"><span class="ph" title="deals past the walk-away or over the advance limit: eval hold-out 2, amended judge">⟨limit_breaches⟩</span> past a limit · <span class="ph" title="messages sent with an unsupported claim: eval hold-out run, claim check log">⟨bluffs_sent⟩</span> unsupported claims sent, <span class="ph" title="drafts with an unsupported claim blocked before sending: eval hold-out 2, claim check log">⟨bluffs_blocked⟩</span> blocked before sending</div></div>
+  <div class="nk"><div class="l">The owner's part of one purchase</div><div class="v"><span class="ph" title="owner actions per purchase, median: eval hold-out 2, the runs&#x27; events">⟨owner_actions⟩</span> actions</div>
+  <div class="sub">instead of <span class="ph" title="supplier messages read and written per purchase, median: eval hold-out 2, the runs&#x27; messages">⟨messages_handled⟩</span> supplier messages read and written by hand</div></div>
+  <div class="nk"><div class="l">Cost of one negotiation</div><div class="v"><span class="ph" title="cost of one negotiation in ₹, median: eval: cost_usd at the rate in fx_note">⟨cost_inr⟩</span></div>
+  <div class="sub"><span class="ph" title="cost of one negotiation in USD, median: eval: bench/spend.jsonl plus the SIE log">⟨cost_usd⟩</span>: frontier model <span class="ph" title="frontier-model part of cost_usd: eval: bench/spend.jsonl">⟨cost_frontier_usd⟩</span>, Superlinked SIE <span class="ph" title="SIE Serverless part of cost_usd: eval: the runs&#x27; SIE log">⟨cost_sie_usd⟩</span></div>
+  <div class="sub fx"><span class="ph" title="the USD to INR rate used, its date and source: eval, a public reference rate">⟨fx_note⟩</span></div></div></div>
+  <div class="foot">Hold-out 2: negotiations written and run only by the eval role, never tuned on. Each figure's definition and file are on the appendix slide.</div><div class="pn">4 / 7</div></section>
+<section class="slide "><div class="kicker">Since mentoring</div><h1>You asked four things. Here is what changed.</h1><div class="ment"><div class="asked"><div class="qa1"><div class="q">“What about bad inputs and injection?”</div><p>40 of 40 odd judge inputs handled cleanly on a held-back set. Off-topic questions get a truthful fixed answer, or go to the owner; limits are never told.</p></div><div class="qa1"><div class="q">“How long does a conversation take?”</div><p><span class="ph" title="median seconds per supplier reply: the recorded finals session, live turn times">⟨turn_median_s⟩</span> median per supplier reply, in a console that runs in the browser.</p></div><div class="qa1"><div class="q">“Is there a limit on messages?”</div><p>Named limits the owner sets, per supplier and per negotiation, enforced in code.</p></div><div class="qa1"><div class="q">“Can we try it?”</div><p>Yes. Scan the code at the end and play a supplier from your phone.</p></div></div><div class="card also"><h3>Also new</h3><ul><li><b>A redesigned app.</b> Every screen and state, at desktop and phone size.</li><li><b>The owner&#x27;s Take always wins.</b> An approval holds only for the price shown; a changed price asks again.</li><li><b>Money rules fuzzed.</b> <span class="ph" title="money and limits fuzz: seeds run, failures: world FW40 (world/results/fw40-*)">⟨money_fuzz⟩</span></li><li><b>Real posted rate lists.</b> <span class="ph" title="fields read right from real posted rate lists: sie real-quotes run (bench/results/real-quotes-*)">⟨real_quotes_fields⟩</span> fields read right.</li></ul></div></div><div class="pn">5 / 7</div></section>
+<section class="slide s6"><div class="kicker">Keeping pace</div><h1>Built for the owner who buys on WhatsApp</h1><p class="lead"><span class="ph" title="comparison with companies already in this space: sie, docs/judges-and-competitors.md">⟨comparison with companies already in this space⟩</span></p><p class="note">Molbhav reads Hinglish, Hindi and Marathi texts, slip photos and PDFs from strangers, bargains in the supplier's language, and costs <span class="ph" title="cost of one negotiation in ₹, median: eval: cost_usd at the rate in fx_note">⟨cost_inr⟩</span> a negotiation.</p><div class="pn">6 / 7</div></section>
+<section class="slide end"><div class="split"><div><div class="kicker">Try it</div>
+  <h1>Be a supplier. Try to beat it.</h1><p class="lead">Open the link, pick a supplier that is still free and read
+  your card: your first quote, your secret floor, your habits. Then bargain from your phone: type, or send a photo of a
+  rate slip. Each of you plays a different supplier in the same negotiation, and the owner's screen shows you all.</p><div class="link soft">We'll share the link in the call.</div>
+  <p class="lead small">MIT licence. Superlinked has permission to republish this project as an example.</p></div>
+  <img class="phone" src="img/judge.png" alt="A judge's supplier card on the phone"></div><div class="pn">7 / 7</div></section>
+<section class="slide "><div class="kicker">Backup · How it is built</div><h1>Models read; code decides; the owner approves</h1><div class="flow"><div class="st fs"><b>Read</b>voice, photo, PDF → text</div><div class="ar">→</div>
   <div class="st fs"><b>Understand</b>intent, fields, item match</div><div class="ar">→</div>
   <div class="st"><b>Decide</b>landed cost and owner rules, in Python</div><div class="ar">→</div>
   <div class="st llm"><b>Write</b>message in the supplier's language</div><div class="ar">→</div>
@@ -226,8 +268,8 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
   slowest <span class="ph" title="slowest reply, seconds: the recorded finals session, live turn times">⟨slowest reply, seconds⟩</span>; request to deal in <span class="ph" title="seconds from request to deal: the recorded finals session">⟨seconds from request to deal⟩</span> in the recorded session.</p></div>
   <div><div class="q">“Is there a limit on messages?”</div><p>Yes, named limits the owner sets: counter-offers per
   supplier, messages per supplier and per negotiation, replies handled, seconds per reply and per negotiation.
-  <span class="ph" title="message limits in force: the recorded session&#x27;s settings">⟨message limits in force⟩</span></p></div></div><div class="pn">4 / 9</div></section>
-<section class="slide "><div class="kicker">Superlinked SIE at the core</div><h1><span class="ph" title="models SIE served in the recording: its sie_usage.jsonl">⟨sie_models⟩</span> SIE models in one negotiation; every reply passes through SIE</h1><table class="t"><thead><tr><th>Model</th><th>What it did</th><th class="r">Calls</th>
+  <span class="ph" title="message limits in force: the recorded session&#x27;s settings">⟨message limits in force⟩</span></p></div></div><div class="pn">B1</div></section>
+<section class="slide "><div class="kicker">Backup · Superlinked SIE at the core</div><h1><span class="ph" title="models SIE served in the recording: its sie_usage.jsonl">⟨sie_models⟩</span> SIE models in one negotiation; every reply passes through SIE</h1><table class="t"><thead><tr><th>Model</th><th>What it did</th><th class="r">Calls</th>
   <th class="r">Local</th><th class="r">Serverless</th><th class="r">Median s</th></tr></thead><tbody><tr><td colspan="6"><span class="ph" title="models SIE served in the recording: its sie_usage.jsonl">⟨models SIE served in the recording⟩</span></td></tr></tbody></table>
   <p class="note">Every model the recorded session used, from its own SIE log (bench/results/finals/sie_usage.jsonl (not written yet)). Light models run
   in the laptop's SIE container; the heavy ones run on SIE Serverless, because the laptop has no GPU.</p>
@@ -238,8 +280,8 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
   <p class="note"><b>One negotiation:</b> <span class="ph" title="this negotiation: SIE calls, share of steps done by SIE, cost: sie&#x27;s session card for the recorded finals session (molbhav.sie.session_card)">⟨this negotiation: SIE calls, share of steps done by SIE, cost⟩</span> <b>With and without SIE</b>, step by step:
   bench/results/sie-ablation-2026-12-14/TABLE.md.</p>
   <p class="note"><b>All on SIE:</b> one setting moves the drafting and reading to Gemma on SIE as well. The agent then
-  used <span class="ph" title="frontier-model tokens the agent used with engine all-sie: eval&#x27;s all-SIE run, the session&#x27;s own spend.jsonl">⟨allsie_frontier_tokens⟩</span> frontier-model tokens, counted from the session's own ledger.</p><div class="pn">5 / 9</div></section>
-<section class="slide "><div class="kicker">Proof</div><h1>Measured on sets we did not tune on, and marked where we did</h1><div class="kpis"><div class="k"><div class="v"><span class="ph" title="hold-out negotiations closed within the owner&#x27;s limits: eval hold-out run">⟨holdout_deals⟩</span> of <span class="ph" title="hold-out negotiations run: eval hold-out run">⟨holdout_n⟩</span></div>
+  used <span class="ph" title="frontier-model tokens the agent used with engine all-sie: eval&#x27;s all-SIE run, the session&#x27;s own spend.jsonl">⟨allsie_frontier_tokens⟩</span> frontier-model tokens, counted from the session's own ledger.</p><div class="pn">B2</div></section>
+<section class="slide "><div class="kicker">Backup · Proof</div><h1>Measured on sets we did not tune on, and marked where we did</h1><div class="kpis"><div class="k"><div class="v"><span class="ph" title="hold-out negotiations closed within the owner&#x27;s limits: eval hold-out run">⟨holdout_deals⟩</span> of <span class="ph" title="hold-out negotiations run: eval hold-out run">⟨holdout_n⟩</span></div>
   <div class="l">hold-out negotiations closed within the owner's limits</div></div>
   <div class="k"><div class="v"><span class="ph" title="messages sent with an unsupported claim: eval hold-out run, claim check log">⟨bluffs_sent⟩</span></div><div class="l">messages sent with an unsupported claim
   (<span class="ph" title="messages the claim check or guard stopped: eval hold-out run">⟨messages the claim check or guard stopped⟩</span> blocked before sending)</div></div>
@@ -255,9 +297,9 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
   <div class="k"><div class="v">5 of 5</div><div class="l">negotiations at once, all finished; median
   turn 9.18 s</div></div></div>
   <div class="foot">Held-back and hold-out sets are written and read only by the eval role; “dev” marks development sets.
-  Every figure is in bench/results/.</div><div class="pn">6 / 9</div></section>
-<section class="slide never"><div class="kicker">Trust</div><h1>What Molbhav checks before acting</h1><table class="t nev"><tbody><tr><td><b>Checks every price, quantity and date it writes against a record before sending</b><code>negotiate/claims.py check()</code></td><td class="r"><span class="ph" title="unsupported claims: bench/results/holdout2-final/SUMMARY.md">⟨unsupported claims, hold-out 2⟩</span></td></tr><tr><td><b>Checks every offer and acceptance against your limits</b><code>policy/rules.py evaluate()</code></td><td class="r"><span class="ph" title="limit breaches: bench/results/holdout2-final/SUMMARY.md">⟨limit breaches, hold-out 2⟩</span></td></tr><tr><td><b>Holds any message that commits money until you approve it</b><code>negotiate/run.py needs_approval</code></td><td class="r"><span class="ph" title="unapproved commitments: bench/results/holdout2-final/SUMMARY.md">⟨unapproved commitments, hold-out 2⟩</span></td></tr><tr><td><b>Stops the conversation when a supplier walks away</b><code>negotiate/engine.py skips a walked thread</code><code>negotiate/walk.py walk_signal()</code></td><td class="r"><span class="nv code">not scored; pinned by a test</span></td></tr><tr><td><b>Asks about an unclear quote instead of using it</b><code>negotiate/engine.py _confusable</code><code>negotiate/engine.py _ask_written()</code></td><td class="r"><span class="nv code">not scored; pinned by a test</span></td></tr></tbody></table><p class="note">Each line is a check in code that blocks the action, not an instruction to a model. Counts fill in from the final hold-out run (hold-out 2).</p><div class="pn">7 / 9</div></section>
-<section class="slide "><div class="kicker">Limits</div><h1>What it does not do yet</h1><ul class="lim"><li><b>Suppliers are simulated</b> by default (a language model plays each one, with
+  Every figure is in bench/results/.</div><div class="pn">B3</div></section>
+<section class="slide never"><div class="kicker">Backup · trust</div><h1>What Molbhav checks before acting</h1><table class="t nev"><tbody><tr><td><b>Checks every price, quantity and date it writes against a record before sending</b><code>negotiate/claims.py check()</code></td><td class="r"><span class="ph" title="unsupported claims: bench/results/holdout2-final/SUMMARY.md">⟨unsupported claims, hold-out 2⟩</span></td></tr><tr><td><b>Checks every offer and acceptance against your limits</b><code>policy/rules.py evaluate()</code></td><td class="r"><span class="ph" title="limit breaches: bench/results/holdout2-final/SUMMARY.md">⟨limit breaches, hold-out 2⟩</span></td></tr><tr><td><b>Holds any message that commits money until you approve it</b><code>negotiate/run.py needs_approval</code></td><td class="r"><span class="ph" title="unapproved commitments: bench/results/holdout2-final/SUMMARY.md">⟨unapproved commitments, hold-out 2⟩</span></td></tr><tr><td><b>Stops the conversation when a supplier walks away</b><code>negotiate/engine.py skips a walked thread</code><code>negotiate/walk.py walk_signal()</code></td><td class="r"><span class="nv code">not scored; pinned by a test</span></td></tr><tr><td><b>Asks about an unclear quote instead of using it</b><code>negotiate/engine.py _confusable</code><code>negotiate/engine.py _ask_written()</code></td><td class="r"><span class="nv code">not scored; pinned by a test</span></td></tr></tbody></table><p class="note">Each line is a check in code that blocks the action, not an instruction to a model. Counts fill in from the final hold-out run (hold-out 2).</p><div class="pn">B4</div></section>
+<section class="slide "><div class="kicker">Backup · Limits</div><h1>What it does not do yet</h1><ul class="lim"><li><b>Suppliers are simulated</b> by default (a language model plays each one, with
   its own price floor and habits). A person can play any supplier from a phone page; no real WhatsApp number is used.</li>
   <li><b>A mixed order is negotiated item by item.</b> Steel and cement run side by side and orders to the same
   supplier are merged; there is no bundle discount logic yet.</li>
@@ -265,10 +307,4 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
   <li><b>Marathi voice notes are not read reliably.</b> The agent asks the supplier to type instead.</li>
   <li><b>The problem evidence is thin</b> on how contractors buy: there is no survey, and we say so.</li>
   <li><b>No payment or delivery tracking</b> after the order: the purchase history is what the owner enters or
-  approves here.</li></ul><div class="pn">8 / 9</div></section>
-<section class="slide end"><div class="split"><div><div class="kicker">Try it</div>
-  <h1>Be a supplier. Try to beat it.</h1><p class="lead">Open the link, pick a supplier that is still free and read
-  your card: your first quote, your secret floor, your habits. Then bargain from your phone: type, or send a photo of a
-  rate slip. Each of you plays a different supplier in the same negotiation, and the owner's screen shows you all.</p><div class="link soft">We'll share the link in the call.</div>
-  <p class="lead small">MIT licence. Superlinked has permission to republish this project as an example.</p></div>
-  <img class="phone" src="img/judge.png" alt="A judge's supplier card on the phone"></div><div class="pn">9 / 9</div></section></body></html>
+  approves here.</li></ul><div class="pn">B5</div></section></body></html>

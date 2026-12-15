@@ -179,47 +179,67 @@ def numbers(session: Path = SESSION) -> tuple[dict, dict]:
     return n, src
 
 
+PITCH = ROOT / "docs" / "pitch-draft.md"  # the run of show: the single source of the spoken lines for slides 1-7
+_F4 = re.compile(r"`?⟨F4: ([a-z_0-9]+)⟩`?")
+
+
+def pitch(n: dict, path: Path | None = None) -> dict[int, dict]:
+    """Slide number -> {say, click, time, keys} from the run of show's "## <time> · <title> · slide N" sections. Each
+    ⟨F4: key⟩ becomes the number when it is known, else "(open: key)"; the keys travel so the notes list their files."""
+    try:
+        md = (path or PITCH).read_text(encoding="utf-8")
+    except OSError:
+        return {}
+    out = {}
+    for sec in re.split(r"^## ", md, flags=re.MULTILINE)[1:]:
+        head, _, body = sec.partition("\n")
+        m = re.search(r"·\s*slide (\d+)", head)
+        say = re.search(r"\*\*Say[^*]*:\*\*\s*(.+?)(?:\n\s*\n|\Z)", body, re.DOTALL)
+        if not m or not say:
+            continue
+        click = re.search(r"\*\*Click:\*\*\s*(.+?)(?:\n\s*\n|\Z)", body, re.DOTALL)
+        text = " ".join(say[1].split())
+        keys = _F4.findall(text)
+        out[int(m[1])] = {"say": _F4.sub(lambda k: str(n[k[1]]) if n.get(k[1]) is not None else f"(open: {k[1]})", text),
+                          "click": " ".join(click[1].split()) if click else None,
+                          "time": head.split("·")[0].strip(), "keys": keys}
+    return out
+
+
 def notes(n: dict, src: dict) -> list[dict]:
-    """What to say (30-40 s) and what to click, per slide; figures are the slide's own, read above."""
+    """Speaker notes: slides 1-7 from the run of show (docs/pitch-draft.md), then the Q&A backups B1-B5 and the
+    appendix; figures are the slides' own, read above."""
     def v(k, default="(open slot)"):
         return str(n.get(k, default))
 
     def files(*keys):
         return sorted({src[k] for k in keys if k in src})
 
-    return [
-        {"say": "Molbhav buys for a small contractor. The owner says what they need; the agent asks suppliers, reads "
-                "whatever comes back, works out one comparable price in code, bargains inside the owner's limits, and "
-                "nothing is ordered until the owner approves.", "time": "20 s"},
-        {"say": "Today this is phone calls and WhatsApp chats. A quoted rate is not what you pay: GST, freight and "
-                "credit terms change it, and quotes move within weeks. We found no study of how small contractors buy, "
-                "and we say so.", "time": "30 s"},
-        {"say": "The owner types one sentence, in any language. Molbhav shows what it understood, so the owner can fix "
-                "it before anything goes out.", "click": "Switch to the console for the live flow (demo/storyboard-finals.md): "
-                "request, three replies, landed ranking, a counter, the flagged line, Change, approve.", "time": "30 s"},
-        {"say": f"Models read, code decides, the owner approves. On a held-back set the guard blocked "
+    talk = pitch(n)
+    main = [{"say": talk[i]["say"], "click": talk[i]["click"], "time": talk[i]["time"],
+             "sources": files(*talk[i]["keys"])} if i in talk else {"say": "(missing in docs/pitch-draft.md)"}
+            for i in range(1, D.N_SLIDES + 1)]
+    return main + [
+        {"say": f"Backup, for questions. Models read, code decides, the owner approves. On a held-back set the guard blocked "
                 f"{v('guard_bad_blocked')} of {v('guard_bad_n')} bad messages and wrongly stopped {v('guard_good_blocked')} "
                 f"of {v('guard_good_n')} good ones; odd judge inputs were handled cleanly in {v('judge_typed')}.",
-         "sources": files("guard_bad_blocked", "judge_typed", "msg_limits"), "time": "35 s"},
-        {"say": f"Superlinked SIE does the reading and understanding. This table is the recorded session's own SIE log. "
+         "sources": files("guard_bad_blocked", "judge_typed", "msg_limits"), "time": "Q&A"},
+        {"say": f"Backup, for questions. Superlinked SIE does the reading and understanding. This table is the recorded session's own SIE log. "
                 f"SIE reads {v('cascade_sie_share')} of quotes alone, which cuts frontier tokens by "
                 f"{v('cascade_token_cut')}, and field accuracy went up, from {v('cascade_acc_frontier')} to "
                 f"{v('cascade_acc')} on development inputs; the SIE Serverless cost of the whole negotiation was "
                 f"${v('sie_cost_usd')}.",
-         "sources": files("cascade_sie_share", "sie_cost_usd"), "time": "35 s"},
-        {"say": f"Proof. Held-back sets are written only by our eval role: Ask got {v('ask_acc')} past-purchase questions "
+         "sources": files("cascade_sie_share", "sie_cost_usd"), "time": "Q&A"},
+        {"say": f"Backup, for questions. Held-back sets are written only by our eval role: Ask got {v('ask_acc')} past-purchase questions "
                 f"right and declined {v('ask_declined')} it had no data for, reply intent {v('intent_acc')}. Development sets are marked dev: matching went "
-                f"{v('match_acc')}. {v('load_sessions')} negotiations ran at once. Hold-out negotiation figures arrive at "
-                f"freeze 2.", "sources": files("ask_acc", "ask_declined", "intent_acc", "match_acc", "load_sessions", "judge_typed"),
-         "time": "40 s"},
-        {"say": "What it checks before acting. Each line is a check in code that blocks the action, pinned by a test, "
-                "with the number of misses from the hold-out run we never tuned on.", "click": "Only if asked after the try-to-break panel; "
-                "the same card is in Settings.", "sources": [never.FINAL.relative_to(ROOT).as_posix()], "time": "30 s"},
-        {"say": "What it does not do yet: suppliers are simulated, mixed orders are negotiated item by item, it needs SIE "
+                f"{v('match_acc')}. {v('load_sessions')} negotiations ran at once.",
+         "sources": files("ask_acc", "ask_declined", "intent_acc", "match_acc", "load_sessions", "judge_typed"), "time": "Q&A"},
+        {"say": "Backup, for questions. What it checks before acting. Each line is a check in code that blocks the action, pinned by a test, "
+                "with the number of misses from the hold-out run we never tuned on.", "click": "The same card is in Settings.",
+         "sources": [never.FINAL.relative_to(ROOT).as_posix()], "time": "Q&A"},
+        {"say": "Backup, for questions. What it does not do yet: suppliers are simulated, mixed orders are negotiated item by item, it needs SIE "
                 "Serverless for speed on a laptop, and Marathi voice notes are not read reliably, so it asks for text.",
-         "time": "30 s"},
-        {"say": "Your turn: scan the code, pick a supplier, read your card, and try to beat it from your phone.",
-         "click": "Show the QR; keep the console on screen so judges see their messages arrive.", "time": "20 s"},
+         "time": "Q&A"},
         {"say": "Appendix: not presented. Every figure on the slides and the file it comes from.", "time": "0 s"},
     ]
 
@@ -244,7 +264,8 @@ def build(out: Path, session: Path = SESSION, pdf: bool = True) -> tuple[Path, l
     index.write_text(page)
     md = [f"# Finals deck, speaker notes ({label})", ""]
     for i, x in enumerate(nt, 1):
-        md += [f"## Slide {i if i <= 10 else 'A'} ({x.get('time', '')})", "", x["say"], ""]
+        lab = i if i <= D.N_SLIDES else f"B{i - D.N_SLIDES}" if i <= D.N_SLIDES + 5 else "A"
+        md += [f"## Slide {lab} ({x.get('time', '')})", "", x["say"], ""]
         if x.get("click"):
             md += [f"Click: {x['click']}", ""]
         if x.get("sources"):

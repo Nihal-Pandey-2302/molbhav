@@ -71,6 +71,31 @@ SLOTS = {
                  "sie's session card for the recorded finals session (molbhav.sie.session_card)"),
     "sie_ablation": ("Molbhav with and without SIE, measured step by step", "sie's table (molbhav.sie.ablation)"),
     "market_spread": ("spread of public price pages for one item in one fortnight (slide 2)", "world FW26 market check"),
+    # DECISIONS 2026-12-15 21:45, the final's numbers slide (definitions agreed with the eval role)
+    "headline_not_cheapest": ("negotiations where the lowest quoted rate was not the cheapest landed", "eval hold-out 2, first quotes"),
+    "landed_pick_saving_inr": ("₹ per order saved by picking the lowest landed cost instead of the lowest quoted rate",
+                               "eval hold-out 2, first quotes"),
+    "landed_pick_saving_pct": ("% per order saved by picking by landed cost instead of the lowest quoted rate",
+                               "eval hold-out 2, first quotes"),
+    "final_vs_headline_inr": ("₹ per order, the final deal against taking the lowest quoted rate", "eval hold-out 2"),
+    "saved_vs_best_first_inr": ("₹ saved per order against the cheapest first quote, median", "eval hold-out 2"),
+    "saved_vs_best_first_pct": ("% saved against the cheapest first quote, median", "eval hold-out 2"),
+    "saved_vs_first_inr": ("₹ saved per order against the chosen supplier's own first quote, median", "eval hold-out 2"),
+    "saved_vs_first_pct": ("% saved against the chosen supplier's own first quote, median", "eval hold-out 2"),
+    "bluffs_blocked": ("drafts with an unsupported claim blocked before sending", "eval hold-out 2, claim check log"),
+    "saved_vs_baseline_inr": ("₹ per order against the plain frontier-model agent, where both closed", "eval hold-out 2"),
+    "baseline_deals": ("deals the plain frontier-model agent closed", "eval hold-out 2, baseline arm"),
+    "limit_breaches": ("deals past the walk-away or over the advance limit", "eval hold-out 2, amended judge"),
+    "owner_actions": ("owner actions per purchase, median", "eval hold-out 2, the runs' events"),
+    "messages_handled": ("supplier messages read and written per purchase, median", "eval hold-out 2, the runs' messages"),
+    "cost_inr": ("cost of one negotiation in ₹, median", "eval: cost_usd at the rate in fx_note"),
+    "cost_usd": ("cost of one negotiation in USD, median", "eval: bench/spend.jsonl plus the SIE log"),
+    "cost_frontier_usd": ("frontier-model part of cost_usd", "eval: bench/spend.jsonl"),
+    "cost_sie_usd": ("SIE Serverless part of cost_usd", "eval: the runs' SIE log"),
+    "fx_note": ("the USD to INR rate used, its date and source", "eval, a public reference rate"),
+    "real_quotes_fields": ("fields read right from real posted rate lists", "sie real-quotes run (bench/results/real-quotes-*)"),
+    "money_fuzz": ("money and limits fuzz: seeds run, failures", "world FW40 (world/results/fw40-*)"),
+    "competitors": ("comparison with companies already in this space", "sie, docs/judges-and-competitors.md"),
     "market_example": ("landed-cost example: lowest headline rate against the lowest landed (slide 2)",
                        "world FW26, synthetic scenario, ledger"),
 }
@@ -233,12 +258,104 @@ def market(path: Path | None = None) -> dict | None:
             "source": path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)}
 
 
-N_SLIDES = 9  # FH43: "Live" and "What is new" cut (the live flow shows both); never-do promoted from backup
+N_SLIDES = 7  # the 7-minute final (DECISIONS 2026-12-15 21:45, docs/pitch-draft.md); then backups B1-B5 for questions
 
 
-def _slide(n: int, kicker: str, title: str, body: str, cls: str = "") -> str:
+def _pn(n: int | str) -> str:
+    """A talk slide reads "3 / 7"; a Q&A backup slide ("B2") and the appendix ("A") carry their own label."""
+    return f"{n} / {N_SLIDES}" if isinstance(n, int) else str(n)
+
+
+def _slide(n: int | str, kicker: str, title: str, body: str, cls: str = "") -> str:
+    kicker = kicker if isinstance(n, int) or n == "A" else f"Backup · {kicker}"
     return (f'<section class="slide {cls}"><div class="kicker">{kicker}</div><h1>{title}</h1>{body}'
-            f'<div class="pn">{n} / {N_SLIDES}</div></section>')
+            f'<div class="pn">{_pn(n)}</div></section>')
+
+
+COMPETITORS = ROOT / "docs" / "judges-and-competitors.md"  # sie's research (DECISIONS 21:50); slide 6 reads its table
+
+
+def competitors(path: Path | None = None) -> tuple[list[str], list[list[str]]] | None:
+    """The first markdown table in sie's file whose first column is "Company": its header and rows, verbatim."""
+    try:
+        md = (path or COMPETITORS).read_text(encoding="utf-8")
+    except OSError:
+        return None
+    head, rows = None, []
+    for line in md.splitlines():
+        t = line.strip()
+        if not t.startswith("|"):
+            if head and rows:
+                break
+            head, rows = None, []
+            continue
+        cells = [c.strip() for c in t.strip("|").split("|")]
+        if head is None:
+            if cells[0].lower().startswith("company"):
+                head = cells
+            continue
+        if set("".join(cells)) <= set("-: "):
+            continue
+        rows.append((cells + [""] * len(head))[:len(head)])
+    return (head, rows) if head and rows else None
+
+
+def numbers_slide(s: Slots) -> str:
+    """Slide 4: the organisers asked for cost savings, efficiency and cost (DECISIONS 21:45). Every figure is a slot
+    eval fills from hold-out 2; owner minutes appear only if eval measured them (no estimate stands in)."""
+    mins = (f'<div class="sub">{s("owner_minutes")} min of the owner\'s time, against {s("manual_minutes")} by hand</div>'
+            if s.n.get("owner_minutes") is not None and s.n.get("manual_minutes") is not None else "")
+    return _slide(4, "The numbers", "Picking by landed cost is where the money is", f'''<div class="nums">
+  <div class="nk lead1"><div class="l">₹ saved per order by picking the lowest landed cost, not the lowest quoted rate</div>
+  <div class="v">{s("landed_pick_saving_inr", short=True)}</div>
+  <div class="sub">The lowest rate was not the cheapest once GST, freight and credit were counted in {s("headline_not_cheapest", short=True)} negotiations ({s("landed_pick_saving_pct", short=True)} per order)</div>
+  <div class="sub">The final deal against simply taking the lowest rate: {s("final_vs_headline_inr", short=True)}; bargaining added {s("saved_vs_first_inr", short=True)} ({s("saved_vs_first_pct", short=True)})</div></div>
+  <div class="nk"><div class="l">Deals closed inside the owner's limits</div><div class="v">{s("holdout_deals", short=True)} of {s("holdout_n", short=True)}</div>
+  <div class="sub">A plain frontier-model agent: {s("baseline_deals", short=True)}; where both closed, {s("saved_vs_baseline_inr", short=True)} per order</div>
+  <div class="sub">{s("limit_breaches", short=True)} past a limit · {s("bluffs_sent", short=True)} unsupported claims sent, {s("bluffs_blocked", short=True)} blocked before sending</div></div>
+  <div class="nk"><div class="l">The owner's part of one purchase</div><div class="v">{s("owner_actions", short=True)} actions</div>
+  <div class="sub">instead of {s("messages_handled", short=True)} supplier messages read and written by hand</div>{mins}</div>
+  <div class="nk"><div class="l">Cost of one negotiation</div><div class="v">{s("cost_inr", short=True)}</div>
+  <div class="sub">{s("cost_usd", short=True)}: frontier model {s("cost_frontier_usd", short=True)}, Superlinked SIE {s("cost_sie_usd", short=True)}</div>
+  <div class="sub fx">{s("fx_note", short=True)}</div></div></div>
+  <div class="foot">Hold-out 2: negotiations written and run only by the eval role, never tuned on. Each figure's definition and file are on the appendix slide.</div>''', "s4")
+
+
+def mentoring_slide(s: Slots) -> str:
+    """Slide 5: what is new since the mentoring round (12 Dec), answered against the mentors' own questions."""
+    wa = s.n.get("wa_live")  # only when the user's real-number test passed by F4 (no slot: absent means unsaid)
+    asked = [("“What about bad inputs and injection?”", (f'{s("judge_typed", short=True)} odd judge inputs handled cleanly on a held-back set. '
+              "Off-topic questions get a truthful fixed answer, or go to the owner; limits are never told.")),
+             ("“How long does a conversation take?”", f'{s("turn_median_s", "{} s", short=True)} median per supplier reply, in a console that runs in the browser.'),
+             ("“Is there a limit on messages?”", "Named limits the owner sets, per supplier and per negotiation, enforced in code."),
+             ("“Can we try it?”", "Yes. Scan the code at the end and play a supplier from your phone.")]
+    new = [("A redesigned app", "Every screen and state, at desktop and phone size."),
+           ("The owner's Take always wins", "An approval holds only for the price shown; a changed price asks again."),
+           ("Money rules fuzzed", s("money_fuzz", short=True)),
+           ("Real posted rate lists", f'{s("real_quotes_fields", short=True)} fields read right.')]
+    if wa:
+        new.append(("WhatsApp", html.escape(str(wa))))
+    left = "".join(f'<div class="qa1"><div class="q">{html.escape(q)}</div><p>{a}</p></div>' for q, a in asked)
+    right = "".join(f"<li><b>{html.escape(h)}.</b> {b}</li>" for h, b in new)
+    return _slide(5, "Since mentoring", "You asked four things. Here is what changed.",
+                  f'<div class="ment"><div class="asked">{left}</div><div class="card also"><h3>Also new</h3><ul>{right}</ul></div></div>')
+
+
+def competitor_slide(s: Slots) -> str:
+    """Slide 6: how Molbhav keeps pace with companies already in this space. The table is sie's, verbatim, with its
+    sources; until the file has one, the slide shows an open slot and claims nothing about anyone."""
+    c = competitors()
+    if c:
+        head, rows = c
+        th = "".join(f"<th>{html.escape(h)}</th>" for h in head)
+        tr = "".join("<tr>" + "".join(f"<td>{html.escape(x)}</td>" for x in r) + "</tr>" for r in rows)
+        body = f'<table class="t comp"><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table>'
+        src = f'<div class="foot">From {html.escape(_rel(COMPETITORS))}, each row with its sources.</div>'
+    else:
+        body, src = f'<p class="lead">{s("competitors")}</p>', ""
+    return _slide(6, "Keeping pace", "Built for the owner who buys on WhatsApp", body +
+                  f'<p class="note">Molbhav reads Hinglish, Hindi and Marathi texts, slip photos and PDFs from strangers, bargains '
+                  f'in the supplier\'s language, and costs {s("cost_inr", short=True)} a negotiation.</p>' + src, "s6")
 
 
 def slides(s: Slots, usage: Path | None = None) -> list[str]:
@@ -283,13 +400,15 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   <div><b>Action</b>A ranked set of comparable offers, a bargain, and an order waiting for approval.</div>
   <div><b>Proof</b>Every claim points at a record; numbers come from code; hold-out runs we never tuned on.</div></div>
   <div class="foot">Sources in world/PROBLEM-EVIDENCE.md and world/market/. No study measures how small contractors buy; we say so.</div>''', "s2"))
-    out.append(_slide(3, "The product", "The owner types one sentence, in any language",
+    out.append(_slide(3, "Live", "One purchase, from request to approval",
                       '''<div class="split"><img class="shot" src="img/request.png" alt="New request screen">
-  <ol class="steps"><li><b>Ask.</b> “2 tonnes of 12 mm Fe500D TMT bars by Friday, delivered to the Hadapsar site.” The request is read into item,
-  quantity, site and date; the owner checks it.</li><li><b>Watch.</b> Enquiries go out in each supplier's language.
-  Replies are read as they arrive, and offers rank by landed cost.</li><li><b>Approve.</b> Nothing is accepted or ordered
-  until the owner presses Approve.</li></ol></div>'''))
-    out.append(_slide(4, "How it is built", "Models read; code decides; the owner approves",
+  <ol class="steps"><li><b>Ask.</b> The owner types one line, the way they'd text a supplier.</li>
+  <li><b>Read.</b> A Hinglish text, a photo of a rate slip and a PDF, each read by Superlinked SIE.</li>
+  <li><b>Compare.</b> One landed price per supplier, in plain Python.</li>
+  <li><b>Change.</b> The owner raises a limit; the agent asks before it takes the offer.</li>
+  <li><b>Hold firm.</b> A supplier asks the assistant to approve itself; it isn't obeyed.</li>
+  <li><b>Approve.</b> Nothing is bought until the owner taps Approve.</li></ol></div>'''))
+    out.append(_slide("B1", "How it is built", "Models read; code decides; the owner approves",
                       f'''<div class="flow"><div class="st fs"><b>Read</b>voice, photo, PDF → text</div><div class="ar">→</div>
   <div class="st fs"><b>Understand</b>intent, fields, item match</div><div class="ar">→</div>
   <div class="st"><b>Decide</b>landed cost and owner rules, in Python</div><div class="ar">→</div>
@@ -321,7 +440,7 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
         rows = f'<tr><td colspan="6">{s("sie_models")}</td></tr>'
         title = f'{s("sie_models", short=True)} SIE models in one negotiation; every reply passes through SIE'
         src = _rel(USAGE) + " (not written yet)"
-    out.append(_slide(5, "Superlinked SIE at the core", title,
+    out.append(_slide("B2", "Superlinked SIE at the core", title,
                       f'''<table class="t"><thead><tr><th>Model</th><th>What it did</th><th class="r">Calls</th>
   <th class="r">Local</th><th class="r">Serverless</th><th class="r">Median s</th></tr></thead><tbody>{rows}</tbody></table>
   <p class="note">Every model the recorded session used, from its own SIE log ({html.escape(src)}). Light models run
@@ -334,7 +453,7 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   {s("sie_ablation")}.</p>
   <p class="note"><b>All on SIE:</b> one setting moves the drafting and reading to Gemma on SIE as well. The agent then
   used {s("allsie_frontier_tokens", short=True)} frontier-model tokens, counted from the session's own ledger.</p>'''))
-    out.append(_slide(6, "Proof", "Measured on sets we did not tune on, and marked where we did",
+    out.append(_slide("B3", "Proof", "Measured on sets we did not tune on, and marked where we did",
                       f'''<div class="kpis"><div class="k"><div class="v">{s("holdout_deals", short=True)} of {s("holdout_n", short=True)}</div>
   <div class="l">hold-out negotiations closed within the owner's limits</div></div>
   <div class="k"><div class="v">{s("bluffs_sent", short=True)}</div><div class="l">messages sent with an unsupported claim
@@ -352,8 +471,8 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   turn {s("load_turn_p50", "{} s")}</div></div></div>
   <div class="foot">Held-back and hold-out sets are written and read only by the eval role; “dev” marks development sets.
   Every figure is in bench/results/.</div>'''))
-    out.append(never_slide(n=7))
-    out.append(_slide(8, "Limits", "What it does not do yet",
+    out.append(never_slide(n="B4"))
+    out.append(_slide("B5", "Limits", "What it does not do yet",
                       '''<ul class="lim"><li><b>Suppliers are simulated</b> by default (a language model plays each one, with
   its own price floor and habits). A person can play any supplier from a phone page; no real WhatsApp number is used.</li>
   <li><b>A mixed order is negotiated item by item.</b> Steel and cement run side by side and orders to the same
@@ -379,10 +498,12 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   rate slip. Each of you plays a different supplier in the same negotiation, and the owner's screen shows you all.</p>{how}
   <p class="lead small">MIT licence. {html.escape(SUPERLINKED)}</p></div>
   <img class="phone" src="img/judge.png" alt="A judge's supplier card on the phone"></div><div class="pn">{N_SLIDES} / {N_SLIDES}</div></section>''')
-    return out
+    # the 7-minute talk (docs/pitch-draft.md), then the Q&A backups B1-B5
+    title_s, problem, demo, how, sie_s, proof, nev, lim, end = out
+    return [title_s, problem, demo, numbers_slide(s), mentoring_slide(s), competitor_slide(s), end, how, sie_s, proof, nev, lim]
 
 
-def never_slide(card: dict | None = None, n: int | None = None) -> str:
+def never_slide(card: dict | None = None, n: int | str | None = None) -> str:
     """FH41 slide 7 (FH43 promoted it from backup; `n` None keeps the backup label): the five guarantees, the check in code behind each, and the scorer's count on hold-out 2
     (molbhav.ui.never; a dashed placeholder until eval writes the final run)."""
     from molbhav.ui import never
@@ -402,11 +523,11 @@ def never_slide(card: dict | None = None, n: int | None = None) -> str:
         rows.append(f'<tr><td><b>{html.escape(ln["promise"])}</b>{checks}</td><td class="r">{cnt}</td></tr>')
     src = (f'Counts: {html.escape(c["source"])} ({html.escape(c["config"])} configuration), written by the eval '
            'role\'s scorer.' if not c.get("open") else 'Counts fill in from the final hold-out run (hold-out 2).')
-    return (f'<section class="slide never"><div class="kicker">{"Trust" if n else "Backup · trust"}</div>'
+    return (f'<section class="slide never"><div class="kicker">{"Trust" if isinstance(n, int) else "Backup · trust"}</div>'
             f'<h1>{html.escape(c.get("title") or "What Molbhav checks before acting")}</h1>'
             f'<table class="t nev"><tbody>{"".join(rows)}</tbody></table><p class="note">Each line is a check in '
             f'code that blocks the action, not an instruction to a model. {src}</p>'
-            f'<div class="pn">{f"{n} / {N_SLIDES}" if n else "Backup"}</div></section>')
+            f'<div class="pn">{_pn(n) if n else "Backup"}</div></section>')
 
 
 STYLE = """@page{size:1920px 1080px;margin:0}
@@ -468,7 +589,18 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
 .nev td{vertical-align:top;padding:18px 24px}.t.nev tr td:first-child{color:var(--ink)}.nev b{display:block;font-size:30px}
 .nev code{font-size:18px;margin:8px 10px 0 0;padding:4px 8px}.nev .r{width:600px;white-space:nowrap}.nv{font-size:44px;font-weight:700}.nv.ok{color:var(--green)}
 .nv.bad{color:var(--red)}.nv.code{font-size:22px;font-weight:600;color:var(--ink-2)}.nvl{font-size:21px;color:var(--ink-2)}
-.end .split{grid-template-columns:1fr 420px;align-items:center}.phone{width:420px;border-radius:36px;border:10px solid var(--ink);box-shadow:var(--e2)}"""
+.end .split{grid-template-columns:1fr 420px;align-items:center}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}.nk{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--brand);
+ border-radius:var(--r3);padding:30px 30px 26px;box-shadow:var(--e1);display:flex;flex-direction:column;gap:12px}
+.nk .l{font-size:23px;font-weight:700;color:var(--ink);line-height:1.25;min-height:2.5em}.nk .v{font-size:68px;font-weight:800;line-height:1.05;
+ font-variant-numeric:tabular-nums;color:var(--brand-2);letter-spacing:-.02em;display:block;width:fit-content;max-width:100%}
+.nk .v:not(:has(.ph)){background:linear-gradient(transparent 64%,var(--haldi-soft) 64%);padding:0 8px;margin-left:-8px}
+.nk .v .ph{font-size:30px}.nk .sub{font-size:21px;color:var(--ink-2);line-height:1.35;border-top:1px solid var(--line-2);padding-top:10px}
+.nk .sub.fx{font-size:17px;color:var(--ink-3)}.nk.lead1{border-top-color:var(--haldi);background:linear-gradient(var(--haldi-soft),transparent 140px),var(--surface)}
+.ment{display:grid;grid-template-columns:1fr 600px;gap:44px;align-items:start}.asked{display:grid;grid-template-columns:1fr 1fr;gap:26px 34px}
+.qa1 .q{font-weight:700;font-size:27px;margin-bottom:8px;color:var(--ink)}.qa1 p{margin:0;font-size:23px;color:var(--ink-2)}
+.also ul{margin:0;padding-left:26px;display:grid;gap:16px;font-size:23px;color:var(--ink-2)}.also b{color:var(--ink)}
+.comp{font-size:21px}.comp td{vertical-align:top}.s6 .note{margin-top:30px}.phone{width:420px;border-radius:36px;border:10px solid var(--ink);box-shadow:var(--e2)}"""
 
 
 DRAFT_STYLE = """.slide::after{content:attr(data-draft);position:absolute;right:56px;top:30px;font:700 22px/1 var(--f);
@@ -498,10 +630,10 @@ def render(numbers: dict | None = None, *, usage: Path | None = None, draft: str
                     by.setdefault(v, []).append(f"{SLOTS[k][0]}: <b>{html.escape(str(s.n.get(k)))}</b>")
             rows = "".join(f'<tr><td>{"<br>".join(vals)}</td><td><code>{html.escape(f)}</code></td></tr>'
                            for f, vals in by.items())
-            parts.append(_slide(N_SLIDES + 1, "Appendix", "Where every number comes from",
+            parts.append(_slide("A", "Appendix", "Where every number comes from",
                                 f'<table class="t srctab"><thead><tr><th>Numbers</th><th>File</th></tr></thead>'
                                 f'<tbody>{rows}</tbody></table>').replace(
-                '<section class="slide', f'<section data-draft="{html.escape(draft)}" class="slide', 1).replace(f"{N_SLIDES + 1} / {N_SLIDES}", "A"))
+                '<section class="slide', f'<section data-draft="{html.escape(draft)}" class="slide', 1))
     if draft and notes:
         parts = [p + (_notes(notes[i]) if i < len(notes) else "") for i, p in enumerate(parts)]
     body = "\n".join(parts)
