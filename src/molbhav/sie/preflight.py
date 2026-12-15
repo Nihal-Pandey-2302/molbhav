@@ -52,6 +52,11 @@ def _timed(fn) -> tuple[float, str | None]:
         return time.time() - t, f"{type(e).__name__}: {str(e)[:80]}"
 
 
+# A cold Gemma replica took 7-90 s to answer in the 2026-12-15 real-quotes run; a 10 s deadline made the warm call fail on
+# exactly the cold start it exists to cover. Let it wait for the replica.
+GEMMA_WARM_DEADLINE_S = 120.0
+
+
 def warm_calls(key: str) -> list[tuple[str, object]]:
     from molbhav.sie import Sie
     from molbhav.sie.llm import chat_text
@@ -69,7 +74,7 @@ def warm_calls(key: str) -> list[tuple[str, object]]:
         (
             "gemma chat",
             lambda: chat_text(
-                "Reply with the word ok.", max_tokens=8, deadline_s=10, tag="preflight"
+                "Reply with the word ok.", max_tokens=8, deadline_s=GEMMA_WARM_DEADLINE_S, tag="preflight"
             ),
         ),
     ]

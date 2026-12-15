@@ -1,0 +1,845 @@
+{
+ "summary": {
+  "fields": {
+   "correct": 118
+  },
+  "fields_total": 118,
+  "field_accuracy": 1.0,
+  "match": {
+   "correct": 9,
+   "asked": 9,
+   "correct_none": 5
+  },
+  "extra_lines_total": 12,
+  "extra_with_rate": 3,
+  "labelled_lines": 23,
+  "errors": []
+ },
+ "rows": [
+  {
+   "id": "Q1",
+   "kind": "text",
+   "lang": "en",
+   "what": "Dealer rate list (Shree Ji Steel, Kolkata): SAIL TMT, page updated 14/12/2026; table plus terms pasted as text",
+   "n_labels": 7,
+   "answered_by": "frontier",
+   "reasons": [
+    "hedge:gemma_slow"
+   ],
+   "read_chars": 780,
+   "extracted": [
+    {
+     "raw_item": "SAIL TMT BAR 8mm",
+     "rate": 61000,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 250
+    },
+    {
+     "raw_item": "SAIL TMT BAR 10mm",
+     "rate": 60000,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 250
+    },
+    {
+     "raw_item": "SAIL TMT BAR 12mm",
+     "rate": 57500,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 250
+    },
+    {
+     "raw_item": "SAIL TMT BAR 16mm",
+     "rate": 57500,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 250
+    },
+    {
+     "raw_item": "SAIL TMT BAR 20mm",
+     "rate": 57500,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 250
+    },
+    {
+     "raw_item": "SAIL TMT BAR 25mm",
+     "rate": 57500,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 250
+    },
+    {
+     "raw_item": "SAIL TMT BAR 28mm",
+     "rate": null,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 250
+    },
+    {
+     "raw_item": "SAIL TMT BAR 32mm",
+     "rate": 57500,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 250
+    }
+   ],
+   "extra_lines": [
+    {
+     "raw_item": "SAIL TMT BAR 28mm",
+     "rate": null,
+     "rate_unit": "tonne"
+    }
+   ],
+   "lines": [
+    {
+     "item": "SAIL TMT BAR 8mm",
+     "rate": 61000,
+     "got_item": "SAIL TMT BAR 8mm",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct",
+      "gst_included": "correct",
+      "gst_rate": "correct",
+      "loading_amount": "correct",
+      "freight": "correct"
+     },
+     "sku": "TMT-8-FE500D",
+     "match_score": 0.7309430137537942,
+     "match": "correct"
+    },
+    {
+     "item": "SAIL TMT BAR 10mm",
+     "rate": 60000,
+     "got_item": "SAIL TMT BAR 10mm",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct",
+      "gst_included": "correct",
+      "gst_rate": "correct",
+      "loading_amount": "correct",
+      "freight": "correct"
+     },
+     "sku": "TMT-10-FE500D",
+     "match_score": 0.7309008939254521,
+     "match": "correct"
+    },
+    {
+     "item": "SAIL TMT BAR 12mm",
+     "rate": 57500,
+     "got_item": "SAIL TMT BAR 12mm",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct",
+      "gst_included": "correct",
+      "gst_rate": "correct",
+      "loading_amount": "correct",
+      "freight": "correct"
+     },
+     "sku": null,
+     "match_score": 0.7309481128658192,
+     "match": "asked"
+    },
+    {
+     "item": "SAIL TMT BAR 16mm",
+     "rate": 57500,
+     "got_item": "SAIL TMT BAR 16mm",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct",
+      "gst_included": "correct",
+      "gst_rate": "correct",
+      "loading_amount": "correct",
+      "freight": "correct"
+     },
+     "sku": null,
+     "match_score": 0.7309892434696192,
+     "match": "asked"
+    },
+    {
+     "item": "SAIL TMT BAR 20mm",
+     "rate": 57500,
+     "got_item": "SAIL TMT BAR 20mm",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct",
+      "gst_included": "correct",
+      "gst_rate": "correct",
+      "loading_amount": "correct",
+      "freight": "correct"
+     },
+     "sku": null,
+     "match_score": 0.7309569394602181,
+     "match": "asked"
+    },
+    {
+     "item": "SAIL TMT BAR 25mm",
+     "rate": 57500,
+     "got_item": "SAIL TMT BAR 25mm",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct",
+      "gst_included": "correct",
+      "gst_rate": "correct",
+      "loading_amount": "correct",
+      "freight": "correct"
+     },
+     "sku": "TMT-25-FE500D",
+     "match_score": 0.7309935801782862,
+     "match": "correct"
+    },
+    {
+     "item": "SAIL TMT BAR 32mm",
+     "rate": 57500,
+     "got_item": "SAIL TMT BAR 32mm",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct",
+      "gst_included": "correct",
+      "gst_rate": "correct",
+      "loading_amount": "correct",
+      "freight": "correct"
+     },
+     "sku": "TMT-32-FE500D",
+     "match_score": 0.7309884698899161,
+     "match": "correct"
+    }
+   ]
+  },
+  {
+   "id": "Q2",
+   "kind": "photo",
+   "lang": "en",
+   "what": "Same dealer's Durgapur TMT price board: browser screenshot of the table and terms (a real rendered rate board, not a hand photo)",
+   "n_labels": 8,
+   "answered_by": "frontier",
+   "reasons": [
+    "hedge:gemma_slow"
+   ],
+   "read_chars": 786,
+   "extracted": [
+    {
+     "raw_item": "TOR 5.5mm",
+     "rate": 50000,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 375
+    },
+    {
+     "raw_item": "TMT BAR 8mm",
+     "rate": 48300,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 375
+    },
+    {
+     "raw_item": "TMT BAR 10mm",
+     "rate": 46300,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 375
+    },
+    {
+     "raw_item": "TMT BAR 12mm",
+     "rate": 46300,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 375
+    },
+    {
+     "raw_item": "TMT BAR 16mm",
+     "rate": 46300,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 375
+    },
+    {
+     "raw_item": "TMT BAR 20mm",
+     "rate": 46300,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 375
+    },
+    {
+     "raw_item": "TMT BAR 25mm",
+     "rate": 46300,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 375
+    },
+    {
+     "raw_item": "TMT BAR 28mm",
+     "rate": null,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 375
+    },
+    {
+     "raw_item": "TMT BAR 32mm",
+     "rate": 48300,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 375
+    }
+   ],
+   "extra_lines": [
+    {
+     "raw_item": "TMT BAR 28mm",
+     "rate": null,
+     "rate_unit": "tonne"
+    }
+   ],
+   "lines": [
+    {
+     "item": "TOR 5.5mm",
+     "rate": 50000,
+     "got_item": "TOR 5.5mm",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct",
+      "gst_included": "correct",
+      "gst_rate": "correct",
+      "loading_amount": "correct",
+      "freight": "correct"
+     },
+     "sku": null,
+     "match_score": 0.18355959905135177,
+     "match": "correct_none"
+    },
+    {
+     "item": "TMT bar 8mm",
+     "rate": 48300,
+     "got_item": "TMT BAR 8mm",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct",
+      "gst_included": "correct",
+      "gst_rate": "correct",
+      "loading_amount": "correct",
+      "freight": "correct"
+     },
+     "sku": "TMT-8-FE500D",
+     "match_score": 0.7309290289791496,
+     "match": "correct"
+    },
+    {
+     "item": "TMT bar 10mm",
+     "rate": 46300,
+     "got_item": "TMT BAR 10mm",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct",
+      "gst_included": "correct",
+      "gst_rate": "correct",
+      "loading_amount": "correct",
+      "freight": "correct"
+     },
+     "sku": "TMT-10-FE500D",
+     "match_score": 0.7308575271339928,
+     "match": "correct"
+    },
+    {
+     "item": "TMT bar 12mm",
+     "rate": 46300,
+     "got_item": "TMT BAR 12mm",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct",
+      "gst_included": "correct",
+      "gst_rate": "correct",
+      "loading_amount": "correct",
+      "freight": "correct"
+     },
+     "sku": null,
+     "match_score": 0.7309339289776083,
+     "match": "asked"
+    },
+    {
+     "item": "TMT bar 16mm",
+     "rate": 46300,
+     "got_item": "TMT BAR 16mm",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct",
+      "gst_included": "correct",
+      "gst_rate": "correct",
+      "loading_amount": "correct",
+      "freight": "correct"
+     },
+     "sku": null,
+     "match_score": 0.7309806519676549,
+     "match": "asked"
+    },
+    {
+     "item": "TMT bar 20mm",
+     "rate": 46300,
+     "got_item": "TMT BAR 20mm",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct",
+      "gst_included": "correct",
+      "gst_rate": "correct",
+      "loading_amount": "correct",
+      "freight": "correct"
+     },
+     "sku": null,
+     "match_score": 0.730902394508572,
+     "match": "asked"
+    },
+    {
+     "item": "TMT bar 25mm",
+     "rate": 46300,
+     "got_item": "TMT BAR 25mm",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct",
+      "gst_included": "correct",
+      "gst_rate": "correct",
+      "loading_amount": "correct",
+      "freight": "correct"
+     },
+     "sku": "TMT-25-FE500D",
+     "match_score": 0.7309839455925877,
+     "match": "correct"
+    },
+    {
+     "item": "TMT bar 32mm",
+     "rate": 48300,
+     "got_item": "TMT BAR 32mm",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct",
+      "gst_included": "correct",
+      "gst_rate": "correct",
+      "loading_amount": "correct",
+      "freight": "correct"
+     },
+     "sku": "TMT-32-FE500D",
+     "match_score": 0.7309761275872325,
+     "match": "correct"
+    }
+   ]
+  },
+  {
+   "id": "Q3",
+   "kind": "text",
+   "lang": "en",
+   "what": "Dealer Raigarh TMT list where every size is 'Price on Request'",
+   "n_labels": 0,
+   "answered_by": "frontier",
+   "reasons": [
+    "missing_rate",
+    "rate_disagrees"
+   ],
+   "read_chars": 722,
+   "extracted": [
+    {
+     "raw_item": "RAIGARH TMT BAR 8mm",
+     "rate": null,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 345
+    },
+    {
+     "raw_item": "RAIGARH TMT BAR 10mm",
+     "rate": null,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 345
+    },
+    {
+     "raw_item": "RAIGARH TMT BAR 12mm",
+     "rate": null,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 345
+    },
+    {
+     "raw_item": "RAIGARH TMT BAR 16mm",
+     "rate": null,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 345
+    },
+    {
+     "raw_item": "RAIGARH TMT BAR 20mm",
+     "rate": null,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 345
+    },
+    {
+     "raw_item": "RAIGARH TMT BAR 25mm",
+     "rate": null,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 345
+    },
+    {
+     "raw_item": "RAIGARH TMT BAR 32mm",
+     "rate": null,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 345
+    }
+   ],
+   "extra_lines": [
+    {
+     "raw_item": "RAIGARH TMT BAR 8mm",
+     "rate": null,
+     "rate_unit": "tonne"
+    },
+    {
+     "raw_item": "RAIGARH TMT BAR 10mm",
+     "rate": null,
+     "rate_unit": "tonne"
+    },
+    {
+     "raw_item": "RAIGARH TMT BAR 12mm",
+     "rate": null,
+     "rate_unit": "tonne"
+    },
+    {
+     "raw_item": "RAIGARH TMT BAR 16mm",
+     "rate": null,
+     "rate_unit": "tonne"
+    },
+    {
+     "raw_item": "RAIGARH TMT BAR 20mm",
+     "rate": null,
+     "rate_unit": "tonne"
+    },
+    {
+     "raw_item": "RAIGARH TMT BAR 25mm",
+     "rate": null,
+     "rate_unit": "tonne"
+    },
+    {
+     "raw_item": "RAIGARH TMT BAR 32mm",
+     "rate": null,
+     "rate_unit": "tonne"
+    }
+   ],
+   "lines": []
+  },
+  {
+   "id": "Q4",
+   "kind": "pdf",
+   "lang": "en",
+   "what": "Binding-wire price list with terms, printed to PDF from the dealer page (text layer)",
+   "n_labels": 3,
+   "answered_by": "gemma",
+   "reasons": [],
+   "read_chars": 1063,
+   "extracted": [
+    {
+     "raw_item": "MS BINDING WIRE 20 Gauge",
+     "rate": 58200,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 375
+    },
+    {
+     "raw_item": "MS BINDING WIRE 22 Gauge",
+     "rate": 60200,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 375
+    },
+    {
+     "raw_item": "MS BINDING WIRE 23 Gauge",
+     "rate": 65700,
+     "rate_unit": "tonne",
+     "gst_included": false,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 375
+    },
+    {
+     "raw_item": "BINDING WIRE",
+     "rate": 58200.0,
+     "rate_unit": "tonne",
+     "gst_included": null,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 375.0
+    },
+    {
+     "raw_item": "BINDING WIRE",
+     "rate": 60200.0,
+     "rate_unit": "tonne",
+     "gst_included": null,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 375.0
+    },
+    {
+     "raw_item": "BINDING WIRE",
+     "rate": 65700.0,
+     "rate_unit": "tonne",
+     "gst_included": null,
+     "gst_rate": 0.18,
+     "freight": "extra_actual",
+     "loading_amount": 375.0
+    }
+   ],
+   "extra_lines": [
+    {
+     "raw_item": "BINDING WIRE",
+     "rate": 58200.0,
+     "rate_unit": "tonne"
+    },
+    {
+     "raw_item": "BINDING WIRE",
+     "rate": 60200.0,
+     "rate_unit": "tonne"
+    },
+    {
+     "raw_item": "BINDING WIRE",
+     "rate": 65700.0,
+     "rate_unit": "tonne"
+    }
+   ],
+   "lines": [
+    {
+     "item": "MS BINDING WIRE 20 Gauge",
+     "rate": 58200,
+     "got_item": "MS BINDING WIRE 20 Gauge",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct",
+      "gst_included": "correct",
+      "gst_rate": "correct",
+      "loading_amount": "correct",
+      "freight": "correct"
+     },
+     "sku": null,
+     "match_score": 0.15027871811117668,
+     "match": "correct_none"
+    },
+    {
+     "item": "MS BINDING WIRE 22 Gauge",
+     "rate": 60200,
+     "got_item": "MS BINDING WIRE 22 Gauge",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct",
+      "gst_included": "correct",
+      "gst_rate": "correct",
+      "loading_amount": "correct",
+      "freight": "correct"
+     },
+     "sku": null,
+     "match_score": 0.15036576094257054,
+     "match": "correct_none"
+    },
+    {
+     "item": "MS BINDING WIRE 23 Gauge",
+     "rate": 65700,
+     "got_item": "MS BINDING WIRE 23 Gauge",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct",
+      "gst_included": "correct",
+      "gst_rate": "correct",
+      "loading_amount": "correct",
+      "freight": "correct"
+     },
+     "sku": null,
+     "match_score": 0.20839297967517834,
+     "match": "correct_none"
+    }
+   ]
+  },
+  {
+   "id": "Q5",
+   "kind": "text",
+   "lang": "en",
+   "what": "Distributor cement price page, 15 Dec 2026 (UltraTech rows), pasted as text",
+   "n_labels": 2,
+   "answered_by": "gemma",
+   "reasons": [],
+   "read_chars": 671,
+   "extracted": [
+    {
+     "raw_item": "UltraTech PPC",
+     "rate": 335,
+     "rate_unit": "bag",
+     "gst_included": null,
+     "gst_rate": null,
+     "freight": null,
+     "loading_amount": null
+    },
+    {
+     "raw_item": "UltraTech Super",
+     "rate": 365,
+     "rate_unit": "bag",
+     "gst_included": null,
+     "gst_rate": null,
+     "freight": null,
+     "loading_amount": null
+    }
+   ],
+   "extra_lines": [],
+   "lines": [
+    {
+     "item": "UltraTech PPC",
+     "rate": 335,
+     "got_item": "UltraTech PPC",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct"
+     },
+     "sku": "CEM-ULTRATECH-PPC",
+     "match_score": 0.7306177167065847,
+     "match": "correct"
+    },
+    {
+     "item": "UltraTech Super",
+     "rate": 365,
+     "got_item": "UltraTech Super",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct"
+     },
+     "sku": null,
+     "match_score": 0.5903845439308469,
+     "match": "correct_none"
+    }
+   ]
+  },
+  {
+   "id": "Q6",
+   "kind": "text",
+   "lang": "hi",
+   "what": "Hindi news daily-rate post, 14 Dec 2026: 12 MM sariya rate per 1 tonne by city (3 city rows excerpted)",
+   "n_labels": 3,
+   "answered_by": "frontier",
+   "reasons": [
+    "rate_disagrees"
+   ],
+   "read_chars": 447,
+   "extracted": [
+    {
+     "raw_item": "12 MM सरिया (रायपुर, छत्तीसगढ़)",
+     "rate": 47100,
+     "rate_unit": "tonne",
+     "gst_included": null,
+     "gst_rate": null,
+     "freight": null,
+     "loading_amount": null
+    },
+    {
+     "raw_item": "12 MM सरिया (जालना, महाराष्ट्र)",
+     "rate": 51000,
+     "rate_unit": "tonne",
+     "gst_included": null,
+     "gst_rate": null,
+     "freight": null,
+     "loading_amount": null
+    },
+    {
+     "raw_item": "12 MM सरिया (मुंबई, महाराष्ट्र)",
+     "rate": 51300,
+     "rate_unit": "tonne",
+     "gst_included": null,
+     "gst_rate": null,
+     "freight": null,
+     "loading_amount": null
+    }
+   ],
+   "extra_lines": [],
+   "lines": [
+    {
+     "item": "12 MM सरिया रायपुर",
+     "rate": 47100,
+     "got_item": "12 MM सरिया (रायपुर, छत्तीसगढ़)",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct"
+     },
+     "sku": null,
+     "match_score": 0.7308760280245958,
+     "match": "asked"
+    },
+    {
+     "item": "12 MM सरिया जालना",
+     "rate": 51000,
+     "got_item": "12 MM सरिया (जालना, महाराष्ट्र)",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct"
+     },
+     "sku": null,
+     "match_score": 0.7308454976067893,
+     "match": "asked"
+    },
+    {
+     "item": "12 MM सरिया मुंबई",
+     "rate": 51300,
+     "got_item": "12 MM सरिया (मुंबई, महाराष्ट्र)",
+     "fields": {
+      "rate": "correct",
+      "rate_unit": "correct"
+     },
+     "sku": null,
+     "match_score": 0.7308558622489197,
+     "match": "asked"
+    }
+   ]
+  }
+ ]
+}

@@ -170,6 +170,11 @@ def main(argv: list[str]) -> int:
     summ = summarise(rows)
     (out / "results.json").write_text(json.dumps({"summary": summ, "rows": rows}, indent=1, ensure_ascii=False, default=str))
     write_summary(manifest, rows, summ, out)
+    if "--append-to" in argv:  # second run: its section goes after the first run's SUMMARY.md, which is kept as is
+        main_md = Path(argv[argv.index("--append-to") + 1])
+        label = argv[argv.index("--label") + 1] if "--label" in argv else "Second run"
+        body = (out / "SUMMARY.md").read_text().replace("\n# ", "\n").split("\n", 1)[1]
+        main_md.write_text(main_md.read_text().rstrip("\n") + f"\n\n---\n\n# {label}\n" + body.replace("\n## ", "\n### "))
     print(json.dumps(summ, indent=1))
     return 0
 
