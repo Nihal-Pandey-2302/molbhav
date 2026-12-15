@@ -27,6 +27,7 @@ import hmac
 import json
 import os
 import re
+import sqlite3
 import tempfile
 import threading
 from dataclasses import dataclass
@@ -73,6 +74,7 @@ class WaSettings:
     directory: dict = None  # supplier id -> digits
     api_version: str = "v21.0"
     media_dir: Path | None = None
+    seen_path: Path | None = None  # sqlite file of message ids already delivered; survives a restart
     directory_path: Path | None = None  # when set, the directory is re-read whenever the file changes
 
     def __repr__(self) -> str:  # secrets never appear in logs
@@ -92,6 +94,7 @@ class WhatsAppCloud:
         self._threads: dict[str, str] = {}
         self._inbound: list[InboundMessage] = []
         self._seen: set[str] = set()
+        self._seen_db: sqlite3.Connection | None = None
         self._lock = threading.Lock()
         self.media_dir = Path(settings.media_dir or tempfile.mkdtemp(prefix="molbhav-wa-"))
         self.log: list[dict] = []  # audit-friendly: what was refused and why (no secrets)
@@ -231,9 +234,8 @@ class WhatsAppCloud:
             self.log.append({"event": "ignored", "why": "number not in the directory"})
             return None
         wid = m.get("id") or ""
-        if wid and wid in self._seen:  # Meta redelivers webhooks
+        if wid and self._already_seen(wid):  # Meta redelivers webhooks, also after our restart
             return None
-        self._seen.add(wid)
         ts = datetime.fromtimestamp(int(m.get("timestamp") or 0), UTC).isoformat(timespec="seconds")
         thread = self._threads.get(sid) or f"wa-{sid}"
         typ = m.get("type")
@@ -249,6 +251,30 @@ class WhatsAppCloud:
             return InboundMessage(kind="text", raw_text=f"[{kind} could not be fetched: {why}]", **base)
         caption = media.get("caption")
         return InboundMessage(kind=kind, raw_path=str(path), raw_text=caption or None, **base)
+
+    def _already_seen(self, wid: str) -> bool:
+        """True if this message id was delivered before (this process or an earlier one); records it otherwise."""
+        with self._lock:
+            if wid in self._seen:
+                return True
+            self._seen.add(wid)
+            path = self.s.seen_path
+            if path is None and self.s.directory_path is not None:
+                path = Path(self.s.directory_path).with_name("wa-seen.db")
+            if path is None:
+                return False
+            try:
+                if self._seen_db is None:
+                    Path(path).parent.mkdir(parents=True, exist_ok=True)
+                    self._seen_db = sqlite3.connect(str(path), timeout=10, check_same_thread=False)
+                    self._seen_db.execute("create table if not exists seen(wid text primary key, ts real)")
+                    self._seen_db.execute("delete from seen where ts < strftime('%s','now') - 14*86400")
+                    os.chmod(path, 0o600)
+                cur = self._seen_db.execute("insert or ignore into seen values(?, strftime('%s','now'))", (wid,))
+                self._seen_db.commit()
+                return cur.rowcount == 0
+            except (sqlite3.Error, OSError):
+                return False  # the store failing must not drop real messages: fall back to this process's memory
 
     def _download(self, media_id: str | None, kind: str, wid: str) -> tuple[Path | None, str]:
         if not media_id:

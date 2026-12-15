@@ -162,3 +162,25 @@ def test_directory_reload_cap_and_masking(tmp_path):
     assert [m.supplier_id for m in wa.handle_webhook(raw, sig)] == ["S02"]
     d.write_text("{broken")
     assert not wa.refresh() and "S02" in wa.directory  # a broken file keeps the last good directory
+
+
+def test_a_webhook_replay_after_a_restart_is_not_delivered_twice(tmp_path):
+    from molbhav.world.transport import directory as dr
+
+    d = tmp_path / "dir.json"
+    dr.add("Asha", "+91 90000 00010", "S02", d, ("S02",))
+    mock = MockWhatsApp()
+
+    def fresh():  # a new process: empty memory, same files
+        return WhatsAppCloud(WaSettings(mock.phone_number_id, mock.token, mock.app_secret, "vt", {},
+                                        media_dir=tmp_path / "m", directory_path=d), mock.client())
+
+    raw, sig = mock.webhook([mock.text("919000000010", "rate 59", "wamid.R1"),
+                             mock.text("919000000010", "ok", "wamid.R2")])
+    first = fresh().handle_webhook(raw, sig)
+    assert [m.msg_id for m in first] == ["wamid.R1", "wamid.R2"]
+    again = fresh().handle_webhook(raw, sig)  # Meta redelivers after the server restarted
+    assert again == []
+    raw3, sig3 = mock.webhook([mock.text("919000000010", "new", "wamid.R3")])
+    assert [m.msg_id for m in fresh().handle_webhook(raw3, sig3)] == ["wamid.R3"]
+    assert (d.parent / "wa-seen.db").stat().st_mode & 0o777 == 0o600
