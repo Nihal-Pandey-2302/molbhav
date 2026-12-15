@@ -84,6 +84,14 @@ wins (the Meta steps were not checked against the live site).
 - Meta redelivers webhooks; the transport dedupes by message id. Webhooks must be answered within seconds with HTTP 200.
 - The token and app secret are keys: keep them in `.env` only. If one leaks, rotate it in Meta.
 
+## Adding phones during the day (owner panel)
+The owner's local panel (console only, never through the tunnel or the guard) adds or removes a phone and a name; each goes to the
+first free slot of S02, S03, S05, S06, S07 (`MOLBHAV_WA_SLOTS` changes the list), at most 5 in all. The bridge and the webhook
+pick the change up by themselves. Before a phone is added here, Meta must have it: in Meta's console add the number to the
+recipient list and the person reads you the code WhatsApp sends them. Unregistered phones cannot be answered (error 131030).
+A slot only plays if its supplier is a person in the run: use "add supplier" as a person. If a slot changes hands, what waited
+for the old person is dropped and the new person starts with a template. Judges' own phones stay on the web page.
+
 ## Dry run (about 1.5 hours, after the keys are in `.env`; no model, no SIE)
 Uses a throwaway folder and two scripted messages, so nothing is negotiated and no model is called. Do it in this order and stop
 at the first thing that fails; `uv run python world/wa_dryrun.py show` prints what has arrived at any point.
