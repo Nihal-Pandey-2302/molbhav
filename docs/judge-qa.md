@@ -197,7 +197,7 @@ limits. Simulators, people on the phone page and WhatsApp phones sit behind the 
 doesn't know which one it has. eval's security probe (⟨F4: checks passed,
 bench/results/wa-security-2026-12-16/SUMMARY.md⟩) ran on this machine with fake keys and no Meta servers. It
 covered the webhook signature, replays, rate limits and the public guard. The record of the live run (counts only,
-written by a script at the end of the run) is ⟨F4: world/results/wa-live-*-final/SUMMARY.md⟩.
+written by a script at the end of the run) is ⟨F5: world/results/wa-live-*-rehearsal/SUMMARY.md, from the Saturday rehearsal⟩.
 Proof: [`src/molbhav/world/transport/whatsapp.py`](../src/molbhav/world/transport/whatsapp.py), [`tests/world/test_wa_bridge.py`](../tests/world/test_wa_bridge.py), [`tests/sim/test_wa_live_agent_stub.py`](../tests/sim/test_wa_live_agent_stub.py), [`tests/ui/test_wa_webhook.py`](../tests/ui/test_wa_webhook.py), [`src/molbhav/eval/wa_probe.py`](../src/molbhav/eval/wa_probe.py), [`bench/results/wa-security-2026-12-16/SUMMARY.md`](../bench/results/wa-security-2026-12-16/SUMMARY.md).
 
 **25. How did you keep the evaluation honest?**

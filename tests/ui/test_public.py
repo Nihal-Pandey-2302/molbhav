@@ -451,3 +451,26 @@ def test_final_day_whatsapp_checks_first_and_records_at_the_end(tmp_path, monkey
     src = (ROOT / "demo/final_day.py").read_text()
     assert '"molbhav.world.wa_record", "--live", str(live), "--run", run,' in src and '"--label", a.wa_label' in src
     assert src.index("molbhav.world.wa_record") < src.index("shutil.rmtree(live")  # recorded before a dry run's folder goes
+
+
+def test_final_day_public_uses_the_tailscale_funnel_and_turns_it_off(tmp_path, monkeypatch):
+    """coord 2026-12-16: --public brings up world's Funnel (:8443 to the guard only, via pkexec) for the fixed address
+    and turns it off at Ctrl-C; cloudflared stays as the --cloudflared fallback, never with --whatsapp."""
+    import importlib.util
+    import subprocess as sp
+
+    spec = importlib.util.spec_from_file_location("final_day", ROOT / "demo/final_day.py")
+    fd = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fd)
+    seen = []
+    monkeypatch.setattr(fd.subprocess, "run", lambda cmd, **kw: seen.append(cmd) or sp.CompletedProcess(cmd, 0))
+    assert fd.funnel_on(8780, tmp_path / "f.log") and fd.funnel_off(tmp_path / "f.log")
+    assert seen == [["pkexec", "tailscale", "funnel", "--bg", "--https=8443", "8780"],
+                    ["pkexec", "tailscale", "funnel", "--https=8443", "off"]]
+    assert not any("reset" in c or "--https=443" in c for c in seen)
+    src = (ROOT / "demo/final_day.py").read_text()
+    assert "funnel_on(a.public_port" in src and "if funnel_used:" in src and "funnel_off(live" in src
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path / "live"))
+    monkeypatch.delenv("MOLBHAV_PUBLIC_URL", raising=False)  # main() sets it to off for --cloudflared: restored after
+    monkeypatch.setattr(fd.subprocess, "Popen", lambda *a, **k: (_ for _ in ()).throw(AssertionError("started")))
+    assert fd.main(["--cloudflared", "--whatsapp", "--port", "1"]) == 1  # Meta's webhook points at the fixed address

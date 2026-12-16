@@ -86,6 +86,26 @@ def public_link(name: str, token: str) -> str:
     return f"{name}/?t={token}"
 
 
+FUNNEL_PORT = 8443  # world's Funnel port (DECISIONS 2026-12-16 22:05); 443 serve is the user's, never touched
+
+
+def funnel_on(guard_port: int, log: Path) -> bool:
+    """Tailscale Funnel :8443 to the guard only, via pkexec (the user authorises it). Its output names the host, so it
+    goes to the day's log, never to the screen."""
+    with open(log, "a") as f:
+        r = subprocess.run(["pkexec", "tailscale", "funnel", "--bg", f"--https={FUNNEL_PORT}", str(guard_port)],
+                           stdout=f, stderr=subprocess.STDOUT, check=False, timeout=120)
+    return r.returncode == 0
+
+
+def funnel_off(log: Path) -> bool:
+    """Only :8443, never `reset` and never the 443 serve."""
+    with open(log, "a") as f:
+        r = subprocess.run(["pkexec", "tailscale", "funnel", f"--https={FUNNEL_PORT}", "off"], stdout=f,
+                           stderr=subprocess.STDOUT, check=False, timeout=120)
+    return r.returncode == 0
+
+
 def stop_warm(live: Path) -> bool:
     """Stop the warm loop by the PID final_day wrote (warm.pid): its process group, only while that PID is still the
     `sie warm` loop (a stale file stops nothing). True when it signalled."""
@@ -165,6 +185,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="WhatsApp bridge on (DECISIONS 2026-12-16 22:05): wiring check first, a bridge per new negotiation, "
                          "and world's count-only record at the end")
     ap.add_argument("--wa-label", default="final", help="label of the WhatsApp record: final or rehearsal")
+    ap.add_argument("--cloudflared", action="store_true",
+                    help="fallback: a cloudflared quick tunnel (you run it) instead of the Tailscale Funnel to the fixed address")
     ap.add_argument("--tunnel-url", help="the tunnel's https name, if you'd rather paste it than have it read back")
     ap.add_argument("--end", action="store_true", help="end of day: stop the negotiations still running in today's "
                                                        "live dir (Ctrl-C leaves them running for a restart)")
@@ -195,6 +217,12 @@ def main(argv: list[str] | None = None) -> int:
                                           for k in LAUNCH_SETTINGS)
         + (f", run limit {cur['run_s'] // 60} min" if a.public else ""))
 
+    if a.cloudflared:  # the fallback tunnel's own name is the judges' link: the fixed address in .env is set aside
+        if a.whatsapp:
+            say("NO-GO", "--whatsapp needs the fixed address (Meta's webhook points at it): drop --cloudflared or --whatsapp")
+            return 1
+        env["MOLBHAV_PUBLIC_URL"] = "off"
+        os.environ["MOLBHAV_PUBLIC_URL"] = "off"
     if a.whatsapp:  # coord 2026-12-16: read-only GETs to Meta before anything starts; a FAIL stops the day here
         env["MOLBHAV_WA_ENABLED"] = "1"
         wc = subprocess.run([sys.executable, "-m", "molbhav.world.wa_check"], cwd=REPO, env=env, capture_output=True,
@@ -285,23 +313,47 @@ def main(argv: list[str] | None = None) -> int:
     say("GO", f"console      {base}/console")
     wa_runs: list[str] = []  # negotiations a WhatsApp bridge served today: each gets world's record at the end
 
+    def bridge_target() -> str | None:
+        """The newest negotiation that is going and has its session row (world: the bridge's first pass needs one)."""
+        for d in sorted(live.glob("live-*"), key=lambda d: d.name, reverse=True):  # names sort by start time
+            if (d / "run.db").exists():
+                st = console.live_status(d.name) or {}
+                if st.get("status") and st["status"] not in ("done", "stopped", "error"):
+                    return d.name
+        return None
+
     def follow_bridge() -> None:
-        """One bridge for the newest negotiation started after this point (the bridge needs a run id, known only
-        after Ask); a newer negotiation replaces it. Sends only rows the engine already cleared (world's bridge)."""
-        t0, cur, cur_run = time.time(), None, None
+        """world 2026-12-16: one bridge at a time, bound to one run id. A newer negotiation stops the previous bridge by
+        its own process (waited for) before the next starts; a bridge that exits (no session row yet) is retried.
+        Restarting is safe: the bridge's ledger never resends."""
+        cur, cur_run = None, None
         while True:
-            new = [d for d in live.glob("live-*") if (d / "run.db").exists() and d.stat().st_mtime >= t0 - 5]
-            run = max(new, key=lambda d: d.stat().st_mtime).name if new else None
+            try:
+                run = bridge_target()
+            except Exception:  # noqa: BLE001 - a run.db mid-write: look again next tick
+                run = None
+            if cur is not None and cur.poll() is not None:  # exited: forget it, so the same run is retried
+                procs.remove(cur) if cur in procs else None
+                cur, cur_run = None, None
             if run and run != cur_run:
-                if cur:
+                if cur is not None:
                     cur.terminate()
+                    try:
+                        cur.wait(timeout=15)
+                    except subprocess.TimeoutExpired:
+                        cur.kill()
+                        cur.wait(timeout=5)
+                    if cur in procs:
+                        procs.remove(cur)
+                    say("whatsapp", f"bridge for {cur_run} stopped")
                 blog = open(live / "wa-bridge.log", "a")  # noqa: SIM115  # held while that bridge runs
                 cur = subprocess.Popen([*PY, "wa-bridge", "--interval", "2.5", "--run", run], cwd=REPO, env=env,
                                        stdout=blog, stderr=subprocess.STDOUT)
                 procs.append(cur)
                 cur_run = run
                 wa_runs.append(run)
-                say("whatsapp", f"bridge on for {run} (log {live / 'wa-bridge.log'})")
+                say("whatsapp", f"bridge on for {run} (log {live / 'wa-bridge.log'}); the phone gets one hello "
+                                "template for this run: reply to it once to open the window")
             time.sleep(2)
 
     if a.whatsapp:
@@ -319,6 +371,7 @@ def main(argv: list[str] | None = None) -> int:
     say("GO", "plan B       press R in the console: the recorded replay of the same step; R again: back to live")
     say("GO", "fallback     docs/site/index.html (recorded replay), demo/demo-final.mp4")
     link_file = live / "public_url.txt"
+    funnel_used: list[bool] = []  # turned on by this run: turned off at Ctrl-C
     if a.public:
         from molbhav.ui.public import cap_from_cost
 
@@ -347,8 +400,13 @@ def main(argv: list[str] | None = None) -> int:
         say("public", f"try it first {gbase}/judge?t={token}")
         tlog = live / "tunnel.log"  # kept on a restart: a running cloudflared still writes to it
         if pub:
-            say("public", "fixed address MOLBHAV_PUBLIC_URL points at this guard (Tailscale Funnel, started by you); "
-                          "no cloudflared today")
+            say("public", f"turning on Tailscale Funnel :{FUNNEL_PORT} -> this guard only (pkexec asks you to authorise)")
+            if funnel_on(a.public_port, live / "funnel.log"):
+                funnel_used.append(True)
+                say("GO", f"funnel       on: the fixed address MOLBHAV_PUBLIC_URL reaches this guard (log {live / 'funnel.log'})")
+            else:
+                say("NO-GO", f"the Tailscale Funnel did not start (log {live / 'funnel.log'}): judges can't reach the "
+                             "guard. Ctrl-C and run again with --cloudflared (no --whatsapp), or use the /try fallback")
         elif tunnel_name(tlog):
             say("public", f"a tunnel name is already in {tlog}: handed over below; if that tunnel is no longer "
                           "running, start it again with the command below")
@@ -390,6 +448,9 @@ def main(argv: list[str] | None = None) -> int:
                 p.wait(timeout=30)
             except subprocess.TimeoutExpired:
                 p.kill()
+        if funnel_used:
+            say("stop", f"Tailscale Funnel :{FUNNEL_PORT} " + ("off" if funnel_off(live / "funnel.log") else
+                        f"did NOT turn off: run `pkexec tailscale funnel --https={FUNNEL_PORT} off`"))
         for run in dict.fromkeys(wa_runs):  # world's record, counts only: the file the README cites for WhatsApp
             rec = subprocess.run([sys.executable, "-m", "molbhav.world.wa_record", "--live", str(live), "--run", run,
                                   "--label", a.wa_label], cwd=REPO, env=env, capture_output=True, text=True,

@@ -58,10 +58,19 @@ address is the fixed one in `.env` (`MOLBHAV_PUBLIC_URL`, Tailscale Funnel to th
 adds the guard's code and never prints the address. Check on a phone off the laptop's network, through the guard, that
 `/judge` opens and the free seats list, then give the seat back.
 
-**WhatsApp seat.** Start the day with `demo/final_day.py --public --whatsapp`. It runs world's read-only wiring check
-first and stops with a clear line if it fails (then start without `--whatsapp`: every supplier on the web page, and the
-fallback line below). A bridge follows the newest negotiation. At Ctrl-C, world's count-only record is written
-(`world/results/wa-live-<date>-final/`); that file, from Saturday's F5 rehearsal, is what the README cites. In Settings → WhatsApp phones, map the presenter's verified phone to one human supplier slot before
+**WhatsApp seat.** Start the day with `demo/final_day.py --public --whatsapp`.
+
+- It runs world's read-only wiring check first and stops with a clear line if it fails. Then start without
+  `--whatsapp`: every supplier is on the web page, and the fallback line below applies.
+- `--public` turns on the Tailscale Funnel (:8443 to the guard only; pkexec asks once) and turns it off at Ctrl-C. If
+  the Funnel won't start, `--cloudflared` is the fallback tunnel, without WhatsApp.
+- One bridge runs at a time, for the newest negotiation. Each new negotiation sends the presenter's phone one hello
+  template: reply to it once to open the window, before the round starts.
+- At Ctrl-C, world's count-only record is written (`world/results/wa-live-<date>-<label>/`, `--wa-label`). The README,
+  published at F5, cites Saturday's rehearsal record (`--wa-label rehearsal`). A record from the final itself can only
+  go into a post-final update, if the user wants one.
+
+In Settings → WhatsApp phones, map the presenter's verified phone to one human supplier slot before
 pressing Ask (a run started while a phone is mapped takes that slot as a person). The judges' picker shows that
 supplier as taken, so no web judge plays it too. On the stage its row and messages carry a green "WhatsApp" tag. Send
 one test text from the phone before the stream and check it lands in the feed.
