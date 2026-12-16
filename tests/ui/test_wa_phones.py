@@ -61,7 +61,7 @@ def test_off_without_a_password_and_the_console_says_so(srv, monkeypatch):
     assert _req(srv + "/api/wa/phones")[0] == 404
     assert _j(_req(srv + "/api/console/config", pw=None)[1])["wa"]["admin"] is False
     monkeypatch.setenv("MOLBHAV_WA_ADMIN_PASSWORD", PW)
-    assert _j(_req(srv + "/api/console/config", pw=None)[1])["wa"] == {"on": False, "admin": True}  # no password or number
+    assert _j(_req(srv + "/api/console/config", pw=None)[1])["wa"] == {"on": False, "admin": True, "slots": []}  # no password or number
 
 
 def test_wrong_password_is_refused_and_five_in_a_row_lock_it_for_a_minute(srv):

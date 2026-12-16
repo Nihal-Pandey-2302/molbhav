@@ -74,7 +74,7 @@ def main() -> int:
     stills.mkdir(parents=True)
     inp = files(tmp / "inputs")
     run = stage(live)
-    env = dict(os.environ, MOLBHAV_LIVE_DIR=str(live), MOLBHAV_PARSER="rules", MOLBHAV_SIE_MODE="off")
+    env = dict(os.environ, MOLBHAV_LIVE_DIR=str(live), MOLBHAV_PARSER="rules", MOLBHAV_SIE_MODE="off", MOLBHAV_PUBLIC_URL="off")
     fx = tmp / "f.db"
     subprocess.run([sys.executable, "-c", f"from molbhav.ui import fixture; fixture.build({str(fx)!r})"], cwd=ROOT,
                    check=True, env=env)

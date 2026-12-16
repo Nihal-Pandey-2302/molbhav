@@ -120,7 +120,7 @@ def main(argv: list[str] | None = None) -> int:
     live.mkdir()
     env = dict(os.environ, MOLBHAV_LIVE_DIR=str(live), MOLBHAV_PARSER="rules", MOLBHAV_SIE_MODE="off",
                MOLBHAV_REPLAY_DIR=str(tmp / "replay"), MOLBHAV_PUBLIC_TOKEN="drill-token", MOLBHAV_NO_RESUME="1")
-    env.pop("MOLBHAV_PUBLIC_URL", None)
+    env["MOLBHAV_PUBLIC_URL"] = "off"  # no public address from .env either
     up, gp, gslow, gcap = a.port, a.port + 1, a.port + 2, a.port + 3
     procs: list[subprocess.Popen] = []
     logs = open(tmp / "servers.log", "w")  # noqa: SIM115  # held while the servers run

@@ -77,7 +77,7 @@ def main() -> int:
               ("rehearsal 2: the owner's beat fails", stage(live, info, "flagged"))]
     shutil.rmtree(a.stills, ignore_errors=True)
     a.stills.mkdir(parents=True)
-    env = dict(os.environ, MOLBHAV_LIVE_DIR=str(live), MOLBHAV_PARSER="rules", MOLBHAV_SIE_MODE="off")
+    env = dict(os.environ, MOLBHAV_LIVE_DIR=str(live), MOLBHAV_PARSER="rules", MOLBHAV_SIE_MODE="off", MOLBHAV_PUBLIC_URL="off")
     fx = tmp / "f.db"
     subprocess.run([sys.executable, "-c", f"from molbhav.ui import fixture; fixture.build({str(fx)!r})"], cwd=ROOT,
                    check=True, env=env)

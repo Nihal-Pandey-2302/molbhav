@@ -268,8 +268,10 @@ def main(argv: list[str] | None = None) -> int:
     say("GO", f"console      {base}/console")
     phone = f"http://{lan_ip()}:{a.port}" if a.lan else base
     say("GO", f"judge page   {phone}/judge?run=<run id>   (for your own check; judges only ever see the public link)")
-    pub = os.environ.get("MOLBHAV_PUBLIC_URL", "").strip()
-    say("GO" if pub else "info", f"judges' QR   from MOLBHAV_PUBLIC_URL={pub}" if pub else
+    from molbhav.ui.console import public_base
+
+    pub = public_base()  # the environment, else .env (DECISIONS 2026-12-16 22:05: Tailscale Funnel to the guard)
+    say("GO" if pub else "info", "judges' QR   from the fixed address in MOLBHAV_PUBLIC_URL (not printed here)" if pub else
         "judges' QR   appears once the tunnel's name is read back (below)" if a.public else
         "judges' QR   hidden: MOLBHAV_PUBLIC_URL is not set, so the pages say \"We'll share the link in the call\"")
     say("GO", f"60-s card    {phone}/try?run=<run id>   (show it in the call before handing out the link)")
@@ -304,15 +306,22 @@ def main(argv: list[str] | None = None) -> int:
                       f"({sized['trail']}; {sized['source']})")
         say("public", f"try it first {gbase}/judge?t={token}")
         tlog = live / "tunnel.log"  # kept on a restart: a running cloudflared still writes to it
-        if tunnel_name(tlog):
+        if pub:
+            say("public", "fixed address MOLBHAV_PUBLIC_URL points at this guard (Tailscale Funnel, started by you); "
+                          "no cloudflared today")
+        elif tunnel_name(tlog):
             say("public", f"a tunnel name is already in {tlog}: handed over below; if that tunnel is no longer "
                           "running, start it again with the command below")
-        say("USER", "to open the public link, run this in a second terminal (this script never runs it):")
-        print("    " + tunnel_command(a.public_port, tlog), flush=True)
+        if not pub:
+            say("USER", "to open the public link, run this in a second terminal (this script never runs it):")
+            print("    " + tunnel_command(a.public_port, tlog), flush=True)
         say("public", f"fallback     {base}/try?mode=fallback   (if the tunnel fails: judges say it, you type it)")
 
         def hand_over(name: str) -> None:
             link_file.write_text(public_link(name, token))
+            if pub:  # the fixed address is not printed; the console merges it with this file's code
+                say("GO", f"public link  <MOLBHAV_PUBLIC_URL>/judge?t=…   (QR on {base}/try, /stage and in the console)")
+                return
             say("GO", f"public link  {name}/judge?t={token}   (QR on {base}/try and in the console)")
             for _ in range(10):  # cloudflared writes its pidfile once connected, about when the name shows
                 if tunnel_pid(tlog):
@@ -321,7 +330,7 @@ def main(argv: list[str] | None = None) -> int:
             say("GO", "teardown     " + teardown(tlog))
 
         def watch() -> None:
-            name = a.tunnel_url.rstrip("/") if a.tunnel_url else None
+            name = pub.split("?")[0].rstrip("/") if pub else a.tunnel_url.rstrip("/") if a.tunnel_url else None
             while not name:
                 time.sleep(1)
                 name = tunnel_name(tlog)

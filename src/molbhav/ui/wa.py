@@ -58,7 +58,9 @@ def status() -> dict:
     """For the console's line: on or off, whether the local phones panel is set up; never a number, token or name."""
     from molbhav.ui import wa_admin
 
-    return {"on": cloud() is not None, "admin": wa_admin.available()}
+    on = cloud() is not None
+    # supplier slots a phone answers on WhatsApp (ids only, as in the request): the stage tags those suppliers
+    return {"on": on, "admin": wa_admin.available(), "slots": mapped() if on else []}
 
 
 def verify(params: dict) -> tuple[int, str]:

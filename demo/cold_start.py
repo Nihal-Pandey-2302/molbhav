@@ -90,7 +90,7 @@ def main() -> int:
     RS.SUFFIX["cold"] = "0c11"
     src = next((ROOT / "demo/out/rehearsal-2026-12-13").glob("run10/live-*"))
     run = RS._session(src, live, "cold", fresh)
-    env = dict(os.environ, MOLBHAV_LIVE_DIR=str(live), MOLBHAV_PARSER="rules", MOLBHAV_SIE_MODE="off")
+    env = dict(os.environ, MOLBHAV_LIVE_DIR=str(live), MOLBHAV_PARSER="rules", MOLBHAV_SIE_MODE="off", MOLBHAV_PUBLIC_URL="off")
     fx = tmp / "f.db"
     subprocess.run([sys.executable, "-c", f"from molbhav.ui import fixture; fixture.build({str(fx)!r})"], cwd=ROOT,
                    check=True, env=env)

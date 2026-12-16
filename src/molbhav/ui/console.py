@@ -1060,6 +1060,31 @@ def events_since(run_id: str, since: int = 0, limit: int = 200) -> dict:
         c.close()
 
 
+def saved(run_id: str) -> dict | None:
+    """₹ saved so far against the lowest quoted rate (agent 34ca1e75): the newest `savings` event the worker wrote, else
+    agent's ledger.savings.saved_so_far over the run's `quote` events (runs from before that event existed). Computed
+    in the ledger, never here; None when the run has neither, or nothing is saved yet."""
+    c = _connect_live(run_id)
+    if c is None:
+        return None
+    try:
+        row = c.execute("select body from events where kind='savings' order by id desc limit 1").fetchone()
+        if row is not None:
+            out = json.loads(row["body"] or "{}")
+        else:
+            try:
+                from molbhav.ledger.savings import saved_so_far
+            except ImportError:
+                return None
+            qs = [{"supplier_id": r["supplier_id"], "body": json.loads(r["body"] or "{}")}
+                  for r in c.execute("select supplier_id, body from events where kind='quote' order by id")]
+            qty = ((live_status(run_id) or {}).get("request") or {}).get("qty")
+            out = saved_so_far(qs, qty) if qs and qty else {}
+    finally:
+        c.close()
+    return out if out.get("saved_inr") is not None else None
+
+
 def owner_questions(run_id: str) -> list[dict]:
     c = _connect_live(run_id)
     if c is None:
@@ -1548,13 +1573,24 @@ def judge_personas(run_id: str | None) -> dict:
     # only the suppliers a person plays: a simulated one already has its own voice (FH48 trial: J1 offered for sim S01)
     in_run = {s for s, mode in (req.get("suppliers") or {}).items() if mode == "human"}
     claims = _load(_claims_path(), {}).get(run_id or "", {})
+    wa_slots = _wa_slots()
     out = []
     for c in mod.cards():
         out.append({k: c.get(k) for k in ("id", "supplier_id", "name", "firm", "town", "language", "item", "sends",
                                           "tricky")}
-                   | {"in_run": c["supplier_id"] in in_run, "taken": c["id"] in claims})
+                   | {"in_run": c["supplier_id"] in in_run, "taken": c["id"] in claims or c["supplier_id"] in wa_slots})
     return {"run": run_id, "status": st, "item": (req.get("item") or {}).get("name"),
             "ends_at": session_ends_at(run_id) if st else None, "personas": out}
+
+
+def _wa_slots() -> set[str]:
+    """Supplier slots a WhatsApp phone answers (the bridge's directory): no web judge may play the same supplier."""
+    try:
+        from molbhav.ui import wa
+
+        return set(wa.mapped())
+    except Exception:  # noqa: BLE001 - bridge off or unconfigured: no slot is on WhatsApp
+        return set()
 
 
 class Taken(ValueError):
@@ -1599,6 +1635,8 @@ def judge_claim(run_id: str, persona: str, holder: str | None = None) -> dict:
         raise ValueError(f"{card['firm']} is not part of this negotiation: pick another supplier")
     if (req.get("suppliers") or {}).get(card["supplier_id"]) != "human":
         raise ValueError(f"{card['firm']} is played by the simulator in this negotiation: pick another supplier")
+    if card["supplier_id"] in _wa_slots():
+        raise Taken(f"{card['firm']} is answering on WhatsApp right now. Pick a free supplier.")
     with _CLAIMS_LOCK:
         allc = _load(_claims_path(), {})
         mine = allc.setdefault(run_id, {})
@@ -1679,16 +1717,46 @@ def public_url_path() -> Path:
     return live_root() / "public_url.txt"
 
 
-def public_url() -> str:
-    """MOLBHAV_PUBLIC_URL, or the one final_day wrote for today's tunnel (FH47: the console is already running when
-    the user's tunnel prints its name, so final_day hands the URL over in this file; the env, set by hand, wins)."""
+DOTENV = ROOT / ".env"
+
+
+def public_base() -> str:
+    """The fixed public address the owner configured: MOLBHAV_PUBLIC_URL from the environment, else from .env (DECISIONS
+    2026-12-16 22:05: Tailscale Funnel to the guard). Read, never logged or shown in a page other than the judges' link."""
     env = os.environ.get("MOLBHAV_PUBLIC_URL", "").strip()
+    if env.lower() == "off":  # screenshot and drill drivers: no public address, whatever .env holds
+        return ""
     if env:
         return env
     try:
-        return public_url_path().read_text().strip()
+        for line in DOTENV.read_text().splitlines():
+            k, _, v = line.partition("=")
+            if k.strip() == "MOLBHAV_PUBLIC_URL":
+                return v.strip().strip("'\"")
     except OSError:
-        return ""
+        pass
+    return ""
+
+
+def public_url() -> str:
+    """The judges' base link. The configured fixed address wins; the guard's code (?t=) comes from final_day's hand-over
+    file when that address carries none, since only final_day knows the code. With no fixed address, the hand-over file
+    alone (FH47: the tunnel's name as cloudflared printed it)."""
+    from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+    try:
+        handed = public_url_path().read_text().strip()
+    except OSError:
+        handed = ""
+    base = public_base()
+    if not base:
+        return handed
+    u = urlsplit(base)
+    if "t" not in dict(parse_qsl(u.query)):
+        t = dict(parse_qsl(urlsplit(handed).query)).get("t")
+        if t:
+            base = urlunsplit((u.scheme, u.netloc, u.path, urlencode([*parse_qsl(u.query), ("t", t)]), ""))
+    return base
 
 
 def judge_link(run: str | None, base: str | None = None) -> str | None:

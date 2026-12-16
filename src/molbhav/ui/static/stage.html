@@ -28,7 +28,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 620px;gap:28px;padding:24p
 .row:first-child{border-top:0}
 .who b{display:block;font-size:26px;line-height:1.15}.who .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .chip{display:inline-flex;align-items:center;gap:6px;border-radius:var(--pill);padding:2px 11px;font-size:16px;font-weight:700;background:var(--sunk);color:var(--ink-2);white-space:nowrap}
-.chip.human{background:var(--brand-soft);color:var(--brand)}.chip.lowq{background:var(--saffron-bg);color:var(--saffron);border:1px solid var(--saffron-line)}
+.chip.human{background:var(--brand-soft);color:var(--brand)}.chip.wa{background:var(--green-bg);color:var(--green-ink);border:1px solid var(--green-line)}.chip.wa::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--green)}.chip.lowq{background:var(--saffron-bg);color:var(--saffron);border:1px solid var(--saffron-line)}
 .who .q{font-size:18px;color:var(--ink-2);margin-top:6px;font-variant-numeric:tabular-nums}
 .track{position:relative;height:56px}
 .bar{position:absolute;left:0;top:0;bottom:0;border-radius:10px;background:var(--brand);color:var(--on-solid);display:flex;align-items:center;justify-content:flex-end;
@@ -110,9 +110,11 @@ const UNITS={tonne:'t',kg:'kg',bag:'bag',nos:'pc'};
 const MISSW={rate_unit:'the unit of the rate',gst_included:'GST in or extra',gst_rate:'the GST rate',freight:'freight',freight_amount:'the freight amount',
  loading_amount:'the loading charge',credit_days:'credit days',advance_pct:'the advance',delivery_date:'a delivery date',rate:'a rate'};
 const qs=new URLSearchParams(location.search);
-let ORDERED=null,WAITING=null,EVENTS=[],ESINCE=0,RUN=qs.get('run')||null,CFG=null,VIEW=null,SES=null,CARD=null,FEED=null,LINK=undefined,SEEN=new Set(),FSEEN=new Set(),PREV={},BEATS=null,BEAT=-1;
+let SAVED=null,ORDERED=null,WAITING=null,EVENTS=[],ESINCE=0,RUN=qs.get('run')||null,CFG=null,VIEW=null,SES=null,CARD=null,FEED=null,LINK=undefined,SEEN=new Set(),FSEEN=new Set(),PREV={},BEATS=null,BEAT=-1;
 const api=async(p)=>{const r=await fetch(p,{cache:'no-store'});if(!r.ok)throw new Error(p+' '+r.status);return r.json()};
 const SUPN=(id)=>((CFG&&CFG.suppliers.find(s=>s.supplier_id===id))||{name:id}).name;
+// a supplier slot the WhatsApp bridge maps to a phone, in a run that takes it as a person (DECISIONS 2026-12-16 22:05)
+const onWA=(id)=>!!(CFG&&CFG.wa&&(CFG.wa.slots||[]).includes(id)&&((SES&&SES.request&&SES.request.suppliers)||{})[id]==='human');
 const SUPL=(id)=>((CFG&&CFG.suppliers.find(s=>s.supplier_id===id))||{}).lang||'';
 const ago=(ts)=>{const s=Math.max(0,(Date.now()-Date.parse(ts))/1000);return s<60?Math.round(s)+' s ago':s<3600?Math.round(s/60)+' min ago':''};
 
@@ -134,7 +136,7 @@ function race(v){
  const th=(id)=>(v.threads||[]).find(t=>t.supplier_id===id)||{};
  const rules=()=>[target!=null?el('span',{class:'vline',style:'left:'+pc(target)+'%'}):null,walk!=null?el('span',{class:'vline walk',style:'left:'+pc(walk)+'%'}):null];
  const who=(id,r)=>el('div',{class:'who'},el('b',{},SUPN(id)),el('div',{class:'meta'},el('span',{class:'chip'},LANGN[SUPL(id)]||SUPL(id)||'—'),
-   human(id)?el('span',{class:'chip human'},'📱 Played by a person'):null,r&&r.lowest_quoted&&r!==ok[0]?el('span',{class:'chip lowq'},'Lowest quoted rate'):null),
+   onWA(id)?el('span',{class:'chip wa'},'WhatsApp'):human(id)?el('span',{class:'chip human'},'📱 Played by a person'):null,r&&r.lowest_quoted&&r!==ok[0]?el('span',{class:'chip lowq'},'Lowest quoted rate'):null),
    r&&r.quoted_ex_gst?el('div',{class:'q'},'Quoted '+rup(r.quoted_ex_gst)+'/'+u+' before GST'):null);
  const row=(id,r,track,lead)=>el('div',{class:'row'+(lead?' lead':'')+(th(id).status&&/stopped|walked|declined/.test(th(id).status)?' out':''),'data-sup':id},who(id,r),track,stateOf(th(id),r));
  const bars=ok.map((r,i)=>{const prev=PREV[r.supplier_id],b=el('div',{class:'bar'+(prev!=null&&prev!==r.landed.total?' bump':''),style:'width:'+(prev!=null?pc(prev):pc(r.landed.total))+'%'},rup(r.landed.total));
@@ -199,7 +201,7 @@ function feed(v){const ms=(v.threads||[]).flatMap(t=>(t.messages||[]).map(m=>({.
    tf&&tf.freight?el('span',{class:'evc'},'freight '+tf.freight.replace(/^extra_/,'').replace('_',' ')):null]:[
    m.claim_check_ok===true?el('span',{class:'evc'},'✓ every figure checked'):null,m.guard_verdict==='pass'?el('span',{class:'evc'},'✓ guard'):null];
   const c=el('div',{class:'f'+(inb?'':' out')+(m.flagged?' flag':'')+(FSEEN.size&&!FSEEN.has(key)?' new':'')},
-   el('div',{class:'fh'},inb?el('span',{},(KINDI[m.kind]||'')+' '):null,inb?el('b',{},SUPN(m.sid)):el('b',{},'Molbhav → '+SUPN(m.sid)),inb?null:el('span',{class:'chip'},LANGN[m.lang]||m.lang||''),el('span',{class:'ago'},ago(m.ts))),
+   el('div',{class:'fh'},inb?el('span',{},(KINDI[m.kind]||'')+' '):null,inb?el('b',{},SUPN(m.sid)):el('b',{},'Molbhav → '+SUPN(m.sid)),onWA(m.sid)?el('span',{class:'chip wa'},'WhatsApp'):null,inb?null:el('span',{class:'chip'},LANGN[m.lang]||m.lang||''),el('span',{class:'ago'},ago(m.ts))),
    inb&&SHOWN[m.kind]?el('div',{class:'tx'},SHOWN[m.kind]):el('div',{class:'tx',lang:m.lang==='hi'?'hi':m.lang==='mr'?'mr':'en'},m.text||''),ev.some(Boolean)?el('div',{class:'ev'},...ev):null);
   FSEEN.add(key);return c};
  return el('section',{class:'card feed','aria-label':'Live from the suppliers'},el('div',{class:'h'},el('h2',{},'Live from the suppliers'),el('span',{class:'sub'},(v.threads||[]).length+' threads')),
@@ -222,7 +224,8 @@ function ticker(){const c=(CARD&&CARD.card)||null,f=(FEED&&FEED.feed)||[],last=f
  const nm=(m)=>(m||'').split(':')[0].split('/').pop();
  const lastTxt=last?`latest: ${nm(last.served_model||last.model)} · ${last.call||last.kind||''} · ${last.latency_s!=null?Number(last.latency_s).toFixed(2)+' s':''}${last.serverless?' · Serverless':' · local'}`:'';
  const prev=t.dataset.last||'';t.dataset.last=lastTxt;
- const saved=VIEW&&VIEW.saved&&VIEW.saved.saved_inr!=null?el('span',{class:'saved',title:(VIEW.saved.trail||[]).join('\n')},rup(VIEW.saved.saved_inr)+' saved so far against the lowest quoted rate'):null;
+ // agent's ledger figure (savings.saved_so_far), shown once it is above zero; formatted here, never computed
+ const saved=SAVED&&SAVED.saved_inr!=null&&Number(SAVED.saved_inr)>0?el('span',{class:'saved',title:(SAVED.trail||[]).join('\n')},el('b',{},rup(SAVED.saved_inr)),' saved so far against the lowest quoted rate'):null;
  t.replaceChildren(...[el('span',{class:'lbl'},'Superlinked SIE'),c?el('span',{},el('b',{},String(c.sie_calls)),' calls'):el('span',{},'no calls yet'),
   models.size?el('span',{},el('b',{},String(models.size)),' models'):null,c&&c.sie_share_pct!=null?el('span',{},el('b',{},c.sie_share_pct+'%'),' of the steps'):null,
   lastTxt?el('span',{class:'last'+(prev&&prev!==lastTxt?' flash':'')},lastTxt):null,saved].filter(Boolean))}
@@ -236,13 +239,14 @@ function render(){if(!VIEW||VIEW.error){$('#main').replaceChildren(el('div',{cla
 
 let busy=false,tick=0,ERUN=null;
 async function poll(){if(busy)return;busy=true;try{
-  if(!CFG)CFG=await api('/api/console/config');
+  if(!CFG||tick%20===0)CFG=await api('/api/console/config').catch(()=>CFG);
   if(!RUN)RUN=await pickRun();if(!RUN){VIEW=null;render();return}
   const run=encodeURIComponent(RUN);
   [VIEW,SES]=await Promise.all([api('/api/view?run='+run),api('/api/console/session?run='+run).catch(()=>null)]);
-  if(RUN!==ERUN){EVENTS=[];ESINCE=0;SEEN=new Set();FSEEN=new Set();ERUN=RUN}
+  if(RUN!==ERUN){EVENTS=[];ESINCE=0;SEEN=new Set();FSEEN=new Set();SAVED=null;ERUN=RUN}
   const ev=await api('/api/console/events?run='+run+'&since='+ESINCE).catch(()=>null);if(ev&&ev.events){EVENTS=EVENTS.concat(ev.events);ESINCE=ev.last??ESINCE}
-  if(tick%2===0){[CARD,FEED]=await Promise.all([api('/api/console/siecard?run='+run).catch(()=>null),api('/api/console/sie?run='+run).catch(()=>null)])}
+  if(tick%2===0){[CARD,FEED,SAVED]=await Promise.all([api('/api/console/siecard?run='+run).catch(()=>null),api('/api/console/sie?run='+run).catch(()=>null),
+   api('/api/console/saved?run='+run).then(r=>r.saved).catch(()=>null)])}
   if(tick%10===0&&BEAT<0)LINK=(await api('/api/judge/link?run='+run).catch(()=>({}))).url||null;
   tick++;render()}catch(e){console.warn(e)}finally{busy=false}}
 // plan B: R steps through the recorded beats (the console's replay snapshots); → and ← move; R again returns to live

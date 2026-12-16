@@ -222,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
                MOLBHAV_PUBLIC_TOKEN=token)
     for k, v in LAUNCH_ENV.items():
         env.setdefault(k, v)
-    env.pop("MOLBHAV_PUBLIC_URL", None)
+    env["MOLBHAV_PUBLIC_URL"] = "off"  # no public address from .env either
     if a.engine == "stub":
         env["MOLBHAV_SIE_MODE"] = "off"
     C.put_settings(LAUNCH_SETTINGS | ({"engine": a.engine} if a.engine else {}))
@@ -345,7 +345,7 @@ def main(argv: list[str] | None = None) -> int:
                     "checks": checks["checks"], "pass": checks["pass"], "shot": str(shot.relative_to(REPO) if shot.is_relative_to(REPO) else shot)})
             _get(ubase + "/api/judge/reset", {})  # between judge groups, as on the day
             report(False)  # after every batch: a later crash keeps what was measured
-    except Exception as e:  # noqa: BLE001 (recorded in the report, then raised)
+    except Exception:
         import traceback
         error = traceback.format_exc()[-1500:]
         report(False)

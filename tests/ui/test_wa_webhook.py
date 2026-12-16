@@ -83,14 +83,14 @@ def test_the_webhook_is_not_there_while_the_bridge_is_off(srv, monkeypatch):
     wa.use(None)
     assert _req(srv + "/wa/webhook?hub.mode=subscribe&hub.verify_token=x&hub.challenge=1")[0] == 404
     assert _hook(srv, b"{}", "sha256=00")[0] == 404
-    assert wa.status() == {"on": False, "admin": False}
+    assert wa.status() == {"on": False, "admin": False, "slots": []}
 
 
 def test_handshake_checks_the_verify_token(srv, mock):
     ok = _req(srv + "/wa/webhook?hub.mode=subscribe&hub.verify_token=verify-me&hub.challenge=4242")
     assert ok == (200, b"4242")
     assert _req(srv + "/wa/webhook?hub.mode=subscribe&hub.verify_token=wrong&hub.challenge=4242")[0] == 403
-    assert wa.status() == {"on": True, "admin": False}
+    assert wa.status() == {"on": True, "admin": False, "slots": ["S10"]}  # supplier ids only, never a number
 
 
 def test_text_reaches_the_suppliers_thread_and_a_bad_signature_is_refused(srv, mock):
@@ -214,9 +214,9 @@ def test_the_guard_limits_the_webhook_per_address(srv, mock):
 
 def test_the_console_says_when_the_bridge_is_on_and_nothing_more(srv, mock, monkeypatch):
     cfg = json.loads(_req(srv + "/api/console/config")[1])
-    assert cfg["wa"] == {"on": True, "admin": False} and NUM not in json.dumps(cfg) and "verify-me" not in json.dumps(cfg)
+    assert cfg["wa"] == {"on": True, "admin": False, "slots": ["S10"]} and NUM not in json.dumps(cfg) and "verify-me" not in json.dumps(cfg)
     monkeypatch.delenv("MOLBHAV_WA_ENABLED")
-    assert json.loads(_req(srv + "/api/console/config")[1])["wa"] == {"on": False, "admin": False}
+    assert json.loads(_req(srv + "/api/console/config")[1])["wa"] == {"on": False, "admin": False, "slots": []}
     page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
     assert "CFG.wa&&CFG.wa.on" in page and "'WhatsApp on'" in page
 

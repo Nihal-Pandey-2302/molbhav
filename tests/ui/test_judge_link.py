@@ -68,3 +68,32 @@ def test_pages_build_no_local_link():
         assert "location.origin+'/judge" not in page and "/api/judge/link" in page
         assert "share the link in the call" in page
     assert "--lan" not in t and "--host 0.0.0.0" not in c
+
+
+def test_fixed_address_from_dotenv_takes_the_guards_code(tmp_path, monkeypatch):
+    """DECISIONS 2026-12-16 22:05: the fixed address (Tailscale Funnel to the guard) is in .env without the guard's code;
+    final_day's hand-over file carries the code. The link is the fixed address with that code; off means none."""
+    monkeypatch.delenv("MOLBHAV_PUBLIC_URL", raising=False)
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path / "live"))
+    env = tmp_path / ".env"
+    env.write_text("SIE_API_KEY=x\nMOLBHAV_PUBLIC_URL='https://box.tailnet-example.ts.net:8443'\n")
+    monkeypatch.setattr(console, "DOTENV", env)
+    assert console.judge_link("r1") == "https://box.tailnet-example.ts.net:8443/judge?run=r1"  # no code yet
+    console.public_url_path().parent.mkdir(parents=True)
+    console.public_url_path().write_text("https://box.tailnet-example.ts.net:8443/?t=code1")
+    assert console.judge_link("r1") == "https://box.tailnet-example.ts.net:8443/judge?t=code1&run=r1"
+    # an old tunnel name in the hand-over file never replaces the fixed address; only its code is taken
+    console.public_url_path().write_text("https://quiet-river.trycloudflare.com/?t=code2")
+    assert console.judge_link(None) == "https://box.tailnet-example.ts.net:8443/judge?t=code2"
+    monkeypatch.setenv("MOLBHAV_PUBLIC_URL", "https://env.example.com/?t=own")  # the environment wins, code and all
+    assert console.judge_link(None) == "https://env.example.com/judge?t=own"
+    monkeypatch.setenv("MOLBHAV_PUBLIC_URL", "off")  # screenshot drivers: the hand-over file alone, as before
+    assert console.judge_link(None) == "https://quiet-river.trycloudflare.com/judge?t=code2"
+    console.public_url_path().unlink()
+    assert console.judge_link(None) is None
+
+
+def test_final_day_never_prints_the_fixed_address():
+    src = (console.ROOT / "demo/final_day.py").read_text()
+    assert "public_base()" in src and "MOLBHAV_PUBLIC_URL={pub}" not in src
+    assert "if not pub:\n            say(\"USER\"" in src  # no cloudflared prompt when the fixed address is set

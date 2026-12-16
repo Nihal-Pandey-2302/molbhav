@@ -405,3 +405,17 @@ def test_final_day_warms_once_before_preflight():
     src = (ROOT / "demo/final_day.py").read_text()
     once, pre, loop = src.index('"--final", "--once"'), src.index('[*PY, "sie", "preflight"]'), src.index('"--every", "240"')
     assert once < pre < loop
+
+
+def test_a_supplier_on_whatsapp_is_never_offered_to_a_web_judge(world, monkeypatch):
+    """DECISIONS 2026-12-16 22:05: the presenter's phone plays one supplier on real WhatsApp. That slot shows as taken
+    on the judges' picker and a claim is refused, so two people never answer as the same supplier."""
+    from molbhav.ui import wa
+
+    _, run, _ = world
+    monkeypatch.setattr(wa, "mapped", lambda: ["S02"])
+    ps = {p["supplier_id"]: p for p in console.judge_personas(run)["personas"]}
+    assert ps["S02"]["taken"] and not ps["S01"]["taken"]
+    with pytest.raises(console.Taken, match="WhatsApp"):
+        console.judge_claim(run, ps["S02"]["id"], "phone-a")
+    assert console.judge_claim(run, ps["S01"]["id"], "phone-a")["card"]

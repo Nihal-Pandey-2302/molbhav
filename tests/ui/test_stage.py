@@ -14,7 +14,7 @@ ROOT = console.ROOT
 PAGE = (ROOT / "src/molbhav/ui/static/stage.html").read_text()
 SCRIPT = PAGE.split("<script>", 1)[1].rsplit("</script>", 1)[0]
 # everything the stage reads; all GETs on the owner's server, none of them changes anything
-READS = {"/api/console/config", "/api/runs", "/api/view", "/api/console/session", "/api/console/events",
+READS = {"/api/console/saved", "/api/console/config", "/api/runs", "/api/view", "/api/console/session", "/api/console/events",
          "/api/console/siecard", "/api/console/sie", "/api/judge/link", "/api/console/replay", "/api/qr"}
 
 
@@ -43,7 +43,7 @@ def test_stage_does_no_arithmetic_on_money():
     # figures are the ledger's, formatted only; pc() turns a figure into a bar width, which is not money
     money = r"(landed\.total|quoted_ex_gst|\.total\b|saved_inr|target|walk)\s*[-+*/]\s*[\w(]"
     assert not re.search(money, SCRIPT), re.search(money, SCRIPT)
-    assert "VIEW.saved.saved_inr" in SCRIPT  # shown only if the ledger exposes it
+    assert "SAVED.saved_inr" in SCRIPT and "/api/console/saved" in SCRIPT  # the ledger's figure, shown, never computed
 
 
 def test_stage_globals_do_not_shadow_the_window():
@@ -66,3 +66,30 @@ def test_stage_is_designed_for_the_stream():
     assert "m.intent&&!m.flagged" in SCRIPT and "Instruction ignored" in SCRIPT
     assert "WAITING&&t.supplier_id===WAITING" in SCRIPT and "Offer agreed" in SCRIPT
     assert "answered from records" not in SCRIPT and ".filter(([k])=>k)" in SCRIPT  # no zero counts
+
+
+def test_saved_so_far_is_the_ledgers_figure(monkeypatch):
+    """agent 34ca1e75: the newest `savings` event wins; older runs fall back to ledger.savings over `quote` events;
+    None when there is nothing to say (run 11 has no landed_per_unit in its quotes)."""
+    import json
+    import sqlite3
+
+    def db(*rows):
+        c = sqlite3.connect(":memory:")
+        c.row_factory = sqlite3.Row
+        c.execute("create table events(id integer primary key, kind text, supplier_id text, body text)")
+        c.executemany("insert into events(kind, supplier_id, body) values(?,?,?)", [(k, s, json.dumps(b)) for k, s, b in rows])
+        return c
+
+    monkeypatch.setattr(console, "live_status", lambda run: {"request": {"qty": 2}})
+    q = [("quote", "S01", {"rate": 55000, "rate_unit": "tonne", "landed_per_unit": 66000}),
+         ("quote", "S02", {"rate": 56000, "rate_unit": "tonne", "landed_per_unit": 64500})]
+    monkeypatch.setattr(console, "_connect_live", lambda run: db(*q))
+    got = console.saved("r")
+    assert got["saved_inr"] == "3000.00" and got["trail"]  # (66,000 − 64,500) × 2, by the ledger
+    monkeypatch.setattr(console, "_connect_live", lambda run: db(*q, ("savings", None, {"saved_inr": "1234.50", "trail": ["t"]})))
+    assert console.saved("r")["saved_inr"] == "1234.50"
+    monkeypatch.setattr(console, "_connect_live", lambda run: db(("quote", "S01", {"rate": 55000})))
+    assert console.saved("r") is None
+    monkeypatch.setattr(console, "_connect_live", lambda run: None)
+    assert console.saved("r") is None
