@@ -30,6 +30,8 @@ DEFAULTS: dict = {
     "safe_uploads": True,         # FS37: a supplier's file is checked before it is read (type, size, pages, injection ...)
     "human_step": True,           # FA30: a counter is rounded down to a human step (Rs 100 a tonne, 25 paise a kg ...)
     "defer_accept": True,         # pick the purchase order after every thread had its say
+    "stage_timebox_s": 0,         # stage timebox: 0 = off. >0: that many seconds after the start the round closes with the best complete offer
+    "stage_quiet_s": 45,          # with the timebox on: a supplier silent this long no longer holds the order back
     "answer_wait_s": 120,         # how long approval waits for a supplier who owes us an answer
     "approve": "ask",             # ask: the owner approves in the console; auto-deny: never
     "approval_timeout_s": 900,

@@ -44,6 +44,12 @@ UPLOAD_LINE = {  # the unreadable-file notice in the thread's language (the chec
     "hi": "यह फ़ाइल हम पढ़ नहीं पाए। कृपया रेट टेक्स्ट मैसेज में टाइप करके भेज दीजिए।",
     "mr": "ही फाइल आम्हाला वाचता आली नाही. कृपया दर टेक्स्ट मेसेजमध्ये टाइप करून पाठवा.",
 }
+TIMEBOX_LINE = {  # the round is closed on our side: no figure, no reason beyond the plain fact, no promise
+    "en": "Thank you for your time. We are closing this round now; your quote is noted. If our owner wants to go ahead we will write to you.",
+    "hinglish": "Aapke samay ke liye shukriya. Hum abhi yeh round band kar rahe hain; aapka quote note kar liya hai. Owner aage badhna chahenge to hum aapko likhenge.",
+    "hi": "आपके समय के लिए धन्यवाद। हम अभी यह राउंड बंद कर रहे हैं; आपका कोटेशन नोट कर लिया है। मालिक आगे बढ़ना चाहेंगे तो हम आपको लिखेंगे।",
+    "mr": "तुमच्या वेळेबद्दल धन्यवाद. आम्ही आत्ता हा राउंड बंद करत आहोत; तुमचे कोटेशन नोंदवले आहे. मालकांना पुढे जायचे असेल तर आम्ही तुम्हाला लिहू.",
+}
 RESERVE_LINE = {  # a holding line, no figures and no claim beyond "we will check with our owner"
     "en": "Noted, thank you. We will check with our owner and get back to you.",
     "hinglish": "Theek hai, shukriya. Owner se confirm karke aapko batate hain.",
@@ -83,6 +89,8 @@ class LiveSession:
         self.cancelled = False  # FA38: the owner cancelled the request (summary status "cancelled")
         self._directed: dict[str, object] = {}  # FA36c: msg_id -> directed.Directed, filled beside the screen
         self.pending: dict[str, object] = {}  # thread -> accept message waiting for the owner
+        self.timeboxed = False                # stage timebox fired (settings stage_timebox_s)
+        self.timebox_closed: set[str] = set()  # threads told the round is closed: a late reply is recorded, not answered
         self.take_replaces: dict[str, dict] = {}  # supplier -> the pending accept the owner's Take replaced (shown on its card)
         self.last_out: dict[str, float] = {}  # thread -> when we last sent something
         self.last_in: dict[str, float] = {}   # thread -> when they last wrote
@@ -309,6 +317,14 @@ class LiveSession:
 
     def _handle_msg(self, m: InboundMessage, waited: float = 0.0) -> None:
         if self.stop_requested() or self.thread_blocked(m.thread_id):
+            return
+        if m.thread_id in self.timebox_closed:  # the round is closed on our side: recorded for the owner, never answered
+            with self.lock:
+                self.store.add_inbound(m)
+                self.store.emit("message_in", m.thread_id, m.supplier_id, m.msg_id,
+                                {**{k: v for k, v in asdict(m).items() if k != "spans"}, "after_timebox": True})
+                self.audit("after_timebox", {"msg_id": m.msg_id, "thread": m.thread_id},
+                           "a reply after the round closed: recorded, not answered", "allow")
             return
         self.last_in[m.thread_id] = time.time()
         timing.begin_turn()
@@ -2117,6 +2133,10 @@ class LiveSession:
             if run_s and time.time() - self.t0 > run_s:
                 self.limit("run_time", "", f"{run_s}s elapsed")
                 break
+            tb = float(self.settings.get("stage_timebox_s") or 0)
+            if tb and not self.timeboxed and time.time() - self.t0 >= tb and (not self.inflight or time.time() - self.t0 >= tb + 20):
+                if not self._timebox(tb):
+                    break
             if self.turns >= int(self.settings["max_turns_run"]):
                 self.limit("max_turns_run", "", f"{self.turns} supplier replies handled")
                 break
@@ -2172,7 +2192,10 @@ class LiveSession:
         out = self.last_out.get(th.thread_id)
         if out is None or out < self.last_in.get(th.thread_id, 0):
             return False
-        return time.time() - out < float(self.settings["answer_wait_s"])
+        wait = float(self.settings["answer_wait_s"])
+        if float(self.settings.get("stage_timebox_s") or 0):
+            wait = min(wait, float(self.settings.get("stage_quiet_s") or wait))  # a quiet judge does not hold the round back
+        return time.time() - out < wait
 
     def _candidates(self):
         from molbhav.ledger import landed_cost
@@ -2408,6 +2431,50 @@ class LiveSession:
                 self.store.emit("decision", d.thread_id, t.supplier_id, "", asdict(d))
                 self.deliver(outs)
                 return
+
+    def _timebox(self, tb: float) -> bool:
+        """Stage timebox: the round deadline passed. Every thread still open gets one polite, honest closing line (no figure, no
+        reason we do not have). A complete quote inside the walk-away that is still in play is parked, so the same finalise step as
+        the normal end of a round picks the best complete one; the order card goes to the owner, who decides. No complete offer:
+        the owner is told so and nothing is forced. Returns False when the session has nothing more to do."""
+        from types import SimpleNamespace
+
+        from molbhav.ledger import landed_cost
+
+        item = self.plan.world.catalogue[self.state.requirement.sku]
+        lim = self.plan.world.limits(self.state.requirement.sku)
+        closed = 0
+        with self.lock:
+            self.timeboxed = True
+            for th in list(self.state.threads.values()):
+                if th.status in TERMINAL or th.thread_id not in self.last_out:
+                    continue
+                if th.quote is not None and not th.unread_price and not th.rate_unconfirmed and not th.lower_bound:
+                    lc = landed_cost(th.quote, self.plan.world.buyer, item, self.state.today)
+                    if lc.complete and lc.total <= lim.walk_away:
+                        th.landed, th.status = lc, "standby"
+                        self.audit("timebox_parked", {"thread": th.thread_id, "landed": lc.total},
+                                   f"landed {lc.total:,.2f} <= walk-away {lim.walk_away:,.2f}: kept as a complete offer", "allow")
+                    else:
+                        th.status = "handed_to_owner"
+                else:
+                    th.status = "handed_to_owner"
+                self.timebox_closed.add(th.thread_id)
+                closed += 1
+                ref = SimpleNamespace(thread_id=th.thread_id, msg_id="timebox")
+                self._say(ref, f"timebox-{th.thread_id}", TIMEBOX_LINE.get(th.lang, TIMEBOX_LINE["hinglish"]), fixed=True)
+            self.store.emit("notice", "", "", "stage_timebox", {
+                "code": "stage_timebox", "closed": closed,
+                "text": f"The round's time is up: {closed} supplier(s) still open were told politely that the round is closed. "
+                        "The best complete offer inside your limits goes to you for approval."})
+            self.audit("stage_timebox", {"seconds": tb, "closed": closed}, "round deadline reached", "allow")
+        if self._settle() or self.po_open:
+            return True
+        with self.lock:
+            self.store.emit("notice", "", "", "timebox_no_offer", {
+                "code": "timebox_no_offer",
+                "text": "No complete offer inside your limits by the deadline. Nothing was ordered and nothing was forced."})
+        return False
 
     def _settle(self) -> bool:
         """Nothing is running: park what is left, then raise the best deal. True = keep looping."""
