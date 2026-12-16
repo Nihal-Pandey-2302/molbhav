@@ -410,7 +410,9 @@ def _plan_estimate(a) -> int:
 def _value_metrics(a) -> int:
     from molbhav.eval import value_metrics
 
-    d = value_metrics.run(dict(x.split("=", 1) for x in a.arms), Path(a.out), a.engine, a.baseline)
+    d = value_metrics.run(dict(x.split("=", 1) for x in a.arms), Path(a.out), a.engine, a.baseline,
+                          session_card=Path(a.session_card) if a.session_card else None,
+                          orders_per_month=a.orders_per_month if a.orders_per_month is not None else value_metrics.ORDERS_PER_MONTH)
     print("wrote", Path(a.out) / "VALUE.md", ", ".join(f"{k}: {v['deals']}/{v['scenario_runs']} deals" for k, v in d["arms"].items()))
     return 0
 
@@ -692,6 +694,8 @@ def register(sub) -> None:
     vm.add_argument("--arms", nargs="+", required=True, help="name=<run id prefix>")
     vm.add_argument("--engine", default="live")
     vm.add_argument("--baseline", default="baseline")
+    vm.add_argument("--session-card", default="", help="the recorded finals session's card JSON (molbhav sie session card): SIE depth block")
+    vm.add_argument("--orders-per-month", type=float, default=None, help="scale block; an assumption, labelled (MOLBHAV_ORDERS_NOTE)")
     vm.add_argument("--out", required=True)
     vm.set_defaults(func=_value_metrics)
     jh = s.add_parser("junk-heldback", help="FE17: 15 held-back junk uploads through safe_read")

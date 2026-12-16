@@ -43,6 +43,19 @@ FX_NOTE = os.environ.get(
     "92.0 INR per USD, ECB reference rate for 2026-12-15 as returned by https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR "
     "(read once; the RBI reference-rate archive page returns no table to a plain fetch)",
 )
+ORDERS_PER_MONTH = float(os.environ.get("MOLBHAV_ORDERS_PER_MONTH", "20"))
+ORDERS_NOTE = os.environ.get(
+    "MOLBHAV_ORDERS_NOTE",
+    "ASSUMPTION, no source: one small contractor places about 20 purchase orders a month; set MOLBHAV_ORDERS_PER_MONTH and MOLBHAV_ORDERS_NOTE",
+)
+ABLATION = RESULTS / "sie-ablation-2026-12-14" / "TABLE.md"
+# which ablation row justifies which SIE model: the row is quoted from the file, not retyped
+JUSTIFY = {
+    "BAAI/bge-m3": "Item matching", "BAAI/bge-reranker-v2-m3": "Item matching",
+    "google/gemma-4-31B-it": ("Guard on outgoing", "Injection detection in supplier replies, **held-back"),
+    "docling": "Reading quotes", "PaddlePaddle/PaddleOCR-VL-1.5:transformers": "Reading quotes",
+    "openai/whisper-large-v3-turbo": "Reading quotes", "fastino/gliner2-large-v1": "Reading quotes",
+}
 ASSUMPTION_NOTE = (
     "The only constant that is not measured is the exchange rate, dated and sourced in the FX line. Owner time is reported as counts (owner actions against supplier messages "
     "handled), never as estimated minutes: the simulation has no human, so minutes in the app are not measured."
@@ -160,8 +173,59 @@ def vs_baseline(engine: list[dict], base: list[dict]) -> dict:
             "baseline_scenario_runs": len(base)}
 
 
+def scale(fig: dict, orders_per_month: float = ORDERS_PER_MONTH, note: str = ORDERS_NOTE) -> dict | None:
+    """One contractor's rupees per month and year, and rupees saved per rupee of agent cost. Per order: the landed-cost pick
+    over the headline pick (mean over every scenario with a pool of first quotes) plus the bargaining saving from the chosen
+    supplier's own first quote to the agreed price (mean over closed deals). The two are taken as additive (a pick changes who is
+    asked, a bargain changes the price) but are measured on different bases, said in the output. Orders per month is the only
+    assumed input."""
+    pick = fig["landed_vs_headline"]["pick_inr_mean"]
+    barg = fig["saved_vs_first"]["inr_mean"]
+    cost = fig.get("cost_inr")
+    if pick is None and barg is None:
+        return None
+    per_order = round((pick or 0) + (barg or 0), 2)
+    return {"landed_pick_inr_per_order": pick, "bargaining_inr_per_order": barg, "value_inr_per_order": per_order,
+            "cost_inr_per_negotiation": cost, "orders_per_month": orders_per_month, "orders_note": note,
+            "inr_per_month": round(per_order * orders_per_month, 2), "inr_per_year": round(per_order * orders_per_month * 12, 2),
+            "saved_per_rupee": round(per_order / cost, 1) if cost else None,
+            "basis": "mean landed-pick saving over scenarios with first quotes + mean bargaining saving over closed deals; additive; cost is the per-negotiation list-rate median plus SIE"}
+
+
+def _ablation_rows(path: Path = ABLATION) -> dict[str, list[str]]:
+    rows: dict[str, list[str]] = {}
+    try:
+        for ln in path.read_text().splitlines():
+            c = [x.strip() for x in ln.strip().strip("|").split("|")]
+            if ln.startswith("|") and len(c) >= 4 and c[0] not in ("step", "---"):
+                rows[c[0]] = c
+    except OSError:
+        pass
+    return rows
+
+
+def sie_depth(card: Path, ablation: Path = ABLATION) -> dict | None:
+    """Per negotiation (one recorded session card, `molbhav sie` session_card): distinct SIE models, calls, share of steps served by
+    SIE, and for each model the ablation row that justifies it, quoted from `sie-ablation-*/TABLE.md`."""
+    try:
+        d = json.loads(card.read_text())
+    except (OSError, ValueError):
+        return None
+    rows = _ablation_rows(ablation)
+    out = []
+    for m in (x for x in d.get("by_model", []) if x["model"] != "frontier"):  # the card lists the frontier calls beside the SIE models
+        keys = JUSTIFY.get(m["model"])
+        keys = (keys,) if isinstance(keys, str) else (keys or ())
+        lines = [f"{c[0]}: without SIE {c[1]}; with SIE {c[2]} ({c[3]})" for k in keys for r, c in rows.items() if r.startswith(k)]
+        out.append({"model": m["model"], "calls": m["calls"], "serverless_calls": m.get("serverless_calls"),
+                    "measured": lines or ["no ablation row names this model (listed as used, not justified here)"]})
+    return {"session": d.get("session"), "models": len(out), "sie_calls": d.get("sie_calls"), "sie_steps": d.get("sie_steps"),
+            "frontier_steps": d.get("frontier_steps"), "sie_share_pct": d.get("sie_share_pct"), "by_model": out,
+            "source": str(card), "ablation": str(ablation)}
+
+
 def run(arms: dict[str, str], out: Path, engine: str = "live", baseline: str = "baseline", root: Path = RESULTS,
-        ledger: Path | None = None) -> dict:
+        ledger: Path | None = None, session_card: Path | None = None, orders_per_month: float = ORDERS_PER_MONTH) -> dict:
     rows = {a: arm_rows(p, root) for a, p in arms.items()}
     data: dict = {"label": SECONDARY, "assumptions": ASSUMPTIONS, "assumption_note": ASSUMPTION_NOTE, "fx_note": FX_NOTE, "arms": {}}
     for a, p in arms.items():
@@ -179,6 +243,10 @@ def run(arms: dict[str, str], out: Path, engine: str = "live", baseline: str = "
         data["arms"][a] = fig
     if engine in rows and baseline in rows:
         data["arms"][engine]["vs_baseline"] = vs_baseline(rows[engine], rows[baseline])
+    if engine in data["arms"]:
+        data["scale"] = scale(data["arms"][engine], orders_per_month)
+    if session_card:
+        data["sie_depth"] = sie_depth(session_card)
     out.mkdir(parents=True, exist_ok=True)
     (out / "value.json").write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
     (out / "VALUE.md").write_text(render(data))
@@ -217,4 +285,18 @@ def render(d: dict) -> str:
             L += ["", (f"{a} against the plain-frontier baseline, scenarios both closed (n={v['paired_deals']}): Rs {_f(v['inr_median'])} median "
                        f"({_f(v['inr_mean'])} mean) per order, {_f(v['pct_median'])}% median of the baseline's landed total. "
                        f"Baseline closed {v['baseline_deals']} of {v['baseline_scenario_runs']}.")]
+    sc = d.get("scale")
+    if sc:
+        L += ["", "## Scale: one contractor (SECONDARY)", "",
+              (f"Per order: landed-cost pick Rs {_f(sc['landed_pick_inr_per_order'])} + bargaining Rs {_f(sc['bargaining_inr_per_order'])} = Rs {_f(sc['value_inr_per_order'])}; "
+              f"agent cost Rs {_f(sc['cost_inr_per_negotiation'])} per negotiation. At {sc['orders_per_month']:g} orders a month: **Rs {_f(sc['inr_per_month'])} a month, "
+              f"Rs {_f(sc['inr_per_year'])} a year**, and Rs {_f(sc['saved_per_rupee'])} saved for every Re 1 of agent cost (the ratio does not depend on orders per month)."), "",
+              sc["orders_note"], "", "Basis: " + sc["basis"] + "."]
+    sd = d.get("sie_depth")
+    if sd:
+        L += ["", "## SIE depth per negotiation", "",
+              (f"Session `{sd['session']}`: {sd['models']} SIE models, {sd['sie_calls']} SIE calls, {_f(sd['sie_share_pct'])}% of steps served by SIE "
+              f"({sd['sie_steps']} SIE steps, {sd['frontier_steps']} frontier steps). Source: `{sd['source']}`; justification rows quoted from `{sd['ablation']}`."), "",
+              "| model | calls (Serverless) | measured line |", "|---|---|---|"]
+        L += [f"| {m['model']} | {m['calls']} ({_f(m['serverless_calls'])}) | {' / '.join(m['measured']).replace('|', '/')} |" for m in sd["by_model"]]
     return "\n".join(L) + "\n"

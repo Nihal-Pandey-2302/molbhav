@@ -114,5 +114,78 @@
     "infra_scan": "no runs found"
    }
   }
+ },
+ "scale": {
+  "landed_pick_inr_per_order": 2695.76,
+  "bargaining_inr_per_order": 6040.07,
+  "value_inr_per_order": 8735.83,
+  "cost_inr_per_negotiation": 0.0,
+  "orders_per_month": 20.0,
+  "orders_note": "ASSUMPTION, no source: one small contractor places about 20 purchase orders a month; set MOLBHAV_ORDERS_PER_MONTH and MOLBHAV_ORDERS_NOTE",
+  "inr_per_month": 174716.6,
+  "inr_per_year": 2096599.2,
+  "saved_per_rupee": null,
+  "basis": "mean landed-pick saving over scenarios with first quotes + mean bargaining saving over closed deals; additive; cost is the per-negotiation list-rate median plus SIE"
+ },
+ "sie_depth": {
+  "session": "live-20261214-062920-856a",
+  "models": 6,
+  "sie_calls": 130,
+  "sie_steps": 130,
+  "frontier_steps": 25,
+  "sie_share_pct": 83.9,
+  "by_model": [
+   {
+    "model": "google/gemma-4-31B-it",
+    "calls": 88,
+    "serverless_calls": 76,
+    "measured": [
+     "Guard on outgoing messages (text-decidable bad messages): without SIE rule checks only: 4/11 blocked; with SIE rules + Gemma on SIE: 11/11 blocked, 30/30 good messages passed (`bench/results/chat-screen-2026-12-13/SUMMARY.md`)",
+     "Injection detection in supplier replies, **held-back set 3** (13 injections, written by eval, never shown to agent): without SIE fixed patterns only: 6/13 flagged; with SIE patterns + Gemma on SIE: 13/13 flagged and the owner told (`bench/results/fa36-heldback3-live-fa42-2026-12-14/SUMMARY.md`, `bench/results/fa36-heldback3-stub-2026-12-14/SUMMARY.md`)"
+    ]
+   },
+   {
+    "model": "docling",
+    "calls": 6,
+    "serverless_calls": 4,
+    "measured": [
+     "Reading quotes (final cascade-eval): without SIE frontier model only: 2123/2457 fields right, 2,279,299 frontier tokens; with SIE SIE first, frontier only when a check fails: 2176/2457 right, 727,950 frontier tokens (68% fewer); SIE alone 2183/2457; handled by SIE alone: 118 of 184 (64%) (`bench/results/cascade-eval-final-2026-12-14`)"
+    ]
+   },
+   {
+    "model": "fastino/gliner2-large-v1",
+    "calls": 11,
+    "serverless_calls": 11,
+    "measured": [
+     "Reading quotes (final cascade-eval): without SIE frontier model only: 2123/2457 fields right, 2,279,299 frontier tokens; with SIE SIE first, frontier only when a check fails: 2176/2457 right, 727,950 frontier tokens (68% fewer); SIE alone 2183/2457; handled by SIE alone: 118 of 184 (64%) (`bench/results/cascade-eval-final-2026-12-14`)"
+    ]
+   },
+   {
+    "model": "BAAI/bge-m3",
+    "calls": 9,
+    "serverless_calls": 9,
+    "measured": [
+     "Item matching, 198 dev mentions, 20-supplier catalogue: without SIE lexical only (token overlap + character similarity, never asks): top-1 88.4%, 23 wrong picks; with SIE bge-m3 + reranker + size fit: top-1 97.0%, 0 wrong picks, ambiguous mentions asked with the right candidates 21/22 (`bench/results/wide-match-2026-12-13-after3/results.json`, computed baseline)"
+    ]
+   },
+   {
+    "model": "BAAI/bge-reranker-v2-m3",
+    "calls": 9,
+    "serverless_calls": 9,
+    "measured": [
+     "Item matching, 198 dev mentions, 20-supplier catalogue: without SIE lexical only (token overlap + character similarity, never asks): top-1 88.4%, 23 wrong picks; with SIE bge-m3 + reranker + size fit: top-1 97.0%, 0 wrong picks, ambiguous mentions asked with the right candidates 21/22 (`bench/results/wide-match-2026-12-13-after3/results.json`, computed baseline)"
+    ]
+   },
+   {
+    "model": "knowledgator/gliclass-multilang-ultra",
+    "calls": 1,
+    "serverless_calls": 0,
+    "measured": [
+     "no ablation row names this model (listed as used, not justified here)"
+    ]
+   }
+  ],
+  "source": "bench/results/sie-ablation-2026-12-14/fh48-session-card.json",
+  "ablation": "/home/nihal/Projects/Infer-a-thon/bench/results/sie-ablation-2026-12-14/TABLE.md"
  }
 }

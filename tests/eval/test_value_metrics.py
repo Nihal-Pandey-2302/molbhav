@@ -66,3 +66,17 @@ def test_headline_pick_is_lowest_rate_ties_by_key():
 
     assert headline_pick({"S03": 55.0, "S02": 54.0, "S01": 54.0}) == "S01"
     assert headline_pick({"S05": 60.5}) == "S05" and headline_pick({}) is None
+
+
+def test_scale_and_sie_depth(tmp_path):
+    fig = {"landed_vs_headline": {"pick_inr_mean": 1000.0}, "saved_vs_first": {"inr_mean": 500.0}, "cost_inr": 3.0}
+    s = vm.scale(fig, 10, "assumed")
+    assert s["value_inr_per_order"] == 1500.0 and s["inr_per_month"] == 15000.0 and s["inr_per_year"] == 180000.0 and s["saved_per_rupee"] == 500.0
+    assert vm.scale({"landed_vs_headline": {"pick_inr_mean": None}, "saved_vs_first": {"inr_mean": None}}) is None
+    tab = tmp_path / "T.md"
+    tab.write_text("| step | without SIE | with SIE | evidence |\n|---|---|---|---|\n| Item matching, 198 | lexical 88% | bge 97% | `x` |\n")
+    card = tmp_path / "c.json"
+    card.write_text(json.dumps({"session": "s", "sie_calls": 20, "sie_steps": 20, "frontier_steps": 5, "sie_share_pct": 80.0, "by_model": [
+        {"model": "BAAI/bge-m3", "calls": 9, "serverless_calls": 9}, {"model": "mystery/m", "calls": 1}, {"model": "frontier", "calls": 3}]}))
+    d = vm.sie_depth(card, tab)
+    assert d["models"] == 2 and "lexical 88%" in d["by_model"][0]["measured"][0] and "no ablation row" in d["by_model"][1]["measured"][0]

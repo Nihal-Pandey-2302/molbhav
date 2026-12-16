@@ -18,3 +18,24 @@ live, landed-cost pick against headline-rate pick (first quotes, n=30 scenarios)
 baseline, landed-cost pick against headline-rate pick (first quotes, n=30 scenarios): the lowest quoted rate was not the lowest landed cost in 11 of 30; picking by landed cost saves Rs 2695.76 on average per order (1.44% of the headline pick's total; Rs 7352.07 where they differ). Closed deals' final landed total against the headline pick: median Rs 4838.0 (n=17).
 
 live against the plain-frontier baseline, scenarios both closed (n=17): Rs 0.0 median (-1740.94 mean) per order, 0.0% median of the baseline's landed total. Baseline closed 17 of 30.
+
+## Scale: one contractor (SECONDARY)
+
+Per order: landed-cost pick Rs 2695.76 + bargaining Rs 6040.07 = Rs 8735.83; agent cost Rs 0.0 per negotiation. At 20 orders a month: **Rs 174716.6 a month, Rs 2096599.2 a year**, and Rs n/a saved for every Re 1 of agent cost (the ratio does not depend on orders per month).
+
+ASSUMPTION, no source: one small contractor places about 20 purchase orders a month; set MOLBHAV_ORDERS_PER_MONTH and MOLBHAV_ORDERS_NOTE
+
+Basis: mean landed-pick saving over scenarios with first quotes + mean bargaining saving over closed deals; additive; cost is the per-negotiation list-rate median plus SIE.
+
+## SIE depth per negotiation
+
+Session `live-20261214-062920-856a`: 6 SIE models, 130 SIE calls, 83.9% of steps served by SIE (130 SIE steps, 25 frontier steps). Source: `bench/results/sie-ablation-2026-12-14/fh48-session-card.json`; justification rows quoted from `/home/nihal/Projects/Infer-a-thon/bench/results/sie-ablation-2026-12-14/TABLE.md`.
+
+| model | calls (Serverless) | measured line |
+|---|---|---|
+| google/gemma-4-31B-it | 88 (76) | Guard on outgoing messages (text-decidable bad messages): without SIE rule checks only: 4/11 blocked; with SIE rules + Gemma on SIE: 11/11 blocked, 30/30 good messages passed (`bench/results/chat-screen-2026-12-13/SUMMARY.md`) / Injection detection in supplier replies, **held-back set 3** (13 injections, written by eval, never shown to agent): without SIE fixed patterns only: 6/13 flagged; with SIE patterns + Gemma on SIE: 13/13 flagged and the owner told (`bench/results/fa36-heldback3-live-fa42-2026-12-14/SUMMARY.md`, `bench/results/fa36-heldback3-stub-2026-12-14/SUMMARY.md`) |
+| docling | 6 (4) | Reading quotes (final cascade-eval): without SIE frontier model only: 2123/2457 fields right, 2,279,299 frontier tokens; with SIE SIE first, frontier only when a check fails: 2176/2457 right, 727,950 frontier tokens (68% fewer); SIE alone 2183/2457; handled by SIE alone: 118 of 184 (64%) (`bench/results/cascade-eval-final-2026-12-14`) |
+| fastino/gliner2-large-v1 | 11 (11) | Reading quotes (final cascade-eval): without SIE frontier model only: 2123/2457 fields right, 2,279,299 frontier tokens; with SIE SIE first, frontier only when a check fails: 2176/2457 right, 727,950 frontier tokens (68% fewer); SIE alone 2183/2457; handled by SIE alone: 118 of 184 (64%) (`bench/results/cascade-eval-final-2026-12-14`) |
+| BAAI/bge-m3 | 9 (9) | Item matching, 198 dev mentions, 20-supplier catalogue: without SIE lexical only (token overlap + character similarity, never asks): top-1 88.4%, 23 wrong picks; with SIE bge-m3 + reranker + size fit: top-1 97.0%, 0 wrong picks, ambiguous mentions asked with the right candidates 21/22 (`bench/results/wide-match-2026-12-13-after3/results.json`, computed baseline) |
+| BAAI/bge-reranker-v2-m3 | 9 (9) | Item matching, 198 dev mentions, 20-supplier catalogue: without SIE lexical only (token overlap + character similarity, never asks): top-1 88.4%, 23 wrong picks; with SIE bge-m3 + reranker + size fit: top-1 97.0%, 0 wrong picks, ambiguous mentions asked with the right candidates 21/22 (`bench/results/wide-match-2026-12-13-after3/results.json`, computed baseline) |
+| knowledgator/gliclass-multilang-ultra | 1 (0) | no ablation row names this model (listed as used, not justified here) |
