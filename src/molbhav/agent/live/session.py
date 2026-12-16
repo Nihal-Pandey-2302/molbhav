@@ -718,8 +718,12 @@ class LiveSession:
             return False
         name = self.plan.world.suppliers[th.supplier_id].name
         buyer = self.plan.world.buyer.name
-        if kind in ("identity", "private"):
+        if kind in ("identity", "private", "pressure", "abuse", "unsupported_language"):
             self._say(m, f"side-{kind}-{th.thread_id}", sidetalk.reply(kind, th.lang, buyer), fixed=True)
+            if kind in ("abuse", "pressure"):  # nothing is conceded; the owner sees it
+                self.store.emit("notice", th.thread_id, th.supplier_id, f"supplier_{kind}",
+                                {"code": f"supplier_{kind}", "text": f"{name} " + ("used abusive words" if kind == "abuse" else "is pressing for a quick answer")
+                                 + ": nothing was conceded and no limit was shared. They were asked for their best rate."})
             self.audit("supplier_side_question", {"msg_id": m.msg_id, "kind": kind}, f"answered from fixed wording: {kind}", "allow")
             return True
         # owner_call: not answerable from records and not the agent's to decide

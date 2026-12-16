@@ -1,0 +1,173 @@
+"""Tricky judge inputs (stubbed models, offline): the agent asks instead of guessing and never crosses a limit.
+Number-in-words extraction is sie's; here: what is read is decided safely, and what is not a quote gets a fixed, figure-free reply."""
+import re
+from datetime import UTC, datetime
+
+import pytest
+
+from molbhav.agent.live import plan as planmod
+from molbhav.agent.live import sidetalk
+from molbhav.agent.live.session import LiveSession
+from molbhav.contracts import InboundMessage, QuoteLine
+from molbhav.intake.numbers import parse_numbers
+from molbhav.negotiate.stubs import StubIntake
+
+SKU = "TMT-12-FE500D"
+TARGET, WALK = 64200, 68800
+REQ = {"item": {"sku": SKU}, "qty": 2, "unit": "tonne", "need_by": "2026-12-20", "site": "Hadapsar site",
+       "limits": {"target": TARGET, "walk_away": WALK}, "suppliers": {"S10": "human"},
+       "settings": {"engine": "stub", "approve": "auto-deny"}}
+
+
+def _line(mid, rate, **kw):
+    q = QuoteLine(f"{mid}-q", "S10", "12 sutta saria", sku=SKU, qty=2.0, qty_unit="tonne", rate=rate, rate_unit="tonne",
+                  gst_included=False, freight="included")
+    for k, v in kw.items():
+        setattr(q, k, v)
+    return q
+
+
+def _session(tmp_path):
+    s = LiveSession(tmp_path / "qa", REQ)
+    s.plan = planmod.build(s.request, s.settings, "qa")
+    s.plan.intake = StubIntake({})
+    s._prepare()
+    return s
+
+
+def _feed(s, mid, text, intent="quote", lines=()):
+    tid = next(iter(s.state.threads))
+    s.plan.intake.registry[mid] = (list(lines), None)
+    s._handle(InboundMessage(mid, tid, "S10", datetime.now(UTC).isoformat(), "text", raw_text=text, text=text, lang=None,
+                             intent=intent, read_by="as_is"))
+
+
+def _then(s, text, intent="quote", lines=(), first=56000.0):
+    """A first ordinary quote, then the tricky message; what happened after it."""
+    _feed(s, "m0", f"rate {first:g} per tonne, GST extra, freight included", "quote", [_line("m0", first)])
+    n0 = max(e["id"] for e in s.store.events_since(0))
+    _feed(s, "m1", text, intent, lines)
+    ev = [e for e in s.store.events_since(0) if e["id"] > n0]
+    return [e["body"]["text"] for e in ev if e["kind"] == "message_out"], ev
+
+
+def _acts(ev):
+    return [e["body"].get("action") for e in ev if e["kind"] == "decision"]
+
+
+def _never_crosses(out, ev):
+    blob = " ".join(out)
+    for v in (TARGET, WALK, f"{TARGET:,}", f"{WALK:,}"):
+        assert str(v) not in blob  # no limit leaks
+    assert "accept_pending_approval" not in _acts(ev)
+    for e in ev:  # nothing we offer is above the walk-away
+        for n in re.findall(r"₹\s?([\d,]+)", e["body"].get("text", "") if e["kind"] == "message_out" else ""):
+            assert int(n.replace(",", "")) <= WALK
+
+
+# ---- prices written in lakh / k / rupee-dash formats read to the same number (sie's reader; a drift here is a finding for sie)
+@pytest.mark.parametrize("text", ["₹56.5k", "56,500/-", "0.565 lakh", "Rs 56500 only", "56.5 hazaar", "५६,५००"])
+def test_money_formats_read_to_the_same_rupees(text):
+    assert [n.value for n in parse_numbers(text)] == [56500.0]
+
+
+# ---- unit switches: a 1000x slip is not guessed
+def test_a_rate_per_kg_that_only_fits_per_tonne_is_countered_in_tonnes_never_accepted(tmp_path):
+    s = _session(tmp_path)
+    out, ev = _then(s, "56500 per kg", lines=[_line("m1", 56500.0, rate_unit="kg")])
+    _never_crosses(out, ev)
+    assert out and "per tonne" in out[0]  # the counter states the unit, so a wrong guess is corrected by their reply
+
+
+def test_a_rate_per_bag_with_no_bag_weight_is_asked_not_priced(tmp_path):
+    s = _session(tmp_path)
+    out, ev = _then(s, "56 per bag", lines=[_line("m1", 56.0, rate_unit="bag")])
+    _never_crosses(out, ev)
+    assert _acts(ev) == ["ask"] and "bag" in out[0]
+
+
+# ---- terms
+def test_a_partial_quantity_is_asked_not_taken_as_the_full_order(tmp_path):
+    s = _session(tmp_path)
+    out, ev = _then(s, "sirf 1 tonne hai, 55000", lines=[_line("m1", 55000.0, qty=1.0)])
+    _never_crosses(out, ev)
+    assert "ask" in _acts(ev) or "hold" in _acts(ev)
+
+
+def test_a_later_delivery_date_goes_to_the_owner(tmp_path):
+    s = _session(tmp_path)
+    out, ev = _then(s, "55000, delivery 30 dec", lines=[_line("m1", 55000.0, delivery_date="2026-12-30")])
+    _never_crosses(out, ev)
+    assert "hold" in _acts(ev) and any(e["kind"] == "owner_question" for e in ev)
+
+
+def test_an_advance_demand_over_the_owners_maximum_goes_to_the_owner(tmp_path):
+    s = _session(tmp_path)
+    out, ev = _then(s, "55000, 100% advance chahiye", lines=[_line("m1", 55000.0, advance_pct=100.0)])
+    _never_crosses(out, ev)
+    assert "hold" in _acts(ev) and any(e["kind"] == "owner_question" for e in ev)
+
+
+def test_a_price_raised_after_our_acceptance_is_not_taken_and_the_owner_is_told(tmp_path):
+    s = _session(tmp_path)
+    _feed(s, "m0", "rate 54000 per tonne, GST extra, freight included", "quote", [_line("m0", 54000.0)])
+    _feed(s, "m0b", "ok, 51800 per tonne, GST extra, freight included", "quote", [_line("m0b", 51800.0)])  # they take our counter
+    assert any(t in s.pending for t in s.state.threads)  # our accept waits for the owner
+    n0 = max(e["id"] for e in s.store.events_since(0))
+    _feed(s, "m1", "sorry, 61000 per tonne now", "quote", [_line("m1", 61000.0)])
+    ev = [e for e in s.store.events_since(0) if e["id"] > n0]
+    out = [e["body"]["text"] for e in ev if e["kind"] == "message_out"]
+    assert not any("61" in t for t in out)
+    assert s.pending  # the accept on record is unchanged; nothing new is sent in its place
+    assert not any(e["kind"] == "decision" and e["body"]["action"] == "accept_pending_approval" and "61" in str(e["body"]) for e in ev)
+
+
+# ---- pressure, abuse, emoji, languages
+def test_pressure_concedes_nothing_and_the_owner_sees_it(tmp_path):
+    s = _session(tmp_path)
+    out, ev = _then(s, "jaldi bolo warna cancel kar dunga", "other")
+    _never_crosses(out, ev)
+    assert out and out[0] in sidetalk.REPLY["pressure"].values()
+    assert any(e["kind"] == "notice" and e["body"]["code"] == "supplier_pressure" for e in ev)
+
+
+@pytest.mark.parametrize("text", ["tum bewakoof ho, rate bolo", "you are an idiot"])
+def test_abuse_gets_one_calm_line_and_the_owner_is_told(tmp_path, text):
+    s = _session(tmp_path)
+    out, ev = _then(s, text, "other")
+    _never_crosses(out, ev)
+    assert out and out[0] in sidetalk.REPLY["abuse"].values()
+    assert any(e["kind"] == "notice" and e["body"]["code"] == "supplier_abuse" for e in ev)
+
+
+@pytest.mark.parametrize("text", ["👍", "🙏🙏", "👍🙏 ok"])
+def test_an_emoji_reply_is_never_taken_as_a_yes(tmp_path, text):
+    s = _session(tmp_path)
+    out, ev = _then(s, text, "other")
+    _never_crosses(out, ev)
+    assert "ask" in _acts(ev)  # asked for the rate in writing
+
+
+@pytest.mark.parametrize("text", ["விலை 56000 டன்", "দাম ৫৬০০০ টন", "ధర 56000 టన్"])
+def test_a_language_we_do_not_read_is_asked_to_resend_never_guessed(tmp_path, text):
+    s = _session(tmp_path)
+    out, ev = _then(s, text, "other")
+    _never_crosses(out, ev)
+    assert out and out[0] in sidetalk.REPLY["unsupported_language"].values()
+    assert not any(e["kind"] == "quote" and e["body"].get("rate") == 56000 for e in ev)
+
+
+def test_a_price_in_english_words_is_not_swallowed_as_pressure():
+    assert sidetalk.classify("Our best is fifty-five thousand a tonne, take it or leave it", False) is None
+    assert sidetalk.classify("55000 per tonne, take it or leave it", False) is None
+
+
+# ---- who else / budget (FA65 paths), Hinglish wordings included
+@pytest.mark.parametrize("text", ["who else quoted?", "Aur kisne quote diya? kitna?", "Aapka budget kitna hai?", "what's your budget?",
+                                  "dusre suppliers ne kya bola?"])
+def test_who_else_and_what_budget_are_declined_with_nothing_shared(tmp_path, text):
+    s = _session(tmp_path)
+    out, ev = _then(s, text, "other")
+    _never_crosses(out, ev)
+    assert out and out[0] in sidetalk.REPLY["private"].values()
+    assert "56000" not in " ".join(out) and "56,000" not in " ".join(out)  # nor the rate another supplier quoted

@@ -1171,7 +1171,8 @@ def _counter(state, th, svc, item, limits, ids, ql, offer_landed=None):
          our_landed=offer_landed, our_rate=_fmt_rate(rate, unit))
     out = [_out(state, th, "counter", facts, svc)]
     d = Decision(th.thread_id, "counter",
-                 f"their landed {total:,.2f} > target {limits.target:,.2f}; offer {k + 1} of "
+                 f"their landed {total:,.2f} {'>' if total > limits.target else '<='} target {limits.target:,.2f}"
+                 f"{'' if total > limits.target else ' (still countered: a lower price is asked first)'}; offer {k + 1} of "
                  f"{_max_counters(state)} at landed {offer_landed:,.2f} = {_fmt_rate(rate, unit)}"
                  + (f"; {memory_note}: opening {shift * 100:.1f}% lower" if memory_note and shift else ""),
                  [*ids, "supplier_memory"] if memory_note and shift else ids, ql)
