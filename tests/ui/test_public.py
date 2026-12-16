@@ -474,3 +474,26 @@ def test_final_day_public_uses_the_tailscale_funnel_and_turns_it_off(tmp_path, m
     monkeypatch.delenv("MOLBHAV_PUBLIC_URL", raising=False)  # main() sets it to off for --cloudflared: restored after
     monkeypatch.setattr(fd.subprocess, "Popen", lambda *a, **k: (_ for _ in ()).throw(AssertionError("started")))
     assert fd.main(["--cloudflared", "--whatsapp", "--port", "1"]) == 1  # Meta's webhook points at the fixed address
+
+
+def test_final_day_timeboxes_the_public_round_only(tmp_path, monkeypatch):
+    """coord 2026-12-16 (agent 236a8d0a): the live round closes at 3:15 with --public, a flag changes it, and it is off
+    for every other run (rehearse --retake and the recordings never pass through final_day --public)."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("fd_tb", ROOT / "demo/final_day.py")
+    fd = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fd)
+    assert (fd.STAGE_TIMEBOX_S, fd.STAGE_QUIET_S) == (195, 45)
+    src = (ROOT / "demo/final_day.py").read_text()
+    assert '"--timebox"' in src and '"--quiet"' in src
+    assert 'if a.public and a.timebox > 0 else {}' in src and "| box)" in src
+    assert "stage_timebox" not in (ROOT / "demo/rehearse.py").read_text()
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path))  # never the real day settings
+    assert console.put_day_settings({"stage_timebox_s": 195, "stage_quiet_s": 45})["stage_timebox_s"] == 195
+
+
+def test_stage_counts_the_round_down_only_from_agents_deadline():
+    page = (ROOT / "src/molbhav/ui/static/stage.html").read_text()
+    assert "SES.stage_closes_at" in page and "'Round closes in '+mm(left)" in page and "role:'timer'" in page
+    assert '"stage_closes_at": d.get("stage_closes_at")' in (ROOT / "src/molbhav/ui/console.py").read_text()

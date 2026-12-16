@@ -983,7 +983,11 @@ def _session_limits(c, settings: dict) -> dict:
     except (sqlite3.OperationalError, ValueError, TypeError, KeyError):
         start = None
     d = limits_info(settings, start)
-    return {"limits": d["limits"], "hard_stop_at": d["hard_stop_at"], "quiet_hours": d["quiet_hours"]} if d else {}
+    if not d:
+        return {}
+    # the stage timebox's deadline, when agent's limits carry it (the stage counts down to it; no field, no countdown)
+    return {"limits": d["limits"], "hard_stop_at": d["hard_stop_at"], "quiet_hours": d["quiet_hours"],
+            "stage_closes_at": d.get("stage_closes_at")}
 
 
 def live_status(run_id: str) -> dict | None:

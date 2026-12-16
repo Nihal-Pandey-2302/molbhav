@@ -13,6 +13,7 @@ body{width:1920px;height:1080px;margin:0 auto;overflow:hidden;display:grid;grid-
 .req{font-size:26px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.req small{font-weight:500;color:var(--ink-2);font-size:21px;margin-left:10px}
 .live{margin-left:auto;display:flex;align-items:center;gap:14px;white-space:nowrap;font-size:21px;color:var(--ink-2)}
 .pill{display:inline-flex;align-items:center;gap:8px;border-radius:var(--pill);padding:5px 16px;font-weight:800;font-size:19px;letter-spacing:.04em;text-transform:uppercase}
+.box{font-weight:800;font-size:19px;color:var(--ink)}.box.soon{color:var(--red)}
 .pill.on{background:var(--red);color:var(--on-solid)}.pill.on::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--on-solid);animation:blink 1.4s infinite}
 .pill.done{background:var(--green-bg);color:var(--green-ink)}.pill.rec{background:var(--saffron-bg);color:var(--saffron)}.pill.wait{background:var(--wait-bg);color:var(--wait)}
 @keyframes blink{50%{opacity:.25}}
@@ -226,7 +227,10 @@ function header(v){const s=(v.story||{}).request||{},cat=(CFG&&CFG.catalogue||[]
  const st=(SES&&SES.status)||'recorded',el_=$('#live');
  const pill=BEAT>=0?el('span',{class:'pill rec'},'Recorded · beat '+(BEAT+1)):st==='running'||st==='waiting_owner'?el('span',{class:'pill on'},'Live'):st==='done'?el('span',{class:'pill done'},'Finished'):el('span',{class:'pill wait'},st==='recorded'?'Recorded run':st.replace(/_/g,' '));
  const mm=(x)=>{x=Math.round(x||0);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
- el_.replaceChildren(pill,SES&&SES.round!=null?el('span',{},'Turn '+SES.round+' · '+(SES.messages??0)+' messages'+(SES.elapsed_s!=null?' · '+mm(SES.elapsed_s):'')):'')}
+ // the stage timebox (agent's deadline, when the session carries one): a countdown while the round runs
+ const left=SES&&SES.stage_closes_at&&(st==='running')&&BEAT<0?(Date.parse(SES.stage_closes_at)-Date.now())/1000:null;
+ const box=left==null||isNaN(left)?null:el('span',{class:'box'+(left<=30?' soon':''),role:'timer'},left>0?'Round closes in '+mm(left):'Round closing');
+ el_.replaceChildren(pill,box,SES&&SES.round!=null?el('span',{},'Turn '+SES.round+' · '+(SES.messages??0)+' messages'+(SES.elapsed_s!=null?' · '+mm(SES.elapsed_s):'')):'')}
 
 function ticker(){const c=(CARD&&CARD.card)||null,f=(FEED&&FEED.feed)||[],last=f.at(-1),t=$('#tick');
  const models=new Set(f.map(x=>(x.served_model||x.model||'').split(':')[0]).filter(Boolean));
