@@ -68,11 +68,26 @@ def test_headline_pick_is_lowest_rate_ties_by_key():
     assert headline_pick({"S05": 60.5}) == "S05" and headline_pick({}) is None
 
 
-def test_scale_and_sie_depth(tmp_path):
-    fig = {"landed_vs_headline": {"pick_inr_mean": 1000.0}, "saved_vs_first": {"inr_mean": 500.0}, "cost_inr": 3.0}
-    s = vm.scale(fig, 10, "assumed")
-    assert s["value_inr_per_order"] == 1500.0 and s["inr_per_month"] == 15000.0 and s["inr_per_year"] == 180000.0 and s["saved_per_rupee"] == 500.0
-    assert vm.scale({"landed_vs_headline": {"pick_inr_mean": None}, "saved_vs_first": {"inr_mean": None}}) is None
+def test_scale_split_sums_exactly_per_scenario():
+    rows = [
+        {"scenario_id": f"s{i}", "deal": True, "headline_pick_first_total": h, "own_first_quote_total": o, "final_landed_total": f}
+        for i, (h, o, f) in enumerate([(120.10, 110.20, 100.05), (50.33, 50.33, 49.99), (99.99, 101.01, 97.77), (1234.56, 1200.10, 1100.20)])
+    ]
+    rows += [{"scenario_id": "no-deal", "deal": False, "headline_pick_first_total": 1, "own_first_quote_total": 1, "final_landed_total": None},
+             {"scenario_id": "no-own", "deal": True, "headline_pick_first_total": 1, "own_first_quote_total": None, "final_landed_total": 1}]
+    sp = vm.split_per_scenario(rows)
+    assert len(sp) == 4
+    from decimal import Decimal
+
+    for x in sp:  # exact, not approximate
+        assert Decimal(str(x["pick"])) + Decimal(str(x["bargaining"])) == Decimal(str(x["total"]))
+    s = vm.scale(rows, cost_inr=2.0, orders_per_month=10, note="n")
+    assert s["n"] == 4 and s["per_order"]["total"]["median"] == vm._med([x["total"] for x in sp]) and s["inr_per_month"] == round(s["value_inr_per_order"] * 10, 2)
+    assert s["saved_per_rupee"] == round(s["value_inr_per_order"] / 2.0, 1) and s["per_order"]["pick"]["mean"] is not None
+    assert vm.scale([rows[4]]) is None
+
+
+def test_sie_depth(tmp_path):
     tab = tmp_path / "T.md"
     tab.write_text("| step | without SIE | with SIE | evidence |\n|---|---|---|---|\n| Item matching, 198 | lexical 88% | bge 97% | `x` |\n")
     card = tmp_path / "c.json"

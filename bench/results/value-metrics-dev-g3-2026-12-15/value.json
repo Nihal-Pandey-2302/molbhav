@@ -116,16 +116,33 @@
   }
  },
  "scale": {
-  "landed_pick_inr_per_order": 2695.76,
-  "bargaining_inr_per_order": 6040.07,
-  "value_inr_per_order": 8735.83,
+  "per_order": {
+   "total": {
+    "median": 3540.0,
+    "mean": 5070.97,
+    "n": 29
+   },
+   "pick": {
+    "median": 0.0,
+    "mean": -969.1,
+    "n": 29
+   },
+   "bargaining": {
+    "median": 3540.0,
+    "mean": 6040.07,
+    "n": 29
+   }
+  },
+  "value_inr_per_order": 3540.0,
+  "value_inr_per_order_mean": 5070.97,
+  "n": 29,
   "cost_inr_per_negotiation": 0.0,
-  "orders_per_month": 20.0,
-  "orders_note": "ASSUMPTION, no source: one small contractor places about 20 purchase orders a month; set MOLBHAV_ORDERS_PER_MONTH and MOLBHAV_ORDERS_NOTE",
-  "inr_per_month": 174716.6,
-  "inr_per_year": 2096599.2,
+  "orders_per_month": 4.0,
+  "orders_note": "ILLUSTRATION, not a measurement. Orders per month is an assumption: 4, the top of the 2 to 4 orders a month that an unverified market blog (dives.in, 'B2B Materials Marketplace India', 2026-09-23) assumes for a small builder; no survey was found. Set MOLBHAV_ORDERS_PER_MONTH and MOLBHAV_ORDERS_NOTE",
+  "inr_per_month": 14160.0,
+  "inr_per_year": 169920.0,
   "saved_per_rupee": null,
-  "basis": "mean landed-pick saving over scenarios with first quotes + mean bargaining saving over closed deals; additive; cost is the per-negotiation list-rate median plus SIE"
+  "basis": "per closed deal: headline-rate pick's first-quote landed total minus the final landed total, split exactly into pick (headline pick to the chosen supplier's own first quote) and bargaining (that first quote to the final); median headline, mean in the footnote"
  },
  "sie_depth": {
   "session": "live-20261214-062920-856a",

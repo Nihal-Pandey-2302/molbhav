@@ -19,13 +19,15 @@ baseline, landed-cost pick against headline-rate pick (first quotes, n=30 scenar
 
 live against the plain-frontier baseline, scenarios both closed (n=17): Rs 0.0 median (-1740.94 mean) per order, 0.0% median of the baseline's landed total. Baseline closed 17 of 30.
 
-## Scale: one contractor (SECONDARY)
+## Scale: one contractor (SECONDARY, an illustration, not a measurement)
 
-Per order: landed-cost pick Rs 2695.76 + bargaining Rs 6040.07 = Rs 8735.83; agent cost Rs n/a per negotiation. At 20 orders a month: **Rs 174716.6 a month, Rs 2096599.2 a year**, and Rs n/a saved for every Re 1 of agent cost (the ratio does not depend on orders per month).
+Per closed order (n=29), the median: **Rs 3540.0** = pick Rs 0.0 + bargaining Rs 3540.0 (medians do not add; the per-scenario split below does). Agent cost Rs n/a per negotiation; Rs n/a saved for every Re 1 of agent cost.
 
-ASSUMPTION, no source: one small contractor places about 20 purchase orders a month; set MOLBHAV_ORDERS_PER_MONTH and MOLBHAV_ORDERS_NOTE
+Illustration: at 4 orders a month that is Rs 14160.0 a month, Rs 169920.0 a year. ILLUSTRATION, not a measurement. Orders per month is an assumption: 4, the top of the 2 to 4 orders a month that an unverified market blog (dives.in, 'B2B Materials Marketplace India', 2026-09-23) assumes for a small builder; no survey was found. Set MOLBHAV_ORDERS_PER_MONTH and MOLBHAV_ORDERS_NOTE
 
-Basis: mean landed-pick saving over scenarios with first quotes + mean bargaining saving over closed deals; additive; cost is the per-negotiation list-rate median plus SIE.
+Footnote, the mean per order: total Rs 5070.97, pick Rs -969.1, bargaining Rs 6040.07 (n=29); per scenario, pick + bargaining equals the total exactly.
+
+Basis: per closed deal: headline-rate pick's first-quote landed total minus the final landed total, split exactly into pick (headline pick to the chosen supplier's own first quote) and bargaining (that first quote to the final); median headline, mean in the footnote.
 
 ## SIE depth per negotiation
 

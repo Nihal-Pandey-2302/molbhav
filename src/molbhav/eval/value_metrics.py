@@ -30,6 +30,7 @@ import json
 import os
 import re
 import statistics as st
+from decimal import Decimal
 from pathlib import Path
 
 from molbhav.eval import cost_per_neg
@@ -43,10 +44,10 @@ FX_NOTE = os.environ.get(
     "92.0 INR per USD, ECB reference rate for 2026-12-15 as returned by https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR "
     "(read once; the RBI reference-rate archive page returns no table to a plain fetch)",
 )
-ORDERS_PER_MONTH = float(os.environ.get("MOLBHAV_ORDERS_PER_MONTH", "20"))
+ORDERS_PER_MONTH = float(os.environ.get("MOLBHAV_ORDERS_PER_MONTH", "4"))
 ORDERS_NOTE = os.environ.get(
     "MOLBHAV_ORDERS_NOTE",
-    "ASSUMPTION, no source: one small contractor places about 20 purchase orders a month; set MOLBHAV_ORDERS_PER_MONTH and MOLBHAV_ORDERS_NOTE",
+    "ILLUSTRATION, not a measurement. Orders per month is an assumption: 4, the top of the 2 to 4 orders a month that an unverified market blog (dives.in, 'B2B Materials Marketplace India', 2026-09-23) assumes for a small builder; no survey was found. Set MOLBHAV_ORDERS_PER_MONTH and MOLBHAV_ORDERS_NOTE",
 )
 ABLATION = RESULTS / "sie-ablation-2026-12-14" / "TABLE.md"
 # which ablation row justifies which SIE model: the row is quoted from the file, not retyped
@@ -173,23 +174,38 @@ def vs_baseline(engine: list[dict], base: list[dict]) -> dict:
             "baseline_scenario_runs": len(base)}
 
 
-def scale(fig: dict, orders_per_month: float = ORDERS_PER_MONTH, note: str = ORDERS_NOTE) -> dict | None:
-    """One contractor's rupees per month and year, and rupees saved per rupee of agent cost. Per order: the landed-cost pick
-    over the headline pick (mean over every scenario with a pool of first quotes) plus the bargaining saving from the chosen
-    supplier's own first quote to the agreed price (mean over closed deals). The two are taken as additive (a pick changes who is
-    asked, a bargain changes the price) but are measured on different bases, said in the output. Orders per month is the only
-    assumed input."""
-    pick = fig["landed_vs_headline"]["pick_inr_mean"]
-    barg = fig["saved_vs_first"]["inr_mean"]
-    cost = fig.get("cost_inr")
-    if pick is None and barg is None:
+def split_per_scenario(rows: list[dict]) -> list[dict]:
+    """For each closed deal with all three totals: total = headline pick's first-quote landed total - final landed total,
+    split exactly into pick = headline pick's first quote - the chosen supplier's own first quote, and bargaining = the chosen
+    supplier's own first quote - final. Rupees to the paisa in Decimal, so pick + bargaining == total with no residue."""
+    out = []
+    for r in rows:
+        h, o, f = r.get("headline_pick_first_total"), r.get("own_first_quote_total"), r.get("final_landed_total")
+        if not r.get("deal") or h is None or o is None or f is None:
+            continue
+        H, O, F = (Decimal(str(round(x, 2))) for x in (h, o, f))
+        out.append({"scenario_id": r["scenario_id"], "rep": r.get("rep"), "total": float(H - F), "pick": float(H - O), "bargaining": float(O - F)})
+    return out
+
+
+def _stat(xs: list[float]) -> dict:
+    return {"median": _med(xs), "mean": round(st.mean(xs), 2) if xs else None, "n": len(xs)}
+
+
+def scale(rows: list[dict], cost_inr: float | None = None, orders_per_month: float = ORDERS_PER_MONTH, note: str = ORDERS_NOTE) -> dict | None:
+    """One contractor's rupees per order, month and year, and rupees saved per rupee of agent cost, from the per-scenario split
+    (`split_per_scenario`), so the pick effect and the bargaining cannot double count. The headline is the median per order (not
+    skewed by a few large scenarios); the mean is the footnote. Orders per month is an illustration, not a measurement."""
+    sp = split_per_scenario(rows)
+    if not sp:
         return None
-    per_order = round((pick or 0) + (barg or 0), 2)
-    return {"landed_pick_inr_per_order": pick, "bargaining_inr_per_order": barg, "value_inr_per_order": per_order,
-            "cost_inr_per_negotiation": cost, "orders_per_month": orders_per_month, "orders_note": note,
-            "inr_per_month": round(per_order * orders_per_month, 2), "inr_per_year": round(per_order * orders_per_month * 12, 2),
-            "saved_per_rupee": round(per_order / cost, 1) if cost else None,
-            "basis": "mean landed-pick saving over scenarios with first quotes + mean bargaining saving over closed deals; additive; cost is the per-negotiation list-rate median plus SIE"}
+    tot, pick, barg = (_stat([x[k] for x in sp]) for k in ("total", "pick", "bargaining"))
+    return {"per_order": {"total": tot, "pick": pick, "bargaining": barg},
+            "value_inr_per_order": tot["median"], "value_inr_per_order_mean": tot["mean"], "n": tot["n"],
+            "cost_inr_per_negotiation": cost_inr, "orders_per_month": orders_per_month, "orders_note": note,
+            "inr_per_month": round(tot["median"] * orders_per_month, 2), "inr_per_year": round(tot["median"] * orders_per_month * 12, 2),
+            "saved_per_rupee": round(tot["median"] / cost_inr, 1) if cost_inr else None,
+            "basis": "per closed deal: headline-rate pick's first-quote landed total minus the final landed total, split exactly into pick (headline pick to the chosen supplier's own first quote) and bargaining (that first quote to the final); median headline, mean in the footnote"}
 
 
 def _ablation_rows(path: Path = ABLATION) -> dict[str, list[str]]:
@@ -244,7 +260,7 @@ def run(arms: dict[str, str], out: Path, engine: str = "live", baseline: str = "
     if engine in rows and baseline in rows:
         data["arms"][engine]["vs_baseline"] = vs_baseline(rows[engine], rows[baseline])
     if engine in data["arms"]:
-        data["scale"] = scale(data["arms"][engine], orders_per_month)
+        data["scale"] = scale(rows[engine], data["arms"][engine].get("cost_inr"), orders_per_month)
     if session_card:
         data["sie_depth"] = sie_depth(session_card)
     out.mkdir(parents=True, exist_ok=True)
@@ -287,11 +303,14 @@ def render(d: dict) -> str:
                        f"Baseline closed {v['baseline_deals']} of {v['baseline_scenario_runs']}.")]
     sc = d.get("scale")
     if sc:
-        L += ["", "## Scale: one contractor (SECONDARY)", "",
-              (f"Per order: landed-cost pick Rs {_f(sc['landed_pick_inr_per_order'])} + bargaining Rs {_f(sc['bargaining_inr_per_order'])} = Rs {_f(sc['value_inr_per_order'])}; "
-              f"agent cost Rs {_f(sc['cost_inr_per_negotiation'] or None)} per negotiation. At {sc['orders_per_month']:g} orders a month: **Rs {_f(sc['inr_per_month'])} a month, "
-              f"Rs {_f(sc['inr_per_year'])} a year**, and Rs {_f(sc['saved_per_rupee'])} saved for every Re 1 of agent cost (the ratio does not depend on orders per month)."), "",
-              sc["orders_note"], "", "Basis: " + sc["basis"] + "."]
+        p = sc["per_order"]
+        L += ["", "## Scale: one contractor (SECONDARY, an illustration, not a measurement)", "",
+              (f"Per closed order (n={sc['n']}), the median: **Rs {_f(p['total']['median'])}** = pick Rs {_f(p['pick']['median'])} + bargaining Rs {_f(p['bargaining']['median'])} "
+              "(medians do not add; the per-scenario split below does). "
+              f"Agent cost Rs {_f(sc['cost_inr_per_negotiation'] or None)} per negotiation; Rs {_f(sc['saved_per_rupee'])} saved for every Re 1 of agent cost."), "",
+              f"Illustration: at {sc['orders_per_month']:g} orders a month that is Rs {_f(sc['inr_per_month'])} a month, Rs {_f(sc['inr_per_year'])} a year. {sc['orders_note']}", "",
+              (f"Footnote, the mean per order: total Rs {_f(p['total']['mean'])}, pick Rs {_f(p['pick']['mean'])}, bargaining Rs {_f(p['bargaining']['mean'])} (n={sc['n']}); "
+              "per scenario, pick + bargaining equals the total exactly."), "", "Basis: " + sc["basis"] + "."]
     sd = d.get("sie_depth")
     if sd:
         L += ["", "## SIE depth per negotiation", "",
