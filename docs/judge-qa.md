@@ -196,8 +196,9 @@ The bridge is off by default, and it only sends messages that already passed the
 limits. Simulators, people on the phone page and WhatsApp phones sit behind the same interface, so the engine
 doesn't know which one it has. eval's security probe (⟨F4: checks passed,
 bench/results/wa-security-2026-12-16/SUMMARY.md⟩) ran on this machine with fake keys and no Meta servers. It
-covered the webhook signature, replays, rate limits and the public guard.
-Proof: [`src/molbhav/world/transport/whatsapp.py`](../src/molbhav/world/transport/whatsapp.py), [`src/molbhav/eval/wa_probe.py`](../src/molbhav/eval/wa_probe.py), [`bench/results/wa-security-2026-12-16/SUMMARY.md`](../bench/results/wa-security-2026-12-16/SUMMARY.md).
+covered the webhook signature, replays, rate limits and the public guard. The record of the live run (counts only,
+written by a script at the end of the run) is ⟨F4: world/results/wa-live-*-final/SUMMARY.md⟩.
+Proof: [`src/molbhav/world/transport/whatsapp.py`](../src/molbhav/world/transport/whatsapp.py), [`tests/world/test_wa_bridge.py`](../tests/world/test_wa_bridge.py), [`tests/sim/test_wa_live_agent_stub.py`](../tests/sim/test_wa_live_agent_stub.py), [`tests/ui/test_wa_webhook.py`](../tests/ui/test_wa_webhook.py), [`src/molbhav/eval/wa_probe.py`](../src/molbhav/eval/wa_probe.py), [`bench/results/wa-security-2026-12-16/SUMMARY.md`](../bench/results/wa-security-2026-12-16/SUMMARY.md).
 
 **25. How did you keep the evaluation honest?**
 The hold-out scenarios are written and read only by the eval role, and nobody tunes against them. Every figure in

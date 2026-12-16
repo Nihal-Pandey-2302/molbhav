@@ -161,6 +161,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--public", action="store_true", help="start the judges' guard and print the tunnel command")
     ap.add_argument("--public-port", type=int, default=8780)
     ap.add_argument("--budget-usd", type=float, default=10.0, help="frontier spend public use may cause (sets the cap)")
+    ap.add_argument("--whatsapp", action="store_true",
+                    help="WhatsApp bridge on (DECISIONS 2026-12-16 22:05): wiring check first, a bridge per new negotiation, "
+                         "and world's count-only record at the end")
+    ap.add_argument("--wa-label", default="final", help="label of the WhatsApp record: final or rehearsal")
     ap.add_argument("--tunnel-url", help="the tunnel's https name, if you'd rather paste it than have it read back")
     ap.add_argument("--end", action="store_true", help="end of day: stop the negotiations still running in today's "
                                                        "live dir (Ctrl-C leaves them running for a restart)")
@@ -191,6 +195,19 @@ def main(argv: list[str] | None = None) -> int:
                                           for k in LAUNCH_SETTINGS)
         + (f", run limit {cur['run_s'] // 60} min" if a.public else ""))
 
+    if a.whatsapp:  # coord 2026-12-16: read-only GETs to Meta before anything starts; a FAIL stops the day here
+        env["MOLBHAV_WA_ENABLED"] = "1"
+        wc = subprocess.run([sys.executable, "-m", "molbhav.world.wa_check"], cwd=REPO, env=env, capture_output=True,
+                            text=True, check=False, timeout=90)
+        for ln in (wc.stdout or "").splitlines():  # world's check prints PASS/FAIL lines, never an id, token or URL
+            say("whatsapp", ln)
+        if wc.returncode != 0:
+            say("NO-GO", "WhatsApp wiring check " + ("not configured" if wc.returncode == 2 else "FAILED")
+                + " (lines above). Nothing was started.")
+            say("fallback", "run again without --whatsapp: every supplier on the web phone page, and the pitch's "
+                            "WhatsApp line falls back; or fix the line above (docs/whatsapp-setup.md) and run again")
+            return 1
+        say("GO", "whatsapp     wiring check passed; a bridge starts for each new negotiation")
     problems = headroom()
     try:  # sie: was the read cache filled by the reader we run now? WARN for the demo: replies may be read afresh
         from molbhav.sie.cache_audit import read_version_status
@@ -266,6 +283,29 @@ def main(argv: list[str] | None = None) -> int:
             p.terminate()
         return 1
     say("GO", f"console      {base}/console")
+    wa_runs: list[str] = []  # negotiations a WhatsApp bridge served today: each gets world's record at the end
+
+    def follow_bridge() -> None:
+        """One bridge for the newest negotiation started after this point (the bridge needs a run id, known only
+        after Ask); a newer negotiation replaces it. Sends only rows the engine already cleared (world's bridge)."""
+        t0, cur, cur_run = time.time(), None, None
+        while True:
+            new = [d for d in live.glob("live-*") if (d / "run.db").exists() and d.stat().st_mtime >= t0 - 5]
+            run = max(new, key=lambda d: d.stat().st_mtime).name if new else None
+            if run and run != cur_run:
+                if cur:
+                    cur.terminate()
+                blog = open(live / "wa-bridge.log", "a")  # noqa: SIM115  # held while that bridge runs
+                cur = subprocess.Popen([*PY, "wa-bridge", "--interval", "2.5", "--run", run], cwd=REPO, env=env,
+                                       stdout=blog, stderr=subprocess.STDOUT)
+                procs.append(cur)
+                cur_run = run
+                wa_runs.append(run)
+                say("whatsapp", f"bridge on for {run} (log {live / 'wa-bridge.log'})")
+            time.sleep(2)
+
+    if a.whatsapp:
+        threading.Thread(target=follow_bridge, daemon=True).start()
     phone = f"http://{lan_ip()}:{a.port}" if a.lan else base
     say("GO", f"judge page   {phone}/judge?run=<run id>   (for your own check; judges only ever see the public link)")
     from molbhav.ui.console import public_base
@@ -350,6 +390,11 @@ def main(argv: list[str] | None = None) -> int:
                 p.wait(timeout=30)
             except subprocess.TimeoutExpired:
                 p.kill()
+        for run in dict.fromkeys(wa_runs):  # world's record, counts only: the file the README cites for WhatsApp
+            rec = subprocess.run([sys.executable, "-m", "molbhav.world.wa_record", "--live", str(live), "--run", run,
+                                  "--label", a.wa_label], cwd=REPO, env=env, capture_output=True, text=True,
+                                 check=False, timeout=120)
+            say("whatsapp", f"record for {run}: " + ((rec.stdout or "").strip() or "FAILED " + (rec.stderr or "").strip()[-200:]))
         if a.dry:
             end_day(live)  # a throwaway dir's workers would otherwise run on in a deleted folder
             shutil.rmtree(live, ignore_errors=True)  # the rehearsal's throwaway sessions
@@ -363,7 +408,7 @@ def main(argv: list[str] | None = None) -> int:
     signal.signal(signal.SIGINT, stop)
     signal.signal(signal.SIGTERM, stop)
     while True:
-        for p in procs:
+        for p in list(procs):
             if p.poll() is not None:
                 say("warn", f"{' '.join(p.args[-6:])} exited with {p.returncode}; see the logs in {live}")
                 procs.remove(p)

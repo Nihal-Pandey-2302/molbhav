@@ -419,3 +419,35 @@ def test_a_supplier_on_whatsapp_is_never_offered_to_a_web_judge(world, monkeypat
     with pytest.raises(console.Taken, match="WhatsApp"):
         console.judge_claim(run, ps["S02"]["id"], "phone-a")
     assert console.judge_claim(run, ps["S01"]["id"], "phone-a")["card"]
+
+
+def test_final_day_whatsapp_checks_first_and_records_at_the_end(tmp_path, monkeypatch, capsys):
+    """coord 2026-12-16: with --whatsapp, world's read-only wiring check runs before anything starts and a FAIL stops
+    the day with a clear line; the bridge follows the newest negotiation; world's count-only record is written at stop."""
+    import importlib.util
+    import subprocess as sp
+
+    spec = importlib.util.spec_from_file_location("final_day", ROOT / "demo/final_day.py")
+    fd = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fd)
+    monkeypatch.setenv("MOLBHAV_LIVE_DIR", str(tmp_path / "live"))
+    calls = []
+
+    def run(cmd, **kw):
+        calls.append(cmd)
+        assert kw["env"]["MOLBHAV_WA_ENABLED"] == "1"
+        return sp.CompletedProcess(cmd, 1, "FAIL  webhook subscription points elsewhere\n", "")
+
+    def popen(*a, **kw):
+        raise AssertionError("nothing may start after a failed WhatsApp check")
+
+    monkeypatch.setattr(fd.subprocess, "run", run)
+    monkeypatch.setattr(fd.subprocess, "Popen", popen)
+    assert fd.main(["--whatsapp", "--port", "1"]) == 1
+    out = capsys.readouterr().out
+    assert calls == [[fd.sys.executable, "-m", "molbhav.world.wa_check"]]
+    assert "FAIL  webhook subscription points elsewhere" in out and "WhatsApp wiring check FAILED" in out
+    assert "run again without --whatsapp" in out
+    src = (ROOT / "demo/final_day.py").read_text()
+    assert '"molbhav.world.wa_record", "--live", str(live), "--run", run,' in src and '"--label", a.wa_label' in src
+    assert src.index("molbhav.world.wa_record") < src.index("shutil.rmtree(live")  # recorded before a dry run's folder goes

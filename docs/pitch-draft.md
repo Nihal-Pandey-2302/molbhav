@@ -58,7 +58,10 @@ address is the fixed one in `.env` (`MOLBHAV_PUBLIC_URL`, Tailscale Funnel to th
 adds the guard's code and never prints the address. Check on a phone off the laptop's network, through the guard, that
 `/judge` opens and the free seats list, then give the seat back.
 
-**WhatsApp seat.** In Settings → WhatsApp phones, map the presenter's verified phone to one human supplier slot before
+**WhatsApp seat.** Start the day with `demo/final_day.py --public --whatsapp`. It runs world's read-only wiring check
+first and stops with a clear line if it fails (then start without `--whatsapp`: every supplier on the web page, and the
+fallback line below). A bridge follows the newest negotiation. At Ctrl-C, world's count-only record is written
+(`world/results/wa-live-<date>-final/`); that file, from Saturday's F5 rehearsal, is what the README cites. In Settings → WhatsApp phones, map the presenter's verified phone to one human supplier slot before
 pressing Ask (a run started while a phone is mapped takes that slot as a person). The judges' picker shows that
 supplier as taken, so no web judge plays it too. On the stage its row and messages carry a green "WhatsApp" tag. Send
 one test text from the phone before the stream and check it lands in the feed.
@@ -187,7 +190,8 @@ on Meta's Cloud API test number.
 fuzz (`⟨F4: money_fuzz⟩`) and the real posted rate lists (`⟨F4: real_quotes_fields⟩`).
 
 **WhatsApp.** Claimed live: the dry run on 16 Dec passed both ways (texts and a slip photo in through the guard, the
-bridge's messages out to the phone; DECISIONS 2026-12-16 22:05). The line holds only if the presenter's WhatsApp seat
+bridge's messages out to the phone; DECISIONS 2026-12-16 22:05). No file records that run; the evidence the docs cite is
+the stub and mock tests until F5's script-written record exists. The line holds only if the presenter's WhatsApp seat
 works on the night. If the bridge or the Funnel is down before the stream, drop "One of those suppliers was on real
 WhatsApp" and say "it's live on Meta's test number; tonight every supplier is on the web page". Never claim a
 WhatsApp moment the stage didn't show.
