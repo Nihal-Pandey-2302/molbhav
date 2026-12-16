@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 RESULTS = ROOT / "bench" / "results"
 NUM = re.compile(r"(?<![\w./-])[-−]?\$?₹?\d[\d,]*(?:\.\d+)?(?:%|/\d[\d,]*)?")
-DOCS = ("README.md", "docs/RESULTS.md", "docs/REPRODUCE.md")  # the long results moved out of the README on 2026-12-16
+DOCS = ("README.md", "docs/RESULTS.md", "docs/REPRODUCE.md", "docs/ARCHITECTURE.md")  # the long results moved out of the README on 2026-12-16
 SUPERSEDED = re.compile(r"g1-pin-|g1-stress|g1-pre-|first-pass|rt-live-(?:full|baseline)")
 SKIP_RUNS = ("g1-pin-", "g1-stress", "g1-pre-")  # superseded: not valid sources for current claims
 
