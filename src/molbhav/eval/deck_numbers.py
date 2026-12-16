@@ -134,10 +134,13 @@ def extra_figures() -> tuple[dict, dict]:
             if k in v:
                 n[k], s[k] = v[k], sr[k]
         rid = Path(FINAL_SESSION).name
-        try:
-            rows = [json.loads(x) for x in (ROOT / "bench" / "spend.jsonl").read_text().splitlines() if x.strip()]
-        except OSError:
-            rows = []
+        lines: dict[str, None] = {}  # union of the bench ledger and the session's own, one entry per distinct line
+        for led in (ROOT / "bench" / "spend.jsonl", Path(FINAL_SESSION) / "spend.jsonl"):
+            try:
+                lines |= dict.fromkeys(x for x in led.read_text().splitlines() if x.strip())
+            except OSError:
+                pass
+        rows = [json.loads(x) for x in lines]
         mine = [r["usd"] for r in rows if r.get("run_id") == rid and r.get("stream") == "llm"]
         n_front = sum(1 for r in rows if r.get("run_id") == rid and r.get("stream") == "llm")
         try:
@@ -156,7 +159,7 @@ def extra_figures() -> tuple[dict, dict]:
                            f"The frontier model made {n_front} calls (writing messages and reading unsure quotes).")
             s["routes"] = f"{FINAL_SESSION}/sie_usage.jsonl + bench/spend.jsonl (run_id {rid})"
         if mine:
-            n["spend_usd"], s["spend_usd"] = f"{sum(mine):.2f}", f"bench/spend.jsonl (run_id {rid})"
+            n["spend_usd"], s["spend_usd"] = f"{sum(mine):.2f}", f"bench/spend.jsonl and the session's spend.jsonl (run_id {rid})"
     v, sr = deck_draft.numbers(session=ROOT / "no-session")
     for k in ("market_example", "market_spread"):
         if k in v:
