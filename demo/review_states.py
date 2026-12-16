@@ -322,6 +322,12 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
     live_run = _session(r10 or r4, live, "live", running)
     if r10:
         _cut_at(live / live_run, "flagged", running)
+    # world's judge-bots drill (2026-12-16): five suppliers, one stalled, on the stage (the race at its tallest)
+    five_src = REPO / "demo/out/stage-drill-2026-12-16/run.db"
+    five_run = "live-20261216-223030-drill" if five_src.exists() else None
+    if five_run:
+        (live / five_run).mkdir()
+        shutil.copy2(five_src, live / five_run / "run.db")
     basket = next(iter(sessions.glob("basket/live-*")), None)
     bask_run = _session(basket, live, "bask") if basket else None
     hold_run = _session(r3, live, "hold", owner_wait)
@@ -374,6 +380,7 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
          ("document.dispatchEvent(new KeyboardEvent('keydown',{key:'r'}));"
          "setTimeout(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'})),900)")),
         ("stage-empty", "/stage", "pickRun=async()=>null;RUN=null;VIEW=null;render()"),
+        *([("stage-five", f"/stage?run={five_run}", "")] if five_run else []),
         *([("neg-working", neg + work_run, "show('neg');setTimeout(()=>{" + pick.format("Shree Ganesh") + ";" + CHATVIEW + "},1200)"),
            ("neg-working-elsewhere", neg + work_run, "show('neg');setTimeout(()=>{" + pick.format("Jagdamba") + ";" + CHATVIEW + "},1200)"),
            ("supplier-working", f"/supplier?run={work_run}&supplier=S01", "")] if work_run else []),

@@ -93,3 +93,33 @@ def test_saved_so_far_is_the_ledgers_figure(monkeypatch):
     assert console.saved("r") is None
     monkeypatch.setattr(console, "_connect_live", lambda run: None)
     assert console.saved("r") is None
+    # coord 2026-12-16: the base is named on screen (supplier and its first rate, read back, never computed)
+    monkeypatch.setattr(console, "_connect_live", lambda run: db(*q))
+    got = console.saved("r")
+    assert got["lowest_rate_supplier"] == "S01"
+    assert (got["lowest_rate_first_rate"], got["lowest_rate_first_unit"]) == (55000, "tonne")
+
+
+def test_first_quotes_are_each_suppliers_first_rate(monkeypatch):
+    import json
+    import sqlite3
+
+    c = sqlite3.connect(":memory:")
+    c.row_factory = sqlite3.Row
+    c.execute("create table events(id integer primary key, kind text, supplier_id text, body text)")
+    rows = [("quote", "S02", {"rate": 59200, "rate_unit": "tonne"}), ("quote", "S01", {"note": "no rate"}),
+            ("quote", "S02", {"rate": 54000, "rate_unit": "tonne"}), ("quote", "S01", {"rate": 61500, "rate_unit": "tonne"})]
+    c.executemany("insert into events(kind, supplier_id, body) values(?,?,?)", [(k, s, json.dumps(b)) for k, s, b in rows])
+    monkeypatch.setattr(console, "_connect_live", lambda run: c)
+    assert console.first_quotes("r") == {"S02": {"rate": 59200, "rate_unit": "tonne"},
+                                         "S01": {"rate": 61500, "rate_unit": "tonne"}}
+
+
+def test_stage_wording_never_contradicts_itself():
+    """coord 2026-12-16 (world's five-judge drill): one language source, said as such; the saved base is named;
+    a row that moved off its first rate says "Latest quote"; four or more rows use the dense race."""
+    assert "'Speaks '+" in SCRIPT and "LANGN[m.lang]" not in SCRIPT  # the supplier's language only, never a per-message tag
+    assert "against the lowest first quote" in SCRIPT and "lowest quoted rate'" not in SCRIPT
+    assert "SAVED.lowest_rate_first_rate" in SCRIPT and "SUPN(SAVED.lowest_rate_supplier)" in SCRIPT
+    assert "'Latest quote'" in SCRIPT and "FIRST=r.first" in SCRIPT
+    assert ">=4" in SCRIPT and ".race.dense" in PAGE and ".race{overflow:hidden}" in PAGE.replace(" ", "")

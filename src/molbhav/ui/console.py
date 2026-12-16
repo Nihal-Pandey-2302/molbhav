@@ -1061,7 +1061,7 @@ def events_since(run_id: str, since: int = 0, limit: int = 200) -> dict:
 
 
 def saved(run_id: str) -> dict | None:
-    """₹ saved so far against the lowest quoted rate (agent 34ca1e75): the newest `savings` event the worker wrote, else
+    """₹ saved so far against the lowest first quote (agent 34ca1e75): the newest `savings` event the worker wrote, else
     agent's ledger.savings.saved_so_far over the run's `quote` events (runs from before that event existed). Computed
     in the ledger, never here; None when the run has neither, or nothing is saved yet."""
     c = _connect_live(run_id)
@@ -1080,9 +1080,36 @@ def saved(run_id: str) -> dict | None:
                   for r in c.execute("select supplier_id, body from events where kind='quote' order by id")]
             qty = ((live_status(run_id) or {}).get("request") or {}).get("qty")
             out = saved_so_far(qs, qty) if qs and qty else {}
+        firsts = _first_quotes(c)
     finally:
         c.close()
-    return out if out.get("saved_inr") is not None else None
+    if out.get("saved_inr") is None:
+        return None
+    base = firsts.get(out.get("lowest_rate_supplier") or "")
+    if base and "lowest_rate_first_rate" not in out:  # the base quote, read back so the screen can name it (no arithmetic)
+        out = out | {"lowest_rate_first_rate": base["rate"], "lowest_rate_first_unit": base["rate_unit"]}
+    return out
+
+
+def _first_quotes(c) -> dict[str, dict]:
+    """Each supplier's first quote with a rate, as the worker recorded it: {supplier: {rate, rate_unit}}."""
+    out: dict[str, dict] = {}
+    for r in c.execute("select supplier_id, body from events where kind='quote' order by id"):
+        b = json.loads(r["body"] or "{}")
+        if r["supplier_id"] and r["supplier_id"] not in out and b.get("rate") is not None:
+            out[r["supplier_id"]] = {"rate": b["rate"], "rate_unit": b.get("rate_unit") or ""}
+    return out
+
+
+def first_quotes(run_id: str) -> dict[str, dict]:
+    """The stage's "Quoted" vs "Latest quote": each supplier's first rate, read from the run's quote events."""
+    c = _connect_live(run_id)
+    if c is None:
+        return {}
+    try:
+        return _first_quotes(c)
+    finally:
+        c.close()
 
 
 def owner_questions(run_id: str) -> list[dict]:

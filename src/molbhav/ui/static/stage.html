@@ -26,6 +26,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 620px;gap:28px;padding:24p
 .rows{display:flex;flex-direction:column;gap:6px;flex:1;justify-content:center;position:relative}
 .row{display:grid;grid-template-columns:330px minmax(0,1fr) 230px;gap:22px;align-items:center;padding:12px 0;border-top:1px dashed var(--line-2)}
 .row:first-child{border-top:0}
+/* four or more suppliers (world's 5-judge drill): one line less per row, so the race never runs into Moments */
+.race.dense .rows{justify-content:flex-start;gap:0}.race.dense .row{padding:7px 0}.race.dense .who b{font-size:22px}
+.race.dense .who .meta{margin-top:4px;align-items:center}.race.dense .who .q{margin:0 0 0 4px;font-size:16px}
+.race.dense .track{height:44px}.race.dense .bar{font-size:24px}.race.dense .pend{font-size:18px}.race.dense .state{font-size:17px}
+.race.dense .state small{font-size:14px}.race{overflow:hidden}
 .who b{display:block;font-size:26px;line-height:1.15}.who .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .chip{display:inline-flex;align-items:center;gap:6px;border-radius:var(--pill);padding:2px 11px;font-size:16px;font-weight:700;background:var(--sunk);color:var(--ink-2);white-space:nowrap}
 .chip.human{background:var(--brand-soft);color:var(--brand)}.chip.wa{background:var(--green-bg);color:var(--green-ink);border:1px solid var(--green-line)}.chip.wa::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--green)}.chip.lowq{background:var(--saffron-bg);color:var(--saffron);border:1px solid var(--saffron-line)}
@@ -110,7 +115,7 @@ const UNITS={tonne:'t',kg:'kg',bag:'bag',nos:'pc'};
 const MISSW={rate_unit:'the unit of the rate',gst_included:'GST in or extra',gst_rate:'the GST rate',freight:'freight',freight_amount:'the freight amount',
  loading_amount:'the loading charge',credit_days:'credit days',advance_pct:'the advance',delivery_date:'a delivery date',rate:'a rate'};
 const qs=new URLSearchParams(location.search);
-let SAVED=null,ORDERED=null,WAITING=null,EVENTS=[],ESINCE=0,RUN=qs.get('run')||null,CFG=null,VIEW=null,SES=null,CARD=null,FEED=null,LINK=undefined,SEEN=new Set(),FSEEN=new Set(),PREV={},BEATS=null,BEAT=-1;
+let SAVED=null,FIRST={},ORDERED=null,WAITING=null,EVENTS=[],ESINCE=0,RUN=qs.get('run')||null,CFG=null,VIEW=null,SES=null,CARD=null,FEED=null,LINK=undefined,SEEN=new Set(),FSEEN=new Set(),PREV={},BEATS=null,BEAT=-1;
 const api=async(p)=>{const r=await fetch(p,{cache:'no-store'});if(!r.ok)throw new Error(p+' '+r.status);return r.json()};
 const SUPN=(id)=>((CFG&&CFG.suppliers.find(s=>s.supplier_id===id))||{name:id}).name;
 // a supplier slot the WhatsApp bridge maps to a phone, in a run that takes it as a person (DECISIONS 2026-12-16 22:05)
@@ -127,6 +132,9 @@ function race(v){
  const ok=rows.filter(r=>r.landed&&r.landed.complete).sort((a,b)=>(a.landed.total>b.landed.total)-(a.landed.total<b.landed.total)),rest=rows.filter(r=>!(r.landed&&r.landed.complete));
  const quoted=new Set(rows.map(r=>r.supplier_id)),waiting=(v.threads||[]).filter(t=>!quoted.has(t.supplier_id));
  const target=story.target??req.target,walk=story.walk_away??req.walk_away;
+ const dense=ok.length+rest.length+waiting.length>=4;
+ // "Latest quote" once a supplier has moved off its first rate, so the race never contradicts the saved-so-far base
+ const qlab=(r)=>{const f=FIRST[r.supplier_id];return f&&f.rate!=null&&Number(f.rate)!==Number(r.quoted_ex_gst)?'Latest quote':'Quoted'};
  // the axis starts near the lowest figure so a few hundred rupees show; its ends are printed, so the zoom is never hidden
  const vals=ok.map(r=>r.landed.total).concat([target,walk].filter(x=>x!=null));
  const step=vals.length?Math.pow(10,Math.max(0,Math.floor(Math.log10(Math.max(...vals)))-1)):1000;
@@ -135,9 +143,10 @@ function race(v){
  const human=(id)=>((SES&&SES.request&&SES.request.suppliers)||{})[id]==='human';
  const th=(id)=>(v.threads||[]).find(t=>t.supplier_id===id)||{};
  const rules=()=>[target!=null?el('span',{class:'vline',style:'left:'+pc(target)+'%'}):null,walk!=null?el('span',{class:'vline walk',style:'left:'+pc(walk)+'%'}):null];
- const who=(id,r)=>el('div',{class:'who'},el('b',{},SUPN(id)),el('div',{class:'meta'},el('span',{class:'chip'},LANGN[SUPL(id)]||SUPL(id)||'—'),
-   onWA(id)?el('span',{class:'chip wa'},'WhatsApp'):human(id)?el('span',{class:'chip human'},'📱 Played by a person'):null,r&&r.lowest_quoted&&r!==ok[0]?el('span',{class:'chip lowq'},'Lowest quoted rate'):null),
-   r&&r.quoted_ex_gst?el('div',{class:'q'},'Quoted '+rup(r.quoted_ex_gst)+'/'+u+' before GST'):null);
+ const who=(id,r)=>el('div',{class:'who'},el('b',{},SUPN(id)),el('div',{class:'meta'},SUPL(id)?el('span',{class:'chip',title:'The language this supplier prefers'},'Speaks '+(LANGN[SUPL(id)]||SUPL(id))):null,
+   onWA(id)?el('span',{class:'chip wa'},'WhatsApp'):human(id)?el('span',{class:'chip human',title:'Played by a person','aria-label':'Played by a person'},dense?'📱':'📱 Played by a person'):null,r&&r.lowest_quoted&&r!==ok[0]?el('span',{class:'chip lowq'},dense?'Lowest rate':'Lowest quoted rate'):null,
+   r&&r.quoted_ex_gst&&dense?el('span',{class:'q'},qlab(r)+' '+rup(r.quoted_ex_gst)+'/'+u):null),
+   r&&r.quoted_ex_gst&&!dense?el('div',{class:'q'},qlab(r)+' '+rup(r.quoted_ex_gst)+'/'+u+' before GST'):null);
  const row=(id,r,track,lead)=>el('div',{class:'row'+(lead?' lead':'')+(th(id).status&&/stopped|walked|declined/.test(th(id).status)?' out':''),'data-sup':id},who(id,r),track,stateOf(th(id),r));
  const bars=ok.map((r,i)=>{const prev=PREV[r.supplier_id],b=el('div',{class:'bar'+(prev!=null&&prev!==r.landed.total?' bump':''),style:'width:'+(prev!=null?pc(prev):pc(r.landed.total))+'%'},rup(r.landed.total));
    PREV[r.supplier_id]=r.landed.total;requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.width=pc(r.landed.total)+'%'}));
@@ -149,8 +158,8 @@ function race(v){
    target!=null?el('span',{class:'rule-lab t',style:'left:'+pc(target)+'%'},'Target '+rup(target)):null,
    walk!=null?el('span',{class:'rule-lab w',style:'left:'+pc(walk)+'%'},'Walk-away '+rup(walk)):null),el('span',{}));
  const ends=el('div',{class:'axis'},el('span',{}),el('div',{class:'ax'},el('span',{style:'left:0'},rup(lo)),el('span',{style:'right:0'},rup(hi))),el('span',{}));
- return el('section',{class:'card race','aria-label':'Landed cost per '+unit},
-  el('div',{class:'h'},el('h2',{},'Landed cost per '+unit),el('span',{class:'sub'},'GST, freight and credit included · ',el('b',{},'computed in code, never by a model'))),
+ return el('section',{class:'card race'+(dense?' dense':''),'aria-label':'Landed cost per '+unit},
+  el('div',{class:'h'},el('h2',{},'Landed cost per '+unit),el('span',{class:'sub'},'GST, freight and credit included · ',el('b',{},'computed in code, never by a model'),dense&&[...ok,...rest].map(r=>r.supplier_id).concat(waiting.map(t=>t.supplier_id)).some(human)?' · 📱 played by a person':null)),
   orderBanner(v),labs,el('div',{class:'rows'},...bars,...pend,...wait),ends)}
 
 function stateOf(t,r){const d=(t.decisions||[]).at(-1)||{},s=t.status||'';
@@ -201,7 +210,7 @@ function feed(v){const ms=(v.threads||[]).flatMap(t=>(t.messages||[]).map(m=>({.
    tf&&tf.freight?el('span',{class:'evc'},'freight '+tf.freight.replace(/^extra_/,'').replace('_',' ')):null]:[
    m.claim_check_ok===true?el('span',{class:'evc'},'✓ every figure checked'):null,m.guard_verdict==='pass'?el('span',{class:'evc'},'✓ guard'):null];
   const c=el('div',{class:'f'+(inb?'':' out')+(m.flagged?' flag':'')+(FSEEN.size&&!FSEEN.has(key)?' new':'')},
-   el('div',{class:'fh'},inb?el('span',{},(KINDI[m.kind]||'')+' '):null,inb?el('b',{},SUPN(m.sid)):el('b',{},'Molbhav → '+SUPN(m.sid)),onWA(m.sid)?el('span',{class:'chip wa'},'WhatsApp'):null,inb?null:el('span',{class:'chip'},LANGN[m.lang]||m.lang||''),el('span',{class:'ago'},ago(m.ts))),
+   el('div',{class:'fh'},inb?el('span',{},(KINDI[m.kind]||'')+' '):null,inb?el('b',{},SUPN(m.sid)):el('b',{},'Molbhav → '+SUPN(m.sid)),onWA(m.sid)?el('span',{class:'chip wa'},'WhatsApp'):null,el('span',{class:'ago'},ago(m.ts))),
    inb&&SHOWN[m.kind]?el('div',{class:'tx'},SHOWN[m.kind]):el('div',{class:'tx',lang:m.lang==='hi'?'hi':m.lang==='mr'?'mr':'en'},m.text||''),ev.some(Boolean)?el('div',{class:'ev'},...ev):null);
   FSEEN.add(key);return c};
  return el('section',{class:'card feed','aria-label':'Live from the suppliers'},el('div',{class:'h'},el('h2',{},'Live from the suppliers'),el('span',{class:'sub'},(v.threads||[]).length+' threads')),
@@ -225,7 +234,7 @@ function ticker(){const c=(CARD&&CARD.card)||null,f=(FEED&&FEED.feed)||[],last=f
  const lastTxt=last?`latest: ${nm(last.served_model||last.model)} · ${last.call||last.kind||''} · ${last.latency_s!=null?Number(last.latency_s).toFixed(2)+' s':''}${last.serverless?' · Serverless':' · local'}`:'';
  const prev=t.dataset.last||'';t.dataset.last=lastTxt;
  // agent's ledger figure (savings.saved_so_far), shown once it is above zero; formatted here, never computed
- const saved=SAVED&&SAVED.saved_inr!=null&&Number(SAVED.saved_inr)>0?el('span',{class:'saved',title:(SAVED.trail||[]).join('\n')},el('b',{},rup(SAVED.saved_inr)),' saved so far against the lowest quoted rate'):null;
+ const saved=SAVED&&SAVED.saved_inr!=null&&Number(SAVED.saved_inr)>0?el('span',{class:'saved',title:(SAVED.trail||[]).join('\n')},el('b',{},rup(SAVED.saved_inr)),' saved so far against the lowest first quote',SAVED.lowest_rate_supplier?' ('+SUPN(SAVED.lowest_rate_supplier)+(SAVED.lowest_rate_first_rate!=null?', '+rup(SAVED.lowest_rate_first_rate)+'/'+(UNITS[SAVED.lowest_rate_first_unit]||SAVED.lowest_rate_first_unit||'unit'):'')+')':''):null;
  t.replaceChildren(...[el('span',{class:'lbl'},'Superlinked SIE'),c?el('span',{},el('b',{},String(c.sie_calls)),' calls'):el('span',{},'no calls yet'),
   models.size?el('span',{},el('b',{},String(models.size)),' models'):null,c&&c.sie_share_pct!=null?el('span',{},el('b',{},c.sie_share_pct+'%'),' of the steps'):null,
   lastTxt?el('span',{class:'last'+(prev&&prev!==lastTxt?' flash':'')},lastTxt):null,saved].filter(Boolean))}
@@ -243,10 +252,10 @@ async function poll(){if(busy)return;busy=true;try{
   if(!RUN)RUN=await pickRun();if(!RUN){VIEW=null;render();return}
   const run=encodeURIComponent(RUN);
   [VIEW,SES]=await Promise.all([api('/api/view?run='+run),api('/api/console/session?run='+run).catch(()=>null)]);
-  if(RUN!==ERUN){EVENTS=[];ESINCE=0;SEEN=new Set();FSEEN=new Set();SAVED=null;ERUN=RUN}
+  if(RUN!==ERUN){EVENTS=[];ESINCE=0;SEEN=new Set();FSEEN=new Set();SAVED=null;FIRST={};ERUN=RUN}
   const ev=await api('/api/console/events?run='+run+'&since='+ESINCE).catch(()=>null);if(ev&&ev.events){EVENTS=EVENTS.concat(ev.events);ESINCE=ev.last??ESINCE}
   if(tick%2===0){[CARD,FEED,SAVED]=await Promise.all([api('/api/console/siecard?run='+run).catch(()=>null),api('/api/console/sie?run='+run).catch(()=>null),
-   api('/api/console/saved?run='+run).then(r=>r.saved).catch(()=>null)])}
+   api('/api/console/saved?run='+run).then(r=>{FIRST=r.first||{};return r.saved}).catch(()=>null)])}
   if(tick%10===0&&BEAT<0)LINK=(await api('/api/judge/link?run='+run).catch(()=>({}))).url||null;
   tick++;render()}catch(e){console.warn(e)}finally{busy=false}}
 // plan B: R steps through the recorded beats (the console's replay snapshots); → and ← move; R again returns to live

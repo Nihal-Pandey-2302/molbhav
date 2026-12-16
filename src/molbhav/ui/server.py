@@ -76,7 +76,7 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 self._json(st | {"working": console.working(run), "arrivals": console.arrivals(run)} if st
                            else {"run_id": run, "status": "recorded"})
             elif u.path == "/api/console/saved":  # the stage's "saved so far" (agent's ledger figure, or None)
-                self._json({"saved": console.saved(run)})
+                self._json({"saved": console.saved(run), "first": console.first_quotes(run)})
             elif u.path == "/api/console/replay":
                 self._json(console.replay_info(run or None))
             elif u.path == "/api/console/events":
