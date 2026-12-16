@@ -46,6 +46,7 @@ POSTS = ("/api/supplier/say", "/api/supplier/upload", "/api/judge/claim", "/api/
 WA_HOOK = "/wa/webhook"  # the only path a request without the judges' code may reach, and only while the bridge is on
 HOOK_PER_MIN = 30  # per address on WA_HOOK; Meta's real traffic for a 5-phone test number is far below it
 VIA = "x-molbhav-via-guard"  # set on every forwarded request; the console refuses owner routes that carry it
+READS = ("/api/supplier/thread",)  # per-supplier reads: served only to the phone holding that supplier (/media below)
 WRITES = {"/api/supplier/say": 1, "/api/supplier/upload": 2}  # cap units: an upload may be read by the frontier
 COOKIE, HOLDER = "molbhav_t", "molbhav_j"
 MAX_BODY = 12 * 1024 * 1024
@@ -238,6 +239,22 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
     def whose(r: str, sup: str):
         return (holder_of or _console().judge_holder)(r, sup)
 
+    def _media_mine(r: str, path: str, me: str) -> bool:
+        """A media file only for the phone whose supplier's conversation shows it: the run's suppliers this phone
+        holds, and the files their own threads carry (the upload folder is shared by every phone)."""
+        c = _console()
+        sups = ((c.live_status(r) or {}).get("request") or {}).get("suppliers") or {}
+        mine = [s for s in sups if whose(r, s) == (True, me)]
+        try:
+            want = os.path.realpath(path)
+        except (ValueError, OSError):
+            return False
+        for s in mine:
+            for m in (c.supplier_thread(r, s) or {}).get("messages") or []:
+                if m.get("raw_path") and os.path.realpath(m["raw_path"]) == want:
+                    return True
+        return False
+
     class G(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):  # no stock request log: query strings carry the token
             pass
@@ -371,13 +388,16 @@ def make_guard(run: str | None, token: str, upstream: tuple[str, int], limiter: 
             me = self.holder or self.new_holder
             if u.path in ("/api/judge/claim", "/api/judge/release"):
                 body["holder"] = me  # the phone's own id, never one the page sends
-            if u.path in WRITES:
+            if u.path == "/media" and not _media_mine(cur or "", q.get("path", [""])[0], me):
+                return self._deny(403, "not_here", "not part of your conversation")
+            if u.path in WRITES or u.path in READS:  # reads are claim-checked exactly like writes (world, 2026-12-16)
                 sup = (body or {}).get("supplier") if body is not None else q.get("supplier", [""])[0]
                 claimed, h = whose(cur, sup or "")
                 if not claimed:
                     return self._deny(403, "claim_first", "Pick your supplier first: open the judge page.")
                 if h != me:
                     return self._deny(409, "taken", "Another judge is playing this supplier.")
+            if u.path in WRITES:
                 if u.path == "/api/supplier/upload" and (self._length() or 0) > MAX_BODY:
                     return self._deny(413, "too_big", "file too large")
                 if not budget.take(WRITES[u.path]):

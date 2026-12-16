@@ -178,9 +178,6 @@ def test_the_session_cap_is_exact_under_five_concurrent_phones(rig, tmp_path):
     assert stored == 12  # what the cap let through is what the engine received, no more
 
 
-@pytest.mark.xfail(reason="FINDING 2026-12-16: the guard checks claims on writes only; GET /api/supplier/thread and "
-                          "/media let any judge read another judge's conversation and uploads (public.py GETS). "
-                          "Remove this mark when ship's fix lands.")
 def test_a_judge_cannot_read_another_judges_thread(rig):
     guard, run = rig
     ps = phones(guard(), run)
