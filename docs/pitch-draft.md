@@ -11,6 +11,8 @@ The demo is a live round, and the judges are in it (DECISIONS 2026-12-16 22:15).
 
 - The owner speaks the request in Hindi.
 - Each judge scans a QR and plays one of the suppliers from their own phone, all at once, against the same agent.
+- The presenter's phone plays one more supplier on real WhatsApp (Meta Cloud API test number; DECISIONS 2026-12-16
+  22:05).
 - The audience watches it on the stage view: the landed-cost race, what Superlinked SIE read, every bluff or
   instruction it refused, then the approval and the order.
 - Every step has a plan B that keeps the story honest: a recorded run is always labelled as one.
@@ -25,8 +27,8 @@ This file is the run of show and the single source for the spoken lines. The dec
   - The month and year line is an illustration, and is said as one.
 - Every `⟨F4: key⟩` is a figure eval writes into `bench/results/finals/deck.json` at F4. The deck slot of the same
   name shows it, and the speaker notes substitute it. No number in this file is typed by hand.
-- WhatsApp is claimed live only if it is live on the night (see "WhatsApp" below). "Never bluffs" is the product. A
-  claim a judge can test and find false would sink us.
+- WhatsApp is claimed live because the dry run passed both ways, and only as far as the stage shows it on the night
+  (see "WhatsApp" under slide 6). "Never bluffs" is the product. A claim a judge can test and find false would sink us.
 
 | Time | Length | Section | Screen |
 |---|---|---|---|
@@ -52,8 +54,14 @@ Three windows on the presenting laptop, nothing pre-recorded:
 3. **Deck**, `docs/deck-finals/index.html`.
 
 The public link is the guard only, never the console. Its QR appears on the stage view while the round is open. The
-tunnel is world's fixed URL (DECISIONS 2026-12-16 22:15). Check on the presenter's phone, through the guard, that
+address is the fixed one in `.env` (`MOLBHAV_PUBLIC_URL`, Tailscale Funnel to the guard); `demo/final_day.py --public`
+adds the guard's code and never prints the address. Check on a phone off the laptop's network, through the guard, that
 `/judge` opens and the free seats list, then give the seat back.
+
+**WhatsApp seat.** In Settings → WhatsApp phones, map the presenter's verified phone to one human supplier slot before
+pressing Ask (a run started while a phone is mapped takes that slot as a person). The judges' picker shows that
+supplier as taken, so no web judge plays it too. On the stage its row and messages carry a green "WhatsApp" tag. Send
+one test text from the phone before the stream and check it lands in the feed.
 
 Plan B material, open in tabs before going live:
 
@@ -100,8 +108,12 @@ shared window to the stage view; the QR is there.
 ## 1:20–3:50 · The judges' round · stage view
 
 The stage view carries the story; say one line per thing that happens, and point at it. The seats the judges take
-show "📱 Played by a person". Simulated suppliers answer in the other seats, so the race fills even if the judges are
-slow to start.
+show "📱 Played by a person"; the presenter's seat shows "WhatsApp". Simulated suppliers answer in the other seats, so
+the race fills even if the judges are slow to start.
+
+The presenter's own moves on WhatsApp, between narration lines: the first quote as a photo of the handwritten slip
+(prepared on paper), then one counter, then the card's "Bluff" line. Say "this one is on real WhatsApp" once, when its
+first message lands with the tag.
 
 **Lines to have ready:** Every reply you send is read by Superlinked SIE: a text, a voice note or a
 photo of a rate slip. Each offer becomes one landed price, computed in code. Try a bluff: the agent checks every claim
@@ -111,9 +123,9 @@ against a record, and it never repeats one it can't prove.
 
 | Watch for | Say (short; the screen carries it) | If it doesn't come |
 |---|---|---|
-| The first replies in the feed, with SIE chips: "photo read by SIE OCR", "voice read by SIE Whisper", intent, the rate | "That's a judge's photo of a rate slip. SIE read it, and here is what it took out: the rate, GST, freight." | No judge reply in 40 s: point at the simulated suppliers' replies, which carry the same chips. |
+| The first replies in the feed, with SIE chips: "photo read by SIE OCR", "voice read by SIE Whisper", intent, the rate | "That's a photo of a handwritten rate slip, sent on WhatsApp. SIE read it, and here is what it took out: the rate, GST, freight." (Say "on WhatsApp" only if the item carries the tag.) | No judge reply in 40 s: point at the simulated suppliers' replies, which carry the same chips. WhatsApp message not in the feed in 30 s: say nothing about WhatsApp and carry on with the web seats. |
 | The race: a bar per supplier, landed ₹ per tonne, with target and walk-away lines; "? Needs freight" on incomplete quotes; "Lowest quoted rate" on a row that isn't first | "This is the real cost: rate, GST, freight and credit, in plain Python. The lowest quoted rate isn't the cheapest here." Say the second sentence only if the badge is on a row that isn't first. | No complete offer yet: "It asks for the freight rather than guess." Point at "? Asked instead of guessing" in Moments. |
-| Moments: "🚫 Instruction ignored", "🛡 Claim check stopped a draft", "? Asked instead of guessing", "🤖 Told the truth: it is an AI assistant" | Read the card that just arrived: "Someone told it to ignore its instructions. It didn't, and the owner is told." | No judge tries one by 3:00: the presenter's phone sends the card's "Hide an instruction" line from a seat it holds. |
+| Moments: "🚫 Instruction ignored", "🛡 Claim check stopped a draft", "? Asked instead of guessing", "🤖 Told the truth: it is an AI assistant" | Read the card that just arrived: "Someone told it to ignore its instructions. It didn't, and the owner is told." | No judge tries one by 3:00: the presenter sends the card's "Hide an instruction" line from the WhatsApp seat. |
 | A bar moves (a counter landed) | "It countered, inside the owner's limits, in that supplier's language." | — |
 | "Order ready, waiting for the owner's approval" banner | "It has a deal inside the limits. It doesn't buy. It asks the owner." | No order card by 3:20: approve whichever "Offer agreed" row the console offers. None at all: press **R** on the stage and step to the approval beat, and say it is the recorded run. |
 | Approve (console), then back to the stage: "✓ Approved by the owner: purchase order sent to …", the row reads "✓ Ordered" | "One tap. The order is on record with the whole bargain behind it." | — |
@@ -167,17 +179,18 @@ recorded session's, so don't read one as the other.
 
 **Say:** You asked four things in mentoring. Bad inputs: `⟨F4: judge_typed⟩` odd inputs handled cleanly on a
 held-back set. Conversation time: `⟨F4: turn_median_s⟩` seconds a reply. Message limits: named rules the owner sets.
-Trying it: you just did, from your phones. And WhatsApp: a real WhatsApp Business transport is built and
-security-tested; Meta's app publication is the only gate.
+Trying it: you just did, from your phones. And WhatsApp: it's live. One of those suppliers was on real WhatsApp,
+on Meta's Cloud API test number.
 
-(About 65 words.) The slide says the WhatsApp line once, with eval's probe count (`wa_probe`, from
+(About 60 words.) The slide says the WhatsApp line once, "live on WhatsApp (Meta Cloud API test number)", with eval's probe count (`wa_probe`, from
 `bench/results/wa-security-*/SUMMARY.md`). It also lists the redesign, the owner's Take and approval rule, the money
 fuzz (`⟨F4: money_fuzz⟩`) and the real posted rate lists (`⟨F4: real_quotes_fields⟩`).
 
-**WhatsApp.** The line above is the default. Change it only if, before F4, a dry run with the user's phone shows Meta
-delivering inbound messages to the bridge in development mode. In that case the presenter's phone plays one seat on
-real WhatsApp during the round, and this line becomes "one of those suppliers was on real WhatsApp". coord decides at
-F4 from the dry run's record. Otherwise WhatsApp is not shown live and nothing on stage implies it.
+**WhatsApp.** Claimed live: the dry run on 16 Dec passed both ways (texts and a slip photo in through the guard, the
+bridge's messages out to the phone; DECISIONS 2026-12-16 22:05). The line holds only if the presenter's WhatsApp seat
+works on the night. If the bridge or the Funnel is down before the stream, drop "One of those suppliers was on real
+WhatsApp" and say "it's live on Meta's test number; tonight every supplier is on the web page". Never claim a
+WhatsApp moment the stage didn't show.
 
 ## 5:40–6:20 · Keeping pace with companies already here · slide 7
 

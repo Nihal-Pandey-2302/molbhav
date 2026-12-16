@@ -416,8 +416,9 @@ def mentoring_slide(s: Slots) -> str:
            ("The owner's Take always wins", "An approval holds only for the price shown; a changed price asks again."),
            ("Money rules fuzzed", s("money_fuzz", short=True)),
            ("Real posted rate lists", f'{s("real_quotes_fields", short=True)} fields read right.')]
-    new.append(("WhatsApp", f'A real WhatsApp Business transport is built and security-tested ({s("wa_probe", short=True)} checks); '
-                "Meta's app publication is the only gate." + (f" {html.escape(str(wa))}" if wa else "")))
+    # DECISIONS 2026-12-16 22:05: the dry run passed both ways; the claim is live, with no hedge
+    new.append(("WhatsApp", f'Live on WhatsApp (Meta Cloud API test number): a supplier plays from a real phone, through the '
+                f'same guard, security-tested ({s("wa_probe", short=True)} checks).' + (f" {html.escape(str(wa))}" if wa else ""))),
     left = "".join(f'<div class="qa1"><div class="q">{html.escape(q)}</div><p>{a}</p></div>' for q, a in asked)
     right = "".join(f"<li><b>{html.escape(h)}.</b> {b}</li>" for h, b in new)
     return _slide(6, "Since mentoring", "You asked four things. Here is what changed.",
@@ -573,7 +574,7 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
     out.append(never_slide(n="B4"))
     out.append(_slide("B5", "Limits", "What it does not do yet",
                       '''<ul class="lim"><li><b>Suppliers are simulated</b> by default (a language model plays each one, with
-  its own price floor and habits). A person can play any supplier from a phone page; no real WhatsApp number is used.</li>
+  its own price floor and habits). A person can play any supplier from a phone page, and up to five phones verified on Meta's test number can play on real WhatsApp. A production WhatsApp number needs Meta's business verification.</li>
   <li><b>A mixed order is negotiated item by item.</b> Steel and cement run side by side and orders to the same
   supplier are merged; there is no bundle discount logic yet.</li>
   <li><b>CPU only.</b> The laptop has no GPU: the heavy models run on SIE Serverless, and replies are slower without it.</li>

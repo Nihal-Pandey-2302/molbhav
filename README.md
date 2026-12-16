@@ -20,8 +20,8 @@ Saved per order: per closed hold-out deal, the landed cost of the lowest quoted 
 <!-- /gen:strip -->
 
 > [!NOTE]
-> Suppliers are simulated, or played by a person on a phone page; no message goes to a real number. Every figure on
-> this page is written by a script from a file under `bench/results/`, and each names its file.
+> Suppliers are simulated, played by a person on a phone page, or, with the WhatsApp bridge on, played from a phone on
+> real WhatsApp (Meta Cloud API test number, phones the owner verified). Every figure on this page is written by a script from a file under `bench/results/`, and each names its file.
 
 ## How it works, in pictures
 

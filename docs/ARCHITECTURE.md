@@ -80,7 +80,7 @@ The pipeline as measured in round 1, with GLiClass for intent and the guard; the
 
 ```mermaid
 flowchart TD
-    owner["Owner: item, quantity, need-by date, limits"] --> enquiry["Enquiry to several suppliers (simulated WhatsApp)"]
+    owner["Owner: item, quantity, need-by date, limits"] --> enquiry["Enquiry to several suppliers (simulated, a phone page, or WhatsApp)"]
     enquiry --> replies
 
     subgraph replies["Supplier replies"]

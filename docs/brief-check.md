@@ -48,7 +48,7 @@ and the last column says by whom and when.
 | The brief says | Where | Status |
 |---|---|---|
 | A finished transaction, or one ready for a person to approve, without anyone retyping anything | [Results, brief table](RESULTS.md#how-this-meets-the-track-1-brief), row "A transaction ready to approve, without anyone retyping anything" (added after round 1) | met |
-| Mock APIs and synthetic data are fine; hooking it up to something real counts in your favour | README brief table, row "Hooked up to something real" (added after round 1): real SIE calls, real Hindi and Marathi speech, a person plays a supplier from a phone. WhatsApp is not connected, on purpose: no message goes to a real number | met, with WhatsApp stated as simulated |
+| Mock APIs and synthetic data are fine; hooking it up to something real counts in your favour | README brief table, row "Hooked up to something real" (added after round 1): real SIE calls, real Hindi and Marathi speech, a person plays a supplier from a phone, and with the bridge on a supplier answers on real WhatsApp (Meta Cloud API test number) | met |
 | How to run it | [Run it](../README.md#run-it), [Reproduce](REPRODUCE.md), and (added after round 1) [Run the finals build live](REPRODUCE.md#run-the-finals-build-live) | met |
 | "Shows you it got it right" | [Headline result](RESULTS.md#headline-result-held-out-negotiations) and the finals table; every figure traced to a file under `bench/results/` | met for round 1 and the finals component sets; the second hold-out is run after the freeze (eval) |
 

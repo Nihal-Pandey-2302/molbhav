@@ -187,13 +187,16 @@ words the message. The SIE calls, the frontier calls and the Hindi and Marathi s
 Proof: [`src/molbhav/sim/supplier.py`](../src/molbhav/sim/supplier.py), [`src/molbhav/ui/public.py`](../src/molbhav/ui/public.py), [`bench/results/real-quotes-2026-12-15/SUMMARY.md`](../bench/results/real-quotes-2026-12-15/SUMMARY.md), [Run the finals build live](REPRODUCE.md#run-the-finals-build-live).
 
 **24. Is it on real WhatsApp?**
-A real WhatsApp Business transport is built and security-tested (⟨F4: checks passed,
-bench/results/wa-security-2026-12-16/SUMMARY.md⟩). Meta's app publication is the only gate.
+Yes, on the Meta Cloud API test number. In the live round, one supplier was played from a phone on real WhatsApp:
+its texts and photos come in through the same public guard as the judges' pages, and the agent's replies go out
+through the bridge. Meta's test number allows up to five phones, each verified in Meta's console, so the judges
+play on the web phone page. A production number needs Meta's business verification, which we haven't done.
 
-Until then, no message goes to a real number, and the demo runs on the local transport: simulators, and people on
-the phone page. Both sit behind the same interface, so the engine doesn't know which one it has. The security probe
-ran on this machine with fake keys and no Meta servers. It covered the webhook signature, replays, rate limits and
-the public guard.
+The bridge is off by default, and it only sends messages that already passed the claim check and the owner's
+limits. Simulators, people on the phone page and WhatsApp phones sit behind the same interface, so the engine
+doesn't know which one it has. eval's security probe (⟨F4: checks passed,
+bench/results/wa-security-2026-12-16/SUMMARY.md⟩) ran on this machine with fake keys and no Meta servers. It
+covered the webhook signature, replays, rate limits and the public guard.
 Proof: [`src/molbhav/world/transport/whatsapp.py`](../src/molbhav/world/transport/whatsapp.py), [`src/molbhav/eval/wa_probe.py`](../src/molbhav/eval/wa_probe.py), [`bench/results/wa-security-2026-12-16/SUMMARY.md`](../bench/results/wa-security-2026-12-16/SUMMARY.md).
 
 **25. How did you keep the evaluation honest?**

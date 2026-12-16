@@ -204,7 +204,7 @@ def test_sie_depth_slide_reads_evals_object_and_names_no_model_without_it():
 def test_whatsapp_line_quotes_evals_probe_file():
     page, open_slots = D.render({})
     w = D._wa_probe().get("wa_probe")
-    assert "Meta's app publication is the only gate" in page
+    assert "Live on WhatsApp (Meta Cloud API test number)" in page and "only gate" not in page
     if w:
         assert f"security-tested ({w} checks)" in page and "wa_probe" not in open_slots
 
