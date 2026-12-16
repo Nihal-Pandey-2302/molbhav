@@ -305,6 +305,21 @@ def test_uploads_are_checked(srv):
     ok = _upload(srv, run, "S10", "pdf", "document", b"%PDF-1.4\n%%EOF")
     assert ok.get("ok") and ok["raw_path"].endswith(".pdf")
     assert _upload(srv, run, "S10", "photo", "image", b"%PDF-1.4\n%%EOF")["code"] == "type"  # a PDF is not a photo
+    # sie's photo_prep: a small phone JPEG stored sideways (EXIF orientation 6) is stored upright
+    import io
+
+    from PIL import Image
+
+    im, buf = Image.new("RGB", (40, 20), "white"), io.BytesIO()
+    ex = im.getexif()
+    ex[0x0112] = 6
+    im.save(buf, "JPEG", exif=ex.tobytes())
+    rot = _upload(srv, run, "S10", "photo", "slip.jpg", buf.getvalue())
+    assert rot.get("ok") and rot["raw_path"].endswith("-prep.jpg")
+    with Image.open(rot["raw_path"]) as got:
+        assert got.size == (20, 40) and (got.getexif().get(0x0112) or 1) == 1
+    assert not any(f.name.endswith(".jpg") and not f.name.endswith("-prep.jpg")
+                   for f in (console.live_root() / run / "uploads").iterdir())  # the sideways original is not kept
     page = (ROOT / "src/molbhav/ui/static/supplier.html").read_text()
     assert page.count("photo_heic:") == 4 and "'photo_heic':'photo_big'" in page  # every language says what to do
 
@@ -1085,7 +1100,7 @@ def test_an_order_replaced_by_a_newer_accept_says_price_changed_and_cannot_be_ap
     po = {"po_id": "r-po1", "supplier_id": "S01", "status": "awaiting_approval",
           "lines": [{"sku": "TMT-12-FE500D", "qty": 2.0, "unit": "tonne", "supplier_rate": 58950, "rate_unit": "tonne",
                      "landed_per_unit": 69039.29, "quote": {"quote_line_id": "S01-r4-q1"}}]}
-    ev = lambda kind, ref, body, sup="S01": c.execute(  # noqa: E731
+    ev = lambda kind, ref, body, sup="S01": c.execute(
         "insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t',?,?,?,?,?)",
         (kind, "th", sup, ref, json.dumps(body)))
     ev("decision", "", {"action": "accept_pending_approval", "quote_line_ids": ["S01-r4-q1"]})
@@ -1200,7 +1215,7 @@ def test_fa51_marks_a_voided_order_names_its_replacement_and_checks_the_accept(t
            "lines": [ln | {"supplier_rate": 58950, "landed_per_unit": 69039.29}]}
     po2 = {"po_id": "po2", "supplier_id": "S01", "status": "awaiting_approval",
            "lines": [ln | {"supplier_rate": 58600, "landed_per_unit": 68626.0, "quote": {"quote_line_id": "q5"}}]}
-    ev = lambda kind, ref, body: c.execute(  # noqa: E731
+    ev = lambda kind, ref, body: c.execute(
         "insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t',?,'th','S01',?,?)",
         (kind, ref, json.dumps(body)))
     ev("approval_needed", "po1", {"po": po1, "version": 1, "accept": {"rate": 58950}})
@@ -1334,7 +1349,7 @@ def test_a_repeated_rate_or_an_fa51_order_is_not_called_price_changed(tmp_path):
     po = {"po_id": "po1", "supplier_id": "S01", "status": "awaiting_approval",
           "lines": [{"sku": "TMT-12", "supplier_rate": 58600, "rate_unit": "tonne", "landed_per_unit": 68629.39,
                      "quote": {"quote_line_id": "r4-q1"}}]}
-    ev = lambda kind, ref, body: c.execute(  # noqa: E731
+    ev = lambda kind, ref, body: c.execute(
         "insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t',?,'th','S01',?,?)",
         (kind, ref, json.dumps(body)))
     ev("approval_needed", "po1", {"po": po})  # no FA51 version: the console's own check applies
@@ -1548,6 +1563,7 @@ def test_the_serverless_stop_reads_locally_and_says_so(monkeypatch):
     """User, DECISIONS 21:05: the final day's Serverless stop is $15; when it is hit, the console says the reading is on
     the local server and the supplier's phone that replies may be slower."""
     import importlib.util
+
     from molbhav.sie import serverless
     from molbhav.ui import console
 
@@ -1700,7 +1716,7 @@ def test_a_basket_order_is_not_superseded_by_the_same_rate_repeated(tmp_path):
     po = {"po_id": "b-po-S04", "supplier_id": "S04", "status": "awaiting_approval",
           "lines": [{"sku": "TMT-12-FE500D", "qty": 2.0, "unit": "tonne", "supplier_rate": 66375, "rate_unit": "tonne",
                      "landed_per_unit": 66375.0, "quote": {"quote_line_id": "S04-r5-q1"}}]}
-    ev = lambda kind, ref, body: c.execute(  # noqa: E731
+    ev = lambda kind, ref, body: c.execute(
         "insert into events(ts, kind, thread_id, supplier_id, ref, body) values('t',?,?,'S04',?,?)",
         (kind, "th", ref, json.dumps(body)))
     ev("decision", "", {"action": "accept_pending_approval", "quote_line_ids": ["S04-r5-q1"]})

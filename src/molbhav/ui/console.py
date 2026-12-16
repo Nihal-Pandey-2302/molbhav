@@ -46,7 +46,7 @@ VOICE_MUST_DECODE = {".weba", ".3gp", ".aac", ".amr"}
 # the type the bytes say (junk.sniff), for a file whose name has no usable extension (Android shares "image" or no name)
 SNIFFED = {"jpeg": ("photo", ".jpg"), "png": ("photo", ".png"), "webp": ("photo", ".webp"), "pdf": ("pdf", ".pdf"),
            "ogg": ("voice", ".ogg"), "wav": ("voice", ".wav"), "mp3": ("voice", ".mp3"), "m4a": ("voice", ".m4a"),
-           "webm": ("voice", ".webm")}
+           "webm": ("voice", ".webm"), "heic": ("photo", ".heic")}  # sie: photo_prep turns HEIC into JPEG
 MAX_UPLOAD = 12 * 1024 * 1024
 MAX_VOICE_S = 150  # the supplier page stops a recording at 2 minutes; a longer file is refused with a reason
 
@@ -1237,6 +1237,14 @@ def save_upload(run_id: str, supplier_id: str, kind: str, filename: str, payload
         up.mkdir(parents=True, exist_ok=True)
         dest = up / f"{uuid.uuid4().hex[:12]}{ext}"  # the name is ours; the person's file name is never used
         dest.write_bytes(payload)
+        if kind == "photo":
+            # sie's photo_prep: EXIF rotation applied, long side capped at 2000 px, HEIC converted; never raises
+            try:
+                from molbhav.intake import junk, photo_prep
+
+                dest = photo_prep.prepare(dest, junk.sniff(payload[:4096]))
+            except ImportError:
+                pass
         if kind == "voice":
             # sie's voice_prep: a browser recording (webm with no duration, .aac, .amr ...) is re-encoded to ogg/opus so
             # the live read takes it and the 2-minute cap can count it; wav/mp3/ogg/m4a with a duration pass untouched
