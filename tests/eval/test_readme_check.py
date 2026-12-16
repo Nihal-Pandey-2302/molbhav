@@ -33,3 +33,14 @@ def test_matches_traces_and_flags_the_rest(tmp_path):
     assert r["in_generated_blocks"] == 2
     assert "3.0%" in toks  # the superseded run is not a valid source
     assert len(r["superseded_refs"]) == 1
+
+
+def test_check_all_traces_the_docs_and_lists_an_absent_one(tmp_path):
+    res = mk(tmp_path)
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "README.md").write_text("closed 29/30 here.\n")
+    (tmp_path / "docs" / "RESULTS.md").write_text("closed 29/30 and 8.8% (typed by hand).\n")
+    r = rc.check_all(tmp_path, res)
+    assert r["files"]["docs/REPRODUCE.md"] is None and r["files"]["README.md"]["matched"] == 1
+    assert [(f, t) for f, t, _ in r["unmatched"]] == [("docs/RESULTS.md:1", "8.8%")]
+    assert "documents checked" in rc.render(r, "x", 1) and "docs/RESULTS.md:1" in rc.render(r, "x", 1)

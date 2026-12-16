@@ -220,14 +220,14 @@ def _readme_check(a) -> int:
     from molbhav.eval import readme_check as rc
     from molbhav.eval import run
 
-    res = rc.check()
+    res = rc.check_all()
     bad = bool(res["unmatched"] or res["superseded_refs"])
     out = run.RESULTS / "readme-check"
     out.mkdir(parents=True, exist_ok=True)
     (out / "SUMMARY.md").write_text(rc.render(res, "molbhav eval readme-check", 1 if bad else 0))
     print(
         f"{len(res['unmatched'])} unmatched figures, {len(res['superseded_refs'])} superseded "
-        f"refs; wrote {out / 'SUMMARY.md'}"
+        f"refs in {sum(v is not None for v in res['files'].values())} of {len(res['files'])} documents; wrote {out / 'SUMMARY.md'}"
     )
     return 1 if bad else 0
 
@@ -455,6 +455,14 @@ def _guard_probe(a) -> int:
 
     print(guard_probe.run(Path(a.out)))
     return 0
+
+
+def _doc_lint(a) -> int:
+    from molbhav.eval import doc_lint
+
+    r = doc_lint.run(Path(a.out))
+    print(f"{r['problems']} problems in {r['documents']} documents; wrote {Path(a.out) / 'SUMMARY.md'}")
+    return 1 if r["problems"] else 0
 
 
 def _wa_probe(a) -> int:
@@ -712,6 +720,9 @@ def register(sub) -> None:
     gp = s.add_parser("guard-probe", help="FE18: attack the public guard on localhost")
     gp.add_argument("--out", required=True)
     gp.set_defaults(func=_guard_probe)
+    dl = s.add_parser("doc-lint", help="README and docs: links, anchors and image alt text, offline")
+    dl.add_argument("--out", default="bench/results/doc-lint")
+    dl.set_defaults(func=_doc_lint)
     wp = s.add_parser("wa-probe", help="attack the public guard and the WhatsApp webhook on localhost, fake keys")
     wp.add_argument("--out", required=True)
     wp.set_defaults(func=_wa_probe)
