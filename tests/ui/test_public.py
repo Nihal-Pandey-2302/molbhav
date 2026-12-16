@@ -1,6 +1,6 @@
-import os
 import http.client
 import json
+import os
 import threading
 import time
 import urllib.error
@@ -100,6 +100,7 @@ def test_guard_passes_only_the_supplier_side_of_one_run(world):
     p = _phone(base, run)
     assert p.call(f"/api/judge/personas?run={run}")[0] == 200  # the page's own calls, by cookie
     assert p.call("/console?t=sekret")[0] == 404  # the owner's side never passes
+    assert p.call(f"/stage?run={run}&t=sekret")[0] == 404  # nor the livestream's stage view (owner's screen only)
     assert p.call("/api/console/settings?t=sekret")[0] == 404
     assert p.call("/api/judge/reset", {})[0] == 404
     code, r = p.call("/api/supplier/thread?run=other&supplier=S01")
@@ -324,6 +325,7 @@ def test_final_day_prints_the_tunnel_command_reads_its_name_back_and_hands_the_l
 def test_final_day_end_stops_only_the_days_running_sessions(tmp_path, monkeypatch):
     """Ctrl-C keeps workers for a restart (resume_all); --end asks the running ones to stop through agent's stop flag."""
     import importlib.util
+
     from molbhav.agent import live as agent_live
     spec = importlib.util.spec_from_file_location("final_day", ROOT / "demo/final_day.py")
     fd = importlib.util.module_from_spec(spec)

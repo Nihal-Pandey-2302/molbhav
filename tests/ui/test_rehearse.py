@@ -1,7 +1,7 @@
 """rehearse.py checks the storyboard request against agent's golden fields before filming (14 Dec: a parser
 regression dropped the quantity and the rehearsal sat 13 minutes before anyone saw it)."""
-import json
 import importlib.util
+import json
 from datetime import date
 from pathlib import Path
 

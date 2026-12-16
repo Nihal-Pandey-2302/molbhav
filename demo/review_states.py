@@ -365,6 +365,15 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
            ("readme-flip-formula", neg + flip_run,  # the formula of the offer that flipped: Jagdamba's card's own button
             ("show('neg');setTimeout(()=>{const c=[...document.querySelectorAll('.offer')].find(x=>x.textContent.includes('Jagdamba'));"
              "const b=c&&[...c.querySelectorAll('button,a')].find(x=>x.textContent.includes('See the formula'));b&&b.click()},1500)"))] if flip_run else []),
+        # DECISIONS 22:15: the livestream's stage view, read-only, at the projector's size (1920x1080)
+        ("stage-live", f"/stage?run={live_run}", ""),
+        *([("stage-approve", f"/stage?run={apwt_run}", "")] if apwt_run else []),
+        *([("stage-done", f"/stage?run={hero_run}", "")] if hero_run else []),
+        *([("stage-flip", f"/stage?run={flip_run}", "")] if flip_run else []),
+        ("stage-planb", "/stage",  # plan B: R steps through the recorded beats, → moves on
+         ("document.dispatchEvent(new KeyboardEvent('keydown',{key:'r'}));"
+         "setTimeout(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'})),900)")),
+        ("stage-empty", "/stage", "pickRun=async()=>null;RUN=null;VIEW=null;render()"),
         *([("neg-working", neg + work_run, "show('neg');setTimeout(()=>{" + pick.format("Shree Ganesh") + ";" + CHATVIEW + "},1200)"),
            ("neg-working-elsewhere", neg + work_run, "show('neg');setTimeout(()=>{" + pick.format("Jagdamba") + ";" + CHATVIEW + "},1200)"),
            ("supplier-working", f"/supplier?run={work_run}&supplier=S01", "")] if work_run else []),

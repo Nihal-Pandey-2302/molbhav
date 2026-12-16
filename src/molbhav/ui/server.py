@@ -19,6 +19,7 @@ CONSOLE = Path(__file__).parent / "static" / "console.html"
 SUPPLIER = Path(__file__).parent / "static" / "supplier.html"
 JUDGE = Path(__file__).parent / "static" / "judge.html"
 TRY = Path(__file__).parent / "static" / "try.html"  # FH21: the judges' 60-second card
+STAGE = Path(__file__).parent / "static" / "stage.html"  # DECISIONS 22:15: the livestream's read-only stage view
 
 
 def via_guard_ok(method: str, path: str) -> bool:
@@ -49,11 +50,11 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
 
         def _console_get(self, u, q) -> bool:
             run = q.get("run", [""])[0]
-            if u.path == "/console":
+            if u.path in ("/console", "/stage"):
                 self.send_response(200)
                 self.send_header("content-type", "text/html; charset=utf-8")
                 self.end_headers()
-                self.wfile.write(CONSOLE.read_bytes())
+                self.wfile.write((CONSOLE if u.path == "/console" else STAGE).read_bytes())
             elif u.path == "/api/console/config":
                 self._json(console.config(console.world_dir(repo_root)) | {"wa": wa.status()})  # bridge on/off only
             elif u.path == "/api/console/settings":
@@ -165,7 +166,7 @@ def make_handler(db: str | Path, buyer: dict, catalogue: list[dict], repo_root: 
                 self._wa_answer(st, text.encode(), "text/plain; charset=utf-8")
                 return
             if u.path.startswith(("/api/console", "/api/supplier", "/api/judge", "/api/qr")) or u.path in (
-                    "/console", "/supplier", "/judge", "/try") or assets.is_asset(u.path):
+                    "/console", "/supplier", "/judge", "/try", "/stage") or assets.is_asset(u.path):
                 if not self._console_get(u, q):
                     self.send_error(404)
                 return

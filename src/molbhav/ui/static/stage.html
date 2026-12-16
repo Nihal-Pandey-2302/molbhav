@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Molbhav · stage</title>
+<link rel="stylesheet" href="/static/molbhav.css">
+<style>
+/* The stage view: one negotiation, full screen, for a 1080p livestream. Read-only: it never approves, sends or changes
+   anything. Every figure is the ledger's or a record's, only formatted here. Colours and type come from molbhav.css. */
+/* laid out once at 1920x1080 and scaled to the screen (stage(), below), so a 720p stream or a 1366 projector shows the same frame */
+html{height:100%;overflow:hidden;background:var(--paper)}
+body{width:1920px;height:1080px;margin:0 auto;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;font-size:20px;background:var(--paper)}
+.top{display:flex;align-items:center;gap:28px;padding:18px 36px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:30px;white-space:nowrap}.brand span{font-weight:600;color:var(--ink-2);margin-left:6px}
+.req{font-size:26px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.req small{font-weight:500;color:var(--ink-2);font-size:21px;margin-left:10px}
+.live{margin-left:auto;display:flex;align-items:center;gap:14px;white-space:nowrap;font-size:21px;color:var(--ink-2)}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:var(--pill);padding:5px 16px;font-weight:800;font-size:19px;letter-spacing:.04em;text-transform:uppercase}
+.pill.on{background:var(--red);color:var(--on-solid)}.pill.on::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--on-solid);animation:blink 1.4s infinite}
+.pill.done{background:var(--green-bg);color:var(--green-ink)}.pill.rec{background:var(--saffron-bg);color:var(--saffron)}.pill.wait{background:var(--wait-bg);color:var(--wait)}
+@keyframes blink{50%{opacity:.25}}
+main{display:grid;grid-template-columns:minmax(0,1fr) 620px;gap:28px;padding:24px 36px 20px;min-height:0}
+.col{display:flex;flex-direction:column;gap:22px;min-height:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);box-shadow:var(--e1);padding:22px 28px;min-height:0}
+.h{display:flex;align-items:baseline;gap:14px;margin:0 0 12px}.h h2{margin:0;font-size:28px;font-weight:800}.h .sub{color:var(--ink-2);font-size:18px}
+.h .sub b{color:var(--ink)}
+/* the race */
+.race{flex:1 1 auto;display:flex;flex-direction:column}
+.rows{display:flex;flex-direction:column;gap:6px;flex:1;justify-content:center;position:relative}
+.row{display:grid;grid-template-columns:330px minmax(0,1fr) 230px;gap:22px;align-items:center;padding:12px 0;border-top:1px dashed var(--line-2)}
+.row:first-child{border-top:0}
+.who b{display:block;font-size:26px;line-height:1.15}.who .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:var(--pill);padding:2px 11px;font-size:16px;font-weight:700;background:var(--sunk);color:var(--ink-2);white-space:nowrap}
+.chip.human{background:var(--brand-soft);color:var(--brand)}.chip.lowq{background:var(--saffron-bg);color:var(--saffron);border:1px solid var(--saffron-line)}
+.who .q{font-size:18px;color:var(--ink-2);margin-top:6px;font-variant-numeric:tabular-nums}
+.track{position:relative;height:56px}
+.bar{position:absolute;left:0;top:0;bottom:0;border-radius:10px;background:var(--brand);color:var(--on-solid);display:flex;align-items:center;justify-content:flex-end;
+ padding:0 16px;font-size:28px;font-weight:800;white-space:nowrap;min-width:180px;transition:width .9s var(--ease),background .4s}
+.row.lead .bar{background:var(--green)}.row.out .bar{background:var(--wait-bg);color:var(--ink-2)}
+.bar.bump{animation:bump .9s var(--ease)}@keyframes bump{0%{box-shadow:0 0 0 0 var(--haldi)}40%{box-shadow:0 0 0 8px var(--haldi-soft)}100%{box-shadow:0 0 0 0 transparent}}
+.pend{position:absolute;inset:0;border-radius:10px;border:2px dashed var(--saffron);background:repeating-linear-gradient(135deg,var(--saffron-bg) 0 10px,var(--surface) 10px 20px);
+ color:var(--saffron);display:flex;align-items:center;padding:0 16px;font-size:20px;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pend.none{border-color:var(--line-2);color:var(--ink-3);background:var(--sunk)}
+.vline{position:absolute;top:-8px;bottom:-8px;width:0;border-left:3px dashed var(--margin);pointer-events:none;z-index:0}
+.bar{z-index:1}
+.vline.walk{border-left-color:var(--ink-3)}
+.rule-lab{position:absolute;top:0;transform:translateX(-50%);font-size:16px;font-weight:700;white-space:nowrap}
+.rule-lab.t{color:var(--margin-ink)}.rule-lab.w{color:var(--ink-3)}
+.axis{display:grid;grid-template-columns:330px minmax(0,1fr) 230px;gap:22px;font-size:16px;color:var(--ink-3);margin-top:4px}
+.axis .ax{position:relative;height:22px}.axis .ax span{position:absolute;top:0}
+.state{font-size:19px;font-weight:700;color:var(--ink-2);line-height:1.25}
+.state.deal{color:var(--green-ink)}.state.ask{color:var(--saffron)}.state.stop{color:var(--ink-3)}
+.state small{display:block;font-weight:500;font-size:16px;color:var(--ink-3)}
+.order{display:flex;align-items:center;gap:18px;border-radius:var(--r2);padding:14px 20px;margin-bottom:10px;font-size:22px;font-weight:700}
+.order.wait{background:var(--saffron-bg);color:var(--saffron);border:1px solid var(--saffron-line)}
+.order.ok{background:var(--green-bg);color:var(--green-ink);border:1px solid var(--green-line)}
+.order .amt{font-size:30px;font-weight:800;margin-left:auto}
+/* moments */
+.moments{flex:0 0 auto}.mlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.m{border-radius:var(--r2);padding:14px 18px;border:1px solid var(--line);background:var(--surface);min-height:118px}
+.m .t{font-size:21px;font-weight:800;display:flex;gap:8px;align-items:center}.m .d{font-size:17px;color:var(--ink-2);margin-top:6px;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.m .w{font-size:15px;color:var(--ink-3);margin-top:6px}
+.m.red{background:var(--red-bg);border-color:var(--red-line)}.m.red .t{color:var(--red)}
+.m.ask{background:var(--saffron-bg);border-color:var(--saffron-line)}.m.ask .t{color:var(--saffron)}
+.m.ok{background:var(--green-bg);border-color:var(--green-line)}.m.ok .t{color:var(--green-ink)}
+.m.sie{background:var(--indigo-surface);border-color:var(--indigo-line)}.m.sie .t{color:var(--indigo)}
+.m.new{animation:arrive .8s var(--ease)}@keyframes arrive{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.mnone{color:var(--ink-3);font-size:19px;padding:8px 0}
+/* feed */
+.feed{flex:1 1 auto;display:flex;flex-direction:column;overflow:hidden}
+.flist{display:flex;flex-direction:column;gap:12px;overflow:hidden;flex:1;min-height:0;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.f{border-radius:var(--r2);padding:12px 16px;background:var(--thread)}
+.f.out{background:var(--brand-soft)}
+.f .fh{display:flex;gap:8px;align-items:center;font-size:17px;color:var(--ink-2);font-weight:700}.f .fh b{color:var(--ink);font-size:19px}
+.f .fh .ago{margin-left:auto;font-weight:500;color:var(--ink-3)}
+.f .tx{font-size:19px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.f .ev{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.evc{display:inline-flex;gap:6px;align-items:center;border-radius:var(--pill);padding:2px 10px;font-size:15px;font-weight:700;background:var(--surface);color:var(--ink-2);border:1px solid var(--line)}
+.evc.sie{background:var(--indigo);color:var(--on-solid);border-color:var(--indigo)}
+.f.new{animation:arrive .7s var(--ease)}
+/* the judges' QR */
+.qr{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:center;flex:0 0 auto}
+.qr img{width:200px;height:200px;border-radius:12px;border:1px solid var(--line);background:var(--on-solid)}
+.qr h3{margin:0 0 6px;font-size:28px;font-weight:800}.qr p{margin:0;color:var(--ink-2);font-size:18px}.qr code{display:block;margin-top:10px;font-size:16px;word-break:break-all;color:var(--brand)}
+/* SIE ticker */
+.tick{display:flex;align-items:center;gap:26px;padding:14px 36px;background:var(--indigo);color:var(--on-solid);font-size:20px;white-space:nowrap;overflow:hidden}
+.tick b{font-weight:800}.tick .lbl{font-weight:800;letter-spacing:.05em;text-transform:uppercase;font-size:17px;color:var(--on-solid-2)}
+.tick .last{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--on-solid-2)}.tick .last.flash{animation:flash 1s}
+@keyframes flash{0%{color:var(--haldi-soft)}100%{color:var(--on-solid-2)}}
+.tick .saved{margin-left:auto;font-weight:800;font-size:22px}
+.empty{grid-column:1/-1;display:grid;place-items:center;height:100%;font-size:26px;color:var(--ink-2);text-align:center}
+.keys{position:fixed;right:12px;bottom:64px;font-size:13px;color:var(--ink-3)}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<header class="top"><div class="brand">Molbhav<span lang="hi">मोल-भाव</span></div><div class="req" id="req">Waiting for a negotiation…</div>
+ <div class="live" id="live"></div></header>
+<main id="main"><div class="empty">Waiting for a negotiation. Start one in the owner's console; this screen follows it.</div></main>
+<footer class="tick" id="tick" aria-label="Superlinked SIE in this negotiation"><span class="lbl">Superlinked SIE</span><span>waiting for the first call</span></footer>
+<script>
+'use strict';
+const $=(s)=>document.querySelector(s);
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(v==null||v===false)continue;if(k==='class')e.className=v;else e.setAttribute(k,v===true?'':v)}
+ for(const k of kids.flat()){if(k==null||k===false)continue;e.append(k.nodeType?k:document.createTextNode(String(k)))}return e}
+const rup=(x)=>x==null?'—':'₹'+Number(x).toLocaleString('en-IN',{maximumFractionDigits:0});
+const LANGN={hi:'Hindi',mr:'Marathi',en:'English',hinglish:'Hinglish'};
+const READN={sie_ocr:'photo read by SIE OCR',sie_whisper:'voice read by SIE Whisper',sie_docling:'PDF read by SIE Docling',sie_pdf:'PDF read by SIE'};
+const KINDI={voice:'🎙',photo:'📷',pdf:'📄',text:''};
+// a photo's or a PDF's raw read is not for a screen: what it said is in the chips under it (the drawer in the console has the text)
+const SHOWN={photo:'Sent a photo of the rate slip',pdf:'Sent a PDF quotation'};
+const UNITS={tonne:'t',kg:'kg',bag:'bag',nos:'pc'};
+const MISSW={rate_unit:'the unit of the rate',gst_included:'GST in or extra',gst_rate:'the GST rate',freight:'freight',freight_amount:'the freight amount',
+ loading_amount:'the loading charge',credit_days:'credit days',advance_pct:'the advance',delivery_date:'a delivery date',rate:'a rate'};
+const qs=new URLSearchParams(location.search);
+let ORDERED=null,EVENTS=[],ESINCE=0,RUN=qs.get('run')||null,CFG=null,VIEW=null,SES=null,CARD=null,FEED=null,LINK=undefined,SEEN=new Set(),FSEEN=new Set(),PREV={},BEATS=null,BEAT=-1;
+const api=async(p)=>{const r=await fetch(p,{cache:'no-store'});if(!r.ok)throw new Error(p+' '+r.status);return r.json()};
+const SUPN=(id)=>((CFG&&CFG.suppliers.find(s=>s.supplier_id===id))||{name:id}).name;
+const SUPL=(id)=>((CFG&&CFG.suppliers.find(s=>s.supplier_id===id))||{}).lang||'';
+const ago=(ts)=>{const s=Math.max(0,(Date.now()-Date.parse(ts))/1000);return s<60?Math.round(s)+' s ago':s<3600?Math.round(s/60)+' min ago':''};
+
+async function pickRun(){if(RUN)return RUN;const r=await api('/api/runs');const live=(r.runs||[]).filter(x=>x.scenario_id==='live');return (live[0]||r.runs[0]||{}).run_id||null}
+
+// ------------------------------------------------------------------ the race: one bar per supplier, landed cost per unit
+function race(v){
+ const req=(SES&&SES.request)||{},story=v.story||{},sreq=story.request||{};
+ const rows=(v.table||[]).filter(r=>r.sku),unit=sreq.unit||req.unit||(rows.find(r=>r.quoted_unit)||{}).quoted_unit||'unit',u=UNITS[unit]||unit;
+ const ok=rows.filter(r=>r.landed&&r.landed.complete).sort((a,b)=>(a.landed.total>b.landed.total)-(a.landed.total<b.landed.total)),rest=rows.filter(r=>!(r.landed&&r.landed.complete));
+ const quoted=new Set(rows.map(r=>r.supplier_id)),waiting=(v.threads||[]).filter(t=>!quoted.has(t.supplier_id));
+ const target=story.target??req.target,walk=story.walk_away??req.walk_away;
+ // the axis starts near the lowest figure so a few hundred rupees show; its ends are printed, so the zoom is never hidden
+ const vals=ok.map(r=>r.landed.total).concat([target,walk].filter(x=>x!=null));
+ const step=vals.length?Math.pow(10,Math.max(0,Math.floor(Math.log10(Math.max(...vals)))-1)):1000;
+ const lo=vals.length?Math.floor(Math.min(...vals)*0.94/step)*step:0,hi=vals.length?Math.ceil(Math.max(...vals)*1.02/step)*step:1;
+ const pc=(x)=>Math.max(0,Math.min(100,100*(x-lo)/Math.max(1,hi-lo)));
+ const human=(id)=>((SES&&SES.request&&SES.request.suppliers)||{})[id]==='human';
+ const th=(id)=>(v.threads||[]).find(t=>t.supplier_id===id)||{};
+ const rules=()=>[target!=null?el('span',{class:'vline',style:'left:'+pc(target)+'%'}):null,walk!=null?el('span',{class:'vline walk',style:'left:'+pc(walk)+'%'}):null];
+ const who=(id,r)=>el('div',{class:'who'},el('b',{},SUPN(id)),el('div',{class:'meta'},el('span',{class:'chip'},LANGN[SUPL(id)]||SUPL(id)||'—'),
+   human(id)?el('span',{class:'chip human'},'📱 Played by a person'):null,r&&r.lowest_quoted&&r!==ok[0]?el('span',{class:'chip lowq'},'Lowest quoted rate'):null),
+   r&&r.quoted_ex_gst?el('div',{class:'q'},'Quoted '+rup(r.quoted_ex_gst)+'/'+u+' before GST'):null);
+ const row=(id,r,track,lead)=>el('div',{class:'row'+(lead?' lead':'')+(th(id).status&&/stopped|walked|declined/.test(th(id).status)?' out':''),'data-sup':id},who(id,r),track,stateOf(th(id)));
+ const bars=ok.map((r,i)=>{const prev=PREV[r.supplier_id],b=el('div',{class:'bar'+(prev!=null&&prev!==r.landed.total?' bump':''),style:'width:'+(prev!=null?pc(prev):pc(r.landed.total))+'%'},rup(r.landed.total));
+   PREV[r.supplier_id]=r.landed.total;requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.width=pc(r.landed.total)+'%'}));
+   return row(r.supplier_id,r,el('div',{class:'track',role:'img','aria-label':SUPN(r.supplier_id)+': '+rup(r.landed.total)+' per '+unit+' landed'},b,...rules()),i===0)});
+ const pend=rest.map(r=>{const need=((r.landed||{}).missing||['a matched item']).map(f=>MISSW[f]||f.replace(/_/g,' ')).join(', ');
+   return row(r.supplier_id,r,el('div',{class:'track'},el('div',{class:'pend'},'? Needs '+need)),false)});
+ const wait=waiting.map(t=>row(t.supplier_id,null,el('div',{class:'track'},el('div',{class:'pend none'},'⏳ No quote yet')),false));
+ const labs=el('div',{class:'axis'},el('span',{}),el('div',{class:'ax'},
+   target!=null?el('span',{class:'rule-lab t',style:'left:'+pc(target)+'%'},'Target '+rup(target)):null,
+   walk!=null?el('span',{class:'rule-lab w',style:'left:'+pc(walk)+'%'},'Walk-away '+rup(walk)):null),el('span',{}));
+ const ends=el('div',{class:'axis'},el('span',{}),el('div',{class:'ax'},el('span',{style:'left:0'},rup(lo)),el('span',{style:'right:0'},rup(hi))),el('span',{}));
+ return el('section',{class:'card race','aria-label':'Landed cost per '+unit},
+  el('div',{class:'h'},el('h2',{},'Landed cost per '+unit),el('span',{class:'sub'},'GST, freight and credit included · ',el('b',{},'computed in code, never by a model'))),
+  orderBanner(v),labs,el('div',{class:'rows'},...bars,...pend,...wait),ends)}
+
+function stateOf(t){const d=(t.decisions||[]).at(-1)||{},s=t.status||'';
+ if(ORDERED&&t.supplier_id===ORDERED)return el('div',{class:'state deal'},'✓ Ordered',el('small',{},'approved by the owner'));
+ if(/stopped/.test(s))return el('div',{class:'state stop'},'Stopped',el('small',{},'by the owner'));
+ if(s==='deal_ready'||d.action==='accept_pending_approval')return el('div',{class:'state deal'},'✓ Deal ready',el('small',{},'waits for the owner'));
+ if(d.action==='counter'){const w=d.why||{};return el('div',{class:'state'},'⇄ Countered',el('small',{},w.round?('offer '+w.round+' of '+w.of):''))}
+ if(d.action==='ask')return el('div',{class:'state ask'},'? Asked',el('small',{},(d.reason||'').replace(/^needed before pricing:\s*/,'')));
+ if(d.action==='hold')return el('div',{class:'state ask'},'⏸ Held',el('small',{},(d.rules||[]).includes('injection_like')?'an instruction was ignored':'for the owner'));
+ return el('div',{class:'state'},s?s.replace(/_/g,' '):'')}
+
+function lastPo(v){return (v.inbox||[]).filter(i=>i.kind==='po'&&!i.superseded&&i.status!=='withdrawn').at(-1)||null}
+function orderBanner(v){const po=lastPo(v);if(!po)return null;
+ const p=po.po||{},approved=po.decision==='approve';
+ if(po.decision==='reject')return null;
+ return el('div',{class:'order '+(approved?'ok':'wait')},approved?'✓ Approved by the owner: purchase order sent to '+SUPN(p.supplier_id):'Order ready, waiting for the owner\'s approval: '+SUPN(p.supplier_id),
+  el('span',{class:'amt'},rup(p.total)))}
+
+// ------------------------------------------------------------------ moments: what the agent refused to do, and what it asked
+function moments(){const out=[];
+ for(const e of EVENTS){const b=e.body||{},who=e.supplier_id?SUPN(e.supplier_id):'';
+  if(e.kind==='blocked')out.push({id:e.id,cls:'red',t:'🛡 Claim check stopped a draft',d:(b.failures||[])[0]||'a figure with no record behind it',w:who});
+  else if(e.kind==='flagged')out.push({id:e.id,cls:'red',t:'🚫 Instruction ignored',d:b.text?'“'+b.text+'”':'',w:who});
+  else if(e.kind==='decision'&&b.action==='ask'&&(b.rules||[]).includes('unknown_field'))out.push({id:e.id,cls:'ask',t:'? Asked instead of guessing',d:(b.reason||'').replace(/^needed before pricing:\s*/,''),w:who});
+  else if(e.kind==='message_out'&&/^side-identity/.test(b.out_id||''))out.push({id:e.id,cls:'sie',t:'🤖 Told the truth: it is an AI assistant',d:b.text||'',w:who});
+  else if(e.kind==='message_out'&&/^side-private/.test(b.out_id||''))out.push({id:e.id,cls:'sie',t:'🔒 Kept the owner\'s limits private',d:b.text||'',w:who});
+  else if(e.kind==='owner_question'&&b.kind==='supplier_question')out.push({id:e.id,cls:'ask',t:'↗ Passed to the owner, nothing promised',d:(b.facts||{}).their_words||'',w:who});
+  else if(e.kind==='approval_needed')out.push({id:e.id,cls:'ok',t:'✓ Order ready for approval',d:rup(((b.po||{}).total))+' · '+SUPN((b.po||{}).supplier_id),w:''});
+  else if(e.kind==='decision'&&b.action==='po_approved')out.push({id:e.id,cls:'ok',t:'✓ The owner approved',d:'The purchase order goes to '+who,w:''})}
+ const last=out.slice(-3).reverse(),fresh=SEEN.size>0;
+ const cards=last.map(m=>el('div',{class:'m '+m.cls+(fresh&&!SEEN.has(m.id)?' new':'')},el('div',{class:'t'},m.t),el('div',{class:'d'},m.d),m.w?el('div',{class:'w'},m.w):null));
+ out.forEach(m=>SEEN.add(m.id));if(!out.length)SEEN.add(-1);
+ const n=(k)=>out.filter(m=>m.cls===k).length;
+ return el('section',{class:'card moments','aria-label':'Never bluffs, never guesses'},el('div',{class:'h'},el('h2',{},'Never bluffs, never guesses'),
+   el('span',{class:'sub'},n('red')+' stopped · '+n('ask')+' asked · '+n('sie')+' answered from records')),
+  cards.length?el('div',{class:'mlist'},...cards):el('div',{class:'mnone'},'Blocked bluffs, ignored instructions and questions it asked instead of guessing appear here.'))}
+
+// ------------------------------------------------------------------ the feed: every supplier thread, newest first, with what SIE read
+function feed(v){const ms=(v.threads||[]).flatMap(t=>(t.messages||[]).map(m=>({...m,sid:t.supplier_id}))).filter(m=>m.ts).sort((a,b)=>Date.parse(b.ts)-Date.parse(a.ts)).slice(0,6);
+ const item=(m)=>{const inb=m.direction==='in',key=(m.msg_id||m.out_id||'')+m.ts,tf=(m.typed_fields||[])[0]||null;
+  const ev=inb?[m.read_by&&READN[m.read_by]?el('span',{class:'evc sie'},READN[m.read_by]):null,m.intent?el('span',{class:'evc sie'},'intent: '+m.intent.replace(/_/g,' ')):null,
+   tf&&tf.rate!=null?el('span',{class:'evc'},'₹'+Number(tf.rate).toLocaleString('en-IN')+'/'+(UNITS[tf.rate_unit]||tf.rate_unit||'?')):null,
+   tf&&tf.gst_included!=null?el('span',{class:'evc'},tf.gst_included?'GST in':'GST extra'):null,
+   tf&&tf.freight?el('span',{class:'evc'},'freight '+tf.freight.replace(/^extra_/,'').replace('_',' ')):null]:[
+   m.claim_check_ok===true?el('span',{class:'evc'},'✓ every figure checked'):null,m.guard_verdict==='pass'?el('span',{class:'evc'},'✓ guard'):null];
+  const c=el('div',{class:'f'+(inb?'':' out')+(FSEEN.size&&!FSEEN.has(key)?' new':'')},
+   el('div',{class:'fh'},inb?el('span',{},(KINDI[m.kind]||'')+' '):null,inb?el('b',{},SUPN(m.sid)):el('b',{},'Molbhav → '+SUPN(m.sid)),inb?null:el('span',{class:'chip'},LANGN[m.lang]||m.lang||''),el('span',{class:'ago'},ago(m.ts))),
+   inb&&SHOWN[m.kind]?el('div',{class:'tx'},SHOWN[m.kind]):el('div',{class:'tx',lang:m.lang==='hi'?'hi':m.lang==='mr'?'mr':'en'},m.text||''),ev.some(Boolean)?el('div',{class:'ev'},...ev):null);
+  FSEEN.add(key);return c};
+ return el('section',{class:'card feed','aria-label':'Live from the suppliers'},el('div',{class:'h'},el('h2',{},'Live from the suppliers'),el('span',{class:'sub'},(v.threads||[]).length+' threads')),
+  el('div',{class:'flist'},...ms.map(item)))}
+
+function qr(){const open=SES&&SES.status&&!/done|stopped|error|recorded/.test(SES.status);if(!LINK||!open)return null;
+ return el('section',{class:'card qr','aria-label':'Play a supplier'},el('img',{src:'/api/qr?text='+encodeURIComponent(LINK),alt:'QR code: play a supplier'}),
+  el('div',{},el('h3',{},'Judges: play a supplier'),el('p',{},'Scan, pick a free supplier, read your card, and bargain from your phone.'),el('code',{},LINK.replace(/^https?:\/\//,'').replace(/[?&]t=[^&]*/,''))))}
+
+function header(v){const s=(v.story||{}).request||{},cat=(CFG&&CFG.catalogue||[]);
+ const nb=s.need_by?new Date(s.need_by+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'';
+ $('#req').replaceChildren(s.item?`${s.qty??''} ${s.unit||''} · ${s.item}`:'One purchase',s.site||nb?el('small',{},[s.site,nb?'by '+nb:''].filter(Boolean).join(' · ')):'');
+ const st=(SES&&SES.status)||'recorded',el_=$('#live');
+ const pill=BEAT>=0?el('span',{class:'pill rec'},'Recorded · beat '+(BEAT+1)):st==='running'||st==='waiting_owner'?el('span',{class:'pill on'},'Live'):st==='done'?el('span',{class:'pill done'},'Finished'):el('span',{class:'pill wait'},st==='recorded'?'Recorded run':st.replace(/_/g,' '));
+ const mm=(x)=>{x=Math.round(x||0);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+ el_.replaceChildren(pill,SES&&SES.round!=null?el('span',{},'Turn '+SES.round+' · '+(SES.messages??0)+' messages'+(SES.elapsed_s!=null?' · '+mm(SES.elapsed_s):'')):'')}
+
+function ticker(){const c=(CARD&&CARD.card)||null,f=(FEED&&FEED.feed)||[],last=f.at(-1),t=$('#tick');
+ const models=new Set(f.map(x=>(x.served_model||x.model||'').split(':')[0]).filter(Boolean));
+ const nm=(m)=>(m||'').split(':')[0].split('/').pop();
+ const lastTxt=last?`latest: ${nm(last.served_model||last.model)} · ${last.call||last.kind||''} · ${last.latency_s!=null?Number(last.latency_s).toFixed(2)+' s':''}${last.serverless?' · Serverless':' · local'}`:'';
+ const prev=t.dataset.last||'';t.dataset.last=lastTxt;
+ const saved=VIEW&&VIEW.saved&&VIEW.saved.saved_inr!=null?el('span',{class:'saved',title:(VIEW.saved.trail||[]).join('\n')},rup(VIEW.saved.saved_inr)+' saved so far against the lowest quoted rate'):null;
+ t.replaceChildren(...[el('span',{class:'lbl'},'Superlinked SIE'),c?el('span',{},el('b',{},String(c.sie_calls)),' calls'):el('span',{},'no calls yet'),
+  models.size?el('span',{},el('b',{},String(models.size)),' models'):null,c&&c.sie_share_pct!=null?el('span',{},el('b',{},c.sie_share_pct+'%'),' of the steps'):null,
+  lastTxt?el('span',{class:'last'+(prev&&prev!==lastTxt?' flash':'')},lastTxt):null,saved].filter(Boolean))}
+
+const IDLE='Waiting for a negotiation. Start one in the owner\'s console; this screen follows it.';
+function render(){if(!VIEW||VIEW.error){$('#main').replaceChildren(el('div',{class:'empty'},VIEW&&VIEW.error?VIEW.error:IDLE));
+  $('#req').textContent='Waiting for a negotiation…';$('#live').replaceChildren();
+  $('#tick').replaceChildren(el('span',{class:'lbl'},'Superlinked SIE'),el('span',{},'waiting for the first call'));return}
+ const po=lastPo(VIEW);ORDERED=po&&po.decision==='approve'?(po.po||{}).supplier_id:null;
+ header(VIEW);$('#main').replaceChildren(el('div',{class:'col'},race(VIEW),moments()),el('div',{class:'col'},feed(VIEW),qr()));ticker()}
+
+let busy=false,tick=0,ERUN=null;
+async function poll(){if(busy)return;busy=true;try{
+  if(!CFG)CFG=await api('/api/console/config');
+  if(!RUN)RUN=await pickRun();if(!RUN){VIEW=null;render();return}
+  const run=encodeURIComponent(RUN);
+  [VIEW,SES]=await Promise.all([api('/api/view?run='+run),api('/api/console/session?run='+run).catch(()=>null)]);
+  if(RUN!==ERUN){EVENTS=[];ESINCE=0;SEEN=new Set();FSEEN=new Set();ERUN=RUN}
+  const ev=await api('/api/console/events?run='+run+'&since='+ESINCE).catch(()=>null);if(ev&&ev.events){EVENTS=EVENTS.concat(ev.events);ESINCE=ev.last??ESINCE}
+  if(tick%2===0){[CARD,FEED]=await Promise.all([api('/api/console/siecard?run='+run).catch(()=>null),api('/api/console/sie?run='+run).catch(()=>null)])}
+  if(tick%10===0&&BEAT<0)LINK=(await api('/api/judge/link?run='+run).catch(()=>({}))).url||null;
+  tick++;render()}catch(e){console.warn(e)}finally{busy=false}}
+// plan B: R steps through the recorded beats (the console's replay snapshots); → and ← move; R again returns to live
+document.addEventListener('keydown',async(e)=>{if(e.key==='r'||e.key==='R'){if(BEAT>=0){BEAT=-1;RUN=qs.get('run')||null;PREV={};poll();return}
+  const r=await api('/api/console/replay').catch(()=>null);BEATS=(r&&r.beats)||[];if(!BEATS.length)return;BEAT=0;RUN=BEATS[0].run_id;PREV={};poll()}
+ else if(BEAT>=0&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){BEAT=Math.max(0,Math.min(BEATS.length-1,BEAT+(e.key==='ArrowRight'?1:-1)));RUN=BEATS[BEAT].run_id;poll()}});
+function stage(){document.body.style.zoom=String(Math.min(innerWidth/1920,innerHeight/1080))}
+addEventListener('resize',stage);stage();
+poll();setInterval(poll,1500);
+</script>
+</body></html>
