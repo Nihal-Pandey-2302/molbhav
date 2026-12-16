@@ -102,3 +102,30 @@ def test_the_timebox_is_off_by_default():
     from molbhav.agent.live.settings import DEFAULTS, merge
 
     assert DEFAULTS["stage_timebox_s"] == 0 and merge({})["stage_timebox_s"] == 0
+
+
+def test_the_clock_starts_at_the_first_reply_and_the_deadline_is_published():
+    from molbhav.agent.live.settings import limits_data
+
+    t0 = 1_800_000_000.0
+    d = limits_data({"stage_timebox_s": 150}, t0)
+    assert d["stage_closes_at"] is None and d["stage_latest_at"].startswith("2027-01-15")  # no reply yet: only the 2 x cap
+    d2 = limits_data({"stage_timebox_s": 150}, t0, t0 + 30)
+    assert d2["stage_closes_at"] == datetime.fromtimestamp(t0 + 180, UTC).isoformat(timespec="seconds")
+    assert "stage_closes_at" not in limits_data({}, t0)  # off: no field, no countdown
+
+
+def test_the_anchor_is_the_first_reply_not_the_start(tmp_path, monkeypatch):
+    # first reply 4 s in, timebox 5 s: the round closes ~9 s after the start, not 5 s
+    ev, sess, took = _run(tmp_path, monkeypatch, "tb4", {"stage_timebox_s": 5}, {"S01": [(4, 57.2)]})
+    lim = [e for e in ev if e["kind"] == "limits"]
+    assert len(lim) == 2 and lim[-1]["body"]["stage_closes_at"]
+    nb = next(e for e in ev if e["kind"] == "notice" and e["body"].get("code") == "stage_timebox")
+    first_in = next(e for e in ev if e["kind"] == "message_in")
+    dt = datetime.fromisoformat(nb["ts"]) - datetime.fromisoformat(first_in["ts"])
+    assert 4.5 <= dt.total_seconds() <= 9
+
+
+def test_with_no_reply_at_all_it_fires_at_twice_the_timebox(tmp_path, monkeypatch):
+    ev, sess, took = _run(tmp_path, monkeypatch, "tb5", {"stage_timebox_s": 3}, {})
+    assert 5.5 <= took <= 25 and any(e["body"].get("code") == "timebox_no_offer" for e in ev if e["kind"] == "notice")

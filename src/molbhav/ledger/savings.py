@@ -43,7 +43,8 @@ def saved_so_far(quote_events: list[dict], qty) -> dict:
     q = _d(qty)
     saved = ((base - best) * q).quantize(CENT, ROUND_HALF_UP)
     out |= {"saved_inr": str(saved), "lowest_rate_supplier": pick, "lowest_rate_first_landed_per_unit": str(base),
-            "best_landed_per_unit": str(best), "best_supplier": best_s}
+            "best_landed_per_unit": str(best), "best_supplier": best_s,
+            "lowest_rate_first_rate": str(comparable[pick][0]), "lowest_rate_first_unit": unit}
     out["trail"] = [
         f"lowest first headline rate: {pick} at {comparable[pick][0]} per {unit}",
         f"{pick} first landed {base} per unit",

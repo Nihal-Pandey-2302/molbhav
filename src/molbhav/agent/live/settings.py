@@ -76,7 +76,7 @@ _LIMITS: list[tuple[str, str, str, str, str]] = [
 ]
 
 
-def limits_data(settings: dict | None = None, started_at: float | None = None) -> dict:
+def limits_data(settings: dict | None = None, started_at: float | None = None, stage_anchor: float | None = None) -> dict:
     """{"limits": [{id, label, value, unit, scope, on_hit, editable}], "hard_stop_at": ISO time or None}.
     `started_at` is the session's start (epoch seconds); the hard stop is that plus run_s. There are no quiet hours."""
     from datetime import UTC, datetime
@@ -88,4 +88,11 @@ def limits_data(settings: dict | None = None, started_at: float | None = None) -
     stop = None
     if started_at is not None and s.get("run_s"):
         stop = datetime.fromtimestamp(started_at + float(s["run_s"]), UTC).isoformat(timespec="seconds")
-    return {"limits": rows, "hard_stop_at": stop, "quiet_hours": None}
+    out = {"limits": rows, "hard_stop_at": stop, "quiet_hours": None}
+    tb = float(s.get("stage_timebox_s") or 0)
+    if tb > 0:  # stage timebox: the round closes `tb` after the first supplier reply (`stage_anchor`); with no reply, at start + 2 x tb
+        out["stage_closes_at"] = (datetime.fromtimestamp(stage_anchor + tb, UTC).isoformat(timespec="seconds")
+                                  if stage_anchor is not None else None)
+        out["stage_latest_at"] = (datetime.fromtimestamp(started_at + 2 * tb, UTC).isoformat(timespec="seconds")
+                                  if started_at is not None else None)
+    return out

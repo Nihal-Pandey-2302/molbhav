@@ -89,6 +89,7 @@ class LiveSession:
         self.cancelled = False  # FA38: the owner cancelled the request (summary status "cancelled")
         self._directed: dict[str, object] = {}  # FA36c: msg_id -> directed.Directed, filled beside the screen
         self.pending: dict[str, object] = {}  # thread -> accept message waiting for the owner
+        self.stage_anchor: float | None = None  # when the first supplier reply came in (the timebox runs from here)
         self.timeboxed = False                # stage timebox fired (settings stage_timebox_s)
         self.timebox_closed: set[str] = set()  # threads told the round is closed: a late reply is recorded, not answered
         self.take_replaces: dict[str, dict] = {}  # supplier -> the pending accept the owner's Take replaced (shown on its card)
@@ -327,6 +328,11 @@ class LiveSession:
                            "a reply after the round closed: recorded, not answered", "allow")
             return
         self.last_in[m.thread_id] = time.time()
+        if self.stage_anchor is None and float(self.settings.get("stage_timebox_s") or 0) > 0:
+            self.stage_anchor = time.time()  # the time judges spend finding the QR does not eat the round
+            with self.lock:
+                self.store.emit("limits", "", "", "", limits_data(self.settings, self.t0, self.stage_anchor))
+                self.audit("stage_anchor", {"at": self.stage_anchor}, "first supplier reply: the round clock starts", "allow")
         timing.begin_turn()
         timing.add("wait_supplier", waited)
         t_turn = time.perf_counter()
@@ -2138,7 +2144,8 @@ class LiveSession:
                 self.limit("run_time", "", f"{run_s}s elapsed")
                 break
             tb = float(self.settings.get("stage_timebox_s") or 0)
-            if tb and not self.timeboxed and time.time() - self.t0 >= tb and (not self.inflight or time.time() - self.t0 >= tb + 20):
+            due = (self.stage_anchor + tb) if self.stage_anchor is not None else (self.t0 + 2 * tb)  # no reply at all: start + 2 x tb
+            if tb and not self.timeboxed and time.time() >= due and (not self.inflight or time.time() >= due + 20):
                 if not self._timebox(tb):
                     break
             if self.turns >= int(self.settings["max_turns_run"]):
