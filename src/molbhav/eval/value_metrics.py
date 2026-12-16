@@ -203,6 +203,7 @@ def scale(rows: list[dict], cost_inr: float | None = None, orders_per_month: flo
     return {"per_order": {"total": tot, "pick": pick, "bargaining": barg},
             "value_inr_per_order": tot["median"], "value_inr_per_order_mean": tot["mean"], "n": tot["n"],
             "cost_inr_per_negotiation": cost_inr, "orders_per_month": orders_per_month, "orders_note": note,
+            "orders_note_short": f"Illustration: {orders_per_month:g} orders a month, assumed (no survey)",
             "inr_per_month": round(tot["median"] * orders_per_month, 2), "inr_per_year": round(tot["median"] * orders_per_month * 12, 2),
             "saved_per_rupee": round(tot["median"] / cost_inr, 1) if cost_inr else None,
             "basis": "per closed deal: headline-rate pick's first-quote landed total minus the final landed total, split exactly into pick (headline pick to the chosen supplier's own first quote) and bargaining (that first quote to the final); median headline, mean in the footnote"}
@@ -220,6 +221,24 @@ def _ablation_rows(path: Path = ABLATION) -> dict[str, list[str]]:
     return rows
 
 
+FIG = re.compile(r"\d[\d,]*(?:\.\d+)?%|\d[\d,]*/\d[\d,]*")
+
+
+def _rel(p: Path | str) -> str:
+    p = Path(p)
+    return p.relative_to(ROOT).as_posix() if p.is_absolute() and p.is_relative_to(ROOT) else p.as_posix()
+
+
+def short_line(row: list[str], width: int = 80) -> str:
+    """'<step>: <without> -> <with>' from one ablation row: the step is the first cell up to its first comma, the two figures are the first
+    percentage or ratio in each cell, so every figure is read from the file."""
+    step = row[0].split(",")[0].split("(")[0].strip()
+    a, b = FIG.search(row[1]), FIG.search(row[2])
+    if not (a and b):
+        return step[:width]
+    return f"{step}: {a.group(0)} \u2192 {b.group(0)}"[:width]
+
+
 def sie_depth(card: Path, ablation: Path = ABLATION) -> dict | None:
     """Per negotiation (one recorded session card, `molbhav sie` session_card): distinct SIE models, calls, share of steps served by
     SIE, and for each model the ablation row that justifies it, quoted from `sie-ablation-*/TABLE.md`."""
@@ -232,12 +251,14 @@ def sie_depth(card: Path, ablation: Path = ABLATION) -> dict | None:
     for m in (x for x in d.get("by_model", []) if x["model"] != "frontier"):  # the card lists the frontier calls beside the SIE models
         keys = JUSTIFY.get(m["model"])
         keys = (keys,) if isinstance(keys, str) else (keys or ())
-        lines = [f"{c[0]}: without SIE {c[1]}; with SIE {c[2]} ({c[3]})" for k in keys for r, c in rows.items() if r.startswith(k)]
+        hit = [c for k in keys for r, c in rows.items() if r.startswith(k)]
+        lines = [f"{c[0]}: without SIE {c[1]}; with SIE {c[2]} ({c[3]})" for c in hit]
         out.append({"model": m["model"], "calls": m["calls"], "serverless_calls": m.get("serverless_calls"),
-                    "measured": lines or ["no ablation row names this model (listed as used, not justified here)"]})
+                    "measured": lines or ["no ablation row names this model (listed as used, not justified here)"],
+                    "short": short_line(hit[0], 80) if hit else "no ablation row for this model"})
     return {"session": d.get("session"), "models": len(out), "sie_calls": d.get("sie_calls"), "sie_steps": d.get("sie_steps"),
             "frontier_steps": d.get("frontier_steps"), "sie_share_pct": d.get("sie_share_pct"), "by_model": out,
-            "source": str(card), "ablation": str(ablation)}
+            "source": _rel(card), "ablation": _rel(ablation)}
 
 
 def run(arms: dict[str, str], out: Path, engine: str = "live", baseline: str = "baseline", root: Path = RESULTS,

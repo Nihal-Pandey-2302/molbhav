@@ -31,7 +31,7 @@ Basis: per closed deal: headline-rate pick's first-quote landed total minus the 
 
 ## SIE depth per negotiation
 
-Session `live-20261214-062920-856a`: 6 SIE models, 130 SIE calls, 83.9% of steps served by SIE (130 SIE steps, 25 frontier steps). Source: `bench/results/sie-ablation-2026-12-14/fh48-session-card.json`; justification rows quoted from `/home/nihal/Projects/Infer-a-thon/bench/results/sie-ablation-2026-12-14/TABLE.md`.
+Session `live-20261214-062920-856a`: 6 SIE models, 130 SIE calls, 83.9% of steps served by SIE (130 SIE steps, 25 frontier steps). Source: `bench/results/sie-ablation-2026-12-14/fh48-session-card.json`; justification rows quoted from `bench/results/sie-ablation-2026-12-14/TABLE.md`.
 
 | model | calls (Serverless) | measured line |
 |---|---|---|

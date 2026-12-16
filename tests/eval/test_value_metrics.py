@@ -109,3 +109,13 @@ def test_deck_headline_frequency_keys_and_no_rupee_chain(tmp_path, monkeypatch):
     n, _ = dn.value_figures()
     assert (n["headline_not_cheapest"], n["headline_not_cheapest_count"], n["headline_not_cheapest_n"]) == ("1 of 1", 1, 1)
     assert "landed_pick_saving_inr" not in n and "landed_pick_saving_pct" not in n
+
+
+def test_short_lines_and_repo_relative_sources(tmp_path):
+    row = ["Item matching, 198 dev mentions", "lexical only: top-1 88.4%, 23 wrong", "bge-m3: top-1 97.0%, 0 wrong", "`x`"]
+    assert vm.short_line(row) == "Item matching: 88.4% → 97.0%"
+    assert vm.short_line(["Voice, n", "none", "none", "x"]) == "Voice"
+    assert vm.scale([{"scenario_id": "a", "deal": True, "headline_pick_first_total": 10, "own_first_quote_total": 9, "final_landed_total": 8}],
+                    orders_per_month=4)["orders_note_short"] == "Illustration: 4 orders a month, assumed (no survey)"
+    assert len(vm.scale([{"scenario_id": "a", "deal": True, "headline_pick_first_total": 10, "own_first_quote_total": 9, "final_landed_total": 8}])["orders_note_short"]) <= 70
+    assert vm._rel(vm.ROOT / "bench" / "x.md") == "bench/x.md"
