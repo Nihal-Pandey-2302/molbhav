@@ -289,7 +289,7 @@ def render(d: dict) -> str:
     if sc:
         L += ["", "## Scale: one contractor (SECONDARY)", "",
               (f"Per order: landed-cost pick Rs {_f(sc['landed_pick_inr_per_order'])} + bargaining Rs {_f(sc['bargaining_inr_per_order'])} = Rs {_f(sc['value_inr_per_order'])}; "
-              f"agent cost Rs {_f(sc['cost_inr_per_negotiation'])} per negotiation. At {sc['orders_per_month']:g} orders a month: **Rs {_f(sc['inr_per_month'])} a month, "
+              f"agent cost Rs {_f(sc['cost_inr_per_negotiation'] or None)} per negotiation. At {sc['orders_per_month']:g} orders a month: **Rs {_f(sc['inr_per_month'])} a month, "
               f"Rs {_f(sc['inr_per_year'])} a year**, and Rs {_f(sc['saved_per_rupee'])} saved for every Re 1 of agent cost (the ratio does not depend on orders per month)."), "",
               sc["orders_note"], "", "Basis: " + sc["basis"] + "."]
     sd = d.get("sie_depth")

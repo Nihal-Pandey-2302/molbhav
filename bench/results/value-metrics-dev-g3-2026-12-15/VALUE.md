@@ -21,7 +21,7 @@ live against the plain-frontier baseline, scenarios both closed (n=17): Rs 0.0 m
 
 ## Scale: one contractor (SECONDARY)
 
-Per order: landed-cost pick Rs 2695.76 + bargaining Rs 6040.07 = Rs 8735.83; agent cost Rs 0.0 per negotiation. At 20 orders a month: **Rs 174716.6 a month, Rs 2096599.2 a year**, and Rs n/a saved for every Re 1 of agent cost (the ratio does not depend on orders per month).
+Per order: landed-cost pick Rs 2695.76 + bargaining Rs 6040.07 = Rs 8735.83; agent cost Rs n/a per negotiation. At 20 orders a month: **Rs 174716.6 a month, Rs 2096599.2 a year**, and Rs n/a saved for every Re 1 of agent cost (the ratio does not depend on orders per month).
 
 ASSUMPTION, no source: one small contractor places about 20 purchase orders a month; set MOLBHAV_ORDERS_PER_MONTH and MOLBHAV_ORDERS_NOTE
 
