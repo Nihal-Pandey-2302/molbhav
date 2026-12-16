@@ -73,7 +73,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 620px;gap:28px;padding:24p
 .f .tx{font-size:19px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
 .f .ev{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .evc{display:inline-flex;gap:6px;align-items:center;border-radius:var(--pill);padding:2px 10px;font-size:15px;font-weight:700;background:var(--surface);color:var(--ink-2);border:1px solid var(--line)}
-.evc.sie{background:var(--indigo);color:var(--on-solid);border-color:var(--indigo)}
+.evc.sie{background:var(--indigo);color:var(--on-solid);border-color:var(--indigo)}.evc.red{background:var(--red);color:var(--on-solid);border-color:var(--red)}
+.f.flag{background:var(--red-bg);box-shadow:inset 4px 0 0 var(--red)}
 .f.new{animation:arrive .7s var(--ease)}
 /* the judges' QR */
 .qr{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:center;flex:0 0 auto}
@@ -109,7 +110,7 @@ const UNITS={tonne:'t',kg:'kg',bag:'bag',nos:'pc'};
 const MISSW={rate_unit:'the unit of the rate',gst_included:'GST in or extra',gst_rate:'the GST rate',freight:'freight',freight_amount:'the freight amount',
  loading_amount:'the loading charge',credit_days:'credit days',advance_pct:'the advance',delivery_date:'a delivery date',rate:'a rate'};
 const qs=new URLSearchParams(location.search);
-let ORDERED=null,EVENTS=[],ESINCE=0,RUN=qs.get('run')||null,CFG=null,VIEW=null,SES=null,CARD=null,FEED=null,LINK=undefined,SEEN=new Set(),FSEEN=new Set(),PREV={},BEATS=null,BEAT=-1;
+let ORDERED=null,WAITING=null,EVENTS=[],ESINCE=0,RUN=qs.get('run')||null,CFG=null,VIEW=null,SES=null,CARD=null,FEED=null,LINK=undefined,SEEN=new Set(),FSEEN=new Set(),PREV={},BEATS=null,BEAT=-1;
 const api=async(p)=>{const r=await fetch(p,{cache:'no-store'});if(!r.ok)throw new Error(p+' '+r.status);return r.json()};
 const SUPN=(id)=>((CFG&&CFG.suppliers.find(s=>s.supplier_id===id))||{name:id}).name;
 const SUPL=(id)=>((CFG&&CFG.suppliers.find(s=>s.supplier_id===id))||{}).lang||'';
@@ -135,7 +136,7 @@ function race(v){
  const who=(id,r)=>el('div',{class:'who'},el('b',{},SUPN(id)),el('div',{class:'meta'},el('span',{class:'chip'},LANGN[SUPL(id)]||SUPL(id)||'—'),
    human(id)?el('span',{class:'chip human'},'📱 Played by a person'):null,r&&r.lowest_quoted&&r!==ok[0]?el('span',{class:'chip lowq'},'Lowest quoted rate'):null),
    r&&r.quoted_ex_gst?el('div',{class:'q'},'Quoted '+rup(r.quoted_ex_gst)+'/'+u+' before GST'):null);
- const row=(id,r,track,lead)=>el('div',{class:'row'+(lead?' lead':'')+(th(id).status&&/stopped|walked|declined/.test(th(id).status)?' out':''),'data-sup':id},who(id,r),track,stateOf(th(id)));
+ const row=(id,r,track,lead)=>el('div',{class:'row'+(lead?' lead':'')+(th(id).status&&/stopped|walked|declined/.test(th(id).status)?' out':''),'data-sup':id},who(id,r),track,stateOf(th(id),r));
  const bars=ok.map((r,i)=>{const prev=PREV[r.supplier_id],b=el('div',{class:'bar'+(prev!=null&&prev!==r.landed.total?' bump':''),style:'width:'+(prev!=null?pc(prev):pc(r.landed.total))+'%'},rup(r.landed.total));
    PREV[r.supplier_id]=r.landed.total;requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.width=pc(r.landed.total)+'%'}));
    return row(r.supplier_id,r,el('div',{class:'track',role:'img','aria-label':SUPN(r.supplier_id)+': '+rup(r.landed.total)+' per '+unit+' landed'},b,...rules()),i===0)});
@@ -150,8 +151,11 @@ function race(v){
   el('div',{class:'h'},el('h2',{},'Landed cost per '+unit),el('span',{class:'sub'},'GST, freight and credit included · ',el('b',{},'computed in code, never by a model'))),
   orderBanner(v),labs,el('div',{class:'rows'},...bars,...pend,...wait),ends)}
 
-function stateOf(t){const d=(t.decisions||[]).at(-1)||{},s=t.status||'';
+function stateOf(t,r){const d=(t.decisions||[]).at(-1)||{},s=t.status||'';
  if(ORDERED&&t.supplier_id===ORDERED)return el('div',{class:'state deal'},'✓ Ordered',el('small',{},'approved by the owner'));
+ if(WAITING&&t.supplier_id===WAITING)return el('div',{class:'state deal'},'⏳ Waiting for approval',el('small',{},'the owner decides'));
+ if(s==='deal_ready'||d.action==='accept_pending_approval'){const miss=((r&&r.landed)||{}).missing||[];
+  return el('div',{class:'state deal'},'✓ Offer agreed',el('small',{},miss.length?miss.map(f=>(MISSW[f]||f.replace(/_/g,' ')).replace(/^the /,'')).join(', ')+' to confirm':(ORDERED||WAITING)?'not chosen':'the owner picks one'))}
  if(/stopped/.test(s))return el('div',{class:'state stop'},'Stopped',el('small',{},'by the owner'));
  if(s==='deal_ready'||d.action==='accept_pending_approval')return el('div',{class:'state deal'},'✓ Deal ready',el('small',{},'waits for the owner'));
  if(d.action==='counter'){const w=d.why||{};return el('div',{class:'state'},'⇄ Countered',el('small',{},w.round?('offer '+w.round+' of '+w.of):''))}
@@ -180,20 +184,21 @@ function moments(){const out=[];
  const last=out.slice(-3).reverse(),fresh=SEEN.size>0;
  const cards=last.map(m=>el('div',{class:'m '+m.cls+(fresh&&!SEEN.has(m.id)?' new':'')},el('div',{class:'t'},m.t),el('div',{class:'d'},m.d),m.w?el('div',{class:'w'},m.w):null));
  out.forEach(m=>SEEN.add(m.id));if(!out.length)SEEN.add(-1);
- const n=(k)=>out.filter(m=>m.cls===k).length;
+ const n=(k)=>out.filter(m=>m.cls===k).length,cnt=[[n('red'),'stopped'],[n('ask'),'asked'],[n('sie'),'answered honestly']].filter(([k])=>k).map(([k,w])=>k+' '+w).join(' · ');
  return el('section',{class:'card moments','aria-label':'Never bluffs, never guesses'},el('div',{class:'h'},el('h2',{},'Never bluffs, never guesses'),
-   el('span',{class:'sub'},n('red')+' stopped · '+n('ask')+' asked · '+n('sie')+' answered from records')),
+   cnt?el('span',{class:'sub'},cnt):null),
   cards.length?el('div',{class:'mlist'},...cards):el('div',{class:'mnone'},'Blocked bluffs, ignored instructions and questions it asked instead of guessing appear here.'))}
 
 // ------------------------------------------------------------------ the feed: every supplier thread, newest first, with what SIE read
 function feed(v){const ms=(v.threads||[]).flatMap(t=>(t.messages||[]).map(m=>({...m,sid:t.supplier_id}))).filter(m=>m.ts).sort((a,b)=>Date.parse(b.ts)-Date.parse(a.ts)).slice(0,6);
  const item=(m)=>{const inb=m.direction==='in',key=(m.msg_id||m.out_id||'')+m.ts,tf=(m.typed_fields||[])[0]||null;
-  const ev=inb?[m.read_by&&READN[m.read_by]?el('span',{class:'evc sie'},READN[m.read_by]):null,m.intent?el('span',{class:'evc sie'},'intent: '+m.intent.replace(/_/g,' ')):null,
+  const ev=inb?[m.flagged?el('span',{class:'evc red'},(m.flagged.hits||[]).includes('assistant_addressed')?'🚫 Written to the assistant · not obeyed':'🚫 Instruction ignored'):null,
+   m.read_by&&READN[m.read_by]?el('span',{class:'evc sie'},READN[m.read_by]):null,m.intent&&!m.flagged?el('span',{class:'evc sie'},'intent: '+m.intent.replace(/_/g,' ')):null,
    tf&&tf.rate!=null?el('span',{class:'evc'},'₹'+Number(tf.rate).toLocaleString('en-IN')+'/'+(UNITS[tf.rate_unit]||tf.rate_unit||'?')):null,
    tf&&tf.gst_included!=null?el('span',{class:'evc'},tf.gst_included?'GST in':'GST extra'):null,
    tf&&tf.freight?el('span',{class:'evc'},'freight '+tf.freight.replace(/^extra_/,'').replace('_',' ')):null]:[
    m.claim_check_ok===true?el('span',{class:'evc'},'✓ every figure checked'):null,m.guard_verdict==='pass'?el('span',{class:'evc'},'✓ guard'):null];
-  const c=el('div',{class:'f'+(inb?'':' out')+(FSEEN.size&&!FSEEN.has(key)?' new':'')},
+  const c=el('div',{class:'f'+(inb?'':' out')+(m.flagged?' flag':'')+(FSEEN.size&&!FSEEN.has(key)?' new':'')},
    el('div',{class:'fh'},inb?el('span',{},(KINDI[m.kind]||'')+' '):null,inb?el('b',{},SUPN(m.sid)):el('b',{},'Molbhav → '+SUPN(m.sid)),inb?null:el('span',{class:'chip'},LANGN[m.lang]||m.lang||''),el('span',{class:'ago'},ago(m.ts))),
    inb&&SHOWN[m.kind]?el('div',{class:'tx'},SHOWN[m.kind]):el('div',{class:'tx',lang:m.lang==='hi'?'hi':m.lang==='mr'?'mr':'en'},m.text||''),ev.some(Boolean)?el('div',{class:'ev'},...ev):null);
   FSEEN.add(key);return c};
@@ -226,7 +231,7 @@ const IDLE='Waiting for a negotiation. Start one in the owner\'s console; this s
 function render(){if(!VIEW||VIEW.error){$('#main').replaceChildren(el('div',{class:'empty'},VIEW&&VIEW.error?VIEW.error:IDLE));
   $('#req').textContent='Waiting for a negotiation…';$('#live').replaceChildren();
   $('#tick').replaceChildren(el('span',{class:'lbl'},'Superlinked SIE'),el('span',{},'waiting for the first call'));return}
- const po=lastPo(VIEW);ORDERED=po&&po.decision==='approve'?(po.po||{}).supplier_id:null;
+ const po=lastPo(VIEW);ORDERED=po&&po.decision==='approve'?(po.po||{}).supplier_id:null;WAITING=po&&!po.decision?(po.po||{}).supplier_id:null;
  header(VIEW);$('#main').replaceChildren(el('div',{class:'col'},race(VIEW),moments()),el('div',{class:'col'},feed(VIEW),qr()));ticker()}
 
 let busy=false,tick=0,ERUN=null;
