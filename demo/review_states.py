@@ -30,7 +30,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "demo"))
 from record_all import Cdp
 
-SUFFIX = {"wq": "0w14", "wacc": "0w15", "wlv": "0w16", "plnb": "0p13", "hero": "0h12", "work": "0f10", "evid": "0e09", "swch": "0c07", "swdn": "0c08", "bask": "0b06", "live": "0a01", "hold": "0b02", "erro": "0e03", "done": "0d04", "appr": "0a05"}
+SUFFIX = {"wq": "0w14", "wacc": "0w15", "wlv": "0w16", "plnb": "0p13", "hero": "0h12", "work": "0f10", "evid": "0e09", "swch": "0c07", "swdn": "0c08", "bask": "0b06", "live": "0a01", "hold": "0b02", "erro": "0e03", "done": "0d04", "appr": "0a05", "apwt": "0a17"}
 SIZES = [(1920, 1080), (1280, 720), (390, 844)]
 MAX_H = 3  # a full-page shot is cut at this many viewport heights
 # the deepest visible elements whose right edge passes the viewport (not inside a scrolling box)
@@ -303,6 +303,18 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
     wlv_run = _session(walks["leave"], live, "wlv", walk_open(True)) if walks["leave"] else None
     r9 = next(iter(sessions.glob("run9/live-*")), None)  # the deck's and the README's run
     hero_run = _session(r11 or r9, live, "hero") if (r11 or r9) else None
+
+    def awaiting(c):  # the hero run as it stood with its order waiting for the owner (approve and approved, one session)
+        c.execute("update sessions set status='running', phase='approval', since=?, error=null", (now,))
+        c.execute("delete from approvals")
+        c.execute("delete from events where kind='session_summary'")
+    apwt_run = _session(r11, live, "apwt", awaiting) if r11 else None
+    # the README's ranking: bench run g4-demo1 (recorded, simulated suppliers), the one record where the lowest quoted
+    # rate (Jagdamba, S02) is not the lowest landed cost (coord 2026-12-16 A+C)
+    flip_src = REPO / "bench/results/g4-demo1/demo1-hinglish-tmt-counter"
+    flip_run = "g4-demo1" if (flip_src / "run.db").exists() else None
+    if flip_run:
+        shutil.copytree(flip_src, live / flip_run)
     r8 = next(iter(sessions.glob("run8/live-*")), None)
     sw_run = _session(r8, live, "swch", switch(None)) if r8 else None
     swd_run = _session(r8, live, "swdn", switch("switch")) if r8 else None
@@ -348,6 +360,11 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
          + ";setTimeout(()=>{const b=[...document.querySelectorAll('#chat .bubble')].find(b=>b.querySelector('.badge.red'));b&&b.scrollIntoView({block:'center'})},800)"),
         ("neg-hold", neg + hold_run, "show('neg')"),
         *([("readme-hero", neg + hero_run, "show('neg')")] if hero_run else []),
+        *([("readme-approve", neg + apwt_run, "show('neg')")] if apwt_run else []),
+        *([("readme-flip", neg + flip_run, "show('neg')"),
+           ("readme-flip-formula", neg + flip_run,  # the formula of the offer that flipped: Jagdamba's card's own button
+            ("show('neg');setTimeout(()=>{const c=[...document.querySelectorAll('.offer')].find(x=>x.textContent.includes('Jagdamba'));"
+             "const b=c&&[...c.querySelectorAll('button,a')].find(x=>x.textContent.includes('See the formula'));b&&b.click()},1500)"))] if flip_run else []),
         *([("neg-working", neg + work_run, "show('neg');setTimeout(()=>{" + pick.format("Shree Ganesh") + ";" + CHATVIEW + "},1200)"),
            ("neg-working-elsewhere", neg + work_run, "show('neg');setTimeout(()=>{" + pick.format("Jagdamba") + ";" + CHATVIEW + "},1200)"),
            ("supplier-working", f"/supplier?run={work_run}&supplier=S01", "")] if work_run else []),

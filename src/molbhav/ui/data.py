@@ -238,7 +238,9 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
     # agent FA57: a figure read while a service was down (a backup reader) is marked on its row, never silently shown
     table = [r | {"degraded": ex["degraded_q"][r.get("quote_line_id")]} if r.get("quote_line_id") in ex["degraded_q"]
              else r for r in table]
+    qmap = _quoted(table, items)
     table = _latest(table, pos, stale)
+    _lowest_quoted(table, pos, stale, qmap)  # on the rows the page shows: each supplier's latest offer or order
     req = json.loads(run["requirement"]) if run["requirement"] else {}
     out = {"run": {k: run[k] for k in ("run_id", "scenario_id", "config")},
            "threads": list(threads.values()), "table": table, "inbox": inbox,
@@ -393,6 +395,44 @@ def _live_marks(c: sqlite3.Connection) -> tuple[dict, dict, dict, set]:
         else:
             stopped.setdefault(sid, ts)
     return flags, stopped, received, screen_only
+
+
+def _quoted(table: list[dict], items: dict) -> dict[str, float | None]:
+    """Each offer's quoted rate before GST, in the item's unit, for the ranking: the ledger's own base for a priced
+    line, else the band's rate_ex_gst (both plain Python; the page does no arithmetic). Returns quote line id -> rate."""
+    for r in table:
+        lc = r.get("landed") or {}
+        v = lc.get("base") if lc.get("complete") else (r.get("band") or {}).get("rate_ex_gst")
+        r["quoted_ex_gst"] = v or None
+        it = items.get(r.get("sku") or "")
+        r["quoted_unit"] = str(getattr(it, "unit", "") or "") or None
+    return {r["quote_line_id"]: r["quoted_ex_gst"] for r in table}
+
+
+def _lowest_quoted(table: list[dict], pos: list[dict], stale: dict, qmap: dict) -> None:
+    """After `_latest`: a row an order overrides shows the quoted rate of the order's own quote line (none if that line
+    isn't on record), and `lowest_quoted` marks eval's headline pick among the priced rows of each item: the offer an
+    owner would take on the quoted rate alone."""
+    for po in pos:
+        if po.get("po_id") in stale:
+            continue
+        for ln in po.get("lines") or []:
+            qid = (ln.get("quote") or {}).get("quote_line_id") or ln.get("quote_line_id")
+            for r in table:
+                if r.get("accepted") and r["supplier_id"] == po["supplier_id"] and r.get("sku") == ln.get("sku"):
+                    r["quoted_ex_gst"] = qmap.get(qid) if qid else None
+    try:
+        from molbhav.eval.judge import headline_pick  # eval's definition, not a copy
+    except ImportError:
+        return
+    by_sku: dict[str, dict[str, float]] = {}
+    for i, r in enumerate(table):
+        if r.get("quoted_ex_gst") and (r.get("landed") or {}).get("complete"):
+            by_sku.setdefault(r.get("sku") or "", {})[f"{r['supplier_id']}#{i}"] = r["quoted_ex_gst"]
+    picks = {headline_pick(rates) for rates in by_sku.values() if len(rates) > 1}
+    for i, r in enumerate(table):
+        if f"{r['supplier_id']}#{i}" in picks:
+            r["lowest_quoted"] = True
 
 
 def _bands(table: list[dict], items: dict) -> None:

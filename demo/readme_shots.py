@@ -25,18 +25,18 @@ LIMIT = 300 * 1024
 # clean boundary (between cards, never through a line), and the two shots of a step come out about the same height.
 # Several boxes are stacked into one picture: only for the judge page, whose middle is empty paper.
 SHOTS = {
-    "hero": ("readme-hero", "1440x900", [(0, 0, 1440, 852)]),  # ends under the ranking chart, above the offer cards
+    "hero": ("readme-flip", "1440x900", [(0, 0, 1440, 900)]),  # the order to approve and the ranking, lowest quote flagged
     "1-request": ("request-parsed", "390x844", [(0, 0, 390, 537)]),  # the request in four languages
     "1-phone-pick": ("judge-pick", "390x844", [(0, 0, 390, 335), (0, 762, 390, 844)]),  # the card, then the bottom button
     "2-phone-reply": ("readme-phone-reply", "390x844", [(0, 0, 390, 652)]),  # the photo quote whole, under the header
     "2-voice-read": ("drawer-inspect-media", "390x844", [(0, 0, 390, 640)]),  # read and intent; the fields are step 3
     "3-photo-evidence": ("drawer-evidence-photo", "390x844", [(0, 0, 390, 672)]),
     "3-voice-evidence": ("drawer-evidence-voice", "390x844", [(0, 20, 390, 585)]),  # item match to the word times
-    "4-ranked": ("readme-hero", "390x844", [(0, 792, 390, 1337)]),  # the ranking chart alone
-    "4-formula": ("drawer-formula", "390x844", [(0, 0, 390, 640)]),
+    "4-ranked": ("readme-flip", "390x844", [(0, 748, 390, 1390)]),  # the ranking chart alone
+    "4-formula": ("readme-flip-formula", "390x844", [(0, 0, 390, 730)]),  # the formula of the offer that flipped
     "5-why": ("drawer-why", "390x844", [(0, 0, 390, 765)]),
     "5-phone-tricks": ("supplier-breakit", "390x844", [(0, 0, 390, 625)]),  # header to the third question
-    "6-approve": ("neg-live-flagged", "390x844", [(0, 130, 390, 806)]),  # the title and the approval card
+    "6-approve": ("readme-approve", "390x844", [(0, 130, 390, 846)]),  # the approval card; same session as 6-approved
     "6-approved": ("neg-approved", "390x844", [(0, 130, 390, 790)]),  # the title, approved, what happened
 }
 

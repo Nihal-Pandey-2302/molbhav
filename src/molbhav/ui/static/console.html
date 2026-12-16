@@ -159,6 +159,7 @@ audio:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-rad
 .cmp .crow{display:grid;grid-template-columns:minmax(9rem,13rem) minmax(0,1fr);gap:var(--s4);align-items:center;width:100%;padding:12px 0;border:0;border-top:1px dashed var(--line-2);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .cmp .crow:first-of-type{border-top:0}.cmp .crow:hover .cbar{background:var(--brand-2)}.cmp .crow.sel .cn b{text-decoration:underline;text-decoration-color:var(--brand);text-decoration-thickness:3px;text-underline-offset:4px}
 .cmp .cn b{display:block}.cmp .cn small{display:block;color:var(--ink-3);font-size:var(--t-xs)}
+.cmp .cn .cq{color:var(--ink-2);font-variant-numeric:tabular-nums;margin-top:2px}.cmp .qbadge{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:999px;border:1px solid var(--saffron);color:var(--saffron);background:var(--saffron-bg);font-size:var(--t-xs);font-weight:600;white-space:nowrap}
 .cmp .ctrack{position:relative;height:34px}
 .cmp .cbar{height:100%;border-radius:6px;background:var(--brand);color:var(--on-solid);display:flex;align-items:center;justify-content:flex-end;padding:0 10px;font-weight:700;white-space:nowrap;transform-origin:left;animation:grow .8s var(--ease) both;min-width:7.5rem}
 .cmp .cbar.out{background:var(--wait-bg);color:var(--ink-2)}
@@ -171,12 +172,12 @@ audio:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-rad
 .cmp .tpad{padding-top:18px}
 @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media (max-width:700px){.banner.ledger{padding:var(--s4) var(--s4) var(--s4) 40px}.banner.ledger::before{left:24px}
- .cmp{padding:var(--s3) var(--s4)}.cmp .crow,.cmp .axis{grid-template-columns:1fr;gap:6px}.cmp .axis>span{display:none}}
+ .cmp{padding:var(--s3) var(--s4)}.cmp .crow,.cmp .axis{grid-template-columns:1fr;gap:6px}.cmp .axis>span{display:none}.cmp .crow:has(.tlab) .ctrack{margin-top:20px}}
 .offer.best{border-color:var(--green);box-shadow:0 0 0 2px var(--green) inset,var(--e1)}.offer.sel{outline:2px solid var(--brand)}
 .trail{background:var(--surface);top:64px;box-shadow:var(--e3);border-left:1px solid var(--line-2)}@media (max-width:700px){.trail{top:0;z-index:40;border-left:0}}
 .trail ol.receipt{list-style:none;counter-reset:r;margin:var(--s4) 0;padding:0 0 0 44px;position:relative;line-height:40px;background-image:repeating-linear-gradient(to bottom,transparent 0 39px,var(--rule-blue) 39px 40px)}
 .trail ol.receipt::before{content:"";position:absolute;left:24px;top:0;bottom:0;width:2px;background:var(--margin-line)}
-.trail ol.receipt.rows li{display:flex;align-items:baseline;gap:var(--s3)}.trail ol.receipt .rlab{flex:1;min-width:0}.trail ol.receipt .rdet{display:block;font-size:var(--t-xs);font-weight:400;color:var(--ink-3)}.trail ol.receipt .ramt{margin-left:auto;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.trail ol.receipt li.rtotal{border-top:3px double var(--ink);font-weight:700}.trail ol.receipt li.rtotal .ramt{font-size:var(--t-m)}.trail ol.receipt li.rnote .rlab{color:var(--ink-2)}.trail ol.receipt .ramt.rpart{font-weight:400;color:var(--ink-3)}
+.trail ol.receipt.rows{background-image:none}.receipt.rows li{display:flex;align-items:baseline;gap:var(--s3);border-bottom:1px solid var(--rule-blue)}.trail ol.receipt .rlab{flex:1;min-width:0}.trail ol.receipt .rdet{display:block;font-size:var(--t-xs);font-weight:400;color:var(--ink-3)}.trail ol.receipt .ramt{margin-left:auto;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.trail ol.receipt li.rtotal{border-top:3px double var(--ink);font-weight:700}.trail ol.receipt li.rtotal .ramt{font-size:var(--t-m)}.trail ol.receipt li.rnote .rlab{color:var(--ink-2)}.trail ol.receipt .ramt.rpart{font-weight:400;color:var(--ink-3)}
 .trail ol.receipt li{counter-increment:r;line-height:1.35;padding:11px 0 8px;min-height:40px}.trail ol.receipt li::before{content:counter(r)'.';position:absolute;left:0;width:18px;text-align:right;color:var(--ink-3);font-size:var(--t-xs)}
 .trail .money.hero{color:var(--brand);border-bottom:4px double var(--brand);padding-bottom:2px}
 .threadbox{background:var(--thread)}
@@ -700,18 +701,20 @@ const TK=tookSids();const nl=(v.notices||[]).filter(n=>!INFO_N.has(n.code)&&!THR
   const gone=new Set(threads.filter(t=>t.walked||/^(stopped|walked|declined)/.test(t.status||'')).map(t=>t.supplier_id));
   const vals=ok.map(r=>r.landed.total).concat(target!=null?[target]:[]),step=Math.pow(10,Math.max(0,Math.floor(Math.log10(Math.max(...vals)))-1));
   const lo=0,hi=Math.ceil(Math.max(...vals)*1.02/step)*step,pc=x=>Math.max(2,Math.min(100,100*(x-lo)/Math.max(1,hi-lo)));
-  const u=unit||(ok[0].landed.unit)||'unit',tl=target!=null?[el('span',{class:'tline',style:'left:'+pc(target)+'%'}),null]:[];
+  const u=(unit!=='unit'&&unit)||(ok[0].landed.unit)||(rows.find(r=>r.quoted_unit)||{}).quoted_unit||'unit',tl=target!=null?[el('span',{class:'tline',style:'left:'+pc(target)+'%'}),null]:[];
   const row=(r,kids,label)=>{const pick=()=>{SEL=r.supplier_id;SELT=r.thread_id;render(VIEW,OPENQS)};return el('button',{type:'button',class:'crow'+(isSel(r)?' sel':''),'aria-label':label,onclick:pick},
-    el('span',{class:'cn'},el('b',{},SUPN(r.supplier_id)),el('small',{},LANGN[SUPL(r.supplier_id)]||'')),el('span',{class:'ctrack'},...kids))};
-  const first=ok[0];
+    el('span',{class:'cn'},el('b',{},SUPN(r.supplier_id)),el('small',{},LANGN[SUPL(r.supplier_id)]||''),
+     r.quoted_ex_gst?el('small',{class:'cq'},'Quoted '+rup(r.quoted_ex_gst)+'/'+u+' before GST'):null,
+     r.lowest_quoted&&r!==first?el('span',{class:'qbadge'},'Lowest quoted rate'):null),el('span',{class:'ctrack'},...kids))};
+  const first=ok[0],ql=r=>(r.quoted_ex_gst?', quoted '+rup(r.quoted_ex_gst)+' per '+u+' before GST':'')+(r.lowest_quoted&&r!==first?', the lowest quoted rate but not the lowest landed cost':'');
   return el('section',{class:'cmp','aria-label':'Landed cost per '+u+' against your target'},
    el('div',{class:'chead'},el('h3',{},'Landed cost per '+u),el('span',{class:'sub'},'GST, freight and credit included · computed in code')),
    el('div',{class:'tpad'}),
    ...ok.map((r,i)=>row(r,[el('span',{class:'cbar'+(gone.has(r.supplier_id)?' out':''),style:'width:'+pc(r.landed.total)+'%'},rup(r.landed.total)),
       ...(target!=null?[el('span',{class:'tline',style:'left:'+pc(target)+'%'},r===first?el('span',{class:'tlab'+(pc(target)>70?' end':pc(target)<30?' start':'')},'Your target '+rup(target)):null)]:[])],
-      SUPN(r.supplier_id)+': '+rup(r.landed.total)+' per '+u+' landed'+(target!=null?(r.landed.total<=target?', under':', over')+' your target of '+rup(target):''))),
+      SUPN(r.supplier_id)+': '+rup(r.landed.total)+' per '+u+' landed'+(target!=null?(r.landed.total<=target?', under':', over')+' your target of '+rup(target):'')+ql(r))),
    ...rest.map(r=>{const l=r.landed||{};const need=(l.missing||['a matched item']).map(f=>MISSW[f]||f.replace(/_/g,' ')).join(', ');
-      return row(r,[el('span',{class:'cpend',title:'Needs '+need},'? No complete price yet'),...(target!=null?[el('span',{class:'tline',style:'left:'+pc(target)+'%'})]:[])],SUPN(r.supplier_id)+': not priced yet, needs '+need)}),
+      return row(r,[el('span',{class:'cpend',title:'Needs '+need},'? No complete price yet'),...(target!=null?[el('span',{class:'tline',style:'left:'+pc(target)+'%'})]:[])],SUPN(r.supplier_id)+': not priced yet, needs '+need+ql(r))}),
    ...waiting.map(t=>row(t,[el('span',{class:'cpend none'},'⏳ No quote yet')],SUPN(t.supplier_id)+': no quote yet')),
    el('div',{class:'axis','aria-hidden':'true'},el('span',{}),el('div',{},el('span',{},rup(lo)),el('span',{},rup(hi)))))};
  const none=el('div',{class:'empty card span-all'},el('h3',{},'Enquiries are going out'),el('p',{},'Offers appear here, ranked, as suppliers reply.'));
