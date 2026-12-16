@@ -110,6 +110,10 @@ def check(out: OutboundMessage, th: Thread, state: State, world) -> ClaimReport:
             vp = th.voice_pending or {}
             if _f(val) is None or not any(abs(_f(val) - float(x)) <= EPS for x in (vp.get("figures") or {}).values()):
                 fails.append(f"voice read-back figure {val} is not one read from their voice note")
+        elif kind == "unit_heard":  # a rate exactly as they wrote it, asked back before the unit is corrected
+            up = th.unit_pending or {}
+            if _f(val) is None or "rate" not in up or abs(_f(val) - float(up["rate"])) > EPS:
+                fails.append(f"unit-confirm figure {val} is not the rate they wrote")
         elif kind == "price_band":
             known = (th.band or {}).get("numbers", [])
             if _f(val) is None or not any(abs(_f(val) - n) <= 0.5 for n in known):

@@ -72,11 +72,38 @@ def test_money_formats_read_to_the_same_rupees(text):
 
 
 # ---- unit switches: a 1000x slip is not guessed
-def test_a_rate_per_kg_that_only_fits_per_tonne_is_countered_in_tonnes_never_accepted(tmp_path):
+def test_a_rate_per_kg_that_only_fits_per_tonne_is_asked_first_and_used_only_after_a_yes(tmp_path):
     s = _session(tmp_path)
     out, ev = _then(s, "56500 per kg", lines=[_line("m1", 56500.0, rate_unit="kg")])
     _never_crosses(out, ev)
-    assert out and "per tonne" in out[0]  # the counter states the unit, so a wrong guess is corrected by their reply
+    assert _acts(ev) == ["ask"] and "counter" not in _acts(ev)  # not countered on a guessed unit
+    assert out and "56,500" in out[0] and "kg" in out[0] and "tonne" in out[0]  # their words, and the one unit we ask about
+    th = next(iter(s.state.threads.values()))
+    assert th.unit_pending and th.quote.rate == 56000.0  # the first quote still stands; the new one is held out
+    n0 = max(e["id"] for e in s.store.events_since(0))
+    _feed(s, "m2", "haan", "other")
+    ev2 = [e for e in s.store.events_since(0) if e["id"] > n0]
+    assert th.quote.rate == 56500.0 and th.quote.rate_unit == "tonne" and not th.unit_pending
+    assert "counter" in _acts(ev2)
+
+
+def test_a_different_rate_after_the_unit_question_replaces_it(tmp_path):
+    s = _session(tmp_path)
+    _then(s, "56500 per kg", lines=[_line("m1", 56500.0, rate_unit="kg")])
+    _feed(s, "m2", "55000 per tonne", "quote", [_line("m2", 55000.0)])
+    th = next(iter(s.state.threads.values()))
+    assert th.quote.rate == 55000.0 and not th.unit_pending
+
+
+def test_the_unit_question_is_asked_twice_then_the_owner_decides(tmp_path):
+    s = _session(tmp_path)
+    _then(s, "56500 per kg", lines=[_line("m1", 56500.0, rate_unit="kg")])
+    _feed(s, "m2", "56500 per kg", "quote", [_line("m2", 56500.0, rate_unit="kg")])
+    n0 = max(e["id"] for e in s.store.events_since(0))
+    _feed(s, "m3", "56500 per kg", "quote", [_line("m3", 56500.0, rate_unit="kg")])
+    ev = [e for e in s.store.events_since(0) if e["id"] > n0]
+    assert "hold" in _acts(ev) and any(e["kind"] == "owner_question" for e in ev)
+    assert next(iter(s.state.threads.values())).quote.rate == 56000.0  # never used
 
 
 def test_a_rate_per_bag_with_no_bag_weight_is_asked_not_priced(tmp_path):

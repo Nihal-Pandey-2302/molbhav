@@ -93,6 +93,14 @@ READBACK_LABEL = {
 }
 
 
+UNIT_CONFIRM = {  # their rate, exactly as written, and the one unit we would otherwise have to guess
+    "en": "You wrote {rate} per {frm}. Do you mean {rate} per {to}? Please reply yes, or type the rate with its unit.",
+    "hinglish": "Aap {rate} per {frm} likh rahe hain, kya aapka matlab {rate} per {to} hai? Haan likhiye, ya rate unit ke saath type kar dijiye.",
+    "hi": "आपने {rate} प्रति {frm} लिखा है, क्या आपका मतलब {rate} प्रति {to} है? हाँ लिखें, या यूनिट के साथ रेट टाइप करें।",
+    "mr": "तुम्ही {rate} प्रति {frm} लिहिले आहे, तुम्हाला {rate} प्रति {to} म्हणायचे आहे का? होय लिहा, किंवा युनिटसह दर टाइप करा.",
+}
+
+
 CAND = {
     "en": "Which one are you quoting: {names}?",
     "hinglish": "Aap inme se kaun sa quote kar rahe hain: {names}?",
@@ -123,6 +131,10 @@ def render(purpose: str, lang: str, facts: dict) -> tuple[str, list[Claim]] | No
         if facts.get("need_by"):
             claims.append(Claim(facts["need_by"], "date", facts["need_by"]))
         return text, claims
+    if purpose == "ask" and facts.get("unit_confirm"):
+        uc = facts["unit_confirm"]
+        return (UNIT_CONFIRM[lg].format(rate=uc["rate_text"], frm=uc["from"], to=uc["to"]),
+                [Claim(uc["rate_text"], "unit_heard", uc["rate"], facts["heard_record"])])
     if purpose == "ask" and facts.get("readback"):
         parts, claims = [], []
         for f, v, txt in facts["readback"]:

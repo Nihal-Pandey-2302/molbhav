@@ -360,7 +360,7 @@ def _step(state: State, event: Event, svc: Services):
                                 allow_actual_freight=th.lower_bound)
         return _accept_or_standby(state, th, svc, "supplier accepted our offer")
 
-    resolved = _resolve_voice_pending(th, m, event)
+    resolved = _resolve_unit_pending(th, m, event, item) or _resolve_voice_pending(th, m, event)
     if resolved is not None:
         event = Event(event.kind, event.msg, resolved)
     line = _pick_line(event.lines, req.sku)
@@ -410,6 +410,7 @@ def _step(state: State, event: Event, svc: Services):
         th.rate_unconfirmed = bool(conf and "rate" in conf.get("fields", []))
     notes = _charge_basis(line, m.text or m.raw_text or "", item)
     notes += _sanity(line, th, item, _qty_iu(state, item), limits)
+    lit_unit = line.spans.pop("_unit_literal", None)  # before the merge below fills a missing unit from their earlier quote
     if line.qty is not None and line.qty_unit and (line.freight_amount or line.loading_amount):
         f = 1.0 if line.qty_unit == item.unit else item.to_unit.get(line.qty_unit)
         want = _qty_iu(state, item)
@@ -456,6 +457,8 @@ def _step(state: State, event: Event, svc: Services):
         # valuing an advance needs a delivery date; they deliver when we asked, which is need-by
         line.delivery_date = req.need_by
         notes.append("delivery_date_from_need_by")
+    if lit_unit and "unit_band_mismatch" in notes and line.rate is not None:
+        return _unit_confirm(state, th, svc, line, lit_unit, item)
     voice_ok = bool(line.spans.pop("_voice_confirmed", None))
     if (state.settings or {}).get("voice_readback") and m.kind == "voice" and line.rate is not None and not voice_ok:
         held = _voice_readback(state, th, svc, line, m)
@@ -628,7 +631,9 @@ def _sanity(line: QuoteLine, th: Thread, item: Item, qty_iu: float, limits: Limi
     if (r is not None and line.rate_unit != item.unit
             and not IMPLAUSIBLE_BELOW <= r / limits.target <= IMPLAUSIBLE_ABOVE
             and IMPLAUSIBLE_BELOW <= line.rate / limits.target <= IMPLAUSIBLE_ABOVE):
-        # "per kg" on a rate that only makes sense per item unit (or the reverse): a 1000x error
+        # "per kg" on a rate that only makes sense per item unit (or the reverse): a 1000x error. Never guessed: the unit as
+        # they wrote it is kept, and the supplier is asked once whether they mean the item unit (see _unit_confirm)
+        line.spans["_unit_literal"] = line.rate_unit
         line.rate_unit = None
         notes.append("unit_band_mismatch")
     for other in ("freight_amount", "loading_amount"):  # one number read as both rate and charge
@@ -878,6 +883,58 @@ def _voice_readback(state, th, svc, line, m):
     d = Decision(th.thread_id, "ask", "a rate heard in a voice note is read back before it counts", ["voice_readback"],
                  [line.quote_line_id])
     return state, _record(state, th, d), [out]
+
+
+def _unit_confirm(state, th, svc, line, literal, item):
+    """A rate in a unit that cannot be right (₹56,500 per kg, a tonne price) is never silently re-read in the item's unit:
+    the supplier is asked once, in their language, whether they mean the item unit; the rate counts only after a yes (or the rate
+    typed again with that unit). Asked at most twice, then the owner decides."""
+    from dataclasses import asdict
+
+    n = th.asked.get("unit_confirm", 0)
+    if n >= 2:
+        th.status = "handed_to_owner"
+        th.unit_pending = None
+        return state, _record(state, th, Decision(
+            th.thread_id, "hold", f"their rate {line.rate:g} per {literal} could not be confirmed as per {item.unit} after two "
+            "questions: owner decides", ["unit_unconfirmed", "unit_band_mismatch"], [line.quote_line_id])), []
+    held = asdict(line)
+    held["rate_unit"] = item.unit
+    th.unit_pending = {"line": held, "rate": float(line.rate), "literal": literal, "unit": item.unit}
+    th.asked["unit_confirm"] = n + 1
+    th.asks += 1
+    th.status = "asked"
+    out = _out(state, th, "ask", {"item": item.name, "heard_record": line.quote_line_id, "fields": ["unit_confirm"], "questions": [],
+                                  "unit_confirm": {"rate": float(line.rate), "rate_text": _rupees(line.rate), "from": literal, "to": item.unit},
+                                  "written": False}, svc)
+    d = Decision(th.thread_id, "ask", f"their rate {line.rate:g} per {literal} only fits per {item.unit}: asked which they mean, not guessed",
+                 ["unit_band_mismatch", "unit_confirm"], [line.quote_line_id])
+    return state, _record(state, th, d), [out]
+
+
+def _resolve_unit_pending(th, m, event, item):
+    """The next message settles a pending unit question: a plain yes, or the same rate typed with the item unit, confirms it;
+    a different rate replaces it (read as usual). Anything else leaves the question open. Returns lines to use, or None."""
+    up = th.unit_pending
+    if not up:
+        return None
+    txt = m.text or m.raw_text or ""
+    lines = [ln for ln in (event.lines or []) if ln is not None and ln.rate is not None]
+    for ln in lines:
+        if abs(float(ln.rate) - up["rate"]) > 0.5:
+            th.unit_pending = None  # a different rate: read as usual
+            return None
+        if ln.rate_unit == item.unit:  # the same figure, now said in the item unit
+            th.unit_pending = None
+            ln.spans = {**(ln.spans or {}), "_unit_confirmed": True}
+            return [ln]
+        return None  # the same figure in the same wrong unit: asked again by the ordinary path
+    if _YES_WORD.match(txt) and not _rate_numbers(txt):
+        th.unit_pending = None
+        held = QuoteLine(**up["line"])
+        held.spans = {**(held.spans or {}), "_unit_confirmed": True}
+        return [held]
+    return None
 
 
 def _resolve_voice_pending(th, m, event):
