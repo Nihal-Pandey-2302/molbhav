@@ -275,6 +275,7 @@ def run(arms: dict[str, str], out: Path, engine: str = "live", baseline: str = "
         usd = round((fr or 0) + (si or 0), 4) if "error" not in cost else None
         fig["cost_usd"] = usd
         fig["cost_frontier_usd"], fig["cost_sie_usd"] = fr, si
+        fig["frontier_tokens_median"] = cost.get("frontier_tokens_median")
         fig["cost_inr"] = round(usd * ASSUMPTIONS["INR_PER_USD"], 2) if usd is not None else None
         fig["cost_basis"] = cost
         data["arms"][a] = fig

@@ -53,8 +53,9 @@ PENDING = {
     "blocked": "bench/results/holdout2-final/SUMMARY.md",
     "landed_saving": "bench/results/holdout2-final/SUMMARY.md",
     "allsie_frontier_tokens": "the holdout2 all-sie arm's own spend rows",
-    "spend_usd": "the recorded finals session's spend (ship, F4)",
+    "spend_usd": "bench/spend.jsonl rows whose run_id is the recorded finals session's folder name (MOLBHAV_FINAL_SESSION)",
 }
+OWN = set(FROM_FILES) | set(PENDING) | {"routes", "money_fuzz", "real_quotes_fields", "market_example", "market_spread", "session_s", "turn_median_s", "turn_max_s", "sie_cost_usd", "msg_limits", "spend_usd"}
 VALUE_FILE = R / "finals" / "value" / "value.json"  # `molbhav eval value-metrics` on the holdout2-final arms (secondary metrics)
 VALUE_KEYS = (
     "saved_vs_first_inr", "saved_vs_first_pct", "saved_vs_best_first_inr", "saved_vs_best_first_pct", "saved_vs_baseline_inr",
@@ -103,6 +104,10 @@ def value_figures() -> tuple[dict, dict]:
         "final_vs_headline_inr": a["landed_vs_headline"]["final_vs_headline_inr_median"],
     }
     sc, sd = d.get("scale") or {}, d.get("sie_depth") or {}
+    n |= {"bluffs_sent": a["bluffs_sent"], "blocked": a["bluffs_blocked"],
+          "landed_saving": f"{f['pct_median']}%" if f.get("pct_median") is not None else None}
+    al = (d.get("arms") or {}).get("all-sie") or {}
+    n["allsie_frontier_tokens"] = f"{al['frontier_tokens_median']:,}" if al.get("frontier_tokens_median") is not None else None
     n |= {"scale_order_inr": sc.get("value_inr_per_order"), "scale_order_mean_inr": sc.get("value_inr_per_order_mean"), "scale_n": sc.get("n"), "scale_month_inr": sc.get("inr_per_month"), "scale_year_inr": sc.get("inr_per_year"),
           "scale_orders_month": sc.get("orders_per_month"), "scale_assumption": sc.get("orders_note"), "scale_assumption_short": sc.get("orders_note_short"), "saved_per_rupee": sc.get("saved_per_rupee")}
     if sd:
@@ -112,6 +117,63 @@ def value_figures() -> tuple[dict, dict]:
     n = {k: v for k, v in n.items() if v is not None}
     rel = str(VALUE_FILE.relative_to(ROOT))
     return n, dict.fromkeys(n, rel + " (secondary metrics, eval value-metrics)")
+
+
+FINAL_SESSION = os.environ.get("MOLBHAV_FINAL_SESSION")  # the recorded finals session folder (ship, F4)
+
+
+def extra_figures() -> tuple[dict, dict]:
+    """Slots read from files other roles wrote: the market example, the money fuzz, real rate lists, the recorded session."""
+    from molbhav.ui import deck_draft
+
+    n: dict = {}
+    s: dict = {}
+    if FINAL_SESSION:
+        v, sr = deck_draft.numbers(session=Path(FINAL_SESSION))
+        for k in ("session_s", "turn_median_s", "turn_max_s", "sie_cost_usd", "msg_limits"):
+            if k in v:
+                n[k], s[k] = v[k], sr[k]
+        rid = Path(FINAL_SESSION).name
+        try:
+            rows = [json.loads(x) for x in (ROOT / "bench" / "spend.jsonl").read_text().splitlines() if x.strip()]
+        except OSError:
+            rows = []
+        mine = [r["usd"] for r in rows if r.get("run_id") == rid and r.get("stream") == "llm"]
+        n_front = sum(1 for r in rows if r.get("run_id") == rid and r.get("stream") == "llm")
+        try:
+            from molbhav.sie.feed import row as _row
+            u = [_row(json.loads(x)) for x in (Path(FINAL_SESSION) / "sie_usage.jsonl").read_text().splitlines() if x.strip()]
+        except (OSError, ValueError):
+            u = []
+        if u:
+            by: dict[str, int] = {}
+            for r in u:
+                by[r["step"]] = by.get(r["step"], 0) + 1
+            loc = sum(not r["serverless"] and not r["cached"] for r in u)
+            sv = sum(r["serverless"] for r in u)
+            steps = ", ".join(f"{k} {v}" for k, v in sorted(by.items(), key=lambda kv: -kv[1]))
+            n["routes"] = (f"SIE served {len(u)} calls ({loc} local, {sv} Serverless): {steps}. "
+                           f"The frontier model made {n_front} calls (writing messages and reading unsure quotes).")
+            s["routes"] = f"{FINAL_SESSION}/sie_usage.jsonl + bench/spend.jsonl (run_id {rid})"
+        if mine:
+            n["spend_usd"], s["spend_usd"] = f"{sum(mine):.2f}", f"bench/spend.jsonl (run_id {rid})"
+    v, sr = deck_draft.numbers(session=ROOT / "no-session")
+    for k in ("market_example", "market_spread"):
+        if k in v:
+            n[k], s[k] = v[k], sr[k]
+    rq = sorted(R.glob("real-quotes-*/SUMMARY.md"), reverse=True)
+    for f in rq:
+        m = re.search(r"Overall: (\d+) of (\d+) labelled fields correct", f.read_text())
+        if m:
+            n["real_quotes_fields"], s["real_quotes_fields"] = f"{m[1]} of {m[2]}", str(f.relative_to(ROOT))
+            break
+    for f in sorted((ROOT / "world" / "results").glob("fw40-*/README.md"), reverse=True):
+        rows = re.findall(r"^\| (money_fuzz[\w]*) [^|]*\| (\d+) \| (\d+) \|", f.read_text(), re.MULTILINE)
+        if rows:
+            seeds = sum(int(r[1]) for r in rows)
+            n["money_fuzz"], s["money_fuzz"] = f"{seeds:,} seeds in {len(rows)} runs, {sum(int(r[2]) for r in rows)} failures", str(f.relative_to(ROOT))
+            break
+    return n, s
 
 
 def build(out: Path) -> tuple[Path, dict]:
@@ -127,6 +189,17 @@ def build(out: Path) -> tuple[Path, dict]:
         vv, vs = value_figures()
         n |= vv
         s |= vs
+    ev, es = extra_figures()
+    n |= ev
+    s |= es
+    old = out / "deck.json"  # keep what another role wrote by hand: eval's own keys are replaced, the rest stay
+    if old.exists():
+        try:
+            keep = {k: v for k, v in json.loads(old.read_text()).items() if k not in n and k not in OWN and k not in VALUE_KEYS}
+        except ValueError:
+            keep = {}
+        n |= keep
+        s |= {k: "kept from the previous deck.json (not an eval figure)" for k in keep}
     pending = {k: w for k, w in PENDING.items() if k not in n}
     pending |= {k: f"{VALUE_FILE.relative_to(ROOT)} (after holdout2-final; secondary)" for k in VALUE_KEYS if k not in n}
     for k in FROM_FILES:

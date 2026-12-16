@@ -119,3 +119,17 @@ def test_short_lines_and_repo_relative_sources(tmp_path):
                     orders_per_month=4)["orders_note_short"] == "Illustration: 4 orders a month, assumed (no survey)"
     assert len(vm.scale([{"scenario_id": "a", "deal": True, "headline_pick_first_total": 10, "own_first_quote_total": 9, "final_landed_total": 8}])["orders_note_short"]) <= 70
     assert vm._rel(vm.ROOT / "bench" / "x.md") == "bench/x.md"
+
+
+def test_deck_numbers_build_keeps_other_roles_keys(tmp_path, monkeypatch):
+    import json
+
+    from molbhav.eval import deck_numbers as N
+
+    monkeypatch.setattr(N, "FINAL_SESSION", None)
+    (tmp_path / "deck.json").write_text(json.dumps({"supplier_link": "keep", "intent_acc": "stale"}))
+    p, _ = N.build(tmp_path)
+    n = json.loads(p.read_text())
+    assert n["supplier_link"] == "keep"
+    assert n["intent_acc"] != "stale"
+    assert n["money_fuzz"].endswith("0 failures")

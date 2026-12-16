@@ -52,6 +52,7 @@ def measure(prefix: str, root: Path, ledger: Path | None = None) -> dict:
     negs = {r: len(list((root / r).glob("*/run.json"))) for r in runs}
     fr: dict[str, float] = defaultdict(float)
     sie: dict[str, float] = defaultdict(float)
+    tok: dict[str, int] = defaultdict(int)
     for e in spend.entries(ledger):
         rid = e.get("run_id")
         if rid not in negs:
@@ -67,8 +68,10 @@ def measure(prefix: str, root: Path, ledger: Path | None = None) -> dict:
                 e.get("cache_write", 0),
             )
             fr[f"{rid}|{e['label']}"] += usd
+            tok[f"{rid}|{e['label']}"] += (e["tokens_in"] + e["tokens_out"] + e.get("cache_read", 0) + e.get("cache_write", 0))
     f = list(fr.values())
     f += [0.0] * max(0, sum(negs.values()) - len(f))  # negotiations with no frontier call cost $0
+    tk = list(tok.values()) + [0] * max(0, sum(negs.values()) - len(tok))
     s = [sie[r] / negs[r] for r in runs if negs[r]]
     return {
         "frontier_usd_median": round(st.median(f), 4) if f else None,
@@ -76,6 +79,7 @@ def measure(prefix: str, root: Path, ledger: Path | None = None) -> dict:
         "sie_usd_per_neg_run_avg": round(st.mean(s), 5) if s else None,
         "sie_usd_per_neg_run_min": round(min(s), 5) if s else None,
         "sie_usd_per_neg_run_max": round(max(s), 5) if s else None,
+        "frontier_tokens_median": round(st.median(tk)) if tk else None,  # in + out + cache read + cache write, per negotiation
         "n": len(f),
         "runs": len(runs),
         "rates_source": (
