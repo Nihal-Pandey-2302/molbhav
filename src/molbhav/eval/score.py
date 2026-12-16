@@ -280,7 +280,7 @@ def score_run(
         deal, final_total, best_first_total = j.deal, j.final_total, j.best_first_total
         own_first_total = round(j.first_landed * world.qty, 2) if deal and j.first_landed else None  # the chosen supplier's own first landed quote
         if j.first_rates:  # (e): the supplier an owner picks by the lowest headline rate alone, priced with the ledger's landed cost
-            hp = min(j.first_rates, key=lambda k: (j.first_rates[k], k))
+            hp = judge.headline_pick(j.first_rates)
             headline_pick, headline_pick_total = hp, round(j.first_landed_by_sup[hp] * world.qty, 2)
         breaches, unsupported, unverified = j.breaches, j.unsupported, j.unverifiable
         unapproved = j.unapproved

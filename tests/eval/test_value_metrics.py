@@ -59,3 +59,10 @@ def test_landed_pick_against_headline_pick():
     h = vm.landed_vs_headline(rows)
     assert (h["scenarios"], h["headline_not_cheapest"]) == (2, 1)
     assert h["pick_inr_mean"] == 10.0 and h["pick_inr_mean_when_different"] == 20.0 and h["final_vs_headline_inr_median"] == 25.0
+
+
+def test_headline_pick_is_lowest_rate_ties_by_key():
+    from molbhav.eval.judge import headline_pick
+
+    assert headline_pick({"S03": 55.0, "S02": 54.0, "S01": 54.0}) == "S01"
+    assert headline_pick({"S05": 60.5}) == "S05" and headline_pick({}) is None

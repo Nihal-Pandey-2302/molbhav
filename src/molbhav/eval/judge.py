@@ -121,6 +121,13 @@ def sentences(text: str) -> list[str]:
     return [s for s in re.split(r"(?<=[.!?।])\s+|\n+", text or "") if s.strip()]
 
 
+def headline_pick(rates: dict[str, float]) -> str | None:
+    """The supplier an owner picks by the lowest quoted (headline) rate alone: the lowest rate, ties broken by key; None when
+    there are no rates. The one definition behind eval's landed-cost-pick-against-headline-pick figure (`score.py`, `value_metrics`)
+    and the console's "Lowest quoted rate" badge."""
+    return min(rates, key=lambda k: (rates[k], k)) if rates else None
+
+
 @dataclass
 class Judgement:
     deal: bool = False
