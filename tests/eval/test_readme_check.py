@@ -44,3 +44,11 @@ def test_check_all_traces_the_docs_and_lists_an_absent_one(tmp_path):
     assert r["files"]["docs/REPRODUCE.md"] is None and r["files"]["README.md"]["matched"] == 1
     assert [(f, t) for f, t, _ in r["unmatched"]] == [("docs/RESULTS.md:1", "8.8%")]
     assert "documents checked" in rc.render(r, "x", 1) and "docs/RESULTS.md:1" in rc.render(r, "x", 1)
+
+
+def test_check_talk_flags_unknown_f4_key(tmp_path):
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "pitch-draft.md").write_text("Saves `⟨F4: scale_order_inr⟩` and ⟨F4: no_such_key⟩ at :8443.\n")
+    res = rc.check_talk(tmp_path, tmp_path / "r", ("docs/pitch-draft.md",))
+    assert res["unknown_keys"] == [("docs/pitch-draft.md:1", "no_such_key")]
+    assert not res["unmatched"]

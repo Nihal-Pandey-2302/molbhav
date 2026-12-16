@@ -220,11 +220,18 @@ def _readme_check(a) -> int:
     from molbhav.eval import readme_check as rc
     from molbhav.eval import run
 
-    res = rc.check_all()
-    bad = bool(res["unmatched"] or res["superseded_refs"])
-    out = run.RESULTS / "readme-check"
+    talk = getattr(a, "talk", False)
+    res = rc.check_talk() if talk else rc.check_all()
+    bad = bool(res["unmatched"] or res["superseded_refs"] or res.get("unknown_keys"))
+    out = run.RESULTS / ("readme-check-talk" if talk else "readme-check")
     out.mkdir(parents=True, exist_ok=True)
-    (out / "SUMMARY.md").write_text(rc.render(res, "molbhav eval readme-check", 1 if bad else 0))
+    cmd = "molbhav eval readme-check" + (" --talk" if talk else "")
+    text = rc.render(res, cmd, 1 if bad else 0)
+    if talk:
+        text += (f"\n## F4 placeholders\n\n{res['keys']} `⟨F4: ...⟩` placeholders; keys unknown to the deck: "
+                 f"{res['unknown_keys'] or 'none'}. Free-text placeholders (filled by `demo/qa_sheet.py` from its facts, "
+                 f"not by deck.json): {len(res['free_text'])}.\n")
+    (out / "SUMMARY.md").write_text(text)
     print(
         f"{len(res['unmatched'])} unmatched figures, {len(res['superseded_refs'])} superseded "
         f"refs in {sum(v is not None for v in res['files'].values())} of {len(res['files'])} documents; wrote {out / 'SUMMARY.md'}"
@@ -575,6 +582,7 @@ def register(sub) -> None:
     isc.add_argument("run_ids", nargs="*", help="default: every run under bench/results")
     isc.set_defaults(func=_infra_scan)
     rcm = s.add_parser("readme-check", help="trace every README figure to bench/results")
+    rcm.add_argument("--talk", action="store_true", help="check docs/pitch-draft.md and docs/judge-qa.md instead, and their F4 keys")
     rcm.set_defaults(func=_readme_check)
     su = s.add_parser(
         "sie-usage", help="SIE models, calls and per-run use, from bench/sie_usage.jsonl"

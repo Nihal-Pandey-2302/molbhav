@@ -152,6 +152,47 @@ def check_all(root: Path = ROOT, results: Path = RESULTS, docs: tuple[str, ...] 
     return agg
 
 
+TALK_DOCS = ("docs/pitch-draft.md", "docs/judge-qa.md")
+F4 = re.compile(r"⟨F4: ([^⟩]*)⟩")
+
+
+def check_talk(root: Path = ROOT, results: Path = RESULTS, docs: tuple[str, ...] = TALK_DOCS) -> dict:
+    """`check_all` over the talk documents, plus: every `⟨F4: key⟩` names a slot the deck reads (`deck_finals.SLOTS`) or one of the
+    pitch keys derived from them. A free-text placeholder (a phrase, not a key) is listed under `free_text`: it has no producer."""
+    from molbhav.ui import deck_finals
+
+    known_keys = set(deck_finals.SLOTS) | {"sie_depth_models", "sie_depth_calls", "sie_depth_share_pct", "competitor_line"}
+    port = re.compile(r"(?<=[\s(]):\d{4,5}\b")  # ":8443" is a port, not a figure
+    stripped = {}
+    for rel in docs:
+        p = root / rel
+        if p.is_file():
+            stripped[rel] = port.sub(" ", F4.sub(" ", p.read_text()))
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as d:
+        for rel, t in stripped.items():
+            q = Path(d) / rel
+            q.parent.mkdir(parents=True, exist_ok=True)
+            q.write_text(t)
+        res = check_all(Path(d), results, docs)
+    res["unknown_keys"], res["free_text"], res["keys"] = [], [], 0
+    for rel in docs:
+        p = root / rel
+        if not p.is_file():
+            continue
+        for i, line in enumerate(p.read_text().splitlines(), 1):
+            for m in F4.finditer(line):
+                res["keys"] += 1
+                k = m.group(1).strip()
+                if re.fullmatch(r"[a-z_0-9]+", k):
+                    if k not in known_keys and k != "key":  # "key" is the prose example in the pitch preface
+                        res["unknown_keys"].append((f"{rel}:{i}", k))
+                else:
+                    res["free_text"].append((f"{rel}:{i}", k))
+    return res
+
+
 def render(res: dict, command: str, exit_code: int) -> str:
     L = [
         "# README number check",
