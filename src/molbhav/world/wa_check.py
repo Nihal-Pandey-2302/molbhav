@@ -14,7 +14,16 @@ from molbhav.world.transport.whatsapp import GRAPH, _dotenv
 
 
 def _env() -> dict:
-    return {**_dotenv(), **{k: v for k, v in os.environ.items() if k.startswith("MOLBHAV_")}}
+    from molbhav.world.transport.whatsapp import ROOT
+
+    extra = {}
+    p = ROOT / ".env"
+    if p.exists():  # MOLBHAV_PUBLIC_URL is not a MOLBHAV_WA_ key, so the transport's reader skips it
+        for line in p.read_text().splitlines():
+            k, _, v = line.partition("=")
+            if k.strip() == "MOLBHAV_PUBLIC_URL":
+                extra[k.strip()] = v.strip().strip("'\"")
+    return {**_dotenv(), **extra, **{k: v for k, v in os.environ.items() if k.startswith("MOLBHAV_")}}
 
 
 def _get(c: httpx.Client, ver: str, path: str, token: str, **params) -> dict:
@@ -36,15 +45,24 @@ def check(env: dict | None = None, client: httpx.Client | None = None) -> list[t
         dbg = _get(c, ver, "debug_token", tok, input_token=tok).get("data", {})
         app_id = str(dbg.get("app_id") or "")
         out.append((bool(dbg.get("is_valid")) and bool(app_id), "access token valid and belongs to an app"))
-        wabas = [t for g in dbg.get("granular_scopes", []) if g.get("scope") == "whatsapp_business_management"
-                 for t in g.get("target_ids", [])]
-        waba = ""
-        for w in wabas:
-            nums = _get(c, ver, f"{w}/phone_numbers", tok, fields="id").get("data", [])
-            if any(str(n.get("id")) == e["MOLBHAV_WA_PHONE_NUMBER_ID"] for n in nums):
-                waba = str(w)
-                break
-        out.append((bool(waba), "the sending number belongs to a WhatsApp account this token can manage"))
+        waba = str(e.get("MOLBHAV_WA_WABA_ID") or "")
+        if not waba:  # discovery: works only for tokens that list their assets (a system-user token often does not)
+            wabas = [t for g in dbg.get("granular_scopes", []) if g.get("scope") == "whatsapp_business_management"
+                     for t in g.get("target_ids", [])]
+            for w in wabas:
+                nums = _get(c, ver, f"{w}/phone_numbers", tok, fields="id").get("data", [])
+                if any(str(n.get("id")) == e["MOLBHAV_WA_PHONE_NUMBER_ID"] for n in nums):
+                    waba = str(w)
+                    out.append((True, "the sending number belongs to a WhatsApp account this token lists"))
+                    break
+            if not waba:
+                out.append((False, "WhatsApp account not found: set MOLBHAV_WA_WABA_ID in .env"))
+        else:
+            nums = _get(c, ver, f"{waba}/phone_numbers", tok, fields="id").get("data", [])
+            ok = any(str(n.get("id")) == e["MOLBHAV_WA_PHONE_NUMBER_ID"] for n in nums)
+            out.append((ok, "the sending number belongs to the WhatsApp account in MOLBHAV_WA_WABA_ID"))
+            if not ok:
+                waba = ""
         if waba:
             subs = _get(c, ver, f"{waba}/subscribed_apps", tok).get("data", [])
             ids = {str(((s.get("whatsapp_business_api_data") or {}).get("id")) or s.get("id")) for s in subs}

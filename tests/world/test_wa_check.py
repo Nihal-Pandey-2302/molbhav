@@ -8,7 +8,7 @@ ENV = {"MOLBHAV_WA_ACCESS_TOKEN": "tok", "MOLBHAV_WA_PHONE_NUMBER_ID": "111", "M
        "MOLBHAV_PUBLIC_URL": "https://example.test"}
 
 
-def graph(callback="https://example.test/wa/webhook", subscribed=True, fields=("messages",), phone="111", valid=True):
+def graph(scopes=True, callback="https://example.test/wa/webhook", subscribed=True, fields=("messages",), phone="111", valid=True):
     seen = []
 
     def h(req: httpx.Request) -> httpx.Response:
@@ -17,7 +17,7 @@ def graph(callback="https://example.test/wa/webhook", subscribed=True, fields=("
         p = req.url.path
         if p.endswith("/debug_token"):
             return httpx.Response(200, json={"data": {"is_valid": valid, "app_id": "42", "granular_scopes": [
-                {"scope": "whatsapp_business_management", "target_ids": ["900"]}]}})
+                {"scope": "whatsapp_business_management", "target_ids": ["900"] if scopes else []}]}})
         if p.endswith("/900/phone_numbers"):
             return httpx.Response(200, json={"data": [{"id": phone}]})
         if p.endswith("/900/subscribed_apps"):
@@ -39,10 +39,25 @@ def test_all_good_passes_and_prints_no_ids():
     assert len(seen) == 4
 
 
+def test_waba_id_from_env_is_used_and_checked_against_the_number():
+    c, _seen = graph(scopes=False)
+    res = check({**ENV, "MOLBHAV_WA_WABA_ID": "900"}, c)
+    assert all(ok for ok, _ in res) and any("MOLBHAV_WA_WABA_ID" in w for _, w in res)
+    c, _ = graph(scopes=False, phone="999")  # the id is set but the number is not on that account
+    res = check({**ENV, "MOLBHAV_WA_WABA_ID": "900"}, c)
+    assert [w for ok, w in res if not ok] and any(not ok and "MOLBHAV_WA_WABA_ID" in w for ok, w in res)
+
+
+def test_without_waba_id_and_without_listed_assets_it_says_what_to_set():
+    c, _ = graph(scopes=False)
+    res = check(ENV, c)
+    assert any(not ok and "set MOLBHAV_WA_WABA_ID" in w for ok, w in res)
+
+
 def test_each_failure_is_named():
     for kw, needle in (({"callback": "https://other.test/wa/webhook"}, "callback URL"),
                        ({"subscribed": False}, "subscribed_apps"), ({"fields": ()}, "messages field"),
-                       ({"phone": "999"}, "sending number"), ({"valid": False}, "token valid")):
+                       ({"phone": "999"}, "WhatsApp account not found"), ({"valid": False}, "token valid")):
         c, _ = graph(**kw)
         bad = [w for ok, w in check(ENV, c) if not ok]
         assert bad and any(needle in w for w in bad), (kw, bad)
