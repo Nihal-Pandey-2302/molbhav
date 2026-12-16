@@ -59,7 +59,7 @@ VALUE_FILE = R / "finals" / "value" / "value.json"  # `molbhav eval value-metric
 VALUE_KEYS = (
     "saved_vs_first_inr", "saved_vs_first_pct", "saved_vs_best_first_inr", "saved_vs_best_first_pct", "saved_vs_baseline_inr",
     "baseline_deals", "owner_actions", "messages_handled", "cost_usd", "cost_frontier_usd", "cost_sie_usd", "cost_inr", "fx_note",
-    "limit_breaches", "bluffs_blocked", "headline_not_cheapest", "landed_pick_saving_inr", "landed_pick_saving_pct",
+    "limit_breaches", "bluffs_blocked", "headline_not_cheapest", "headline_not_cheapest_count", "headline_not_cheapest_n",
     "final_vs_headline_inr", "scale_order_inr", "scale_order_mean_inr", "scale_n", "scale_month_inr", "scale_year_inr", "scale_orders_month", "scale_assumption",
     "saved_per_rupee", "sie_depth",
 )
@@ -99,7 +99,7 @@ def value_figures() -> tuple[dict, dict]:
         "cost_usd": a["cost_usd"], "cost_frontier_usd": a["cost_frontier_usd"], "cost_sie_usd": a["cost_sie_usd"],
         "cost_inr": a["cost_inr"], "fx_note": d["fx_note"], "limit_breaches": a["limit_breaches"], "bluffs_blocked": a["bluffs_blocked"],
         "headline_not_cheapest": f"{a['landed_vs_headline']['headline_not_cheapest']} of {a['landed_vs_headline']['scenarios']}",
-        "landed_pick_saving_inr": a["landed_vs_headline"]["pick_inr_mean"], "landed_pick_saving_pct": a["landed_vs_headline"]["pick_pct_mean"],
+        "headline_not_cheapest_count": a["landed_vs_headline"]["headline_not_cheapest"], "headline_not_cheapest_n": a["landed_vs_headline"]["scenarios"],
         "final_vs_headline_inr": a["landed_vs_headline"]["final_vs_headline_inr_median"],
     }
     sc, sd = d.get("scale") or {}, d.get("sie_depth") or {}

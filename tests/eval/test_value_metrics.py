@@ -95,3 +95,17 @@ def test_sie_depth(tmp_path):
         {"model": "BAAI/bge-m3", "calls": 9, "serverless_calls": 9}, {"model": "mystery/m", "calls": 1}, {"model": "frontier", "calls": 3}]}))
     d = vm.sie_depth(card, tab)
     assert d["models"] == 2 and "lexical 88%" in d["by_model"][0]["measured"][0] and "no ablation row" in d["by_model"][1]["measured"][0]
+
+
+def test_deck_headline_frequency_keys_and_no_rupee_chain(tmp_path, monkeypatch):
+    from molbhav.eval import deck_numbers as dn
+
+    rows = [{"scenario_id": "a", "deal": True, "final_landed_total": 90, "best_first_quote_total": 100, "own_first_quote_total": 110,
+             "headline_pick_first_total": 120, "approvals_requested": 1}]
+    _arm(tmp_path, "eng", rows)
+    vm.run({"live": "eng"}, tmp_path / "v", root=tmp_path, ledger=tmp_path / "none.jsonl")
+    monkeypatch.setattr(dn, "VALUE_FILE", tmp_path / "v" / "value.json")
+    monkeypatch.setattr(dn, "ROOT", tmp_path)
+    n, _ = dn.value_figures()
+    assert (n["headline_not_cheapest"], n["headline_not_cheapest_count"], n["headline_not_cheapest_n"]) == ("1 of 1", 1, 1)
+    assert "landed_pick_saving_inr" not in n and "landed_pick_saving_pct" not in n
