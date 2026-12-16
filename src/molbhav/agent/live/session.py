@@ -443,6 +443,8 @@ class LiveSession:
                     "cascade": (getattr(pl.intake, "report", {}).get(m.msg_id) or {}).get("cascade"),
                     "filled_by_rules": [f for f in (getattr(pl.intake, "report", {}).get(m.msg_id) or {})
                                         .get("filled_by_rules", []) if f.get("raw_item") == ln.raw_item]})
+            if lines:
+                self._emit_savings(m)
             th1 = self.state.threads.get(m.thread_id)
             if (th1 is not None and m.thread_id in self.pending and th1.status == "deal_ready" and m.kind == "text"
                     and not any(ln.rate is not None for ln in lines)
@@ -1689,6 +1691,14 @@ class LiveSession:
             import traceback
             self.audit("owner_action_error", {"id": r["id"]}, traceback.format_exc()[-600:], "deny")
             self._owner_done(r, False, f"{type(exc).__name__}: {exc}")
+
+    def _emit_savings(self, m) -> None:
+        """The `savings` event: ₹ saved so far against the lowest quoted rate (ledger/savings.py, Decimal trail). Records only."""
+        from molbhav.ledger.savings import saved_so_far
+
+        qty = getattr(getattr(self.state, "requirement", None), "qty", None)
+        qs = [e for e in self.store.events_since(0) if e["kind"] == "quote"]
+        self.store.emit("savings", m.thread_id, m.supplier_id, "", saved_so_far(qs, qty))
 
     def _owner_status(self, r: dict, text: str) -> None:
         """FA38b: answer "why are you still talking to S03?" from the thread's records. Nothing goes to a supplier."""

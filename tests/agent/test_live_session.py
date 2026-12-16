@@ -1137,3 +1137,12 @@ def test_a_limit_change_asks_no_fits_question_for_a_thread_whose_accept_already_
     changes._recheck(s, ["walk_away"])
     asked = [i["thread"] for i in s.hold_questions.values() if i.get("kind") == "limit_changed_offer"]
     assert asked == [b.thread_id]
+
+
+def test_a_savings_event_follows_every_quote_with_a_decimal_trail(tmp_path):
+    rid = start(REQ, tmp_path, "sv1", foreground=True)
+    ev, _ = _events(tmp_path / rid)
+    sv = [e for e in ev if e["kind"] == "savings"]
+    assert sv and len(sv) == len([e for e in ev if e["kind"] == "quote"])
+    last = sv[-1]["body"]
+    assert last["saved_inr"] is not None and last["trail"] and float(last["saved_inr"]) >= 0
