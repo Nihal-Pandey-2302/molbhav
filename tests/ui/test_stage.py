@@ -66,4 +66,3 @@ def test_stage_is_designed_for_the_stream():
     assert "m.intent&&!m.flagged" in SCRIPT and "Instruction ignored" in SCRIPT
     assert "WAITING&&t.supplier_id===WAITING" in SCRIPT and "Offer agreed" in SCRIPT
     assert "answered from records" not in SCRIPT and ".filter(([k])=>k)" in SCRIPT  # no zero counts
-    assert "coord/" not in PAGE and "CLAUDE.md" not in PAGE

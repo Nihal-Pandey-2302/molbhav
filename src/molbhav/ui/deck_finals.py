@@ -498,13 +498,14 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   <div><b>Action</b>A ranked set of comparable offers, a bargain, and an order waiting for approval.</div>
   <div><b>Proof</b>Every claim points at a record; numbers come from code; hold-out runs we never tuned on.</div></div>
   <div class="foot">Sources in world/PROBLEM-EVIDENCE.md and world/market/. No study measures how small contractors buy; we say so.</div>''', "s2"))
-    out.append(_slide(3, "Live", "One purchase, from request to approval",
-                      '''<div class="split"><img class="shot" src="img/request.png" alt="New request screen">
-  <ol class="steps"><li><b>Ask.</b> The owner types one line, the way they'd text a supplier.</li>
-  <li><b>Read.</b> A Hinglish text, a photo of a rate slip and a PDF, each read by Superlinked SIE.</li>
+    # the live judges' round (DECISIONS 2026-12-16 22:15): the stage view is what the audience watches
+    out.append(_slide(3, "Live", "You are the suppliers",
+                      '''<div class="split"><img class="shot" src="img/stage.png" alt="The stage view during a negotiation: landed-cost race, moments and the live feed">
+  <ol class="steps"><li><b>Speak.</b> The owner says what they need, in Hindi.</li>
+  <li><b>Scan.</b> Each of you plays a supplier from your phone, with a secret floor price.</li>
+  <li><b>Read.</b> Texts, voice notes, slip photos and PDFs, each read by Superlinked SIE.</li>
   <li><b>Compare.</b> One landed price per supplier, in plain Python.</li>
-  <li><b>Change.</b> The owner raises a limit; the agent asks before it takes the offer.</li>
-  <li><b>Hold firm.</b> A supplier asks the assistant to approve itself; it isn't obeyed.</li>
+  <li><b>Hold firm.</b> Bluffs it can't prove are blocked; instructions are ignored; unknowns are asked.</li>
   <li><b>Approve.</b> Nothing is bought until the owner taps Approve.</li></ol></div>'''))
     out.append(_slide("B1", "How it is built", "Models read; code decides; the owner approves",
                       f'''<div class="flow"><div class="st fs"><b>Read</b>voice, photo, PDF → text</div><div class="ar">→</div>
