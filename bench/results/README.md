@@ -17,6 +17,7 @@ This page maps claims to folders. It holds no numbers itself. Folders not listed
 | Fuzz set: malformed, hostile, injection inputs | `fa9-fuzz/` | agent's `molbhav.agent.live.fuzz` |
 | Use of SIE, hooked up to something real | `sie-live-2026-12-05/`, `sie-usage/`, `sie-ablation-2026-12-14/`, `sie-note-2026-12-14/`, `sie-smoke-2026-12-01/` | `molbhav eval sie-usage`, sie's ablation |
 | Demo runs (formats, languages, rules, asks, manipulation) | `final-demo1/` to `final-demo5/` | demo rehearsal |
+| README hero and step-4 screenshots (demo 1, Hinglish TMT counter, one full-config run, deal reached) | `g4-demo1/` | `molbhav.negotiate.run` (run id `g4-demo1`) |
 | Red team full against baseline | `rt-live-compare/`, `rt-multi-compare/` | `molbhav eval rtcompare` |
 | Stress and regression runs (g1, g3, g16) | `g1-stress-full/`, `g1-stress2-full/`, `g16-stress-full/`, `g1r-*/`, `g3-*/` | `molbhav eval run`, `molbhav eval g3` |
 | Judge audit against the world files | `judge-audit-2026-12-14/` | `molbhav eval audit-judge` |
