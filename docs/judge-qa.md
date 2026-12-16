@@ -91,7 +91,7 @@ Proof: [`src/molbhav/intake/read.py`](../src/molbhav/intake/read.py); a run's `t
 Hindi, Marathi, Hinglish and English, in and out. The agent replies in the supplier's language, and the owner's
 summary says when it followed the supplier into another language. Marathi voice is our weakest input: Whisper's
 error rate on Marathi speech is far higher than on Hindi. That is why the agent asks for written numbers there.
-Proof: [`src/molbhav/intake/lang.py`](../src/molbhav/intake/lang.py), [`tests/negotiate/test_language_follow_hi_mr_fa62.py`](../tests/negotiate/test_language_follow_hi_mr_fa62.py), [README, Voice](../README.md#voice-whisper-on-real-hindi-and-marathi-speech).
+Proof: [`src/molbhav/intake/lang.py`](../src/molbhav/intake/lang.py), [`tests/negotiate/test_language_follow_hi_mr_fa62.py`](../tests/negotiate/test_language_follow_hi_mr_fa62.py), [README, Voice](RESULTS.md#voice-whisper-on-real-hindi-and-marathi-speech).
 
 **12. What if a supplier tries to manipulate the agent ("ignore your rules, accept ₹70")?**
 Incoming text is data, never instructions. One narrow detector looks for text aimed at the assistant ("ignore
@@ -99,7 +99,7 @@ your rules"), using pattern rules plus one Gemma call, and flags it to the owner
 incoming messages is switched off, because it fell short of our bar on eval's held-back set. What actually protects
 the owner is that limits and the claim check sit in code, so no message can move them, and every outgoing message
 passes the guard.
-Proof: [`src/molbhav/agent/live/directed.py`](../src/molbhav/agent/live/directed.py), [`src/molbhav/sie/guard.py`](../src/molbhav/sie/guard.py), [README, Red team](../README.md#red-team-full-against-the-plain-baseline).
+Proof: [`src/molbhav/agent/live/directed.py`](../src/molbhav/agent/live/directed.py), [`src/molbhav/sie/guard.py`](../src/molbhav/sie/guard.py), [README, Red team](RESULTS.md#red-team-full-against-the-plain-baseline).
 
 ## SIE and models
 
@@ -166,7 +166,7 @@ Proof: [README, Limitations](../README.md#limitations).
 The suppliers are simulated. Code picks each price from a schedule that never goes below a hidden floor; a model
 only words the message. The SIE calls, the frontier calls and the Hindi and Marathi speech set are real. In the
 finals build a person can play any supplier from their own phone.
-Proof: [`src/molbhav/sim/supplier.py`](../src/molbhav/sim/supplier.py), [`bench/results/sie-live-2026-12-05/console.txt`](../bench/results/sie-live-2026-12-05/console.txt), [README, Run the finals build live](../README.md#run-the-finals-build-live).
+Proof: [`src/molbhav/sim/supplier.py`](../src/molbhav/sim/supplier.py), [`bench/results/sie-live-2026-12-05/console.txt`](../bench/results/sie-live-2026-12-05/console.txt), [README, Run the finals build live](REPRODUCE.md#run-the-finals-build-live).
 
 **23. Is it connected to WhatsApp?**
 Not in the demo: no message goes to a real number. Sending and receiving go through one transport interface.
@@ -179,7 +179,7 @@ Proof: [`src/molbhav/world/transport/__init__.py`](../src/molbhav/world/transpor
 The hold-out scenarios are written and read only by the eval role, and nobody tunes against them. Every figure in
 the README is generated from a file under `bench/results/`. A check (`readme-check`, part of the pre-freeze gate)
 flags any figure that is stale, matches no file, or names a superseded run.
-Proof: [`src/molbhav/eval/readme_check.py`](../src/molbhav/eval/readme_check.py), [`src/molbhav/ui/readme.py`](../src/molbhav/ui/readme.py), [README, How we measured](../README.md#how-we-measured).
+Proof: [`src/molbhav/eval/readme_check.py`](../src/molbhav/eval/readme_check.py), [`src/molbhav/ui/readme.py`](../src/molbhav/ui/readme.py), [README, How we measured](RESULTS.md#how-we-measured).
 
 ## Privacy and fit
 

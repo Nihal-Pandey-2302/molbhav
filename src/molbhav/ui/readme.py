@@ -1,4 +1,8 @@
-"""Fill the generated blocks of README.md from files under bench/results/.
+"""Fill the generated blocks of README.md and docs/RESULTS.md from files under bench/results/.
+
+The README is the short front page: the Proof line and the `strip` block (three figures). Every other block lives in
+docs/RESULTS.md (the long results moved out on 2026-12-16). Blocks are generated with repo-relative links; `relink`
+rewrites them for the file they land in, and points an anchor at whichever of the two files has that heading.
 
 Each block is `<!-- gen:NAME -->` ... `<!-- /gen:NAME -->`. Nothing here computes a metric: it reads
 numbers other scripts wrote (eval's extraction summary.json, intake/match SUMMARY.md, a run folder's
@@ -12,6 +16,7 @@ public repository) must generate the same README, or `molbhav ui readme --check`
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -778,7 +783,32 @@ def glance() -> str:
     return "\n".join(out) + f"\n\nWhere it falls short, measured the same way: {_see('Limitations', LIMITS_HEAD)}."
 
 
-BLOCKS = {"glance": glance, "finals": finals, "siefinals": siefinals, "sie": sie, "holdout": holdout, "holdfrozen": holdfrozen, "postfreeze": postfreeze, "g1": g1,
+def strip() -> str:
+    """The README's first-screen numbers: three figures from eval's freeze-2 numbers file (the one the finals deck
+    reads). A figure not in the file yet shows as an open slot `⟨key⟩` (filled at freeze 2), never as a typed number."""
+    from molbhav.ui import deck_finals
+
+    n = deck_finals._load_numbers()
+
+    def v(key: str, fmt: str = "{}") -> str:
+        x = n.get(key)
+        return f"⟨{key}⟩" if x is None else fmt.format(x)
+
+    def inr(key: str) -> str:
+        x = n.get(key)
+        return f"⟨{key}⟩" if x is None else f"₹{x:,.0f}" if isinstance(x, (int, float)) else str(x)
+
+    rows = ["| Saved by picking on landed cost | Deals closed on the hold-out | Cost of one negotiation |",
+            "|:---:|:---:|:---:|",
+            (f"| **{inr('landed_pick_saving_inr')}** an order on average ({v('landed_pick_saving_pct', '{}%')}) | "
+            f"**{v('holdout_deals')} of {v('holdout_n')}**, against {v('baseline_deals')} for a plain frontier-model agent | "
+            f"**{inr('cost_inr')}** ({v('cost_usd', '${}')}) |")]
+    return ("\n".join(rows) + "\n\nAgainst picking the lowest quoted rate; first quotes, all hold-out scenarios. "
+            f"Read from {_link(deck_finals.NUMBERS)} (written by `molbhav eval deck-numbers`); method and every other "
+            f"figure in [Results](docs/RESULTS.md).")
+
+
+BLOCKS = {"strip": strip, "glance": glance, "finals": finals, "siefinals": siefinals, "sie": sie, "holdout": holdout, "holdfrozen": holdfrozen, "postfreeze": postfreeze, "g1": g1,
           "rtmulti": rtmulti, "measured": measured, "extraction": extraction, "matching": matching, "intent": intent,
           "guard": guard, "speech": speech, "redteam": redteam, "demos": demos}
 
@@ -796,6 +826,8 @@ def inputs() -> list[Path]:
     files += [SIE_USAGE, SIE_USAGE.parent / "SUMMARY.md", SIE_LIVE / "console.txt", SIE_LIVE / "SUMMARY.md",
               ROOT / "bench" / "sie_usage.jsonl"]
     files += [FROZEN] + [d / n for d in POSTFREEZE_RUNS for n in ("summary.json", "SUMMARY.md")]
+    from molbhav.ui import deck_finals
+    files += [deck_finals.NUMBERS]
     files += [SIE_NOTE, R / "judge-typed-2026-12-14" / "SUMMARY.md", R / "judge-typed-voice-2026-12-14" / "SUMMARY.md",
               R / "ask-last-2026-12-14" / "SUMMARY.md", R / "intent-heldback-2026-12-13" / "SUMMARY.md",
               R / "wide-match-2026-12-13-before" / "results.json", R / "wide-match-2026-12-13-after3" / "results.json",
@@ -826,17 +858,73 @@ def not_committed() -> list[str]:
     return bad
 
 
-def update(readme: Path, *, check: bool = False) -> bool:
-    text = readme.read_text()
-    new, n = re.subn(r"^(?:- \*\*Proof:\*\*|Proof:).*$", lambda m: proof(), text, count=1, flags=re.MULTILINE)
-    if not n:
-        raise SystemExit(f"{readme} has no Proof line")
-    for name, fn in BLOCKS.items():
+RESULTS_MD = ROOT / "docs" / "RESULTS.md"
+HOME = {"strip"}  # blocks on the README; every other block is in docs/RESULTS.md
+LINK_TARGET = re.compile(r"(?<=\]\()([^)\s]+)(?=\))")
+
+
+def _anchors(text: str) -> set[str]:
+    out, fence = set(), False
+    for line in text.splitlines():
+        if line.strip().startswith("```"):
+            fence = not fence
+        elif not fence and (m := re.match(r"^#{1,6} (.+)$", line)):
+            h = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", m[1]).replace("`", "").strip().lower()
+            out.add(re.sub(r"[^\w\- ]", "", h).replace(" ", "-"))
+    return out
+
+
+def relink(text: str, target: Path, anchors: dict[Path, set[str]], root: Path = ROOT) -> str:
+    """Generated text links repo-relative; make each link work from `target`. `#frag` stays when `target` has that
+    heading, else it points at the other file that has it."""
+    def fix(m: re.Match) -> str:
+        t = m[1]
+        if re.match(r"^(https?:|mailto:)", t):
+            return t
+        path, hash_, frag = t.partition("#")
+        if not path:
+            if frag in anchors.get(target, set()):
+                return t
+            home = next((f for f, a in anchors.items() if f != target and frag in a), None)
+            if home is None:
+                return t
+            path = home.relative_to(root).as_posix()
+        rel = os.path.relpath(root / path, target.parent).replace(os.sep, "/")
+        if path.endswith("/") and not rel.endswith("/"):
+            rel += "/"
+        return rel + (hash_ + frag if frag else "")
+
+    return LINK_TARGET.sub(fix, text)
+
+
+def _fill(path: Path, text: str, names: list[str], anchors: dict[Path, set[str]], root: Path) -> str:
+    new = text
+    if path.name == "README.md":
+        new, n = re.subn(r"^(?:- \*\*Proof:\*\*|Proof:).*$", lambda m: relink(proof(), path, anchors, root), new, count=1,
+                         flags=re.MULTILINE)
+        if not n:
+            raise SystemExit(f"{path} has no Proof line")
+    for name in names:
         pat = re.compile(rf"(<!-- gen:{name} -->\n)(?:.*?\n)?(<!-- /gen:{name} -->)", re.DOTALL)
         if not pat.search(new):
-            raise SystemExit(f"{readme} has no gen:{name} block")
-        new = pat.sub(lambda m, fn=fn: m.group(1) + fn() + "\n" + m.group(2), new)
+            raise SystemExit(f"{path} has no gen:{name} block")
+        new = pat.sub(lambda m, fn=BLOCKS[name]: m.group(1) + relink(fn(), path, anchors, root) + "\n" + m.group(2), new)
+    return new
+
+
+def update(readme: Path = ROOT / "README.md", *, check: bool = False, results: Path | None = None) -> bool:
+    """Fill the README's blocks and docs/RESULTS.md's (a file beside `readme`'s docs/ folder). Every block in BLOCKS
+    must be in exactly one of the two. With `check`, write nothing and say whether both are current."""
+    readme = Path(readme).resolve()
+    results = (results or readme.parent / "docs" / "RESULTS.md").resolve()
+    texts = {readme: readme.read_text(), results: results.read_text() if results.exists() else ""}
+    anchors = {f: _anchors(t) for f, t in texts.items()}
+    root = readme.parent  # generated links are relative to the repository the README is in
+    new = {readme: _fill(readme, texts[readme], [b for b in BLOCKS if b in HOME], anchors, root),
+           results: _fill(results, texts[results], [b for b in BLOCKS if b not in HOME], anchors, root)}
     if check:
-        return new == text
-    readme.write_text(new)
+        return all(new[f] == texts[f] for f in new)
+    for f, t in new.items():
+        if t != texts[f]:
+            f.write_text(t)
     return True

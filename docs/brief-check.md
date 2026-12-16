@@ -11,11 +11,11 @@ and the last column says by whom and when.
 
 | The brief asks for | Where | Status |
 |---|---|---|
-| Use SIE | [SIE models and where they are used](../README.md#sie-models-and-where-they-are-used); every call goes through [`src/molbhav/sie/client.py`](../src/molbhav/sie/client.py) | met |
+| Use SIE | [SIE models and where they are used](RESULTS.md#sie-models-and-where-they-are-used); every call goes through [`src/molbhav/sie/client.py`](../src/molbhav/sie/client.py) | met |
 | README starts with four lines: Workflow, Input, Action, Proof | The first four lines under the title of [`README.md`](../README.md) | met |
 | Public repository | `github.com/Nihal-Pandey-2302/molbhav` is public. Its last push was the round-1 build (2026-12-05) | open: the finals build is published by the user with the publish script after freeze 2 |
 | Apache 2.0 or MIT licence | [`LICENSE`](../LICENSE) (Apache 2.0); GitHub detects it as Apache-2.0 | met |
-| The line "Superlinked has permission to republish this project as an example." | Line 14 of [`README.md`](../README.md), word for word | met |
+| The line "Superlinked has permission to republish this project as an example." | Right under the links at the top of [`README.md`](../README.md), word for word | met |
 | Superlinked may reuse the code, the demo and the showcase | Code under Apache 2.0; video on YouTube and in [`demo/demo-final.mp4`](../demo/demo-final.mp4); replay site and deck public | met for round 1; the finals video and deck are re-shot in F4 |
 
 ## Track 1: the agent must
@@ -36,7 +36,7 @@ and the last column says by whom and when.
 
 | The brief asks for | Where | Status |
 |---|---|---|
-| Five cases across three input formats and two languages | [Demo](../README.md#demo): five recorded runs in the replay and the video | met (round-1 recording; the finals recording is F4) |
+| Five cases across three input formats and two languages | [Demo](RESULTS.md#demo): five recorded runs in the replay and the video | met (round-1 recording; the finals recording is F4) |
 | One messy reference matched correctly | Demo 1: "12 sutta saria" matched to the TMT bar | met |
 | One unclear case where the agent asks instead of guessing | Demo 2 (Marathi voice note) and demo 3 (misread rate slip) | met |
 | One case it holds back because of a rule | Demo 4: a stranger asks for a full advance | met |
@@ -47,10 +47,10 @@ and the last column says by whom and when.
 
 | The brief says | Where | Status |
 |---|---|---|
-| A finished transaction, or one ready for a person to approve, without anyone retyping anything | README brief table, row "A transaction ready to approve, without anyone retyping anything" (added after round 1) | met |
+| A finished transaction, or one ready for a person to approve, without anyone retyping anything | [Results, brief table](RESULTS.md#how-this-meets-the-track-1-brief), row "A transaction ready to approve, without anyone retyping anything" (added after round 1) | met |
 | Mock APIs and synthetic data are fine; hooking it up to something real counts in your favour | README brief table, row "Hooked up to something real" (added after round 1): real SIE calls, real Hindi and Marathi speech, a person plays a supplier from a phone. WhatsApp is not connected, on purpose: no message goes to a real number | met, with WhatsApp stated as simulated |
-| How to run it | [Run it in three commands](../README.md#run-it-in-three-commands), [Reproduce](../README.md#reproduce), and (added after round 1) [Run the finals build live](../README.md#run-the-finals-build-live) | met |
-| "Shows you it got it right" | [Headline result](../README.md#headline-result-held-out-negotiations) and the finals table; every figure traced to a file under `bench/results/` | met for round 1 and the finals component sets; the second hold-out is run after the freeze (eval) |
+| How to run it | [Run it](../README.md#run-it), [Reproduce](REPRODUCE.md), and (added after round 1) [Run the finals build live](REPRODUCE.md#run-the-finals-build-live) | met |
+| "Shows you it got it right" | [Headline result](RESULTS.md#headline-result-held-out-negotiations) and the finals table; every figure traced to a file under `bench/results/` | met for round 1 and the finals component sets; the second hold-out is run after the freeze (eval) |
 
 ## Open items outside the README
 

@@ -237,8 +237,9 @@ def main(argv=None) -> int:
             pend = [{"answer": k, "waits_on": v} for k, v in
                     (json.loads(f.read_text()).get("pending", {}) if f.exists() else {}).items()]
     # coord: the pre-cascade FA15 timing must be gone from the README at freeze 2
-    if not a.dry and "fa15-load5" in (ROOT / "README.md").read_text():
-        ran.append(("readme-no-fa15", 1, ["README.md still quotes bench/results/fa15-load5"]))
+    quoting = [n for n in ("README.md", "docs/RESULTS.md") if "fa15-load5" in (ROOT / n).read_text()]
+    if not a.dry and quoting:  # the finals table moved to docs/RESULTS.md on 2026-12-16
+        ran.append(("readme-no-fa15", 1, [f"{n} still quotes bench/results/fa15-load5" for n in quoting]))
     # sie: the read cache must come from the reader we run now; NO-GO for hold-out 2 when the reader changed since
     try:
         from molbhav.sie.cache_audit import read_version_status

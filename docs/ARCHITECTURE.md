@@ -1,8 +1,8 @@
 # Molbhav architecture
 
 What happens to one purchase, where each step lives in `src/molbhav/`, and which steps run on SIE. Every figure on
-this page is copied from a file under `bench/results/`, and the file is linked next to it. Nothing here is new: the
-long version is the [README](../README.md#how-it-works).
+this page is copied from a file under `bench/results/`, and the file is linked next to it. The README shows the same
+flow as a [picture walk](../README.md#how-it-works-in-pictures); every measured figure is in [RESULTS.md](RESULTS.md).
 
 ## The pipeline
 
@@ -72,4 +72,146 @@ quote only when the check on SIE's reading fails.
 | Round 1 hold-out, 30 negotiations | Molbhav 29 deals; a plain frontier-model agent 17; Molbhav without SIE 21 | [`g3-full`](../bench/results/g3-full/SUMMARY.md), [`g3-baseline`](../bench/results/g3-baseline/SUMMARY.md), [`g3-no_sie`](../bench/results/g3-no_sie/SUMMARY.md) |
 
 The round-1 hold-out ran with the local SIE container only; the finals build's second hold-out runs after the code
-freeze. How each figure was measured: [README, Detailed results](../README.md#detailed-results).
+freeze. How each figure was measured: [Results, Detailed results](RESULTS.md#detailed-results).
+
+## Round 1 pipeline (local SIE only)
+
+The pipeline as measured in round 1, with GLiClass for intent and the guard; the finals build is the diagram at the top.
+
+```mermaid
+flowchart TD
+    owner["Owner: item, quantity, need-by date, limits"] --> enquiry["Enquiry to several suppliers (simulated WhatsApp)"]
+    enquiry --> replies
+
+    subgraph replies["Supplier replies"]
+        direction LR
+        r_text["Text (Hinglish / English)"]
+        r_voice["Voice note (Hindi / Marathi)"]
+        r_photo["Photo of a handwritten rate slip"]
+        r_pdf["PDF quotation"]
+    end
+
+    subgraph read["Read: SIE"]
+        direction LR
+        whisper["Whisper large-v3-turbo: speech to text"]
+        ocr["PaddleOCR-VL, docling OCR as fallback: photo to text"]
+        docling["docling: PDF layout to text"]
+    end
+
+    r_voice --> whisper
+    r_photo --> ocr
+    r_pdf --> docling
+    whisper --> msgtext["Message text + language"]
+    ocr --> msgtext
+    docling --> msgtext
+    r_text --> msgtext
+
+    subgraph understand["Understand: SIE, with a frontier-model cross-check"]
+        extract["Field extraction: rules + GLiNER2, cross-checked with the frontier model"]
+        lines["Typed quote lines: every number must appear in the source text"]
+        match["Item matching: bge-m3 + bge-reranker-v2-m3, asks when unsure"]
+        intent["Reply intent: GLiClass (gliclass-multilang-ultra)"]
+        extract --> lines --> match
+    end
+
+    msgtext --> extract
+    msgtext --> intent
+
+    subgraph decide["Decide: plain Python"]
+        ledger["Landed-cost ledger with a formula trail"]
+        policy["Negotiation policy: owner limits, rules, supplier history"]
+        ledger --> policy
+    end
+
+    match --> ledger
+    intent --> policy
+
+    subgraph speak["Speak: every message checked"]
+        draft["Draft in the supplier's language: ask / counter / accept / hold / decline"]
+        claim["Claim check: every number backed by a record"]
+        guard["Guard model (GLiClass)"]
+        money{"Commits money?"}
+        draft --> claim
+        claim -->|"fails: redraft"| draft
+        claim -->|"passes"| guard
+        guard -->|"blocked: redraft"| draft
+        guard -->|"passes"| money
+    end
+
+    policy --> draft
+    money -->|"no"| send["Sent to the supplier"]
+    money -->|"yes"| approval["Owner approval inbox"]
+    approval -->|"approved"| po["Purchase order + JSON + audit log"]
+```
+
+After three blocked drafts on a thread, the agent stops and hands that thread to the owner. Every step writes to an
+audit log, and the owner's screen is built only from the store and that log, so it cannot show anything that did not
+happen.
+
+Where the code lives: money in [`src/molbhav/ledger/`](../src/molbhav/ledger/), the negotiation loop and claim check in
+[`src/molbhav/negotiate/`](../src/molbhav/negotiate/), the owner's rules in [`src/molbhav/policy/`](../src/molbhav/policy/),
+the store in [`src/molbhav/store/`](../src/molbhav/store/), reading in [`src/molbhav/intake/`](../src/molbhav/intake/),
+matching in [`src/molbhav/match/`](../src/molbhav/match/), the SIE client and guard in
+[`src/molbhav/sie/`](../src/molbhav/sie/), the owner's screen in [`src/molbhav/ui/`](../src/molbhav/ui/).
+
+## One negotiation round
+
+```mermaid
+sequenceDiagram
+    participant S as Supplier
+    participant M as Molbhav
+    participant O as Owner
+
+    S->>M: Voice note in Marathi with a rate
+    Note over M: SIE reads it, extracts typed quote lines and matches the item
+    Note over M: Ledger computes the landed cost per unit (Python)
+    Note over M: Policy chooses a counter-offer inside the owner's limits
+    M->>M: Draft counter-offer in Marathi
+    Note over M: Claim check fails: a number in the draft is not backed by a record
+    M->>M: Draft blocked, redrafted with the reason
+    Note over M: Claim check passes, guard passes
+    M->>S: Counter-offer in Marathi
+    S->>M: Accepts the counter-offer
+    Note over M: Accepting commits money, so the message is held
+    M->>O: Approval request: purchase order, JSON, formula trail
+    alt Owner approves
+        O->>M: Approve
+        M->>S: Acceptance sent, purchase order final
+    else Owner rejects
+        O->>M: Reject
+        Note over M,S: Nothing is sent
+    end
+```
+
+## Round 1: what SIE does, and what the frontier model does
+
+Superlinked's inference engine (SIE) runs locally in a container for everything it serves.
+
+- **SIE does:** voice notes to text (Whisper), PDF layout (docling), photo OCR (PaddleOCR-VL, with docling's OCR as
+  fallback), cross-script item matching (bge-m3 plus a reranker, which asks instead of guessing), reply-intent
+  classification (a GLiClass model), and the guard on outgoing messages. What was measured for each is under
+  [Detailed results](RESULTS.md#detailed-results).
+- **The frontier model does:** the wording of messages, and extracting quote fields from the text SIE produced (it
+  also sees the image for photos and scanned PDFs). This split was chosen by measurement: on our labelled inputs the
+  frontier reader extracted fields more accurately than the SIE-side reader (the `full` reader in
+  [this table](RESULTS.md#reading-supplier-messages-field-extraction)). Code rejects any extracted value whose number does not
+  appear in the source text; a rejected value is treated as unknown and asked about. The rules and GLiNER2 reader
+  stays as a fallback and cross-check.
+- **Without SIE (`no_sie`):** the same pipeline, but the frontier model does reading, extraction, matching and
+  intent, with no guard. Its measured gap to `full` is in the hold-out table above and the development table below.
+
+## Safety model
+
+- **Claim check.** Every number and claim in an outgoing message must point to a record: a real competing quote, the
+  agent's own offer within limits, real dates and quantities. The language model writes the wording; the numbers are
+  filled in by code. A failing draft is redrafted; after three failures the thread goes to the owner.
+- **Guard.** A guard model screens every message after the claim check.
+- **Approval.** Anything that commits money (accepting a price, a purchase order) waits for the owner:
+  `--approve ask` blocks until the owner decides on the screen, and `--approve auto-deny` never sends. This is
+  tested by [`tests/ui/test_gate_e2e.py`](../tests/ui/test_gate_e2e.py): approve releases the held message, reject keeps
+  it unsent.
+- **Rules.** Owner limits (target, walk-away, maximum advance, minimum supplier history for large orders, quote
+  validity) are rules with ids, and every hold names the rules that fired. Unknown GST or freight is never inferred.
+- **Untrusted text.** Supplier messages and PDFs never override limits; the
+  [red-team results](RESULTS.md#red-team-full-against-the-plain-baseline) test planted instructions, fake competing offers,
+  pressure and requests for OTPs.

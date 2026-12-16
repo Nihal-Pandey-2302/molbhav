@@ -1,5 +1,6 @@
-"""The README's shape: a judge scores the project from the top of the page, the detail is collapsed, and
-every link leads somewhere. These tests read README.md as committed and the generator that fills it."""
+"""The README's shape: a short, screenshot-led front page a judge reads in a minute; the long results are in
+docs/RESULTS.md (collapsed), the commands in docs/REPRODUCE.md, the pipeline in docs/ARCHITECTURE.md; every link in
+any of them leads somewhere. These tests read the files as committed and the generator that fills them."""
 
 from __future__ import annotations
 
@@ -14,6 +15,8 @@ from molbhav.ui import readme
 
 ROOT = Path(__file__).resolve().parents[2]
 README = ROOT / "README.md"
+RESULTS = ROOT / "docs" / "RESULTS.md"
+DOCS = [README, RESULTS] + [ROOT / "docs" / n for n in ("REPRODUCE.md", "ARCHITECTURE.md", "brief-check.md", "judge-qa.md")]
 LINK = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)\)")
 
 
@@ -52,55 +55,72 @@ def text() -> str:
     return README.read_text()
 
 
+@pytest.fixture(scope="module")
+def results() -> str:
+    return RESULTS.read_text()
+
+
 def test_slug_matches_github():
     assert slug("Headline result: held-out negotiations") == "headline-result-held-out-negotiations"
     assert slug("Development stress set: `full`, baseline and `no_sie`") == "development-stress-set-full-baseline-and-no_sie"
     assert "#" + slug(readme.FROZEN_HEAD) == readme._anchor(readme.FROZEN_HEAD)
 
 
-def test_generated_blocks_and_generator_agree(text):
-    """Every block the generator fills is in the README once, and the README has no block the generator dropped
-    (the intake-causes table moved out: the README links its file instead)."""
-    opened = re.findall(r"<!-- gen:(\w+) -->", text)
-    closed = re.findall(r"<!-- /gen:(\w+) -->", text)
+def test_generated_blocks_and_generator_agree(text, results):
+    """Every block the generator fills is in exactly one of the two files: the README holds the `strip`, RESULTS the
+    rest; neither has a block the generator dropped (the intake-causes table moved out: RESULTS links its file)."""
+    both = text + results
+    opened = re.findall(r"<!-- gen:(\w+) -->", both)
+    closed = re.findall(r"<!-- /gen:(\w+) -->", both)
     assert sorted(opened) == sorted(closed) == sorted(readme.BLOCKS)
+    assert sorted(re.findall(r"<!-- gen:(\w+) -->", text)) == sorted(readme.HOME)
     assert "causes" not in readme.BLOCKS
-    assert "bench/results/intake-2026-12-02/CAUSES.md" in section(text, "Reading supplier messages: field extraction", 3)
+    assert "bench/results/intake-2026-12-02/CAUSES.md" in section(results, "Reading supplier messages: field extraction", 3)
 
 
-def test_every_link_and_anchor_resolves(text):
-    anchors = {slug(h) for _, h in headings(text)}
+IMG = re.compile(r'<img src="([^"]+)"')
+
+
+@pytest.mark.parametrize("doc", DOCS, ids=lambda d: d.name)
+def test_every_link_and_anchor_resolves(doc):
+    """Links are relative to the file they are in; an anchor must be a heading of the file it points at."""
+    text = doc.read_text()
     bad = []
     for n, line in prose(text):
-        for target in LINK.findall(line):
+        for target in LINK.findall(line) + IMG.findall(line):
             if re.match(r"^(https?:|mailto:)", target):
                 continue
             path, _, frag = target.partition("#")
-            if not path:
-                if frag not in anchors:
-                    bad.append(f"line {n}: no heading for #{frag}")
-            elif not (ROOT / path).exists():
+            f = (doc.parent / path).resolve() if path else doc
+            if not f.exists():
                 bad.append(f"line {n}: {path} does not exist")
+            elif frag and frag not in {slug(h) for _, h in headings(f.read_text())}:
+                bad.append(f"line {n}: no heading for #{frag} in {f.name}")
     assert bad == []
 
 
-def test_linked_files_are_committed(text):
+@pytest.mark.parametrize("doc", DOCS, ids=lambda d: d.name)
+def test_linked_files_are_committed(doc):
     """A link to a file that only exists on this machine is a 404 on GitHub."""
     if subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--git-dir"], capture_output=True, check=False).returncode:
         pytest.skip("not a git checkout")
-    paths = sorted({t.partition("#")[0] for _, line in prose(text) for t in LINK.findall(line)
+    paths = sorted({(doc.parent / t.partition("#")[0]).resolve().relative_to(ROOT).as_posix()
+                    + ("/" if t.partition("#")[0].endswith("/") else "")
+                    for _, line in prose(doc.read_text()) for t in LINK.findall(line) + IMG.findall(line)
                     if not re.match(r"^(https?:|mailto:|#)", t)})
     untracked = [p for p in paths if not subprocess.run(
         ["git", "-C", str(ROOT), "ls-files", "--", p.rstrip("/")], capture_output=True, text=True, check=False).stdout.strip()]
     assert untracked == []
 
 
-def test_brief_table_comes_right_after_what_it_does(text):
-    top = [h for level, h in headings(text) if level == 2]
-    assert top[top.index("What it does") + 1] == "How this meets the Track 1 brief"
+def test_brief_table_is_in_results_and_the_readme_points_to_it(text, results):
+    top = [h for level, h in headings(results) if level == 2]
+    assert "How this meets the Track 1 brief" in top
     assert "Submission checklist" not in top
-    assert "docs/SUBMISSION.md" not in text
-    rows = [r for r in section(text, "How this meets the Track 1 brief").splitlines() if r.startswith("|")][2:]
+    assert "docs/SUBMISSION.md" not in text + results
+    assert "docs/RESULTS.md#how-this-meets-the-track-1-brief" in section(text, "Track 1 fit")
+    assert len(re.findall(r"^- \*\*", section(text, "Track 1 fit"), re.MULTILINE)) <= 5
+    rows = [r for r in section(results, "How this meets the Track 1 brief").splitlines() if r.startswith("|")][2:]
     groups = [r for r in rows if re.match(r"^\| \*\*[^|]+\*\* \| \|$", r)]
     items = [r for r in rows if r not in groups]
     # the brief: seven "your agent must" items, five "your demo must show" items, the closest product, and (FH52)
@@ -109,8 +129,8 @@ def test_brief_table_comes_right_after_what_it_does(text):
     assert all(LINK.search(r) or "`" in r.split("|")[2] for r in items), "each row points somewhere"
 
 
-def test_detailed_results_are_collapsed(text):
-    body = section(text, "Detailed results")
+def test_detailed_results_are_collapsed(results):
+    body = section(results, "Detailed results")
     subs = [h for level, h in headings(body) if level == 3]
     assert subs[0] == "How we measured" and readme.FROZEN_HEAD in subs and readme.POSTFREEZE_HEAD in subs
     for h in subs[1:]:
@@ -121,15 +141,18 @@ def test_detailed_results_are_collapsed(text):
         assert not re.search(r"\d", m[1]), f"{h}: the summary line carries a number"
         assert s.count("<details>") == s.count("</details>") == 1
     assert "<details>" not in section(body, "How we measured", 3)
-    assert text.count("<details>") == text.count("</details>") == len(subs) - 1
+    assert results.count("<details>") == results.count("</details>") == len(subs) - 1
 
 
-def test_mermaid_diagrams_stay_visible(text):
-    assert text.count("```mermaid") == 3
-    inside = False
-    for line in text.splitlines():
-        inside = (inside or line.startswith("<details>")) and not line.startswith("</details>")
-        assert not (inside and line.startswith("```mermaid")), "a diagram is inside a collapsed block"
+def test_mermaid_diagrams_stay_visible(text, results):
+    """One diagram on the front page; the measuring diagram in RESULTS; the pipeline diagrams in ARCHITECTURE."""
+    arch = (ROOT / "docs" / "ARCHITECTURE.md").read_text()
+    assert (text.count("```mermaid"), results.count("```mermaid"), arch.count("```mermaid")) == (1, 1, 3)
+    for t in (text, results, arch):
+        inside = False
+        for line in t.splitlines():
+            inside = (inside or line.startswith("<details>")) and not line.startswith("</details>")
+            assert not (inside and line.startswith("```mermaid")), "a diagram is inside a collapsed block"
 
 
 def _hold(c: str, name: str = "summary.json") -> dict:
@@ -150,20 +173,24 @@ def test_proof_line_leads_with_the_three_deal_counts(text):
             "frontier-model tokens.") in line
     # the misses are one click away, and the line says so
     assert f"including where Molbhav fell short, is under [Headline result](#{slug(readme.HEADLINE_HEAD)})" in line
-    assert "#" + slug(readme.HEADLINE_HEAD) in {"#" + slug(h) for _, h in headings(text)}
+    # on the README the link points into RESULTS, where the heading is
+    assert f"[Headline result](docs/RESULTS.md#{slug(readme.HEADLINE_HEAD)})" in text
 
 
-def test_results_at_a_glance_come_first_and_from_files(text):
+def test_results_at_a_glance_come_first_and_from_files(results):
+    text = results
     top = [h for level, h in headings(text) if level == 2]
-    assert top[:3] == ["Finals build", "Run it in three commands", "Results at a glance"]
+    assert top[:2] == ["Finals build", "Results at a glance"]
     block = readme.glance()
     *bullets, blank, last = block.splitlines()
     assert blank == "" and last == "Where it falls short, measured the same way: [Limitations](#limitations)."
+    assert "Where it falls short, measured the same way: [Limitations](../README.md#limitations)." in text
     assert 5 <= len(bullets) <= 6 and all(x.startswith("- ") for x in bullets)
     anchors = {"#" + slug(h) for _, h in headings(text)}
     for x in bullets:
         m = re.search(r" \[[^\]]+\]\((#[^)]+)\)$", x)
         assert m and m[1] in anchors, f"no link to its section at the end of: {x}"
+        assert x in text
     f, b, n = _hold("full"), _hold("baseline"), _hold("no_sie")
     assert bullets[0].startswith(f"- {f['deals']} of {f['n']} deals on held-out scenarios, against {b['deals']} for ")
     assert f"closes {n['deals']}, and uses {_more(n['frontier_tokens'], f['frontier_tokens'])} more" in bullets[1]
@@ -190,7 +217,8 @@ def test_glance_quotes_no_result_whose_sibling_is_unfavourable():
                          re.IGNORECASE)
 
 
-def test_headline_table_is_amended_judge_only(text):
+def test_headline_table_is_amended_judge_only(results):
+    text = results
     block = readme.holdout()
     rows = [r for r in block.splitlines() if r.startswith("| `")]
     assert [r.split("|")[1].strip() for r in rows] == ["`full`", "`baseline`", "`no_sie`"]
@@ -242,18 +270,21 @@ def test_postfreeze_is_short_and_keeps_its_caveats():
         assert (f"{n} after `449e450` {link}" if d is after else f"{n} {link}") in block
 
 
-def test_limitations_state_each_moved_fact(text):
-    lim = re.sub(r"\s+", " ", section(text, "Limitations"))
+def test_limitations_state_each_moved_fact(text, results):
+    lim = re.sub(r"\s+", " ", section(results, "Limitations in detail"))
     for fact in ("GLiNER2 returned nothing usable on Devanagari", "PaddleOCR-VL hallucinated on short slips",
                  "docling's OCR garbles Devanagari words", "Whisper's word error rate on real Marathi speech",
                  "blocked none of the veiled threats", "Suppliers are simulated", "the hold-out was not re-run"):
         assert fact in lim, fact
-    assert "Where SIE models lost" not in section(text, "How it works")
+    short = section(text, "Limitations")
+    bullets = re.findall(r"^- \*\*", short, re.MULTILINE)
+    assert 5 <= len(bullets) <= 8 and "Suppliers are simulated" in short
+    assert "docs/RESULTS.md#limitations-in-detail" in short
 
 
-def test_readme_names_only_what_was_built_and_shipped(text):
+def test_readme_names_only_what_was_built_and_shipped(text, results):
     """A guard model that was planned but never run, and how the video was narrated, are not in the README."""
-    low = text.lower()
+    low = (text + results).lower()
     for gone in ("qwen3guard", "own voice", "kokoro", "what the video does not hide"):
         assert gone not in low, gone
 
@@ -292,12 +323,12 @@ def test_published_files_name_no_path_outside_the_public_repo():
     assert hits == ""
 
 
-def test_finals_rows_come_from_the_result_files_and_say_which_set(text):
+def test_finals_rows_come_from_the_result_files_and_say_which_set(results):
     from molbhav.ui import deck_draft
 
     n, _src = deck_draft.numbers(session=readme.ROOT / "no-session")
     block = readme.finals()
-    assert block in text
+    assert readme.relink(block, RESULTS, {RESULTS: set()}) in results
     rows = [x for x in block.splitlines() if x.startswith("| ") and not x.startswith("| what")]
     assert len(rows) == len(readme.FINALS)
     for row, (keys, _what, kind, _word) in zip(rows, readme.FINALS):
@@ -315,3 +346,67 @@ def test_generated_blocks_name_no_superseded_run():
     assert not SUPERSEDED.search(readme.redteam()) and not SUPERSEDED.search(readme.postfreeze())
     if not readme.RT_FINAL.exists():
         assert readme.redteam().startswith("Earlier live red team (superseded")
+
+
+# --- the front page (coord 2026-12-16: short, screenshot-led) ---
+
+
+def _words(text: str) -> int:
+    t = re.sub(r"```.*?```", "", text, flags=re.DOTALL)
+    t = re.sub(r"<img[^>]*>", "", t)
+    return len(re.sub(r"\]\([^)]*\)", "]", t).split())
+
+
+def test_front_page_is_short(text):
+    assert len(text.splitlines()) <= 200 and _words(text) <= 1500
+
+
+def test_first_screen_is_hero_then_numbers(text):
+    """Before the first section: the four lines, the links, the permission line, the hero shot, the numbers strip."""
+    head = text[:text.index("\n## ")]
+    assert IMG.search(head) and IMG.search(head)[1] == "docs/img/readme/hero.png"
+    assert head.index("hero.png") < head.index("<!-- gen:strip -->")
+    strip = readme.strip()
+    assert strip.count("\n|") == 2 and "bench/results/finals/deck.json" in strip
+
+
+def test_strip_shows_open_slots_until_the_numbers_file_has_them(monkeypatch):
+    from molbhav.ui import deck_finals
+
+    monkeypatch.setattr(deck_finals, "_load_numbers", dict)
+    row = readme.strip().splitlines()[2]
+    assert "⟨landed_pick_saving_inr⟩" in row and "⟨holdout_deals⟩ of ⟨holdout_n⟩" in row and "⟨cost_inr⟩" in row
+    monkeypatch.setattr(deck_finals, "_load_numbers", lambda: {
+        "landed_pick_saving_inr": 1234.5, "landed_pick_saving_pct": 1.9, "holdout_deals": 27, "holdout_n": 30,
+        "baseline_deals": 18, "cost_inr": 41.2, "cost_usd": 0.45})
+    row = readme.strip().splitlines()[2]
+    assert "**₹1,234** an order on average (1.9%)" in row and "**27 of 30**, against 18" in row
+    assert "**₹41** ($0.45)" in row and "⟨" not in row
+
+
+def test_picture_walk_pairs_two_shots_per_step(text):
+    """Six steps: a caption row across the table, then two shots of one width side by side (an HTML table, so the
+    caption does not squeeze the pictures the way a markdown column would)."""
+    walk = section(text, "How it works, in pictures")
+    caps = re.findall(r'<tr><td colspan="2"><b>(\d)\. ', walk)
+    assert caps == [str(i) for i in range(1, 7)]
+    pairs = [r for r in walk.splitlines() if r.startswith('<tr><td align="center">')]
+    assert len(pairs) == 6
+    for r in pairs:
+        imgs = re.findall(r'<img src="([^"]+)" width="(\d+)" alt="([^"]+)">', r)
+        assert len(imgs) == 2, r[:60]
+        assert {w for _, w, _ in imgs} == {"300"} and all(len(a) > 20 for _, _, a in imgs)
+
+
+def test_every_image_is_small_and_described(text):
+    for m in re.finditer(r"<img ([^>]*)>", text):
+        src = re.search(r'src="([^"]+)"', m[1])[1]
+        assert re.search(r'alt="[^"]{20,}"', m[1]), src
+        assert (ROOT / src).stat().st_size < 300 * 1024, src
+
+
+def test_the_only_commands_on_the_front_page_are_the_three_to_run_it(text):
+    """eval's clean-clone check runs the README's shell blocks; the long ones live in docs/REPRODUCE.md."""
+    blocks = re.findall(r"```(?:bash|sh)\n(.*?)```", text, re.DOTALL)
+    assert len(blocks) == 1 and len([x for x in blocks[0].splitlines() if x.strip()]) == 3
+    assert "docs/REPRODUCE.md" in section(text, "Run it")

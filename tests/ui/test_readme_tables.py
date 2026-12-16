@@ -87,9 +87,10 @@ def test_problems_catches_the_known_bugs():
     assert problems(ok) == []
 
 
-def test_readme_tables_render():
-    text = README.read_text()
-    assert tables(text), "no tables found in README.md"
+@pytest.mark.parametrize("name", ["README.md", "docs/RESULTS.md", "docs/REPRODUCE.md", "docs/ARCHITECTURE.md"])
+def test_readme_tables_render(name):
+    text = (README.parent / name).read_text()
+    assert tables(text), f"no tables found in {name}"
     assert problems(text) == []
 
 
