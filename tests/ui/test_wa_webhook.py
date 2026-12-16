@@ -136,6 +136,9 @@ def test_routing_uses_the_bridges_routes_file_and_never_an_old_run(srv, mock):
     raw, sig = m.webhook([m.text(NUM, "koi hai?", "wamid.N1")])
     st, body = _hook(srv, raw, sig)  # no session yet: dropped, logged, not guessed
     assert st == 200 and json.loads(body)["dropped"] == 1 and wa.log[-1]["event"] == "dropped"
+    # coord: the dropped 'hi' still opened WhatsApp's 24 h window; its time is kept by slot, with no number
+    seen = json.loads((console.live_root() / wa.LAST_INBOUND).read_text())
+    assert list(seen) == ["S10"] and seen["S10"][:4].isdigit() and NUM not in json.dumps(seen)
     run = _session(srv)
     (console.live_root() / wa.ROUTES).write_text(json.dumps({"S10": {"run_id": "live-19990101-000000-dead"}}))
     assert wa.route("S10") == run  # a stale route falls back to the newest going run that lists the supplier

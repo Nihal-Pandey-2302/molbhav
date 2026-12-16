@@ -236,6 +236,8 @@ def main(argv: list[str] | None = None) -> int:
                             "WhatsApp line falls back; or fix the line above (docs/whatsapp-setup.md) and run again")
             return 1
         say("GO", "whatsapp     wiring check passed; a bridge starts for each new negotiation")
+        say("USER", "T-30 min: from the presenter's phone, send any message (e.g. 'hi') to the test number. That opens "
+                    "WhatsApp's 24-hour window, so the agent's messages go out at once on stage")
     problems = headroom()
     try:  # sie: was the read cache filled by the reader we run now? WARN for the demo: replies may be read afresh
         from molbhav.sie.cache_audit import read_version_status
@@ -352,8 +354,8 @@ def main(argv: list[str] | None = None) -> int:
                 procs.append(cur)
                 cur_run = run
                 wa_runs.append(run)
-                say("whatsapp", f"bridge on for {run} (log {live / 'wa-bridge.log'}); the phone gets one hello "
-                                "template for this run: reply to it once to open the window")
+                say("whatsapp", f"bridge on for {run} (log {live / 'wa-bridge.log'}); if the phone gets a hello "
+                                "template, reply to it once (no T-30 message, or more than 24 h ago)")
             time.sleep(2)
 
     if a.whatsapp:

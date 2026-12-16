@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import os
 import threading
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROUTES = "wa-routes.json"
@@ -193,6 +194,29 @@ def _deliver(m, t) -> str:
             path.unlink(missing_ok=True)  # the run's uploads/ now holds its own copy
 
 
+LAST_INBOUND = "wa-last-inbound.json"  # {supplier_id: ISO time of that slot's phone's latest message}
+
+
+def _seen(m) -> None:
+    """coord 2026-12-16: a phone's message opens WhatsApp's 24 h window even when no negotiation is going (the
+    presenter's T-30 'hi' is dropped, not queued). Its time is kept per supplier slot, never a number, in
+    <MOLBHAV_LIVE_DIR>/wa-last-inbound.json, for world's bridge to see that the window is already open."""
+    from molbhav.ui import console
+
+    p = console.live_root() / LAST_INBOUND
+    try:
+        cur = json.loads(p.read_text()) if p.exists() else {}
+    except (OSError, ValueError):
+        cur = {}
+    ts = getattr(m, "ts", None) or datetime.now(UTC).isoformat(timespec="seconds")
+    if m.supplier_id and ts >= str(cur.get(m.supplier_id, "")):
+        cur[m.supplier_id] = ts
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(".tmp")
+        tmp.write_text(json.dumps(cur, indent=1))
+        tmp.replace(p)
+
+
 def receive(raw: bytes, signature: str) -> tuple[int, dict]:
     """One webhook POST: (HTTP status, JSON answer). A bad signature is 403; anything else is 200 so Meta does not
     redeliver a message we have already queued or deliberately dropped."""
@@ -203,5 +227,7 @@ def receive(raw: bytes, signature: str) -> tuple[int, dict]:
     msgs = t.handle_webhook(raw, signature or "")
     if any(e.get("event") == "bad_signature" for e in getattr(t, "log", [])[n:]):
         return 403, {"ok": False, "error": "bad signature"}
+    for m in msgs:
+        _seen(m)
     done = [_deliver(m, t) for m in msgs]
     return 200, {"ok": True, "queued": sum(d not in ("dropped",) for d in done), "dropped": done.count("dropped")}

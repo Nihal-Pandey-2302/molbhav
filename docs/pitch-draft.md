@@ -64,8 +64,11 @@ adds the guard's code and never prints the address. Check on a phone off the lap
   `--whatsapp`: every supplier is on the web page, and the fallback line below applies.
 - `--public` turns on the Tailscale Funnel (:8443 to the guard only; pkexec asks once) and turns it off at Ctrl-C. If
   the Funnel won't start, `--cloudflared` is the fallback tunnel, without WhatsApp.
-- One bridge runs at a time, for the newest negotiation. Each new negotiation sends the presenter's phone one hello
-  template: reply to it once to open the window, before the round starts.
+- **T-30 min:** from the presenter's phone, send any message (e.g. "hi") to the test number. That opens WhatsApp's
+  24-hour window, so the agent's messages go out at once on stage, with no hello template and no reply needed first.
+  final_day's start-up screen repeats this step.
+- One bridge runs at a time, for the newest negotiation. If the phone still gets a hello template when the round
+  starts, reply to it once; the agent's waiting messages follow.
 - At Ctrl-C, world's count-only record is written (`world/results/wa-live-<date>-<label>/`, `--wa-label`). The README,
   published at F5, cites Saturday's rehearsal record (`--wa-label rehearsal`). A record from the final itself can only
   go into a post-final update, if the user wants one.
