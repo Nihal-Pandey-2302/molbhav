@@ -163,7 +163,24 @@ def _more(a: float, b: float) -> str:
     return f"{100 * (a - b) / b:.1f}%"
 
 
-def test_proof_line_leads_with_the_three_deal_counts(text):
+def test_proof_line_says_which_hold_out(monkeypatch):
+    """Round 1's line says it is round 1 until freeze 2 writes the second hold-out; then the line quotes that one,
+    from the same file as the numbers strip, so the front page never mixes two hold-outs."""
+    from molbhav.ui import deck_finals
+
+    monkeypatch.setattr(deck_finals, "_load_numbers", dict)
+    assert readme.proof().startswith("- **Proof:** Round 1 (submitted 2026-12-07; ")
+    monkeypatch.setattr(deck_finals, "_load_numbers", lambda: {"holdout_deals": 27, "holdout_n": 30, "baseline_deals": 18})
+    line = readme.proof()
+    assert "Round 1" not in line and "On 30 held-out negotiation scenarios of the finals build" in line
+    assert "Molbhav closed 27 deals within the owner's limits" in line and "closed 18." in line
+    assert "bench/results/finals/deck.json" in line and "\n" not in line
+
+
+def test_proof_line_leads_with_the_three_deal_counts(text, monkeypatch):
+    from molbhav.ui import deck_finals
+
+    monkeypatch.setattr(deck_finals, "_load_numbers", dict)  # round 1's line, as long as freeze 2 has not run
     f, b, n = _hold("full"), _hold("baseline"), _hold("no_sie")
     line = readme.proof()
     assert line.startswith("- **Proof:** ") and "\n" not in line
@@ -395,7 +412,7 @@ def test_picture_walk_pairs_two_shots_per_step(text):
     for r in pairs:
         imgs = re.findall(r'<img src="([^"]+)" width="(\d+)" alt="([^"]+)">', r)
         assert len(imgs) == 2, r[:60]
-        assert {w for _, w, _ in imgs} == {"300"} and all(len(a) > 20 for _, _, a in imgs)
+        assert {w for _, w, _ in imgs} == {"280"} and all(len(a) > 20 for _, _, a in imgs)
 
 
 def test_every_image_is_small_and_described(text):

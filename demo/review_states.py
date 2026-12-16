@@ -482,6 +482,9 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
             "{error:'a code check named on the card is gone: src/molbhav/negotiate/walk.py: def walk_signal('}")),
         ("judge-pick", f"/judge?run={live_run}", ""),
         ("supplier-phone", f"/supplier?run={live_run}&supplier=S01", ""),
+        ("readme-phone-reply", f"/supplier?run={live_run}&supplier=S01",  # README step 2: the photo quote whole, at the top
+         ("setTimeout(()=>{const s=document.querySelector('#chat .attach.slip');const f=document.getElementById('field');"
+         "if(s&&f){const b=s.closest('#chat>*')||s;f.scrollTop+=b.getBoundingClientRect().top-f.getBoundingClientRect().top-8}},2500)")),
         ("supplier-breakit", f"/supplier?run={live_run}&supplier=S01",
          "setTimeout(()=>{const d=document.getElementById('breakit');if(d)d.open=true},800)"),
         ("neg-compose", neg + live_run,  # FA65: the owner's message box names who it goes to

@@ -256,12 +256,26 @@ def _more(a: float, b: float) -> float:
 
 
 def proof() -> str:
+    """The README's Proof line. Once freeze 2 has written the second hold-out into eval's numbers file (the one the
+    `strip` and the deck read), it quotes that hold-out; until then round 1's, labelled as round 1, so the front page
+    never shows two hold-outs as if they were one."""
+    from molbhav.ui import deck_finals
+
+    d = deck_finals._load_numbers()
+    if all(d.get(k) is not None for k in ("holdout_deals", "holdout_n", "baseline_deals")):
+        return (f"{PROOF}On {d['holdout_n']} held-out negotiation scenarios of the finals build (simulated suppliers; "
+                f"written separately and never read while building the agent; code frozen before the run), Molbhav "
+                f"closed {d['holdout_deals']} deals within the owner's limits. A plain frontier-model agent given the "
+                f"same inputs closed {d['baseline_deals']}. One run per scenario; round 1's hold-out and every other "
+                f"figure, including where Molbhav fell short, are in [Results](docs/RESULTS.md). Numbers: "
+                f"`{_rel(deck_finals.NUMBERS)}`.")
     h = _holdout_pair()
     if not h:
         return _proof_dev()
     f, b = h
     n = _hold("no_sie")
-    return (f"{PROOF}On {f['n']} held-out negotiation scenarios with simulated suppliers (written separately and "
+    return (f"{PROOF}Round 1 (submitted 2026-12-07; the finals build's own hold-out runs after the code freeze). "
+            f"On {f['n']} held-out negotiation scenarios with simulated suppliers (written separately and "
             f"never read while building the agent; code frozen before the run), Molbhav closed {f['deals']} deals. "
             f"A plain frontier-model agent given the same inputs closed {b['deals']}"
             + (f", and Molbhav with SIE taken out closed {n['deals']} while using "
