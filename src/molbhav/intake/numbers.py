@@ -373,6 +373,22 @@ MR_COMPOUNDS = {
     "पासष्ट": 65, "सहासष्ट": 66, "सदुसष्ट": 67, "अडुसष्ट": 68, "एकोणसत्तर": 69,
 }  # fmt: skip
 WORDS.update({w: float(v) for w, v in MR_COMPOUNDS.items()})
+# Marathi 41-99 that the list above lacked (a missing word let "छपन्न हजार" read as 1000: see tests/intake/test_number_forms.py).
+# Several spellings per number, with and without the half-ZWJ some keyboards insert in "र्‍या".
+_MR_MORE = {
+    41: "एक्केचाळीस,एकेचाळीस", 46: "शेहेचाळीस,सेहेचाळीस,शेहचाळीस", 54: "चोपन्न,चौपन्न", 56: "छपन्न,छप्पन्न,छप्पन",
+    57: "सत्तावन", 58: "अठ्ठावन", 61: "एकसष्ठ,एकसष्ट", 62: "बासष्ठ,बासष्ट", 63: "त्रेसष्ठ,त्रेसष्ट", 64: "चौसष्ठ,चौसष्ट",
+    65: "पासष्ठ,पासष्ट", 66: "सहासष्ठ,सहासष्ट", 67: "सदुसष्ठ,सदुसष्ट", 68: "अडुसष्ठ,अडुसष्ट", 71: "एक्काहत्तर", 72: "बाहत्तर",
+    73: "त्र्याहत्तर", 74: "चौर्\u200dयाहत्तर,चौऱ्याहत्तर,चौर्याहत्तर", 75: "पंच्याहत्तर", 76: "शहात्तर,शहाहत्तर",
+    77: "सत्याहत्तर", 78: "अठ्ठ्याहत्तर,अठ्याहत्तर", 79: "एकोणऐंशी", 81: "एक्क्याऐंशी", 82: "ब्याऐंशी", 83: "त्र्याऐंशी",
+    84: "चौर्\u200dयाऐंशी,चौऱ्याऐंशी,चौर्याऐंशी", 85: "पंच्याऐंशी", 86: "शहाऐंशी", 87: "सत्त्याऐंशी,सत्याऐंशी",
+    88: "अठ्ठ्याऐंशी,अठ्याऐंशी", 89: "एकोणनव्वद", 91: "एक्क्याण्णव,एक्याण्णव", 92: "ब्याण्णव", 93: "त्र्याण्णव",
+    94: "चौर्\u200dयाण्णव,चौऱ्याण्णव,चौर्याण्णव", 95: "पंच्याण्णव", 96: "शहाण्णव", 97: "सत्याण्णव,सत्त्याण्णव",
+    98: "अठ्ठ्याण्णव,अठ्याण्णव", 99: "नव्व्याण्णव,नव्याण्णव",
+}
+for _v, _ws in _MR_MORE.items():
+    for _w in _ws.split(","):
+        WORDS[_w] = float(_v)
 SINGLE = {
     "dedh": 1.5,
     "डेढ़": 1.5,
@@ -558,12 +574,31 @@ def parse_numbers(text: str, tolerant: bool | None = None) -> list[Number]:
                 j, v, end, fz = _words(toks, i, text, False)  # not trusted: exact words only
             if j > i:
                 num = _mk(text, m.start(), end, v, "words")
-                num.fuzzy = fz
+                num.fuzzy = fz or _bare_after_unknown_word(toks, i, text, w)
                 out.append(num)
                 i = j
                 continue
         i += 1
     return out
+
+
+_FILLER = {"rs", "rs.", "rupees", "rupee", "rupaye", "rupaya", "rupay", "inr", "ka", "ki", "ke", "se", "ko", "per", "for", "of", "at",
+           "is", "hai", "rate", "price", "bhav", "bhaav", "daam", "dar", "around", "about", "approx", "just", "only", "sirf", "bas", "aur",
+           "and", "the", "a", "ek", "rs", "रुपये", "रुपया", "रु", "का", "की", "के", "से", "को", "है", "भाव", "रेट", "दर", "सिर्फ", "बस", "और",
+           "चा", "ची", "चे", "आहे", "फक्त", "भाव", "दराने"}
+
+
+def _bare_after_unknown_word(toks, i: int, text: str, first_word: str) -> bool:
+    """A multiplier with no number before it ("<word> hazaar") reads as 1000, so when the word right before it is not a number word we
+    know ("bavan hazaar", a spelling the lists lack) the 1000 is a guess: mark the number unclear so the agent asks."""
+    if first_word not in MULT or i == 0:
+        return False
+    prev = toks[i - 1]
+    w = prev.group("word")
+    if not w or not _gap_ok(text, prev.end(), toks[i].start()):
+        return False
+    w = w.lower() if w.isascii() else w
+    return not _is_numword(w) and w not in _FILLER
 
 
 def _gap_ok(text: str, a: int, b: int) -> bool:
@@ -642,7 +677,7 @@ def _mk(text: str, s: int, e: int, v: float, via: str) -> Number:
     before = text[max(0, s - 8) : s]
     marked = bool(_MONEY_BEFORE.search(before) or _MONEY_AFTER.match(after))
     # include a leading currency mark / trailing "/-" in nothing: span stays on the number itself
-    return Number(v, s, e, text[s:e], via, marked)
+    return Number(round(v, 6), s, e, text[s:e], via, marked)  # 0.565 lakh is 56500.0, not 56499.99999999999
 
 
 def first(text: str) -> Number | None:
