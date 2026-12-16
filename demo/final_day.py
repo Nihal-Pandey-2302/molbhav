@@ -43,8 +43,8 @@ LAUNCH_ENV = {"MOLBHAV_SIE_MODE": "live", "MOLBHAV_CASCADE": "on", "SIE_SERVERLE
               "MOLBHAV_HEDGE_S": "6", "MOLBHAV_SERVERLESS_DEADLINE_S": "3", "SIE_STOP_USD": "60",
               "MOLBHAV_PREWARM": "1"}  # user, DECISIONS 21:05: post-freeze runs stop at $11, so the judges' days have about $4
 JUDGES_RUN_S = 2700  # 45 min
-# coord 2026-12-16: the live round closes itself on stage (agent 236a8d0a): best complete offer inside the limits at
-# 2:30 (the pitch's slot; coord 22:5x), a judge silent 45 s no longer holds it back; the owner still decides. Public live round only.
+# coord 2026-12-16: the live round closes itself on stage (agent 236a8d0a): best complete offer inside the limits
+# 2:30 after the first supplier reply (agent 831e9406; the pitch's slot, coord), a judge silent 45 s no longer holds it back; the owner still decides. Public live round only.
 STAGE_TIMEBOX_S, STAGE_QUIET_S = 150, 45
 DAY_SHEET = REPO / "bench/results/sie-sheet-2026-12-14/SIE-DAY-SHEET.md"
 TUNNEL_NAME = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com")
@@ -188,7 +188,7 @@ def main(argv: list[str] | None = None) -> int:
                     help="WhatsApp bridge on (DECISIONS 2026-12-16 22:05): wiring check first, a bridge per new negotiation, "
                          "and world's count-only record at the end")
     ap.add_argument("--timebox", type=int, default=STAGE_TIMEBOX_S,
-                    help="with --public: the live round closes this many seconds after the start (0 = off)")
+                    help="with --public: the live round closes this many seconds after the first supplier reply (0 = off)")
     ap.add_argument("--quiet", type=int, default=STAGE_QUIET_S,
                     help="with the timebox on: a supplier silent this long no longer holds the round back")
     ap.add_argument("--wa-label", default="final", help="label of the WhatsApp record: final or rehearsal")
@@ -224,7 +224,7 @@ def main(argv: list[str] | None = None) -> int:
     say("config", "settings " + ", ".join(f"{k} {'on' if cur[k] is True else 'off' if cur[k] is False else cur[k]}"
                                           for k in LAUNCH_SETTINGS)
         + (f", run limit {cur['run_s'] // 60} min" if a.public else "")
-        + (f", round closes {a.timebox // 60}:{a.timebox % 60:02d} after the start (quiet {a.quiet} s)" if box else ""))
+        + (f", round closes {a.timebox // 60}:{a.timebox % 60:02d} after the first reply (quiet {a.quiet} s)" if box else ""))
 
     if a.cloudflared:  # the fallback tunnel's own name is the judges' link: the fixed address in .env is set aside
         if a.whatsapp:

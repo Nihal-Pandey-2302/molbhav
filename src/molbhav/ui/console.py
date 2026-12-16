@@ -973,7 +973,7 @@ def limits_info(settings: dict | None = None, started_at: float | None = None) -
 def _session_limits(c, settings: dict) -> dict:
     """The running session's limits with its hard stop: the start time is read back from the `limits` event the
     worker wrote at start (hard_stop_at minus the run_s it had then), so a run_s changed since moves the stop."""
-    start = None
+    start, b = None, {}
     try:
         r = c.execute("select body from events where kind='limits' order by id desc limit 1").fetchone()
         b = json.loads(r[0]) if r and r[0] else {}
@@ -985,9 +985,12 @@ def _session_limits(c, settings: dict) -> dict:
     d = limits_info(settings, start)
     if not d:
         return {}
-    # the stage timebox's deadline, when agent's limits carry it (the stage counts down to it; no field, no countdown)
+    # the stage timebox (agent 831e9406): its clock starts at the first supplier reply, so the deadline is read from the
+    # worker's latest `limits` event (re-emitted at that reply), never rebuilt here. closes_at None = no reply yet.
+    if not isinstance(b, dict):
+        b = {}
     return {"limits": d["limits"], "hard_stop_at": d["hard_stop_at"], "quiet_hours": d["quiet_hours"],
-            "stage_closes_at": d.get("stage_closes_at")}
+            "stage_closes_at": b.get("stage_closes_at"), "stage_latest_at": b.get("stage_latest_at")}
 
 
 def live_status(run_id: str) -> dict | None:

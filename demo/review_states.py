@@ -328,6 +328,26 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
     if five_run:
         (live / five_run).mkdir()
         shutil.copy2(five_src, live / five_run / "run.db")
+        # the round clock (agent 831e9406): the worker's latest `limits` event carries the deadline, so a copy with one
+        # more event shows the countdown, and one with only the cap shows "starts at the first reply"
+        from datetime import UTC, datetime, timedelta
+
+        now = datetime.now(UTC)
+        for name, closes in (("live-20261216-223031-clok", now + timedelta(seconds=600)), ("live-20261216-223032-clkw", None)):
+            (live / name).mkdir()
+            shutil.copy2(five_src, live / name / "run.db")
+            cc = sqlite3.connect(live / name / "run.db")
+            for (t,) in cc.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%'").fetchall():
+                for _cid, col, typ, *_ in cc.execute(f"pragma table_info({t})").fetchall():
+                    if typ.upper() in ("TEXT", ""):  # the run id is inside ids, refs and JSON bodies (as in _session)
+                        cc.execute(f"update {t} set {col} = replace({col}, ?, ?) where {col} like ?", (five_run, name, f"%{five_run}%"))
+            row = cc.execute("select body from events where kind='limits' order by id desc limit 1").fetchone()
+            body = json.loads(row[0]) if row and row[0] else {}
+            body |= {"stage_closes_at": closes.isoformat(timespec="seconds") if closes else None,
+                     "stage_latest_at": (now + timedelta(seconds=900)).isoformat(timespec="seconds")}
+            cc.execute("insert into events(kind, supplier_id, body) values('limits', '', ?)", (json.dumps(body),))
+            cc.commit()
+            cc.close()
     basket = next(iter(sessions.glob("basket/live-*")), None)
     bask_run = _session(basket, live, "bask") if basket else None
     hold_run = _session(r3, live, "hold", owner_wait)
@@ -380,7 +400,9 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
          ("document.dispatchEvent(new KeyboardEvent('keydown',{key:'r'}));"
          "setTimeout(()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'})),900)")),
         ("stage-empty", "/stage", "pickRun=async()=>null;RUN=null;VIEW=null;render()"),
-        *([("stage-five", f"/stage?run={five_run}", "")] if five_run else []),
+        *([("stage-five", f"/stage?run={five_run}", ""),
+           ("stage-clock", "/stage?run=live-20261216-223031-clok", ""),
+           ("stage-clock-wait", "/stage?run=live-20261216-223032-clkw", "")] if five_run else []),
         *([("neg-working", neg + work_run, "show('neg');setTimeout(()=>{" + pick.format("Shree Ganesh") + ";" + CHATVIEW + "},1200)"),
            ("neg-working-elsewhere", neg + work_run, "show('neg');setTimeout(()=>{" + pick.format("Jagdamba") + ";" + CHATVIEW + "},1200)"),
            ("supplier-working", f"/supplier?run={work_run}&supplier=S01", "")] if work_run else []),

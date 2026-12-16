@@ -496,4 +496,23 @@ def test_final_day_timeboxes_the_public_round_only(tmp_path, monkeypatch):
 def test_stage_counts_the_round_down_only_from_agents_deadline():
     page = (ROOT / "src/molbhav/ui/static/stage.html").read_text()
     assert "SES.stage_closes_at" in page and "'Round closes in '+mm(left)" in page and "role:'timer'" in page
-    assert '"stage_closes_at": d.get("stage_closes_at")' in (ROOT / "src/molbhav/ui/console.py").read_text()
+    assert "Round clock starts at the first reply" in page and "SES.stage_latest_at" in page
+
+
+def test_the_round_deadline_is_the_workers_not_rebuilt(monkeypatch):
+    """agent 831e9406: the clock starts at the first supplier reply, so console reads stage_closes_at/stage_latest_at from
+    the latest `limits` event body (re-emitted at that reply); before the reply closes_at is None."""
+    import sqlite3
+
+    c = sqlite3.connect(":memory:")
+    c.execute("create table events(id integer primary key, kind text, body text)")
+    start = {"limits": [{"id": "run_s", "value": 2700}], "hard_stop_at": "2026-12-18T10:45:00+00:00",
+             "stage_closes_at": None, "stage_latest_at": "2026-12-18T10:05:00+00:00"}
+    c.execute("insert into events(kind, body) values('limits', ?)", (json.dumps(start),))
+    got = console._session_limits(c, console._defaults() | {"stage_timebox_s": 150})
+    assert got["stage_closes_at"] is None and got["stage_latest_at"] == "2026-12-18T10:05:00+00:00"
+    c.execute("insert into events(kind, body) values('limits', ?)",
+              (json.dumps(start | {"stage_closes_at": "2026-12-18T10:03:10+00:00"}),))
+    assert console._session_limits(c, console._defaults())["stage_closes_at"] == "2026-12-18T10:03:10+00:00"
+    c.execute("insert into events(kind, body) values('limits', 'not json')")
+    assert console._session_limits(c, console._defaults()).get("stage_closes_at") is None

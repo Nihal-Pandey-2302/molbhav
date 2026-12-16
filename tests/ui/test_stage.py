@@ -97,7 +97,8 @@ def test_saved_so_far_is_the_ledgers_figure(monkeypatch):
     monkeypatch.setattr(console, "_connect_live", lambda run: db(*q))
     got = console.saved("r")
     assert got["lowest_rate_supplier"] == "S01"
-    assert (got["lowest_rate_first_rate"], got["lowest_rate_first_unit"]) == (55000, "tonne")
+    # agent 831e9406 puts the base rate in the ledger's own output (a Decimal string); console reads it back otherwise
+    assert (float(got["lowest_rate_first_rate"]), got["lowest_rate_first_unit"]) == (55000, "tonne")
 
 
 def test_first_quotes_are_each_suppliers_first_rate(monkeypatch):
