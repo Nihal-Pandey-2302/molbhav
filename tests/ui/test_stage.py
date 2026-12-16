@@ -123,3 +123,9 @@ def test_stage_wording_never_contradicts_itself():
     assert "SAVED.lowest_rate_first_rate" in SCRIPT and "SUPN(SAVED.lowest_rate_supplier)" in SCRIPT
     assert "'Latest quote'" in SCRIPT and "FIRST=r.first" in SCRIPT
     assert ">=4" in SCRIPT and ".race.dense" in PAGE and ".race{overflow:hidden}" in PAGE.replace(" ", "")
+
+
+def test_no_null_reaches_the_screen():
+    """replaceChildren prints a null child as the text "null": the header showed it beside LIVE when there was no round
+    countdown (7b66a7c9). The header's optional parts (the countdown) are filtered first."""
+    assert "replaceChildren(...[pill,box," in SCRIPT and "].filter(Boolean))" in SCRIPT.split("replaceChildren(...[pill,box,")[1][:300]

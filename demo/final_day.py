@@ -44,8 +44,8 @@ LAUNCH_ENV = {"MOLBHAV_SIE_MODE": "live", "MOLBHAV_CASCADE": "on", "SIE_SERVERLE
               "MOLBHAV_PREWARM": "1"}  # user, DECISIONS 21:05: post-freeze runs stop at $11, so the judges' days have about $4
 JUDGES_RUN_S = 2700  # 45 min
 # coord 2026-12-16: the live round closes itself on stage (agent 236a8d0a): best complete offer inside the limits at
-# 3:15, a judge silent 45 s no longer holds it back; the owner still decides. Public live round only.
-STAGE_TIMEBOX_S, STAGE_QUIET_S = 195, 45
+# 2:30 (the pitch's slot; coord 22:5x), a judge silent 45 s no longer holds it back; the owner still decides. Public live round only.
+STAGE_TIMEBOX_S, STAGE_QUIET_S = 150, 45
 DAY_SHEET = REPO / "bench/results/sie-sheet-2026-12-14/SIE-DAY-SHEET.md"
 TUNNEL_NAME = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com")
 
