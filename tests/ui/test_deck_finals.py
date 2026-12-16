@@ -214,3 +214,11 @@ def test_talk_reads_sie_depth_counts_by_flat_names():
 
     talk = deck_draft.pitch({"sie_depth": {"models": 6, "calls": 41, "sie_share_pct": 83.0, "rows": []}})
     assert "6 SIE models made 41 calls, 83.0% of the model steps" in talk[5]["say"]
+
+
+def test_the_deck_never_carries_a_judge_link_or_code():
+    """coord 2026-12-16: the published deck has fixed copy for the try-it slide; the live QR is only on /stage."""
+    assert "supplier_link" not in D.SLOTS
+    page, open_slots = D.render({"supplier_link": "https://judges.example.com/judge?t=secret"})
+    assert "judges.example.com" not in page and "t=secret" not in page and "supplier_link" not in open_slots
+    assert "Scan the QR on screen to play a supplier." in page and "<svg" not in page.split('class="slide end"')[1]

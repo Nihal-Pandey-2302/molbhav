@@ -51,7 +51,6 @@ SLOTS = {
     "sie_models": ("models SIE served in the recording", "its sie_usage.jsonl"),
     "routes": (("which model does what: SIE reads, matches, classifies and checks; the frontier model writes the message "
                 "and reads the quotes SIE flags as unsure"), "confirmed at F3 from the recording's routes"),
-    "supplier_link": ("link to the supplier page", "the user's decision (NEEDS-USER row 19)"),
     "msg_limits": ("message limits in force", "the recorded session's settings"),
     "allsie_frontier_tokens": ("frontier-model tokens the agent used with engine all-sie",
                                "eval's all-SIE run, the session's own spend.jsonl"),
@@ -109,18 +108,6 @@ SLOTS = {
     "market_example": ("landed-cost example: lowest headline rate against the lowest landed (slide 2)",
                        "world FW26, synthetic scenario, ledger"),
 }
-
-
-def _qr(text: str) -> str:
-    """An inline QR code for the judges' link (segno, SVG): only drawn when the link is in deck.json."""
-    import io
-
-    import segno
-
-    b = io.BytesIO()
-    segno.make(text, error="m").save(b, kind="svg", scale=8, border=2, xmldecl=False, svgns=True,
-                                     dark="#1d1b16", light="#ffffff")
-    return f'<div class="qr">{b.getvalue().decode()}</div>'
 
 
 def _rel(p: Path) -> str:
@@ -582,18 +569,10 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   <li><b>The problem evidence is thin</b> on how contractors buy: there is no survey, and we say so.</li>
   <li><b>No payment or delivery tracking</b> after the order: the purchase history is what the owner enters or
   approves here.</li></ul>'''))
-    link = s.n.get("supplier_link")
-    if link:  # never a laptop or LAN address on a slide: phones can't reach it
-        from urllib.parse import urlsplit
-
-        from molbhav.ui.console import _local_host
-
-        if _local_host(urlsplit(str(link)).hostname or ""):
-            link = None
-    how = (f'<div class="link">{_qr(str(link))}{html.escape(str(link))}</div>' if link else
-           '<div class="link soft">We\'ll share the link in the call.</div>')
+    # coord 2026-12-16: the published deck never carries a judge URL or code; the live QR is only on the stage view
+    how = '<div class="link soft">Scan the QR on screen to play a supplier.</div>'
     out.append(f'''<section class="slide end"><div class="split"><div><div class="kicker">Try it</div>
-  <h1>Be a supplier. Try to beat it.</h1><p class="lead">Open the link, pick a supplier that is still free and read
+  <h1>Be a supplier. Try to beat it.</h1><p class="lead">Scan the QR on screen, pick a supplier that is still free and read
   your card: your first quote, your secret floor, your habits. Then bargain from your phone: type, or send a photo of a
   rate slip. Each of you plays a different supplier in the same negotiation, and the owner's screen shows you all.</p>{how}
   <p class="lead small">MIT licence. {html.escape(SUPERLINKED)}</p></div>
