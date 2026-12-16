@@ -392,13 +392,17 @@ def test_strip_shows_open_slots_until_the_numbers_file_has_them(monkeypatch):
 
     monkeypatch.setattr(deck_finals, "_load_numbers", dict)
     row = readme.strip().splitlines()[2]
-    assert "⟨landed_pick_saving_inr⟩" in row and "⟨holdout_deals⟩ of ⟨holdout_n⟩" in row and "⟨cost_inr⟩" in row
+    assert "⟨scale_order_inr⟩" in row and "⟨holdout_deals⟩ of ⟨holdout_n⟩" in row and "⟨cost_inr⟩" in row
     monkeypatch.setattr(deck_finals, "_load_numbers", lambda: {
-        "landed_pick_saving_inr": 1234.5, "landed_pick_saving_pct": 1.9, "holdout_deals": 27, "holdout_n": 30,
-        "baseline_deals": 18, "cost_inr": 41.2, "cost_usd": 0.45})
-    row = readme.strip().splitlines()[2]
-    assert "**₹1,234** an order on average (1.9%)" in row and "**27 of 30**, against 18" in row
-    assert "**₹41** ($0.45)" in row and "⟨" not in row
+        "scale_order_inr": 1234.5, "scale_order_mean_inr": 1500.2, "scale_n": 24, "holdout_deals": 27, "holdout_n": 30,
+        "baseline_deals": 18, "cost_inr": 41.2, "cost_usd": 0.45, "headline_not_cheapest": "11 of 30",
+        "scale_month_inr": 4938, "scale_orders_month": 4, "scale_assumption": "assumed, illustration"})
+    out = readme.strip()
+    row = out.splitlines()[2]
+    assert "**₹1,234** median" in row and "mean ₹1,500, n = 24" in row and "**27 of 30**, against 18" in row
+    assert "not the cheapest landed in 11 of 30" in out and "Illustration, not a measurement: ₹4,938 a month at 4" in out
+    assert "⟨" not in out
+    assert "**₹41** ($0.45)" in row
 
 
 def test_picture_walk_pairs_two_shots_per_step(text):

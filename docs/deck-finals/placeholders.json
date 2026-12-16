@@ -38,10 +38,6 @@
       "what": "cost of one negotiation in USD, median",
       "from": "eval: bench/spend.jsonl plus the SIE log"
     },
-    "final_vs_headline_inr": {
-      "what": "₹, the final deal against taking the lowest quoted rate, median per closed order",
-      "from": "eval hold-out 2"
-    },
     "fx_note": {
       "what": "the USD to INR rate used, its date and source",
       "from": "eval, a public reference rate"
@@ -57,14 +53,6 @@
     "holdout_n": {
       "what": "hold-out negotiations run",
       "from": "eval hold-out run"
-    },
-    "landed_pick_saving_inr": {
-      "what": "₹ per order saved by picking the lowest landed cost instead of the lowest quoted rate, average per order across all scenarios (first quotes)",
-      "from": "eval hold-out 2, first quotes"
-    },
-    "landed_pick_saving_pct": {
-      "what": "% saved by picking by landed cost instead of the lowest quoted rate, average per order across all scenarios (first quotes)",
-      "from": "eval hold-out 2, first quotes"
     },
     "landed_saving": {
       "what": "landed saving against the first quote, median",
@@ -98,17 +86,41 @@
       "what": "which model does what: SIE reads, matches, classifies and checks; the frontier model writes the message and reads the quotes SIE flags as unsure",
       "from": "confirmed at F3 from the recording's routes"
     },
+    "saved_per_rupee": {
+      "what": "₹ saved for every ₹1 the agent costs",
+      "from": "eval value-metrics: scale_order_inr / cost_inr"
+    },
     "saved_vs_baseline_inr": {
       "what": "₹ per order against the plain frontier-model agent, where both closed",
       "from": "eval hold-out 2"
     },
-    "saved_vs_first_inr": {
-      "what": "₹ saved per order against the chosen supplier's own first quote, median",
-      "from": "eval hold-out 2"
+    "scale_assumption": {
+      "what": "where the orders-a-month figure comes from",
+      "from": "eval value-metrics"
     },
-    "saved_vs_first_pct": {
-      "what": "% saved against the chosen supplier's own first quote, median",
-      "from": "eval hold-out 2"
+    "scale_month_inr": {
+      "what": "₹ a month for one contractor, an illustration",
+      "from": "eval value-metrics, scale_order_inr x scale_orders_month"
+    },
+    "scale_n": {
+      "what": "closed orders the saving is taken over",
+      "from": "eval hold-out 2, value-metrics scale block"
+    },
+    "scale_order_inr": {
+      "what": "₹ saved per closed order against taking the lowest quoted rate as first quoted, median (DECISIONS 2026-12-16 22:00)",
+      "from": "eval hold-out 2, value-metrics scale block"
+    },
+    "scale_order_mean_inr": {
+      "what": "the same saving, mean",
+      "from": "eval hold-out 2, value-metrics scale block"
+    },
+    "scale_orders_month": {
+      "what": "orders a month, the stated assumption",
+      "from": "eval value-metrics, scale_assumption"
+    },
+    "scale_year_inr": {
+      "what": "₹ a year for one contractor, an illustration",
+      "from": "eval value-metrics"
     },
     "session_s": {
       "what": "seconds from request to deal",
@@ -121,6 +133,10 @@
     "sie_cost_usd": {
       "what": "SIE Serverless cost of one negotiation, USD",
       "from": "the recorded session's own SIE log"
+    },
+    "sie_depth": {
+      "what": "SIE in one negotiation: models, calls, share of steps, and the measurement behind each model",
+      "from": "eval deck-numbers from the recorded finals session's SIE card and sie-ablation-2026-12-14/TABLE.md"
     },
     "sie_models": {
       "what": "models SIE served in the recording",

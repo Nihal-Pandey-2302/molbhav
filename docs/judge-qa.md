@@ -121,20 +121,31 @@ It runs deterministic rules first, then Gemma-4-31B-it on SIE. On eval's held-ba
 invented competing offer, which is why the claim check, in code, comes before it.
 Proof: [`src/molbhav/sie/guard.py`](../src/molbhav/sie/guard.py), [`bench/results/guard-heldback-2026-12-14/results.json`](../bench/results/guard-heldback-2026-12-14/results.json).
 
+**16. How many SIE models do you use, and why each one?**
+In one negotiation, ⟨F4: sie_depth models⟩ SIE models made ⟨F4: sie_depth calls⟩ calls and served
+⟨F4: sie_depth share of steps⟩ of the model steps. The count is not the point. Each model is on the list because a
+measurement says it does its step, and the table gives that measurement for each one: ⟨F4: one line per model from
+eval's SIE-depth table, with its results folder⟩. Steps a model doesn't need (sums, limits, the claim check) are
+plain Python.
+Proof: ⟨F4: eval's SIE-depth file⟩, [`src/molbhav/sie/client.py`](../src/molbhav/sie/client.py), [`docs/ARCHITECTURE.md`](ARCHITECTURE.md).
+
 ## Cost and scale
 
-**16. What does one negotiation cost?**
+**17. What does one negotiation cost?**
 ⟨F4: session cost⟩ per negotiation, SIE and the frontier model together. The figures come only from the spend and
 usage ledgers every call writes.
+At the scale of one contractor: ⟨F4: scale_month_inr⟩ saved a month at ⟨F4: scale_orders_month⟩ orders, or
+⟨F4: saved_per_rupee⟩ saved for every ₹1 the agent costs. The orders-a-month figure is an assumption, and its
+source is stated with it: ⟨F4: scale_assumption⟩.
 Proof: [`src/molbhav/eval/cost_per_neg.py`](../src/molbhav/eval/cost_per_neg.py), ⟨F4: cost-per-negotiation file for hold-out 2⟩.
 
-**17. What stops it running up a bill?**
+**18. What stops it running up a bill?**
 SIE Serverless stops at a spend limit (`SIE_STOP_USD` in [`demo/final_day.py`](../demo/final_day.py)), and every step
 then takes its local path. Every frontier call records its tokens, and no benchmark run starts if the running total
 plus its estimate passes the cap.
 Proof: [`src/molbhav/sie/serverless.py`](../src/molbhav/sie/serverless.py), [`src/molbhav/eval/spend.py`](../src/molbhav/eval/spend.py).
 
-**18. Does it scale past one negotiation?**
+**19. Does it scale past one negotiation?**
 Each live session is its own worker process with its own folder, database and ledgers. We ran
 ⟨F4: load sessions⟩ at once on this laptop and checked for cross-over and per-turn latency. That set is one we built
 on, and on a CPU-only laptop the limit is model swaps for voice, photo and PDF reading. We expect Serverless to lift
@@ -143,18 +154,18 @@ Proof: [`src/molbhav/agent/live/load.py`](../src/molbhav/agent/live/load.py), [`
 
 ## Failure modes
 
-**19. What if SIE Serverless goes down mid-negotiation?**
+**20. What if SIE Serverless goes down mid-negotiation?**
 A routed call that fails or is slow falls back to the local SIE container, and the console shows one box saying
 so, not an error. We rehearsed this with every Serverless call forced to fail (`MOLBHAV_FAULT=serverless_down`).
 Proof: [`src/molbhav/sie/serverless.py`](../src/molbhav/sie/serverless.py), the rehearsal's screens in `demo/out/ui-review/2026-12-14/fh25/` (local, not in git), [`demo/final-runbook.md`](../demo/final-runbook.md#when-sie-serverless-is-down).
 
-**20. What if the console or a worker dies during the demo?**
+**21. What if the console or a worker dies during the demo?**
 Every step is in the store, and the screen is built only from the store, so a restarted console picks up where it
 was. If the live session can't recover in time, a recorded replay of the same step is one key away. A saffron
 strip marks it as a recording.
 Proof: [`src/molbhav/store/store.py`](../src/molbhav/store/store.py), [`src/molbhav/ui/replay.py`](../src/molbhav/ui/replay.py), [`demo/final-runbook.md`](../demo/final-runbook.md).
 
-**21. Where does it still go wrong?**
+**22. Where does it still go wrong?**
 Three places. Reading through SIE is weaker than through the frontier model, most of all on PDFs. Marathi voice is
 weak. The claim check can't catch a charge the reader missed. We don't hide these: they are listed with their
 measurements.
@@ -162,20 +173,30 @@ Proof: [README, Limitations](../README.md#limitations).
 
 ## What's real
 
-**22. What is simulated and what is real?**
-The suppliers are simulated. Code picks each price from a schedule that never goes below a hidden floor; a model
-only words the message. The SIE calls, the frontier calls and the Hindi and Marathi speech set are real. In the
-finals build a person can play any supplier from their own phone.
-Proof: [`src/molbhav/sim/supplier.py`](../src/molbhav/sim/supplier.py), [`bench/results/sie-live-2026-12-05/console.txt`](../bench/results/sie-live-2026-12-05/console.txt), [README, Run the finals build live](REPRODUCE.md#run-the-finals-build-live).
+**23. Suppliers are simulated?**
+By default, yes. Three things keep that honest.
+- The figures come from hold-out scenarios that only the eval role writes and reads. Nobody tuned prompts, rules or
+  matching on them.
+- A person can play any supplier from their own phone, as the judges can at the end of the talk. People and
+  simulators reach the agent through the same transport.
+- Reading is also measured on real rate lists that suppliers posted publicly: ⟨F4: real_quotes_fields,
+  bench/results/real-quotes-2026-12-15/SUMMARY.md⟩ labelled fields read right.
 
-**23. Is it connected to WhatsApp?**
-Not in the demo: no message goes to a real number. Sending and receiving go through one transport interface.
-The demo uses the local one (simulators and people on the phone page), and a WhatsApp Cloud API transport sits
-behind the same interface, switched on only when it is fully configured. That transport is built and tested
-against a mock only, not against the real API. The engine doesn't know which one it has.
-Proof: [`src/molbhav/world/transport/__init__.py`](../src/molbhav/world/transport/__init__.py), [`src/molbhav/world/transport/whatsapp.py`](../src/molbhav/world/transport/whatsapp.py).
+In a simulated supplier, code picks each price from a schedule that never goes below a hidden floor, and a model only
+words the message. The SIE calls, the frontier calls and the Hindi and Marathi speech set are real.
+Proof: [`src/molbhav/sim/supplier.py`](../src/molbhav/sim/supplier.py), [`src/molbhav/ui/public.py`](../src/molbhav/ui/public.py), [`bench/results/real-quotes-2026-12-15/SUMMARY.md`](../bench/results/real-quotes-2026-12-15/SUMMARY.md), [Run the finals build live](REPRODUCE.md#run-the-finals-build-live).
 
-**24. How did you keep the evaluation honest?**
+**24. Is it on real WhatsApp?**
+A real WhatsApp Business transport is built and security-tested (⟨F4: checks passed,
+bench/results/wa-security-2026-12-16/SUMMARY.md⟩). Meta's app publication is the only gate.
+
+Until then, no message goes to a real number, and the demo runs on the local transport: simulators, and people on
+the phone page. Both sit behind the same interface, so the engine doesn't know which one it has. The security probe
+ran on this machine with fake keys and no Meta servers. It covered the webhook signature, replays, rate limits and
+the public guard.
+Proof: [`src/molbhav/world/transport/whatsapp.py`](../src/molbhav/world/transport/whatsapp.py), [`src/molbhav/eval/wa_probe.py`](../src/molbhav/eval/wa_probe.py), [`bench/results/wa-security-2026-12-16/SUMMARY.md`](../bench/results/wa-security-2026-12-16/SUMMARY.md).
+
+**25. How did you keep the evaluation honest?**
 The hold-out scenarios are written and read only by the eval role, and nobody tunes against them. Every figure in
 the README is generated from a file under `bench/results/`. A check (`readme-check`, part of the pre-freeze gate)
 flags any figure that is stale, matches no file, or names a superseded run.
@@ -183,7 +204,7 @@ Proof: [`src/molbhav/eval/readme_check.py`](../src/molbhav/eval/readme_check.py)
 
 ## Privacy and fit
 
-**25. What happens to supplier and owner data?**
+**26. What happens to supplier and owner data?**
 The records stay on the owner's machine: one SQLite store, plus each session's folder, ledgers and audit log, and
 keys only in `.env`. Supplier text and media do leave it, to SIE Serverless and the frontier model API, to be read.
 The judges' public link passes through a tunnel and reaches only the supplier side of one negotiation; the owner's
@@ -191,7 +212,7 @@ console behind it answers 404. The real quotes we collected for testing were red
 UPI ids, names) before they came near git; live traffic is not redacted.
 Proof: [`src/molbhav/store/store.py`](../src/molbhav/store/store.py), [`src/molbhav/world/redact.py`](../src/molbhav/world/redact.py), [`src/molbhav/ui/public.py`](../src/molbhav/ui/public.py).
 
-**26. Who is this for, and what already exists?**
+**27. Who is this for, and what already exists?**
 A small Indian business that buys from many small suppliers over WhatsApp, in several languages, with quotes in
 every format. Pactum is the closest product, and it targets enterprise procurement. We found no sign that it
 takes WhatsApp, a handwritten slip, a voice note or Indian languages.

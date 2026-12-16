@@ -5,15 +5,16 @@ from molbhav.ui import deck_finals as D
 
 def test_every_number_is_a_slot_until_its_file_exists():
     page, open_slots = D.render({})
-    assert page.count('<section class="slide') == 12  # the 7-minute talk, then backups B1-B5 (DECISIONS 2026-12-15 21:45)
-    assert "7 / 7" in page and ">B4<" in page and "What Molbhav checks before acting" in page and "One screen: who offered" not in page
+    assert page.count('<section class="slide') == 13  # the 7-minute talk (8 slides), then backups B1-B5
+    assert "8 / 8" in page and ">B4<" in page and "What Molbhav checks before acting" in page and "One screen: who offered" not in page
     assert set(open_slots) <= set(D.SLOTS) and "holdout_deals" in open_slots
     assert 'class="ph"' in page
 
 
 def test_slots_fill_from_the_numbers_file_and_evidence_is_quoted_verbatim():
     _page, open_slots = D.render({k: 7 for k in D.SLOTS})
-    assert set(open_slots) <= {"sie_models", "competitors"}  # the SIE table reads its usage file; slide 6 reads sie's research
+    # the SIE table reads its usage file, slide 7 reads sie's research, and slide 5 needs eval's sie_depth object
+    assert set(open_slots) <= {"sie_models", "competitors", "sie_depth"}
     assert all(q in D.EVIDENCE.read_text() for _h, q, _s in D._evidence())
     assert len(D._evidence()) == 3
 
@@ -50,10 +51,10 @@ def test_draft_render_marks_every_slide_and_lists_sources():
 
     nums = {"ask_acc": "24 of 25", "judge_typed": "40 of 40"}
     src = {"ask_acc": "bench/results/ask/SUMMARY.md", "judge_typed": "bench/results/jt/SUMMARY.md"}
-    notes = [{"say": f"slide {i}", "click": "x" if i == 3 else None} for i in range(1, 14)]
+    notes = [{"say": f"slide {i}", "click": "x" if i == 3 else None} for i in range(1, 15)]
     page, open_slots = D.render(nums, draft="DRAFT · test", notes=notes, sources=src)
-    assert page.count('data-draft="DRAFT · test"') == 13  # twelve slides and the appendix
-    assert page.count('<aside class="notes">') == 13 and "Click: x" in page
+    assert page.count('data-draft="DRAFT · test"') == 14  # thirteen slides and the appendix
+    assert page.count('<aside class="notes">') == 14 and "Click: x" in page
     assert "bench/results/ask/SUMMARY.md" in page and "24 of 25" in page
     assert "ask_acc" not in open_slots and "holdout_n" in open_slots
     plain, _ = D.render(nums)
@@ -117,14 +118,15 @@ def test_the_final_talk_runs_seven_slides_in_the_run_of_shows_order():
 
     page, _ = D.render({})
     kick = re.findall(r'<div class="kicker">([^<]*)</div>', page)
-    assert kick[:6] == ["Problem", "Live", "The numbers", "Since mentoring", "Keeping pace", "Try it"]  # slide 1 has none
+    assert kick[:7] == ["Problem", "Live", "The numbers", "Superlinked SIE, in depth", "Since mentoring", "Keeping pace",
+                        "Try it"]  # slide 1 has none
     assert all(k.startswith("Backup") for k in kick[-5:])
 
 
 def test_numbers_slide_is_all_slots_and_minutes_appear_only_when_measured():
     keys = ["holdout_deals", "holdout_n", "baseline_deals", "limit_breaches", "bluffs_sent", "bluffs_blocked",
-            "headline_not_cheapest", "landed_pick_saving_inr", "landed_pick_saving_pct", "final_vs_headline_inr",
-            "saved_vs_first_inr", "saved_vs_first_pct",
+            "headline_not_cheapest", "scale_order_inr", "scale_order_mean_inr", "scale_n", "saved_per_rupee",
+            "scale_month_inr", "scale_orders_month", "scale_assumption",
             "saved_vs_baseline_inr", "owner_actions", "messages_handled", "cost_inr", "cost_usd", "cost_frontier_usd",
             "cost_sie_usd", "fx_note"]
     _, open_slots = D.render({})
@@ -150,7 +152,7 @@ def test_competitor_slide_reads_sies_table_verbatim_or_claims_nothing(tmp_path, 
 def test_speaker_notes_for_the_talk_come_from_the_run_of_show():
     from molbhav.ui import deck_draft
 
-    talk = deck_draft.pitch({"landed_pick_saving_inr": "₹X"})
+    talk = deck_draft.pitch({"scale_order_inr": "₹X"})
     assert sorted(talk) == list(range(1, D.N_SLIDES + 1))
     assert "₹X" in talk[1]["say"] and "⟨F4" not in talk[1]["say"] and "(open: holdout_n)" in talk[4]["say"]
     nt = deck_draft.notes({}, {})
@@ -167,4 +169,48 @@ def test_competitor_slide_cites_sites_and_the_talk_reads_sies_line(tmp_path, mon
     page, _ = D.render({})
     assert "example.com, g2.com" in page and "https://www.example.com/a" not in page and "Others serve big firms." in page
     assert '<td class=me>small</td>' in page
-    assert "Others serve big firms." in deck_draft.notes({}, {})[5]["say"]
+    assert "Others serve big firms." in deck_draft.notes({}, {})[6]["say"]
+    assert "Pactum-class autonomous negotiation, for a 5-person contractor" in page
+
+
+def test_slide1_opens_on_the_numbers_and_the_landed_pick_is_a_frequency():
+    page, _ = D.render({})
+    first = page.split('<section class="slide', 2)[1]
+    assert "⟨scale_order_inr⟩" in first and "⟨headline_not_cheapest⟩" in first and "⟨cost_inr⟩" in first
+    assert "Illustration, not a measurement" in first and "⟨scale_assumption⟩" in first
+    assert "landed_pick_saving" not in page  # one rupee headline; the landed pick is "x of N", never a second ₹ figure
+    nums = {"scale_order_inr": "₹2,100", "headline_not_cheapest": "11 of 30", "cost_inr": "₹38", "saved_per_rupee": "₹55"}
+    page, _ = D.render(nums)
+    first = page.split('<section class="slide', 2)[1]
+    assert "<b>₹2,100</b>" in first and "<b>11 of 30</b>" in first and "₹55 saved per ₹1" in first
+    page, _ = D.render(nums | {"scale_month_inr": "₹8,400", "scale_year_inr": "₹1,00,800",
+                               "scale_assumption_short": "Illustration: 4 orders a month, assumed (no survey)"})
+    assert "₹8,400 a month, ₹1,00,800 a year. Illustration: 4 orders a month, assumed (no survey)." in page
+
+
+def test_sie_depth_slide_reads_evals_object_and_names_no_model_without_it():
+    page, open_slots = D.render({})
+    s5 = page.split('<section class="slide')[5]
+    assert "Superlinked SIE, in depth" in s5 and "sie_depth" in open_slots and "bge" not in s5
+    d = {"models": 6, "calls": 41, "sie_share_pct": 83.0,
+         "rows": [{"model": "BAAI/bge-m3", "calls": 9, "line": "item match: 61% → 97%", "source": "bench/results/x/TABLE.md"},
+                  {"model": "google/gemma-4-31B-it", "calls": 7, "line": "no ablation row", "source": "bench/results/x/TABLE.md"}]}
+    page, open_slots = D.render({"sie_depth": d})
+    s5 = page.split('<section class="slide')[5]
+    assert "6 SIE models, 41 calls, 83.0% of the model steps" in s5 and "<b>bge-m3</b>" in s5
+    assert "item match: 61% → 97%" in s5 and "bench/results/x/TABLE.md" in s5 and "sie_depth" not in open_slots
+
+
+def test_whatsapp_line_quotes_evals_probe_file():
+    page, open_slots = D.render({})
+    w = D._wa_probe().get("wa_probe")
+    assert "Meta's app publication is the only gate" in page
+    if w:
+        assert f"security-tested ({w} checks)" in page and "wa_probe" not in open_slots
+
+
+def test_talk_reads_sie_depth_counts_by_flat_names():
+    from molbhav.ui import deck_draft
+
+    talk = deck_draft.pitch({"sie_depth": {"models": 6, "calls": 41, "sie_share_pct": 83.0, "rows": []}})
+    assert "6 SIE models made 41 calls, 83.0% of the model steps" in talk[5]["say"]

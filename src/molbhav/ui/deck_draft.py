@@ -190,6 +190,10 @@ def pitch(n: dict, path: Path | None = None) -> dict[int, dict]:
         md = (path or PITCH).read_text(encoding="utf-8")
     except OSError:
         return {}
+    d = n.get("sie_depth")  # eval's SIE-depth object: the talk reads its three headline counts by flat names
+    if isinstance(d, dict):
+        n = n | {"sie_depth_models": d.get("models"), "sie_depth_calls": d.get("calls"),
+                 "sie_depth_share_pct": d.get("sie_share_pct")}
     out = {}
     for sec in re.split(r"^## ", md, flags=re.MULTILINE)[1:]:
         head, _, body = sec.partition("\n")

@@ -812,12 +812,16 @@ def strip() -> str:
         x = n.get(key)
         return f"⟨{key}⟩" if x is None else f"₹{x:,.0f}" if isinstance(x, (int, float)) else str(x)
 
-    rows = ["| Saved by picking on landed cost | Deals closed on the hold-out | Cost of one negotiation |",
+    rows = ["| Saved per order | Deals closed on the hold-out | Cost of one negotiation |",
             "|:---:|:---:|:---:|",
-            (f"| **{inr('landed_pick_saving_inr')}** an order on average ({v('landed_pick_saving_pct', '{}%')}) | "
-            f"**{v('holdout_deals')} of {v('holdout_n')}**, against {v('baseline_deals')} for a plain frontier-model agent | "
-            f"**{inr('cost_inr')}** ({v('cost_usd', '${}')}) |")]
-    return ("\n".join(rows) + "\n\nAgainst picking the lowest quoted rate; first quotes, all hold-out scenarios. "
+            (f"| **{inr('scale_order_inr')}** median, against taking the lowest quoted rate "
+             f"<br><sub>mean {inr('scale_order_mean_inr')}, n = {v('scale_n')}</sub> | "
+             f"**{v('holdout_deals')} of {v('holdout_n')}**, against {v('baseline_deals')} for a plain frontier-model agent | "
+             f"**{inr('cost_inr')}** ({v('cost_usd', '${}')}) |")]
+    return ("\n".join(rows) + "\n\nSaved per order: per closed hold-out deal, the landed cost of the lowest quoted rate "
+            "(as first quoted) minus the landed cost of the deal Molbhav closed. The lowest quoted rate was not the "
+            f"cheapest landed in {v('headline_not_cheapest')} scenarios. <sub>Illustration, not a measurement: "
+            f"{inr('scale_month_inr')} a month at {v('scale_orders_month')} orders a month ({v('scale_assumption')}).</sub> "
             f"Read from {_link(deck_finals.NUMBERS)} (written by `molbhav eval deck-numbers`); method and every other "
             f"figure in [Results](docs/RESULTS.md).")
 

@@ -12,11 +12,11 @@ Superlinked has permission to republish this project as an example.
 <img src="docs/img/readme/hero.png" width="100%" alt="The owner's console in a recorded run: an order waiting for approval, and offers ranked by landed cost per tonne with each supplier's quoted rate before GST; the lowest quoted rate is flagged on an offer that lands dearer. On the right, the Superlinked SIE calls the session made">
 
 <!-- gen:strip -->
-| Saved by picking on landed cost | Deals closed on the hold-out | Cost of one negotiation |
+| Saved per order | Deals closed on the hold-out | Cost of one negotiation |
 |:---:|:---:|:---:|
-| **⟨landed_pick_saving_inr⟩** an order on average (⟨landed_pick_saving_pct⟩) | **⟨holdout_deals⟩ of ⟨holdout_n⟩**, against ⟨baseline_deals⟩ for a plain frontier-model agent | **⟨cost_inr⟩** (⟨cost_usd⟩) |
+| **⟨scale_order_inr⟩** median, against taking the lowest quoted rate <br><sub>mean ⟨scale_order_mean_inr⟩, n = ⟨scale_n⟩</sub> | **⟨holdout_deals⟩ of ⟨holdout_n⟩**, against ⟨baseline_deals⟩ for a plain frontier-model agent | **⟨cost_inr⟩** (⟨cost_usd⟩) |
 
-Against picking the lowest quoted rate; first quotes, all hold-out scenarios. Read from [`bench/results/finals/deck.json`](bench/results/finals/deck.json) (written by `molbhav eval deck-numbers`); method and every other figure in [Results](docs/RESULTS.md).
+Saved per order: per closed hold-out deal, the landed cost of the lowest quoted rate (as first quoted) minus the landed cost of the deal Molbhav closed. The lowest quoted rate was not the cheapest landed in ⟨headline_not_cheapest⟩ scenarios. <sub>Illustration, not a measurement: ⟨scale_month_inr⟩ a month at ⟨scale_orders_month⟩ orders a month (⟨scale_assumption⟩).</sub> Read from [`bench/results/finals/deck.json`](bench/results/finals/deck.json) (written by `molbhav eval deck-numbers`); method and every other figure in [Results](docs/RESULTS.md).
 <!-- /gen:strip -->
 
 > [!NOTE]
