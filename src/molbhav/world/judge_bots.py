@@ -196,14 +196,15 @@ def drill_intake():
     return DrillIntake
 
 
-def start_session(live: Path, run: str, seconds: int) -> threading.Thread:
+def start_session(live: Path, run: str, seconds: int, timebox: int = 150, quiet: int = 45) -> threading.Thread:
     from molbhav.agent.live import plan as planmod
     from molbhav.agent.live.session import LiveSession
 
     req = {"item": {"sku": "TMT-12-FE500D", "name": "TMT bar 12 mm Fe500D"}, "qty": 2, "unit": "tonne", "need_by": "2026-12-20",
            "site": "Hadapsar site", "limits": {"target": 64200, "walk_away": 70200},
            "suppliers": dict.fromkeys(SUPPLIERS.values(), "human"),
-           "settings": {"engine": "stub", "approve": "ask", "approval_timeout_s": 120, "run_s": seconds + 60}}
+           "settings": {"engine": "stub", "approve": "ask", "approval_timeout_s": 120, "run_s": seconds + 60,
+                        **({"stage_timebox_s": timebox, "stage_quiet_s": quiet} if timebox > 0 else {})}}  # what final_day passes
     d = live / run
     (d / "uploads").mkdir(parents=True, exist_ok=True)
     (d / "request.json").write_text(json.dumps(req, indent=2))
@@ -217,7 +218,9 @@ def start_session(live: Path, run: str, seconds: int) -> threading.Thread:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--seconds", type=int, default=150)
+    ap.add_argument("--seconds", type=int, default=200, help="the deadline for the round to reach waiting-for-approval")
+    ap.add_argument("--timebox", type=int, default=150, help="stage_timebox_s as final_day sets it (0 = off)")
+    ap.add_argument("--quiet", type=int, default=45, help="stage_quiet_s as final_day sets it")
     ap.add_argument("--speed", type=float, default=1.0, help="2.0 = bots act twice as fast")
     ap.add_argument("--stall", default="J4", help="the persona that stalls ('' for none)")
     ap.add_argument("--every", type=float, default=5.0, help="screenshot interval, seconds")
@@ -245,6 +248,7 @@ def main(argv=None) -> int:
     state: dict = {}
     stop = threading.Event()
     tl = Timeline()
+    verdict = False
     try:
         console_p = subprocess.Popen(["nice", "-n", "10", sys.executable, "-m", "molbhav.cli", "ui", "serve", "--port", str(up)], env=env,
                                      stdout=(live / "console.log").open("w"), stderr=subprocess.STDOUT)
@@ -269,7 +273,7 @@ def main(argv=None) -> int:
                 break
             except OSError:
                 time.sleep(0.5)
-        sess = start_session(live, run, a.seconds)
+        sess = start_session(live, run, a.seconds, a.timebox, a.quiet)
         tl.add("drill", "session started", run="drill", stub_agent=True)
         stage_url = f"http://127.0.0.1:{up}/stage?run={run}"
         threads = [threading.Thread(target=watch, args=(run, tl, stop, state), daemon=True),
@@ -284,6 +288,7 @@ def main(argv=None) -> int:
         while time.time() < end and sess.is_alive():
             if state.get("approval") and time.time() - state["approval"] > 12:
                 tl.add("drill", "ended: the order is waiting for approval")
+                verdict = True
                 break
             time.sleep(1)
         else:
@@ -303,6 +308,11 @@ def main(argv=None) -> int:
             except subprocess.TimeoutExpired:
                 p.kill()
         shutil.copy(live / run / "run.db", out / "run.db") if (live / run / "run.db").exists() else None
+        at = round(state["approval"] - tl.t0, 1) if state.get("approval") else None
+        line = (f"PASS: the round ended at waiting for approval ({at} s, deadline {a.seconds} s; timebox {a.timebox or 'off'}, quiet {a.quiet})" if verdict
+                else f"FAIL: no order was waiting for approval within {a.seconds} s (timebox {a.timebox or 'off'}, quiet {a.quiet})")
+        tl.add("drill", line)
+        print(line, flush=True)
         rows = tl.rows
         (out / "beats.json").write_text(json.dumps(rows, indent=1))
         (out / "beats.md").write_text("# Stage drill beats\n\n| t (s) | who | what | detail |\n|---|---|---|---|\n" + "\n".join(
@@ -313,7 +323,7 @@ def main(argv=None) -> int:
             f"# Stage drill {datetime.now():%Y-%m-%d %H:%M}\n\nFive judge bots ({', '.join(SUPPLIERS)}; stalled: {a.stall or 'none'}) through the real guard, "
             "stub agent (no model, no SIE). Media is read as a canned line by a drill intake, so the read pills are not evidence of reading.\n\n"
             f"- `shots/`: {n} screenshots of /stage every {a.every:.0f} s (name carries seconds since start)\n- `beats.md`, `beats.json`: when each moment appeared\n"
-            f"- `run.db`: the session's own database\n- speed {a.speed}, {a.seconds} s cap\n")
+            f"- `run.db`: the session's own database\n- speed {a.speed}, {a.seconds} s deadline, stage timebox {a.timebox or 'off'} s, quiet {a.quiet} s\n- result: {line}\n")
         shutil.rmtree(live, ignore_errors=True)
         print("saved", out.relative_to(ROOT) if out.is_relative_to(ROOT) else out)
     return 0
