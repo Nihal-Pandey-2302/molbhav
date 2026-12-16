@@ -99,6 +99,15 @@ class Bridge:
         got = [d for d in (_parse(r[0]) for r in rows) if d and (since is None or d >= since)]
         return max(got) if got else None
 
+    def _webhook_last(self, sid: str, since: datetime | None) -> datetime | None:
+        """The webhook receiver's record of the slot's latest inbound (wa-last-inbound.json: supplier id -> ISO time), which also
+        covers a message that arrived while no run was going (so it never reached human_inbound). Same `since` rule as above."""
+        try:
+            d = _parse(json.loads((self.routes.parent / "wa-last-inbound.json").read_text()).get(sid))
+        except (OSError, ValueError, AttributeError):
+            return None
+        return d if d and (since is None or d >= since) else None
+
     def _sync_slots(self) -> dict[str, datetime | None]:
         """Notice a slot that now belongs to somebody else (or nobody): what was waiting for the old person is dropped,
         never delivered to the new one, and the new person's 24 h window starts empty. Returns {supplier: since}."""
@@ -158,7 +167,8 @@ class Bridge:
                     self._put(oid, tid, sid, "unknown", why="interrupted during the send; not resent")
                 rep.skipped += 1
                 continue
-            last = self._last_inbound(tid, since.get(sid))
+            last = max((x for x in (self._last_inbound(tid, since.get(sid)), self._webhook_last(sid, since.get(sid))) if x),
+                       default=None)
             if last is None or self.now() - last > WINDOW:  # outside the 24 h window: a template only
                 if self._state(TEMPLATE_KEY + tid) in (None, "failed"):
                     self._put(TEMPLATE_KEY + tid, tid, sid, "sending")

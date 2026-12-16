@@ -184,3 +184,31 @@ def test_a_webhook_replay_after_a_restart_is_not_delivered_twice(tmp_path):
     raw3, sig3 = mock.webhook([mock.text("919000000010", "new", "wamid.R3")])
     assert [m.msg_id for m in fresh().handle_webhook(raw3, sig3)] == ["wamid.R3"]
     assert (d.parent / "wa-seen.db").stat().st_mode & 0o777 == 0o600
+
+
+def test_a_message_before_the_run_opens_the_window_so_no_template(tmp_path):
+    store, mock, mk = rig(tmp_path)
+    (tmp_path / "wa-last-inbound.json").write_text(json.dumps({"S10": (NOW - timedelta(minutes=30)).isoformat()}))
+    store.add_outbound(om("o1"), "sent", NOW.isoformat())
+    r = mk().step()
+    assert r.sent == 1 and r.templates == 0 and [b["type"] for b in mock.sent] == ["text"]  # a T-30 "hi" counts
+
+
+def test_that_record_does_not_open_a_window_for_a_new_person(tmp_path):
+    from molbhav.world.transport import directory as dr
+
+    d = tmp_path / "dir.json"
+    dr.add("Asha", "+91 90000 00010", "S10", d, ("S10",))
+    store, mock, _mk = rig(tmp_path)
+    wa = WhatsAppCloud(WaSettings(mock.phone_number_id, mock.token, mock.app_secret, "vt", {},
+                                  media_dir=tmp_path / "m", directory_path=d), mock.client())
+    store.add_outbound(om("o1"), "sent", NOW.isoformat())
+    (tmp_path / "wa-last-inbound.json").write_text(json.dumps({"S10": (NOW - timedelta(minutes=30)).isoformat()}))
+    Bridge(tmp_path / "run1" / "run.db", wa, "run1", now=lambda: NOW).step()  # Asha: window open from her own earlier "hi"
+    dr.remove("S10", d, ("S10",))
+    dr.add("Ravi", "+91 91111 11111", "S10", d, ("S10",))
+    b2 = Bridge(tmp_path / "run1" / "run.db", wa, "run1", now=lambda: NOW + timedelta(seconds=5))
+    b2.step()  # the swap is noticed
+    store.add_outbound(om("o3", text="next"), "sent", NOW.isoformat())
+    b2.step()
+    assert mock.sent[-1]["type"] == "template" and mock.sent[-1]["to"] == "919111111111"  # Ravi starts with a template
