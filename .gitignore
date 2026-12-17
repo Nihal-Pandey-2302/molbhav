@@ -18,3 +18,8 @@ bench/*.sqlite-*
 bench/holdout-seed*
 world/cache/
 
+
+# runtime state and regenerable sim output (17 Dec tree hygiene)
+bench/.locks/
+bench/molbhav.db
+bench/sim_out/
