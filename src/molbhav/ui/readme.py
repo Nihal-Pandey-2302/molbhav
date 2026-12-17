@@ -256,32 +256,23 @@ def _more(a: float, b: float) -> float:
 
 
 def proof() -> str:
-    """The README's Proof line. Once freeze 2 has written the second hold-out into eval's numbers file (the one the
-    `strip` and the deck read), it quotes that hold-out; until then round 1's, labelled as round 1, so the front page
-    never shows two hold-outs as if they were one."""
+    """The README's Proof line: one short line (coord 2026-12-17: the first screen ends at the hero shot), the method
+    and the rest of the figures one click away in RESULTS. Once freeze 2 has written the second hold-out into eval's
+    numbers file (the one the `strip` and the deck read), it quotes that hold-out; until then round 1's, labelled as
+    round 1, so the front page never shows two hold-outs as if they were one."""
     from molbhav.ui import deck_finals
 
     d = deck_finals._load_numbers()
     if all(d.get(k) is not None for k in ("holdout_deals", "holdout_n", "baseline_deals")):
-        return (f"{PROOF}On {d['holdout_n']} held-out negotiation scenarios of the finals build (simulated suppliers; "
-                f"written separately and never read while building the agent; code frozen before the run), Molbhav "
-                f"closed {d['holdout_deals']} deals within the owner's limits. A plain frontier-model agent given the "
-                f"same inputs closed {d['baseline_deals']}. One run per scenario; round 1's hold-out and every other "
-                f"figure, including where Molbhav fell short, are in [Results](docs/RESULTS.md). Numbers: "
-                f"`{_rel(deck_finals.NUMBERS)}`.")
+        return (f"{PROOF}{d['holdout_n']} held-out negotiations, frozen code: {d['holdout_deals']} deals vs "
+                f"{d['baseline_deals']} for a plain frontier-model agent ([results]({_anchor(HEADLINE_HEAD)}), "
+                f"`{_rel(deck_finals.NUMBERS)}`)")
     h = _holdout_pair()
     if not h:
         return _proof_dev()
     f, b = h
-    n = _hold("no_sie")
-    return (f"{PROOF}Round 1 (submitted 2026-12-07; the finals build's own hold-out runs after the code freeze). "
-            f"On {f['n']} held-out negotiation scenarios with simulated suppliers (written separately and "
-            f"never read while building the agent; code frozen before the run), Molbhav closed {f['deals']} deals. "
-            f"A plain frontier-model agent given the same inputs closed {b['deals']}"
-            + (f", and Molbhav with SIE taken out closed {n['deals']} while using "
-               f"{_more(n['frontier_tokens'], f['frontier_tokens']):.1f}% more frontier-model tokens" if n else "")
-            + f". One run per scenario; the full table, including where Molbhav fell short, is under "
-            f"[Headline result]({_anchor(HEADLINE_HEAD)}). Numbers: `bench/results/g3-*/summary.json`.")
+    return (f"{PROOF}Round 1 hold-out, {f['n']} negotiations, frozen code: {f['deals']} deals vs {b['deals']} for a "
+            f"plain frontier-model agent ([results]({_anchor(HEADLINE_HEAD)}))")
 
 
 def _proof_dev() -> str:

@@ -169,29 +169,30 @@ def test_proof_line_says_which_hold_out(monkeypatch):
     from molbhav.ui import deck_finals
 
     monkeypatch.setattr(deck_finals, "_load_numbers", dict)
-    assert readme.proof().startswith("- **Proof:** Round 1 (submitted 2026-12-07; ")
+    assert readme.proof().startswith("- **Proof:** Round 1 hold-out, ")
     monkeypatch.setattr(deck_finals, "_load_numbers", lambda: {"holdout_deals": 27, "holdout_n": 30, "baseline_deals": 18})
     line = readme.proof()
-    assert "Round 1" not in line and "On 30 held-out negotiation scenarios of the finals build" in line
-    assert "Molbhav closed 27 deals within the owner's limits" in line and "closed 18." in line
+    assert "Round 1" not in line and "30 held-out negotiations, frozen code: 27 deals vs 18" in line
     assert "bench/results/finals/deck.json" in line and "\n" not in line
 
 
-def test_proof_line_leads_with_the_three_deal_counts(text, monkeypatch):
+def test_proof_line_is_short_and_the_detail_is_in_results(text, results, monkeypatch):
+    """coord 2026-12-17: the four lines stay first but short, so the hero shot is on the first screen at 1440x900.
+    The SIE-off arm, the tokens and the method are in RESULTS."""
     from molbhav.ui import deck_finals
 
     monkeypatch.setattr(deck_finals, "_load_numbers", dict)  # round 1's line, as long as freeze 2 has not run
     f, b, n = _hold("full"), _hold("baseline"), _hold("no_sie")
     line = readme.proof()
     assert line.startswith("- **Proof:** ") and "\n" not in line
-    assert f"On {f['n']} held-out negotiation scenarios" in line and f"Molbhav closed {f['deals']} deals." in line
-    assert f"given the same inputs closed {b['deals']}, " in line
-    assert (f"SIE taken out closed {n['deals']} while using {_more(n['frontier_tokens'], f['frontier_tokens'])} more "
-            "frontier-model tokens.") in line
-    # the misses are one click away, and the line says so
-    assert f"including where Molbhav fell short, is under [Headline result](#{slug(readme.HEADLINE_HEAD)})" in line
-    # on the README the link points into RESULTS, where the heading is
-    assert f"[Headline result](docs/RESULTS.md#{slug(readme.HEADLINE_HEAD)})" in text
+    assert f"{f['n']} negotiations, frozen code: {f['deals']} deals vs {b['deals']} for a plain frontier-model agent" in line
+    assert f"[results](#{slug(readme.HEADLINE_HEAD)})" in line
+    assert f"[results](docs/RESULTS.md#{slug(readme.HEADLINE_HEAD)})" in text  # on the README the link points into RESULTS
+    for bullet in [ln for ln in text.splitlines() if ln.startswith("- **")][:4]:  # about one rendered line each
+        rendered = re.sub(r"\]\([^)]*\)", "]", bullet).replace("**", "").replace("[", "").replace("]", "")
+        assert len(rendered) <= 125, rendered
+    assert f"closes {n['deals']}, and uses {_more(n['frontier_tokens'], f['frontier_tokens'])} more frontier-model tokens" in results
+    assert "written separately; nobody building the agent read them" in results.replace("\n", " ")
 
 
 def test_results_at_a_glance_come_first_and_from_files(results):

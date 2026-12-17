@@ -1,9 +1,9 @@
 # Molbhav (मोल-भाव)
 
-- **Workflow:** A small contractor in Pune buys steel, cement and wire every week from several suppliers, many of them strangers. Quotes come back in forms nobody can compare (GST in or out, freight extra, advance or credit), so the owner haggles by phone and often overpays.
-- **Input:** The owner's requirement, then every supplier reply as it arrives: a Hinglish text, a Hindi or Marathi voice note, a photo of a handwritten rate slip, a PDF quotation.
-- **Action:** Typed quote lines matched to the owner's catalogue, one landed cost per unit computed in code, bargaining in each supplier's language inside the owner's limits, and a purchase order with JSON that waits for the owner's approval.
-- **Proof:** Round 1 (submitted 2026-12-07; the finals build's own hold-out runs after the code freeze). On 30 held-out negotiation scenarios with simulated suppliers (written separately and never read while building the agent; code frozen before the run), Molbhav closed 29 deals. A plain frontier-model agent given the same inputs closed 17, and Molbhav with SIE taken out closed 21 while using 28.0% more frontier-model tokens. One run per scenario; the full table, including where Molbhav fell short, is under [Headline result](docs/RESULTS.md#headline-result-held-out-negotiations). Numbers: `bench/results/g3-*/summary.json`.
+- **Workflow:** A Pune contractor buys steel weekly from many suppliers; their quotes can't be compared, so the owner overpays.
+- **Input:** The owner's request, then each supplier's reply: Hinglish text, Hindi or Marathi voice note, rate-slip photo, PDF.
+- **Action:** Typed quotes matched to the catalogue, landed cost in code, bargaining within limits, a PO (JSON) to approve.
+- **Proof:** Round 1 hold-out, 30 negotiations, frozen code: 29 deals vs 17 for a plain frontier-model agent ([results](docs/RESULTS.md#headline-result-held-out-negotiations))
 
 **[Replay the demo](https://nihal-pandey-2302.github.io/molbhav/)** (no install) · **[Watch the video](https://youtu.be/-5n5E1i2t0w)** · **[Slides](https://nihal-pandey-2302.github.io/molbhav/molbhav-deck.pdf)** · **[Run it](#run-it)** · **[All results](docs/RESULTS.md)**
 
