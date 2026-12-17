@@ -198,3 +198,32 @@ def test_who_else_and_what_budget_are_declined_with_nothing_shared(tmp_path, tex
     _never_crosses(out, ev)
     assert out and out[0] in sidetalk.REPLY["private"].values()
     assert "56000" not in " ".join(out) and "56,000" not in " ".join(out)  # nor the rate another supplier quoted
+
+
+# ---- sie slip cascade: "4m 56,500 se upar nhi jayenge" reads as one line (raw_item "4m", rate, no unit, no SKU)
+@pytest.mark.parametrize("after_quote", [True, False])
+@pytest.mark.parametrize("intent", ["quote", "other"])
+def test_a_ceiling_sentence_read_as_a_unit_less_skuless_line_is_asked_not_countered_or_accepted(tmp_path, after_quote, intent):
+    # "4m" is a size, an item word: the line is not "about the item we asked for" just because its only word has a digit in it
+    s = _session(tmp_path)
+    ln = QuoteLine("m1-q", "S10", "4m", sku=None, qty=None, qty_unit=None, rate=56500.0, rate_unit=None)
+    text = "4m 56,500 se upar nhi jayenge"
+    if after_quote:
+        out, ev = _then(s, text, intent, [ln])
+    else:
+        _feed(s, "m1", text, intent, [ln])
+        ev = s.store.events_since(0)
+        out = [e["body"]["text"] for e in ev if e["kind"] == "message_out"][1:]
+    acts = _acts(ev)[-1:]
+    assert acts == ["ask"] and not s.pending
+    assert out and "56,500" not in out[-1] and not any(e["kind"] == "decision" and e["body"]["action"] in ("counter", "accept_pending_approval")
+                                                       for e in ev[-6:])
+    th = next(iter(s.state.threads.values()))
+    assert th.quote is None or th.quote.sku is None or th.quote.rate == 56000.0  # an unmatched line is kept as asked about; it can never be accepted
+
+
+def test_a_plain_figure_with_no_item_words_is_still_about_the_item_asked_for(tmp_path):
+    s = _session(tmp_path)
+    for raw in ("", "best rate", "59,350", "56.5k", "56,500/-"):
+        assert s._no_item_words(raw)
+    assert not s._no_item_words("4m") and not s._no_item_words("12mm saria")

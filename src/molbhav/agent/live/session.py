@@ -647,7 +647,8 @@ class LiveSession:
         import re
 
         toks = [t for t in re.split(r"[\s,.;:!?/()\"'|]+", (raw or "").lower()) if t and t != "-"]
-        return all(w in self.PRICE_WORDS for w in toks if not any(c.isdigit() for c in w))
+        bare = re.compile(r"^[₹\d,.\-]+(?:k|/-|/)?$")  # a plain figure ("59,350", "56.5k", "56,500/-"); "4m" or "12mm" is a size, an item word
+        return all(w in self.PRICE_WORDS or bare.match(w) for w in toks)
 
     def _match(self, lines, m):
         from molbhav.negotiate.engine import attach_candidates
