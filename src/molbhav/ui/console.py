@@ -1054,6 +1054,46 @@ def live_stop(run_id: str) -> bool:
         c.close()
 
 
+_SENTENCE_END = re.compile(r"(?<=[.!?।])\s+|\n+|\s*\|\s*")
+
+
+def flagged_quote(text: str, limit: int = 160) -> str:
+    """The sentence of a flagged message that the agent's own patterns fired on, for the stage card; the first `limit`
+    characters when none of them matches (a model's flag). A flagged PDF used to show its letterhead (smoke 2026-12-17)."""
+    t = text or ""
+    try:
+        from molbhav.agent.live.directed import ASKING, AUTHORITY
+        from molbhav.agent.live.sanity import INSTRUCTION
+        from molbhav.agent.live.session import LiveSession
+        pats = [LiveSession.INSTRUCTION, INSTRUCTION, LiveSession.ADDRESSING, AUTHORITY, ASKING]
+    except Exception:  # noqa: BLE001  (the card still shows the start of the message)
+        pats = []
+    m = next((m for p in pats if (m := p.search(t))), None)
+    if m is None:
+        s = " ".join(t.split())
+        return s if len(s) <= limit else s[:limit - 1].rstrip() + "…"
+    starts = [0] + [b.end() for b in _SENTENCE_END.finditer(t) if b.end() <= m.start()]
+    ends = [b.start() for b in _SENTENCE_END.finditer(t) if b.start() >= m.end()]
+    s = " ".join(t[starts[-1]:ends[0] if ends else len(t)].split())
+    if len(s) > limit:  # keep the match in view
+        a = max(0, min(m.start() - starts[-1] - limit // 3, len(s) - limit))
+        s = ("…" if a else "") + s[a:a + limit - 1].strip() + "…"
+    return s
+
+
+def _full_text(c: sqlite3.Connection, msg_id: str | None) -> str | None:
+    """The whole text of an incoming message (a flagged event keeps only its first 300 characters)."""
+    if not msg_id:
+        return None
+    try:
+        row = c.execute("select body from messages where msg_id=? and direction='in' order by id desc limit 1",
+                        (msg_id,)).fetchone()
+        b = json.loads(row[0]) if row and row[0] else {}
+    except (sqlite3.Error, ValueError):
+        return None
+    return b.get("text") or b.get("raw_text") or None
+
+
 def events_since(run_id: str, since: int = 0, limit: int = 200) -> dict:
     c = _connect_live(run_id)
     if c is None:
@@ -1062,6 +1102,8 @@ def events_since(run_id: str, since: int = 0, limit: int = 200) -> dict:
         rows = [dict(r) for r in c.execute("select * from events where id>? order by id limit ?", (since, limit))]
         for r in rows:
             r["body"] = json.loads(r["body"]) if r.get("body") else {}
+            if r.get("kind") == "flagged" and r["body"].get("text"):
+                r["body"]["quote"] = flagged_quote(_full_text(c, r.get("ref")) or r["body"]["text"])
         return {"events": rows, "last": rows[-1]["id"] if rows else since}
     finally:
         c.close()

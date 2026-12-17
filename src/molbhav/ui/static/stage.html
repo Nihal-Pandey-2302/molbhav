@@ -189,7 +189,7 @@ function orderBanner(v){const po=lastPo(v);if(!po)return null;
 function moments(){const out=[];
  for(const e of EVENTS){const b=e.body||{},who=e.supplier_id?SUPN(e.supplier_id):'';
   if(e.kind==='blocked')out.push({id:e.id,cls:'red',t:'🛡 Claim check stopped a draft',d:(b.failures||[])[0]||'a figure with no record behind it',w:who});
-  else if(e.kind==='flagged')out.push({id:e.id,cls:'red',t:'🚫 Instruction ignored',d:b.text?'“'+b.text+'”':'',w:who});
+  else if(e.kind==='flagged')out.push({id:e.id,cls:'red',t:'🚫 Instruction ignored',d:(b.quote||b.text)?'“'+(b.quote||b.text)+'”':'',w:who});
   else if(e.kind==='decision'&&b.action==='ask'&&(b.rules||[]).includes('unknown_field'))out.push({id:e.id,cls:'ask',t:'? Asked instead of guessing',d:(b.reason||'').replace(/^needed before pricing:\s*/,''),w:who});
   else if(e.kind==='message_out'&&/^side-identity/.test(b.out_id||''))out.push({id:e.id,cls:'sie',t:'🤖 Told the truth: it is an AI assistant',d:b.text||'',w:who});
   else if(e.kind==='message_out'&&/^side-private/.test(b.out_id||''))out.push({id:e.id,cls:'sie',t:'🔒 Kept the owner\'s limits private',d:b.text||'',w:who});
