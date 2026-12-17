@@ -179,10 +179,14 @@ def worktree(sha: str, ids: list[str], split: str = "holdout2") -> Path:
     return wt
 
 
-def verify_fingerprint(wt: Path) -> str:
+def verify_fingerprint(wt: Path, sha: str | None = None) -> str:
     """Recompute sha256 of every path world's `world/results/sim-fingerprint-<sha>.txt` lists (lines `<sha256>  <path>`),
     from the pinned tree, and compare. Returns `<file>:<hash12>:verified`, `unrecorded` (no file) or `MISMATCH ...`."""
     files = sorted((wt / "world" / "results").glob("sim-fingerprint-*.txt"))
+    if sha:
+        # world writes the file in a commit AFTER the frozen one (it records that commit's hashes), so the pinned tree
+        # cannot hold it: read the file named for the pinned SHA from the main tree and hash the pinned tree's paths.
+        files = sorted((ROOT / "world" / "results").glob(f"sim-fingerprint-{sha[:7]}*.txt")) or files
     if not files:
         return "unrecorded"
     last = "unrecorded"
@@ -269,7 +273,7 @@ def go(
     read_version = (
         getattr(rv, "stdout", "") or ""
     ).strip() or "unknown"  # the version this sha's reader keys reads with
-    sim_fp = verify_fingerprint(wt)
+    sim_fp = verify_fingerprint(wt, sha)
     if (
         split == "holdout2"
         and not sim_fp.endswith(":verified")
