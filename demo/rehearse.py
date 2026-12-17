@@ -24,6 +24,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 from datetime import date, timedelta
 from pathlib import Path
@@ -444,8 +445,8 @@ def basket_stage(port: int, live: Path, note, timeout: float = 600) -> dict:
     req = BASKET | {"need_by": (date.today() + timedelta(days=4)).isoformat()}
     run = _api(port, "/api/console/start", req)["run_id"]
     note("basket started", run)
-    end, merged, answered = time.time() + timeout, None, set()
-    while time.time() < end and merged is None:
+    end, merged, answered, approved = time.time() + timeout, None, set(), False
+    while time.time() < end and not approved:
         for q in (_api(port, f"/api/console/questions?run={run}").get("questions") or []):
             if q.get("answer") is not None or q["id"] in answered:
                 continue
@@ -459,12 +460,22 @@ def basket_stage(port: int, live: Path, note, timeout: float = 600) -> dict:
                        and not i.get("decision") and not i.get("superseded") and not i.get("blocked")), None)
         if merged is None and _api(port, f"/api/console/session?run={run}").get("status") in ("done", "error", "stopped"):
             break
+        if merged is not None:
+            shown = {ln.get("sku"): ln.get("rate") for ln in merged.get("shown") or []}
+            note("basket merged card", {"ref": merged["ref"], "total": merged["po"].get("total"), "rates": shown})
+            try:
+                note("basket approve", _api(port, "/api/decide", {"run": run, "ref": merged["ref"], "kind": "po",
+                                                                   "decision": "approve"}))
+                approved = True
+                continue
+            except urllib.error.HTTPError as exc:  # smoke 2026-12-17: the card was replaced between reading and clicking
+                if exc.code != 400:
+                    raise
+                note("basket card replaced", {"code": exc.code, "error": json.load(exc).get("error")})
+                merged = None
         time.sleep(5)
-    if merged is None:
+    if not approved:
         return {"ok": False, "run": run, "why": "no merged card to approve"}
-    shown = {ln.get("sku"): ln.get("rate") for ln in merged.get("shown") or []}
-    note("basket merged card", {"ref": merged["ref"], "total": merged["po"].get("total"), "rates": shown})
-    note("basket approve", _api(port, "/api/decide", {"run": run, "ref": merged["ref"], "kind": "po", "decision": "approve"}))
     while time.time() < end and _api(port, f"/api/console/session?run={run}").get("status") not in ("done", "error", "stopped"):
         time.sleep(5)
     rows = basket_money(live / run, shown)
