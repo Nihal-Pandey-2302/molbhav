@@ -87,7 +87,7 @@ def run(roots: list[Path], out: Path, live: str | None = None, local: str | None
     fp = reader_fingerprint(ROOT)
     for d in set(dirs.values()):
         (d / "READER_FINGERPRINT.json").write_text(json.dumps(fp, indent=1) + "\n")
-    rpc = _git("log", "-1", "--format=%h", "--", "src/molbhav/intake/read.py")
+    rpc = _git("log", "-1", "--format=%h", "--abbrev=7", "--", "src/molbhav/intake/read.py")
     freeze_ok = rv == READER_FREEZE["read_version"] and rpc == READER_FREEZE["read_py_commit"]
     dirty_reader = _git("status", "--short", *fp["files"]).splitlines()
     dirty = _git("status", "--porcelain", "src/", "dev/").splitlines()
