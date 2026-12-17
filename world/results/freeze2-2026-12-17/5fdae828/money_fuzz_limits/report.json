@@ -1,0 +1,19 @@
+{
+ "head": "5fdae828",
+ "dirty_agent_paths": false,
+ "seeds": 2000,
+ "failed": 0,
+ "coverage": {
+  "seeds": 2000,
+  "limit_changes": 2603,
+  "accepts_sent": 339,
+  "cards": 1838,
+  "withdrawn_orders": 553,
+  "owner_questions": 1213,
+  "competing_claims": 452,
+  "messages_out": 18789
+ },
+ "by_invariant": {},
+ "seconds": 444.9,
+ "failures": []
+}
