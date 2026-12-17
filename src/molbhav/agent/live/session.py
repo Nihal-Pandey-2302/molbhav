@@ -213,6 +213,7 @@ class LiveSession:
         self._blocked_seen = len(self.state.blocked)
 
     _blocked_seen = 0
+    _blocked_po_sid: str | None = None
 
     def _submit(self, fn, *a) -> None:
         f = self.pool.submit(self._guard, fn, *a)
@@ -2358,6 +2359,7 @@ class LiveSession:
             self.audit("po_invariant_failed", {"po": po.po_id, "problems": pre, "stage": "raise"}, "; ".join(pre), "deny")
             po.status = "rejected"
             self.state.po_supplier = None
+            self._blocked_po_sid = po.supplier_id
             self.state.pos = [{**p, "status": "blocked"} if p.get("po_id") == po.po_id else p for p in (self.state.pos or [])]
             self.store.save_state(self.state.to_dict())
             self.store.emit("decision", "", po.supplier_id, po.po_id, {"action": "po_blocked", "po_id": po.po_id,
@@ -2541,7 +2543,9 @@ class LiveSession:
                     continue
                 if th.thread_id not in self.last_out:
                     continue
-                if th.quote is not None and not th.unread_price and not th.rate_unconfirmed and not th.lower_bound:
+                vu = getattr(th.quote, "valid_until", None) if th.quote is not None else None
+                expired = bool(vu) and str(vu)[:10] < str(self.state.today)[:10]  # an expired quote is no offer: never parked, so it cannot hide a valid one
+                if th.quote is not None and not expired and not th.unread_price and not th.rate_unconfirmed and not th.lower_bound:
                     lc = landed_cost(th.quote, self.plan.world.buyer, item, self.state.today)
                     if lc.complete and lc.total <= lim.walk_away:
                         th.landed, th.status = lc, "standby"
@@ -2564,7 +2568,19 @@ class LiveSession:
                 "text": f"The round's time is up: {closed} supplier(s) still open were told politely that the round is closed. "
                         "The best complete offer inside your limits goes to you for approval."})
             self.audit("stage_timebox", {"seconds": tb, "closed": closed}, "round deadline reached", "allow")
-        if self._settle() or self.po_open:
+        for _ in range(4):  # a best offer whose order is blocked (expired quote, records that disagree) is set aside: the next-best is tried
+            if self._settle() or self.po_open:
+                if self.po_open:
+                    return True
+            sid, self._blocked_po_sid = self._blocked_po_sid, None
+            with self.lock:
+                bth = next((t for t in self.state.threads.values() if t.supplier_id == sid), None) if sid else None
+                if bth is None or self.po_open or not any(t.status == "standby" and t.landed for t in self.state.threads.values()):
+                    break
+                self._drop_pending(bth.thread_id)
+                bth.status, self.state.done, self.state.po_supplier = "handed_to_owner", False, None
+                self.audit("timebox_next_best", {"set_aside": bth.thread_id}, "its order was blocked: the next-best offer is tried", "allow")
+        if self.po_open:
             return True
         with self.lock:
             tried = [b["thread"] for b in self.state.blocked[blocked0:]]

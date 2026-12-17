@@ -95,3 +95,10 @@ def test_a_timebox_whose_every_accept_was_blocked_says_so_not_no_offer(tmp_path,
     n = next(e["body"] for e in s.store.events_since(0) if e["body"].get("code") == "timebox_unverified")
     assert n["supplier_id"] == "S10" and "nothing was sent" in n["text"] and n["landed_per_unit"] > 0
     del real
+
+
+def test_an_expired_quote_is_not_parked_so_it_cannot_hide_a_valid_offer(tmp_path):
+    s = _session(tmp_path)
+    _then(s, "57000 per tonne", lines=[_line("m1", 57000.0, valid_until="2026-12-01")])
+    assert s._timebox(5) is False and not s.po_open
+    assert _th(s).status == "handed_to_owner"
