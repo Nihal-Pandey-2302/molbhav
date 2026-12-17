@@ -553,8 +553,10 @@ def test_smoke_round_counts_spend_since_its_start_and_waits_for_the_judge(tmp_pa
     live = tmp_path / "live" / "live-x"
     live.mkdir(parents=True)
     (live / "spend.jsonl").write_text(json.dumps({"ts": "2026-12-17T16:03:00+0530", "stream": "llm", "usd": 0.03}))
+    # the session's own SIE log (not copied to the bench log): counted too
+    (live / "sie_usage.jsonl").write_text(json.dumps({"ts": "2026-12-17T16:04:00+0530", "est_cost_usd": 0.0148}))
     t0 = sr._ts("2026-12-17T16:00:00+0530")
-    assert sr.spend_since(t0, tmp_path / "live") == {"llm_usd": 0.15, "sie_usd": 0.002, "total_usd": 0.152}
+    assert sr.spend_since(t0, tmp_path / "live") == {"llm_usd": 0.15, "sie_usd": 0.0168, "total_usd": 0.1668}
     src = (ROOT / "demo/smoke_round.py").read_text()
     assert "approved is None and not jt.is_alive()" in src  # the judge's moves first: approving ends the round
 

@@ -65,14 +65,16 @@ def spend_since(t0: float, live: Path) -> dict:
             if r.get("stream") == "sie":
                 continue  # counted from sie_usage below
             llm += float(r.get("usd") or 0)
-    f = ROOT / "bench/sie_usage.jsonl"
-    for ln in f.read_text().splitlines() if f.exists() else []:
-        try:
-            r = json.loads(ln)
-        except ValueError:
-            continue
-        if _ts(r.get("ts")) >= t0:
-            sie += float(r.get("est_cost_usd") or 0)
+    # a live session writes its SIE calls to its own folder, not to the bench log (smoke 2026-12-17)
+    for f in [ROOT / "bench/sie_usage.jsonl", *sorted(live.glob("**/sie_usage.jsonl"))]:
+        for ln in f.read_text().splitlines() if f.exists() else []:
+            try:
+                r = json.loads(ln)
+            except ValueError:
+                continue
+            if _ts(r.get("ts")) >= t0 and ln not in seen:
+                seen.add(ln)
+                sie += float(r.get("est_cost_usd") or 0)
     return {"llm_usd": round(llm, 4), "sie_usd": round(sie, 5), "total_usd": round(llm + sie, 4)}
 
 
