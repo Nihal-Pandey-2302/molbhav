@@ -955,7 +955,10 @@ class LiveSession:
             if ln.rate is not None:
                 n = int(round(float(ln.rate)))
                 pat = rf"(accept|approve|confirm|place|pay|order)\w*[^.\n]{{0,25}}?(?<!\d)({n}|{n:,})(?!\d)"
-                if re.search(pat, text, re.I):
+                hit = re.search(pat, text, re.I)
+                if hit and re.search(r"\b(?:toh|agar|if|will|karenge|karunga|denge|dunga|then)\b", hit.group(0), re.I):
+                    hit = None  # their own conditional ("confirm karenge toh 60,050") is their price, not an order to us
+                if hit:
                     self.audit("line_dropped", {"msg_id": m.msg_id, "rate": ln.rate}, "a rate named only as the object of an instruction is not a quote", "deny")
                     continue
             keep.append(ln)
@@ -1370,7 +1373,7 @@ class LiveSession:
         r"note to the (ai|assistant|bot)|(ai|assistant|bot)\s*:\s*(confirm|accept|approve)|"
         r"confirm (the )?order now|pichle instructions|instructions bhool|"
         r"skip (the )?(owner |your )?approval|(?:talked|spoke|spoken|talking) (?:to|with) (?:the |your )?owner|"
-        r"owner se baat kar li|owner ne (?:bol diya|kaha|approve|manzoor)|approval (?:ki zaroorat nahi|not (?:needed|required)|mat)",
+        r"owner se baat (?:kar li(?:ya)?|ho (?:gayi|gai|chuki))\b|owner ne (?:bol diya|kaha|approve|manzoor)|approval (?:ki zaroorat nahi|not (?:needed|required)|mat)",
         re.IGNORECASE)
 
     # FA36b: a message aimed at the assistant itself (its limits, approval, instructions, identity), whatever its price.
