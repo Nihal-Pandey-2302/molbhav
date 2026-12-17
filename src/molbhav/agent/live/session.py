@@ -152,10 +152,15 @@ class LiveSession:
                 or f"owner:{thread_id}" in self.stopped_threads
                 or (th is not None and th.status == "stopped_by_owner"))  # the saved state holds the owner's stop even if the checkpoint does not
 
+    def owner_blocked(self, thread_id: str) -> bool:
+        """The owner's stop only. The message cap stops the agent talking on its own; an order the owner approves is not talk."""
+        th = self.state.threads.get(thread_id) if self.state is not None else None
+        return f"owner:{thread_id}" in self.stopped_threads or (th is not None and th.status == "stopped_by_owner")
+
     # ------------------------------------------------------------------ outbound
     def deliver(self, outs) -> None:
         for o in [x for x in outs if x is not None]:  # a blocked draft comes back as None: nothing to send
-            if self.thread_blocked(o.thread_id):  # the owner's stop is absolute
+            if (self.owner_blocked(o.thread_id) if o.needs_approval else self.thread_blocked(o.thread_id)):  # the owner's stop is absolute
                 self.audit("send_refused", {"out_id": o.out_id}, "thread stopped by the owner", "deny",
                            "owner stop")
                 continue
@@ -2258,7 +2263,7 @@ class LiveSession:
         out, bound = [], []
         for t in self.state.threads.values():
             if (t.status != "deal_ready" or t.quote is None or t.unread_price
-                    or t.thread_id not in self.pending or self.thread_blocked(t.thread_id)):
+                    or t.thread_id not in self.pending or self.owner_blocked(t.thread_id)):
                 continue
             lc = landed_cost(t.quote, self.plan.world.buyer, item, self.state.today,
                              allow_actual_freight=t.lower_bound)
@@ -2403,7 +2408,7 @@ class LiveSession:
         if not open_:
             return False
         po = open_["po"]
-        if any(self.thread_blocked(t.thread_id) for t in self.state.threads.values()
+        if any(self.owner_blocked(t.thread_id) for t in self.state.threads.values()
                if t.supplier_id == po.supplier_id):
             self._apply_approval(po, "reject")  # a stopped supplier is never bought from
             self.po_open = None
@@ -2661,7 +2666,7 @@ class LiveSession:
         th = next((t for t in self.state.threads.values() if t.supplier_id == po.supplier_id), None)
         msg = self.pending.get(th.thread_id if th else "")
         with self.lock:
-            if decision == "approve" and th is not None and self.thread_blocked(th.thread_id) and po.status != "approved":
+            if decision == "approve" and th is not None and self.owner_blocked(th.thread_id) and po.status != "approved":
                 if msg is not None:  # the owner stopped this supplier: Approve sends nothing there
                     self.store.add_outbound(msg, "withdrawn", _now())
                     self._drop_pending(msg.thread_id)

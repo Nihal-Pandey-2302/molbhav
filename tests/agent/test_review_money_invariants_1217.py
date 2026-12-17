@@ -126,3 +126,14 @@ def test_a_flagged_message_still_has_its_conditional_price_read(tmp_path):
     _feed(s, "m1", txt, "quote", [_line("m1", 60050.0)])
     assert [e for e in s.store.events_since(0) if e["body"].get("code") == "instruction_ignored"]
     assert _th(s).quote is not None and _th(s).quote.rate == 60050.0
+
+
+def test_a_thread_at_the_message_cap_still_gets_its_order_card_at_the_deadline(tmp_path):
+    """Seed 1105: the cap stops the agent talking, not the owner's approved order."""
+    s = _session(tmp_path)
+    _then(s, "57000 per tonne", lines=[_line("m1", 57000.0)])
+    s.stopped_threads.add(f"max_messages_thread:{_th(s).thread_id}")
+    assert s._timebox(5) is True and s.po_open
+    _consistent(s, 57000.0)
+    assert not [e for e in s.store.events_since(0) if e["kind"] == "notice" and e["body"].get("code") == "timebox_no_offer"]
+
