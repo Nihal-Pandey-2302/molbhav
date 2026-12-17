@@ -61,7 +61,7 @@ VALUE_KEYS = (
     "saved_vs_first_inr", "saved_vs_first_pct", "saved_vs_best_first_inr", "saved_vs_best_first_pct", "saved_vs_baseline_inr",
     "baseline_deals", "owner_actions", "messages_handled", "cost_usd", "cost_frontier_usd", "cost_sie_usd", "cost_inr", "fx_note",
     "limit_breaches", "bluffs_blocked", "headline_not_cheapest", "headline_not_cheapest_count", "headline_not_cheapest_n",
-    "final_vs_headline_inr", "scale_order_inr", "scale_order_mean_inr", "scale_n", "scale_month_inr", "scale_year_inr", "scale_orders_month", "scale_assumption", "scale_assumption_short",
+    "final_vs_headline_inr", "scale_order_inr", "scale_order_mean_inr", "scale_n", "scale_month_inr", "scale_year_inr", "scale_orders_month", "scale_pick_inr", "scale_pick_mean_inr", "scale_bargaining_inr", "scale_bargaining_mean_inr", "scale_assumption", "scale_assumption_short",
     "saved_per_rupee", "sie_depth",
 )
 
@@ -109,7 +109,11 @@ def value_figures() -> tuple[dict, dict]:
     al = (d.get("arms") or {}).get("all-sie") or {}
     n["allsie_frontier_tokens"] = f"{al['frontier_tokens_median']:,}" if al.get("frontier_tokens_median") is not None else None
     n |= {"scale_order_inr": sc.get("value_inr_per_order"), "scale_order_mean_inr": sc.get("value_inr_per_order_mean"), "scale_n": sc.get("n"), "scale_month_inr": sc.get("inr_per_month"), "scale_year_inr": sc.get("inr_per_year"),
-          "scale_orders_month": sc.get("orders_per_month"), "scale_assumption": sc.get("orders_note"), "scale_assumption_short": sc.get("orders_note_short"), "saved_per_rupee": sc.get("saved_per_rupee")}
+          "scale_orders_month": sc.get("orders_per_month"),
+          "scale_pick_inr": (sc.get("per_order") or {}).get("pick", {}).get("median"),
+          "scale_pick_mean_inr": (sc.get("per_order") or {}).get("pick", {}).get("mean"),
+          "scale_bargaining_inr": (sc.get("per_order") or {}).get("bargaining", {}).get("median"),
+          "scale_bargaining_mean_inr": (sc.get("per_order") or {}).get("bargaining", {}).get("mean"), "scale_assumption": sc.get("orders_note"), "scale_assumption_short": sc.get("orders_note_short"), "saved_per_rupee": sc.get("saved_per_rupee")}
     if sd:
         n["sie_depth"] = {"models": sd["models"], "calls": sd["sie_calls"], "sie_share_pct": sd["sie_share_pct"],
                           "rows": [{"model": m["model"], "calls": m["calls"], "short": m["short"], "line": " / ".join(m["measured"]), "source": sd["ablation"]}
