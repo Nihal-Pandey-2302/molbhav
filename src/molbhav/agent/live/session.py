@@ -2524,10 +2524,10 @@ class LiveSession:
         except Exception as exc:  # noqa: BLE001  # unreadable: the safe side
             changed = f"a message that could not be read ({type(exc).__name__})"
         if changed:
-            self._supersede_po(open_["po"], f"the supplier wrote after the round closed: {changed}")
+            self._supersede_po(open_["po"], f"the supplier wrote again after the card was raised: {changed}")
             self.store.emit("notice", m.thread_id, m.supplier_id, open_["po"].po_id, {
                 "code": "approval_voided", "cause": "terms_changed",
-                "text": f"{m.supplier_id} wrote after the round closed and the terms differ ({changed}). The order card was withdrawn; nothing was sent."})
+                "text": f"{m.supplier_id} wrote again after the order card was raised and the terms differ ({changed}). The order card was withdrawn; nothing was sent."})
 
     def _timebox(self, tb: float) -> bool:
         """Stage timebox: the round deadline passed. Every thread still open gets one polite, honest closing line (no figure, no
