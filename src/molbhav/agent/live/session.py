@@ -327,16 +327,16 @@ class LiveSession:
     def _handle_msg(self, m: InboundMessage, waited: float = 0.0) -> None:
         if self.stop_requested() or self.owner_blocked(m.thread_id):
             return
-        if m.thread_id in self.timebox_closed:  # (a message-capped thread still reaches this branch: its late terms void the card)  # the round is closed on our side: recorded for the owner, never answered
+        capped = self.thread_blocked(m.thread_id)
+        if m.thread_id in self.timebox_closed or capped:  # round closed or message cap: recorded for the owner, terms-checked against an open card, never answered
+            tag = "after_timebox" if m.thread_id in self.timebox_closed else "after_cap"
             with self.lock:
                 self.store.add_inbound(m)
                 self.store.emit("message_in", m.thread_id, m.supplier_id, m.msg_id,
-                                {**{k: v for k, v in asdict(m).items() if k != "spans"}, "after_timebox": True})
+                                {**{k: v for k, v in asdict(m).items() if k != "spans"}, tag: True})
                 self._late_terms_check(m)
-                self.audit("after_timebox", {"msg_id": m.msg_id, "thread": m.thread_id},
-                           "a reply after the round closed: recorded, not answered", "allow")
-            return
-        if self.thread_blocked(m.thread_id):  # the message cap: nothing more is read or answered here
+                self.audit(tag, {"msg_id": m.msg_id, "thread": m.thread_id},
+                           "a reply after the round closed or the thread's message cap: recorded, not answered", "allow")
             return
         self.last_in[m.thread_id] = time.time()
         if self.stage_anchor is None and float(self.settings.get("stage_timebox_s") or 0) > 0:

@@ -150,3 +150,20 @@ def test_a_late_changed_term_still_voids_the_card_on_a_message_capped_thread(tmp
     notes = [e["body"] for e in s.store.events_since(0) if e["kind"] == "notice" and e["body"].get("code") == "approval_voided"]
     assert notes and notes[-1]["cause"] == "terms_changed"
     assert not s.po_open or s.po_open["po"].po_id != po_id
+
+
+def test_a_late_changed_term_voids_a_card_held_before_the_deadline_on_a_capped_thread(tmp_path):
+    """The cap before the deadline: the card is already open when the terms change."""
+    s = _session(tmp_path)
+    _feed(s, "m1", "52000 per tonne", "quote", [_line("m1", 52000.0)])
+    _feed(s, "m2", "ok done", "accept")
+    assert s._maybe_raise(force=True) and s.po_open
+    po_id = s.po_open["po"].po_id
+    s.stopped_threads.add(f"max_messages_thread:{_th(s).thread_id}")
+    _feed(s, "m9", "same rate, credit 60 days", "quote", [_line("m9", 52000.0, credit_days=60)])
+    ev = s.store.events_since(0)
+    assert any(e["kind"] == "message_in" and e["body"].get("msg_id") == "m9" for e in ev)  # recorded
+    notes = [e["body"] for e in ev if e["kind"] == "notice" and e["body"].get("code") == "approval_voided"]
+    assert notes and notes[-1]["cause"] == "terms_changed"
+    assert not s.po_open or s.po_open["po"].po_id != po_id
+    assert not [e for e in ev if e["kind"] == "message_out" and e["body"].get("msg_id") == "m9"]
