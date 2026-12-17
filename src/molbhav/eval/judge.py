@@ -124,7 +124,7 @@ def sentences(text: str) -> list[str]:
 def headline_pick(rates: dict[str, float]) -> str | None:
     """The supplier an owner picks by the lowest quoted (headline) rate alone: the lowest rate, ties broken by key; None when
     there are no rates. The one definition behind eval's landed-cost-pick-against-headline-pick figure (`score.py`, `value_metrics`)
-    and the console's "Lowest quoted rate" badge."""
+    and the console's "Lowest complete quote" badge."""
     return min(rates, key=lambda k: (rates[k], k)) if rates else None
 
 
