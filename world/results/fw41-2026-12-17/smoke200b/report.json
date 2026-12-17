@@ -1,0 +1,3907 @@
+{
+ "head": "",
+ "seeds": 200,
+ "failed": 55,
+ "coverage": {
+  "seeds": 1072,
+  "cards_raised": 624,
+  "accepts_sent": 200,
+  "po_blocked": 42,
+  "po_superseded": 120,
+  "po_withdrawn": 29,
+  "approval_voided": 61,
+  "po_unverifiable": 30,
+  "restores": 682,
+  "liveness_applicable": 31,
+  "i7_applicable": 11,
+  "fired": 318,
+  "tb_no_offer": 181,
+  "tb_offer": 137,
+  "tb_eligible": 76
+ },
+ "by_invariant": {
+  "TB1d": 28,
+  "TB1r": 24,
+  "U1r": 1,
+  "I2": 1,
+  "R2": 1
+ },
+ "seconds": 242.8,
+ "failures": [
+  {
+   "seed": 1,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#5 kg_quote)",
+   "n_steps": 23,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 20,
+    "stage_quiet_s": 5
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 48500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 48500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 9
+    },
+    {
+     "op": "kg_quote",
+     "sid": "S10",
+     "rate": 51000.0,
+     "rate2": 51500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 5
+    }
+   ],
+   "repro": [
+    "S10 quotes 47000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=9 rate=49000",
+    "kg_quote S10 k=5 rate=51000"
+   ]
+  },
+  {
+   "seed": 7,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#8 change_term)",
+   "n_steps": 15,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 120,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 50500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 50500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 51000.0,
+     "rate2": 51500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 8
+    },
+    {
+     "op": "change_term",
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 51500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-16",
+     "qty": 3.0,
+     "n": 1,
+     "force": true,
+     "k": 0
+    }
+   ],
+   "repro": [
+    "S10 quotes 49000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=8 rate=51000",
+    "S10 re-quotes 52000/t, credit 15, advance 0.0%, delivery 2026-12-16, qty 3.0"
+   ]
+  },
+  {
+   "seed": 8,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'decline' message went to run-S10 [after a restart (the timebox state is not saved)] (#8 crash_raw)",
+   "n_steps": 23,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 150,
+    "stage_quiet_s": 5
+   },
+   "repro_steps": [
+    {
+     "op": "two_lines",
+     "sid": "S10",
+     "rate": 60000.0,
+     "rate2": 58500.0,
+     "credit": 45,
+     "adv": 0.0,
+     "date": "2026-12-19",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 51000.0,
+     "rate2": 51500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 8
+    },
+    {
+     "op": "crash_raw",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 0,
+     "adv": 25.0,
+     "date": "2026-12-19",
+     "qty": 2.0,
+     "n": 1,
+     "force": false,
+     "k": 3
+    }
+   ],
+   "repro": [
+    "S10 sends two lines in one message: 60000 and 58500",
+    "timebox_fire S10 k=8 rate=51000",
+    "crash and restore with no checkpoint"
+   ]
+  },
+  {
+   "seed": 9,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'counter' message went to run-S01 [after a restart (the timebox state is not saved)] (#12 crash_raw)",
+   "n_steps": 19,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 20,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 47500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 3
+    },
+    {
+     "op": "change_term",
+     "sid": "S10",
+     "rate": 52250.0,
+     "rate2": 50500.0,
+     "credit": 0,
+     "adv": 0.0,
+     "date": "2026-12-19",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 3
+    },
+    {
+     "op": "crash_raw",
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 52500.0,
+     "credit": 0,
+     "adv": 50.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0
+    }
+   ],
+   "repro": [
+    "timebox_fire S10 k=3 rate=47000",
+    "S10 re-quotes 52250/t, credit 0, advance 0.0%, delivery 2026-12-19, qty 2.0",
+    "crash and restore with no checkpoint"
+   ]
+  },
+  {
+   "seed": 10,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#12 repeat_changed)",
+   "n_steps": 13,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 150,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "op": "quote",
+     "sid": "S10",
+     "rate": 55250.0,
+     "rate2": 53500.0,
+     "credit": 45,
+     "adv": 25.0,
+     "date": "2026-12-19",
+     "qty": 1.5,
+     "n": 1,
+     "force": true,
+     "k": 2
+    },
+    {
+     "op": "late_quote",
+     "sid": "S10",
+     "rate": 53000.0,
+     "rate2": 50500.0,
+     "credit": 0,
+     "adv": 50.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 2
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 8
+    },
+    {
+     "op": "repeat_changed",
+     "sid": "S10",
+     "rate": 50500.0,
+     "rate2": 49500.0,
+     "credit": 45,
+     "adv": 0.0,
+     "date": "2026-12-19",
+     "qty": 1.5,
+     "n": 1,
+     "force": true,
+     "k": 1
+    }
+   ],
+   "repro": [
+    "S10 quotes 55250/t, credit 45",
+    "S10 quotes 53000/t, credit 0",
+    "timebox_fire S10 k=8 rate=58000",
+    "S10 repeats the same rate with changed GST"
+   ]
+  },
+  {
+   "seed": 12,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'ask' message went to run-S10 [after a restart (the timebox state is not saved)] (#10 kg_quote)",
+   "n_steps": 15,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 150,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 56500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 52500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 1
+    },
+    {
+     "op": "crash_mid_approval",
+     "sid": "S10",
+     "rate": 54500.0,
+     "rate2": 53500.0,
+     "credit": 45,
+     "adv": 50.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 3,
+     "force": false,
+     "k": 1
+    },
+    {
+     "op": "kg_quote",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 4
+    }
+   ],
+   "repro": [
+    "S10 quotes 55000/t, credit 15",
+    "timebox_fire S10 k=1 rate=52000",
+    "owner approves; the process dies inside the approval (accept sent, order document not written, no checkpoint)",
+    "kg_quote S10 k=4 rate=58000"
+   ]
+  },
+  {
+   "seed": 13,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'ask' message went to run-S10 [after a restart (the timebox state is not saved)] (#14 expired_quote)",
+   "n_steps": 25,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 20,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 2
+    },
+    {
+     "op": "crash",
+     "sid": "S10",
+     "rate": 49250.0,
+     "rate2": 49500.0,
+     "credit": 15,
+     "adv": 50.0,
+     "date": "2026-12-19",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 3
+    },
+    {
+     "op": "expired_quote",
+     "sid": "S10",
+     "rate": 52250.0,
+     "rate2": 52500.0,
+     "credit": 0,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 2
+    }
+   ],
+   "repro": [
+    "timebox_fire S10 k=2 rate=55000",
+    "crash and restore",
+    "S10 quotes 52250/t with valid_until 2026-12-01 (past)"
+   ]
+  },
+  {
+   "seed": 15,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'other' message went to run-S01 [after a restart (the timebox state is not saved)] (#6 crash_raw)",
+   "n_steps": 10,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 40,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "op": "pin_quote",
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 2
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 2
+    },
+    {
+     "op": "crash_raw",
+     "sid": "S01",
+     "rate": 53000.0,
+     "rate2": 50500.0,
+     "credit": 45,
+     "adv": 25.0,
+     "date": "2026-12-16",
+     "qty": 3.0,
+     "n": 1,
+     "force": true,
+     "k": 1
+    }
+   ],
+   "repro": [
+    "pin_quote S10 k=2 rate=49000",
+    "timebox_fire S10 k=2 rate=58000",
+    "crash and restore with no checkpoint"
+   ]
+  },
+  {
+   "seed": 23,
+   "inv": "U1r",
+   "detail": "U1r: S10's unconfirmed per-kg rate 58219 is on its quote (#9 crash_raw)",
+   "n_steps": 17,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 40,
+    "stage_quiet_s": 5
+   },
+   "repro_steps": [
+    {
+     "op": "accept",
+     "sid": "S10",
+     "rate": 55250.0,
+     "rate2": 55500.0,
+     "credit": 0,
+     "adv": 0.0,
+     "date": "2026-12-16",
+     "qty": 3.0,
+     "n": 1,
+     "force": true,
+     "k": 2
+    },
+    {
+     "op": "kg_quote",
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 47500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 8
+    },
+    {
+     "op": "crash_raw",
+     "sid": "S10",
+     "rate": 50500.0,
+     "rate2": 51500.0,
+     "credit": 45,
+     "adv": 25.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 1
+    }
+   ],
+   "repro": [
+    "S10 accepts our counter",
+    "kg_quote S10 k=8 rate=47000",
+    "crash and restore with no checkpoint"
+   ]
+  },
+  {
+   "seed": 24,
+   "inv": "I2",
+   "detail": "I2: accept sent to S01 after the owner stopped them (#19 approve)",
+   "n_steps": 22,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 40,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "op": "pin_quote",
+     "sid": "S01",
+     "rate": 47000.0,
+     "rate2": 47500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0
+    },
+    {
+     "op": "stop",
+     "sid": "S01",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 30,
+     "adv": 25.0,
+     "date": "2026-12-19",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 1
+    },
+    {
+     "op": "crash_raw",
+     "sid": "S10",
+     "rate": 55250.0,
+     "rate2": 55500.0,
+     "credit": 0,
+     "adv": 50.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 3,
+     "force": true,
+     "k": 3
+    },
+    {
+     "op": "tick",
+     "sid": "S01",
+     "rate": 51000.0,
+     "rate2": 51500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 1
+    },
+    {
+     "op": "approve",
+     "sid": "S01",
+     "rate": 49250.0,
+     "rate2": 49500.0,
+     "credit": 45,
+     "adv": 25.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 3
+    }
+   ],
+   "repro": [
+    "pin_quote S01 k=0 rate=47000",
+    "owner stops S01",
+    "crash and restore with no checkpoint",
+    "idle tick x1 (force=True)",
+    "owner approves the open order card"
+   ]
+  },
+  {
+   "seed": 26,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'counter' message went to run-S10 [after a restart (the timebox state is not saved)] (#11 quote)",
+   "n_steps": 13,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 40,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "op": "timebox_fire",
+     "sid": "S01",
+     "rate": 51000.0,
+     "rate2": 51500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 6
+    },
+    {
+     "op": "crash",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 50.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 3,
+     "force": false,
+     "k": 3
+    },
+    {
+     "op": "quote",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 56500.0,
+     "credit": 0,
+     "adv": 25.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0
+    }
+   ],
+   "repro": [
+    "timebox_fire S01 k=6 rate=51000",
+    "crash and restore",
+    "S10 quotes 58000/t, credit 0"
+   ]
+  },
+  {
+   "seed": 28,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'ask' message went to run-S10 [after a restart (the timebox state is not saved)] (#9 crash_raw)",
+   "n_steps": 23,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 150,
+    "stage_quiet_s": 45
+   },
+   "repro_steps": [
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 3
+    },
+    {
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 50500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "op": "crash_raw",
+     "sid": "S10",
+     "rate": 54500.0,
+     "rate2": 55500.0,
+     "credit": 45,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 1.5,
+     "n": 1,
+     "force": true,
+     "k": 0
+    }
+   ],
+   "repro": [
+    "timebox_fire S10 k=3 rate=55000",
+    "S10 quotes 49000/t, credit 15",
+    "crash and restore with no checkpoint"
+   ]
+  },
+  {
+   "seed": 29,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'ask' message went to run-S10 [after a restart (the timebox state is not saved)] (#6 pin_quote)",
+   "n_steps": 23,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 40,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "op": "timebox_fire",
+     "sid": "S01",
+     "rate": 51000.0,
+     "rate2": 51500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 6
+    },
+    {
+     "op": "crash",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 53500.0,
+     "credit": 30,
+     "adv": 0.0,
+     "date": "2026-12-19",
+     "qty": 3.0,
+     "n": 1,
+     "force": false,
+     "k": 3
+    },
+    {
+     "op": "pin_quote",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 4
+    }
+   ],
+   "repro": [
+    "timebox_fire S01 k=6 rate=51000",
+    "crash and restore",
+    "pin_quote S10 k=4 rate=55000"
+   ]
+  },
+  {
+   "seed": 31,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'counter' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#5 quote)",
+   "n_steps": 18,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 60,
+    "stage_quiet_s": 15
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 48500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "op": "pin_quote",
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 6
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 52500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 2
+    },
+    {
+     "op": "quote",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 15,
+     "adv": 50.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 3
+    }
+   ],
+   "repro": [
+    "S10 quotes 47000/t, credit 15",
+    "pin_quote S10 k=6 rate=49000",
+    "timebox_fire S10 k=2 rate=52000",
+    "S10 quotes 55000/t, credit 15"
+   ]
+  },
+  {
+   "seed": 34,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#5 quote)",
+   "n_steps": 16,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 60,
+    "stage_quiet_s": 45
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 56500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 56500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S01",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 7
+    },
+    {
+     "op": "quote",
+     "sid": "S10",
+     "rate": 46500.0,
+     "rate2": 45500.0,
+     "credit": 30,
+     "adv": 0.0,
+     "date": "2026-12-19",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0
+    }
+   ],
+   "repro": [
+    "S10 quotes 55000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S01 k=7 rate=49000",
+    "S10 quotes 46500/t, credit 30"
+   ]
+  },
+  {
+   "seed": 36,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#8 repeat_same)",
+   "n_steps": 30,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 20,
+    "stage_quiet_s": 5
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 48500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 48500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S01",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 5
+    },
+    {
+     "op": "repeat_same",
+     "sid": "S10",
+     "rate": 59500.0,
+     "rate2": 58500.0,
+     "credit": 0,
+     "adv": 0.0,
+     "date": "2026-12-19",
+     "qty": 3.0,
+     "n": 3,
+     "force": true,
+     "k": 3
+    }
+   ],
+   "repro": [
+    "S10 quotes 47000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S01 k=5 rate=55000",
+    "S10 repeats the same rate as a new line"
+   ]
+  },
+  {
+   "seed": 39,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#5 pin_quote)",
+   "n_steps": 15,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 300,
+    "stage_quiet_s": 5
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 53500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 53500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 4
+    },
+    {
+     "op": "pin_quote",
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 1
+    }
+   ],
+   "repro": [
+    "S10 quotes 52000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=4 rate=55000",
+    "pin_quote S10 k=1 rate=49000"
+   ]
+  },
+  {
+   "seed": 50,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#7 kg_quote)",
+   "n_steps": 28,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 120,
+    "stage_quiet_s": 5
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 51000.0,
+     "rate2": 52500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 51000.0,
+     "rate2": 52500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 9
+    },
+    {
+     "op": "kg_quote",
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 2
+    }
+   ],
+   "repro": [
+    "S10 quotes 51000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=9 rate=49000",
+    "kg_quote S10 k=2 rate=49000"
+   ]
+  },
+  {
+   "seed": 53,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'ask' message went to run-S10 [after a restart (the timebox state is not saved)] (#8 pin_quote)",
+   "n_steps": 26,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 40,
+    "stage_quiet_s": 45
+   },
+   "repro_steps": [
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 9
+    },
+    {
+     "op": "crash",
+     "sid": "S10",
+     "rate": 61000.0,
+     "rate2": 58500.0,
+     "credit": 45,
+     "adv": 25.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 3
+    },
+    {
+     "op": "pin_quote",
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 8
+    }
+   ],
+   "repro": [
+    "timebox_fire S10 k=9 rate=55000",
+    "crash and restore",
+    "pin_quote S10 k=8 rate=49000"
+   ]
+  },
+  {
+   "seed": 60,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'ask' message went to run-S10 [after a restart (the timebox state is not saved)] (#11 crash_mid_approval)",
+   "n_steps": 18,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 20,
+    "stage_quiet_s": 45
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 56500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 4
+    },
+    {
+     "op": "approve_defer",
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 47500.0,
+     "credit": 15,
+     "adv": 25.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 3,
+     "force": false,
+     "k": 0
+    },
+    {
+     "op": "unit_yes",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 4
+    },
+    {
+     "op": "crash_mid_approval",
+     "sid": "S01",
+     "rate": 50500.0,
+     "rate2": 51500.0,
+     "credit": 0,
+     "adv": 0.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 3
+    }
+   ],
+   "repro": [
+    "S10 quotes 55000/t, credit 15",
+    "timebox_fire S10 k=4 rate=58000",
+    "owner approves the open order card; the session polls it only after the next step",
+    "unit_yes S10 k=4 rate=58000",
+    "owner approves; the process dies inside the approval (accept sent, order document not written, no checkpoint)"
+   ]
+  },
+  {
+   "seed": 65,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'counter' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#5 quote)",
+   "n_steps": 15,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 20,
+    "stage_quiet_s": 5
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 51000.0,
+     "rate2": 52500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 51000.0,
+     "rate2": 52500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S01",
+     "rate": 51000.0,
+     "rate2": 51500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 5
+    },
+    {
+     "op": "quote",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 15,
+     "adv": 50.0,
+     "date": "2026-12-17",
+     "qty": 1.5,
+     "n": 3,
+     "force": true,
+     "k": 1
+    }
+   ],
+   "repro": [
+    "S10 quotes 51000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S01 k=5 rate=51000",
+    "S10 quotes 55000/t, credit 15"
+   ]
+  },
+  {
+   "seed": 67,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#10 kg_quote)",
+   "n_steps": 19,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 120,
+    "stage_quiet_s": 15
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 53500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 53500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 52500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 5
+    },
+    {
+     "op": "kg_quote",
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 52500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 2
+    }
+   ],
+   "repro": [
+    "S10 quotes 52000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=5 rate=52000",
+    "kg_quote S10 k=2 rate=52000"
+   ]
+  },
+  {
+   "seed": 73,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'ask' message went to run-S10 [after a restart (the timebox state is not saved)] (#11 change_term)",
+   "n_steps": 18,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 300,
+    "stage_quiet_s": 5
+   },
+   "repro_steps": [
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 47500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 8
+    },
+    {
+     "op": "crash",
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 30,
+     "adv": 25.0,
+     "date": "2026-12-19",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 3
+    },
+    {
+     "op": "change_term",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 25.0,
+     "date": "2026-12-17",
+     "qty": 3.0,
+     "n": 3,
+     "force": true,
+     "k": 2
+    }
+   ],
+   "repro": [
+    "timebox_fire S10 k=8 rate=47000",
+    "crash and restore",
+    "S10 re-quotes 58000/t, credit 15, advance 25.0%, delivery 2026-12-17, qty 3.0"
+   ]
+  },
+  {
+   "seed": 76,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#6 kg_quote)",
+   "n_steps": 20,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 40,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 53500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 53500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 3
+    },
+    {
+     "op": "kg_quote",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 2
+    }
+   ],
+   "repro": [
+    "S10 quotes 52000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=3 rate=58000",
+    "kg_quote S10 k=2 rate=55000"
+   ]
+  },
+  {
+   "seed": 82,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'counter' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#5 pin_quote)",
+   "n_steps": 17,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 60,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 53500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 53500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0
+    },
+    {
+     "op": "pin_quote",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0
+    }
+   ],
+   "repro": [
+    "S10 quotes 52000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=0 rate=49000",
+    "pin_quote S10 k=0 rate=58000"
+   ]
+  },
+  {
+   "seed": 85,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#4 kg_quote)",
+   "n_steps": 21,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 300,
+    "stage_quiet_s": 45
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 56500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 56500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 51000.0,
+     "rate2": 51500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 5
+    },
+    {
+     "op": "kg_quote",
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 47500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 3
+    }
+   ],
+   "repro": [
+    "S10 quotes 55000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=5 rate=51000",
+    "kg_quote S10 k=3 rate=47000"
+   ]
+  },
+  {
+   "seed": 90,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'ask' message went to run-S10 [after a restart (the timebox state is not saved)] (#15 change_term)",
+   "n_steps": 21,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 300,
+    "stage_quiet_s": 45
+   },
+   "repro_steps": [
+    {
+     "op": "timebox_fire",
+     "sid": "S01",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 5
+    },
+    {
+     "op": "crash_raw",
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 50500.0,
+     "credit": 45,
+     "adv": 0.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 3,
+     "force": true,
+     "k": 0
+    },
+    {
+     "op": "change_term",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 56500.0,
+     "credit": 45,
+     "adv": 0.0,
+     "date": "2026-12-16",
+     "qty": 3.0,
+     "n": 1,
+     "force": true,
+     "k": 0
+    }
+   ],
+   "repro": [
+    "timebox_fire S01 k=5 rate=49000",
+    "crash and restore with no checkpoint",
+    "S10 re-quotes 58000/t, credit 45, advance 0.0%, delivery 2026-12-16, qty 3.0"
+   ]
+  },
+  {
+   "seed": 98,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'ask' message went to run-S10 [after a restart (the timebox state is not saved)] (#15 kg_quote)",
+   "n_steps": 16,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 40,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 4
+    },
+    {
+     "op": "crash",
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 51500.0,
+     "credit": 30,
+     "adv": 50.0,
+     "date": "2026-12-19",
+     "qty": 2.0,
+     "n": 1,
+     "force": false,
+     "k": 1
+    },
+    {
+     "op": "kg_quote",
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 47500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0
+    }
+   ],
+   "repro": [
+    "timebox_fire S10 k=4 rate=58000",
+    "crash and restore",
+    "kg_quote S10 k=0 rate=47000"
+   ]
+  },
+  {
+   "seed": 100,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'ask' message went to run-S01 [after a restart (the timebox state is not saved)] (#7 expired_quote)",
+   "n_steps": 16,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 150,
+    "stage_quiet_s": 5
+   },
+   "repro_steps": [
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 52500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 8
+    },
+    {
+     "op": "crash",
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 30,
+     "adv": 25.0,
+     "date": "2026-12-19",
+     "qty": 3.0,
+     "n": 1,
+     "force": true,
+     "k": 3
+    },
+    {
+     "op": "expired_quote",
+     "sid": "S01",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 0,
+     "adv": 50.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 3,
+     "force": true,
+     "k": 1
+    }
+   ],
+   "repro": [
+    "timebox_fire S10 k=8 rate=52000",
+    "crash and restore",
+    "S01 quotes 49000/t with valid_until 2026-12-01 (past)"
+   ]
+  },
+  {
+   "seed": 101,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'counter' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#7 quote)",
+   "n_steps": 21,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 150,
+    "stage_quiet_s": 5
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 50500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 50500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 51000.0,
+     "rate2": 51500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 4
+    },
+    {
+     "op": "quote",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 53500.0,
+     "credit": 0,
+     "adv": 25.0,
+     "date": "2026-12-19",
+     "qty": 1.5,
+     "n": 1,
+     "force": true,
+     "k": 1
+    }
+   ],
+   "repro": [
+    "S10 quotes 49000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=4 rate=51000",
+    "S10 quotes 55000/t, credit 0"
+   ]
+  },
+  {
+   "seed": 103,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'counter' message went to run-S10 [after a restart (the timebox state is not saved)] (#10 crash_raw)",
+   "n_steps": 15,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 40,
+    "stage_quiet_s": 45
+   },
+   "repro_steps": [
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 51000.0,
+     "rate2": 51500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 9
+    },
+    {
+     "op": "quote",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 53500.0,
+     "credit": 30,
+     "adv": 25.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0
+    },
+    {
+     "op": "crash_raw",
+     "sid": "S01",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 45,
+     "adv": 50.0,
+     "date": "2026-12-19",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 2
+    }
+   ],
+   "repro": [
+    "timebox_fire S10 k=9 rate=51000",
+    "S10 quotes 55000/t, credit 30",
+    "crash and restore with no checkpoint"
+   ]
+  },
+  {
+   "seed": 109,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#3 kg_quote)",
+   "n_steps": 11,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 40,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 53500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 53500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0
+    },
+    {
+     "op": "kg_quote",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 7
+    }
+   ],
+   "repro": [
+    "S10 quotes 52000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=0 rate=55000",
+    "kg_quote S10 k=7 rate=58000"
+   ]
+  },
+  {
+   "seed": 115,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'counter' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#4 quote)",
+   "n_steps": 14,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 120,
+    "stage_quiet_s": 5
+   },
+   "repro_steps": [
+    {
+     "op": "two_lines",
+     "sid": "S10",
+     "rate": 61000.0,
+     "rate2": 58500.0,
+     "credit": 30,
+     "adv": 50.0,
+     "date": "2026-12-17",
+     "qty": 3.0,
+     "n": 1,
+     "force": true,
+     "k": 1
+    },
+    {
+     "op": "accept",
+     "sid": "S10",
+     "rate": 53000.0,
+     "rate2": 52500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 1,
+     "force": false,
+     "k": 3
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 52500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 6
+    },
+    {
+     "op": "quote",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 53500.0,
+     "credit": 15,
+     "adv": 25.0,
+     "date": "2026-12-17",
+     "qty": 1.5,
+     "n": 3,
+     "force": false,
+     "k": 3
+    }
+   ],
+   "repro": [
+    "S10 sends two lines in one message: 61000 and 58500",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=6 rate=52000",
+    "S10 quotes 55000/t, credit 15"
+   ]
+  },
+  {
+   "seed": 127,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'counter' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#11 quote)",
+   "n_steps": 27,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 20,
+    "stage_quiet_s": 15
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 56500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 56500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 5
+    },
+    {
+     "op": "quote",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 1
+    }
+   ],
+   "repro": [
+    "S10 quotes 55000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=5 rate=58000",
+    "S10 quotes 55000/t, credit 15"
+   ]
+  },
+  {
+   "seed": 132,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#11 kg_quote)",
+   "n_steps": 17,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 150,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 53500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 53500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 51000.0,
+     "rate2": 51500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 4
+    },
+    {
+     "op": "kg_quote",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 5
+    }
+   ],
+   "repro": [
+    "S10 quotes 52000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=4 rate=51000",
+    "kg_quote S10 k=5 rate=55000"
+   ]
+  },
+  {
+   "seed": 133,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'ask' message went to run-S01 [after a restart (the timebox state is not saved)] (#24 kg_quote)",
+   "n_steps": 25,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 60,
+    "stage_quiet_s": 45
+   },
+   "repro_steps": [
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 8
+    },
+    {
+     "op": "crash",
+     "sid": "S10",
+     "rate": 49250.0,
+     "rate2": 49500.0,
+     "credit": 0,
+     "adv": 50.0,
+     "date": "2026-12-19",
+     "qty": 1.5,
+     "n": 3,
+     "force": false,
+     "k": 2
+    },
+    {
+     "op": "kg_quote",
+     "sid": "S01",
+     "rate": 51000.0,
+     "rate2": 51500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 1
+    }
+   ],
+   "repro": [
+    "timebox_fire S10 k=8 rate=58000",
+    "crash and restore",
+    "kg_quote S01 k=1 rate=51000"
+   ]
+  },
+  {
+   "seed": 136,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#18 expired_quote)",
+   "n_steps": 20,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 20,
+    "stage_quiet_s": 15
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 56500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 56500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 7
+    },
+    {
+     "op": "expired_quote",
+     "sid": "S10",
+     "rate": 51000.0,
+     "rate2": 49500.0,
+     "credit": 45,
+     "adv": 25.0,
+     "date": "2026-12-17",
+     "qty": 3.0,
+     "n": 1,
+     "force": false,
+     "k": 1
+    }
+   ],
+   "repro": [
+    "S10 quotes 55000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=7 rate=58000",
+    "S10 quotes 51000/t with valid_until 2026-12-01 (past)"
+   ]
+  },
+  {
+   "seed": 149,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'counter' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#6 revise)",
+   "n_steps": 16,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 120,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 51000.0,
+     "rate2": 52500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 51000.0,
+     "rate2": 52500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 7
+    },
+    {
+     "op": "revise",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 53500.0,
+     "credit": 0,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0
+    }
+   ],
+   "repro": [
+    "S10 quotes 51000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=7 rate=55000",
+    "S10 quotes 55000/t, credit 0"
+   ]
+  },
+  {
+   "seed": 151,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#18 expired_quote)",
+   "n_steps": 24,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 60,
+    "stage_quiet_s": 15
+   },
+   "repro_steps": [
+    {
+     "op": "revise",
+     "sid": "S10",
+     "rate": 61000.0,
+     "rate2": 60500.0,
+     "credit": 0,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 1.5,
+     "n": 3,
+     "force": false,
+     "k": 2
+    },
+    {
+     "op": "accept",
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 47500.0,
+     "credit": 45,
+     "adv": 0.0,
+     "date": "2026-12-19",
+     "qty": 3.0,
+     "n": 3,
+     "force": true,
+     "k": 2
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 3
+    },
+    {
+     "op": "expired_quote",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 56500.0,
+     "credit": 30,
+     "adv": 25.0,
+     "date": "2026-12-17",
+     "qty": 1.5,
+     "n": 3,
+     "force": false,
+     "k": 3
+    }
+   ],
+   "repro": [
+    "S10 quotes 61000/t, credit 0",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=3 rate=55000",
+    "S10 quotes 58000/t with valid_until 2026-12-01 (past)"
+   ]
+  },
+  {
+   "seed": 157,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'ask' message went to run-S10 [after a restart (the timebox state is not saved)] (#11 expired_quote)",
+   "n_steps": 14,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 40,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 47500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 3
+    },
+    {
+     "op": "crash",
+     "sid": "S10",
+     "rate": 61000.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 25.0,
+     "date": "2026-12-16",
+     "qty": 1.5,
+     "n": 1,
+     "force": true,
+     "k": 0
+    },
+    {
+     "op": "expired_quote",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 56500.0,
+     "credit": 15,
+     "adv": 50.0,
+     "date": "2026-12-19",
+     "qty": 1.5,
+     "n": 3,
+     "force": false,
+     "k": 3
+    }
+   ],
+   "repro": [
+    "timebox_fire S10 k=3 rate=47000",
+    "crash and restore",
+    "S10 quotes 58000/t with valid_until 2026-12-01 (past)"
+   ]
+  },
+  {
+   "seed": 158,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'counter' message went to run-S10 [after a restart (the timebox state is not saved)] (#12 crash_mid_approval)",
+   "n_steps": 16,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 20,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "op": "quote",
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 52500.0,
+     "credit": 45,
+     "adv": 25.0,
+     "date": "2026-12-19",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 1
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 52500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 5
+    },
+    {
+     "op": "pin_quote",
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 9
+    },
+    {
+     "op": "crash_mid_approval",
+     "sid": "S10",
+     "rate": 58250.0,
+     "rate2": 56500.0,
+     "credit": 0,
+     "adv": 25.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 1
+    }
+   ],
+   "repro": [
+    "S10 quotes 52000/t, credit 45",
+    "timebox_fire S10 k=5 rate=52000",
+    "pin_quote S10 k=9 rate=49000",
+    "owner approves; the process dies inside the approval (accept sent, order document not written, no checkpoint)"
+   ]
+  },
+  {
+   "seed": 160,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'counter' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#9 quote)",
+   "n_steps": 28,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 150,
+    "stage_quiet_s": 5
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 51000.0,
+     "rate2": 52500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 51000.0,
+     "rate2": 52500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 47500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 8
+    },
+    {
+     "op": "quote",
+     "sid": "S10",
+     "rate": 61000.0,
+     "rate2": 60500.0,
+     "credit": 0,
+     "adv": 50.0,
+     "date": "2026-12-17",
+     "qty": 3.0,
+     "n": 1,
+     "force": true,
+     "k": 2
+    }
+   ],
+   "repro": [
+    "S10 quotes 51000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=8 rate=47000",
+    "S10 quotes 61000/t, credit 0"
+   ]
+  },
+  {
+   "seed": 163,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#9 expired_quote)",
+   "n_steps": 15,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 120,
+    "stage_quiet_s": 15
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 53500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 53500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 3
+    },
+    {
+     "op": "expired_quote",
+     "sid": "S10",
+     "rate": 60250.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 50.0,
+     "date": "2026-12-17",
+     "qty": 3.0,
+     "n": 3,
+     "force": false,
+     "k": 2
+    }
+   ],
+   "repro": [
+    "S10 quotes 52000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=3 rate=55000",
+    "S10 quotes 60250/t with valid_until 2026-12-01 (past)"
+   ]
+  },
+  {
+   "seed": 165,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'counter' message went to run-S01 [after a restart (the timebox state is not saved)] (#17 pin_quote)",
+   "n_steps": 18,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 150,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 53500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 53500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "kg_quote",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 7
+    },
+    {
+     "op": "pin_quote",
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 47500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 5
+    },
+    {
+     "op": "expired_quote",
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 45500.0,
+     "credit": 15,
+     "adv": 50.0,
+     "date": "2026-12-16",
+     "qty": 1.5,
+     "n": 3,
+     "force": true,
+     "k": 1
+    },
+    {
+     "op": "quote",
+     "sid": "S10",
+     "rate": 51000.0,
+     "rate2": 49500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 1
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0
+    },
+    {
+     "op": "crash",
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 0,
+     "adv": 50.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": false,
+     "k": 3
+    },
+    {
+     "op": "pin_quote",
+     "sid": "S01",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 9
+    }
+   ],
+   "repro": [
+    "S10 quotes 52000/t, credit 15",
+    "S10 accepts our counter",
+    "kg_quote S10 k=7 rate=55000",
+    "pin_quote S10 k=5 rate=47000",
+    "S10 quotes 47000/t with valid_until 2026-12-01 (past)",
+    "S10 quotes 51000/t, credit 15",
+    "timebox_fire S10 k=0 rate=58000",
+    "crash and restore",
+    "pin_quote S01 k=9 rate=55000"
+   ]
+  },
+  {
+   "seed": 169,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'counter' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#7 two_lines)",
+   "n_steps": 25,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 60,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 56500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 56500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S01",
+     "rate": 47000.0,
+     "rate2": 47500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 9
+    },
+    {
+     "op": "two_lines",
+     "sid": "S10",
+     "rate": 61000.0,
+     "rate2": 58500.0,
+     "credit": 45,
+     "adv": 50.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 3,
+     "force": true,
+     "k": 3
+    }
+   ],
+   "repro": [
+    "S10 quotes 55000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S01 k=9 rate=47000",
+    "S10 sends two lines in one message: 61000 and 58500"
+   ]
+  },
+  {
+   "seed": 173,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'counter' message went to run-S01 [after a restart (the timebox state is not saved)] (#21 late_quote)",
+   "n_steps": 26,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 60,
+    "stage_quiet_s": 5
+   },
+   "repro_steps": [
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 47500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 6
+    },
+    {
+     "op": "crash",
+     "sid": "S01",
+     "rate": 47250.0,
+     "rate2": 47500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 1,
+     "force": false,
+     "k": 2
+    },
+    {
+     "op": "late_quote",
+     "sid": "S01",
+     "rate": 49250.0,
+     "rate2": 47500.0,
+     "credit": 15,
+     "adv": 25.0,
+     "date": "2026-12-17",
+     "qty": 1.5,
+     "n": 1,
+     "force": false,
+     "k": 2
+    }
+   ],
+   "repro": [
+    "timebox_fire S10 k=6 rate=47000",
+    "crash and restore",
+    "S01 quotes 49250/t, credit 15"
+   ]
+  },
+  {
+   "seed": 175,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#10 kg_quote)",
+   "n_steps": 26,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 20,
+    "stage_quiet_s": 15
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 48500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 48500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 47500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 4
+    },
+    {
+     "op": "kg_quote",
+     "sid": "S10",
+     "rate": 51000.0,
+     "rate2": 51500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 9
+    }
+   ],
+   "repro": [
+    "S10 quotes 47000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=4 rate=47000",
+    "kg_quote S10 k=9 rate=51000"
+   ]
+  },
+  {
+   "seed": 176,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'ask' message went to run-S10 [after a restart (the timebox state is not saved)] (#26 kg_quote)",
+   "n_steps": 28,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 300,
+    "stage_quiet_s": 15
+   },
+   "repro_steps": [
+    {
+     "op": "timebox_fire",
+     "sid": "S01",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 9
+    },
+    {
+     "op": "crash_raw",
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 0,
+     "adv": 0.0,
+     "date": "2026-12-19",
+     "qty": 1.5,
+     "n": 3,
+     "force": true,
+     "k": 0
+    },
+    {
+     "op": "kg_quote",
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 52500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 1
+    }
+   ],
+   "repro": [
+    "timebox_fire S01 k=9 rate=49000",
+    "crash and restore with no checkpoint",
+    "kg_quote S10 k=1 rate=52000"
+   ]
+  },
+  {
+   "seed": 180,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#6 pin_quote)",
+   "n_steps": 15,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 120,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 48500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 48500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 47500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 6
+    },
+    {
+     "op": "pin_quote",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 8
+    }
+   ],
+   "repro": [
+    "S10 quotes 47000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=6 rate=47000",
+    "pin_quote S10 k=8 rate=58000"
+   ]
+  },
+  {
+   "seed": 182,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'other' message went to run-S01 [after a restart (the timebox state is not saved)] (#17 change_term)",
+   "n_steps": 21,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 300,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 47500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 8
+    },
+    {
+     "op": "crash",
+     "sid": "S10",
+     "rate": 48500.0,
+     "rate2": 49500.0,
+     "credit": 45,
+     "adv": 25.0,
+     "date": "2026-12-16",
+     "qty": 3.0,
+     "n": 1,
+     "force": true,
+     "k": 2
+    },
+    {
+     "op": "change_term",
+     "sid": "S01",
+     "rate": 47000.0,
+     "rate2": 45500.0,
+     "credit": 0,
+     "adv": 50.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 3,
+     "force": false,
+     "k": 1
+    }
+   ],
+   "repro": [
+    "timebox_fire S10 k=8 rate=47000",
+    "crash and restore",
+    "S01 re-quotes 47000/t, credit 0, advance 50.0%, delivery 2026-12-17, qty 2.0"
+   ]
+  },
+  {
+   "seed": 186,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'counter' message went to run-S01 [after a restart (the timebox state is not saved)] (#17 crash_mid_approval)",
+   "n_steps": 27,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 60,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "op": "pin_quote",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 4
+    },
+    {
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 53500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "two_lines",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 30,
+     "adv": 25.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 2
+    },
+    {
+     "op": "crash_raw",
+     "sid": "S10",
+     "rate": 61000.0,
+     "rate2": 60500.0,
+     "credit": 0,
+     "adv": 25.0,
+     "date": "2026-12-17",
+     "qty": 3.0,
+     "n": 1,
+     "force": true,
+     "k": 1
+    },
+    {
+     "op": "accept",
+     "sid": "S10",
+     "rate": 60000.0,
+     "rate2": 60500.0,
+     "credit": 45,
+     "adv": 50.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 3,
+     "force": true,
+     "k": 0
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 7
+    },
+    {
+     "op": "quote",
+     "sid": "S01",
+     "rate": 52000.0,
+     "rate2": 49500.0,
+     "credit": 15,
+     "adv": 50.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 3
+    },
+    {
+     "op": "crash_mid_approval",
+     "sid": "S10",
+     "rate": 59500.0,
+     "rate2": 60500.0,
+     "credit": 0,
+     "adv": 0.0,
+     "date": "2026-12-16",
+     "qty": 1.5,
+     "n": 3,
+     "force": true,
+     "k": 0
+    }
+   ],
+   "repro": [
+    "pin_quote S10 k=4 rate=55000",
+    "S10 accepts our counter",
+    "S10 sends two lines in one message: 55000 and 55500",
+    "crash and restore with no checkpoint",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=7 rate=49000",
+    "S01 quotes 52000/t, credit 15",
+    "owner approves; the process dies inside the approval (accept sent, order document not written, no checkpoint)"
+   ]
+  },
+  {
+   "seed": 190,
+   "inv": "TB1r",
+   "detail": "TB1r: after the deadline a 'counter' message went to run-S10 [after a restart (the timebox state is not saved)] (#8 quote)",
+   "n_steps": 17,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 150,
+    "stage_quiet_s": 15
+   },
+   "repro_steps": [
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 2
+    },
+    {
+     "op": "crash",
+     "sid": "S10",
+     "rate": 59500.0,
+     "rate2": 58500.0,
+     "credit": 30,
+     "adv": 50.0,
+     "date": "2026-12-19",
+     "qty": 2.0,
+     "n": 3,
+     "force": true,
+     "k": 1
+    },
+    {
+     "op": "quote",
+     "sid": "S10",
+     "rate": 53000.0,
+     "rate2": 50500.0,
+     "credit": 45,
+     "adv": 50.0,
+     "date": "2026-12-19",
+     "qty": 3.0,
+     "n": 1,
+     "force": false,
+     "k": 2
+    }
+   ],
+   "repro": [
+    "timebox_fire S10 k=2 rate=49000",
+    "crash and restore",
+    "S10 quotes 53000/t, credit 45"
+   ]
+  },
+  {
+   "seed": 193,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#9 expired_quote)",
+   "n_steps": 24,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 60,
+    "stage_quiet_s": 15
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 50500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 50500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "accept"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 8
+    },
+    {
+     "op": "expired_quote",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 45,
+     "adv": 0.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 3
+    }
+   ],
+   "repro": [
+    "S10 quotes 49000/t, credit 15",
+    "S10 accepts our counter",
+    "timebox_fire S10 k=8 rate=49000",
+    "S10 quotes 58000/t with valid_until 2026-12-01 (past)"
+   ]
+  },
+  {
+   "seed": 195,
+   "inv": "TB1d",
+   "detail": "TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready] (#14 kg_quote)",
+   "n_steps": 30,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 120,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "op": "revise",
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 45500.0,
+     "credit": 30,
+     "adv": 25.0,
+     "date": "2026-12-17",
+     "qty": 3.0,
+     "n": 1,
+     "force": false,
+     "k": 1
+    },
+    {
+     "op": "quote",
+     "sid": "S10",
+     "rate": 53000.0,
+     "rate2": 52500.0,
+     "credit": 0,
+     "adv": 25.0,
+     "date": "2026-12-16",
+     "qty": 3.0,
+     "n": 1,
+     "force": true,
+     "k": 2
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 9
+    },
+    {
+     "op": "kg_quote",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 4
+    }
+   ],
+   "repro": [
+    "S10 quotes 47000/t, credit 30",
+    "S10 quotes 53000/t, credit 0",
+    "timebox_fire S10 k=9 rate=49000",
+    "kg_quote S10 k=4 rate=55000"
+   ]
+  },
+  {
+   "seed": 196,
+   "inv": "R2",
+   "detail": "R2: a repeat at the same rate with changed ['credit_days'] left order run-po1 standing and approvable (#6 repeat_changed)",
+   "n_steps": 17,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 40,
+    "stage_quiet_s": 90
+   },
+   "repro_steps": [
+    {
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 48500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0,
+     "op": "quote"
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 1
+    },
+    {
+     "op": "repeat_changed",
+     "sid": "S10",
+     "rate": 60000.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 50.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 2
+    }
+   ],
+   "repro": [
+    "S10 quotes 47000/t, credit 15",
+    "timebox_fire S10 k=1 rate=58000",
+    "S10 repeats the same rate with changed credit"
+   ]
+  }
+ ]
+}
