@@ -18,9 +18,10 @@ result files. Stop at the first red step and use the "if it fails" column.
 
 ## F4 itself
 
-Set the two environment variables once for the whole sequence. The engine is decided at F4 from the matched arms and world's slot 10.
+Set the environment variables once for the whole sequence; `MOLBHAV_SIE_MODE=live` matters for step 11: without it `freeze2`'s read-cache check looks at the local-mode dev cache (239 reads unfilled, by design) and the non-dry run fails with NO-GO. With it the check reads OK / OK (0 missing). The engine is decided at F4 from the matched arms and world's slot 10.
 
 ```text
+export MOLBHAV_SIE_MODE=live
 export MOLBHAV_FINAL_ENGINE=live            # or all-sie
 export MOLBHAV_FINAL_SESSION=<absolute path of the final recorded session folder, as named in the F3 recording>
 ```
