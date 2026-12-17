@@ -10,16 +10,33 @@ ARMS=("$@"); [ ${#ARMS[@]} -gt 0 ] || ARMS=(live:3 all-sie:3 full:2 baseline:2)
 MAIN=$(cd "$(dirname "$0")/.." && pwd)
 LOG=$MAIN/bench/results/post-freeze-arms-$(date +%F).log
 cd "$MAIN" || exit 1
+# the pinned worktree has no .env, so the Serverless key must come from the environment (the first live attempt ran
+# without it: every guard call said "no SIE_API_KEY" and fell back to a classifier that was not loaded)
+set -a; . "$MAIN/.env"; set +a
+[ -n "${SIE_API_KEY:-}" ] || { echo "SIE_API_KEY missing"; exit 1; }
 export MOLBHAV_SIM_WALKAWAY=1
 say() { echo "$(date +%H:%M:%S) $*" | tee -a "$LOG"; }
 for a in "${ARMS[@]}"; do
   cfg=${a%%:*}; n=${a##*:}
   while [ "$(free -g | awk 'NR==2{print $7}')" -lt 12 ]; do say "waiting: <12 GB available"; sleep 60; done
+  WU=$MAIN/bench/cache/wt-h2-$SHA/bench/sie_usage.jsonl
+  U0=$(( $(wc -l < "$WU" 2>/dev/null || echo 0) + 1 ))
   say "arm $cfg x$n start ($SHA)"
   nice -n 10 uv run molbhav eval h2-run --configs "$cfg" --split holdout2 --repeats "$n" --sha "$SHA" --tag=-final >> "$LOG" 2>&1
   rc=$?
   say "arm $cfg x$n h2-run exit $rc"
   ids=(); for k in $(seq 1 "$n"); do ids+=("h2-final-$cfg-r$k"); done
+  uv run python -m molbhav.eval.guard_fallbacks "$WU" "$U0" "$MAIN/bench/results/guard-fallbacks-$cfg-$(date +%F).txt"
+  say "arm $cfg chat fallbacks: $(sed -n 3,6p "$MAIN/bench/results/guard-fallbacks-$cfg-$(date +%F).txt" | cut -c1-110 | tr '\n' ' ')"
+  # tripwire (not a scoring rule): over a quarter of the arm's guard calls fell back means the arm did not run the
+  # configured path; stop here so a person looks before the next arm
+  python3 - "$MAIN/bench/results/guard-fallbacks-$cfg-$(date +%F).txt" <<'PY' || { say "STOP: more than 25% of guard calls fell back in $cfg (see the guard-fallbacks file)"; exit 4; }
+import re, sys
+for l in open(sys.argv[1]):
+    m = re.match(r"- guard: (\d+) calls, (\d+) with a fallback", l)
+    if m and int(m[1]) and int(m[2]) / int(m[1]) > 0.25:
+        sys.exit(1)
+PY
   scan=$MAIN/bench/results/infra-scan-$cfg-$(date +%F)
   uv run molbhav eval infra-scan "${ids[@]}" > "$scan.txt" 2>&1
   cp "$MAIN/bench/results/infra-scan/SUMMARY.md" "$scan.md" 2>/dev/null
