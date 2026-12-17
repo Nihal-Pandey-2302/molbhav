@@ -119,6 +119,8 @@ def view(c: sqlite3.Connection, run_id: str, buyer: dict, catalogue: list[dict],
             mid = q["quote_line_id"].rsplit("-q", 1)[0]
         fields_by_msg.setdefault(mid, []).append(
             {k: q.get(k) for k in FIELDS} | {"unverified": (q.get("spans") or {}).get("_unverified", []),
+                                               # agent's marker: a value read with look-alike characters (SS,400)
+                                               "confusable": ((q.get("spans") or {}).get("_confusable") or {}).get("fields", []),
                                                "spans": {f: sp for f, sp in (q.get("spans") or {}).items()
                                                          if isinstance(sp, dict) and "msg_id" in sp},  # FS16
                                                "filled_by_rules": q.get("filled_by_rules")

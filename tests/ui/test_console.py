@@ -912,6 +912,37 @@ def test_evidence_section_marks_spans_plays_seconds_and_merges_boxes():
     assert out["n"] is None  # no spans, no section
 
 
+
+def test_evidence_section_says_a_lookalike_rate_is_unconfirmed():
+    """eval's UI pass 2026-12-17 (drawer-evidence-confusable): agent marks a rate read from look-alike characters
+    (spans._confusable, passed on as `confusable`) and gives it no span; the drawer showed nothing. It now marks "SS,400"
+    in the read text and says the value is kept for the ranking but not taken as confirmed."""
+    import shutil
+    import subprocess
+
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    html = (ROOT / "src/molbhav/ui/static/console.html").read_text()
+    i = html.index("function readAs(")
+    code = html[i:html.index("\nfunction ", html.index("function evSection("))]
+    slip = {"msg_id": "p", "kind": "photo", "raw_path": "x.jpg",
+            "text": "Shree Ganesh Steel\nTMT 12mm Fe500D\nSS,400 / ton\nGST 18% extra",
+            "typed_fields": [{"rate": 55400, "rate_unit": "tonne", "spans": {}, "confusable": ["rate"]}]}
+    js = ("const FIELDN={rate:'Rate'};const rup=(x)=>'₹'+Math.round(x).toLocaleString('en-IN');const fval=(k,v)=>v;"
+          "const mediaUrl=(m)=>'/media/'+m.raw_path;"
+          "const el=(t,a,...k)=>{const o={t,a:a||{},k:k.flat().filter(x=>x!=null)};o.append=(...c)=>o.k.push(...c);return o};"
+          "const flat=(o)=>typeof o==='string'?[o]:[o,...o.k.flatMap(flat)];"
+          + code + f";const s=evSection({json.dumps(slip)});const all=flat(s);"
+          "console.log(JSON.stringify({marks:all.filter(o=>o.t==='mark').map(o=>[o.a['data-f'],o.a.class,o.k[0]]),"
+          "text:all.filter(o=>typeof o==='string').join('')}))")
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert out["marks"] == [["rate", "ev conf", "SS,400"]]
+    assert "Rate “SS,400” → read as ₹55,400 per tonne · look-alike characters in the photo" in out["text"]
+    assert "not taken as confirmed until the supplier confirms it" in out["text"]
+    from molbhav.ui import data
+
+    assert '"confusable": ((q.get("spans") or {}).get("_confusable") or {}).get("fields", [])' in Path(data.__file__).read_text()
+
 def test_working_lists_only_the_finished_sie_steps_of_the_reply_in_hand(tmp_path, monkeypatch):
     """FH22: the reply being handled and its finished steps come from the session's phase and its own usage log;
     a turn that has ended (its timings event is written) shows nothing, and so does a session between turns."""

@@ -130,3 +130,9 @@ def test_no_null_reaches_the_screen():
     """replaceChildren prints a null child as the text "null": the header showed it beside LIVE when there was no round
     countdown (7b66a7c9). The header's optional parts (the countdown) are filtered first."""
     assert "replaceChildren(...[pill,box," in SCRIPT and "].filter(Boolean))" in SCRIPT.split("replaceChildren(...[pill,box,")[1][:300]
+
+
+def test_a_taller_screen_gets_a_taller_frame():
+    """eval's UI pass 2026-12-17: at 1440x900 the 16:9 frame left ~90 px of empty band below the SIE bar."""
+    assert "document.body.style.height=Math.max(1080,Math.floor(innerHeight/z))+'px'" in SCRIPT
+

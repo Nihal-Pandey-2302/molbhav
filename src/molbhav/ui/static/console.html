@@ -120,6 +120,7 @@ button.sie{border:0;cursor:pointer;font-family:inherit}button.sie:hover{box-shad
 #pobar .t{flex:1;min-width:0;line-height:1.2}#pobar .t b{font-size:var(--t-l);font-variant-numeric:tabular-nums}#pobar .t div{font-size:var(--t-xs);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pobar .btn{min-height:48px}
 @media (max-width:700px){#pobar{display:flex;transition:transform var(--d) var(--ease),visibility var(--d)}#pobar.away{transform:translateY(110%);visibility:hidden}}@media (prefers-reduced-motion:reduce){#pobar{transition:none}}
 mark.ev{background:var(--indigo-bg);color:inherit;border-bottom:2px solid var(--indigo);border-radius:3px;padding:0 2px}
+mark.ev.conf{background:var(--warn-bg);border-bottom:2px dashed var(--warn-line)}.evconf b{font-variant-numeric:tabular-nums}
 .evfig{position:relative;display:inline-block;max-width:100%;margin:var(--s2) 0}.evfig img{display:block;max-width:100%;border-radius:8px}
 .evbox{position:absolute;border:2px solid var(--indigo);border-radius:4px;background:var(--indigo-wash)}.evbox.approx{border-style:dashed}
 .evbox span.below{top:auto;bottom:-22px}.evbox span{position:absolute;left:-2px;top:-22px;font-size:var(--t-xs);font-weight:600;background:var(--indigo);color:var(--on-solid);padding:1px 6px;border-radius:4px;white-space:nowrap}
@@ -869,12 +870,22 @@ function readAs(f,t){const v=t[f];if(v==null)return '?';if(f==='rate')return rup
 // A misread digit in the read text ("SS,400") that the layout reader saw right in the same block ("55,400").
 function seenToo(f,s,t){const e=s.evidence||{},v=t[f];if(typeof v!=='number'||!e.block_text)return null;const d=(x)=>String(x).replace(/\D/g,'');const want=d(Math.round(v));
  if(d(s.text||'')===want)return null;const hit=(e.block_text.match(/[\d][\d,.]*/g)||[]).find(x=>d(x.replace(/\.\d+$/,''))===want);return hit?el('span',{class:'muted'},' · the layout reader saw “'+hit+'” in this block'):null}
-function evSection(m){const sps=[];for(const t of (m.typed_fields||[]))for(const [f,s] of Object.entries(t.spans||{}))if(s&&s.msg_id===m.msg_id&&s.start!=null&&!sps.some(x=>x[0]===f))sps.push([f,s,t]);
- if(!sps.length)return null;const nm=(f)=>(FIELDN[f]||f.replace(/_/g,' '));const text=m.text||'';const kids=[];
- const marks=[];let pos=0;for(const [f,s] of [...sps].sort((a,b)=>a[1].start-b[1].start)){if(s.start<pos||s.end>text.length)continue;marks.push(text.slice(pos,s.start),el('mark',{class:'ev','data-f':f,title:nm(f)},text.slice(s.start,s.end)));pos=s.end}
+// A value OCR read with look-alike characters ("SS,400" for 55,400; agent's spans._confusable): kept for the ranking but
+// unconfirmed until the supplier confirms it. Found in the read text by its digits, character for character (no arithmetic).
+const LOOKALIKE={O:'0',o:'0',D:'0',Q:'0',S:'5',s:'5',l:'1',I:'1',i:'1','|':'1',B:'8',Z:'2',z:'2',G:'6',b:'6',g:'9',q:'9',T:'7'};
+function lookalike(text,v){if(typeof v!=='number')return null;const want=String(Math.round(v));
+ for(const x of text.matchAll(/[0-9A-Za-z|][0-9A-Za-z|,.]*/g)){const w=x[0].replace(/\.\d+$/,''),d=[...w].map(c=>/\d/.test(c)?c:(LOOKALIKE[c]||(c===','?'':'x'))).join('');
+  if(d===want&&/[^\d,.]/.test(w))return {start:x.index,end:x.index+w.length,text:w}}return null}
+function evSection(m){const sps=[],conf=[];for(const t of (m.typed_fields||[])){for(const [f,s] of Object.entries(t.spans||{}))if(s&&s.msg_id===m.msg_id&&s.start!=null&&!sps.some(x=>x[0]===f))sps.push([f,s,t]);
+  for(const f of t.confusable||[])if(!conf.some(x=>x[0]===f))conf.push([f,t])}
+ if(!sps.length&&!conf.length)return null;const nm=(f)=>(FIELDN[f]||f.replace(/_/g,' '));const text=m.text||'';const kids=[];
+ const look=conf.map(([f,t])=>[f,t,lookalike(text,t[f])]).filter(x=>x[2]&&!sps.some(y=>y[0]===x[0]));
+ const marks=[];let pos=0;for(const [f,s] of [...sps,...look.map(([f,t,h])=>[f,{...h,conf:true},t])].sort((a,b)=>a[1].start-b[1].start)){if(s.start<pos||s.end>text.length)continue;marks.push(text.slice(pos,s.start),el('mark',{class:'ev'+(s.conf?' conf':''),'data-f':f,title:nm(f)+(s.conf?': look-alike characters':'')},text.slice(s.start,s.end)));pos=s.end}
  marks.push(text.slice(pos));kids.push(el('pre',{class:'evtext',lang:{hi:'hi',mr:'mr'}[m.lang]||null},...marks));
+ if(conf.length)kids.push(el('ul',{class:'evlist read'},...conf.map(([f,t])=>{const h=look.find(x=>x[0]===f);return el('li',{class:'evconf'},el('b',{},nm(f)),h?' “'+h[2].text+'”':'',el('span',{class:'arrow'},' → read as '),el('b',{},readAs(f,t)),
+  el('span',{},' · look-alike characters in the photo, so this is kept for the ranking but not taken as confirmed until the supplier confirms it'))})));
  const u=mediaUrl(m),said=m.kind==='voice'&&u?sps.filter(([,s])=>s.evidence&&s.evidence.start_s!=null):[];
- if(!said.length)kids.push(el('ul',{class:'evlist read'},...sps.map(([f,s,t])=>el('li',{},el('b',{},nm(f)),' “'+(s.text||text.slice(s.start,s.end))+'”',el('span',{class:'arrow'},' → read as '),el('b',{},readAs(f,t)),seenToo(f,s,t)))));
+ if(!said.length&&sps.length)kids.push(el('ul',{class:'evlist read'},...sps.map(([f,s,t])=>el('li',{},el('b',{},nm(f)),' “'+(s.text||text.slice(s.start,s.end))+'”',el('span',{class:'arrow'},' → read as '),el('b',{},readAs(f,t)),seenToo(f,s,t)))));
  if(said.length){const au=el('audio',{'aria-label':'Voice note',controls:'',src:u,preload:'metadata'});
   kids.push(au,el('ul',{class:'evlist'},...said.map(([f,s,t])=>{const e=s.evidence;return el('li',{},el('button',{class:'btn quiet',type:'button',onclick:()=>{au.currentTime=Math.max(0,e.start_s-0.2);au.play();const stop=()=>{if(au.currentTime>=e.end_s+0.3){au.pause();au.removeEventListener('timeupdate',stop)}};au.addEventListener('timeupdate',stop)}},'▶ '+nm(f)),' said at '+e.start_s.toFixed(1)+'–'+e.end_s.toFixed(1)+' s',(e.words||[]).length?el('span',{class:'muted'},' · “'+e.words.join(' ')+'”'):null,el('span',{class:'arrow'},' → '),el('b',{},readAs(f,t)))})))}
  const boxed=sps.filter(([,s])=>s.evidence&&Array.isArray(s.evidence.box));
