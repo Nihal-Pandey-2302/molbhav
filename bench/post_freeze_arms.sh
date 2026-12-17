@@ -30,12 +30,17 @@ for a in "${ARMS[@]}"; do
   say "arm $cfg chat fallbacks: $(sed -n 3,6p "$MAIN/bench/results/guard-fallbacks-$cfg-$(date +%F).txt" | cut -c1-110 | tr '\n' ' ')"
   # tripwire (not a scoring rule): over a quarter of the arm's guard calls fell back means the arm did not run the
   # configured path; stop here so a person looks before the next arm
-  python3 - "$MAIN/bench/results/guard-fallbacks-$cfg-$(date +%F).txt" <<'PY' || { say "STOP: more than 25% of guard calls fell back in $cfg (see the guard-fallbacks file)"; exit 4; }
+  python3 - "$MAIN/bench/results/guard-fallbacks-$cfg-$(date +%F).txt" <<'PY' || { say "STOP: no_key fallback, or over 25% of guard/intent calls fell back, in $cfg (see the guard-fallbacks file); 10-25% needs coord before scoring"; exit 4; }
 import re, sys
+bad = False
 for l in open(sys.argv[1]):
-    m = re.match(r"- guard: (\d+) calls, (\d+) with a fallback", l)
-    if m and int(m[1]) and int(m[2]) / int(m[1]) > 0.25:
-        sys.exit(1)
+    m = re.match(r"- (guard|intent): (\d+) calls, (\d+) with a fallback.*reasons (.*)$", l)
+    if not m:
+        continue
+    n, f = int(m[2]), int(m[3])
+    if "no_key" in m[4] or (n and f / n > 0.25):
+        bad = True
+sys.exit(1 if bad else 0)
 PY
   scan=$MAIN/bench/results/infra-scan-$cfg-$(date +%F)
   uv run molbhav eval infra-scan "${ids[@]}" > "$scan.txt" 2>&1
