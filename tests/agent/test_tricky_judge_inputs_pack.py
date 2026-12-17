@@ -237,3 +237,23 @@ def test_a_size_or_grade_the_order_names_stays_pinned_to_our_item(tmp_path, raw)
 @pytest.mark.parametrize("raw", ["4m", "16mm", "Fe415", "8 mm"])
 def test_an_unknown_size_goes_to_the_matcher(tmp_path, raw):
     assert not _session(tmp_path)._no_item_words(raw)
+
+
+def _cement_session(tmp_path):
+    req = {**REQ, "item": {"sku": "CEM-ULTRATECH-OPC53"}, "qty": 400, "unit": "bag",
+           "limits": {"target": 400, "walk_away": 440}}
+    s = LiveSession(tmp_path / "cem", req)
+    s.plan = planmod.build(s.request, s.settings, "cem")
+    s.plan.intake = StubIntake({})
+    s._prepare()
+    return s
+
+
+@pytest.mark.parametrize("raw", ["354 per 50 kg bag", "₹441/bag", "50 kg bag", "bag (50 kg)", "50kg bag", "441 per bag"])
+def test_the_order_items_own_pack_size_and_unit_words_stay_pinned_on_a_cement_order(tmp_path, raw):
+    assert _cement_session(tmp_path)._no_item_words(raw)
+
+
+@pytest.mark.parametrize("raw", ["25 kg bag", "354 per 25 kg bag", "4m", "20mm Fe500D"])
+def test_another_pack_size_or_item_on_a_cement_order_goes_to_the_matcher(tmp_path, raw):
+    assert not _cement_session(tmp_path)._no_item_words(raw)
