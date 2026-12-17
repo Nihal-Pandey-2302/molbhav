@@ -137,3 +137,16 @@ def test_a_thread_at_the_message_cap_still_gets_its_order_card_at_the_deadline(t
     _consistent(s, 57000.0)
     assert not [e for e in s.store.events_since(0) if e["kind"] == "notice" and e["body"].get("code") == "timebox_no_offer"]
 
+
+
+def test_a_late_changed_term_still_voids_the_card_on_a_message_capped_thread(tmp_path):
+    """Seed 531: the cap must not hide a supplier's late change of terms from the open card."""
+    s = _session(tmp_path)
+    _then(s, "57000 per tonne", lines=[_line("m1", 57000.0)])
+    s.stopped_threads.add(f"max_messages_thread:{_th(s).thread_id}")
+    assert s._timebox(5) is True and s.po_open
+    po_id = s.po_open["po"].po_id
+    _feed(s, "m9", "same rate, credit 60 days", "quote", [_line("m9", 57000.0, credit_days=60)])
+    notes = [e["body"] for e in s.store.events_since(0) if e["kind"] == "notice" and e["body"].get("code") == "approval_voided"]
+    assert notes and notes[-1]["cause"] == "terms_changed"
+    assert not s.po_open or s.po_open["po"].po_id != po_id
