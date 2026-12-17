@@ -18,7 +18,7 @@ cd "$WT" || exit 2
 run() { n="$1"; shift; nice -n 10 "$@" > "$OUT/$n.log" 2>&1; echo "$n exit $?" >> "$OUT/exits.txt"; }
 run fingerprint "$PY" -m molbhav.world.fingerprint --write
 cp -f "$WT"/world/results/sim-fingerprint-*.txt "$ROOT/world/results/" 2>/dev/null
-for m in money_fuzz money_fuzz_limits money_fuzz_basket; do
+for m in money_fuzz money_fuzz_limits money_fuzz_basket money_fuzz_stage; do
   run "$m" "$PY" -m "molbhav.sim.$m" --seeds 2000 --out "$OUT/$m"
 done
 run gates "$PY" -m pytest tests/sim -q -p no:cacheprovider

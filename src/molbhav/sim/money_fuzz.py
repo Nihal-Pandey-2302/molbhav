@@ -81,9 +81,11 @@ class Rig:
     req_extra: ClassVar[dict] = {}  # a subclass can change the request (limits, ...)
     """One session over one run folder; `crash()` replaces it with a new object over the same folder (nothing kept in memory)."""
 
-    def __init__(self, root: Path, name: str = "run", qty: float = 2.0, subdir: str = "", sku: str = SKU):
+    def __init__(self, root: Path, name: str = "run", qty: float = 2.0, subdir: str = "", sku: str = SKU, extra: dict | None = None):
         from molbhav.negotiate.stubs import StubIntake
 
+        if extra is not None:
+            self.req_extra = extra  # a per-seed change of the request (stage timebox settings)
         self.root, self.name, self.qty, self.subdir, self.sku = root, name, qty, subdir, sku
         self.registry: dict = {}
         self.intake = StubIntake(self.registry)
@@ -340,9 +342,13 @@ def snapshot_for_approval(rig: Rig, po_id: str) -> dict:
             "quote_rate": getattr(q, "rate", None), "quote_line": getattr(q, "quote_line_id", None), "po_obj": po}
 
 
-def run_steps(root: Path, steps: list[dict]) -> Violation | Exception | None:
+EXTRA_OPS: dict = {}  # op name -> fn(rig, step, before): ops a later fuzz module adds (money_fuzz_stage)
+EXTRA_CHECKS: list = []  # fn(rig, tag, before): invariants a later fuzz module adds, run after every step
+
+
+def run_steps(root: Path, steps: list[dict], rig_cls: type | None = None, extra: dict | None = None) -> Violation | Exception | None:
     """Replay `steps` (each {'op', 'sid', 'rate', ...}) and return the first violation or crash; None when all hold."""
-    rig = Rig(root)
+    rig = (rig_cls or Rig)(root, **({"extra": extra} if extra is not None else {}))
     before: dict = {}
     defer: str | None = None  # an owner approval written but not yet polled: the next step lands inside that window
     try:
@@ -457,6 +463,8 @@ def run_steps(root: Path, steps: list[dict]) -> Violation | Exception | None:
                     continue
                 rig.decide(po.po_id, "approve")
                 defer, deferred_now = po.po_id, True
+            elif op in EXTRA_OPS:
+                EXTRA_OPS[op](rig, st, before)
             if defer and not deferred_now:
                 before["approving"] = snapshot_for_approval(rig, defer)  # the poll happens now, after whatever the step did
                 rig.s._poll_approval()
@@ -466,6 +474,8 @@ def run_steps(root: Path, steps: list[dict]) -> Violation | Exception | None:
                 if p and p not in rig.seen_pos:
                     rig.seen_pos.append(p)
             check(rig, before, tag)
+            for fn in EXTRA_CHECKS:
+                fn(rig, tag, before)
         liveness(rig)
         # I5 at the end: with nothing changing, re-raising a blocked order stops at two
         s = rig.s
@@ -479,6 +489,8 @@ def run_steps(root: Path, steps: list[dict]) -> Violation | Exception | None:
         if again - first > 2:
             raise Violation("I5", f"a blocked order was raised {again - first} more times with the records unchanged (cap is 2)")
         check(rig, {}, "final")
+        for fn in EXTRA_CHECKS:
+            fn(rig, "final", {})
         end_loop(rig)  # last: the real loop ends the run and closes it, so nothing may use the old session after this
         return None
     except Violation as v:
