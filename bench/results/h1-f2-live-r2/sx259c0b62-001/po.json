@@ -1,0 +1,59 @@
+{
+  "po_id": "h1-f2-live-r2-po1",
+  "supplier_id": "S06",
+  "lines": [
+    {
+      "sku": "TMT-8-FE500D",
+      "qty": 2,
+      "unit": "tonne",
+      "rate": 59850.0,
+      "supplier_rate": 59850,
+      "rate_unit": "tonne",
+      "landed_per_unit": 59550.75,
+      "landed_total": 119101.5,
+      "trail": [
+        "rate 59850.00 per tonne",
+        "GST 0% extra: gst = 59850.00 x 0.0 = 0.00",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 59850.00 + 0.00 + 0 + 0 = 59850.00",
+        "credit 10 days on balance: -(59850.00 x 1 x 0.015 x 10/30) = -299.25",
+        "landed = 59850.00 + (-299.25) = 59550.75"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S06-TMT-8-FE500D-r2-q1",
+        "supplier_id": "S06",
+        "raw_item": "TMT bar 8 mm Fe500D",
+        "sku": "TMT-8-FE500D",
+        "match_score": 0.731030194302949,
+        "match_margin": 0.6308209141317525,
+        "qty": 2,
+        "qty_unit": "tonne",
+        "rate": 59850,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.0,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "Bharat Steel Corporation",
+        "grade": "Fe500D",
+        "spans": {},
+        "extracted_by": "gemma_cascade"
+      }
+    }
+  ],
+  "total": 119101.5,
+  "advance_pct": 0.0,
+  "credit_days": 10,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

@@ -1,0 +1,7 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "fa25b-neg11-007-S01", "supplier": "S01", "action": "ask", "reason": "needed before pricing: kaun sa item / brand / size quote kiya hai?", "rules": ["unmatched_item"]}
+{"step": 5, "thread": "fa25b-neg11-007-S05", "supplier": "S05", "action": "hold", "reason": "order of about Rs 275,176 is large and this supplier has 0 past orders (minimum 2)", "rules": ["delivery_date_from_need_by", "unmatched_item", "min_history_large_order"]}
+{"step": 6, "thread": "fa25b-neg11-007-S09", "supplier": "S09", "action": "hold", "reason": "advance 100% exceeds the owner's 30% maximum; order of about Rs 279,424 is large and this supplier has 0 past orders (minimum 2)", "rules": ["delivery_date_from_need_by", "unmatched_item", "max_advance", "min_history_large_order"]}
+{"step": 7, "thread": "fa25b-neg11-007-S01", "supplier": "S01", "action": "counter", "reason": "their landed 69,859.10 > target 63,050.00; offer 1 of 3 at landed 60,528.00 = Rs 51,682.52 per tonne", "rules": ["qty_from_enquiry", "above_walk_away"]}
+{"step": 8, "thread": "fa25b-neg11-007-S01", "supplier": "S01", "action": "counter", "reason": "their landed 66,579.88 > target 63,050.00; offer 2 of 3 at landed 63,050.00 = Rs 53,835.97 per tonne", "rules": []}
+{"step": 9, "thread": "fa25b-neg11-007-S01", "supplier": "S01", "action": "accept_pending_approval", "reason": "our next offer 65,300.00 is not below their landed 64,764.59", "rules": []}

@@ -1,0 +1,8 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "h1-f2-live-r1-S03", "supplier": "S03", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya rate, rate ka unit, GST included ya extra, freight text message mein likh dijiye, ya voice note ya rate slip ki photo bhej dijiye.", "rules": ["unknown_field"]}
+{"step": 5, "thread": "h1-f2-live-r1-S04", "supplier": "S04", "action": "counter", "reason": "their landed 415.00 > target 405.00; offer 1 of 4 at landed 388.80 = Rs 388 per bag", "rules": ["qty_from_enquiry"]}
+{"step": 6, "thread": "h1-f2-live-r1-S10", "supplier": "S10", "action": "counter", "reason": "their landed 418.10 > target 405.00; offer 1 of 4 at landed 388.80 = Rs 331 per bag", "rules": ["qty_from_enquiry"]}
+{"step": 7, "thread": "h1-f2-live-r1-S03", "supplier": "S03", "action": "counter", "reason": "their landed 409.46 > target 405.00; offer 1 of 4 at landed 388.80 = Rs 329 per bag", "rules": []}
+{"step": 8, "thread": "h1-f2-live-r1-S04", "supplier": "S04", "action": "wait", "reason": "landed 411.00 did not move after our counter (within walk-away 434.00): they have reached their price; but S03 looks cheaper and is still in play: this quote is kept in reserve", "rules": ["cheaper_elsewhere"]}
+{"step": 9, "thread": "h1-f2-live-r1-S10", "supplier": "S10", "action": "counter", "reason": "their landed 411.07 > target 405.00; offer 2 of 4 at landed 397.71 = Rs 339 per bag", "rules": []}
+{"step": 10, "thread": "h1-f2-live-r1-S03", "supplier": "S03", "action": "accept_pending_approval", "reason": "our next offer 384.79 is not below their landed 378.78", "rules": []}

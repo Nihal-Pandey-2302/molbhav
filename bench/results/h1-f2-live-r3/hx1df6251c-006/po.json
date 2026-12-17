@@ -1,0 +1,74 @@
+{
+  "po_id": "h1-f2-live-r3-po1",
+  "supplier_id": "S05",
+  "lines": [
+    {
+      "sku": "SAND-MSAND",
+      "qty": 4,
+      "unit": "brass",
+      "rate": 9418.51,
+      "supplier_rate": 2093.0,
+      "rate_unit": "tonne",
+      "landed_per_unit": 9900.57,
+      "landed_total": 39602.28,
+      "trail": [
+        "rate 2093.0 per tonne / 0.222222 = 9418.51 per brass",
+        "GST 5% extra: gst = 9418.51 x 0.05 = 470.93",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 9418.51 + 470.93 + 0 + 0 = 9889.44",
+        "advance 25% paid 9 days early: 9889.44 x 0.25 x 0.015 x 9/30 = 11.13",
+        "landed = 9889.44 + (11.13) = 9900.57"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S05-SAND-MSAND-r4-q1",
+        "supplier_id": "S05",
+        "raw_item": "M-sand",
+        "sku": "SAND-MSAND",
+        "match_score": 0.7310136339510658,
+        "match_margin": 0.1962554365512239,
+        "qty": 4,
+        "qty_unit": "brass",
+        "rate": 2093.0,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.05,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": null,
+        "delivery_date": "2026-12-11",
+        "valid_until": null,
+        "brand": "M-sand",
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 39602.28,
+  "advance_pct": 25,
+  "credit_days": null,
+  "delivery_date": "2026-12-11",
+  "status": "awaiting_approval",
+  "alternatives": [
+    {
+      "supplier_id": "S07",
+      "landed_per_unit_lower_bound": 10343.03,
+      "missing": "freight amount (extra at actual)",
+      "trail": [
+        "rate 2200 per tonne / 0.222222 = 9900.01 per brass",
+        "GST 5% extra: gst = 9900.01 x 0.05 = 495.00",
+        "freight extra at actual, amount not known: EXCLUDED, so this landed cost is a lower bound",
+        "loading: none quoted, taken as 0",
+        "before terms: 9900.01 + 495.00 + 0 + 0 = 10395.01",
+        "credit 10 days on balance: -(10395.01 x 1 x 0.015 x 10/30) = -51.98",
+        "landed = 10395.01 + (-51.98) = 10343.03"
+      ]
+    }
+  ]
+}

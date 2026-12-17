@@ -1,0 +1,31 @@
+[
+ {
+  "input": "demo2-marathi-voice-gst-unclear/L17.ogg",
+  "variant": "base",
+  "opts": {},
+  "fields": 2,
+  "grounded": 0,
+  "text": "नमस्कार सहिब, अलक्राटे PPC सिमेंट सरे 620 रुपई बैग आहे, अम्बुजा PPC 615 रुपई बैग, साइट और पोहुत तेव।"
+ },
+ {
+  "input": "demo2-marathi-voice-gst-unclear/L17.ogg",
+  "variant": "lang",
+  "opts": {
+   "language": "mr"
+  },
+  "fields": 2,
+  "grounded": 0,
+  "text": "नमस्कार सहेब, अलक्राटे पीपीसी सिमेंट सरेट चाशे वीस रुपई बैग आहे, अम्बुजा पीपीसी चाशे पनरा रुपई बैग, साइट और पोहुत तेव।"
+ },
+ {
+  "input": "demo2-marathi-voice-gst-unclear/L17.ogg",
+  "variant": "prompt",
+  "opts": {
+   "language": "mr",
+   "initial_prompt": "सरिया, TMT, 12 mm, 16 mm, 500D, सीमेंट, OPC, PPC, प्रति टन, हजार, सौ, पचास, लाख, साढ़े, सवा, रुपये प्रति किलो, जीएसटी, भाड़ा, उधार, एडवांस"
+  },
+  "fields": 2,
+  "grounded": 0,
+  "text": "ERROR RequestError: unsupported Whisper options: initial_prompt"
+ }
+]

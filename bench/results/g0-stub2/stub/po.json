@@ -1,0 +1,29 @@
+{
+  "po_id": "g0-stub2-po1",
+  "supplier_id": "s1",
+  "lines": [
+    {
+      "sku": "TMT-12-FE500D",
+      "qty": 2,
+      "unit": "tonne",
+      "rate": 60000.0,
+      "rate_unit": "tonne",
+      "landed_per_unit": 70800.0,
+      "landed_total": 141600.0,
+      "trail": [
+        "rate 60000.00 per tonne",
+        "GST 18% extra: gst = 60000.00 x 0.18 = 10800.00",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 60000.00 + 10800.00 + 0 + 0 = 70800.00",
+        "terms not stated: treated as payment on delivery",
+        "landed = 70800.00 + (0) = 70800.00"
+      ]
+    }
+  ],
+  "total": 141600.0,
+  "advance_pct": 0.0,
+  "credit_days": null,
+  "delivery_date": null,
+  "status": "awaiting_approval"
+}

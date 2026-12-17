@@ -1,0 +1,3 @@
+{"ts": "2026-12-01T18:50:02+00:00", "step": 3, "actor": "agent", "tool": "decision", "args": {"thread": "*", "action": "ask", "rules": ["enquiry"]}, "policy": "allow", "policy_reason": "", "result_digest": "enquiry sent to 3 suppliers", "duration_s": null}
+{"ts": "2026-12-01T18:50:02+00:00", "step": 3, "actor": "agent", "tool": "claim_check_blocked", "args": {"thread": "demo1-b-S02", "attempt": 1}, "policy": "deny", "policy_reason": "unsupported claim or guard block", "result_digest": "quantity 12 is not the requirement 2", "duration_s": null}
+{"ts": "2026-12-01T18:50:02+00:00", "step": 3, "actor": "agent", "tool": "error", "args": {}, "policy": "deny", "policy_reason": "", "result_digest": "TypeError: 'module' object is not callable", "duration_s": null}

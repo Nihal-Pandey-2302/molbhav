@@ -1,0 +1,59 @@
+{
+  "po_id": "h1-f1-live-r3-po1",
+  "supplier_id": "S01",
+  "lines": [
+    {
+      "sku": "TMT-10-FE500D",
+      "qty": 4,
+      "unit": "tonne",
+      "rate": 55465.25,
+      "supplier_rate": 65449.0,
+      "rate_unit": "tonne",
+      "landed_per_unit": 65449.0,
+      "landed_total": 261796.0,
+      "trail": [
+        "rate 65449.00 per tonne",
+        "GST 18% included: base 65449.00 / 1.18 = 55465.25; gst 9983.75",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 55465.25 + 9983.75 + 0 + 0 = 65449.00",
+        "terms not stated: treated as payment on delivery",
+        "landed = 65449.00 + (0) = 65449.00"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S01-TMT-10-FE500D-r2-q1",
+        "supplier_id": "S01",
+        "raw_item": "10 mm Fe500D TMT bar",
+        "sku": "TMT-10-FE500D",
+        "match_score": 0.7309614640445704,
+        "match_margin": 0.6293929368454425,
+        "qty": 4,
+        "qty_unit": "tonne",
+        "rate": 65449.0,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": "2026-12-11",
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "spans": {},
+        "extracted_by": "gemma_cascade"
+      }
+    }
+  ],
+  "total": 261796.0,
+  "advance_pct": 0.0,
+  "credit_days": null,
+  "delivery_date": "2026-12-11",
+  "status": "awaiting_approval",
+  "alternatives": []
+}

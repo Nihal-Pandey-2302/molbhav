@@ -1,0 +1,58 @@
+{
+  "po_id": "tune2-neg003-po1",
+  "supplier_id": "S05",
+  "lines": [
+    {
+      "sku": "AGG-20MM",
+      "qty": 3,
+      "unit": "brass",
+      "rate": 5747.33,
+      "supplier_rate": 1368.41,
+      "rate_unit": "tonne",
+      "landed_per_unit": 6174.98,
+      "landed_total": 18524.94,
+      "trail": [
+        "rate 1368.41 per tonne / 0.238095 = 5747.33 per brass",
+        "GST 5% extra: gst = 5747.33 x 0.05 = 287.37",
+        "freight (extra_actual) 200 / 3 brass = 66.67 per brass",
+        "loading 200.0 / 3 brass = 66.67 per brass",
+        "before terms: 5747.33 + 287.37 + 66.67 + 66.67 = 6168.04",
+        "advance 25% paid 9 days early: 6168.04 x 0.25 x 0.015 x 9/30 = 6.94",
+        "landed = 6168.04 + (6.94) = 6174.98"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S05-AGG-20MM-r5-q1",
+        "supplier_id": "S05",
+        "raw_item": "Crushed stone aggregate 20 mm (metal)",
+        "sku": "AGG-20MM",
+        "match_score": 0.731054570718449,
+        "match_margin": 0.5162369772301848,
+        "qty": 3,
+        "qty_unit": "brass",
+        "rate": 1368.41,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.05,
+        "freight": "extra_actual",
+        "freight_amount": 200,
+        "loading_amount": 200.0,
+        "advance_pct": 25,
+        "credit_days": null,
+        "delivery_date": "2026-12-11",
+        "valid_until": null,
+        "brand": "Mahalaxmi Traders",
+        "grade": "20 mm",
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 18524.94,
+  "advance_pct": 25,
+  "credit_days": null,
+  "delivery_date": "2026-12-11",
+  "status": "awaiting_approval"
+}

@@ -17,7 +17,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 4.0
+    "s": 3.1
    }
   },
   {
@@ -33,7 +33,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.2
+    "s": 3.0
    }
   },
   {
@@ -48,7 +48,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.4
+    "s": 3.2
    }
   },
   {
@@ -63,7 +63,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.2
+    "s": 2.9
    }
   },
   {
@@ -78,7 +78,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.5
+    "s": 3.1
    }
   },
   {
@@ -93,7 +93,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 3.2
+    "s": 3.3
    }
   },
   {
@@ -108,7 +108,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.1
+    "s": 3.2
    }
   },
   {
@@ -123,7 +123,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.7
+    "s": 3.2
    }
   },
   {
@@ -138,7 +138,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.4
+    "s": 3.1
    }
   },
   {
@@ -153,7 +153,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 3.3
+    "s": 3.0
    }
   },
   {
@@ -168,7 +168,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 3.3
+    "s": 3.0
    }
   },
   {
@@ -183,7 +183,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 4.3
+    "s": 4.1
    }
   },
   {
@@ -198,7 +198,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 3.4
+    "s": 3.1
    }
   },
   {
@@ -213,7 +213,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 3.4
+    "s": 3.6
    }
   },
   {
@@ -228,7 +228,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 4.1
+    "s": 4.0
    }
   },
   {
@@ -243,7 +243,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.5
+    "s": 3.8
    }
   },
   {
@@ -259,8 +259,8 @@
     "text": "2 of 51 deliveries were late: H050 Om Sai Hardware & Wire 21 Nov 2026, H006 Shree Ganesh Steel Traders 10 Oct 2026. (Scope: all 51 orders.)",
     "pass": true,
     "via": "facts",
-    "reader": "template (model sentence failed the check)",
-    "s": 3.6
+    "reader": "template (code-written list)",
+    "s": 1.7
    }
   },
   {
@@ -275,8 +275,8 @@
     "text": "2 of 51 deliveries were late: H050 Om Sai Hardware & Wire 21 Nov 2026, H006 Shree Ganesh Steel Traders 10 Oct 2026. (Scope: all 51 orders.)",
     "pass": true,
     "via": "facts",
-    "reader": "template (model sentence failed the check)",
-    "s": 3.8
+    "reader": "template (code-written list)",
+    "s": 1.8
    }
   },
   {
@@ -291,8 +291,8 @@
     "text": "2 of 51 deliveries were late: H050 Om Sai Hardware & Wire 21 Nov 2026, H006 Shree Ganesh Steel Traders 10 Oct 2026. (Scope: all 51 orders)",
     "pass": true,
     "via": "facts",
-    "reader": "template (model sentence failed the check)",
-    "s": 3.2
+    "reader": "template (code-written list)",
+    "s": 1.6
    }
   },
   {
@@ -307,8 +307,8 @@
     "text": "2 ऑर्डर देर से: H050 Om Sai Hardware & Wire 21 Nov 2026, H006 Shree Ganesh Steel Traders 10 Oct 2026। (दायरा: all 51 orders)",
     "pass": true,
     "via": "facts",
-    "reader": "template (model sentence failed the check)",
-    "s": 3.9
+    "reader": "template (code-written list)",
+    "s": 1.9
    }
   },
   {
@@ -323,8 +323,8 @@
     "text": "2 ऑर्डर उशिरा: H050 Om Sai Hardware & Wire 21 Nov 2026, H006 Shree Ganesh Steel Traders 10 Oct 2026. (व्याप्ती: all 51 orders)",
     "pass": true,
     "via": "facts",
-    "reader": "template (model sentence failed the check)",
-    "s": 3.6
+    "reader": "template (code-written list)",
+    "s": 1.8
    }
   },
   {
@@ -339,7 +339,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 2.9
+    "s": 3.2
    }
   },
   {
@@ -354,7 +354,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.2
+    "s": 3.6
    }
   },
   {
@@ -369,7 +369,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 2.9
+    "s": 4.1
    }
   },
   {
@@ -384,7 +384,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 2.8
+    "s": 3.7
    }
   },
   {
@@ -399,7 +399,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.2
+    "s": 3.5
    }
   },
   {
@@ -429,7 +429,7 @@
     "pass": true,
     "via": "facts",
     "reader": "template (model sentence failed the check)",
-    "s": 3.1
+    "s": 3.3
    }
   },
   {
@@ -444,7 +444,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 3.3
+    "s": 3.7
    }
   },
   {
@@ -459,7 +459,7 @@
     "pass": true,
     "via": "facts",
     "reader": "gemma-4-31B-it via SIE Serverless",
-    "s": 4.0
+    "s": 4.1
    }
   }
  ]

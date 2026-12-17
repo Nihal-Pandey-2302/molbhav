@@ -1,0 +1,58 @@
+{
+  "po_id": "tune1-neg000-po1",
+  "supplier_id": "S06",
+  "lines": [
+    {
+      "sku": "TMT-12-FE500D",
+      "qty": 2,
+      "unit": "tonne",
+      "rate": 54345.63,
+      "supplier_rate": 54345.63,
+      "rate_unit": "tonne",
+      "landed_per_unit": 64199.98,
+      "landed_total": 128399.96,
+      "trail": [
+        "rate 54345.63 per tonne",
+        "GST 18% extra: gst = 54345.63 x 0.18 = 9782.21",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 54345.63 + 9782.21 + 0 + 0 = 64127.84",
+        "advance 25% paid 9 days early: 64127.84 x 0.25 x 0.015 x 9/30 = 72.14",
+        "landed = 64127.84 + (72.14) = 64199.98"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S06-TMT-12-FE500D-r3-q1",
+        "supplier_id": "S06",
+        "raw_item": "TMT bar 12 mm Fe500D",
+        "sku": "TMT-12-FE500D",
+        "match_score": 0.7310271471528225,
+        "match_margin": 0.511813596113057,
+        "qty": 2,
+        "qty_unit": "tonne",
+        "rate": 54345.63,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": 0,
+        "delivery_date": "2026-12-11",
+        "valid_until": null,
+        "brand": "Bharat Steel Corporation",
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 128399.96,
+  "advance_pct": 25,
+  "credit_days": 0,
+  "delivery_date": "2026-12-11",
+  "status": "awaiting_approval"
+}

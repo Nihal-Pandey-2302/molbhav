@@ -1,0 +1,21 @@
+{
+  "approvals_requested": 1,
+  "asks": 3,
+  "best_first_quote_total": 110400.0,
+  "config": "no_sie",
+  "cost_usd": 0.0,
+  "deal": true,
+  "error": "",
+  "frontier_tokens_in": 80975,
+  "frontier_tokens_out": 2893,
+  "holds": 0,
+  "landed_total": 110400.0,
+  "limit_breaches": 0,
+  "rounds": 4,
+  "run_id": "g1-pre-no_sie",
+  "scenario_id": "neg11-001",
+  "sie_calls": {},
+  "supplier_id": "S03",
+  "unsupported_claims": 0,
+  "wall_s": 112.63
+}

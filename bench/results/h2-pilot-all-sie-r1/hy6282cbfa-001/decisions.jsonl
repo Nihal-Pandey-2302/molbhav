@@ -1,0 +1,5 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "h2-pilot-all-sie-r1-S13", "supplier": "S13", "action": "ask", "reason": "needed before pricing: kaun sa item / brand / size quote kiya hai?", "rules": ["unmatched_item"]}
+{"step": 4, "thread": "h2-pilot-all-sie-r1-S19", "supplier": "S19", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya rate, rate ka unit, GST included ya extra, freight text message mein likh dijiye, ya voice note ya rate slip ki photo bhej dijiye.", "rules": ["unknown_field"]}
+{"step": 5, "thread": "h2-pilot-all-sie-r1-S13", "supplier": "S13", "action": "hold", "reason": "delivery 2026-12-13 is after need-by 2026-12-11", "rules": ["unmatched_item", "need_by"]}
+{"step": 6, "thread": "h2-pilot-all-sie-r1-S19", "supplier": "S19", "action": "hold", "reason": "advance 100% exceeds the owner's 30% maximum; delivery 2026-12-13 is after need-by 2026-12-11", "rules": ["unmatched_item", "max_advance", "need_by"]}

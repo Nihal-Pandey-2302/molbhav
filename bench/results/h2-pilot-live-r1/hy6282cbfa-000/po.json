@@ -1,0 +1,59 @@
+{
+  "po_id": "h2-pilot-live-r1-po1",
+  "supplier_id": "S03",
+  "lines": [
+    {
+      "sku": "CEM-ULTRATECH-PPC",
+      "qty": 200,
+      "unit": "bag",
+      "rate": 265.25,
+      "supplier_rate": 313,
+      "rate_unit": "bag",
+      "landed_per_unit": 313.35,
+      "landed_total": 62670.0,
+      "trail": [
+        "rate 313.00 per bag",
+        "GST 18% included: base 313.00 / 1.18 = 265.25; gst 47.75",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 265.25 + 47.75 + 0 + 0 = 313.00",
+        "advance 25% paid 9 days early: 313.00 x 0.25 x 0.015 x 9/30 = 0.35",
+        "landed = 313.00 + (0.35) = 313.35"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S03-CEM-ULTRATECH-PPC-r3-q1",
+        "supplier_id": "S03",
+        "raw_item": "अल्टताक पी पीसी सिमान",
+        "sku": "CEM-ULTRATECH-PPC",
+        "match_score": 0.730634796869774,
+        "match_margin": 0.06457028893843875,
+        "qty": 200,
+        "qty_unit": "bag",
+        "rate": 313,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": null,
+        "delivery_date": "2026-12-11",
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 62670.0,
+  "advance_pct": 25,
+  "credit_days": null,
+  "delivery_date": "2026-12-11",
+  "status": "awaiting_approval",
+  "alternatives": []
+}

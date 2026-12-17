@@ -1,0 +1,213 @@
+{
+  "by_field": {
+    "advance_pct": [
+      7,
+      7
+    ],
+    "credit_days": [
+      2,
+      7
+    ],
+    "delivery_date": [
+      7,
+      7
+    ],
+    "freight": [
+      0,
+      7
+    ],
+    "freight_amount": [
+      6,
+      7
+    ],
+    "gst_included": [
+      2,
+      7
+    ],
+    "gst_rate": [
+      7,
+      7
+    ],
+    "loading_amount": [
+      7,
+      7
+    ],
+    "qty": [
+      6,
+      7
+    ],
+    "qty_unit": [
+      7,
+      7
+    ],
+    "rate": [
+      1,
+      7
+    ],
+    "rate_unit": [
+      0,
+      7
+    ],
+    "valid_until": [
+      7,
+      7
+    ]
+  },
+  "by_kind": {
+    "pdf": {
+      "errors": 0,
+      "extra_lines": 1,
+      "field_acc": 0.6410256410256411,
+      "field_cells": 39,
+      "field_ci95": [
+        0.484178631846895,
+        0.772581153035089
+      ],
+      "guesses": 1,
+      "inputs": 3,
+      "line_recall": 0.6666666666666666,
+      "rate_acc": 0.3333333333333333,
+      "wall_s": 174.24
+    },
+    "photo": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 0.6153846153846154,
+      "field_cells": 26,
+      "field_ci95": [
+        0.42534520039420076,
+        0.7757164048816557
+      ],
+      "guesses": 0,
+      "inputs": 2,
+      "line_recall": 0.5,
+      "rate_acc": 0.0,
+      "wall_s": 55.94
+    },
+    "voice": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 0.6923076923076923,
+      "field_cells": 26,
+      "field_ci95": [
+        0.5001138848576876,
+        0.8349887906020732
+      ],
+      "guesses": 0,
+      "inputs": 2,
+      "line_recall": 0.5,
+      "rate_acc": 0.0,
+      "wall_s": 89.85
+    }
+  },
+  "by_lang": {
+    "en": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 0.7692307692307693,
+      "field_cells": 13,
+      "field_ci95": [
+        0.49743126004873084,
+        0.918206209075343
+      ],
+      "guesses": 0,
+      "inputs": 1,
+      "line_recall": 1.0,
+      "rate_acc": 1.0,
+      "wall_s": 158.37
+    },
+    "hi": {
+      "errors": 0,
+      "extra_lines": 1,
+      "field_acc": 0.6410256410256411,
+      "field_cells": 39,
+      "field_ci95": [
+        0.484178631846895,
+        0.772581153035089
+      ],
+      "guesses": 1,
+      "inputs": 3,
+      "line_recall": 0.6666666666666666,
+      "rate_acc": 0.0,
+      "wall_s": 84.27
+    },
+    "mr": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 0.6153846153846154,
+      "field_cells": 39,
+      "field_ci95": [
+        0.45898781310078474,
+        0.7510883745299295
+      ],
+      "guesses": 0,
+      "inputs": 3,
+      "line_recall": 0.3333333333333333,
+      "rate_acc": 0.0,
+      "wall_s": 77.39
+    }
+  },
+  "by_tag": {
+    "freight_extra_fixed": {
+      "errors": 0,
+      "extra_lines": 0,
+      "field_acc": 0.7692307692307693,
+      "field_cells": 13,
+      "field_ci95": [
+        0.49743126004873084,
+        0.918206209075343
+      ],
+      "guesses": 0,
+      "inputs": 1,
+      "line_recall": 1.0,
+      "rate_acc": 1.0,
+      "wall_s": 158.37
+    },
+    "gst_extra": {
+      "errors": 0,
+      "extra_lines": 1,
+      "field_acc": 0.6282051282051282,
+      "field_cells": 78,
+      "field_ci95": [
+        0.5173084842745487,
+        0.7270660147577283
+      ],
+      "guesses": 1,
+      "inputs": 6,
+      "line_recall": 0.5,
+      "rate_acc": 0.0,
+      "wall_s": 161.66
+    },
+    "scanned": {
+      "errors": 0,
+      "extra_lines": 1,
+      "field_acc": 0.5769230769230769,
+      "field_cells": 26,
+      "field_ci95": [
+        0.3894829692111983,
+        0.744558100972706
+      ],
+      "guesses": 1,
+      "inputs": 2,
+      "line_recall": 0.5,
+      "rate_acc": 0.0,
+      "wall_s": 15.870000000000001
+    }
+  },
+  "n_inputs": 7,
+  "overall": {
+    "errors": 0,
+    "extra_lines": 1,
+    "field_acc": 0.6483516483516484,
+    "field_cells": 91,
+    "field_ci95": [
+      0.5460564927584927,
+      0.7386287086721032
+    ],
+    "guesses": 1,
+    "inputs": 7,
+    "line_recall": 0.5714285714285714,
+    "rate_acc": 0.14285714285714285,
+    "wall_s": 320.03
+  }
+}

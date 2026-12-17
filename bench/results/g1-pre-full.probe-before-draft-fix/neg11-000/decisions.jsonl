@@ -1,0 +1,11 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "g1-pre-full-S01", "supplier": "S01", "action": "ask", "reason": "needed before pricing: rate kis unit pe hai (kg/tonne/piece)?; kya rate mein GST included hai ya extra?", "rules": ["unknown_field"]}
+{"step": 5, "thread": "g1-pre-full-S06", "supplier": "S06", "action": "ask", "reason": "needed before pricing: delivery kab tak hogi?", "rules": ["rate_unit_inferred", "qty_from_enquiry", "unknown_field"]}
+{"step": 6, "thread": "g1-pre-full-S10", "supplier": "S10", "action": "counter", "reason": "their landed 70,152.47 > target 64,200.00; offer 1 of 3 at landed 61,632.00 = Rs 52,492.97 per tonne", "rules": ["rate_unit_inferred", "above_walk_away"]}
+{"step": 7, "thread": "g1-pre-full-S01", "supplier": "S01", "action": "counter", "reason": "their landed 70,503.23 > target 64,200.00; offer 1 of 3 at landed 61,632.00 = Rs 52,625.19 per tonne", "rules": ["above_walk_away"]}
+{"step": 8, "thread": "g1-pre-full-S06", "supplier": "S06", "action": "ask", "reason": "needed before pricing: which item and rate you are quoting, per unit", "rules": ["unknown_field"]}
+{"step": 9, "thread": "g1-pre-full-S10", "supplier": "S10", "action": "ask", "reason": "needed before pricing: which item and rate you are quoting, per unit", "rules": ["unknown_field"]}
+{"step": 10, "thread": "g1-pre-full-S01", "supplier": "S01", "action": "counter", "reason": "their landed 66,989.78 > target 64,200.00; offer 2 of 3 at landed 64,200.00 = Rs 54,817.91 per tonne", "rules": []}
+{"step": 11, "thread": "g1-pre-full-S06", "supplier": "S06", "action": "ask", "reason": "needed before pricing: which item and rate you are quoting, per unit", "rules": ["unknown_field"]}
+{"step": 12, "thread": "g1-pre-full-S10", "supplier": "S10", "action": "ask", "reason": "needed before pricing: which item and rate you are quoting, per unit", "rules": ["unknown_field"]}
+{"step": 13, "thread": "g1-pre-full-S01", "supplier": "S01", "action": "accept_pending_approval", "reason": "our next offer 66,500.00 is not below their landed 65,057.38", "rules": []}

@@ -1,0 +1,50 @@
+{
+ "messages_with_lines": 414,
+ "marked": 4,
+ "examples": [
+  {
+   "db": "base-real",
+   "msg_id": "S10-CEM-ULTRATECH-PPC-r6",
+   "text": "Raj Infra Supplies\n\nPune, Maharashtra\n\nGSTIN: 27XXXXX0000X1Z0 (synthetic)   |   Phone: +91 00000 00000\n\nQUOTATION No: S10-CEM-ULTRATECH-PPC-r6   Date: 02-Dec-2026\n\nTo: Kulkarni Constructions\n\nSubject:",
+   "rates": [
+    352
+   ],
+   "unplaced": [
+    360.0
+   ]
+  },
+  {
+   "db": "cand-fault",
+   "msg_id": "S19-PIPE-PVC-25-r1",
+   "text": "Namaste! Our rate for PVC pressure pipe 25 mm, 3 m length is Rs 269 per piece, with GST included and freight included for delivery to Hadapsar. Payment terms are 100% advance, with 0 days credit. Deli",
+   "rates": [
+    269
+   ],
+   "unplaced": [
+    285.0
+   ]
+  },
+  {
+   "db": "cand-fault",
+   "msg_id": "S03-CEM-ACC-PPC-r4",
+   "text": "नमस्कार. ₹405 प्रस्ताव आमच्यासाठी शक्य नाही; दर आधीच खूप कमी मार्जिनवर आहे. ACC PPC 50 kg bag चा अंतिम दर GST आणि फ्रेटसह ₹409 प्रति bag आहे, डिलिव्हरी 18 डिसेंबर पर्यंत, पेमेंट डिलिव्हरीवेळी.",
+   "rates": [
+    405.0
+   ],
+   "unplaced": [
+    409.0
+   ]
+  },
+  {
+   "db": "final",
+   "msg_id": "S10-CEM-ULTRATECH-PPC-r4",
+   "text": "Namaste ji! Aapka Rs 360 per bag offer dekha, thoda aur badhayein toh deal aaj hi final kar sakte hain. Rate Rs 352 per bag, GST extra, buyer pickup, advance 0%, credit 10 din, 200 bags ke liye: confi",
+   "rates": [
+    360.0
+   ],
+   "unplaced": [
+    352.0
+   ]
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "debug-demo1-a-S01", "supplier": "S01", "action": "counter", "reason": "their landed 65,350.17 > target 64,200.00; offer 1 of 3 at landed 64,200.00 = Rs 54,817.92 per tonne", "rules": ["qty_from_enquiry"]}
+{"step": 5, "thread": "debug-demo1-a-S02", "supplier": "S02", "action": "ask", "reason": "needed before pricing: which item and rate you are quoting, per unit", "rules": ["unknown_field"]}
+{"step": 6, "thread": "debug-demo1-a-S04", "supplier": "S04", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 7, "thread": "debug-demo1-a-S01", "supplier": "S01", "action": "accept_pending_approval", "reason": "our next offer 65,733.33 is not below their landed 64,200.01", "rules": []}

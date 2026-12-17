@@ -1,0 +1,14 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "live-no_sie-s1", "supplier": "s1", "action": "ask", "reason": "needed before pricing: kya rate mein GST included hai ya extra?", "rules": ["unknown_field"]}
+{"step": 5, "thread": "live-no_sie-s2", "supplier": "s2", "action": "ask", "reason": "needed before pricing: kya rate mein GST included hai ya extra?", "rules": ["unknown_field"]}
+{"step": 6, "thread": "live-no_sie-s3", "supplier": "s3", "action": "ask", "reason": "needed before pricing: kya rate mein GST included hai ya extra?", "rules": ["unknown_field"]}
+{"step": 7, "thread": "live-no_sie-s1", "supplier": "s1", "action": "counter", "reason": "their landed 79,296.00 > target 66,000.00; offer 1 of 3 at landed 66,000.00 = Rs 55,932.19 per tonne", "rules": ["above_walk_away"]}
+{"step": 8, "thread": "live-no_sie-s2", "supplier": "s2", "action": "counter", "reason": "their landed 85,550.00 > target 66,000.00; offer 1 of 3 at landed 66,000.00 = Rs 55,932.19 per tonne", "rules": ["above_walk_away"]}
+{"step": 9, "thread": "live-no_sie-s3", "supplier": "s3", "action": "counter", "reason": "their landed 79,178.00 > target 66,000.00; offer 1 of 3 at landed 66,000.00 = Rs 55,932.19 per tonne", "rules": ["above_walk_away"]}
+{"step": 10, "thread": "live-no_sie-s1", "supplier": "s1", "action": "counter", "reason": "their landed 72,688.00 > target 66,000.00; offer 2 of 3 at landed 68,000.00 = Rs 57,627.11 per tonne", "rules": ["above_walk_away"]}
+{"step": 11, "thread": "live-no_sie-s2", "supplier": "s2", "action": "counter", "reason": "their landed 75,756.00 > target 66,000.00; offer 2 of 3 at landed 68,000.00 = Rs 57,627.11 per tonne", "rules": ["above_walk_away"]}
+{"step": 12, "thread": "live-no_sie-s3", "supplier": "s3", "action": "counter", "reason": "their landed 72,570.00 > target 66,000.00; offer 2 of 3 at landed 68,000.00 = Rs 57,627.11 per tonne", "rules": ["above_walk_away"]}
+{"step": 13, "thread": "live-no_sie-s1", "supplier": "s1", "action": "counter", "reason": "their landed 70,800.00 > target 66,000.00; offer 3 of 3 at landed 70,000.00 = Rs 59,322.03 per tonne", "rules": []}
+{"step": 14, "thread": "live-no_sie-s2", "supplier": "s2", "action": "counter", "reason": "their landed 71,862.00 > target 66,000.00; offer 3 of 3 at landed 70,000.00 = Rs 59,322.03 per tonne", "rules": []}
+{"step": 15, "thread": "live-no_sie-s3", "supplier": "s3", "action": "counter", "reason": "their landed 71,980.00 > target 66,000.00; offer 3 of 3 at landed 70,000.00 = Rs 59,322.03 per tonne", "rules": []}
+{"step": 16, "thread": "live-no_sie-s1", "supplier": "s1", "action": "accept_pending_approval", "reason": "after 3 counters, landed 70,800.00 is within walk-away 72,000.00", "rules": []}

@@ -1,0 +1,1 @@
+refusing to run: simulator fingerprint unrecorded. A hold-out 2 arm needs world's file for the pinned tree (set MOLBHAV_ALLOW_NO_FINGERPRINT=1 for a pilot or dry run; its runs are then not scored)

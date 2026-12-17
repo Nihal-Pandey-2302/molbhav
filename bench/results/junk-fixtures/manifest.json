@@ -33,11 +33,11 @@
  },
  {
   "id": "j05",
-  "cls": "dark, underexposed slip",
+  "cls": "dark, underexposed slip (still legible)",
   "file": "bench/cache/junk/j05_dark.jpg",
   "kind": "photo",
-  "expect": "asked",
-  "check": "no_number"
+  "expect": "read",
+  "check": "ok"
  },
  {
   "id": "j06",

@@ -1,0 +1,21 @@
+{
+  "approvals_requested": 0,
+  "asks": 1,
+  "best_first_quote_total": null,
+  "config": "full",
+  "cost_usd": 0.0,
+  "deal": false,
+  "error": "",
+  "frontier_tokens_in": 60038,
+  "frontier_tokens_out": 4226,
+  "holds": 1,
+  "landed_total": null,
+  "limit_breaches": 0,
+  "rounds": 2,
+  "run_id": "demo2-r1",
+  "scenario_id": "demo2-marathi-voice-gst-unclear",
+  "sie_calls": {},
+  "supplier_id": null,
+  "unsupported_claims": 0,
+  "wall_s": 133.23
+}

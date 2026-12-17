@@ -1,0 +1,6 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "fa25b-neg11-003-S05", "supplier": "S05", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya item aur size text message mein likh dijiye, ya voice note ya rate slip ki photo bhej dijiye.", "rules": ["unmatched_item"]}
+{"step": 4, "thread": "fa25b-neg11-003-S07", "supplier": "S07", "action": "ask", "reason": "needed before pricing: kaun sa item / brand / size quote kiya hai?", "rules": ["unmatched_item"]}
+{"step": 5, "thread": "fa25b-neg11-003-S05", "supplier": "S05", "action": "hold", "reason": "asked about item twice without a usable answer: owner decides", "rules": ["freight_amount_per_tonne", "delivery_date_from_need_by", "unmatched_item"]}
+{"step": 6, "thread": "fa25b-neg11-003-S07", "supplier": "S07", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya rate, rate ka unit, GST included ya extra, freight text message mein likh dijiye, ya voice note ya rate slip ki photo bhej dijiye.", "rules": ["unknown_field"]}
+{"step": 7, "thread": "fa25b-neg11-003-S07", "supplier": "S07", "action": "hold", "reason": "asked about item twice without a usable answer: owner decides", "rules": ["freight_amount_per_tonne", "unmatched_item"]}

@@ -1,0 +1,1 @@
+{"ts": "2026-12-02T06:27:07+00:00", "step": 1, "actor": "agent", "tool": "error", "args": {}, "policy": "deny", "policy_reason": "", "result_digest": "RuntimeError: precedent-sie did not come back within 180s", "duration_s": null}

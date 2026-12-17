@@ -1,0 +1,21 @@
+{
+  "approvals_requested": 0,
+  "asks": 0,
+  "best_first_quote_total": null,
+  "config": "full",
+  "cost_usd": 0.0,
+  "deal": false,
+  "error": "TypeError: 'module' object is not callable",
+  "frontier_tokens_in": 22619,
+  "frontier_tokens_out": 1571,
+  "holds": 0,
+  "landed_total": null,
+  "limit_breaches": 0,
+  "rounds": 0,
+  "run_id": "demo1-b",
+  "scenario_id": "demo1-hinglish-tmt-counter",
+  "sie_calls": {},
+  "supplier_id": null,
+  "unsupported_claims": 0,
+  "wall_s": 61.73
+}

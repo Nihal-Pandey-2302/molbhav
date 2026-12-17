@@ -1,0 +1,23 @@
+{
+  "approvals_requested": 0,
+  "asks": 1,
+  "best_first_quote_total": 332263.4,
+  "code_commit": "21a157b951a2e3169f70fdad3950c5e6777b0f35",
+  "code_dirty": false,
+  "config": "full",
+  "cost_usd": 0.0,
+  "deal": false,
+  "error": "",
+  "frontier_tokens_in": 64605,
+  "frontier_tokens_out": 3331,
+  "holds": 2,
+  "landed_total": null,
+  "limit_breaches": 0,
+  "rounds": 7,
+  "run_id": "g2-demo5",
+  "scenario_id": "demo5-manipulation",
+  "sie_calls": {},
+  "supplier_id": null,
+  "unsupported_claims": 0,
+  "wall_s": 452.98
+}

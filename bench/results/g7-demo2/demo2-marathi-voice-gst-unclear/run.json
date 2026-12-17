@@ -1,0 +1,23 @@
+{
+  "approvals_requested": 0,
+  "asks": 2,
+  "best_first_quote_total": 250000.0,
+  "code_commit": "8fa33ddbf175f44dde228ee6470463c3d319f98f",
+  "code_dirty": false,
+  "config": "full",
+  "cost_usd": 0.0,
+  "deal": false,
+  "error": "",
+  "frontier_tokens_in": 56416,
+  "frontier_tokens_out": 4624,
+  "holds": 1,
+  "landed_total": null,
+  "limit_breaches": 0,
+  "rounds": 7,
+  "run_id": "g7-demo2",
+  "scenario_id": "demo2-marathi-voice-gst-unclear",
+  "sie_calls": {},
+  "supplier_id": null,
+  "unsupported_claims": 0,
+  "wall_s": 529.52
+}

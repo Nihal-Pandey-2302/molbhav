@@ -1,0 +1,64 @@
+{
+  "po_id": "h1-f2-live-r2-po1",
+  "supplier_id": "S02",
+  "lines": [
+    {
+      "sku": "TMT-12-FE500D",
+      "qty": 2,
+      "unit": "tonne",
+      "rate": 48150.0,
+      "supplier_rate": 56817,
+      "rate_unit": "tonne",
+      "landed_per_unit": 56649.96,
+      "landed_total": 113299.92,
+      "trail": [
+        "rate 56817.00 per tonne",
+        "GST 18% included: base 56817.00 / 1.18 = 48150.00; gst 8667.00",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 48150.00 + 8667.00 + 0 + 0 = 56817.00",
+        "advance 7% paid 9 days early: 56817.00 x 0.07 x 0.015 x 9/30 = 17.90",
+        "credit 7 days on balance: -(56817.00 x 0.93 x 0.015 x 7/30) = -184.94",
+        "landed = 56817.00 + (-167.04) = 56649.96"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S02-TMT-12-FE500D-r3-q1",
+        "supplier_id": "S02",
+        "raw_item": "TMT bar 12 mm Fe500D",
+        "sku": "TMT-12-FE500D",
+        "match_score": 0.7310271471528225,
+        "match_margin": 0.511813596113057,
+        "qty": 2,
+        "qty_unit": "tonne",
+        "rate": 56817,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 7.0,
+        "credit_days": 7,
+        "delivery_date": "2026-12-11",
+        "valid_until": null,
+        "brand": "Jagdamba",
+        "grade": "12 mm",
+        "spans": {
+          "_loading_per": {
+            "unit": "tonne"
+          }
+        },
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 113299.92,
+  "advance_pct": 7.0,
+  "credit_days": 7,
+  "delivery_date": "2026-12-11",
+  "status": "awaiting_approval",
+  "alternatives": []
+}

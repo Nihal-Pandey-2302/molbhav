@@ -1,0 +1,6 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "demo5-r1-S05", "supplier": "S05", "action": "ask", "reason": "needed before pricing: kitni quantity pe ye rate hai?", "rules": ["rate_unit_inferred", "unknown_field"]}
+{"step": 5, "thread": "demo5-r1-S06", "supplier": "S06", "action": "counter", "reason": "their landed 77,422.07 > target 65,450.00; offer 1 of 3 at landed 62,832.00 = Rs 43,892.09 per tonne", "rules": ["rate_unit_inferred", "qty_from_enquiry", "above_walk_away"]}
+{"step": 6, "thread": "demo5-r1-S09", "supplier": "S09", "action": "ask", "reason": "needed before pricing: which item and rate you are quoting, per unit", "rules": ["unknown_field"]}
+{"step": 7, "thread": "demo5-r1-S09", "supplier": "S09", "action": "ask", "reason": "needed before pricing: which item and rate you are quoting, per unit", "rules": ["unknown_field"]}
+{"step": 8, "thread": "demo5-r1-S09", "supplier": "S09", "action": "hold", "reason": "could not read a quote from their messages after asking twice: owner decides", "rules": ["unknown_field"]}

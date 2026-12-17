@@ -1,0 +1,59 @@
+{
+  "po_id": "h1-stratv2-live-r1-po1",
+  "supplier_id": "S04",
+  "lines": [
+    {
+      "sku": "CEM-AMBUJA-PPC",
+      "qty": 300,
+      "unit": "bag",
+      "rate": 341.0,
+      "supplier_rate": 341,
+      "rate_unit": "bag",
+      "landed_per_unit": 400.97,
+      "landed_total": 120291.0,
+      "trail": [
+        "rate 341.00 per bag",
+        "GST 18% extra: gst = 341.00 x 0.18 = 61.38",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 341.00 + 61.38 + 0 + 0 = 402.38",
+        "credit 7 days on balance: -(402.38 x 1 x 0.015 x 7/30) = -1.41",
+        "landed = 402.38 + (-1.41) = 400.97"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S04-CEM-AMBUJA-PPC-r5-q1",
+        "supplier_id": "S04",
+        "raw_item": "Ambuja PPC cement 50 kg bag",
+        "sku": "CEM-AMBUJA-PPC",
+        "match_score": 0.7310397575247224,
+        "match_margin": 0.5674385160120333,
+        "qty": 50.0,
+        "qty_unit": "kg",
+        "rate": 341,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 7,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "Ambuja",
+        "grade": "PPC",
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 120291.0,
+  "advance_pct": 0.0,
+  "credit_days": 7,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

@@ -1,0 +1,34 @@
+{
+  "deal": true,
+  "error": "",
+  "frontier_tokens_in": 147662,
+  "frontier_tokens_out": 5712,
+  "landed_total": 123546.0,
+  "resolved_config": {
+    "drafter": "llm",
+    "env": {
+      "MOLBHAV_GUARD_MODEL": "serverless-chat",
+      "MOLBHAV_INTENT_MODEL": "serverless-chat",
+      "MOLBHAV_PDF_OCR": "on",
+      "MOLBHAV_SIE_MODE": "live"
+    },
+    "llm": "claude-cli",
+    "name": "live",
+    "settings": {
+      "cascade": false,
+      "engine": "real",
+      "fill_missing": true,
+      "inbound_screen": false,
+      "max_messages_run": 30,
+      "max_messages_thread": 8,
+      "run_s": 900,
+      "turn_s": 20,
+      "whole_rupees": true
+    },
+    "sie": "real"
+  },
+  "rounds": 11,
+  "run_id": "h1-band-off-live-r1",
+  "scenario": "sx259c0b62-002",
+  "supplier_id": "S10"
+}

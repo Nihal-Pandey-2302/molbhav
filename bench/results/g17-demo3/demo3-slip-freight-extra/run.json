@@ -1,0 +1,23 @@
+{
+  "approvals_requested": 1,
+  "asks": 2,
+  "best_first_quote_total": 197193.39,
+  "code_commit": "6d53021d3fb7a7b7505142f7828121712bbeda04",
+  "code_dirty": false,
+  "config": "full",
+  "cost_usd": 0.0,
+  "deal": true,
+  "error": "",
+  "frontier_tokens_in": 112116,
+  "frontier_tokens_out": 2173,
+  "holds": 0,
+  "landed_total": 190490.94,
+  "limit_breaches": 0,
+  "rounds": 6,
+  "run_id": "g17-demo3",
+  "scenario_id": "demo3-slip-freight-extra",
+  "sie_calls": {},
+  "supplier_id": "S02",
+  "unsupported_claims": 0,
+  "wall_s": 463.0
+}

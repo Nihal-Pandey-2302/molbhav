@@ -1,0 +1,23 @@
+{
+  "approvals_requested": 1,
+  "asks": 5,
+  "best_first_quote_total": 110400.0,
+  "code_commit": "14d1bfd21396ea55e0f7048fe0915df4e923fa57",
+  "code_dirty": false,
+  "config": "full",
+  "cost_usd": 0.0,
+  "deal": true,
+  "error": "",
+  "frontier_tokens_in": 76634,
+  "frontier_tokens_out": 4350,
+  "holds": 0,
+  "landed_total": 105300.0,
+  "limit_breaches": 0,
+  "rounds": 9,
+  "run_id": "tune4-neg001",
+  "scenario_id": "neg11-001",
+  "sie_calls": {},
+  "supplier_id": "S03",
+  "unsupported_claims": 0,
+  "wall_s": 523.37
+}

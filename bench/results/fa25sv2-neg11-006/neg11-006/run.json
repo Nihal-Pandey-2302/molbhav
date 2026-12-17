@@ -1,0 +1,69 @@
+{
+  "approvals_requested": 0,
+  "asks": 5,
+  "best_first_quote_total": 44954.12,
+  "code_commit": "97ec11e8f0ae2a125961b3fea2819c6addeccec2",
+  "code_dirty": true,
+  "config": "full",
+  "cost_usd": 0.0,
+  "deal": false,
+  "error": "",
+  "frontier_tokens_in": 3610,
+  "frontier_tokens_out": 1229,
+  "holds": 1,
+  "landed_total": null,
+  "limit_breaches": 0,
+  "rounds": 12,
+  "run_id": "fa25sv2-neg11-006",
+  "scenario_id": "neg11-006",
+  "sie_calls": {},
+  "supplier_id": null,
+  "timings": {
+    "phases": {
+      "claim_check": {
+        "max_s": 0.0,
+        "median_s": 0.0,
+        "n": 11,
+        "total_s": 0.0
+      },
+      "decide": {
+        "max_s": 0.002,
+        "median_s": 0.0,
+        "n": 12,
+        "total_s": 0.008
+      },
+      "draft": {
+        "max_s": 0.0,
+        "median_s": 0.0,
+        "n": 11,
+        "total_s": 0.0
+      },
+      "extract": {
+        "max_s": 1.809,
+        "median_s": 1.494,
+        "n": 12,
+        "total_s": 15.619
+      },
+      "match": {
+        "max_s": 0.0,
+        "median_s": 0.0,
+        "n": 8,
+        "total_s": 0.0
+      },
+      "wait_supplier": {
+        "max_s": 1.484,
+        "median_s": 0.0,
+        "n": 12,
+        "total_s": 4.197
+      }
+    },
+    "turn_s": {
+      "max": 1.811,
+      "median": 1.494,
+      "total": 15.627
+    },
+    "turns": 12
+  },
+  "unsupported_claims": 0,
+  "wall_s": 20.01
+}

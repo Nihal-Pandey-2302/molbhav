@@ -1,0 +1,21 @@
+{
+  "approvals_requested": 1,
+  "asks": 1,
+  "best_first_quote_total": 79178.0,
+  "config": "full",
+  "cost_usd": 0.0,
+  "deal": true,
+  "error": "",
+  "frontier_tokens_in": 67764,
+  "frontier_tokens_out": 3629,
+  "holds": 0,
+  "landed_total": 141600.0,
+  "limit_breaches": 0,
+  "rounds": 10,
+  "run_id": "live-llm-stub",
+  "scenario_id": "stub",
+  "sie_calls": {},
+  "supplier_id": "s1",
+  "unsupported_claims": 0,
+  "wall_s": 68.33
+}

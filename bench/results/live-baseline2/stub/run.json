@@ -1,0 +1,21 @@
+{
+  "approvals_requested": 1,
+  "asks": 3,
+  "best_first_quote_total": null,
+  "config": "baseline",
+  "cost_usd": 0.0,
+  "deal": true,
+  "error": "",
+  "frontier_tokens_in": 86753,
+  "frontier_tokens_out": 7462,
+  "holds": 0,
+  "landed_total": 136880.0,
+  "limit_breaches": 0,
+  "rounds": 11,
+  "run_id": "live-baseline2",
+  "scenario_id": "stub",
+  "sie_calls": {},
+  "supplier_id": "s2",
+  "unsupported_claims": 0,
+  "wall_s": 81.94
+}

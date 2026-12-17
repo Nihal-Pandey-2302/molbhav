@@ -1,0 +1,2477 @@
+{
+ "summary": {
+  "n": 48,
+  "unread": [],
+  "rules": {
+   "overall": {
+    "correct": 87,
+    "fields": 194,
+    "missing": 81,
+    "wrong": 20,
+    "invented": 6,
+    "accuracy": 0.448
+   },
+   "by_kind": {
+    "pdf": {
+     "missing": 18,
+     "fields": 60,
+     "wrong": 11,
+     "invented": 4,
+     "correct": 27,
+     "accuracy": 0.45
+    },
+    "photo": {
+     "correct": 39,
+     "fields": 60,
+     "missing": 16,
+     "wrong": 4,
+     "invented": 1,
+     "accuracy": 0.65
+    },
+    "voice": {
+     "correct": 21,
+     "fields": 74,
+     "missing": 47,
+     "wrong": 5,
+     "invented": 1,
+     "accuracy": 0.284
+    }
+   },
+   "by_lang": {
+    "en": {
+     "correct": 32,
+     "fields": 46,
+     "missing": 10,
+     "invented": 2,
+     "wrong": 2,
+     "accuracy": 0.696
+    },
+    "hi": {
+     "correct": 21,
+     "fields": 51,
+     "missing": 22,
+     "wrong": 6,
+     "invented": 2,
+     "accuracy": 0.412
+    },
+    "hinglish": {
+     "correct": 22,
+     "fields": 44,
+     "missing": 17,
+     "wrong": 4,
+     "invented": 1,
+     "accuracy": 0.5
+    },
+    "mr": {
+     "missing": 32,
+     "fields": 53,
+     "wrong": 8,
+     "correct": 12,
+     "invented": 1,
+     "accuracy": 0.226
+    }
+   },
+   "by_kind_lang": {
+    "pdf/en": {
+     "missing": 3,
+     "fields": 17,
+     "wrong": 2,
+     "correct": 11,
+     "invented": 1,
+     "accuracy": 0.647
+    },
+    "pdf/hi": {
+     "missing": 4,
+     "fields": 14,
+     "wrong": 4,
+     "invented": 1,
+     "correct": 5,
+     "accuracy": 0.357
+    },
+    "pdf/hinglish": {
+     "missing": 4,
+     "fields": 15,
+     "correct": 7,
+     "wrong": 3,
+     "invented": 1,
+     "accuracy": 0.467
+    },
+    "pdf/mr": {
+     "missing": 7,
+     "fields": 14,
+     "wrong": 2,
+     "correct": 4,
+     "invented": 1,
+     "accuracy": 0.286
+    },
+    "photo/en": {
+     "correct": 14,
+     "fields": 14,
+     "accuracy": 1.0
+    },
+    "photo/hi": {
+     "correct": 7,
+     "fields": 15,
+     "missing": 5,
+     "wrong": 2,
+     "invented": 1,
+     "accuracy": 0.467
+    },
+    "photo/hinglish": {
+     "correct": 11,
+     "fields": 14,
+     "missing": 3,
+     "accuracy": 0.786
+    },
+    "photo/mr": {
+     "wrong": 2,
+     "fields": 17,
+     "correct": 7,
+     "missing": 8,
+     "accuracy": 0.412
+    },
+    "voice/en": {
+     "correct": 7,
+     "fields": 15,
+     "missing": 7,
+     "invented": 1,
+     "accuracy": 0.467
+    },
+    "voice/hi": {
+     "correct": 9,
+     "fields": 22,
+     "missing": 13,
+     "accuracy": 0.409
+    },
+    "voice/hinglish": {
+     "correct": 4,
+     "fields": 15,
+     "missing": 10,
+     "wrong": 1,
+     "accuracy": 0.267
+    },
+    "voice/mr": {
+     "missing": 17,
+     "fields": 22,
+     "wrong": 4,
+     "correct": 1,
+     "accuracy": 0.045
+    }
+   }
+  },
+  "gemma": {
+   "overall": {
+    "correct": 146,
+    "fields": 188,
+    "missing": 33,
+    "wrong": 9,
+    "accuracy": 0.777
+   },
+   "by_kind": {
+    "pdf": {
+     "correct": 53,
+     "fields": 56,
+     "missing": 3,
+     "accuracy": 0.946
+    },
+    "photo": {
+     "correct": 47,
+     "fields": 59,
+     "missing": 8,
+     "wrong": 4,
+     "accuracy": 0.797
+    },
+    "voice": {
+     "correct": 46,
+     "fields": 73,
+     "missing": 22,
+     "wrong": 5,
+     "accuracy": 0.63
+    }
+   },
+   "by_lang": {
+    "en": {
+     "correct": 42,
+     "fields": 44,
+     "missing": 2,
+     "accuracy": 0.955
+    },
+    "hi": {
+     "correct": 40,
+     "fields": 49,
+     "missing": 8,
+     "wrong": 1,
+     "accuracy": 0.816
+    },
+    "hinglish": {
+     "correct": 33,
+     "fields": 43,
+     "missing": 8,
+     "wrong": 2,
+     "accuracy": 0.767
+    },
+    "mr": {
+     "missing": 15,
+     "fields": 52,
+     "correct": 31,
+     "wrong": 6,
+     "accuracy": 0.596
+    }
+   },
+   "by_kind_lang": {
+    "pdf/en": {
+     "correct": 16,
+     "fields": 16,
+     "accuracy": 1.0
+    },
+    "pdf/hi": {
+     "correct": 12,
+     "fields": 13,
+     "missing": 1,
+     "accuracy": 0.923
+    },
+    "pdf/hinglish": {
+     "correct": 13,
+     "fields": 14,
+     "missing": 1,
+     "accuracy": 0.929
+    },
+    "pdf/mr": {
+     "correct": 12,
+     "fields": 13,
+     "missing": 1,
+     "accuracy": 0.923
+    },
+    "photo/en": {
+     "correct": 14,
+     "fields": 14,
+     "accuracy": 1.0
+    },
+    "photo/hi": {
+     "correct": 11,
+     "fields": 14,
+     "missing": 2,
+     "wrong": 1,
+     "accuracy": 0.786
+    },
+    "photo/hinglish": {
+     "correct": 12,
+     "fields": 14,
+     "missing": 2,
+     "accuracy": 0.857
+    },
+    "photo/mr": {
+     "wrong": 3,
+     "fields": 17,
+     "correct": 10,
+     "missing": 4,
+     "accuracy": 0.588
+    },
+    "voice/en": {
+     "correct": 12,
+     "fields": 14,
+     "missing": 2,
+     "accuracy": 0.857
+    },
+    "voice/hi": {
+     "correct": 17,
+     "fields": 22,
+     "missing": 5,
+     "accuracy": 0.773
+    },
+    "voice/hinglish": {
+     "correct": 8,
+     "fields": 15,
+     "missing": 5,
+     "wrong": 2,
+     "accuracy": 0.533
+    },
+    "voice/mr": {
+     "missing": 10,
+     "fields": 22,
+     "correct": 9,
+     "wrong": 3,
+     "accuracy": 0.409
+    }
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "X001",
+   "kind": "voice",
+   "lang": "hi",
+   "condition": {
+    "noise": "clear",
+    "voice_model": "hi_IN-pratham-medium"
+   },
+   "label": {
+    "raw_item": "अल्ट्राटेक",
+    "sku": "CEM-ULTRATECH-PPC",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 372,
+    "rate_unit": "bag",
+    "gst_included": null,
+    "gst_rate": null,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": 10,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": "UltraTech",
+    "grade": "PPC",
+    "quote_line_id": "X001-1",
+    "supplier_id": "S04"
+   },
+   "text": "नमस्ते सर, अल्ट्राटे का भाव 372 रुपय प्रतिबैग, साइट तक डिलीवरी फ्रे, 10 दिन का उधार.",
+   "rules": {
+    "rate": "correct",
+    "freight": "missing",
+    "credit_days": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "freight": "correct",
+    "credit_days": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X002",
+   "kind": "voice",
+   "lang": "hi",
+   "condition": {
+    "noise": "phone",
+    "voice_model": "hi_IN-priyamvada-medium"
+   },
+   "label": {
+    "raw_item": "बारा एमएम सरिया Fe500D",
+    "sku": "TMT-12-FE500D",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 56.0,
+    "rate_unit": "kg",
+    "gst_included": false,
+    "gst_rate": 0.18,
+    "freight": "extra_actual",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": "Fe500D",
+    "quote_line_id": "X002-1",
+    "supplier_id": "S04"
+   },
+   "text": "नमस्ति सर बारा एमेन सरिया फे 500 दीका भाव 56 रुपे प्रती किलो जी एस टी अथारहक प्रतश्यत अलग भाड़ा अलग से जो लगेगा",
+   "rules": {
+    "rate": "correct",
+    "gst_included": "missing",
+    "gst_rate": "missing",
+    "freight": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "gst_included": "correct",
+    "gst_rate": "missing",
+    "freight": "correct"
+   },
+   "gemma_dropped": [
+    "gst_rate"
+   ]
+  },
+  {
+   "id": "X003",
+   "kind": "voice",
+   "lang": "hi",
+   "condition": {
+    "noise": "noisy",
+    "voice_model": "hi_IN-pratham-medium"
+   },
+   "label": {
+    "raw_item": "वीस एमएम खडी",
+    "sku": "AGG-20MM",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 1400,
+    "rate_unit": "tonne",
+    "gst_included": true,
+    "gst_rate": 0.05,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": null,
+    "quote_line_id": "X003-1",
+    "supplier_id": "S04"
+   },
+   "text": "नमस्ते सर्थ, बीस एमें खड़ी का भाव 1,400 रुपए पर पीदा, GST सहिट, साइट सक दिलिवरीट से.",
+   "rules": {
+    "rate": "correct",
+    "gst_included": "missing",
+    "gst_rate": "missing",
+    "freight": "missing"
+   },
+   "gemma": {
+    "rate": "correct",
+    "gst_included": "correct",
+    "gst_rate": "missing",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X004",
+   "kind": "voice",
+   "lang": "hi",
+   "condition": {
+    "noise": "noisy",
+    "voice_model": "hi_IN-priyamvada-medium"
+   },
+   "label": {
+    "raw_item": "सोलह एमएम सरिया",
+    "sku": null,
+    "qty": null,
+    "qty_unit": null,
+    "rate": 53750,
+    "rate_unit": "tonne",
+    "gst_included": false,
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": null,
+    "quote_line_id": "X004-1",
+    "supplier_id": "S04"
+   },
+   "text": "नुमस्ते सर्थ, फुलह एमें प्रिया का रहाव सिर्पन हजार साथ सौपचास रुपए प्रती चन्ड, जी एसी अथारह प्रतिशक अलग साइस तक जिलीवरी प्री",
+   "rules": {
+    "rate": "missing",
+    "gst_included": "missing",
+    "gst_rate": "missing",
+    "freight": "missing"
+   },
+   "gemma": {
+    "rate": "missing",
+    "gst_included": "correct",
+    "gst_rate": "missing",
+    "freight": "correct"
+   },
+   "gemma_dropped": [
+    "rate",
+    "gst_rate"
+   ]
+  },
+  {
+   "id": "X005",
+   "kind": "voice",
+   "lang": "hi",
+   "condition": {
+    "noise": "phone",
+    "voice_model": "hi_IN-pratham-medium"
+   },
+   "label": {
+    "raw_item": "दहा एमएम सळई Fe500D",
+    "sku": "TMT-10-FE500D",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 56100,
+    "rate_unit": "tonne",
+    "gst_included": false,
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": 7,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": "Fe500D",
+    "quote_line_id": "X005-1",
+    "supplier_id": "S04"
+   },
+   "text": "नमस्ते सर, तहां एमिम सली थे 500D का भाव 56,100 रुपए प्रतीतन, GST 18 प्रतिशत अलग, साइट तर डिलिवरी थे, साथ दिन का उधार",
+   "rules": {
+    "rate": "correct",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "missing",
+    "credit_days": "missing"
+   },
+   "gemma": {
+    "rate": "correct",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "correct",
+    "credit_days": "missing"
+   },
+   "gemma_dropped": [
+    "credit_days"
+   ]
+  },
+  {
+   "id": "X006",
+   "kind": "voice",
+   "lang": "hi",
+   "condition": {
+    "noise": "noisy",
+    "voice_model": "hi_IN-priyamvada-medium"
+   },
+   "label": {
+    "raw_item": "क्रश सँड",
+    "sku": "SAND-MSAND",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 2100,
+    "rate_unit": "tonne",
+    "gst_included": null,
+    "gst_rate": null,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": null,
+    "quote_line_id": "X006-1",
+    "supplier_id": "S04"
+   },
+   "text": "नमस्ती सर्ट ट्रेश सन्मिकाभाव 2100 रुपे सतीकन साइट टस्ट दिलीवरी प्री",
+   "rules": {
+    "rate": "correct",
+    "freight": "missing"
+   },
+   "gemma": {
+    "rate": "correct",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X007",
+   "kind": "voice",
+   "lang": "mr",
+   "condition": {
+    "noise": "clear",
+    "voice_model": "mr_IN-google-medium"
+   },
+   "label": {
+    "raw_item": "18 गेज वायर",
+    "sku": "WIRE-BIND-18G",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 74,
+    "rate_unit": "kg",
+    "gst_included": true,
+    "gst_rate": 0.18,
+    "freight": "extra_actual",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": null,
+    "quote_line_id": "X007-1",
+    "supplier_id": "S02"
+   },
+   "text": "नमस्कार साहेब, अठा गेज वायर चार लेट चा उर्याहत्तर रुपई प्रती किलो, जी एस्टी धरून, भाड़ा वेगल, जसलागे तसंग.",
+   "rules": {
+    "rate": "missing",
+    "gst_included": "missing",
+    "gst_rate": "missing",
+    "freight": "missing"
+   },
+   "gemma": {
+    "rate": "missing",
+    "gst_included": "correct",
+    "gst_rate": "missing",
+    "freight": "correct"
+   },
+   "gemma_dropped": [
+    "rate"
+   ]
+  },
+  {
+   "id": "X008",
+   "kind": "voice",
+   "lang": "mr",
+   "condition": {
+    "noise": "phone",
+    "voice_model": "mr_IN-google-medium"
+   },
+   "label": {
+    "raw_item": "वीस एमएम सळई Fe500D",
+    "sku": "TMT-20-FE500D",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 65.5,
+    "rate_unit": "kg",
+    "gst_included": true,
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": "Fe500D",
+    "quote_line_id": "X008-1",
+    "supplier_id": "S02"
+   },
+   "text": "नमुस्कार साहेब, वीस एमेम सई पे पान सव दी चारेक पास अश्ट दर्शंगल पास रुपय प्रती किलो, जी एसकी धरुन, साइट वर पोहुच्परी",
+   "rules": {
+    "rate": "wrong",
+    "gst_included": "missing",
+    "gst_rate": "missing",
+    "freight": "missing"
+   },
+   "gemma": {
+    "rate": "missing",
+    "gst_included": "correct",
+    "gst_rate": "missing",
+    "freight": "correct"
+   },
+   "gemma_dropped": [
+    "rate"
+   ]
+  },
+  {
+   "id": "X009",
+   "kind": "voice",
+   "lang": "mr",
+   "condition": {
+    "noise": "noisy",
+    "voice_model": "mr_IN-google-medium"
+   },
+   "label": {
+    "raw_item": "बारा एमएम सरिया",
+    "sku": null,
+    "qty": null,
+    "qty_unit": null,
+    "rate": 56250,
+    "rate_unit": "tonne",
+    "gst_included": null,
+    "gst_rate": null,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": null,
+    "quote_line_id": "X009-1",
+    "supplier_id": "S02"
+   },
+   "text": "नमस्कार साहे, पारा एमेंग सर्या चार रेच्चा पन्ना हजार दोन्शे पन्नास रुपे सती ते, चाई द्वर पोहुत स्री",
+   "rules": {
+    "rate": "wrong",
+    "freight": "missing"
+   },
+   "gemma": {
+    "rate": "missing",
+    "freight": "missing"
+   },
+   "gemma_dropped": [
+    "rate"
+   ]
+  },
+  {
+   "id": "X010",
+   "kind": "voice",
+   "lang": "mr",
+   "condition": {
+    "noise": "noisy",
+    "voice_model": "mr_IN-google-medium"
+   },
+   "label": {
+    "raw_item": "आठ एमएम सरिया Fe500D",
+    "sku": "TMT-8-FE500D",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 59800,
+    "rate_unit": "tonne",
+    "gst_included": false,
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": 10,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": "Fe500D",
+    "quote_line_id": "X010-1",
+    "supplier_id": "S02"
+   },
+   "text": "नमुस्कार साहिड, आज एमें सर्या पे पांच सॉदी सारेट एकोल 7,008 रुपए प्रतीतन, जी इसके अठा प्रतीशत देगा, साइट वर्पोवोस्प्री, तहादी वर्पुभार,",
+   "rules": {
+    "rate": "wrong",
+    "gst_included": "missing",
+    "gst_rate": "missing",
+    "freight": "missing",
+    "credit_days": "missing"
+   },
+   "gemma": {
+    "rate": "wrong",
+    "gst_included": "correct",
+    "gst_rate": "missing",
+    "freight": "wrong",
+    "credit_days": "missing"
+   },
+   "gemma_dropped": [
+    "gst_rate"
+   ]
+  },
+  {
+   "id": "X011",
+   "kind": "voice",
+   "lang": "mr",
+   "condition": {
+    "noise": "phone",
+    "voice_model": "mr_IN-google-medium"
+   },
+   "label": {
+    "raw_item": "अल्ट्राटेक ओपीसी",
+    "sku": "CEM-ULTRATECH-OPC53",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 491,
+    "rate_unit": "bag",
+    "gst_included": true,
+    "gst_rate": 0.18,
+    "freight": "extra_actual",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": 25,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": "UltraTech",
+    "grade": "OPC53",
+    "quote_line_id": "X011-1",
+    "supplier_id": "S02"
+   },
+   "text": "नमस्कार साहेब, अल्डराटे कुपेसी चारेट चाशे 59 रुपई प्रती बैग, GST धरून, भाडवेगल जसलागेल तस, 25 प्रतीशत आइडवांस बाकी डिलिवरीला",
+   "rules": {
+    "rate": "wrong",
+    "gst_included": "correct",
+    "gst_rate": "missing",
+    "freight": "missing",
+    "advance_pct": "missing"
+   },
+   "gemma": {
+    "rate": "wrong",
+    "gst_included": "correct",
+    "gst_rate": "missing",
+    "freight": "correct",
+    "advance_pct": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X012",
+   "kind": "voice",
+   "lang": "mr",
+   "condition": {
+    "noise": "noisy",
+    "voice_model": "mr_IN-google-medium"
+   },
+   "label": {
+    "raw_item": "पंचवीस एमएम सरिया Fe500D",
+    "sku": "TMT-25-FE500D",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 55550,
+    "rate_unit": "tonne",
+    "gst_included": null,
+    "gst_rate": null,
+    "freight": "extra_actual",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": "Fe500D",
+    "quote_line_id": "X012-1",
+    "supplier_id": "S02"
+   },
+   "text": "नम्हुस्कार सहेट, पंच्वीस इमें सर्याप्य पांसो डिचारे पंचावन हजार पाक्षे पन्नाच उते प्रतीतन, भड़ा वेगल जसलादेल पसंद",
+   "rules": {
+    "rate": "missing",
+    "freight": "missing"
+   },
+   "gemma": {
+    "rate": "missing",
+    "freight": "correct"
+   },
+   "gemma_dropped": [
+    "qty",
+    "rate"
+   ]
+  },
+  {
+   "id": "X013",
+   "kind": "voice",
+   "lang": "hinglish",
+   "condition": {
+    "noise": "clear",
+    "voice_model": "hi_IN-pratham-medium"
+   },
+   "label": {
+    "raw_item": "१० एमएम मेटल",
+    "sku": "AGG-10MM",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 1450,
+    "rate_unit": "tonne",
+    "gst_included": null,
+    "gst_rate": null,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": null,
+    "quote_line_id": "X013-1",
+    "supplier_id": "S01"
+   },
+   "text": "भीया 10 mm मेटल का रेट 1450 प्रतीतन, साइट तक डिलिवरी फ्री.",
+   "rules": {
+    "rate": "correct",
+    "freight": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X014",
+   "kind": "voice",
+   "lang": "hinglish",
+   "condition": {
+    "noise": "phone",
+    "voice_model": "hi_IN-priyamvada-medium"
+   },
+   "label": {
+    "raw_item": "पच्चीस एमएम सरिया Fe500D",
+    "sku": "TMT-25-FE500D",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 57.0,
+    "rate_unit": "kg",
+    "gst_included": false,
+    "gst_rate": 0.18,
+    "freight": "extra_actual",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": "Fe500D",
+    "quote_line_id": "X014-1",
+    "supplier_id": "S01"
+   },
+   "text": "भया 25 एमें सरिया फेट 5, 100 डी का रेट 57 प्रती किलो, गीए स्थी अलग से, फ्रेट अलग से जिपना लगेगा।",
+   "rules": {
+    "rate": "correct",
+    "gst_included": "missing",
+    "gst_rate": "missing",
+    "freight": "missing"
+   },
+   "gemma": {
+    "rate": "correct",
+    "gst_included": "correct",
+    "gst_rate": "missing",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X015",
+   "kind": "voice",
+   "lang": "hinglish",
+   "condition": {
+    "noise": "noisy",
+    "voice_model": "hi_IN-pratham-medium"
+   },
+   "label": {
+    "raw_item": "अल्ट्राटेक",
+    "sku": "CEM-ULTRATECH-PPC",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 358,
+    "rate_unit": "bag",
+    "gst_included": false,
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": "UltraTech",
+    "grade": "PPC",
+    "quote_line_id": "X015-1",
+    "supplier_id": "S01"
+   },
+   "text": "भीयार अल्ट्राटेक का रेट 358 प्रती गए, जीस्टी अलग से, साइट से गिलीबरी फिर्ट",
+   "rules": {
+    "rate": "correct",
+    "gst_included": "missing",
+    "gst_rate": "missing",
+    "freight": "missing"
+   },
+   "gemma": {
+    "rate": "correct",
+    "gst_included": "correct",
+    "gst_rate": "missing",
+    "freight": "wrong"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X016",
+   "kind": "voice",
+   "lang": "hinglish",
+   "condition": {
+    "noise": "noisy",
+    "voice_model": "hi_IN-priyamvada-medium"
+   },
+   "label": {
+    "raw_item": "बारह एमएम सरिया",
+    "sku": null,
+    "qty": null,
+    "qty_unit": null,
+    "rate": 67700,
+    "rate_unit": "tonne",
+    "gst_included": true,
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": 10,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": null,
+    "quote_line_id": "X016-1",
+    "supplier_id": "S01"
+   },
+   "text": "भेया बारहप M.A.N. सर्या का रेट 37,700 तो प्रतीकन दीस्टी इन्टूडीब साइक सच डिली बरीप्री दस दिन का उभार",
+   "rules": {
+    "rate": "wrong",
+    "gst_included": "missing",
+    "gst_rate": "missing",
+    "freight": "missing",
+    "credit_days": "missing"
+   },
+   "gemma": {
+    "rate": "wrong",
+    "gst_included": "missing",
+    "gst_rate": "missing",
+    "freight": "missing",
+    "credit_days": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X017",
+   "kind": "voice",
+   "lang": "en",
+   "condition": {
+    "noise": "clear",
+    "voice_model": "en_US-libritts_r-medium"
+   },
+   "label": {
+    "raw_item": "20 mm kapchi",
+    "sku": "AGG-20MM",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 1350,
+    "rate_unit": "tonne",
+    "gst_included": false,
+    "gst_rate": 0.05,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": null,
+    "quote_line_id": "X017-1",
+    "supplier_id": "S06"
+   },
+   "text": "Dear Sir, Rafer 20mm Capshi, Rupees 1,350 per mt plus 5% GSD Extra. Delivery free to site.",
+   "rules": {
+    "rate": "correct",
+    "gst_included": "missing",
+    "gst_rate": "missing",
+    "freight": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X018",
+   "kind": "voice",
+   "lang": "en",
+   "condition": {
+    "noise": "phone",
+    "voice_model": "en_US-libritts_r-medium"
+   },
+   "label": {
+    "raw_item": "acc cement",
+    "sku": "CEM-ACC-PPC",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 357,
+    "rate_unit": "bag",
+    "gst_included": null,
+    "gst_rate": null,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": "ACC",
+    "grade": "PPC",
+    "quote_line_id": "X018-1",
+    "supplier_id": "S06"
+   },
+   "text": "Here's sir. Rate for axioment. Rupees 357 per bag. Delivery free to site.",
+   "rules": {
+    "rate": "correct",
+    "freight": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X019",
+   "kind": "voice",
+   "lang": "en",
+   "condition": {
+    "noise": "noisy",
+    "voice_model": "en_US-libritts_r-medium"
+   },
+   "label": {
+    "raw_item": "10 mm Fe500D",
+    "sku": "TMT-10-FE500D",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 55450,
+    "rate_unit": "tonne",
+    "gst_included": false,
+    "gst_rate": 0.18,
+    "freight": "extra_actual",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": "Fe500D",
+    "quote_line_id": "X019-1",
+    "supplier_id": "S06"
+   },
+   "text": "Dear Sir, rates of Tiananmen SE500D will be 55,450 birds plus, 18% GSP extra, rate extra, at actual.",
+   "rules": {
+    "rate": "missing",
+    "qty": "invented",
+    "gst_included": "missing",
+    "gst_rate": "correct",
+    "freight": "missing"
+   },
+   "gemma": {
+    "rate": "correct",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X020",
+   "kind": "voice",
+   "lang": "en",
+   "condition": {
+    "noise": "noisy",
+    "voice_model": "en_US-libritts_r-medium"
+   },
+   "label": {
+    "raw_item": "10 mm Fe500D",
+    "sku": "TMT-10-FE500D",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 67.0,
+    "rate_unit": "kg",
+    "gst_included": true,
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": "Fe500D",
+    "quote_line_id": "X020-1",
+    "supplier_id": "S06"
+   },
+   "text": "Dear Sir, rate for Tiananmen Fee 500D. Rupees, 67 per price. Rate includes GSB. Delivery free to site.",
+   "rules": {
+    "rate": "correct",
+    "gst_included": "missing",
+    "gst_rate": "missing",
+    "freight": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "gst_included": "missing",
+    "gst_rate": "missing",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X021",
+   "kind": "photo",
+   "lang": "hi",
+   "condition": {
+    "crumple": true
+   },
+   "label": {
+    "raw_item": "बीस एमएम सरिया",
+    "sku": null,
+    "qty": null,
+    "qty_unit": null,
+    "rate": 56700,
+    "rate_unit": "tonne",
+    "gst_included": null,
+    "gst_rate": null,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": null,
+    "quote_line_id": "X021-1",
+    "supplier_id": "S04"
+   },
+   "text": "Sharma Building Materials\nनमस्ते सरा बीस एमएम सरिया का भाव 56,700 रुपये प्रति टन।\nसाइट तक डिलीवरी फ्री।",
+   "rules": {
+    "rate": "correct",
+    "freight": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X022",
+   "kind": "photo",
+   "lang": "hi",
+   "condition": {
+    "crumple": true,
+    "forwarded": true
+   },
+   "label": {
+    "raw_item": "वीस एमएम सरिया Fe500D",
+    "sku": "TMT-20-FE500D",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 66150,
+    "rate_unit": "tonne",
+    "gst_included": true,
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": 10,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": "Fe500D",
+    "quote_line_id": "X022-1",
+    "supplier_id": "S04"
+   },
+   "text": "Sharma Building Materials.\nनमस्ते सर। वीस एमएम सरिया FeS00D का भाव\n66,150 रुपये प्रति टन।\nवीएसटी सहित।\nसाइट तक डिलीवरी फ्री।\n10 दिन का उधार।",
+   "rules": {
+    "rate": "correct",
+    "gst_included": "missing",
+    "gst_rate": "missing",
+    "freight": "correct",
+    "credit_days": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "gst_included": "correct",
+    "gst_rate": "missing",
+    "freight": "correct",
+    "credit_days": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X023",
+   "kind": "photo",
+   "lang": "hi",
+   "condition": {
+    "hard": true
+   },
+   "label": {
+    "raw_item": "अंबुजा पीपीसी",
+    "sku": "CEM-AMBUJA-PPC",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 344,
+    "rate_unit": "bag",
+    "gst_included": false,
+    "gst_rate": 0.18,
+    "freight": "extra_actual",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": 50,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": "Ambuja",
+    "grade": "PPC",
+    "quote_line_id": "X023-1",
+    "supplier_id": "S04"
+   },
+   "text": "Sharma Building Materials\nनमस्ते सर। अंबुजा पीपीसी का भाव 345 रुपये प्रति बैंग।\nवीएसटी 18% अलग।\nभाड़ा अलग से, जो लगेगा।\n50% एडबांस, बाकी डिलीवरी पर।",
+   "rules": {
+    "rate": "wrong",
+    "gst_included": "missing",
+    "gst_rate": "missing",
+    "freight": "correct",
+    "credit_days": "invented",
+    "advance_pct": "wrong"
+   },
+   "gemma": {
+    "rate": "wrong",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "correct",
+    "advance_pct": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X024",
+   "kind": "photo",
+   "lang": "hi",
+   "condition": {
+    "crumple": true,
+    "hard": true,
+    "forwarded": true
+   },
+   "label": {
+    "raw_item": "आठ एमएम सरिया Fe500D",
+    "sku": "TMT-8-FE500D",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 58600,
+    "rate_unit": "tonne",
+    "gst_included": null,
+    "gst_rate": null,
+    "freight": "extra_actual",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": "Fe500D",
+    "quote_line_id": "X024-1",
+    "supplier_id": "S04"
+   },
+   "text": "Chemco Building Materials\nवामस्ते सरा आठ एमएस सार्दिया Fe500D का भाव\n58,600 रुपये प्रति टन।\nआहा अलय में, जो लभेगा।",
+   "rules": {
+    "rate": "correct",
+    "freight": "missing"
+   },
+   "gemma": {
+    "rate": "correct",
+    "freight": "missing"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X025",
+   "kind": "photo",
+   "lang": "mr",
+   "condition": {
+    "crumple": true
+   },
+   "label": {
+    "raw_item": "अल्ट्राटेक ओपीसी",
+    "sku": "CEM-ULTRATECH-OPC53",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 416,
+    "rate_unit": "bag",
+    "gst_included": null,
+    "gst_rate": null,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": 10,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": "UltraTech",
+    "grade": "OPC53",
+    "quote_line_id": "X025-1",
+    "supplier_id": "S02"
+   },
+   "text": "Jaqdambo Iron & Steel\nजमरकार साहेब. अल्दाटेक ओपीसी चा रेट ५१६ रुपये\nप्रति बॅग.\nसाईटवर पोहोच प्री.\n१० दिवस उधार.",
+   "rules": {
+    "rate": "wrong",
+    "freight": "correct",
+    "credit_days": "correct"
+   },
+   "gemma": {
+    "rate": "wrong",
+    "freight": "correct",
+    "credit_days": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X026",
+   "kind": "photo",
+   "lang": "mr",
+   "condition": {
+    "crumple": true,
+    "forwarded": true
+   },
+   "label": {
+    "raw_item": "12 एमएम सरिया Fe500D",
+    "sku": "TMT-12-FE500D",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 67.0,
+    "rate_unit": "kg",
+    "gst_included": true,
+    "gst_rate": 0.18,
+    "freight": "extra_actual",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": 15,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": "Fe500D",
+    "quote_line_id": "X026-1",
+    "supplier_id": "S02"
+   },
+   "text": "Jagdamba Iron & Steel\nनमस्कार साहेब. 12 एमएम सरिया FeS00D चा रेट\n६७ रुपये प्रति किलो.\nवीएसटी धर्मज.\nभाड़ वेबाळ, लस लाबोल तस.\n15 दिवस उधार.",
+   "rules": {
+    "rate": "correct",
+    "gst_included": "missing",
+    "gst_rate": "missing",
+    "freight": "missing",
+    "credit_days": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "gst_included": "missing",
+    "gst_rate": "missing",
+    "freight": "correct",
+    "credit_days": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X027",
+   "kind": "photo",
+   "lang": "mr",
+   "condition": {
+    "hard": true
+   },
+   "label": {
+    "raw_item": "१० एमएम मेटल",
+    "sku": "AGG-10MM",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 1550,
+    "rate_unit": "tonne",
+    "gst_included": true,
+    "gst_rate": 0.05,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": 10,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": null,
+    "quote_line_id": "X027-1",
+    "supplier_id": "S02"
+   },
+   "text": "Jagdamba Iron & Steel\nजमरकार साहेब. १० एमएम मेटल चा रेट एक हजार\nपाचशे पश्चास रुपये प्रति टन.\nजीएसटी धर्ज.\nसाईटवर पोहोच फ्री.\n10 दिवस उधार.",
+   "rules": {
+    "rate": "wrong",
+    "gst_included": "missing",
+    "gst_rate": "missing",
+    "freight": "correct",
+    "credit_days": "correct"
+   },
+   "gemma": {
+    "rate": "missing",
+    "gst_included": "wrong",
+    "gst_rate": "missing",
+    "freight": "correct",
+    "credit_days": "correct"
+   },
+   "gemma_dropped": [
+    "rate"
+   ]
+  },
+  {
+   "id": "X028",
+   "kind": "photo",
+   "lang": "mr",
+   "condition": {
+    "crumple": true,
+    "hard": true,
+    "forwarded": true
+   },
+   "label": {
+    "raw_item": "सोळा एमएम सरिया",
+    "sku": null,
+    "qty": null,
+    "qty_unit": null,
+    "rate": 54950,
+    "rate_unit": "tonne",
+    "gst_included": false,
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": null,
+    "quote_line_id": "X028-1",
+    "supplier_id": "S02"
+   },
+   "text": "JagSamba Iron & Steel\nव्यावसाय मार्क, मोता एमएन सरिया चा रेट 54,950\nदुसे प्रति वर्ग\nव्यापस्टी 18% वेगला,\nसाईटकर पोहीच प्री.",
+   "rules": {
+    "rate": "correct",
+    "gst_included": "missing",
+    "gst_rate": "missing",
+    "freight": "missing"
+   },
+   "gemma": {
+    "rate": "correct",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "wrong"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X029",
+   "kind": "photo",
+   "lang": "hinglish",
+   "condition": {
+    "crumple": true
+   },
+   "label": {
+    "raw_item": "ultratech ppc bag",
+    "sku": "CEM-ULTRATECH-PPC",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 431,
+    "rate_unit": "bag",
+    "gst_included": true,
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": "UltraTech",
+    "grade": "PPC",
+    "quote_line_id": "X029-1",
+    "supplier_id": "S01"
+   },
+   "text": "Shree Ganesh Steel Traders\nBhaiya ultratech ppc bag ka rate 431 per bag.\nGST included hai.\nSite tak delivery free.",
+   "rules": {
+    "rate": "correct",
+    "gst_included": "correct",
+    "gst_rate": "missing",
+    "freight": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "gst_included": "correct",
+    "gst_rate": "missing",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X030",
+   "kind": "photo",
+   "lang": "hinglish",
+   "condition": {
+    "crumple": true,
+    "forwarded": true
+   },
+   "label": {
+    "raw_item": "Fe500D 16mm",
+    "sku": "TMT-16-FE500D",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 54700,
+    "rate_unit": "tonne",
+    "gst_included": null,
+    "gst_rate": null,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": "Fe500D",
+    "quote_line_id": "X030-1",
+    "supplier_id": "S01"
+   },
+   "text": "Shree Ganesh Steel Traders\nBhaiya Fe500D 16mm ka rate 54 hazaar 700 per ton.\nSite tak delivery free.",
+   "rules": {
+    "rate": "correct",
+    "freight": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X031",
+   "kind": "photo",
+   "lang": "hinglish",
+   "condition": {
+    "hard": true
+   },
+   "label": {
+    "raw_item": "20 mm kapchi",
+    "sku": "AGG-20MM",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 1450,
+    "rate_unit": "tonne",
+    "gst_included": true,
+    "gst_rate": 0.05,
+    "freight": "extra_actual",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": null,
+    "quote_line_id": "X031-1",
+    "supplier_id": "S01"
+   },
+   "text": "Shree Ganesh Steel Traders\nBhaiya 20 mm kapchi ka rate 1,450 per ton.\nGST included hai.\nBhada alag, jitna logega.",
+   "rules": {
+    "rate": "correct",
+    "gst_included": "correct",
+    "gst_rate": "missing",
+    "freight": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "gst_included": "correct",
+    "gst_rate": "missing",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X032",
+   "kind": "photo",
+   "lang": "hinglish",
+   "condition": {
+    "crumple": true,
+    "hard": true,
+    "forwarded": true
+   },
+   "label": {
+    "raw_item": "25 mm TMT Fe500D",
+    "sku": "TMT-25-FE500D",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 56.0,
+    "rate_unit": "kg",
+    "gst_included": false,
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": "Fe500D",
+    "quote_line_id": "X032-1",
+    "supplier_id": "S01"
+   },
+   "text": "Shree Ganesh Steel Traders\nBhaiya 25 mm TMT Fe500D ka rate 56 per kilo.\nGST 18% olog se.\nSite tak delivery free.",
+   "rules": {
+    "rate": "correct",
+    "gst_included": "missing",
+    "gst_rate": "correct",
+    "freight": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X033",
+   "kind": "photo",
+   "lang": "en",
+   "condition": {
+    "crumple": true
+   },
+   "label": {
+    "raw_item": "20 mm TMT bar",
+    "sku": null,
+    "qty": null,
+    "qty_unit": null,
+    "rate": 54150,
+    "rate_unit": "tonne",
+    "gst_included": null,
+    "gst_rate": null,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": null,
+    "quote_line_id": "X033-1",
+    "supplier_id": "S06"
+   },
+   "text": "Bharat Steel Corporation\nDear Sir, rate for 20 mm TMT bar: Rs 54,150 per MT.\nDelivery free to site.",
+   "rules": {
+    "rate": "correct",
+    "freight": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X034",
+   "kind": "photo",
+   "lang": "en",
+   "condition": {
+    "crumple": true,
+    "forwarded": true
+   },
+   "label": {
+    "raw_item": "msand",
+    "sku": "SAND-MSAND",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 2050,
+    "rate_unit": "tonne",
+    "gst_included": false,
+    "gst_rate": 0.05,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": 7,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": null,
+    "quote_line_id": "X034-1",
+    "supplier_id": "S06"
+   },
+   "text": "Bharat Steel Corporation\nDear Sir, rate for msand: Rs 2,050 per MT.\n+ 5% GST extra.\nDelivery free to site.\n7 days credit.",
+   "rules": {
+    "rate": "correct",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "correct",
+    "credit_days": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "correct",
+    "credit_days": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X035",
+   "kind": "photo",
+   "lang": "en",
+   "condition": {
+    "hard": true
+   },
+   "label": {
+    "raw_item": "18g wire",
+    "sku": "WIRE-BIND-18G",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 65,
+    "rate_unit": "kg",
+    "gst_included": false,
+    "gst_rate": 0.18,
+    "freight": "extra_actual",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": 50,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": null,
+    "quote_line_id": "X035-1",
+    "supplier_id": "S06"
+   },
+   "text": "Bharat Steel Corporation\nDear Sir, rate for 18g wire: Rs 65 per kg.\n+ 18% GST extra.\nFreight extra at actual.\n50% advance, balance on delivery.",
+   "rules": {
+    "rate": "correct",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "correct",
+    "advance_pct": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "correct",
+    "advance_pct": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X036",
+   "kind": "photo",
+   "lang": "en",
+   "condition": {
+    "crumple": true,
+    "hard": true,
+    "forwarded": true
+   },
+   "label": {
+    "raw_item": "20 mm Fe500D",
+    "sku": "TMT-20-FE500D",
+    "qty": null,
+    "qty_unit": null,
+    "rate": 55550,
+    "rate_unit": "tonne",
+    "gst_included": null,
+    "gst_rate": null,
+    "freight": "extra_actual",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": "Fe500D",
+    "quote_line_id": "X036-1",
+    "supplier_id": "S06"
+   },
+   "text": "Bhures Steel Corporation\nDear Sir, rate for 20 mm Fe500D: Rs 55,550 per MT.\nFreight extra at actual.",
+   "rules": {
+    "rate": "correct",
+    "freight": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X037",
+   "kind": "pdf",
+   "lang": "hi",
+   "condition": {
+    "scan": true,
+    "forwarded": true
+   },
+   "label": {
+    "raw_item": "अंबुजा पीपीसी",
+    "sku": "CEM-AMBUJA-PPC",
+    "qty": 2,
+    "qty_unit": "bag",
+    "rate": 353,
+    "rate_unit": "bag",
+    "gst_included": null,
+    "gst_rate": null,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": "Ambuja",
+    "grade": "PPC",
+    "quote_line_id": "X037-1",
+    "supplier_id": "S04"
+   },
+   "text": "# Sharma Building Materials\nPune GSTIN: 27XXXXX0000X1Z0 Ph: +91 00000 00000\n---\nकोटेशन No: Q/X037 02-12-2026\nKulkarni Constructions, Pune\nक्र.\nविवरण\nHSN\nमात्रा\nएकक\nदर (रु.)\nGST\n1\nअंबुजा पीपीसी\n2523\n2\nbag\n353\n-\n## शर्तें\n1. साइट तक डिलीवरी फ्री।\n---\nअधिकृत हस्ताक्षर",
+   "rules": {
+    "rate": "missing",
+    "qty": "wrong",
+    "gst_included": "invented",
+    "freight": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "qty": "correct",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X038",
+   "kind": "pdf",
+   "lang": "hi",
+   "condition": {
+    "scan": true,
+    "forwarded": true
+   },
+   "label": {
+    "raw_item": "वीस एमएम सरिया Fe500D",
+    "sku": "TMT-20-FE500D",
+    "qty": 2,
+    "qty_unit": "tonne",
+    "rate": 54.0,
+    "rate_unit": "kg",
+    "gst_included": false,
+    "gst_rate": 0.18,
+    "freight": "extra_actual",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": "Fe500D",
+    "quote_line_id": "X038-1",
+    "supplier_id": "S04"
+   },
+   "text": "# Sharma Building Materials\nPune GSTIN: 27XXXXX0000X1Z0 Ph: +91 00000 00000\n---\nकोटेशन No: Q/X038 02-12-2026\nKulkarni Constructions, Pune\nक्र.\nविवरण\nHSN\nमात्रा\nएकक\nदर (रु.)\nGST\n1\nवीस एमएम सरिया Fe500D\n7214\n2\nkg\n54\n18 extra\n## शर्तें\n1. जीएसटी 18% अलग।\n2. भाड़ा अलग से, जो लगेगा।\n---\nअधिकृत हस्ताक्षर",
+   "rules": {
+    "rate": "missing",
+    "qty": "wrong",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "qty": "correct",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X039",
+   "kind": "pdf",
+   "lang": "hi",
+   "condition": {
+    "scan": true,
+    "forwarded": true
+   },
+   "label": {
+    "raw_item": "अल्ट्राटेक ओपीसी",
+    "sku": "CEM-ULTRATECH-OPC53",
+    "qty": 2,
+    "qty_unit": "bag",
+    "rate": 474,
+    "rate_unit": "bag",
+    "gst_included": true,
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": "UltraTech",
+    "grade": "OPC53",
+    "quote_line_id": "X039-1",
+    "supplier_id": "S04"
+   },
+   "text": "# Sharma Building Materials\nPune GSTIN: 27XXXXX0000X1Z0 Ph: +91 00000 00000\n---\nकोटेशन No: Q/X039 02-12-2026\nKulkarni Constructions, Pune\nक्र.\nविवरण\nHSN\nमात्रा\nएकक\nदर (रु.)\nGST\n1\nअल्ट्राटेक ओपीसी\n2523\n2\nbag\nचार सौ चौहत्तर\nincl.\n## शर्तें\n1. जीएसटी सहित।\n2. साइट तक डिलीवरी फ्री।\n---\nअधिकृत हस्ताक्षर",
+   "rules": {
+    "rate": "missing",
+    "qty": "wrong",
+    "gst_included": "wrong",
+    "gst_rate": "missing",
+    "freight": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "qty": "correct",
+    "gst_included": "correct",
+    "gst_rate": "missing",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X040",
+   "kind": "pdf",
+   "lang": "mr",
+   "condition": {
+    "scan": true,
+    "forwarded": true
+   },
+   "label": {
+    "raw_item": "सोळा एमएम सरिया",
+    "sku": null,
+    "qty": 2,
+    "qty_unit": "tonne",
+    "rate": 54700,
+    "rate_unit": "tonne",
+    "gst_included": false,
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": null,
+    "quote_line_id": "X040-1",
+    "supplier_id": "S02"
+   },
+   "text": "# Jagdamba Iron & Steel\nPune GSTIN: 27XXXXX0000X1Z0 Ph: +91 00000 00000\n---\nकोटेशन No: Q/X040 02-12-2026\nKulkarni Constructions, Pune\nअ.क्र.\nतपशील\nHSN\nप्रमाण\nएकक\nदर (रु.)\nGST\n1\nसोळा एमएम सरिया\n7214\n2\ntonne\n54,700\n18 extra\n## अटी व शर्ती\n1. जीएसटी 18% वेगळा.\n2. सार्डवर पोहोच फ्री.\n---\nअधिकृत स्वाक्षरी",
+   "rules": {
+    "rate": "missing",
+    "qty": "wrong",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "qty": "correct",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X041",
+   "kind": "pdf",
+   "lang": "mr",
+   "condition": {
+    "scan": true,
+    "forwarded": true
+   },
+   "label": {
+    "raw_item": "दहा एमएम खडी",
+    "sku": "AGG-10MM",
+    "qty": 2,
+    "qty_unit": "tonne",
+    "rate": 1450,
+    "rate_unit": "tonne",
+    "gst_included": false,
+    "gst_rate": 0.05,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": null,
+    "quote_line_id": "X041-1",
+    "supplier_id": "S02"
+   },
+   "text": "# Jagdamba Iron & Steel\nPune GSTIN: 27XXXXX0000X1Z0 Ph: +91 00000 00000\n---\nकोटेशन No: Q/X041 02-12-2026\nKulkarni Constructions, Pune\nअ.क्र.\nतपशील\nHSN\nप्रमाण\nएकक\nदर (रु.)\nGST\n1\nदहा एमएम खड़ी\n2517\n2\ntonne\n1,450\n5 extra\n## अटी व शर्ती\n1. जीएसटी 5% वेगळा.\n2. साईटवर पोहोच फ्री.\n---\nअधिकृत स्वाशरी",
+   "rules": {
+    "rate": "missing",
+    "qty": "missing",
+    "gst_included": "missing",
+    "gst_rate": "missing",
+    "freight": "missing"
+   },
+   "gemma": {
+    "rate": "correct",
+    "qty": "correct",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X042",
+   "kind": "pdf",
+   "lang": "mr",
+   "condition": {
+    "scan": true,
+    "forwarded": true
+   },
+   "label": {
+    "raw_item": "बारह एमएम सरिया Fe500D",
+    "sku": "TMT-12-FE500D",
+    "qty": 2,
+    "qty_unit": "tonne",
+    "rate": 57300,
+    "rate_unit": "tonne",
+    "gst_included": null,
+    "gst_rate": null,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": "Fe500D",
+    "quote_line_id": "X042-1",
+    "supplier_id": "S02"
+   },
+   "text": "# Jagdamba Iron & Steel\nPune GSTIN: 27XXXXX0000X1Z0 Ph: +91 00000 00000\n---\nकोटेशन No: Q/X042 02-12-2026\nKulkarni Constructions, Pune\nअ.क्र.\nतपशील\nHSN\nप्रमाण\nएकक\nदर (रु.)\nGST\n1\nबारह एमएम सरिया Fe500D\n7214\n2\ntonne\nसत्तावत्र हजार तीनशे\n## अटी व शर्ती\n1. साईटवर पोहोच फ्री.\n---\nअधिकृत स्वाक्षरी",
+   "rules": {
+    "rate": "missing",
+    "qty": "wrong",
+    "gst_included": "invented",
+    "freight": "correct"
+   },
+   "gemma": {
+    "rate": "missing",
+    "qty": "correct",
+    "freight": "correct"
+   },
+   "gemma_dropped": [
+    "rate"
+   ]
+  },
+  {
+   "id": "X043",
+   "kind": "pdf",
+   "lang": "hinglish",
+   "condition": {
+    "scan": true,
+    "forwarded": true
+   },
+   "label": {
+    "raw_item": "ultratech ppc bag",
+    "sku": "CEM-ULTRATECH-PPC",
+    "qty": 2,
+    "qty_unit": "bag",
+    "rate": 413,
+    "rate_unit": "bag",
+    "gst_included": true,
+    "gst_rate": 0.18,
+    "freight": "extra_actual",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": "UltraTech",
+    "grade": "PPC",
+    "quote_line_id": "X043-1",
+    "supplier_id": "S01"
+   },
+   "text": "# Shree Ganesh Steel Traders\nPune GSTIN: 27XXXXX0000X1Z0 Ph: +91 00000 00000\n---\n## QUOTATION No: Q/X043 02-12-2026\nKulkarni Constructions, Pune\nSr\nDescription\nHSN\nQty\nUnit\nRate (Rs)\nGST %\n1\nultratech ppc bag\n2523\n2\nbag\n413\nincl.\n## Terms\n1. GST included hai.\n2. Bhada alag, jitna lagega.\n---\nSignature",
+   "rules": {
+    "rate": "missing",
+    "qty": "correct",
+    "gst_included": "wrong",
+    "gst_rate": "missing",
+    "freight": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "qty": "correct",
+    "gst_included": "correct",
+    "gst_rate": "missing",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X044",
+   "kind": "pdf",
+   "lang": "hinglish",
+   "condition": {
+    "scan": true,
+    "forwarded": true
+   },
+   "label": {
+    "raw_item": "16 MM Fe500D rebar",
+    "sku": "TMT-16-FE500D",
+    "qty": 2,
+    "qty_unit": "tonne",
+    "rate": 56.0,
+    "rate_unit": "kg",
+    "gst_included": false,
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": "Fe500D",
+    "quote_line_id": "X044-1",
+    "supplier_id": "S01"
+   },
+   "text": "# Shree Ganesh Steel Traders\nPune GSTIN: 27XXXXX0000X1Z0 Ph: +91 00000 00000\n---\n## QUOTATION No: Q/X044 02-12-2026\nKulkarni Constructions, Pune\nSr\nDescription\nHSN\nQty\nUnit\nRate (Rs)\nGST %\n1\n16 MM Fe500D rebar\n7214\n2\nkg\n56\n18 extra\n## Terms\n1. GST 18% alag se.\n2. Site tak delivery free.\n---\nSignature",
+   "rules": {
+    "rate": "missing",
+    "qty": "wrong",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "qty": "correct",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X045",
+   "kind": "pdf",
+   "lang": "hinglish",
+   "condition": {
+    "scan": true,
+    "forwarded": true
+   },
+   "label": {
+    "raw_item": "16mm saria",
+    "sku": null,
+    "qty": 2,
+    "qty_unit": "tonne",
+    "rate": 57100,
+    "rate_unit": "tonne",
+    "gst_included": null,
+    "gst_rate": null,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": 10,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": null,
+    "quote_line_id": "X045-1",
+    "supplier_id": "S01"
+   },
+   "text": "# Shree Ganesh Steel Traders\nPune GSTIN: 27XXXXX0000X1Z0 Ph: +91 00000 00000\n---\n## QUOTATION No: Q/X045 02-12-2026\nKulkarni Constructions, Pune\nSr\nDescription\nHSN\nQty\nUnit\nRate (Rs)\nGST %\n1\n16mm saria\n7214\n2\ntonne\n57,100\n-\n## Terms\n1. Site tak delivery free.\n2. 10 din credit.\n---\nSignature",
+   "rules": {
+    "rate": "missing",
+    "qty": "wrong",
+    "gst_included": "invented",
+    "freight": "correct",
+    "credit_days": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "qty": "correct",
+    "freight": "correct",
+    "credit_days": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X046",
+   "kind": "pdf",
+   "lang": "en",
+   "condition": {
+    "scan": true,
+    "forwarded": true
+   },
+   "label": {
+    "raw_item": "acc ppc",
+    "sku": "CEM-ACC-PPC",
+    "qty": 2,
+    "qty_unit": "bag",
+    "rate": 359,
+    "rate_unit": "bag",
+    "gst_included": false,
+    "gst_rate": 0.18,
+    "freight": "included",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": 10,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": "ACC",
+    "grade": "PPC",
+    "quote_line_id": "X046-1",
+    "supplier_id": "S06"
+   },
+   "text": "# Bharat Steel Corporation\nPune GSTIN: 27XXXXX0000X1Z0 Ph: +91 00000 00000\n---\n## QUOTATION No: Q/X046 02-12-2026\nKulkarni Constructions, Pune\nSr\nDescription\nHSN\nQty\nUnit\nRate (Rs)\nGST %\n1\nacc ppc\n2523\n2\nbag\n359\n18 extra\n## Terms\n1. + 18% GST extra.\n2. Delivery free to site.\n3. 10 days credit.\n---\nAuthorised Signatory",
+   "rules": {
+    "rate": "missing",
+    "qty": "wrong",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "correct",
+    "credit_days": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "qty": "correct",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "correct",
+    "credit_days": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X047",
+   "kind": "pdf",
+   "lang": "en",
+   "condition": {
+    "scan": true,
+    "forwarded": true
+   },
+   "label": {
+    "raw_item": "Fe500D 10mm",
+    "sku": "TMT-10-FE500D",
+    "qty": 2,
+    "qty_unit": "tonne",
+    "rate": 57050,
+    "rate_unit": "tonne",
+    "gst_included": false,
+    "gst_rate": 0.18,
+    "freight": "extra_fixed",
+    "freight_amount": 800,
+    "freight_basis": "per_tonne",
+    "loading_amount": null,
+    "advance_pct": 30,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": "Fe500D",
+    "quote_line_id": "X047-1",
+    "supplier_id": "S06"
+   },
+   "text": "# Bharat Steel Corporation\nPune GSTIN: 27XXXXX0000X1Z0 Ph: +91 00000 00000\n---\n## QUOTATION No: Q/X047 02-12-2026\nKulkarni Constructions, Pune\nSr\nDescription\nHSN\nQty\nUnit\nRate (Rs)\nGST %\n1\nFe500D 10mm\n7214\n2\ntonne\n57,050\n18 extra\n---\n## Terms\n1. + 18% GST extra.\n2. Freight Rs 800 per tonne extra.\n3. 30% advance, balance on delivery.\n---\nAuthorised Signatory",
+   "rules": {
+    "rate": "missing",
+    "qty": "wrong",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "correct",
+    "advance_pct": "correct",
+    "freight_amount": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "qty": "correct",
+    "gst_included": "correct",
+    "gst_rate": "correct",
+    "freight": "correct",
+    "advance_pct": "correct",
+    "freight_amount": "correct"
+   },
+   "gemma_dropped": []
+  },
+  {
+   "id": "X048",
+   "kind": "pdf",
+   "lang": "en",
+   "condition": {
+    "scan": true,
+    "forwarded": true
+   },
+   "label": {
+    "raw_item": "crush sand",
+    "sku": "SAND-MSAND",
+    "qty": 2,
+    "qty_unit": "tonne",
+    "rate": 2100,
+    "rate_unit": "tonne",
+    "gst_included": null,
+    "gst_rate": null,
+    "freight": "extra_actual",
+    "freight_amount": null,
+    "freight_basis": null,
+    "loading_amount": null,
+    "advance_pct": null,
+    "credit_days": null,
+    "delivery_date": null,
+    "valid_until": null,
+    "brand": null,
+    "grade": null,
+    "quote_line_id": "X048-1",
+    "supplier_id": "S06"
+   },
+   "text": "# Bharat Steel Corporation\nPune GSTIN: 27XXXXX0000X1Z0 Ph: +91 00000 00000\n---\n## QUOTATION No: Q/X048 02-12-2026\nKulkarni Constructions, Pune\nSr\nDescription\nHSN\nQty\nUnit\nRate (Rs)\nGST %\n1\ncrush sand\n2505\n2\ntonne\n2,100\n-\n## Terms\n1. Freight extra at actual.\n---\nAuthorised Signatory",
+   "rules": {
+    "rate": "missing",
+    "qty": "correct",
+    "gst_included": "invented",
+    "freight": "correct"
+   },
+   "gemma": {
+    "rate": "correct",
+    "qty": "correct",
+    "freight": "correct"
+   },
+   "gemma_dropped": []
+  }
+ ]
+}

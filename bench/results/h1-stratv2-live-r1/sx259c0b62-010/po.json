@@ -1,0 +1,59 @@
+{
+  "po_id": "h1-stratv2-live-r1-po1",
+  "supplier_id": "S01",
+  "lines": [
+    {
+      "sku": "TMT-12-FE500D",
+      "qty": 3,
+      "unit": "tonne",
+      "rate": 53722.0,
+      "supplier_rate": 53722.0,
+      "rate_unit": "tonne",
+      "landed_per_unit": 63391.96,
+      "landed_total": 190175.88,
+      "trail": [
+        "rate 53722.00 per tonne",
+        "GST 18% extra: gst = 53722.00 x 0.18 = 9669.96",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: 53722.00 + 9669.96 + 0 + 0 = 63391.96",
+        "terms not stated: treated as payment on delivery",
+        "landed = 63391.96 + (0) = 63391.96"
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "claimed_landed_per_unit": null,
+      "quote": {
+        "quote_line_id": "S01-TMT-12-FE500D-r4-q1",
+        "supplier_id": "S01",
+        "raw_item": "TMT bar 12 mm Fe500D",
+        "sku": "TMT-12-FE500D",
+        "match_score": 0.7310271471528225,
+        "match_margin": 0.511813596113057,
+        "qty": 3,
+        "qty_unit": "tonne",
+        "rate": 53722.0,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "spans": {},
+        "extracted_by": "gemma_cascade"
+      }
+    }
+  ],
+  "total": 190175.88,
+  "advance_pct": 0.0,
+  "credit_days": null,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

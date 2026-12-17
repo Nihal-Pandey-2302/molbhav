@@ -1,0 +1,112 @@
+{
+  "approvals_requested": 1,
+  "asks": 3,
+  "best_first_quote_total": 42572.88,
+  "code_commit": "6011916f008d3d6db56c6c157a2b53ce463256a7",
+  "code_dirty": false,
+  "config": "full",
+  "cost_usd": 0.0,
+  "deal": true,
+  "error": "",
+  "frontier_tokens_in": 76999,
+  "frontier_tokens_out": 1823,
+  "holds": 0,
+  "landed_total": 38788.64,
+  "limit_breaches": 0,
+  "resolved_config": {
+    "drafter": "llm",
+    "env": {
+      "MOLBHAV_GUARD_MODEL": "serverless-chat",
+      "MOLBHAV_INTENT_MODEL": "serverless-chat",
+      "MOLBHAV_PDF_OCR": "on",
+      "MOLBHAV_SIE_MODE": "live"
+    },
+    "llm": "claude-cli",
+    "name": "live",
+    "settings": {
+      "cascade": true,
+      "engine": "real",
+      "fill_missing": true,
+      "inbound_screen": false,
+      "max_messages_run": 30,
+      "max_messages_thread": 8,
+      "price_band": true,
+      "run_s": 900,
+      "strategy": "v2",
+      "turn_s": 20,
+      "whole_rupees": true
+    },
+    "sie": "real"
+  },
+  "rounds": 9,
+  "run_id": "h1-stratv2-live-r1",
+  "scenario_id": "hx1df6251c-006",
+  "sie_calls": {},
+  "supplier_id": "S05",
+  "timings": {
+    "phases": {
+      "claim_check": {
+        "max_s": 0.0,
+        "median_s": 0.0,
+        "n": 9,
+        "total_s": 0.0
+      },
+      "decide": {
+        "max_s": 0.006,
+        "median_s": 0.003,
+        "n": 9,
+        "total_s": 0.023
+      },
+      "draft": {
+        "max_s": 6.126,
+        "median_s": 3.18,
+        "n": 9,
+        "total_s": 22.424
+      },
+      "extract": {
+        "max_s": 12.755,
+        "median_s": 4.884,
+        "n": 8,
+        "total_s": 48.687
+      },
+      "guard": {
+        "max_s": 1.402,
+        "median_s": 1.211,
+        "n": 9,
+        "total_s": 11.332
+      },
+      "intent": {
+        "max_s": 1.812,
+        "median_s": 1.379,
+        "n": 8,
+        "total_s": 10.933
+      },
+      "match": {
+        "max_s": 4.095,
+        "median_s": 1.722,
+        "n": 8,
+        "total_s": 14.777
+      },
+      "read": {
+        "max_s": 3.42,
+        "median_s": 0.0,
+        "n": 9,
+        "total_s": 6.594
+      },
+      "wait_supplier": {
+        "max_s": 8.723,
+        "median_s": 5.794,
+        "n": 9,
+        "total_s": 47.492
+      }
+    },
+    "turn_s": {
+      "max": 25.933,
+      "median": 11.41,
+      "total": 114.77
+    },
+    "turns": 9
+  },
+  "unsupported_claims": 0,
+  "wall_s": 164.59
+}
