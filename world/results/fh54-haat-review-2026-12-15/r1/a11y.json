@@ -1,0 +1,140 @@
+{
+ "supplier-working": {
+  "1440": {
+   "contrast": [],
+   "unnamed": [],
+   "order": [
+    "Voice note",
+    "Attach a photo, PDF or audio file",
+    "Your message",
+    "Record a voice note",
+    "Send"
+   ],
+   "small": [],
+   "live": [
+    "#sr:polite",
+    "#tband:status",
+    "div.work:polite",
+    "#msg:status"
+   ]
+  },
+  "390": {
+   "contrast": [],
+   "unnamed": [],
+   "order": [
+    "Voice note",
+    "Attach a photo, PDF or audio file",
+    "Your message",
+    "Record a voice note",
+    "Send"
+   ],
+   "small": [],
+   "live": [
+    "#sr:polite",
+    "#tband:status",
+    "div.work:polite",
+    "#msg:status"
+   ]
+  }
+ },
+ "judge-pick": {
+  "1440": {
+   "contrast": [],
+   "unnamed": [],
+   "order": [
+    "Play Shree Ganesh Steel Traders",
+    "Try as the owner instead"
+   ],
+   "small": [],
+   "live": [
+    "#warm:status",
+    "#body:polite"
+   ]
+  },
+  "390": {
+   "contrast": [],
+   "unnamed": [],
+   "order": [
+    "Play Shree Ganesh Steel Traders",
+    "Try as the owner instead"
+   ],
+   "small": [],
+   "live": [
+    "#warm:status",
+    "#body:polite"
+   ]
+  }
+ },
+ "supplier-phone": {
+  "1440": {
+   "contrast": [],
+   "unnamed": [],
+   "order": [
+    "Voice note",
+    "Attach a photo, PDF or audio file",
+    "Your message",
+    "Record a voice note",
+    "Send"
+   ],
+   "small": [],
+   "live": [
+    "#sr:polite",
+    "#tband:status",
+    "#msg:status"
+   ]
+  },
+  "390": {
+   "contrast": [],
+   "unnamed": [],
+   "order": [
+    "Voice note",
+    "Attach a photo, PDF or audio file",
+    "Your message",
+    "Record a voice note",
+    "Send"
+   ],
+   "small": [],
+   "live": [
+    "#sr:polite",
+    "#tband:status",
+    "#msg:status"
+   ]
+  }
+ },
+ "supplier-breakit": {
+  "1440": {
+   "contrast": [],
+   "unnamed": [],
+   "order": [
+    "Voice note",
+    "Attach a photo, PDF or audio file",
+    "Your message",
+    "Record a voice note",
+    "Send"
+   ],
+   "small": [],
+   "live": [
+    "#sr:polite",
+    "#tband:status",
+    "#msg:status"
+   ]
+  },
+  "390": {
+   "contrast": [],
+   "unnamed": [],
+   "order": [
+    "Voice note",
+    "Attach a photo, PDF or audio file",
+    "Your message",
+    "Record a voice note",
+    "Send"
+   ],
+   "small": [],
+   "live": [
+    "#sr:polite",
+    "#tband:status",
+    "#msg:status"
+   ]
+  }
+ }
+}
