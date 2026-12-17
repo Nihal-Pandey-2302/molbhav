@@ -72,3 +72,26 @@ def test_an_owner_stop_taken_but_not_applied_before_a_crash_is_reapplied(tmp_pat
     s.store.db.execute("insert into owner_actions(ts, kind, supplier_id, body, consumed) values('t','stop_thread','S10','{}',1)")
     s.store.db.commit()
     assert s.store.unfinished_owner_stops() == ["S10"]
+
+
+def test_a_timebox_whose_every_accept_was_blocked_says_so_not_no_offer(tmp_path, monkeypatch):
+    s = _session(tmp_path)
+    _then(s, "57000 per tonne", lines=[_line("m1", 57000.0)])
+    from molbhav.negotiate import engine
+
+    real = engine._accept
+
+    def blocked(state, th, svc, why):
+        state.blocked.append({"thread": th.thread_id, "attempt": 1, "text": "x", "failures": ["unsupported claim"]})
+        return state, None, []
+
+    monkeypatch.setattr(engine, "_accept", blocked)
+    import molbhav.agent.live.session as sess
+
+    monkeypatch.setattr(sess, "finalize", lambda st, sv: engine.finalize(st, sv))
+    assert s._timebox(5) is False
+    codes = [e["body"].get("code") for e in s.store.events_since(0) if e["kind"] == "notice"]
+    assert "timebox_unverified" in codes and "timebox_no_offer" not in codes
+    n = next(e["body"] for e in s.store.events_since(0) if e["body"].get("code") == "timebox_unverified")
+    assert n["supplier_id"] == "S10" and "nothing was sent" in n["text"] and n["landed_per_unit"] > 0
+    del real

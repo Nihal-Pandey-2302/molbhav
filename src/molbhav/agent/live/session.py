@@ -2529,6 +2529,7 @@ class LiveSession:
         item = self.plan.world.catalogue[self.state.requirement.sku]
         lim = self.plan.world.limits(self.state.requirement.sku)
         closed = 0
+        blocked0 = len(self.state.blocked)
         told_later: list = []
         with self.lock:
             self.timeboxed = True
@@ -2566,6 +2567,15 @@ class LiveSession:
         if self._settle() or self.po_open:
             return True
         with self.lock:
+            tried = [b["thread"] for b in self.state.blocked[blocked0:]]
+            th_ = self.state.threads.get(tried[-1]) if tried else None
+            if th_ is not None and th_.landed is not None:  # an offer was found, but every acceptance was stopped by the claim check
+                self.audit("timebox_unverified", {"thread": th_.thread_id}, "every acceptance attempt was blocked by the claim check", "deny")
+                self.store.emit("notice", th_.thread_id, th_.supplier_id, "timebox_unverified", {
+                    "code": "timebox_unverified", "supplier_id": th_.supplier_id, "landed_per_unit": float(th_.landed.total),
+                    "text": f"An offer was found ({th_.supplier_id}, landed {th_.landed.total:,.2f} per {item.unit}), but our reply could not be "
+                            "verified, so nothing was sent. Your call."})
+                return False
             self.store.emit("notice", "", "", "timebox_no_offer", {
                 "code": "timebox_no_offer",
                 "text": "No complete offer inside your limits by the deadline. Nothing was ordered and nothing was forced."})
