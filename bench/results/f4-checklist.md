@@ -28,6 +28,7 @@ export MOLBHAV_FINAL_SESSION=<absolute path of the final recorded session folder
 | # | Command | Expect | Time | If it fails |
 |---|---|---|---|---|
 | 7 | `uv run molbhav eval deck-numbers` | `bench/results/finals/deck.json`, `deck.sources.json`, `deck.pending.json`; the pending file lists nothing but `supplier_link` (ship's fixed copy) | seconds | See "Slots and their producers" below for the file each key waits for |
+| 7b | `uv run molbhav eval numbers-card` | `bench/results/finals/NUMBERS-CARD.md`; the "Not available" list is empty except what the talk does not use; no figure marked DEV DATA | 1 s | A row missing here is a key missing from `deck.json`: back to step 7. The presenter says only what is on this card |
 | 8 | `uv run python demo/freeze2.py --dry` | exit 0; report `demo/out/freeze2/report.md` shows every input READY, no OPEN or STALE row, "Deck slots still open (0)" | 3 s (measured) | Each open slot names its producer in the report; fix that producer, re-run step 7 |
 | 9 | `uv run molbhav eval readme-check` and `uv run molbhav eval readme-check --talk` | both "0 unmatched figures, 0 superseded refs"; `--talk` also lists `unknown_keys: none` | 3 s (measured) | An unmatched figure is typed by hand or stale: fix the doc through its owner, never the result file |
 | 10 | `uv run molbhav eval doc-lint` and `uv run molbhav ui readme --check` | 0 problems; "README generated blocks are current" | 1 s (measured) | Broken link or anchor: send ship the line |

@@ -156,6 +156,13 @@ def _deck_numbers(a) -> int:
     return 0
 
 
+def _numbers_card(a) -> int:
+    from molbhav.eval import numbers_card
+
+    print(f"wrote {numbers_card.write(Path(a.deck), Path(a.out) if a.out else None, a.dev)}")
+    return 0
+
+
 def _audit_judge(a) -> int:
     from molbhav.eval import audit, run
 
@@ -560,6 +567,11 @@ def register(sub) -> None:
     dn = s.add_parser("deck-numbers", help="write finals/deck.json from result files only")
     dn.add_argument("--out", default="bench/results/finals")
     dn.set_defaults(func=_deck_numbers)
+    nc = s.add_parser("numbers-card", help="the presenter's one-page numbers card from finals/deck.json")
+    nc.add_argument("--deck", default="bench/results/finals/deck.json")
+    nc.add_argument("--out", default=None)
+    nc.add_argument("--dev", action="store_true", help="mark the card as dev data, not for quoting")
+    nc.set_defaults(func=_numbers_card)
     fg = s.add_parser("f3-gate", help="FE22: one pass/fail report for gate F3 and freeze 2")
     fg.add_argument("--out", required=True)
     fg.add_argument("--skip-tests", action="store_true")
