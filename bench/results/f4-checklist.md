@@ -36,6 +36,7 @@ export MOLBHAV_FINAL_SESSION=<absolute path of the final recorded session folder
 | 11 | `uv run python demo/freeze2.py` (without `--dry`) | exit 0 and every build step exit 0 (deck, readme, qa, narration, replay, export); no `⟨` left in the built deck or Q&A sheet | about 1 min | Never use `--allow-open` for the real run. A STALE row means a newer run exists under the same name: point the generator at it (ship) or delete the stale reference |
 | 12 | `grep -rl '⟨' docs/deck-finals docs/site demo/out/qa-sheet` | no output | seconds | The file named has an unfilled slot: back to step 7 |
 | 13 | `uv run pytest -q tests/eval` and `uv run ruff check src/molbhav/eval tests/eval` | all pass | about 10 s | Report to the owner of the failing test |
+| 13b | `uv run molbhav eval po-accept-app --out bench/results/po-accept-app-final --dir <final session dir> --dir '<final session dir>/items/*'` (the final recorded session, including the basket run) | exit 0; "Runs with a mismatch: 0"; "Basket runs ... 1 checked" when a basket was recorded | seconds | A mismatch names the run and line: report to coord before the recording is used |
 
 After F4 and before F5: the home-path scrub (replace `/home/nihal/Projects/Infer-a-thon/` with a repo-relative path in committed
 result files, figures byte-identical; `run.db` files checked separately), then steps 9 and 10 again.

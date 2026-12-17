@@ -1,8 +1,10 @@
 {
  "counts": {
-  "checked": 1,
+  "checked": 2,
   "po_blocked_events": 0,
-  "no_accept_sent": 1
+  "no_approved_po": 1,
+  "no_accept_sent": 1,
+  "basket_checked": 1
  },
  "mismatching": []
 }

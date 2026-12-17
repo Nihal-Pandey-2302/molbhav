@@ -141,6 +141,76 @@ def check_db(db: Path) -> tuple[str, list[str], dict]:
     except Exception as e:  # noqa: BLE001
         return "error", [f"{type(e).__name__}: {e}"], {}
 
+def _num_eq(a, b, tol=0.011) -> bool:
+    try:
+        return abs(float(a) - float(b)) <= tol
+    except (TypeError, ValueError):
+        return False
+
+
+def check_basket(parent: Path) -> tuple[str, list[str], dict]:
+    """A basket run: the owner approves one merged card in the parent run.db, each item's accept is sent by its own
+    session (`items/<item>/run.db`). Every sent accept must carry the approved merged line's rate, qty and landed
+    cost for its sku; an accept for a sku the card does not list is a problem; an approved line with no accept sent
+    is a problem. Status: basket_checked | not_basket | no_approved_po | error."""
+    items = sorted((parent.parent / "items").glob("*/run.db"))
+    if not items:
+        return "not_basket", [], {}
+    try:
+        c = sqlite3.connect(f"file:{parent}?mode=ro", uri=True)
+        appr = c.execute(
+            "select ref from approvals where kind='po' and decision='approve' order by ts"
+        ).fetchall()
+        if not appr:
+            return "no_approved_po", [], {}
+        ref = appr[-1][0]
+        card = None
+        for (b,) in c.execute(
+            "select body from events where kind='approval_needed' and ref=? order by id", (ref,)
+        ):
+            card = _jl(b).get("po") or card
+        if not card:
+            return "error", ["approved ref has no merged PO body"], {}
+        want = {
+            ln.get("sku"): ln for ln in card.get("lines") or []
+        }
+        got: set[str] = set()
+        problems: list[str] = []
+        n_acc = 0
+        for db in items:
+            ic = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+            sent = {r[0] for r in ic.execute("select out_id from outbound where status='sent'")}
+            pos = {}
+            for r_, b in ic.execute("select ref, body from events where kind='approval_needed' order by id"):
+                po = _jl(b).get("po") or {}
+                if po:
+                    pos[r_ or po.get("po_id")] = po
+            for (b,) in ic.execute("select body from events where kind='message_out' order by id"):
+                m = _jl(b)
+                if m.get("purpose") != "accept" or m.get("out_id") not in sent:
+                    continue
+                if m.get("status") != "sent":  # the same out_id also logs an awaiting_approval row first
+                    continue
+                n_acc += 1
+                lines = (pos.get(m.get("po_id")) or {}).get("lines") or [{}]
+                sku = lines[0].get("sku")
+                w = want.get(sku)
+                tag = f"{db.parent.name}: accept {m.get('po_id')}"
+                if w is None:
+                    problems.append(f"{tag} for {sku!r}, which the approved card does not list")
+                    continue
+                got.add(sku)
+                for k, wk in (("rate", w.get("supplier_rate", w.get("rate"))), ("qty", w.get("qty")),
+                              ("landed_per_unit", w.get("landed_per_unit"))):
+                    if not _num_eq(m.get(k), wk):
+                        problems.append(f"{tag}: {k} sent {m.get(k)!r}, approved card has {wk!r}")
+            ic.close()
+        for sku in sorted(set(want) - got):
+            problems.append(f"approved line {sku!r} has no accept sent")
+        return "basket_checked", problems, {"ref": ref, "n_accepts": n_acc, "lines": len(want)}
+    except Exception as e:  # noqa: BLE001
+        return "error", [f"{type(e).__name__}: {e}"], {}
+
 
 def run(out: Path, dirs: list[str] | None = None) -> Path:
     pats = dirs or DEFAULT
@@ -162,6 +232,11 @@ def run(out: Path, dirs: list[str] | None = None) -> Path:
         if st == "checked" and any(x.startswith("accept_unstamped") for x in pr):
             tot["unstamped"] += 1  # a run from before FA51: reported, not a mismatch
             pr = [x for x in pr if not x.startswith("accept_unstamped")]
+        bst, bpr, binfo = check_basket(db)
+        if bst != "not_basket":
+            tot[bst] += 1
+            if bpr and bst == "basket_checked":
+                bad.append({"db": str(db).replace(str(HOME), "~") + " (basket)", "problems": bpr, **binfo})
         if pr and st == "checked":
             bad.append({"db": str(db).replace(str(HOME), "~"), "problems": pr, **info})
     out.mkdir(parents=True, exist_ok=True)
@@ -176,6 +251,7 @@ def run(out: Path, dirs: list[str] | None = None) -> Path:
         f"run.db files scanned: {len(dbs)}; with an approved PO and a sent accept (checked): {tot['checked']}; approved PO, no accept sent: {tot['no_accept_sent']}; no approved PO: {tot['no_approved_po']}; unreadable: {tot['error']}.",
         f"po_blocked decisions (FA52, an order stopped by its own check; correct behaviour, not a mismatch): {tot['po_blocked_events']}.",
         f"Accepts without FA51 stamps (older runs, not counted as mismatches): {tot['unstamped']}.",
+        f"Basket runs (merged card against each item's accept): {tot['basket_checked']} checked.",
         f"Runs with a mismatch (rate, qty, landed, evidence, stamps, or a withdrawn accept re-sent): {len(bad)}.",
         "",
         "| run.db | problems |",
