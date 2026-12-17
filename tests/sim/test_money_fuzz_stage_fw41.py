@@ -42,8 +42,14 @@ def test_200_seeds_hold_the_stage_invariants(tmp_path):
 
 
 def _broken(tmp_path, seeds, want):
-    got = _scan(tmp_path, seeds)
-    assert any(r[1] == want or r[1].startswith(want) for r in got), f"no seed noticed the broken guard (wanted {want}): {got[:3]}"
+    got = []
+    for sd in seeds:
+        f = ms.one(sd, tmp_path)
+        if f is not None:
+            got.append((sd, getattr(f, "inv", "crash"), str(f)[:160]))
+            if getattr(f, "inv", "").startswith(want):
+                return
+    raise AssertionError(f"no seed noticed the broken guard (wanted {want}): {got[:3]}")
 
 
 def test_a_closed_thread_answering_late_is_caught(tmp_path, monkeypatch):
