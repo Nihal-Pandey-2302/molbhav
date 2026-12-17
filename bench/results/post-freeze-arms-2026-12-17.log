@@ -1,0 +1,43 @@
+20:11:51 arm live x3 start (5fdae828f2ba0fa73793a9d665a4f00928f7ca05)
+[sie] restarting precedent-sie (attempt 1/3)
+hy6282cbfa-002: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-002
+[sie] restarting precedent-sie (attempt 1/3)
+hy6282cbfa-003: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-003
+[sie] restarting precedent-sie (attempt 1/3)
+hy6282cbfa-004: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-004
+[sie] restarting precedent-sie (attempt 1/3)
+hy6282cbfa-005: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-005
+[sie] restarting precedent-sie (attempt 1/3)
+hy6282cbfa-006: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-006
+hy6282cbfa-007: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-007
+hy6282cbfa-008: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-008
+hy6282cbfa-009: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-009
+hy6282cbfa-010: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-010
+hy6282cbfa-011: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-011
+hy6282cbfa-012: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-012
+hy6282cbfa-013: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-013
+hy6282cbfa-014: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-014
+hy6282cbfa-015: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-015
+hy6282cbfa-016: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-016
+hy6282cbfa-017: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-017
+hy6282cbfa-018: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-018
+hy6282cbfa-019: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-019
+hy6282cbfa-020: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-020
+hy6282cbfa-021: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-021
+hy6282cbfa-022: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-022
+hy6282cbfa-023: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-023
+hy6282cbfa-024: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-024
+hy6282cbfa-025: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-025
+hy6282cbfa-026: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-026
+hy6282cbfa-027: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-027
+hy6282cbfa-028: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-028
+hy6282cbfa-029: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-029
+summary: /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/SUMMARY.md
+hy6282cbfa-002: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-002
+hy6282cbfa-003: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-003
+hy6282cbfa-004: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-004
+hy6282cbfa-005: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-005
+hy6282cbfa-006: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-006
+hy6282cbfa-007: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-007
+hy6282cbfa-008: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-008
+hy6282cbfa-009: deal=False supplier=None total=None rounds=0 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-009

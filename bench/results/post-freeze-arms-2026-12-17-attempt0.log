@@ -1,0 +1,5 @@
+20:10:13 arm live x3 start (5fdae828f2ba0fa73793a9d665a4f00928f7ca05)
+refusing to run: simulator fingerprint MISMATCH sim-fingerprint-5d6066d.txt: src/molbhav/sim/money_fuzz_stage.py. A hold-out 2 arm needs world's file for the pinned tree (set MOLBHAV_ALLOW_NO_FINGERPRINT=1 for a pilot or dry run; its runs are then not scored)
+20:10:16 arm live x3 h2-run exit 1
+20:10:17 arm live infra-scan: 0 infra-affected scenarios; wrote /home/nihal/Projects/Infer-a-thon/bench/results/infra-sc
+20:10:17 STOP: h2-run exit 1
