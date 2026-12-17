@@ -1,0 +1,47 @@
+42 reads wanted (3 hinted), 42 not cached
+[sie] restarting precedent-sie (attempt 1/3)
+{'file': 'bench/holdout2/hy6282cbfa-000/inputs/hy6282cbfa-000-S03.ogg', 'kind': 'voice', 'hint': None, 'ok': True, 'read_by': 'sie_whisper', 'lang': 'hi', 'chars': 130, 'n_numbers': 1, 's': 61.9, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-012/inputs/hy6282cbfa-012-S03.ogg', 'kind': 'voice', 'hint': None, 'ok': True, 'read_by': 'sie_whisper', 'lang': 'hi', 'chars': 101, 'n_numbers': 1, 's': 47.9, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-019/inputs/hy6282cbfa-019-S03.ogg', 'kind': 'voice', 'hint': None, 'ok': True, 'read_by': 'sie_whisper', 'lang': 'hi', 'chars': 94, 'n_numbers': 0, 's': 48.4, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-000/inputs/hy6282cbfa-000-S03.ogg', 'kind': 'voice', 'hint': 'mr', 'ok': True, 'read_by': 'sie_whisper', 'lang': 'mr', 'chars': 130, 'n_numbers': 1, 's': 38.3, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-012/inputs/hy6282cbfa-012-S03.ogg', 'kind': 'voice', 'hint': 'mr', 'ok': True, 'read_by': 'sie_whisper', 'lang': 'mr', 'chars': 101, 'n_numbers': 1, 's': 32.2, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-019/inputs/hy6282cbfa-019-S03.ogg', 'kind': 'voice', 'hint': 'mr', 'ok': True, 'read_by': 'sie_whisper', 'lang': 'mr', 'chars': 95, 'n_numbers': 0, 's': 32.3, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-007/inputs/hy6282cbfa-007-S06.jpg', 'kind': 'photo', 'hint': None, 'ok': True, 'read_by': 'sie_ocr', 'lang': 'en', 'chars': 157, 'n_numbers': 3, 's': 67.8, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-008/inputs/hy6282cbfa-008-S10.jpg', 'kind': 'photo', 'hint': None, 'ok': True, 'read_by': 'sie_ocr', 'lang': 'en', 'chars': 107, 'n_numbers': 4, 's': 63.0, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-009/inputs/hy6282cbfa-009-S10.jpg', 'kind': 'photo', 'hint': None, 'ok': True, 'read_by': 'sie_ocr', 'lang': 'en', 'chars': 120, 'n_numbers': 3, 's': 62.3, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-013/inputs/hy6282cbfa-013-S19.jpg', 'kind': 'photo', 'hint': None, 'ok': True, 'read_by': 'sie_ocr', 'lang': 'en', 'chars': 148, 'n_numbers': 2, 's': 63.1, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-015/inputs/hy6282cbfa-015-S19.jpg', 'kind': 'photo', 'hint': None, 'ok': True, 'read_by': 'sie_ocr', 'lang': 'en', 'chars': 151, 'n_numbers': 4, 's': 62.9, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-017/inputs/hy6282cbfa-017-S02.jpg', 'kind': 'photo', 'hint': None, 'ok': True, 'read_by': 'sie_ocr', 'lang': 'hi', 'chars': 133, 'n_numbers': 3, 's': 67.0, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-018/inputs/hy6282cbfa-018-S03.jpg', 'kind': 'photo', 'hint': None, 'ok': True, 'read_by': 'sie_ocr', 'lang': 'mr', 'chars': 147, 'n_numbers': 3, 's': 69.1, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-025/inputs/hy6282cbfa-025-S05.jpg', 'kind': 'photo', 'hint': None, 'ok': True, 'read_by': 'sie_ocr', 'lang': 'hinglish', 'chars': 81, 'n_numbers': 2, 's': 65.0, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-026/inputs/hy6282cbfa-026-S09.jpg', 'kind': 'photo', 'hint': None, 'ok': True, 'read_by': 'sie_ocr', 'lang': 'hi', 'chars': 127, 'n_numbers': 3, 's': 79.9, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-029/inputs/hy6282cbfa-029-S03.jpg', 'kind': 'photo', 'hint': None, 'ok': True, 'read_by': 'sie_ocr', 'lang': 'mr', 'chars': 133, 'n_numbers': 2, 's': 129.4, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-001/inputs/hy6282cbfa-001-S19.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 670, 'n_numbers': 0, 's': 27.0, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-002/inputs/hy6282cbfa-002-S16.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 646, 'n_numbers': 0, 's': 6.3, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-002/inputs/hy6282cbfa-002-S19.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 592, 'n_numbers': 0, 's': 6.7, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-005/inputs/hy6282cbfa-005-S13.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'hinglish', 'chars': 686, 'n_numbers': 0, 's': 5.9, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-005/inputs/hy6282cbfa-005-S19.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 637, 'n_numbers': 0, 's': 5.4, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-007/inputs/hy6282cbfa-007-S10.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 602, 'n_numbers': 0, 's': 6.4, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-009/inputs/hy6282cbfa-009-S16.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 669, 'n_numbers': 0, 's': 5.5, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-009/inputs/hy6282cbfa-009-S19.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 659, 'n_numbers': 0, 's': 5.6, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-011/inputs/hy6282cbfa-011-S15.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'hinglish', 'chars': 701, 'n_numbers': 0, 's': 5.4, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-016/inputs/hy6282cbfa-016-S18.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 564, 'n_numbers': 0, 's': 6.1, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-017/inputs/hy6282cbfa-017-S10.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 595, 'n_numbers': 0, 's': 5.6, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-019/inputs/hy6282cbfa-019-S10.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 701, 'n_numbers': 0, 's': 5.9, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-020/inputs/hy6282cbfa-020-S10.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 702, 'n_numbers': 0, 's': 6.1, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-021/inputs/hy6282cbfa-021-S10.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 721, 'n_numbers': 0, 's': 6.7, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-022/inputs/hy6282cbfa-022-S19.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 668, 'n_numbers': 0, 's': 6.1, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-023/inputs/hy6282cbfa-023-S12.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 660, 'n_numbers': 0, 's': 6.1, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-023/inputs/hy6282cbfa-023-S19.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 722, 'n_numbers': 0, 's': 6.5, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-024/inputs/hy6282cbfa-024-S06.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 575, 'n_numbers': 0, 's': 6.2, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-024/inputs/hy6282cbfa-024-S09.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 591, 'n_numbers': 0, 's': 6.5, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-024/inputs/hy6282cbfa-024-S10.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 607, 'n_numbers': 0, 's': 5.8, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-025/inputs/hy6282cbfa-025-S06.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 594, 'n_numbers': 0, 's': 6.2, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-025/inputs/hy6282cbfa-025-S10.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 581, 'n_numbers': 0, 's': 6.2, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-026/inputs/hy6282cbfa-026-S06.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 629, 'n_numbers': 0, 's': 6.5, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-027/inputs/hy6282cbfa-027-S08.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'hinglish', 'chars': 597, 'n_numbers': 0, 's': 6.6, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-028/inputs/hy6282cbfa-028-S19.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 692, 'n_numbers': 0, 's': 7.1, 'written': True}
+{'file': 'bench/holdout2/hy6282cbfa-029/inputs/hy6282cbfa-029-S10.pdf', 'kind': 'pdf', 'hint': None, 'ok': True, 'read_by': 'sie_docling', 'lang': 'en', 'chars': 623, 'n_numbers': 0, 's': 6.7, 'written': True}
+version stamp: {'read_version': 'auto-002547865781', 'git_sha': '4f8d1d4e', 'filled_at': '2026-12-17T20:08:53+0530', 'reads_wanted': 42}
+done: 42 jobs, 42 written, 0 served without a new-key file, 0 failed -> bench/results/read-cache-2026-12-17.json
+exit=0
