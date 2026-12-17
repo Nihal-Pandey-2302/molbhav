@@ -197,6 +197,11 @@ class Store:
             self.db.commit()
         return rows
 
+    def unfinished_owner_stops(self) -> list[str]:
+        """Suppliers whose stop_thread action was taken but never finished (a crash between the two): the stop is re-applied."""
+        return [r[0] for r in self.db.execute(
+            "select supplier_id from owner_actions where kind='stop_thread' and consumed=1 and result is null order by id")]
+
     def finish_owner_action(self, action_id: int, result: dict) -> None:
         self.db.execute("update owner_actions set result=? where id=?",
                         (json.dumps(result, ensure_ascii=False), action_id))

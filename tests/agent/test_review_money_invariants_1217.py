@@ -1,0 +1,74 @@
+"""Review 17 Dec: the order's rate = the thread's quote rate = the cited quote line on the paths added since 15 Dec
+(stage timebox, unit confirm). Stub models, offline."""
+from test_tricky_judge_inputs_pack import _feed, _line, _session, _then
+
+
+def _th(s):
+    return next(iter(s.state.threads.values()))
+
+
+def _consistent(s, rate):
+    po = s.po_open["po"]
+    th = _th(s)
+    assert s._po_problems(po) == []
+    assert s._po_figures(po)[0] == th.quote.rate == rate
+    cited = (po.lines[0].get("quote") or {}).get("quote_line_id")
+    assert cited in (None, th.quote.quote_line_id)
+
+
+def test_a_timebox_order_carries_the_threads_current_quote_rate(tmp_path):
+    s = _session(tmp_path)
+    _then(s, "57000 per tonne", lines=[_line("m1", 57000.0)])  # countered, no deal yet
+    assert s._timebox(5) is True and s.po_open
+    _consistent(s, 57000.0)
+
+
+def test_a_timebox_never_orders_a_quote_above_the_walk_away(tmp_path):
+    s = _session(tmp_path)
+    _then(s, "61000 per tonne", lines=[_line("m1", 61000.0)])  # landed over the walk-away
+    assert s._timebox(5) is False and not s.po_open
+    assert not [e for e in s.store.events_since(0) if e["kind"] == "approval_needed"]
+
+
+def test_a_unit_confirmed_rate_becomes_the_order_at_that_rate_only(tmp_path):
+    s = _session(tmp_path)
+    _then(s, "56500 per kg", lines=[_line("m1", 56500.0, rate_unit="kg")])
+    assert _th(s).quote.rate == 56000.0  # the kg line is not used until the supplier says yes
+    _feed(s, "m2", "haan", "other")
+    assert _th(s).quote.rate == 56500.0 and _th(s).quote.rate_unit == "tonne"
+
+
+def test_an_older_message_replayed_after_a_restart_never_answers_a_later_unit_question(tmp_path):
+    s = _session(tmp_path)
+    _then(s, "56500 per kg", lines=[_line("m1", 56500.0, rate_unit="kg")])
+    up = _th(s).unit_pending
+    assert up and up.get("since")
+    from datetime import UTC, datetime, timedelta
+
+    from molbhav.contracts import InboundMessage
+
+    old = (datetime.fromisoformat(up["since"]) - timedelta(seconds=30)).isoformat()
+    s.plan.intake.registry["m0old"] = ([], None)
+    s._handle(InboundMessage("m0old", _th(s).thread_id, "S10", old, "text", raw_text="ok done", text="ok done", lang=None,
+                             intent="accept", read_by="as_is"))
+    assert _th(s).quote.rate != 56500.0 and _th(s).unit_pending  # still unanswered, never read as per tonne
+
+
+def test_the_timebox_state_survives_a_checkpoint(tmp_path):
+    import json
+
+    s = _session(tmp_path)
+    _then(s, "57000 per tonne", lines=[_line("m1", 57000.0)])
+    s._timebox(5)
+    body = s.store.get_checkpoint()
+    assert body["timeboxed"] is True and _th(s).thread_id in body["timebox_closed"]
+    assert any(k.startswith("timebox-") for _t, k in map(tuple, body["told"]))
+    json.dumps(body)
+
+
+def test_an_owner_stop_taken_but_not_applied_before_a_crash_is_reapplied(tmp_path):
+    s = _session(tmp_path)
+    _then(s, "57000 per tonne", lines=[_line("m1", 57000.0)])
+    s.store.db.execute("insert into owner_actions(ts, kind, supplier_id, body, consumed) values('t','stop_thread','S10','{}',1)")
+    s.store.db.commit()
+    assert s.store.unfinished_owner_stops() == ["S10"]

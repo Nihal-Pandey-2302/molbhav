@@ -147,8 +147,10 @@ class LiveSession:
             return self.store.stop_requested()
 
     def thread_blocked(self, thread_id: str) -> bool:
+        th = self.state.threads.get(thread_id) if self.state is not None else None
         return (f"max_messages_thread:{thread_id}" in self.stopped_threads
-                or f"owner:{thread_id}" in self.stopped_threads)
+                or f"owner:{thread_id}" in self.stopped_threads
+                or (th is not None and th.status == "stopped_by_owner"))  # the saved state holds the owner's stop even if the checkpoint does not
 
     # ------------------------------------------------------------------ outbound
     def deliver(self, outs) -> None:
@@ -324,6 +326,7 @@ class LiveSession:
                 self.store.add_inbound(m)
                 self.store.emit("message_in", m.thread_id, m.supplier_id, m.msg_id,
                                 {**{k: v for k, v in asdict(m).items() if k != "spans"}, "after_timebox": True})
+                self._late_terms_check(m)
                 self.audit("after_timebox", {"msg_id": m.msg_id, "thread": m.thread_id},
                            "a reply after the round closed: recorded, not answered", "allow")
             return
@@ -1730,6 +1733,7 @@ class LiveSession:
                                         {"action": "po_withdrawn", "reason": "the owner stopped this supplier"})
                     self.store.emit("thread_stopped", tid, sid, "", {"by": "owner"})
                     self.store.save_state(self.state.to_dict())
+                self._checkpoint()  # the owner's stop is on disk at once: a crash before the next checkpoint cannot lose it
                 return self._owner_done(r, True, "thread stopped: nothing more is sent or read there")
             if kind == "resume_thread":
                 with self.lock:
@@ -1906,7 +1910,8 @@ class LiveSession:
                     "po_open": self.po_open["po"].po_id if self.po_open else None,
                     "po_version": self.po_open.get("version") if self.po_open else None,
                     "superseded": list(self._superseded), "turns": self.turns,
-                    "stopped_threads": sorted(self.stopped_threads), "noticed": sorted(self._noticed)}
+                    "stopped_threads": sorted(self.stopped_threads), "noticed": sorted(self._noticed),
+                    "timeboxed": self.timeboxed, "timebox_closed": sorted(self.timebox_closed), "stage_anchor": self.stage_anchor}
             blob = json.dumps(body, sort_keys=True, default=str)
             if blob != self._ckpt:
                 self._ckpt = blob
@@ -1937,6 +1942,13 @@ class LiveSession:
         self.po_raised, self.turns = int(ck.get("po_raised", 0)), int(ck.get("turns", 0))
         self.stopped_threads = set(ck.get("stopped_threads", []))
         self._noticed = set(ck.get("noticed", []))
+        for sid in st.unfinished_owner_stops():  # the owner's stop is absolute: a crash between "taken" and "applied" loses nothing
+            th_ = self.state.threads.get(f"{self.run_id}-{sid}")
+            if th_ is not None:
+                th_.status = "stopped_by_owner"
+                self.stopped_threads.add(f"owner:{th_.thread_id}")
+        self.timeboxed, self.timebox_closed = bool(ck.get("timeboxed")), set(ck.get("timebox_closed", []))
+        self.stage_anchor = ck.get("stage_anchor")
         elapsed = float((st.session() or {}).get("elapsed_s") or 0)
         self.t0 = time.time() - elapsed  # the run's time limit keeps counting from where it was
         n = 0
@@ -2470,6 +2482,41 @@ class LiveSession:
                 self.deliver(outs)
                 return
 
+    _TERMS = ("rate", "rate_unit", "qty", "qty_unit", "gst_included", "gst_rate", "freight", "freight_amount", "loading_amount",
+              "advance_pct", "credit_days", "delivery_date", "valid_until")
+
+    def _late_terms_check(self, m) -> None:
+        """A message after the round closed is never answered, but a standing order card rests on the supplier's terms: if this
+        message changes any of them (or cannot be read to show it does not), the card is voided. Nothing is sent."""
+        open_ = self.po_open
+        th = self.state.threads.get(m.thread_id)
+        if not open_ or th is None or th.quote is None or open_["po"].supplier_id != m.supplier_id \
+                or open_["po"].status != "awaiting_approval":
+            return
+        changed = ""
+        try:
+            if m.kind != "text":
+                changed = "a file or voice note that could not be read"
+            else:
+                for ln in self.plan.intake.extract(m) or []:
+                    for f in self._TERMS:
+                        new, old = getattr(ln, f, None), getattr(th.quote, f, None)
+                        if new is None or new == old:
+                            continue
+                        if isinstance(new, (int, float)) and isinstance(old, (int, float)) and abs(float(new) - float(old)) <= 0.011:
+                            continue
+                        changed = f"{f} {old} -> {new}"
+                        break
+                    if changed:
+                        break
+        except Exception as exc:  # noqa: BLE001  # unreadable: the safe side
+            changed = f"a message that could not be read ({type(exc).__name__})"
+        if changed:
+            self._supersede_po(open_["po"], f"the supplier wrote after the round closed: {changed}")
+            self.store.emit("notice", m.thread_id, m.supplier_id, open_["po"].po_id, {
+                "code": "approval_voided", "cause": "terms_changed",
+                "text": f"{m.supplier_id} wrote after the round closed and the terms differ ({changed}). The order card was withdrawn; nothing was sent."})
+
     def _timebox(self, tb: float) -> bool:
         """Stage timebox: the round deadline passed. Every thread still open gets one polite, honest closing line (no figure, no
         reason we do not have). A complete quote inside the walk-away that is still in play is parked, so the same finalise step as
@@ -2482,10 +2529,16 @@ class LiveSession:
         item = self.plan.world.catalogue[self.state.requirement.sku]
         lim = self.plan.world.limits(self.state.requirement.sku)
         closed = 0
+        told_later: list = []
         with self.lock:
             self.timeboxed = True
             for th in list(self.state.threads.values()):
-                if th.status in TERMINAL or th.thread_id not in self.last_out:
+                if th.status in TERMINAL:  # decided already: its status stays, but it is told and answered nothing from here on
+                    self.timebox_closed.add(th.thread_id)
+                    if th.thread_id in self.last_out and not self.thread_blocked(th.thread_id):
+                        told_later.append(th)
+                    continue
+                if th.thread_id not in self.last_out:
                     continue
                 if th.quote is not None and not th.unread_price and not th.rate_unconfirmed and not th.lower_bound:
                     lc = landed_cost(th.quote, self.plan.world.buyer, item, self.state.today)
@@ -2501,6 +2554,10 @@ class LiveSession:
                 closed += 1
                 ref = SimpleNamespace(thread_id=th.thread_id, msg_id="timebox")
                 self._say(ref, f"timebox-{th.thread_id}", TIMEBOX_LINE.get(th.lang, TIMEBOX_LINE["hinglish"]), fixed=True)
+            for th in told_later:
+                ref = SimpleNamespace(thread_id=th.thread_id, msg_id="timebox")
+                self._say(ref, f"timebox-{th.thread_id}", TIMEBOX_LINE.get(th.lang, TIMEBOX_LINE["hinglish"]), fixed=True)
+            self._checkpoint()  # a restart past the deadline keeps the round closed and repeats no closing line
             self.store.emit("notice", "", "", "stage_timebox", {
                 "code": "stage_timebox", "closed": closed,
                 "text": f"The round's time is up: {closed} supplier(s) still open were told politely that the round is closed. "
@@ -2575,6 +2632,18 @@ class LiveSession:
         th = next((t for t in self.state.threads.values() if t.supplier_id == po.supplier_id), None)
         msg = self.pending.get(th.thread_id if th else "")
         with self.lock:
+            if decision == "approve" and th is not None and self.thread_blocked(th.thread_id) and po.status != "approved":
+                if msg is not None:  # the owner stopped this supplier: Approve sends nothing there
+                    self.store.add_outbound(msg, "withdrawn", _now())
+                    self._drop_pending(msg.thread_id)
+                self.store.emit("notice", th.thread_id, po.supplier_id, po.po_id, {
+                    "code": "approval_voided", "cause": "thread_stopped",
+                    "text": "That approval was not used: you stopped this supplier's thread. Nothing was sent."})
+                po.status = "rejected"
+                self.state.po_supplier = None
+                if self.po_open and self.po_open["po"].po_id == po.po_id:
+                    self.po_open = None
+                return
             if decision == "approve" and msg is not None and po.status != "approved" and self.upstream.guard_down() \
                     and not self._real_guard_verdict(msg):
                 new = self._redraft_template_only(msg, th, po)

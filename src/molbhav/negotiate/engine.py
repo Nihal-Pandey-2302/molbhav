@@ -458,7 +458,10 @@ def _step(state: State, event: Event, svc: Services):
         line.delivery_date = req.need_by
         notes.append("delivery_date_from_need_by")
     if lit_unit and "unit_band_mismatch" in notes and line.rate is not None:
-        return _unit_confirm(state, th, svc, line, lit_unit, item)
+        res = _unit_confirm(state, th, svc, line, lit_unit, item)
+        if th.unit_pending:
+            th.unit_pending["since"] = m.ts  # only a message received after the question can answer it
+        return res
     voice_ok = bool(line.spans.pop("_voice_confirmed", None))
     if (state.settings or {}).get("voice_readback") and m.kind == "voice" and line.rate is not None and not voice_ok:
         held = _voice_readback(state, th, svc, line, m)
@@ -912,11 +915,25 @@ def _unit_confirm(state, th, svc, line, literal, item):
     return state, _record(state, th, d), [out]
 
 
+def _not_after(ts, since) -> bool:
+    """True when `ts` is the question's own message or older (ISO times; unreadable times do not block)."""
+    from datetime import datetime
+
+    if not since or not ts:
+        return False
+    try:
+        return datetime.fromisoformat(str(ts)) <= datetime.fromisoformat(str(since))
+    except ValueError:
+        return str(ts) <= str(since)
+
+
 def _resolve_unit_pending(th, m, event, item):
     """The next message settles a pending unit question: a plain yes, or the same rate typed with the item unit, confirms it;
     a different rate replaces it (read as usual). Anything else leaves the question open. Returns lines to use, or None."""
     up = th.unit_pending
     if not up:
+        return None
+    if _not_after(m.ts, up.get("since")):  # a replayed older message (a restart) never answers a question asked after it came in
         return None
     txt = m.text or m.raw_text or ""
     lines = [ln for ln in (event.lines or []) if ln is not None and ln.rate is not None]
@@ -1328,8 +1345,15 @@ def finalize(state: State, svc: Services):
     state.step += 1
     if parked:
         best = min(parked, key=lambda t: t.landed.total)
-        return _accept(state, best, svc, "the cheaper offers did not close; best remaining "
-                       f"complete quote {best.landed.total:,.2f}")
+        res = _accept(state, best, svc, "the cheaper offers did not close; best remaining "
+                      f"complete quote {best.landed.total:,.2f}")
+        if float((state.settings or {}).get("stage_timebox_s") or 0) > 0:  # stage round only: the next-best offer is tried when the best cannot be accepted
+            rest = sorted((t for t in parked if t is not best), key=lambda t: t.landed.total)
+            while res[1] is not None and res[1].action == "hold" and rest:
+                best = rest.pop(0)
+                res = _accept(state, best, svc, "the cheaper offer could not be accepted; best remaining "
+                              f"complete quote {best.landed.total:,.2f}")
+        return res
     alts = alternatives(state)
     if not alts:
         return state, None, []
