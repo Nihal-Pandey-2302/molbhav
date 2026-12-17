@@ -187,6 +187,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--whatsapp", action="store_true",
                     help="WhatsApp bridge on (DECISIONS 2026-12-16 22:05): wiring check first, a bridge per new negotiation, "
                          "and world's count-only record at the end")
+    ap.add_argument("--no-funnel", action="store_true",
+                    help="with --public and the fixed address: start the guard but leave Tailscale Funnel off (smoke checks)")
     ap.add_argument("--timebox", type=int, default=STAGE_TIMEBOX_S,
                     help="with --public: the live round closes this many seconds after the first supplier reply (0 = off)")
     ap.add_argument("--quiet", type=int, default=STAGE_QUIET_S,
@@ -410,7 +412,10 @@ def main(argv: list[str] | None = None) -> int:
                       f"({sized['trail']}; {sized['source']})")
         say("public", f"try it first {gbase}/judge?t={token}")
         tlog = live / "tunnel.log"  # kept on a restart: a running cloudflared still writes to it
-        if pub:
+        if pub and a.no_funnel:  # the smoke check: the guard and the QR's address, no public tunnel
+            say("public", "--no-funnel: Funnel stays off; the guard answers on this laptop only (the QR still shows "
+                          "the fixed address, which reaches nothing until Funnel is on)")
+        elif pub:
             say("public", f"turning on Tailscale Funnel :{FUNNEL_PORT} -> this guard only (pkexec asks you to authorise)")
             if funnel_on(a.public_port, live / "funnel.log"):
                 funnel_used.append(True)
