@@ -166,7 +166,13 @@ def op_high_quote(rig: SRig, st: dict, before: dict) -> None:
     rig.feed(st["sid"], [rig.line(st["sid"], r)], f"{r:.0f} per tonne")
 
 
-mf.EXTRA_OPS.update({"high_quote": op_high_quote, "timebox_fire": op_timebox_fire, "kg_quote": op_kg_quote, "unit_yes": op_unit_yes,
+def op_cap_thread(rig: SRig, st: dict, before: dict) -> None:
+    """The supplier's thread reaches the per-thread message cap (the session's own `limit`): the agent stops talking on it, but an order
+    card that rests on it must still be voided, or refused at approval, if the supplier then changes terms."""
+    rig.s.limit("max_messages_thread", rig.tid(st["sid"]), "8 messages sent in this thread: it stops here")
+
+
+mf.EXTRA_OPS.update({"cap_thread": op_cap_thread, "high_quote": op_high_quote, "timebox_fire": op_timebox_fire, "kg_quote": op_kg_quote, "unit_yes": op_unit_yes,
                      "unit_retype": op_unit_retype, "pin_quote": op_pin_quote})
 
 SIZE = re.compile(r"(\d+(?:\.\d+)?)\s*(mm|m|cm|ft|inch)\b", re.IGNORECASE)
@@ -280,7 +286,7 @@ def check_fire_result(rig: SRig) -> None:
 mf.EXTRA_CHECKS.append(check_stage)
 
 OPS_NEW = ("timebox_fire", "timebox_fire", "kg_quote", "kg_quote", "unit_yes", "unit_retype", "pin_quote", "pin_quote", "pin_quote",
-           "high_quote", "high_quote")
+           "high_quote", "high_quote", "cap_thread", "cap_thread")
 
 
 def config(seed: int) -> dict:

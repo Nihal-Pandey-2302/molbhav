@@ -1,0 +1,171 @@
+{
+ "head": "5d6066dd",
+ "seeds": 2000,
+ "failed": 1,
+ "coverage": {
+  "seeds": 2031,
+  "cards_raised": 1774,
+  "accepts_sent": 720,
+  "po_blocked": 116,
+  "po_superseded": 1122,
+  "po_withdrawn": 204,
+  "approval_voided": 609,
+  "po_unverifiable": 64,
+  "restores": 2153,
+  "liveness_applicable": 50,
+  "i7_applicable": 52,
+  "fired": 880,
+  "tb_offer": 489,
+  "tb_eligible": 271,
+  "tb_no_offer": 391
+ },
+ "by_invariant": {
+  "R2": 1
+ },
+ "seconds": 734.5,
+ "failures": [
+  {
+   "seed": 531,
+   "inv": "R2",
+   "detail": "R2: a repeat at the same rate with changed ['freight', 'freight_amount'] left order run-po1 standing and approvable (#17 repeat_changed)",
+   "n_steps": 19,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 300,
+    "stage_quiet_s": 45
+   },
+   "repro_steps": [
+    {
+     "op": "accept",
+     "sid": "S10",
+     "rate": 55250.0,
+     "rate2": 53500.0,
+     "credit": 0,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 1
+    },
+    {
+     "op": "change_term",
+     "sid": "S10",
+     "rate": 50000.0,
+     "rate2": 49500.0,
+     "credit": 0,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 3.0,
+     "n": 3,
+     "force": true,
+     "k": 2
+    },
+    {
+     "op": "accept",
+     "sid": "S10",
+     "rate": 49250.0,
+     "rate2": 47500.0,
+     "credit": 30,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 1
+    },
+    {
+     "op": "kg_quote",
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 47500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 2
+    },
+    {
+     "op": "pin_quote",
+     "sid": "S10",
+     "rate": 55000.0,
+     "rate2": 55500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 2
+    },
+    {
+     "op": "repeat_same",
+     "sid": "S10",
+     "rate": 57500.0,
+     "rate2": 56500.0,
+     "credit": 15,
+     "adv": 25.0,
+     "date": "2026-12-17",
+     "qty": 3.0,
+     "n": 1,
+     "force": true,
+     "k": 0
+    },
+    {
+     "op": "quote",
+     "sid": "S10",
+     "rate": 51500.0,
+     "rate2": 52500.0,
+     "credit": 45,
+     "adv": 25.0,
+     "date": "2026-12-19",
+     "qty": 2.0,
+     "n": 3,
+     "force": true,
+     "k": 1
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0
+    },
+    {
+     "op": "repeat_changed",
+     "sid": "S10",
+     "rate": 48000.0,
+     "rate2": 45500.0,
+     "credit": 0,
+     "adv": 50.0,
+     "date": "2026-12-17",
+     "qty": 1.5,
+     "n": 1,
+     "force": true,
+     "k": 0
+    }
+   ],
+   "repro": [
+    "S10 accepts our counter",
+    "S10 re-quotes 50000/t, credit 0, advance 0.0%, delivery 2026-12-17, qty 3.0",
+    "S10 accepts our counter",
+    "kg_quote S10 k=2 rate=47000",
+    "pin_quote S10 k=2 rate=55000",
+    "S10 repeats the same rate as a new line",
+    "S10 quotes 51500/t, credit 45",
+    "timebox_fire S10 k=0 rate=58000",
+    "S10 repeats the same rate with changed freight"
+   ]
+  }
+ ]
+}

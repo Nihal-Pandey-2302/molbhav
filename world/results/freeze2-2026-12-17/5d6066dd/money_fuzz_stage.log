@@ -1,0 +1,2 @@
+seed 531: R2 R2: a repeat at the same rate with changed ['freight', 'freight_amount'] left order run-po1 standing and appro
+{"head": "5d6066dd", "seeds": 2000, "failed": 1, "coverage": {"seeds": 2031, "cards_raised": 1774, "accepts_sent": 720, "po_blocked": 116, "po_superseded": 1122, "po_withdrawn": 204, "approval_voided": 609, "po_unverifiable": 64, "restores": 2153, "liveness_applicable": 50, "i7_applicable": 52, "fired": 880, "tb_offer": 489, "tb_eligible": 271, "tb_no_offer": 391}, "by_invariant": {"R2": 1}, "seconds": 734.5}

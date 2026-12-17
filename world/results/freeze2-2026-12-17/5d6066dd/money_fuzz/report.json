@@ -1,0 +1,22 @@
+{
+ "head": "5d6066dd",
+ "dirty_session_py": false,
+ "seeds": 2000,
+ "failed": 0,
+ "coverage": {
+  "seeds": 2000,
+  "cards_raised": 1720,
+  "accepts_sent": 857,
+  "po_blocked": 86,
+  "po_superseded": 920,
+  "po_withdrawn": 242,
+  "approval_voided": 477,
+  "po_unverifiable": 48,
+  "restores": 2156,
+  "liveness_applicable": 55,
+  "i7_applicable": 40
+ },
+ "by_invariant": {},
+ "seconds": 790.1,
+ "failures": []
+}
