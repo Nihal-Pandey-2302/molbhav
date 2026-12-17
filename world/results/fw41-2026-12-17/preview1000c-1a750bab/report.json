@@ -1,0 +1,25 @@
+{
+ "head": "",
+ "seeds": 1000,
+ "failed": 0,
+ "coverage": {
+  "seeds": 1000,
+  "cards_raised": 877,
+  "accepts_sent": 346,
+  "po_blocked": 55,
+  "po_superseded": 554,
+  "po_withdrawn": 102,
+  "approval_voided": 293,
+  "po_unverifiable": 30,
+  "restores": 1078,
+  "liveness_applicable": 20,
+  "i7_applicable": 25,
+  "fired": 446,
+  "tb_offer": 248,
+  "tb_eligible": 123,
+  "tb_no_offer": 198
+ },
+ "by_invariant": {},
+ "seconds": 257.1,
+ "failures": []
+}

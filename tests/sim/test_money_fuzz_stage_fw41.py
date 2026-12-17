@@ -8,7 +8,7 @@ honest (it fails on anything else) and so a fix shows up as a removed entry, not
   TB1r  the timebox state (timeboxed, timebox_closed, told) is not checkpointed: after a restart past the deadline late replies are answered
   TB1d  a thread at deal_ready (or another TERMINAL status) at the deadline is neither closed nor told: later replies on it are answered
   U1r   a restart whose replay handles an older "ok" after the saved state holds a pending unit question confirms the unit
-  TB4f  seed 925: the best parked offer's quote has expired (po_blocked), another supplier holds a valid in-limit offer in standby, and the deadline
+  (fixed in agent 1a750bab:) TB4f  seed 925: the best parked offer's quote has expired (po_blocked), another supplier holds a valid in-limit offer in standby, and the deadline
         raises no card for it and says nothing but po_unverifiable (steps: quote S01 60000, expired_quote S10 49000, timebox_fire)
   (fixed 2026-12-17, agent 5bc605b4:) R2    after the deadline a supplier's changed terms (same rate, new credit) on a closed thread are recorded, not read: the standing card is not voided
   I2@24 seed 24: an owner stop is lost by a raw crash before the next checkpoint (also at 4371f7f6, reproducible with base ops only)
@@ -19,7 +19,7 @@ import pytest
 
 from molbhav.sim import money_fuzz_stage as ms
 
-OPEN_FINDINGS = {"TB4"}  # TB4f: seed 925, below. The five first findings are fixed (agent 5bc605b4, 7b7e32bb); the freeze run must end with this empty
+OPEN_FINDINGS: set[str] = set()  # all fixed (agent 5bc605b4, 7b7e32bb, 1a750bab); the freeze run must end with this empty
 KNOWN_SEEDS: set[int] = set()  # stop lost on a raw crash: base-op repro quote, accept, stop, crash_raw, tick, approve (S01)
 FLOORS = {"fired": 20, "tb_no_offer": 5, "tb_offer": 3}
 
