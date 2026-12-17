@@ -16,7 +16,7 @@ RES = ROOT / "bench" / "results"
 CAP = 180.0
 SERVERLESS_STOP = 15.0
 READ_VERSION = "auto-002547865781"
-FREEZE2_SHA = "694ddde8"  # DECISIONS 2026-12-17 16:45
+FREEZE2_SHA = "5fdae82"  # freeze 2c, DECISIONS 2026-12-17 19:50 (5fdae828)
 
 Row = tuple[str, str, str, str]  # (check, status, evidence, detail)
 
