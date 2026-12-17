@@ -68,17 +68,21 @@ class SRig(Rig):
         self.eligible = False
         self.clean = False
         self.unit_open: dict[str, float] = {}  # supplier -> a per-kg figure still unconfirmed
+        self.unit_confirmed: dict[str, set[float]] = {}  # supplier -> figures they already confirmed as per tonne (the quote stands)
 
     # the oracle for "confirmed": read from the message itself, before the session sees it
     def feed(self, sid: str, lines: list, text: str, intent: str = "quote") -> None:
         if sid in self.unit_open:
             x = self.unit_open[sid]
             rated = [ln for ln in lines if getattr(ln, "rate", None) is not None]
-            if any(abs(float(ln.rate) - x) > 0.5 for ln in rated) or any(
-                    abs(float(ln.rate) - x) <= 0.5 and ln.rate_unit == "tonne" for ln in rated) or (
-                    not rated and re.match(r"\W*(yes|yeah|ok|okay|correct|right|sahi|theek|thik|haan|han|ha|hanji|ji\s*haan|हाँ|हां|हो)\b",
-                                           text.strip().lower())):
+            other = any(abs(float(ln.rate) - x) > 0.5 for ln in rated)  # another rate: read as usual, nothing confirmed
+            said_tonne = any(abs(float(ln.rate) - x) <= 0.5 and ln.rate_unit == "tonne" for ln in rated)
+            said_yes = not rated and re.match(r"\W*(yes|yeah|ok|okay|correct|right|sahi|theek|thik|haan|han|ha|hanji|ji\s*haan|हाँ|हां|हो)\b",
+                                              text.strip().lower())
+            if other or said_tonne or said_yes:
                 del self.unit_open[sid]
+                if (said_tonne or said_yes) and not other:
+                    self.unit_confirmed.setdefault(sid, set()).add(x)
         super().feed(sid, lines, text, intent)
 
 
@@ -191,6 +195,8 @@ def check_stage(rig: Rig, tag: str, before: dict) -> None:
     # U1
     pos = (s.state.pos or [])
     for sid, x in rig.unit_open.items():
+        if x in rig.unit_confirmed.get(sid, ()):
+            continue  # the supplier already confirmed this very figure as per tonne: that quote stands
         th = s.state.threads.get(rig.tid(sid))
         q = getattr(th, "quote", None)
         if q is not None and q.rate is not None and abs(float(q.rate) - x) <= 0.5:

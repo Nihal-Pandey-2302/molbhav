@@ -1,0 +1,2 @@
+U1 accept,kg_quote,crash_raw (seed 23) -> U1r: S10's unconfirmed per-kg rate 56503 is on its quote (#2 crash_raw)
+TB4f quote S01 60000, expired_quote S10 49000, timebox_fire (seed 925) -> None

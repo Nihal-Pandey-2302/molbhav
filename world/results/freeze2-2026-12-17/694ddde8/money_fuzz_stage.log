@@ -1,0 +1,3 @@
+seed 1105: TB4 TB4: the deadline found an eligible in-limit offer in a clean run, yet no order card was raised and the owner 
+seed 1600: U1 U1: S10's unconfirmed per-kg rate 56503 is on its quote (#6 kg_quote)
+{"head": "694ddde8", "seeds": 2000, "failed": 2, "coverage": {"seeds": 2030, "cards_raised": 1739, "accepts_sent": 718, "po_blocked": 113, "po_superseded": 1088, "po_withdrawn": 204, "approval_voided": 593, "po_unverifiable": 63, "restores": 2139, "liveness_applicable": 53, "i7_applicable": 51, "fired": 876, "tb_offer": 476, "tb_eligible": 265, "tb_no_offer": 400}, "by_invariant": {"TB4": 1, "U1": 1}, "seconds": 720.3}

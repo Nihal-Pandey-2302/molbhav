@@ -1,0 +1,27 @@
+seed 1: TB1d TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready
+seed 7: TB1d TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready
+seed 9: TB1d TB1d: after the deadline a 'counter' message went to run-S10 [thread not closed at the deadline, status deal_r
+seed 10: TB1d TB1d: after the deadline a 'counter' message went to run-S10 [thread not closed at the deadline, status deal_r
+seed 12: TB1r TB1r: after the deadline a 'ask' message went to run-S10 [after a restart (the timebox state is not saved)] (#
+seed 13: TB1r TB1r: after the deadline a 'ask' message went to run-S10 [after a restart (the timebox state is not saved)] (#
+seed 24: I2 I2: accept sent to S01 after the owner stopped them (#19 approve)
+seed 26: TB1r TB1r: after the deadline a 'counter' message went to run-S10 [after a restart (the timebox state is not saved)
+seed 31: TB1d TB1d: after the deadline a 'counter' message went to run-S10 [thread not closed at the deadline, status deal_r
+seed 34: TB1d TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready
+seed 36: TB1d TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready
+seed 39: TB1d TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready
+seed 43: TB1d TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready
+seed 47: TB1d TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready
+seed 50: TB1d TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready
+seed 60: TB1r TB1r: after the deadline a 'ask' message went to run-S10 [after a restart (the timebox state is not saved)] (#
+seed 67: TB1d TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready
+seed 73: TB1r TB1r: after the deadline a 'ask' message went to run-S10 [after a restart (the timebox state is not saved)] (#
+seed 76: TB1d TB1d: after the deadline a 'counter' message went to run-S10 [thread not closed at the deadline, status deal_r
+seed 82: TB1d TB1d: after the deadline a 'counter' message went to run-S10 [thread not closed at the deadline, status deal_r
+seed 101: TB1d TB1d: after the deadline a 'counter' message went to run-S10 [thread not closed at the deadline, status deal_r
+seed 103: TB1r TB1r: after the deadline a 'counter' message went to run-S10 [after a restart (the timebox state is not saved)
+seed 109: TB1d TB1d: after the deadline a 'ask' message went to run-S10 [thread not closed at the deadline, status deal_ready
+seed 127: TB1d TB1d: after the deadline a 'counter' message went to run-S10 [thread not closed at the deadline, status deal_r
+seed 133: TB1r TB1r: after the deadline a 'ask' message went to run-S01 [after a restart (the timebox state is not saved)] (#
+seed 149: TB1d TB1d: after the deadline a 'counter' message went to run-S10 [thread not closed at the deadline, status deal_r
+{"head": "", "seeds": 150, "failed": 26, "coverage": {"seeds": 557, "cards_raised": 388, "accepts_sent": 128, "po_blocked": 7, "po_superseded": 69, "po_withdrawn": 21, "approval_voided": 28, "po_unverifiable": 5, "restores": 289, "liveness_applicable": 18, "i7_applicable": 2, "fired": 170, "tb_no_offer": 83, "tb_offer": 87, "tb_eligible": 47}, "by_invariant": {"TB1d": 18, "TB1r": 7, "I2": 1}, "seconds": 167.5}

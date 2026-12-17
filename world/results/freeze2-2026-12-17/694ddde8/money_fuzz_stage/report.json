@@ -1,0 +1,215 @@
+{
+ "head": "694ddde8",
+ "seeds": 2000,
+ "failed": 2,
+ "coverage": {
+  "seeds": 2030,
+  "cards_raised": 1739,
+  "accepts_sent": 718,
+  "po_blocked": 113,
+  "po_superseded": 1088,
+  "po_withdrawn": 204,
+  "approval_voided": 593,
+  "po_unverifiable": 63,
+  "restores": 2139,
+  "liveness_applicable": 53,
+  "i7_applicable": 51,
+  "fired": 876,
+  "tb_offer": 476,
+  "tb_eligible": 265,
+  "tb_no_offer": 400
+ },
+ "by_invariant": {
+  "TB4": 1,
+  "U1": 1
+ },
+ "seconds": 720.3,
+ "failures": [
+  {
+   "seed": 1105,
+   "inv": "TB4",
+   "detail": "TB4: the deadline found an eligible in-limit offer in a clean run, yet no order card was raised and the owner was told none",
+   "n_steps": 10,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 120,
+    "stage_quiet_s": 45
+   },
+   "repro_steps": [
+    {
+     "op": "change_term",
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 52500.0,
+     "credit": 45,
+     "adv": 25.0,
+     "date": "2026-12-16",
+     "qty": 1.5,
+     "n": 1,
+     "force": true,
+     "k": 0
+    },
+    {
+     "op": "quote",
+     "sid": "S10",
+     "rate": 50500.0,
+     "rate2": 49500.0,
+     "credit": 30,
+     "adv": 0.0,
+     "date": "2026-12-19",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0
+    },
+    {
+     "op": "quote",
+     "sid": "S10",
+     "rate": 61000.0,
+     "rate2": 58500.0,
+     "credit": 30,
+     "adv": 0.0,
+     "date": "2026-12-19",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 3
+    },
+    {
+     "op": "kg_quote",
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 47500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 1
+    },
+    {
+     "op": "quote",
+     "sid": "S10",
+     "rate": 58250.0,
+     "rate2": 56500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 3
+    },
+    {
+     "op": "repeat_changed",
+     "sid": "S10",
+     "rate": 47250.0,
+     "rate2": 45500.0,
+     "credit": 45,
+     "adv": 50.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 2
+    },
+    {
+     "op": "pin_quote",
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 47500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 8
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 51000.0,
+     "rate2": 51500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 6
+    }
+   ],
+   "repro": [
+    "S10 re-quotes 52000/t, credit 45, advance 25.0%, delivery 2026-12-16, qty 1.5",
+    "S10 quotes 50500/t, credit 30",
+    "S10 quotes 61000/t, credit 30",
+    "kg_quote S10 k=1 rate=47000",
+    "S10 quotes 58250/t, credit 15",
+    "S10 repeats the same rate with changed credit",
+    "pin_quote S10 k=8 rate=47000",
+    "timebox_fire S10 k=6 rate=51000"
+   ]
+  },
+  {
+   "seed": 1600,
+   "inv": "U1",
+   "detail": "U1: S10's unconfirmed per-kg rate 56503 is on its quote (#6 kg_quote)",
+   "n_steps": 20,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900
+   },
+   "repro_steps": [
+    {
+     "op": "kg_quote",
+     "sid": "S10",
+     "rate": 47000.0,
+     "rate2": 47500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 2
+    },
+    {
+     "op": "unit_yes",
+     "sid": "S10",
+     "rate": 51000.0,
+     "rate2": 51500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0
+    },
+    {
+     "op": "kg_quote",
+     "sid": "S10",
+     "rate": 52000.0,
+     "rate2": 52500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 7
+    }
+   ],
+   "repro": [
+    "kg_quote S10 k=2 rate=47000",
+    "unit_yes S10 k=0 rate=51000",
+    "kg_quote S10 k=7 rate=52000"
+   ]
+  }
+ ]
+}
