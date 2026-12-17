@@ -8,7 +8,9 @@ honest (it fails on anything else) and so a fix shows up as a removed entry, not
   TB1r  the timebox state (timeboxed, timebox_closed, told) is not checkpointed: after a restart past the deadline late replies are answered
   TB1d  a thread at deal_ready (or another TERMINAL status) at the deadline is neither closed nor told: later replies on it are answered
   U1r   a restart whose replay handles an older "ok" after the saved state holds a pending unit question confirms the unit
-  R2    after the deadline a supplier's changed terms (same rate, new credit) on a closed thread are recorded, not read: the standing card is not voided
+  TB4f  seed 925: the best parked offer's quote has expired (po_blocked), another supplier holds a valid in-limit offer in standby, and the deadline
+        raises no card for it and says nothing but po_unverifiable (steps: quote S01 60000, expired_quote S10 49000, timebox_fire)
+  (fixed 2026-12-17, agent 5bc605b4:) R2    after the deadline a supplier's changed terms (same rate, new credit) on a closed thread are recorded, not read: the standing card is not voided
   I2@24 seed 24: an owner stop is lost by a raw crash before the next checkpoint (also at 4371f7f6, reproducible with base ops only)
 """
 import dataclasses
@@ -17,8 +19,8 @@ import pytest
 
 from molbhav.sim import money_fuzz_stage as ms
 
-OPEN_FINDINGS = {"TB1r", "TB1d", "U1r", "R2"}
-KNOWN_SEEDS = {24}  # stop lost on a raw crash: base-op repro quote, accept, stop, crash_raw, tick, approve (S01)
+OPEN_FINDINGS = {"TB4"}  # TB4f: seed 925, below. The five first findings are fixed (agent 5bc605b4, 7b7e32bb); the freeze run must end with this empty
+KNOWN_SEEDS: set[int] = set()  # stop lost on a raw crash: base-op repro quote, accept, stop, crash_raw, tick, approve (S01)
 FLOORS = {"fired": 20, "tb_no_offer": 5, "tb_offer": 3}
 
 
@@ -86,13 +88,10 @@ def test_a_card_above_the_walk_away_after_the_deadline_is_caught(tmp_path, monke
     orig = LiveSession._timebox
 
     def blind(self, tb):
-        lim = self.plan.world.limits(self.state.requirement.sku)
-        real = lim.walk_away
-        lim.walk_away = 1e12  # broken: the deadline parks any complete offer, whatever the limit
-        try:
-            return orig(self, tb)
-        finally:
-            lim.walk_away = real
+        for d in self.plan.world.buyer.limits:  # broken: from the deadline on, no offer is over the limit (undone with the test)
+            if d["sku"] == self.state.requirement.sku:
+                monkeypatch.setitem(d, "walk_away", 1e12)
+        return orig(self, tb)
 
     monkeypatch.setattr(LiveSession, "_timebox", blind)
     _broken(tmp_path, range(300), "TB")

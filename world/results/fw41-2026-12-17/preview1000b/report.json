@@ -1,0 +1,87 @@
+{
+ "head": "",
+ "seeds": 1000,
+ "failed": 1,
+ "coverage": {
+  "seeds": 1013,
+  "cards_raised": 878,
+  "accepts_sent": 345,
+  "po_blocked": 95,
+  "po_superseded": 553,
+  "po_withdrawn": 102,
+  "approval_voided": 291,
+  "po_unverifiable": 50,
+  "restores": 1078,
+  "liveness_applicable": 21,
+  "i7_applicable": 40,
+  "fired": 456,
+  "tb_offer": 270,
+  "tb_eligible": 130,
+  "tb_no_offer": 186
+ },
+ "by_invariant": {
+  "TB4": 1
+ },
+ "seconds": 271.2,
+ "failures": [
+  {
+   "seed": 925,
+   "inv": "TB4",
+   "detail": "TB4: the deadline found an eligible in-limit offer in a clean run, yet no order card was raised and the owner was told none",
+   "n_steps": 10,
+   "config": {
+    "engine": "stub",
+    "approve": "ask",
+    "approval_timeout_s": 900,
+    "stage_timebox_s": 150,
+    "stage_quiet_s": 15
+   },
+   "repro_steps": [
+    {
+     "op": "quote",
+     "sid": "S01",
+     "rate": 60000.0,
+     "rate2": 60500.0,
+     "credit": 30,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 1.5,
+     "n": 1,
+     "force": true,
+     "k": 2
+    },
+    {
+     "op": "expired_quote",
+     "sid": "S10",
+     "rate": 49000.0,
+     "rate2": 49500.0,
+     "credit": 45,
+     "adv": 25.0,
+     "date": "2026-12-16",
+     "qty": 2.0,
+     "n": 1,
+     "force": false,
+     "k": 3
+    },
+    {
+     "op": "timebox_fire",
+     "sid": "S10",
+     "rate": 58000.0,
+     "rate2": 58500.0,
+     "credit": 15,
+     "adv": 0.0,
+     "date": "2026-12-17",
+     "qty": 2.0,
+     "n": 1,
+     "force": true,
+     "k": 0
+    }
+   ],
+   "repro": [
+    "S01 quotes 60000/t, credit 30",
+    "S10 quotes 49000/t with valid_until 2026-12-01 (past)",
+    "timebox_fire S10 k=0 rate=58000"
+   ]
+  }
+ ]
+}

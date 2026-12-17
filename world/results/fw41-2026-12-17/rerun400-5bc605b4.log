@@ -1,0 +1,3 @@
+seed 202: TB4 TB4: the deadline found an eligible in-limit offer in a clean run, yet no order card was raised and the owner 
+{"head": "", "seeds": 400, "failed": 1, "coverage": {"seeds": 417, "cards_raised": 368, "accepts_sent": 137, "po_blocked": 45, "po_superseded": 230, "po_withdrawn": 45, "approval_voided": 114, "po_unverifiable": 21, "restores": 467, "liveness_applicable": 10, "i7_applicable": 19, "fired": 211, "tb_offer": 122, "tb_eligible": 73, "tb_no_offer": 89}, "by_invariant": {"TB4": 1}, "seconds": 116.0}
+exit 1

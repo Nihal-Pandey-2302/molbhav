@@ -1,0 +1,5 @@
+seed 202: TB4 TB4: the timebox found no offer and the owner was not told (no timebox_no_offer) (#12 timebox_fire)
+seed 624: TB4 TB4: the timebox found no offer and the owner was not told (no timebox_no_offer) (#9 timebox_fire)
+seed 625: TB4 TB4: the timebox found no offer and the owner was not told (no timebox_no_offer) (#6 timebox_fire)
+{"head": "", "seeds": 1000, "failed": 3, "coverage": {"seeds": 1046, "cards_raised": 908, "accepts_sent": 366, "po_blocked": 93, "po_superseded": 557, "po_withdrawn": 115, "approval_voided": 292, "po_unverifiable": 47, "restores": 1093, "liveness_applicable": 19, "i7_applicable": 42, "fired": 534, "tb_offer": 316, "tb_eligible": 171, "tb_no_offer": 218}, "by_invariant": {"TB4": 3}, "seconds": 276.0}
+exit 1

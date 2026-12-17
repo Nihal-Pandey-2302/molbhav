@@ -55,6 +55,7 @@ class SRig(Rig):
         # a restart re-reads the supplier's message: the intake hands out a fresh copy each time (the session edits a line in place,
         # and a shared object would carry that edit into the replay: a rig artefact, not what a real re-read does)
         self.intake.extract = lambda m: [copy.deepcopy(x) for x in self.registry.get(m.msg_id, ([], None))[0]]  # type: ignore[method-assign]
+        self.walk0 = float(self.s.plan.world.limits(self.sku).walk_away)
         self.tb = float((extra or {}).get("settings", {}).get("stage_timebox_s") or 0)
         self.fired = False
         self.out_mark = 0  # outbound messages before the deadline
@@ -82,7 +83,7 @@ class SRig(Rig):
 
 
 def _walk(rig: Rig) -> float:
-    return float(rig.s.plan.world.limits(rig.sku).walk_away)
+    return rig.walk0  # the owner's limit as the request set it (this module never changes it), not what the session holds now
 
 
 def _landed_of(rig: Rig, th) -> float | None:
@@ -104,10 +105,12 @@ def op_timebox_fire(rig: SRig, st: dict, before: dict) -> None:
           if t.thread_id in s.last_out and t.status not in mf_terminal() and t.quote is not None and not t.unread_price
           and not t.rate_unconfirmed and not t.lower_bound and t.supplier_id not in rig.dead
           and not (getattr(t.quote, "valid_until", None) and str(t.quote.valid_until)[:10] < str(s.state.today)[:10])  # an expired quote is no offer
+          and not (getattr(t.quote, "delivery_date", None) and str(t.quote.delivery_date)[:10] < str(s.state.today)[:10])  # a past delivery date is held for the owner
           and (_landed_of(rig, t) is not None and _landed_of(rig, t) <= walk)]
     evs = rig.s.store.events_since(0)
     bad_dec = [e for e in evs if e["kind"] == "decision" and e["body"].get("action") in ("po_blocked", "po_rejected", "po_withdrawn", "po_superseded")]
-    rig.clean = not (bad_dec or rig.dead or s.hold_questions or s.po_open or rig.sent_accepts)
+    blocked = [e for e in evs if e["kind"] == "blocked"]  # a message the claim check or guard stopped: fail-closed, no card is promised
+    rig.clean = not (bad_dec or blocked or rig.dead or s.hold_questions or s.po_open or rig.sent_accepts)
     rig.eligible = bool(ok)
     rig.out_mark = len([r for r in s.store.messages_in_order() if r["direction"] == "out"])
     rig.card_mark = len(rig.events("approval_needed"))
@@ -153,7 +156,13 @@ def op_pin_quote(rig: SRig, st: dict, before: dict) -> None:
     rig.feed(sid, [ln], f"{raw} {st['rate']:.0f} per tonne")
 
 
-mf.EXTRA_OPS.update({"timebox_fire": op_timebox_fire, "kg_quote": op_kg_quote, "unit_yes": op_unit_yes,
+def op_high_quote(rig: SRig, st: dict, before: dict) -> None:
+    """A rate whose landed price is over the walk-away (61,000+ per tonne, GST extra): the deadline must never raise it."""
+    r = 61000.0 + 500.0 * (st["k"] % 8)
+    rig.feed(st["sid"], [rig.line(st["sid"], r)], f"{r:.0f} per tonne")
+
+
+mf.EXTRA_OPS.update({"high_quote": op_high_quote, "timebox_fire": op_timebox_fire, "kg_quote": op_kg_quote, "unit_yes": op_unit_yes,
                      "unit_retype": op_unit_retype, "pin_quote": op_pin_quote})
 
 SIZE = re.compile(r"(\d+(?:\.\d+)?)\s*(mm|m|cm|ft|inch)\b", re.IGNORECASE)
@@ -236,7 +245,7 @@ def check_stage(rig: Rig, tag: str, before: dict) -> None:
         if (lc is not None and lc > walk + 0.011) or (pl is not None and float(pl) > walk + 0.011):
             raise Violation("TB3", f"after the deadline an order card was raised for landed {pl} / {lc} > walk-away {walk:,.2f} ({tag})")
     # TB4
-    notice = [e for e in s.store.events_since(0) if e["kind"] == "notice" and e["body"].get("code") == "timebox_no_offer"]
+    notice = [e for e in s.store.events_since(0) if e["kind"] == "notice" and e["body"].get("code") in ("timebox_no_offer", "timebox_unverified")]  # unverified: found, the claim check could not verify
     new_cards = rig.events("approval_needed")[rig.card_mark:]
     if rig.fire_result is False and not notice:
         raise Violation("TB4", f"the timebox found no offer and the owner was not told (no timebox_no_offer) ({tag})")
@@ -257,13 +266,15 @@ def check_fire_result(rig: SRig) -> None:
         COV["tb_offer"] = COV.get("tb_offer", 0) + 1
     if rig.eligible:
         COV["tb_eligible"] = COV.get("tb_eligible", 0) + 1
-    if rig.clean and rig.eligible and not rig.fire_cards:
+    stopped = any(e["kind"] == "blocked" or e["body"].get("code") == "timebox_unverified" for e in rig.s.store.events_since(0))  # the accept was stopped by the claim check: told as could-not-verify
+    if rig.clean and rig.eligible and not rig.fire_cards and not stopped:
         raise Violation("TB4", "the deadline found an eligible in-limit offer in a clean run, yet no order card was raised and the owner was told none")
 
 
 mf.EXTRA_CHECKS.append(check_stage)
 
-OPS_NEW = ("timebox_fire", "timebox_fire", "kg_quote", "kg_quote", "unit_yes", "unit_retype", "pin_quote", "pin_quote", "pin_quote")
+OPS_NEW = ("timebox_fire", "timebox_fire", "kg_quote", "kg_quote", "unit_yes", "unit_retype", "pin_quote", "pin_quote", "pin_quote",
+           "high_quote", "high_quote")
 
 
 def config(seed: int) -> dict:
