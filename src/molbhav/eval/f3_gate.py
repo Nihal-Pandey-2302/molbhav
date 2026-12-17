@@ -16,6 +16,7 @@ RES = ROOT / "bench" / "results"
 CAP = 180.0
 SERVERLESS_STOP = 15.0
 READ_VERSION = "auto-002547865781"
+FREEZE2_SHA = "694ddde8"  # DECISIONS 2026-12-17 16:45
 
 Row = tuple[str, str, str, str]  # (check, status, evidence, detail)
 
@@ -203,13 +204,17 @@ def check_h2() -> list[Row]:
                 "" if f.exists() else "no fingerprint until the fill",
             )
         )
-    sims = sorted((ROOT / "world" / "results").glob("sim-fingerprint-*.txt"))
+    allsims = sorted((ROOT / "world" / "results").glob("sim-fingerprint-*.txt"))
+    sims = [f for f in allsims if f.name.startswith(f"sim-fingerprint-{FREEZE2_SHA}")]
     rows.append(
         (
             "simulator fingerprint file (world)",
             "PASS" if sims else "PENDING",
-            _rel(sims[-1]) if sims else "world/results/sim-fingerprint-<freeze-2 sha>.txt",
-            "" if sims else "written by world at freeze 2",
+            _rel(sims[-1]) if sims else f"world/results/sim-fingerprint-{FREEZE2_SHA}*.txt",
+            ""
+            if sims
+            else "written by world at freeze 2"
+            + (f" (found only other SHAs: {', '.join(f.name for f in allsims)})" if allsims else ""),
         )
     )
     rows.append(
