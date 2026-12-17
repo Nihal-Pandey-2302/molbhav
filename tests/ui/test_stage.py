@@ -61,7 +61,7 @@ def test_stage_globals_do_not_shadow_the_window():
 def test_stage_is_designed_for_the_stream():
     assert "zoom" in SCRIPT and "1920" in PAGE  # one 1920x1080 frame, scaled to any screen
     assert "prefers-reduced-motion" in PAGE
-    assert "Played by a person" in SCRIPT and "Lowest quoted rate" in SCRIPT
+    assert "Played by a person" in SCRIPT and "Lowest complete quote" in SCRIPT
     # coord's review: an ignored instruction never shows its raw intent; only the waiting order's row says it waits
     assert "m.intent&&!m.flagged" in SCRIPT and "Instruction ignored" in SCRIPT
     assert "WAITING&&t.supplier_id===WAITING" in SCRIPT and "Offer agreed" in SCRIPT

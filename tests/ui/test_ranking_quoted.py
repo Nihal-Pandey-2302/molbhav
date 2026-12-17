@@ -1,4 +1,4 @@
-"""The ranking's quoted rate and its "Lowest quoted rate" badge (coord 2026-12-16): the quoted rate before GST comes
+"""The ranking's quoted rate and its "Lowest complete quote" badge (was "Lowest quoted rate") (coord 2026-12-16): the quoted rate before GST comes
 from the ledger (or the band for an unpriced line), and the badge uses eval's headline pick over priced lines only."""
 
 from pathlib import Path
@@ -63,7 +63,7 @@ def test_badge_uses_evals_definition_and_the_page_does_no_arithmetic():
     assert "from molbhav.eval.judge import headline_pick" in src
     page = (ROOT / "src/molbhav/ui/static/console.html").read_text()
     cmp = page[page.index("const cmpBars="):page.index("const none=el(")]
-    assert "Lowest quoted rate" in cmp and "before GST" in cmp
+    assert "Lowest complete quote" in cmp and "before GST" in cmp
     assert "r.lowest_quoted&&r!==first" in cmp  # shown only when that offer isn't first by landed cost
     for op in ("quoted_ex_gst*", "quoted_ex_gst/", "quoted_ex_gst-", "quoted_ex_gst+"):
         assert op not in cmp.replace(" ", "")

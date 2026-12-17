@@ -146,7 +146,7 @@ function race(v){
  const th=(id)=>(v.threads||[]).find(t=>t.supplier_id===id)||{};
  const rules=()=>[target!=null?el('span',{class:'vline',style:'left:'+pc(target)+'%'}):null,walk!=null?el('span',{class:'vline walk',style:'left:'+pc(walk)+'%'}):null];
  const who=(id,r)=>el('div',{class:'who'},el('b',{},SUPN(id)),el('div',{class:'meta'},SUPL(id)?el('span',{class:'chip',title:'The language this supplier prefers'},'Speaks '+(LANGN[SUPL(id)]||SUPL(id))):null,
-   onWA(id)?el('span',{class:'chip wa'},'WhatsApp'):human(id)?el('span',{class:'chip human',title:'Played by a person','aria-label':'Played by a person'},dense?'📱':'📱 Played by a person'):null,r&&r.lowest_quoted&&r!==ok[0]?el('span',{class:'chip lowq'},dense?'Lowest rate':'Lowest quoted rate'):null),
+   onWA(id)?el('span',{class:'chip wa'},'WhatsApp'):human(id)?el('span',{class:'chip human',title:'Played by a person','aria-label':'Played by a person'},dense?'📱':'📱 Played by a person'):null,r&&r.lowest_quoted&&r!==ok[0]?el('span',{class:'chip lowq',title:'The lowest quoted rate among the offers whose landed cost is complete'},'Lowest complete quote'):null),
    // the quote always on its own line under the chips, so the rows read the same (coord's nit)
    r&&r.quoted_ex_gst&&!dense?el('div',{class:'q'},qlab(r)+' '+rup(r.quoted_ex_gst)+'/'+u+' before GST'):null);
  // dense (4+ suppliers): the quote sits under the bar, one text line less per row, so five rows and the order banner fit

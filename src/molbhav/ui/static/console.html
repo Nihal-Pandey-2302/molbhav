@@ -706,8 +706,8 @@ const TK=tookSids();const nl=(v.notices||[]).filter(n=>!INFO_N.has(n.code)&&!THR
   const row=(r,kids,label)=>{const pick=()=>{SEL=r.supplier_id;SELT=r.thread_id;render(VIEW,OPENQS)};return el('button',{type:'button',class:'crow'+(isSel(r)?' sel':''),'aria-label':label,onclick:pick},
     el('span',{class:'cn'},el('b',{},SUPN(r.supplier_id)),el('small',{},LANGN[SUPL(r.supplier_id)]||''),
      r.quoted_ex_gst?el('small',{class:'cq'},'Quoted '+rup(r.quoted_ex_gst)+'/'+u+' before GST'):null,
-     r.lowest_quoted&&r!==first?el('span',{class:'qbadge'},'Lowest quoted rate'):null),el('span',{class:'ctrack'},...kids))};
-  const first=ok[0],ql=r=>(r.quoted_ex_gst?', quoted '+rup(r.quoted_ex_gst)+' per '+u+' before GST':'')+(r.lowest_quoted&&r!==first?', the lowest quoted rate but not the lowest landed cost':'');
+     r.lowest_quoted&&r!==first?el('span',{class:'qbadge',title:'The lowest quoted rate among the offers whose landed cost is complete'},'Lowest complete quote'):null),el('span',{class:'ctrack'},...kids))};
+  const first=ok[0],ql=r=>(r.quoted_ex_gst?', quoted '+rup(r.quoted_ex_gst)+' per '+u+' before GST':'')+(r.lowest_quoted&&r!==first?', the lowest complete quote but not the lowest landed cost':'');
   return el('section',{class:'cmp','aria-label':'Landed cost per '+u+' against your target'},
    el('div',{class:'chead'},el('h3',{},'Landed cost per '+u),el('span',{class:'sub'},'GST, freight and credit included · computed in code')),
    el('div',{class:'tpad'}),
