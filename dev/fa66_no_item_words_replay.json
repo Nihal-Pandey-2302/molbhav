@@ -1,0 +1,87 @@
+{
+ "files": 1424,
+ "rate_lines": 5627,
+ "distinct_raw_items": 580,
+ "changed": [
+  {
+   "raw_item": "12 mm Fe500D",
+   "lines": 48,
+   "pinned_before": false,
+   "pinned_after": true
+  },
+  {
+   "raw_item": "20mm Fe500D",
+   "lines": 17,
+   "pinned_before": true,
+   "pinned_after": false
+  },
+  {
+   "raw_item": "16mm Fe500D",
+   "lines": 17,
+   "pinned_before": true,
+   "pinned_after": false
+  },
+  {
+   "raw_item": "20एमएमरॉड ५००डी",
+   "lines": 13,
+   "pinned_before": true,
+   "pinned_after": false
+  },
+  {
+   "raw_item": "10bar 500D",
+   "lines": 13,
+   "pinned_before": true,
+   "pinned_after": false
+  },
+  {
+   "raw_item": "Fe500D 10mm",
+   "lines": 12,
+   "pinned_before": true,
+   "pinned_after": false
+  },
+  {
+   "raw_item": "10mm Fe500D",
+   "lines": 11,
+   "pinned_before": true,
+   "pinned_after": false
+  },
+  {
+   "raw_item": "8mm Fe500D",
+   "lines": 10,
+   "pinned_before": true,
+   "pinned_after": false
+  },
+  {
+   "raw_item": "50 kg bag",
+   "lines": 6,
+   "pinned_before": true,
+   "pinned_after": false
+  },
+  {
+   "raw_item": "Fe500D 16mm",
+   "lines": 2,
+   "pinned_before": true,
+   "pinned_after": false
+  },
+  {
+   "raw_item": "16 gHUHAR4T Fe500D",
+   "lines": 1,
+   "pinned_before": true,
+   "pinned_after": false
+  },
+  {
+   "raw_item": "bag (50 kg)",
+   "lines": 1,
+   "pinned_before": true,
+   "pinned_after": false
+  },
+  {
+   "raw_item": "354 per 50 kg bag",
+   "lines": 1,
+   "pinned_before": true,
+   "pinned_after": false
+  }
+ ],
+ "pinned_before": 557,
+ "pinned_after": 501
+}

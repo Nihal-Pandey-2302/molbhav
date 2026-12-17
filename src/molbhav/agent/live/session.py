@@ -647,8 +647,34 @@ class LiveSession:
         import re
 
         toks = [t for t in re.split(r"[\s,.;:!?/()\"'|]+", (raw or "").lower()) if t and t != "-"]
-        bare = re.compile(r"^[₹\d,.\-]+(?:k|/-|/)?$")  # a plain figure ("59,350", "56.5k", "56,500/-"); "4m" or "12mm" is a size, an item word
-        return all(w in self.PRICE_WORDS or bare.match(w) for w in toks)
+        bare = re.compile(r"^[₹\d,.\-]+(?:k|/-|/)?$")  # a plain figure ("59,350", "56.5k", "56,500/-")
+        known = self._item_tokens()  # a size or grade the order's own item names ("12mm", "Fe500D") is still about our item
+        units = {"mm", "m", "cm", "kg", "mt", "ft", "inch"}
+        i = 0
+        while i < len(toks):
+            w = toks[i]
+            nxt = toks[i + 1] if i + 1 < len(toks) else ""
+            if bare.match(w) and nxt in units:  # "12 mm": a size, true only if the order's item names that size
+                if w + nxt not in known:
+                    return False
+                i += 2
+                continue
+            if not (w in self.PRICE_WORDS or bare.match(w) or (w in known and any(c.isdigit() for c in w))):
+                return False
+            i += 1
+        return True
+
+    def _item_tokens(self) -> set[str]:
+        """Lower-case tokens of the asked item's name, aliases, grade and sku, with "12 mm" also as "12mm". An unknown size
+        or length ("4m") is not in it: such a line goes to the matcher, never pinned to our item."""
+        import re
+
+        it = self.plan.world.catalogue.get(self.plan.req.sku)
+        if it is None:
+            return set()
+        raw = " ".join([it.name, it.sku, it.grade or "", *it.aliases]).lower()
+        toks = [t for t in re.split(r"[^0-9a-z\u0900-\u097f]+", raw) if t]
+        return set(toks) | {a + b for a, b in zip(toks, toks[1:], strict=False) if a.isdigit() and not b.isdigit()}
 
     def _match(self, lines, m):
         from molbhav.negotiate.engine import attach_candidates

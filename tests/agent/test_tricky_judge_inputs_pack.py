@@ -227,3 +227,13 @@ def test_a_plain_figure_with_no_item_words_is_still_about_the_item_asked_for(tmp
     for raw in ("", "best rate", "59,350", "56.5k", "56,500/-"):
         assert s._no_item_words(raw)
     assert not s._no_item_words("4m") and not s._no_item_words("12mm saria")
+
+
+@pytest.mark.parametrize("raw", ["12mm", "12 mm", "Fe500D 12mm", "fe500d", "56,500 12 mm"])
+def test_a_size_or_grade_the_order_names_stays_pinned_to_our_item(tmp_path, raw):
+    assert _session(tmp_path)._no_item_words(raw)
+
+
+@pytest.mark.parametrize("raw", ["4m", "16mm", "Fe415", "8 mm"])
+def test_an_unknown_size_goes_to_the_matcher(tmp_path, raw):
+    assert not _session(tmp_path)._no_item_words(raw)
