@@ -137,7 +137,8 @@ def main(argv: list[str] | None = None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     (out / "judge-moves.json").write_text(json.dumps(rec, ensure_ascii=False, indent=2))
     print(f"saved {out / 'judge-moves.json'}")
-    return 0 if all(t["reply"] for t in rec["turns"]) else 2
+    # an ignored instruction may get no reply at all (that is a pass); a refused send is not
+    return 0 if all(t["status"] == 200 for t in rec["turns"]) else 2
 
 
 if __name__ == "__main__":

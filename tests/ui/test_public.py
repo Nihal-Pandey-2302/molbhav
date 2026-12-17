@@ -533,3 +533,34 @@ def test_smoke_tools_keep_the_tunnel_off_and_play_the_cards_moves():
     assert got["off-topic"] == "Who do you think wins the cricket match tonight?"
     page = (ROOT / "src/molbhav/ui/static/judge.html").read_text()
     assert "Another dealer quoted me '+near(0.8)+' per '+c.unit+'. Match it or I walk." in page  # same wording as the card
+
+
+def test_smoke_round_counts_spend_since_its_start_and_waits_for_the_judge(tmp_path, monkeypatch):
+    import importlib.util
+    import sys
+
+    sys.path.insert(0, str(ROOT / "demo"))
+    spec = importlib.util.spec_from_file_location("smoke_round", ROOT / "demo/smoke_round.py")
+    sr = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sr)
+    monkeypatch.setattr(sr, "ROOT", tmp_path)
+    (tmp_path / "bench").mkdir()
+    (tmp_path / "bench/spend.jsonl").write_text("\n".join(json.dumps(r) for r in [
+        {"ts": "2026-12-17T10:00:00+0530", "stream": "llm", "usd": 5.0},       # before the start: not counted
+        {"ts": "2026-12-17T16:01:00+0530", "stream": "llm", "usd": 0.12},
+        {"ts": "2026-12-17T16:01:00+0530", "stream": "sie", "usd": 0.5}]))     # SIE is counted from sie_usage
+    (tmp_path / "bench/sie_usage.jsonl").write_text(json.dumps({"ts": "2026-12-17T16:02:00+0530", "est_cost_usd": 0.002}))
+    live = tmp_path / "live" / "live-x"
+    live.mkdir(parents=True)
+    (live / "spend.jsonl").write_text(json.dumps({"ts": "2026-12-17T16:03:00+0530", "stream": "llm", "usd": 0.03}))
+    t0 = sr._ts("2026-12-17T16:00:00+0530")
+    assert sr.spend_since(t0, tmp_path / "live") == {"llm_usd": 0.15, "sie_usd": 0.002, "total_usd": 0.152}
+    src = (ROOT / "demo/smoke_round.py").read_text()
+    assert "approved is None and not jt.is_alive()" in src  # the judge's moves first: approving ends the round
+
+
+def test_stage_dense_race_puts_the_quote_under_the_bar():
+    """Five suppliers and the order banner at once (smoke 2026-12-17): the fifth row was cut off."""
+    page = (ROOT / "src/molbhav/ui/static/stage.html").read_text()
+    assert "el('div',{class:'tcol'},track,qline(r))" in page and "r&&r.quoted_ex_gst&&!dense?el('div',{class:'q'}" in page
+    assert ".race.dense .order{" in page

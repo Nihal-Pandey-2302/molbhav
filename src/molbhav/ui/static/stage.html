@@ -28,8 +28,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 620px;gap:28px;padding:24p
 .row{display:grid;grid-template-columns:330px minmax(0,1fr) 230px;gap:22px;align-items:center;padding:12px 0;border-top:1px dashed var(--line-2)}
 .row:first-child{border-top:0}
 /* four or more suppliers (world's 5-judge drill): one line less per row, so the race never runs into Moments */
-.race.dense .rows{justify-content:flex-start;gap:0}.race.dense .row{padding:7px 0}.race.dense .who b{font-size:22px}
-.race.dense .who .meta{margin-top:4px;align-items:center}.race.dense .who .q{margin-top:3px;font-size:16px}
+.race.dense .rows{justify-content:flex-start;gap:0}.race.dense .row{padding:5px 0}.race.dense .who b{font-size:22px}
+.race.dense .who .meta{margin-top:4px;align-items:center}.tcol{min-width:0}
+.race.dense .tcol .q{font-size:16px;color:var(--ink-2);margin-top:4px;font-variant-numeric:tabular-nums;position:relative;z-index:1;display:inline-block;background:var(--surface);padding-right:8px}.race.dense .order{padding:9px 18px;font-size:20px;margin-bottom:6px}
 .race.dense .track{height:44px}.race.dense .bar{font-size:24px}.race.dense .pend{font-size:18px}.race.dense .state{font-size:17px}
 .race.dense .state small{font-size:14px}.race{overflow:hidden}
 .who b{display:block;font-size:26px;line-height:1.15}.who .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
@@ -147,8 +148,10 @@ function race(v){
  const who=(id,r)=>el('div',{class:'who'},el('b',{},SUPN(id)),el('div',{class:'meta'},SUPL(id)?el('span',{class:'chip',title:'The language this supplier prefers'},'Speaks '+(LANGN[SUPL(id)]||SUPL(id))):null,
    onWA(id)?el('span',{class:'chip wa'},'WhatsApp'):human(id)?el('span',{class:'chip human',title:'Played by a person','aria-label':'Played by a person'},dense?'📱':'📱 Played by a person'):null,r&&r.lowest_quoted&&r!==ok[0]?el('span',{class:'chip lowq'},dense?'Lowest rate':'Lowest quoted rate'):null),
    // the quote always on its own line under the chips, so the rows read the same (coord's nit)
-   r&&r.quoted_ex_gst?el('div',{class:'q'},qlab(r)+' '+rup(r.quoted_ex_gst)+'/'+u+(dense?'':' before GST')):null);
- const row=(id,r,track,lead)=>el('div',{class:'row'+(lead?' lead':'')+(th(id).status&&/stopped|walked|declined/.test(th(id).status)?' out':''),'data-sup':id},who(id,r),track,stateOf(th(id),r));
+   r&&r.quoted_ex_gst&&!dense?el('div',{class:'q'},qlab(r)+' '+rup(r.quoted_ex_gst)+'/'+u+' before GST'):null);
+ // dense (4+ suppliers): the quote sits under the bar, one text line less per row, so five rows and the order banner fit
+ const qline=(r)=>dense&&r&&r.quoted_ex_gst?el('div',{class:'q'},qlab(r)+' '+rup(r.quoted_ex_gst)+'/'+u+' before GST'):null;
+ const row=(id,r,track,lead)=>el('div',{class:'row'+(lead?' lead':'')+(th(id).status&&/stopped|walked|declined/.test(th(id).status)?' out':''),'data-sup':id},who(id,r),el('div',{class:'tcol'},track,qline(r)),stateOf(th(id),r));
  const bars=ok.map((r,i)=>{const prev=PREV[r.supplier_id],b=el('div',{class:'bar'+(prev!=null&&prev!==r.landed.total?' bump':''),style:'width:'+(prev!=null?pc(prev):pc(r.landed.total))+'%'},rup(r.landed.total));
    PREV[r.supplier_id]=r.landed.total;requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.width=pc(r.landed.total)+'%'}));
    return row(r.supplier_id,r,el('div',{class:'track',role:'img','aria-label':SUPN(r.supplier_id)+': '+rup(r.landed.total)+' per '+unit+' landed'},b,...rules()),i===0)});

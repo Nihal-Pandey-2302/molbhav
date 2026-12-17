@@ -348,6 +348,11 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
             cc.execute("insert into events(kind, supplier_id, body) values('limits', '', ?)", (json.dumps(body),))
             cc.commit()
             cc.close()
+    # five suppliers AND the order banner (smoke_round.py --offline --keep-at-approval): the race's tallest state
+    appr5 = next(iter(sorted((REPO / "demo/out").glob("stage-approval-five-*/live-*"))), None)
+    appr5_run = appr5.name if appr5 else None
+    if appr5:
+        shutil.copytree(appr5, live / appr5_run)
     basket = next(iter(sessions.glob("basket/live-*")), None)
     bask_run = _session(basket, live, "bask") if basket else None
     hold_run = _session(r3, live, "hold", owner_wait)
@@ -403,6 +408,7 @@ def _states(sessions: Path, live: Path) -> list[tuple[str, str, str]]:
         *([("stage-five", f"/stage?run={five_run}", ""),
            ("stage-clock", "/stage?run=live-20261216-223031-clok", ""),
            ("stage-clock-wait", "/stage?run=live-20261216-223032-clkw", "")] if five_run else []),
+        *([("stage-approval-five", f"/stage?run={appr5_run}", "")] if appr5_run else []),
         *([("neg-working", neg + work_run, "show('neg');setTimeout(()=>{" + pick.format("Shree Ganesh") + ";" + CHATVIEW + "},1200)"),
            ("neg-working-elsewhere", neg + work_run, "show('neg');setTimeout(()=>{" + pick.format("Jagdamba") + ";" + CHATVIEW + "},1200)"),
            ("supplier-working", f"/supplier?run={work_run}&supplier=S01", "")] if work_run else []),
