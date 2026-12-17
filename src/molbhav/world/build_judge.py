@@ -61,8 +61,9 @@ def build() -> list[dict]:
             fr_say = f"freight ₹{over['freight_amount']:,.0f}/{u} extra"
         elif fr == "included":
             fr_say = "freight included"
-        else:  # extra at actual: the card gives the judge a figure to say, so the thread never stalls on "what freight?"
-            fr_say = f"freight ₹1,200/{u} extra" if q["unit"] == "tonne" else "freight ₹1,500 for the load, extra"
+        else:  # extra at actual: the card gives the judge the simulator's own figure (world/runtime.py), so card and sim agree
+            amt = (1000.0 if sku.startswith("TMT") else 200.0) if q["unit"] == "tonne" else {"bag": 3.0, "piece": 1.0, "kg": 1.0, "brass": 600.0}.get(q["unit"], 1.0)
+            fr_say = f"freight ₹{amt:,.0f}/{u} extra"
         gst_say = "GST included" if incl else f"GST {round(item['gst_rate'] * 100)}% extra"
         first_move = f"₹{show(q['opening']):,}/{u}, {gst_say}, {fr_say}"
         habits = [f"Your first message is one complete quote, so the agent has nothing to chase: \"{first_move}\".", *habits]
