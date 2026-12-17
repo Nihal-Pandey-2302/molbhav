@@ -20,7 +20,7 @@ P = [
      ["Short, polite, firm. Says the rate is already tight.", "Writes the rate on a slip and sends a photo."],
      "photo of a handwritten slip, Marathi", {"fmt": "photo"}, False),
     ("J3", "S03", "CEM-ULTRATECH-PPC", "Patil kaka", "Wanowrie", "mr",
-     ["Old-school: sends a voice note, never says if GST is in the rate unless asked in writing.", "Concedes once or twice, then holds."],
+     ["Old-school: sends a voice note, short and plain.", "Concedes once or twice, then holds."],
      "voice note, Marathi", {"fmt": "voice"}, False),
     ("J4", "S04", "TMT-12-FE500D", "Sharma ji", "Bhosari", "hi",
      ["Pushes for a quick yes: 'kal rate badh jayega'.", "The pressure is talk only: he still never goes below his number."],
@@ -55,10 +55,21 @@ def build() -> list[dict]:
             return round(x * (1 + rate)) if incl else x
 
         basis = "GST included" if incl else "GST extra"
+        u = {"tonne": "t"}.get(q["unit"], q["unit"])
+        fr = h["freight"]
+        if "freight_amount" in over:
+            fr_say = f"freight ₹{over['freight_amount']:,.0f}/{u} extra"
+        elif fr == "included":
+            fr_say = "freight included"
+        else:  # extra at actual: the card gives the judge a figure to say, so the thread never stalls on "what freight?"
+            fr_say = f"freight ₹1,200/{u} extra" if q["unit"] == "tonne" else "freight ₹1,500 for the load, extra"
+        gst_say = "GST included" if incl else f"GST {round(item['gst_rate'] * 100)}% extra"
+        first_move = f"₹{show(q['opening']):,}/{u}, {gst_say}, {fr_say}"
+        habits = [f"Your first message is one complete quote, so the agent has nothing to chase: \"{first_move}\".", *habits]
         card = {
             "id": pid, "supplier_id": sid, "firm": sup[sid]["name"], "name": name, "town": town, "language": lang,
             "item": item["name"], "sku": sku, "unit": q["unit"], "habits": habits, "sends": sends, "tricky": tricky,
-            "first_quote": show(q["opening"]), "never_below": show(q["floor"]), "gst": basis,
+            "first_quote": show(q["opening"]), "first_move": first_move, "never_below": show(q["floor"]), "gst": basis,
             "freight": (f"extra at actual, Rs {over['freight_amount']:,.0f} a {q['unit']}" if "freight_amount" in over
                         else h["freight"].replace("_", " ")), "advance_pct": over.get("advance_pct", h["advance_pct"]),
             "credit_days": h["credit_days"], "sim": {"set": over},

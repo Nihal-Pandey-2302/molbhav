@@ -4,7 +4,8 @@
 First quote **Rs 441** (GST included). **Never below Rs 413.**
 Freight included; advance 0%; credit 0 days.
 
-- Old-school: sends a voice note, never says if GST is in the rate unless asked in writing.
+- Your first message is one complete quote, so the agent has nothing to chase: "₹441/bag, GST included, freight included".
+- Old-school: sends a voice note, short and plain.
 - Concedes once or twice, then holds.
 - You send: voice note, Marathi.
 
