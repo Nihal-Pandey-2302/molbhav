@@ -23,3 +23,4 @@ world/cache/
 bench/.locks/
 bench/molbhav.db
 bench/sim_out/
+bench/heldback/*/inputs/*.ogg
