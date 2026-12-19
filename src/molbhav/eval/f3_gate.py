@@ -6,6 +6,7 @@ molbhav eval f3-gate --out bench/results/f3-gate-<date> [--skip-tests]"""
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 import sys
@@ -353,12 +354,21 @@ def check_decisions() -> list[Row]:
     p = newest("band-precision-*")
     judged = newest("band-precision-holdout2*") is not None
     p = newest("band-precision-holdout2*") or p
+    not_measurable = False
+    try:
+        arms = json.loads((p / "results.json").read_text()).get("arms") or {}
+        not_measurable = bool(arms) and not any(a.get("price_band_on") or a.get("rows_naming_price_band") for a in arms.values())
+    except (OSError, ValueError, AttributeError):
+        pass
     rows.append(
         (
             "F3 input: band asks warranted (judged holdout2 asks)",
-            "PASS" if judged else "PENDING",
+            "NOT RUN" if (judged and not_measurable) else ("PASS" if judged else "PENDING"),
             _rel(p),
-            "sie's scorer exists; true precision needs judged holdout2 asks" if not judged else "",
+            "price_band was off in every holdout2 arm, so n = 0: not measurable on these arms, not a precision of 0 (coord 2026-12-19); "
+            "the dev measure is bench/results/band-precision-2026-12-14"
+            if (judged and not_measurable)
+            else ("sie's scorer exists; true precision needs judged holdout2 asks" if not judged else ""),
         )
     )
     return rows
