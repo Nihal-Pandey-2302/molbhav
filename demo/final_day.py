@@ -55,8 +55,8 @@ def launch_settings(env: dict) -> dict:
         raise ValueError(f"{ENGINE_ENV} must be real or all-sie, not {e!r}")
     return LAUNCH_SETTINGS | {"engine": e}
 # coord 2026-12-16: the live round closes itself on stage (agent 236a8d0a): best complete offer inside the limits
-# 2:30 after the first supplier reply (agent 831e9406; the pitch's slot, coord), a judge silent 45 s no longer holds it back; the owner still decides. Public live round only.
-STAGE_TIMEBOX_S, STAGE_QUIET_S = 150, 45
+# 3:30 after the first supplier reply (agent 831e9406; coord 2026-12-19: 210/90 for the WhatsApp seat), a judge silent 90 s no longer holds it back; the owner still decides. Public live round only.
+STAGE_TIMEBOX_S, STAGE_QUIET_S = 210, 90  # coord 2026-12-19 15:27: the WhatsApp seat needs time to type; pitch block 1:20-4:50
 DAY_SHEET = REPO / "bench/results/sie-sheet-2026-12-14/SIE-DAY-SHEET.md"
 TUNNEL_NAME = re.compile(r"https://[a-z0-9-]+\.trycloudflare\.com")
 

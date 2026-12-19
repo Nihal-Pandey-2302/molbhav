@@ -213,7 +213,7 @@ def test_talk_reads_sie_depth_counts_by_flat_names():
     from molbhav.ui import deck_draft
 
     talk = deck_draft.pitch({"sie_depth": {"models": 6, "calls": 41, "sie_share_pct": 83.0, "rows": []}})
-    assert "6 SIE models made 41 calls, 83.0% of the model steps" in talk[5]["say"]
+    assert "6 models, 41 calls, 83.0% of the model steps" in talk[5]["say"]
 
 
 def test_the_deck_never_carries_a_judge_link_or_code():

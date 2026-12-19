@@ -204,7 +204,7 @@ Proof: [`src/molbhav/agent/live/load.py`](../src/molbhav/agent/live/load.py), [`
 In the recorded finals session a supplier's message got its reply in ⟨F4: turn_median_s⟩ at the median and
 ⟨F4: turn_max_s⟩ at worst, and the negotiation took ⟨F4: session_s⟩ from request to deal. With ⟨F4: load_sessions⟩
 sessions running at once on this laptop, a turn took ⟨F4: load_turn_p50⟩ at the median and ⟨F4: load_turn_p95⟩ at the
-95th percentile. The 2:30 clock on the stage view is a limit we set for the live round (it then closes with the best
+95th percentile. The 3:30 clock on the stage view is a limit we set for the live round (it then closes with the best
 complete offer inside the owner's limits, and the owner decides), not a measure of speed.
 Proof: ⟨F4: the recorded finals session's folder⟩, [`bench/results/fa15-load5/SUMMARY.md`](../bench/results/fa15-load5/SUMMARY.md), [`world/results/fw30-2026-12-14/SUMMARY.md`](../world/results/fw30-2026-12-14/SUMMARY.md).
 

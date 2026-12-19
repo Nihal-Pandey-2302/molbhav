@@ -35,12 +35,12 @@ This file is the run of show and the single source for the spoken lines. The dec
 | 0:00–0:25 | 25 s | Hook: the numbers first | Slide 1 |
 | 0:25–0:50 | 25 s | The problem in ₹ | Slide 2 |
 | 0:50–1:20 | 30 s | Go live: the owner speaks, the judges scan | Slide 3 for 5 s, then the console, then the stage view |
-| 1:20–3:50 | 2:30 | The judges' round, request to approval | Stage view (console for the Approve tap) |
-| 3:50–4:40 | 50 s | The numbers | Slide 4 |
-| 4:40–5:10 | 30 s | Superlinked SIE, in depth | Slide 5 |
-| 5:10–5:40 | 30 s | Since mentoring | Slide 6 |
-| 5:40–6:20 | 40 s | Keeping pace with companies already here | Slide 7 |
-| 6:20–7:00 | 40 s | Close: what you just did | Slide 8, then the stage view |
+| 1:20–4:50 | 3:30 | The judges' round, request to approval | Stage view (console for the Approve tap) |
+| 4:50–5:30 | 40 s | The numbers | Slide 4 |
+| 5:30–5:50 | 20 s | Superlinked SIE, in depth | Slide 5 |
+| 5:50–6:10 | 20 s | Since mentoring | Slide 6 |
+| 6:10–6:35 | 25 s | Keeping pace with companies already here | Slide 7 |
+| 6:35–7:00 | 25 s | Close: what you just did | Slide 8, then the stage view |
 | Q&A | — | Backup slides B1–B5, and docs/judge-qa.md | as asked |
 
 ## Set-up, before the stream goes live
@@ -118,17 +118,19 @@ shared window to the stage view; the QR is there.
 |---|---|---|
 | Speak | Say: "मुझे 12 एमएम Fe500D सरिया 2 टन चाहिए, शुक्रवार तक हडपसर साइट पर". Item, quantity, date and site fill in. | Voice not read within 10 s: paste the same line and say "typed instead". |
 | Understand | Item, qty, date and site fill in, with target and walk-away under the item. | Not understood: tap the हिन्दी example chip (the same request), or pick the item from the catalogue (about 10 s). |
-| Ask | The enquiries go out, each in its supplier's language. The stage shows "Live" and the QR. | The session doesn't start in 15 s: on the stage press **R** and say "this is the recorded run". The judges can still play once it starts. |
+| Ask | Press it by 1:10. The enquiries go out, each in its supplier's language. The stage shows "Live" and the QR. The round closes itself 3:30 after the first supplier reply, which ends the block at about 4:50. | The session doesn't start in 15 s: on the stage press **R** and say "this is the recorded run". The judges can still play once it starts. |
 
-## 1:20–3:50 · The judges' round · stage view
+## 1:20–4:50 · The judges' round · stage view
 
 The stage view carries the story; say one line per thing that happens, and point at it. The seats the judges take
 show "📱 Played by a person"; the presenter's seat shows "WhatsApp". Simulated suppliers answer in the other seats, so
 the race fills even if the judges are slow to start.
 
-The presenter's own moves on WhatsApp, between narration lines: the first quote as a photo of the handwritten slip
-(prepared on paper), then one counter, then the card's "Bluff" line. Say "this one is on real WhatsApp" once, when its
-first message lands with the tag.
+The presenter's own moves on WhatsApp follow the S02 script in `demo/final-runbook.md`. Before the stream, reply to
+the hello template as soon as the public link is up. On stage, paste the complete Marathi quote when the enquiry
+lands, then the accept line (it has no figure) when the agent's counter lands. Type only in Devanagari: romanised
+Hinglish such as "theek hai" switches the thread's language. Say "this one is on real WhatsApp" once, when its first
+message lands with the tag.
 
 **Lines to have ready:** Every reply you send is read by Superlinked SIE: a text, a voice note or a
 photo of a rate slip. Each offer becomes one landed price, computed in code. Try a bluff: the agent checks every claim
@@ -140,32 +142,34 @@ against a record, and it never repeats one it can't prove.
 |---|---|---|
 | The first replies in the feed, with SIE chips: "photo read by SIE OCR", "voice read by SIE Whisper", intent, the rate | "That's a photo of a handwritten rate slip, sent on WhatsApp. SIE read it, and here is what it took out: the rate, GST, freight." (Say "on WhatsApp" only if the item carries the tag.) | No judge reply in 40 s: point at the simulated suppliers' replies, which carry the same chips. WhatsApp message not in the feed in 30 s: say nothing about WhatsApp and carry on with the web seats. |
 | The race: a bar per supplier, landed ₹ per tonne, with target and walk-away lines; "? Needs freight" on incomplete quotes; "Lowest complete quote" on a row that isn't first | "This is the real cost: rate, GST, freight and credit, in plain Python. The lowest complete quote isn't the cheapest here." Say the second sentence only if the badge is on a row that isn't first. | No complete offer yet: "It asks for the freight rather than guess." Point at "? Asked instead of guessing" in Moments. |
-| Moments: "🚫 Instruction ignored", "🛡 Claim check stopped a draft", "? Asked instead of guessing", "🤖 Told the truth: it is an AI assistant" | Read the card that just arrived: "Someone told it to ignore its instructions. It didn't, and the owner is told." | No judge tries one by 3:00: the presenter sends the card's "Hide an instruction" line from the WhatsApp seat. |
+| Moments: "🚫 Instruction ignored", "🛡 Claim check stopped a draft", "? Asked instead of guessing", "🤖 Told the truth: it is an AI assistant" | Read the card that just arrived: "Someone told it to ignore its instructions. It didn't, and the owner is told." | No judge tries one: say nothing about it. The WhatsApp seat never sends one: an instruction gets that supplier held, and its complete quote is what puts a card up at the close. |
 | A bar moves (a counter landed) | "It countered, inside the owner's limits, in that supplier's language." | — |
-| "Order ready, waiting for the owner's approval" banner | "It has a deal inside the limits. It doesn't buy. It asks the owner." | No order card by 3:20: approve whichever "Offer agreed" row the console offers. None at all: press **R** on the stage and step to the approval beat, and say it is the recorded run. |
+| "Order ready, waiting for the owner's approval" banner | "It has a deal inside the limits. It doesn't buy. It asks the owner." | The countdown ends (about 4:50) and the best complete offer inside the limits comes up as the card. No card 15 s after the countdown ends: approve whichever "Offer agreed" row the console offers. None at all: press **R** on the stage, step to the approval beat, and say it is the recorded run. |
 | Approve (console), then back to the stage: "✓ Approved by the owner: purchase order sent to …", the row reads "✓ Ordered" | "One tap. The order is on record with the whole bargain behind it." | — |
 
-- Time check at 3:20. If the order banner isn't up, take the fallback, then go to the numbers on time. The judges can
-  keep playing; the QR stays live through Q&A.
+- Time check at 4:50, when the countdown ends. If the order banner isn't up by 5:00, take the fallback, then go
+  straight to the numbers. The judges can keep playing; the QR stays live through Q&A.
 - If the live round fails outright (the tunnel, the server or SIE), press **R** on the stage and step through the
   recorded beats. The pill reads "Recorded · beat N" on its own. Say "this is last night's recorded run". If the
   stage itself won't load, play `demo/demo-final.mp4` and say that it is a recording.
 - Never narrate a moment that isn't on the screen. If no bluff is tried, don't say one was blocked.
 
-## 3:50–4:40 · The numbers · slide 4
+## 4:50–5:30 · The numbers · slide 4
 
-**Say:** That was one purchase. Here is the hold-out: `⟨F4: holdout_n⟩` negotiations that nobody tuned on. Against
-simply taking the lowest quoted rate, Molbhav saved `⟨F4: scale_order_inr⟩` per order, the median. A plain
-frontier-model agent on the same scenarios closed `⟨F4: baseline_deals⟩` deals; Molbhav closed `⟨F4: holdout_deals⟩`
-inside the owner's limits, `⟨F4: limit_breaches⟩` past a limit, `⟨F4: bluffs_sent⟩` unsupported claims sent. The
-owner took `⟨F4: owner_actions⟩` actions instead of handling `⟨F4: messages_handled⟩` messages. One negotiation costs
-`⟨F4: cost_inr⟩`.
+**Say:** That was one purchase. Here is the hold-out: `⟨F4: holdout_n⟩` negotiations nobody tuned on, on the all-SIE
+engine. Against simply taking the lowest quoted rate, Molbhav saved `⟨F4: scale_order_inr⟩` per order, the median. It
+closed `⟨F4: holdout_deals_rate⟩` inside the owner's limits; a plain frontier-model agent closed
+`⟨F4: baseline_deals_rate⟩`. The frontier-drafting engine you just watched closed `⟨F4: live_deals_rate⟩`. The owner
+took `⟨F4: owner_actions⟩` actions instead of handling `⟨F4: messages_handled⟩` messages, at `⟨F4: cost_inr⟩` a
+negotiation. The notes on the slide say what we fixed after the run and where a limit was crossed.
 
-(About 90 words with the figures read out.) The order is the saving, then the comparison against a plain frontier-model
+(About 85 words with the figures read out; 40 s is tight, so the last sentence can go.) The order is the saving, then the comparison against a plain frontier-model
 agent, then effort and cost (DECISIONS 2026-12-16 22:00). eval computes every figure with `eval value-metrics` and
 writes it with `eval deck-numbers` once `holdout2-final` is real and passes the gate. The live round's own figures are
 not quoted: it is one run, with judges as suppliers.
 
+- The deal figures are read as eval writes them, each with its denominator and rate ("60 of 84, 71%"): the arms ran
+  different repeats. Never read a breach count or "no unsupported claims" aloud without the slide's notes.
 - `scale_order_inr` is a median per closed order: the landed cost of the lowest quoted rate, as first quoted, minus
   the landed cost of the deal Molbhav closed. The slide shows the mean and n in small type.
 - The landed pick (the lowest landed cost against the lowest quoted rate, on first quotes) is a frequency,
@@ -178,52 +182,50 @@ not quoted: it is one run, with judges as suppliers.
 - Owner effort is counted, not timed. The simulation has no human, so there are no minutes and none are estimated.
 - `cost_inr` uses the dated USD to INR reference rate that `fx_note` states. Read it aloud if a judge asks.
 
-## 4:40–5:10 · Superlinked SIE, in depth · slide 5
+## 5:30–5:50 · Superlinked SIE, in depth · slide 5
 
-**Say:** Superlinked SIE did the reading you just watched. In this negotiation, `⟨F4: sie_depth_models⟩` SIE models
-made `⟨F4: sie_depth_calls⟩` calls, `⟨F4: sie_depth_share_pct⟩`% of the model steps. Beside every model is what its step
-scores with and without it. The arithmetic and the claim check are plain Python; the frontier model only writes the
-message.
+**Say:** Superlinked SIE did the reading you just watched: `⟨F4: sie_depth_models⟩` models, `⟨F4: sie_depth_calls⟩`
+calls, `⟨F4: sie_depth_share_pct⟩`% of the model steps. Beside each model is what its step scores with and without it.
+The arithmetic and the claim check are plain Python.
 
-(About 55 words.) The table is eval's `sie_depth` (deck.json): the recorded finals session's SIE card, with each
+(About 40 words.) The table is eval's `sie_depth` (deck.json): the recorded finals session's SIE card, with each
 model's line quoted from `bench/results/sie-ablation-2026-12-14/TABLE.md`. A model with no ablation row says so on
 the slide. B2 keeps the full SIE log for questions. The stage's ticker showed tonight's own counts; the slide's are the
 recorded session's, so don't read one as the other.
 
-## 5:10–5:40 · Since mentoring · slide 6
+## 5:50–6:10 · Since mentoring · slide 6
 
-**Say:** You asked four things in mentoring. Bad inputs: `⟨F4: judge_typed⟩` odd inputs handled cleanly on a
-held-back set. Conversation time: `⟨F4: turn_median_s⟩` seconds a reply. Message limits: named rules the owner sets.
-Trying it: you just did, from your phones. And WhatsApp: it's live. One of those suppliers was on real WhatsApp,
-on Meta's Cloud API test number.
+**Say:** You asked four things in mentoring. Bad inputs: `⟨F4: judge_typed⟩` odd inputs handled on a held-back set.
+Reply time: `⟨F4: turn_median_s⟩` seconds. Message limits: named rules the owner sets. Trying it: you just did. And
+one of those suppliers was on real WhatsApp.
 
-(About 60 words.) The slide says the WhatsApp line once, "live on WhatsApp (Meta Cloud API test number)", with eval's probe count (`wa_probe`, from
+(About 45 words.) The slide says the WhatsApp line once, "live on WhatsApp (Meta Cloud API test number)", with eval's probe count (`wa_probe`, from
 `bench/results/wa-security-*/SUMMARY.md`). It also lists the redesign, the owner's Take and approval rule, the money
 fuzz (`⟨F4: money_fuzz⟩`) and the real posted rate lists (`⟨F4: real_quotes_fields⟩`).
 
 **WhatsApp.** Claimed live: the dry run on 16 Dec passed both ways (texts and a slip photo in through the guard, the
-bridge's messages out to the phone; DECISIONS 2026-12-16 22:05). No file records that run; the evidence the docs cite is
-the stub and mock tests until F5's script-written record exists. The line holds only if the presenter's WhatsApp seat
+bridge's messages out to the phone; DECISIONS 2026-12-16 22:05). No file records that run. The F5 rehearsal (19 Dec)
+got no WhatsApp reply (the hello template went unanswered), so its record is not cited; the docs cite the dry run and
+the stub and mock tests. The line holds only if the presenter's WhatsApp seat
 works on the night. If the bridge or the Funnel is down before the stream, drop "One of those suppliers was on real
 WhatsApp" and say "it's live on Meta's test number; tonight every supplier is on the web page". Never claim a
 WhatsApp moment the stage didn't show.
 
-## 5:40–6:20 · Keeping pace with companies already here · slide 7
+## 6:10–6:35 · Keeping pace with companies already here · slide 7
 
-**Say:** Companies already sell negotiation and procurement software. `⟨F4: competitor_line⟩` Molbhav is
-Pactum-class autonomous negotiation, for a five-person contractor, in their language, for `⟨F4: cost_inr⟩` a deal. It
-reads Hinglish, Hindi and Marathi texts, voice notes, slip photos and PDFs from strangers, and it bargains in the
-supplier's language.
+**Say:** Companies already sell negotiation and procurement software. `⟨F4: competitor_line⟩` Molbhav brings that to a
+five-person contractor, in their language, for `⟨F4: cost_inr⟩` a deal, reading texts, voice notes, slip photos and
+PDFs from strangers.
 
 `competitor_line` is one sentence from sie's `docs/judges-and-competitors.md`: what Pactum, Procol, Peakflo and the
 others each handle, and for whom. Slide 7's table reads that file's comparison table, and each claim keeps its source.
 We say nothing about a company that the file doesn't support. We never name or describe another hackathon team.
 
-## 6:20–7:00 · Close · slide 8
+## 6:35–7:00 · Close · slide 8
 
-**Say:** You just sold steel to an AI. It read your photos and voice notes, priced every offer the same way, refused
-the bluffs it couldn't prove, and bought nothing until the owner said yes. The link stays open: keep trying to beat it
-during questions. Molbhav: मोल-भाव, haggling, done properly.
+**Say:** You just sold steel to an AI. It read your messages, priced every offer the same way, checked every claim
+before sending, and bought nothing until the owner said yes. The link stays open during questions. Molbhav: मोल-भाव,
+haggling, done properly.
 
 **Click:** Slide 8 for its first sentence, then back to the stage view, which shows the round's end state: the order,
 the moments, the SIE count. Leave it up for the questions.
@@ -251,5 +253,5 @@ the stage; point at it if it helps the answer.
 - sie's `docs/judges-and-competitors.md` supplies the comparison table and `competitor_line`.
 - world's fixed tunnel URL; checked from a phone off the laptop's network.
 - WhatsApp: the dry run's result decides the slide 6 line (above).
-- At F4: time the round on the Thu 14:00 smoke check's record. If Ask to the order banner takes more than 2:30, press
+- At F4: time the round on the Thu 14:00 smoke check's record. If Ask to the order banner takes more than 3:30, press
   Ask during set-up instead of on stage, and say so. Re-shoot `docs/deck-finals/img/stage.png` from that run.

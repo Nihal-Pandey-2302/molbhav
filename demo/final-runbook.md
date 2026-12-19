@@ -51,19 +51,22 @@ The final round gives 7 minutes for the talk and the demo together (DECISIONS 20
 with every spoken line, is `docs/pitch-draft.md`. The demo beats and their fallbacks are in
 `demo/storyboard-finals.md` (v2). This is the short form.
 
-The deck has 7 talk slides: 1 Hook, 2 Problem, 3 Live, 4 The numbers, 5 Since mentoring, 6 Keeping pace, 7 Try it.
-After them come the Q&A backups: B1 How it is built, B2 Superlinked SIE, B3 Proof, B4 What Molbhav checks before
-acting, B5 Limits.
+The deck has 8 talk slides: 1 Hook, 2 Problem, 3 Live, 4 The numbers, 5 Superlinked SIE, 6 Since mentoring,
+7 Keeping pace, 8 Close. After them come the Q&A backups: B1 How it is built, B2 Superlinked SIE, B3 Proof, B4 What
+Molbhav checks before acting, B5 Limits. Times as in `docs/pitch-draft.md` (coord 2026-12-19: the judges' round is
+3:30 so the WhatsApp seat has time to answer).
 
 | Time | What is on screen | What to say or do |
 |---|---|---|
-| before | Console on New request, request typed and understood; phone on S01 | Press **Ask** as the hook starts, so replies are in by the demo. |
-| 0:00–1:05 | Slides 1–2 | The hook (landed-cost saving), then the problem in ₹. |
-| 1:05–4:05 | Slide 3 for 5 s, then the console, live | Six beats: replies read by SIE, landed ranking, Change → Take, the bot line from the phone, Approve. |
-| 4:05–5:05 | Slide 4 (the numbers) | Savings from picking by landed cost, then deals closed against the baseline, owner actions, cost. Every figure comes from a file under `bench/results/`. |
-| 5:05–5:45 | Slide 5 (since mentoring) | The four mentor questions and what changed. |
-| 5:45–6:30 | Slide 6 (keeping pace) | The comparison table, from sie's research, with sources. |
-| 6:30–7:00 | Slide 7 (the QR code) | "Be a supplier. Try to beat it." Judges scan the code. |
+| before | Stage view shared; console with the request ready; WhatsApp seat: hello template answered | See "The WhatsApp seat" above. |
+| 0:00–0:50 | Slides 1–2 | The hook (numbers first), then the problem in ₹. |
+| 0:50–1:20 | Slide 3, then the console, then the stage view | Speak the request, Understand, then **Ask by 1:10**. The judges scan the QR. |
+| 1:20–4:50 | Stage view (console only for the Approve tap) | The judges' round. The presenter pastes the S02 quote, then the accept line. The countdown ends 3:30 after the first reply, about 4:50, and the card comes up. Approve. |
+| 4:50–5:30 | Slide 4 (the numbers) | Saving per order, then deals against the baseline (with denominators), owner actions, cost. |
+| 5:30–5:50 | Slide 5 (Superlinked SIE) | Models, calls, share of steps, with and without. |
+| 5:50–6:10 | Slide 6 (since mentoring) | The four mentor questions, and the WhatsApp seat. |
+| 6:10–6:35 | Slide 7 (keeping pace) | The comparison table, from sie's research, with sources. |
+| 6:35–7:00 | Slide 8 (close), then the stage view | "You just sold steel to an AI." The link stays open for questions. |
 
 Backups B1–B5 are for questions only.
 
@@ -89,11 +92,14 @@ Spare beats if one is skipped: write one line to a supplier from the owner bar, 
 ## The WhatsApp seat (S02, Jagdamba Iron & Steel): the presenter's script
 
 Set this up before the slot. Copy the two lines below into a note on the presenter's phone, so each is a paste, not
-typing. The round clock (2:30) starts at the first supplier reply from anyone, and the simulated supplier replies
-within seconds. A complete quote is what puts an order card on stage. When the round closes, the agent puts the best
+typing. Type only in Devanagari, as below: romanised Hinglish such as "theek hai" switches the thread's language.
+The round clock (3:30) starts at the first supplier reply from anyone, and the simulated supplier replies within
+seconds. A supplier silent for 90 s after the agent's message no longer holds the round back. A complete quote is what puts an order card on stage. When the round closes, the agent puts the best
 complete offer inside the limits on the card. A quote that is missing GST, freight or the payment terms only gets a
 question back.
 
+0. **Right after `GO funnel on`**, before the stream: reply to the hello template on the phone (any word in
+   Devanagari, for example `नमस्कार`). Check that `wa-bridge.log` no longer says `waiting 1`.
 1. **When the enquiry arrives** (Marathi, from the test number), paste:
 
    `नमस्कार. 12 mm Fe500D TMT चा दर ₹56,500 प्रति टन, GST 18% वेगळा. साइटपर्यंत वाहतूक मोफत, लोडिंग चार्ज नाही. 24 डिसेंबरपर्यंत डिलिव्हरी. पेमेंट 15 दिवस उधारी, ॲडव्हान्स नाही.`
@@ -133,7 +139,7 @@ and is screen-shared. Nothing here starts a tunnel by itself.
 | 25 min before | presenter | Open the "try it first" link on the laptop: the judge page loads. |
 | 10 min before | presenter | Paste the printed command into a **second terminal**: `cloudflared tunnel --no-autoupdate --pidfile ~/.cache/molbhav/live-<date>/tunnel.pid --url http://127.0.0.1:8780 2>&1 \| tee ~/.cache/molbhav/live-<date>/tunnel.log`. Within a few seconds `final_day.py` prints `GO public link https://<name>.trycloudflare.com/judge?t=…`; the QR on `/try` and in the console's Judges panel now shows it. If the name is not read back, run `final_day.py` with `--tunnel-url https://<name>.trycloudflare.com`. |
 | 5 min before | presenter | Open the public link on your own phone over mobile data (not the venue Wi-Fi), pick a supplier, send one line, then tap "Give this supplier back". |
-| just before slide 9 | presenter | Start the judges' negotiation (a fresh request, judges' suppliers set to "A person answers on the supplier page"). With `--public` the round closes itself 2:30 after the first supplier reply; the countdown on /stage shows it (`--timebox`, 0 = off; with no reply at all it closes 5:00 after Start). At the close every open thread gets one honest closing line and the best complete offer inside the limits goes to the owner, who still decides; a judge silent 45 s (`--quiet`) no longer holds it back. Approve earlier as soon as "Waiting for approval" shows. The session itself still stops at 45 minutes at the latest; phones count down its last 5. |
+| just before slide 9 | presenter | Start the judges' negotiation (a fresh request, judges' suppliers set to "A person answers on the supplier page"). With `--public` the round closes itself 3:30 after the first supplier reply; the countdown on /stage shows it (`--timebox`, 0 = off; with no reply at all it closes 7:00 after Start). At the close every open thread gets one honest closing line and the best complete offer inside the limits goes to the owner, who still decides; a judge silent 90 s (`--quiet`) no longer holds it back. Approve earlier as soon as "Waiting for approval" shows. The session itself still stops at 45 minutes at the latest; phones count down its last 5. |
 | slide 9 | judges | Scan the QR on `/try`. Each judge picks a different supplier; a supplier one judge holds shows **Taken** to the others; when all are taken the page says so and waits, and picks up the next one a judge gives back. |
 | between judge groups | presenter | Settings > Between judges > Reset for the next judge. Picks and your own Settings changes are cleared; the launch settings and the 45-minute limit stay. The guard follows the next run by itself. The message cap is **not** reset (it is for the whole session). |
 | after the slot | presenter | **Teardown:** run the `kill <PID>` line `final_day.py` printed (or Ctrl-C in the cloudflared terminal) first; the link dies at once. Never `pkill -f cloudflared`: it also kills the shell running it, then Ctrl-C in the `final_day.py` terminal (console, guard and warm loop stop; the link file is removed, so the QR disappears). Negotiations still running are kept for a restart, and the terminal lists them; at the end of the day, `uv run python demo/final_day.py --end` stops them. |

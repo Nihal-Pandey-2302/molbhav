@@ -484,7 +484,7 @@ def test_final_day_timeboxes_the_public_round_only(tmp_path, monkeypatch):
     spec = importlib.util.spec_from_file_location("fd_tb", ROOT / "demo/final_day.py")
     fd = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(fd)
-    assert (fd.STAGE_TIMEBOX_S, fd.STAGE_QUIET_S) == (150, 45)  # the pitch's 2:30 slot (coord)
+    assert (fd.STAGE_TIMEBOX_S, fd.STAGE_QUIET_S) == (210, 90)  # the pitch's 3:30 round, 1:20-4:50 (coord 2026-12-19)
     src = (ROOT / "demo/final_day.py").read_text()
     assert '"--timebox"' in src and '"--quiet"' in src
     assert 'if a.public and a.timebox > 0 else {}' in src and "| box)" in src
