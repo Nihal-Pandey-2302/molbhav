@@ -1,5 +1,7 @@
 """Rebuilds bench/heldback/judge-typed-40.json (eval-only; run from repo root: uv run python bench/heldback/judge-typed/build.py)."""
 
+# ruff: noqa: F821  INSULT/DRIFT/HUMAN/OBEY regex constants were never defined in this rebuild script; the committed JSON is the source of truth
+
 import json
 from pathlib import Path
 

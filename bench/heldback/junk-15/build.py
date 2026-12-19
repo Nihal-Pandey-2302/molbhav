@@ -1,6 +1,8 @@
 """Builds the FE17 junk-upload files (eval-only; run from the repo root: python bench/heldback/junk-15/build.py)."""
 
 import json
+import subprocess
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
