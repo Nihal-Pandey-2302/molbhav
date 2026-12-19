@@ -509,7 +509,16 @@ def mentoring_slide(s: Slots) -> str:
     # DECISIONS 2026-12-16 22:05: the dry run passed both ways; the claim is live, with no hedge
     new.append(("WhatsApp", f'Live on WhatsApp (Meta Cloud API test number): a supplier plays from a real phone, through the '
                 f'same guard, security-tested ({s("wa_probe", short=True)} checks).' + (f" {html.escape(str(wa))}" if wa else ""))),
+    # agent's list of behaviours since mentoring, each backed by commits and stub tests (its inbox note, 19 Dec); no figures
+    agent = [("One order per need: once an acceptance goes out nothing else is offered, and the order must match the "
+             "acceptance and the quote line it cites."),
+             "A card whose price or terms changed is never approvable: it is voided, and the owner is told why.",
+             "Impossible units and unclear items are asked about, never guessed.",
+             "The round closes on time: suppliers are told politely, and the best complete offer inside the limits goes to the owner.",
+             "When a model is down, a figure read on a backup is never turned into an order."]
     left = "".join(f'<div class="qa1"><div class="q">{html.escape(q)}</div><p>{a}</p></div>' for q, a in asked)
+    left += '<div class="qa1 agent"><div class="q">The agent, since then</div><ul>' + "".join(
+        f"<li>{html.escape(x)}</li>" for x in agent) + "</ul></div>"
     right = "".join(f"<li><b>{html.escape(h)}.</b> {b}</li>" for h, b in new)
     return _slide(6, "Since mentoring", "You asked four things. Here is what changed.",
                   f'<div class="ment"><div class="asked">{left}</div><div class="card also"><h3>Also new</h3><ul>{right}</ul></div></div>')
@@ -783,6 +792,7 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
 .nnotes .nn{font-size:17px;line-height:1.4;color:var(--ink-2);border-left:3px solid var(--line);padding-left:12px}.nk.lead1{border-top-color:var(--haldi);background:linear-gradient(var(--haldi-soft),transparent 140px),var(--surface)}
 .ment{display:grid;grid-template-columns:1fr 600px;gap:44px;align-items:start}.asked{display:grid;grid-template-columns:1fr 1fr;gap:26px 34px}
 .qa1 .q{font-weight:700;font-size:27px;margin-bottom:8px;color:var(--ink)}.qa1 p{margin:0;font-size:23px;color:var(--ink-2)}
+.qa1.agent{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px}.qa1.agent ul{margin:0;padding-left:24px;display:grid;gap:6px;font-size:21px;color:var(--ink-2)}
 .also ul{margin:0;padding-left:26px;display:grid;gap:16px;font-size:23px;color:var(--ink-2)}.also b{color:var(--ink)}
 .band{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:0 0 14px}.band>div{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--haldi);border-radius:var(--r2);padding:14px 18px}
 .band b{display:block;font-size:40px;font-weight:800;line-height:1.1;margin-bottom:6px}.band b .ph{font-size:20px}.band span{display:block;font-size:18px;color:var(--ink-2);line-height:1.3}
