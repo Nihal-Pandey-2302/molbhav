@@ -788,8 +788,8 @@ def _follow_language(th: Thread, m: InboundMessage, readable: bool) -> None:
         written = m.text or m.raw_text or ""
         if m.lang in ("mr", "hi") and th.lang == "hinglish" and not re.search("[\u0900-\u097f]", written):
             return  # a supplier who writes Hinglish in Latin letters is answered in Hinglish, not Devanagari
-        if {m.lang, th.lang} == {"hi", "mr"} and not _MARKERS[m.lang].search(written):
-            return  # J10: Hindi and Marathi share a script and most words; one that carries no word of its own is no reason to switch
+        if {m.lang, th.lang} == {"hi", "mr"} and (not _MARKERS[m.lang].search(written) or _MARKERS[th.lang].search(written)):
+            return  # J10: Hindi and Marathi share a script and most words; one that carries no word of its own, or still carries a word of the thread's language, is no reason to switch
         th.lang = m.lang  # type: ignore[assignment]
 
 

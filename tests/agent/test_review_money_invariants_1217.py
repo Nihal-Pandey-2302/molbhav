@@ -228,3 +228,33 @@ def test_the_same_item_requoted_in_another_unit_is_still_asked_not_guessed(tmp_p
     _feed(s, "m2", "56500 per kg", "quote", [_line("m2", 56500.0, rate_unit="kg")])
     assert _th(s).quote.rate_unit != "kg" or _th(s).quote.rate != 56500.0 or _th(s).unit_pending  # asked first (unit_confirm), never priced as kg silently
     assert _th(s).unit_pending
+
+
+def _lang_after(tmp_path, start, msg_lang, text):
+    s = _session(tmp_path)
+    th = _th(s)
+    th.lang = start
+    s.plan.intake.registry["l1"] = ([], None)
+    from datetime import UTC, datetime
+
+    from molbhav.contracts import InboundMessage
+
+    m = InboundMessage("l1", th.thread_id, "S10", datetime.now(UTC).isoformat(), "text", raw_text=text, text=text, lang=msg_lang,
+                       intent="other", read_by="as_is")
+    from molbhav.negotiate.engine import _follow_language
+
+    _follow_language(th, m, True)
+    return th.lang
+
+
+def test_a_mixed_hindi_marathi_message_does_not_flip_a_marathi_thread(tmp_path):
+    """F5 S03: a voice transcript with 'आहे' (Marathi) and 'और' (Hindi) labelled hi kept the Marathi supplier on Hindi asks."""
+    assert _lang_after(tmp_path / "a", "mr", "hi", "सिमेंट सरे 620 रुपई बैग आहे, साइट और पोहुत तेव") == "mr"
+
+
+def test_a_pure_hindi_message_still_switches_a_marathi_thread(tmp_path):
+    assert _lang_after(tmp_path / "b", "mr", "hi", "आपका रेट 620 रुपये प्रति बैग है") == "hi"
+
+
+def test_a_mixed_message_does_not_flip_a_hindi_thread_to_marathi(tmp_path):
+    assert _lang_after(tmp_path / "c", "hi", "mr", "सिमेंट 620 रुपये बैग आहे, आपका और") == "hi"
