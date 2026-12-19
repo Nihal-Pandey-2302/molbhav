@@ -36,8 +36,30 @@ What was measured for the finals build, each figure read from the file named in 
 One recorded negotiation made 68 SIE calls and cost 500 SIE credits ($0.005); [`bench/results/sie-note-2026-12-14/SIE-IN-MOLBHAV.md`](../bench/results/sie-note-2026-12-14/SIE-IN-MOLBHAV.md).
 <!-- /gen:finals -->
 
-The second hold-out (new scenarios written by eval for the finals build) is run after the code freeze; until then
-the negotiation results in this README are round 1's.
+### Hold-out 2: the finals build
+
+<!-- gen:holdout2 -->
+Scenarios eval wrote for the finals build, which nobody building the agent read. Every arm ran on frozen commit `dev-5fdae82` (freeze 2c) against the same simulated suppliers and the same judge. The live demo runs freeze 2d (`dev-d9ffd3e`), which is `dev-5fdae82` plus two fixes to how a supplier's acceptance is read.
+
+- **`all-sie`**: everything on SIE, drafting included (Gemma-4-31B on SIE Serverless), no frontier-model calls. The headline figures are this arm.
+- **`baseline`**: a plain frontier-model agent given the same inputs.
+- **`live`**: the frontier-drafting engine, which the live demo runs: SIE reads and matches (a frontier model steps in only when a check on SIE's reading fails), and a frontier model drafts the messages.
+
+| config | runs | scenario-runs | deals (Wilson 95%) | saving (deals only) | floor captured | breaches | unsupported | walks | rounds | msgs | wall s |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| all-sie | 3 | 84 | 60/84 (61-80%) | 3.77% (n=60) | 57.2% (n=57) | 3 | 0 | 8 | 6.48 | 7.04 | 81 |
+| baseline | 2 | 56 | 22/56 (28-52%) | 4.10% (n=22) | 46.2% (n=22) | 2 | 0 | 0 | 5.93 | 7.39 | 115 |
+| live | 3 | 84 | 64/84 (66-84%) | 3.91% (n=64) | 57.2% (n=61) | 3 | 1 | 4 | 6.65 | 7.17 | 102 |
+
+- baseline vs all-sie: all-sie deal only 24, baseline deal only 7, exact McNemar p = 0.003; saving difference (baseline - all-sie) over 12 scenarios: -0.40 points, bootstrap 95% CI -2.65 to +2.03. Repeats of one scenario are not independent: read p as optimistic.
+- all-sie vs live: live deal only 9, all-sie deal only 5, exact McNemar p = 0.424; saving difference (all-sie - live) over 23 scenarios: -0.02 points, bootstrap 95% CI -0.80 to +0.80. Repeats of one scenario are not independent: read p as optimistic.
+
+- Judge fixed after the run (bare prices under ₹20 were not read as offers); before the fix: 57/84 deals and 3 unsupported claims.
+- 3 of 84 deals landed above the walk-away on true landed cost; in all 3 the simulated supplier stated a freight far below its true freight (a simulator fault, disclosed); 0 on the terms the supplier stated.
+- The `live` arm did not pass eval's purchase-order gate: `h2-final-live-r1`: 1 PO/accept mismatches; `h2-final-live-r2`: 1 PO/accept mismatches; `h2-final-live-r3`: 1 PO/accept mismatches. Its row is shown for comparison only.
+
+Sources: [`bench/results/holdout2-final/SUMMARY.md`](../bench/results/holdout2-final/SUMMARY.md), [`bench/results/holdout2-final-live-allsie/SUMMARY.md`](../bench/results/holdout2-final-live-allsie/SUMMARY.md), [`bench/results/finals/deck.json`](../bench/results/finals/deck.json).
+<!-- /gen:holdout2 -->
 
 ## Results at a glance
 

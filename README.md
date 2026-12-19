@@ -3,7 +3,7 @@
 - **Workflow:** A Pune contractor buys steel weekly from many suppliers; their quotes can't be compared, so the owner overpays.
 - **Input:** The owner's request, then each supplier's reply: Hinglish text, Hindi or Marathi voice note, rate-slip photo, PDF.
 - **Action:** Typed quotes matched to the catalogue, landed cost in code, bargaining within limits, a PO (JSON) to approve.
-- **Proof:** Round 1 hold-out, 30 negotiations, frozen code: 29 deals vs 17 for a plain frontier-model agent ([results](docs/RESULTS.md#headline-result-held-out-negotiations))
+- **Proof:** held-out deals, all-SIE engine: [60 of 84¹ vs 22 of 56](bench/results/finals/deck.json) for a plain frontier-model agent ([results](docs/RESULTS.md#hold-out-2-the-finals-build))
 
 **[Replay the demo](https://nihal-pandey-2302.github.io/molbhav/)** (no install) · **[Watch the video](https://youtu.be/-5n5E1i2t0w)** · **[Slides](https://nihal-pandey-2302.github.io/molbhav/molbhav-deck.pdf)** · **[Run it](#run-it)** · **[All results](docs/RESULTS.md)**
 
@@ -14,7 +14,7 @@ Superlinked has permission to republish this project as an example.
 <!-- gen:strip -->
 | Saved per order | Deals closed on the hold-out | Cost of one negotiation |
 |:---:|:---:|:---:|
-| **₹1,091** median, against taking the lowest quoted rate <br><sub>mean ₹5,220, n = 60, all-SIE engine</sub> | **60 of 84**<sup>1</sup>, against ⟨baseline_deals⟩ for a plain frontier-model agent <br><sub>all-SIE engine; frontier-drafting engine 64 of 84</sub> | **₹0.08** ($0.0009) <br><sub>all-SIE engine, SIE compute only; frontier-drafting engine ₹5.72</sub> |
+| **₹1,091** median, against taking the lowest quoted rate <br><sub>mean ₹5,220, n = 60, all-SIE engine</sub> | **60 of 84**<sup>1</sup>, against 22 of 56 for a plain frontier-model agent <br><sub>all-SIE engine; frontier-drafting engine 64 of 84</sub> | **₹0.08** ($0.0009) <br><sub>all-SIE engine, SIE compute only; frontier-drafting engine ₹5.72</sub> |
 
 <sup>1</sup> Judge fixed after the run (bare prices under ₹20 were not read as offers); before the fix: 57/84 deals and 3 unsupported claims. Saved per order: per closed hold-out deal, the landed cost of the lowest quoted rate (as first quoted) minus the landed cost of the deal Molbhav closed. The lowest quoted rate was not the cheapest landed in 12 of 78 scenarios. <sub>Illustration, not a measurement: ₹4,365 a month at 4 orders a month, an assumed rate (no survey found; source in `scale_assumption` of the numbers file below).</sub> Read from [`bench/results/finals/deck.json`](bench/results/finals/deck.json) (written by `molbhav eval deck-numbers`); method and every other figure in [Results](docs/RESULTS.md). The live demo runs the frontier-drafting engine.
 <!-- /gen:strip -->

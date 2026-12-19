@@ -264,12 +264,16 @@ def proof() -> str:
 
     d = deck_finals._load_numbers()
     if all(d.get(k) is not None for k in ("holdout_deals", "holdout_n", "baseline_deals")):
-        fixed = "; judge fix noted" if d.get("judge_fix_footnote") else ""  # the strip above carries its words
+        # the marks point at the strip's footnotes just below: eval's judge-fix note and its note on the arms' repeats
+        fix = "¹" if d.get("judge_fix_footnote") else ""
+        rep = "²" if d.get("repeats_note") else ""
         eng = deck_finals.headline_engine() or "frozen code"  # the engine the figures are from (coord 2026-12-19)
-        # the figures link to the numbers file they come from (the link costs no width on the rendered line)
-        return (f"{PROOF}{d['holdout_n']} held-out negotiations, {eng}: [{d['holdout_deals']} deals vs "
-                f"{d['baseline_deals']}]({_rel(deck_finals.NUMBERS)}) for a plain frontier-model agent{fixed} "
-                f"([results]({_anchor(HEADLINE_HEAD)}))")
+        # each side with its own denominator (coord 2026-12-19: the arms ran different repeats), the rate once eval
+        # writes it; the figures link to the numbers file they come from (the link costs no width on the rendered line)
+        ours = d.get("holdout_deals_rate") or f"{d['holdout_deals']} of {d['holdout_n']}"
+        base = d.get("baseline_deals_rate") or d["baseline_deals"]
+        return (f"{PROOF}held-out deals, {eng}: [{ours}{fix} vs {base}{rep}]({_rel(deck_finals.NUMBERS)}) "
+                f"for a plain frontier-model agent ([results]({_anchor(H2_HEAD)}))")
     h = _holdout_pair()
     if not h:
         return _proof_dev()
@@ -301,6 +305,64 @@ HOLD_HDR = [("| {first} | scenarios | deals (95% Wilson) | savings vs best first
 # README headings the generated text links to; tests check each is a heading of the README
 HEADLINE_HEAD = "Headline result: held-out negotiations"
 FROZEN_HEAD = "Hold-out, as scored by the frozen judge"
+H2_HEAD = "Hold-out 2: the finals build"
+H2 = R / "holdout2-final" / "SUMMARY.md"  # eval's verdict: all-SIE arm against the plain frontier-model agent
+H2_LIVE = R / "holdout2-final-live-allsie" / "SUMMARY.md"  # eval's verdict: frontier-drafting arm against all-SIE
+H2_FROZEN, DEMO_FREEZE = "5fdae82", "d9ffd3e"  # the arms' frozen commit (freeze 2c) and the demo's (freeze 2d)
+
+
+def _h2_sections(path: Path) -> tuple[list[str], dict[str, str], list[str], list[str]]:
+    """From one of eval's hold-out 2 verdicts, verbatim: the per-config table (header rows, rows by config), the paired
+    comparison bullets and any gate-failure line."""
+    head, rows, paired, gates, sec = [], {}, [], [], ""
+    for line in path.read_text().splitlines():
+        if line.startswith("## "):
+            sec = line
+        elif line.startswith("GATE FAILURES"):
+            gates.append(line)
+        elif sec.startswith("## Per config") and line.startswith("|"):
+            cfg = line.strip("|").split("|")[0].strip()
+            if cfg == "config" or set(cfg) <= {"-"}:
+                head.append(line)
+            else:
+                rows[cfg] = line
+        elif sec.startswith("## Paired") and line.startswith("- "):
+            paired.append(line)
+    return head, rows, paired, gates
+
+
+def holdout2() -> str:
+    """Hold-out 2, the finals build: eval's per-config rows and paired tests copied from its verdict files, and its
+    notes from the numbers file, in its own words. Nothing is computed here."""
+    from molbhav.ui import deck_finals
+
+    if not H2.exists():
+        return "Hold-out 2 has not been run yet."
+    head, rows, paired, _ = _h2_sections(H2)
+    lrows, lpaired, lgates = {}, [], []
+    if H2_LIVE.exists():
+        _, lrows, lpaired, lgates = _h2_sections(H2_LIVE)
+    table = head + [rows[c] for c in ("all-sie", "baseline") if c in rows] + ([lrows["live"]] if "live" in lrows else [])
+    n = deck_finals._load_numbers()
+    out = [f"Scenarios eval wrote for the finals build, which nobody building the agent read. Every arm ran on frozen "
+           f"commit `dev-{H2_FROZEN}` (freeze 2c) against the same simulated suppliers and the same judge. The live "
+           f"demo runs freeze 2d (`dev-{DEMO_FREEZE}`), which is `dev-{H2_FROZEN}` plus two fixes to how a supplier's "
+           "acceptance is read.", "",
+           "- **`all-sie`**: everything on SIE, drafting included (Gemma-4-31B on SIE Serverless), no frontier-model "
+           "calls. The headline figures are this arm.",
+           "- **`baseline`**: a plain frontier-model agent given the same inputs.",
+           "- **`live`**: the frontier-drafting engine, which the live demo runs: SIE reads and matches (a frontier model "
+           "steps in only when a check on SIE's reading fails), and a frontier model drafts the messages.", "", *table, ""]
+    out += paired + lpaired
+    notes = [x for x in (n.get("judge_fix_footnote"), n.get("limit_breaches_note"), n.get("repeats_note")) if x]
+    if notes or lgates:
+        out.append("")
+    out += [f"- {x}" for x in notes]
+    out += [f"- The `live` arm did not pass eval's purchase-order gate: {g.removeprefix('GATE FAILURES, rerun before scoring: ')}. "
+            "Its row is shown for comparison only." for g in lgates]
+    src = [H2] + ([H2_LIVE] if H2_LIVE.exists() else []) + [deck_finals.NUMBERS]
+    out += ["", "Sources: " + ", ".join(_link(f) for f in src) + "."]
+    return "\n".join(out)
 POSTFREEZE_HEAD = "Changes after the freeze"
 G1_HEAD = "Development stress set: `full`, baseline and `no_sie`"
 MATCH_HEAD = "Matching messy item names to the catalogue"
@@ -818,13 +880,17 @@ def strip() -> str:
                  if head == "all-SIE engine" and n.get("live_cost_inr") is not None else eng)
     fix = n.get("judge_fix_footnote")  # eval's words, beside the figure the fix changed (coord 2026-12-19)
     mark = "<sup>1</sup>" if fix else ""
+    reps = n.get("repeats_note")  # eval's words: the arms ran different repeats, so each side keeps its denominator
+    ours = v("holdout_deals_rate") if n.get("holdout_deals_rate") is not None else f"{v('holdout_deals')} of {v('holdout_n')}"
+    base = (v("baseline_deals_rate") if n.get("baseline_deals_rate") is not None else v("baseline_deals")) + (
+        "<sup>2</sup>" if reps else "")
     rows = ["| Saved per order | Deals closed on the hold-out | Cost of one negotiation |",
             "|:---:|:---:|:---:|",
             (f"| **{inr('scale_order_inr')}** median, against taking the lowest quoted rate "
              f"<br><sub>mean {inr('scale_order_mean_inr')}, n = {v('scale_n')}{', ' + head if head else ''}</sub> | "
-             f"**{v('holdout_deals')} of {v('holdout_n')}**{mark}, against {v('baseline_deals')} for a plain frontier-model agent{live} | "
+             f"**{ours}**{mark}, against {base} for a plain frontier-model agent{live} | "
              f"**{inr('cost_inr')}** ({v('cost_usd', '${}')}){cost_live} |")]
-    return ("\n".join(rows) + "\n\n" + (f"<sup>1</sup> {fix} " if fix else "") + "Saved per order: per closed hold-out deal, the landed cost of the lowest quoted rate "
+    return ("\n".join(rows) + "\n\n" + (f"<sup>1</sup> {fix} " if fix else "") + (f"<sup>2</sup> {reps} " if reps else "") + "Saved per order: per closed hold-out deal, the landed cost of the lowest quoted rate "
             "(as first quoted) minus the landed cost of the deal Molbhav closed. The lowest quoted rate was not the "
             f"cheapest landed in {v('headline_not_cheapest')} scenarios. <sub>Illustration, not a measurement: "
             f"{inr('scale_month_inr')} a month at {v('scale_orders_month', '{:g}')} orders a month, an assumed rate "
@@ -833,7 +899,7 @@ def strip() -> str:
             f"figure in [Results](docs/RESULTS.md)." + (f" The live demo runs the {demo}." if demo else ""))
 
 
-BLOCKS = {"strip": strip, "glance": glance, "finals": finals, "siefinals": siefinals, "sie": sie, "holdout": holdout, "holdfrozen": holdfrozen, "postfreeze": postfreeze, "g1": g1,
+BLOCKS = {"strip": strip, "holdout2": holdout2, "glance": glance, "finals": finals, "siefinals": siefinals, "sie": sie, "holdout": holdout, "holdfrozen": holdfrozen, "postfreeze": postfreeze, "g1": g1,
           "rtmulti": rtmulti, "measured": measured, "extraction": extraction, "matching": matching, "intent": intent,
           "guard": guard, "speech": speech, "redteam": redteam, "demos": demos}
 
@@ -852,7 +918,7 @@ def inputs() -> list[Path]:
               ROOT / "bench" / "sie_usage.jsonl"]
     files += [FROZEN] + [d / n for d in POSTFREEZE_RUNS for n in ("summary.json", "SUMMARY.md")]
     from molbhav.ui import deck_finals
-    files += [deck_finals.NUMBERS]
+    files += [deck_finals.NUMBERS, H2, H2_LIVE]
     files += [SIE_NOTE, R / "judge-typed-2026-12-14" / "SUMMARY.md", R / "judge-typed-voice-2026-12-14" / "SUMMARY.md",
               R / "ask-last-2026-12-14" / "SUMMARY.md", R / "intent-heldback-2026-12-13" / "SUMMARY.md",
               R / "wide-match-2026-12-13-before" / "results.json", R / "wide-match-2026-12-13-after3" / "results.json",

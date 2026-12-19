@@ -110,6 +110,11 @@ SLOTS = {
     "live_cost_usd": ("cost of one negotiation on the frontier-drafting engine, USD", "eval hold-out 2, live arm"),
     "live_saved_vs_first_pct": ("saving against the first quote on the frontier-drafting engine, median", "eval hold-out 2, live arm"),
     "limit_breaches_note": ("what the limit breaches were, on true and on stated terms", "eval hold-out 2, world freight check"),
+    # deal rates with their denominators (coord 2026-12-19: the arms ran different repeats, so counts alone mislead)
+    "holdout_deals_rate": ("deals of negotiations with the rate, headline arm", "eval hold-out 2"),
+    "baseline_deals_rate": ("deals of negotiations with the rate, plain frontier-model agent", "eval hold-out 2, baseline arm"),
+    "live_deals_rate": ("deals of negotiations with the rate, frontier-drafting engine", "eval hold-out 2, live arm"),
+    "repeats_note": ("how many repeats each arm ran", "eval hold-out 2"),
     "owner_actions": ("owner actions per purchase, median", "eval hold-out 2, the runs' events"),
     "messages_handled": ("supplier messages read and written per purchase, median", "eval hold-out 2, the runs' messages"),
     "cost_inr": ("cost of one negotiation in ₹, median", "eval: cost_usd at the rate in fx_note"),
@@ -397,11 +402,14 @@ def engines_line(s: Slots) -> str:
     def cap(t: str) -> str:
         return t[:1].upper() + t[1:]
 
-    line = (f'<b>{cap(head)}</b> (SIE only, no frontier-model calls): {s("holdout_deals", short=True)} of {s("holdout_n", short=True)} deals, '
+    ours = (s("holdout_deals_rate", short=True) if s.n.get("holdout_deals_rate") is not None
+            else f'{s("holdout_deals", short=True)} of {s("holdout_n", short=True)}')
+    line = (f'<b>{cap(head)}</b> (SIE only, no frontier-model calls): {ours} deals, '
             f'{s("cost_inr", short=True)} per negotiation' if head == "all-SIE engine" else
-            f'<b>{cap(head)}</b>: {s("holdout_deals", short=True)} of {s("holdout_n", short=True)} deals, {s("cost_inr", short=True)} per negotiation')
+            f'<b>{cap(head)}</b>: {ours} deals, {s("cost_inr", short=True)} per negotiation')
     if other and s.n.get("live_deals") is not None:
-        line += (f'. <b>{cap(other)}</b>: {s("live_deals", short=True)} deals, {s("live_cost_inr", short=True)} per negotiation '
+        live = s("live_deals_rate", short=True) if s.n.get("live_deals_rate") is not None else s("live_deals", short=True)
+        line += (f'. <b>{cap(other)}</b>: {live} deals, {s("live_cost_inr", short=True)} per negotiation '
                  '(its caveats are in Results)')
     demo = demo_engine()
     return line + (f'. The live demo runs the {demo}.' if demo else ".")
@@ -426,6 +434,19 @@ def fixnote(s: Slots, cls: str = "sub fx") -> str:
     return f'<div class="{cls}"><sup>1</sup> {s("judge_fix_footnote")}</div>' if s.n.get("judge_fix_footnote") else ""
 
 
+def repmark(s: Slots) -> str:
+    """² beside the baseline's deals when eval's note on the arms' repeats exists."""
+    return "<sup>2</sup>" if s.n.get("repeats_note") else ""
+
+
+def deals_pair(s: Slots) -> tuple[str, str]:
+    """Headline arm and baseline deals, each with its own denominator (and rate, once eval writes the rate slots)."""
+    ours = (s("holdout_deals_rate", short=True) if s.n.get("holdout_deals_rate") is not None
+            else f'{s("holdout_deals", short=True)} of {s("holdout_n", short=True)}')
+    base = s("baseline_deals_rate", short=True) if s.n.get("baseline_deals_rate") is not None else s("baseline_deals", short=True)
+    return ours + fixmark(s), base + repmark(s)
+
+
 def breaches(s: Slots) -> str:
     """eval's breach sentence when it exists (it says on what terms; never a bare 0), else the open count slot."""
     return s("limit_breaches_note") if s.n.get("limit_breaches_note") else f'{s("limit_breaches", short=True)} past a limit'
@@ -433,7 +454,8 @@ def breaches(s: Slots) -> str:
 
 def notes_row(s: Slots) -> str:
     """Under the numbers: eval's judge-fix footnote and its limit-breach sentence, each in eval's own words."""
-    cells = [fixnote(s, "nn")] + ([f'<div class="nn"><b>Limits.</b> {breaches(s)}</div>'] if s.n.get("limit_breaches_note") else [])
+    rep = f'<div class="nn"><sup>2</sup> {s("repeats_note")}</div>' if s.n.get("repeats_note") else ""
+    cells = [fixnote(s, "nn"), rep] + ([f'<div class="nn"><b>Limits.</b> {breaches(s)}</div>'] if s.n.get("limit_breaches_note") else [])
     eng = engines_line(s)
     cells = ([f'<div class="nn eng">{eng}</div>'] if eng else []) + cells
     return f'<div class="nnotes">{"".join(c for c in cells if c)}</div>' if any(cells) else ""
@@ -451,8 +473,8 @@ def numbers_slide(s: Slots) -> str:
   <div class="v">{s("scale_order_inr", short=True)}</div>
   <div class="sub">Median per closed order; mean {s("scale_order_mean_inr", short=True)}, n = {s("scale_n", short=True)}</div>
   <div class="sub">The lowest quoted rate was not the cheapest landed in {s("headline_not_cheapest", short=True)} negotiations</div></div>
-  <div class="nk vs"><div class="l">Against a plain frontier-model agent</div><div class="v">{s("holdout_deals", short=True)}{fixmark(s)} <small>vs</small> {s("baseline_deals", short=True)}</div>
-  <div class="sub">deals closed inside the owner's limits, of {s("holdout_n", short=True)}; where both closed, Molbhav's deal was {s("saved_vs_baseline_inr", short=True)} better per order</div>
+  <div class="nk vs"><div class="l">Against a plain frontier-model agent</div><div class="v">{deals_pair(s)[0]} <small>vs</small> {deals_pair(s)[1]}</div>
+  <div class="sub">deals closed inside the owner's limits; where both closed, Molbhav's deal was {s("saved_vs_baseline_inr", short=True)} better per order</div>
   <div class="sub">Against Molbhav without SIE: each SIE step is measured with and without it, on the next slide</div>
   <div class="sub">{s("bluffs_sent", short=True)}{fixmark(s)} unsupported claims sent, {s("bluffs_blocked", short=True)} blocked</div>{"" if s.n.get("limit_breaches_note") else f'<div class="sub">{breaches(s)}</div>'}</div>
   <div class="nk"><div class="l">The owner's part of one purchase</div><div class="v">{s("owner_actions", short=True)} actions</div>

@@ -173,10 +173,28 @@ def test_proof_line_says_which_hold_out(monkeypatch):
     monkeypatch.setattr(deck_finals, "_load_numbers", lambda: {"holdout_deals": 27, "holdout_n": 30, "baseline_deals": 18})
     monkeypatch.setattr(deck_finals, "headline_engine", lambda: None)
     line = readme.proof()
-    assert "Round 1" not in line and "30 held-out negotiations, frozen code: [27 deals vs 18]" in line
+    assert "Round 1" not in line and "held-out deals, frozen code: [27 of 30 vs 18]" in line
     monkeypatch.setattr(deck_finals, "headline_engine", lambda: "all-SIE engine")  # coord 2026-12-19: names its engine
-    assert "30 held-out negotiations, all-SIE engine: [27 deals vs 18]" in readme.proof()
+    assert "held-out deals, all-SIE engine: [27 of 30 vs 18]" in readme.proof()
     assert "bench/results/finals/deck.json" in line and "\n" not in line
+
+
+def test_proof_and_strip_give_each_arm_its_own_denominator(monkeypatch):
+    """coord 2026-12-19: the arms ran different repeats, so the counts are shown as rates with their denominators,
+    the rates written by eval, with the judge-fix (1) and repeats (2) notes in eval's words under the strip."""
+    from molbhav.ui import deck_finals
+
+    n = {"holdout_deals": 60, "holdout_n": 84, "baseline_deals": "22 of 56", "holdout_deals_rate": "60 of 84 (71%)",
+         "baseline_deals_rate": "22 of 56 (39%)", "judge_fix_footnote": "Judge fixed after the run.",
+         "repeats_note": "The baseline ran 2 repeats; the all-SIE arm ran 3."}
+    monkeypatch.setattr(deck_finals, "_load_numbers", lambda: n)
+    monkeypatch.setattr(deck_finals, "headline_engine", lambda: "all-SIE engine")
+    assert "[60 of 84 (71%)¹ vs 22 of 56 (39%)²]" in readme.proof()
+    s = readme.strip()
+    assert "**60 of 84 (71%)**<sup>1</sup>, against 22 of 56 (39%)<sup>2</sup>" in s
+    assert "<sup>1</sup> Judge fixed after the run." in s and "<sup>2</sup> The baseline ran 2 repeats" in s
+    n.pop("repeats_note"), n.pop("holdout_deals_rate"), n.pop("baseline_deals_rate")  # before eval writes them
+    assert "[60 of 84¹ vs 22 of 56]" in readme.proof() and "²" not in readme.proof()
 
 
 def test_proof_line_is_short_and_the_detail_is_in_results(text, results, monkeypatch):
@@ -190,7 +208,8 @@ def test_proof_line_is_short_and_the_detail_is_in_results(text, results, monkeyp
     assert line.startswith("- **Proof:** ") and "\n" not in line
     assert f"{f['n']} negotiations, frozen code: {f['deals']} deals vs {b['deals']} for a plain frontier-model agent" in line
     assert f"[results](#{slug(readme.HEADLINE_HEAD)})" in line
-    assert f"[results](docs/RESULTS.md#{slug(readme.HEADLINE_HEAD)})" in text  # on the README the link points into RESULTS
+    head = readme.H2_HEAD if readme.H2.exists() else readme.HEADLINE_HEAD  # the README quotes hold-out 2 once it ran
+    assert f"[results](docs/RESULTS.md#{slug(head)})" in text  # on the README the link points into RESULTS
     for bullet in [ln for ln in text.splitlines() if ln.startswith("- **")][:4]:  # about one rendered line each
         rendered = re.sub(r"\]\([^)]*\)", "]", bullet).replace("**", "").replace("[", "").replace("]", "")
         assert len(rendered) <= 125, rendered

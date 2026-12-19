@@ -241,7 +241,7 @@ def test_the_judge_fix_and_breach_notes_stand_beside_their_figures():
          "judge_fix_footnote": "Judge fixed after the run; before the fix: 57/84 deals.",
          "limit_breaches_note": "3 of 84 deals landed above the walk-away on true landed cost."}
     html = d.numbers_slide(d.Slots(n))
-    assert "60<sup>1</sup>" in html and "0<sup>1</sup> unsupported" in html
+    assert "60 of 84<sup>1</sup>" in html and "0<sup>1</sup> unsupported" in html
     assert "<sup>1</sup> Judge fixed after the run" in html and "<b>Limits.</b> 3 of 84 deals" in html
     assert "past a limit" not in html  # eval's sentence, not ours
     bare = d.numbers_slide(d.Slots({k: n[k] for k in ("holdout_deals", "holdout_n", "bluffs_sent", "limit_breaches")}))
@@ -259,3 +259,14 @@ def test_headline_names_its_engine_and_the_demo_engine_follows_final_day(monkeyp
     import re
     eng = re.search(r'^LAUNCH_SETTINGS = \{[^}]*"engine": "([a-z-]+)"', d.FINAL_DAY.read_text(), re.MULTILINE).group(1)
     assert line.endswith(f"The live demo runs the {d.ENGINES[eng]}.")
+
+
+def test_slide4_gives_each_arm_its_own_denominator():
+    """coord 2026-12-19: 60 vs 22 would compare 84 negotiations with 56; each side carries its denominator."""
+    d = D
+    n = {"holdout_deals": 60, "holdout_n": 84, "baseline_deals": "22 of 56"}
+    html = d.numbers_slide(d.Slots(n))
+    assert "60 of 84 <small>vs</small> 22 of 56" in html
+    n.update(holdout_deals_rate="60 of 84 (71%)", baseline_deals_rate="22 of 56 (39%)", repeats_note="2 vs 3 repeats.")
+    html = d.numbers_slide(d.Slots(n))
+    assert "60 of 84 (71%) <small>vs</small> 22 of 56 (39%)<sup>2</sup>" in html and "<sup>2</sup> 2 vs 3 repeats." in html
