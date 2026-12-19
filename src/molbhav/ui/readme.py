@@ -264,9 +264,11 @@ def proof() -> str:
 
     d = deck_finals._load_numbers()
     if all(d.get(k) is not None for k in ("holdout_deals", "holdout_n", "baseline_deals")):
-        return (f"{PROOF}{d['holdout_n']} held-out negotiations, frozen code: {d['holdout_deals']} deals vs "
-                f"{d['baseline_deals']} for a plain frontier-model agent ([results]({_anchor(HEADLINE_HEAD)}), "
-                f"`{_rel(deck_finals.NUMBERS)}`)")
+        fixed = ", after a judge fix" if d.get("judge_fix_footnote") else ""  # the strip above carries its words
+        # the figures link to the numbers file they come from (the link costs no width on the rendered line)
+        return (f"{PROOF}{d['holdout_n']} held-out negotiations, frozen code: [{d['holdout_deals']} deals vs "
+                f"{d['baseline_deals']}]({_rel(deck_finals.NUMBERS)}) for a plain frontier-model agent{fixed} "
+                f"([results]({_anchor(HEADLINE_HEAD)}))")
     h = _holdout_pair()
     if not h:
         return _proof_dev()
@@ -801,18 +803,25 @@ def strip() -> str:
 
     def inr(key: str) -> str:
         x = n.get(key)
-        return f"⟨{key}⟩" if x is None else f"₹{x:,.0f}" if isinstance(x, (int, float)) else str(x)
+        if x is None:
+            return f"⟨{key}⟩"
+        if not isinstance(x, (int, float)):
+            return str(x)
+        return f"₹{x:,.2f}" if 0 < x < 10 else f"₹{x:,.0f}"  # a cost of ₹0.08 must not print as ₹0
 
+    fix = n.get("judge_fix_footnote")  # eval's words, beside the figure the fix changed (coord 2026-12-19)
+    mark = "<sup>1</sup>" if fix else ""
     rows = ["| Saved per order | Deals closed on the hold-out | Cost of one negotiation |",
             "|:---:|:---:|:---:|",
             (f"| **{inr('scale_order_inr')}** median, against taking the lowest quoted rate "
              f"<br><sub>mean {inr('scale_order_mean_inr')}, n = {v('scale_n')}</sub> | "
-             f"**{v('holdout_deals')} of {v('holdout_n')}**, against {v('baseline_deals')} for a plain frontier-model agent | "
+             f"**{v('holdout_deals')} of {v('holdout_n')}**{mark}, against {v('baseline_deals')} for a plain frontier-model agent | "
              f"**{inr('cost_inr')}** ({v('cost_usd', '${}')}) |")]
-    return ("\n".join(rows) + "\n\nSaved per order: per closed hold-out deal, the landed cost of the lowest quoted rate "
+    return ("\n".join(rows) + "\n\n" + (f"<sup>1</sup> {fix} " if fix else "") + "Saved per order: per closed hold-out deal, the landed cost of the lowest quoted rate "
             "(as first quoted) minus the landed cost of the deal Molbhav closed. The lowest quoted rate was not the "
             f"cheapest landed in {v('headline_not_cheapest')} scenarios. <sub>Illustration, not a measurement: "
-            f"{inr('scale_month_inr')} a month at {v('scale_orders_month')} orders a month ({v('scale_assumption')}).</sub> "
+            f"{inr('scale_month_inr')} a month at {v('scale_orders_month', '{:g}')} orders a month, an assumed rate "
+            "(no survey found; source in `scale_assumption` of the numbers file below).</sub> "
             f"Read from {_link(deck_finals.NUMBERS)} (written by `molbhav eval deck-numbers`); method and every other "
             f"figure in [Results](docs/RESULTS.md).")
 

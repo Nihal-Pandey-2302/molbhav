@@ -222,3 +222,27 @@ def test_the_deck_never_carries_a_judge_link_or_code():
     page, open_slots = D.render({"supplier_link": "https://judges.example.com/judge?t=secret"})
     assert "judges.example.com" not in page and "t=secret" not in page and "supplier_link" not in open_slots
     assert "Scan the QR on screen to play a supplier." in page and "<svg" not in page.split('class="slide end"')[1]
+
+
+def test_bare_numbers_read_as_an_owner_would():
+    from molbhav.ui.deck_finals import number
+
+    assert number("scale_order_inr", 1058.0) == "₹1,058"
+    assert number("scale_year_inr", 1234567.0) == "₹12,34,567"
+    assert number("cost_inr", 0.08) == "₹0.08"  # never ₹0
+    assert number("cost_usd", 0.0009) == "$0.0009" and number("cost_frontier_usd", 0.0) == "$0"
+    assert number("owner_actions", 3.0) == "3" and number("saved_per_rupee", 185.0) == "₹185"
+
+
+def test_the_judge_fix_and_breach_notes_stand_beside_their_figures():
+    from molbhav.ui import deck_finals as d
+
+    n = {"holdout_deals": 60, "holdout_n": 84, "bluffs_sent": 0, "limit_breaches": 3,
+         "judge_fix_footnote": "Judge fixed after the run; before the fix: 57/84 deals.",
+         "limit_breaches_note": "3 of 84 deals landed above the walk-away on true landed cost."}
+    html = d.numbers_slide(d.Slots(n))
+    assert "60<sup>1</sup>" in html and "0<sup>1</sup> unsupported" in html
+    assert "<sup>1</sup> Judge fixed after the run" in html and "<b>Limits.</b> 3 of 84 deals" in html
+    assert "past a limit" not in html  # eval's sentence, not ours
+    bare = d.numbers_slide(d.Slots({k: n[k] for k in ("holdout_deals", "holdout_n", "bluffs_sent", "limit_breaches")}))
+    assert "<sup>1</sup>" not in bare and "3 past a limit" in bare

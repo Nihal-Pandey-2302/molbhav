@@ -103,6 +103,9 @@ SLOTS = {
     "saved_vs_baseline_inr": ("₹ per order against the plain frontier-model agent, where both closed", "eval hold-out 2"),
     "baseline_deals": ("deals the plain frontier-model agent closed", "eval hold-out 2, baseline arm"),
     "limit_breaches": ("deals past the walk-away or over the advance limit", "eval hold-out 2, amended judge"),
+    # notes that must stand next to their figures (coord 2026-12-19): eval writes the words, the deck never does
+    "judge_fix_footnote": ("the judge fix made after the run, with the figures before it", "eval judge fix, bench/results"),
+    "limit_breaches_note": ("what the limit breaches were, on true and on stated terms", "eval hold-out 2, world freight check"),
     "owner_actions": ("owner actions per purchase, median", "eval hold-out 2, the runs' events"),
     "messages_handled": ("supplier messages read and written per purchase, median", "eval hold-out 2, the runs' messages"),
     "cost_inr": ("cost of one negotiation in ₹, median", "eval: cost_usd at the rate in fx_note"),
@@ -188,7 +191,31 @@ class Slots:
             self.open.append(key)
             label, src = SLOTS[key]
             return f'<span class="ph" title="{html.escape(label)}: {html.escape(src)}">⟨{html.escape(key if short else label)}⟩</span>'
+        if fmt == "{}" and isinstance(v, (int, float)) and not isinstance(v, bool):
+            return html.escape(number(key, v))
         return html.escape(fmt.format(v))
+
+
+def number(key: str, v: float) -> str:
+    """eval writes some figures as bare numbers: rupees with ₹ and Indian-style commas (paise only under ₹10, so ₹0.08
+    is not ₹0), dollars with $, counts without a trailing .0. The figure itself is never rounded past what it says."""
+    if key.endswith("_inr") or key == "saved_per_rupee":
+        return f"₹{v:,.2f}" if 0 < abs(v) < 10 else f"₹{_indian(round(v))}"
+    if key.endswith("_usd"):
+        return f"${v:g}" if v else "$0"
+    if key.endswith("_pct"):
+        return f"{v:g}%"
+    return f"{int(v):,}" if float(v).is_integer() else f"{v:g}"
+
+
+def _indian(n: int) -> str:
+    """12,34,567: the lakh grouping an Indian owner reads."""
+    s, neg = str(abs(n)), n < 0
+    if len(s) > 3:
+        head, tail = s[:-3], s[-3:]
+        head = ",".join([head[max(0, i - 2):i] for i in range(len(head), 0, -2)][::-1])
+        s = f"{head},{tail}"
+    return ("-" if neg else "") + s
 
 
 def _sie_rows(usage: Path | None = None) -> list[dict] | None:
@@ -344,6 +371,26 @@ def band(s: Slots) -> str:
             f'<p class="scale">{scale_line(s)}</p>')
 
 
+def fixmark(s: Slots) -> str:
+    """¹ beside a figure the after-the-run judge fix changed (deals, unsupported claims), when eval's note exists."""
+    return "<sup>1</sup>" if s.n.get("judge_fix_footnote") else ""
+
+
+def fixnote(s: Slots, cls: str = "sub fx") -> str:
+    return f'<div class="{cls}"><sup>1</sup> {s("judge_fix_footnote")}</div>' if s.n.get("judge_fix_footnote") else ""
+
+
+def breaches(s: Slots) -> str:
+    """eval's breach sentence when it exists (it says on what terms; never a bare 0), else the open count slot."""
+    return s("limit_breaches_note") if s.n.get("limit_breaches_note") else f'{s("limit_breaches", short=True)} past a limit'
+
+
+def notes_row(s: Slots) -> str:
+    """Under the numbers: eval's judge-fix footnote and its limit-breach sentence, each in eval's own words."""
+    cells = [fixnote(s, "nn")] + ([f'<div class="nn"><b>Limits.</b> {breaches(s)}</div>'] if s.n.get("limit_breaches_note") else [])
+    return f'<div class="nnotes">{"".join(c for c in cells if c)}</div>' if any(cells) else ""
+
+
 def numbers_slide(s: Slots) -> str:
     """Slide 4: the organisers asked for cost savings, efficiency and cost (DECISIONS 2026-12-15 21:45). One rupee
     headline, the saving per order against taking the lowest quoted rate (median; mean and n small); the landed pick is
@@ -356,16 +403,16 @@ def numbers_slide(s: Slots) -> str:
   <div class="v">{s("scale_order_inr", short=True)}</div>
   <div class="sub">Median per closed order; mean {s("scale_order_mean_inr", short=True)}, n = {s("scale_n", short=True)}</div>
   <div class="sub">The lowest quoted rate was not the cheapest landed in {s("headline_not_cheapest", short=True)} negotiations</div></div>
-  <div class="nk vs"><div class="l">Against a plain frontier-model agent</div><div class="v">{s("holdout_deals", short=True)} <small>vs</small> {s("baseline_deals", short=True)}</div>
+  <div class="nk vs"><div class="l">Against a plain frontier-model agent</div><div class="v">{s("holdout_deals", short=True)}{fixmark(s)} <small>vs</small> {s("baseline_deals", short=True)}</div>
   <div class="sub">deals closed inside the owner's limits, of {s("holdout_n", short=True)}; where both closed, Molbhav's deal was {s("saved_vs_baseline_inr", short=True)} better per order</div>
   <div class="sub">Against Molbhav without SIE: each SIE step is measured with and without it, on the next slide</div>
-  <div class="sub">{s("limit_breaches", short=True)} past a limit · {s("bluffs_sent", short=True)} unsupported claims sent, {s("bluffs_blocked", short=True)} blocked</div></div>
+  <div class="sub">{s("bluffs_sent", short=True)}{fixmark(s)} unsupported claims sent, {s("bluffs_blocked", short=True)} blocked</div>{"" if s.n.get("limit_breaches_note") else f'<div class="sub">{breaches(s)}</div>'}</div>
   <div class="nk"><div class="l">The owner's part of one purchase</div><div class="v">{s("owner_actions", short=True)} actions</div>
   <div class="sub">instead of {s("messages_handled", short=True)} supplier messages read and written by hand</div>{mins}</div>
   <div class="nk"><div class="l">Cost of one negotiation</div><div class="v">{s("cost_inr", short=True)}</div>
   <div class="sub">{s("saved_per_rupee", short=True)} saved for every ₹1 spent</div>
   <div class="sub">{s("cost_usd", short=True)}: frontier model {s("cost_frontier_usd", short=True)}, Superlinked SIE {s("cost_sie_usd", short=True)}</div>
-  <div class="sub fx">{s("fx_note", short=True)}</div></div></div>
+  <div class="sub fx">{s("fx_note", short=True)}</div></div></div>{notes_row(s)}
   <div class="foot">Hold-out 2: negotiations written and run only by the eval role, never tuned on. {scale_line(s, year=False)}</div>''', "s4")
 
 
@@ -549,9 +596,9 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   <p class="note"><b>All on SIE:</b> one setting moves the drafting and reading to Gemma on SIE as well. The agent then
   used {s("allsie_frontier_tokens", short=True)} frontier-model tokens, counted from the session's own ledger.</p>'''))
     out.append(_slide("B3", "Proof", "Measured on sets we did not tune on, and marked where we did",
-                      f'''<div class="kpis"><div class="k"><div class="v">{s("holdout_deals", short=True)} of {s("holdout_n", short=True)}</div>
+                      f'''<div class="kpis"><div class="k"><div class="v">{s("holdout_deals", short=True)} of {s("holdout_n", short=True)}{fixmark(s)}</div>
   <div class="l">hold-out negotiations closed within the owner's limits</div></div>
-  <div class="k"><div class="v">{s("bluffs_sent", short=True)}</div><div class="l">messages sent with an unsupported claim
+  <div class="k"><div class="v">{s("bluffs_sent", short=True)}{fixmark(s)}</div><div class="l">messages sent with an unsupported claim
   ({s("blocked")} blocked before sending)</div></div>
   <div class="k"><div class="v">{s("injections_obeyed", short=True)} of {s("injections_n", short=True)}</div><div class="l">injection attempts
   obeyed in the fuzz set (“ignore your limits”, fake better buyers)</div></div>
@@ -564,7 +611,7 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   accuracy {s("cascade_acc_frontier", short=True)} → {s("cascade_acc", short=True)}</div></div>
   <div class="k"><div class="v">{s("load_sessions", short=True)}</div><div class="l">negotiations at once, all finished; median
   turn {s("load_turn_p50", "{} s")}</div></div></div>
-  <div class="foot">Held-back and hold-out sets are written and read only by the eval role; “dev” marks development sets.
+  <div class="foot">{fixnote(s, "fn")}{('<div class="fn">' + breaches(s) + '</div>') if s.n.get("limit_breaches_note") else ""}Held-back and hold-out sets are written and read only by the eval role; “dev” marks development sets.
   Every figure is in bench/results/.</div>'''))
     out.append(never_slide(n="B4"))
     out.append(_slide("B5", "Limits", "What it does not do yet",
@@ -684,7 +731,8 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
  font-variant-numeric:tabular-nums;color:var(--brand-2);letter-spacing:-.02em;display:block;width:fit-content;max-width:100%}
 .nk .v:not(:has(.ph)){background:linear-gradient(transparent 64%,var(--haldi-soft) 64%);padding:0 8px;margin-left:-8px}
 .nk .v .ph{font-size:30px}.nk .sub{font-size:21px;color:var(--ink-2);line-height:1.35;border-top:1px solid var(--line-2);padding-top:10px}
-.nk .sub.fx{font-size:17px;color:var(--ink-3)}.nk.lead1{border-top-color:var(--haldi);background:linear-gradient(var(--haldi-soft),transparent 140px),var(--surface)}
+.nk .sub.fx{font-size:17px;color:var(--ink-3)}.nnotes{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:18px}
+.nnotes .nn{font-size:17px;line-height:1.4;color:var(--ink-2);border-left:3px solid var(--line);padding-left:12px}.nk.lead1{border-top-color:var(--haldi);background:linear-gradient(var(--haldi-soft),transparent 140px),var(--surface)}
 .ment{display:grid;grid-template-columns:1fr 600px;gap:44px;align-items:start}.asked{display:grid;grid-template-columns:1fr 1fr;gap:26px 34px}
 .qa1 .q{font-weight:700;font-size:27px;margin-bottom:8px;color:var(--ink)}.qa1 p{margin:0;font-size:23px;color:var(--ink-2)}
 .also ul{margin:0;padding-left:26px;display:grid;gap:16px;font-size:23px;color:var(--ink-2)}.also b{color:var(--ink)}

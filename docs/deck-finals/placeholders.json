@@ -2,125 +2,21 @@
   "numbers_file": "bench/results/finals/deck.json",
   "usage_file": "bench/results/finals/sie_usage.jsonl",
   "open": {
-    "allsie_frontier_tokens": {
-      "what": "frontier-model tokens the agent used with engine all-sie",
-      "from": "eval's all-SIE run, the session's own spend.jsonl"
-    },
     "baseline_deals": {
       "what": "deals the plain frontier-model agent closed",
       "from": "eval hold-out 2, baseline arm"
-    },
-    "blocked": {
-      "what": "messages the claim check or guard stopped",
-      "from": "eval hold-out run"
-    },
-    "bluffs_blocked": {
-      "what": "drafts with an unsupported claim blocked before sending",
-      "from": "eval hold-out 2, claim check log"
-    },
-    "bluffs_sent": {
-      "what": "messages sent with an unsupported claim",
-      "from": "eval hold-out run, claim check log"
-    },
-    "cost_frontier_usd": {
-      "what": "frontier-model part of cost_usd",
-      "from": "eval: bench/spend.jsonl"
-    },
-    "cost_inr": {
-      "what": "cost of one negotiation in ₹, median",
-      "from": "eval: cost_usd at the rate in fx_note"
-    },
-    "cost_sie_usd": {
-      "what": "SIE Serverless part of cost_usd",
-      "from": "eval: the runs' SIE log"
-    },
-    "cost_usd": {
-      "what": "cost of one negotiation in USD, median",
-      "from": "eval: bench/spend.jsonl plus the SIE log"
-    },
-    "fx_note": {
-      "what": "the USD to INR rate used, its date and source",
-      "from": "eval, a public reference rate"
-    },
-    "headline_not_cheapest": {
-      "what": "negotiations where the lowest quoted rate was not the cheapest landed",
-      "from": "eval hold-out 2, first quotes"
-    },
-    "holdout_deals": {
-      "what": "hold-out negotiations closed within the owner's limits",
-      "from": "eval hold-out run"
-    },
-    "holdout_n": {
-      "what": "hold-out negotiations run",
-      "from": "eval hold-out run"
-    },
-    "landed_saving": {
-      "what": "landed saving against the first quote, median",
-      "from": "eval hold-out run"
-    },
-    "limit_breaches": {
-      "what": "deals past the walk-away or over the advance limit",
-      "from": "eval hold-out 2, amended judge"
-    },
-    "messages_handled": {
-      "what": "supplier messages read and written per purchase, median",
-      "from": "eval hold-out 2, the runs' messages"
-    },
-    "money_fuzz": {
-      "what": "money and limits fuzz: seeds run, failures",
-      "from": "world FW40 (world/results/fw40-*)"
     },
     "msg_limits": {
       "what": "message limits in force",
       "from": "the recorded session's settings"
     },
-    "owner_actions": {
-      "what": "owner actions per purchase, median",
-      "from": "eval hold-out 2, the runs' events"
-    },
-    "real_quotes_fields": {
-      "what": "fields read right from real posted rate lists",
-      "from": "sie real-quotes run (bench/results/real-quotes-*)"
-    },
     "routes": {
       "what": "which model does what: SIE reads, matches, classifies and checks; the frontier model writes the message and reads the quotes SIE flags as unsure",
       "from": "confirmed at F3 from the recording's routes"
     },
-    "saved_per_rupee": {
-      "what": "₹ saved for every ₹1 the agent costs",
-      "from": "eval value-metrics: scale_order_inr / cost_inr"
-    },
     "saved_vs_baseline_inr": {
       "what": "₹ per order against the plain frontier-model agent, where both closed",
       "from": "eval hold-out 2"
-    },
-    "scale_assumption": {
-      "what": "where the orders-a-month figure comes from",
-      "from": "eval value-metrics"
-    },
-    "scale_month_inr": {
-      "what": "₹ a month for one contractor, an illustration",
-      "from": "eval value-metrics, scale_order_inr x scale_orders_month"
-    },
-    "scale_n": {
-      "what": "closed orders the saving is taken over",
-      "from": "eval hold-out 2, value-metrics scale block"
-    },
-    "scale_order_inr": {
-      "what": "₹ saved per closed order against taking the lowest quoted rate as first quoted, median (DECISIONS 2026-12-16 22:00)",
-      "from": "eval hold-out 2, value-metrics scale block"
-    },
-    "scale_order_mean_inr": {
-      "what": "the same saving, mean",
-      "from": "eval hold-out 2, value-metrics scale block"
-    },
-    "scale_orders_month": {
-      "what": "orders a month, the stated assumption",
-      "from": "eval value-metrics, scale_assumption"
-    },
-    "scale_year_inr": {
-      "what": "₹ a year for one contractor, an illustration",
-      "from": "eval value-metrics"
     },
     "session_s": {
       "what": "seconds from request to deal",

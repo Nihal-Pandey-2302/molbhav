@@ -14,9 +14,9 @@ Superlinked has permission to republish this project as an example.
 <!-- gen:strip -->
 | Saved per order | Deals closed on the hold-out | Cost of one negotiation |
 |:---:|:---:|:---:|
-| **⟨scale_order_inr⟩** median, against taking the lowest quoted rate <br><sub>mean ⟨scale_order_mean_inr⟩, n = ⟨scale_n⟩</sub> | **⟨holdout_deals⟩ of ⟨holdout_n⟩**, against ⟨baseline_deals⟩ for a plain frontier-model agent | **⟨cost_inr⟩** (⟨cost_usd⟩) |
+| **₹1,058** median, against taking the lowest quoted rate <br><sub>mean ₹5,184, n = 64</sub> | **60 of 84**<sup>1</sup>, against ⟨baseline_deals⟩ for a plain frontier-model agent | **₹0.08** ($0.0009) |
 
-Saved per order: per closed hold-out deal, the landed cost of the lowest quoted rate (as first quoted) minus the landed cost of the deal Molbhav closed. The lowest quoted rate was not the cheapest landed in ⟨headline_not_cheapest⟩ scenarios. <sub>Illustration, not a measurement: ⟨scale_month_inr⟩ a month at ⟨scale_orders_month⟩ orders a month (⟨scale_assumption⟩).</sub> Read from [`bench/results/finals/deck.json`](bench/results/finals/deck.json) (written by `molbhav eval deck-numbers`); method and every other figure in [Results](docs/RESULTS.md).
+<sup>1</sup> Judge fixed after the run (bare prices under ₹20 were not read as offers); before the fix: 57/84 deals and 3 unsupported claims. Saved per order: per closed hold-out deal, the landed cost of the lowest quoted rate (as first quoted) minus the landed cost of the deal Molbhav closed. The lowest quoted rate was not the cheapest landed in 12 of 78 scenarios. <sub>Illustration, not a measurement: ₹4,232 a month at 4 orders a month, an assumed rate (no survey found; source in `scale_assumption` of the numbers file below).</sub> Read from [`bench/results/finals/deck.json`](bench/results/finals/deck.json) (written by `molbhav eval deck-numbers`); method and every other figure in [Results](docs/RESULTS.md).
 <!-- /gen:strip -->
 
 > [!NOTE]
