@@ -16,6 +16,17 @@ cd ~/Projects/Infer-a-thon
 uv run python demo/final_day.py --public   # the judges' public link (the user said yes on 14 Dec); see "Judges playing suppliers"
 ```
 
+With the WhatsApp seat, start it as `uv run python demo/final_day.py --public --whatsapp`. The 24-hour window
+only counts as open if the guard logged the presenter's message, so a message sent while the public link was off
+does not count. When the first negotiation starts, the bridge sends the presenter's phone a hello template and holds
+every message to that phone until the template gets a reply. So:
+
+1. As soon as the line `GO funnel on` appears, send any message from the presenter's phone to the test number.
+   If a hello template has arrived, reply to that instead.
+2. Before round 1, check the end of `wa-bridge.log` in the live dir. If it says `waiting 1`, the reply has not
+   arrived: answer the template and check again. Don't start the round until it no longer says `waiting 1`.
+   (In the Saturday rehearsal the template went unanswered, so the WhatsApp supplier never received the enquiry.)
+
 Without `--public` there is no guard and no link: judges then play through the fallback card (below). `--lan` instead
 of `--public` only lets phones on the laptop's own Wi-Fi open `/judge`.
 
