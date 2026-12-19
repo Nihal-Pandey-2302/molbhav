@@ -1,0 +1,126 @@
+{
+  "po_id": "h2-final-baseline-r1-po1",
+  "supplier_id": "S12",
+  "lines": [
+    {
+      "sku": "TILE-ADHESIVE-20KG",
+      "qty": 300,
+      "unit": "bag",
+      "rate": 316.0,
+      "supplier_rate": 316,
+      "rate_unit": "bag",
+      "landed_per_unit": 372.88,
+      "landed_total": 111864.0,
+      "trail": [
+        "rate ₹316 per bag",
+        "GST 18% extra: gst = ₹316 x 0.18 = ₹56.88",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹316 + ₹56.88 + ₹0 + ₹0 = ₹372.88",
+        "terms not stated: treated as payment on delivery",
+        "landed = ₹372.88 + (₹0) = ₹372.88"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹316 per bag",
+          "amount": "316.00",
+          "op": null,
+          "unit": "bag"
+        },
+        {
+          "step": "gst",
+          "label": "GST extra",
+          "detail": "GST 18% extra: gst = ₹316 x 0.18 = ₹56.88",
+          "amount": "56.88",
+          "op": "+",
+          "unit": "bag"
+        },
+        {
+          "step": "freight",
+          "label": "Freight included in the rate",
+          "detail": "freight included in rate",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹316 + ₹56.88 + ₹0 + ₹0 = ₹372.88",
+          "amount": "372.88",
+          "op": "=",
+          "unit": "bag"
+        },
+        {
+          "step": "terms",
+          "label": "Payment on delivery",
+          "detail": "terms not stated: treated as payment on delivery",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹372.88 + (₹0) = ₹372.88",
+          "amount": "372.88",
+          "op": "=",
+          "unit": "bag"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": 372.88,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "not_yet_stated",
+        "stated": null,
+        "need_by": "2026-12-11",
+        "text": "delivery by 2026-12-11: not yet confirmed by the supplier"
+      },
+      "quote": {
+        "quote_line_id": "S12-TILE-ADHESIVE-20KG-r3-deal",
+        "supplier_id": "S12",
+        "raw_item": "baseline deal",
+        "sku": "TILE-ADHESIVE-20KG",
+        "match_score": null,
+        "match_margin": null,
+        "qty": 300,
+        "qty_unit": "bag",
+        "rate": 316,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 111864.0,
+  "advance_pct": 0.0,
+  "credit_days": 0,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

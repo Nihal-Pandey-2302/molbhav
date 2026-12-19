@@ -1,6 +1,4 @@
 {
  "spend_usd": "bench/spend.jsonl rows whose run_id is the recorded finals session's folder name (MOLBHAV_FINAL_SESSION)",
- "saved_vs_baseline_inr": "bench/results/finals/value/value.json (after holdout2-final; secondary)",
- "baseline_deals": "bench/results/finals/value/value.json (after holdout2-final; secondary)",
  "sie_depth": "bench/results/finals/value/value.json (after holdout2-final; secondary)"
 }

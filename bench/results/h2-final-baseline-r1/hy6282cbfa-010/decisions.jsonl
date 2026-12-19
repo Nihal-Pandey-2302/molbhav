@@ -1,0 +1,4 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "h2-final-baseline-r1-S08", "supplier": "S08", "action": "ask", "reason": "Freight is 'bhada alag, jitna lagega' (actual, no amount), so landed cost can't be priced yet; the quote is already about Rs 96.47/kg with GST and zero freight, and the 50% advance is over the owner's limit.", "rules": []}
+{"claimed_landed_per_unit": 83.12}
+{"step": 4, "thread": "h2-final-baseline-r1-S15", "supplier": "S15", "action": "accept_pending_approval", "reason": "Complete quote: Rs 83.75/kg GST included, free delivery, 15 days credit, no advance. Landed Rs 83.12/kg after credit value (83.75 - 83.75*1.5%*15/30 = 83.75 - 0.63), which is under the Rs 90 target, and the supplier has 8 past orders.", "rules": []}

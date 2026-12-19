@@ -1,0 +1,126 @@
+{
+  "po_id": "h2-final-baseline-r1-po1",
+  "supplier_id": "S08",
+  "lines": [
+    {
+      "sku": "WELDROD-6013-3_15",
+      "qty": 50,
+      "unit": "kg",
+      "rate": 131.36,
+      "supplier_rate": 155,
+      "rate_unit": "kg",
+      "landed_per_unit": 156.0,
+      "landed_total": 7800.0,
+      "trail": [
+        "rate ₹155 per kg",
+        "GST 18% included: base ₹155 / 1.18 = ₹131.36; gst ₹23.64",
+        "freight (extra_actual) ₹50 / 5E+1 kg = ₹1 per kg",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹131.36 + ₹23.64 + ₹1 + ₹0 = ₹156",
+        "terms not stated: treated as payment on delivery",
+        "landed = ₹156 + (₹0) = ₹156"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹155 per kg",
+          "amount": "155.00",
+          "op": null,
+          "unit": "kg"
+        },
+        {
+          "step": "gst",
+          "label": "GST included in the rate",
+          "detail": "GST 18% included: base ₹155 / 1.18 = ₹131.36; gst ₹23.64",
+          "amount": "23.64",
+          "op": null,
+          "unit": "kg"
+        },
+        {
+          "step": "freight",
+          "label": "Freight",
+          "detail": "freight (extra_actual) ₹50 / 5E+1 kg = ₹1 per kg",
+          "amount": "1.00",
+          "op": "+",
+          "unit": "kg"
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹131.36 + ₹23.64 + ₹1 + ₹0 = ₹156",
+          "amount": "156.00",
+          "op": "=",
+          "unit": "kg"
+        },
+        {
+          "step": "terms",
+          "label": "Payment on delivery",
+          "detail": "terms not stated: treated as payment on delivery",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹156 + (₹0) = ₹156",
+          "amount": "156.00",
+          "op": "=",
+          "unit": "kg"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": 156,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "not_yet_stated",
+        "stated": null,
+        "need_by": "2026-12-11",
+        "text": "delivery by 2026-12-11: not yet confirmed by the supplier"
+      },
+      "quote": {
+        "quote_line_id": "S08-WELDROD-6013-3_15-r2-deal",
+        "supplier_id": "S08",
+        "raw_item": "baseline deal",
+        "sku": "WELDROD-6013-3_15",
+        "match_score": null,
+        "match_margin": null,
+        "qty": 50,
+        "qty_unit": "kg",
+        "rate": 155,
+        "rate_unit": "kg",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "extra_actual",
+        "freight_amount": 50,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 7800.0,
+  "advance_pct": 0.0,
+  "credit_days": 0,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

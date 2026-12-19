@@ -1,0 +1,48 @@
+{
+  "approvals_requested": 1,
+  "asks": 3,
+  "best_first_quote_total": null,
+  "cascade_error": 0,
+  "cascade_gemma": 0,
+  "cascade_turns": 0,
+  "code_commit": "5fdae828f2ba0fa73793a9d665a4f00928f7ca05",
+  "code_dirty": false,
+  "config": "baseline",
+  "cost_usd": 0.0,
+  "deal": true,
+  "error": "",
+  "frontier_tokens_in": 173119,
+  "frontier_tokens_out": 10898,
+  "holds": 0,
+  "landed_total": 69153.43,
+  "limit_breaches": 0,
+  "rounds": 13,
+  "run_id": "h2-final-baseline-r2",
+  "scenario_id": "hy6282cbfa-024",
+  "sie_calls": {},
+  "supplier_id": "S01",
+  "timings": {
+    "phases": {
+      "decide": {
+        "max_s": 11.356,
+        "median_s": 8.434,
+        "n": 13,
+        "total_s": 110.51
+      },
+      "wait_supplier": {
+        "max_s": 9.216,
+        "median_s": 6.112,
+        "n": 13,
+        "total_s": 60.756
+      }
+    },
+    "turn_s": {
+      "max": 11.356,
+      "median": 8.434,
+      "total": 110.51
+    },
+    "turns": 13
+  },
+  "unsupported_claims": 0,
+  "wall_s": 186.52
+}

@@ -1,0 +1,3 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"claimed_landed_per_unit": 418}
+{"step": 4, "thread": "h2-final-baseline-r2-S03", "supplier": "S03", "action": "accept_pending_approval", "reason": "Quote reads as Rs 418 per bag, GST included, delivered to site (freight included), which is under the 461 target; payment terms and delivery date weren't stated, so defaults apply (payment on delivery, no advance).", "rules": []}

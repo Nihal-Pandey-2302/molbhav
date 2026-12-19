@@ -28,6 +28,8 @@
  "saved_vs_first_pct": "bench/results/finals/value/value.json (secondary metrics, eval value-metrics)",
  "saved_vs_best_first_inr": "bench/results/finals/value/value.json (secondary metrics, eval value-metrics)",
  "saved_vs_best_first_pct": "bench/results/finals/value/value.json (secondary metrics, eval value-metrics)",
+ "saved_vs_baseline_inr": "bench/results/finals/value/value.json (secondary metrics, eval value-metrics)",
+ "baseline_deals": "bench/results/finals/value/value.json (secondary metrics, eval value-metrics)",
  "owner_actions": "bench/results/finals/value/value.json (secondary metrics, eval value-metrics)",
  "messages_handled": "bench/results/finals/value/value.json (secondary metrics, eval value-metrics)",
  "cost_usd": "bench/results/finals/value/value.json (secondary metrics, eval value-metrics)",

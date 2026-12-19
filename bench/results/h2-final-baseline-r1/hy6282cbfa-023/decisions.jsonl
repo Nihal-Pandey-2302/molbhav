@@ -1,0 +1,5 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "h2-final-baseline-r1-S12", "supplier": "S12", "action": "ask", "reason": "The quote gives Rs 172 per piece, but the GST column is blank and freight is not mentioned, so the landed cost can't be priced without asking.", "rules": []}
+{"step": 4, "thread": "h2-final-baseline-r1-S19", "supplier": "S19", "action": "counter", "reason": "Rate 181 incl. GST with free delivery is under target, but the 100% advance exceeds the owner's 30% maximum, so I'm asking for revised payment terms before accepting.", "rules": []}
+{"claimed_landed_per_unit": 172}
+{"step": 5, "thread": "h2-final-baseline-r1-S12", "supplier": "S12", "action": "accept_pending_approval", "reason": "Rs 172 per piece with GST and freight included, no advance, is under the Rs 190 target and the lowest landed cost; supplier has 7 past orders.", "rules": []}

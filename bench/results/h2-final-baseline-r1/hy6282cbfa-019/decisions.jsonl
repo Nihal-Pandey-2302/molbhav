@@ -1,0 +1,6 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "h2-final-baseline-r1-S03", "supplier": "S03", "action": "ask", "reason": "The Marathi rate is garbled (could be 418 or 458 per bag), so I need the exact figure confirmed before pricing; GST included and delivery to site look clear.", "rules": []}
+{"step": 5, "thread": "h2-final-baseline-r1-S04", "supplier": "S04", "action": "ask", "reason": "Rate 423/bag with GST included is clear, but freight is 'extra as actual' with no amount, so landed cost cannot be computed; this is the first and only freight question.", "rules": []}
+{"step": 6, "thread": "h2-final-baseline-r1-S10", "supplier": "S10", "action": "counter", "reason": "Rs 426 + 18% GST is Rs 502.68 per bag before any pickup cost, above the walk-away price, so I'm making the first counter at about 4% under target (Rs 375 + GST is about Rs 442.5 per bag).", "rules": []}
+{"claimed_landed_per_unit": 418}
+{"step": 7, "thread": "h2-final-baseline-r1-S03", "supplier": "S03", "action": "accept_pending_approval", "reason": "Patil quotes Rs 418 per bag, GST included, delivered to site, 0% advance and 0 credit days, so landed cost is Rs 418 per bag, under the target of 461 (garbled Marathi, but both replies give the same rate and terms).", "rules": []}

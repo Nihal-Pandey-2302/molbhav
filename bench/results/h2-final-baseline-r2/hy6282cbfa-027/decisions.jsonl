@@ -1,0 +1,4 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "h2-final-baseline-r2-S08", "supplier": "S08", "action": "ask", "reason": "Freight is 'bhada alag, jitna lagega' (actual, no amount), so landed cost can't be priced yet; GST is extra (12.25 x 1.18 = 14.455 before freight), and the 50% advance is above the 30% maximum.", "rules": []}
+{"claimed_landed_per_unit": 12.69}
+{"step": 4, "thread": "h2-final-baseline-r2-S13", "supplier": "S13", "action": "accept_pending_approval", "reason": "Complete quote: Rs 12.75 per piece with GST included and free delivery, landed Rs 12.75 (about Rs 12.69 after valuing 10 credit days at 1.5%/month), under the 13.75 target and well below Om Sai's Rs 14.455 plus freight.", "rules": []}

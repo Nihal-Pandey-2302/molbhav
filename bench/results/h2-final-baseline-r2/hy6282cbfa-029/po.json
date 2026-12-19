@@ -1,0 +1,126 @@
+{
+  "po_id": "h2-final-baseline-r2-po1",
+  "supplier_id": "S10",
+  "lines": [
+    {
+      "sku": "CEM-DALMIA-PPC",
+      "qty": 300,
+      "unit": "bag",
+      "rate": 358.0,
+      "supplier_rate": 358,
+      "rate_unit": "bag",
+      "landed_per_unit": 420.33,
+      "landed_total": 126099.0,
+      "trail": [
+        "rate ₹358 per bag",
+        "GST 18% extra: gst = ₹358 x 0.18 = ₹64.44",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹358 + ₹64.44 + ₹0 + ₹0 = ₹422.44",
+        "credit 10 days on balance: -(₹422.44 x 1 x 0.015 x 10/30) = -₹2.11",
+        "landed = ₹422.44 + (₹-2.11) = ₹420.33"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹358 per bag",
+          "amount": "358.00",
+          "op": null,
+          "unit": "bag"
+        },
+        {
+          "step": "gst",
+          "label": "GST extra",
+          "detail": "GST 18% extra: gst = ₹358 x 0.18 = ₹64.44",
+          "amount": "64.44",
+          "op": "+",
+          "unit": "bag"
+        },
+        {
+          "step": "freight",
+          "label": "Freight included in the rate",
+          "detail": "freight included in rate",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹358 + ₹64.44 + ₹0 + ₹0 = ₹422.44",
+          "amount": "422.44",
+          "op": "=",
+          "unit": "bag"
+        },
+        {
+          "step": "credit",
+          "label": "Value of the credit",
+          "detail": "credit 10 days on balance: -(₹422.44 x 1 x 0.015 x 10/30) = -₹2.11",
+          "amount": "2.11",
+          "op": "-",
+          "unit": "bag"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹422.44 + (₹-2.11) = ₹420.33",
+          "amount": "420.33",
+          "op": "=",
+          "unit": "bag"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": 420.33,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "not_yet_stated",
+        "stated": null,
+        "need_by": "2026-12-11",
+        "text": "delivery by 2026-12-11: not yet confirmed by the supplier"
+      },
+      "quote": {
+        "quote_line_id": "S10-CEM-DALMIA-PPC-r3-deal",
+        "supplier_id": "S10",
+        "raw_item": "baseline deal",
+        "sku": "CEM-DALMIA-PPC",
+        "match_score": null,
+        "match_margin": null,
+        "qty": 300,
+        "qty_unit": "bag",
+        "rate": 358,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 126099.0,
+  "advance_pct": 0.0,
+  "credit_days": 10,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

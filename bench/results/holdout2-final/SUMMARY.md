@@ -6,7 +6,7 @@ Read version: arms ran with auto-002547865781; fill recorded auto-002547865781; 
 
 Simulator fingerprint: sim-fingerprint-5fdae82.txt:8fcc5e7b883e:verified; all arms match. Hold-out 1 ran on an earlier simulator version than this set, so compare the two only as separate measurements.
 
-Infra scan: clean, all 3 runs.
+Infra scan: clean, all 5 runs.
 
 ## Run gates (h2-run and `eval score`)
 
@@ -15,6 +15,8 @@ Infra scan: clean, all 3 runs.
 | h2-final-all-sie-r1 | ok | {"cascade": true, "combined_read": false, "engine": "all-sie", "guard_skip": false} | 20 | 0 | 0 (0 raw) |
 | h2-final-all-sie-r2 | ok | {"cascade": true, "combined_read": false, "engine": "all-sie", "guard_skip": false} | 19 | 0 | 0 (0 raw) |
 | h2-final-all-sie-r3 | ok | {"cascade": true, "combined_read": false, "engine": "all-sie", "guard_skip": false} | 21 | 0 | 0 (0 raw) |
+| h2-final-baseline-r1 | ok | "n/a" | 15 | 0 | 9 (9 raw) |
+| h2-final-baseline-r2 | ok | "n/a" | 18 | 0 | 7 (7 raw) |
 
 All gates ok.
 
@@ -25,11 +27,17 @@ Counts only. `missed` = a stated field left empty, `wrong` = a different value, 
 | arm | labelled quotes | cells | right | missed | wrong | guess |
 |---|---|---|---|---|---|---|
 | all-sie | 213 | 2556 | 2160 (84.5%) | 210 | 15 | 171 |
+| baseline | 142 | 1704 | 948 (55.6%) | 756 | 0 | 0 |
 
 ## Per config (recompute)
 
 | config | runs | scenario-runs | deals (Wilson 95%) | saving (deals only) | floor captured | breaches | unsupported | walks | rounds | msgs | wall s |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | all-sie | 3 | 84 | 60/84 (61-80%) | 3.77% (n=60) | 57.2% (n=57) | 3 | 0 | 8 | 6.48 | 7.04 | 81 |
+| baseline | 2 | 56 | 22/56 (28-52%) | 4.10% (n=22) | 46.2% (n=22) | 2 | 0 | 0 | 5.93 | 7.39 | 115 |
 
-run.json against the recompute disagree in 3 scenario-runs: [('all-sie', 1, 'hy6282cbfa-009'), ('all-sie', 2, 'hy6282cbfa-018'), ('all-sie', 3, 'hy6282cbfa-009')].
+## Paired by scenario and repeat (first arm against each other arm)
+
+- baseline vs all-sie: all-sie deal only 24, baseline deal only 7, exact McNemar p = 0.003; saving difference (baseline - all-sie) over 12 scenarios: -0.40 points, bootstrap 95% CI -2.65 to +2.03. Repeats of one scenario are not independent: read p as optimistic.
+
+run.json against the recompute disagree in 5 scenario-runs: [('all-sie', 1, 'hy6282cbfa-009'), ('all-sie', 2, 'hy6282cbfa-018'), ('all-sie', 3, 'hy6282cbfa-009'), ('baseline', 2, 'hy6282cbfa-016'), ('baseline', 2, 'hy6282cbfa-028')].

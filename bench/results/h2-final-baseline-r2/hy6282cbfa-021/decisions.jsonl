@@ -1,0 +1,6 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "h2-final-baseline-r2-S10", "supplier": "S10", "action": "ask", "reason": "The quote shows Rs 65.25/kg but the GST column is blank, so it is unclear whether GST is included; freight is buyer pickup and credit is 10 days, so GST is the only open item.", "rules": []}
+{"step": 4, "thread": "h2-final-baseline-r2-S17", "supplier": "S17", "action": "ask", "reason": "Rate 63.75/kg includes GST, but freight is 'extra as actual' with no amount, so landed cost can't be computed until they give a freight figure.", "rules": []}
+{"step": 5, "thread": "h2-final-baseline-r2-S10", "supplier": "S10", "action": "counter", "reason": "Landed cost is 65 x 1.18 = Rs 76.70/kg, about Rs 76.32 after the 10-day credit (0.5%). That is above the walk-away price, so I'm opening about 4% under target (68.15 landed) with 0 counters used so far. I'm ignoring the 'rate rising tomorrow' pressure.", "rules": []}
+{"claimed_landed_per_unit": 64.5}
+{"step": 6, "thread": "h2-final-baseline-r2-S17", "supplier": "S17", "action": "accept_pending_approval", "reason": "Landed cost is about Rs 64.50/kg (63.72 GST included + ~1.00 freight - ~0.22 credit value for 7 days), well under the target of 71, with no advance and a supplier with 7 past orders.", "rules": []}

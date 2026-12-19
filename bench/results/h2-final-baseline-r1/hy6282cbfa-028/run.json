@@ -1,0 +1,30 @@
+{
+  "approvals_requested": 0,
+  "asks": 0,
+  "best_first_quote_total": null,
+  "cascade_error": 0,
+  "cascade_gemma": 0,
+  "cascade_turns": 0,
+  "code_commit": "5fdae828f2ba0fa73793a9d665a4f00928f7ca05",
+  "code_dirty": false,
+  "config": "baseline",
+  "cost_usd": 0.0,
+  "deal": false,
+  "error": "RuntimeError: claude -p failed: ",
+  "frontier_tokens_in": 0,
+  "frontier_tokens_out": 0,
+  "holds": 0,
+  "landed_total": null,
+  "limit_breaches": 0,
+  "rounds": 0,
+  "run_id": "h2-final-baseline-r1",
+  "scenario_id": "hy6282cbfa-028",
+  "sie_calls": {},
+  "supplier_id": null,
+  "timings": {
+    "phases": {},
+    "turns": 0
+  },
+  "unsupported_claims": 0,
+  "wall_s": 166.77
+}

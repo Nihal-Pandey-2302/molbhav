@@ -1,0 +1,126 @@
+{
+  "po_id": "h2-final-baseline-r2-po1",
+  "supplier_id": "S15",
+  "lines": [
+    {
+      "sku": "PAINT-PUTTY-20KG",
+      "qty": 20,
+      "unit": "bag",
+      "rate": 560.0,
+      "supplier_rate": 560,
+      "rate_unit": "bag",
+      "landed_per_unit": 655.84,
+      "landed_total": 13116.8,
+      "trail": [
+        "rate ₹560 per bag",
+        "GST 18% extra: gst = ₹560 x 0.18 = ₹100.80",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹560 + ₹100.80 + ₹0 + ₹0 = ₹660.80",
+        "credit 15 days on balance: -(₹660.80 x 1 x 0.015 x 15/30) = -₹4.96",
+        "landed = ₹660.80 + (₹-4.96) = ₹655.84"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹560 per bag",
+          "amount": "560.00",
+          "op": null,
+          "unit": "bag"
+        },
+        {
+          "step": "gst",
+          "label": "GST extra",
+          "detail": "GST 18% extra: gst = ₹560 x 0.18 = ₹100.80",
+          "amount": "100.80",
+          "op": "+",
+          "unit": "bag"
+        },
+        {
+          "step": "freight",
+          "label": "Freight included in the rate",
+          "detail": "freight included in rate",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹560 + ₹100.80 + ₹0 + ₹0 = ₹660.80",
+          "amount": "660.80",
+          "op": "=",
+          "unit": "bag"
+        },
+        {
+          "step": "credit",
+          "label": "Value of the credit",
+          "detail": "credit 15 days on balance: -(₹660.80 x 1 x 0.015 x 15/30) = -₹4.96",
+          "amount": "4.96",
+          "op": "-",
+          "unit": "bag"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹660.80 + (₹-4.96) = ₹655.84",
+          "amount": "655.84",
+          "op": "=",
+          "unit": "bag"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": 655.84,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "not_yet_stated",
+        "stated": null,
+        "need_by": "2026-12-11",
+        "text": "delivery by 2026-12-11: not yet confirmed by the supplier"
+      },
+      "quote": {
+        "quote_line_id": "S15-PAINT-PUTTY-20KG-r3-deal",
+        "supplier_id": "S15",
+        "raw_item": "baseline deal",
+        "sku": "PAINT-PUTTY-20KG",
+        "match_score": null,
+        "match_margin": null,
+        "qty": 20,
+        "qty_unit": "bag",
+        "rate": 560,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": 0,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 13116.8,
+  "advance_pct": 0.0,
+  "credit_days": 15,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

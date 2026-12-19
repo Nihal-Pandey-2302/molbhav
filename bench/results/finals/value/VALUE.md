@@ -12,10 +12,15 @@ Frontier cost is the list-rate median from `cost_per_neg` (rate table unverified
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | live | 64/84 | 1058.0 / 3330.38 (n=64) | 5.804 | 796.0 / 2801.88 (n=64) | 3.638 | 3.0 | 24.5 | 3 | 0 | 95 | 1 | 0.0622 (0.0622 + 0.0) | 5.72 |
 | all-sie | 60/84 | 1091.2 / 3469.33 (n=60) | 6.009 | 1058.0 / 2678.89 (n=60) | 4.173 | 3.0 | 26.0 | 3 | 0 | 26 | 0 | 0.0009 (0.0 + 0.00091) | 0.08 |
+| baseline | 22/56 | 462.3 / 2201.62 (n=22) | 4.038 | 396.1 / 1941.61 (n=22) | 2.364 | 2.0 | 15.0 | 2 | 16 | 0 | 0 | 0.2014 (0.2014 + 0.0) | 18.53 |
 
 live, landed-cost pick against headline-rate pick (first quotes, n=78 scenarios): the lowest quoted rate was not the lowest landed cost in 12 of 78; picking by landed cost saves Rs 1954.87 on average per order (1.598% of the headline pick's total; Rs 12706.66 where they differ). Closed deals' final landed total against the headline pick: median Rs 1058.0 (n=64).
 
 all-sie, landed-cost pick against headline-rate pick (first quotes, n=78 scenarios): the lowest quoted rate was not the lowest landed cost in 12 of 78; picking by landed cost saves Rs 1954.87 on average per order (1.598% of the headline pick's total; Rs 12706.66 where they differ). Closed deals' final landed total against the headline pick: median Rs 1091.2 (n=60).
+
+baseline, landed-cost pick against headline-rate pick (first quotes, n=50 scenarios): the lowest quoted rate was not the lowest landed cost in 6 of 50; picking by landed cost saves Rs 1066.11 on average per order (1.192% of the headline pick's total; Rs 8884.27 where they differ). Closed deals' final landed total against the headline pick: median Rs 502.0 (n=22).
+
+all-sie against the plain-frontier baseline, scenarios both closed (n=15): Rs 532.77 median (405.59 mean) per order, 0.782% median of the baseline's landed total. Baseline closed 22 of 56.
 
 ## Scale: one contractor (SECONDARY, an illustration, not a measurement)
 

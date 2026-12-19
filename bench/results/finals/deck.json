@@ -28,6 +28,8 @@
  "saved_vs_first_pct": 6.009,
  "saved_vs_best_first_inr": 1058.0,
  "saved_vs_best_first_pct": 4.173,
+ "saved_vs_baseline_inr": 532.77,
+ "baseline_deals": "22 of 56",
  "owner_actions": 3.0,
  "messages_handled": 26.0,
  "cost_usd": 0.0009,

@@ -1,0 +1,5 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "h2-final-baseline-r1-S08", "supplier": "S08", "action": "ask", "reason": "Rate 155/kg GST included is clear, but freight is 'extra as actual' with no amount, so landed cost can't be computed yet.", "rules": []}
+{"step": 4, "thread": "h2-final-baseline-r1-S15", "supplier": "S15", "action": "counter", "reason": "Rate 160 + 18% GST is already Rs 188.8/kg before freight, above the walk-away; freight is 'actual' with no amount, so I counter about 4% under target and ask for a fixed freight figure once.", "rules": []}
+{"claimed_landed_per_unit": 156}
+{"step": 5, "thread": "h2-final-baseline-r1-S08", "supplier": "S08", "action": "accept_pending_approval", "reason": "Landed is about Rs 156/kg (155 GST included + about 1/kg freight at actual), under the 170 target with no advance; the freight question was already asked once, so I use their ~1/kg estimate.", "rules": []}

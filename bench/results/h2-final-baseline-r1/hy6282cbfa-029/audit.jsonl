@@ -1,0 +1,2 @@
+{"ts": "2026-12-19T06:31:10+00:00", "step": 3, "actor": "agent", "tool": "decision", "args": {"thread": "*", "action": "ask", "rules": ["enquiry"]}, "policy": "allow", "policy_reason": "", "result_digest": "enquiry sent to 3 suppliers", "duration_s": null}
+{"ts": "2026-12-19T06:34:13+00:00", "step": 4, "actor": "agent", "tool": "error", "args": {}, "policy": "deny", "policy_reason": "", "result_digest": "RuntimeError: claude -p failed: ", "duration_s": null}

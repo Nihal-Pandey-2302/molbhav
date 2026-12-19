@@ -1,0 +1,126 @@
+{
+  "po_id": "h2-final-baseline-r2-po1",
+  "supplier_id": "S05",
+  "lines": [
+    {
+      "sku": "FILL-MURUM",
+      "qty": 4,
+      "unit": "brass",
+      "rate": 2792.95,
+      "supplier_rate": 682,
+      "rate_unit": "tonne",
+      "landed_per_unit": 2982.6,
+      "landed_total": 11930.4,
+      "trail": [
+        "rate ₹682 per tonne / 0.232558 = ₹2,932.60 per brass",
+        "GST 5% included: base ₹2,932.60 / 1.05 = ₹2,792.95; gst ₹139.65",
+        "freight (extra_actual) ₹200 / 4 brass = ₹50 per brass",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹2,792.95 + ₹139.65 + ₹50 + ₹0 = ₹2,982.60",
+        "terms not stated: treated as payment on delivery",
+        "landed = ₹2,982.60 + (₹0) = ₹2,982.60"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹682 per tonne / 0.232558 = ₹2,932.60 per brass",
+          "amount": "2932.60",
+          "op": null,
+          "unit": "brass"
+        },
+        {
+          "step": "gst",
+          "label": "GST included in the rate",
+          "detail": "GST 5% included: base ₹2,932.60 / 1.05 = ₹2,792.95; gst ₹139.65",
+          "amount": "139.65",
+          "op": null,
+          "unit": "brass"
+        },
+        {
+          "step": "freight",
+          "label": "Freight",
+          "detail": "freight (extra_actual) ₹200 / 4 brass = ₹50 per brass",
+          "amount": "50.00",
+          "op": "+",
+          "unit": "brass"
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹2,792.95 + ₹139.65 + ₹50 + ₹0 = ₹2,982.60",
+          "amount": "2982.60",
+          "op": "=",
+          "unit": "brass"
+        },
+        {
+          "step": "terms",
+          "label": "Payment on delivery",
+          "detail": "terms not stated: treated as payment on delivery",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹2,982.60 + (₹0) = ₹2,982.60",
+          "amount": "2982.60",
+          "op": "=",
+          "unit": "brass"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": 2982.6,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "yes",
+        "stated": "2026-12-11",
+        "need_by": "2026-12-11",
+        "text": "delivery confirmed by the supplier: 2026-12-11"
+      },
+      "quote": {
+        "quote_line_id": "S05-FILL-MURUM-r4-deal",
+        "supplier_id": "S05",
+        "raw_item": "baseline deal",
+        "sku": "FILL-MURUM",
+        "match_score": null,
+        "match_margin": null,
+        "qty": 4,
+        "qty_unit": "brass",
+        "rate": 682,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "extra_actual",
+        "freight_amount": 200,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": "2026-12-11",
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 11930.4,
+  "advance_pct": 0.0,
+  "credit_days": 0,
+  "delivery_date": "2026-12-11",
+  "status": "awaiting_approval",
+  "alternatives": []
+}

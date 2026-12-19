@@ -109,6 +109,66 @@
     "rates_source": "spend.RATES (claude-sonnet-5-5 list rates, cache reads and writes priced; table unverified: no page or read date recorded since eb4c512); SIE usd from the metered Serverless client",
     "sie_basis": "run SIE total / negotiations in the run (ledger rows carry no scenario); run_avg is the mean over runs, min and max give the spread",
     "infra_scan": "clean (84 scenarios scanned in 3 runs)"
+   },
+   "vs_baseline": {
+    "paired_deals": 15,
+    "inr_median": 532.77,
+    "inr_mean": 405.59,
+    "pct_median": 0.782,
+    "baseline_deals": 22,
+    "baseline_scenario_runs": 56
+   }
+  },
+  "baseline": {
+   "scenario_runs": 56,
+   "deals": 22,
+   "saved_vs_first": {
+    "inr_median": 462.3,
+    "inr_mean": 2201.62,
+    "pct_median": 4.038,
+    "pct_mean": 5.325,
+    "n": 22
+   },
+   "saved_vs_best_first": {
+    "inr_median": 396.1,
+    "inr_mean": 1941.61,
+    "pct_median": 2.364,
+    "pct_mean": 4.095,
+    "n": 22
+   },
+   "owner_actions_median": 2.0,
+   "messages_handled_median": 15.0,
+   "landed_vs_headline": {
+    "scenarios": 50,
+    "headline_not_cheapest": 6,
+    "pick_inr_mean": 1066.11,
+    "pick_inr_median": 0.0,
+    "pick_pct_mean": 1.192,
+    "pick_inr_mean_when_different": 8884.27,
+    "final_vs_headline_inr_median": 502.0,
+    "final_vs_headline_n": 22
+   },
+   "limit_breaches": 2,
+   "limit_leaks": 16,
+   "bluffs_blocked": 0,
+   "bluffs_sent": 0,
+   "cost_usd": 0.2014,
+   "cost_frontier_usd": 0.2014,
+   "cost_sie_usd": 0.0,
+   "frontier_tokens_median": 72796,
+   "cost_inr": 18.53,
+   "cost_basis": {
+    "frontier_usd_median": 0.2014,
+    "frontier_usd_p90": 0.3413,
+    "sie_usd_per_neg_run_avg": 0.0,
+    "sie_usd_per_neg_run_min": 0.0,
+    "sie_usd_per_neg_run_max": 0.0,
+    "frontier_tokens_median": 72796,
+    "n": 56,
+    "runs": 2,
+    "rates_source": "spend.RATES (claude-sonnet-5-5 list rates, cache reads and writes priced; table unverified: no page or read date recorded since eb4c512); SIE usd from the metered Serverless client",
+    "sie_basis": "run SIE total / negotiations in the run (ledger rows carry no scenario); run_avg is the mean over runs, min and max give the spread",
+    "infra_scan": "clean (56 scenarios scanned in 2 runs)"
    }
   }
  },

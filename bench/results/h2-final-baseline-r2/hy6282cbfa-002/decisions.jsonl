@@ -1,0 +1,4 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "h2-final-baseline-r2-S16", "supplier": "S16", "action": "ask", "reason": "Rate 1,535 + 18% GST is 1,811.30 per piece before freight, and 'freight extra at actual' has no amount, so the landed cost can't be completed until they give a freight figure.", "rules": []}
+{"claimed_landed_per_unit": 1568}
+{"step": 4, "thread": "h2-final-baseline-r2-S19", "supplier": "S19", "action": "accept_pending_approval", "reason": "Rs 1,568 per piece includes GST and free delivery, so landed is Rs 1,568, under the Rs 1,670 target; the order is about Rs 62,720, so the history rule does not apply.", "rules": []}

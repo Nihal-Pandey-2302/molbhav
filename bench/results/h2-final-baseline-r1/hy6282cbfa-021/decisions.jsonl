@@ -1,0 +1,6 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "h2-final-baseline-r1-S10", "supplier": "S10", "action": "ask", "reason": "The quote shows Rs 65.25/kg but the GST column is blank, so GST included or extra is unclear, and it is ex-godown with no delivery option to Hadapsar.", "rules": []}
+{"step": 4, "thread": "h2-final-baseline-r1-S17", "supplier": "S17", "action": "ask", "reason": "Rate 63.75/kg includes GST, but freight is 'extra as actual' with no amount, so landed cost can't be priced until they give the freight for 200 kg to Hadapsar.", "rules": []}
+{"step": 5, "thread": "h2-final-baseline-r1-S10", "supplier": "S10", "action": "counter", "reason": "Rs 65 + 18% GST is Rs 76.70/kg landed (about 76.32 after the 10-day credit value), above the walk-away of 76 before any pickup cost, and no counter has been made yet, so open about 4% under target (Rs 57.75 + GST is about Rs 68.15/kg).", "rules": []}
+{"claimed_landed_per_unit": 64.49}
+{"step": 6, "thread": "h2-final-baseline-r1-S17", "supplier": "S17", "action": "accept_pending_approval", "reason": "Rate 63.72/kg includes GST, freight about 1.00/kg (their estimate, already asked once), 7 days credit worth about 0.22/kg, so landed is about 64.49/kg, under the 71 target, and the supplier has 7 past orders.", "rules": []}

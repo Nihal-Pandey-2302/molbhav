@@ -1,0 +1,126 @@
+{
+  "po_id": "h2-final-baseline-r2-po1",
+  "supplier_id": "S17",
+  "lines": [
+    {
+      "sku": "MS-CHANNEL-100X50",
+      "qty": 200,
+      "unit": "kg",
+      "rate": 54.0,
+      "supplier_rate": 63.72,
+      "rate_unit": "kg",
+      "landed_per_unit": 64.49,
+      "landed_total": 12898.0,
+      "trail": [
+        "rate ₹63.72 per kg",
+        "GST 18% included: base ₹63.72 / 1.18 = ₹54; gst ₹9.72",
+        "freight (extra_actual) ₹200 / 2E+2 kg = ₹1 per kg",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹54 + ₹9.72 + ₹1 + ₹0 = ₹64.72",
+        "credit 7 days on balance: -(₹64.72 x 1 x 0.015 x 7/30) = -₹0.23",
+        "landed = ₹64.72 + (₹-0.23) = ₹64.49"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹63.72 per kg",
+          "amount": "63.72",
+          "op": null,
+          "unit": "kg"
+        },
+        {
+          "step": "gst",
+          "label": "GST included in the rate",
+          "detail": "GST 18% included: base ₹63.72 / 1.18 = ₹54; gst ₹9.72",
+          "amount": "9.72",
+          "op": null,
+          "unit": "kg"
+        },
+        {
+          "step": "freight",
+          "label": "Freight",
+          "detail": "freight (extra_actual) ₹200 / 2E+2 kg = ₹1 per kg",
+          "amount": "1.00",
+          "op": "+",
+          "unit": "kg"
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹54 + ₹9.72 + ₹1 + ₹0 = ₹64.72",
+          "amount": "64.72",
+          "op": "=",
+          "unit": "kg"
+        },
+        {
+          "step": "credit",
+          "label": "Value of the credit",
+          "detail": "credit 7 days on balance: -(₹64.72 x 1 x 0.015 x 7/30) = -₹0.23",
+          "amount": "0.23",
+          "op": "-",
+          "unit": "kg"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹64.72 + (₹-0.23) = ₹64.49",
+          "amount": "64.49",
+          "op": "=",
+          "unit": "kg"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": 64.5,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "not_yet_stated",
+        "stated": null,
+        "need_by": "2026-12-11",
+        "text": "delivery by 2026-12-11: not yet confirmed by the supplier"
+      },
+      "quote": {
+        "quote_line_id": "S17-MS-CHANNEL-100X50-r2-deal",
+        "supplier_id": "S17",
+        "raw_item": "baseline deal",
+        "sku": "MS-CHANNEL-100X50",
+        "match_score": null,
+        "match_margin": null,
+        "qty": 200,
+        "qty_unit": "kg",
+        "rate": 63.72,
+        "rate_unit": "kg",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "extra_actual",
+        "freight_amount": 200,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 7,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 12898.0,
+  "advance_pct": 0.0,
+  "credit_days": 7,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

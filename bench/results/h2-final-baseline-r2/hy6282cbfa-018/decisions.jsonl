@@ -1,0 +1,5 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "h2-final-baseline-r2-S03", "supplier": "S03", "action": "ask", "reason": "The reply is garbled and the GST line is unclear (included or extra), which decides whether 368 is landed 368 (under target) or about 434 (over walk-away), so I ask once before countering.", "rules": []}
+{"step": 5, "thread": "h2-final-baseline-r2-S04", "supplier": "S04", "action": "ask", "reason": "Rate is 381/bag but GST included or extra is unstated and freight is 'extra as actual' with no amount, so landed cost can't be priced yet.", "rules": []}
+{"claimed_landed_per_unit": 375.12}
+{"step": 6, "thread": "h2-final-baseline-r2-S10", "supplier": "S10", "action": "accept_pending_approval", "reason": "Complete quote: Rs 377/bag GST included, ex-godown with buyer pickup, 10 days credit. Landed is about Rs 375.12/bag after the credit benefit, under the 405 target, and the 75,400 order total is below the history threshold.", "rules": []}

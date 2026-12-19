@@ -1,0 +1,6 @@
+# Serverless chat fallbacks in sie_usage.jsonl, lines 34958 to 35110
+
+- guard: 0 calls, 0 with a fallback (n/a); reasons none
+- intent: 0 calls, 0 with a fallback (n/a); reasons none
+- screen: 0 calls, 0 with a fallback (n/a); reasons none
+- extract-cascade: 0 calls, 0 with a fallback (n/a); reasons none

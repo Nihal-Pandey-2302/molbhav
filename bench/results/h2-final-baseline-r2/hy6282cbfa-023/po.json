@@ -1,0 +1,126 @@
+{
+  "po_id": "h2-final-baseline-r2-po1",
+  "supplier_id": "S12",
+  "lines": [
+    {
+      "sku": "TILE-VIT-600X600",
+      "qty": 100,
+      "unit": "piece",
+      "rate": 145.76,
+      "supplier_rate": 172,
+      "rate_unit": "piece",
+      "landed_per_unit": 172.0,
+      "landed_total": 17200.0,
+      "trail": [
+        "rate ₹172 per piece",
+        "GST 18% included: base ₹172 / 1.18 = ₹145.76; gst ₹26.24",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹145.76 + ₹26.24 + ₹0 + ₹0 = ₹172",
+        "terms not stated: treated as payment on delivery",
+        "landed = ₹172 + (₹0) = ₹172"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹172 per piece",
+          "amount": "172.00",
+          "op": null,
+          "unit": "piece"
+        },
+        {
+          "step": "gst",
+          "label": "GST included in the rate",
+          "detail": "GST 18% included: base ₹172 / 1.18 = ₹145.76; gst ₹26.24",
+          "amount": "26.24",
+          "op": null,
+          "unit": "piece"
+        },
+        {
+          "step": "freight",
+          "label": "Freight included in the rate",
+          "detail": "freight included in rate",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹145.76 + ₹26.24 + ₹0 + ₹0 = ₹172",
+          "amount": "172.00",
+          "op": "=",
+          "unit": "piece"
+        },
+        {
+          "step": "terms",
+          "label": "Payment on delivery",
+          "detail": "terms not stated: treated as payment on delivery",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹172 + (₹0) = ₹172",
+          "amount": "172.00",
+          "op": "=",
+          "unit": "piece"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": 172,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "not_yet_stated",
+        "stated": null,
+        "need_by": "2026-12-11",
+        "text": "delivery by 2026-12-11: not yet confirmed by the supplier"
+      },
+      "quote": {
+        "quote_line_id": "S12-TILE-VIT-600X600-r2-deal",
+        "supplier_id": "S12",
+        "raw_item": "baseline deal",
+        "sku": "TILE-VIT-600X600",
+        "match_score": null,
+        "match_margin": null,
+        "qty": 100,
+        "qty_unit": "piece",
+        "rate": 172,
+        "rate_unit": "piece",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 17200.0,
+  "advance_pct": 0.0,
+  "credit_days": 0,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

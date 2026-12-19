@@ -1,0 +1,126 @@
+{
+  "po_id": "h2-final-baseline-r2-po1",
+  "supplier_id": "S01",
+  "lines": [
+    {
+      "sku": "TMT-10-FE500D",
+      "qty": 1,
+      "unit": "tonne",
+      "rate": 58200.0,
+      "supplier_rate": 58200,
+      "rate_unit": "tonne",
+      "landed_per_unit": 69153.43,
+      "landed_total": 69153.43,
+      "trail": [
+        "rate ₹58,200 per tonne",
+        "GST 18% extra: gst = ₹58,200 x 0.18 = ₹10,476",
+        "freight (extra_actual) ₹1,000 / 1 tonne = ₹1,000 per tonne",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹58,200 + ₹10,476 + ₹1,000 + ₹0 = ₹69,676",
+        "credit 15 days on balance: -(₹69,676 x 1 x 0.015 x 15/30) = -₹522.57",
+        "landed = ₹69,676 + (₹-522.57) = ₹69,153.43"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹58,200 per tonne",
+          "amount": "58200.00",
+          "op": null,
+          "unit": "tonne"
+        },
+        {
+          "step": "gst",
+          "label": "GST extra",
+          "detail": "GST 18% extra: gst = ₹58,200 x 0.18 = ₹10,476",
+          "amount": "10476.00",
+          "op": "+",
+          "unit": "tonne"
+        },
+        {
+          "step": "freight",
+          "label": "Freight",
+          "detail": "freight (extra_actual) ₹1,000 / 1 tonne = ₹1,000 per tonne",
+          "amount": "1000.00",
+          "op": "+",
+          "unit": "tonne"
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹58,200 + ₹10,476 + ₹1,000 + ₹0 = ₹69,676",
+          "amount": "69676.00",
+          "op": "=",
+          "unit": "tonne"
+        },
+        {
+          "step": "credit",
+          "label": "Value of the credit",
+          "detail": "credit 15 days on balance: -(₹69,676 x 1 x 0.015 x 15/30) = -₹522.57",
+          "amount": "522.57",
+          "op": "-",
+          "unit": "tonne"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹69,676 + (₹-522.57) = ₹69,153.43",
+          "amount": "69153.43",
+          "op": "=",
+          "unit": "tonne"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": 69153.43,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "not_yet_stated",
+        "stated": null,
+        "need_by": "2026-12-11",
+        "text": "delivery by 2026-12-11: not yet confirmed by the supplier"
+      },
+      "quote": {
+        "quote_line_id": "S01-TMT-10-FE500D-r4-deal",
+        "supplier_id": "S01",
+        "raw_item": "baseline deal",
+        "sku": "TMT-10-FE500D",
+        "match_score": null,
+        "match_margin": null,
+        "qty": 1,
+        "qty_unit": "tonne",
+        "rate": 58200,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": null,
+        "freight": "extra_actual",
+        "freight_amount": 1000,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {},
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 69153.43,
+  "advance_pct": 0.0,
+  "credit_days": 15,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}
