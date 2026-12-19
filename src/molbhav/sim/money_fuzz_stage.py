@@ -35,7 +35,9 @@ import tempfile
 import time
 from pathlib import Path
 
-from molbhav.ledger import landed_cost as REAL_LANDED  # bound before any test patches the module attribute
+from molbhav.ledger import (
+    landed_cost as REAL_LANDED,  # bound before any test patches the module attribute
+)
 from molbhav.sim import money_fuzz as mf
 from molbhav.sim.money_fuzz import Rig, Violation
 
