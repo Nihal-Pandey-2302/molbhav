@@ -1,0 +1,41 @@
+{
+ "arms": {
+  "h2-final-all-sie-r1": {
+   "price_band_on": false,
+   "rows_naming_price_band": 0
+  },
+  "h2-final-all-sie-r2": {
+   "price_band_on": false,
+   "rows_naming_price_band": 0
+  },
+  "h2-final-all-sie-r3": {
+   "price_band_on": false,
+   "rows_naming_price_band": 0
+  },
+  "h2-final-live-r1": {
+   "price_band_on": false,
+   "rows_naming_price_band": 0
+  },
+  "h2-final-live-r2": {
+   "price_band_on": false,
+   "rows_naming_price_band": 0
+  },
+  "h2-final-live-r3": {
+   "price_band_on": false,
+   "rows_naming_price_band": 0
+  }
+ },
+ "judged_rows": 0,
+ "precision": {
+  "all": {
+   "k": 0,
+   "n": 0,
+   "p": null,
+   "ci95": [
+    0.0,
+    1.0
+   ]
+  }
+ },
+ "note": "price_band is off by default and these arms' RESOLVED_SETTINGS do not set it, so no band asks were made"
+}
