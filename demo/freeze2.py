@@ -70,8 +70,8 @@ FINAL = {
                   "README figure ship can quote: approved order rate equals the accept sent"),
     "slot10": ("world slot 10: quiet absolute turn latency, final config x2, n=5", "world",
                ["world/results/slot10*/report.json", "world/results/slot10*/README.md"],
-               "Q&A Q3, the README/deck load row's absolute figures, and any latency line (p95; DECISIONS 23:00). "
-               "Missing = slot 10 not run yet (world 21:40)"),
+               ("Q&A Q3, the README/deck load row's absolute figures, and any latency line (p95; DECISIONS 23:00). "
+               "Missing = slot 10 not run yet (world 21:40)")),
 }
 # the generators whose hard-coded result folders are checked for newer runs
 SCANNED = ["src/molbhav/ui/deck_draft.py", "src/molbhav/ui/deck_finals.py", "src/molbhav/ui/readme.py",
@@ -176,8 +176,8 @@ def steps(a, scratch: Path | None) -> list[tuple[str, list[str]]]:
 
 
 def report(fin, refs, slots, pend, ran) -> str:
-    out = [f"# Freeze 2 check, {datetime.now().strftime('%d %b %H:%M')} (FW30 arm: {os.environ.get('MOLBHAV_FINAL_ARM')}; engine: {os.environ.get('MOLBHAV_FINAL_ENGINE', 'live')}, "
-           "the hold-out row every finals figure reads, DECISIONS 21:55)", ""]
+    out = [(f"# Freeze 2 check, {datetime.now().strftime('%d %b %H:%M')} (FW30 arm: {os.environ.get('MOLBHAV_FINAL_ARM')}; engine: {os.environ.get('MOLBHAV_FINAL_ENGINE', 'live')}, "
+           "the hold-out row every finals figure reads, DECISIONS 21:55)"), ""]
     out += ["## Final input files", "", "| input | state | file | owner | read by |", "|---|---|---|---|---|"]
     out += [f"| {r['what']} | **{r['state']}** | `{r['file']}`{' (' + r['when'] + ')' if r['when'] else ''} | "
             f"{r['owner']} | {r['reads']} |" for r in fin]
