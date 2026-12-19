@@ -9,7 +9,7 @@
 
 Superlinked has permission to republish this project as an example.
 
-<img src="docs/img/readme/hero.png" width="100%" alt="The owner's console in a recorded run: an order waiting for approval, and offers ranked by landed cost per tonne with each supplier's quoted rate before GST; the lowest complete quote is flagged on an offer that lands dearer. On the right, the Superlinked SIE calls the session made">
+<img src="docs/img/readme/walk.gif" width="100%" alt="A recorded session on the owner's console, in four steps: a Hindi voice note arrives and SIE writes it out, reads the quote and matches the item; the offers are ranked by landed cost per tonne, computed in code, and the ranking updates; the counter-offer with its arithmetic in plain Python; the deal waits for the owner's approval">
 
 <!-- gen:strip -->
 | Saved per order | Deals closed on the hold-out | Cost of one negotiation |
@@ -24,8 +24,10 @@ Superlinked has permission to republish this project as an example.
 
 ## How it works, in pictures
 
-Recorded sessions replayed on the console. In the shot above, the lowest complete quote (Jagdamba) lands dearer than
-Shree Ganesh once credit terms count; step 4 is Jagdamba's trail.
+Recorded sessions replayed on the console. Here the lowest complete quote (Jagdamba) lands dearer than Shree Ganesh
+once credit terms count; step 4 below is Jagdamba's trail.
+
+<img src="docs/img/readme/hero.png" width="100%" alt="The owner's console in a recorded run: an order waiting for approval, and offers ranked by landed cost per tonne with each supplier's quoted rate before GST; the lowest complete quote is flagged on an offer that lands dearer. On the right, the Superlinked SIE calls the session made">
 
 <table>
 <tr>

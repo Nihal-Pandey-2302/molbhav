@@ -405,10 +405,12 @@ def test_front_page_is_short(text):
 
 
 def test_first_screen_is_hero_then_numbers(text):
-    """Before the first section: the four lines, the links, the permission line, the hero shot, the numbers strip."""
+    """Before the first section: the four lines, the links, the permission line, the walk (an animated recorded session;
+    coord 2026-12-20), the numbers strip. The still hero opens the picture walk."""
     head = text[:text.index("\n## ")]
-    assert IMG.search(head) and IMG.search(head)[1] == "docs/img/readme/hero.png"
-    assert head.index("hero.png") < head.index("<!-- gen:strip -->")
+    assert IMG.search(head) and IMG.search(head)[1] == "docs/img/readme/walk.gif"
+    assert head.index("walk.gif") < head.index("<!-- gen:strip -->")
+    assert "docs/img/readme/hero.png" in section(text, "How it works, in pictures").split("<table>")[0]
     strip = readme.strip()
     assert strip.count("\n|") == 2 and "bench/results/finals/deck.json" in strip
 
@@ -452,7 +454,8 @@ def test_every_image_is_small_and_described(text):
     for m in re.finditer(r"<img ([^>]*)>", text):
         src = re.search(r'src="([^"]+)"', m[1])[1]
         assert re.search(r'alt="[^"]{20,}"', m[1]), src
-        assert (ROOT / src).stat().st_size < 300 * 1024, src
+        cap = 8 * 1024 * 1024 if src.endswith(".gif") else 300 * 1024  # the animated walk: coord's hard cap 8 MB
+        assert (ROOT / src).stat().st_size < cap, src
 
 
 def test_the_only_commands_on_the_front_page_are_the_three_to_run_it(text):
