@@ -202,6 +202,15 @@ def build(out: Path) -> tuple[Path, dict]:
         if line:
             n["judge_fix_footnote"] = line[len("Footnote: "):]
             s["judge_fix_footnote"] = str(jf.relative_to(ROOT))
+    bn = R / "breach-note-2026-12-19.md"
+    if hv and bn.exists():  # only when every counted breach is one world confirmed as the freight fault
+        txt = bn.read_text()
+        cm = re.search(r"^Confirmed freight-fault breaches: (\d+)$", txt, re.MULTILINE)
+        nm = re.search(r"^Breach note: (.+)$", txt, re.MULTILINE)
+        if cm and nm and "limit_breaches" in n and str(n["limit_breaches"]) == cm[1]:
+            nb = n["limit_breaches"]
+            n["limit_breaches_note"] = nm[1].replace("{n}", str(nb)).replace("{N}", str(hv["holdout_n"]))
+            s["limit_breaches_note"] = str(bn.relative_to(ROOT))
     ev, es = extra_figures()
     n |= ev
     s |= es

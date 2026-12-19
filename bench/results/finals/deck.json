@@ -59,6 +59,7 @@
  "scale_assumption_short": "Illustration: 4 orders a month, assumed (no survey)",
  "saved_per_rupee": 185.0,
  "judge_fix_footnote": "Judge fixed after the run (bare prices under ₹20 were not read as offers); before the fix: 57/84 deals and 3 unsupported claims.",
+ "limit_breaches_note": "3 of 84 deals landed above the walk-away on true landed cost; in all 3 the simulated supplier stated a freight far below its true freight (a simulator fault, disclosed); 0 on the terms the supplier stated.",
  "market_example": "₹56,000 ex-GST lands at ₹66,080; ₹65,800 GST included lands at ₹65,570 (example)",
  "market_spread": "12–15% (12 mm TMT 15.0%: ₹54,950 to ₹64,000, median ₹60,500, 11 points)",
  "real_quotes_fields": "112 of 115",
