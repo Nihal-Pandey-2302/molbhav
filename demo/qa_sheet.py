@@ -322,7 +322,7 @@ def cost_h2() -> dict | None:
     """eval's cost per negotiation on hold-out 2, from cost.json keyed by arm (frontier_usd_median; SIE as
     sie_usd_per_neg_run_avg, a run's SIE total over its negotiations; n, rates_source, infra_scan, both shown beside the
     figure); the arm is the final config's (MOLBHAV_COST_ARM, default live). None until it exists.
-    The Sonnet rates carry a note while NEEDS-USER row 25 (confirm them) is open."""
+    The Sonnet rates carry a note until eval's cost.json marks them confirmed (a truthy rates_confirmed on the arm)."""
     try:
         d = json.loads(COST2.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -332,8 +332,7 @@ def cost_h2() -> dict | None:
     if not a or a.get("frontier_usd_median") is None or a.get("sie_usd_per_neg_run_avg") is None:
         PENDING["cost"] = f"{rel(COST2)} has no '{arm}' arm with frontier and SIE medians yet"
         return None
-    row = next((ln for ln in text(ROOT / "coord" / "NEEDS-USER.md").splitlines() if ln.startswith("| 25 |")), "")
-    open_ = row.rstrip(" |").rsplit("|", 1)[-1].strip().lower() == "open" if row else True
+    open_ = not a.get("rates_confirmed")  # a public file only: the sheet is built where the coordination files are not
     def plain(v) -> str:  # eval's rates_source / infra_scan, as a short phrase whatever its shape
         return "; ".join(f"{k} {x}" for k, x in v.items()) if isinstance(v, dict) else str(v)
 
