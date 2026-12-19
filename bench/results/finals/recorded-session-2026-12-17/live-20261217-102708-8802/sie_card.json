@@ -1,0 +1,118 @@
+{
+ "session": "live-20261217-102708-8802",
+ "generated": "2026-12-19T18:45:05+00:00",
+ "sources": {
+  "sie": "bench/results/finals/recorded-session-2026-12-17/live-20261217-102708-8802/sie_usage.jsonl",
+  "frontier": "bench/results/finals/recorded-session-2026-12-17/live-20261217-102708-8802/spend.jsonl"
+ },
+ "sie_calls": 106,
+ "serverless_calls": 83,
+ "local_calls": 23,
+ "credits": 2056,
+ "usd": 0.0206,
+ "fallbacks": 6,
+ "seconds": 200.38,
+ "sie_steps": 106,
+ "frontier_steps": 25,
+ "frontier_tokens": 7894,
+ "frontier_usd": 0.0473,
+ "sie_share": 0.809,
+ "sie_share_pct": 80.9,
+ "by_step": [
+  {
+   "step": "cascade",
+   "steps": 14,
+   "seconds": 67.58,
+   "credits": 0
+  },
+  {
+   "step": "directed",
+   "steps": 14,
+   "seconds": 15.28,
+   "credits": 353
+  },
+  {
+   "step": "guard",
+   "steps": 21,
+   "seconds": 20.61,
+   "credits": 235
+  },
+  {
+   "step": "intent",
+   "steps": 14,
+   "seconds": 15.35,
+   "credits": 149
+  },
+  {
+   "step": "match",
+   "steps": 2,
+   "seconds": 1.73,
+   "credits": 2
+  },
+  {
+   "step": "read",
+   "steps": 41,
+   "seconds": 79.83,
+   "credits": 1317
+  }
+ ],
+ "by_model": [
+  {
+   "model": "google/gemma-4-31B-it",
+   "calls": 71,
+   "serverless_calls": 63,
+   "credits": 1501,
+   "usd": 0.01501,
+   "p50_s": 1.09
+  },
+  {
+   "model": "docling",
+   "calls": 11,
+   "serverless_calls": 9,
+   "credits": 506,
+   "usd": 0.00506,
+   "p50_s": 1.14
+  },
+  {
+   "model": "fastino/gliner2-large-v1",
+   "calls": 8,
+   "serverless_calls": 8,
+   "credits": 24,
+   "usd": 0.00024,
+   "p50_s": 0.87
+  },
+  {
+   "model": "PaddlePaddle/PaddleOCR-VL-1.5",
+   "calls": 8,
+   "serverless_calls": 1,
+   "credits": 23,
+   "usd": 0.00023,
+   "p50_s": 0.0
+  },
+  {
+   "model": "BAAI/bge-m3",
+   "calls": 1,
+   "serverless_calls": 1,
+   "credits": 1,
+   "usd": 1e-05,
+   "p50_s": 1.3
+  },
+  {
+   "model": "BAAI/bge-reranker-v2-m3",
+   "calls": 1,
+   "serverless_calls": 1,
+   "credits": 1,
+   "usd": 1e-05,
+   "p50_s": 0.43
+  },
+  {
+   "model": "frontier",
+   "calls": 6,
+   "serverless_calls": 0,
+   "credits": 0,
+   "usd": 0.0,
+   "p50_s": 6.94
+  }
+ ],
+ "line": "This negotiation: 106 SIE calls, 80.9% of the steps done by SIE, 2056 credits ($0.021); the frontier model handled the rest."
+}

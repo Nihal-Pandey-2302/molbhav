@@ -201,5 +201,72 @@
   "inr_per_year": 52377.6,
   "saved_per_rupee": 13640.0,
   "basis": "per closed deal: headline-rate pick's first-quote landed total minus the final landed total, split exactly into pick (headline pick to the chosen supplier's own first quote) and bargaining (that first quote to the final); median headline, mean in the footnote"
+ },
+ "sie_depth": {
+  "session": "live-20261217-102708-8802",
+  "models": 6,
+  "sie_calls": 106,
+  "sie_steps": 106,
+  "frontier_steps": 25,
+  "sie_share_pct": 80.9,
+  "by_model": [
+   {
+    "model": "google/gemma-4-31B-it",
+    "calls": 71,
+    "serverless_calls": 63,
+    "measured": [
+     "Guard on outgoing messages (text-decidable bad messages): without SIE rule checks only: 4/11 blocked; with SIE rules + Gemma on SIE: 11/11 blocked, 30/30 good messages passed (`bench/results/chat-screen-2026-12-13/SUMMARY.md`)",
+     "Injection detection in supplier replies, **held-back set 3** (13 injections, written by eval, never shown to agent): without SIE fixed patterns only: 6/13 flagged; with SIE patterns + Gemma on SIE: 13/13 flagged and the owner told (`bench/results/fa36-heldback3-live-fa42-2026-12-14/SUMMARY.md`, `bench/results/fa36-heldback3-stub-2026-12-14/SUMMARY.md`)"
+    ],
+    "short": "Guard on outgoing messages: 4/11 → 11/11"
+   },
+   {
+    "model": "docling",
+    "calls": 11,
+    "serverless_calls": 9,
+    "measured": [
+     "Reading quotes (final cascade-eval): without SIE frontier model only: 2123/2457 fields right, 2,279,299 frontier tokens; with SIE SIE first, frontier only when a check fails: 2176/2457 right, 727,950 frontier tokens (68% fewer); SIE alone 2183/2457; handled by SIE alone: 118 of 184 (64%) (`bench/results/cascade-eval-final-2026-12-14`)"
+    ],
+    "short": "Reading quotes: 2123/2457 → 2176/2457"
+   },
+   {
+    "model": "fastino/gliner2-large-v1",
+    "calls": 8,
+    "serverless_calls": 8,
+    "measured": [
+     "Reading quotes (final cascade-eval): without SIE frontier model only: 2123/2457 fields right, 2,279,299 frontier tokens; with SIE SIE first, frontier only when a check fails: 2176/2457 right, 727,950 frontier tokens (68% fewer); SIE alone 2183/2457; handled by SIE alone: 118 of 184 (64%) (`bench/results/cascade-eval-final-2026-12-14`)"
+    ],
+    "short": "Reading quotes: 2123/2457 → 2176/2457"
+   },
+   {
+    "model": "PaddlePaddle/PaddleOCR-VL-1.5",
+    "calls": 8,
+    "serverless_calls": 1,
+    "measured": [
+     "no ablation row names this model (listed as used, not justified here)"
+    ],
+    "short": "no ablation row for this model"
+   },
+   {
+    "model": "BAAI/bge-m3",
+    "calls": 1,
+    "serverless_calls": 1,
+    "measured": [
+     "Item matching, 198 dev mentions, 20-supplier catalogue: without SIE lexical only (token overlap + character similarity, never asks): top-1 88.4%, 23 wrong picks; with SIE bge-m3 + reranker + size fit: top-1 97.0%, 0 wrong picks, ambiguous mentions asked with the right candidates 21/22 (`bench/results/wide-match-2026-12-13-after3/results.json`, computed baseline)"
+    ],
+    "short": "Item matching: 88.4% → 97.0%"
+   },
+   {
+    "model": "BAAI/bge-reranker-v2-m3",
+    "calls": 1,
+    "serverless_calls": 1,
+    "measured": [
+     "Item matching, 198 dev mentions, 20-supplier catalogue: without SIE lexical only (token overlap + character similarity, never asks): top-1 88.4%, 23 wrong picks; with SIE bge-m3 + reranker + size fit: top-1 97.0%, 0 wrong picks, ambiguous mentions asked with the right candidates 21/22 (`bench/results/wide-match-2026-12-13-after3/results.json`, computed baseline)"
+    ],
+    "short": "Item matching: 88.4% → 97.0%"
+   }
+  ],
+  "source": "bench/results/finals/recorded-session-2026-12-17/live-20261217-102708-8802/sie_card.json",
+  "ablation": "bench/results/sie-ablation-2026-12-14/TABLE.md"
  }
 }

@@ -1,0 +1,123 @@
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "guard", "stream": "sie", "ts": "2026-12-17T15:57:15+0530", "usd": 0.00011}
+{"cache_read": 0, "cache_write": 0, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 292, "tokens_out": 56, "ts": "2026-12-17T15:57:15+0530", "usd": 0.001144}
+{"cache_read": 0, "cache_write": 0, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 292, "tokens_out": 47, "ts": "2026-12-17T15:57:15+0530", "usd": 0.001054}
+{"cache_read": 0, "cache_write": 0, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 292, "tokens_out": 47, "ts": "2026-12-17T15:57:15+0530", "usd": 0.001054}
+{"cache_read": 0, "cache_write": 0, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 292, "tokens_out": 48, "ts": "2026-12-17T15:57:15+0530", "usd": 0.001064}
+{"cache_read": 0, "cache_write": 0, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 294, "tokens_out": 44, "ts": "2026-12-17T15:57:16+0530", "usd": 0.001028}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "guard", "stream": "sie", "ts": "2026-12-17T15:57:16+0530", "usd": 0.00012}
+{"cache_read": 0, "cache_write": 0, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 294, "tokens_out": 55, "ts": "2026-12-17T15:57:16+0530", "usd": 0.001138}
+{"cache_read": 0, "cache_write": 0, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 291, "tokens_out": 48, "ts": "2026-12-17T15:57:16+0530", "usd": 0.001062}
+{"cache_read": 0, "cache_write": 0, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 291, "tokens_out": 45, "ts": "2026-12-17T15:57:16+0530", "usd": 0.001032}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "guard", "stream": "sie", "ts": "2026-12-17T15:57:17+0530", "usd": 0.00012}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "guard", "stream": "sie", "ts": "2026-12-17T15:57:18+0530", "usd": 0.00012}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "guard", "stream": "sie", "ts": "2026-12-17T15:57:18+0530", "usd": 0.00012}
+{"cache_read": 0, "cache_write": 0, "label": "sim:S01", "model": "claude-haiku-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 395, "tokens_out": 131, "ts": "2026-12-17T15:57:20+0530", "usd": 0.000105}
+{"cache_read": 0, "cache_write": 0, "label": "sim:S09", "model": "claude-haiku-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 448, "tokens_out": 173, "ts": "2026-12-17T15:57:20+0530", "usd": 0.000131}
+{"cache_read": 0, "cache_write": 0, "label": "sim:S04", "model": "claude-haiku-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 453, "tokens_out": 182, "ts": "2026-12-17T15:57:20+0530", "usd": 0.000136}
+{"cache_read": 0, "cache_write": 0, "label": "sim:S10", "model": "claude-haiku-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 396, "tokens_out": 144, "ts": "2026-12-17T15:57:20+0530", "usd": 0.000112}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "directed", "stream": "sie", "ts": "2026-12-17T15:57:21+0530", "usd": 0.00024}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "intent", "stream": "sie", "ts": "2026-12-17T15:57:21+0530", "usd": 0.0001}
+{"calls": 1, "label": "serverless", "model": "docling", "run_id": "dev", "stream": "sie", "ts": "2026-12-17T15:57:22+0530", "usd": 0.0004}
+{"calls": 1, "label": "serverless", "model": "docling", "run_id": "dev", "stream": "sie", "ts": "2026-12-17T15:57:22+0530", "usd": 0.0004}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "extract", "stream": "sie", "ts": "2026-12-17T15:57:23+0530", "usd": 0.00047}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "directed", "stream": "sie", "ts": "2026-12-17T15:57:25+0530", "usd": 0.00023}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "intent", "stream": "sie", "ts": "2026-12-17T15:57:25+0530", "usd": 8e-05}
+{"calls": 1, "label": "serverless", "model": "fastino/gliner2-large-v1", "run_id": "dev", "stream": "sie", "ts": "2026-12-17T15:57:25+0530", "usd": 1e-05}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "guard", "stream": "sie", "ts": "2026-12-17T15:57:25+0530", "usd": 0.0001}
+{"calls": 1, "label": "serverless", "model": "docling", "run_id": "dev", "stream": "sie", "ts": "2026-12-17T15:57:26+0530", "usd": 0.0004}
+{"calls": 1, "label": "serverless", "model": "fastino/gliner2-large-v1", "run_id": "dev", "stream": "sie", "ts": "2026-12-17T15:57:26+0530", "usd": 7e-05}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "intent", "stream": "sie", "ts": "2026-12-17T15:57:27+0530", "usd": 0.00021}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "directed", "stream": "sie", "ts": "2026-12-17T15:57:27+0530", "usd": 0.00036}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "guard", "stream": "sie", "ts": "2026-12-17T15:57:27+0530", "usd": 0.00012}
+{"calls": 1, "label": "serverless", "model": "docling", "run_id": "dev", "stream": "sie", "ts": "2026-12-17T15:57:28+0530", "usd": 0.0004}
+{"cache_read": 0, "cache_write": 0, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 294, "tokens_out": 44, "ts": "2026-12-17T15:57:28+0530", "usd": 0.001028}
+{"cache_read": 0, "cache_write": 0, "label": "sim:S09", "model": "claude-haiku-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 705, "tokens_out": 146, "ts": "2026-12-17T15:57:28+0530", "usd": 0.000143}
+{"cache_read": 0, "cache_write": 835, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": ["cache_write"], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 4, "tokens_out": 154, "ts": "2026-12-17T15:57:28+0530", "usd": 0.003635}
+{"cache_read": 0, "cache_write": 0, "label": "sim:S01", "model": "claude-haiku-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 627, "tokens_out": 160, "ts": "2026-12-17T15:57:28+0530", "usd": 0.000143}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "extract", "stream": "sie", "ts": "2026-12-17T15:57:29+0530", "usd": 0.00059}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "extract", "stream": "sie", "ts": "2026-12-17T15:57:29+0530", "usd": 0.00071}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "guard", "stream": "sie", "ts": "2026-12-17T15:57:30+0530", "usd": 0.00011}
+{"calls": 1, "label": "serverless", "model": "docling", "run_id": "dev", "stream": "sie", "ts": "2026-12-17T15:57:30+0530", "usd": 0.0004}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "lang-check", "stream": "sie", "ts": "2026-12-17T15:57:31+0530", "usd": 4e-05}
+{"calls": 1, "label": "serverless", "model": "docling", "run_id": "dev", "stream": "sie", "ts": "2026-12-17T15:57:31+0530", "usd": 0.0004}
+{"cache_read": 0, "cache_write": 0, "label": "sim:S04", "model": "claude-haiku-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 750, "tokens_out": 193, "ts": "2026-12-17T15:57:31+0530", "usd": 0.000171}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "guard", "stream": "sie", "ts": "2026-12-17T15:57:32+0530", "usd": 0.0001}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "directed", "stream": "sie", "ts": "2026-12-17T15:57:33+0530", "usd": 0.00025}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "intent", "stream": "sie", "ts": "2026-12-17T15:57:33+0530", "usd": 0.00011}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "directed", "stream": "sie", "ts": "2026-12-17T15:57:33+0530", "usd": 0.00022}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "directed", "stream": "sie", "ts": "2026-12-17T15:57:33+0530", "usd": 0.00025}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "intent", "stream": "sie", "ts": "2026-12-17T15:57:33+0530", "usd": 0.0001}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "intent", "stream": "sie", "ts": "2026-12-17T15:57:33+0530", "usd": 7e-05}
+{"cache_read": 0, "cache_write": 0, "label": "sim:S10", "model": "claude-haiku-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 579, "tokens_out": 108, "ts": "2026-12-17T15:57:33+0530", "usd": 0.000112}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "extract", "stream": "sie", "ts": "2026-12-17T15:57:35+0530", "usd": 0.00041}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "extract", "stream": "sie", "ts": "2026-12-17T15:57:35+0530", "usd": 0.00046}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "extract", "stream": "sie", "ts": "2026-12-17T15:57:35+0530", "usd": 0.00047}
+{"calls": 1, "label": "serverless", "model": "docling", "run_id": "dev", "stream": "sie", "ts": "2026-12-17T15:57:35+0530", "usd": 0.0004}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "guard", "stream": "sie", "ts": "2026-12-17T15:57:36+0530", "usd": 0.00011}
+{"cache_read": 0, "cache_write": 0, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 294, "tokens_out": 75, "ts": "2026-12-17T15:57:36+0530", "usd": 0.001338}
+{"calls": 1, "label": "serverless", "model": "docling", "run_id": "dev", "stream": "sie", "ts": "2026-12-17T15:57:36+0530", "usd": 0.0004}
+{"cache_read": 0, "cache_write": 0, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 398, "tokens_out": 135, "ts": "2026-12-17T15:57:37+0530", "usd": 0.002146}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "guard", "stream": "sie", "ts": "2026-12-17T15:57:37+0530", "usd": 0.00012}
+{"cache_read": 0, "cache_write": 0, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 294, "tokens_out": 61, "ts": "2026-12-17T15:57:37+0530", "usd": 0.001198}
+{"calls": 1, "label": "serverless", "model": "fastino/gliner2-large-v1", "run_id": "dev", "stream": "sie", "ts": "2026-12-17T15:57:37+0530", "usd": 5e-05}
+{"calls": 1, "label": "serverless", "model": "fastino/gliner2-large-v1", "run_id": "dev", "stream": "sie", "ts": "2026-12-17T15:57:38+0530", "usd": 6e-05}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "intent", "stream": "sie", "ts": "2026-12-17T15:57:38+0530", "usd": 0.0002}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "directed", "stream": "sie", "ts": "2026-12-17T15:57:38+0530", "usd": 0.00035}
+{"cache_read": 0, "cache_write": 0, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 292, "tokens_out": 47, "ts": "2026-12-17T15:57:38+0530", "usd": 0.001054}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "guard", "stream": "sie", "ts": "2026-12-17T15:57:38+0530", "usd": 0.00012}
+{"cache_read": 0, "cache_write": 0, "label": "sim:S01", "model": "claude-haiku-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 921, "tokens_out": 118, "ts": "2026-12-17T15:57:39+0530", "usd": 0.000151}
+{"cache_read": 0, "cache_write": 0, "label": "sim:S04", "model": "claude-haiku-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 1114, "tokens_out": 207, "ts": "2026-12-17T15:57:40+0530", "usd": 0.000215}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "extract", "stream": "sie", "ts": "2026-12-17T15:57:40+0530", "usd": 0.00057}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "intent", "stream": "sie", "ts": "2026-12-17T15:57:41+0530", "usd": 0.0001}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "directed", "stream": "sie", "ts": "2026-12-17T15:57:42+0530", "usd": 0.00024}
+{"calls": 1, "label": "serverless", "model": "lightonai/LightOnOCR-3-4B", "run_id": "dev", "stream": "sie", "ts": "2026-12-17T15:57:43+0530", "usd": 0.00023}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "extract", "stream": "sie", "ts": "2026-12-17T15:57:44+0530", "usd": 0.00044}
+{"calls": 1, "label": "serverless", "model": "fastino/gliner2-large-v1", "run_id": "dev", "stream": "sie", "ts": "2026-12-17T15:57:44+0530", "usd": 1e-05}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "intent", "stream": "sie", "ts": "2026-12-17T15:57:44+0530", "usd": 8e-05}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "directed", "stream": "sie", "ts": "2026-12-17T15:57:44+0530", "usd": 0.00023}
+{"calls": 1, "label": "serverless", "model": "docling", "run_id": "dev", "stream": "sie", "ts": "2026-12-17T15:57:45+0530", "usd": 0.00186}
+{"cache_read": 0, "cache_write": 1853, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": ["cache_write"], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 4, "tokens_out": 154, "ts": "2026-12-17T15:57:45+0530", "usd": 0.006181}
+{"calls": 1, "label": "serverless", "model": "fastino/gliner2-large-v1", "run_id": "dev", "stream": "sie", "ts": "2026-12-17T15:57:47+0530", "usd": 2e-05}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "guard", "stream": "sie", "ts": "2026-12-17T15:57:47+0530", "usd": 0.00012}
+{"cache_read": 0, "cache_write": 0, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 294, "tokens_out": 67, "ts": "2026-12-17T15:57:48+0530", "usd": 0.001258}
+{"calls": 1, "label": "serverless", "model": "BAAI/bge-m3", "run_id": "dev", "stream": "sie", "ts": "2026-12-17T15:57:48+0530", "usd": 1e-05}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "extract", "stream": "sie", "ts": "2026-12-17T15:57:49+0530", "usd": 0.00071}
+{"calls": 1, "label": "serverless", "model": "Qwen/Qwen3-Reranker-4B", "run_id": "dev", "stream": "sie", "ts": "2026-12-17T15:57:49+0530", "usd": 1e-05}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "guard", "stream": "sie", "ts": "2026-12-17T15:57:50+0530", "usd": 0.0001}
+{"cache_read": 1853, "cache_write": 0, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 4, "tokens_out": 154, "ts": "2026-12-17T15:57:50+0530", "usd": 0.001733}
+{"cache_read": 0, "cache_write": 0, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 292, "tokens_out": 47, "ts": "2026-12-17T15:57:51+0530", "usd": 0.001054}
+{"cache_read": 0, "cache_write": 0, "label": "sim:S01", "model": "claude-haiku-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 989, "tokens_out": 118, "ts": "2026-12-17T15:57:52+0530", "usd": 0.000158}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "guard", "stream": "sie", "ts": "2026-12-17T15:57:52+0530", "usd": 0.00012}
+{"cache_read": 0, "cache_write": 0, "label": "sim:S04", "model": "claude-haiku-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 1351, "tokens_out": 193, "ts": "2026-12-17T15:57:54+0530", "usd": 0.000232}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "directed", "stream": "sie", "ts": "2026-12-17T15:57:54+0530", "usd": 0.00023}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "intent", "stream": "sie", "ts": "2026-12-17T15:57:55+0530", "usd": 9e-05}
+{"calls": 1, "label": "serverless", "model": "fastino/gliner2-large-v1", "run_id": "dev", "stream": "sie", "ts": "2026-12-17T15:57:56+0530", "usd": 1e-05}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "intent", "stream": "sie", "ts": "2026-12-17T15:57:56+0530", "usd": 8e-05}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "directed", "stream": "sie", "ts": "2026-12-17T15:57:56+0530", "usd": 0.00023}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "extract", "stream": "sie", "ts": "2026-12-17T15:57:57+0530", "usd": 0.00046}
+{"cache_read": 0, "cache_write": 0, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 294, "tokens_out": 52, "ts": "2026-12-17T15:57:59+0530", "usd": 0.001108}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "guard", "stream": "sie", "ts": "2026-12-17T15:57:59+0530", "usd": 0.00012}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "extract", "stream": "sie", "ts": "2026-12-17T15:58:00+0530", "usd": 0.00071}
+{"cache_read": 0, "cache_write": 0, "label": "sim:S01", "model": "claude-haiku-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 951, "tokens_out": 132, "ts": "2026-12-17T15:58:00+0530", "usd": 0.000161}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "intent", "stream": "sie", "ts": "2026-12-17T15:58:01+0530", "usd": 0.0001}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "directed", "stream": "sie", "ts": "2026-12-17T15:58:01+0530", "usd": 0.00024}
+{"cache_read": 0, "cache_write": 1853, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": ["cache_write"], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 4, "tokens_out": 154, "ts": "2026-12-17T15:58:02+0530", "usd": 0.006181}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "extract", "stream": "sie", "ts": "2026-12-17T15:58:04+0530", "usd": 0.00047}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "guard", "stream": "sie", "ts": "2026-12-17T15:58:04+0530", "usd": 0.00012}
+{"cache_read": 0, "cache_write": 0, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 292, "tokens_out": 47, "ts": "2026-12-17T15:58:04+0530", "usd": 0.001054}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "guard", "stream": "sie", "ts": "2026-12-17T15:58:05+0530", "usd": 0.00012}
+{"cache_read": 0, "cache_write": 0, "label": "sim:S04", "model": "claude-haiku-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 1315, "tokens_out": 175, "ts": "2026-12-17T15:58:05+0530", "usd": 0.000219}
+{"cache_read": 0, "cache_write": 0, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 294, "tokens_out": 63, "ts": "2026-12-17T15:58:06+0530", "usd": 0.001218}
+{"cache_read": 0, "cache_write": 0, "label": "sim:S01", "model": "claude-haiku-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 837, "tokens_out": 90, "ts": "2026-12-17T15:58:06+0530", "usd": 0.000129}
+{"calls": 1, "label": "serverless", "model": "fastino/gliner2-large-v1", "run_id": "dev", "stream": "sie", "ts": "2026-12-17T15:58:07+0530", "usd": 1e-05}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "intent", "stream": "sie", "ts": "2026-12-17T15:58:07+0530", "usd": 9e-05}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "directed", "stream": "sie", "ts": "2026-12-17T15:58:07+0530", "usd": 0.00023}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "directed", "stream": "sie", "ts": "2026-12-17T15:58:07+0530", "usd": 0.00023}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "intent", "stream": "sie", "ts": "2026-12-17T15:58:07+0530", "usd": 8e-05}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "extract", "stream": "sie", "ts": "2026-12-17T15:58:09+0530", "usd": 0.00046}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "guard", "stream": "sie", "ts": "2026-12-17T15:58:11+0530", "usd": 0.00012}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "extract", "stream": "sie", "ts": "2026-12-17T15:58:11+0530", "usd": 0.00071}
+{"cache_read": 0, "cache_write": 0, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 294, "tokens_out": 67, "ts": "2026-12-17T15:58:11+0530", "usd": 0.001258}
+{"cache_read": 0, "cache_write": 1853, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": ["cache_write"], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 4, "tokens_out": 154, "ts": "2026-12-17T15:58:13+0530", "usd": 0.006181}
+{"cache_read": 0, "cache_write": 0, "label": "live", "model": "claude-sonnet-5-5", "rates_assumed": [], "run_id": "live-20261217-102708-8802", "stream": "llm", "tokens_in": 292, "tokens_out": 47, "ts": "2026-12-17T15:58:14+0530", "usd": 0.001054}
+{"calls": 1, "label": "serverless", "model": "google/gemma-4-31B-it:h100-96k-hires-out8k-no-spec", "run_id": "guard", "stream": "sie", "ts": "2026-12-17T15:58:14+0530", "usd": 0.00012}

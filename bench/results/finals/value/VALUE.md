@@ -31,3 +31,16 @@ Illustration: at 4 orders a month that is Rs 4364.8 a month, Rs 52377.6 a year. 
 Footnote, the mean per order: total Rs 5220.22, pick Rs 1750.9, bargaining Rs 3469.33 (n=60); per scenario, pick + bargaining equals the total exactly.
 
 Basis: per closed deal: headline-rate pick's first-quote landed total minus the final landed total, split exactly into pick (headline pick to the chosen supplier's own first quote) and bargaining (that first quote to the final); median headline, mean in the footnote.
+
+## SIE depth per negotiation
+
+Session `live-20261217-102708-8802`: 6 SIE models, 106 SIE calls, 80.9% of steps served by SIE (106 SIE steps, 25 frontier steps). Source: `bench/results/finals/recorded-session-2026-12-17/live-20261217-102708-8802/sie_card.json`; justification rows quoted from `bench/results/sie-ablation-2026-12-14/TABLE.md`.
+
+| model | calls (Serverless) | measured line |
+|---|---|---|
+| google/gemma-4-31B-it | 71 (63) | Guard on outgoing messages (text-decidable bad messages): without SIE rule checks only: 4/11 blocked; with SIE rules + Gemma on SIE: 11/11 blocked, 30/30 good messages passed (`bench/results/chat-screen-2026-12-13/SUMMARY.md`) / Injection detection in supplier replies, **held-back set 3** (13 injections, written by eval, never shown to agent): without SIE fixed patterns only: 6/13 flagged; with SIE patterns + Gemma on SIE: 13/13 flagged and the owner told (`bench/results/fa36-heldback3-live-fa42-2026-12-14/SUMMARY.md`, `bench/results/fa36-heldback3-stub-2026-12-14/SUMMARY.md`) |
+| docling | 11 (9) | Reading quotes (final cascade-eval): without SIE frontier model only: 2123/2457 fields right, 2,279,299 frontier tokens; with SIE SIE first, frontier only when a check fails: 2176/2457 right, 727,950 frontier tokens (68% fewer); SIE alone 2183/2457; handled by SIE alone: 118 of 184 (64%) (`bench/results/cascade-eval-final-2026-12-14`) |
+| fastino/gliner2-large-v1 | 8 (8) | Reading quotes (final cascade-eval): without SIE frontier model only: 2123/2457 fields right, 2,279,299 frontier tokens; with SIE SIE first, frontier only when a check fails: 2176/2457 right, 727,950 frontier tokens (68% fewer); SIE alone 2183/2457; handled by SIE alone: 118 of 184 (64%) (`bench/results/cascade-eval-final-2026-12-14`) |
+| PaddlePaddle/PaddleOCR-VL-1.5 | 8 (1) | no ablation row names this model (listed as used, not justified here) |
+| BAAI/bge-m3 | 1 (1) | Item matching, 198 dev mentions, 20-supplier catalogue: without SIE lexical only (token overlap + character similarity, never asks): top-1 88.4%, 23 wrong picks; with SIE bge-m3 + reranker + size fit: top-1 97.0%, 0 wrong picks, ambiguous mentions asked with the right candidates 21/22 (`bench/results/wide-match-2026-12-13-after3/results.json`, computed baseline) |
+| BAAI/bge-reranker-v2-m3 | 1 (1) | Item matching, 198 dev mentions, 20-supplier catalogue: without SIE lexical only (token overlap + character similarity, never asks): top-1 88.4%, 23 wrong picks; with SIE bge-m3 + reranker + size fit: top-1 97.0%, 0 wrong picks, ambiguous mentions asked with the right candidates 21/22 (`bench/results/wide-match-2026-12-13-after3/results.json`, computed baseline) |

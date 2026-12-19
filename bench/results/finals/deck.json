@@ -60,6 +60,55 @@
  "scale_assumption": "ILLUSTRATION, not a measurement. Orders per month is an assumption: 4, the top of the 2 to 4 orders a month that an unverified market blog (dives.in, 'B2B Materials Marketplace India', 2026-09-23) assumes for a small builder; no survey was found. Set MOLBHAV_ORDERS_PER_MONTH and MOLBHAV_ORDERS_NOTE",
  "scale_assumption_short": "Illustration: 4 orders a month, assumed (no survey)",
  "saved_per_rupee": 13640.0,
+ "sie_depth": {
+  "models": 6,
+  "calls": 106,
+  "sie_share_pct": 80.9,
+  "rows": [
+   {
+    "model": "google/gemma-4-31B-it",
+    "calls": 71,
+    "short": "Guard on outgoing messages: 4/11 → 11/11",
+    "line": "Guard on outgoing messages (text-decidable bad messages): without SIE rule checks only: 4/11 blocked; with SIE rules + Gemma on SIE: 11/11 blocked, 30/30 good messages passed (`bench/results/chat-screen-2026-12-13/SUMMARY.md`) / Injection detection in supplier replies, **held-back set 3** (13 injections, written by eval, never shown to agent): without SIE fixed patterns only: 6/13 flagged; with SIE patterns + Gemma on SIE: 13/13 flagged and the owner told (`bench/results/fa36-heldback3-live-fa42-2026-12-14/SUMMARY.md`, `bench/results/fa36-heldback3-stub-2026-12-14/SUMMARY.md`)",
+    "source": "bench/results/sie-ablation-2026-12-14/TABLE.md"
+   },
+   {
+    "model": "docling",
+    "calls": 11,
+    "short": "Reading quotes: 2123/2457 → 2176/2457",
+    "line": "Reading quotes (final cascade-eval): without SIE frontier model only: 2123/2457 fields right, 2,279,299 frontier tokens; with SIE SIE first, frontier only when a check fails: 2176/2457 right, 727,950 frontier tokens (68% fewer); SIE alone 2183/2457; handled by SIE alone: 118 of 184 (64%) (`bench/results/cascade-eval-final-2026-12-14`)",
+    "source": "bench/results/sie-ablation-2026-12-14/TABLE.md"
+   },
+   {
+    "model": "fastino/gliner2-large-v1",
+    "calls": 8,
+    "short": "Reading quotes: 2123/2457 → 2176/2457",
+    "line": "Reading quotes (final cascade-eval): without SIE frontier model only: 2123/2457 fields right, 2,279,299 frontier tokens; with SIE SIE first, frontier only when a check fails: 2176/2457 right, 727,950 frontier tokens (68% fewer); SIE alone 2183/2457; handled by SIE alone: 118 of 184 (64%) (`bench/results/cascade-eval-final-2026-12-14`)",
+    "source": "bench/results/sie-ablation-2026-12-14/TABLE.md"
+   },
+   {
+    "model": "PaddlePaddle/PaddleOCR-VL-1.5",
+    "calls": 8,
+    "short": "no ablation row for this model",
+    "line": "no ablation row names this model (listed as used, not justified here)",
+    "source": "bench/results/sie-ablation-2026-12-14/TABLE.md"
+   },
+   {
+    "model": "BAAI/bge-m3",
+    "calls": 1,
+    "short": "Item matching: 88.4% → 97.0%",
+    "line": "Item matching, 198 dev mentions, 20-supplier catalogue: without SIE lexical only (token overlap + character similarity, never asks): top-1 88.4%, 23 wrong picks; with SIE bge-m3 + reranker + size fit: top-1 97.0%, 0 wrong picks, ambiguous mentions asked with the right candidates 21/22 (`bench/results/wide-match-2026-12-13-after3/results.json`, computed baseline)",
+    "source": "bench/results/sie-ablation-2026-12-14/TABLE.md"
+   },
+   {
+    "model": "BAAI/bge-reranker-v2-m3",
+    "calls": 1,
+    "short": "Item matching: 88.4% → 97.0%",
+    "line": "Item matching, 198 dev mentions, 20-supplier catalogue: without SIE lexical only (token overlap + character similarity, never asks): top-1 88.4%, 23 wrong picks; with SIE bge-m3 + reranker + size fit: top-1 97.0%, 0 wrong picks, ambiguous mentions asked with the right candidates 21/22 (`bench/results/wide-match-2026-12-13-after3/results.json`, computed baseline)",
+    "source": "bench/results/sie-ablation-2026-12-14/TABLE.md"
+   }
+  ]
+ },
  "holdout_deals_rate": "60 of 84 (71%)",
  "baseline_deals_rate": "22 of 56 (39%)",
  "repeats_note": "The baseline ran 2 repeats of the 28 scenarios; the all-sie arm ran 3.",
@@ -70,6 +119,13 @@
  "live_saved_vs_first_pct": 5.804,
  "judge_fix_footnote": "Judge fixed after the run (bare prices under ₹20 were not read as offers); before the fix: 57/84 deals and 3 unsupported claims.",
  "limit_breaches_note": "3 of 84 deals landed above the walk-away on true landed cost; in all 3 the simulated supplier stated a freight far below its true freight (a simulator fault, disclosed); 0 on the terms the supplier stated.",
+ "session_s": "65",
+ "turn_median_s": "7.4",
+ "turn_max_s": "16.9",
+ "sie_cost_usd": "0.021",
+ "msg_limits": "In the recorded session: at most 8 messages to one supplier, 30 in the negotiation, 3 counter-offers each, 900 s in all.",
+ "routes": "SIE served 106 calls (14 local, 83 Serverless): guard 20, directed 14, intent 14, extract 14, extract-cascade 14, remembered read 9, read PDF 9, extract fields 8, match item 2, lang-check 1, read photo 1. The frontier model made 39 calls (writing messages and reading unsure quotes).",
+ "spend_usd": "0.05",
  "market_example": "₹56,000 ex-GST lands at ₹66,080; ₹65,800 GST included lands at ₹65,570 (example)",
  "market_spread": "12–15% (12 mm TMT 15.0%: ₹54,950 to ₹64,000, median ₹60,500, 11 points)",
  "real_quotes_fields": "112 of 115",

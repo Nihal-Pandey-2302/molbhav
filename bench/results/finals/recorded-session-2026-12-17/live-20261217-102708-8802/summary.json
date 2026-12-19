@@ -1,0 +1,373 @@
+{
+  "owner_summary": {
+    "lang": "hinglish",
+    "lines": [
+      "5 suppliers se poocha: Shree Ganesh Steel Traders, Jagdamba Iron & Steel, Sharma Building Materials, Verma Steel Link, Raj Infra Supplies.",
+      "5 ne jawab diya.",
+      "Sabse achha landed offer: Jagdamba Iron & Steel, ₹69,620 per tonne (target ₹64,200, target se ₹5,420 upar).",
+      "Roka gaya: Verma Steel Link (aapka faisla chahiye).",
+      "Aapko karna hai: 2 sawal aapke jawab ka intezaar kar rahe hain."
+    ],
+    "facts": {
+      "in_limit": [
+        {
+          "supplier": "Sharma Building Materials",
+          "landed": 65192.0,
+          "status": "deal_ready"
+        },
+        {
+          "supplier": "Shree Ganesh Steel Traders",
+          "landed": 68629.39,
+          "status": "deal_ready"
+        },
+        {
+          "supplier": "Jagdamba Iron & Steel",
+          "landed": 69620.0,
+          "status": "deal_ready"
+        }
+      ],
+      "asked": [
+        "Shree Ganesh Steel Traders",
+        "Jagdamba Iron & Steel",
+        "Sharma Building Materials",
+        "Verma Steel Link",
+        "Raj Infra Supplies"
+      ],
+      "answered": 5,
+      "silent": [],
+      "best": {
+        "supplier": "Jagdamba Iron & Steel",
+        "landed": 69620.0,
+        "unit": "tonne",
+        "first": 69620.0,
+        "save": null,
+        "save_total": null,
+        "pct": null,
+        "target": 64200,
+        "vs_target": 5420.0,
+        "lower_bound": false
+      },
+      "held": [
+        {
+          "supplier": "Verma Steel Link",
+          "rules": [
+            "inbound_blocked",
+            "upload_injection"
+          ]
+        }
+      ],
+      "approval": null,
+      "ordered": {
+        "supplier": "Jagdamba Iron & Steel",
+        "total": 139240.0,
+        "lower_bound": false
+      },
+      "open_questions": 2
+    }
+  },
+  "run_id": "live-20261217-102708-8802",
+  "status": "done",
+  "turns": 16,
+  "messages": 18,
+  "limit_fired": "",
+  "deal": true,
+  "po": {
+    "po_id": "live-20261217-102708-8802-po1",
+    "supplier_id": "S02",
+    "lines": [
+      {
+        "sku": "TMT-12-FE500D",
+        "qty": 2.0,
+        "unit": "tonne",
+        "rate": 59000.0,
+        "supplier_rate": 59,
+        "rate_unit": "kg",
+        "landed_per_unit": 69620.0,
+        "landed_total": 139240.0,
+        "trail": [
+          "rate ₹59 per kg x 1,000 kg per tonne = ₹59,000 per tonne",
+          "GST 18% extra: gst = ₹59,000 x 0.18 = ₹10,620",
+          "freight included in rate",
+          "loading: none quoted, taken as 0",
+          "before terms: ₹59,000 + ₹10,620 + ₹0 + ₹0 = ₹69,620",
+          "terms not stated: treated as payment on delivery",
+          "landed = ₹69,620 + (₹0) = ₹69,620"
+        ],
+        "trail_rows": [
+          {
+            "step": "rate",
+            "label": "Rate",
+            "detail": "rate ₹59 per kg x 1,000 kg per tonne = ₹59,000 per tonne",
+            "amount": "59000.00",
+            "op": null,
+            "unit": "tonne"
+          },
+          {
+            "step": "gst",
+            "label": "GST extra",
+            "detail": "GST 18% extra: gst = ₹59,000 x 0.18 = ₹10,620",
+            "amount": "10620.00",
+            "op": "+",
+            "unit": "tonne"
+          },
+          {
+            "step": "freight",
+            "label": "Freight included in the rate",
+            "detail": "freight included in rate",
+            "amount": null,
+            "op": null,
+            "unit": null
+          },
+          {
+            "step": "loading",
+            "label": "No loading quoted",
+            "detail": "loading: none quoted, taken as 0",
+            "amount": null,
+            "op": null,
+            "unit": null
+          },
+          {
+            "step": "subtotal",
+            "label": "Before payment terms",
+            "detail": "before terms: ₹59,000 + ₹10,620 + ₹0 + ₹0 = ₹69,620",
+            "amount": "69620.00",
+            "op": "=",
+            "unit": "tonne"
+          },
+          {
+            "step": "terms",
+            "label": "Payment on delivery",
+            "detail": "terms not stated: treated as payment on delivery",
+            "amount": null,
+            "op": null,
+            "unit": null
+          },
+          {
+            "step": "landed",
+            "label": "Landed cost",
+            "detail": "landed = ₹69,620 + (₹0) = ₹69,620",
+            "amount": "69620.00",
+            "op": "=",
+            "unit": "tonne"
+          }
+        ],
+        "complete": true,
+        "lower_bound": false,
+        "freight_allowance": null,
+        "basis_not_firm": false,
+        "claimed_landed_per_unit": null,
+        "deliver_by": "2026-12-24",
+        "delivery": {
+          "confirmed_by_supplier": "not_yet_stated",
+          "stated": null,
+          "need_by": "2026-12-24",
+          "text": "delivery by 2026-12-24: not yet confirmed by the supplier"
+        },
+        "quote": {
+          "quote_line_id": "live-20261217-102708-8802-S02-h1-q1",
+          "supplier_id": "S02",
+          "raw_item": "12 mm",
+          "sku": "TMT-12-FE500D",
+          "match_score": 0.9,
+          "match_margin": 0.5,
+          "qty": 2.0,
+          "qty_unit": "tonne",
+          "rate": 59,
+          "rate_unit": "kg",
+          "gst_included": false,
+          "gst_rate": null,
+          "freight": "included",
+          "freight_amount": null,
+          "loading_amount": null,
+          "advance_pct": null,
+          "credit_days": null,
+          "delivery_date": null,
+          "valid_until": null,
+          "brand": null,
+          "grade": null,
+          "spans": {
+            "rate": {
+              "msg_id": "live-20261217-102708-8802-S02-h1",
+              "start": 14,
+              "end": 16,
+              "text": "59",
+              "evidence": {
+                "carrier": "text",
+                "start": 14,
+                "end": 16
+              }
+            },
+            "_item_from_thread": true
+          },
+          "extracted_by": "gemma_cascade"
+        }
+      }
+    ],
+    "total": 139240.0,
+    "advance_pct": 0.0,
+    "credit_days": null,
+    "delivery_date": null,
+    "status": "approved"
+  },
+  "timings": {
+    "turns": 16,
+    "phases": {
+      "claim_check": {
+        "n": 11,
+        "total_s": 0.0,
+        "median_s": 0.0,
+        "max_s": 0.0
+      },
+      "decide": {
+        "n": 13,
+        "total_s": 0.061,
+        "median_s": 0.001,
+        "max_s": 0.019
+      },
+      "directed": {
+        "n": 14,
+        "total_s": 21.843,
+        "median_s": 1.188,
+        "max_s": 3.942
+      },
+      "draft": {
+        "n": 11,
+        "total_s": 0.35,
+        "median_s": 0.0,
+        "max_s": 0.35
+      },
+      "extract": {
+        "n": 14,
+        "total_s": 70.018,
+        "median_s": 4.197,
+        "max_s": 8.309
+      },
+      "guard": {
+        "n": 11,
+        "total_s": 13.654,
+        "median_s": 0.976,
+        "max_s": 1.917
+      },
+      "intent": {
+        "n": 14,
+        "total_s": 22.156,
+        "median_s": 1.2,
+        "max_s": 4.255
+      },
+      "join_intent": {
+        "n": 14,
+        "total_s": 0.0,
+        "median_s": 0.0,
+        "max_s": 0.0
+      },
+      "match": {
+        "n": 10,
+        "total_s": 1.772,
+        "median_s": 0.0,
+        "max_s": 1.729
+      },
+      "read": {
+        "n": 16,
+        "total_s": 9.446,
+        "median_s": 0.01,
+        "max_s": 2.077
+      },
+      "wait_supplier": {
+        "n": 16,
+        "total_s": 28.711,
+        "median_s": 1.701,
+        "max_s": 2.963
+      }
+    },
+    "turn_s": {
+      "median": 7.371,
+      "max": 16.927,
+      "total": 139.3
+    }
+  },
+  "blocks": {
+    "wording_numbers": 0,
+    "claim_check_or_guard": 0,
+    "unusable": 0
+  },
+  "limits": [
+    {
+      "id": "max_rounds",
+      "label": "Counter-offers per supplier",
+      "value": 3,
+      "unit": "counters",
+      "scope": "per supplier",
+      "on_hit": "After this many counters the agent accepts an offer inside your limits or declines; every offer is checked against your walk-away.",
+      "editable": true
+    },
+    {
+      "id": "max_messages_thread",
+      "label": "Messages we send to one supplier",
+      "value": 8,
+      "unit": "messages",
+      "scope": "per supplier",
+      "on_hit": "Sending to that supplier stops and the owner sees which limit fired; other suppliers carry on.",
+      "editable": true
+    },
+    {
+      "id": "max_messages_run",
+      "label": "Messages we send in the whole session",
+      "value": 30,
+      "unit": "messages",
+      "scope": "per session",
+      "on_hit": "No more messages are sent; the owner sees which limit fired.",
+      "editable": true
+    },
+    {
+      "id": "max_messages_hour",
+      "label": "Messages we send in any one hour",
+      "value": 40,
+      "unit": "messages",
+      "scope": "per rolling hour",
+      "on_hit": "The message is not sent and the owner sees the limit fire; sending resumes when the hour has room.",
+      "editable": false
+    },
+    {
+      "id": "max_turns_run",
+      "label": "Supplier replies handled",
+      "value": 40,
+      "unit": "replies",
+      "scope": "per session",
+      "on_hit": "The session ends and whatever deal is open goes to the owner.",
+      "editable": false
+    },
+    {
+      "id": "turn_s",
+      "label": "Time one reply may take",
+      "value": 20,
+      "unit": "seconds",
+      "scope": "per reply",
+      "on_hit": "The slow turn is flagged for the owner; it is not killed.",
+      "editable": true
+    },
+    {
+      "id": "run_s",
+      "label": "Hard stop: how long the session may run",
+      "value": 900,
+      "unit": "seconds",
+      "scope": "per session",
+      "on_hit": "The session stops at the hard-stop time; an open deal goes to the owner and nothing more is sent.",
+      "editable": true
+    },
+    {
+      "id": "approval_timeout_s",
+      "label": "How long an order waits for the owner's approval",
+      "value": 900,
+      "unit": "seconds",
+      "scope": "per order",
+      "on_hit": "The order lapses unapproved: nothing is bought and nothing is sent to the supplier.",
+      "editable": false
+    }
+  ],
+  "hard_stop_at": "2026-12-17T10:42:09+00:00",
+  "quiet_hours": null,
+  "cascade_turns": 14,
+  "cascade_gemma": 8,
+  "cascade_error": 0,
+  "wall_s": 65.4
+}
