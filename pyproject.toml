@@ -29,6 +29,7 @@ dev = [
     "numpy>=2.5.5",
     "pillow>=13.0.0",
     "pytest>=8",
+    "pytest-rerunfailures>=16.7",
     "reportlab>=5.1.3",
     "ruff>=0.6",
 ]
@@ -40,6 +41,10 @@ world = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "integration: needs a live service (SIE, a model API); CI skips it",
+    "docker: needs the local Docker daemon; CI skips it",
+]
 
 [tool.ruff]
 line-length = 100
