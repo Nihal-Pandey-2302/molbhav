@@ -43,6 +43,17 @@ LAUNCH_ENV = {"MOLBHAV_SIE_MODE": "live", "MOLBHAV_CASCADE": "on", "SIE_SERVERLE
               "MOLBHAV_HEDGE_S": "6", "MOLBHAV_SERVERLESS_DEADLINE_S": "3", "SIE_STOP_USD": "60",
               "MOLBHAV_PREWARM": "1"}  # user, DECISIONS 21:05: post-freeze runs stop at $11, so the judges' days have about $4
 JUDGES_RUN_S = 2700  # 45 min
+ENGINE_ENV = "MOLBHAV_LAUNCH_ENGINE"  # coord 2026-12-19: world's all-sie shakedown; unset = LAUNCH_SETTINGS' engine
+
+
+def launch_settings(env: dict) -> dict:
+    """LAUNCH_SETTINGS with the engine from MOLBHAV_LAUNCH_ENGINE when set (real or all-sie). Raises on anything else."""
+    e = (env.get(ENGINE_ENV) or "").strip()
+    if not e:
+        return dict(LAUNCH_SETTINGS)
+    if e not in ("real", "all-sie"):
+        raise ValueError(f"{ENGINE_ENV} must be real or all-sie, not {e!r}")
+    return LAUNCH_SETTINGS | {"engine": e}
 # coord 2026-12-16: the live round closes itself on stage (agent 236a8d0a): best complete offer inside the limits
 # 2:30 after the first supplier reply (agent 831e9406; the pitch's slot, coord), a judge silent 45 s no longer holds it back; the owner still decides. Public live round only.
 STAGE_TIMEBOX_S, STAGE_QUIET_S = 150, 45
@@ -213,6 +224,12 @@ def main(argv: list[str] | None = None) -> int:
         say("stop", f"asked {len(runs)} running negotiation(s) to stop: {', '.join(runs) or 'none'} ({live})")
         return 0
     say("live", f"session folders in {live}")
+    try:
+        settings = launch_settings(env)
+    except ValueError as e:
+        say("NO-GO", str(e))
+        return 1
+    say("config", f"engine {settings['engine']}" + (f" (from {ENGINE_ENV})" if env.get(ENGINE_ENV) else " (default)"))
     for k, v in LAUNCH_ENV.items():  # coord's launch config (DECISIONS 04:30); an env already set by hand wins
         env.setdefault(k, v)
         say("config", f"{k}={env[k]}")
@@ -222,7 +239,7 @@ def main(argv: list[str] | None = None) -> int:
     # the day's baseline, kept through "Reset for the next judge"; with the public link the judges' negotiation runs
     # JUDGES_RUN_S (coord: it must outlive the Q&A; the session's message cap bounds the spend)
     box = {"stage_timebox_s": a.timebox, "stage_quiet_s": a.quiet} if a.public and a.timebox > 0 else {}
-    cur = console.put_day_settings(LAUNCH_SETTINGS | ({"run_s": JUDGES_RUN_S} if a.public else {}) | box)
+    cur = console.put_day_settings(settings | ({"run_s": JUDGES_RUN_S} if a.public else {}) | box)
     say("config", "settings " + ", ".join(f"{k} {'on' if cur[k] is True else 'off' if cur[k] is False else cur[k]}"
                                           for k in LAUNCH_SETTINGS)
         + (f", run limit {cur['run_s'] // 60} min" if a.public else "")

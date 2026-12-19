@@ -130,6 +130,21 @@ def test_final_day_launch_env_matches_sies_day_sheet():
     assert "engine real, combined_read off, guard_skip off" in block
 
 
+def test_final_day_engine_can_be_switched_by_env_for_a_shakedown():
+    import importlib.util
+
+    import pytest
+
+    spec = importlib.util.spec_from_file_location("final_day", Path(__file__).resolve().parents[2] / "demo/final_day.py")
+    fd = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fd)
+    assert fd.launch_settings({}) == fd.LAUNCH_SETTINGS  # unset: the day's default
+    assert fd.launch_settings({"MOLBHAV_LAUNCH_ENGINE": "all-sie"}) == fd.LAUNCH_SETTINGS | {"engine": "all-sie"}
+    assert fd.launch_settings({"MOLBHAV_LAUNCH_ENGINE": "real"})["engine"] == "real"
+    with pytest.raises(ValueError):
+        fd.launch_settings({"MOLBHAV_LAUNCH_ENGINE": "stub"})  # never a stub on the day
+
+
 def test_frontier_use_counts_the_agents_tokens_not_the_simulated_suppliers(tmp_path):
     d = tmp_path / "run"
     d.mkdir()
