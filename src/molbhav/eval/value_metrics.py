@@ -262,7 +262,13 @@ def sie_depth(card: Path, ablation: Path = ABLATION) -> dict | None:
     sie_calls, sie_steps = (d.get("sie_calls") or 0) - esc, (d.get("sie_steps") or 0) - esc
     fr = d.get("frontier_steps") or 0
     share = round(100 * sie_steps / (sie_steps + fr), 1) if sie_steps + fr else None
-    return {"session": d.get("session"), "models": len(out), "sie_calls": sie_calls, "sie_steps": sie_steps,
+    served: set | None = None  # serving models: what answered (served_model), which Serverless may swap for a requested model
+    try:
+        u = [json.loads(x) for x in (ROOT / d["sources"]["sie"]).read_text().splitlines() if x.strip()]
+        served = {(r.get("served_model") or str(r["model"]).split(":")[0]) for r in u if r.get("model") != "frontier"}
+    except (OSError, ValueError, KeyError):
+        pass
+    return {"session": d.get("session"), "models": len(served) if served else len(out), "models_requested": len(out), "sie_calls": sie_calls, "sie_steps": sie_steps,
             "frontier_escalations_excluded": esc,
             "frontier_steps": fr, "sie_share_pct": share, "by_model": out,
             "source": _rel(card), "ablation": _rel(ablation)}
