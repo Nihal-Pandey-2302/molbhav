@@ -5,7 +5,7 @@
 - **Action:** Typed quotes matched to the catalogue, landed cost in code, bargaining within limits, a PO (JSON) to approve.
 - **Proof:** held-out deals, all-SIE engine: [60 of 84 (71%)¹ vs 22 of 56 (39%)²](bench/results/finals/deck.json) for a plain frontier-model agent ([results](docs/RESULTS.md#hold-out-2-the-finals-build))
 
-**[Replay the demo](https://nihal-pandey-2302.github.io/molbhav/)** (no install) · **[Watch the video](https://youtu.be/-5n5E1i2t0w)** · **[Slides](https://nihal-pandey-2302.github.io/molbhav/molbhav-deck.pdf)** · **[Run it](#run-it)** · **[All results](docs/RESULTS.md)**
+**[Replay the demo](https://nihal-pandey-2302.github.io/molbhav/)** (no install) · **[Watch the video](https://youtu.be/-5n5E1i2t0w)** · **[Slides (round 1)](https://nihal-pandey-2302.github.io/molbhav/molbhav-deck.pdf)** · **[Run it](#run-it)** · **[All results](docs/RESULTS.md)**
 
 Superlinked has permission to republish this project as an example.
 
