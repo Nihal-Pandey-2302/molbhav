@@ -39,7 +39,7 @@ One recorded negotiation made 68 SIE calls and cost 500 SIE credits ($0.005); [`
 ### Hold-out 2: the finals build
 
 <!-- gen:holdout2 -->
-Scenarios eval wrote for the finals build, which nobody building the agent read. Every arm ran on frozen commit `dev-5fdae82` (freeze 2c) against the same simulated suppliers and the same judge. The live demo runs freeze 2f (`dev-ea51e73`), which is `dev-5fdae82` plus two accept-path fixes, one quote-merge fix and one language-follow fix.
+Scenarios eval wrote for the finals build, which nobody building the agent read. Every arm ran on frozen commit `dev-5fdae82` (freeze 2c) against the same simulated suppliers and the same judge. The live demo runs freeze 2g (`dev-71eb849`), which is `dev-5fdae82` plus two accept-path fixes, one quote-merge fix, one language-follow fix and lint-only changes.
 
 - **`all-sie`**: everything on SIE, drafting included (Gemma-4-31B on SIE Serverless), no frontier-model calls. The headline figures are this arm.
 - **`baseline`**: a plain frontier-model agent given the same inputs.
