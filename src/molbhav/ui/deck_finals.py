@@ -568,7 +568,8 @@ def sie_depth_slide(s: Slots) -> str:
             return re.sub(r"\s+([,;.])", r"\1", " ".join(t.split()))
         rows = "".join(f'<tr><td><b>{e(str(r.get("model", "")).split("/")[-1])}</b></td><td class="r">{e(str(r.get("calls", "")))}</td>'
                        f'<td><div class="cl">{e(said(r))}</div></td></tr>' for r in d["rows"])
-        title = (f'{e(str(d.get("models")))} SIE models, {e(str(d.get("calls")))} calls, '
+        # the count matches this table's rows (one per requested model); B2 lists every model that served a call
+        title = (f'{len(d["rows"]) if d.get("rows") else e(str(d.get("models")))} SIE models, {e(str(d.get("calls")))} calls, '
                  f'{e(str(d.get("sie_share_pct")))}% of the model steps in one negotiation')
         srcs = sorted({str(r["source"]).removeprefix(str(ROOT) + "/") for r in d["rows"] if r.get("source")})  # never a home path
         foot = f'<p class="note src">Measurements from {e(", ".join(srcs))}; calls from the SIE log of the {e(session_label())}.</p>' if srcs else ""
@@ -726,7 +727,7 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
                        f'<td>{html.escape(", ".join(r["steps"]))}</td><td class="r">{r["calls"]}</td>'
                        f'<td class="r">{r["calls"] - r["serverless"]}</td><td class="r">{r["serverless"]}</td>'
                        f'<td class="r">{r["median_s"] if r["median_s"] is not None else "–"}</td></tr>' for r in sie)
-        title = f"{len(sie)} SIE models in one negotiation; every reply passes through SIE"
+        title = "The SIE models in one negotiation, call by call"  # slide 5 carries the count
         src = _rel(usage or USAGE)
     else:
         rows = f'<tr><td colspan="6">{s("sie_models")}</td></tr>'

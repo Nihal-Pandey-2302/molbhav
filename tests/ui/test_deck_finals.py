@@ -30,7 +30,7 @@ def test_sie_slide_lists_only_models_in_the_recording(tmp_path, monkeypatch):
     u.write_text("\n".join(json.dumps(r) for r in recs) + "\n")
     monkeypatch.setattr(D, "USAGE", u)
     page, open_slots = D.render({})
-    assert "3 SIE models in one negotiation" in page and "sie_models" not in open_slots
+    assert "<h1>The SIE models in one negotiation" in page and "sie_models" not in open_slots  # slide 5 carries the count
     assert "gemma-4-31B-it" in page and "stood in for gemma-4-31B-it (1)" in page
     assert "PaddleOCR" not in page and "docling" not in page  # nothing hand-listed
 
@@ -74,7 +74,7 @@ def test_sie_rows_skip_cascade_wrapper_and_label_untagged_gliclass(tmp_path):
     assert [r["model"].split("/")[-1] for r in rows] and all("cascade" not in r["model"] for r in rows)
     gl = next(r for r in rows if "gliclass" in r["model"])
     assert gl["steps"] == ["fallback classifier"]
-    assert "2 SIE models in one negotiation" in D.render({}, usage=u)[0]
+    assert len(rows) == 2 and "<h1>The SIE models in one negotiation" in D.render({}, usage=u)[0]
 
 
 def test_slide2_market_facts_are_read_from_worlds_file(tmp_path):
@@ -197,7 +197,7 @@ def test_sie_depth_slide_reads_evals_object_and_names_no_model_without_it():
                   {"model": "google/gemma-4-31B-it", "calls": 7, "line": "no ablation row", "source": "bench/results/x/TABLE.md"}]}
     page, open_slots = D.render({"sie_depth": d})
     s5 = page.split('<section class="slide')[5]
-    assert "6 SIE models, 41 calls, 83.0% of the model steps" in s5 and "<b>bge-m3</b>" in s5
+    assert "2 SIE models, 41 calls, 83.0% of the model steps" in s5 and "<b>bge-m3</b>" in s5  # the title counts the table rows
     assert "item match: 61% → 97%" in s5 and "bench/results/x/TABLE.md" in s5 and "sie_depth" not in open_slots
 
 
