@@ -1,5 +1,18 @@
+import urllib.request
+
+import pytest
+
 from molbhav.contracts import InboundMessage
 from molbhav.intake import cascade as C
+from molbhav.sie import client as _client
+
+
+def _sie_up() -> bool:
+    try:
+        urllib.request.urlopen(_client.base_url() + "/healthz", timeout=1)
+        return True
+    except Exception:  # noqa: BLE001  any failure means not reachable
+        return False
 
 
 def msg(text, kind="text"):
@@ -22,6 +35,8 @@ def test_an_extra_price_the_rules_did_not_explain_escalates():
     assert r.escalate and "unaccounted" in r.reasons
 
 
+@pytest.mark.integration
+@pytest.mark.skipif(not _sie_up(), reason="needs a reachable SIE server (the matcher runs on it)")
 def test_no_rate_or_no_lines_escalates():
     assert run("Namaste bhaiya, kaise hain").reasons == ["no_lines"]
     assert (
