@@ -89,6 +89,9 @@ def value_figures() -> tuple[dict, dict]:
         a = d["arms"][FINAL_ENGINE]
     except (OSError, KeyError, ValueError):
         return {}, {}
+    if d.get("engine") != FINAL_ENGINE:  # scale and baseline figures follow value.json's engine: never mix arms
+        raise SystemExit(f"deck-numbers: {VALUE_FILE} was built for engine {d.get('engine')!r}, MOLBHAV_FINAL_ENGINE is {FINAL_ENGINE!r}; "
+                         f"rerun value-metrics with --engine {FINAL_ENGINE}")
     vb = a.get("vs_baseline") or {}
     f, b = a["saved_vs_first"], a["saved_vs_best_first"]
     n = {
@@ -222,6 +225,9 @@ def build(out: Path) -> tuple[Path, dict]:
             keep = {}
         n |= keep
         s |= {k: "kept from the previous deck.json (not an eval figure)" for k in keep}
+    if "holdout_deals" in n and "scale_n" in n and str(n["scale_n"]) != str(n["holdout_deals"]):
+        raise SystemExit(f"deck-numbers: holdout_deals {n['holdout_deals']} (hold-out table) and scale_n {n['scale_n']} (value.json) "
+                         "count different deals: the headline slots come from different arms")
     pending = {k: w for k, w in PENDING.items() if k not in n}
     pending |= {k: f"{VALUE_FILE.relative_to(ROOT)} (after holdout2-final; secondary)" for k in VALUE_KEYS if k not in n}
     for k in FROM_FILES:

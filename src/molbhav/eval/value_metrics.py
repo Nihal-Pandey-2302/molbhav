@@ -264,7 +264,7 @@ def sie_depth(card: Path, ablation: Path = ABLATION) -> dict | None:
 def run(arms: dict[str, str], out: Path, engine: str = "live", baseline: str = "baseline", root: Path = RESULTS,
         ledger: Path | None = None, session_card: Path | None = None, orders_per_month: float = ORDERS_PER_MONTH) -> dict:
     rows = {a: arm_rows(p, root) for a, p in arms.items()}
-    data: dict = {"label": SECONDARY, "assumptions": ASSUMPTIONS, "assumption_note": ASSUMPTION_NOTE, "fx_note": FX_NOTE, "arms": {}}
+    data: dict = {"label": SECONDARY, "assumptions": ASSUMPTIONS, "assumption_note": ASSUMPTION_NOTE, "fx_note": FX_NOTE, "engine": engine, "arms": {}}
     for a, p in arms.items():
         fig = arm_figures(rows[a])
         try:

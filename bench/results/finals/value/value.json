@@ -5,6 +5,7 @@
  },
  "assumption_note": "The only constant that is not measured is the exchange rate, dated and sourced in the FX line. Owner time is reported as counts (owner actions against supplier messages handled), never as estimated minutes: the simulation has no human, so minutes in the app are not measured.",
  "fx_note": "92.0 INR per USD, ECB reference rate for 2026-12-15 as returned by https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR (read once; the RBI reference-rate archive page returns no table to a plain fetch)",
+ "engine": "all-sie",
  "arms": {
   "live": {
    "scenario_runs": 84,
@@ -114,31 +115,31 @@
  "scale": {
   "per_order": {
    "total": {
-    "median": 1058.0,
-    "mean": 5183.84,
-    "n": 64
+    "median": 1091.2,
+    "mean": 5220.22,
+    "n": 60
    },
    "pick": {
     "median": 0.0,
-    "mean": 1853.46,
-    "n": 64
+    "mean": 1750.9,
+    "n": 60
    },
    "bargaining": {
-    "median": 1058.0,
-    "mean": 3330.38,
-    "n": 64
+    "median": 1091.2,
+    "mean": 3469.33,
+    "n": 60
    }
   },
-  "value_inr_per_order": 1058.0,
-  "value_inr_per_order_mean": 5183.84,
-  "n": 64,
-  "cost_inr_per_negotiation": 5.72,
+  "value_inr_per_order": 1091.2,
+  "value_inr_per_order_mean": 5220.22,
+  "n": 60,
+  "cost_inr_per_negotiation": 0.08,
   "orders_per_month": 4.0,
   "orders_note": "ILLUSTRATION, not a measurement. Orders per month is an assumption: 4, the top of the 2 to 4 orders a month that an unverified market blog (dives.in, 'B2B Materials Marketplace India', 2026-09-23) assumes for a small builder; no survey was found. Set MOLBHAV_ORDERS_PER_MONTH and MOLBHAV_ORDERS_NOTE",
   "orders_note_short": "Illustration: 4 orders a month, assumed (no survey)",
-  "inr_per_month": 4232.0,
-  "inr_per_year": 50784.0,
-  "saved_per_rupee": 185.0,
+  "inr_per_month": 4364.8,
+  "inr_per_year": 52377.6,
+  "saved_per_rupee": 13640.0,
   "basis": "per closed deal: headline-rate pick's first-quote landed total minus the final landed total, split exactly into pick (headline pick to the chosen supplier's own first quote) and bargaining (that first quote to the final); median headline, mean in the footnote"
  }
 }

@@ -19,10 +19,10 @@ all-sie, landed-cost pick against headline-rate pick (first quotes, n=78 scenari
 
 ## Scale: one contractor (SECONDARY, an illustration, not a measurement)
 
-Per closed order (n=64), the median: **Rs 1058.0** = pick Rs 0.0 + bargaining Rs 1058.0 (medians do not add; the per-scenario split below does). Agent cost Rs 5.72 per negotiation; Rs 185.0 saved for every Re 1 of agent cost.
+Per closed order (n=60), the median: **Rs 1091.2** = pick Rs 0.0 + bargaining Rs 1091.2 (medians do not add; the per-scenario split below does). Agent cost Rs 0.08 per negotiation; Rs 13640.0 saved for every Re 1 of agent cost.
 
-Illustration: at 4 orders a month that is Rs 4232.0 a month, Rs 50784.0 a year. ILLUSTRATION, not a measurement. Orders per month is an assumption: 4, the top of the 2 to 4 orders a month that an unverified market blog (dives.in, 'B2B Materials Marketplace India', 2026-09-23) assumes for a small builder; no survey was found. Set MOLBHAV_ORDERS_PER_MONTH and MOLBHAV_ORDERS_NOTE
+Illustration: at 4 orders a month that is Rs 4364.8 a month, Rs 52377.6 a year. ILLUSTRATION, not a measurement. Orders per month is an assumption: 4, the top of the 2 to 4 orders a month that an unverified market blog (dives.in, 'B2B Materials Marketplace India', 2026-09-23) assumes for a small builder; no survey was found. Set MOLBHAV_ORDERS_PER_MONTH and MOLBHAV_ORDERS_NOTE
 
-Footnote, the mean per order: total Rs 5183.84, pick Rs 1853.46, bargaining Rs 3330.38 (n=64); per scenario, pick + bargaining equals the total exactly.
+Footnote, the mean per order: total Rs 5220.22, pick Rs 1750.9, bargaining Rs 3469.33 (n=60); per scenario, pick + bargaining equals the total exactly.
 
 Basis: per closed deal: headline-rate pick's first-quote landed total minus the final landed total, split exactly into pick (headline pick to the chosen supplier's own first quote) and bargaining (that first quote to the final); median headline, mean in the footnote.
