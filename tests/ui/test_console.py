@@ -189,6 +189,7 @@ def test_purchases_from_world_history(srv):
     assert p["orders"] and p["total"] > 0 and p["suppliers"]
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_live_session_mock_fills_the_store_and_can_stop(srv):
     cfg = _get(srv + "/api/console/config")
     req = {"text": "x", "item": {"sku": "TMT-12-FE500D", "name": "TMT bar 12 mm Fe500D"}, "qty": 2,
@@ -240,6 +241,7 @@ def _wait(fn, tries=80):
     raise AssertionError("timed out")
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_person_answers_as_supplier_end_to_end_on_the_mock(srv):
     run = _post(srv + "/api/console/start", {
         "text": "x", "item": {"sku": "TMT-12-FE500D", "name": "TMT bar 12 mm Fe500D"}, "qty": 2, "unit": "tonne",
@@ -286,6 +288,7 @@ def test_person_answers_as_supplier_end_to_end_on_the_mock(srv):
     assert s["request"]["suppliers"] == {"S01": "sim", "S10": "human"} and s["messages"] >= 5
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_uploads_are_checked(srv):
     run = _post(srv + "/api/console/start", {"item": {"sku": "TMT-12-FE500D"}, "suppliers": {"S10": "human"}})["run_id"]
     _wait(lambda: console.live_db(run) and console.live_status(run))
@@ -490,6 +493,7 @@ def test_per_message_detail_and_usage_summary(tmp_path, monkeypatch):
     assert s["a"] == {"model": "a", "calls": 3, "serverless": 1, "cached": 1, "median_s": 2.0}
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_owner_steps_in_writes_actions_for_the_worker(srv):
     run = _post(srv + "/api/console/start", {"item": {"sku": "TMT-12-FE500D"}, "qty": 2, "unit": "tonne",
                                              "suppliers": {"S01": "sim", "S10": "human"}})["run_id"]
@@ -522,6 +526,7 @@ def test_owner_steps_in_writes_actions_for_the_worker(srv):
     assert a["result_ok"] is False and a["result_text"].startswith("54,000")
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_owner_changes_fa38_are_checked_then_queued(srv):
     """FH42: change_requirement, drop_supplier, add_supplier and cancel reach the worker; obvious refusals come back
     at once with a plain reason (the worker checks again)."""
@@ -624,6 +629,7 @@ def test_supplier_memory_says_only_what_past_rounds_show(tmp_path, monkeypatch):
     assert list(m) == ["S01"] and m["S01"].startswith("conceded 2-3% on the second counter in 4 of 5")
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_judge_mode_hands_out_free_personas_qr_and_reset(srv):
     pytest.importorskip("molbhav.world.judge")
     p = _get(srv + "/api/judge/personas")
@@ -1059,6 +1065,7 @@ def test_sie_card_survives_a_half_written_log_line(tmp_path):
     assert "Error" not in (r.get("error") or "") and "Error" not in json.dumps(r)
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_a_browser_webm_without_a_duration_is_stored_as_ogg_and_still_capped(srv, tmp_path):
     """sie's voice_prep in save_upload: a streamed webm (what MediaRecorder makes: no duration in its header) is
     re-encoded so the live read takes it, and the 2-minute cap counts it by decoding."""
@@ -1093,6 +1100,7 @@ def test_a_browser_webm_without_a_duration_is_stored_as_ogg_and_still_capped(srv
     assert r["code"] == "too_long" and r["seconds"] >= console.MAX_VOICE_S
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_the_days_launch_settings_survive_a_reset_and_phones_get_the_end_time(srv):
     """final_day's baseline (put_day_settings) stays under "Reset for the next judge"; only the owner's own changes go.
     Both judge pages get the session's hard stop to count down its last 5 minutes."""

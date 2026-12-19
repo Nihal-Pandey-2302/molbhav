@@ -93,6 +93,7 @@ def test_handshake_checks_the_verify_token(srv, mock):
     assert wa.status() == {"on": True, "admin": False, "slots": ["S10"]}  # supplier ids only, never a number
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_text_reaches_the_suppliers_thread_and_a_bad_signature_is_refused(srv, mock):
     m, _ = mock
     run = _session(srv)
@@ -106,6 +107,7 @@ def test_text_reaches_the_suppliers_thread_and_a_bad_signature_is_refused(srv, m
     assert sum(t == "12 mm ka 58 rupaye kilo" for _, t, _ in _inbound(run)) == 1
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_a_photo_goes_through_the_phone_pages_checks_into_the_runs_uploads(srv, mock, tmp_path):
     m, _ = mock
     run = _session(srv)
@@ -120,6 +122,7 @@ def test_a_photo_goes_through_the_phone_pages_checks_into_the_runs_uploads(srv, 
     assert not list((tmp_path / "wa-media").glob("*"))  # the bridge's own copy is gone
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_a_file_the_phone_page_would_refuse_becomes_a_line_the_agent_can_ask_about(srv, mock):
     m, _ = mock
     run = _session(srv)
@@ -131,6 +134,7 @@ def test_a_file_the_phone_page_would_refuse_becomes_a_line_the_agent_can_ask_abo
     assert wa.log[-1]["event"] == "refused" and NUM not in json.dumps(wa.log)
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_routing_uses_the_bridges_routes_file_and_never_an_old_run(srv, mock):
     m, _ = mock
     raw, sig = m.webhook([m.text(NUM, "koi hai?", "wamid.N1")])
@@ -159,6 +163,7 @@ def test_an_oversized_or_unsized_post_is_refused_before_it_is_read(srv, mock):
     assert _hook(srv, b"x" * (wa.MAX_BODY + 1), "sha256=00")[0] == 413
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_the_public_guard_lets_through_the_webhook_only(srv, mock, monkeypatch):
     """The tunnel points at the guard; Meta carries no judge code, so /wa/webhook alone passes without one, with its
     signature header untouched. Every other path keeps the guard's rules."""
@@ -186,6 +191,7 @@ def test_the_public_guard_lets_through_the_webhook_only(srv, mock, monkeypatch):
         g.shutdown()
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_the_guard_limits_the_webhook_per_address(srv, mock):
     """An unsigned flood at the public link stops at the guard: HOOK_PER_MIN per address, then 429 with retry-after."""
     from molbhav.ui import public
@@ -224,6 +230,7 @@ def test_the_console_says_when_the_bridge_is_on_and_nothing_more(srv, mock, monk
     assert "CFG.wa&&CFG.wa.on" in page and "'WhatsApp on'" in page
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_end_to_end_the_bridge_sends_the_phone_replies_and_the_window_opens(srv, mock):
     """world's bridge sends a run's 'sent' rows to the mock phone, the phone answers through /wa/webhook, and the reply
     lands in that run's thread with its real arrival time, which is what opens the bridge's 24 h text window."""

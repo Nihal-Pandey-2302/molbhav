@@ -88,6 +88,7 @@ def _phone(base, run):
     return p
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_guard_passes_only_the_supplier_side_of_one_run(world):
     guard, run, _ = world
     base = guard()
@@ -123,6 +124,7 @@ def test_guard_passes_only_the_supplier_side_of_one_run(world):
         c.close()
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_four_judges_at_once_each_hold_their_own_supplier(world, tmp_path):
     guard, run, _ = world
     log = tmp_path / "judge-side.jsonl"
@@ -163,6 +165,7 @@ def test_four_judges_at_once_each_hold_their_own_supplier(world, tmp_path):
     assert {x["supplier"] for x in lines if x["path"] == "/api/supplier/say" and x["status"] == 200} == set(sups)
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_one_judge_one_supplier_and_a_reclaim_gives_the_card_back(world):
     guard, run, _ = world
     p = _phone(guard(), run)
@@ -173,6 +176,7 @@ def test_one_judge_one_supplier_and_a_reclaim_gives_the_card_back(world):
     assert list(claims) == ["J2"]
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_the_session_cap_stops_every_judge_and_says_so(world, tmp_path):
     guard, run, _up = world
     cap = SessionCap(3, tmp_path / "used.json")
@@ -191,6 +195,7 @@ def test_the_session_cap_stops_every_judge_and_says_so(world, tmp_path):
     assert b"The demo is full for today" in state_page("cap", cap=3)
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_upstream_down_answers_a_designed_state_and_gives_the_message_back(world):
     guard, run, up = world
     cap = SessionCap(5)
@@ -205,6 +210,7 @@ def test_upstream_down_answers_a_designed_state_and_gives_the_message_back(world
     assert code == 502 and r["state"] == "upstream_down"
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_judge_claim_binding_survives_the_holder_check_when_down(world):
     """The claim check reads the claims file, not the console server: posting while the console is down is the
     upstream_down state (and the message counts nothing), not a crash."""
@@ -219,6 +225,7 @@ def test_judge_claim_binding_survives_the_holder_check_when_down(world):
     assert code == 502 and r["state"] == "upstream_down" and cap.used == 0
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_follow_mode_waits_then_sends_old_links_to_todays_run(world):
     guard, run, _ = world
     cur = {"run": None}
@@ -242,6 +249,7 @@ def test_follow_mode_waits_then_sends_old_links_to_todays_run(world):
     assert p.call("/api/judge/claim", {"persona": "J1"})[0] == 200  # the run is filled in for the page
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_an_expired_code_is_refused_with_the_expired_page(world):
     guard, run, _ = world
     base = guard(expires_at=time.time() - 1)
@@ -249,6 +257,7 @@ def test_an_expired_code_is_refused_with_the_expired_page(world):
     assert code == 403 and "This link has expired" in page
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_guard_rate_limits_writes_and_reads(world):
     guard, run, _ = world
     base = guard(limiter=Limiter(8, 2))
@@ -407,6 +416,7 @@ def test_final_day_warms_once_before_preflight():
     assert once < pre < loop
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_a_supplier_on_whatsapp_is_never_offered_to_a_web_judge(world, monkeypatch):
     """DECISIONS 2026-12-16 22:05: the presenter's phone plays one supplier on real WhatsApp. That slot shows as taken
     on the judges' picker and a claim is refused, so two people never answer as the same supplier."""

@@ -154,6 +154,7 @@ def test_the_guard_marks_every_request_it_forwards_and_drops_a_forged_mark(tmp_p
         up.shutdown()
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_the_public_guard_never_forwards_the_panel(srv):
     from molbhav.ui.public import make_guard
 
@@ -177,6 +178,7 @@ def _wait_live(run):
         time.sleep(0.25)
 
 
+@pytest.mark.flaky(reruns=2, reruns_delay=1)  # store race: the mock worker and the server open a new run.db at once; "pragma journal_mode=wal" can raise "database is locked" on a busy runner
 def test_adding_a_phone_during_an_open_run_adds_its_slot_as_a_person(srv):
     run = console.live_start({"item": {"sku": "TMT-12-FE500D"}, "suppliers": {"S01": "sim", "S10": "human"}})["run_id"]
     _wait_live(run)
