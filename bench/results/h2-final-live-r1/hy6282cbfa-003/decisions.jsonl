@@ -1,0 +1,10 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "h2-final-live-r1-S04", "supplier": "S04", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 4, "thread": "h2-final-live-r1-S11", "supplier": "S11", "action": "ask", "reason": "needed before pricing: kya rate mein GST included hai ya extra?", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 5, "thread": "h2-final-live-r1-S04", "supplier": "S04", "action": "counter", "reason": "their landed 9.45 > target 9.25; offer 1 of 3 at landed 8.00 = ₹8 per piece", "rules": ["freight_at_actual_excluded"]}
+{"step": 6, "thread": "h2-final-live-r1-S11", "supplier": "S11", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["unknown_field"]}
+{"step": 7, "thread": "h2-final-live-r1-S04", "supplier": "S04", "action": "hold", "reason": "delivery 2026-12-17 is after need-by 2026-12-11", "rules": ["freight_at_actual_excluded", "need_by"]}
+{"step": 8, "thread": "h2-final-live-r1-S11", "supplier": "S11", "action": "counter", "reason": "their landed 10.41 > target 9.25; offer 1 of 3 at landed 8.32 = ₹7 per piece", "rules": ["freight_amount_per_piece", "above_walk_away"]}
+{"step": 9, "thread": "h2-final-live-r1-S11", "supplier": "S11", "action": "counter", "reason": "their landed 10.41 > target 9.25; offer 2 of 3 at landed 8.32 = ₹7 per piece", "rules": ["above_walk_away"]}
+{"step": 10, "thread": "h2-final-live-r1-S11", "supplier": "S11", "action": "counter", "reason": "their landed 10.41 > target 9.25; offer 3 of 3 at landed 9.37 = ₹8 per piece", "rules": ["freight_amount_per_piece", "above_walk_away"]}
+{"step": 11, "thread": "h2-final-live-r1-S11", "supplier": "S11", "action": "decline", "reason": "landed 10.41 stays above walk-away 10.00 after 3 counters", "rules": ["freight_amount_per_piece", "above_walk_away", "above_walk_away"]}

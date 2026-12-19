@@ -1,0 +1,160 @@
+{
+  "po_id": "h2-final-live-r1-po1",
+  "supplier_id": "S13",
+  "lines": [
+    {
+      "sku": "FIT-SOLVENT-100ML",
+      "qty": 50,
+      "unit": "piece",
+      "rate": 69.0,
+      "supplier_rate": 69,
+      "rate_unit": "piece",
+      "landed_per_unit": 81.51,
+      "landed_total": 4075.5,
+      "trail": [
+        "rate ₹69 per piece",
+        "GST 18% extra: gst = ₹69 x 0.18 = ₹12.42",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹69 + ₹12.42 + ₹0 + ₹0 = ₹81.42",
+        "advance 25% paid 9 days early: ₹81.42 x 0.25 x 0.015 x 9/30 = ₹0.09",
+        "landed = ₹81.42 + (₹0.09) = ₹81.51"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹69 per piece",
+          "amount": "69.00",
+          "op": null,
+          "unit": "piece"
+        },
+        {
+          "step": "gst",
+          "label": "GST extra",
+          "detail": "GST 18% extra: gst = ₹69 x 0.18 = ₹12.42",
+          "amount": "12.42",
+          "op": "+",
+          "unit": "piece"
+        },
+        {
+          "step": "freight",
+          "label": "Freight included in the rate",
+          "detail": "freight included in rate",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹69 + ₹12.42 + ₹0 + ₹0 = ₹81.42",
+          "amount": "81.42",
+          "op": "=",
+          "unit": "piece"
+        },
+        {
+          "step": "advance",
+          "label": "Cost of the advance",
+          "detail": "advance 25% paid 9 days early: ₹81.42 x 0.25 x 0.015 x 9/30 = ₹0.09",
+          "amount": "0.09",
+          "op": "+",
+          "unit": "piece"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹81.42 + (₹0.09) = ₹81.51",
+          "amount": "81.51",
+          "op": "=",
+          "unit": "piece"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": null,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "yes",
+        "stated": "2026-12-11",
+        "need_by": "2026-12-11",
+        "text": "delivery confirmed by the supplier: 2026-12-11"
+      },
+      "quote": {
+        "quote_line_id": "S13-FIT-SOLVENT-100ML-r3-q1",
+        "supplier_id": "S13",
+        "raw_item": "",
+        "sku": "FIT-SOLVENT-100ML",
+        "match_score": 0.5001130422077789,
+        "match_margin": 0.21852326002375888,
+        "qty": 50,
+        "qty_unit": "piece",
+        "rate": 69,
+        "rate_unit": "piece",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": null,
+        "delivery_date": "2026-12-11",
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {
+          "rate": {
+            "msg_id": "S13-FIT-SOLVENT-100ML-r3",
+            "start": 32,
+            "end": 34,
+            "text": "69",
+            "evidence": {
+              "carrier": "text",
+              "start": 32,
+              "end": 34
+            }
+          },
+          "advance_pct": {
+            "msg_id": "S13-FIT-SOLVENT-100ML-r3",
+            "start": 182,
+            "end": 184,
+            "text": "25",
+            "evidence": {
+              "carrier": "text",
+              "start": 182,
+              "end": 184
+            }
+          },
+          "qty": {
+            "msg_id": "S13-FIT-SOLVENT-100ML-r3",
+            "start": 266,
+            "end": 268,
+            "text": "50",
+            "evidence": {
+              "carrier": "text",
+              "start": 266,
+              "end": 268
+            }
+          }
+        },
+        "extracted_by": "frontier"
+      }
+    }
+  ],
+  "total": 4075.5,
+  "advance_pct": 25,
+  "credit_days": null,
+  "delivery_date": "2026-12-11",
+  "status": "awaiting_approval",
+  "alternatives": []
+}

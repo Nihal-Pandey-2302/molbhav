@@ -1,0 +1,279 @@
+{
+  "po_id": "h2-final-live-r1-po1",
+  "supplier_id": "S06",
+  "lines": [
+    {
+      "sku": "TMT-16-FE500D",
+      "qty": 5,
+      "unit": "tonne",
+      "rate": 54100.0,
+      "supplier_rate": 54100,
+      "rate_unit": "tonne",
+      "landed_per_unit": 64725.26,
+      "landed_total": 323626.3,
+      "trail": [
+        "rate ₹54,100 per tonne",
+        "GST 18% extra: gst = ₹54,100 x 0.18 = ₹9,738",
+        "freight (extra_fixed) ₹800 per tonne x 1 tonne per tonne = ₹800 per tonne",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹54,100 + ₹9,738 + ₹800 + ₹0 = ₹64,638",
+        "advance 30% paid 9 days early: ₹64,638 x 0.3 x 0.015 x 9/30 = ₹87.26",
+        "landed = ₹64,638 + (₹87.26) = ₹64,725.26"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹54,100 per tonne",
+          "amount": "54100.00",
+          "op": null,
+          "unit": "tonne"
+        },
+        {
+          "step": "gst",
+          "label": "GST extra",
+          "detail": "GST 18% extra: gst = ₹54,100 x 0.18 = ₹9,738",
+          "amount": "9738.00",
+          "op": "+",
+          "unit": "tonne"
+        },
+        {
+          "step": "freight",
+          "label": "Freight",
+          "detail": "freight (extra_fixed) ₹800 per tonne x 1 tonne per tonne = ₹800 per tonne",
+          "amount": "800.00",
+          "op": "+",
+          "unit": "tonne"
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹54,100 + ₹9,738 + ₹800 + ₹0 = ₹64,638",
+          "amount": "64638.00",
+          "op": "=",
+          "unit": "tonne"
+        },
+        {
+          "step": "advance",
+          "label": "Cost of the advance",
+          "detail": "advance 30% paid 9 days early: ₹64,638 x 0.3 x 0.015 x 9/30 = ₹87.26",
+          "amount": "87.26",
+          "op": "+",
+          "unit": "tonne"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹64,638 + (₹87.26) = ₹64,725.26",
+          "amount": "64725.26",
+          "op": "=",
+          "unit": "tonne"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": null,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "yes",
+        "stated": "2026-12-11",
+        "need_by": "2026-12-11",
+        "text": "delivery confirmed by the supplier: 2026-12-11"
+      },
+      "quote": {
+        "quote_line_id": "S06-TMT-16-FE500D-r4-q1",
+        "supplier_id": "S06",
+        "raw_item": "TMT bar 16 mm Fe500D",
+        "sku": "TMT-16-FE500D",
+        "match_score": 1.0,
+        "match_margin": 1.0,
+        "qty": 5,
+        "qty_unit": "tonne",
+        "rate": 54100,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_fixed",
+        "freight_amount": 800,
+        "loading_amount": null,
+        "advance_pct": 30,
+        "credit_days": null,
+        "delivery_date": "2026-12-11",
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "spans": {
+          "rate": {
+            "msg_id": "S06-TMT-16-FE500D-r4",
+            "start": 457,
+            "end": 463,
+            "text": "54,100",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.2472,
+                0.9042,
+                0.2696
+              ],
+              "granularity": "block",
+              "block_text": "Sir, final rate for TMT bar 16 mm Fe500D: Rs 54,100 per tonne + 18% GST. Cannot go lower. Freight Rs 800 per tonne extra. 30% advance.",
+              "match": 1.0
+            }
+          },
+          "qty": {
+            "msg_id": "hy6282cbfa-026-S06",
+            "start": 426,
+            "end": 427,
+            "text": "5",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.155,
+                0.4095,
+                0.166
+              ],
+              "granularity": "block",
+              "block_text": "Subject: Rate for TMT bar 16 mm Fe500D",
+              "match": 1.0
+            }
+          },
+          "freight_amount": {
+            "msg_id": "S06-TMT-16-FE500D-r4",
+            "start": 600,
+            "end": 603,
+            "text": "800",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.2994,
+                0.3093,
+                0.3088
+              ],
+              "granularity": "block",
+              "block_text": "Freight Rs 800 per tonne extra.",
+              "match": 1.0
+            }
+          },
+          "advance_pct": {
+            "msg_id": "S06-TMT-16-FE500D-r4",
+            "start": 621,
+            "end": 623,
+            "text": "30",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.2733,
+                0.3617,
+                0.2826
+              ],
+              "granularity": "block",
+              "block_text": "30% advance against proforma invoice.",
+              "match": 1.0
+            }
+          },
+          "_freight_per": {
+            "unit": "tonne"
+          }
+        },
+        "extracted_by": "gemma_cascade"
+      }
+    }
+  ],
+  "total": 323626.3,
+  "advance_pct": 30,
+  "credit_days": null,
+  "delivery_date": "2026-12-11",
+  "status": "awaiting_approval",
+  "alternatives": [
+    {
+      "supplier_id": "S04",
+      "landed_per_unit_lower_bound": 67024.0,
+      "missing": "freight amount (extra at actual)",
+      "trail": [
+        "rate ₹56,800 per tonne",
+        "GST 18% extra: gst = ₹56,800 x 0.18 = ₹10,224",
+        "freight extra at actual, amount not known: left out, so this landed cost is a lower bound",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹56,800 + ₹10,224 + ₹0 + ₹0 = ₹67,024",
+        "terms not stated: treated as payment on delivery",
+        "landed = ₹67,024 + (₹0) = ₹67,024"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹56,800 per tonne",
+          "amount": "56800.00",
+          "op": null,
+          "unit": "tonne"
+        },
+        {
+          "step": "gst",
+          "label": "GST extra",
+          "detail": "GST 18% extra: gst = ₹56,800 x 0.18 = ₹10,224",
+          "amount": "10224.00",
+          "op": "+",
+          "unit": "tonne"
+        },
+        {
+          "step": "freight",
+          "label": "Freight at actual, left out (lower bound)",
+          "detail": "freight extra at actual, amount not known: left out, so this landed cost is a lower bound",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹56,800 + ₹10,224 + ₹0 + ₹0 = ₹67,024",
+          "amount": "67024.00",
+          "op": "=",
+          "unit": "tonne"
+        },
+        {
+          "step": "terms",
+          "label": "Payment on delivery",
+          "detail": "terms not stated: treated as payment on delivery",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹67,024 + (₹0) = ₹67,024",
+          "amount": "67024.00",
+          "op": "=",
+          "unit": "tonne"
+        }
+      ]
+    }
+  ]
+}

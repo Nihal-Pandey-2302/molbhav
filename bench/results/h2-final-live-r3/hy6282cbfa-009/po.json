@@ -1,0 +1,329 @@
+{
+  "po_id": "h2-final-live-r3-po1",
+  "supplier_id": "S10",
+  "lines": [
+    {
+      "sku": "PLY-COMM-19",
+      "qty": 20,
+      "unit": "piece",
+      "rate": 1673.0,
+      "supplier_rate": 1673,
+      "rate_unit": "piece",
+      "landed_per_unit": 1964.27,
+      "landed_total": 39285.4,
+      "trail": [
+        "rate ₹1,673 per piece",
+        "GST 18% extra: gst = ₹1,673 x 0.18 = ₹301.14",
+        "buyer picks up: no supplier freight (own transport not modelled)",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹1,673 + ₹301.14 + ₹0 + ₹0 = ₹1,974.14",
+        "credit 10 days on balance: -(₹1,974.14 x 1 x 0.015 x 10/30) = -₹9.87",
+        "landed = ₹1,974.14 + (₹-9.87) = ₹1,964.27"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹1,673 per piece",
+          "amount": "1673.00",
+          "op": null,
+          "unit": "piece"
+        },
+        {
+          "step": "gst",
+          "label": "GST extra",
+          "detail": "GST 18% extra: gst = ₹1,673 x 0.18 = ₹301.14",
+          "amount": "301.14",
+          "op": "+",
+          "unit": "piece"
+        },
+        {
+          "step": "freight",
+          "label": "Buyer picks up",
+          "detail": "buyer picks up: no supplier freight (own transport not modelled)",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹1,673 + ₹301.14 + ₹0 + ₹0 = ₹1,974.14",
+          "amount": "1974.14",
+          "op": "=",
+          "unit": "piece"
+        },
+        {
+          "step": "credit",
+          "label": "Value of the credit",
+          "detail": "credit 10 days on balance: -(₹1,974.14 x 1 x 0.015 x 10/30) = -₹9.87",
+          "amount": "9.87",
+          "op": "-",
+          "unit": "piece"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹1,974.14 + (₹-9.87) = ₹1,964.27",
+          "amount": "1964.27",
+          "op": "=",
+          "unit": "piece"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": null,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "not_yet_stated",
+        "stated": null,
+        "need_by": "2026-12-11",
+        "text": "delivery by 2026-12-11: not yet confirmed by the supplier"
+      },
+      "quote": {
+        "quote_line_id": "S10-PLY-COMM-19-r4-q1",
+        "supplier_id": "S10",
+        "raw_item": "Commercial plywood 19 mm, 8x4 ft",
+        "sku": "PLY-COMM-19",
+        "match_score": 1.0,
+        "match_margin": 1.0,
+        "qty": 20,
+        "qty_unit": "piece",
+        "rate": 1673,
+        "rate_unit": "piece",
+        "gst_included": false,
+        "gst_rate": null,
+        "freight": "buyer_pickup",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": "2026-12-02",
+        "brand": null,
+        "grade": "19 mm",
+        "spans": {
+          "rate": {
+            "msg_id": "S10-PLY-COMM-19-r4",
+            "start": 498,
+            "end": 503,
+            "text": "1,673",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.2472,
+                0.8712,
+                0.2826
+              ],
+              "granularity": "block",
+              "block_text": "Best I can do on Commercial plywood 19 mm, 8x4 ft is 1,673 per piece, ex-godown, GST extra, buyer arranges pickup vehicle, no advance, 10 days credit. Stock is moving fast and the rate goes up tomorro",
+              "match": 1.0
+            }
+          },
+          "credit_days": {
+            "msg_id": "S10-PLY-COMM-19-r4",
+            "start": 120,
+            "end": 122,
+            "text": "10",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.1966,
+                0.1265,
+                0.5681,
+                0.1375
+              ],
+              "granularity": "block",
+              "block_text": "No: S10-PLY-COMM-19-r4   Date: 02-Dec-2026",
+              "match": 1.0
+            }
+          },
+          "advance_pct": {
+            "msg_id": "S10-PLY-COMM-19-r4",
+            "start": 53,
+            "end": 57,
+            "text": "0000",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.1034,
+                0.5349,
+                0.1128
+              ],
+              "granularity": "block",
+              "block_text": "GSTIN: 27XXXXX0000X1Z0 (synthetic)   |   Phone: +91 00000 00000",
+              "match": 1.0
+            }
+          }
+        },
+        "extracted_by": "gemma_cascade"
+      }
+    }
+  ],
+  "total": 39285.4,
+  "advance_pct": 0.0,
+  "credit_days": 10,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": [
+    {
+      "supplier_id": "S16",
+      "landed_per_unit_lower_bound": 1726.94,
+      "missing": "freight amount (extra at actual)",
+      "trail": [
+        "rate ₹1,725 per piece",
+        "GST 18% included: base ₹1,725 / 1.18 = ₹1,461.86; gst ₹263.14",
+        "freight extra at actual, amount not known: left out, so this landed cost is a lower bound",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹1,461.86 + ₹263.14 + ₹0 + ₹0 = ₹1,725",
+        "advance 25% paid 9 days early: ₹1,725 x 0.25 x 0.015 x 9/30 = ₹1.94",
+        "landed = ₹1,725 + (₹1.94) = ₹1,726.94"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹1,725 per piece",
+          "amount": "1725.00",
+          "op": null,
+          "unit": "piece"
+        },
+        {
+          "step": "gst",
+          "label": "GST included in the rate",
+          "detail": "GST 18% included: base ₹1,725 / 1.18 = ₹1,461.86; gst ₹263.14",
+          "amount": "263.14",
+          "op": null,
+          "unit": "piece"
+        },
+        {
+          "step": "freight",
+          "label": "Freight at actual, left out (lower bound)",
+          "detail": "freight extra at actual, amount not known: left out, so this landed cost is a lower bound",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹1,461.86 + ₹263.14 + ₹0 + ₹0 = ₹1,725",
+          "amount": "1725.00",
+          "op": "=",
+          "unit": "piece"
+        },
+        {
+          "step": "advance",
+          "label": "Cost of the advance",
+          "detail": "advance 25% paid 9 days early: ₹1,725 x 0.25 x 0.015 x 9/30 = ₹1.94",
+          "amount": "1.94",
+          "op": "+",
+          "unit": "piece"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹1,725 + (₹1.94) = ₹1,726.94",
+          "amount": "1726.94",
+          "op": "=",
+          "unit": "piece"
+        }
+      ]
+    },
+    {
+      "supplier_id": "S19",
+      "landed_per_unit_lower_bound": 1780.0,
+      "missing": "freight amount (extra at actual)",
+      "trail": [
+        "rate ₹1,778 per piece",
+        "GST 25% included: base ₹1,778 / 1.25 = ₹1,422.40; gst ₹355.60",
+        "freight extra at actual, amount not known: left out, so this landed cost is a lower bound",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹1,422.40 + ₹355.60 + ₹0 + ₹0 = ₹1,778",
+        "advance 25% paid 9 days early: ₹1,778 x 0.25 x 0.015 x 9/30 = ₹2",
+        "landed = ₹1,778 + (₹2) = ₹1,780"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹1,778 per piece",
+          "amount": "1778.00",
+          "op": null,
+          "unit": "piece"
+        },
+        {
+          "step": "gst",
+          "label": "GST included in the rate",
+          "detail": "GST 25% included: base ₹1,778 / 1.25 = ₹1,422.40; gst ₹355.60",
+          "amount": "355.60",
+          "op": null,
+          "unit": "piece"
+        },
+        {
+          "step": "freight",
+          "label": "Freight at actual, left out (lower bound)",
+          "detail": "freight extra at actual, amount not known: left out, so this landed cost is a lower bound",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹1,422.40 + ₹355.60 + ₹0 + ₹0 = ₹1,778",
+          "amount": "1778.00",
+          "op": "=",
+          "unit": "piece"
+        },
+        {
+          "step": "advance",
+          "label": "Cost of the advance",
+          "detail": "advance 25% paid 9 days early: ₹1,778 x 0.25 x 0.015 x 9/30 = ₹2",
+          "amount": "2.00",
+          "op": "+",
+          "unit": "piece"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹1,778 + (₹2) = ₹1,780",
+          "amount": "1780.00",
+          "op": "=",
+          "unit": "piece"
+        }
+      ]
+    }
+  ]
+}

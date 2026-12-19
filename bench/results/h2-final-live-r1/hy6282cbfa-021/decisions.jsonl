@@ -1,0 +1,7 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "h2-final-live-r1-S10", "supplier": "S10", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya GST included ya extra text message mein likh dijiye, ya voice note ya rate slip ki photo bhej dijiye.", "rules": ["unknown_field"]}
+{"step": 4, "thread": "h2-final-live-r1-S17", "supplier": "S17", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 5, "thread": "h2-final-live-r1-S10", "supplier": "S10", "action": "counter", "reason": "their landed 76.32 > target 71.00; offer 1 of 3 at landed 68.10 = ₹58 per kg", "rules": ["above_walk_away"]}
+{"step": 6, "thread": "h2-final-live-r1-S17", "supplier": "S17", "action": "counter", "reason": "their landed 64.53 <= target 71.00 (still countered: a lower price is asked first); offer 1 of 3 at landed 61.82 = ₹61 per kg", "rules": ["freight_amount_per_kg", "qty_differs_from_enquiry", "delivery_date_from_need_by", "open_below_quote"]}
+{"step": 7, "thread": "h2-final-live-r1-S10", "supplier": "S10", "action": "counter", "reason": "their landed 73.97 > target 71.00; offer 2 of 3 at landed 70.74 = ₹60.25 per kg", "rules": []}
+{"step": 8, "thread": "h2-final-live-r1-S17", "supplier": "S17", "action": "accept_pending_approval", "reason": "landed 63.94 is within target 71.00", "rules": []}

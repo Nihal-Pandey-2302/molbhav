@@ -1,0 +1,5 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "h2-final-live-r2-S08", "supplier": "S08", "action": "hold", "reason": "advance 50% exceeds the owner's 30% maximum", "rules": ["qty_from_enquiry", "delivery_date_from_need_by", "unknown_field", "max_advance"]}
+{"step": 4, "thread": "h2-final-live-r2-S13", "supplier": "S13", "action": "counter", "reason": "their landed 91.55 > target 83.00; offer 1 of 3 at landed 79.15 = ₹67 per piece", "rules": ["qty_from_enquiry", "delivery_date_from_need_by", "above_walk_away"]}
+{"step": 5, "thread": "h2-final-live-r2-S13", "supplier": "S13", "action": "counter", "reason": "their landed 88.60 > target 83.00; offer 2 of 3 at landed 82.69 = ₹70 per piece", "rules": []}
+{"step": 6, "thread": "h2-final-live-r2-S13", "supplier": "S13", "action": "accept_pending_approval", "reason": "landed 81.51 is within target 83.00", "rules": []}

@@ -1,0 +1,163 @@
+{
+  "po_id": "h2-final-live-r3-po1",
+  "supplier_id": "S17",
+  "lines": [
+    {
+      "sku": "MS-FLAT-25X5",
+      "qty": 200,
+      "unit": "kg",
+      "rate": 58.0,
+      "supplier_rate": 58.0,
+      "rate_unit": "kg",
+      "landed_per_unit": 69.2,
+      "landed_total": 13840.0,
+      "trail": [
+        "rate ₹58 per kg",
+        "GST 18% extra: gst = ₹58 x 0.18 = ₹10.44",
+        "freight (extra_actual) ₹1 per kg x 1 kg per kg = ₹1 per kg",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹58 + ₹10.44 + ₹1 + ₹0 = ₹69.44",
+        "credit 7 days on balance: -(₹69.44 x 1 x 0.015 x 7/30) = -₹0.24",
+        "landed = ₹69.44 + (₹-0.24) = ₹69.20"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹58 per kg",
+          "amount": "58.00",
+          "op": null,
+          "unit": "kg"
+        },
+        {
+          "step": "gst",
+          "label": "GST extra",
+          "detail": "GST 18% extra: gst = ₹58 x 0.18 = ₹10.44",
+          "amount": "10.44",
+          "op": "+",
+          "unit": "kg"
+        },
+        {
+          "step": "freight",
+          "label": "Freight",
+          "detail": "freight (extra_actual) ₹1 per kg x 1 kg per kg = ₹1 per kg",
+          "amount": "1.00",
+          "op": "+",
+          "unit": "kg"
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹58 + ₹10.44 + ₹1 + ₹0 = ₹69.44",
+          "amount": "69.44",
+          "op": "=",
+          "unit": "kg"
+        },
+        {
+          "step": "credit",
+          "label": "Value of the credit",
+          "detail": "credit 7 days on balance: -(₹69.44 x 1 x 0.015 x 7/30) = -₹0.24",
+          "amount": "0.24",
+          "op": "-",
+          "unit": "kg"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹69.44 + (₹-0.24) = ₹69.20",
+          "amount": "69.20",
+          "op": "=",
+          "unit": "kg"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": null,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "not_yet_stated",
+        "stated": null,
+        "need_by": "2026-12-11",
+        "text": "delivery by 2026-12-11: not yet confirmed by the supplier"
+      },
+      "quote": {
+        "quote_line_id": "S17-MS-FLAT-25X5-r4-q1",
+        "supplier_id": "S17",
+        "raw_item": "25x5 mm MS flat, 6 m लांबी (0.98 kg/m)",
+        "sku": "MS-FLAT-25X5",
+        "match_score": 0.7310545941566382,
+        "match_margin": 0.5175719944551173,
+        "qty": 200,
+        "qty_unit": "kg",
+        "rate": 58.0,
+        "rate_unit": "kg",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": 1.0,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 7,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {
+          "rate": {
+            "msg_id": "S17-MS-FLAT-25X5-r4",
+            "start": 68,
+            "end": 73,
+            "text": "58.00",
+            "evidence": {
+              "carrier": "text",
+              "start": 68,
+              "end": 73
+            }
+          },
+          "credit_days": {
+            "msg_id": "S17-MS-FLAT-25X5-r4",
+            "start": 234,
+            "end": 235,
+            "text": "7",
+            "evidence": {
+              "carrier": "text",
+              "start": 234,
+              "end": 235
+            }
+          },
+          "freight_amount": {
+            "msg_id": "S17-MS-FLAT-25X5-r4",
+            "start": 190,
+            "end": 194,
+            "text": "1.00",
+            "evidence": {
+              "carrier": "text",
+              "start": 190,
+              "end": 194
+            }
+          },
+          "_freight_per": {
+            "unit": "kg"
+          }
+        },
+        "extracted_by": "gemma_cascade"
+      }
+    }
+  ],
+  "total": 13840.0,
+  "advance_pct": 0.0,
+  "credit_days": 7,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

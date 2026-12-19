@@ -1,0 +1,7 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "h2-final-live-r1-S03", "supplier": "S03", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya GST included ya extra text message mein likh dijiye, ya voice note ya rate slip ki photo bhej dijiye.", "rules": ["qty_from_enquiry", "delivery_date_from_need_by", "unknown_field"]}
+{"step": 5, "thread": "h2-final-live-r1-S04", "supplier": "S04", "action": "ask", "reason": "needed before pricing: kya rate mein GST included hai ya extra?", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 6, "thread": "h2-final-live-r1-S10", "supplier": "S10", "action": "counter", "reason": "their landed 375.11 <= target 405.00 (still countered: a lower price is asked first); offer 1 of 3 at landed 358.20 = ₹360 per bag", "rules": ["qty_from_enquiry", "open_below_quote"]}
+{"step": 7, "thread": "h2-final-live-r1-S03", "supplier": "S03", "action": "counter", "reason": "their landed 434.73 > target 405.00; offer 1 of 3 at landed 383.93 = ₹325 per bag", "rules": ["above_walk_away"]}
+{"step": 8, "thread": "h2-final-live-r1-S04", "supplier": "S04", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["unknown_field"]}
+{"step": 9, "thread": "h2-final-live-r1-S10", "supplier": "S10", "action": "accept_pending_approval", "reason": "landed 371.13 is within target 405.00", "rules": []}

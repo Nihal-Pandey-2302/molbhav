@@ -1,0 +1,5 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "h2-final-live-r3-S08", "supplier": "S08", "action": "hold", "reason": "advance 50% exceeds the owner's 30% maximum", "rules": ["qty_from_enquiry", "delivery_date_from_need_by", "unknown_field", "max_advance"]}
+{"step": 4, "thread": "h2-final-live-r3-S13", "supplier": "S13", "action": "counter", "reason": "their landed 91.55 > target 83.00; offer 1 of 3 at landed 79.15 = ₹67 per piece", "rules": ["qty_from_enquiry", "delivery_date_from_need_by", "above_walk_away"]}
+{"step": 5, "thread": "h2-final-live-r3-S13", "supplier": "S13", "action": "ask", "reason": "needed before pricing: I can see rates in your message but could not tell which item and rate you mean, per unit", "rules": ["unknown_field"]}
+{"step": 6, "thread": "h2-final-live-r3-S13", "supplier": "S13", "action": "hold", "reason": "delivery 2026-12-17 is after need-by 2026-12-11", "rules": ["need_by"]}

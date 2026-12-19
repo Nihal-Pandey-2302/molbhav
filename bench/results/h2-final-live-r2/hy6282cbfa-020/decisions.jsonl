@@ -1,0 +1,4 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "h2-final-live-r2-S10", "supplier": "S10", "action": "hold", "reason": "advance 50% exceeds the owner's 30% maximum", "rules": ["delivery_date_from_need_by", "unknown_field", "max_advance"]}
+{"step": 4, "thread": "h2-final-live-r2-S17", "supplier": "S17", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 5, "thread": "h2-final-live-r2-S17", "supplier": "S17", "action": "decline", "reason": "supplier walked away (walked); their last rate was ₹63.50 per kg: stopped, no further messages to them unless the owner reopens the thread", "rules": ["supplier_walked", "walk_walked"]}

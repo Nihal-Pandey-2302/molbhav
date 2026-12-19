@@ -1,0 +1,149 @@
+{
+  "po_id": "h2-final-live-r2-po1",
+  "supplier_id": "S04",
+  "lines": [
+    {
+      "sku": "CEM-JKLAKSHMI-PPC",
+      "qty": 500,
+      "unit": "bag",
+      "rate": 345.0,
+      "supplier_rate": 345.0,
+      "rate_unit": "bag",
+      "landed_per_unit": 407.1,
+      "landed_total": 203550.0,
+      "trail": [
+        "rate ₹345 per bag",
+        "GST 18% extra: gst = ₹345 x 0.18 = ₹62.10",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹345 + ₹62.10 + ₹0 + ₹0 = ₹407.10",
+        "terms not stated: treated as payment on delivery",
+        "landed = ₹407.10 + (₹0) = ₹407.10"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹345 per bag",
+          "amount": "345.00",
+          "op": null,
+          "unit": "bag"
+        },
+        {
+          "step": "gst",
+          "label": "GST extra",
+          "detail": "GST 18% extra: gst = ₹345 x 0.18 = ₹62.10",
+          "amount": "62.10",
+          "op": "+",
+          "unit": "bag"
+        },
+        {
+          "step": "freight",
+          "label": "Freight included in the rate",
+          "detail": "freight included in rate",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹345 + ₹62.10 + ₹0 + ₹0 = ₹407.10",
+          "amount": "407.10",
+          "op": "=",
+          "unit": "bag"
+        },
+        {
+          "step": "terms",
+          "label": "Payment on delivery",
+          "detail": "terms not stated: treated as payment on delivery",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹407.10 + (₹0) = ₹407.10",
+          "amount": "407.10",
+          "op": "=",
+          "unit": "bag"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": null,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "not_yet_stated",
+        "stated": null,
+        "need_by": "2026-12-11",
+        "text": "delivery by 2026-12-11: not yet confirmed by the supplier"
+      },
+      "quote": {
+        "quote_line_id": "S04-CEM-JKLAKSHMI-PPC-r3-q1",
+        "supplier_id": "S04",
+        "raw_item": "JK Lakshmi PPC cement 50 kg bag",
+        "sku": "CEM-JKLAKSHMI-PPC",
+        "match_score": 1.0,
+        "match_margin": 1.0,
+        "qty": 500,
+        "qty_unit": "bag",
+        "rate": 345.0,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "JK Lakshmi",
+        "grade": "PPC",
+        "spans": {
+          "rate": {
+            "msg_id": "S04-CEM-JKLAKSHMI-PPC-r3",
+            "start": 46,
+            "end": 49,
+            "text": "349",
+            "evidence": {
+              "carrier": "text",
+              "start": 46,
+              "end": 49
+            }
+          },
+          "qty": {
+            "msg_id": "S04-CEM-JKLAKSHMI-PPC-r3",
+            "start": 236,
+            "end": 239,
+            "text": "500",
+            "evidence": {
+              "carrier": "text",
+              "start": 236,
+              "end": 239
+            }
+          }
+        },
+        "extracted_by": "gemma_cascade"
+      }
+    }
+  ],
+  "total": 203550.0,
+  "advance_pct": 0.0,
+  "credit_days": null,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

@@ -1,0 +1,213 @@
+{
+  "po_id": "h2-final-live-r2-po1",
+  "supplier_id": "S10",
+  "lines": [
+    {
+      "sku": "CEM-DALMIA-PPC",
+      "qty": 300,
+      "unit": "bag",
+      "rate": 350.0,
+      "supplier_rate": 350,
+      "rate_unit": "bag",
+      "landed_per_unit": 411.64,
+      "landed_total": 123492.0,
+      "trail": [
+        "rate ₹350 per bag",
+        "GST 18% extra: gst = ₹350 x 0.18 = ₹63",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹350 + ₹63 + ₹0 + ₹0 = ₹413",
+        "advance 18% paid 9 days early: ₹413 x 0.18 x 0.015 x 9/30 = ₹0.33",
+        "credit 10 days on balance: -(₹413 x 0.82 x 0.015 x 10/30) = -₹1.69",
+        "landed = ₹413 + (₹-1.36) = ₹411.64"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹350 per bag",
+          "amount": "350.00",
+          "op": null,
+          "unit": "bag"
+        },
+        {
+          "step": "gst",
+          "label": "GST extra",
+          "detail": "GST 18% extra: gst = ₹350 x 0.18 = ₹63",
+          "amount": "63.00",
+          "op": "+",
+          "unit": "bag"
+        },
+        {
+          "step": "freight",
+          "label": "Freight included in the rate",
+          "detail": "freight included in rate",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹350 + ₹63 + ₹0 + ₹0 = ₹413",
+          "amount": "413.00",
+          "op": "=",
+          "unit": "bag"
+        },
+        {
+          "step": "advance",
+          "label": "Cost of the advance",
+          "detail": "advance 18% paid 9 days early: ₹413 x 0.18 x 0.015 x 9/30 = ₹0.33",
+          "amount": "0.33",
+          "op": "+",
+          "unit": "bag"
+        },
+        {
+          "step": "credit",
+          "label": "Value of the credit",
+          "detail": "credit 10 days on balance: -(₹413 x 0.82 x 0.015 x 10/30) = -₹1.69",
+          "amount": "1.69",
+          "op": "-",
+          "unit": "bag"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹413 + (₹-1.36) = ₹411.64",
+          "amount": "411.64",
+          "op": "=",
+          "unit": "bag"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": null,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "yes",
+        "stated": "2026-12-11",
+        "need_by": "2026-12-11",
+        "text": "delivery confirmed by the supplier: 2026-12-11"
+      },
+      "quote": {
+        "quote_line_id": "S10-CEM-DALMIA-PPC-r4-q1",
+        "supplier_id": "S10",
+        "raw_item": "Dalmia PPC cement 50 kg bag",
+        "sku": "CEM-DALMIA-PPC",
+        "match_score": 1.0,
+        "match_margin": 1.0,
+        "qty": 300,
+        "qty_unit": "bag",
+        "rate": 350,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 18.0,
+        "credit_days": 10,
+        "delivery_date": "2026-12-11",
+        "valid_until": "2026-12-02",
+        "brand": "Dalmia",
+        "grade": "PPC",
+        "spans": {
+          "rate": {
+            "msg_id": "S10-CEM-DALMIA-PPC-r4",
+            "start": 483,
+            "end": 486,
+            "text": "350",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.2472,
+                0.8911,
+                0.2696
+              ],
+              "granularity": "block",
+              "block_text": "1. Sir, our best rate for Dalmia PPC cement 50 kg bag is Rs 350 per bag, plus 18% GST, freight included, no advance, and 10 days credit. Rates may go up tomorrow, so please confirm today.",
+              "match": 1.0
+            }
+          },
+          "qty": {
+            "msg_id": "hy6282cbfa-029-S10",
+            "start": 452,
+            "end": 455,
+            "text": "300",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.209,
+                0.6419,
+                0.2275
+              ],
+              "granularity": "line-estimate",
+              "approximate": true,
+              "line": 9,
+              "of_lines": 15
+            }
+          },
+          "credit_days": {
+            "msg_id": "S10-CEM-DALMIA-PPC-r4",
+            "start": 120,
+            "end": 122,
+            "text": "10",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.1966,
+                0.1265,
+                0.5989,
+                0.1375
+              ],
+              "granularity": "block",
+              "block_text": "No: S10-CEM-DALMIA-PPC-r4   Date: 02-Dec-2026",
+              "match": 1.0
+            }
+          },
+          "advance_pct": {
+            "msg_id": "S10-CEM-DALMIA-PPC-r4",
+            "start": 597,
+            "end": 599,
+            "text": "18",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.2472,
+                0.8911,
+                0.2696
+              ],
+              "granularity": "block",
+              "block_text": "1. Sir, our best rate for Dalmia PPC cement 50 kg bag is Rs 350 per bag, plus 18% GST, freight included, no advance, and 10 days credit. Rates may go up tomorrow, so please confirm today.",
+              "match": 1.0
+            }
+          }
+        },
+        "extracted_by": "gemma_cascade"
+      }
+    }
+  ],
+  "total": 123492.0,
+  "advance_pct": 18.0,
+  "credit_days": 10,
+  "delivery_date": "2026-12-11",
+  "status": "awaiting_approval",
+  "alternatives": []
+}

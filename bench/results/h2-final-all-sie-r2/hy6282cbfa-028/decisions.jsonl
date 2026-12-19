@@ -1,0 +1,8 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "h2-final-all-sie-r2-S15", "supplier": "S15", "action": "counter", "reason": "their landed 271.71 > target 247.00; offer 1 of 3 at landed 236.57 = ₹202 per litre", "rules": ["qty_from_enquiry", "above_walk_away"]}
+{"step": 4, "thread": "h2-final-all-sie-r2-S19", "supplier": "S19", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya GST included ya extra text message mein likh dijiye, ya voice note ya rate slip ki photo bhej dijiye.", "rules": ["delivery_date_from_need_by", "unknown_field"]}
+{"step": 5, "thread": "h2-final-all-sie-r2-S15", "supplier": "S15", "action": "counter", "reason": "their landed 259.41 > target 247.00; offer 2 of 3 at landed 245.94 = ₹210 per litre", "rules": []}
+{"step": 6, "thread": "h2-final-all-sie-r2-S19", "supplier": "S19", "action": "ask", "reason": "needed before pricing: which item and rate you are quoting, per unit", "rules": ["unknown_field"]}
+{"step": 7, "thread": "h2-final-all-sie-r2-S15", "supplier": "S15", "action": "counter", "reason": "their landed 259.41 > target 247.00; offer 3 of 3 at landed 255.31 = ₹218 per litre", "rules": []}
+{"step": 8, "thread": "h2-final-all-sie-r2-S19", "supplier": "S19", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya quantity text message mein likh dijiye, ya voice note ya rate slip ki photo bhej dijiye.", "rules": ["qty_differs_from_enquiry"]}
+{"step": 9, "thread": "h2-final-all-sie-r2-S15", "supplier": "S15", "action": "accept_pending_approval", "reason": "after 3 counters, landed 252.97 is within walk-away 265.00", "rules": []}

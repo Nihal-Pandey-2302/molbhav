@@ -1,0 +1,8 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "h2-final-all-sie-r3-S01", "supplier": "S01", "action": "counter", "reason": "their landed 70,620.34 > target 65,100.00; offer 1 of 3 at landed 62,422.29 = ₹53,300 per tonne", "rules": ["qty_from_enquiry", "above_walk_away"]}
+{"step": 5, "thread": "h2-final-all-sie-r3-S02", "supplier": "S02", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya item aur size text message mein likh dijiye, ya voice note ya rate slip ki photo bhej dijiye.", "rules": ["unmatched_item"]}
+{"step": 6, "thread": "h2-final-all-sie-r3-S10", "supplier": "S10", "action": "counter", "reason": "their landed 69,858.95 > target 65,100.00; offer 1 of 3 at landed 62,462.12 = ₹53,200 per tonne", "rules": ["above_walk_away"]}
+{"step": 7, "thread": "h2-final-all-sie-r3-S01", "supplier": "S01", "action": "counter", "reason": "their landed 67,809.58 > target 65,100.00; offer 2 of 3 at landed 64,998.82 = ₹55,500 per tonne", "rules": []}
+{"step": 8, "thread": "h2-final-all-sie-r3-S02", "supplier": "S02", "action": "counter", "reason": "their landed 70,081.85 > target 65,100.00; offer 1 of 3 at landed 62,438.70 = ₹53,100 per tonne", "rules": ["qty_from_enquiry", "above_walk_away"]}
+{"step": 9, "thread": "h2-final-all-sie-r3-S10", "supplier": "S10", "action": "counter", "reason": "their landed 68,273.91 > target 65,100.00; offer 2 of 3 at landed 65,045.14 = ₹55,400 per tonne", "rules": []}
+{"step": 10, "thread": "h2-final-all-sie-r3-S01", "supplier": "S01", "action": "accept_pending_approval", "reason": "our next offer 67,450.00 is not below their landed 66,287.09", "rules": []}

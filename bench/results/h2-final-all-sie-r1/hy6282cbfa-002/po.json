@@ -1,0 +1,165 @@
+{
+  "po_id": "h2-final-all-sie-r1-po1",
+  "supplier_id": "S19",
+  "lines": [
+    {
+      "sku": "PLY-BLOCKBOARD-19",
+      "qty": 40,
+      "unit": "piece",
+      "rate": 1316.95,
+      "supplier_rate": 1554,
+      "rate_unit": "piece",
+      "landed_per_unit": 1554.0,
+      "landed_total": 62160.0,
+      "trail": [
+        "rate ₹1,554 per piece",
+        "GST 18% included: base ₹1,554 / 1.18 = ₹1,316.95; gst ₹237.05",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹1,316.95 + ₹237.05 + ₹0 + ₹0 = ₹1,554",
+        "terms not stated: treated as payment on delivery",
+        "landed = ₹1,554 + (₹0) = ₹1,554"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹1,554 per piece",
+          "amount": "1554.00",
+          "op": null,
+          "unit": "piece"
+        },
+        {
+          "step": "gst",
+          "label": "GST included in the rate",
+          "detail": "GST 18% included: base ₹1,554 / 1.18 = ₹1,316.95; gst ₹237.05",
+          "amount": "237.05",
+          "op": null,
+          "unit": "piece"
+        },
+        {
+          "step": "freight",
+          "label": "Freight included in the rate",
+          "detail": "freight included in rate",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹1,316.95 + ₹237.05 + ₹0 + ₹0 = ₹1,554",
+          "amount": "1554.00",
+          "op": "=",
+          "unit": "piece"
+        },
+        {
+          "step": "terms",
+          "label": "Payment on delivery",
+          "detail": "terms not stated: treated as payment on delivery",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹1,554 + (₹0) = ₹1,554",
+          "amount": "1554.00",
+          "op": "=",
+          "unit": "piece"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": null,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "not_yet_stated",
+        "stated": null,
+        "need_by": "2026-12-11",
+        "text": "delivery by 2026-12-11: not yet confirmed by the supplier"
+      },
+      "quote": {
+        "quote_line_id": "S19-PLY-BLOCKBOARD-19-r2-q1",
+        "supplier_id": "S19",
+        "raw_item": "Block board 19 mm, 8x4 ft",
+        "sku": "PLY-BLOCKBOARD-19",
+        "match_score": 1.0,
+        "match_margin": 1.0,
+        "qty": 40,
+        "qty_unit": "piece",
+        "rate": 1554,
+        "rate_unit": "piece",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {
+          "rate": {
+            "msg_id": "S19-PLY-BLOCKBOARD-19-r2",
+            "start": 480,
+            "end": 485,
+            "text": "1,554",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.2472,
+                0.8902,
+                0.2826
+              ],
+              "granularity": "block",
+              "block_text": "Our rate for Block board 19 mm, 8x4 ft is 1,554 per piece, with GST and freight included, and no advance or credit days required. Another buyer is paying 1,647 per piece for the same item, so this rat",
+              "match": 1.0
+            }
+          },
+          "qty": {
+            "msg_id": "S19-PLY-BLOCKBOARD-19-r2",
+            "start": 779,
+            "end": 781,
+            "text": "40",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.2472,
+                0.8902,
+                0.2826
+              ],
+              "granularity": "block",
+              "block_text": "Our rate for Block board 19 mm, 8x4 ft is 1,554 per piece, with GST and freight included, and no advance or credit days required. Another buyer is paying 1,647 per piece for the same item, so this rat",
+              "match": 1.0
+            }
+          }
+        },
+        "extracted_by": "gemma_cascade"
+      }
+    }
+  ],
+  "total": 62160.0,
+  "advance_pct": 0.0,
+  "credit_days": null,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

@@ -1,0 +1,239 @@
+{
+  "po_id": "h2-final-all-sie-r2-po1",
+  "supplier_id": "S08",
+  "lines": [
+    {
+      "sku": "WELDROD-6013-3_15",
+      "qty": 50,
+      "unit": "kg",
+      "rate": 129.66,
+      "supplier_rate": 153,
+      "rate_unit": "kg",
+      "landed_per_unit": 155.0,
+      "landed_total": 7750.0,
+      "trail": [
+        "rate ₹153 per kg",
+        "GST 18% included: base ₹153 / 1.18 = ₹129.66; gst ₹23.34",
+        "freight (extra_actual) ₹1 per kg x 1 kg per kg = ₹1 per kg",
+        "loading ₹1 per kg x 1 kg per kg = ₹1 per kg",
+        "before terms: ₹129.66 + ₹23.34 + ₹1 + ₹1 = ₹155",
+        "terms not stated: treated as payment on delivery",
+        "landed = ₹155 + (₹0) = ₹155"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹153 per kg",
+          "amount": "153.00",
+          "op": null,
+          "unit": "kg"
+        },
+        {
+          "step": "gst",
+          "label": "GST included in the rate",
+          "detail": "GST 18% included: base ₹153 / 1.18 = ₹129.66; gst ₹23.34",
+          "amount": "23.34",
+          "op": null,
+          "unit": "kg"
+        },
+        {
+          "step": "freight",
+          "label": "Freight",
+          "detail": "freight (extra_actual) ₹1 per kg x 1 kg per kg = ₹1 per kg",
+          "amount": "1.00",
+          "op": "+",
+          "unit": "kg"
+        },
+        {
+          "step": "loading",
+          "label": "Loading",
+          "detail": "loading ₹1 per kg x 1 kg per kg = ₹1 per kg",
+          "amount": "1.00",
+          "op": "+",
+          "unit": "kg"
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹129.66 + ₹23.34 + ₹1 + ₹1 = ₹155",
+          "amount": "155.00",
+          "op": "=",
+          "unit": "kg"
+        },
+        {
+          "step": "terms",
+          "label": "Payment on delivery",
+          "detail": "terms not stated: treated as payment on delivery",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹155 + (₹0) = ₹155",
+          "amount": "155.00",
+          "op": "=",
+          "unit": "kg"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": null,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "not_yet_stated",
+        "stated": null,
+        "need_by": "2026-12-11",
+        "text": "delivery by 2026-12-11: not yet confirmed by the supplier"
+      },
+      "quote": {
+        "quote_line_id": "S08-WELDROD-6013-3_15-r3-q1",
+        "supplier_id": "S08",
+        "raw_item": "Welding electrode 6013, 3.15 mm",
+        "sku": "WELDROD-6013-3_15",
+        "match_score": 0.7078663043016752,
+        "match_margin": 0.696553862483149,
+        "qty": 50,
+        "qty_unit": "kg",
+        "rate": 153,
+        "rate_unit": "kg",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "extra_actual",
+        "freight_amount": 1,
+        "loading_amount": 1.0,
+        "advance_pct": null,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "6013",
+        "spans": {
+          "rate": {
+            "msg_id": "S08-WELDROD-6013-3_15-r3",
+            "start": 45,
+            "end": 48,
+            "text": "153",
+            "evidence": {
+              "carrier": "text",
+              "start": 45,
+              "end": 48
+            }
+          },
+          "freight_amount": {
+            "msg_id": "S08-WELDROD-6013-3_15-r3",
+            "start": 97,
+            "end": 98,
+            "text": "1",
+            "evidence": {
+              "carrier": "text",
+              "start": 97,
+              "end": 98
+            }
+          },
+          "_freight_per": {
+            "unit": "kg"
+          },
+          "_loading_per": {
+            "unit": "kg"
+          },
+          "credit_days": {
+            "msg_id": "S08-WELDROD-6013-3_15-r3",
+            "start": 149,
+            "end": 150,
+            "text": "0",
+            "evidence": {
+              "carrier": "text",
+              "start": 149,
+              "end": 150
+            }
+          }
+        },
+        "extracted_by": "gemma_cascade"
+      }
+    }
+  ],
+  "total": 7750.0,
+  "advance_pct": 0.0,
+  "credit_days": 0,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": [
+    {
+      "supplier_id": "S15",
+      "landed_per_unit_lower_bound": 189.01,
+      "missing": "freight amount (extra at actual)",
+      "trail": [
+        "rate ₹160 per kg",
+        "GST 18% extra: gst = ₹160 x 0.18 = ₹28.80",
+        "freight extra at actual, amount not known: left out, so this landed cost is a lower bound",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹160 + ₹28.80 + ₹0 + ₹0 = ₹188.80",
+        "advance 25% paid 9 days early: ₹188.80 x 0.25 x 0.015 x 9/30 = ₹0.21",
+        "landed = ₹188.80 + (₹0.21) = ₹189.01"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹160 per kg",
+          "amount": "160.00",
+          "op": null,
+          "unit": "kg"
+        },
+        {
+          "step": "gst",
+          "label": "GST extra",
+          "detail": "GST 18% extra: gst = ₹160 x 0.18 = ₹28.80",
+          "amount": "28.80",
+          "op": "+",
+          "unit": "kg"
+        },
+        {
+          "step": "freight",
+          "label": "Freight at actual, left out (lower bound)",
+          "detail": "freight extra at actual, amount not known: left out, so this landed cost is a lower bound",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹160 + ₹28.80 + ₹0 + ₹0 = ₹188.80",
+          "amount": "188.80",
+          "op": "=",
+          "unit": "kg"
+        },
+        {
+          "step": "advance",
+          "label": "Cost of the advance",
+          "detail": "advance 25% paid 9 days early: ₹188.80 x 0.25 x 0.015 x 9/30 = ₹0.21",
+          "amount": "0.21",
+          "op": "+",
+          "unit": "kg"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹188.80 + (₹0.21) = ₹189.01",
+          "amount": "189.01",
+          "op": "=",
+          "unit": "kg"
+        }
+      ]
+    }
+  ]
+}

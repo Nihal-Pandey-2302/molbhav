@@ -1,0 +1,9 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "h2-final-live-r3-S10", "supplier": "S10", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya GST included ya extra text message mein likh dijiye, ya voice note ya rate slip ki photo bhej dijiye.", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 4, "thread": "h2-final-live-r3-S17", "supplier": "S17", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 5, "thread": "h2-final-live-r3-S10", "supplier": "S10", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["unknown_field"]}
+{"step": 6, "thread": "h2-final-live-r3-S17", "supplier": "S17", "action": "counter", "reason": "their landed 73.90 > target 69.00; offer 1 of 3 at landed 65.97 = ₹55.25 per kg", "rules": ["freight_amount_per_kg"]}
+{"step": 7, "thread": "h2-final-live-r3-S10", "supplier": "S10", "action": "counter", "reason": "their landed 74.96 > target 69.00; offer 1 of 3 at landed 66.16 = ₹55.50 per kg", "rules": ["freight_amount_per_kg", "above_walk_away"]}
+{"step": 8, "thread": "h2-final-live-r3-S17", "supplier": "S17", "action": "counter", "reason": "their landed 72.72 > target 69.00; offer 2 of 3 at landed 68.91 = ₹57.75 per kg", "rules": ["freight_amount_per_kg", "loading_amount_per_kg", "loading_amount_was_the_rate", "qty_differs_from_enquiry"]}
+{"step": 9, "thread": "h2-final-live-r3-S10", "supplier": "S10", "action": "counter", "reason": "their landed 73.20 > target 69.00; offer 2 of 3 at landed 68.80 = ₹57.75 per kg", "rules": []}
+{"step": 10, "thread": "h2-final-live-r3-S17", "supplier": "S17", "action": "accept_pending_approval", "reason": "our next offer 71.50 is not below their landed 69.20", "rules": []}

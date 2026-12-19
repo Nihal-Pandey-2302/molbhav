@@ -1,0 +1,152 @@
+{
+  "po_id": "h2-final-all-sie-r1-po1",
+  "supplier_id": "S04",
+  "lines": [
+    {
+      "sku": "CEM-ULTRATECH-OPC53",
+      "qty": 100,
+      "unit": "bag",
+      "rate": 354.24,
+      "supplier_rate": 418,
+      "rate_unit": "bag",
+      "landed_per_unit": 421.0,
+      "landed_total": 42100.0,
+      "trail": [
+        "rate ₹418 per bag",
+        "GST 18% included: base ₹418 / 1.18 = ₹354.24; gst ₹63.76",
+        "freight (extra_actual) ₹3 per bag x 1 bag per bag = ₹3 per bag",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹354.24 + ₹63.76 + ₹3 + ₹0 = ₹421",
+        "terms not stated: treated as payment on delivery",
+        "landed = ₹421 + (₹0) = ₹421"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹418 per bag",
+          "amount": "418.00",
+          "op": null,
+          "unit": "bag"
+        },
+        {
+          "step": "gst",
+          "label": "GST included in the rate",
+          "detail": "GST 18% included: base ₹418 / 1.18 = ₹354.24; gst ₹63.76",
+          "amount": "63.76",
+          "op": null,
+          "unit": "bag"
+        },
+        {
+          "step": "freight",
+          "label": "Freight",
+          "detail": "freight (extra_actual) ₹3 per bag x 1 bag per bag = ₹3 per bag",
+          "amount": "3.00",
+          "op": "+",
+          "unit": "bag"
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹354.24 + ₹63.76 + ₹3 + ₹0 = ₹421",
+          "amount": "421.00",
+          "op": "=",
+          "unit": "bag"
+        },
+        {
+          "step": "terms",
+          "label": "Payment on delivery",
+          "detail": "terms not stated: treated as payment on delivery",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹421 + (₹0) = ₹421",
+          "amount": "421.00",
+          "op": "=",
+          "unit": "bag"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": null,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "not_yet_stated",
+        "stated": null,
+        "need_by": "2026-12-11",
+        "text": "delivery by 2026-12-11: not yet confirmed by the supplier"
+      },
+      "quote": {
+        "quote_line_id": "S04-CEM-ULTRATECH-OPC53-r3-q1",
+        "supplier_id": "S04",
+        "raw_item": "418 per bag",
+        "sku": "CEM-ULTRATECH-OPC53",
+        "match_score": 0.1512966482618435,
+        "match_margin": 0.0001648615646810958,
+        "qty": 100,
+        "qty_unit": "bag",
+        "rate": 418,
+        "rate_unit": "bag",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "extra_actual",
+        "freight_amount": 3,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": null,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": "UltraTech",
+        "grade": "OPC",
+        "spans": {
+          "rate": {
+            "msg_id": "S04-CEM-ULTRATECH-OPC53-r3",
+            "start": 48,
+            "end": 51,
+            "text": "418",
+            "evidence": {
+              "carrier": "text",
+              "start": 48,
+              "end": 51
+            }
+          },
+          "freight_amount": {
+            "msg_id": "S04-CEM-ULTRATECH-OPC53-r3",
+            "start": 117,
+            "end": 118,
+            "text": "3",
+            "evidence": {
+              "carrier": "text",
+              "start": 117,
+              "end": 118
+            }
+          },
+          "_freight_per": {
+            "unit": "bag"
+          }
+        },
+        "extracted_by": "gemma_cascade"
+      }
+    }
+  ],
+  "total": 42100.0,
+  "advance_pct": 0.0,
+  "credit_days": null,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

@@ -1,0 +1,160 @@
+{
+  "po_id": "h2-final-live-r2-po1",
+  "supplier_id": "S13",
+  "lines": [
+    {
+      "sku": "PIPE-PVC-40",
+      "qty": 20,
+      "unit": "piece",
+      "rate": 487.0,
+      "supplier_rate": 487,
+      "rate_unit": "piece",
+      "landed_per_unit": 571.79,
+      "landed_total": 11435.8,
+      "trail": [
+        "rate ₹487 per piece",
+        "GST 18% extra: gst = ₹487 x 0.18 = ₹87.66",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹487 + ₹87.66 + ₹0 + ₹0 = ₹574.66",
+        "credit 10 days on balance: -(₹574.66 x 1 x 0.015 x 10/30) = -₹2.87",
+        "landed = ₹574.66 + (₹-2.87) = ₹571.79"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹487 per piece",
+          "amount": "487.00",
+          "op": null,
+          "unit": "piece"
+        },
+        {
+          "step": "gst",
+          "label": "GST extra",
+          "detail": "GST 18% extra: gst = ₹487 x 0.18 = ₹87.66",
+          "amount": "87.66",
+          "op": "+",
+          "unit": "piece"
+        },
+        {
+          "step": "freight",
+          "label": "Freight included in the rate",
+          "detail": "freight included in rate",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹487 + ₹87.66 + ₹0 + ₹0 = ₹574.66",
+          "amount": "574.66",
+          "op": "=",
+          "unit": "piece"
+        },
+        {
+          "step": "credit",
+          "label": "Value of the credit",
+          "detail": "credit 10 days on balance: -(₹574.66 x 1 x 0.015 x 10/30) = -₹2.87",
+          "amount": "2.87",
+          "op": "-",
+          "unit": "piece"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹574.66 + (₹-2.87) = ₹571.79",
+          "amount": "571.79",
+          "op": "=",
+          "unit": "piece"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": null,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "not_yet_stated",
+        "stated": null,
+        "need_by": "2026-12-11",
+        "text": "delivery by 2026-12-11: not yet confirmed by the supplier"
+      },
+      "quote": {
+        "quote_line_id": "S13-PIPE-PVC-40-r4-q1",
+        "supplier_id": "S13",
+        "raw_item": "40 mm PVC pressure pipe (3 m)",
+        "sku": "PIPE-PVC-40",
+        "match_score": 0.7310449609521644,
+        "match_margin": 0.5909805603531748,
+        "qty": 3.0,
+        "qty_unit": "piece",
+        "rate": 487,
+        "rate_unit": "piece",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "40 mm",
+        "spans": {
+          "rate": {
+            "msg_id": "S13-PIPE-PVC-40-r4",
+            "start": 37,
+            "end": 40,
+            "text": "487",
+            "evidence": {
+              "carrier": "text",
+              "start": 37,
+              "end": 40
+            }
+          },
+          "credit_days": {
+            "msg_id": "S13-PIPE-PVC-40-r4",
+            "start": 124,
+            "end": 126,
+            "text": "10",
+            "evidence": {
+              "carrier": "text",
+              "start": 124,
+              "end": 126
+            }
+          },
+          "qty": {
+            "msg_id": "S13-PIPE-PVC-40-r4",
+            "start": 31,
+            "end": 32,
+            "text": "3",
+            "evidence": {
+              "carrier": "text",
+              "start": 31,
+              "end": 32
+            }
+          }
+        },
+        "extracted_by": "gemma_cascade"
+      }
+    }
+  ],
+  "total": 11435.8,
+  "advance_pct": 0.0,
+  "credit_days": 10,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

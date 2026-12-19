@@ -1,0 +1,233 @@
+{
+  "po_id": "h2-final-live-r1-po1",
+  "supplier_id": "S01",
+  "lines": [
+    {
+      "sku": "TMT-20-FE550D",
+      "qty": 3,
+      "unit": "tonne",
+      "rate": 51000.0,
+      "supplier_rate": 60180,
+      "rate_unit": "tonne",
+      "landed_per_unit": 59728.65,
+      "landed_total": 179185.95,
+      "trail": [
+        "rate ₹60,180 per tonne",
+        "GST 18% included: base ₹60,180 / 1.18 = ₹51,000; gst ₹9,180",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹51,000 + ₹9,180 + ₹0 + ₹0 = ₹60,180",
+        "credit 15 days on balance: -(₹60,180 x 1 x 0.015 x 15/30) = -₹451.35",
+        "landed = ₹60,180 + (₹-451.35) = ₹59,728.65"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹60,180 per tonne",
+          "amount": "60180.00",
+          "op": null,
+          "unit": "tonne"
+        },
+        {
+          "step": "gst",
+          "label": "GST included in the rate",
+          "detail": "GST 18% included: base ₹60,180 / 1.18 = ₹51,000; gst ₹9,180",
+          "amount": "9180.00",
+          "op": null,
+          "unit": "tonne"
+        },
+        {
+          "step": "freight",
+          "label": "Freight included in the rate",
+          "detail": "freight included in rate",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹51,000 + ₹9,180 + ₹0 + ₹0 = ₹60,180",
+          "amount": "60180.00",
+          "op": "=",
+          "unit": "tonne"
+        },
+        {
+          "step": "credit",
+          "label": "Value of the credit",
+          "detail": "credit 15 days on balance: -(₹60,180 x 1 x 0.015 x 15/30) = -₹451.35",
+          "amount": "451.35",
+          "op": "-",
+          "unit": "tonne"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹60,180 + (₹-451.35) = ₹59,728.65",
+          "amount": "59728.65",
+          "op": "=",
+          "unit": "tonne"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": null,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "not_yet_stated",
+        "stated": null,
+        "need_by": "2026-12-11",
+        "text": "delivery by 2026-12-11: not yet confirmed by the supplier"
+      },
+      "quote": {
+        "quote_line_id": "S01-TMT-20-FE550D-r3-q1",
+        "supplier_id": "S01",
+        "raw_item": "",
+        "sku": "TMT-20-FE550D",
+        "match_score": 0.15000415455196964,
+        "match_margin": 1.3472490529020664e-06,
+        "qty": 3,
+        "qty_unit": "tonne",
+        "rate": 60180,
+        "rate_unit": "tonne",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe550D",
+        "spans": {
+          "rate": {
+            "msg_id": "S01-TMT-20-FE550D-r3",
+            "start": 86,
+            "end": 92,
+            "text": "60,180",
+            "evidence": {
+              "carrier": "text",
+              "start": 86,
+              "end": 92
+            }
+          },
+          "credit_days": {
+            "msg_id": "S01-TMT-20-FE550D-r3",
+            "start": 205,
+            "end": 207,
+            "text": "15",
+            "evidence": {
+              "carrier": "text",
+              "start": 205,
+              "end": 207
+            }
+          },
+          "qty": {
+            "msg_id": "S01-TMT-20-FE550D-r3",
+            "start": 280,
+            "end": 281,
+            "text": "3",
+            "evidence": {
+              "carrier": "text",
+              "start": 280,
+              "end": 281
+            }
+          }
+        },
+        "extracted_by": "gemma_cascade"
+      }
+    }
+  ],
+  "total": 179185.95,
+  "advance_pct": 0.0,
+  "credit_days": 15,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": [
+    {
+      "supplier_id": "S06",
+      "landed_per_unit_lower_bound": 57720.82,
+      "missing": "freight amount (extra at actual)",
+      "trail": [
+        "rate ₹57,643 per tonne",
+        "GST 18% included: base ₹57,643 / 1.18 = ₹48,850; gst ₹8,793",
+        "freight extra at actual, amount not known: left out, so this landed cost is a lower bound",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹48,850 + ₹8,793 + ₹0 + ₹0 = ₹57,643",
+        "advance 30% paid 9 days early: ₹57,643 x 0.3 x 0.015 x 9/30 = ₹77.82",
+        "landed = ₹57,643 + (₹77.82) = ₹57,720.82"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹57,643 per tonne",
+          "amount": "57643.00",
+          "op": null,
+          "unit": "tonne"
+        },
+        {
+          "step": "gst",
+          "label": "GST included in the rate",
+          "detail": "GST 18% included: base ₹57,643 / 1.18 = ₹48,850; gst ₹8,793",
+          "amount": "8793.00",
+          "op": null,
+          "unit": "tonne"
+        },
+        {
+          "step": "freight",
+          "label": "Freight at actual, left out (lower bound)",
+          "detail": "freight extra at actual, amount not known: left out, so this landed cost is a lower bound",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹48,850 + ₹8,793 + ₹0 + ₹0 = ₹57,643",
+          "amount": "57643.00",
+          "op": "=",
+          "unit": "tonne"
+        },
+        {
+          "step": "advance",
+          "label": "Cost of the advance",
+          "detail": "advance 30% paid 9 days early: ₹57,643 x 0.3 x 0.015 x 9/30 = ₹77.82",
+          "amount": "77.82",
+          "op": "+",
+          "unit": "tonne"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹57,643 + (₹77.82) = ₹57,720.82",
+          "amount": "57720.82",
+          "op": "=",
+          "unit": "tonne"
+        }
+      ]
+    }
+  ]
+}

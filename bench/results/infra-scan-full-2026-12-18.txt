@@ -1,0 +1,1 @@
+36 infra-affected scenarios; wrote /home/nihal/Projects/Infer-a-thon/bench/results/infra-scan/SUMMARY.md

@@ -1,0 +1,204 @@
+{
+  "po_id": "h2-final-live-r1-po1",
+  "supplier_id": "S06",
+  "lines": [
+    {
+      "sku": "TMT-20-FE500D",
+      "qty": 3,
+      "unit": "tonne",
+      "rate": 52750.0,
+      "supplier_rate": 52750,
+      "rate_unit": "tonne",
+      "landed_per_unit": 62315.03,
+      "landed_total": 186945.09,
+      "trail": [
+        "rate ₹52,750 per tonne",
+        "GST 18% extra: gst = ₹52,750 x 0.18 = ₹9,495",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹52,750 + ₹9,495 + ₹0 + ₹0 = ₹62,245",
+        "advance 25% paid 9 days early: ₹62,245 x 0.25 x 0.015 x 9/30 = ₹70.03",
+        "landed = ₹62,245 + (₹70.03) = ₹62,315.03"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹52,750 per tonne",
+          "amount": "52750.00",
+          "op": null,
+          "unit": "tonne"
+        },
+        {
+          "step": "gst",
+          "label": "GST extra",
+          "detail": "GST 18% extra: gst = ₹52,750 x 0.18 = ₹9,495",
+          "amount": "9495.00",
+          "op": "+",
+          "unit": "tonne"
+        },
+        {
+          "step": "freight",
+          "label": "Freight included in the rate",
+          "detail": "freight included in rate",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹52,750 + ₹9,495 + ₹0 + ₹0 = ₹62,245",
+          "amount": "62245.00",
+          "op": "=",
+          "unit": "tonne"
+        },
+        {
+          "step": "advance",
+          "label": "Cost of the advance",
+          "detail": "advance 25% paid 9 days early: ₹62,245 x 0.25 x 0.015 x 9/30 = ₹70.03",
+          "amount": "70.03",
+          "op": "+",
+          "unit": "tonne"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹62,245 + (₹70.03) = ₹62,315.03",
+          "amount": "62315.03",
+          "op": "=",
+          "unit": "tonne"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": null,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "yes",
+        "stated": "2026-12-11",
+        "need_by": "2026-12-11",
+        "text": "delivery confirmed by the supplier: 2026-12-11"
+      },
+      "quote": {
+        "quote_line_id": "S06-TMT-20-FE500D-r4-q1",
+        "supplier_id": "S06",
+        "raw_item": "TMT bar 20 mm Fe500D",
+        "sku": "TMT-20-FE500D",
+        "match_score": 1.0,
+        "match_margin": 1.0,
+        "qty": 3,
+        "qty_unit": "tonne",
+        "rate": 52750,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": 0,
+        "delivery_date": "2026-12-11",
+        "valid_until": null,
+        "brand": null,
+        "grade": "Fe500D",
+        "spans": {
+          "rate": {
+            "msg_id": "S06-TMT-20-FE500D-r4",
+            "start": 431,
+            "end": 437,
+            "text": "52,750",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.532,
+                0.2472,
+                0.8749,
+                0.2565
+              ],
+              "granularity": "block",
+              "block_text": "52,750 per tonne, with freight included and GST extra.",
+              "match": 1.0
+            }
+          },
+          "qty": {
+            "msg_id": "hy6282cbfa-025-S06",
+            "start": 422,
+            "end": 423,
+            "text": "3",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.2121,
+                0.6988,
+                0.231
+              ],
+              "granularity": "line-estimate",
+              "approximate": true,
+              "line": 9,
+              "of_lines": 14
+            }
+          },
+          "advance_pct": {
+            "msg_id": "S06-TMT-20-FE500D-r4",
+            "start": 611,
+            "end": 613,
+            "text": "25",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.2733,
+                0.3617,
+                0.2826
+              ],
+              "granularity": "block",
+              "block_text": "2. 25% advance against proforma invoice.",
+              "match": 1.0
+            }
+          },
+          "credit_days": {
+            "msg_id": "S06-TMT-20-FE500D-r4",
+            "start": 33,
+            "end": 37,
+            "text": "0000",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.1034,
+                0.5349,
+                0.1128
+              ],
+              "granularity": "block",
+              "block_text": "GSTIN: 27XXXXX0000X1Z0 (synthetic)   |   Phone: +91 00000 00000",
+              "match": 1.0
+            }
+          }
+        },
+        "extracted_by": "gemma_cascade"
+      }
+    }
+  ],
+  "total": 186945.09,
+  "advance_pct": 25,
+  "credit_days": 0,
+  "delivery_date": "2026-12-11",
+  "status": "awaiting_approval",
+  "alternatives": []
+}

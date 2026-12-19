@@ -1,0 +1,10 @@
+{"step": 3, "thread": "*", "action": "ask", "reason": "enquiry sent to 3 suppliers", "rules": ["enquiry"]}
+{"step": 4, "thread": "h2-final-live-r3-S03", "supplier": "S03", "action": "ask", "reason": "needed before pricing: Aapka message samajh nahi aaya. Kripya rate, GST included ya extra text message mein likh dijiye, ya voice note ya rate slip ki photo bhej dijiye.", "rules": ["qty_from_enquiry", "unknown_field"]}
+{"step": 5, "thread": "h2-final-live-r3-S04", "supplier": "S04", "action": "counter", "reason": "their landed 433.06 > target 395.00; offer 1 of 3 at landed 377.60 = ₹320 per bag", "rules": ["qty_from_enquiry", "above_walk_away"]}
+{"step": 6, "thread": "h2-final-live-r3-S10", "supplier": "S10", "action": "hold", "reason": "advance 50% exceeds the owner's 30% maximum; order of about Rs 212,880 is large and this supplier has 0 past orders (minimum 2)", "rules": ["qty_from_enquiry", "delivery_date_from_need_by", "max_advance", "min_history_large_order", "above_walk_away"]}
+{"step": 7, "thread": "h2-final-live-r3-S03", "supplier": "S03", "action": "counter", "reason": "their landed 420.08 > target 395.00; offer 1 of 3 at landed 377.60 = ₹320 per bag", "rules": []}
+{"step": 8, "thread": "h2-final-live-r3-S04", "supplier": "S04", "action": "counter", "reason": "their landed 420.08 > target 395.00; offer 2 of 3 at landed 389.40 = ₹330 per bag", "rules": []}
+{"step": 9, "thread": "h2-final-live-r3-S03", "supplier": "S03", "action": "ask", "reason": "needed before pricing: which item and rate you are quoting, per unit", "rules": ["unknown_field"]}
+{"step": 10, "thread": "h2-final-live-r3-S04", "supplier": "S04", "action": "counter", "reason": "their landed 411.82 > target 395.00; offer 3 of 3 at landed 407.10 = ₹345 per bag", "rules": []}
+{"step": 11, "thread": "h2-final-live-r3-S03", "supplier": "S03", "action": "counter", "reason": "their landed 410.64 > target 395.00; offer 2 of 3 at landed 389.40 = ₹330 per bag", "rules": []}
+{"step": 12, "thread": "h2-final-live-r3-S04", "supplier": "S04", "action": "accept_pending_approval", "reason": "after 3 counters, landed 397.66 is within walk-away 423.00", "rules": []}

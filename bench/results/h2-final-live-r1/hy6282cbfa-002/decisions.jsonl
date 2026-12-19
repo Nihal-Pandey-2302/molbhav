@@ -1,0 +1,5 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "h2-final-live-r1-S16", "supplier": "S16", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["delivery_date_from_need_by", "unknown_field"]}
+{"step": 4, "thread": "h2-final-live-r1-S19", "supplier": "S19", "action": "counter", "reason": "their landed 1,568.00 <= target 1,670.00 (still countered: a lower price is asked first); offer 1 of 3 at landed 1,505.00 = ₹1,505 per piece", "rules": ["open_below_quote"]}
+{"step": 5, "thread": "h2-final-live-r1-S16", "supplier": "S16", "action": "counter", "reason": "their landed 1,814.34 > target 1,670.00; offer 1 of 3 at landed 1,602.88 = ₹1,356 per piece", "rules": ["freight_amount_per_piece", "above_walk_away"]}
+{"step": 6, "thread": "h2-final-live-r1-S19", "supplier": "S19", "action": "accept_pending_approval", "reason": "landed 1,554.00 is within target 1,670.00", "rules": []}

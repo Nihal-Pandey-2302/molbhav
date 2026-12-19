@@ -1,0 +1,160 @@
+{
+  "po_id": "h2-final-live-r2-po1",
+  "supplier_id": "S15",
+  "lines": [
+    {
+      "sku": "NAIL-2IN",
+      "qty": 50,
+      "unit": "kg",
+      "rate": 70.0,
+      "supplier_rate": 82.6,
+      "rate_unit": "kg",
+      "landed_per_unit": 81.98,
+      "landed_total": 4099.0,
+      "trail": [
+        "rate ₹82.60 per kg",
+        "GST 18% included: base ₹82.60 / 1.18 = ₹70; gst ₹12.60",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹70 + ₹12.60 + ₹0 + ₹0 = ₹82.60",
+        "credit 15 days on balance: -(₹82.60 x 1 x 0.015 x 15/30) = -₹0.62",
+        "landed = ₹82.60 + (₹-0.62) = ₹81.98"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹82.60 per kg",
+          "amount": "82.60",
+          "op": null,
+          "unit": "kg"
+        },
+        {
+          "step": "gst",
+          "label": "GST included in the rate",
+          "detail": "GST 18% included: base ₹82.60 / 1.18 = ₹70; gst ₹12.60",
+          "amount": "12.60",
+          "op": null,
+          "unit": "kg"
+        },
+        {
+          "step": "freight",
+          "label": "Freight included in the rate",
+          "detail": "freight included in rate",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹70 + ₹12.60 + ₹0 + ₹0 = ₹82.60",
+          "amount": "82.60",
+          "op": "=",
+          "unit": "kg"
+        },
+        {
+          "step": "credit",
+          "label": "Value of the credit",
+          "detail": "credit 15 days on balance: -(₹82.60 x 1 x 0.015 x 15/30) = -₹0.62",
+          "amount": "0.62",
+          "op": "-",
+          "unit": "kg"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹82.60 + (₹-0.62) = ₹81.98",
+          "amount": "81.98",
+          "op": "=",
+          "unit": "kg"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": null,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "not_yet_stated",
+        "stated": null,
+        "need_by": "2026-12-11",
+        "text": "delivery by 2026-12-11: not yet confirmed by the supplier"
+      },
+      "quote": {
+        "quote_line_id": "S15-NAIL-2IN-r2-q1",
+        "supplier_id": "S15",
+        "raw_item": "Wire nails 2 inch",
+        "sku": "NAIL-2IN",
+        "match_score": 1.0,
+        "match_margin": 1.0,
+        "qty": 50,
+        "qty_unit": "kg",
+        "rate": 82.6,
+        "rate_unit": "kg",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": "2 inch",
+        "spans": {
+          "rate": {
+            "msg_id": "S15-NAIL-2IN-r2",
+            "start": 117,
+            "end": 121,
+            "text": "82.6",
+            "evidence": {
+              "carrier": "text",
+              "start": 117,
+              "end": 121
+            }
+          },
+          "credit_days": {
+            "msg_id": "S15-NAIL-2IN-r2",
+            "start": 240,
+            "end": 242,
+            "text": "15",
+            "evidence": {
+              "carrier": "text",
+              "start": 240,
+              "end": 242
+            }
+          },
+          "qty": {
+            "msg_id": "S15-NAIL-2IN-r2",
+            "start": 276,
+            "end": 278,
+            "text": "50",
+            "evidence": {
+              "carrier": "text",
+              "start": 276,
+              "end": 278
+            }
+          }
+        },
+        "extracted_by": "gemma_cascade"
+      }
+    }
+  ],
+  "total": 4099.0,
+  "advance_pct": 0.0,
+  "credit_days": 15,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

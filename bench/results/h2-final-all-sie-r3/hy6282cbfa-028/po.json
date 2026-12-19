@@ -1,0 +1,160 @@
+{
+  "po_id": "h2-final-all-sie-r3-po1",
+  "supplier_id": "S15",
+  "lines": [
+    {
+      "sku": "PAINT-EMULSION-EXT",
+      "qty": 60,
+      "unit": "litre",
+      "rate": 216.0,
+      "supplier_rate": 216,
+      "rate_unit": "litre",
+      "landed_per_unit": 252.97,
+      "landed_total": 15178.2,
+      "trail": [
+        "rate ₹216 per litre",
+        "GST 18% extra: gst = ₹216 x 0.18 = ₹38.88",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹216 + ₹38.88 + ₹0 + ₹0 = ₹254.88",
+        "credit 15 days on balance: -(₹254.88 x 1 x 0.015 x 15/30) = -₹1.91",
+        "landed = ₹254.88 + (₹-1.91) = ₹252.97"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹216 per litre",
+          "amount": "216.00",
+          "op": null,
+          "unit": "litre"
+        },
+        {
+          "step": "gst",
+          "label": "GST extra",
+          "detail": "GST 18% extra: gst = ₹216 x 0.18 = ₹38.88",
+          "amount": "38.88",
+          "op": "+",
+          "unit": "litre"
+        },
+        {
+          "step": "freight",
+          "label": "Freight included in the rate",
+          "detail": "freight included in rate",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹216 + ₹38.88 + ₹0 + ₹0 = ₹254.88",
+          "amount": "254.88",
+          "op": "=",
+          "unit": "litre"
+        },
+        {
+          "step": "credit",
+          "label": "Value of the credit",
+          "detail": "credit 15 days on balance: -(₹254.88 x 1 x 0.015 x 15/30) = -₹1.91",
+          "amount": "1.91",
+          "op": "-",
+          "unit": "litre"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹254.88 + (₹-1.91) = ₹252.97",
+          "amount": "252.97",
+          "op": "=",
+          "unit": "litre"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": null,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "not_yet_stated",
+        "stated": null,
+        "need_by": "2026-12-11",
+        "text": "delivery by 2026-12-11: not yet confirmed by the supplier"
+      },
+      "quote": {
+        "quote_line_id": "S15-PAINT-EMULSION-EXT-r3-q1",
+        "supplier_id": "S15",
+        "raw_item": "20 L pail",
+        "sku": "PAINT-EMULSION-EXT",
+        "match_score": 0.7272989103221229,
+        "match_margin": 0.000964638244174143,
+        "qty": 60,
+        "qty_unit": "litre",
+        "rate": 216,
+        "rate_unit": "litre",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": null,
+        "credit_days": 15,
+        "delivery_date": null,
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {
+          "rate": {
+            "msg_id": "S15-PAINT-EMULSION-EXT-r3",
+            "start": 25,
+            "end": 28,
+            "text": "216",
+            "evidence": {
+              "carrier": "text",
+              "start": 25,
+              "end": 28
+            }
+          },
+          "credit_days": {
+            "msg_id": "S15-PAINT-EMULSION-EXT-r3",
+            "start": 182,
+            "end": 184,
+            "text": "15",
+            "evidence": {
+              "carrier": "text",
+              "start": 182,
+              "end": 184
+            }
+          },
+          "qty": {
+            "msg_id": "S15-PAINT-EMULSION-EXT-r3",
+            "start": 55,
+            "end": 57,
+            "text": "60",
+            "evidence": {
+              "carrier": "text",
+              "start": 55,
+              "end": 57
+            }
+          }
+        },
+        "extracted_by": "gemma_cascade"
+      }
+    }
+  ],
+  "total": 15178.2,
+  "advance_pct": 0.0,
+  "credit_days": 15,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

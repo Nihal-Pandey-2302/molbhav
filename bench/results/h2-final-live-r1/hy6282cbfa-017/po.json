@@ -1,0 +1,203 @@
+{
+  "po_id": "h2-final-live-r1-po1",
+  "supplier_id": "S10",
+  "lines": [
+    {
+      "sku": "TMT-32-FE500D",
+      "qty": 2,
+      "unit": "tonne",
+      "rate": 57300.0,
+      "supplier_rate": 57300,
+      "rate_unit": "tonne",
+      "landed_per_unit": 67275.93,
+      "landed_total": 134551.86,
+      "trail": [
+        "rate ₹57,300 per tonne",
+        "GST 18% extra: gst = ₹57,300 x 0.18 = ₹10,314",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹57,300 + ₹10,314 + ₹0 + ₹0 = ₹67,614",
+        "credit 10 days on balance: -(₹67,614 x 1 x 0.015 x 10/30) = -₹338.07",
+        "landed = ₹67,614 + (₹-338.07) = ₹67,275.93"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹57,300 per tonne",
+          "amount": "57300.00",
+          "op": null,
+          "unit": "tonne"
+        },
+        {
+          "step": "gst",
+          "label": "GST extra",
+          "detail": "GST 18% extra: gst = ₹57,300 x 0.18 = ₹10,314",
+          "amount": "10314.00",
+          "op": "+",
+          "unit": "tonne"
+        },
+        {
+          "step": "freight",
+          "label": "Freight included in the rate",
+          "detail": "freight included in rate",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹57,300 + ₹10,314 + ₹0 + ₹0 = ₹67,614",
+          "amount": "67614.00",
+          "op": "=",
+          "unit": "tonne"
+        },
+        {
+          "step": "credit",
+          "label": "Value of the credit",
+          "detail": "credit 10 days on balance: -(₹67,614 x 1 x 0.015 x 10/30) = -₹338.07",
+          "amount": "338.07",
+          "op": "-",
+          "unit": "tonne"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹67,614 + (₹-338.07) = ₹67,275.93",
+          "amount": "67275.93",
+          "op": "=",
+          "unit": "tonne"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": null,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "not_yet_stated",
+        "stated": null,
+        "need_by": "2026-12-11",
+        "text": "delivery by 2026-12-11: not yet confirmed by the supplier"
+      },
+      "quote": {
+        "quote_line_id": "S10-TMT-32-FE500D-r3-q1",
+        "supplier_id": "S10",
+        "raw_item": "TMT bar 32 mm Fe500D",
+        "sku": "TMT-32-FE500D",
+        "match_score": 1.0,
+        "match_margin": 1.0,
+        "qty": 2,
+        "qty_unit": "tonne",
+        "rate": 57300,
+        "rate_unit": "tonne",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 10,
+        "delivery_date": null,
+        "valid_until": "2026-12-02",
+        "brand": null,
+        "grade": "Fe500D",
+        "spans": {
+          "rate": {
+            "msg_id": "S10-TMT-32-FE500D-r3",
+            "start": 451,
+            "end": 457,
+            "text": "57,300",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.2461,
+                0.886,
+                0.2696
+              ],
+              "granularity": "block",
+              "block_text": "Sir, our best rate on TMT bar 32 mm Fe500D is n 57,300 per tonne, freight included, GST extra, with 10 days credit and no advance. Stock is moving fast and the rate goes up tomorrow, so please confirm",
+              "match": 1.0
+            }
+          },
+          "qty": {
+            "msg_id": "S10-TMT-32-FE500D-r2",
+            "start": 138,
+            "end": 139,
+            "text": "2",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.155,
+                0.4095,
+                0.166
+              ],
+              "granularity": "block",
+              "block_text": "Subject: Rate for TMT bar 32 mm Fe500D",
+              "match": 1.0
+            }
+          },
+          "credit_days": {
+            "msg_id": "S10-TMT-32-FE500D-r3",
+            "start": 120,
+            "end": 122,
+            "text": "10",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.1966,
+                0.1265,
+                0.5794,
+                0.1375
+              ],
+              "granularity": "block",
+              "block_text": "No: S10-TMT-32-FE500D-r3   Date: 02-Dec-2026",
+              "match": 1.0
+            }
+          },
+          "advance_pct": {
+            "msg_id": "S10-TMT-32-FE500D-r3",
+            "start": 53,
+            "end": 57,
+            "text": "0000",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.1034,
+                0.5349,
+                0.1128
+              ],
+              "granularity": "block",
+              "block_text": "GSTIN: 27XXXXX0000X1Z0 (synthetic)   |   Phone: +91 00000 00000",
+              "match": 1.0
+            }
+          }
+        },
+        "extracted_by": "gemma_cascade"
+      }
+    }
+  ],
+  "total": 134551.86,
+  "advance_pct": 0.0,
+  "credit_days": 10,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": []
+}

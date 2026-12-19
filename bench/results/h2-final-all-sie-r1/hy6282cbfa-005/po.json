@@ -1,0 +1,276 @@
+{
+  "po_id": "h2-final-all-sie-r1-po1",
+  "supplier_id": "S19",
+  "lines": [
+    {
+      "sku": "PIPE-PVC-32",
+      "qty": 100,
+      "unit": "piece",
+      "rate": 307.0,
+      "supplier_rate": 307,
+      "rate_unit": "piece",
+      "landed_per_unit": 362.26,
+      "landed_total": 36226.0,
+      "trail": [
+        "rate ₹307 per piece",
+        "GST 18% extra: gst = ₹307 x 0.18 = ₹55.26",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹307 + ₹55.26 + ₹0 + ₹0 = ₹362.26",
+        "terms not stated: treated as payment on delivery",
+        "landed = ₹362.26 + (₹0) = ₹362.26"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹307 per piece",
+          "amount": "307.00",
+          "op": null,
+          "unit": "piece"
+        },
+        {
+          "step": "gst",
+          "label": "GST extra",
+          "detail": "GST 18% extra: gst = ₹307 x 0.18 = ₹55.26",
+          "amount": "55.26",
+          "op": "+",
+          "unit": "piece"
+        },
+        {
+          "step": "freight",
+          "label": "Freight included in the rate",
+          "detail": "freight included in rate",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹307 + ₹55.26 + ₹0 + ₹0 = ₹362.26",
+          "amount": "362.26",
+          "op": "=",
+          "unit": "piece"
+        },
+        {
+          "step": "terms",
+          "label": "Payment on delivery",
+          "detail": "terms not stated: treated as payment on delivery",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹362.26 + (₹0) = ₹362.26",
+          "amount": "362.26",
+          "op": "=",
+          "unit": "piece"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": null,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "not_yet_stated",
+        "stated": null,
+        "need_by": "2026-12-11",
+        "text": "delivery by 2026-12-11: not yet confirmed by the supplier"
+      },
+      "quote": {
+        "quote_line_id": "S19-PIPE-PVC-32-r4-q1",
+        "supplier_id": "S19",
+        "raw_item": "PVC pressure pipe 32 mm, 3 m length",
+        "sku": "PIPE-PVC-32",
+        "match_score": 1.0,
+        "match_margin": 1.0,
+        "qty": 100,
+        "qty_unit": "piece",
+        "rate": 307,
+        "rate_unit": "piece",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 0,
+        "credit_days": 0,
+        "delivery_date": null,
+        "valid_until": "2026-12-02",
+        "brand": null,
+        "grade": null,
+        "spans": {
+          "rate": {
+            "msg_id": "S19-PIPE-PVC-32-r4",
+            "start": 516,
+            "end": 519,
+            "text": "307",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.2472,
+                0.8871,
+                0.2826
+              ],
+              "granularity": "block",
+              "block_text": "1. Theek hai, hum 100 pieces, 32 mm, 3 m PVC pressure pipe ka rate 307 per piece accept karte hain. GST extra rahega aur freight included hai. Koi advance nahi hai, aur credit bhi nahi hai, payment de",
+              "match": 1.0
+            }
+          },
+          "qty": {
+            "msg_id": "S19-PIPE-PVC-32-r4",
+            "start": 570,
+            "end": 573,
+            "text": "100",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.1034,
+                0.5349,
+                0.1128
+              ],
+              "granularity": "block",
+              "block_text": "GSTIN: 27XXXXX0000X1Z0 (synthetic)   |   Phone: +91 00000 00000",
+              "match": 1.0
+            }
+          },
+          "credit_days": {
+            "msg_id": "S19-PIPE-PVC-32-r4",
+            "start": 57,
+            "end": 61,
+            "text": "0000",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.1034,
+                0.5349,
+                0.1128
+              ],
+              "granularity": "block",
+              "block_text": "GSTIN: 27XXXXX0000X1Z0 (synthetic)   |   Phone: +91 00000 00000",
+              "match": 1.0
+            }
+          },
+          "advance_pct": {
+            "msg_id": "S19-PIPE-PVC-32-r3",
+            "start": 57,
+            "end": 61,
+            "text": "0000",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.1034,
+                0.5349,
+                0.1128
+              ],
+              "granularity": "block",
+              "block_text": "GSTIN: 27XXXXX0000X1Z0 (synthetic)   |   Phone: +91 00000 00000",
+              "match": 1.0
+            }
+          }
+        },
+        "extracted_by": "gemma_cascade"
+      }
+    }
+  ],
+  "total": 36226.0,
+  "advance_pct": 0.0,
+  "credit_days": 0,
+  "delivery_date": null,
+  "status": "awaiting_approval",
+  "alternatives": [
+    {
+      "supplier_id": "S13",
+      "landed_per_unit_lower_bound": 383.93,
+      "missing": "freight amount (extra at actual)",
+      "trail": [
+        "rate ₹325 per piece",
+        "GST 18% extra: gst = ₹325 x 0.18 = ₹58.50",
+        "freight extra at actual, amount not known: left out, so this landed cost is a lower bound",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹325 + ₹58.50 + ₹0 + ₹0 = ₹383.50",
+        "advance 25% paid 9 days early: ₹383.50 x 0.25 x 0.015 x 9/30 = ₹0.43",
+        "landed = ₹383.50 + (₹0.43) = ₹383.93"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹325 per piece",
+          "amount": "325.00",
+          "op": null,
+          "unit": "piece"
+        },
+        {
+          "step": "gst",
+          "label": "GST extra",
+          "detail": "GST 18% extra: gst = ₹325 x 0.18 = ₹58.50",
+          "amount": "58.50",
+          "op": "+",
+          "unit": "piece"
+        },
+        {
+          "step": "freight",
+          "label": "Freight at actual, left out (lower bound)",
+          "detail": "freight extra at actual, amount not known: left out, so this landed cost is a lower bound",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹325 + ₹58.50 + ₹0 + ₹0 = ₹383.50",
+          "amount": "383.50",
+          "op": "=",
+          "unit": "piece"
+        },
+        {
+          "step": "advance",
+          "label": "Cost of the advance",
+          "detail": "advance 25% paid 9 days early: ₹383.50 x 0.25 x 0.015 x 9/30 = ₹0.43",
+          "amount": "0.43",
+          "op": "+",
+          "unit": "piece"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹383.50 + (₹0.43) = ₹383.93",
+          "amount": "383.93",
+          "op": "=",
+          "unit": "piece"
+        }
+      ]
+    }
+  ]
+}

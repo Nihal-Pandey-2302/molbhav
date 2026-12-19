@@ -1,0 +1,203 @@
+{
+  "po_id": "h2-final-live-r3-po1",
+  "supplier_id": "S19",
+  "lines": [
+    {
+      "sku": "PAINT-EMULSION-EXT",
+      "qty": 60,
+      "unit": "litre",
+      "rate": 196.61,
+      "supplier_rate": 232,
+      "rate_unit": "litre",
+      "landed_per_unit": 232.26,
+      "landed_total": 13935.6,
+      "trail": [
+        "rate ₹232 per litre",
+        "GST 18% included: base ₹232 / 1.18 = ₹196.61; gst ₹35.39",
+        "freight included in rate",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹196.61 + ₹35.39 + ₹0 + ₹0 = ₹232",
+        "advance 25% paid 9 days early: ₹232 x 0.25 x 0.015 x 9/30 = ₹0.26",
+        "landed = ₹232 + (₹0.26) = ₹232.26"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹232 per litre",
+          "amount": "232.00",
+          "op": null,
+          "unit": "litre"
+        },
+        {
+          "step": "gst",
+          "label": "GST included in the rate",
+          "detail": "GST 18% included: base ₹232 / 1.18 = ₹196.61; gst ₹35.39",
+          "amount": "35.39",
+          "op": null,
+          "unit": "litre"
+        },
+        {
+          "step": "freight",
+          "label": "Freight included in the rate",
+          "detail": "freight included in rate",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹196.61 + ₹35.39 + ₹0 + ₹0 = ₹232",
+          "amount": "232.00",
+          "op": "=",
+          "unit": "litre"
+        },
+        {
+          "step": "advance",
+          "label": "Cost of the advance",
+          "detail": "advance 25% paid 9 days early: ₹232 x 0.25 x 0.015 x 9/30 = ₹0.26",
+          "amount": "0.26",
+          "op": "+",
+          "unit": "litre"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹232 + (₹0.26) = ₹232.26",
+          "amount": "232.26",
+          "op": "=",
+          "unit": "litre"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": null,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "yes",
+        "stated": "2026-12-11",
+        "need_by": "2026-12-11",
+        "text": "delivery confirmed by the supplier: 2026-12-11"
+      },
+      "quote": {
+        "quote_line_id": "S19-PAINT-EMULSION-EXT-r3-q1",
+        "supplier_id": "S19",
+        "raw_item": "Exterior emulsion paint (per litre, 20 L pail)",
+        "sku": "PAINT-EMULSION-EXT",
+        "match_score": 1.0,
+        "match_margin": 1.0,
+        "qty": 60,
+        "qty_unit": "litre",
+        "rate": 232,
+        "rate_unit": "litre",
+        "gst_included": true,
+        "gst_rate": null,
+        "freight": "included",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": 0,
+        "delivery_date": "2026-12-11",
+        "valid_until": null,
+        "brand": null,
+        "grade": null,
+        "spans": {
+          "rate": {
+            "msg_id": "S19-PAINT-EMULSION-EXT-r3",
+            "start": 567,
+            "end": 570,
+            "text": "232",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.2472,
+                0.8951,
+                0.2826
+              ],
+              "granularity": "block",
+              "block_text": "Our best rate for Exterior emulsion paint (per litre, 20 L pail) is 232 per litre, with GST and freight to Hadapsar included, 25% advance and 0 credit days. Another buyer has been quoted 246 per litre",
+              "match": 1.0
+            }
+          },
+          "qty": {
+            "msg_id": "S19-PAINT-EMULSION-EXT-r3",
+            "start": 910,
+            "end": 912,
+            "text": "60",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.2472,
+                0.8951,
+                0.2826
+              ],
+              "granularity": "block",
+              "block_text": "Our best rate for Exterior emulsion paint (per litre, 20 L pail) is 232 per litre, with GST and freight to Hadapsar included, 25% advance and 0 credit days. Another buyer has been quoted 246 per litre",
+              "match": 1.0
+            }
+          },
+          "advance_pct": {
+            "msg_id": "S19-PAINT-EMULSION-EXT-r3",
+            "start": 732,
+            "end": 734,
+            "text": "25",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.2864,
+                0.3617,
+                0.2957
+              ],
+              "granularity": "block",
+              "block_text": "25% advance against proforma invoice.",
+              "match": 1.0
+            }
+          },
+          "credit_days": {
+            "msg_id": "S19-PAINT-EMULSION-EXT-r3",
+            "start": 57,
+            "end": 61,
+            "text": "0000",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.1034,
+                0.5349,
+                0.1128
+              ],
+              "granularity": "block",
+              "block_text": "GSTIN: 27XXXXX0000X1Z0 (synthetic)   |   Phone: +91 00000 00000",
+              "match": 1.0
+            }
+          }
+        },
+        "extracted_by": "gemma_cascade"
+      }
+    }
+  ],
+  "total": 13935.6,
+  "advance_pct": 25,
+  "credit_days": 0,
+  "delivery_date": "2026-12-11",
+  "status": "awaiting_approval",
+  "alternatives": []
+}

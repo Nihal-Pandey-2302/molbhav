@@ -1,0 +1,163 @@
+{
+  "po_id": "h2-final-live-r3-po1",
+  "supplier_id": "S08",
+  "lines": [
+    {
+      "sku": "FIT-ELBOW-PVC-25",
+      "qty": 200,
+      "unit": "piece",
+      "rate": 17.75,
+      "supplier_rate": 17.75,
+      "rate_unit": "piece",
+      "landed_per_unit": 21.97,
+      "landed_total": 4394.0,
+      "trail": [
+        "rate ₹17.75 per piece",
+        "GST 18% extra: gst = ₹17.75 x 0.18 = ₹3.20",
+        "freight (extra_actual) ₹1 per piece x 1 piece per piece = ₹1 per piece",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹17.75 + ₹3.20 + ₹1 + ₹0 = ₹21.95",
+        "advance 25% paid 9 days early: ₹21.95 x 0.25 x 0.015 x 9/30 = ₹0.02",
+        "landed = ₹21.95 + (₹0.02) = ₹21.97"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹17.75 per piece",
+          "amount": "17.75",
+          "op": null,
+          "unit": "piece"
+        },
+        {
+          "step": "gst",
+          "label": "GST extra",
+          "detail": "GST 18% extra: gst = ₹17.75 x 0.18 = ₹3.20",
+          "amount": "3.20",
+          "op": "+",
+          "unit": "piece"
+        },
+        {
+          "step": "freight",
+          "label": "Freight",
+          "detail": "freight (extra_actual) ₹1 per piece x 1 piece per piece = ₹1 per piece",
+          "amount": "1.00",
+          "op": "+",
+          "unit": "piece"
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹17.75 + ₹3.20 + ₹1 + ₹0 = ₹21.95",
+          "amount": "21.95",
+          "op": "=",
+          "unit": "piece"
+        },
+        {
+          "step": "advance",
+          "label": "Cost of the advance",
+          "detail": "advance 25% paid 9 days early: ₹21.95 x 0.25 x 0.015 x 9/30 = ₹0.02",
+          "amount": "0.02",
+          "op": "+",
+          "unit": "piece"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹21.95 + (₹0.02) = ₹21.97",
+          "amount": "21.97",
+          "op": "=",
+          "unit": "piece"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": null,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "yes",
+        "stated": "2026-12-11",
+        "need_by": "2026-12-11",
+        "text": "delivery confirmed by the supplier: 2026-12-11"
+      },
+      "quote": {
+        "quote_line_id": "S08-FIT-ELBOW-PVC-25-r5-q1",
+        "supplier_id": "S08",
+        "raw_item": "25 mm PVC elbow",
+        "sku": "FIT-ELBOW-PVC-25",
+        "match_score": 0.7310366401255496,
+        "match_margin": 0.2756827841441586,
+        "qty": 200,
+        "qty_unit": "piece",
+        "rate": 17.75,
+        "rate_unit": "piece",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "extra_actual",
+        "freight_amount": 1,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": 0,
+        "delivery_date": "2026-12-11",
+        "valid_until": null,
+        "brand": null,
+        "grade": "25 mm",
+        "spans": {
+          "rate": {
+            "msg_id": "S08-FIT-ELBOW-PVC-25-r5",
+            "start": 38,
+            "end": 43,
+            "text": "17.75",
+            "evidence": {
+              "carrier": "text",
+              "start": 38,
+              "end": 43
+            }
+          },
+          "advance_pct": {
+            "msg_id": "S08-FIT-ELBOW-PVC-25-r5",
+            "start": 8,
+            "end": 10,
+            "text": "25",
+            "evidence": {
+              "carrier": "text",
+              "start": 8,
+              "end": 10
+            }
+          },
+          "_freight_per": {
+            "unit": "piece"
+          },
+          "freight_amount": {
+            "msg_id": "S08-FIT-ELBOW-PVC-25-r5",
+            "start": 110,
+            "end": 111,
+            "text": "1",
+            "evidence": {
+              "carrier": "text",
+              "start": 110,
+              "end": 111
+            }
+          }
+        },
+        "extracted_by": "gemma_cascade"
+      }
+    }
+  ],
+  "total": 4394.0,
+  "advance_pct": 25,
+  "credit_days": 0,
+  "delivery_date": "2026-12-11",
+  "status": "awaiting_approval",
+  "alternatives": []
+}

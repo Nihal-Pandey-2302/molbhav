@@ -1,0 +1,203 @@
+{
+  "po_id": "h2-final-live-r1-po1",
+  "supplier_id": "S10",
+  "lines": [
+    {
+      "sku": "CEM-ULTRATECH-OPC53",
+      "qty": 100,
+      "unit": "bag",
+      "rate": 403.0,
+      "supplier_rate": 403,
+      "rate_unit": "bag",
+      "landed_per_unit": 476.07,
+      "landed_total": 47607.0,
+      "trail": [
+        "rate ₹403 per bag",
+        "GST 18% extra: gst = ₹403 x 0.18 = ₹72.54",
+        "buyer picks up: no supplier freight (own transport not modelled)",
+        "loading: none quoted, taken as 0",
+        "before terms: ₹403 + ₹72.54 + ₹0 + ₹0 = ₹475.54",
+        "advance 25% paid 9 days early: ₹475.54 x 0.25 x 0.015 x 9/30 = ₹0.53",
+        "landed = ₹475.54 + (₹0.53) = ₹476.07"
+      ],
+      "trail_rows": [
+        {
+          "step": "rate",
+          "label": "Rate",
+          "detail": "rate ₹403 per bag",
+          "amount": "403.00",
+          "op": null,
+          "unit": "bag"
+        },
+        {
+          "step": "gst",
+          "label": "GST extra",
+          "detail": "GST 18% extra: gst = ₹403 x 0.18 = ₹72.54",
+          "amount": "72.54",
+          "op": "+",
+          "unit": "bag"
+        },
+        {
+          "step": "freight",
+          "label": "Buyer picks up",
+          "detail": "buyer picks up: no supplier freight (own transport not modelled)",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "loading",
+          "label": "No loading quoted",
+          "detail": "loading: none quoted, taken as 0",
+          "amount": null,
+          "op": null,
+          "unit": null
+        },
+        {
+          "step": "subtotal",
+          "label": "Before payment terms",
+          "detail": "before terms: ₹403 + ₹72.54 + ₹0 + ₹0 = ₹475.54",
+          "amount": "475.54",
+          "op": "=",
+          "unit": "bag"
+        },
+        {
+          "step": "advance",
+          "label": "Cost of the advance",
+          "detail": "advance 25% paid 9 days early: ₹475.54 x 0.25 x 0.015 x 9/30 = ₹0.53",
+          "amount": "0.53",
+          "op": "+",
+          "unit": "bag"
+        },
+        {
+          "step": "landed",
+          "label": "Landed cost",
+          "detail": "landed = ₹475.54 + (₹0.53) = ₹476.07",
+          "amount": "476.07",
+          "op": "=",
+          "unit": "bag"
+        }
+      ],
+      "complete": true,
+      "lower_bound": false,
+      "freight_allowance": null,
+      "basis_not_firm": false,
+      "claimed_landed_per_unit": null,
+      "deliver_by": "2026-12-11",
+      "delivery": {
+        "confirmed_by_supplier": "yes",
+        "stated": "2026-12-11",
+        "need_by": "2026-12-11",
+        "text": "delivery confirmed by the supplier: 2026-12-11"
+      },
+      "quote": {
+        "quote_line_id": "S10-CEM-ULTRATECH-OPC53-r3-q1",
+        "supplier_id": "S10",
+        "raw_item": "UltraTech OPC 53 grade cement 50 kg bag",
+        "sku": "CEM-ULTRATECH-OPC53",
+        "match_score": 1.0,
+        "match_margin": 1.0,
+        "qty": 100,
+        "qty_unit": "bag",
+        "rate": 403,
+        "rate_unit": "bag",
+        "gst_included": false,
+        "gst_rate": 0.18,
+        "freight": "buyer_pickup",
+        "freight_amount": null,
+        "loading_amount": null,
+        "advance_pct": 25,
+        "credit_days": 0,
+        "delivery_date": "2026-12-11",
+        "valid_until": "2026-12-02",
+        "brand": "UltraTech",
+        "grade": "OPC 53",
+        "spans": {
+          "rate": {
+            "msg_id": "S10-CEM-ULTRATECH-OPC53-r3",
+            "start": 535,
+            "end": 538,
+            "text": "403",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.2472,
+                0.9037,
+                0.2826
+              ],
+              "granularity": "block",
+              "block_text": "Best we can do on UltraTech OPC 53 (50 kg bag) is Rs 403 per bag for 100 bags, plus GST, ex-godown with buyer arranging pickup. Terms are 25% advance with the balance on collection and no credit days.",
+              "match": 1.0
+            }
+          },
+          "qty": {
+            "msg_id": "S10-CEM-ULTRATECH-OPC53-r3",
+            "start": 643,
+            "end": 646,
+            "text": "100",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.1034,
+                0.5349,
+                0.1128
+              ],
+              "granularity": "block",
+              "block_text": "GSTIN: 27XXXXX0000X1Z0 (synthetic)   |   Phone: +91 00000 00000",
+              "match": 1.0
+            }
+          },
+          "advance_pct": {
+            "msg_id": "S10-CEM-ULTRATECH-OPC53-r3",
+            "start": 712,
+            "end": 714,
+            "text": "25",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.2864,
+                0.3617,
+                0.2957
+              ],
+              "granularity": "block",
+              "block_text": "25% advance against proforma invoice.",
+              "match": 1.0
+            }
+          },
+          "credit_days": {
+            "msg_id": "S10-CEM-ULTRATECH-OPC53-r3",
+            "start": 53,
+            "end": 57,
+            "text": "0000",
+            "evidence": {
+              "carrier": "pdf",
+              "page": 1,
+              "box": [
+                0.0958,
+                0.1034,
+                0.5349,
+                0.1128
+              ],
+              "granularity": "block",
+              "block_text": "GSTIN: 27XXXXX0000X1Z0 (synthetic)   |   Phone: +91 00000 00000",
+              "match": 1.0
+            }
+          }
+        },
+        "extracted_by": "gemma_cascade"
+      }
+    }
+  ],
+  "total": 47607.0,
+  "advance_pct": 25,
+  "credit_days": 0,
+  "delivery_date": "2026-12-11",
+  "status": "awaiting_approval",
+  "alternatives": []
+}

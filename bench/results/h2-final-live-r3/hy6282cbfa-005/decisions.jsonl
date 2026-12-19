@@ -1,0 +1,7 @@
+{"step": 2, "thread": "*", "action": "ask", "reason": "enquiry sent to 2 suppliers", "rules": ["enquiry"]}
+{"step": 3, "thread": "h2-final-live-r3-S13", "supplier": "S13", "action": "ask", "reason": "needed before pricing: freight ka amount kitna hoga?", "rules": ["delivery_date_from_need_by", "unknown_field"]}
+{"step": 4, "thread": "h2-final-live-r3-S19", "supplier": "S19", "action": "counter", "reason": "their landed 414.18 > target 368.00; offer 1 of 3 at landed 352.82 = ₹299 per piece", "rules": ["above_walk_away"]}
+{"step": 5, "thread": "h2-final-live-r3-S13", "supplier": "S13", "action": "counter", "reason": "their landed 406.20 > target 368.00; offer 1 of 3 at landed 353.04 = ₹298 per piece", "rules": ["freight_amount_per_piece", "above_walk_away"]}
+{"step": 6, "thread": "h2-final-live-r3-S19", "supplier": "S19", "action": "counter", "reason": "their landed 398.84 > target 368.00; offer 2 of 3 at landed 366.98 = ₹311 per piece", "rules": ["above_walk_away"]}
+{"step": 7, "thread": "h2-final-live-r3-S13", "supplier": "S13", "action": "counter", "reason": "their landed 393.20 > target 368.00; offer 2 of 3 at landed 367.21 = ₹310 per piece", "rules": ["freight_amount_per_piece"]}
+{"step": 8, "thread": "h2-final-live-r3-S19", "supplier": "S19", "action": "accept_pending_approval", "reason": "landed 328.00 is within target 368.00", "rules": []}
