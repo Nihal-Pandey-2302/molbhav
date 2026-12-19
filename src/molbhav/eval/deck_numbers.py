@@ -199,6 +199,23 @@ def build(out: Path) -> tuple[Path, dict]:
         vv, vs = value_figures()
         n |= vv
         s |= vs
+        try:  # deal rates with their denominators, computed here and never typed
+            va = json.loads(VALUE_FILE.read_text())["arms"]
+            nscen = len([x for x in (R / "h2-final-baseline-r1").iterdir() if x.is_dir() and x.name.startswith("hy")])
+            rate = lambda a: f"{va[a]['deals']} of {va[a]['scenario_runs']} ({100 * va[a]['deals'] / va[a]['scenario_runs']:.0f}%)"
+            n["holdout_deals_rate"] = rate(FINAL_ENGINE)
+            s["holdout_deals_rate"] = str(VALUE_FILE.relative_to(ROOT))
+            if "baseline" in va:
+                n["baseline_deals_rate"] = rate("baseline")
+                reps = {a: va[a]["scenario_runs"] // nscen for a in (FINAL_ENGINE, "baseline")}
+                n["repeats_note"] = (f"The baseline ran {reps['baseline']} repeats of the {nscen} scenarios; "
+                                     f"the {FINAL_ENGINE} arm ran {reps[FINAL_ENGINE]}.")
+                s |= {k: str(VALUE_FILE.relative_to(ROOT)) for k in ("baseline_deals_rate", "repeats_note")}
+            if "live" in va and FINAL_ENGINE != "live":
+                n["live_deals_rate"] = rate("live")
+                s["live_deals_rate"] = str(VALUE_FILE.relative_to(ROOT))
+        except (OSError, KeyError, ValueError, ZeroDivisionError):
+            pass
         try:  # the live engine's own figures, named as such; the one-arm check above covers the headline slots only
             lv = json.loads(VALUE_FILE.read_text())["arms"]["live"]
             if FINAL_ENGINE != "live":
