@@ -22,6 +22,24 @@ ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / "docs" / "deck-finals"
 NUMBERS = ROOT / "bench" / "results" / "finals" / "deck.json"  # written by eval at freeze 2
 USAGE = ROOT / "bench" / "results" / "finals" / "sie_usage.jsonl"  # the recorded finals session's SIE log
+
+
+def _recorded() -> Path | None:
+    """eval's evidence folder for the session the deck's session slots come from (newest), until finals/ has its own log."""
+    return next(iter(sorted((ROOT / "bench" / "results" / "finals").glob("recorded-session-*/live-*"), reverse=True)), None)
+
+
+def session_label() -> str:
+    """How the slides name that session: "recorded session 17 Dec (basket smoke, take 1)", read from eval's note
+    beside the evidence; plain "the recorded session" when there is no note."""
+    d = _recorded()
+    note = d.parent / "README.md" if d else None
+    m = re.search(r"the (\d{1,2} \w{3}) ([^(]+?) \(run", note.read_text()) if note and note.exists() else None
+    return f"recorded session {m[1]} ({m[2].strip()})" if m else "the recorded session"
+
+
+if not USAGE.exists() and _recorded() and (_recorded() / "sie_usage.jsonl").exists():
+    USAGE = _recorded() / "sie_usage.jsonl"
 EVIDENCE = ROOT / "world" / "PROBLEM-EVIDENCE.md"
 MARKET = ROOT / "world" / "market" / "dispersion-2026-12.json"  # world FW26: public price pages, script-written
 GUARD = ROOT / "bench" / "results" / "guard-heldback-2026-12-14" / "results.json"  # eval's held-back guard set
@@ -155,6 +173,26 @@ def ablation_table() -> Path | None:
     return t[0] if t else None
 
 
+def _card_line(card: dict) -> str | None:
+    """sie's session line, recounted without the cascade's frontier escalations.
+
+    The card logs those escalations as model "frontier" rows and counts them as SIE calls, while its
+    frontier_steps already include them. The deck counts SIE calls as the non-frontier rows and the
+    SIE share as those over all steps, as eval's sie_depth does; credits are unchanged (frontier rows
+    carry none).
+    """
+    rows = card.get("by_model") or []
+    if not rows or not any(r.get("model") == "frontier" for r in rows):
+        return card.get("line")
+    calls = sum(int(r.get("calls") or 0) for r in rows if r.get("model") != "frontier")
+    frontier = int(card.get("frontier_steps") or 0)
+    if calls + frontier == 0:
+        return card.get("line")
+    pct = round(100 * calls / (calls + frontier), 1)
+    return (f"This negotiation: {calls} SIE calls, {pct}% of the steps done by SIE, "
+            f"{card.get('credits')} credits (${card.get('usd', 0):.3f}); the frontier model handled the rest.")
+
+
 def _sie_extras(usage: Path = USAGE) -> dict:
     """The SIE slide's session line (sie's card for the recorded finals session) and the ablation table's path."""
     out = {}
@@ -162,7 +200,8 @@ def _sie_extras(usage: Path = USAGE) -> dict:
         try:
             from molbhav.sie import session_card
 
-            line = session_card.build(usage.parent).get("line")
+            card = session_card.build(usage.parent)
+            line = _card_line(card)
             if line:
                 out["sie_card"] = line
         except Exception as e:  # noqa: BLE001 - the slot stays open and the build says so
@@ -190,14 +229,24 @@ def _load_numbers(path: Path = NUMBERS) -> dict:
     return _guard() | _sie_extras() | _wa_probe() | n
 
 
+# what the published deck says where a number is still open (coord 2026-12-20: the deck is public, so never a slot chip)
+PENDING = "to be measured in the live session, 20 Dec"
+
+
+def pending(text: str = PENDING) -> str:
+    return f'<span class="pend">{html.escape(text)}</span>'
+
+
 class Slots:
-    def __init__(self, numbers: dict):
-        self.n, self.open = numbers, []
+    def __init__(self, numbers: dict, public: bool = False):
+        self.n, self.open, self.public = numbers, [], public
 
     def __call__(self, key: str, fmt: str = "{}", short: bool = False) -> str:
         v = self.n.get(key)
         if v is None:
             self.open.append(key)
+            if self.public:
+                return pending()
             label, src = SLOTS[key]
             return f'<span class="ph" title="{html.escape(label)}: {html.escape(src)}">⟨{html.escape(key if short else label)}⟩</span>'
         if fmt == "{}" and isinstance(v, (int, float)) and not isinstance(v, bool):
@@ -243,6 +292,8 @@ def _sie_rows(usage: Path | None = None) -> list[dict] | None:
             continue
         rec = json.loads(line)
         if rec.get("model") == "cascade":  # a wrapper row: the reads under it are logged as the reader model's own calls
+            continue
+        if rec.get("model") == "frontier":  # a frontier-model escalation logged beside the SIE calls: not an SIE model
             continue
         r = row(rec)
         b = by.setdefault(r["served_model"] or "?", {"model": r["served_model"] or "?", "steps": [], "calls": 0,
@@ -520,11 +571,12 @@ def sie_depth_slide(s: Slots) -> str:
         title = (f'{e(str(d.get("models")))} SIE models, {e(str(d.get("calls")))} calls, '
                  f'{e(str(d.get("sie_share_pct")))}% of the model steps in one negotiation')
         srcs = sorted({str(r["source"]).removeprefix(str(ROOT) + "/") for r in d["rows"] if r.get("source")})  # never a home path
-        foot = f'<p class="note src">Measurements from {e(", ".join(srcs))}; calls from the recorded session\'s SIE log.</p>' if srcs else ""
+        foot = f'<p class="note src">Measurements from {e(", ".join(srcs))}; calls from the SIE log of the {e(session_label())}.</p>' if srcs else ""
     else:
         s.open.append("sie_depth")
         label, src = SLOTS["sie_depth"]
-        rows = f'<tr><td colspan="3"><span class="ph" title="{e(label)}: {e(src)}">⟨sie_depth⟩</span></td></tr>'
+        rows = (f'<tr><td colspan="3">{pending("Models, calls and the measurement behind each: " + PENDING)}</td></tr>'
+                if s.public else f'<tr><td colspan="3"><span class="ph" title="{e(label)}: {e(src)}">⟨sie_depth⟩</span></td></tr>')
         title, foot = "Superlinked SIE does the reading and understanding in every negotiation", ""
     return _slide(5, "Superlinked SIE, in depth", title,
                   f'''<p class="lead sd">Each model earns its place: the line beside it is what the step does with and without it.</p>
@@ -590,9 +642,10 @@ def competitor_slide(s: Slots) -> str:
         body, src = f'<p class="lead">{s("competitors")}</p>', ""
     pact = (f'<p class="lead pc">Pactum-class autonomous negotiation, for a 5-person contractor, in their language, '
             f'for {s("cost_inr", short=True)} a deal.</p>') if c else ""  # names a company only with sie's sourced table
-    return _slide(7, "Keeping pace", "Built for the owner who buys on WhatsApp", pact + body +
-                  '<p class="note">Molbhav reads Hinglish, Hindi and Marathi texts, slip photos and PDFs from strangers, bargains '
-                  'in the supplier\'s language, and waits for the owner\'s approval.</p>' + src, "s7")
+    note = ("" if c else  # with the table, its Molbhav row says this, and the source line needs the room under it
+            '<p class="note">Molbhav reads Hinglish, Hindi and Marathi texts, slip photos and PDFs from strangers, bargains '
+            'in the supplier\'s language, and waits for the owner\'s approval.</p>')
+    return _slide(7, "Keeping pace", "Built for the owner who buys on WhatsApp", pact + body + note + src, "s7")
 
 
 def slides(s: Slots, usage: Path | None = None) -> list[str]:
@@ -661,7 +714,7 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   {s("guard_bad_n")} bad messages blocked, {s("guard_good_blocked")} of {s("guard_good_n")} good ones wrongly blocked, on a held-back set.
   Odd judge inputs (rude, off-topic, injection, absurd prices): {s("judge_typed")} handled cleanly.</p></div>
   <div><div class="q">“How long does a conversation take?”</div><p>Median {s("turn_median_s", "{} s")} per supplier reply,
-  slowest {s("turn_max_s", "{} s")}; request to deal in {s("session_s", "{} s")} in the recorded session.</p></div>
+  slowest {s("turn_max_s", "{} s")}; request to deal in {s("session_s", "{} s")} in the {html.escape(session_label())}.</p></div>
   <div><div class="q">“Is there a limit on messages?”</div><p>Yes, named limits the owner sets: counter-offers per
   supplier, messages per supplier and per negotiation, replies handled, seconds per reply and per negotiation.
   {s("msg_limits")}</p></div></div>'''))
@@ -682,7 +735,7 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
     out.append(_slide("B2", "Superlinked SIE at the core", title,
                       f'''<table class="t"><thead><tr><th>Model</th><th>What it did</th><th class="r">Calls</th>
   <th class="r">Local</th><th class="r">Serverless</th><th class="r">Median s</th></tr></thead><tbody>{rows}</tbody></table>
-  <p class="note">Every model the recorded session used, from its own SIE log ({html.escape(src)}). Light models run
+  <p class="note">Every model the {html.escape(session_label())} used, from its own SIE log ({html.escape(src)}). Light models run
   in the laptop's SIE container; the heavy ones run on SIE Serverless, because the laptop has no GPU.</p>
   <p class="note"><b>SIE first:</b> on our development inputs, {s("cascade_sie_share")} of quotes are read by SIE alone;
   the frontier model sees only the rest, for {s("cascade_token_cut")} fewer frontier tokens, and field accuracy rises from
@@ -691,7 +744,7 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   <p class="note"><b>One negotiation:</b> {s("sie_card")} <b>With and without SIE</b>, step by step:
   {s("sie_ablation")}.</p>
   <p class="note"><b>All on SIE:</b> one setting moves the drafting and reading to Gemma on SIE as well. The agent then
-  used {s("allsie_frontier_tokens", short=True)} frontier-model tokens, counted from the session's own ledger.</p>'''))
+  used {s("allsie_frontier_tokens", short=True)} frontier-model tokens, counted from the session's own ledger.</p>''', "b2"))
     out.append(_slide("B3", "Proof", "Measured on sets we did not tune on, and marked where we did",
                       f'''<div class="kpis"><div class="k"><div class="v">{s("holdout_deals", short=True)} of {s("holdout_n", short=True)}{fixmark(s)}</div>
   <div class="l">hold-out negotiations closed within the owner's limits</div></div>
@@ -710,7 +763,7 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   turn {s("load_turn_p50", "{} s")}</div></div></div>
   <div class="foot">{fixnote(s, "fn")}{('<div class="fn">' + breaches(s) + '</div>') if s.n.get("limit_breaches_note") else ""}Held-back and hold-out sets are written and read only by the eval role; “dev” marks development sets.
   Every figure is in bench/results/.</div>'''))
-    out.append(never_slide(n="B4"))
+    out.append(never_slide(n="B4", public=s.public))
     out.append(_slide("B5", "Limits", "What it does not do yet",
                       '''<ul class="lim"><li><b>Suppliers are simulated</b> by default (a language model plays each one, with
   its own price floor and habits). A person can play any supplier from a phone page, and up to five phones verified on Meta's test number can play on real WhatsApp. A production WhatsApp number needs Meta's business verification.</li>
@@ -735,7 +788,7 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
             how, sie_s, proof, nev, lim]
 
 
-def never_slide(card: dict | None = None, n: int | str | None = None) -> str:
+def never_slide(card: dict | None = None, n: int | str | None = None, public: bool = False) -> str:
     """FH41 slide 7 (FH43 promoted it from backup; `n` None keeps the backup label): the five guarantees, the check in code behind each, and the scorer's count on hold-out 2
     (molbhav.ui.never; a dashed placeholder until eval writes the final run)."""
     from molbhav.ui import never
@@ -745,6 +798,8 @@ def never_slide(card: dict | None = None, n: int | str | None = None) -> str:
     for ln in c["lines"]:
         if ln["state"] == "code":
             cnt = '<span class="nv code">not scored; pinned by a test</span>'
+        elif ln["state"] == "OPEN" and public:
+            cnt = pending("hold-out 2 counts: docs/RESULTS.md")
         elif ln["state"] == "OPEN":
             cnt = (f'<span class="ph" title="{html.escape(ln["column"])}: {html.escape(c["source"])}">'
                    f'⟨{html.escape(ln["column"])}, hold-out 2⟩</span>')
@@ -775,7 +830,7 @@ body{margin:0;background:#d9d4c8;-webkit-print-color-adjust:exact;print-color-ad
 .slide h1{font-size:60px;line-height:1.12;margin:0 0 44px;letter-spacing:-.02em;font-weight:800;color:var(--ink);max-width:1500px}
 .pn{position:absolute;right:56px;bottom:34px;font-size:20px;color:var(--ink-3)}
 .foot{position:absolute;left:110px;bottom:34px;font-size:20px;color:var(--ink-3)}
-.ph{display:inline-block;border:2px dashed var(--saffron);background:var(--saffron-bg);color:var(--saffron);border-radius:10px;
+.pend{color:var(--ink-3);font-style:italic;font-weight:500;font-size:.8em}.ph{display:inline-block;border:2px dashed var(--saffron);background:var(--saffron-bg);color:var(--saffron);border-radius:10px;
  padding:0 10px;font-size:.62em;font-weight:600;line-height:1.5;vertical-align:middle;letter-spacing:0}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);padding:32px 36px;box-shadow:var(--e1)}
 .card h3{font-size:32px;margin-bottom:10px}.card p{margin:0;color:var(--ink-2)}
@@ -844,7 +899,7 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
 .s7 h1{margin-bottom:20px}.s7 .lead.cl{font-size:26px;margin:0 0 22px;color:var(--ink)}
 .t.comp{font-size:20px;line-height:1.3}.comp th{font-size:15px;padding:11px 14px}.comp td{vertical-align:top;padding:9px 14px}
 .comp .srcc{font-size:15px;color:var(--ink-3);width:230px;overflow-wrap:anywhere}.t.comp tr td:first-child{font-weight:700;white-space:nowrap}
-.comp td.me{background:var(--haldi-soft);color:var(--ink)}.s7 .note{margin-top:18px;font-size:20px}.phone{width:420px;border-radius:36px;border:10px solid var(--ink);box-shadow:var(--e2)}"""
+.comp td.me{background:var(--haldi-soft);color:var(--ink)}.s7 .note{margin-top:18px;font-size:20px}.b2 .t td{padding:7px 24px 7px 30px;font-size:22px}.b2 .t th{padding:10px 24px 10px 30px}.b2 .note{margin-top:12px;font-size:18px;max-width:1700px}.phone{width:420px;border-radius:36px;border:10px solid var(--ink);box-shadow:var(--e2)}"""
 
 
 DRAFT_STYLE = """.slide::after{content:attr(data-draft);position:absolute;right:56px;top:30px;font:700 22px/1 var(--f);
@@ -859,10 +914,10 @@ DRAFT_STYLE = """.slide::after{content:attr(data-draft);position:absolute;right:
 
 
 def render(numbers: dict | None = None, *, usage: Path | None = None, draft: str | None = None,
-           notes: list[dict] | None = None, sources: dict | None = None) -> tuple[str, list[str]]:
+           notes: list[dict] | None = None, sources: dict | None = None, public: bool = False) -> tuple[str, list[str]]:
     """The deck page. With `draft` (a label such as "DRAFT · numbers of 14 Dec"), every slide carries a DRAFT mark,
     each slide is followed on screen by its speaker notes, and a last slide lists every number's file."""
-    s = Slots(_load_numbers() if numbers is None else _guard() | _wa_probe() | numbers)
+    s = Slots(_load_numbers() if numbers is None else _guard() | _wa_probe() | numbers, public=public)
     parts = slides(s, usage)
     if draft:
         parts = [p.replace('<section class="slide', f'<section data-draft="{html.escape(draft)}" class="slide', 1)
@@ -883,7 +938,7 @@ def render(numbers: dict | None = None, *, usage: Path | None = None, draft: str
     body = "\n".join(parts)
     css = CSS.read_text() if CSS.exists() else ""
     page = (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,'
-            f'initial-scale=1"><title>Molbhav (मोल-भाव): finals deck, draft</title><style>{css}\n{STYLE}'
+            f'initial-scale=1"><title>Molbhav (मोल-भाव): finals deck</title><style>{css}\n{STYLE}'
             f'{DRAFT_STYLE if draft else ""}</style></head><body>{body}</body></html>')
     return page, sorted(set(s.open))
 
@@ -897,7 +952,7 @@ def _notes(n: dict) -> str:
 
 def build(out: Path = OUT, pdf: Path | None = None) -> tuple[Path, list[str]]:
     out.mkdir(parents=True, exist_ok=True)
-    page, open_slots = render()
+    page, open_slots = render(public=True)  # the published deck: an open number reads as plain words, not a slot chip
     index = out / "index.html"
     index.write_text(page)
     shutil.copytree(CSS.parent / "fonts", out / "fonts", dirs_exist_ok=True)  # molbhav.css loads fonts/ relative to the page

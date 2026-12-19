@@ -33,7 +33,7 @@ Chapters
 Code: https://github.com/Nihal-Pandey-2302/molbhav
 Replay (no install): https://nihal-pandey-2302.github.io/molbhav/
 Video: https://github.com/Nihal-Pandey-2302/molbhav/blob/main/demo/demo-final.mp4
-Slides (round 1): https://nihal-pandey-2302.github.io/molbhav/molbhav-deck.pdf
+Slides: https://nihal-pandey-2302.github.io/molbhav/deck-finals/
 ```
 
 ## Chapters

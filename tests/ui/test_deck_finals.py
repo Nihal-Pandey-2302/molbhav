@@ -271,3 +271,31 @@ def test_slide4_gives_each_arm_its_own_denominator():
     html = d.numbers_slide(d.Slots(n))
     assert "71% <small>vs</small> 39%<sup>2</sup>" in html and "<sup>2</sup> 2 vs 3 repeats." in html
     assert "60 of 84 against 22 of 56" in html  # both denominators stay on the card, under the rates
+
+
+def test_the_published_deck_never_shows_a_slot_chip():
+    """coord 2026-12-20: the deck is public, so an open number reads as plain words, never a ⟨slot⟩ chip."""
+    page, open_slots = D.render({}, public=True)
+    assert open_slots and 'class="ph"' not in page and "⟨" not in page
+    assert D.PENDING in page
+
+
+def test_the_sie_table_leaves_out_frontier_escalations(tmp_path):
+    import json
+    recs = [{"model": "google/gemma-4-31B-it", "call": "intent", "serverless": True, "latency_s": 1.0},
+            {"model": "frontier", "call": "extract-cascade", "reader": "frontier (escalated)", "latency_s": 7.0}]
+    u = tmp_path / "sie_usage.jsonl"
+    u.write_text("\n".join(json.dumps(r) for r in recs) + "\n")
+    assert [r["model"] for r in D._sie_rows(u)] == ["google/gemma-4-31B-it"]
+
+
+def test_the_session_line_leaves_out_frontier_escalations():
+    from molbhav.ui.deck_finals import _card_line
+
+    card = {"by_model": [{"model": "a", "calls": 70}, {"model": "b", "calls": 30},
+                         {"model": "frontier", "calls": 6}],
+            "frontier_steps": 25, "credits": 2056, "usd": 0.0206,
+            "line": "This negotiation: 106 SIE calls, 80.9% ..."}
+    line = _card_line(card)
+    assert line.startswith("This negotiation: 100 SIE calls, 80.0% of the steps done by SIE, 2056 credits ($0.021)")
+    assert _card_line({"by_model": [{"model": "a", "calls": 3}], "line": "x"}) == "x"

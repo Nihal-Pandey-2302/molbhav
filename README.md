@@ -5,7 +5,7 @@
 - **Action:** Typed quotes matched to the catalogue, landed cost in code, bargaining within limits, a PO (JSON) to approve.
 - **Proof:** held-out deals, all-SIE engine: [60 of 84 (71%)¹ vs 22 of 56 (39%)²](bench/results/finals/deck.json) for a plain frontier-model agent ([results](docs/RESULTS.md#hold-out-2-the-finals-build))
 
-**[Replay the demo](https://nihal-pandey-2302.github.io/molbhav/)** (no install) · **[Watch the video](https://youtu.be/-5n5E1i2t0w)** · **[Slides (round 1)](https://nihal-pandey-2302.github.io/molbhav/molbhav-deck.pdf)** · **[Run it](#run-it)** · **[All results](docs/RESULTS.md)**
+**[Replay the demo](https://nihal-pandey-2302.github.io/molbhav/)** (no install) · **[Watch the video](https://youtu.be/-5n5E1i2t0w)** · **[Slides](https://nihal-pandey-2302.github.io/molbhav/deck-finals/)** · **[Run it](#run-it)** · **[All results](docs/RESULTS.md)**
 
 Superlinked has permission to republish this project as an example.
 
@@ -123,6 +123,7 @@ Each with its numbers: [Limitations in detail](docs/RESULTS.md#limitations-in-de
 | [The owner's screen](docs/screen.md) | What each part of the console shows |
 | [Judge Q&A](docs/judge-qa.md) | Short answers, each pointing to its evidence |
 | [Prior art](docs/prior-art.md) | Pactum, Procol, Peakflo and others, and what each handles |
+| [Round 1 slides (PDF)](https://nihal-pandey-2302.github.io/molbhav/molbhav-deck.pdf) | The 12-slide deck from the first round |
 
 ## Prior art
 

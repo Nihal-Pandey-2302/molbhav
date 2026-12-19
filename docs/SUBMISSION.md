@@ -110,15 +110,18 @@ A read-only replay of the owner's screen for the five recorded demo runs (record
 simulated suppliers; no backend). Use it wherever the form asks for a live or demo link, next to the video link. It
 works only after the push and after GitHub Pages is switched on (step 3 below).
 
-## Slides, round 1 (the form's "PPT" field)
+## Slides (the form's "PPT" field)
 
 ```text
-https://nihal-pandey-2302.github.io/molbhav/molbhav-deck.pdf
+https://nihal-pandey-2302.github.io/molbhav/deck-finals/
 ```
 
-The round-1 deck (the finals deck replaces it once the finals session has run): 12 slides, 16:9, generated from the result files by `uv run molbhav ui deck` (HTML in `docs/deck/`, browsable at
-https://nihal-pandey-2302.github.io/molbhav/deck/, printed to `docs/molbhav-deck.pdf` with headless Chrome). Like the
-replay, the link works after the push, once GitHub Pages has rebuilt.
+The finals deck: 8 talk slides and 5 backup slides for questions, 16:9, generated from the result files by
+`uv run molbhav ui deck-finals` (HTML in `docs/deck-finals/`). Every figure comes from a result file and names its
+source. Like the replay, the link works after the push, once GitHub Pages has rebuilt.
+
+The round-1 deck (12 slides, `uv run molbhav ui deck`, HTML in `docs/deck/`) stays at
+https://nihal-pandey-2302.github.io/molbhav/molbhav-deck.pdf.
 
 ## Progress update (for the Kiro credits form, "what your project does so far")
 

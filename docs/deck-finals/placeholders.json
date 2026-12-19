@@ -1,42 +1,5 @@
 {
   "numbers_file": "bench/results/finals/deck.json",
-  "usage_file": "bench/results/finals/sie_usage.jsonl",
-  "open": {
-    "msg_limits": {
-      "what": "message limits in force",
-      "from": "the recorded session's settings"
-    },
-    "routes": {
-      "what": "which model does what: SIE reads, matches, classifies and checks; the frontier model writes the message and reads the quotes SIE flags as unsure",
-      "from": "confirmed at F3 from the recording's routes"
-    },
-    "session_s": {
-      "what": "seconds from request to deal",
-      "from": "the recorded finals session"
-    },
-    "sie_card": {
-      "what": "this negotiation: SIE calls, share of steps done by SIE, cost",
-      "from": "sie's session card for the recorded finals session (molbhav.sie.session_card)"
-    },
-    "sie_cost_usd": {
-      "what": "SIE Serverless cost of one negotiation, USD",
-      "from": "the recorded session's own SIE log"
-    },
-    "sie_depth": {
-      "what": "SIE in one negotiation: models, calls, share of steps, and the measurement behind each model",
-      "from": "eval deck-numbers from the recorded finals session's SIE card and sie-ablation-2026-12-14/TABLE.md"
-    },
-    "sie_models": {
-      "what": "models SIE served in the recording",
-      "from": "its sie_usage.jsonl"
-    },
-    "turn_max_s": {
-      "what": "slowest reply, seconds",
-      "from": "the recorded finals session, live turn times"
-    },
-    "turn_median_s": {
-      "what": "median seconds per supplier reply",
-      "from": "the recorded finals session, live turn times"
-    }
-  }
+  "usage_file": "bench/results/finals/recorded-session-2026-12-17/live-20261217-102708-8802/sie_usage.jsonl",
+  "open": {}
 }
