@@ -406,11 +406,12 @@ def test_front_page_is_short(text):
 
 def test_first_screen_is_hero_then_numbers(text):
     """Before the first section: the four lines, the links, the permission line, the walk (an animated recorded session;
-    coord 2026-12-20), the numbers strip. The still hero opens the picture walk."""
+    coord 2026-12-20), the numbers strip. The still hero is under the picture walk's "More screens"."""
     head = text[:text.index("\n## ")]
     assert IMG.search(head) and IMG.search(head)[1] == "docs/img/readme/walk.gif"
     assert head.index("walk.gif") < head.index("<!-- gen:strip -->")
-    assert "docs/img/readme/hero.png" in section(text, "How it works, in pictures").split("<table>")[0]
+    more = section(text, "How it works, in pictures").split("<details>")[1]
+    assert more.index("docs/img/readme/hero.png") < more.index("<table>")
     strip = readme.strip()
     assert strip.count("\n|") == 2 and "bench/results/finals/deck.json" in strip
 
@@ -442,7 +443,7 @@ def test_picture_walk_is_one_shot_per_step_three_to_a_row(text):
     assert [re.match(r"<b>(\d)\. ", c)[1] for *_, c in cells] == [str(i) for i in range(1, 7)]
     assert [r.count("<td ") for r in shown.split("<tr>")[1:]] == [3, 3]
     assert {w for _, w, _, _ in cells} == {"250"} and all(len(a) > 20 for _, _, a, _ in cells)
-    assert "</details>" in more and len(re.findall(r"<img ", more)) == 4
+    assert "</details>" in more and len(re.findall(r"<img ", more)) == 5  # the still hero, then four second shots
     # the hero already shows the ranking and the approval card: neither is repeated in the walk
     assert "4-ranked" not in walk and "6-approve.png" not in walk
     for src, *_ in cells:

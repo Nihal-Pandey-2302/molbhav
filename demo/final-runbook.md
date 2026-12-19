@@ -27,6 +27,8 @@ every message to that phone until the template gets a reply. So:
    arrived: answer the template and check again. Don't start the round until it no longer says `waiting 1`.
    (In the Saturday rehearsal the template went unanswered, so the WhatsApp supplier never received the enquiry.)
 
+**Stage browser window at least 1,000 px wide** (the approval total overlaps the supplier column at 700–920 px).
+
 Without `--public` there is no guard and no link: judges then play through the fallback card (below). `--lan` instead
 of `--public` only lets phones on the laptop's own Wi-Fi open `/judge`.
 

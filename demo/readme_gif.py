@@ -4,16 +4,15 @@ a row, each held long enough to read.
     uv run python demo/readme_gif.py               # stage, shoot the stills, encode
     uv run python demo/readme_gif.py --stills-only # stop after the stills (demo/out/readme-gif/)
 
-The session is rehearsal run 11 (2026-12-13: simulated suppliers, plus a person playing Shree Ganesh on the phone
-page). It is copied into a throwaway MOLBHAV_LIVE_DIR and cut back, with the replay's own cut (ui/replay.py), to the
+The session is rehearsal run 10 (2026-12-13, the video's run: simulated suppliers, plus a person playing Shree Ganesh
+on the phone page). It is copied into a throwaway MOLBHAV_LIVE_DIR and cut back, with the replay's own cut (ui/replay.py), to the
 event each still shows; the console is served over the copy (MOLBHAV_SIE_MODE=off, no agent worker,
 MOLBHAV_NO_RESUME=1). Nothing reaches SIE, a model or WhatsApp.
 
 Readable on GitHub: the page is 930 CSS px wide (the console's one-column layout) and shot at device scale 2, so on
 GitHub's 838 px column the console's smallest text (14 px) shows at about 12.6 px. A caption bar in the console's own font and
-colours says what each still shows. Within a scene the change from one recorded state to the next is a short
-cross-fade; between scenes it is a cut. Encoded with ffmpeg from a constant-rate frame sequence: palettegen stats_mode=diff,
-paletteuse diff_mode=rectangle.
+colours says what each still shows. Every change is a hard cut, never a blend of two screens. Encoded with ffmpeg
+from a constant-rate frame sequence: palettegen stats_mode=diff, paletteuse diff_mode=rectangle.
 """
 
 from __future__ import annotations
@@ -55,23 +54,30 @@ DRAWER = ("(()=>{const h=[...document.querySelectorAll('h2,h3,.h,div')].find(x=>
           "&&x.children.length===0);if(!h)return false;let p=h.parentElement;while(p&&!(p.scrollHeight>p.clientHeight&&"
           "/auto|scroll/.test(getComputedStyle(p).overflowY)))p=p.parentElement;if(!p)return false;"
           "p.scrollTop+=h.getBoundingClientRect().top-p.getBoundingClientRect().top-16;return true})()")
-# A scene: its caption and one or more (event id cut at, js to run before the shot (one step a line), seconds held). Two states in one
-# scene cross-fade into each other (the same place on the page, before and after a recorded event).
+# The voice note's "Filled: per" chip (a field name with no label yet) sits under the caption bar: the conversation
+# heading goes CHAT_PAD px down, and FILLED reports where the chip is (it must be at or below the bar's top edge).
+CHAT_PAD = 174  # measured: the chip is 379 px under the heading; the bar starts at 548
+FILLED = ("(()=>{const e=[...document.querySelectorAll('.chip,.badge,span')].find(x=>x.textContent.trim().startsWith('Filled:'));"
+          "const h=[...document.querySelectorAll('h2,h3,.h')].find(x=>x.textContent.trim().startsWith('Conversation with'));"
+          "return e?{chip_top:Math.round(e.getBoundingClientRect().top),heading_top:Math.round(h.getBoundingClientRect().top),"
+          "bar_top:Math.round(document.getElementById('gifcap').getBoundingClientRect().top)}:null})()")
+# A scene: its caption and one or more (event id cut at, js to run before the shot (one step a line), seconds held). Two
+# states in one scene show the same place on the page before and after a recorded event.
 SG = PICK.format("Shree Ganesh")
 SCENES = [
     ("A Hindi voice note arrives: SIE writes it out, reads the quote, matches the item.", [
-        (19, SG + "\n" + TOP.format(sel="h2,h3,.h", text="Conversation with", pad=76), 1.2),
-        (24, SG + "\n" + TOP.format(sel="h2,h3,.h", text="Conversation with", pad=76), 2.8),
+        (20, SG + "\n" + TOP.format(sel="h2,h3,.h", text="Conversation with", pad=CHAT_PAD), 1.2),
+        (25, SG + "\n" + TOP.format(sel="h2,h3,.h", text="Conversation with", pad=CHAT_PAD) + "\n" + FILLED, 2.8),
     ]),
     ("Each offer becomes one landed cost per tonne, computed in code, and the ranking updates.", [
-        (19, TOP.format(sel=".eyebrow,h2,h3,div", text="Offers, ranked", pad=76), 1.0),
-        (24, TOP.format(sel=".eyebrow,h2,h3,div", text="Offers, ranked", pad=76), 2.6),
+        (20, TOP.format(sel=".eyebrow,h2,h3,div", text="Offers, ranked", pad=76), 1.0),
+        (25, TOP.format(sel=".eyebrow,h2,h3,div", text="Offers, ranked", pad=76), 2.6),
     ]),
     ("The counter-offer, with the arithmetic behind it in plain Python.", [
-        (24, "window.scrollTo(0,0)\n" + CLICK.format("Why this price?") + "\n" + DRAWER, 3.2),
+        (25, "window.scrollTo(0,0)\n" + CLICK.format("Why this price?") + "\n" + DRAWER, 3.2),
     ]),
     ("The deal waits for the owner: nothing that commits money is sent before they approve.", [
-        (58, "window.scrollTo(0,0)", 3.2),
+        (41, "window.scrollTo(0,0)", 3.2),
     ]),
 ]
 
@@ -86,8 +92,8 @@ document.body.style.paddingBottom='80px'}})()"""
 
 
 def stage(live: Path, cuts: Path) -> tuple[str, dict[int, Path]]:
-    """Copy run 11 under a fresh run id and cut one copy per event a still shows; returns the run id and the cuts."""
-    src = next(SESSIONS.glob("run11/live-*"))
+    """Copy run 10 under a fresh run id and cut one copy per event a still shows; returns the run id and the cuts."""
+    src = next(SESSIONS.glob("run10/live-*"))
     rs.SUFFIX.setdefault("gif", "0g18")
     run = rs._session(src, live, "gif")
     from molbhav.ui import replay
@@ -167,7 +173,9 @@ def shoot(out: Path, probe: list[int] | None = None) -> list[tuple[int, list[tup
                 c.ev(CAPTION.format(n=n + 1, text=caption.replace("'", "\\'")))
                 for part in js.split("\n"):  # pick a card, then scroll: each after the page has redrawn
                     if part:
-                        c.ev(part)
+                        v = c.ev(part)
+                        if isinstance(v, dict):
+                            print("  ", v)
                         time.sleep(1.2)
                 c.ev("document.getAnimations().forEach(x=>{try{if(x.effect.getComputedTiming().iterations!==Infinity)"
                      "x.finish()}catch(e){}})")
@@ -187,9 +195,9 @@ def shoot(out: Path, probe: list[int] | None = None) -> list[tuple[int, list[tup
     return shots
 
 
-def frames(shots: list[tuple[int, list[tuple[Path, float]]]], work: Path, fade: float = 0.5) -> Path:
-    """A constant-rate frame sequence (FPS): each still repeated for its hold, a cross-fade between two states of one
-    scene, a cut between scenes. Repeats are hard links, so the folder stays small."""
+def frames(shots: list[tuple[int, list[tuple[Path, float]]]], work: Path) -> Path:
+    """A constant-rate frame sequence (FPS): each still repeated for its hold, and a hard cut from one to the next (no
+    two screens are ever blended: within a scene the cut is the console's own update). Repeats are hard links."""
     if work.exists():
         shutil.rmtree(work)
     work.mkdir(parents=True)
@@ -209,19 +217,13 @@ def frames(shots: list[tuple[int, list[tuple[Path, float]]]], work: Path, fade: 
 
     start = 0
     for n, states in shots:
-        prev = None
         for k, (p, hold) in enumerate(states):
             im = Image.open(p).convert("RGB")
-            if prev is not None:
-                steps = max(2, round(fade * FPS))
-                for s in range(1, steps):
-                    add(Image.blend(prev, im, s / steps), 1)
             if n == 0 and k == len(states) - 1:
                 start = i  # the loop starts on the first scene's answered state, the strongest first frame
             add(im, max(1, round(hold * FPS)))
-            prev = im
     # rotate: the first frame GitHub shows (and shows still, before the GIF loads) is the read voice note; the empty
-    # state before it and the fade into it play at the end, just before the loop comes round to it again
+    # chat before it plays at the end, and the loop cuts from it to the voice note arriving
     names = sorted(work.glob("f*.png"))
     tmp = work / "rot"
     tmp.mkdir()
