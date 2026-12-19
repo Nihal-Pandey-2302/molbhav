@@ -4,6 +4,31 @@ What happens to one purchase, where each step lives in `src/molbhav/`, and which
 this page is copied from a file under `bench/results/`, and the file is linked next to it. The README shows the same
 flow as a [picture walk](../README.md#how-it-works-in-pictures); every measured figure is in [RESULTS.md](RESULTS.md).
 
+## What runs where, in short
+
+The README's diagram ([`docs/img/readme/architecture.svg`](img/readme/architecture.svg), drawn by
+[`demo/readme_diagram.py`](../demo/readme_diagram.py)) is this chart, laid out to be read at GitHub's page width:
+
+```mermaid
+flowchart LR
+    reply["Supplier reply<br/>text · voice · photo · PDF"] --> read
+    subgraph sie["Superlinked SIE"]
+        read["Read<br/>Whisper · docling · OCR"] --> fields["Fields and intent<br/>Gemma-4-31B · GLiNER2"]
+        fields --> match["Item match<br/>bge-m3 + reranker"]
+        guard["Guard<br/>rules, then Gemma-4-31B"]
+    end
+    subgraph py["Plain Python: all the money"]
+        ledger["Landed cost per unit<br/>formula trail"] --> rules["Owner's limits and rules"]
+        rules --> draft["Draft<br/>templates fill every figure"]
+        draft --> claims["Claim check<br/>every figure on record"]
+    end
+    llm["Frontier model<br/>greeting and closing;<br/>reads a quote only if SIE's reading fails a check"] -.-> draft
+    match --> ledger
+    claims --> guard
+    guard -->|"commits money"| owner["Owner approves"]
+    guard -->|"otherwise"| sent["Sent to the supplier"]
+```
+
 ## The pipeline
 
 ```mermaid

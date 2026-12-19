@@ -891,13 +891,14 @@ def strip() -> str:
              f"<br><sub>mean {inr('scale_order_mean_inr')}, n = {v('scale_n')}{', ' + head if head else ''}</sub> | "
              f"**{ours}**{mark}, against {base} for a plain frontier-model agent{live} | "
              f"**{inr('cost_inr')}** ({v('cost_usd', '${}')}){cost_live} |")]
-    return ("\n".join(rows) + "\n\n" + (f"<sup>1</sup> {fix} " if fix else "") + (f"<sup>2</sup> {reps} " if reps else "") + "Saved per order: per closed hold-out deal, the landed cost of the lowest quoted rate "
+    # the notes sit in one small-print paragraph (coord 2026-12-19: hero and numbers read in one screen), still in view
+    return ("\n".join(rows) + "\n\n<sub>" + (f"<sup>1</sup> {fix} " if fix else "") + (f"<sup>2</sup> {reps} " if reps else "") + "Saved per order: per closed hold-out deal, the landed cost of the lowest quoted rate "
             "(as first quoted) minus the landed cost of the deal Molbhav closed. The lowest quoted rate was not the "
-            f"cheapest landed in {v('headline_not_cheapest')} scenarios. <sub>Illustration, not a measurement: "
+            f"cheapest landed in {v('headline_not_cheapest')} scenarios. Illustration, not a measurement: "
             f"{inr('scale_month_inr')} a month at {v('scale_orders_month', '{:g}')} orders a month, an assumed rate "
-            "(no survey found; source in `scale_assumption` of the numbers file below).</sub> "
+            "(no survey found; source in `scale_assumption` of the numbers file below). "
             f"Read from {_link(deck_finals.NUMBERS)} (written by `molbhav eval deck-numbers`); method and every other "
-            f"figure in [Results](docs/RESULTS.md)." + (f" The live demo runs the {demo}." if demo else ""))
+            f"figure in [Results](docs/RESULTS.md)." + (f" The live demo runs the {demo}." if demo else "") + "</sub>")
 
 
 BLOCKS = {"strip": strip, "holdout2": holdout2, "glance": glance, "finals": finals, "siefinals": siefinals, "sie": sie, "holdout": holdout, "holdfrozen": holdfrozen, "postfreeze": postfreeze, "g1": g1,

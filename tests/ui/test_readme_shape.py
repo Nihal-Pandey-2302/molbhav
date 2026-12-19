@@ -10,6 +10,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 from molbhav.ui import readme
 
@@ -145,9 +146,11 @@ def test_detailed_results_are_collapsed(results):
 
 
 def test_mermaid_diagrams_stay_visible(text, results):
-    """One diagram on the front page; the measuring diagram in RESULTS; the pipeline diagrams in ARCHITECTURE."""
+    """The front page's diagram is a drawn image (mermaid scaled its text too small at GitHub's width, coord
+    2026-12-19); its mermaid source stays in ARCHITECTURE beside the pipeline diagrams; the measuring one is in RESULTS."""
     arch = (ROOT / "docs" / "ARCHITECTURE.md").read_text()
-    assert (text.count("```mermaid"), results.count("```mermaid"), arch.count("```mermaid")) == (1, 1, 3)
+    assert (text.count("```mermaid"), results.count("```mermaid"), arch.count("```mermaid")) == (0, 1, 4)
+    assert 'src="docs/img/readme/architecture.svg"' in section(text, "What runs where")
     for t in (text, results, arch):
         inside = False
         for line in t.splitlines():
@@ -428,18 +431,21 @@ def test_strip_shows_open_slots_until_the_numbers_file_has_them(monkeypatch):
     assert "**₹41** ($0.45)" in row
 
 
-def test_picture_walk_pairs_two_shots_per_step(text):
-    """Six steps: a caption row across the table, then two shots of one width side by side (an HTML table, so the
-    caption does not squeeze the pictures the way a markdown column would)."""
+def test_picture_walk_is_one_shot_per_step_three_to_a_row(text):
+    """Six steps, one tightly cut shot each, three to a row with a caption under each; the second shots sit in a
+    collapsed "More screens" table (coord 2026-12-19: the section must fit in about 1,200 px at GitHub's width)."""
     walk = section(text, "How it works, in pictures")
-    caps = re.findall(r'<tr><td colspan="2"><b>(\d)\. ', walk)
-    assert caps == [str(i) for i in range(1, 7)]
-    pairs = [r for r in walk.splitlines() if r.startswith('<tr><td align="center">')]
-    assert len(pairs) == 6
-    for r in pairs:
-        imgs = re.findall(r'<img src="([^"]+)" width="(\d+)" alt="([^"]+)">', r)
-        assert len(imgs) == 2, r[:60]
-        assert {w for _, w, _ in imgs} == {"280"} and all(len(a) > 20 for _, _, a in imgs)
+    shown, more = walk.split("<details>")
+    cells = re.findall(r'<td width="33%" valign="top"><img src="([^"]+)" width="(\d+)" alt="([^"]+)"><br>(.+?)</td>', shown)
+    assert [re.match(r"<b>(\d)\. ", c)[1] for *_, c in cells] == [str(i) for i in range(1, 7)]
+    assert [r.count("<td ") for r in shown.split("<tr>")[1:]] == [3, 3]
+    assert {w for _, w, _, _ in cells} == {"250"} and all(len(a) > 20 for _, _, a, _ in cells)
+    assert "</details>" in more and len(re.findall(r"<img ", more)) == 4
+    # the hero already shows the ranking and the approval card: neither is repeated in the walk
+    assert "4-ranked" not in walk and "6-approve.png" not in walk
+    for src, *_ in cells:
+        w, h = Image.open(ROOT / src).size
+        assert w == 390 and h <= 620, src  # 620 px at 390 wide is about 400 px on the page
 
 
 def test_every_image_is_small_and_described(text):

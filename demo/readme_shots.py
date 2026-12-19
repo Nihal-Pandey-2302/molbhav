@@ -23,21 +23,22 @@ OUT = ROOT / "docs" / "img" / "readme"
 LIMIT = 300 * 1024
 # README name -> (review_states state, viewport, crop boxes in that viewport's full-page shot). Each box ends on a
 # clean boundary (between cards, never through a line), and the two shots of a step come out about the same height.
-# Several boxes are stacked into one picture: only for the judge page, whose middle is empty paper.
+# Several boxes are stacked into one picture where the middle is empty: the judge page, the photo on the phone page,
+# the progress bars on the finished negotiation.
 SHOTS = {
     "hero": ("readme-flip", "1440x900", [(0, 0, 1440, 900)]),  # the order to approve and the ranking, lowest quote flagged
+    # the walk, one shot per step, three to a row (each cropped to what the hero does not show)
     "1-request": ("request-parsed", "390x844", [(0, 0, 390, 537)]),  # the request in four languages
+    "2-voice-read": ("drawer-inspect-media", "390x844", [(0, 0, 390, 582)]),  # read and intent, to the intent bar
+    "3-photo-evidence": ("drawer-evidence-photo", "390x844", [(0, 0, 390, 410)]),  # the rate, boxed on the slip
+    "4-formula": ("readme-flip-formula", "390x844", [(0, 76, 390, 672)]),  # the trail, without the drawer's header
+    "5-why": ("drawer-why", "390x844", [(0, 78, 390, 680)]),  # to the arithmetic, without the drawer's header
+    "6-approved": ("neg-approved", "390x844", [(0, 140, 390, 248), (0, 342, 390, 790)]),  # title, approved, what happened
+    # under "More screens": the supplier's phone and the voice evidence
     "1-phone-pick": ("judge-pick", "390x844", [(0, 0, 390, 335), (0, 762, 390, 844)]),  # the card, then the bottom button
-    "2-phone-reply": ("readme-phone-reply", "390x844", [(0, 0, 390, 652)]),  # the photo quote whole, under the header
-    "2-voice-read": ("drawer-inspect-media", "390x844", [(0, 0, 390, 640)]),  # read and intent; the fields are step 3
-    "3-photo-evidence": ("drawer-evidence-photo", "390x844", [(0, 0, 390, 672)]),
+    "2-phone-reply": ("readme-phone-reply", "390x844", [(0, 0, 390, 92), (0, 526, 390, 772)]),  # the slip's text, the reply
     "3-voice-evidence": ("drawer-evidence-voice", "390x844", [(0, 20, 390, 585)]),  # item match to the word times
-    "4-ranked": ("readme-flip", "390x844", [(0, 748, 390, 1390)]),  # the ranking chart alone
-    "4-formula": ("readme-flip-formula", "390x844", [(0, 0, 390, 730)]),  # the formula of the offer that flipped
-    "5-why": ("drawer-why", "390x844", [(0, 0, 390, 765)]),
     "5-phone-tricks": ("supplier-breakit", "390x844", [(0, 0, 390, 625)]),  # header to the third question
-    "6-approve": ("readme-approve", "390x844", [(0, 130, 390, 846)]),  # the approval card; same session as 6-approved
-    "6-approved": ("neg-approved", "390x844", [(0, 130, 390, 790)]),  # the title, approved, what happened
 }
 
 
