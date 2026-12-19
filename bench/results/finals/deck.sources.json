@@ -58,6 +58,7 @@
  "scale_assumption": "bench/results/finals/value/value.json (secondary metrics, eval value-metrics)",
  "scale_assumption_short": "bench/results/finals/value/value.json (secondary metrics, eval value-metrics)",
  "saved_per_rupee": "bench/results/finals/value/value.json (secondary metrics, eval value-metrics)",
+ "judge_fix_footnote": "bench/results/judge-fix-2026-12-19.md",
  "market_example": "world/market/dispersion-2026-12.json",
  "market_spread": "world/market/dispersion-2026-12.json",
  "real_quotes_fields": "bench/results/real-quotes-2026-12-15/SUMMARY.md",

@@ -196,6 +196,12 @@ def build(out: Path) -> tuple[Path, dict]:
         vv, vs = value_figures()
         n |= vv
         s |= vs
+    jf = R / "judge-fix-2026-12-19.md"
+    if hv and jf.exists():  # the disclosure travels with the hold-out figures, never hand-typed
+        line = next((x for x in jf.read_text().splitlines() if x.startswith("Footnote: ")), None)
+        if line:
+            n["judge_fix_footnote"] = line[len("Footnote: "):]
+            s["judge_fix_footnote"] = str(jf.relative_to(ROOT))
     ev, es = extra_figures()
     n |= ev
     s |= es

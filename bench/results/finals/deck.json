@@ -58,6 +58,7 @@
  "scale_assumption": "ILLUSTRATION, not a measurement. Orders per month is an assumption: 4, the top of the 2 to 4 orders a month that an unverified market blog (dives.in, 'B2B Materials Marketplace India', 2026-09-23) assumes for a small builder; no survey was found. Set MOLBHAV_ORDERS_PER_MONTH and MOLBHAV_ORDERS_NOTE",
  "scale_assumption_short": "Illustration: 4 orders a month, assumed (no survey)",
  "saved_per_rupee": 185.0,
+ "judge_fix_footnote": "Judge fixed after the run (bare prices under ₹20 were not read as offers); before the fix: 57/84 deals and 3 unsupported claims.",
  "market_example": "₹56,000 ex-GST lands at ₹66,080; ₹65,800 GST included lands at ₹65,570 (example)",
  "market_spread": "12–15% (12 mm TMT 15.0%: ₹54,950 to ₹64,000, median ₹60,500, 11 points)",
  "real_quotes_fields": "112 of 115",
