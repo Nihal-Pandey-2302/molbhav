@@ -43,4 +43,5 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
-extend-exclude = ["archive", "archive-cache"]
+# dev/ and the result folders hold one-off scripts kept as evidence of how a result was made, not product code
+extend-exclude = ["archive", "archive-cache", "dev", "world/results", "bench/results"]
