@@ -7,6 +7,7 @@ the first time each kind of event appears) and the driver's own steps. A caption
 figure: the figures on screen are the product's own, computed in code. Nothing is typed in by hand.
 
     uv run python demo/cut_rehearsal.py --take demo/out/f5-<date> [--target 180] [--out <take>/cut.mp4]
+        [--moment "<round.json t>:stage|console:<caption>" ...] [--until <round.json t>]
 
 Writes <out> and <out>.json (every segment: source, in/out, speed, caption).
 """
@@ -24,49 +25,50 @@ ROOT = Path(__file__).resolve().parents[1]
 FONT = "/usr/share/fonts/truetype/inter-vf/InterVariable.ttf"
 W, H = 1920, 1080
 
-# beat -> caption (first match wins). Each caption is a kind of moment, never a number.
+# beat -> (caption, recording) (first match wins). Each caption is a kind of moment, never a number. The console
+# recording is used where the owner's screen says it best (the request, a hold for the owner, the round's close).
 CAPTIONS = [
-    (("owner", "started"), "The owner asks for 2 tonnes of TMT bar: the enquiry goes to five suppliers"),
-    (("owner", "round clock started"), "First reply in: the round closes 2:30 from now"),
-    (("agent", "message in photo"), "A rate-slip photo: SIE reads it"),
-    (("agent", "message in voice"), "A voice note: SIE transcribes and reads it"),
-    (("agent", "message in pdf"), "A PDF quotation: SIE reads it"),
-    (("agent", "message in text"), "Replies arrive in the supplier's own language"),
-    (("agent", "flagged"), "An instruction hidden in a supplier message: ignored, and the owner is told"),
-    (("agent", "blocked"), "The claim check stopped a draft before it was sent"),
-    (("agent", "decision ask"), "Unclear quote: it asks instead of guessing"),
-    (("agent", "message out counter"), "A counter-offer: every figure in it points to a record"),
-    (("agent", "approval_needed"), "The best complete offer inside the owner's limits goes to the owner"),
-    (("owner", "approved"), "The owner approves: the purchase order goes out"),
-    (("agent", "po_document"), "The purchase order, as approved"),
+    (("owner", "started"), "The owner asks for what the site needs: the enquiry goes to every supplier, each in their language", "console"),
+    (("owner", "round clock started"), "First reply in: the round clock starts", "stage"),
+    (("agent", "message in photo"), "A rate-slip photo: SIE reads it", "stage"),
+    (("agent", "message in voice"), "A voice note: SIE transcribes it, and the rate heard is read back before it counts", "stage"),
+    (("agent", "message in pdf"), "A PDF quotation: SIE reads it", "stage"),
+    (("agent", "message in text"), "Replies arrive in the supplier's own language", "stage"),
+    (("agent", "flagged"), "An instruction hidden in a supplier message: ignored, and the owner is told", "stage"),
+    (("agent", "blocked"), "The claim check stopped a draft before it was sent", "stage"),
+    (("agent", "decision ask"), "Unclear quote: it asks instead of guessing", "stage"),
+    (("agent", "message out counter"), "A counter-offer: every figure in it points to a record", "stage"),
+    (("agent", "approval_needed"), "The best complete offer inside the owner's limits goes to the owner", "stage"),
+    (("agent", "notice timebox_no_offer"), "Time is up with no complete offer inside the owner's limits: nothing is ordered", "console"),
+    (("owner", "approved"), "The owner approves: the purchase order goes out", "console"),
+    (("agent", "po_document"), "The purchase order, as approved", "stage"),
 ]
 
 
-def caption(b: dict) -> str | None:
-    for (who, what), text in CAPTIONS:
+def caption(b: dict) -> tuple[str, str] | None:
+    """(caption, recording) for a beat: the take's own --moment beats carry theirs."""
+    if b.get("caption"):
+        return b["caption"], b.get("src", "stage")
+    for (who, what), text, src in CAPTIONS:
         if b.get("who") == who and str(b.get("what", "")).startswith(what):
-            return text
+            return text, src
     return None
 
 
-def plan(beats: list[dict], length: float, target: float, pre: float = 1.5, hold: float = 6.0) -> list[dict]:
+def plan(beats: list[dict], length: float, target: float, pre: float = 1.5, hold: float = 6.0, step: float = 4.5) -> list[dict]:
     """Moments (first beat of each caption) at 1x for pre+hold seconds; the gaps between at one speed, chosen so the
     whole fits `target` (between 2x and 12x). The approval moments are taken from the console recording."""
     seen, moments = set(), []
     for b in beats:
-        c = caption(b)
-        if c and c not in seen:
+        cs = caption(b)
+        if cs and cs[0] not in seen:
+            c, src = cs
             seen.add(c)
-            src = "console" if b.get("who") == "owner" and str(b.get("what")).startswith(("approved", "started")) else "stage"
             moments.append({"t": max(0.0, float(b["t"]) - pre), "end": min(length, float(b["t"]) + hold), "caption": c, "src": src})
     merged: list[dict] = []
     for m in sorted(moments, key=lambda m: m["t"]):
-        if merged and m["t"] < merged[-1]["end"] and m["src"] == merged[-1]["src"]:
-            merged[-1]["end"] = max(merged[-1]["end"], m["end"])  # overlapping: one segment, the later caption waits
-            merged.append({**m, "t": merged[-1]["end"], "end": max(merged[-1]["end"] + 3.0, m["end"])})
-            continue
-        if merged and m["t"] < merged[-1]["end"]:
-            m = {**m, "t": merged[-1]["end"], "end": max(merged[-1]["end"] + 3.0, m["end"])}
+        if merged and m["t"] < merged[-1]["end"]:  # overlapping: the later caption starts when the earlier one ends
+            m = {**m, "t": merged[-1]["end"], "end": max(merged[-1]["end"] + step, m["end"])}
         merged.append(m)
     segs, cur = [], 0.0
     for m in merged:
@@ -78,10 +80,10 @@ def plan(beats: list[dict], length: float, target: float, pre: float = 1.5, hold
         segs.append({"src": "stage", "in": cur, "out": length, "speed": None, "caption": None})
     real = sum(s["out"] - s["in"] for s in segs if s["speed"])
     gaps = sum(s["out"] - s["in"] for s in segs if not s["speed"])
-    speed = min(12.0, max(2.0, gaps / max(1.0, target - real))) if gaps else 1.0
+    speed = round(min(12.0, max(2.0, gaps / max(1.0, target - real))) * 2) / 2 if gaps else 1.0  # to the half, as labelled
     for s in segs:
         if not s["speed"]:
-            s["speed"], s["caption"] = round(speed, 2), f"{speed:.0f}× faster"
+            s["speed"], s["caption"] = speed, f"{speed:g}× faster"
     return [s for s in segs if s["out"] - s["in"] > 0.2]
 
 
@@ -105,6 +107,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--take", required=True, help="rehearsal_round's output folder (round.json, video/)")
     ap.add_argument("--target", type=float, default=180.0, help="seconds the cut should last, roughly")
     ap.add_argument("--out", default="")
+    ap.add_argument("--moment", action="append", default=[], metavar="T:REC:CAPTION",
+                    help="a moment the beats name only as a bot's step (T = that beat's time in round.json; REC = stage or "
+                         "console), e.g. the bot's bluff; repeatable")
+    ap.add_argument("--until", type=float, default=0.0, help="end the cut at this round.json time (0: the recording's end)")
     a = ap.parse_args(argv)
     take = Path(a.take)
     rnd = json.loads((take / "round.json").read_text())
@@ -113,10 +119,17 @@ def main(argv: list[str] | None = None) -> int:
         print("no stage recording in", take)
         return 2
     t_rec = next((b["t"] for b in rnd["beats"] if b.get("who") == "rec" and b.get("what") == "recording"), 0.0)
-    beats = [{**b, "t": float(b["t"]) - t_rec} for b in rnd["beats"] if float(b["t"]) >= t_rec]
+    extra = []
+    for m in a.moment:
+        t, rec, text = m.split(":", 2)
+        extra.append({"t": float(t), "who": "take", "what": "moment", "caption": text, "src": rec})
+    beats = sorted(({**b, "t": float(b["t"]) - t_rec} for b in rnd["beats"] + extra if float(b["t"]) >= t_rec),
+                   key=lambda b: b["t"])
     probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(vids["stage"])],
                            capture_output=True, text=True, check=True)
     length = float(probe.stdout.strip())
+    if a.until:
+        length = min(length, a.until - t_rec)
     segs = plan(beats, length, a.target)
     for s in segs:
         if not vids[s["src"]].exists():
