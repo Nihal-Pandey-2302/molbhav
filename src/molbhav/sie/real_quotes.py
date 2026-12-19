@@ -82,7 +82,7 @@ def run_quote(q: dict, cat, matcher, reader) -> dict:
     try:
         rm = read(msg, lang_hint=q["lang"])
         lines = reader(msg)
-        lines, filled = fill_missing(lines, rm, cat)
+        lines, filled = fill_missing(lines, rm, cat)  # noqa: RUF059 CI lint: behaviour-neutral, 2026-12-19
     except Exception as e:  # noqa: BLE001
         return row | {"error": f"{type(e).__name__}: {str(e)[:160]}"}
     row["answered_by"] = getattr(reader, "last", {}).get("answered_by")
@@ -120,9 +120,9 @@ def summarise(rows: list[dict]) -> dict:
 def write_summary(manifest: dict, rows: list[dict], summ: dict, out: Path) -> None:
     by = {q["id"]: q for q in manifest["quotes"]}
     L = ["# Real posted rate lists through the intake path", "",
-         "Inputs are real, publicly posted dealer and news rate pages (captured 2026-12-15), not suppliers' quotation PDFs or hand-photographed slips; none came from IndiaMART or civilinfo. "
+         "Inputs are real, publicly posted dealer and news rate pages (captured 2026-12-15), not suppliers' quotation PDFs or hand-photographed slips; none came from IndiaMART or civilinfo. "  # noqa: ISC004 CI lint: behaviour-neutral, 2026-12-19
          "Hand labels in `manifest.json` were written before the run. Every figure below is computed by `src/molbhav/sie/real_quotes.py` from `results.json`. Page content is not committed (third-party licence).", "",
-         f"Overall: {summ['fields'].get('correct', 0)} of {summ['fields_total']} labelled fields correct ({summ['field_accuracy']}); fields {summ['fields']}; catalogue match {summ['match']}; "
+         f"Overall: {summ['fields'].get('correct', 0)} of {summ['fields_total']} labelled fields correct ({summ['field_accuracy']}); fields {summ['fields']}; catalogue match {summ['match']}; "  # noqa: ISC004 CI lint: behaviour-neutral, 2026-12-19
          f"extra lines beyond the labels: {summ['extra_lines_total']} ({summ['extra_with_rate']} carry a rate, the rest are rate-less 'Price on Request' rows); quotes that errored: {summ['errors'] or 'none'}.", ""]
     for r in rows:
         q = by[r["id"]]

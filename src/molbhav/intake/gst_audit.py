@@ -11,7 +11,7 @@ import re
 from datetime import date
 from pathlib import Path
 
-PCT = re.compile(r"(?:^|\D)(5|12|18|28|५|१२|१८|२८)\s*(?:%|टक्के|प्रतिशत|percent|pct)", re.I)
+PCT = re.compile(r"(?:^|\D)(5|12|18|28|५|१२|१८|२८)\s*(?:%|टक्के|प्रतिशत|percent|pct)", re.IGNORECASE)
 
 
 def main() -> int:

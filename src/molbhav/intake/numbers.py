@@ -584,8 +584,8 @@ def parse_numbers(text: str, tolerant: bool | None = None) -> list[Number]:
 
 _FILLER = {"rs", "rs.", "rupees", "rupee", "rupaye", "rupaya", "rupay", "inr", "ka", "ki", "ke", "se", "ko", "per", "for", "of", "at",
            "is", "hai", "rate", "price", "bhav", "bhaav", "daam", "dar", "around", "about", "approx", "just", "only", "sirf", "bas", "aur",
-           "and", "the", "a", "ek", "rs", "रुपये", "रुपया", "रु", "का", "की", "के", "से", "को", "है", "भाव", "रेट", "दर", "सिर्फ", "बस", "और",
-           "चा", "ची", "चे", "आहे", "फक्त", "भाव", "दराने"}
+           "and", "the", "a", "ek", "रुपये", "रुपया", "रु", "का", "की", "के", "से", "को", "है", "भाव", "रेट", "दर", "सिर्फ", "बस", "और",
+           "चा", "ची", "चे", "आहे", "फक्त", "दराने"}
 
 
 def _bare_after_unknown_word(toks, i: int, text: str, first_word: str) -> bool:

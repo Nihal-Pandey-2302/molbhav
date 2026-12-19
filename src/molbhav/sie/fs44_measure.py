@@ -30,7 +30,7 @@ def main() -> None:
     lo, hi = datetime.fromisoformat(a.since), datetime.fromisoformat(a.until)
     rows = []
     for f in a.usage or ["bench/sie_usage.jsonl"]:
-        for line in open(f):
+        for line in open(f):  # noqa: SIM115 CI lint: behaviour-neutral, 2026-12-19
             r = json.loads(line)
             t = datetime.fromisoformat(r["ts"])
             if lo <= t <= hi and not r.get("cached"):
@@ -47,7 +47,7 @@ def main() -> None:
         for route in (True, False):
             g = [float(r["latency_s"]) for r in grp if bool(r.get("serverless")) is route and r.get("latency_s") is not None]
             res[f"{name}_{'serverless' if route else 'local'}"] = {"n": len(g), "p50": pct(g, .5), "p95": pct(g, .95), "max": max(g) if g else None}
-    pat = re.compile(r"\b(429|503|scale[- ]?out|rate.?limit|overloaded|too many requests)\b", re.I)
+    pat = re.compile(r"\b(429|503|scale[- ]?out|rate.?limit|overloaded|too many requests)\b", re.IGNORECASE)
     res["log_hits"] = {str(p): len([ln for ln in Path(p).read_text(errors="replace").splitlines() if pat.search(ln)]) for p in a.log}
     d = Path(a.out)
     d.mkdir(parents=True, exist_ok=True)

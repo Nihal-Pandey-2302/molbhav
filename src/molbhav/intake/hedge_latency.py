@@ -24,7 +24,7 @@ def main(argv: list[str]) -> int:
     rows = E.dataset(n)
     msgs = [InboundMessage(f"hl{i}", "t", "S01", "2026-12-14T10:00:00+05:30", "text", raw_text=r["text"], text=r["text"]) for i, r in enumerate(rows)]
     res = {"n": len(msgs), "variants": {}}
-    variants = [("hedge_%gs" % h, h) for h in map(float, argv[argv.index("--hedge") + 1].split(","))] if "--hedge" in argv else [("no_hedge", 1e9), ("hedge_6s", 6.0)]
+    variants = [("hedge_%gs" % h, h) for h in map(float, argv[argv.index("--hedge") + 1].split(","))] if "--hedge" in argv else [("no_hedge", 1e9), ("hedge_6s", 6.0)]  # noqa: UP031 CI lint: behaviour-neutral, 2026-12-19
     for name, hedge in variants:
         C.HEDGE_S = hedge
         rd = C.make_cascade_reader(ex.cli_reader_factory("hedge-latency"))
@@ -38,7 +38,7 @@ def main(argv: list[str]) -> int:
             by["hedged_gemma_won"] += bool(rd.last.get("hedged")) and rd.last["answered_by"] == "gemma"
             u = getattr(rd, "last_usage", None)
             if u and rd.last["answered_by"] == "frontier":
-                toks.append(u)
+                toks.append(u)  # noqa: B023 CI lint: behaviour-neutral, 2026-12-19
             return time.time() - t
 
         for m in msgs:

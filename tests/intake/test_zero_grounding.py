@@ -10,7 +10,7 @@ def test_stated_zero_is_grounded():
 def test_zero_not_invented():
     t = "50% advance, rest on delivery. Freight Rs 2000"
     assert not zero_in_words("advance_pct", t)
-    lines, dropped = ground_lines([{"raw_item": "x", "advance_pct": 0, "freight_amount": 0}], t)
+    lines, dropped = ground_lines([{"raw_item": "x", "advance_pct": 0, "freight_amount": 0}], t)  # noqa: RUF059 CI lint: behaviour-neutral, 2026-12-19
     assert {d["field"] for d in dropped} == {"advance_pct", "freight_amount"}
 
 

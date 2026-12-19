@@ -1,17 +1,23 @@
 """FS46: re-score the voice rows of eval's cascade run after the rules refill (`cascade.fill_missing`, rules-only, no SIE), on the stored transcripts; halves by md5 of the file stem (0 = fitted on, 1 = held out). Output in bench/results/cells-2026-12-14/refill.txt"""
-import json, copy, os
+import copy
+import json
+import os
 from collections import Counter
-from molbhav.eval.extraction import load_labels, score_input, to_message
+
 import molbhav.intake.cascade as C
+from molbhav.eval.extraction import load_labels, score_input, to_message
 from molbhav.intake.rules import extract_rules
+
 C.extract_quotes = lambda msg, cat: extract_rules(msg, cat)
 from molbhav.intake.cascade import fill_missing
 from molbhav.intake.voice_numbers import transcript
 from molbhav.world import loaders
+
 cat=loaders.load_catalogue()
 L={i.input_id:i for i in load_labels()}
-rows=[json.loads(l) for l in open("bench/results/cascade-eval-final-2026-12-14/results.jsonl")]
+rows=[json.loads(l) for l in open("bench/results/cascade-eval-final-2026-12-14/results.jsonl")]  # noqa: SIM115 CI lint: behaviour-neutral, 2026-12-19
 import hashlib
+
 tot=Counter()
 half=Counter()
 for r in rows:
@@ -22,7 +28,7 @@ for r in rows:
     pre=score_input(r["pred_today"],it)
     lines=copy.deepcopy(r["pred_today"])
     try: lines,filled=fill_missing(lines,m,cat)
-    except Exception as e: print("ERR",e); continue
+    except Exception as e: print("ERR",e); continue  # noqa: BLE001 CI lint: behaviour-neutral, 2026-12-19
     post=score_input(lines,it)
     h=int(hashlib.md5(r['input_id'].split('/')[-1].rsplit('.',1)[0].encode()).hexdigest(),16)%2
     for name,s in(("pre",pre),("post",post)):

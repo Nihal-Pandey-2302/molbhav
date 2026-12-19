@@ -30,7 +30,7 @@ def _extra() -> str:
     if fs36:
         t = fs36["total"]
         per = t["credits_per_session"]
-        out += [f"Measured on {t['sessions']} simulated sessions on the final routes: {t['credits']:,.0f} credits = ${t['usd']:.4f}, **{per:,.0f} credits (${per * 1e-5:.4f}) per session**"
+        out += [f"Measured on {t['sessions']} simulated sessions on the final routes: {t['credits']:,.0f} credits = ${t['usd']:.4f}, **{per:,.0f} credits (${per * 1e-5:.4f}) per session**"  # noqa: ISC004 CI lint: behaviour-neutral, 2026-12-19
                 " (`bench/results/fs36-2026-12-14/results.json`; the frontier's Anthropic spend is separate). Five judges:", "",
                 "| sessions per judge | sessions | credits | USD |", "|---|---|---|---|"]
         out += [f"| {k} | {5 * k} | {per * 5 * k:,.0f} | ${per * 5 * k * 1e-5:.2f} |" for k in (2, 4, 8)]
@@ -39,8 +39,8 @@ def _extra() -> str:
         out.append("(bench/results/fs36-2026-12-14/results.json is missing: rerun `uv run python -m molbhav.sie.final_routes`)")
     out += ["", "## 6. Latency notes (FS43, FS44)", ""]
     if fs43:
-        out.append(f"- FS43 (`bench/results/fs43-2026-12-14/`): the gliner2 and docling tails are queueing under concurrency (3+ same-model calls in flight), not cold start;"
-                   f" a warm-up or a hedge would not help. The docling tail is the background evidence prefetch, not a turn's path.")
+        out.append("- FS43 (`bench/results/fs43-2026-12-14/`): the gliner2 and docling tails are queueing under concurrency (3+ same-model calls in flight), not cold start;"
+                   " a warm-up or a hedge would not help. The docling tail is the background evidence prefetch, not a turn's path.")
     if fs44:
         pr, rd = fs44.get("prefetch_serverless") or {}, fs44.get("pdf_read_serverless") or {}
         out.append(f"- FS44 (the evidence prefetch is one in flight machine-wide and waits while a read runs), measured on the FH48 drill (`bench/results/fs44-measure-2026-12-14/results.json`):"

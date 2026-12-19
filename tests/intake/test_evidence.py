@@ -44,7 +44,7 @@ def test_photo_with_letters_for_digits_reads_the_rate_and_flags_it():
     from molbhav.contracts import InboundMessage, Item, from_json
     from molbhav.intake.quotes import extract_quotes
 
-    c = json.load(open("world/catalogue.json"))
+    c = json.load(open("world/catalogue.json"))  # noqa: SIM115 CI lint: behaviour-neutral, 2026-12-19
     cat = [from_json(Item, json.dumps(i)) for i in (c["items"] if isinstance(c, dict) else c)]
     txt = "Shree Ganesh Steel\nTMT 12mm Fe500D\nSS,400 / ton\nGST 18% extra\nfreight extra\n(Hadapsar site)"
     m = InboundMessage("L15", "t", "S01", "2026-12-13T10:00:00", "photo", text=txt, lang="en")
@@ -59,7 +59,7 @@ def test_slip_header_merges_and_pack_size_is_not_qty():
     from molbhav.contracts import InboundMessage, Item, from_json
     from molbhav.intake.quotes import extract_quotes
 
-    c = json.load(open("world/catalogue.json"))
+    c = json.load(open("world/catalogue.json"))  # noqa: SIM115 CI lint: behaviour-neutral, 2026-12-19
     cat = [from_json(Item, json.dumps(i)) for i in (c["items"] if isinstance(c, dict) else c)]
     txt = "Patil Cement Agency\nUltraTech PPC cement 50 kg bag\nUltraTech PPC 50 kg दर: ₹५५१ / बॅग (GST सहित) 200 बॅग — हडपसर"
     m = InboundMessage("x", "t", "S03", "2026-12-14T10:00:00", "photo", text=txt, lang="mr")
@@ -76,7 +76,7 @@ def test_scanned_pdf_with_one_cell_per_line_is_read_as_a_table():
     from molbhav.contracts import InboundMessage, Item, from_json
     from molbhav.intake.quotes import extract_quotes
 
-    c = json.load(open("world/catalogue.json"))
+    c = json.load(open("world/catalogue.json"))  # noqa: SIM115 CI lint: behaviour-neutral, 2026-12-19
     cat = [from_json(Item, json.dumps(i)) for i in (c["items"] if isinstance(c, dict) else c)]
     cells = ["क्र.", "विवरण", "HSN", "मात्रा", "एकक", "दर (रु.)", "GST", "1", "बीस एमएम सरिया", "7214", "5", "tonne", "53,450", "18 extra"]
     txt = "# Sharma\n---\n" + "\n".join(cells) + "\n## शर्तें\n1. जीएसटी 18% अलग।"

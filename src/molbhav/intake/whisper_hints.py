@@ -35,7 +35,7 @@ def main(argv: list[str]) -> None:
     from molbhav.intake.digits import grounds
     from molbhav.sie.book import book
 
-    rows = json.load(open("bench/results/voice-numbers-2026-12-14/results.json"))["rows"]
+    rows = json.load(open("bench/results/voice-numbers-2026-12-14/results.json"))["rows"]  # noqa: SIM115 CI lint: behaviour-neutral, 2026-12-19
     want: dict[str, list[dict]] = {}
     for r in rows:
         if r["class"] == "whisper":

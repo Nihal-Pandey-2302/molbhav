@@ -59,7 +59,7 @@ def main(argv: list[str]) -> None:
     rows = []
     for arm in ("final-r2", "final-r3", "gskip-r1", "gskip-r2"):
         for f in glob.glob(f"world/cache/fw30/{arm}/live/*/sie_usage.jsonl"):
-            rows += [json.loads(line) for line in open(f)]
+            rows += [json.loads(line) for line in open(f)]  # noqa: SIM115 CI lint: behaviour-neutral, 2026-12-19
     res = {m: analyse(rows, m) for m in MODELS}
     d = Path(f"bench/results/fs43-{date.today().isoformat()}")
     d.mkdir(parents=True, exist_ok=True)

@@ -1,5 +1,4 @@
-from molbhav.contracts import InboundMessage
-from molbhav.contracts import QuoteLine
+from molbhav.contracts import InboundMessage, QuoteLine
 from molbhav.intake.extract import _terms
 
 

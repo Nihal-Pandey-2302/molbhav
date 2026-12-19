@@ -1,6 +1,7 @@
 """Live round routing: reads go to Serverless in live mode, and the mock queue shows what the local lock would cost."""
 
-from molbhav.sie import live_round, serverless as sl
+from molbhav.sie import live_round
+from molbhav.sie import serverless as sl
 
 
 def test_live_mode_sends_every_read_to_serverless(monkeypatch):

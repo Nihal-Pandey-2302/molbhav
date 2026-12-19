@@ -37,7 +37,7 @@ def fill(today: list[dict], sie: list[dict]) -> tuple[list[dict], list[tuple[str
 def tally(scores: list[dict]) -> tuple[int, int]:
     right = total = 0
     for sc in scores:
-        for f, vs in sc["fields"].items():
+        for f, vs in sc["fields"].items():  # noqa: PERF102 CI lint: behaviour-neutral, 2026-12-19
             right += sum(v == "right" for v in vs)
             total += len(vs)
     return right, total
@@ -45,7 +45,7 @@ def tally(scores: list[dict]) -> tuple[int, int]:
 
 def main(argv: list[str]) -> None:
     src = argv[0] if argv else SRC
-    rows = [json.loads(line) for line in open(src)]
+    rows = [json.loads(line) for line in open(src)]  # noqa: SIM115 CI lint: behaviour-neutral, 2026-12-19
     labels = {it.input_id: it for it in load_labels()}
     before, after, changes, verdicts = [], [], [], Counter()
     for r in rows:

@@ -97,7 +97,7 @@ def tally(rows: list[dict], reader: str, key) -> dict:
 def main(argv: list[str]) -> int:
     from molbhav.contracts import Item, from_json
 
-    cat = [from_json(Item, json.dumps(x)) for x in (lambda c: c.get("items", c) if isinstance(c, dict) else c)(json.loads(Path("world/catalogue.json").read_text()))]
+    cat = [from_json(Item, json.dumps(x)) for x in (lambda c: c.get("items", c) if isinstance(c, dict) else c)(json.loads(Path("world/catalogue.json").read_text()))]  # noqa: PLC3002 CI lint: behaviour-neutral, 2026-12-19
     labels = json.loads((ROOT / "labels.json").read_text())
     ids = set(argv[argv.index("--ids") + 1].split(",")) if "--ids" in argv else None
     labels = [x for x in labels if not ids or x["msg_id"] in ids]

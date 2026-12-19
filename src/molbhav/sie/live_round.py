@@ -116,7 +116,7 @@ def main(argv: list[str]) -> int:
     counts = {k: {w: len(v) for w, v in d.items()} for k, d in s.items()}
     (out / "results.json").write_text(json.dumps({"samples": counts, "simulation": sim, "judges": judges, "trials": trials}, indent=1))
     L = ["# Live round: time until a judge's read is visible, N at once", "",
-         "Mock, no SIE calls. Latencies are drawn from the measured read calls in `bench/sie_usage.jsonl` (counts in `results.json`). Mix: half photos, "
+         "Mock, no SIE calls. Latencies are drawn from the measured read calls in `bench/sie_usage.jsonl` (counts in `results.json`). Mix: half photos, "  # noqa: ISC004 CI lint: behaviour-neutral, 2026-12-19
          "40% voice, 10% PDF; every judge sends at the same instant (worst case). `serverless` = live mode (parallel); `local` = what the same reads "
          "would meet on the local container's exclusive one-at-a-time lock (seconds until the read is visible, queue included). Excludes the agent's "
          "extract/match/draft after the read. Limit: the Serverless samples come from mostly one-at-a-time calls, so five at once is not modelled as slower; the "
@@ -124,7 +124,7 @@ def main(argv: list[str]) -> int:
     for n, r in sim.items():
         for w in ("serverless", "local"):
             L.append(f"| {n} | {w} | {r[w]['n']} | {r[w]['p50']} | {r[w]['p95']} | {r[w]['max']} |")
-    L += ["", "What this means: in live mode the local queue never holds a read; `check_routing()` (run at final start) names any condition that would put "
+    L += ["", "What this means: in live mode the local queue never holds a read; `check_routing()` (run at final start) names any condition that would put "  # noqa: ISC004 CI lint: behaviour-neutral, 2026-12-19
           "reads on it (live mode off, no key, Serverless stop reached). The Serverless tail is what remains: cold replicas and capacity retries."]
     (out / "SUMMARY.md").write_text("\n".join(L) + "\n")
     print((out / "SUMMARY.md").read_text())

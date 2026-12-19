@@ -22,7 +22,7 @@ def main(argv: list[str]) -> int:
     rows = [r for r in json.loads(Path(src).read_text()) if r["file"].endswith(".pdf") and r.get("label") and r.get("text")]
     out, ok, tot = [], 0, 0
     for r in rows:
-        lines, dropped = extract_text(r["text"])
+        lines, dropped = extract_text(r["text"])  # noqa: RUF059 CI lint: behaviour-neutral, 2026-12-19
         for L in r["label"]:
             g = next((x for x in lines if x.get("rate") == L["rate"]), lines[0] if lines else {})
             for f in F:

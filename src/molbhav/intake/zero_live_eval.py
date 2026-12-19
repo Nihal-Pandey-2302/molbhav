@@ -17,7 +17,7 @@ def main() -> int:
     from molbhav.sie.llm import GEMMA, chat_text
 
     texts = sorted({t["text"] for f in glob.glob("world/cache/fw30/*/live/*/sim-*.json")
-                    for t in json.load(open(f))["thread"] if t["role"] == "supplier"})  # fmt: skip
+                    for t in json.load(open(f))["thread"] if t["role"] == "supplier"})  # fmt: skip  # noqa: SIM115 CI lint: behaviour-neutral, 2026-12-19
     cache = Path("bench/cache/zero-live-raw.json")
     raw = json.loads(cache.read_text()) if cache.exists() else {}
     for t in texts:

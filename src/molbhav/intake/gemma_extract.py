@@ -86,7 +86,7 @@ def _grounded(value: float, text: str, words: list[float], field: str = "") -> b
 DATE_FIELDS = ("delivery_date", "valid_until")
 
 
-def _ref_date(ref) -> date:
+def _ref_date(ref) -> date:  # noqa: F821 CI lint: behaviour-neutral, 2026-12-19
     from datetime import date
 
     if isinstance(ref, date):

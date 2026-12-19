@@ -5,7 +5,7 @@ from molbhav.sie import preflight
 
 def test_gemma_warm_call_waits_for_a_cold_replica(monkeypatch):
     seen = {}
-    import molbhav.sie.llm as llm
+    from molbhav.sie import llm
 
     monkeypatch.setattr(llm, "chat_text", lambda *a, **k: seen.update(k) or "ok")
     calls = dict(preflight.warm_calls("key"))

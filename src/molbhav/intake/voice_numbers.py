@@ -44,7 +44,7 @@ def main(argv: list[str]) -> None:
     from molbhav.intake.numbers import parse_numbers
 
     labels = {i.input_id: i for i in load_labels()}
-    rows = [json.loads(line) for line in open(SRC)]
+    rows = [json.loads(line) for line in open(SRC)]  # noqa: SIM115 CI lint: behaviour-neutral, 2026-12-19
     out, cls = [], Counter()
     for r in rows:
         it = labels.get(r["input_id"])

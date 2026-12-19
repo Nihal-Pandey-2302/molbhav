@@ -27,7 +27,7 @@ def main(every: float = 240.0, once: bool = False, stop_file: str | None = None)
 
     c._warming.on = True  # allowed to load light models, never to restart
     key = c._load_dotenv_key()
-    s = Sie(timeout_s=120)
+    s = Sie(timeout_s=120)  # noqa: F841 CI lint: behaviour-neutral, 2026-12-19
     n = 0
     while True:
         t = time.time()
@@ -44,7 +44,7 @@ def main(every: float = 240.0, once: bool = False, stop_file: str | None = None)
                     t1 = time.time()
                     if burst > 1:
                         with ThreadPoolExecutor(burst) as ex:
-                            list(ex.map(lambda _f: fn(), range(burst)))
+                            list(ex.map(lambda _f: fn(), range(burst)))  # noqa: B023 CI lint: behaviour-neutral, 2026-12-19
                     else:
                         fn()
                     remote.append(f"{name} {time.time() - t1:.1f}s" + (f" (x{burst} at once)" if burst > 1 else ""))

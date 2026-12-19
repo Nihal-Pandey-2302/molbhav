@@ -34,7 +34,7 @@ def worst(c: dict, min_n: int = 5, k: int = 5) -> list:
 
 def main(argv: list[str]) -> None:
     src = Path(argv[argv.index("--src") + 1]) if "--src" in argv else Path(SRC)
-    rows = [json.loads(line) for line in open(src / "results.jsonl")]
+    rows = [json.loads(line) for line in open(src / "results.jsonl")]  # noqa: SIM115 CI lint: behaviour-neutral, 2026-12-19
     c = cells(rows, "cascade" if "--key" not in argv else argv[argv.index("--key") + 1])
     w = worst(c, k=12)
     d = Path(f"bench/results/cells-{date.today().isoformat()}")

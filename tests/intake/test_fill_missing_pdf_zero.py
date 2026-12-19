@@ -14,7 +14,7 @@ TEXT = "TMT Fe500D 12 mm 55000 per tonne, GST extra. Payment on delivery."
 def test_pdf_on_delivery_is_not_a_stated_zero(monkeypatch):
     monkeypatch.setenv("MOLBHAV_SIE_MODE", "off")
     cat = loaders.load_catalogue()
-    lines, filled = fill_missing([{"raw_item": "TMT 12", "rate": 55000.0}], _msg("pdf", TEXT), cat)
+    lines, filled = fill_missing([{"raw_item": "TMT 12", "rate": 55000.0}], _msg("pdf", TEXT), cat)  # noqa: RUF059 CI lint: behaviour-neutral, 2026-12-19
     assert not {"credit_days", "advance_pct"} & {f["field"] for f in filled}
 
 

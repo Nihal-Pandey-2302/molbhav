@@ -30,7 +30,7 @@ def load(root: str = "world/cache/fw30") -> dict[str, list[dict]]:
         rows, sessions = [], 0
         for f in sorted(glob.glob(f"{root}/{arm}/live/*/sie_usage.jsonl")):
             sessions += 1
-            for line in open(f):
+            for line in open(f):  # noqa: SIM115 CI lint: behaviour-neutral, 2026-12-19
                 try:
                     r = json.loads(line)
                 except ValueError:

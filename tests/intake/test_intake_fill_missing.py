@@ -90,7 +90,7 @@ def test_photo_slip_with_confusable_rate_still_fills_unit_gst_freight():
     from molbhav.contracts import InboundMessage, Item, from_json
     from molbhav.intake.cascade import fill_missing
 
-    c = json.load(open("world/catalogue.json"))
+    c = json.load(open("world/catalogue.json"))  # noqa: SIM115 CI lint: behaviour-neutral, 2026-12-19
     cat = [from_json(Item, json.dumps(i)) for i in (c["items"] if isinstance(c, dict) else c)]
     txt = "Shree Ganesh Steel\nTMT 12mm Fe500D\nSS,400 / ton\nGST 18% extra\nfreight extra\n(Hadapsar site)"
     m = InboundMessage("L15", "t", "S01", "2026-12-13T10:00:00", "photo", text=txt, lang="en")

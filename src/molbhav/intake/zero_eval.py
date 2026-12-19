@@ -38,7 +38,7 @@ def main() -> int:
             lines, dropped = G.ground_lines(G.parse_lines(raw[r["id"]]), r["text"])
             kind_pdf_text = r["id"].endswith((".pdf", ".txt")) or ("." not in r["id"])
             if kind_pdf_text:
-                lines, cl = apply(copy.deepcopy(lines), r["text"])
+                lines, cl = apply(copy.deepcopy(lines), r["text"])  # noqa: RUF059 CI lint: behaviour-neutral, 2026-12-19
                 dropped = [d for d in dropped]  # cleared terms are not doubts
             preds[r["id"]] = lines
             doubt += bool(dropped)

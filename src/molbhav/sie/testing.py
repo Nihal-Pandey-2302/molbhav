@@ -6,10 +6,9 @@ from __future__ import annotations
 
 
 def reset() -> None:
+    from molbhav.eval import spend
     from molbhav.sie import book
     from molbhav.sie import client as c
-
-    from molbhav.eval import spend
 
     spend._CACHE.clear()
     book._SELF.clear()

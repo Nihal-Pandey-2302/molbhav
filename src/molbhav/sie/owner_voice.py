@@ -27,7 +27,7 @@ DIRECT = {"wav", "ogg", "mp3", "flac", "opus"}  # formats the read path has alre
 LANGS = {"hi", "mr", "en"}
 
 
-_EN_NUM = {w: str(i) for i, w in enumerate("one two three four five six seven eight nine ten eleven twelve fifteen twenty".split(), 1)}
+_EN_NUM = {w: str(i) for i, w in enumerate(["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "fifteen", "twenty"], 1)}
 _EN_NUM.update({"fifteen": "15", "twenty": "20", "twelve": "12", "eleven": "11"})
 _EN_UNIT = r"(?:tons?|tonnes?|kg|kilos?|quintals?|bags?|brass|rods?|pieces?|bundles?)"
 
@@ -38,7 +38,7 @@ def clean_en(text: str) -> str:
     import re
 
     text = re.sub(r"\bT\.?M\.?,?\s*T\b", "TMT", text)
-    return re.sub(rf"\b({'|'.join(_EN_NUM)})\b(?=\s+{_EN_UNIT}\b)", lambda m: _EN_NUM[m.group(1).lower()], text, flags=re.I)
+    return re.sub(rf"\b({'|'.join(_EN_NUM)})\b(?=\s+{_EN_UNIT}\b)", lambda m: _EN_NUM[m.group(1).lower()], text, flags=re.IGNORECASE)
 
 
 @dataclass

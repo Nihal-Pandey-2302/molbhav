@@ -10,7 +10,7 @@ from molbhav.sie.warm import TEXT_TURN_MODELS
 
 
 class StubSie:
-    calls: list = []
+    calls: list = []  # noqa: RUF012 CI lint: behaviour-neutral, 2026-12-19
 
     def __init__(self, *a, local_only=False, **kw):
         self.local_only = local_only
