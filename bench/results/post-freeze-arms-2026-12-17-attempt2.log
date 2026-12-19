@@ -1,0 +1,470 @@
+20:17:53 arm live x3 start (5fdae828f2ba0fa73793a9d665a4f00928f7ca05)
+hy6282cbfa-002: deal=True supplier=S19 total=62160.0 rounds=4 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-002
+hy6282cbfa-003: deal=False supplier=None total=None rounds=9 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-003
+hy6282cbfa-004: deal=False supplier=None total=None rounds=4 asks=1 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-004
+hy6282cbfa-005: deal=True supplier=S19 total=36226.0 rounds=8 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-005
+hy6282cbfa-006: deal=True supplier=S13 total=4075.5 rounds=4 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-006
+hy6282cbfa-007: deal=True supplier=S01 total=179185.95 rounds=10 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-007
+hy6282cbfa-008: deal=True supplier=S17 total=13840.0 rounds=6 asks=2 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-008
+hy6282cbfa-009: deal=True supplier=S16 total=34558.8 rounds=8 asks=3 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-009
+hy6282cbfa-010: deal=True supplier=S15 total=4099.0 rounds=3 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-010
+hy6282cbfa-011: deal=True supplier=S08 total=7700.0 rounds=5 asks=2 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-011
+hy6282cbfa-012: deal=True supplier=S04 total=198830.0 rounds=9 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-012
+hy6282cbfa-013: deal=True supplier=S15 total=12765.6 rounds=6 asks=1 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-013
+hy6282cbfa-014: deal=False supplier=None total=None rounds=9 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-014
+hy6282cbfa-015: deal=True supplier=S13 total=11435.8 rounds=6 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-015
+hy6282cbfa-016: deal=False supplier=None total=None rounds=9 asks=4 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-016
+hy6282cbfa-017: deal=True supplier=S10 total=134551.86 rounds=9 asks=2 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-017
+hy6282cbfa-018: deal=True supplier=S10 total=74226.0 rounds=6 asks=3 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-018
+hy6282cbfa-019: deal=True supplier=S10 total=47607.0 rounds=8 asks=3 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-019
+hy6282cbfa-020: deal=False supplier=None total=None rounds=3 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-020
+hy6282cbfa-021: deal=True supplier=S17 total=12788.0 rounds=6 asks=2 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-021
+hy6282cbfa-022: deal=True supplier=S04 total=106038.0 rounds=10 asks=2 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-022
+hy6282cbfa-023: deal=True supplier=S12 total=17100.0 rounds=4 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-023
+hy6282cbfa-024: deal=True supplier=S01 total=66228.53 rounds=12 asks=4 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-024
+hy6282cbfa-025: deal=True supplier=S06 total=186945.09 rounds=7 asks=1 holds=3 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-025
+hy6282cbfa-026: deal=True supplier=S06 total=323626.3 rounds=9 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-026
+hy6282cbfa-027: deal=True supplier=S13 total=1292.0 rounds=3 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-027
+hy6282cbfa-028: deal=False supplier=None total=None rounds=5 asks=2 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-028
+hy6282cbfa-029: deal=True supplier=S10 total=123279.0 rounds=8 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/hy6282cbfa-029
+summary: /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r1/SUMMARY.md
+hy6282cbfa-002: deal=True supplier=S19 total=62160.0 rounds=4 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-002
+hy6282cbfa-003: deal=False supplier=None total=None rounds=8 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-003
+hy6282cbfa-004: deal=False supplier=None total=None rounds=5 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-004
+hy6282cbfa-005: deal=True supplier=S19 total=36226.0 rounds=8 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-005
+hy6282cbfa-006: deal=True supplier=S13 total=4075.5 rounds=4 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-006
+hy6282cbfa-007: deal=True supplier=S01 total=179185.95 rounds=10 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-007
+hy6282cbfa-008: deal=True supplier=S17 total=13840.0 rounds=8 asks=3 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-008
+hy6282cbfa-009: deal=True supplier=S16 total=34558.8 rounds=7 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-009
+hy6282cbfa-010: deal=True supplier=S15 total=4099.0 rounds=3 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-010
+hy6282cbfa-011: deal=True supplier=S08 total=7750.0 rounds=5 asks=2 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-011
+hy6282cbfa-012: deal=True supplier=S04 total=203550.0 rounds=8 asks=2 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-012
+hy6282cbfa-013: deal=True supplier=S15 total=12765.6 rounds=7 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-013
+hy6282cbfa-014: deal=True supplier=S08 total=4394.0 rounds=7 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-014
+hy6282cbfa-015: deal=True supplier=S13 total=11435.8 rounds=5 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-015
+hy6282cbfa-016: deal=False supplier=None total=None rounds=7 asks=2 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-016
+hy6282cbfa-017: deal=True supplier=S01 total=132574.18 rounds=7 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-017
+hy6282cbfa-018: deal=True supplier=S10 total=74226.0 rounds=6 asks=3 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-018
+hy6282cbfa-019: deal=True supplier=S10 total=47607.0 rounds=9 asks=3 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-019
+hy6282cbfa-020: deal=False supplier=None total=None rounds=3 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-020
+hy6282cbfa-021: deal=True supplier=S17 total=12782.0 rounds=5 asks=2 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-021
+hy6282cbfa-022: deal=True supplier=S04 total=106038.0 rounds=10 asks=2 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-022
+hy6282cbfa-023: deal=True supplier=S12 total=17100.0 rounds=4 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-023
+hy6282cbfa-024: deal=True supplier=S10 total=67628.16 rounds=11 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-024
+hy6282cbfa-025: deal=True supplier=S06 total=186945.09 rounds=7 asks=1 holds=3 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-025
+hy6282cbfa-026: deal=False supplier=None total=None rounds=7 asks=3 holds=3 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-026
+hy6282cbfa-027: deal=True supplier=S13 total=1292.0 rounds=3 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-027
+hy6282cbfa-028: deal=False supplier=None total=None rounds=5 asks=2 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-028
+hy6282cbfa-029: deal=True supplier=S10 total=123492.0 rounds=10 asks=5 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/hy6282cbfa-029
+summary: /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r2/SUMMARY.md
+hy6282cbfa-002: deal=True supplier=S19 total=62160.0 rounds=4 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-002
+hy6282cbfa-003: deal=False supplier=None total=None rounds=8 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-003
+hy6282cbfa-004: deal=False supplier=None total=None rounds=3 asks=1 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-004
+hy6282cbfa-005: deal=True supplier=S19 total=32800.0 rounds=6 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-005
+hy6282cbfa-006: deal=False supplier=None total=None rounds=4 asks=1 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-006
+hy6282cbfa-007: deal=True supplier=S01 total=179185.95 rounds=10 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-007
+hy6282cbfa-008: deal=True supplier=S17 total=13840.0 rounds=8 asks=3 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-008
+hy6282cbfa-009: deal=True supplier=S10 total=39285.4 rounds=10 asks=3 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-009
+hy6282cbfa-010: deal=True supplier=S15 total=4099.0 rounds=3 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-010
+hy6282cbfa-011: deal=True supplier=S15 total=9060.0 rounds=8 asks=2 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-011
+hy6282cbfa-012: deal=True supplier=S04 total=198830.0 rounds=9 asks=2 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-012
+hy6282cbfa-013: deal=True supplier=S15 total=12765.6 rounds=7 asks=1 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-013
+hy6282cbfa-014: deal=True supplier=S08 total=4394.0 rounds=7 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-014
+hy6282cbfa-015: deal=False supplier=None total=None rounds=3 asks=0 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-015
+hy6282cbfa-016: deal=False supplier=None total=None rounds=8 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-016
+hy6282cbfa-017: deal=True supplier=S01 total=132574.18 rounds=7 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-017
+hy6282cbfa-018: deal=True supplier=S10 total=74226.0 rounds=6 asks=4 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-018
+hy6282cbfa-019: deal=True supplier=S04 total=42100.0 rounds=8 asks=4 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-019
+hy6282cbfa-020: deal=False supplier=None total=None rounds=3 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-020
+hy6282cbfa-021: deal=False supplier=None total=None rounds=5 asks=2 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-021
+hy6282cbfa-022: deal=True supplier=S04 total=106038.0 rounds=9 asks=2 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-022
+hy6282cbfa-023: deal=True supplier=S12 total=17100.0 rounds=4 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-023
+hy6282cbfa-024: deal=True supplier=S10 total=67628.16 rounds=11 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-024
+hy6282cbfa-025: deal=True supplier=S06 total=186945.09 rounds=7 asks=1 holds=3 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-025
+hy6282cbfa-026: deal=True supplier=S06 total=323626.3 rounds=9 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-026
+hy6282cbfa-027: deal=True supplier=S13 total=1292.0 rounds=3 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-027
+hy6282cbfa-028: deal=True supplier=S19 total=13935.6 rounds=6 asks=2 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-028
+hy6282cbfa-029: deal=True supplier=S10 total=123279.0 rounds=10 asks=5 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/hy6282cbfa-029
+summary: /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-live-r3/SUMMARY.md
+{
+ "resolved_settings": {
+  "live": {
+   "cascade": true,
+   "combined_read": false,
+   "guard_skip": false,
+   "engine": "real"
+  }
+ },
+ "reader_check": {
+  "live": "ok"
+ },
+ "sha": "5fdae828f2ba0fa73793a9d665a4f00928f7ca05",
+ "sim_fingerprint": "sim-fingerprint-5fdae82.txt:8fcc5e7b883e:verified",
+ "worktree": "/home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05",
+ "scenarios": [
+  "hy6282cbfa-002",
+  "hy6282cbfa-003",
+  "hy6282cbfa-004",
+  "hy6282cbfa-005",
+  "hy6282cbfa-006",
+  "hy6282cbfa-007",
+  "hy6282cbfa-008",
+  "hy6282cbfa-009",
+  "hy6282cbfa-010",
+  "hy6282cbfa-011",
+  "hy6282cbfa-012",
+  "hy6282cbfa-013",
+  "hy6282cbfa-014",
+  "hy6282cbfa-015",
+  "hy6282cbfa-016",
+  "hy6282cbfa-017",
+  "hy6282cbfa-018",
+  "hy6282cbfa-019",
+  "hy6282cbfa-020",
+  "hy6282cbfa-021",
+  "hy6282cbfa-022",
+  "hy6282cbfa-023",
+  "hy6282cbfa-024",
+  "hy6282cbfa-025",
+  "hy6282cbfa-026",
+  "hy6282cbfa-027",
+  "hy6282cbfa-028",
+  "hy6282cbfa-029"
+ ],
+ "runs": {
+  "h2-final-live-r1": {
+   "exit": 0,
+   "summary": "/home/nihal/Projects/Infer-a-thon/bench/results/h2-final-live-r1/SUMMARY.md"
+  },
+  "h2-final-live-r2": {
+   "exit": 0,
+   "summary": "/home/nihal/Projects/Infer-a-thon/bench/results/h2-final-live-r2/SUMMARY.md"
+  },
+  "h2-final-live-r3": {
+   "exit": 0,
+   "summary": "/home/nihal/Projects/Infer-a-thon/bench/results/h2-final-live-r3/SUMMARY.md"
+  }
+ },
+ "read_version": "auto-002547865781"
+}
+22:41:52 arm live x3 h2-run exit 0
+22:41:52 arm live chat fallbacks: - guard: 667 calls, 0 with a fallback (0.0%); reasons none - intent: 559 calls, 0 with a fallback (0.0%); reasons none - screen: 0 calls, 0 with a fallback (n/a); reasons none - extract-cascade: 539 calls, 63 with a fallback (11.7%); reasons {'other': 63} 
+22:41:53 arm live infra-scan: 0 infra-affected scenarios; wrote /home/nihal/Projects/Infer-a-thon/bench/results/infra-sc
+22:41:53 arm all-sie x3 start (5fdae828f2ba0fa73793a9d665a4f00928f7ca05)
+hy6282cbfa-002: deal=True supplier=S19 total=62160.0 rounds=4 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-002
+hy6282cbfa-003: deal=False supplier=None total=None rounds=8 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-003
+hy6282cbfa-004: deal=False supplier=None total=None rounds=5 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-004
+hy6282cbfa-005: deal=True supplier=S19 total=36226.0 rounds=8 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-005
+hy6282cbfa-006: deal=False supplier=None total=None rounds=5 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-006
+hy6282cbfa-007: deal=True supplier=S10 total=180517.86 rounds=10 asks=3 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-007
+hy6282cbfa-008: deal=True supplier=S17 total=13840.0 rounds=8 asks=3 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-008
+hy6282cbfa-009: deal=True supplier=S16 total=34558.8 rounds=7 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-009
+hy6282cbfa-010: deal=True supplier=S15 total=4099.0 rounds=3 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-010
+hy6282cbfa-011: deal=True supplier=S08 total=7700.0 rounds=5 asks=2 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-011
+hy6282cbfa-012: deal=True supplier=S04 total=198830.0 rounds=9 asks=3 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-012
+hy6282cbfa-013: deal=False supplier=None total=None rounds=8 asks=3 holds=3 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-013
+hy6282cbfa-014: deal=True supplier=S13 total=4052.0 rounds=8 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-014
+hy6282cbfa-015: deal=False supplier=None total=None rounds=3 asks=0 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-015
+hy6282cbfa-016: deal=False supplier=None total=None rounds=8 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-016
+hy6282cbfa-017: deal=True supplier=S01 total=132574.18 rounds=7 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-017
+hy6282cbfa-018: deal=True supplier=S10 total=74226.0 rounds=6 asks=2 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-018
+hy6282cbfa-019: deal=True supplier=S04 total=42100.0 rounds=8 asks=3 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-019
+hy6282cbfa-020: deal=False supplier=None total=None rounds=3 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-020
+hy6282cbfa-021: deal=False supplier=None total=None rounds=5 asks=2 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-021
+hy6282cbfa-022: deal=True supplier=S04 total=106038.0 rounds=10 asks=2 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-022
+hy6282cbfa-023: deal=True supplier=S12 total=17100.0 rounds=4 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-023
+hy6282cbfa-024: deal=True supplier=S01 total=66228.53 rounds=12 asks=4 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-024
+hy6282cbfa-025: deal=True supplier=S06 total=186945.09 rounds=7 asks=1 holds=3 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-025
+hy6282cbfa-026: deal=True supplier=S06 total=323626.3 rounds=7 asks=2 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-026
+hy6282cbfa-027: deal=True supplier=S13 total=1292.0 rounds=3 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-027
+hy6282cbfa-028: deal=True supplier=S15 total=15178.2 rounds=5 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-028
+hy6282cbfa-029: deal=True supplier=S10 total=123279.0 rounds=9 asks=3 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/hy6282cbfa-029
+summary: /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r1/SUMMARY.md
+hy6282cbfa-002: deal=True supplier=S19 total=62160.0 rounds=4 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-002
+hy6282cbfa-003: deal=False supplier=None total=None rounds=5 asks=3 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-003
+hy6282cbfa-004: deal=False supplier=None total=None rounds=3 asks=1 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-004
+hy6282cbfa-005: deal=True supplier=S19 total=36226.0 rounds=8 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-005
+hy6282cbfa-006: deal=False supplier=None total=None rounds=5 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-006
+hy6282cbfa-007: deal=True supplier=S01 total=179185.95 rounds=10 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-007
+hy6282cbfa-008: deal=True supplier=S17 total=13846.0 rounds=8 asks=3 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-008
+hy6282cbfa-009: deal=False supplier=None total=None rounds=8 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-009
+hy6282cbfa-010: deal=True supplier=S15 total=4099.0 rounds=3 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-010
+hy6282cbfa-011: deal=True supplier=S08 total=7750.0 rounds=5 asks=2 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-011
+hy6282cbfa-012: deal=True supplier=S04 total=198830.0 rounds=7 asks=1 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-012
+hy6282cbfa-013: deal=True supplier=S15 total=12765.6 rounds=6 asks=1 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-013
+hy6282cbfa-014: deal=True supplier=S08 total=4394.0 rounds=7 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-014
+hy6282cbfa-015: deal=False supplier=None total=None rounds=3 asks=0 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-015
+hy6282cbfa-016: deal=False supplier=None total=None rounds=7 asks=2 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-016
+hy6282cbfa-017: deal=True supplier=S01 total=132574.18 rounds=7 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-017
+hy6282cbfa-018: deal=True supplier=S04 total=76200.0 rounds=11 asks=5 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-018
+hy6282cbfa-019: deal=True supplier=S04 total=42100.0 rounds=8 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-019
+hy6282cbfa-020: deal=False supplier=None total=None rounds=3 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-020
+hy6282cbfa-021: deal=True supplier=S17 total=12788.0 rounds=6 asks=2 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-021
+hy6282cbfa-022: deal=True supplier=S04 total=106038.0 rounds=10 asks=2 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-022
+hy6282cbfa-023: deal=True supplier=S12 total=17100.0 rounds=4 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-023
+hy6282cbfa-024: deal=True supplier=S10 total=67628.16 rounds=11 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-024
+hy6282cbfa-025: deal=False supplier=None total=None rounds=8 asks=1 holds=3 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-025
+hy6282cbfa-026: deal=False supplier=None total=None rounds=5 asks=2 holds=3 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-026
+hy6282cbfa-027: deal=True supplier=S13 total=1292.0 rounds=3 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-027
+hy6282cbfa-028: deal=True supplier=S15 total=15178.2 rounds=7 asks=3 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-028
+hy6282cbfa-029: deal=True supplier=S10 total=123279.0 rounds=9 asks=2 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/hy6282cbfa-029
+summary: /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r2/SUMMARY.md
+hy6282cbfa-002: deal=True supplier=S19 total=62160.0 rounds=4 asks=2 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-002
+hy6282cbfa-003: deal=False supplier=None total=None rounds=9 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-003
+hy6282cbfa-004: deal=False supplier=None total=None rounds=6 asks=2 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-004
+hy6282cbfa-005: deal=True supplier=S19 total=36226.0 rounds=8 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-005
+hy6282cbfa-006: deal=True supplier=S13 total=4075.5 rounds=4 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-006
+hy6282cbfa-007: deal=True supplier=S10 total=180517.86 rounds=10 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-007
+hy6282cbfa-008: deal=True supplier=S17 total=13846.0 rounds=8 asks=3 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-008
+hy6282cbfa-009: deal=True supplier=S16 total=34558.8 rounds=8 asks=3 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-009
+hy6282cbfa-010: deal=True supplier=S15 total=4099.0 rounds=3 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-010
+hy6282cbfa-011: deal=True supplier=S08 total=7700.0 rounds=5 asks=2 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-011
+hy6282cbfa-012: deal=True supplier=S04 total=198830.0 rounds=9 asks=3 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-012
+hy6282cbfa-013: deal=True supplier=S15 total=12765.6 rounds=7 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-013
+hy6282cbfa-014: deal=True supplier=S08 total=4394.0 rounds=8 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-014
+hy6282cbfa-015: deal=False supplier=None total=None rounds=4 asks=0 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-015
+hy6282cbfa-016: deal=False supplier=None total=None rounds=6 asks=3 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-016
+hy6282cbfa-017: deal=True supplier=S01 total=132574.18 rounds=7 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-017
+hy6282cbfa-018: deal=True supplier=S10 total=74226.0 rounds=6 asks=3 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-018
+hy6282cbfa-019: deal=True supplier=S10 total=47607.0 rounds=8 asks=3 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-019
+hy6282cbfa-020: deal=False supplier=None total=None rounds=3 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-020
+hy6282cbfa-021: deal=False supplier=None total=None rounds=5 asks=2 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-021
+hy6282cbfa-022: deal=True supplier=S12 total=104076.0 rounds=7 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-022
+hy6282cbfa-023: deal=True supplier=S12 total=17100.0 rounds=4 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-023
+hy6282cbfa-024: deal=True supplier=S10 total=67628.16 rounds=11 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-024
+hy6282cbfa-025: deal=True supplier=S06 total=186945.09 rounds=7 asks=1 holds=3 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-025
+hy6282cbfa-026: deal=False supplier=None total=None rounds=5 asks=2 holds=3 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-026
+hy6282cbfa-027: deal=True supplier=S13 total=1292.0 rounds=3 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-027
+hy6282cbfa-028: deal=True supplier=S15 total=15178.2 rounds=5 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-028
+hy6282cbfa-029: deal=True supplier=S10 total=123279.0 rounds=8 asks=2 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/hy6282cbfa-029
+summary: /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-all-sie-r3/SUMMARY.md
+{
+ "resolved_settings": {
+  "all-sie": {
+   "cascade": true,
+   "combined_read": false,
+   "guard_skip": false,
+   "engine": "all-sie"
+  }
+ },
+ "reader_check": {
+  "all-sie": "ok"
+ },
+ "sha": "5fdae828f2ba0fa73793a9d665a4f00928f7ca05",
+ "sim_fingerprint": "sim-fingerprint-5fdae82.txt:8fcc5e7b883e:verified",
+ "worktree": "/home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05",
+ "scenarios": [
+  "hy6282cbfa-002",
+  "hy6282cbfa-003",
+  "hy6282cbfa-004",
+  "hy6282cbfa-005",
+  "hy6282cbfa-006",
+  "hy6282cbfa-007",
+  "hy6282cbfa-008",
+  "hy6282cbfa-009",
+  "hy6282cbfa-010",
+  "hy6282cbfa-011",
+  "hy6282cbfa-012",
+  "hy6282cbfa-013",
+  "hy6282cbfa-014",
+  "hy6282cbfa-015",
+  "hy6282cbfa-016",
+  "hy6282cbfa-017",
+  "hy6282cbfa-018",
+  "hy6282cbfa-019",
+  "hy6282cbfa-020",
+  "hy6282cbfa-021",
+  "hy6282cbfa-022",
+  "hy6282cbfa-023",
+  "hy6282cbfa-024",
+  "hy6282cbfa-025",
+  "hy6282cbfa-026",
+  "hy6282cbfa-027",
+  "hy6282cbfa-028",
+  "hy6282cbfa-029"
+ ],
+ "runs": {
+  "h2-final-all-sie-r1": {
+   "exit": 0,
+   "summary": "/home/nihal/Projects/Infer-a-thon/bench/results/h2-final-all-sie-r1/SUMMARY.md"
+  },
+  "h2-final-all-sie-r2": {
+   "exit": 0,
+   "summary": "/home/nihal/Projects/Infer-a-thon/bench/results/h2-final-all-sie-r2/SUMMARY.md"
+  },
+  "h2-final-all-sie-r3": {
+   "exit": 0,
+   "summary": "/home/nihal/Projects/Infer-a-thon/bench/results/h2-final-all-sie-r3/SUMMARY.md"
+  }
+ },
+ "read_version": "auto-002547865781"
+}
+00:35:23 arm all-sie x3 h2-run exit 0
+00:35:23 arm all-sie chat fallbacks: - guard: 651 calls, 0 with a fallback (0.0%); reasons none - intent: 544 calls, 0 with a fallback (0.0%); reasons none - screen: 0 calls, 0 with a fallback (n/a); reasons none - extract-cascade: 522 calls, 68 with a fallback (13.0%); reasons {'other': 68} 
+00:35:24 arm all-sie infra-scan: 0 infra-affected scenarios; wrote /home/nihal/Projects/Infer-a-thon/bench/results/infra-sc
+00:35:24 arm full x2 start (5fdae828f2ba0fa73793a9d665a4f00928f7ca05)
+hy6282cbfa-002: deal=True supplier=S19 total=62160.0 rounds=4 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-002
+[sie] restarting precedent-sie (attempt 1/3)
+hy6282cbfa-003: deal=False supplier=None total=None rounds=8 asks=3 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-003
+hy6282cbfa-004: deal=False supplier=None total=None rounds=4 asks=1 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-004
+[sie] docling needs room but the container restarted 257s ago: waiting 343s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+[sie] BAAI/bge-m3 needs room but the container restarted 54s ago: waiting 546s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+[sie] fastino/gliner2-large-v1 needs room but the container restarted 55s ago: waiting 545s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+hy6282cbfa-005: deal=True supplier=S19 total=36226.0 rounds=8 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-005
+hy6282cbfa-006: deal=False supplier=None total=None rounds=3 asks=0 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-006
+[sie] BAAI/bge-m3 needs room but the container restarted 129s ago: waiting 471s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+[sie] docling needs room but the container restarted 95s ago: waiting 505s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+hy6282cbfa-007: deal=True supplier=S01 total=179185.95 rounds=10 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-007
+[sie] BAAI/bge-m3 needs room but the container restarted 156s ago: waiting 444s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+hy6282cbfa-008: deal=True supplier=S17 total=13840.0 rounds=6 asks=2 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-008
+[sie] docling needs room but the container restarted 139s ago: waiting 461s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+hy6282cbfa-009: deal=True supplier=S10 total=39285.4 rounds=10 asks=3 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-009
+[sie] BAAI/bge-m3 needs room but the container restarted 210s ago: waiting 390s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+hy6282cbfa-010: deal=True supplier=S15 total=4099.0 rounds=3 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-010
+hy6282cbfa-011: deal=True supplier=S08 total=7700.0 rounds=5 asks=2 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-011
+[sie] openai/whisper-large-v3-turbo needs room but the container restarted 158s ago: waiting 442s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+[sie] fastino/gliner2-large-v1 needs room but the container restarted 66s ago: waiting 534s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+[sie] openai/whisper-large-v3-turbo needs room but the container restarted 61s ago: waiting 539s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+[sie] fastino/gliner2-large-v1 needs room but the container restarted 53s ago: waiting 547s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+[sie] openai/whisper-large-v3-turbo needs room but the container restarted 51s ago: waiting 549s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+[sie] fastino/gliner2-large-v1 needs room but the container restarted 54s ago: waiting 546s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+hy6282cbfa-012: deal=True supplier=S04 total=198830.0 rounds=9 asks=3 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-012
+hy6282cbfa-013: deal=True supplier=S15 total=12765.6 rounds=6 asks=1 holds=2 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-013
+hy6282cbfa-014: deal=True supplier=S13 total=4052.0 rounds=8 asks=1 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-014
+hy6282cbfa-015: deal=True supplier=S13 total=11435.8 rounds=5 asks=0 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-015
+[sie] openai/whisper-large-v3-turbo needs room but the container restarted 392s ago: waiting 208s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+[sie] fastino/gliner2-large-v1 needs room but the container restarted 63s ago: waiting 537s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+hy6282cbfa-016: deal=False supplier=None total=None rounds=7 asks=2 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-016
+[sie] PaddlePaddle/PaddleOCR-VL-1.5:transformers needs room but the container restarted 147s ago: waiting 453s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+[sie] fastino/gliner2-large-v1 needs room but the container restarted 68s ago: waiting 532s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+hy6282cbfa-017: deal=True supplier=S01 total=132574.18 rounds=7 asks=2 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-017
+[sie] BAAI/bge-m3 needs room but the container restarted 128s ago: waiting 472s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+[sie] docling needs room but the container restarted 58s ago: waiting 542s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+hy6282cbfa-018: deal=True supplier=S10 total=74226.0 rounds=6 asks=2 holds=0 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-018
+[sie] BAAI/bge-m3 needs room but the container restarted 67s ago: waiting 533s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+[sie] docling needs room but the container restarted 103s ago: waiting 497s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+[sie] openai/whisper-large-v3-turbo needs room but the container restarted 52s ago: waiting 548s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+[sie] fastino/gliner2-large-v1 needs room but the container restarted 58s ago: waiting 542s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+[sie] docling needs room but the container restarted 56s ago: waiting 544s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+hy6282cbfa-019: deal=True supplier=S10 total=47607.0 rounds=9 asks=3 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-019
+hy6282cbfa-020: deal=False supplier=None total=None rounds=3 asks=1 holds=1 error='' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-020
+[sie] BAAI/bge-m3 needs room but the container restarted 117s ago: waiting 483s instead of a second restart
+[sie] restarting precedent-sie (attempt 1/3)
+hy6282cbfa-021: deal=False supplier=None total=None rounds=2 asks=2 holds=0 error="ModelLoadFailedError: Model 'BAAI/bge-m3' failed to load (TIMEOUT, attempts=1): ModelLoadTimeoutError: Model 'BAAI/bge-m3' load exceeded timeout: elapsed=600.0s, configured=600s" -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-021
+hy6282cbfa-022: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=1): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: 81af50e0-fdd3-4632-89f4-c52864145f02)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-022
+hy6282cbfa-023: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=1): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: 81af50e0-fdd3-4632-89f4-c52864145f02)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-023
+hy6282cbfa-024: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=2): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: 6da4ed20-dc3a-4dc6-a291-e42f9b355e92)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-024
+hy6282cbfa-025: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=2): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: 6da4ed20-dc3a-4dc6-a291-e42f9b355e92)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-025
+hy6282cbfa-026: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=2): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: 6da4ed20-dc3a-4dc6-a291-e42f9b355e92)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-026
+hy6282cbfa-027: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=2): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: 6da4ed20-dc3a-4dc6-a291-e42f9b355e92)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-027
+hy6282cbfa-028: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=2): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: 6da4ed20-dc3a-4dc6-a291-e42f9b355e92)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-028
+hy6282cbfa-029: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=3): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: 622de62c-a1b5-482c-8d52-632976862ad6)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/hy6282cbfa-029
+summary: /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r1/SUMMARY.md
+hy6282cbfa-002: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=3): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: 622de62c-a1b5-482c-8d52-632976862ad6)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-002
+hy6282cbfa-003: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=3): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: 622de62c-a1b5-482c-8d52-632976862ad6)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-003
+hy6282cbfa-004: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=3): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: 622de62c-a1b5-482c-8d52-632976862ad6)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-004
+hy6282cbfa-005: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=3): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: 622de62c-a1b5-482c-8d52-632976862ad6)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-005
+hy6282cbfa-006: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=3): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: 622de62c-a1b5-482c-8d52-632976862ad6)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-006
+hy6282cbfa-007: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=3): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: 622de62c-a1b5-482c-8d52-632976862ad6)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-007
+hy6282cbfa-008: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=3): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: 622de62c-a1b5-482c-8d52-632976862ad6)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-008
+hy6282cbfa-009: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=3): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: 622de62c-a1b5-482c-8d52-632976862ad6)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-009
+hy6282cbfa-010: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=3): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: 622de62c-a1b5-482c-8d52-632976862ad6)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-010
+hy6282cbfa-011: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=3): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: 622de62c-a1b5-482c-8d52-632976862ad6)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-011
+hy6282cbfa-012: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=4): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: d89d5347-3c8d-4fdc-98e5-1c252aae7f9f)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-012
+hy6282cbfa-013: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=4): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: d89d5347-3c8d-4fdc-98e5-1c252aae7f9f)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-013
+hy6282cbfa-014: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=4): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: d89d5347-3c8d-4fdc-98e5-1c252aae7f9f)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-014
+hy6282cbfa-015: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=4): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: d89d5347-3c8d-4fdc-98e5-1c252aae7f9f)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-015
+hy6282cbfa-016: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=4): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: d89d5347-3c8d-4fdc-98e5-1c252aae7f9f)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-016
+hy6282cbfa-017: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=4): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: d89d5347-3c8d-4fdc-98e5-1c252aae7f9f)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-017
+hy6282cbfa-018: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=4): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: d89d5347-3c8d-4fdc-98e5-1c252aae7f9f)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-018
+hy6282cbfa-019: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=4): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: d89d5347-3c8d-4fdc-98e5-1c252aae7f9f)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-019
+hy6282cbfa-020: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=4): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: d89d5347-3c8d-4fdc-98e5-1c252aae7f9f)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-020
+hy6282cbfa-021: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=4): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: d89d5347-3c8d-4fdc-98e5-1c252aae7f9f)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-021
+hy6282cbfa-022: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=4): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: d89d5347-3c8d-4fdc-98e5-1c252aae7f9f)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-022
+hy6282cbfa-023: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=4): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: d89d5347-3c8d-4fdc-98e5-1c252aae7f9f)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-023
+hy6282cbfa-024: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=4): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: d89d5347-3c8d-4fdc-98e5-1c252aae7f9f)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-024
+hy6282cbfa-025: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=4): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: d89d5347-3c8d-4fdc-98e5-1c252aae7f9f)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-025
+hy6282cbfa-026: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=4): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: d89d5347-3c8d-4fdc-98e5-1c252aae7f9f)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-026
+hy6282cbfa-027: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=4): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: d89d5347-3c8d-4fdc-98e5-1c252aae7f9f)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-027
+hy6282cbfa-028: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=4): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: d89d5347-3c8d-4fdc-98e5-1c252aae7f9f)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-028
+hy6282cbfa-029: deal=False supplier=None total=None rounds=0 asks=0 holds=0 error='ModelLoadFailedError: Model \'knowledgator/gliclass-multilang-ultra\' failed to load (NETWORK, attempts=4): ConnectionError: (MaxRetryError(\'HTTPSConnectionPool(host=\\\'huggingface.co\\\', port=443): Max retries exceeded with url: /api/models/knowledgator/gliclass-multilang-ultra (Caused by NameResolutionError("HTTPSConnection(host=\\\'huggingface.co\\\', port=443): Failed to resolve \\\'huggingface.co\\\' ([Errno -3] Temporary failure in name resolution)"))\'), \'(Request ID: d89d5347-3c8d-4fdc-98e5-1c252aae7f9f)\')' -> /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/hy6282cbfa-029
+summary: /home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05/bench/results/h2-final-full-r2/SUMMARY.md
+{
+ "resolved_settings": {},
+ "reader_check": {
+  "full": "ok"
+ },
+ "sha": "5fdae828f2ba0fa73793a9d665a4f00928f7ca05",
+ "sim_fingerprint": "sim-fingerprint-5fdae82.txt:8fcc5e7b883e:verified",
+ "worktree": "/home/nihal/Projects/Infer-a-thon/bench/cache/wt-h2-5fdae828f2ba0fa73793a9d665a4f00928f7ca05",
+ "scenarios": [
+  "hy6282cbfa-002",
+  "hy6282cbfa-003",
+  "hy6282cbfa-004",
+  "hy6282cbfa-005",
+  "hy6282cbfa-006",
+  "hy6282cbfa-007",
+  "hy6282cbfa-008",
+  "hy6282cbfa-009",
+  "hy6282cbfa-010",
+  "hy6282cbfa-011",
+  "hy6282cbfa-012",
+  "hy6282cbfa-013",
+  "hy6282cbfa-014",
+  "hy6282cbfa-015",
+  "hy6282cbfa-016",
+  "hy6282cbfa-017",
+  "hy6282cbfa-018",
+  "hy6282cbfa-019",
+  "hy6282cbfa-020",
+  "hy6282cbfa-021",
+  "hy6282cbfa-022",
+  "hy6282cbfa-023",
+  "hy6282cbfa-024",
+  "hy6282cbfa-025",
+  "hy6282cbfa-026",
+  "hy6282cbfa-027",
+  "hy6282cbfa-028",
+  "hy6282cbfa-029"
+ ],
+ "runs": {
+  "h2-final-full-r1": {
+   "exit": 0,
+   "summary": "/home/nihal/Projects/Infer-a-thon/bench/results/h2-final-full-r1/SUMMARY.md"
+  },
+  "h2-final-full-r2": {
+   "exit": 0,
+   "summary": "/home/nihal/Projects/Infer-a-thon/bench/results/h2-final-full-r2/SUMMARY.md"
+  }
+ },
+ "read_version": "auto-002547865781"
+}
+05:20:39 arm full x2 h2-run exit 0
+05:20:39 arm full chat fallbacks: - guard: 0 calls, 0 with a fallback (n/a); reasons none - intent: 0 calls, 0 with a fallback (n/a); reasons none - screen: 0 calls, 0 with a fallback (n/a); reasons none - extract-cascade: 0 calls, 0 with a fallback (n/a); reasons none 
+05:20:39 arm full infra-scan: 36 infra-affected scenarios; wrote /home/nihal/Projects/Infer-a-thon/bench/results/infra-s
+05:20:39 STOP: infra hits in full; rerun the arm, do not score
