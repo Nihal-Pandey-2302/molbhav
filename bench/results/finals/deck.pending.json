@@ -1,9 +1,6 @@
 {
- "holdout_deals": "bench/results/holdout2-final/SUMMARY.md (post-freeze arms, gate-clean)",
- "holdout_n": "bench/results/holdout2-final/SUMMARY.md",
- "bluffs_sent": "bench/results/holdout2-final/SUMMARY.md",
- "blocked": "bench/results/holdout2-final/SUMMARY.md",
- "landed_saving": "bench/results/holdout2-final/SUMMARY.md",
- "allsie_frontier_tokens": "the holdout2 all-sie arm's own spend rows",
- "spend_usd": "the recorded finals session's spend (ship, F4)"
+ "spend_usd": "bench/spend.jsonl rows whose run_id is the recorded finals session's folder name (MOLBHAV_FINAL_SESSION)",
+ "saved_vs_baseline_inr": "bench/results/finals/value/value.json (after holdout2-final; secondary)",
+ "baseline_deals": "bench/results/finals/value/value.json (after holdout2-final; secondary)",
+ "sie_depth": "bench/results/finals/value/value.json (after holdout2-final; secondary)"
 }
