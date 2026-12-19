@@ -28,7 +28,7 @@ This file is the run of show and the single source for the spoken lines. The dec
 - Every `⟨F4: key⟩` is a figure eval writes into `bench/results/finals/deck.json` at F4. The deck slot of the same
   name shows it, and the speaker notes substitute it. No number in this file is typed by hand.
 - WhatsApp is claimed live because the dry run passed both ways, and only as far as the stage shows it on the night
-  (see "WhatsApp" under slide 6). "Never bluffs" is the product. A claim a judge can test and find false would sink us.
+  (see "WhatsApp" under slide 6). "Checks every claim" is the product. A claim a judge can test and find false would sink us.
 
 | Time | Length | Section | Screen |
 |---|---|---|---|

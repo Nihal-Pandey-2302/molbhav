@@ -203,7 +203,7 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
  font-variant-numeric:tabular-nums;color:var(--brand-2);letter-spacing:-.02em;display:block;width:fit-content;max-width:100%}
 .nk .v:not(:has(.ph)){background:linear-gradient(transparent 64%,var(--haldi-soft) 64%);padding:0 8px;margin-left:-8px}
 .nk .v .ph{font-size:30px}.nk .sub{font-size:21px;color:var(--ink-2);line-height:1.35;border-top:1px solid var(--line-2);padding-top:10px}
-.nk .sub.fx{font-size:17px;color:var(--ink-3)}.nnotes{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:18px}
+.nk .sub.fx{font-size:17px;color:var(--ink-3)}.nnotes{display:grid;grid-template-columns:1fr 1fr;gap:14px 26px;margin-top:18px}.nnotes .nn.eng{grid-column:1/-1;font-size:18px;color:var(--ink)}
 .nnotes .nn{font-size:17px;line-height:1.4;color:var(--ink-2);border-left:3px solid var(--line);padding-left:12px}.nk.lead1{border-top-color:var(--haldi);background:linear-gradient(var(--haldi-soft),transparent 140px),var(--surface)}
 .ment{display:grid;grid-template-columns:1fr 600px;gap:44px;align-items:start}.asked{display:grid;grid-template-columns:1fr 1fr;gap:26px 34px}
 .qa1 .q{font-weight:700;font-size:27px;margin-bottom:8px;color:var(--ink)}.qa1 p{margin:0;font-size:23px;color:var(--ink-2)}
@@ -224,8 +224,8 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
   <p class="lead">It asks suppliers on WhatsApp, reads whatever comes back (a Hinglish text, a photo of a rate slip,
   a PDF, a voice note), works out one landed price for each in code, bargains inside the owner's limits,
   and waits for the owner to approve.</p>
-  <div class="band"><div><b>₹1,058</b><span>saved per order against taking the lowest quoted rate (median)</span></div><div><b>12 of 78</b><span>negotiations where the lowest quoted rate was not the cheapest landed</span></div><div><b>₹0.08</b><span>to run one negotiation; ₹185 saved per ₹1</span></div></div><p class="scale">₹4,232 a month, ₹50,784 a year. Illustration: 4 orders a month, assumed (no survey).</p>
-  <div class="chips"><span class="chip g">✓ Never bluffs</span><span class="chip s">? Asks when unsure</span>
+  <div class="band"><div><b>₹1,091</b><span>saved per order against taking the lowest quoted rate (median)</span></div><div><b>12 of 78</b><span>negotiations where the lowest quoted rate was not the cheapest landed</span></div><div><b>₹0.08</b><span>to run one negotiation, all-SIE engine; ₹13,640 saved per ₹1</span></div></div><p class="scale">₹4,365 a month, ₹52,378 a year. Illustration: 4 orders a month, assumed (no survey).</p>
+  <div class="chips"><span class="chip g">✓ Checks every claim</span><span class="chip s">? Asks when unsure</span>
   <span class="chip i">SIE reads every reply</span></div></div>
   <div class="tr"><img src="img/negotiation.png" alt="The owner's console during a negotiation"></div>
   <div class="pn">1 / 8</div></section>
@@ -244,8 +244,8 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
   <li><b>Approve.</b> Nothing is bought until the owner taps Approve.</li></ol></div><div class="pn">3 / 8</div></section>
 <section class="slide s4"><div class="kicker">The numbers</div><h1>What one purchase saves, and what it costs</h1><div class="nums">
   <div class="nk lead1"><div class="l">₹ saved per order against taking the lowest quoted rate</div>
-  <div class="v">₹1,058</div>
-  <div class="sub">Median per closed order; mean ₹5,184, n = 64</div>
+  <div class="v">₹1,091</div>
+  <div class="sub">Median per closed order; mean ₹5,220, n = 60</div>
   <div class="sub">The lowest quoted rate was not the cheapest landed in 12 of 78 negotiations</div></div>
   <div class="nk vs"><div class="l">Against a plain frontier-model agent</div><div class="v">60<sup>1</sup> <small>vs</small> <span class="ph" title="deals the plain frontier-model agent closed: eval hold-out 2, baseline arm">⟨baseline_deals⟩</span></div>
   <div class="sub">deals closed inside the owner's limits, of 84; where both closed, Molbhav's deal was <span class="ph" title="₹ per order against the plain frontier-model agent, where both closed: eval hold-out 2">⟨saved_vs_baseline_inr⟩</span> better per order</div>
@@ -254,10 +254,10 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
   <div class="nk"><div class="l">The owner's part of one purchase</div><div class="v">3 actions</div>
   <div class="sub">instead of 26 supplier messages read and written by hand</div></div>
   <div class="nk"><div class="l">Cost of one negotiation</div><div class="v">₹0.08</div>
-  <div class="sub">₹185 saved for every ₹1 spent</div>
+  <div class="sub">₹13,640 saved for every ₹1 spent</div>
   <div class="sub">$0.0009: frontier model $0, Superlinked SIE $0.00091</div>
-  <div class="sub fx">92.0 INR per USD, ECB reference rate for 2026-12-15 as returned by https://api.frankfurter.dev/v1/latest?base=USD&amp;symbols=INR (read once; the RBI reference-rate archive page returns no table to a plain fetch)</div></div></div><div class="nnotes"><div class="nn"><sup>1</sup> Judge fixed after the run (bare prices under ₹20 were not read as offers); before the fix: 57/84 deals and 3 unsupported claims.</div><div class="nn"><b>Limits.</b> 3 of 84 deals landed above the walk-away on true landed cost; in all 3 the simulated supplier stated a freight far below its true freight (a simulator fault, disclosed); 0 on the terms the supplier stated.</div></div>
-  <div class="foot">Hold-out 2: negotiations written and run only by the eval role, never tuned on. ₹4,232 a month. Illustration: 4 orders a month, assumed (no survey).</div><div class="pn">4 / 8</div></section>
+  <div class="sub fx">92.0 INR per USD, ECB reference rate for 2026-12-15 as returned by https://api.frankfurter.dev/v1/latest?base=USD&amp;symbols=INR (read once; the RBI reference-rate archive page returns no table to a plain fetch)</div></div></div><div class="nnotes"><div class="nn eng"><b>All-SIE engine</b> (SIE only, no frontier-model calls): 60 of 84 deals, ₹0.08 per negotiation. <b>Frontier-drafting engine</b>: 64 of 84 deals, ₹5.72 per negotiation (its caveats are in Results). The live demo runs the frontier-drafting engine.</div><div class="nn"><sup>1</sup> Judge fixed after the run (bare prices under ₹20 were not read as offers); before the fix: 57/84 deals and 3 unsupported claims.</div><div class="nn"><b>Limits.</b> 3 of 84 deals landed above the walk-away on true landed cost; in all 3 the simulated supplier stated a freight far below its true freight (a simulator fault, disclosed); 0 on the terms the supplier stated.</div></div>
+  <div class="foot">Hold-out 2: negotiations written and run only by the eval role, never tuned on. ₹4,365 a month. Illustration: 4 orders a month, assumed (no survey).</div><div class="pn">4 / 8</div></section>
 <section class="slide s5"><div class="kicker">Superlinked SIE, in depth</div><h1>Superlinked SIE does the reading and understanding in every negotiation</h1><p class="lead sd">Each model earns its place: the line beside it is what the step does with and without it.</p>
   <table class="t sdt"><thead><tr><th>Model</th><th class="r">Calls</th><th>Measured: without SIE → with SIE</th></tr></thead>
   <tbody><tr><td colspan="3"><span class="ph" title="SIE in one negotiation: models, calls, share of steps, and the measurement behind each model: eval deck-numbers from the recorded finals session&#x27;s SIE card and sie-ablation-2026-12-14/TABLE.md">⟨sie_depth⟩</span></td></tr></tbody></table>

@@ -171,8 +171,11 @@ def test_proof_line_says_which_hold_out(monkeypatch):
     monkeypatch.setattr(deck_finals, "_load_numbers", dict)
     assert readme.proof().startswith("- **Proof:** Round 1 hold-out, ")
     monkeypatch.setattr(deck_finals, "_load_numbers", lambda: {"holdout_deals": 27, "holdout_n": 30, "baseline_deals": 18})
+    monkeypatch.setattr(deck_finals, "headline_engine", lambda: None)
     line = readme.proof()
     assert "Round 1" not in line and "30 held-out negotiations, frozen code: [27 deals vs 18]" in line
+    monkeypatch.setattr(deck_finals, "headline_engine", lambda: "all-SIE engine")  # coord 2026-12-19: names its engine
+    assert "30 held-out negotiations, all-SIE engine: [27 deals vs 18]" in readme.proof()
     assert "bench/results/finals/deck.json" in line and "\n" not in line
 
 

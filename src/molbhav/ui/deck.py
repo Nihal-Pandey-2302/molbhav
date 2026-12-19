@@ -168,7 +168,7 @@ def s_does(d: dict) -> str:
              ("Molbhav asks several suppliers", "Many of them strangers, each in their own language"),
              ("It reads every reply", "Text, voice note, slip photo or PDF, into typed quote lines"),
              ("It computes one landed cost", "Per unit, with GST, freight, loading and credit, in Python with a formula trail"),
-             ("It bargains within limits", "The owner’s limits, in each supplier’s language; it asks when unsure, never bluffs"),
+             ("It bargains within limits", "The owner’s limits, in each supplier’s language; it asks when unsure and checks every claim before sending"),
              ("The order waits for the owner", "Nothing that commits money happens without the owner’s click")]
     li = "".join(f'<li><i class="num">{i}</i><div><b>{e(a)}</b><span>{e(c)}</span></div></li>'
                  for i, (a, c) in enumerate(steps, 1))

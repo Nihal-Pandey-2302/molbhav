@@ -105,6 +105,10 @@ SLOTS = {
     "limit_breaches": ("deals past the walk-away or over the advance limit", "eval hold-out 2, amended judge"),
     # notes that must stand next to their figures (coord 2026-12-19): eval writes the words, the deck never does
     "judge_fix_footnote": ("the judge fix made after the run, with the figures before it", "eval judge fix, bench/results"),
+    "live_deals": ("hold-out 2 deals on the frontier-drafting engine (the live arm)", "eval hold-out 2, live arm"),
+    "live_cost_inr": ("cost of one negotiation on the frontier-drafting engine, ₹", "eval hold-out 2, live arm"),
+    "live_cost_usd": ("cost of one negotiation on the frontier-drafting engine, USD", "eval hold-out 2, live arm"),
+    "live_saved_vs_first_pct": ("saving against the first quote on the frontier-drafting engine, median", "eval hold-out 2, live arm"),
     "limit_breaches_note": ("what the limit breaches were, on true and on stated terms", "eval hold-out 2, world freight check"),
     "owner_actions": ("owner actions per purchase, median", "eval hold-out 2, the runs' events"),
     "messages_handled": ("supplier messages read and written per purchase, median", "eval hold-out 2, the runs' messages"),
@@ -361,13 +365,55 @@ def scale_line(s: Slots, year: bool = True) -> str:
             f'({s("scale_assumption", short=True)}).')
 
 
+VALUE = ROOT / "bench" / "results" / "finals" / "value" / "value.json"  # eval's value metrics: names the headline's engine
+FINAL_DAY = ROOT / "demo" / "final_day.py"
+ENGINES = {"all-sie": "all-SIE engine", "real": "frontier-drafting engine"}
+
+
+def headline_engine() -> str | None:
+    """The engine eval's headline figures were measured on (value.json `engine`), in words."""
+    try:
+        return ENGINES.get(json.loads(VALUE.read_text()).get("engine"))
+    except (OSError, ValueError):
+        return None
+
+
+def demo_engine() -> str | None:
+    """The engine the live demo runs: final_day's LAUNCH_SETTINGS, read from the file so this line flips with it."""
+    try:
+        m = re.search(r'^LAUNCH_SETTINGS = \{[^}]*"engine": "([a-z-]+)"', FINAL_DAY.read_text(), re.MULTILINE)
+    except OSError:
+        return None
+    return ENGINES.get(m.group(1)) if m else None
+
+
+def engines_line(s: Slots) -> str:
+    """coord 2026-12-19: every headline figure names its engine, with the other engine's figures beside it, and says
+    which engine the live demo runs. Words and numbers from eval's files and final_day; nothing typed here."""
+    head = headline_engine()
+    if not head:
+        return ""
+    other = "frontier-drafting engine" if head == "all-SIE engine" else None
+    def cap(t: str) -> str:
+        return t[:1].upper() + t[1:]
+
+    line = (f'<b>{cap(head)}</b> (SIE only, no frontier-model calls): {s("holdout_deals", short=True)} of {s("holdout_n", short=True)} deals, '
+            f'{s("cost_inr", short=True)} per negotiation' if head == "all-SIE engine" else
+            f'<b>{cap(head)}</b>: {s("holdout_deals", short=True)} of {s("holdout_n", short=True)} deals, {s("cost_inr", short=True)} per negotiation')
+    if other and s.n.get("live_deals") is not None:
+        line += (f'. <b>{cap(other)}</b>: {s("live_deals", short=True)} deals, {s("live_cost_inr", short=True)} per negotiation '
+                 '(its caveats are in Results)')
+    demo = demo_engine()
+    return line + (f'. The live demo runs the {demo}.' if demo else ".")
+
+
 def band(s: Slots) -> str:
     """Slide 1 opens on the numbers (coord, finalist framing): the saving per order, how often the lowest quote was not
     the cheapest, the cost of one negotiation; then the scale line, small and labelled an illustration."""
     return (f'<div class="band"><div><b>{s("scale_order_inr", short=True)}</b><span>saved per order against taking the lowest '
             f'quoted rate (median)</span></div><div><b>{s("headline_not_cheapest", short=True)}</b><span>negotiations where the '
             f'lowest quoted rate was not the cheapest landed</span></div><div><b>{s("cost_inr", short=True)}</b><span>to run '
-            f'one negotiation; {s("saved_per_rupee", short=True)} saved per ₹1</span></div></div>'
+            f'one negotiation{(", " + headline_engine()) if headline_engine() else ""}; {s("saved_per_rupee", short=True)} saved per ₹1</span></div></div>'
             f'<p class="scale">{scale_line(s)}</p>')
 
 
@@ -388,6 +434,8 @@ def breaches(s: Slots) -> str:
 def notes_row(s: Slots) -> str:
     """Under the numbers: eval's judge-fix footnote and its limit-breach sentence, each in eval's own words."""
     cells = [fixnote(s, "nn")] + ([f'<div class="nn"><b>Limits.</b> {breaches(s)}</div>'] if s.n.get("limit_breaches_note") else [])
+    eng = engines_line(s)
+    cells = ([f'<div class="nn eng">{eng}</div>'] if eng else []) + cells
     return f'<div class="nnotes">{"".join(c for c in cells if c)}</div>' if any(cells) else ""
 
 
@@ -509,7 +557,7 @@ def slides(s: Slots, usage: Path | None = None) -> list[str]:
   a PDF, a voice note), works out one landed price for each in code, bargains inside the owner's limits,
   and waits for the owner to approve.</p>
   {BAND}
-  <div class="chips"><span class="chip g">✓ Never bluffs</span><span class="chip s">? Asks when unsure</span>
+  <div class="chips"><span class="chip g">✓ Checks every claim</span><span class="chip s">? Asks when unsure</span>
   <span class="chip i">SIE reads every reply</span></div></div>
   <div class="tr"><img src="img/negotiation.png" alt="The owner's console during a negotiation"></div>
   <div class="pn">1 / {N_SLIDES}</div></section>'''.replace("{N_SLIDES}", str(N_SLIDES)).replace("{BAND}", band(s)))
@@ -731,7 +779,7 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
  font-variant-numeric:tabular-nums;color:var(--brand-2);letter-spacing:-.02em;display:block;width:fit-content;max-width:100%}
 .nk .v:not(:has(.ph)){background:linear-gradient(transparent 64%,var(--haldi-soft) 64%);padding:0 8px;margin-left:-8px}
 .nk .v .ph{font-size:30px}.nk .sub{font-size:21px;color:var(--ink-2);line-height:1.35;border-top:1px solid var(--line-2);padding-top:10px}
-.nk .sub.fx{font-size:17px;color:var(--ink-3)}.nnotes{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:18px}
+.nk .sub.fx{font-size:17px;color:var(--ink-3)}.nnotes{display:grid;grid-template-columns:1fr 1fr;gap:14px 26px;margin-top:18px}.nnotes .nn.eng{grid-column:1/-1;font-size:18px;color:var(--ink)}
 .nnotes .nn{font-size:17px;line-height:1.4;color:var(--ink-2);border-left:3px solid var(--line);padding-left:12px}.nk.lead1{border-top-color:var(--haldi);background:linear-gradient(var(--haldi-soft),transparent 140px),var(--surface)}
 .ment{display:grid;grid-template-columns:1fr 600px;gap:44px;align-items:start}.asked{display:grid;grid-template-columns:1fr 1fr;gap:26px 34px}
 .qa1 .q{font-weight:700;font-size:27px;margin-bottom:8px;color:var(--ink)}.qa1 p{margin:0;font-size:23px;color:var(--ink-2)}

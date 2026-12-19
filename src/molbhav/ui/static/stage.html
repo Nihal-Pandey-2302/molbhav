@@ -200,7 +200,7 @@ function moments(){const out=[];
  const cards=last.map(m=>el('div',{class:'m '+m.cls+(fresh&&!SEEN.has(m.id)?' new':'')},el('div',{class:'t'},m.t),el('div',{class:'d'},m.d),m.w?el('div',{class:'w'},m.w):null));
  out.forEach(m=>SEEN.add(m.id));if(!out.length)SEEN.add(-1);
  const n=(k)=>out.filter(m=>m.cls===k).length,cnt=[[n('red'),'stopped'],[n('ask'),'asked'],[n('sie'),'answered honestly']].filter(([k])=>k).map(([k,w])=>k+' '+w).join(' · ');
- return el('section',{class:'card moments','aria-label':'Never bluffs, never guesses'},el('div',{class:'h'},el('h2',{},'Never bluffs, never guesses'),
+ return el('section',{class:'card moments','aria-label':'Checks every claim, asks when unsure'},el('div',{class:'h'},el('h2',{},'Checks every claim, asks when unsure'),
    cnt?el('span',{class:'sub'},cnt):null),
   cards.length?el('div',{class:'mlist'},...cards):el('div',{class:'mnone'},'Blocked bluffs, ignored instructions and questions it asked instead of guessing appear here.'))}
 

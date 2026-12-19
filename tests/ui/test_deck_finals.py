@@ -246,3 +246,16 @@ def test_the_judge_fix_and_breach_notes_stand_beside_their_figures():
     assert "past a limit" not in html  # eval's sentence, not ours
     bare = d.numbers_slide(d.Slots({k: n[k] for k in ("holdout_deals", "holdout_n", "bluffs_sent", "limit_breaches")}))
     assert "<sup>1</sup>" not in bare and "3 past a limit" in bare
+
+
+def test_headline_names_its_engine_and_the_demo_engine_follows_final_day(monkeypatch):
+    from molbhav.ui import deck_finals as d
+
+    monkeypatch.setattr(d, "headline_engine", lambda: "all-SIE engine")
+    n = {"holdout_deals": 60, "holdout_n": 84, "cost_inr": 0.08, "live_deals": "64 of 84", "live_cost_inr": 5.72}
+    line = d.engines_line(d.Slots(n))
+    assert line.startswith("<b>All-SIE engine</b> (SIE only, no frontier-model calls): 60 of 84 deals, ₹0.08 per negotiation")
+    assert "<b>Frontier-drafting engine</b>: 64 of 84 deals, ₹5.72 per negotiation" in line
+    import re
+    eng = re.search(r'^LAUNCH_SETTINGS = \{[^}]*"engine": "([a-z-]+)"', d.FINAL_DAY.read_text(), re.MULTILINE).group(1)
+    assert line.endswith(f"The live demo runs the {d.ENGINES[eng]}.")
