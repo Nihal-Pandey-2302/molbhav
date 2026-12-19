@@ -352,9 +352,15 @@ def _step(state: State, event: Event, svc: Services):
     names_other = (named is not None and named.rate is not None and not (
         named.rate_unit in (None, th.offer.rate_unit if th.offer else None)
         and abs(named.rate - (th.offer.rate if th.offer else 0)) <= 0.5))
+    own = [float(v) for v in (named.spans.get("_own_offer") or [])] if named is not None and th.offer else []
+    if own and not any(abs(v - th.offer.rate) <= 0.5 for v in own):
+        names_other = True  # "aapka offer 337 accept hai" when ours was 345: a figure that is not our offer is no yes to it
     if m.intent == "accept" and th.offer and th.quote and not names_other:
         th.accepted_ours = True  # FA34: only an acceptance that names no other price is a yes to OUR number
         q = replace(th.quote, rate=th.offer.rate, rate_unit=th.offer.rate_unit)
+        sp = named.spans.get("rate") if named is not None and named.rate is not None else None
+        if isinstance(sp, dict):  # the acceptance words that restate our figure are the evidence for it, not the older quote's
+            q = replace(q, spans={**(q.spans or {}), "rate": sp})
         th.quote = q
         th.landed = landed_cost(q, w.buyer, item, state.today,
                                 allow_actual_freight=th.lower_bound)

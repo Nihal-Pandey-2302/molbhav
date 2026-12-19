@@ -167,3 +167,39 @@ def test_a_late_changed_term_voids_a_card_held_before_the_deadline_on_a_capped_t
     assert notes and notes[-1]["cause"] == "terms_changed"
     assert not s.po_open or s.po_open["po"].po_id != po_id
     assert not [e for e in ev if e["kind"] == "message_out" and e["body"].get("msg_id") == "m9"]
+
+
+def _countered(tmp_path):
+    s = _session(tmp_path)
+    _feed(s, "m1", "56000 per tonne", "quote", [_line("m1", 56000.0)])
+    th = _th(s)
+    assert th.offer is not None
+    return s, th, float(th.offer.rate)
+
+
+def test_an_accept_that_restates_our_figure_cites_the_acceptance_words_as_evidence(tmp_path):
+    """r1/r3 of the holdout2 live arm: the PO's rate evidence was the older quote's span."""
+    s, th, offer = _countered(tmp_path)
+    txt = f"aapka Rs {offer:g} per tonne rate accept hai"
+    start = txt.index(f"{offer:g}")
+    acc = _line("m2", offer)
+    acc.spans = {"rate": {"msg_id": "m2", "start": start, "end": start + len(f"{offer:g}"), "text": f"{offer:g}"}}
+    _feed(s, "m2", txt, "accept", [acc])
+    assert th.quote.rate == offer
+    assert (th.quote.spans.get("rate") or {}).get("msg_id") == "m2"
+    assert s._maybe_raise(force=True) and s.po_open
+    assert s._po_problems(s.po_open["po"]) == []
+
+
+def test_an_accept_naming_a_figure_that_is_not_our_offer_is_no_yes_to_our_offer(tmp_path):
+    """r2 of the holdout2 live arm: "aapka offer 337 accept hai" when ours was different."""
+    s, th, offer = _countered(tmp_path)
+    other = offer - 800.0
+    acc = _line("m2", None)
+    acc.rate = None
+    acc.spans = {"_own_offer": [other]}
+    _feed(s, "m2", f"aapka offer Rs {other:g} per tonne accept hai", "accept", [acc])
+    assert not th.accepted_ours
+    acts = [e["body"].get("action") for e in s.store.events_since(0) if e["kind"] == "decision"]
+    assert "accept_pending_approval" not in acts
+    assert not s.po_open
