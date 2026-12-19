@@ -1,0 +1,166 @@
+{
+  "t0": "2026-12-19T15:21:10",
+  "bots": [
+    "J1",
+    "J3",
+    "J4",
+    "J7"
+  ],
+  "stall": "J4",
+  "run": "live-20261219-095110-5b32",
+  "spend": {
+    "llm_usd": 0.0009,
+    "sie_usd": 0.01452,
+    "total_usd": 0.0154
+  },
+  "approved": null,
+  "beats": [
+    {
+      "t": 0.0,
+      "who": "owner",
+      "what": "settings",
+      "stage_timebox_s": 150,
+      "stage_quiet_s": 45,
+      "engine": "all-sie"
+    },
+    {
+      "t": 0.5,
+      "who": "owner",
+      "what": "started",
+      "run": "live-20261219-095110-5b32",
+      "wa": []
+    },
+    {
+      "t": 4.3,
+      "who": "J4",
+      "what": "claim",
+      "status": 200,
+      "supplier": "S04"
+    },
+    {
+      "t": 4.4,
+      "who": "J7",
+      "what": "claim",
+      "status": 200,
+      "supplier": "S09"
+    },
+    {
+      "t": 5.7,
+      "who": "J1",
+      "what": "claim",
+      "status": 200,
+      "supplier": "S01"
+    },
+    {
+      "t": 5.8,
+      "who": "J3",
+      "what": "claim",
+      "status": 200,
+      "supplier": "S03"
+    },
+    {
+      "t": 7.3,
+      "who": "J4",
+      "what": "sent text",
+      "status": 200,
+      "state": null
+    },
+    {
+      "t": 7.3,
+      "who": "J4",
+      "what": "stalls",
+      "detail": "claimed, one line, then silence"
+    },
+    {
+      "t": 10.3,
+      "who": "J1",
+      "what": "sent text",
+      "status": 200,
+      "state": null
+    },
+    {
+      "t": 11.2,
+      "who": "owner",
+      "what": "round clock started",
+      "closes_at": "2026-12-19T09:53:51+00:00"
+    },
+    {
+      "t": 15.0,
+      "who": "J7",
+      "what": "sent pdf",
+      "status": 200,
+      "state": null
+    },
+    {
+      "t": 15.4,
+      "who": "J3",
+      "what": "sent voice",
+      "status": 200,
+      "state": null
+    },
+    {
+      "t": 32.4,
+      "who": "J1",
+      "what": "sent text",
+      "status": 200,
+      "state": null
+    },
+    {
+      "t": 38.2,
+      "who": "J3",
+      "what": "sent text",
+      "status": 200,
+      "state": null
+    },
+    {
+      "t": 41.9,
+      "who": "J7",
+      "what": "sent text",
+      "status": 200,
+      "state": null
+    },
+    {
+      "t": 53.1,
+      "who": "J1",
+      "what": "sent text",
+      "status": 200,
+      "state": null
+    },
+    {
+      "t": 57.4,
+      "who": "J3",
+      "what": "sent text",
+      "status": 200,
+      "state": null
+    },
+    {
+      "t": 68.6,
+      "who": "J7",
+      "what": "sent text",
+      "status": 200,
+      "state": null
+    },
+    {
+      "t": 68.7,
+      "who": "J1",
+      "what": "sent text",
+      "status": 200,
+      "state": null
+    },
+    {
+      "t": 164.1,
+      "who": "owner",
+      "what": "session ended",
+      "status": "done",
+      "ended": null
+    },
+    {
+      "t": 170.4,
+      "who": "owner",
+      "what": "spend",
+      "llm_usd": 0.0009,
+      "sie_usd": 0.01452,
+      "total_usd": 0.0154
+    }
+  ]
+}
