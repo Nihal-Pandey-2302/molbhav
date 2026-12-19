@@ -1,0 +1,1 @@
+{"head": "ea51e734", "dirty_session_py": false, "seeds": 2000, "failed": 0, "coverage": {"seeds": 2000, "cards_raised": 1706, "accepts_sent": 856, "po_blocked": 82, "po_superseded": 911, "po_withdrawn": 243, "approval_voided": 480, "po_unverifiable": 46, "restores": 2158, "liveness_applicable": 50, "i7_applicable": 38}, "by_invariant": {}, "seconds": 813.9}
