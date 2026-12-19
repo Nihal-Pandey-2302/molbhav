@@ -62,8 +62,8 @@
  "saved_per_rupee": 13640.0,
  "sie_depth": {
   "models": 6,
-  "calls": 106,
-  "sie_share_pct": 80.9,
+  "calls": 100,
+  "sie_share_pct": 80.0,
   "rows": [
    {
     "model": "google/gemma-4-31B-it",
@@ -124,7 +124,7 @@
  "turn_max_s": "16.9",
  "sie_cost_usd": "0.021",
  "msg_limits": "In the recorded session: at most 8 messages to one supplier, 30 in the negotiation, 3 counter-offers each, 900 s in all.",
- "routes": "SIE served 106 calls (14 local, 83 Serverless): guard 20, directed 14, intent 14, extract 14, extract-cascade 14, remembered read 9, read PDF 9, extract fields 8, match item 2, lang-check 1, read photo 1. The frontier model made 39 calls (writing messages and reading unsure quotes).",
+ "routes": "SIE served 100 calls (8 local, 83 Serverless, 9 remembered): guard 20, directed 14, intent 14, extract 14, remembered read 9, read PDF 9, extract-cascade 8, extract fields 8, match item 2, lang-check 1, read photo 1. The frontier model made 25 calls (writing messages and reading unsure quotes).",
  "spend_usd": "0.05",
  "market_example": "₹56,000 ex-GST lands at ₹66,080; ₹65,800 GST included lands at ₹65,570 (example)",
  "market_spread": "12–15% (12 mm TMT 15.0%: ₹54,950 to ₹64,000, median ₹60,500, 11 points)",

@@ -256,8 +256,15 @@ def sie_depth(card: Path, ablation: Path = ABLATION) -> dict | None:
         out.append({"model": m["model"], "calls": m["calls"], "serverless_calls": m.get("serverless_calls"),
                     "measured": lines or ["no ablation row names this model (listed as used, not justified here)"],
                     "short": short_line(hit[0], 80) if hit else "no ablation row for this model"})
-    return {"session": d.get("session"), "models": len(out), "sie_calls": d.get("sie_calls"), "sie_steps": d.get("sie_steps"),
-            "frontier_steps": d.get("frontier_steps"), "sie_share_pct": d.get("sie_share_pct"), "by_model": out,
+    # The card's sie_usage rows include the frontier escalations of the cascade (model "frontier"). Those are frontier steps,
+    # already counted from spend.jsonl, so they are taken out of the SIE calls, the SIE steps and the share.
+    esc = sum(x["calls"] for x in d.get("by_model", []) if x["model"] == "frontier")
+    sie_calls, sie_steps = (d.get("sie_calls") or 0) - esc, (d.get("sie_steps") or 0) - esc
+    fr = d.get("frontier_steps") or 0
+    share = round(100 * sie_steps / (sie_steps + fr), 1) if sie_steps + fr else None
+    return {"session": d.get("session"), "models": len(out), "sie_calls": sie_calls, "sie_steps": sie_steps,
+            "frontier_escalations_excluded": esc,
+            "frontier_steps": fr, "sie_share_pct": share, "by_model": out,
             "source": _rel(card), "ablation": _rel(ablation)}
 
 

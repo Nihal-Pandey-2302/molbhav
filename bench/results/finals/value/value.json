@@ -205,10 +205,11 @@
  "sie_depth": {
   "session": "live-20261217-102708-8802",
   "models": 6,
-  "sie_calls": 106,
-  "sie_steps": 106,
+  "sie_calls": 100,
+  "sie_steps": 100,
+  "frontier_escalations_excluded": 6,
   "frontier_steps": 25,
-  "sie_share_pct": 80.9,
+  "sie_share_pct": 80.0,
   "by_model": [
    {
     "model": "google/gemma-4-31B-it",

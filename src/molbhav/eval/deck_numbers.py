@@ -141,18 +141,23 @@ def extra_figures() -> tuple[dict, dict]:
             if k in v:
                 n[k], s[k] = v[k], sr[k]
         rid = Path(FINAL_SESSION).name
-        lines: dict[str, None] = {}  # union of the bench ledger and the session's own, one entry per distinct line
+        lines: dict[str, int] = {}  # union of the bench ledger and the session's own: per distinct line, the larger count of the two
         for led in (ROOT / "bench" / "spend.jsonl", Path(FINAL_SESSION) / "spend.jsonl"):
             try:
-                lines |= dict.fromkeys(x for x in led.read_text().splitlines() if x.strip())
+                cnt: dict[str, int] = {}
+                for x in led.read_text().splitlines():
+                    if x.strip():
+                        cnt[x] = cnt.get(x, 0) + 1
+                lines |= {k: max(v, lines.get(k, 0)) for k, v in cnt.items()}
             except OSError:
                 pass
-        rows = [json.loads(x) for x in lines]
+        rows = [json.loads(x) for x, c in lines.items() for _ in range(c)]
         mine = [r["usd"] for r in rows if r.get("run_id") == rid and r.get("stream") == "llm"]
-        n_front = sum(1 for r in rows if r.get("run_id") == rid and r.get("stream") == "llm")
+        n_front = sum(1 for r in rows if r.get("run_id") == rid and r.get("stream") == "llm" and not str(r.get("label")).startswith("sim:"))  # simulated suppliers are not the agent's calls
         try:
             from molbhav.sie.feed import row as _row
-            u = [_row(json.loads(x)) for x in (Path(FINAL_SESSION) / "sie_usage.jsonl").read_text().splitlines() if x.strip()]
+            u = [_row(r) for r in (json.loads(x) for x in (Path(FINAL_SESSION) / "sie_usage.jsonl").read_text().splitlines() if x.strip())
+                 if r.get("model") != "frontier"]  # frontier escalations of the cascade are frontier calls, not SIE calls
         except (OSError, ValueError):
             u = []
         if u:
@@ -162,7 +167,8 @@ def extra_figures() -> tuple[dict, dict]:
             loc = sum(not r["serverless"] and not r["cached"] for r in u)
             sv = sum(r["serverless"] for r in u)
             steps = ", ".join(f"{k} {v}" for k, v in sorted(by.items(), key=lambda kv: -kv[1]))
-            n["routes"] = (f"SIE served {len(u)} calls ({loc} local, {sv} Serverless): {steps}. "
+            rem = sum(r["cached"] for r in u)
+            n["routes"] = (f"SIE served {len(u)} calls ({loc} local, {sv} Serverless, {rem} remembered): {steps}. "
                            f"The frontier model made {n_front} calls (writing messages and reading unsure quotes).")
             s["routes"] = f"{FINAL_SESSION}/sie_usage.jsonl + bench/spend.jsonl (run_id {rid})"
         if mine:
