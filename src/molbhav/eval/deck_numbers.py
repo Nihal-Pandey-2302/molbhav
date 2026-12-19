@@ -199,6 +199,15 @@ def build(out: Path) -> tuple[Path, dict]:
         vv, vs = value_figures()
         n |= vv
         s |= vs
+        try:  # the live engine's own figures, named as such; the one-arm check above covers the headline slots only
+            lv = json.loads(VALUE_FILE.read_text())["arms"]["live"]
+            if FINAL_ENGINE != "live":
+                rel = str(VALUE_FILE.relative_to(ROOT))
+                n |= {"live_deals": f"{lv['deals']} of {lv['scenario_runs']}", "live_cost_inr": lv["cost_inr"],
+                      "live_cost_usd": lv["cost_usd"], "live_saved_vs_first_pct": lv["saved_vs_first"]["pct_median"]}
+                s |= {k: rel for k in ("live_deals", "live_cost_inr", "live_cost_usd", "live_saved_vs_first_pct")}
+        except (OSError, KeyError, ValueError):
+            pass
     jf = R / "judge-fix-2026-12-19.md"
     if hv and jf.exists():  # the disclosure travels with the hold-out figures, never hand-typed
         line = next((x for x in jf.read_text().splitlines() if x.startswith("Footnote: ")), None)
