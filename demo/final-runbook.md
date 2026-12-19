@@ -86,6 +86,39 @@ the numbers slide covers the claims, and the checks card is backup B4. The phone
 
 Spare beats if one is skipped: write one line to a supplier from the owner bar, or stop one supplier. Cancel works but stays out of the flow.
 
+## The WhatsApp seat (S02, Jagdamba Iron & Steel): the presenter's script
+
+Set this up before the slot. Copy the two lines below into a note on the presenter's phone, so each is a paste, not
+typing. The round clock (2:30) starts at the first supplier reply from anyone, and the simulated supplier replies
+within seconds. A complete quote is what puts an order card on stage. When the round closes, the agent puts the best
+complete offer inside the limits on the card. A quote that is missing GST, freight or the payment terms only gets a
+question back.
+
+1. **When the enquiry arrives** (Marathi, from the test number), paste:
+
+   `नमस्कार. 12 mm Fe500D TMT चा दर ₹56,500 प्रति टन, GST 18% वेगळा. साइटपर्यंत वाहतूक मोफत, लोडिंग चार्ज नाही. 24 डिसेंबरपर्यंत डिलिव्हरी. पेमेंट 15 दिवस उधारी, ॲडव्हान्स नाही.`
+
+   (Rate ₹56,500 a tonne, GST 18% extra, free delivery to site, no loading charge, delivery by 24 December, 15 days'
+   credit, no advance.) The ledger (`src/molbhav/ledger/landed.py`) puts this quote at ₹66,169.97 a tonne landed:
+   ₹66,670 with GST, less ₹500.03 for the 15 days' credit. That is above the ₹64,200 target and inside the ₹68,800
+   walk-away, so the agent bargains instead of accepting at once.
+2. **When the agent's counter arrives** (a lower rate per tonne), paste:
+
+   `ठीक आहे, तुमचा दर मान्य. ऑर्डर पाठवा.`
+
+   (All right, your rate is acceptable. Send the order.) Don't type a number. An acceptance that names a figure other
+   than the agent's own offer is read as "not a yes", and the agent asks again.
+3. **If the agent asks anything instead**, answer in one line, with no new figures:
+   - About GST: `GST 18% वेगळा.`
+   - About freight or loading: `साइटपर्यंत वाहतूक मोफत, लोडिंग चार्ज नाही.`
+   - About payment: `15 दिवस उधारी, ॲडव्हान्स नाही.`
+   - About the item: `12 mm Fe500D TMT, 2 टन.`
+4. **On stage**, the order card ("Approve this purchase?") shows the total and the rate against the target. Read them
+   out, then press Approve on the console.
+
+If the agent's counter has not arrived about 90 s after step 1, don't send anything else. The round closes on its own,
+and the complete quote from step 1 is enough for the card.
+
 ## Judges playing suppliers
 
 Judges play suppliers from their own phones over one public link. Only the supplier side goes out: the judge page, a
