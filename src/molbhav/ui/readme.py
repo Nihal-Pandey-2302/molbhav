@@ -308,7 +308,7 @@ FROZEN_HEAD = "Hold-out, as scored by the frozen judge"
 H2_HEAD = "Hold-out 2: the finals build"
 H2 = R / "holdout2-final" / "SUMMARY.md"  # eval's verdict: all-SIE arm against the plain frontier-model agent
 H2_LIVE = R / "holdout2-final-live-allsie" / "SUMMARY.md"  # eval's verdict: frontier-drafting arm against all-SIE
-H2_FROZEN, DEMO_FREEZE = "5fdae82", "d9ffd3e"  # the arms' frozen commit (freeze 2c) and the demo's (freeze 2d)
+H2_FROZEN, DEMO_FREEZE = "5fdae82", "ea51e73"  # the arms' frozen commit (freeze 2c) and the demo's (freeze 2f, coord 2026-12-19 18:41)
 
 
 def _h2_sections(path: Path) -> tuple[list[str], dict[str, str], list[str], list[str]]:
@@ -346,8 +346,8 @@ def holdout2() -> str:
     n = deck_finals._load_numbers()
     out = [(f"Scenarios eval wrote for the finals build, which nobody building the agent read. Every arm ran on frozen "
            f"commit `dev-{H2_FROZEN}` (freeze 2c) against the same simulated suppliers and the same judge. The live "
-           f"demo runs freeze 2d (`dev-{DEMO_FREEZE}`), which is `dev-{H2_FROZEN}` plus two fixes to how a supplier's "
-           "acceptance is read."), "",
+           f"demo runs freeze 2f (`dev-{DEMO_FREEZE}`), which is `dev-{H2_FROZEN}` plus two accept-path fixes, one "
+           "quote-merge fix and one language-follow fix."), "",
            ("- **`all-sie`**: everything on SIE, drafting included (Gemma-4-31B on SIE Serverless), no frontier-model "
            "calls. The headline figures are this arm."),
            "- **`baseline`**: a plain frontier-model agent given the same inputs.",
