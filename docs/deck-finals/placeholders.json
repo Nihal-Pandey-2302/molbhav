@@ -2,10 +2,6 @@
   "numbers_file": "bench/results/finals/deck.json",
   "usage_file": "bench/results/finals/sie_usage.jsonl",
   "open": {
-    "baseline_deals": {
-      "what": "deals the plain frontier-model agent closed",
-      "from": "eval hold-out 2, baseline arm"
-    },
     "msg_limits": {
       "what": "message limits in force",
       "from": "the recorded session's settings"
@@ -13,10 +9,6 @@
     "routes": {
       "what": "which model does what: SIE reads, matches, classifies and checks; the frontier model writes the message and reads the quotes SIE flags as unsure",
       "from": "confirmed at F3 from the recording's routes"
-    },
-    "saved_vs_baseline_inr": {
-      "what": "₹ per order against the plain frontier-model agent, where both closed",
-      "from": "eval hold-out 2"
     },
     "session_s": {
       "what": "seconds from request to deal",
