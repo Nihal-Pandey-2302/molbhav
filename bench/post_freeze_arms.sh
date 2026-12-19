@@ -45,6 +45,7 @@ PY
   scan=$MAIN/bench/results/infra-scan-$cfg-$(date +%F)
   uv run molbhav eval infra-scan "${ids[@]}" > "$scan.txt" 2>&1
   cp "$MAIN/bench/results/infra-scan/SUMMARY.md" "$scan.md" 2>/dev/null
+  uv run molbhav eval infra-scan > /dev/null 2>&1  # restore the every-run scan (README reads it); the per-arm copy is above
   say "arm $cfg infra-scan: $(head -1 "$scan.txt" | cut -c1-90)"
   [ "$rc" -eq 0 ] || { say "STOP: h2-run exit $rc"; exit "$rc"; }
   head -1 "$scan.txt" | grep -q "^0 infra-affected" || { say "STOP: infra hits in $cfg; rerun the arm, do not score"; exit 3; }
