@@ -241,7 +241,7 @@ def ground(line: QuoteLine, text: str) -> list[str]:
                 line.rate = left.pop()
                 line.spans["_rate_replaced_own_offer"] = line.rate
                 dropped.remove("rate")
-        except Exception:  # noqa: BLE001  # never blocks grounding
+        except Exception:  # noqa: BLE001, S110
             pass
     for f in ("rate_unit", "qty_unit"):
         u = getattr(line, f)

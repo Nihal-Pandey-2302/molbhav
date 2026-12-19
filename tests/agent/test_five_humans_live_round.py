@@ -1,9 +1,9 @@
 """Live round: five people play suppliers on one order at once (stub models)."""
 import os
 import re
-from datetime import UTC, datetime
 import threading
 import time
+from datetime import UTC, datetime
 
 from molbhav.agent.live import start
 from molbhav.store import Store
@@ -61,7 +61,7 @@ def test_five_people_on_one_order_no_cross_talk_one_po_limits_hold(tmp_path, mon
     assert sorted(done) == SIDS
     # no cross-talk: a message goes out on its own supplier's thread; it names no other supplier and shows no limit; another
     # supplier's rate appears only as a competing quote already on record (rule 4), never before that quote exists
-    names = {e["supplier_id"]: e["body"].get("supplier") for e in ev if e["kind"] == "message_out"}
+    names = {e["supplier_id"]: e["body"].get("supplier") for e in ev if e["kind"] == "message_out"}  # noqa: F841
     seen: dict[str, int] = {}
     for e in ev:
         if e["kind"] == "quote" and e["body"].get("rate"):

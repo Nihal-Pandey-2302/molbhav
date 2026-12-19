@@ -1099,7 +1099,7 @@ def _fa64_q(s, th, rate, status):
 
 def test_a_take_on_a_question_whose_price_has_moved_is_not_used(tmp_path):
     s = _bare_session(tmp_path, "t2")
-    a = list(s.state.threads.values())[0]
+    a = list(s.state.threads.values())[0]  # noqa: RUF015
     _fa64_q(s, a, 58000.0, "walked")
     lim = s.plan.world.limits(s.state.requirement.sku)
     lc = __import__("molbhav.ledger", fromlist=["landed_cost"]).landed_cost(

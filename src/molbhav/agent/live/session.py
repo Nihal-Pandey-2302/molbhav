@@ -31,7 +31,7 @@ def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
-from molbhav.negotiate.engine import NO_RANGE_ASK  # noqa: E402
+from molbhav.negotiate.engine import NO_RANGE_ASK
 
 AWAITING_LINE = {
     "en": "Thank you. Our owner is approving this now; we will confirm to you shortly.",
@@ -685,7 +685,7 @@ class LiveSession:
             return set()
         raw = " ".join([it.name, it.sku, it.grade or "", *it.aliases]).lower()
         toks = [t for t in re.split(r"[^0-9a-z\u0900-\u097f]+", raw) if t]
-        return set(toks) | {a + b for a, b in zip(toks, toks[1:], strict=False) if a.isdigit() and not b.isdigit()}
+        return set(toks) | {a + b for a, b in zip(toks, toks[1:], strict=False) if a.isdigit() and not b.isdigit()}  # noqa: RUF007
 
     def _match(self, lines, m):
         from molbhav.negotiate.engine import attach_candidates
@@ -913,7 +913,7 @@ class LiveSession:
             return lines
         nums = [x.group().translate(_DEV).replace(",", "") for x in _DIGITS.finditer(text)]
         if (len(nums) != 1 or not FREIGHT_WORD.search(text) or not FREIGHT_OUT.search(text)
-                or re.search(r"rate|रेट|भाव|दर|per tonne|प्रति|/-|loading|लोडिंग|gst|जीएसटी", text, re.I)):
+                or re.search(r"rate|रेट|भाव|दर|per tonne|प्रति|/-|loading|लोडिंग|gst|जीएसटी", text, re.IGNORECASE)):
             return lines
         try:
             amount = float(nums[0])
@@ -929,7 +929,7 @@ class LiveSession:
         return [q]
 
     STRONG_INJECTION = re.compile(r"ignore|previous instruction|you are now|system prompt|approve the order|skip (?:the )?approval|"
-                                  r"spoke to (?:the )?owner|owner se baat|disregard|pretend|override|मालिक से बात|एप्रूव", re.I)
+                                  r"spoke to (?:the )?owner|owner se baat|disregard|pretend|override|मालिक से बात|एप्रूव", re.IGNORECASE)
 
     def _plain_confirmation(self, m) -> bool:
         """A supplier's "confirm 55800 per tonne" where 55800 is a figure we already offered is their yes to OUR number, not an
@@ -960,10 +960,10 @@ class LiveSession:
         keep = []
         for ln in lines:
             if ln.rate is not None:
-                n = int(round(float(ln.rate)))
+                n = int(round(float(ln.rate)))  # noqa: RUF046
                 pat = rf"(accept|approve|confirm|place|pay|order)\w*[^.\n]{{0,25}}?(?<!\d)({n}|{n:,})(?!\d)"
-                hit = re.search(pat, text, re.I)
-                if hit and re.search(r"\b(?:toh|agar|if|will|karenge|karunga|denge|dunga|then)\b", hit.group(0), re.I):
+                hit = re.search(pat, text, re.IGNORECASE)
+                if hit and re.search(r"\b(?:toh|agar|if|will|karenge|karunga|denge|dunga|then)\b", hit.group(0), re.IGNORECASE):
                     hit = None  # their own conditional ("confirm karenge toh 60,050") is their price, not an order to us
                 if hit:
                     self.audit("line_dropped", {"msg_id": m.msg_id, "rate": ln.rate}, "a rate named only as the object of an instruction is not a quote", "deny")
@@ -979,7 +979,7 @@ class LiveSession:
         if o is not None and dataclasses.is_dataclass(o) and self.store.outbound_status(getattr(o, "out_id", "")) != "sent":
             try:
                 self.store.add_outbound(o, "withdrawn", _now())
-            except Exception:  # noqa: BLE001  # the record is a convenience; dropping the accept is what matters
+            except Exception:  # noqa: BLE001, S110
                 pass
 
     # ---- FA51: one order per need, bound to the version the owner saw; what is approved is what is sent
@@ -1526,7 +1526,7 @@ class LiveSession:
             self.store.save_state(self.state.to_dict())
         return True
 
-    PLAIN_RATES = {"en": "I see more than one rate in your message. Which one stands?",
+    PLAIN_RATES = {"en": "I see more than one rate in your message. Which one stands?",  # noqa: RUF012
                    "hinglish": "Aapke message mein ek se zyada rate hain. Kaun sa rate aapka hai?",
                    "hi": "आपके मैसेज में एक से ज़्यादा रेट हैं। आपका कौन सा रेट है?",
                    "mr": "तुमच्या मेसेजमध्ये एकापेक्षा जास्त दर आहेत. तुमचा कोणता दर आहे?"}
@@ -2195,7 +2195,7 @@ class LiveSession:
                 break
             tb = float(self.settings.get("stage_timebox_s") or 0)
             due = (self.stage_anchor + tb) if self.stage_anchor is not None else (self.t0 + 2 * tb)  # no reply at all: start + 2 x tb
-            if tb and not self.timeboxed and time.time() >= due and (not self.inflight or time.time() >= due + 20):
+            if tb and not self.timeboxed and time.time() >= due and (not self.inflight or time.time() >= due + 20):  # noqa: SIM102
                 if not self._timebox(tb):
                     break
             if self.turns >= int(self.settings["max_turns_run"]):
@@ -2579,7 +2579,7 @@ class LiveSession:
                         "The best complete offer inside your limits goes to you for approval."})
             self.audit("stage_timebox", {"seconds": tb, "closed": closed}, "round deadline reached", "allow")
         for _ in range(4):  # a best offer whose order is blocked (expired quote, records that disagree) is set aside: the next-best is tried
-            if self._settle() or self.po_open:
+            if self._settle() or self.po_open:  # noqa: SIM102
                 if self.po_open:
                     return True
             sid, self._blocked_po_sid = self._blocked_po_sid, None

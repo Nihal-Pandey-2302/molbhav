@@ -197,12 +197,7 @@ def apply(req: dict, text: str, today: str, out) -> None:
             out.facts.append({"field": "qty", "rule": "qty_zero" if q <= 0 else "qty_implausible"})
             req["items_pending"] = True
     nb = req.get("need_by")
-    if (not nb or str(nb) < today) and PAST_REL.search(text or "") and not _REPEAT.search(text or ""):
-        req.pop("need_by", None)
-        out.questions.append(Q["date_past"][lang])
-        out.hard.append(Q["date_past"][lang])
-        out.facts.append({"field": "need_by", "rule": "date_past", "date": nb})
-    elif nb and str(nb) < today:
+    if (not nb or str(nb) < today) and PAST_REL.search(text or "") and not _REPEAT.search(text or "") or nb and str(nb) < today:
         req.pop("need_by", None)
         out.questions.append(Q["date_past"][lang])
         out.hard.append(Q["date_past"][lang])

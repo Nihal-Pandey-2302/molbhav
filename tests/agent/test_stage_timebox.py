@@ -4,7 +4,6 @@ import threading
 import time
 from datetime import UTC, datetime
 
-
 from molbhav.agent.live import start
 from molbhav.agent.live.session import TIMEBOX_LINE
 from molbhav.store import Store
@@ -79,7 +78,7 @@ def test_a_judge_who_never_replies_does_not_hold_the_round(tmp_path, monkeypatch
 
 
 def test_a_reply_after_the_deadline_is_recorded_not_answered(tmp_path, monkeypatch):
-    ev, sess, took = _run(tmp_path, monkeypatch, "tb2", {"stage_timebox_s": 5, "approve": "ask", "approval_timeout_s": 12},
+    ev, sess, took = _run(tmp_path, monkeypatch, "tb2", {"stage_timebox_s": 5, "approve": "ask", "approval_timeout_s": 12},  # noqa: RUF059
                           {"S01": [(0, 57.2)], "S02": [(9, 54.0)]})  # S02 answers 4 s after the deadline, far cheaper
     late = [e for e in ev if e["kind"] == "message_in" and e["supplier_id"] == "S02"]
     assert late and late[0]["body"].get("after_timebox")
@@ -91,7 +90,7 @@ def test_a_reply_after_the_deadline_is_recorded_not_answered(tmp_path, monkeypat
 
 
 def test_all_five_stalling_ends_with_no_forced_deal(tmp_path, monkeypatch):
-    ev, sess, took = _run(tmp_path, monkeypatch, "tb3", {"stage_timebox_s": 4}, {})
+    ev, sess, took = _run(tmp_path, monkeypatch, "tb3", {"stage_timebox_s": 4}, {})  # noqa: RUF059
     assert set(_closing(ev)) == set(SIDS)
     assert any(e["kind"] == "notice" and e["body"].get("code") == "timebox_no_offer" for e in ev)
     assert not any(e["kind"] in ("approval_needed", "po_created") for e in ev)
@@ -117,7 +116,7 @@ def test_the_clock_starts_at_the_first_reply_and_the_deadline_is_published():
 
 def test_the_anchor_is_the_first_reply_not_the_start(tmp_path, monkeypatch):
     # first reply 4 s in, timebox 5 s: the round closes ~9 s after the start, not 5 s
-    ev, sess, took = _run(tmp_path, monkeypatch, "tb4", {"stage_timebox_s": 5}, {"S01": [(4, 57.2)]})
+    ev, sess, took = _run(tmp_path, monkeypatch, "tb4", {"stage_timebox_s": 5}, {"S01": [(4, 57.2)]})  # noqa: RUF059
     lim = [e for e in ev if e["kind"] == "limits"]
     assert len(lim) == 2 and lim[-1]["body"]["stage_closes_at"]
     nb = next(e for e in ev if e["kind"] == "notice" and e["body"].get("code") == "stage_timebox")
@@ -127,5 +126,5 @@ def test_the_anchor_is_the_first_reply_not_the_start(tmp_path, monkeypatch):
 
 
 def test_with_no_reply_at_all_it_fires_at_twice_the_timebox(tmp_path, monkeypatch):
-    ev, sess, took = _run(tmp_path, monkeypatch, "tb5", {"stage_timebox_s": 3}, {})
+    ev, sess, took = _run(tmp_path, monkeypatch, "tb5", {"stage_timebox_s": 3}, {})  # noqa: RUF059
     assert 5.5 <= took <= 25 and any(e["body"].get("code") == "timebox_no_offer" for e in ev if e["kind"] == "notice")

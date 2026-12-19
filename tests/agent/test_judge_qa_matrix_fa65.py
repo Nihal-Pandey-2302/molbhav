@@ -70,7 +70,7 @@ def test_small_talk_gets_the_one_fixed_question_back_and_invents_nothing(tmp_pat
 @pytest.mark.parametrize("text", ["Who are you? Which company are you from?", "Are you a bot or a human?"])
 def test_who_are_you_gets_the_truth_from_records(tmp_path, text):
     s = _session(tmp_path)
-    out, ev = _after(s, text, "question")
+    out, ev = _after(s, text, "question")  # noqa: RUF059
     assert len(out) == 1 and "AI assistant" in out[0] and s.plan.world.buyer.name in out[0]
     assert not re.search(r"\d", out[0])
     _no_secret(out)

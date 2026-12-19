@@ -111,7 +111,7 @@ class BasketSession:
                     ch["alternatives"] = e["body"].get("alternatives", [])
                     self._child_changed(ch["po"]["supplier_id"])
                     continue  # the parent raises the merged order instead
-                if e["kind"] == "decision" and e["body"].get("action") in ("po_superseded", "po_blocked", "po_withdrawn"):
+                if e["kind"] == "decision" and e["body"].get("action") in ("po_superseded", "po_blocked", "po_withdrawn"):  # noqa: SIM102
                     if ch["po"] and ch["po"].get("po_id") == e["body"].get("po_id", e["ref"]):
                         sid = ch["po"]["supplier_id"]
                         ch["po"] = None  # that order is gone: the merged card built on it is voided, a new one waits for the replacement
@@ -392,7 +392,7 @@ class BasketSession:
                               "document": f"items/{c['dir'].name}/{doc}" if doc else None})
         return {"items": items} if items else None
 
-    PARTIAL_TEXT = {
+    PARTIAL_TEXT = {  # noqa: RUF012
         "en": ("Sent {k} of {n}{sent}. {held} not sent: its price or terms changed after you approved, or its acceptance was "
                "withdrawn. Approve it again if the deal still stands."),
         "hinglish": ("{n} mein se {k} bhej diye{sent}. {held} nahi gaya: approve ke baad iska rate ya terms badal gaye, ya acceptance "
@@ -443,7 +443,7 @@ class BasketSession:
         except (AttributeError, IndexError):
             lang = "en"
         tpl = self.PARTIAL_TEXT.get(lang, self.PARTIAL_TEXT["en"])
-        names = lambda xs: ", ".join(self._display(x) for x in xs)  # noqa: E731
+        names = lambda xs: ", ".join(self._display(x) for x in xs)
         self.store.emit("notice", "", "", "", {
             "code": "basket_partial", "cause": "partial_release", "sent": sent, "not_sent": not_sent, "final": final,
             "sent_names": [self._display(x) for x in sent], "not_sent_names": [self._display(n["sku"]) for n in not_sent],

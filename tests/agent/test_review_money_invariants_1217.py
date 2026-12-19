@@ -43,7 +43,7 @@ def test_an_older_message_replayed_after_a_restart_never_answers_a_later_unit_qu
     _then(s, "56500 per kg", lines=[_line("m1", 56500.0, rate_unit="kg")])
     up = _th(s).unit_pending
     assert up and up.get("since")
-    from datetime import UTC, datetime, timedelta
+    from datetime import datetime, timedelta
 
     from molbhav.contracts import InboundMessage
 

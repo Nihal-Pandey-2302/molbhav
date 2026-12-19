@@ -298,7 +298,7 @@ def test_while_the_guard_is_down_wording_is_template_only_and_the_event_says_so(
 
     d = HybridDrafter(LLM())
     d.template_only = s.upstream.guard_down
-    text, claims = d.draft("counter", "en", {"item": "TMT bar 12 mm Fe500D", "offer_text": "Rs 52,000 per tonne", "offer_value": 52000.0,
+    text, claims = d.draft("counter", "en", {"item": "TMT bar 12 mm Fe500D", "offer_text": "Rs 52,000 per tonne", "offer_value": 52000.0,  # noqa: RUF059
                                              "offer_record": "limit:TMT-12-FE500D", "qty": 2, "unit": "tonne", "need_by": "2026-12-20", "attempt": 1})
     assert "52,000" in text
     with pytest.raises(ValueError):
@@ -325,7 +325,7 @@ def _approve_with_guard_down(tmp_path, model, verdict):
 
 
 def test_a_held_accept_screened_by_the_real_model_is_sent_as_written_during_the_outage(tmp_path):
-    s, held, sent = _approve_with_guard_down(tmp_path, "google/gemma-4-31B-it", "pass")
+    s, held, sent = _approve_with_guard_down(tmp_path, "google/gemma-4-31B-it", "pass")  # noqa: RUF059
     assert len(sent) == 1 and sent[0]["out_id"] == held.out_id and sent[0]["text"] == held.text
     assert sent[0]["guard_model"] == "google/gemma-4-31B-it" and sent[0]["guard_verdict"] == "pass"  # the verdict is stored with the message
 

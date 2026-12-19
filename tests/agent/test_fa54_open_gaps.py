@@ -202,7 +202,7 @@ def test_a_drafted_accept_without_an_own_offer_claim_gets_one_from_the_facts():
         def draft(self, purpose, lang, facts):
             return "ok", []
 
-    t, claims = HybridDrafter(NoClaims()).draft("accept", "en", {"offer_text": "Rs 52,000 per tonne", "offer_value": 52000.0, "offer_record": "x"})
+    t, claims = HybridDrafter(NoClaims()).draft("accept", "en", {"offer_text": "Rs 52,000 per tonne", "offer_value": 52000.0, "offer_record": "x"})  # noqa: RUF059
     assert any(c.kind == "own_offer" and c.value == 52000.0 for c in claims)
 
 
@@ -230,7 +230,7 @@ def test_a_card_voided_before_a_crash_is_re_raised_after_the_restart(tmp_path):
 
     b2 = BasketSession(b.dir, b.request, poll_s=0.05)
     b2.children = b.children
-    raised, decided = b2._restore()
+    raised, decided = b2._restore()  # noqa: RUF059
     assert raised and b2._revoke is True
 
 
@@ -424,8 +424,8 @@ def test_a_valid_until_that_is_not_iso_never_counts_as_expired(tmp_path):
 def test_a_basket_approved_but_only_partly_sent_tells_the_owner_which_items_and_why(tmp_path):
     from molbhav.store import Store
 
-    b, po = _basket(tmp_path)
-    dirs = []
+    b, po = _basket(tmp_path)  # noqa: RUF059
+    dirs = []  # noqa: F841
     for i, c in enumerate(b.children, 1):
         d = tmp_path / f"item{i}"
         d.mkdir()
@@ -478,7 +478,7 @@ def test_a_flagged_message_with_a_figure_nobody_offered_never_becomes_the_quote_
 
 
 def test_a_parent_restart_does_not_repeat_the_partial_release_notice(tmp_path):
-    b, po = _basket(tmp_path)
+    b, po = _basket(tmp_path)  # noqa: RUF059
     b._partial_sig = '[["a"], [{"sku": "b"}]]'
     for c in b.children:
         c.setdefault("seen", 0)

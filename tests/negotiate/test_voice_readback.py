@@ -52,7 +52,7 @@ def test_yes_confirms_and_the_held_line_is_used():
 def test_a_typed_correction_replaces_the_heard_rate():
     st, svc = _setup()
     send(st, svc, "voice", "rate 37,700 per tonne", ql(rate=37700.0))
-    st, d, _ = send(st, svc, "text", "nahi, 67700 per tonne", ql(rate=67700.0, n=2))
+    st, d, _ = send(st, svc, "text", "nahi, 67700 per tonne", ql(rate=67700.0, n=2))  # noqa: RUF059
     th = st.threads["r-s1"]
     assert th.voice_pending is None and th.quote.rate == 67700.0
 
@@ -81,7 +81,7 @@ def test_typed_text_is_not_read_back():
 
 def test_off_by_default_in_the_engine():
     st, svc = _setup({"voice_readback": False})
-    st, d, _ = send(st, svc, "voice", "rate 60,000", ql(rate=60000.0))
+    st, d, _ = send(st, svc, "voice", "rate 60,000", ql(rate=60000.0))  # noqa: RUF059
     assert st.threads["r-s1"].quote.rate == 60000.0
 
 
