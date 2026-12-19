@@ -203,3 +203,28 @@ def test_an_accept_naming_a_figure_that_is_not_our_offer_is_no_yes_to_our_offer(
     acts = [e["body"].get("action") for e in s.store.events_since(0) if e["kind"] == "decision"]
     assert "accept_pending_approval" not in acts
     assert not s.po_open
+
+
+def _asked_fields(s):
+    return [e["body"].get("reason", "") for e in s.store.events_since(0) if e["kind"] == "decision" and e["body"].get("action") == "ask"]
+
+
+def test_a_rate_in_another_unit_does_not_inherit_the_old_quotes_per_bag_terms(tmp_path):
+    """F5 S09: a cement slip per bag (loading per bag), then a typed '59000 per tonne': the next ask is not bag->tonne."""
+    s = _session(tmp_path)
+    cement = _line("m1", 395.0, rate_unit="bag", qty=400.0, qty_unit="bag", loading_amount=6.0, freight="buyer_pickup", sku=None)
+    cement.spans = {"_loading_per": {"unit": "bag"}}
+    _feed(s, "m1", "cement slip", "quote", [cement])
+    _feed(s, "m2", "best rate 59000 per tonne", "quote", [_line("m2", 59000.0, gst_included=None, freight=None)])
+    asks = _asked_fields(s)
+    assert asks and not any("unit_conversion" in a for a in asks[-1:]), asks
+    q = _th(s).quote
+    assert q.quote_line_id == "m2-q" and q.loading_amount is None and (q.spans.get("rate") or {}).get("msg_id") in (None, "m2")
+
+
+def test_the_same_item_requoted_in_another_unit_is_still_asked_not_guessed(tmp_path):
+    s = _session(tmp_path)
+    _feed(s, "m1", "56000 per tonne, GST extra", "quote", [_line("m1", 56000.0)])
+    _feed(s, "m2", "56500 per kg", "quote", [_line("m2", 56500.0, rate_unit="kg")])
+    assert _th(s).quote.rate_unit != "kg" or _th(s).quote.rate != 56500.0 or _th(s).unit_pending  # asked first (unit_confirm), never priced as kg silently
+    assert _th(s).unit_pending

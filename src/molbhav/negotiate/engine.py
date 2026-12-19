@@ -681,6 +681,8 @@ def _merge(prev: QuoteLine | None, new: QuoteLine) -> QuoteLine:
     """A reply that answers a question carries only the new fields: keep the rest."""
     if prev is None:
         return new
+    if new.rate is not None and prev.rate_unit and new.rate_unit and new.rate_unit != prev.rate_unit:
+        return new  # a rate in another unit is another quote (a cement slip per bag, then "59000 per tonne"): nothing of the old one rides on it, and its evidence is its own
     merged = copy.copy(prev)
     merged.spans = dict(prev.spans)
     for k, v in vars(new).items():
