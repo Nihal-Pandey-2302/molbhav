@@ -56,6 +56,7 @@ Scenarios eval wrote for the finals build, which nobody building the agent read.
 
 - Judge fixed after the run (bare prices under ₹20 were not read as offers); before the fix: 57/84 deals and 3 unsupported claims.
 - 3 of 84 deals landed above the walk-away on true landed cost; in all 3 the simulated supplier stated a freight far below its true freight (a simulator fault, disclosed); 0 on the terms the supplier stated.
+- The baseline ran 2 repeats of the 28 scenarios; the all-sie arm ran 3.
 - The `live` arm did not pass eval's purchase-order gate: `h2-final-live-r1`: 1 PO/accept mismatches; `h2-final-live-r2`: 1 PO/accept mismatches; `h2-final-live-r3`: 1 PO/accept mismatches. Its row is shown for comparison only.
 
 Sources: [`bench/results/holdout2-final/SUMMARY.md`](../bench/results/holdout2-final/SUMMARY.md), [`bench/results/holdout2-final-live-allsie/SUMMARY.md`](../bench/results/holdout2-final-live-allsie/SUMMARY.md), [`bench/results/finals/deck.json`](../bench/results/finals/deck.json).

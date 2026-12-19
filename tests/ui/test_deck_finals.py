@@ -269,4 +269,5 @@ def test_slide4_gives_each_arm_its_own_denominator():
     assert "60 of 84 <small>vs</small> 22 of 56" in html
     n.update(holdout_deals_rate="60 of 84 (71%)", baseline_deals_rate="22 of 56 (39%)", repeats_note="2 vs 3 repeats.")
     html = d.numbers_slide(d.Slots(n))
-    assert "60 of 84 (71%) <small>vs</small> 22 of 56 (39%)<sup>2</sup>" in html and "<sup>2</sup> 2 vs 3 repeats." in html
+    assert "71% <small>vs</small> 39%<sup>2</sup>" in html and "<sup>2</sup> 2 vs 3 repeats." in html
+    assert "60 of 84 against 22 of 56" in html  # both denominators stay on the card, under the rates

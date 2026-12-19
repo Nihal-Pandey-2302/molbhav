@@ -447,6 +447,24 @@ def deals_pair(s: Slots) -> tuple[str, str]:
     return ours + fixmark(s), base + repmark(s)
 
 
+def _rate_split(rate: str) -> tuple[str, str] | None:
+    """eval's "60 of 84 (71%)" as ("71%", "60 of 84"): the rate for the big figure, the counts beneath it."""
+    m = re.fullmatch(r"\s*(.+?)\s*\((\d+(?:\.\d+)?%)\)\s*", rate)
+    return (m[2], m[1]) if m else None
+
+
+def deals_card(s: Slots) -> tuple[str, str]:
+    """Slide 4's comparison: the two rates as the big figure and both counts with their denominators beneath, once eval
+    writes the rate slots (a count pair alone wraps to four lines at slide size); else deals_pair's counts."""
+    a, b = s.n.get("holdout_deals_rate"), s.n.get("baseline_deals_rate")
+    sa, sb = (_rate_split(str(a)), _rate_split(str(b))) if a and b else (None, None)
+    if sa and sb:
+        big = f"{html.escape(sa[0])}{fixmark(s)} <small>vs</small> {html.escape(sb[0])}{repmark(s)}"
+        return big, f"of deals closed inside the owner's limits: {html.escape(sa[1])} against {html.escape(sb[1])}"
+    ours, base = deals_pair(s)
+    return f"{ours} <small>vs</small> {base}", "deals closed inside the owner's limits"
+
+
 def breaches(s: Slots) -> str:
     """eval's breach sentence when it exists (it says on what terms; never a bare 0), else the open count slot."""
     return s("limit_breaches_note") if s.n.get("limit_breaches_note") else f'{s("limit_breaches", short=True)} past a limit'
@@ -473,8 +491,8 @@ def numbers_slide(s: Slots) -> str:
   <div class="v">{s("scale_order_inr", short=True)}</div>
   <div class="sub">Median per closed order; mean {s("scale_order_mean_inr", short=True)}, n = {s("scale_n", short=True)}</div>
   <div class="sub">The lowest quoted rate was not the cheapest landed in {s("headline_not_cheapest", short=True)} negotiations</div></div>
-  <div class="nk vs"><div class="l">Against a plain frontier-model agent</div><div class="v">{deals_pair(s)[0]} <small>vs</small> {deals_pair(s)[1]}</div>
-  <div class="sub">deals closed inside the owner's limits; where both closed, Molbhav's deal was {s("saved_vs_baseline_inr", short=True)} better per order</div>
+  <div class="nk vs"><div class="l">Against a plain frontier-model agent</div><div class="v">{deals_card(s)[0]}</div>
+  <div class="sub">{deals_card(s)[1]}; where both closed, Molbhav's deal was {s("saved_vs_baseline_inr", short=True)} better per order</div>
   <div class="sub">Against Molbhav without SIE: each SIE step is measured with and without it, on the next slide</div>
   <div class="sub">{s("bluffs_sent", short=True)}{fixmark(s)} unsupported claims sent, {s("bluffs_blocked", short=True)} blocked</div>{"" if s.n.get("limit_breaches_note") else f'<div class="sub">{breaches(s)}</div>'}</div>
   <div class="nk"><div class="l">The owner's part of one purchase</div><div class="v">{s("owner_actions", short=True)} actions</div>
@@ -810,7 +828,7 @@ blockquote{margin:0 0 16px;font-size:26px;color:var(--ink)}.ev .src{font-size:19
  font-variant-numeric:tabular-nums;color:var(--brand-2);letter-spacing:-.02em;display:block;width:fit-content;max-width:100%}
 .nk .v:not(:has(.ph)){background:linear-gradient(transparent 64%,var(--haldi-soft) 64%);padding:0 8px;margin-left:-8px}
 .nk .v .ph{font-size:30px}.nk .sub{font-size:21px;color:var(--ink-2);line-height:1.35;border-top:1px solid var(--line-2);padding-top:10px}
-.nk .sub.fx{font-size:17px;color:var(--ink-3)}.nnotes{display:grid;grid-template-columns:1fr 1fr;gap:14px 26px;margin-top:18px}.nnotes .nn.eng{grid-column:1/-1;font-size:18px;color:var(--ink)}
+.nk .sub.fx{font-size:17px;color:var(--ink-3)}.nnotes{display:grid;grid-template-columns:1.7fr 1fr 2.3fr;gap:14px 26px;margin-top:18px}.nnotes .nn.eng{grid-column:1/-1;font-size:18px;color:var(--ink)}
 .nnotes .nn{font-size:17px;line-height:1.4;color:var(--ink-2);border-left:3px solid var(--line);padding-left:12px}.nk.lead1{border-top-color:var(--haldi);background:linear-gradient(var(--haldi-soft),transparent 140px),var(--surface)}
 .ment{display:grid;grid-template-columns:1fr 600px;gap:44px;align-items:start}.asked{display:grid;grid-template-columns:1fr 1fr;gap:26px 34px}
 .qa1 .q{font-weight:700;font-size:27px;margin-bottom:8px;color:var(--ink)}.qa1 p{margin:0;font-size:23px;color:var(--ink-2)}

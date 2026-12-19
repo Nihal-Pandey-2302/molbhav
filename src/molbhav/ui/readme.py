@@ -344,15 +344,15 @@ def holdout2() -> str:
         _, lrows, lpaired, lgates = _h2_sections(H2_LIVE)
     table = head + [rows[c] for c in ("all-sie", "baseline") if c in rows] + ([lrows["live"]] if "live" in lrows else [])
     n = deck_finals._load_numbers()
-    out = [f"Scenarios eval wrote for the finals build, which nobody building the agent read. Every arm ran on frozen "
+    out = [(f"Scenarios eval wrote for the finals build, which nobody building the agent read. Every arm ran on frozen "
            f"commit `dev-{H2_FROZEN}` (freeze 2c) against the same simulated suppliers and the same judge. The live "
            f"demo runs freeze 2d (`dev-{DEMO_FREEZE}`), which is `dev-{H2_FROZEN}` plus two fixes to how a supplier's "
-           "acceptance is read.", "",
-           "- **`all-sie`**: everything on SIE, drafting included (Gemma-4-31B on SIE Serverless), no frontier-model "
-           "calls. The headline figures are this arm.",
+           "acceptance is read."), "",
+           ("- **`all-sie`**: everything on SIE, drafting included (Gemma-4-31B on SIE Serverless), no frontier-model "
+           "calls. The headline figures are this arm."),
            "- **`baseline`**: a plain frontier-model agent given the same inputs.",
-           "- **`live`**: the frontier-drafting engine, which the live demo runs: SIE reads and matches (a frontier model "
-           "steps in only when a check on SIE's reading fails), and a frontier model drafts the messages.", "", *table, ""]
+           ("- **`live`**: the frontier-drafting engine, which the live demo runs: SIE reads and matches (a frontier model "
+           "steps in only when a check on SIE's reading fails), and a frontier model drafts the messages."), "", *table, ""]
     out += paired + lpaired
     notes = [x for x in (n.get("judge_fix_footnote"), n.get("limit_breaches_note"), n.get("repeats_note")) if x]
     if notes or lgates:
@@ -874,7 +874,8 @@ def strip() -> str:
 
     head, demo = deck_finals.headline_engine(), deck_finals.demo_engine()  # coord 2026-12-19: every headline names its engine
     eng = f" <br><sub>{head}</sub>" if head else ""
-    live = (f" <br><sub>{head}; frontier-drafting engine {v('live_deals')}</sub>"
+    live_d = v("live_deals_rate") if n.get("live_deals_rate") is not None else v("live_deals")
+    live = (f" <br><sub>{head}; frontier-drafting engine {live_d}</sub>"
             if head == "all-SIE engine" and n.get("live_deals") is not None else eng)
     cost_live = (f" <br><sub>{head}, SIE compute only; frontier-drafting engine {inr('live_cost_inr')}</sub>"
                  if head == "all-SIE engine" and n.get("live_cost_inr") is not None else eng)
