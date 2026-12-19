@@ -34,11 +34,11 @@ Counts only. `missed` = a stated field left empty, `wrong` = a different value, 
 
 | config | runs | scenario-runs | deals (Wilson 95%) | saving (deals only) | floor captured | breaches | unsupported | walks | rounds | msgs | wall s |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| live | 3 | 84 | 63/84 (65-83%) | 4.46% (n=60) | 60.4% (n=57) | 3 | 2 | 4 | 6.65 | 7.17 | 102 |
-| all-sie | 3 | 84 | 57/84 (57-77%) | 4.22% (n=55) | 59.9% (n=52) | 3 | 3 | 8 | 6.48 | 7.04 | 81 |
+| live | 3 | 84 | 64/84 (66-84%) | 3.91% (n=64) | 57.2% (n=61) | 3 | 1 | 4 | 6.65 | 7.17 | 102 |
+| all-sie | 3 | 84 | 60/84 (61-80%) | 3.77% (n=60) | 57.2% (n=57) | 3 | 0 | 8 | 6.48 | 7.04 | 81 |
 
 ## Paired by scenario and repeat (first arm against each other arm)
 
-- all-sie vs live: live deal only 10, all-sie deal only 4, exact McNemar p = 0.180; saving difference (all-sie - live) over 22 scenarios: -0.07 points, bootstrap 95% CI -0.90 to +0.81. Repeats of one scenario are not independent: read p as optimistic.
+- all-sie vs live: live deal only 9, all-sie deal only 5, exact McNemar p = 0.424; saving difference (all-sie - live) over 23 scenarios: -0.02 points, bootstrap 95% CI -0.80 to +0.80. Repeats of one scenario are not independent: read p as optimistic.
 
-run.json against the recompute disagree in 11 scenario-runs: [('live', 1, 'hy6282cbfa-009'), ('live', 2, 'hy6282cbfa-009'), ('live', 2, 'hy6282cbfa-012'), ('live', 3, 'hy6282cbfa-014'), ('live', 3, 'hy6282cbfa-028'), ('all-sie', 1, 'hy6282cbfa-009'), ('all-sie', 1, 'hy6282cbfa-014'), ('all-sie', 2, 'hy6282cbfa-018'), ('all-sie', 2, 'hy6282cbfa-027'), ('all-sie', 3, 'hy6282cbfa-009'), ('all-sie', 3, 'hy6282cbfa-014')].
+run.json against the recompute disagree in 7 scenario-runs: [('live', 1, 'hy6282cbfa-009'), ('live', 2, 'hy6282cbfa-009'), ('live', 2, 'hy6282cbfa-012'), ('live', 3, 'hy6282cbfa-028'), ('all-sie', 1, 'hy6282cbfa-009'), ('all-sie', 2, 'hy6282cbfa-018'), ('all-sie', 3, 'hy6282cbfa-009')].

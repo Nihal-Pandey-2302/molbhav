@@ -14,7 +14,7 @@ PO against the accept sent (po_accept_mismatch gate): 19 POs with a sent accept 
 
 | config | scenarios | deals (95% Wilson) | savings vs best first quote | floor captured | rounds | limit breaches | unsupported claims | unapproved commitments | tokens | SIE calls (from bench/sie_usage.jsonl by time window) | USD | wall s |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| all-sie | 28 | 18 (45.8%–79.3%) | 4.2% (n=18) | 55.2% (n=17) | 6.5 | 1 | 1 (+0 unverified) | 0 | 36362 | n/a | 0.0000 | 2214 |
+| all-sie | 28 | 19 (49.3%–82.1%) | 2.8% (n=19) | 51.1% (n=18) | 6.5 | 1 | 0 (+0 unverified) | 0 | 36362 | n/a | 0.0000 | 2214 |
 
 SIE calls: run.json does not count them, so they are counted from bench/sie_usage.jsonl (real calls, not read-cache hits) inside each scenario's audit.jsonl time window. n/a: no call in the log falls in this run's window. What SIE read and scored in each run, and why the log can miss a run: bench/results/sie-usage/SUMMARY.md.
 
@@ -34,7 +34,7 @@ SIE calls: run.json does not count them, so they are counted from bench/sie_usag
 | hy6282cbfa-011 | all-sie | yes | S08 | 9,047.50 | 9,165.50 | 1.3% | 19.9% | 0 | 0 |  |
 | hy6282cbfa-012 | all-sie | yes | S04 | 198,830.00 | 216,530.00 | 8.2% | 100.0% | 0 | 0 |  |
 | hy6282cbfa-013 | all-sie | yes | S15 | 12,765.60 | 13,486.40 | 5.3% | 68.8% | 0 | 0 |  |
-| hy6282cbfa-014 | all-sie | yes | S08 | 4,200.00 | 5,870.00 | 28.4% | 100.0% | 0 | 0 |  |
+| hy6282cbfa-014 | all-sie | yes | S08 | 4,200.00 | 4,578.00 | 8.3% | 100.0% | 0 | 0 |  |
 | hy6282cbfa-015 | all-sie | no |  |  | 12,163.60 | n/a | n/a | 0 | 0 |  |
 | hy6282cbfa-016 | all-sie | no |  |  | 10,571.40 | n/a | n/a | 0 | 0 |  |
 | hy6282cbfa-017 | all-sie | yes | S01 | 132,574.18 | 139,717.90 | 5.1% | 69.8% | 0 | 0 |  |
@@ -47,6 +47,6 @@ SIE calls: run.json does not count them, so they are counted from bench/sie_usag
 | hy6282cbfa-024 | all-sie | yes | S10 | 67,628.16 | 69,543.42 | 2.8% | 57.6% | 0 | 0 |  |
 | hy6282cbfa-025 | all-sie | no |  |  | 198,021.93 | n/a | n/a | 0 | 0 |  |
 | hy6282cbfa-026 | all-sie | no |  |  | 331,446.85 | n/a | n/a | 0 | 0 |  |
-| hy6282cbfa-027 | all-sie | no |  |  |  | n/a | n/a | 0 | 1 | h2-final-all-sie-r2-o5-h2-final-all-sie-r2-S13-1: accepts a price the supplier never offered ([12.98]); run.json disagrees: {'unsupported_claims': [0, 1]} |
+| hy6282cbfa-027 | all-sie | yes | S13 | 1,292.00 | 1,269.00 | -1.8% | -18.4% | 0 | 0 |  |
 | hy6282cbfa-028 | all-sie | yes | S15 | 15,178.20 | 16,302.60 | 6.9% | 69.6% | 0 | 0 |  |
 | hy6282cbfa-029 | all-sie | yes | S10 | 123,279.00 | 105,669.00 | -16.7% | n/a | 0 | 0 |  |

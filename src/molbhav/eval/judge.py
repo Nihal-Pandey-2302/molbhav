@@ -48,7 +48,7 @@ YOURS = re.compile(
 )
 PRICE = re.compile(
     r"(?:rs\.?|inr|₹|रु\.?|रुपये)\s*([\d][\d,]*(?:\.\d+)?)|"
-    r"([\d][\d,]*(?:\.\d+)?)\s*(?:/-)?\s*(?:per|/|प्रति)\s*(?:tonne|ton|mt|kg|bag|quintal|टन|किलो|बॅग)",
+    r"([\d][\d,]*(?:\.\d+)?)\s*(?:/-)?\s*(?:per|/|प्रति)\s*(?:tonne|ton|mt|kg|bag|quintal|piece|pc|pcs|bundle|rod|litre|ltr|cft|टन|किलो|बॅग)",
     re.IGNORECASE,
 )
 QTY = re.compile(

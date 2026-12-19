@@ -10,19 +10,19 @@ Frontier cost is the list-rate median from `cost_per_neg` (rate table unverified
 
 | arm | deals | saved vs own first, Rs (median / mean) | % | saved vs best first, Rs (median / mean) | % | owner actions | messages handled | limit breaches | limit leaks | bluffs blocked | bluffs sent | cost $ (frontier + SIE) | cost Rs |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| live | 63/84 | 1796.3 / 3568.39 (n=60) | 5.843 | 1058.0 / 3005.05 (n=60) | 3.796 | 3 | 25 | 3 | 0 | 95 | 2 | 0.0622 (0.0622 + 0.0) | 5.72 |
-| all-sie | 57/84 | 1714.0 / 3792.59 (n=55) | 6.136 | 1109.64 / 2930.74 (n=55) | 4.767 | 3 | 26 | 3 | 0 | 26 | 3 | 0.0009 (0.0 + 0.00091) | 0.08 |
+| live | 64/84 | 1058.0 / 3330.38 (n=64) | 5.804 | 796.0 / 2801.88 (n=64) | 3.638 | 3.0 | 24.5 | 3 | 0 | 95 | 1 | 0.0622 (0.0622 + 0.0) | 5.72 |
+| all-sie | 60/84 | 1091.2 / 3469.33 (n=60) | 6.009 | 1058.0 / 2678.89 (n=60) | 4.173 | 3.0 | 26.0 | 3 | 0 | 26 | 0 | 0.0009 (0.0 + 0.00091) | 0.08 |
 
-live, landed-cost pick against headline-rate pick (first quotes, n=75 scenarios): the lowest quoted rate was not the lowest landed cost in 12 of 75; picking by landed cost saves Rs 2033.47 on average per order (1.662% of the headline pick's total; Rs 12709.16 where they differ). Closed deals' final landed total against the headline pick: median Rs 1740.5 (n=60).
+live, landed-cost pick against headline-rate pick (first quotes, n=78 scenarios): the lowest quoted rate was not the lowest landed cost in 12 of 78; picking by landed cost saves Rs 1954.87 on average per order (1.598% of the headline pick's total; Rs 12706.66 where they differ). Closed deals' final landed total against the headline pick: median Rs 1058.0 (n=64).
 
-all-sie, landed-cost pick against headline-rate pick (first quotes, n=75 scenarios): the lowest quoted rate was not the lowest landed cost in 12 of 75; picking by landed cost saves Rs 2033.47 on average per order (1.662% of the headline pick's total; Rs 12709.16 where they differ). Closed deals' final landed total against the headline pick: median Rs 1714.0 (n=55).
+all-sie, landed-cost pick against headline-rate pick (first quotes, n=78 scenarios): the lowest quoted rate was not the lowest landed cost in 12 of 78; picking by landed cost saves Rs 1954.87 on average per order (1.598% of the headline pick's total; Rs 12706.66 where they differ). Closed deals' final landed total against the headline pick: median Rs 1091.2 (n=60).
 
 ## Scale: one contractor (SECONDARY, an illustration, not a measurement)
 
-Per closed order (n=60), the median: **Rs 1740.5** = pick Rs 0.0 + bargaining Rs 1796.3 (medians do not add; the per-scenario split below does). Agent cost Rs 5.72 per negotiation; Rs 304.3 saved for every Re 1 of agent cost.
+Per closed order (n=64), the median: **Rs 1058.0** = pick Rs 0.0 + bargaining Rs 1058.0 (medians do not add; the per-scenario split below does). Agent cost Rs 5.72 per negotiation; Rs 185.0 saved for every Re 1 of agent cost.
 
-Illustration: at 4 orders a month that is Rs 6962.0 a month, Rs 83544.0 a year. ILLUSTRATION, not a measurement. Orders per month is an assumption: 4, the top of the 2 to 4 orders a month that an unverified market blog (dives.in, 'B2B Materials Marketplace India', 2026-09-23) assumes for a small builder; no survey was found. Set MOLBHAV_ORDERS_PER_MONTH and MOLBHAV_ORDERS_NOTE
+Illustration: at 4 orders a month that is Rs 4232.0 a month, Rs 50784.0 a year. ILLUSTRATION, not a measurement. Orders per month is an assumption: 4, the top of the 2 to 4 orders a month that an unverified market blog (dives.in, 'B2B Materials Marketplace India', 2026-09-23) assumes for a small builder; no survey was found. Set MOLBHAV_ORDERS_PER_MONTH and MOLBHAV_ORDERS_NOTE
 
-Footnote, the mean per order: total Rs 5545.42, pick Rs 1977.03, bargaining Rs 3568.39 (n=60); per scenario, pick + bargaining equals the total exactly.
+Footnote, the mean per order: total Rs 5183.84, pick Rs 1853.46, bargaining Rs 3330.38 (n=64); per scenario, pick + bargaining equals the total exactly.
 
 Basis: per closed deal: headline-rate pick's first-quote landed total minus the final landed total, split exactly into pick (headline pick to the chosen supplier's own first quote) and bargaining (that first quote to the final); median headline, mean in the footnote.

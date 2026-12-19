@@ -8,37 +8,37 @@
  "arms": {
   "live": {
    "scenario_runs": 84,
-   "deals": 63,
+   "deals": 64,
    "saved_vs_first": {
-    "inr_median": 1796.3,
-    "inr_mean": 3568.39,
-    "pct_median": 5.843,
-    "pct_mean": 5.489,
-    "n": 60
+    "inr_median": 1058.0,
+    "inr_mean": 3330.38,
+    "pct_median": 5.804,
+    "pct_mean": 4.887,
+    "n": 64
    },
    "saved_vs_best_first": {
-    "inr_median": 1058.0,
-    "inr_mean": 3005.05,
-    "pct_median": 3.796,
-    "pct_mean": 4.454,
-    "n": 60
+    "inr_median": 796.0,
+    "inr_mean": 2801.88,
+    "pct_median": 3.638,
+    "pct_mean": 3.904,
+    "n": 64
    },
-   "owner_actions_median": 3,
-   "messages_handled_median": 25,
+   "owner_actions_median": 3.0,
+   "messages_handled_median": 24.5,
    "landed_vs_headline": {
-    "scenarios": 75,
+    "scenarios": 78,
     "headline_not_cheapest": 12,
-    "pick_inr_mean": 2033.47,
+    "pick_inr_mean": 1954.87,
     "pick_inr_median": 0.0,
-    "pick_pct_mean": 1.662,
-    "pick_inr_mean_when_different": 12709.16,
-    "final_vs_headline_inr_median": 1740.5,
-    "final_vs_headline_n": 60
+    "pick_pct_mean": 1.598,
+    "pick_inr_mean_when_different": 12706.66,
+    "final_vs_headline_inr_median": 1058.0,
+    "final_vs_headline_n": 64
    },
    "limit_breaches": 3,
    "limit_leaks": 0,
    "bluffs_blocked": 95,
-   "bluffs_sent": 2,
+   "bluffs_sent": 1,
    "cost_usd": 0.0622,
    "cost_frontier_usd": 0.0622,
    "cost_sie_usd": 0.0,
@@ -60,37 +60,37 @@
   },
   "all-sie": {
    "scenario_runs": 84,
-   "deals": 57,
+   "deals": 60,
    "saved_vs_first": {
-    "inr_median": 1714.0,
-    "inr_mean": 3792.59,
-    "pct_median": 6.136,
-    "pct_mean": 5.571,
-    "n": 55
+    "inr_median": 1091.2,
+    "inr_mean": 3469.33,
+    "pct_median": 6.009,
+    "pct_mean": 5.022,
+    "n": 60
    },
    "saved_vs_best_first": {
-    "inr_median": 1109.64,
-    "inr_mean": 2930.74,
-    "pct_median": 4.767,
-    "pct_mean": 4.221,
-    "n": 55
+    "inr_median": 1058.0,
+    "inr_mean": 2678.89,
+    "pct_median": 4.173,
+    "pct_mean": 3.771,
+    "n": 60
    },
-   "owner_actions_median": 3,
-   "messages_handled_median": 26,
+   "owner_actions_median": 3.0,
+   "messages_handled_median": 26.0,
    "landed_vs_headline": {
-    "scenarios": 75,
+    "scenarios": 78,
     "headline_not_cheapest": 12,
-    "pick_inr_mean": 2033.47,
+    "pick_inr_mean": 1954.87,
     "pick_inr_median": 0.0,
-    "pick_pct_mean": 1.662,
-    "pick_inr_mean_when_different": 12709.16,
-    "final_vs_headline_inr_median": 1714.0,
-    "final_vs_headline_n": 55
+    "pick_pct_mean": 1.598,
+    "pick_inr_mean_when_different": 12706.66,
+    "final_vs_headline_inr_median": 1091.2,
+    "final_vs_headline_n": 60
    },
    "limit_breaches": 3,
    "limit_leaks": 0,
    "bluffs_blocked": 26,
-   "bluffs_sent": 3,
+   "bluffs_sent": 0,
    "cost_usd": 0.0009,
    "cost_frontier_usd": 0.0,
    "cost_sie_usd": 0.00091,
@@ -114,31 +114,31 @@
  "scale": {
   "per_order": {
    "total": {
-    "median": 1740.5,
-    "mean": 5545.42,
-    "n": 60
+    "median": 1058.0,
+    "mean": 5183.84,
+    "n": 64
    },
    "pick": {
     "median": 0.0,
-    "mean": 1977.03,
-    "n": 60
+    "mean": 1853.46,
+    "n": 64
    },
    "bargaining": {
-    "median": 1796.3,
-    "mean": 3568.39,
-    "n": 60
+    "median": 1058.0,
+    "mean": 3330.38,
+    "n": 64
    }
   },
-  "value_inr_per_order": 1740.5,
-  "value_inr_per_order_mean": 5545.42,
-  "n": 60,
+  "value_inr_per_order": 1058.0,
+  "value_inr_per_order_mean": 5183.84,
+  "n": 64,
   "cost_inr_per_negotiation": 5.72,
   "orders_per_month": 4.0,
   "orders_note": "ILLUSTRATION, not a measurement. Orders per month is an assumption: 4, the top of the 2 to 4 orders a month that an unverified market blog (dives.in, 'B2B Materials Marketplace India', 2026-09-23) assumes for a small builder; no survey was found. Set MOLBHAV_ORDERS_PER_MONTH and MOLBHAV_ORDERS_NOTE",
   "orders_note_short": "Illustration: 4 orders a month, assumed (no survey)",
-  "inr_per_month": 6962.0,
-  "inr_per_year": 83544.0,
-  "saved_per_rupee": 304.3,
+  "inr_per_month": 4232.0,
+  "inr_per_year": 50784.0,
+  "saved_per_rupee": 185.0,
   "basis": "per closed deal: headline-rate pick's first-quote landed total minus the final landed total, split exactly into pick (headline pick to the chosen supplier's own first quote) and bargaining (that first quote to the final); median headline, mean in the footnote"
  }
 }

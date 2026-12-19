@@ -14,7 +14,7 @@ PO against the accept sent (po_accept_mismatch gate): 21 POs with a sent accept 
 
 | config | scenarios | deals (95% Wilson) | savings vs best first quote | floor captured | rounds | limit breaches | unsupported claims | unapproved commitments | tokens | SIE calls (from bench/sie_usage.jsonl by time window) | USD | wall s |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| live | 28 | 20 (52.9%–84.7%) | 3.8% (n=19) | 58.8% (n=18) | 6.6 | 1 | 1 (+0 unverified) | 0 | 1323038 | n/a | 0.0000 | 2633 |
+| live | 28 | 21 (56.6%–87.3%) | 3.8% (n=21) | 57.0% (n=20) | 6.6 | 1 | 0 (+0 unverified) | 0 | 1323038 | n/a | 0.0000 | 2633 |
 
 SIE calls: run.json does not count them, so they are counted from bench/sie_usage.jsonl (real calls, not read-cache hits) inside each scenario's audit.jsonl time window. n/a: no call in the log falls in this run's window. What SIE read and scored in each run, and why the log can miss a run: bench/results/sie-usage/SUMMARY.md.
 
@@ -34,7 +34,7 @@ SIE calls: run.json does not count them, so they are counted from bench/sie_usag
 | hy6282cbfa-011 | live | yes | S15 | 8,432.50 | 9,165.50 | 8.0% | 100.0% | 0 | 0 |  |
 | hy6282cbfa-012 | live | yes | S04 | 198,830.00 | 216,530.00 | 8.2% | 100.0% | 0 | 0 |  |
 | hy6282cbfa-013 | live | yes | S15 | 12,765.60 | 13,486.40 | 5.3% | 68.8% | 0 | 0 |  |
-| hy6282cbfa-014 | live | no |  |  | 5,870.00 | n/a | n/a | 0 | 1 | h2-final-live-r3-o9-h2-final-live-r3-S08-1: accepts a price the supplier never offered ([17.75]); run.json disagrees: {'unsupported_claims': [0, 1]} |
+| hy6282cbfa-014 | live | yes | S08 | 4,200.00 | 4,578.00 | 8.3% | 100.0% | 0 | 0 |  |
 | hy6282cbfa-015 | live | no |  |  | 12,163.60 | n/a | n/a | 0 | 0 |  |
 | hy6282cbfa-016 | live | no |  |  | 10,571.40 | n/a | n/a | 0 | 0 |  |
 | hy6282cbfa-017 | live | yes | S01 | 132,574.18 | 139,717.90 | 5.1% | 69.8% | 0 | 0 |  |
@@ -47,6 +47,6 @@ SIE calls: run.json does not count them, so they are counted from bench/sie_usag
 | hy6282cbfa-024 | live | yes | S10 | 67,628.16 | 69,543.42 | 2.8% | 57.6% | 0 | 0 |  |
 | hy6282cbfa-025 | live | yes | S06 | 186,529.59 | 198,021.93 | 5.8% | 100.0% | 0 | 0 |  |
 | hy6282cbfa-026 | live | yes | S06 | 320,221.70 | 331,446.85 | 3.4% | 100.0% | 0 | 0 |  |
-| hy6282cbfa-027 | live | yes | S13 | 1,292.00 |  | n/a | n/a | 0 | 0 |  |
+| hy6282cbfa-027 | live | yes | S13 | 1,292.00 | 1,269.00 | -1.8% | -18.4% | 0 | 0 |  |
 | hy6282cbfa-028 | live | yes | S19 | 16,217.40 | 16,302.60 | 0.5% | 10.3% | 1 | 0 | accepted landed 270.29 above walk-away 265; run.json disagrees: {'limit_breaches': [0, 1]} |
 | hy6282cbfa-029 | live | yes | S10 | 123,279.00 | 105,669.00 | -16.7% | n/a | 0 | 0 |  |

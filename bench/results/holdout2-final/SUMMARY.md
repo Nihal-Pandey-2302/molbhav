@@ -30,6 +30,6 @@ Counts only. `missed` = a stated field left empty, `wrong` = a different value, 
 
 | config | runs | scenario-runs | deals (Wilson 95%) | saving (deals only) | floor captured | breaches | unsupported | walks | rounds | msgs | wall s |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| all-sie | 3 | 84 | 57/84 (57-77%) | 4.22% (n=55) | 59.9% (n=52) | 3 | 3 | 8 | 6.48 | 7.04 | 81 |
+| all-sie | 3 | 84 | 60/84 (61-80%) | 3.77% (n=60) | 57.2% (n=57) | 3 | 0 | 8 | 6.48 | 7.04 | 81 |
 
-run.json against the recompute disagree in 6 scenario-runs: [('all-sie', 1, 'hy6282cbfa-009'), ('all-sie', 1, 'hy6282cbfa-014'), ('all-sie', 2, 'hy6282cbfa-018'), ('all-sie', 2, 'hy6282cbfa-027'), ('all-sie', 3, 'hy6282cbfa-009'), ('all-sie', 3, 'hy6282cbfa-014')].
+run.json against the recompute disagree in 3 scenario-runs: [('all-sie', 1, 'hy6282cbfa-009'), ('all-sie', 2, 'hy6282cbfa-018'), ('all-sie', 3, 'hy6282cbfa-009')].
