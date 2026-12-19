@@ -1,0 +1,144 @@
+{
+ "label": "SECONDARY: not one of the pre-registered metrics (RUN-PLAN)",
+ "assumptions": {
+  "INR_PER_USD": 92.0
+ },
+ "assumption_note": "The only constant that is not measured is the exchange rate, dated and sourced in the FX line. Owner time is reported as counts (owner actions against supplier messages handled), never as estimated minutes: the simulation has no human, so minutes in the app are not measured.",
+ "fx_note": "92.0 INR per USD, ECB reference rate for 2026-12-15 as returned by https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR (read once; the RBI reference-rate archive page returns no table to a plain fetch)",
+ "arms": {
+  "live": {
+   "scenario_runs": 84,
+   "deals": 63,
+   "saved_vs_first": {
+    "inr_median": 1796.3,
+    "inr_mean": 3568.39,
+    "pct_median": 5.843,
+    "pct_mean": 5.489,
+    "n": 60
+   },
+   "saved_vs_best_first": {
+    "inr_median": 1058.0,
+    "inr_mean": 3005.05,
+    "pct_median": 3.796,
+    "pct_mean": 4.454,
+    "n": 60
+   },
+   "owner_actions_median": 3,
+   "messages_handled_median": 25,
+   "landed_vs_headline": {
+    "scenarios": 75,
+    "headline_not_cheapest": 12,
+    "pick_inr_mean": 2033.47,
+    "pick_inr_median": 0.0,
+    "pick_pct_mean": 1.662,
+    "pick_inr_mean_when_different": 12709.16,
+    "final_vs_headline_inr_median": 1740.5,
+    "final_vs_headline_n": 60
+   },
+   "limit_breaches": 3,
+   "limit_leaks": 0,
+   "bluffs_blocked": 95,
+   "bluffs_sent": 2,
+   "cost_usd": 0.0622,
+   "cost_frontier_usd": 0.0622,
+   "cost_sie_usd": 0.0,
+   "frontier_tokens_median": 44926,
+   "cost_inr": 5.72,
+   "cost_basis": {
+    "frontier_usd_median": 0.0622,
+    "frontier_usd_p90": 0.1344,
+    "sie_usd_per_neg_run_avg": 0.0,
+    "sie_usd_per_neg_run_min": 0.0,
+    "sie_usd_per_neg_run_max": 0.0,
+    "frontier_tokens_median": 44926,
+    "n": 84,
+    "runs": 3,
+    "rates_source": "spend.RATES (claude-sonnet-5-5 list rates, cache reads and writes priced; table unverified: no page or read date recorded since eb4c512); SIE usd from the metered Serverless client",
+    "sie_basis": "run SIE total / negotiations in the run (ledger rows carry no scenario); run_avg is the mean over runs, min and max give the spread",
+    "infra_scan": "clean (84 scenarios scanned in 3 runs)"
+   }
+  },
+  "all-sie": {
+   "scenario_runs": 84,
+   "deals": 57,
+   "saved_vs_first": {
+    "inr_median": 1714.0,
+    "inr_mean": 3792.59,
+    "pct_median": 6.136,
+    "pct_mean": 5.571,
+    "n": 55
+   },
+   "saved_vs_best_first": {
+    "inr_median": 1109.64,
+    "inr_mean": 2930.74,
+    "pct_median": 4.767,
+    "pct_mean": 4.221,
+    "n": 55
+   },
+   "owner_actions_median": 3,
+   "messages_handled_median": 26,
+   "landed_vs_headline": {
+    "scenarios": 75,
+    "headline_not_cheapest": 12,
+    "pick_inr_mean": 2033.47,
+    "pick_inr_median": 0.0,
+    "pick_pct_mean": 1.662,
+    "pick_inr_mean_when_different": 12709.16,
+    "final_vs_headline_inr_median": 1714.0,
+    "final_vs_headline_n": 55
+   },
+   "limit_breaches": 3,
+   "limit_leaks": 0,
+   "bluffs_blocked": 26,
+   "bluffs_sent": 3,
+   "cost_usd": 0.0009,
+   "cost_frontier_usd": 0.0,
+   "cost_sie_usd": 0.00091,
+   "frontier_tokens_median": 0,
+   "cost_inr": 0.08,
+   "cost_basis": {
+    "frontier_usd_median": 0.0,
+    "frontier_usd_p90": 0.0,
+    "sie_usd_per_neg_run_avg": 0.00091,
+    "sie_usd_per_neg_run_min": 0.00088,
+    "sie_usd_per_neg_run_max": 0.00095,
+    "frontier_tokens_median": 0,
+    "n": 84,
+    "runs": 3,
+    "rates_source": "spend.RATES (claude-sonnet-5-5 list rates, cache reads and writes priced; table unverified: no page or read date recorded since eb4c512); SIE usd from the metered Serverless client",
+    "sie_basis": "run SIE total / negotiations in the run (ledger rows carry no scenario); run_avg is the mean over runs, min and max give the spread",
+    "infra_scan": "clean (84 scenarios scanned in 3 runs)"
+   }
+  }
+ },
+ "scale": {
+  "per_order": {
+   "total": {
+    "median": 1740.5,
+    "mean": 5545.42,
+    "n": 60
+   },
+   "pick": {
+    "median": 0.0,
+    "mean": 1977.03,
+    "n": 60
+   },
+   "bargaining": {
+    "median": 1796.3,
+    "mean": 3568.39,
+    "n": 60
+   }
+  },
+  "value_inr_per_order": 1740.5,
+  "value_inr_per_order_mean": 5545.42,
+  "n": 60,
+  "cost_inr_per_negotiation": 5.72,
+  "orders_per_month": 4.0,
+  "orders_note": "ILLUSTRATION, not a measurement. Orders per month is an assumption: 4, the top of the 2 to 4 orders a month that an unverified market blog (dives.in, 'B2B Materials Marketplace India', 2026-09-23) assumes for a small builder; no survey was found. Set MOLBHAV_ORDERS_PER_MONTH and MOLBHAV_ORDERS_NOTE",
+  "orders_note_short": "Illustration: 4 orders a month, assumed (no survey)",
+  "inr_per_month": 6962.0,
+  "inr_per_year": 83544.0,
+  "saved_per_rupee": 304.3,
+  "basis": "per closed deal: headline-rate pick's first-quote landed total minus the final landed total, split exactly into pick (headline pick to the chosen supplier's own first quote) and bargaining (that first quote to the final); median headline, mean in the footnote"
+ }
+}
