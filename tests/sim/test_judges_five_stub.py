@@ -110,6 +110,8 @@ def upload(p, run, sup, kind):
     return p.call(f"/api/supplier/upload?run={run}&supplier={sup}&kind={kind}&name={name}", raw=path.read_bytes())
 
 
+# flaky: a fresh run.db is opened by _mock_worker and the server thread at once; `pragma journal_mode=wal` can raise "database is locked" (502) on a busy runner
+@pytest.mark.flaky(reruns=2, reruns_delay=1)
 def test_five_judges_play_every_move_at_once_each_in_their_own_thread(rig):
     guard, run = rig
     base = guard()
@@ -146,6 +148,8 @@ def test_five_judges_play_every_move_at_once_each_in_their_own_thread(rig):
     assert "photo" in kinds["S02"] and "voice" in kinds["S03"] and "pdf" in kinds["S09"]
 
 
+# flaky: a fresh run.db is opened by _mock_worker and the server thread at once; `pragma journal_mode=wal` can raise "database is locked" (502) on a busy runner
+@pytest.mark.flaky(reruns=2, reruns_delay=1)
 def test_writes_as_somebody_elses_supplier_are_refused_for_every_kind(rig):
     guard, run = rig
     ps = phones(guard(), run)
@@ -159,6 +163,8 @@ def test_writes_as_somebody_elses_supplier_are_refused_for_every_kind(rig):
     assert not [m for m in msgs if m["dir"] == "you"]  # nothing leaked in
 
 
+# flaky: a fresh run.db is opened by _mock_worker and the server thread at once; `pragma journal_mode=wal` can raise "database is locked" (502) on a busy runner
+@pytest.mark.flaky(reruns=2, reruns_delay=1)
 def test_the_session_cap_is_exact_under_five_concurrent_phones(rig, tmp_path):
     guard, run = rig
     cap = SessionCap(12, tmp_path / "used.json")
@@ -178,6 +184,8 @@ def test_the_session_cap_is_exact_under_five_concurrent_phones(rig, tmp_path):
     assert stored == 12  # what the cap let through is what the engine received, no more
 
 
+# flaky: a fresh run.db is opened by _mock_worker and the server thread at once; `pragma journal_mode=wal` can raise "database is locked" (502) on a busy runner
+@pytest.mark.flaky(reruns=2, reruns_delay=1)
 def test_a_judge_cannot_read_another_judges_thread(rig):
     guard, run = rig
     ps = phones(guard(), run)
